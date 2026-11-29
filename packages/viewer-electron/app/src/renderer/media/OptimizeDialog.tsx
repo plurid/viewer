@@ -39,6 +39,19 @@ export function optimizationRoot(files: readonly FileEntry[]): string | undefine
   }
   return root && root !== '/' ? root : undefined;
 }
+/** The options as they apply: Lossless leaves the size limits out, the others keep them. */
+function applicableOptions({
+  maximum,
+  pdfImages,
+  ...options
+}: OptimizationOptions): OptimizationOptions {
+  if (options.preset === 'lossless') return options;
+  return {
+    ...options,
+    ...(maximum !== undefined ? { maximum } : {}),
+    ...(pdfImages ? { pdfImages } : {}),
+  };
+}
 export function OptimizeDialog({
   files,
   paneID,
@@ -77,7 +90,10 @@ export function OptimizeDialog({
   });
   const running = jobs.some((job) => isActiveJob(job));
   const working = session.busy || running;
-  const validation = optimizationOptionsSchema.safeParse(options);
+  // Lossless keeps every pixel, so the size limits do not apply to it. They stay as typed, to come
+  // back when another preset is chosen, and only what applies is prepared or saved.
+  const limitsApply = options.preset !== 'lossless';
+  const validation = optimizationOptionsSchema.safeParse(applicableOptions(options));
   const selected = session.rows.filter((row) => row.selected && !row.exported);
   const prepared = session.rows.filter((row) => row.candidate).length;
   const saved = jobs
@@ -111,7 +127,12 @@ export function OptimizeDialog({
       const id = recipeID || crypto.randomUUID();
       if (!remove)
         next.push(
-          optimizationRecipeSchema.parse({ id, name: recipeName, options, preserveFolders }),
+          optimizationRecipeSchema.parse({
+            id,
+            name: recipeName,
+            options: applicableOptions(options),
+            preserveFolders,
+          }),
         );
       const value = await window.viewer.settingsPatch(
         [{ path: 'settings.optimizationRecipes', value: next }],
@@ -152,12 +173,7 @@ export function OptimizeDialog({
                 value={options.preset}
                 choices={presets}
                 disabled={working}
-                onChoose={(value) =>
-                  update({
-                    preset: value as OptimizationPreset,
-                    ...(value === 'lossless' ? { maximum: undefined, pdfImages: undefined } : {}),
-                  })
-                }
+                onChoose={(value) => update({ preset: value as OptimizationPreset })}
               />
             </FormField>
             <label className="optimization-target-toggle dialog-field-toggle">
@@ -249,15 +265,15 @@ export function OptimizeDialog({
                   <label className="dialog-field-toggle">
                     <input
                       type="checkbox"
-                      disabled={working || options.preset === 'lossless'}
-                      checked={options.maximum !== undefined}
+                      disabled={working || !limitsApply}
+                      checked={limitsApply && options.maximum !== undefined}
                       onChange={(event) =>
                         update({ maximum: event.target.checked ? 2048 : undefined })
                       }
                     />
                     Limit image dimensions
                   </label>
-                  {options.maximum !== undefined && (
+                  {limitsApply && options.maximum !== undefined && (
                     <FormField label="Longest edge (px)">
                       <OptimizationNumberField
                         aria-label="Maximum image edge"
@@ -276,16 +292,16 @@ export function OptimizeDialog({
                   <label className="dialog-field-toggle">
                     <input
                       type="checkbox"
-                      disabled={working || options.preset === 'lossless'}
+                      disabled={working || !limitsApply}
                       aria-label="Recompress scanned images"
-                      checked={!!options.pdfImages}
+                      checked={limitsApply && !!options.pdfImages}
                       onChange={(event) =>
                         update({ pdfImages: event.target.checked ? { maximum: 2400 } : undefined })
                       }
                     />
                     Recompress scanned images
                   </label>
-                  {options.pdfImages && (
+                  {limitsApply && options.pdfImages && (
                     <FormField label="Longest edge (px)">
                       <OptimizationNumberField
                         aria-label="PDF maximum image edge"
@@ -302,7 +318,7 @@ export function OptimizeDialog({
               {files.some((file) => file.extension.toLowerCase() === 'pdf') && (
                 <p className="muted">
                   PDF text, drawings and page sizes are kept. Signed PDFs stay unchanged.
-                  {options.pdfImages ? ' Recompresses JPEG scans only.' : ''}
+                  {limitsApply && options.pdfImages ? ' Recompresses JPEG scans only.' : ''}
                 </p>
               )}
             </div>

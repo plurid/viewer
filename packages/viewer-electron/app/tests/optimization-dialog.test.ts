@@ -193,6 +193,45 @@ it('preserves digit-by-digit entry, clamps once when applied and prepares with i
   );
 });
 
+it('keeps a typed size limit through Lossless, which leaves it out, and restores it after', async () => {
+  const optimization = vi.fn<ViewerAPI['optimization']>(async (request) =>
+    request.kind === 'prepare' ? candidate(files[0]!) : undefined,
+  );
+  setup(optimization);
+  render(createElement(OptimizeDialog, { files: [files[0]!], onClose: vi.fn() }));
+  fireEvent.click(screen.getByText('Quality and dimensions'));
+  const limit = () =>
+    screen.getByRole('checkbox', { name: 'Limit image dimensions' }) as HTMLInputElement;
+  const preset = () => screen.getByRole('button', { name: /^Optimization preset/ });
+  const choose = async (name: RegExp) => {
+    fireEvent.click(preset());
+    fireEvent.click(await screen.findByRole('menuitemradio', { name }));
+  };
+  fireEvent.click(limit());
+  const edge = screen.getByLabelText('Maximum image edge') as HTMLInputElement;
+  fireEvent.change(edge, { target: { value: '3000' } });
+  fireEvent.blur(edge);
+
+  await choose(/^Lossless/);
+  // Lossless keeps every pixel: the limit shows off and is not sent
+  expect(limit().checked).toBe(false);
+  expect(limit().disabled).toBe(true);
+  expect(screen.queryByLabelText('Maximum image edge')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare candidates' }));
+  await waitFor(() => expect(preset()).toHaveProperty('disabled', false));
+  const request = optimization.mock.calls
+    .map(([value]) => value)
+    .find((value) => value.kind === 'prepare');
+  expect(request && 'options' in request ? request.options : undefined).toStrictEqual({
+    preset: 'lossless',
+  });
+
+  // another preset brings back the limit as typed, not a default
+  await choose(/^Balanced/);
+  expect(limit().checked).toBe(true);
+  expect((screen.getByLabelText('Maximum image edge') as HTMLInputElement).value).toBe('3000');
+});
+
 it('leaves an unmet target unselected and retries only the chosen file', async () => {
   let fail = true;
   const optimization = vi.fn<ViewerAPI['optimization']>(async (request) => {
