@@ -80,7 +80,11 @@ Planned features and deferred improvements not yet started:
 4. **Fix mouse-wheel handling in Plurid.** The space's own wheel handler in `@plurid/plurid-react`
    (`source/services/logic/input/wheel.ts`) reads a slow mouse wheel as a trackpad and needs to be
    fixed in the Plurid package ([Runtime dependencies](../development/dependencies.md)).
-5. **Smaller deferred items.** Rotate an image file in place with Undo
+5. **Disk images and erasing external disks.** First **New Disk Image from Folder…**, which deletes
+   nothing. Then **Erase…** for an external disk in **Volumes…**, chosen by what the disk is for,
+   with a typed-name confirmation, refused for internal and backup disks and never reachable by
+   agents, the CLI or workflows ([Disks](disks.md)).
+6. **Smaller deferred items.** Rotate an image file in place with Undo
    ([Media reference](../reference/media.md)), rotate PDF pages ([PDF tools](../reference/pdf.md))
    and add [review-sheet scenes](../development/review.md) for the dialogs and commands that still
    lack one.

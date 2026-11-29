@@ -58,4 +58,4 @@ The same comparison suggested these, and Viewer has them. Do not add a second ve
   belong to a desktop shell, not to a file app.
 
 **Related:** [Product priorities](roadmap.md) · [Format coverage](formats.md) ·
-[Desktop quality](desktop-quality.md)
+[Desktop quality](desktop-quality.md) · [Disks](disks.md)
