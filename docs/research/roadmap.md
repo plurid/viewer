@@ -18,11 +18,14 @@ it blocks a release. The layout, fabrication and media items are the largest gro
 2. **Use the packaged build.** Each build is run through every
    [review scene](../development/review.md) and its changed screens are looked at before it is
    handed over; what the owner meets in daily use goes to the findings page or is fixed at once.
-3. **Qualify what only a real run can.** The hidden-window native scenarios and `electron-smoke`,
+3. **Run the packaged build on macOS 27.** The checks on GitHub run on macOS 26 and the packaged app
+   is used on macOS 15.1; no run on macOS 27 is recorded, and its updates change trackpad and touch
+   input.
+4. **Qualify what only a real run can.** The hidden-window native scenarios and `electron-smoke`,
    and a signed Mac App Store build with dictation (the Store entitlement and sandboxed helper are
    written and unit-tested, not yet run signed) ([Testing](../development/testing.md),
    [Release gates](../development/releases.md)).
-4. **The improvements left from the interface audit**, when there is room: dragging to reorder PDF
+5. **The improvements left from the interface audit**, when there is room: dragging to reorder PDF
    Tools pages, tour times with their unit, readable megapixel choices, hiding the update row in
    Store builds, turning off the Git column option while Git is off, one place for Tree and Source
    in the structured tree header, and disabled menu-button rows.
@@ -81,9 +84,10 @@ Planned features and deferred improvements not yet started:
    (`source/services/logic/input/wheel.ts`) reads a slow mouse wheel as a trackpad and needs to be
    fixed in the Plurid package ([Runtime dependencies](../development/dependencies.md)).
 5. **Disk images and erasing external disks.** First **New Disk Image from Folder…**, which deletes
-   nothing. Then **Erase…** for an external disk in **Volumes…**, chosen by what the disk is for,
-   with a typed-name confirmation, refused for internal and backup disks and never reachable by
-   agents, the CLI or workflows ([Disks](disks.md)).
+   nothing. Then, if it adds enough to Finder's own **Erase Disk…**, **Erase…** for an external disk
+   in **Volumes…**, chosen by what the disk is for, with a typed-name confirmation, refused for
+   internal and backup disks and never reachable by agents, the CLI or workflows
+   ([Disks](disks.md)).
 6. **Smaller deferred items.** Rotate an image file in place with Undo
    ([Media reference](../reference/media.md)), rotate PDF pages ([PDF tools](../reference/pdf.md))
    and add [review-sheet scenes](../development/review.md) for the dialogs and commands that still

@@ -9,8 +9,11 @@ Build the disk image first. It deletes nothing, so it needs no new safety rules.
 
 ## Why
 
-- Finder cannot erase a disk or make an image of a folder, so people open Disk Utility. People who
-  come from Windows expect **Format…** on a drive.
+- Finder makes no image of a folder, so people open Disk Utility or a separate app for it.
+- Finder does erase disks: on macOS 15.1 its **Erase Disk…** offers APFS, ExFAT and MS-DOS (FAT),
+  with encryption. Viewer's version would add choosing by purpose, the list of what will be lost and
+  a copy first. Without those it repeats Finder, so check that they are worth the risk before
+  building it.
 - The everyday jobs are few: a stick for a Windows PC or a TV, a card for a camera, a car stereo or
   a 3D printer, a drive for Macs only, a folder sent as a `.dmg`.
 - Disk Utility is a front end to `diskutil` and `hdiutil`. In macOS 27.2 its **Blank Image** sheet
@@ -34,8 +37,9 @@ Partitions, RAID, APFS volume management, First Aid and snapshots stay with Disk
 
 Questions to settle:
 
-- `hdiutil create -srcfolder` is on every supported macOS. macOS 26 added the ASIF sparse format and
-  image commands to `diskutil`; check which tool to call on macOS 26 and 27.
+- `hdiutil create -srcfolder` is on every supported macOS. macOS 26 is reported to add the ASIF
+  sparse format and image commands to `diskutil`, not yet checked; decide which tool to call on
+  macOS 26 and 27.
 - Whether the Mac App Store sandbox lets `hdiutil` create an image. If it does not, the feature is
   in the direct build only.
 - An encrypted image can follow: the password goes to `hdiutil` on standard input and is never
@@ -44,8 +48,10 @@ Questions to settle:
 
 ## Erase an external disk
 
-Erasing is the one action in Viewer that cannot go through the Trash and cannot be undone. It gets
-its own limits.
+Erasing cannot go through the Trash and cannot be undone. Viewer has one such action today, **Empty
+Trash…**, which only a person can choose behind a native confirmation
+([ADR 0024](../adr/0024-empty-trash-is-person-only.md)). Erasing follows that rule and adds its own
+limits.
 
 ### What a person sees
 
@@ -74,8 +80,9 @@ its own limits.
   stop indexing it. When a volume will not unmount, name the app that holds it open instead of a
   general failure.
 - Erase with `diskutil eraseDisk`, then refresh the volume list and the index.
-- The device facts (model, internal or external, whole disk, all its volumes) come from Disk
-  Arbitration in the native files helper that lists and ejects volumes today.
+- The device facts (model, internal or external, whole disk, all its volumes) are not known today:
+  the native files helper reads each volume's name, sizes and removable, ejectable and read-only
+  flags, and ejects through `NSWorkspace`. Disk Arbitration would be added to it.
 
 ### What it refuses
 
