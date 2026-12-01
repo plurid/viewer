@@ -1,0 +1,284 @@
+# Audio and video inputs: capture, device control and live pipes
+
+Proposals for opening live audio and video inputs as controllable planes in Viewer and piping them
+into live transcription, translation, code scanning, visual OCR or file recording. None of these
+features is built yet. Current behavior is in the [speech reference](../reference/speech.md),
+[media reference](../reference/media.md) and [models and agents](../reference/agents.md).
+
+## Why
+
+- Viewer already keeps folders, documents, notes, browsers and terminals side by side, and already
+  bundles local speech recognition (`whisper.cpp`) and model providers. Yet live input stops at a
+  60-second microphone clip for dictation, and cameras and system audio cannot be opened at all.
+- Everyday tasks cross that gap constantly: following a lecture, call or video in another language
+  with live translated text beside your notes; speaking across two languages with a rolling
+  transcript; recording a quick voice memo or bench-camera clip straight into the open project
+  folder; or pointing a webcam or iPhone camera at a part label, slide or QR code.
+- Today people stitch those flows together across three or four separate apps, virtual audio kernel
+  drivers and cloud tabs. Viewer can treat a live input as an explicit, permissioned plane whose
+  stream feeds a clear chain of local or approved model stages and saves ordinary files in the
+  folder when you want to keep them.
+
+## Where Viewer stands
+
+Existing owners establish strong boundaries to extend without creating parallel permission systems:
+
+- [renderer/speech/capture.ts](../../packages/viewer-electron/app/src/renderer/speech/capture.ts)
+  captures 0.1 to 60 seconds of 16 kHz mono PCM through an `AudioWorklet`, stops the microphone
+  before inference begins, and refuses to switch silently when a chosen microphone is missing.
+- [tools/speech-recognizer.cpp](../../packages/viewer-electron/app/tools/speech-recognizer.cpp)
+  loads a verified GGML Whisper model (`whisper.cpp` 1.9.5, bundled in both direct and Store macOS
+  builds), reads one utterance from standard input with `params.translate = false`, prints JSON and
+  exits.
+- [desktop/speech/media-policy.ts](../../packages/viewer-electron/app/src/desktop/speech/media-policy.ts)
+  and `src/main.ts` grant Electron's `media` permission only for `audio` in the trusted top-level
+  frame during an active person-started session. Browser planes, canvases, document frames and
+  camera requests are unconditionally denied.
+- [tools/bundle-trim.ts](../../packages/viewer-electron/app/tools/bundle-trim.ts) strips
+  `NSCameraUsageDescription` and `NSAudioCaptureUsageDescription` from Electron's template
+  `Info.plist`, and
+  [tools/mas-configuration.ts](../../packages/viewer-electron/app/tools/mas-configuration.ts) plus
+  `assets/entitlements.mac.plist` include `com.apple.security.device.audio-input` without camera
+  entitlements, because Viewer makes no camera or system-audio requests today.
+- `desktop/models/providers.ts` owns local loopback and hosted reasoning/vision requests under
+  provider-bound keys and data-level consent (`names`, `excerpts`, `full-text`, `images`).
+
+Keep three lifetimes separate: **dictation** remains the lightweight push-to-talk draft tool
+([window-owned speech](../adr/0009-window-owned-speech.md)), **file transcription**
+([format roadmap](formats.md#videoaudio-to-text)) processes existing media files as resumable jobs,
+and a **live input session** owns an active device stream, its visible controls and its downstream
+pipe while open.
+
+## Control audio and video inputs
+
+A **Live Input** plane (opened from **⌘K**, **File → New Live Input…** or a task preset such as
+**Translate Live Audio…** or **Open Camera…**) makes the source, its level or frame and its active
+destinations unmistakable at a glance.
+
+### Input sources
+
+| Source                      | What it captures                                                                         | macOS mechanism and boundary                                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Microphone**              | Built-in mic, headset, USB interface or Continuity Microphone                            | `getUserMedia` (`audioinput`) in the owning top-level frame, or native `AVAudioEngine` when paired with a local helper; never switches silently if the chosen device disconnects      |
+| **App or system audio**     | One chosen app (such as a browser call or player), a browser plane or system output      | Native Swift helper using CoreAudio process taps (`CATapDescription`, macOS 14.2+ behind `#available`, needing `NSAudioCaptureUsageDescription`) or `ScreenCaptureKit` audio on 14.0+ |
+| **Microphone + app audio**  | Two separate channels: **You** (mic) and **Other side** (chosen app or system output)    | Keeps channels separate into transcription so two-way calls and interviews label speakers cleanly without guessing diarization                                                        |
+| **Camera or video capture** | Built-in camera, USB webcam, document camera, HDMI UVC capture card or Continuity Camera | `getUserMedia` (`videoinput`) or `AVCaptureSession`, gated by a new active-camera policy, `NSCameraUsageDescription` and `com.apple.security.device.camera`                           |
+
+Excluding Viewer's own process audio (`excludesCurrentProcessAudio` in `ScreenCaptureKit` or tap
+exclusion in CoreAudio) is mandatory whenever app or system audio is captured, so spoken
+translations or previews inside Viewer never feed back into the recognizer.
+
+### Device controls in the plane
+
+Every live input plane exposes direct transport and hardware controls without hiding them in global
+settings:
+
+- **Device picker** with live connection state; unplugging a chosen mic or camera pauses the session
+  and asks instead of switching to a laptop mic or room camera unannounced.
+- **Level meter, peak warning and input gain trim** (`-12 dB` to `+12 dB`) for audio, plus **Mute**
+  (**M**) and **Push-to-talk** vs **Continuous** listening modes.
+- **Pause** (freezes the stream and stops sending chunks downstream) and **Stop** (closes the device
+  handle and ends helper processes at once).
+- **Camera framing controls:** resolution and frame-rate cap matched to the job (`1080p30` for clip
+  recording, `2 to 5 fps` or manual trigger for QR/OCR scanning to save power), mirror toggle,
+  freeze frame and a **Region of interest** rectangle (for example, cropping an HDMI capture feed to
+  its slide or subtitle strip).
+- **Audio output device** (`setSinkId` / CoreAudio output selection) when monitoring or spoken
+  translation is turned on, so translated speech plays in headphones while an open microphone
+  listens in the room.
+
+**What stays out of Viewer:** installing a system-wide virtual microphone (`AudioServerPlugIn` in
+`/Library/Audio/Plug-Ins/HAL`) or virtual camera (`CMIOExtension`). Both require system-level
+installation outside a normal app bundle and conflict with the Mac App Store sandbox. If a person
+already has a loopback audio device installed (such as BlackHole) and wants to feed Viewer's spoken
+translation into another app, choosing that device in Viewer's **Audio output** picker covers the
+need without shipping a driver.
+
+## Pipe inputs into translators and tools
+
+### One clear bar, typed stages underneath
+
+People should not have to wire a node graph to translate a stream or scan a label. A live input
+plane starts with a plain header bar:
+
+`Source` (for example, **App Audio · Safari**) → `Pipe to` (**Translate to Romanian**, **Live
+Captions**, **Record to Folder** or **Scan Codes**) → `Output` (**Linked Plane**, **Note**,
+**Headphones**, **Save `.srt` / `.m4a`**).
+
+Underneath, the desktop coordinates a short pipeline of **typed stream stages**, matching the
+typed-connection model in [file workflows](actions.md#typed-results-and-connections) instead of
+piping untrusted raw text through a shell:
+
+| Stage kind          | Consumes            | Emits                      | Local option                                                         | Hosted option                                                      |
+| ------------------- | ------------------- | -------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `audio-capture`     | Device or app tap   | `PCMChunk` (16 kHz / 48 k) | WebAudio worklet or native `viewer-av-capture`                       | None (capture is always local)                                     |
+| `vad-segmenter`     | `PCMChunk`          | `SpeechUtterance` + bounds | Local energy/Silero VAD with 350 ms lookback and max-chunk split     | Provider server-side VAD when streaming                            |
+| `speech-to-text`    | `SpeechUtterance`   | `TimedSegment` (source)    | Session-lived `viewer-speech-recognizer` (`whisper.cpp` warm)        | Streaming Deepgram, OpenAI, Meta or loopback speech endpoint       |
+| `speech-to-english` | `SpeechUtterance`   | `TimedSegment` (English)   | Whisper single-pass translation (`params.translate = true`)          | Provider speech-translation route where supported                  |
+| `text-translate`    | `TimedSegment`      | `TranslatedSegment`        | Local loopback model in **Settings → Models** (Ollama, MLX, llama)   | Permitted model in **Settings → Models** with rolling context      |
+| `speech-synthesis`  | `TranslatedSegment` | `AudioOutput`              | macOS `AVSpeechSynthesizer` voices on a chosen output device         | Optional speech synthesis endpoint (separate voice consent)        |
+| `video-sampler`     | `VideoFrame`        | Sampled `Frame` / crop     | Triggered on press, timer or local pixel-change threshold            | None                                                               |
+| `frame-vision`      | Sampled `Frame`     | `DetectedCode` / `OCRText` | macOS `Vision` (`VNDetectBarcodesRequest`, `VNRecognizeTextRequest`) | Vision-capable model at the `images` consent level, on demand only |
+
+### Pipe 1: Live speech translator and two-way interpreter
+
+The flagship pipe turns live speech from a microphone, a playing video or an app call into readable
+(and optionally spoken) translations in a linked plane:
+
+1. Choose **Translate Live Audio…** (`translate-live-audio`) in **⌘K**.
+2. Pick **Listen to** (**Microphone**, **App / System Audio** or **Both · Conversation**), **Spoken
+   language** (specific language or **Detect**), **Translate into** (any target language) and
+   **Engine**:
+   - **Fully local:** warm `whisper.cpp` worker + either Whisper's built-in English translation
+     (`params.translate = true`, zero extra model when the target is English) or a local loopback
+     model in **Settings → Models** for any other target language. Nothing leaves the Mac.
+   - **Hosted speech / model:** explicit per-provider badges showing where audio goes (**Settings →
+     Speech**) and where recognized text goes (**Settings → Models**).
+3. Press **Start**. Viewer opens a linked **Live Translation** plane beside your active folder,
+   video, browser or note:
+   - Each utterance appears first as a muted provisional line, then locks in as a confirmed pair:
+     timestamp, speaker/channel badge (**Mic** vs **App**), original text and translated text.
+   - A rolling context window of the last 6 to 10 confirmed segments (and an optional short
+     **Glossary** field for names and technical terms) travels with each translation request so
+     pronouns and domain terms stay consistent across sentences.
+   - Selecting any passage copies it, inserts it into an open **Note**, or opens a timestamped quote
+     chat.
+4. Optional **Speak translations** reads confirmed target segments aloud through
+   `AVSpeechSynthesizer` to a selected headphone output, ducking or queuing cleanly when sentences
+   overlap.
+5. When you press **Stop** (or during the session via **Save Transcript…**), save any combination of
+   bilingual Markdown (`.md`), timed original and translated subtitles (`.srt` or `.vtt`) and the
+   recorded `.m4a` or `.wav` audio into the folder through **File Operations** with Undo.
+
+### Pipe 2: Live captions and lecture notes
+
+Running the same chain without `text-translate` gives **Transcribe Live Audio…**: a rolling timed
+transcript plane beside a browser plane, terminal or meeting app. Unlike one-shot 60-second
+dictation, `viewer-speech-recognizer` stays warm for the duration of that one live session, reading
+framed utterances over standard input so a 50-minute lecture never reloads 488 MB of Whisper Small
+weights on every sentence, and exits immediately when the session stops.
+
+### Pipe 3: Camera capture to folder and live QR scanner
+
+- **Open Camera…** (`open-camera`) opens a camera plane linked to the active folder. **Take Photo**
+  (**Space**) and **Record Clip** (**R**) write `Photo 001.jpg` (or `.png`) and `Clip 001.mp4`
+  straight into that folder via **File Operations**, ready to inspect, lay out or attach to a
+  fabrication or workshop note.
+- **Scan Code from Camera…** pipes low-rate camera frames (`5 fps`) into the
+  [barcode extractor](qr-codes.md#extract-codes-from-files-and-previews), highlights the detected
+  quad live, freezes on the first valid read and stops the camera.
+
+### Pipe 4: Camera and screen-region text translator (OCR first)
+
+Pointing a camera or HDMI capture feed at printed manuals, labels or presentation slides should not
+stream 30 fps video to a vision LLM:
+
+1. Sample frames only on **Capture & Translate** press, or at `1 to 2 fps` when pixel changes
+   settle.
+2. Run local `Vision` OCR (`VNRecognizeTextRequest`) on the cropped region first.
+3. Diff the recognized lines locally against the previous frame. When the text has not changed, make
+   **zero** translation calls.
+4. Pipe only new or changed text blocks into `text-translate` and overlay or list the translated
+   text beside the frozen/live frame. Reserve full `images`-level multimodal model calls for an
+   explicit **Ask Model About Frame** button.
+
+### Optional local command stage (direct build, later)
+
+Power users may want to pipe live `TimedSegment` JSON lines or 16 kHz PCM into their own local
+script or binary (for example, `argos-translate` or a custom logger). If added after the built-in
+pipes qualify, keep it in the direct build only, bind it to the exact first-run native fingerprint
+approval in `desktop/actions/execution-confirmations.ts`, pass structured lines on standard input
+with bounded output, and keep it unreachable by agents so Trash-only file safety cannot be bypassed.
+
+## Backpressure, recovery and resource budgets
+
+Live streams fail badly when a slow model queues minutes of stale work in memory. Enforce explicit
+budgets in the desktop session owner:
+
+- **Bounded audio ring buffer:** hold at most 90 seconds of unconfirmed PCM in memory. If local
+  recognition falls behind real time (for example, Whisper Small on an older Intel Mac), coalesce
+  queued chunks up to 25 seconds, show a plain **Recognition is behind live audio** indicator and
+  suggest switching to Whisper Base/Tiny or pausing, never growing memory without bound.
+- **Coalesced translation queue:** if `text-translate` is slower than speech segmentation, batch
+  adjacent confirmed segments into one translation turn and drop superseded provisional previews.
+- **Private crash-safe text checkpoints, never silent audio retention:** unless the person ticked
+  **Record audio to folder**, raw PCM chunks are freed as soon as their segment finishes
+  recognition. Confirmed transcript text can checkpoint privately like a Scratch buffer so an app
+  reload does not lose an hour of notes.
+- **Immediate teardown:** closing the live input plane asks whether to stop an active recording or
+  keep a compact status pill in that window's title bar; closing the owning window, revoking
+  permission or quitting Viewer stops every capture track, tap and helper process at once.
+
+## Permissions, editions and agent boundaries
+
+- **Visible live indicator:** any active microphone, app-audio or camera session shows a persistent
+  source badge in the plane header and window title bar alongside macOS's own menu-bar indicator,
+  with one-click **Stop**.
+- **Never auto-start:** restoring a session, opening a `.viewer` workspace definition, running a
+  watch rule or connecting an agent **never** opens a microphone, system-audio tap or camera. A
+  saved live-input plane restores to its stopped **Start** state, matching command and server planes
+  (`PRODUCT.md`).
+- **Separate consents:**
+  - macOS **Microphone** (`NSMicrophoneUsageDescription`), **System Audio**
+    (`NSAudioCaptureUsageDescription`) and **Camera** (`NSCameraUsageDescription` +
+    `com.apple.security.device.camera`) stay independent. Do not re-add `NSCameraUsageDescription`
+    or `NSAudioCaptureUsageDescription` in `tools/bundle-trim.ts` and `forge.config.ts` until the
+    corresponding feature ships in that build, so App Review never sees an unused privacy prompt.
+  - Sending audio to a speech provider uses **Settings → Speech** endpoint-bound audio consent.
+  - Sending recognized text (or an explicit frame snapshot) to a translation/vision model uses
+    **Settings → Models** provider-bound data consent, disclosed together in the **Start** summary
+    before the first byte leaves the Mac.
+- **Agents and CLI:** neither connected agents nor `viewer` CLI commands can start, unmute, switch
+  or read a live audio/video capture stream. Agents may only read saved transcript or media files in
+  folders the person has granted.
+
+## Questions to settle
+
+- **Mac App Store sandbox and app/system audio:** check in a signed `mas-dev` build whether
+  `CATapDescription` (macOS 14.2+) and `ScreenCaptureKit` audio work under the App Sandbox without
+  an entitlement Apple restricts. Microphone and camera (`com.apple.security.device.camera`) are
+  standard Store entitlements; if system-audio taps are refused in Store review, keep **App / System
+  Audio** in the direct build and offer **Microphone** and **Camera** in both editions.
+- **Streaming protocol coverage:** Deepgram and OpenAI offer low-latency WebSocket streaming, while
+  Meta and generic OpenAI-compatible endpoints use chunked HTTP uploads. Start with VAD-segmented
+  utterances (1.5 to 8 seconds) over the existing bounded HTTP adapters and warm local `whisper.cpp`
+  worker, which works uniformly across every provider, then add WebSocket partials where qualified.
+- **Whisper GPU / Metal option for live sessions:** one-shot dictation uses CPU/Accelerate in
+  `speech-recognizer.cpp` to avoid per-utterance shader startup. In a long-lived live session, check
+  measured latency, memory and battery draw of CPU/Accelerate vs Metal on Apple Silicon and Intel
+  Macs before enabling GPU acceleration.
+
+## Qualification cases
+
+- **Local live translation (zero network):** microphone speech in Spanish, French and Romanian into
+  English (`whisper.cpp` `translate = true`), and English speech into Romanian through a local
+  loopback model, verifying zero outbound sockets, bounded memory over 30 minutes and immediate
+  process exit on **Stop**.
+- **App-audio translation without feedback:** a foreign-language video playing in a Viewer browser
+  plane with **Speak translations** routed to headphones, verifying that Viewer's spoken output is
+  excluded from the audio tap.
+- **Device loss and overload:** unplugging a USB microphone and a USB webcam mid-session (must pause
+  and warn without switching devices), throttling a mock translation endpoint (must coalesce
+  segments without dropping confirmed source text or growing RAM), and closing the window
+  mid-utterance.
+- **Camera flows:** capturing photos and an MP4 clip into a folder with Undo, scanning a QR code
+  from paper and stopping the camera on lock, and translating changing slide text via local Vision
+  OCR diffing.
+
+## Order and size
+
+1. **Session-lived local Whisper + VAD live captions and microphone speech translator:** four to
+   five days (extends `viewer-speech-recognizer` with a framed stdin loop and `translate` flag, adds
+   the **Live Translation** plane and `Settings → Models` text-translation pipe; needs no new macOS
+   privacy prompt beyond existing Microphone).
+2. **App and system audio tap (`viewer-av-capture`):** three to four days (adds translating videos,
+   lectures and calls playing on the Mac; re-enables `NSAudioCaptureUsageDescription` once wired).
+3. **Camera input plane, folder photo/clip capture, live QR scan and OCR slide translator:** four to
+   five days (updates `media-policy.ts`, `bundle-trim.ts`, `forge.config.ts` and Store entitlements
+   for `com.apple.security.device.camera`).
+4. **Two-channel conversation mode and optional `AVSpeechSynthesizer` headphone output:** two to
+   three days.
+
+**Related:** [Product priorities](roadmap.md) · [Further speech controls](speech.md) ·
+[QR codes and barcodes](qr-codes.md) · [Format coverage](formats.md#videoaudio-to-text) ·
+[File workflows](actions.md) · [Speech reference](../reference/speech.md)

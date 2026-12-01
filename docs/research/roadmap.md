@@ -88,7 +88,16 @@ Planned features and deferred improvements not yet started:
    in **Volumes…**, chosen by what the disk is for, with a typed-name confirmation, refused for
    internal and backup disks and never reachable by agents, the CLI or workflows
    ([Disks](disks.md)).
-6. **Smaller deferred items.** Rotate an image file in place with Undo
+6. **QR codes and barcodes.** Extract and outline QR and 1D/2D barcodes in images, PDFs and video
+   frames through macOS `Vision`, parse links, Wi-Fi cards, vCards, events, payment slips and masked
+   OTP secrets without network fetches, and generate round-trip-verified SVG, PDF and PNG codes
+   individually or from CSV tables into **Lay Out…** ([QR codes and barcodes](qr-codes.md)).
+7. **Live audio and video inputs and translation pipes.** Open microphones, app or system audio and
+   cameras as controllable planes with explicit session indicators, never auto-started on restore,
+   and pipe them through local `whisper.cpp` or permitted providers into live translation, rolling
+   captions, folder recordings, camera QR scanning and OCR-first slide translation
+   ([Audio and video inputs](media-inputs.md)).
+8. **Smaller deferred items.** Rotate an image file in place with Undo
    ([Media reference](../reference/media.md)), rotate PDF pages ([PDF tools](../reference/pdf.md))
    and add [review-sheet scenes](../development/review.md) for the dialogs and commands that still
    lack one.
@@ -108,10 +117,10 @@ creative tools. Future planning must start from that
 
 Complete the common file-processing tasks: direct video-to-audio extraction, broader audio exports,
 long-file transcription, reviewed subtitles, optional speaker labeling, consistent image conversion,
-searchable-document export and broader archives. Existing Office-to-PDF, media editing, PDF tools
-and optimization are foundations to deepen, not features to rebuild from zero.
-[File-manager gaps](file-manager-gaps.md) lists the smaller features people expect from any file
-manager.
+offline [QR and barcode reading and generation](qr-codes.md), searchable-document export and broader
+archives. Existing Office-to-PDF, media editing, PDF tools and optimization are foundations to
+deepen, not features to rebuild from zero. [File-manager gaps](file-manager-gaps.md) lists the
+smaller features people expect from any file manager.
 
 Improve search discovery, large-folder handling, metadata and preview fidelity alongside those
 tasks. Treat fonts/layout, codecs, animated/multipage images and domain-specific data loss as
@@ -151,10 +160,12 @@ support. Report qualified operating systems and professional disciplines separat
 ## Connect work through space
 
 Connect sources, selected regions, transformations, editable results and verification in space.
-Examples include a recording beside its timed transcript, a drawing beside a measured CAD part, and
-a dataset beside an interactive figure. Preserve exact source selections and reviewed edits when
-creating quote chats or refreshing derived work. Keep ordinary focused use available.
-[Spatial development](spatial-development.md) describes where extra space can improve comprehension.
+Examples include a recording beside its timed transcript, a
+[live audio or camera input](media-inputs.md) piped into a bilingual translation plane, a drawing
+beside a measured CAD part, and a dataset beside an interactive figure. Preserve exact source
+selections and reviewed edits when creating quote chats or refreshing derived work. Keep ordinary
+focused use available. [Spatial development](spatial-development.md) describes where extra space can
+improve comprehension.
 
 ## Share a useful result
 

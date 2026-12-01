@@ -8,6 +8,8 @@ instructions or a list of shipped features. Current behavior is in the [guides](
 - [The paid build: trial, license key and what stays out](paid-build.md)
 - [Desktop quality and durable workspaces](desktop-quality.md)
 - [Speech input and local or hosted model setup](speech.md)
+- [Audio and video inputs: capture, device control and live pipes](media-inputs.md)
+- [QR codes and barcodes: extract, parse and generate](qr-codes.md)
 - [File services and format coverage: previews, conversions, optimization, transcripts and scan-to-CAD](formats.md)
 - [Spatial development and review](spatial-development.md)
 - [File workflows: interfaces, batch work, delivery profiles and reusable tools](actions.md)

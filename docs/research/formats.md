@@ -228,8 +228,9 @@ language while keeping fixed, validated processor arguments underneath.
 ### Video/audio-to-text
 
 Add a durable **Transcribe…** operation for selected media files. Reuse the existing speech model
-and provider owners, but create a file-job contract separate from microphone capture. Increasing the
-microphone limit is not a long-form transcription implementation.
+and provider owners, but create a file-job contract separate from microphone capture and from
+[live audio/video input and translation pipes](media-inputs.md). Increasing the microphone limit is
+not a long-form transcription implementation.
 
 The proposed flow is:
 
@@ -410,7 +411,9 @@ proposed order, not dates or an assurance that every variant is feasible.
 
 OCR reading and searching do not imply an exported searchable PDF. Likewise, rendering Office to an
 internal PDF and the existing **Save PDF Copy** are implemented, while editing or round-tripping all
-Office semantics is not. Keep these boundaries visible in the capability catalog.
+Office semantics is not. Extracting, parsing and generating QR codes and 1D/2D barcodes across
+images, PDFs and tables is specified separately in [QR codes and barcodes](qr-codes.md). Keep these
+boundaries visible in the capability catalog.
 
 ## Engineering, construction and manufacturing
 

@@ -35,7 +35,9 @@ or provider transmission. Verified existing weights should be reused.
 
 Offer live partial transcripts, vocabulary hints for permitted filenames, punctuation controls and
 explicit translation. Keep partials out of execution and persistence until reviewed. A filename
-misrecognition should be distinguishable from a command-planning mistake.
+misrecognition should be distinguishable from a command-planning mistake. Continuous microphone,
+app-audio and camera sessions piped into a rolling translation or caption plane belong to
+[audio and video inputs](media-inputs.md), separate from short push-to-talk dictation.
 
 Capture the workspace, folder and selection for contextual requests. If a target changes, resolve
 that change before execution. Follow-ups such as “only last month” should refer to the identified

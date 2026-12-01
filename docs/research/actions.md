@@ -159,7 +159,10 @@ cannot be independently verified should say so without claiming a successful sem
 ## Typed results and connections
 
 Extend the existing workflow engine with typed results and explicit selectors. Do not interpret
-stdout, a filename convention or model prose as an authorized instruction stream.
+stdout, a filename convention or model prose as an authorized instruction stream. Live microphone,
+app-audio and camera streams piped into transcription, translation or code scanning follow the same
+typed-stage boundary under their own active-session owner; see
+[audio and video inputs](media-inputs.md) and [QR codes and barcodes](qr-codes.md).
 
 Proposed result types include:
 
