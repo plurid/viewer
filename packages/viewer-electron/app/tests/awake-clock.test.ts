@@ -40,5 +40,7 @@ describe('release qualification awake time', () => {
         Math.abs(after.wallMs - before.wallMs - (after.awakeMs - before.awakeMs)),
       ).toBeLessThan(1000);
     },
+    // two readings, each allowed the helper's own limit
+    40_000,
   );
 });

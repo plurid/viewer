@@ -16,6 +16,7 @@ export function nativeAwakeReading(): Reading {
   // Current libuv uses mach_continuous_time, which includes system sleep.
   // mach_absolute_time stops during sleep. The system SDK declares its timebase.
   // This helper belongs to the test runner and never accesses the candidate's data.
+  // A loaded Mac can take seconds to start python3, so the limit only stops one that hangs.
   const awakeMs = Number(
     execFileSync(
       '/usr/bin/python3',
@@ -32,7 +33,7 @@ if lib.mach_timebase_info(ctypes.byref(info)) != 0 or not info.denom:
 print(lib.mach_absolute_time() * info.numer / info.denom / 1000000)
 `,
       ],
-      { encoding: 'utf8', timeout: 5000, maxBuffer: 4096, stdio: ['ignore', 'pipe', 'pipe'] },
+      { encoding: 'utf8', timeout: 15000, maxBuffer: 4096, stdio: ['ignore', 'pipe', 'pipe'] },
     ).trim(),
   );
   if (!Number.isFinite(awakeMs) || awakeMs < 0) throw new Error('Invalid macOS awake clock.');
