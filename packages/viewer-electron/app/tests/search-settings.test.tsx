@@ -26,12 +26,22 @@ const searchEditor = (settings: ReturnType<typeof defaultSettings>): SettingsEdi
   save: vi.fn(),
 });
 
-it('names the size labels as a count and a size on this Mac, and nothing before it is measured', () => {
-  expect(indexSizeLabel({ roots: [], count: 3054800, running: false, bytes: 5_273_210_880 })).toBe(
-    '3,054,800 files · 5.3 GB on this Mac',
-  );
+const root = (path: string) => ({ path, status: 'ready' as const, count: 1, errors: 0 });
+
+it('states the index size as a sentence, with the count only for several locations', () => {
+  expect(
+    indexSizeLabel({ roots: [root('/a')], count: 3054800, running: false, bytes: 5_273_210_880 }),
+  ).toBe('The index takes 5.3 GB on this Mac.');
+  expect(
+    indexSizeLabel({
+      roots: [root('/a'), root('/b')],
+      count: 3054800,
+      running: false,
+      bytes: 5_273_210_880,
+    }),
+  ).toBe('The index holds 3,054,800 files and takes 5.3 GB on this Mac.');
   expect(indexSizeLabel({ roots: [], count: 1, running: true, bytes: 4096 })).toBe(
-    '1 file · 4.1 KB on this Mac',
+    'The index takes 4.1 KB on this Mac.',
   );
   expect(indexSizeLabel({ roots: [], count: 0, running: false })).toBeUndefined();
 });
@@ -44,7 +54,7 @@ it('shows the index size, and how to make a large index smaller', async () => {
     settings.search.exclusions = exclusions;
     Object.assign(window, {
       viewer: {
-        indexStatus: async () => ({ roots: [], count: 1200, running: false, bytes }),
+        indexStatus: async () => ({ roots: [root(home)], count: 1200, running: false, bytes }),
         onEvent: () => () => {},
       },
     });
@@ -54,15 +64,15 @@ it('shows the index size, and how to make a large index smaller', async () => {
       </PathHome.Provider>,
     );
     await act(async () => {});
-    return screen.queryByText(/ files · .* on this Mac/)?.textContent;
+    return screen.queryByText(/^The index takes /)?.textContent;
   };
   const common = defaultSettings(home).search.exclusions;
-  expect(await show(48_000_000, common)).toBe('1,200 files · 48 MB on this Mac');
+  expect(await show(48_000_000, common)).toBe('The index takes 48 MB on this Mac.');
   expect(await show(5_273_210_880, ['node_modules'])).toBe(
-    '1,200 files · 5.3 GB on this Mac. Add Common Exclusions, below, to make it smaller.',
+    'The index takes 5.3 GB on this Mac. Add Common Exclusions, below, to make it smaller.',
   );
   expect(await show(5_273_210_880, common)).toBe(
-    '1,200 files · 5.3 GB on this Mac. Exclude folders you never search to make it smaller.',
+    'The index takes 5.3 GB on this Mac. Exclude folders you never search to make it smaller.',
   );
   expect(await show(undefined, common)).toBeUndefined();
 });

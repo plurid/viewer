@@ -16,10 +16,14 @@ import { statusLabel } from '../status-labels';
 /** From this size on, the index is worth making smaller: Settings says how. */
 const largeIndexBytes = 1_000_000_000;
 
-/** What the index holds and takes on this Mac, such as "3,054,800 files · 5.3 GB on this Mac". */
+/** What the index takes on this Mac, as a sentence. The count of files is said only for several
+ * locations: one location shows its own count just above. */
 export function indexSizeLabel(index: IndexStatus): string | undefined {
   if (index.bytes === undefined) return undefined;
-  return `${plural(index.count, 'file')} · ${formatBytes(index.bytes)} on this Mac`;
+  const size = formatBytes(index.bytes);
+  return index.roots.length > 1
+    ? `The index holds ${plural(index.count, 'file')} and takes ${size} on this Mac.`
+    : `The index takes ${size} on this Mac.`;
 }
 
 /** Search scope, traversal exclusions and permission to index document contents. */
@@ -98,8 +102,8 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
           {indexSizeLabel(index)}
           {(index.bytes ?? 0) >= largeIndexBytes &&
             (hasCommonExclusions
-              ? '. Exclude folders you never search to make it smaller.'
-              : '. Add Common Exclusions, below, to make it smaller.')}
+              ? ' Exclude folders you never search to make it smaller.'
+              : ' Add Common Exclusions, below, to make it smaller.')}
         </p>
       )}
       <div className="settings-actions">

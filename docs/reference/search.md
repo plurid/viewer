@@ -147,12 +147,12 @@ The index stores each file's name, path, extension, kind, size and modification 
 Indexing never runs OCR and never sends data to a model. Offline drives keep their last results.
 Removing a location removes its rows and its **Contents** grant. Turning **Contents** off removes
 the stored text for that location, also while indexing is paused. Index size depends on the number
-of files and enabled content locations, with no limit of its own: the page shows the number of files
-and the size on disk under the locations, and from 1 GB it says how to make the index smaller. A
-million files take about 1.7 GB. Each file has one metadata record. File names and enabled text have
-a trigram index for substring matching. Each text-indexed file keeps up to 150,000 characters of
-searchable text and up to 150,000 characters of source passages with their locations. Rebuilding
-rereads the files and returns unused database pages to disk.
+of files and enabled content locations, with no limit of its own: the page states the index's size
+on disk under the locations, and from 1 GB it says how to make the index smaller. A million files
+take about 1.7 GB. Each file has one metadata record. File names and enabled text have a trigram
+index for substring matching. Each text-indexed file keeps up to 150,000 characters of searchable
+text and up to 150,000 characters of source passages with their locations. Rebuilding rereads the
+files and returns unused database pages to disk.
 
 ### Excluded names and paths
 
