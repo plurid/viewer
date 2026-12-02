@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   keptLanguage,
   nodePtyFileUsed,
+  outsideViteOutput,
   trimElectronTemplate,
   withoutPlistStrings,
 } from '../tools/bundle-trim';
@@ -44,6 +45,23 @@ describe('the packaged bundle', () => {
       'binding.gyp',
     ])
       expect(used(file)).toBe(true);
+  });
+
+  it("packs Vite's output and nothing beside it, such as a test report", async () => {
+    for (const file of ['', '/.vite', '/.vite/build/main.js', '/.vite/renderer/main_window/a.js'])
+      expect(outsideViteOutput(file)).toBe(false);
+    for (const file of [
+      '/.vitest',
+      '/.vitest/json/output.json',
+      '/.vite-cache/deps.json',
+      '/src/main.ts',
+      '/tests/bundle-trim.test.ts',
+      '/node_modules/tar/package.json',
+      '/out',
+    ])
+      expect(outsideViteOutput(file)).toBe(true);
+    const { default: forge } = await import('../forge.config');
+    expect(forge.packagerConfig?.ignore).toBe(outsideViteOutput);
   });
 
   it('declares English only', () => {

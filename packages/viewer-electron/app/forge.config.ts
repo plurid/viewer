@@ -21,7 +21,12 @@ import { speechRuntimeName } from './src/desktop/speech/runtime-manifest';
 import { applicationCopyright } from './src/desktop/release';
 import { macOSMinimum } from './tools/native-build/macos-target';
 import { directBuildNumber } from './tools/build-number';
-import { nodePtyFileUsed, patchedNodePtySource, trimElectronTemplate } from './tools/bundle-trim';
+import {
+  nodePtyFileUsed,
+  outsideViteOutput,
+  patchedNodePtySource,
+  trimElectronTemplate,
+} from './tools/bundle-trim';
 import {
   assertMacPackagingArch,
   assertMakeOutputAvailable,
@@ -60,6 +65,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     appVersion: inputs ? storeVersion(version) : version,
     asar: { unpack: '**/{node-pty,@napi-rs}/**' },
+    ignore: outsideViteOutput,
     // Packager writes appVersion into the copied manifest before this hook and signs after ASAR.
     beforeAsar: inputs ? [({ buildPath }) => restoreAlphaVersion(buildPath, version)] : [],
     extraResource: [

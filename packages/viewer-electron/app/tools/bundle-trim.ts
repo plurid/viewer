@@ -9,6 +9,13 @@ import path from 'node:path';
 export const keptLanguage = (name: string) =>
   /^en(?:_GB)?(?:_(?:FEMININE|MASCULINE|NEUTER))?\.lproj$/.test(name);
 
+/** Whether the packager leaves `file` out of the app: everything in the app folder except Vite's
+ * output. `file` is a path inside that folder and starts with "/"; the empty path is the folder
+ * itself. Electron Forge's Vite plugin keeps every path that starts with "/.vite", which also packs
+ * a neighbour such as ".vitest", so Viewer names the one folder exactly. */
+export const outsideViteOutput = (file: string): boolean =>
+  file !== '' && file !== '/.vite' && !file.startsWith('/.vite/');
+
 /** Electron's generic purpose strings for what Viewer never asks for. Every session refuses
  * camera and screen-audio capture (main.ts, browser planes, the Office renderer), so macOS never
  * shows them. Bluetooth keeps a Viewer string: a web page can make Chromium start Bluetooth. */

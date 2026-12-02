@@ -5,17 +5,38 @@ overrides:
   'undici@6.29.0': 6.29.1
   'undici@7.30.0': 7.30.1
   'undici@8.11.2': 8.12.2
-# Reviewed 2026-10-31. Both advisories reach Viewer only through build and lint tools
-# (@electron/asar in Electron Forge's packager; ESLint and typescript-eslint), which read this
-# repository's own patterns, never untrusted input; nothing ships in the app. The patched majors
-# cannot be forced: ESLint 10 calls minimatch's makeRe, removed in minimatch 11. Remove these once
-# Electron Forge and ESLint move to minimatch 11 and glob 14.
+# Reviewed 2026-12-02. Every advisory below is in tar 7 and is fixed only in tar 8, which has a new
+# interface. tar reaches Viewer through its own build tools (tools/processors.ts,
+# pdf-processors.ts, libraw.ts, vendor-ssf.ts and native-build/archive.ts) and through node-gyp
+# under Electron Forge's rebuild; nothing ships in the app. The build tools unpack an archive only
+# after it matched a pinned digest, or for Electron's headers the publisher's checksum and an
+# inspection of every entry that admits files and folders only. node-gyp unpacks nothing here: it
+# is given those verified headers (tools/native-build/rebuild.ts), so its own installer never
+# runs. tar 8 cannot be forced: node-gyp 13.1.0, the latest, still depends on tar 7.
+# Remove these once node-gyp moves to tar 8, and move Viewer's build tools with it.
 auditConfig:
   ignoreGhsas:
-    # minimatch < 11.0.1: denial of service through globparts amplification
-    - GHSA-g3hv-75wg-m249
-    # glob 9 to 14.0.1: an aborted walk keeps reading directories
-    - GHSA-3g3m-2fjr-6pw4
+    # tar < 8.0.0: a link in the archive reaches outside the folder it is unpacked into
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-6wwr-g865-f46r
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-3wwj-8j6r-q339
+    # tar < 8.0.0: PAX headers and names are read differently from other tools, so an entry can
+    # be forged or hidden
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-wpwg-r92p-fjjh
+    - GHSA-p96f-8xj2-g85p
+    # tar < 8.0.2: an archive stops the process, or exhausts its memory or processor
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
 allowBuilds:
   electron: true
   esbuild: true
