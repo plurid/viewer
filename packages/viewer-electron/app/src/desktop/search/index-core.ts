@@ -273,6 +273,12 @@ export class FileIndex {
     }
     return { where, params };
   }
+  /** The index file's pages in bytes. Its write-ahead log, 8 MB at most, is left out. */
+  private bytes(): number {
+    const pages = Number(this.db.prepare('PRAGMA page_count').get()?.page_count);
+    const pageSize = Number(this.db.prepare('PRAGMA page_size').get()?.page_size);
+    return pages * pageSize;
+  }
   status(): IndexStatus {
     if (this.scopePending && this.config) {
       const { roots, paused } = this.config;
@@ -285,6 +291,7 @@ export class FileIndex {
         })),
         count: 0,
         running: !paused && roots.length > 0,
+        bytes: this.bytes(),
       };
     }
     const crawling = this.roots.some((root) => root.status === 'indexing');
@@ -317,6 +324,7 @@ export class FileIndex {
       roots: this.roots.map((root) => ({ ...root })),
       count: this.count,
       running: this.roots.some((root) => root.status === 'indexing'),
+      bytes: this.bytes(),
     };
   }
   query(request: IndexedQuery, limitCap = 500, includeEvidence = true): IndexedResult {

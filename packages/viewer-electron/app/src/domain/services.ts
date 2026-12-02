@@ -234,6 +234,8 @@ export interface IndexStatus {
   }[];
   count: number;
   running: boolean;
+  /** The index's size on this Mac in bytes, where the index itself reports its status. */
+  bytes?: number;
 }
 export interface IndexedQuery {
   query: string;

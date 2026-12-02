@@ -4,14 +4,81 @@ import type { InputHTMLAttributes, KeyboardEvent } from 'react';
 /** What a number field passes on: whole numbers, or decimals as typed. */
 export type NumberKind = 'integer' | 'decimal';
 
+/** The mark a number carries before its decimals: a point, or a comma as in "2,5". */
+export type DecimalMark = '.' | ',';
+
+/** A mark that can stand between thousands: a comma, a point, a space of any width or an
+ * apostrophe, as in "1,920", "1.920", "1 920" and "1'920". */
+const groupMark = /[,.\s'’]/;
+const groupMarks = new RegExp(groupMark, 'g');
+/** Whole digits in groups of three with one mark between them all. */
+const groupedDigits = /^[+-]?\d{1,3}([,.\s'’])\d{3}(?:\1\d{3})*$/;
+/** One mark with exactly three digits after it reads both ways: 1920 or 1.92. */
+const thousandsOrDecimals = /^[+-]?[1-9]\d{0,2}[,.]\d{3}$/;
+
+/** The decimal mark of this Mac's region. */
+function regionDecimalMark(): DecimalMark {
+  const mark = new Intl.NumberFormat()
+    .formatToParts(1.5)
+    .find((part) => part.type === 'decimal')?.value;
+  return mark === ',' ? ',' : '.';
+}
+
+/** The mark that starts the decimals of `text`; undefined when every mark in it groups thousands. */
+function decimalMarkOf(
+  text: string,
+  kind: NumberKind,
+  regionDecimal: DecimalMark,
+): DecimalMark | undefined {
+  const lastComma = text.lastIndexOf(',');
+  const lastPoint = text.lastIndexOf('.');
+  if (lastComma < 0 && lastPoint < 0) return undefined;
+  // with both, the later one starts the decimals: "1,920.5" and "1.920,5"
+  if (lastComma >= 0 && lastPoint >= 0) return lastComma > lastPoint ? ',' : '.';
+  const mark: DecimalMark = lastComma >= 0 ? ',' : '.';
+  // a mark written twice groups thousands: "1,920,000"
+  if (text.indexOf(mark) !== text.lastIndexOf(mark)) return undefined;
+  if (!thousandsOrDecimals.test(text)) return mark;
+  // nobody gives a whole-number field three decimals, so "1,920" is 1920 there
+  if (kind === 'integer') return undefined;
+  // a decimal field shows its own value with a point, so a point stays one
+  if (mark === '.') return mark;
+  return regionDecimal === ',' ? mark : undefined;
+}
+
+/** `text` as plain digits with a point before the decimals, such as "1920.5" for "1,920.5";
+ * undefined when its marks fit no way of writing a number. */
+function plainNumberText(
+  text: string,
+  kind: NumberKind,
+  regionDecimal: DecimalMark,
+): string | undefined {
+  const decimal = decimalMarkOf(text, kind, regionDecimal);
+  const [whole = '', fraction, ...more] = decimal ? text.split(decimal) : [text];
+  if (more.length > 0) return undefined;
+  if (fraction !== undefined && groupMark.test(fraction)) return undefined;
+  if (groupMark.test(whole) && !groupedDigits.test(whole)) return undefined;
+  const digits = whole.replace(groupMarks, '');
+  return fraction === undefined ? digits : `${digits}.${fraction}`;
+}
+
 /** The value `text` stands for, kept inside `min` and `max` and to whole numbers where asked;
- * undefined when it is not a number at all, so the field goes back to its value. */
+ * undefined when it is not a number at all, so the field goes back to its value. Thousands may be
+ * grouped as people write them, and a lone comma is a decimal ("2,5") unless it groups ("1,920").
+ * `regionDecimal` is this Mac's own mark unless given. */
 export function numberFromText(
   text: string,
-  { min, max, kind = 'integer' }: { min?: number; max?: number; kind?: NumberKind },
+  {
+    min,
+    max,
+    kind = 'integer',
+    regionDecimal = regionDecimalMark(),
+  }: { min?: number; max?: number; kind?: NumberKind; regionDecimal?: DecimalMark },
 ): number | undefined {
-  const parsed = Number(text.trim().replace(',', '.'));
-  if (!text.trim() || !Number.isFinite(parsed)) return undefined;
+  const plain = plainNumberText(text.trim(), kind, regionDecimal);
+  if (!plain) return undefined;
+  const parsed = Number(plain);
+  if (!Number.isFinite(parsed)) return undefined;
   const whole = kind === 'integer' ? Math.round(parsed) : parsed;
   return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, whole));
 }

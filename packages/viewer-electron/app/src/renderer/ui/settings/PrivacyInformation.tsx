@@ -1,12 +1,23 @@
+/** Settings → Privacy: what stays on this Mac, and each service that can receive what a person
+ * chooses to send. A new route off this Mac gets its own sentence here. */
 export function PrivacyInformation({ showLicense = false }: { showLicense?: boolean }) {
   return (
     <div className="privacy-information">
       <p>
-        Your files, search indexes and previews stay on this Mac. Viewer has no ads or analytics.
+        Your files, search indexes and previews stay on this Mac, apart from what you send to the
+        services below. Viewer has no ads or analytics.
       </p>
       <p>
         A model receives only the file data you approve, at the endpoint you set. Revoke it in
         Models; a provider may keep what it already received.
+      </p>
+      <p>
+        Dictation with a hosted provider sends each recording to the provider you allow in Speech.
+        Dictation on this Mac sends nothing.
+      </p>
+      <p>
+        Generate 3D sends the reviewed photo and its object mask to fal.ai, after you confirm each
+        one.
       </p>
       <p>API keys are encrypted by macOS and kept out of config.jsonc.</p>
       <p>Agents connect only from this Mac, to the folders you allow in Agents.</p>

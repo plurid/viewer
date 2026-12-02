@@ -2,3 +2,8 @@
 # Lines starting with # are guidance and left out of the published feed.
 # Each later release has its own file named by its manifest version.
 # Write a few short lines below for Check for Updates. Empty notes stop the release.
+# The four lines below are a draft: edit or replace them before the release.
+The first public alpha of Viewer.
+Look inside more than 300 kinds of file without leaving the folder.
+Keep folders, files, terminals and browsers side by side as planes in one workspace.
+Free for 30 days. One payment covers every later version.

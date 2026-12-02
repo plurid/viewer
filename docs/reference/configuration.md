@@ -605,11 +605,11 @@ Shown in **Settings → Search**. Query syntax is in [search](search.md).
 An absolute exclusion leaves out its subtree; a bare name leaves out every path component with that
 name. They are not glob patterns. The default names are `.git`, `node_modules`, `.venv`, `venv`,
 `__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.nox`, `.cache`, `.vite`,
-`.next`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `.pnpm-store`, `.yarn`, `.gradle`,
-`target` and `out`. An empty `contentRoots` turns document-text indexing off; removing a root
-removes its indexed text. Indexing text never allows sending it to a model. A saved search's `query`
-is up to 1,000 characters, as any query is, and its `name` up to 100; omit `root` to search every
-indexed location.
+`.next`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `.pnpm-store`, `.yarn`, `.npm`, `.bun`,
+`.gradle`, `.m2`, `.cargo`, `.rustup`, `.opam`, `.nvm`, `.pyenv`, `site-packages`, `target` and
+`out`. An empty `contentRoots` turns document-text indexing off; removing a root removes its indexed
+text. Indexing text never allows sending it to a model. A saved search's `query` is up to 1,000
+characters, as any query is, and its `name` up to 100; omit `root` to search every indexed location.
 
 ## Models and recipes
 

@@ -176,6 +176,54 @@ describe('NumberField', () => {
     expect(numberFromText('2.6', { kind: 'integer' })).toBe(3);
     expect(numberFromText('abc', {})).toBeUndefined();
   });
+
+  it('reads grouped thousands as the number they are, never as decimals', () => {
+    expect(numberFromText('1,920', {})).toBe(1920);
+    expect(numberFromText('1.920', {})).toBe(1920);
+    expect(numberFromText('12,345', {})).toBe(12345);
+    expect(numberFromText('1,920,000', {})).toBe(1920000);
+    expect(numberFromText('-1,920', {})).toBe(-1920);
+    expect(numberFromText('1 920', {})).toBe(1920);
+    expect(numberFromText('1 920', {})).toBe(1920);
+    expect(numberFromText("1'920", {})).toBe(1920);
+    expect(numberFromText('1,920.5', { kind: 'decimal' })).toBe(1920.5);
+    expect(numberFromText('1.920,5', { kind: 'decimal' })).toBe(1920.5);
+    expect(numberFromText('1 920,5', { kind: 'decimal' })).toBe(1920.5);
+    expect(numberFromText('1.920.000', { kind: 'decimal' })).toBe(1920000);
+  });
+
+  it('keeps a lone comma or point a decimal where it cannot group thousands', () => {
+    expect(numberFromText('2,5', {})).toBe(3);
+    expect(numberFromText('0,920', { kind: 'decimal' })).toBe(0.92);
+    expect(numberFromText('1234,567', { kind: 'decimal' })).toBe(1234.567);
+    expect(numberFromText('1.925', { kind: 'decimal', regionDecimal: ',' })).toBe(1.925);
+    expect(numberFromText('.5', { kind: 'decimal' })).toBe(0.5);
+    expect(numberFromText('5,', { kind: 'decimal' })).toBe(5);
+    expect(numberFromText('1.5e3', { kind: 'decimal' })).toBe(1500);
+  });
+
+  it('reads "1,920" in a decimal field as the region writes numbers', () => {
+    expect(numberFromText('1,920', { kind: 'decimal', regionDecimal: '.' })).toBe(1920);
+    expect(numberFromText('1,920', { kind: 'decimal', regionDecimal: ',' })).toBe(1.92);
+  });
+
+  it('refuses marks that fit no number, so the field goes back', () => {
+    expect(numberFromText('10 20', {})).toBeUndefined();
+    expect(numberFromText('1,92,000', {})).toBeUndefined();
+    expect(numberFromText('1,920.5.5', { kind: 'decimal' })).toBeUndefined();
+    expect(numberFromText('1.920,5,5', { kind: 'decimal' })).toBeUndefined();
+    expect(numberFromText('1,5 0', { kind: 'decimal' })).toBeUndefined();
+    expect(numberFromText('12 px', {})).toBeUndefined();
+    expect(numberFromText('   ', {})).toBeUndefined();
+  });
+
+  it('applies a pasted "1,920" as 1920', () => {
+    const { input, commits } = field(100, { min: 1, max: 10000 });
+    fireEvent.change(input, { target: { value: '1,920' } });
+    fireEvent.blur(input);
+    expect(commits).toEqual([1920]);
+    expect(input.value).toBe('1920');
+  });
 });
 
 describe('useListKeys', () => {

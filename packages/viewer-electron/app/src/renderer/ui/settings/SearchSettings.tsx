@@ -10,13 +10,26 @@ import type { DesktopEvent } from '../../../domain/contracts';
 import { errorMessage } from '../../../domain/errors';
 import { followSnapshot } from '../../state/requests';
 import { plural } from '../../../domain/plural';
+import { formatBytes } from '../../../domain/files/entries';
 import { statusLabel } from '../status-labels';
+
+/** From this size on, the index is worth making smaller: Settings says how. */
+const largeIndexBytes = 1_000_000_000;
+
+/** What the index holds and takes on this Mac, such as "3,054,800 files · 5.3 GB on this Mac". */
+export function indexSizeLabel(index: IndexStatus): string | undefined {
+  if (index.bytes === undefined) return undefined;
+  return `${plural(index.count, 'file')} · ${formatBytes(index.bytes)} on this Mac`;
+}
 
 /** Search scope, traversal exclusions and permission to index document contents. */
 export function SearchSettings({ editor }: { editor: SettingsEditor }) {
   const { snapshot, patch, patches, save, error: setError } = editor;
   const settings = snapshot.settings;
   const recommended = [...new Set([...settings.search.exclusions, ...commonSearchExclusions])];
+  const hasCommonExclusions = commonSearchExclusions.every((rule) =>
+    settings.search.exclusions.includes(rule),
+  );
   const [index, setIndex] = useState<IndexStatus>();
   const home = useHome();
   useEffect(
@@ -80,6 +93,15 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
           </div>
         );
       })}
+      {index && indexSizeLabel(index) && (
+        <p className="settings-note">
+          {indexSizeLabel(index)}
+          {(index.bytes ?? 0) >= largeIndexBytes &&
+            (hasCommonExclusions
+              ? '. Exclude folders you never search to make it smaller.'
+              : '. Add Common Exclusions, below, to make it smaller.')}
+        </p>
+      )}
       <div className="settings-actions">
         <button
           onClick={() => {
@@ -148,10 +170,7 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
       />
       <div className="settings-actions">
         <button
-          disabled={
-            commonSearchExclusions.every((rule) => settings.search.exclusions.includes(rule)) ||
-            recommended.length > 200
-          }
+          disabled={hasCommonExclusions || recommended.length > 200}
           onClick={() =>
             save((current) => [
               {

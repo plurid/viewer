@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { SearchSettings } from '../src/renderer/ui/settings/SearchSettings';
+import { SearchSettings, indexSizeLabel } from '../src/renderer/ui/settings/SearchSettings';
 import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
 import { defaultSettings } from '../src/domain/services';
 import { normalizePreferences } from '../src/domain/preferences/ui';
@@ -11,6 +11,62 @@ import { settingsDiscovery } from '../src/renderer/ui/settings/discovery';
 import { PathHome } from '../src/renderer/ui/PathLabel';
 
 afterEach(cleanup);
+
+const searchEditor = (settings: ReturnType<typeof defaultSettings>): SettingsEditor => ({
+  snapshot: {
+    revision: 1,
+    settings,
+    look: 'dark',
+    credentials: [],
+    ui: normalizePreferences({}),
+  },
+  error: vi.fn(),
+  patch: vi.fn(),
+  patches: vi.fn(),
+  save: vi.fn(),
+});
+
+it('names the size labels as a count and a size on this Mac, and nothing before it is measured', () => {
+  expect(indexSizeLabel({ roots: [], count: 3054800, running: false, bytes: 5_273_210_880 })).toBe(
+    '3,054,800 files · 5.3 GB on this Mac',
+  );
+  expect(indexSizeLabel({ roots: [], count: 1, running: true, bytes: 4096 })).toBe(
+    '1 file · 4.1 KB on this Mac',
+  );
+  expect(indexSizeLabel({ roots: [], count: 0, running: false })).toBeUndefined();
+});
+
+it('shows the index size, and how to make a large index smaller', async () => {
+  const home = '/sample/home';
+  const show = async (bytes: number | undefined, exclusions: string[]) => {
+    cleanup();
+    const settings = defaultSettings(home);
+    settings.search.exclusions = exclusions;
+    Object.assign(window, {
+      viewer: {
+        indexStatus: async () => ({ roots: [], count: 1200, running: false, bytes }),
+        onEvent: () => () => {},
+      },
+    });
+    render(
+      <PathHome.Provider value={home}>
+        <SearchSettings editor={searchEditor(settings)} />
+      </PathHome.Provider>,
+    );
+    await act(async () => {});
+    return screen.queryByText(/ files · .* on this Mac/)?.textContent;
+  };
+  const common = defaultSettings(home).search.exclusions;
+  expect(await show(48_000_000, common)).toBe('1,200 files · 48 MB on this Mac');
+  expect(await show(5_273_210_880, ['node_modules'])).toBe(
+    '1,200 files · 5.3 GB on this Mac. Add Common Exclusions, below, to make it smaller.',
+  );
+  expect(await show(5_273_210_880, common)).toBe(
+    '1,200 files · 5.3 GB on this Mac. Exclude folders you never search to make it smaller.',
+  );
+  expect(await show(undefined, common)).toBeUndefined();
+});
+
 it('shows home-relative exclusions and saves absolute paths while keeping bare folder names', () => {
   const home = '/sample/home';
   const settings = defaultSettings(home);

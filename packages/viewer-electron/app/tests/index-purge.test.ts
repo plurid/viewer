@@ -126,6 +126,35 @@ it.each(['retained', 'retained-📚'])(
   },
 );
 
+it('reports the size of its file on disk, which grows with what it holds', async () => {
+  const file = path.join(root, 'sized.db');
+  const index = new FileIndex(file);
+  try {
+    index.configure(search());
+    await index.settled();
+    const empty = index.status().bytes!;
+    expect(empty).toBeGreaterThan(0);
+    await rows(
+      index,
+      Array.from({ length: 2000 }, (_, i) => 'batch/file-' + i + '.txt'),
+    );
+    const filled = index.status().bytes!;
+    expect(filled).toBeGreaterThan(empty);
+    const pages = new DatabaseSync(file, { readOnly: true });
+    try {
+      const { page_count: count } = pages.prepare('PRAGMA page_count').get() as {
+        page_count: number;
+      };
+      const { page_size: size } = pages.prepare('PRAGMA page_size').get() as { page_size: number };
+      expect(filled).toBe(count * size);
+    } finally {
+      pages.close();
+    }
+  } finally {
+    await index.close();
+  }
+});
+
 it('purges rows a new exclusion names, and counts by root alone', async () => {
   const index = new FileIndex(':memory:');
   try {

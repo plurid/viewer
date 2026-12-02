@@ -14,7 +14,7 @@ How to read an item:
 - Findings about security, an agent acting beyond its grant, or losing files are kept out of this
   page until they are fixed.
 
-Open here: 132 (S1 0, S2 28, S3 104); 26 confirmed.
+Open here: 130 (S1 0, S2 25, S3 105); 24 confirmed.
 
 ## Decisions the owner made
 
@@ -42,8 +42,9 @@ Open decisions for the owner:
   of 8 or fewer choices none; an older checklist asks for "Search speech language…".
 - **The Trash address.** `viewer://trash` now opens the Trash from Go to Folder, the command line
   and the terminal, and the reference says so. It can stay documented or become internal.
-- **The file index.** It is now compacted and its stored text is bounded per file. Showing its size
-  in Settings, or giving it an overall budget, is not built.
+- **The file index.** It is compacted, its stored text is bounded per file, and Settings → Search
+  shows its size. An overall budget is not built: decide whether it gets one, and what a full index
+  leaves out.
 
 See the [roadmap](../research/roadmap.md) for what comes next.
 
@@ -97,14 +98,15 @@ See the [roadmap](../research/roadmap.md) for what comes next.
 
 ## Browsing and search
 
-- **S2** Viewer's file index grows without a stated bound: 4.9 GB on the owner's Mac.
-  `src/desktop/files/file-services.ts:91`
 - **S3** A long name in Grid view breaks its first line inside a word, and one name shows a space
   after the ellipsis.
 - **S3** A search plane opened from Find File keeps its first query as its title after the query is
   changed. `src/domain/workspaces/planes.ts:59`
 - **S3** First-run tips ignore the Own Keys rule and show stolen default shortcuts.
   `src/renderer/explorer/FolderInsights.tsx:101-108`
+- **S3** The file index has no size limit of its own. Settings → Search shows its size, 5.3 GB for 3
+  million files on the owner's Mac, where three in four are hidden files in the Home folder.
+  `src/desktop/search/index-core.ts`
 
 ## Workspaces and the space
 
@@ -201,8 +203,6 @@ See the [roadmap](../research/roadmap.md) for what comes next.
 
 ## Interface controls and styles
 
-- **S2** NumberField turns comma-grouped integers like 1,920 into 2.
-  `src/renderer/ui/NumberField.tsx:9-17` Confirmed.
 - **S2** Pressing outside a button menu still runs controls that act on pointerdown.
   `src/renderer/ui/Popover.tsx:267-278` Confirmed.
 - **S2** Refocusing NameDialog after editing resets the cursor using the initial text.
@@ -253,8 +253,6 @@ See the [roadmap](../research/roadmap.md) for what comes next.
 
 - **S2** Page and code disagree: the turn that creates a canvas gets two minutes, not eight.
   `src/desktop/chat/service.ts:488` Confirmed.
-- **S2** Settings → Privacy says only a model receives data; recordings and photos also leave the
-  Mac. `src/renderer/ui/settings/PrivacyInformation.tsx:4` Confirmed.
 - **S3** $$ stays two dollar signs in a named line that has no $1 to $9 or $*.
   `src/domain/command-line/lex.ts:146-150`
 - **S3** A 70 MB OBJ is read whole twice, then refused with a message naming a 128 MB limit.
