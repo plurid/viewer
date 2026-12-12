@@ -12,6 +12,8 @@ import {
   resolveProjectPath,
   type ProjectDefinition,
 } from '../src/domain/workspaces/project';
+import { openZotero } from '../src/renderer/workspace/zotero';
+import { addCollectionPane } from '../src/renderer/state/collections';
 import { Storage } from '../src/desktop/persistence/storage';
 import { CURRENT_STATE_VERSION, type SavedState } from '../src/domain/contracts';
 import {
@@ -220,6 +222,55 @@ describe('project sessions', () => {
     expect(previewValues('preview').camera).toEqual([1, 2, 3]);
     await newWorkspace('General');
     expect(folderPresentation(root + '/Documents').mode).toBe('list');
+    await flushState(false);
+  });
+  it('reopens the Zotero plane without binding a folder or reconnecting to its library', async () => {
+    const zotero = vi.fn();
+    vi.stubGlobal('window', {
+      dispatchEvent: vi.fn(),
+      viewer: { save: vi.fn(async () => {}), zotero },
+    });
+    initialize({ home: root, platform: 'darwin', locations: [], state: null, openPaths: [] });
+    const workspace = { openCollection: vi.fn(addCollectionPane), focusPane: vi.fn() };
+    openZotero(workspace);
+    openZotero(workspace);
+    expect(workspace.openCollection).toHaveBeenCalledOnce();
+    expect(workspace.focusPane).toHaveBeenCalledOnce();
+    const [library] = activeWorkspace().collections!;
+    expect(library).toMatchObject({ name: 'Zotero Library', kind: 'zotero', sources: [] });
+    const restored = {
+      ...project(),
+      collections: [library],
+      planes: [
+        { id: 'folder', type: 'collection', collectionID: library!.id, target: { path: '.' } },
+        ...project().planes.slice(1),
+      ],
+    };
+    await installProject({
+      file: root + '/viewer.project.jsonc',
+      root,
+      revision: 'r',
+      definition: projectDefinitionSchema.parse(restored),
+    });
+    expect(activeWorkspace().collections).toEqual([library]);
+    expect(activeWorkspace().panes[0]).toMatchObject({
+      type: 'collection',
+      collectionID: library!.id,
+    });
+    expect(zotero).not.toHaveBeenCalled();
+    for (const invalid of [
+      { sources: [{ path: 'Library' }] },
+      { entries: [] },
+      { endpoint: 'https://example.org' },
+      { connect: true },
+    ]) {
+      expect(
+        projectDefinitionSchema.safeParse({
+          ...restored,
+          collections: [{ ...library, ...invalid }],
+        }).success,
+      ).toBe(false);
+    }
     await flushState(false);
   });
   it('resolves saved research folders through project bindings without opening any files', async () => {

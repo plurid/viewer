@@ -298,7 +298,17 @@
 .research-start h2 {
   font-size: var(--text-title);
 }
-.research-start h3,
+.zotero-start p {
+  line-height: 1.5;
+}
+.zotero-scope .choice-button {
+  flex: 1 1 13em;
+  min-width: 0;
+  max-width: 32em;
+}
+.zotero-scope .muted {
+  margin-left: auto;
+}
 .dialog.metadata-lookup {
   width: 480px;
   overflow-wrap: anywhere;
@@ -378,6 +388,7 @@
 .metadata-lookup .dialog-leading-action {
   flex: 1 1 12em;
 }
+.research-start h3,
 .research-collections h3 {
   font-size: var(--text-section);
   margin: var(--gap-panel) 0 var(--gap-inline);

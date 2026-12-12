@@ -233,20 +233,22 @@ export function CollectionControls() {
             <span>
               <strong>{collection.name}</strong>
               <small>
-                {collection.kind === 'research'
-                  ? [
-                      'Research',
-                      plural(collection.sources.length, 'folder'),
-                      collection.recursive && 'Subfolders',
-                      collection.query,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                  : collection.kind === 'explicit'
-                    ? plural(collection.sources.length, 'file')
-                    : collection.kind === 'tag'
-                      ? 'Tagged “' + collection.tag + '”'
-                      : collection.query}
+                {collection.kind === 'zotero'
+                  ? 'Local Zotero library · Read only'
+                  : collection.kind === 'research'
+                    ? [
+                        'Research',
+                        plural(collection.sources.length, 'folder'),
+                        collection.recursive && 'Subfolders',
+                        collection.query,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    : collection.kind === 'explicit'
+                      ? plural(collection.sources.length, 'file')
+                      : collection.kind === 'tag'
+                        ? 'Tagged “' + collection.tag + '”'
+                        : collection.query}
               </small>
             </span>
             <div className="settings-actions">

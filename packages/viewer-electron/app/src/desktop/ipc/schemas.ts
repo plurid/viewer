@@ -11,6 +11,7 @@ import { definitionKeySchema, definitionLimits } from '../../domain/workspaces/d
 /** Argument schemas for every IPC method. The bridge validates each call against these
  * before it reaches a handler, and `ApiCall` carries the inferred argument types. */
 import { z } from 'zod';
+import { zoteroRequestSchema } from '../../domain/previews/bibliography/zotero';
 import { identifier } from '../../domain/previews/bibliography/identifiers';
 import { backupRequestSchema } from '../../domain/persistence/backup';
 import { officeLayoutRequestSchema } from '../../domain/previews/documents/layout';
@@ -948,6 +949,7 @@ export const schemas = {
   videoRendition: z.tuple([id, id]),
   officeLayout: z.tuple([id, officeLayoutRequestSchema]),
   inspectPostscript: z.tuple([id, id]),
+  zotero: z.tuple([zoteroRequestSchema]),
   lookupMetadata: z.tuple([
     z
       .string()
@@ -1223,6 +1225,7 @@ export const methodWindows = {
   videoRendition: 'viewer',
   officeLayout: 'viewer',
   inspectPostscript: 'viewer',
+  zotero: 'viewer',
   lookupMetadata: 'viewer',
   cancelMetadata: 'viewer',
   postscriptStatus: 'viewer',

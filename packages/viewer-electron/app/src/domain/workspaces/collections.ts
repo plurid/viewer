@@ -28,6 +28,17 @@ export function researchCollectionSchema<T extends z.ZodType>(path: T) {
     })
     .strict();
 }
+/** A restored plane stores no library contents or access to Zotero. */
+export function zoteroCollectionSchema<T extends z.ZodType>(path: T) {
+  return z
+    .object({
+      id: z.uuid(),
+      name: z.string().trim().min(1).max(100),
+      kind: z.literal('zotero'),
+      sources: z.array(path).max(0),
+    })
+    .strict();
+}
 const fileCollectionSchema = z
   .object({
     id: z.uuid(),
@@ -49,6 +60,7 @@ const fileCollectionSchema = z
 export const collectionSchema = z.discriminatedUnion('kind', [
   fileCollectionSchema,
   researchCollectionSchema(localPath),
+  zoteroCollectionSchema(localPath),
 ]);
 export type Collection = z.infer<typeof collectionSchema>;
 export type ResearchCollection = Extract<Collection, { kind: 'research' }>;

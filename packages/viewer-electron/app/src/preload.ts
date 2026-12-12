@@ -219,6 +219,7 @@ const api: ViewerAPI = {
   videoRendition: (id, requestID) => invoke('videoRendition', id, requestID),
   officeLayout: (id, request) => invoke('officeLayout', id, request),
   inspectPostscript: (id, requestID) => invoke('inspectPostscript', id, requestID),
+  zotero: (request) => invoke('zotero', request),
   lookupMetadata: (value, requestID) => invoke('lookupMetadata', value, requestID),
   cancelMetadata: (requestID) => invoke('cancelMetadata', requestID),
   postscriptStatus: () => invoke('postscriptStatus'),

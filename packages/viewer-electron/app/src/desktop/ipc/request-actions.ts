@@ -170,6 +170,7 @@ export const requestActions: Record<ApiMethod, string> = {
   videoRendition: 'render the media preview',
   officeLayout: 'lay out the Office document',
   inspectPostscript: 'inspect the PostScript file',
+  zotero: 'read the local Zotero library',
   lookupMetadata: 'look up publication metadata',
   cancelMetadata: 'cancel the metadata lookup',
   postscriptStatus: 'check the PostScript renderer',

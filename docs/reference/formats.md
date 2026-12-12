@@ -277,6 +277,20 @@ order. When several libraries use the same key, combined exports add a numbered 
 copies. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to
 the source before using the result. The clipboard accepts up to 16,777,216 characters.
 
+**Zotero Library** uses the
+[Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) on `127.0.0.1:23119`.
+**Connect to Zotero** lists up to 1,000 personal collections. **Read References** reads up to 5,000
+top-level items in **My Library** or directly in one collection. Selecting a collection excludes its
+subcollections. Viewer skips group libraries, attachments, annotations, notes and trashed items.
+Zotero must be running. No cloud account, API key or database file is required.
+
+Viewer requests 100 items per page. A page may contain up to 4 MB. A read may take up to 30 seconds
+and return up to 32 MB. A warning marks a partial list. Search, checks and copying use the loaded
+references. Zotero tags become keywords. Viewer reads the citation key from the record or a
+`Citation Key:` line in **Extra**. When the key is absent, Viewer suggests one. Zotero's internal
+item key stays separate. Only the plane and its entry in **Collections and Basket** persist in a
+workspace or saved project. The references, selected collection and search stay in memory.
+
 **Look Up Metadata…** accepts one identifier of up to 512 characters. Viewer recognizes common DOI
 resolver links, PubMed links and arXiv abstract and PDF links. It reads arXiv identifiers from
 BibTeX `eprint` fields unless the record names a different archive.

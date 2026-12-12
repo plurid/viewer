@@ -7,6 +7,7 @@ import type { Thumbnails } from '../previews/thumbnails';
 import type { WebPreviews } from '../previews/web/service';
 import type { FileServices } from '../files/file-services';
 import type { FileAccess } from '../files/file-access';
+import { ZoteroLibrary } from '../previews/zotero';
 import { MetadataLookups } from '../previews/metadata';
 import { macFiles } from '../native/macos-files';
 
@@ -22,6 +23,7 @@ type ResourceHandlers = Pick<
   | 'videoRendition'
   | 'officeLayout'
   | 'inspectPostscript'
+  | 'zotero'
   | 'lookupMetadata'
   | 'cancelMetadata'
   | 'postscriptStatus'
@@ -70,6 +72,7 @@ interface ResourcePorts {
  * child lease, released when its read fails. */
 export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
   const metadata = new MetadataLookups();
+  const zotero = new ZoteroLibrary();
   return {
     resource: ([file, requestID], owner) => ports.resources.grant(file, requestID, owner),
     read: ([id, requested], owner) => ports.resources.read(id, requested, owner),
@@ -87,6 +90,11 @@ export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
     officeLayout: ([id, request], owner) => ports.resources.officeLayout(id, request, owner),
     inspectPostscript: ([id, requestID], owner) =>
       ports.resources.inspectPostscript(id, requestID, owner),
+    zotero: ([request], owner) => {
+      if (!ports.isAgent || ports.isAgent(owner))
+        throw new Error('Only a person can read a Zotero library.');
+      return zotero.run(owner, request);
+    },
     lookupMetadata: ([value, requestID], owner) => {
       if (!ports.isAgent || ports.isAgent(owner))
         throw new Error('Only a person can request publication metadata.');

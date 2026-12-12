@@ -123,6 +123,7 @@ function PreviewContent() {
     </PreviewFrame>
   );
 }
+const LazyZoteroPlane = lazy(() => import('../previews/ZoteroPlane'));
 const LazyResearchPlane = lazy(() => import('../previews/ResearchPlane'));
 const LazyScratchPlane = lazy(() => import('../editing/ScratchPlane'));
 const LazyNotePlane = lazy(() => import('../notes/NotePlane'));
@@ -392,6 +393,14 @@ function CollectionContent() {
       ? space.collections?.find((item) => item.id === pane.collectionID)
       : undefined;
   });
+  if (collection?.kind === 'zotero')
+    return (
+      <PreviewFrame activate={() => setActivePane(id)}>
+        <Suspense fallback={<Loading label="Opening Zotero Library…" />}>
+          <LazyZoteroPlane key={collection.id} />
+        </Suspense>
+      </PreviewFrame>
+    );
   if (collection?.kind === 'research')
     return (
       <PreviewFrame activate={() => setActivePane(id)}>

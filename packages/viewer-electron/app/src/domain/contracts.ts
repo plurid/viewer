@@ -1,3 +1,4 @@
+import type { ZoteroRequest, ZoteroReply } from './previews/bibliography/zotero';
 import type { Reference } from './previews/bibliography/reference';
 import type { ReaderProblemFields } from './previews/reader-problem';
 import type { CheckedFolder } from './files/folder-checks';
@@ -1032,6 +1033,7 @@ export interface ViewerAPI {
   videoRendition(id: string, requestID: string): Promise<Resource>;
   officeLayout(id: string, request: OfficeLayoutRequest): Promise<Resource>;
   inspectPostscript(id: string, requestID: string): Promise<PostScriptInspection>;
+  zotero(request: ZoteroRequest): Promise<ZoteroReply>;
   lookupMetadata(identifier: string, requestID: string): Promise<Reference>;
   cancelMetadata(requestID: string): Promise<void>;
   postscriptStatus(): Promise<GhostscriptStatus>;

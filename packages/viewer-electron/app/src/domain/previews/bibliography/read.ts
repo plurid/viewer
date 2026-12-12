@@ -14,7 +14,7 @@ export interface Bibliography {
   notice?: string;
 }
 
-function check(entries: Reference[]) {
+export function prepareReferences(entries: Reference[]) {
   const seen = new Map<string, Reference>();
   for (const entry of entries) {
     if (!entry.title) entry.issues.push('Missing title');
@@ -57,6 +57,7 @@ function check(entries: Reference[]) {
       entry.issues.push(message);
     }
   }
+  assignKeys(entries);
 }
 
 export function readBibliography(text: string, extension: string): Bibliography {
@@ -97,7 +98,6 @@ export function readBibliography(text: string, extension: string): Bibliography 
   if (skipped) notices.push('Skipped ' + plural(skipped, 'unreadable record') + '.');
   if (!entries.length && !notices.length)
     notices.push('No references found. Showing the file as text.');
-  check(entries);
-  assignKeys(entries);
+  prepareReferences(entries);
   return { entries, notice: notices.join(' ') || undefined };
 }

@@ -8,7 +8,7 @@ import {
   type BasketItem,
 } from '../../domain/workspaces/collections';
 import { sourceVersion } from '../../domain/files/inspection';
-import { activeWorkspace, changeWorkspace, uuid } from './core';
+import { activeWorkspace, changeWorkspace, getState, uuid } from './core';
 import { setActivePane } from './panes';
 
 export function addToBasket(items: BasketItem[]): void {
@@ -48,7 +48,10 @@ export function addCollectionPane(collectionID: string): string {
   if (!collection) throw new Error('This collection was deleted.');
   if (activeWorkspace().panes.length >= 200)
     throw new Error('Close a plane before opening another.');
-  const [source] = collection.sources;
+  const source =
+    collection.kind === 'zotero'
+      ? (activeWorkspace().project?.root ?? getState().bootstrap.home)
+      : collection.sources[0];
   if (!source) throw new Error('This collection has no locations.');
   const id = uuid(),
     file = collection.kind === 'explicit' ? parentPath(source) : source;

@@ -4,6 +4,16 @@ import { projectReference } from '../src/domain/workspaces/project';
 import { projectBindings } from '../src/renderer/workspace/projects';
 
 describe('projectBindings external collections and terminal parents', () => {
+  it('does not request a home folder binding for a Zotero library', () => {
+    const id = crypto.randomUUID();
+    expect(
+      projectBindings(
+        '/work',
+        [{ id: 'p', type: 'collection', path: '/home', collectionID: id }],
+        [{ id, kind: 'zotero', name: 'Zotero Library', sources: [] }],
+      ),
+    ).toEqual({});
+  });
   it('binds an external folder plane directly and a preview plane to its parent folder', () => {
     const panes: Pane[] = [
       {

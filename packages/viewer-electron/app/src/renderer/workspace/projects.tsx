@@ -191,6 +191,11 @@ export function projectBindings(
       pane.type === 'overview'
     )
       continue;
+    if (
+      pane.type === 'collection' &&
+      collections.some((c) => c.id === pane.collectionID && c.kind === 'zotero')
+    )
+      continue;
     bind(
       pane.path,
       pane.type === 'folder' ||
@@ -290,7 +295,14 @@ function definition(project: ProjectAssociation, layout: ProjectLayout): Project
     };
   };
   const planes: ProjectDefinition['planes'] = shared.map((pane) => {
-    const target = projectReference(project.root, pane.path, project.bindings);
+    const zotero =
+      pane.type === 'collection' &&
+      space.collections?.some((c) => c.id === pane.collectionID && c.kind === 'zotero');
+    const target = projectReference(
+      project.root,
+      zotero ? project.root : pane.path,
+      project.bindings,
+    );
     const state = Object.fromEntries(
       Object.entries(previewValues(pane.id)).filter(([key]) => key !== '_sourceVersion'),
     );

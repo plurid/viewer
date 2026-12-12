@@ -844,6 +844,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       const document = await resources.inspectPostscript(...schemas.inspectPostscript.parse(args));
       return { ...document, preview: document.preview ? resourceURL(document.preview) : undefined };
     }
+    case 'zotero':
+      throw new Error('Zotero is available in the desktop app.');
     case 'lookupMetadata':
       throw new Error('Metadata lookup is tested in the desktop service.');
     case 'cancelMetadata':

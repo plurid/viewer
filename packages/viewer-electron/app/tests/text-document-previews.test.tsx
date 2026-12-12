@@ -14,6 +14,7 @@ import NotebookPreview from '../src/renderer/previews/modules/NotebookPreview';
 import CardsPreview from '../src/renderer/previews/modules/CardsPreview';
 import SubtitlesPreview from '../src/renderer/previews/modules/SubtitlesPreview';
 import TextPreview from '../src/renderer/previews/modules/TextPreview';
+import ZoteroPlane from '../src/renderer/previews/ZoteroPlane';
 import ResearchPlane from '../src/renderer/previews/ResearchPlane';
 import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
 import { addPane, initialize, saveCollection } from '../src/renderer/state/store';
@@ -96,6 +97,123 @@ const notebook = JSON.stringify({
       ],
     },
   ],
+});
+
+describe('Zotero library plane', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const catalog = {
+    kind: 'collections',
+    collections: [
+      { key: 'ABCD1234', name: 'Studies' },
+      { key: 'ABCD1235', name: 'Papers', parent: 'ABCD1234' },
+    ],
+    limited: false,
+  };
+  const results = {
+    kind: 'references',
+    limited: false,
+    entries: [
+      {
+        type: 'book',
+        key: 'river',
+        citationKey: 'river',
+        title: 'River',
+        authors: 'Ann Lee',
+        date: '2023',
+        issues: [],
+      },
+      {
+        type: 'journal article',
+        key: 'hill',
+        citationKey: 'hill',
+        title: 'Hill',
+        authors: 'Mia Lin',
+        date: '2025',
+        doi: '10.1234/abc',
+        issues: [],
+      },
+    ],
+  };
+  it('connects on demand, scopes nested collections, filters locally, and discards results at disconnect', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce(results)
+      .mockResolvedValueOnce({ ...results, entries: [results.entries[1]] });
+    const lookupMetadata = vi.fn(),
+      list = vi.fn();
+    vi.stubGlobal('viewer', { zotero, lookupMetadata, list });
+    const view = render(<ZoteroPlane />);
+    expect(zotero).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByRole('button', { name: /Zotero collection/ }));
+    fireEvent.click(await view.findByText('Studies / Papers'));
+    expect(zotero).toHaveBeenCalledTimes(1);
+    expect(zotero).toHaveBeenLastCalledWith({ kind: 'collections', requestID: expect.any(String) });
+    fireEvent.click(view.getByText('Read References'));
+    await view.findByRole('heading', { name: 'River' });
+    expect(zotero).toHaveBeenLastCalledWith({
+      kind: 'references',
+      collection: 'ABCD1235',
+      requestID: expect.any(String),
+    });
+    expect(view.queryByText('Open Reference')).toBeNull();
+    expect(view.queryByText('Show in Source')).toBeNull();
+    expect(view.getByText('Copy 2 As')).toBeTruthy();
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'author:lin has:doi' } });
+    expect(view.getByRole('heading', { name: 'Hill' })).toBeTruthy();
+    expect(view.getByText('1 of 2')).toBeTruthy();
+    expect(zotero).toHaveBeenCalledTimes(2);
+    expect(list).not.toHaveBeenCalled();
+    expect(lookupMetadata).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText('Refresh'));
+    expect(await view.findByText('1 reference')).toBeTruthy();
+    expect(view.getByRole('searchbox')).toHaveProperty('value', 'author:lin has:doi');
+    fireEvent.click(view.getByText('Disconnect'));
+    expect(view.queryByText('Hill')).toBeNull();
+    expect(view.getByText('Connect to Zotero')).toBeTruthy();
+    expect(zotero).toHaveBeenCalledTimes(3);
+  });
+  it('keeps the selected citation across reordered results', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce(results)
+      .mockResolvedValueOnce({ ...results, entries: [...results.entries].reverse() });
+    vi.stubGlobal('viewer', { zotero });
+    const view = render(<ZoteroPlane />);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Read References'));
+    fireEvent.click(await view.findByRole('option', { name: /Hill/ }));
+    fireEvent.click(view.getByText('Refresh'));
+    await waitFor(() => expect(view.getAllByRole('option')[0]?.textContent).toContain('Hill'));
+    expect(view.getByRole('heading', { name: 'Hill' })).toBeTruthy();
+  });
+  it('handles a disabled local API and ignores late replies after disconnect', async () => {
+    let finish!: (result: typeof results) => void;
+    const pending = new Promise<typeof results>((resolve) => {
+      finish = resolve;
+    });
+    const zotero = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Enable Zotero local access.'))
+      .mockResolvedValueOnce(catalog)
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce({ kind: 'canceled' });
+    vi.stubGlobal('viewer', { zotero });
+    const view = render(<ZoteroPlane />);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    expect((await view.findByRole('alert')).textContent).toContain('Enable Zotero');
+    fireEvent.click(view.getByText('Try Again'));
+    fireEvent.click(await view.findByText('Read References'));
+    const read = zotero.mock.calls[2]![0];
+    expect(read.collection).toBeUndefined();
+    fireEvent.click(view.getByText('Disconnect'));
+    expect(zotero).toHaveBeenLastCalledWith({ kind: 'cancel', requestID: read.requestID });
+    await act(async () => finish(results));
+    expect(view.getByText('Connect to Zotero')).toBeTruthy();
+    expect(view.queryByText('Hill')).toBeNull();
+  });
 });
 
 describe('bibliography preview', () => {

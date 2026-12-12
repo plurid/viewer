@@ -2,6 +2,7 @@ import { useContext, useState } from 'react';
 import { errorMessage } from '../../domain/errors';
 import type { ResearchCollection } from '../../domain/workspaces/collections';
 import { activeWorkspace, saveCollection, useViewer } from '../state/store';
+import { openZotero } from '../workspace/zotero';
 import { WorkspaceContext } from '../workspace/context';
 import { Dialog } from '../ui/primitives';
 import { PathLabel } from '../ui/PathLabel';
@@ -156,6 +157,21 @@ export function ResearchCollections({
             )}
           </div>
           <footer>
+            {workspace && (
+              <button
+                className="button-secondary dialog-leading-action"
+                onClick={() => {
+                  try {
+                    openZotero(workspace);
+                    close();
+                  } catch (error) {
+                    setError(errorMessage(error));
+                  }
+                }}
+              >
+                Open Zotero Library
+              </button>
+            )}
             <button onClick={close}>Done</button>
           </footer>
         </Dialog>

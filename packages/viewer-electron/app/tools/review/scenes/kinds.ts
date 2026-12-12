@@ -132,6 +132,23 @@ export const kinds: ReviewArea = {
     researchScene('start'),
     researchScene('results'),
     {
+      id: 'zotero-library',
+      title: 'Connect to the local Zotero library',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The Zotero plane starts disconnected and explains how to enable local access.',
+        'The Connect to Zotero button fits in the plane.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: [planeInView],
+      covers: { commands: ['zotero-library'] },
+      async steps(page) {
+        await page.palette('Open Zotero Library');
+        await page.waitFor('.zotero-start');
+        await page.settle(750);
+      },
+    },
+    {
       id: 'metadata-lookup',
       title: 'Review the identifier before an online lookup',
       variants: coverageVariants,

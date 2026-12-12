@@ -113,6 +113,25 @@ import, follow or download it.
    plane, choose **Edit** when available to make corrections. Choose **References** to return to the
    list.
 
+## Browse your local Zotero library
+
+1. Open Zotero on this computer. In Zotero's **Settings → Advanced**, enable **Allow other
+   applications on this computer to communicate with Zotero**. This gives other local applications
+   read access too.
+   [Zotero explains local access](https://www.zotero.org/support/dev/web_api/v3/local_api).
+2. In Viewer, press **⌘K** and choose **Open Zotero Library**. From a bibliography plane, you can
+   also choose **Folder Libraries**, **Collections…**, then **Open Zotero Library**.
+3. Choose **Connect to Zotero** to list your personal collections. Keep **My Library** or select one
+   collection. Choose **Read References**.
+4. Search the loaded references with a query such as `author:Lin year:2020..2025`. Use **Check** to
+   review missing fields and duplicates. Choose **Copy As** to copy a citation or export a
+   reference. The button with the count copies the filtered results.
+5. Choose **Refresh** to read the selection again. Choose **Disconnect** to clear the records.
+   Reconnect to see new or renamed collections.
+
+The plane reopens disconnected. Viewer leaves Zotero unchanged. See
+[limits and supported fields](../reference/formats.md#bibliographies).
+
 ## Look up publication metadata
 
 1. Select a reference in a bibliography or a research collection. For a PDF, open its plane and

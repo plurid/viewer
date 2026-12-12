@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { gitActionKinds, gitTerminalProfileID } from '../comparison/git-actions';
 import type { FolderOverride } from '../preferences/folder-presentation';
 import { viewModes } from '../contracts';
-import { researchCollectionSchema } from './collections';
+import { researchCollectionSchema, zoteroCollectionSchema } from './collections';
 import { maxQueryLength } from '../search/query';
 import { searchNameLength } from '../search/saved';
 
@@ -291,6 +291,7 @@ export const projectDefinitionSchema = z
       .array(
         z.discriminatedUnion('kind', [
           researchCollectionSchema(projectPathSchema),
+          zoteroCollectionSchema(projectPathSchema),
           z
             .object({
               id: z.uuid(),

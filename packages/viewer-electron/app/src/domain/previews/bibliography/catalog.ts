@@ -79,10 +79,19 @@ export function checkCitations(manuscript: Manuscript, libraries: Library[]) {
   return { cited, unused, unkeyed: rows.filter(({ entry }) => !entry.key).length };
 }
 
-export interface ReferenceRow extends RecordLocation {
+export interface SearchRow {
+  entry: Reference;
   i: number;
   terms: string;
   issues: string[];
+}
+
+export type ReferenceRow = RecordLocation & SearchRow;
+
+export function searchRow(entry: Reference, i: number, file?: FileEntry): SearchRow {
+  const values = Object.values(entry).filter((value) => typeof value === 'string');
+  if (file) values.push(file.name);
+  return { entry, i, issues: [...entry.issues], terms: searchText(values.join(' ')) };
 }
 
 /** Keep separately allocated keys local to their original file. */
@@ -90,15 +99,7 @@ export function libraryIndex(libraries: Library[]): ReferenceRow[] {
   const seen = new Map<string, ReferenceRow>();
   const rows = records(libraries).map((location, i) => ({
     ...location,
-    i,
-    issues: [...location.entry.issues],
-    terms: searchText(
-      Object.values(location.entry)
-        .filter((value) => typeof value === 'string')
-        .join(' ') +
-        ' ' +
-        location.file.name,
-    ),
+    ...searchRow(location.entry, i, location.file),
   }));
   if (libraries.length > 1)
     for (const row of rows) {
@@ -153,7 +154,8 @@ export function connections(index: ReferenceRow[], current: ReferenceRow) {
   });
 }
 
-function condition(name: string, value: string): (row: ReferenceRow) => boolean {
+type QueryRow = SearchRow & { file?: FileEntry };
+function condition(name: string, value: string): (row: QueryRow) => boolean {
   if (name === 'year') {
     const range = /^(\d{4})\.\.(\d{4})$/.exec(value);
     return ({ entry }) => {
@@ -179,7 +181,8 @@ function condition(name: string, value: string): (row: ReferenceRow) => boolean 
       }
     };
   if (name === 'file')
-    return (row) => searchText(value.includes('/') ? row.file.path : row.file.name).includes(value);
+    return (row) =>
+      !!row.file && searchText(value.includes('/') ? row.file.path : row.file.name).includes(value);
   switch (name) {
     case 'author':
       return (row) => searchText(row.entry.authors).includes(value);
@@ -209,8 +212,8 @@ export function referenceQuery(input: string) {
     ),
     (match) => {
       const test = condition(match[2] ?? '', match[3] ?? match[4]!);
-      return match[1] ? (row: ReferenceRow) => !test(row) : test;
+      return match[1] ? (row: QueryRow) => !test(row) : test;
     },
   );
-  return (row: ReferenceRow) => conditions.every((test) => test(row));
+  return (row: QueryRow) => conditions.every((test) => test(row));
 }

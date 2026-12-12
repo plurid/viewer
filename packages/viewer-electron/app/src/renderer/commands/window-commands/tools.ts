@@ -2,6 +2,7 @@ import { basketEntries, addToBasket, saveCollection } from '../../state/store';
 import { sourceVersion } from '../../../domain/files/inspection';
 import type { CommandDefinition } from '../registry';
 import type { WindowScopes } from './scope';
+import { openZotero } from '../../workspace/zotero';
 import { sendWindowEvent } from '../../app/window-events';
 
 /** File tools, inspection dialogs and action tasks. */
@@ -96,6 +97,17 @@ export function toolsCommands({
       run: () => {
         sendWindowEvent('viewer:collections');
       },
+    },
+    {
+      id: 'zotero-library',
+      label: 'Open Zotero Library',
+      group: 'Workspace',
+      icon: 'folder',
+      detail: 'Browse references in the Zotero desktop app on this computer.',
+      aliases: ['citations', 'bibliography', 'research'],
+      humanOnly: true,
+      when: (context) => windowScope(context) && actions.ready,
+      run: () => openZotero(actions.workspace),
     },
     {
       id: 'basket-all-query',

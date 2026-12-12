@@ -131,7 +131,7 @@ export async function installProject(
       const sources = collection.sources.flatMap(
         (target) => resolveProjectPath(document.root, target, bindings) ?? [],
       );
-      return sources.length ? [{ ...collection, sources }] : [];
+      return collection.kind === 'zotero' || sources.length ? [{ ...collection, sources }] : [];
     }),
   };
   const previewStates = { ...getState().saved.previewStates };
