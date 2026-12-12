@@ -26,9 +26,33 @@ Use the [desktop task protocol](usability.md) to qualify complete flows with peo
 evidence and observed human sessions separate.
 
 Tooling types include both `.ts` and React `.tsx` test files. Lint requires top-level type imports
-throughout source, tests and tools. Source CI runs the complete regression suite after preparing the
+throughout source, tests and tools. Source CI runs the ordinary regression suite after preparing the
 verified native helpers and audits the full dependency graph, including Electron; see
 [runtime dependencies](dependencies.md).
+
+## Run every macOS source test
+
+1. [Install the project dependencies](builds.md). Use Node with its development headers and the
+   Xcode command line tools. Prepare the native helpers with
+   `pnpm --filter viewer-electron exec tsx tools/build-helpers.ts`.
+2. Run `pnpm test:samples` to verify the pinned camera RAW, Office and audio samples. The command
+   uses the sibling playground first. It downloads missing samples into
+   `packages/viewer-electron/app/out/test-samples` and checks their sizes and SHA-256 hashes. Allow
+   about 435 MiB for an empty cache without a playground. It preserves modified samples and reports
+   an error. If you already have a complete set, point `VIEWER_TEST_REAL_CORPUS` to its absolute
+   path instead.
+3. Run `pnpm test:full`. It keeps all fixtures, runs the same Vitest suite as `pnpm test` and
+   returns an error if any test fails or skips. It does not download samples.
+
+The full run opts in to the system SFTP server over standard input and output and a temporary SSH
+server on `127.0.0.1`. The SSH tests use generated keys and a private configuration. The run loads
+the macOS file binding for metadata and restore checks and builds a recording version for file
+review. The recording version counts requests in place of moving files to the system Trash.
+
+The ordinary `pnpm test` run uses available samples and probes real terminal support. It leaves SSH,
+SFTP and the native file checks opt-in. To run these groups independently, set `VIEWER_TEST_SSHD=1`,
+`VIEWER_TEST_SFTP_SERVER=1`, `VIEWER_TEST_MAC_BINDING` or `VIEWER_TEST_REVIEW_BINDING`. The last two
+take absolute paths to the production and recording bindings respectively.
 
 ## Kept test folders
 
@@ -104,16 +128,18 @@ agents. Until it is done, report interface work as not yet seen.
 From `packages/viewer-electron/app`, run:
 
 ```sh
-VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 node ../../../node_modules/vitest/vitest.mjs run tests/terminal-initial-real-pty.test.ts --fsModuleCache=false
+VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 node ../../../node_modules/vitest/vitest.mjs run tests/terminal-initial-real-pty.test.ts tests/definition-command-real-path.test.ts --fsModuleCache=false
 ```
 
-The test probes installed node-pty and `/bin/zsh`, then uses isolated ZDOTDIR fixtures. It skips
-with a reason when the current runtime cannot spawn a PTY. The packaged Electron smoke uses prepared
-native helpers; an unexecutable spawn-helper cannot be repaired by switching runtimes. To use a
-separately prepared, host-compatible module, prefix the command with
-`VIEWER_TEST_PTY_MODULE=/path/to/verified/node-pty`. The test changes no dependency or file mode. An
-rc startup question in shells other than zsh and fish can consume the pending command as its answer.
-For zsh and fish, tests require the latest bracketed paste mode to announce the line editor.
+Both tests probe node-pty and `/bin/zsh`, then use isolated ZDOTDIR fixtures. When the installed
+macOS prebuild has a non-executable `spawn-helper`, the tests create a private module copy with an
+executable helper. The installed files and their permissions stay unchanged. A failed probe gives
+the reason for skipping these tests. To require a particular host-compatible module, prefix the
+command with `VIEWER_TEST_PTY_MODULE=/path/to/verified/node-pty`. A failed probe with an explicit
+module fails the run.
+
+An rc startup question in shells other than zsh and fish can consume the pending command as its
+answer. For zsh and fish, tests require the latest bracketed paste mode to announce the line editor.
 
 Prove a guard is covered with
 `VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 VIEWER_DEFINITION_COMMAND_MUTATION=dcsDrop node ../../../node_modules/vitest/vitest.mjs run --config tools/definition-command-mutations.config.ts tests/terminal-initial-input.test.ts`:

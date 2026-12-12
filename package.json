@@ -18,6 +18,8 @@
     "format": "pnpm --filter viewer-electron format",
     "format:check": "pnpm --filter viewer-electron format:check",
     "test": "pnpm --filter viewer-electron test",
+    "test:full": "pnpm --filter viewer-electron test:full",
+    "test:samples": "pnpm --filter viewer-electron test:samples",
     "test:browser": "pnpm --filter viewer-electron test:browser",
     "test:desktop": "pnpm --filter viewer-electron test:desktop",
     "test:report-window": "pnpm --filter viewer-electron test:report-window",

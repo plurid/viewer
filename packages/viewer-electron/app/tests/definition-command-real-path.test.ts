@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { realpath, writeFile } from 'node:fs/promises';
+import { realPty } from './support/real-pty';
 import type * as NativePty from 'node-pty';
 import type { Terminal } from '@xterm/xterm';
 import { expect, it, vi } from 'vitest';
@@ -18,18 +19,16 @@ import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
 import { schemas } from '../src/desktop/ipc/schemas';
 
 const fake = vi.hoisted(() => ({
+  native: undefined as typeof NativePty | undefined,
   receive: undefined as ((event: { data: TerminalWorkerRequest }) => void) | undefined,
   desktop: undefined as ((reply: TerminalWorkerReply) => void) | undefined,
   writes: [] as string[],
   messages: [] as TerminalWorkerRequest[],
 }));
 vi.mock('node-pty', () => {
-  const native = createRequire(import.meta.url)(
-    process.env.VIEWER_TEST_PTY_MODULE || 'node-pty',
-  ) as typeof NativePty;
   return {
-    spawn: (...args: Parameters<typeof native.spawn>) => {
-      const process = native.spawn(...args);
+    spawn: (...args: Parameters<typeof NativePty.spawn>) => {
+      const process = fake.native!.spawn(...args);
       const write = process.write.bind(process);
       process.write = (data: string) => {
         fake.writes.push(data);
@@ -65,11 +64,11 @@ vi.mock('../src/desktop/terminals/terminal-groups', () => ({
 import { Terminals } from '../src/desktop/terminals/terminals';
 
 it('runs a clicked catalog command through IPC, approval, Terminals, the real worker and real zsh', async (context) => {
-  if (!process.env.VIEWER_TEST_PTY_MODULE)
-    context.skip(
-      'Set VIEWER_TEST_PTY_MODULE to a host-compatible node-pty module. The worker native suite probes installed support separately.',
-    );
   const root = await realpath(await temporaryRoot('viewer-definition-real-path-'));
+  context.onTestFinished(() => trashTemporary(root));
+  const pty = await realPty(root);
+  if ('reason' in pty) return context.skip(pty.reason);
+  fake.native = pty.native;
   await writeFile(
     root + '/.zshrc',
     "print -n -- $'\\e[18t'\nread -rk 10 reply\nprint -r -- SIZE_ANSWERED\nPS1='fixture> '\n",
@@ -155,6 +154,5 @@ it('runs a clicked catalog command through IPC, approval, Terminals, the real wo
   } finally {
     await terminals.close();
     emulator.dispose();
-    await trashTemporary(root);
   }
 });

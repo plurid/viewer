@@ -37,6 +37,8 @@
     "format": "prettier --write src tests tools *.ts *.json *.mjs *.html",
     "format:check": "prettier --check src tests tools *.ts *.json *.mjs *.html",
     "test": "vitest run",
+    "test:full": "node --import tsx tests/support/full.ts",
+    "test:samples": "node --import tsx tests/support/prepare-samples.ts",
     "test:watch": "vitest",
     "test:browser": "tsx tests/browser-server.ts",
     "test:desktop": "tsx tests/electron-smoke.ts",

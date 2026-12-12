@@ -1,9 +1,8 @@
 import { createRequire } from 'node:module';
-import { constants } from 'node:fs';
-import { access, readdir, realpath, writeFile } from 'node:fs/promises';
+import { readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPty } from 'node-pty';
+import { realPty } from './support/real-pty';
 import type * as NativePty from 'node-pty';
 import type { Terminal } from '@xterm/xterm';
 import { terminalWindowOptions } from '../src/domain/terminals/window-options';
@@ -14,6 +13,7 @@ import type {
 import { temporaryRoot, trashTemporary } from '../tools/temporary';
 
 const fake = vi.hoisted(() => ({
+  native: undefined as typeof NativePty | undefined,
   receive: undefined as ((event: { data: TerminalWorkerRequest }) => void) | undefined,
   postMessage: vi.fn<(event: TerminalWorkerReply) => void>(),
   writes: [] as string[],
@@ -27,11 +27,9 @@ vi.mock('../src/desktop/workers/worker-port', () => ({
   },
 }));
 vi.mock('node-pty', () => {
-  const require = createRequire(import.meta.url);
-  const native = require(process.env.VIEWER_TEST_PTY_MODULE || 'node-pty') as typeof NativePty;
   return {
-    spawn: (...args: Parameters<typeof native.spawn>) => {
-      const process = native.spawn(...args);
+    spawn: (...args: Parameters<typeof NativePty.spawn>) => {
+      const process = fake.native!.spawn(...args);
       const write = process.write.bind(process);
       process.write = (data: string) => {
         fake.writes.push(data);
@@ -59,33 +57,13 @@ type NativeShell = 'zsh' | 'bash';
 describe('initial input through a real zsh worker', () => {
   let unavailable = '';
   beforeAll(async () => {
-    const probeRoot = await realpath(await temporaryRoot('viewer-initial-pty-probe-'));
-    let probe: IPty | undefined;
-    try {
-      await access('/bin/zsh', constants.X_OK);
-      const require = createRequire(import.meta.url);
-      const native = require(process.env.VIEWER_TEST_PTY_MODULE || 'node-pty') as typeof NativePty;
-      probe = native.spawn('/bin/zsh', ['-f', '-c', 'exit 0'], {
-        cwd: probeRoot,
-        env: { PATH: '/usr/bin:/bin', TERM: 'xterm-256color', ZDOTDIR: probeRoot },
-      });
-      await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => {
-          probe?.kill();
-          reject(new Error('PTY probe timed out'));
-        }, 2000);
-        probe!.onExit(({ exitCode }) => {
-          clearTimeout(timer);
-          if (exitCode) reject(new Error('PTY probe exited with an error'));
-          else resolve();
-        });
-      });
-    } catch (error) {
-      if (process.env.VIEWER_TEST_PTY_MODULE) throw error;
-      unavailable =
-        'Real zsh cases skipped: /bin/zsh or a host-compatible node-pty spawn helper is unavailable. See docs/development/testing.md, Command startup with real zsh.';
+    const probe = await realpath(await temporaryRoot('viewer-initial-pty-probe-'));
+    const pty = await realPty(probe);
+    if ('reason' in pty) {
+      unavailable = pty.reason;
       console.info(unavailable);
-    }
+    } else fake.native = pty.native;
+    return () => trashTemporary(probe);
   });
   beforeEach(async (context) => {
     if (unavailable) context.skip(unavailable);
