@@ -53,6 +53,32 @@ function api(query: ViewerAPI['journalQuery']) {
 }
 
 describe('Journal reader cursors', () => {
+  it('advances relative time while following and freezes the visible range on pause', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-01T10:00:00Z'));
+    const query = vi.fn<ViewerAPI['journalQuery']>(async () => page(1));
+    const ports = api(query);
+    try {
+      const session = new JournalSession(ports, { lastMinutes: 60 });
+      const close = session.connect();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(query.mock.calls[0]![0].filter).toEqual({ since: Date.parse('2026-03-01T09:00:00Z') });
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(query.mock.calls.at(-1)![0].filter.since).toBe(Date.parse('2026-03-01T09:01:00Z'));
+      session.pause();
+      await vi.advanceTimersByTimeAsync(60000);
+      await session.refresh();
+      expect(query.mock.calls.at(-1)![0].filter.since).toBe(Date.parse('2026-03-01T09:01:00Z'));
+      session.follow();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(query.mock.calls.at(-1)![0].filter.since).toBe(Date.parse('2026-03-01T09:02:00Z'));
+      expect(session.snapshot().filter).toEqual({ lastMinutes: 60 });
+      close();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('holds the paused rows and cursor, reports new matches and follows only on request', async () => {
     let latest = 1;
     const ports = api(vi.fn(async () => page(latest)));

@@ -1,3 +1,4 @@
+import { asAgent } from '../operations/actor';
 import { sameCapturedItem } from '../../domain/files/entries';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -20,7 +21,7 @@ import { agentCommandID, agentConfigurationPath } from '../../domain/agents/safe
 import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
 import type { OperationJob, UIPreferences } from '../../domain/contracts';
 import { formatBytes } from '../../domain/files/entries';
-import { outputProof } from '../operations/operation-journal';
+import { outputEvidence, outputProof, outputProofLimit } from '../operations/operation-journal';
 import { errorMessage } from '../../domain/errors';
 import { sharedClientID, storedClientID } from '../../domain/agents/clients';
 import {
@@ -29,6 +30,7 @@ import {
   transformDescription,
   transformExtension,
 } from '../../domain/operations/transforms';
+import { requireReviewableTransform } from './transform-proposals';
 import type { TransformPlan } from '../../domain/operations/transforms';
 import { speechSetupSchema, type SpeechSetup } from '../../domain/speech/models';
 import { validName } from '../files/filesystem';
@@ -39,22 +41,15 @@ const fingerprint = (value: unknown) =>
   createHash('sha256')
     .update(JSON.stringify(value ?? null))
     .digest('hex');
-/** Counts a folder's contents for review, without following links. */
-async function folderContents(root: string): Promise<{ items: number; bytes: number } | null> {
-  let items = 0,
-    bytes = 0;
-  const pending = [root];
-  while (pending.length) {
-    const file = pending.pop()!;
-    const info = await fs.lstat(file);
-    if (file !== root) {
-      if (++items > 10000) return null;
-      if (info.isFile()) bytes += info.size;
-    }
-    if (info.isDirectory())
-      for (const name of await fs.readdir(file)) pending.push(path.join(file, name));
-  }
-  return { items, bytes };
+/** Keep an unusual filename from adding a line or reordering the path in a review. */
+function reviewPath(file: string): string {
+  if (!/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}"\\]|\s$/u.test(file)) return file;
+  return JSON.stringify(file).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (character) =>
+    character
+      .split('')
+      .map((unit) => '\\u' + unit.charCodeAt(0).toString(16).padStart(4, '0'))
+      .join(''),
+  );
 }
 /** Effective approvals live outside editable configuration and bind to the exact executor. */
 export class AgentRequests {
@@ -300,21 +295,24 @@ export class AgentRequests {
       const actual = await entry(file.path);
       if (!sameCapturedItem(actual, file))
         throw new Error('Selection changed. Ask the agent for a new proposal.');
-      if (!actual.directory) {
-        lines.push(file.path);
+      const label = reviewPath(file.path);
+      if (actual.kind !== 'directory') {
+        lines.push(actual.kind === 'symlink' ? label + '  (symbolic link only)' : label);
         continue;
       }
-      const [summary, proof] = await Promise.all([
-        folderContents(file.path),
-        outputProof(file.path),
-      ]);
-      if (!summary || !proof)
+      const { contents: summary, proof, failure } = await outputEvidence(file.path);
+      if (failure === 'limit')
         throw new Error(
-          `${file.name} holds more than 10,000 items. Move it to the Trash yourself after reviewing it.`,
+          `${file.name} and its contents exceed ${outputProofLimit.toLocaleString('en-US')} items. Review it yourself in Viewer.`,
         );
+      if (!summary || !proof)
+        throw new Error('Selection changed. Ask the agent for a new proposal.');
       contents.set(file.path, proof);
+      const links = summary.links
+        ? `, ${summary.links} symbolic ${summary.links === 1 ? 'link' : 'links'}`
+        : '';
       lines.push(
-        `${file.path}  (folder: ${summary.items} ${summary.items === 1 ? 'item' : 'items'}, ${formatBytes(summary.bytes)})`,
+        `${label}  (folder: ${summary.items} ${summary.items === 1 ? 'item' : 'items'}${links}, ${formatBytes(summary.bytes)})`,
       );
     }
     const proposal = this.add(
@@ -362,17 +360,7 @@ export class AgentRequests {
   ): { id: string; requiresUserReview: true } {
     if (!this.exportTransform) throw new Error('Transform proposals are unavailable.');
     plan = validateTransform(plan, target.selection.length);
-    // the person saves attachments from the message they read, with its version pinned
-    if (plan.kind === 'mail-attachment')
-      throw new Error('Attachments are saved from the message preview.');
-    // a nesting saves a folder of sheets the person reviews in the Layout plane
-    if (plan.kind === 'nesting') throw new Error('Nestings are saved from the Layout plane.');
-    // a correction moves holes the person saw measured, graded and reviewed
-    if (plan.kind === 'dxf-correction')
-      throw new Error('DXF corrections are saved from a reviewed fabrication check.');
-    // a handoff copies the job's files with the check the person ran and read
-    if (plan.kind === 'fabrication-handoff')
-      throw new Error('Handoffs are exported from a fabrication check.');
+    requireReviewableTransform(plan.kind);
     absolute(destination);
     validName(name);
     if (!name.toLowerCase().endsWith('.' + transformExtension(plan.format)))
@@ -592,8 +580,11 @@ export class AgentRequests {
             this.authority?.cancelOperation?.(proposal.operationID);
         }
       };
-      if (this.authority) await this.authority.run(proposal.clientID ?? sharedClientID, execute);
-      else await execute();
+      await asAgent(() =>
+        this.authority
+          ? this.authority.run(proposal.clientID ?? sharedClientID, execute)
+          : execute(),
+      );
       if (this.proposals.get(id)?.status !== 'cancelled' && !proposal.operationID)
         proposal.status = proposal.taskID ? 'running' : 'completed';
     } catch (error) {

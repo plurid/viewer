@@ -616,6 +616,26 @@ describe('agent review and execution grants', () => {
     );
     return { settings, execute, requests, write };
   }
+  it('shows links as links and keeps a name with line breaks on a single review line', async () => {
+    const { requests } = await setup();
+    const folder = path.join(root, 'Drafts');
+    const link = path.join(root, 'Folder link');
+    await fs.mkdir(folder);
+    await fs.symlink(folder, link);
+    await fs.symlink(link, path.join(folder, 'nested link'));
+    const name = path.join(root, 'Presentation\nExtra');
+    await fs.writeFile(name, 'sample');
+    const proposal = await requests.command(
+      'trash',
+      { ...target(), selection: await Promise.all([folder, link, name].map(entry)) },
+      'Move to Trash',
+    );
+    const detail = requests.get(proposal.id).detail;
+    expect(detail).toContain('(folder: 1 item, 1 symbolic link');
+    expect(detail).toContain(link + '  (symbolic link only)');
+    expect(detail).toContain(JSON.stringify(name));
+    expect(detail).not.toContain('Presentation\nExtra');
+  });
   it('pins a folder’s contents in an agent Trash request and voids it after a change', async () => {
     const { execute, requests } = await setup();
     const folder = path.join(root, 'Drafts');

@@ -147,7 +147,8 @@ reads "About 4 sheets" until the true-shape result arrives.
 Half a second after the last change, a worker starts the true-shape search; better layouts replace
 the shown one as they are found. **Stop** keeps the best so far. **Search Longer** searches again,
 each time for longer, from a different random start, and keeps the shown layout until it finds a
-better one. **Search** sets the time: 5, 15 (at first), 30 or 60 seconds.
+better one. **Search** sets the initial time to 5, 15 (the default), 30 or 60 seconds. Changing
+the parts, the sheet layout, the thickness tab or **Search** resets the extra time.
 
 **Raster.** Each orientation of each part is drawn on a square grid. A cell is marked when it comes
 within half the spacing, plus 0.05 mm for flattening, of the part's material; holes stay empty, so
@@ -186,7 +187,7 @@ held 0.1 mm further apart than the spacing, so the drawn curves keep it. A part 
 material fails even without nearby edges. The panel shows "Checked: parts at least 5.4 mm apart,
 inside the margin." Saving is refused if the check fails, and the desktop repeats it before writing.
 
-**Limits.** At most 200 drawings, 2,000 parts, 20,000 placed copies, 500 sheets and 12 formats. A
+**Limits.** At most 200 drawings, 2,000 parts, 20,000 requested copies, 500 sheets and 12 formats. A
 drawing may be 32 MB, 50,000 entities and 1,000,000 vertices. Block references expand to at most
 200,000 entities, 16 levels deep, and a block array holds at most 10,000 copies. Raster nesting is
 not optimal: shapes that interlock only at angles finer than the turn step, or in gaps smaller than
@@ -242,12 +243,12 @@ drawn size; nesting uses it for the report and to warn about a spacing narrower 
 | Mild steel      | Fiber laser | 1, 2, 3, 6, 10   | 15000, 7000, 4000, 2200, 1300 | 0.1, 0.2, 0.4, 1, 2 | 0.1, 0.15, 0.2, 0.3, 0.4 |
 | Mild steel      | Plasma      | 3, 6, 10, 20     | 5000, 3000, 1800, 800         | 0.3, 0.5, 0.8, 1.5  | 1.5, 1.7, 1.9, 2.3       |
 | Stainless steel | Fiber laser | 1, 2, 3, 5       | 20000, 9000, 5000, 2000       | 0.1, 0.2, 0.3, 0.6  | 0.1, 0.15, 0.2, 0.3      |
-| Aluminium       | Fiber laser | 1, 2, 3, 5       | 18000, 8000, 5000, 2000       | 0.1, 0.2, 0.3, 0.6  | 0.1, 0.15, 0.2, 0.3      |
+| Aluminum        | Fiber laser | 1, 2, 3, 5       | 18000, 8000, 5000, 2000       | 0.1, 0.2, 0.3, 0.6  | 0.1, 0.15, 0.2, 0.3      |
 | Plywood         | CO2 laser   | 3, 6, 9          | 1500, 600, 300                | 0.1, 0.3, 0.5       | 0.2, 0.25, 0.3           |
 | Acrylic         | CO2 laser   | 3, 5, 8          | 900, 500, 250                 | 0.2, 0.4, 0.8       | 0.15, 0.2, 0.25          |
 | Mild steel      | Water jet   | 3, 6, 10, 20, 30 | 750, 400, 240, 110, 70        | 2, 4, 8, 18, 30     | 0.9, 1, 1, 1.1, 1.2      |
 | Stainless steel | Water jet   | 3, 6, 10, 20     | 520, 300, 180, 80             | 3, 6, 12, 25        | 0.9, 1, 1, 1.1           |
-| Aluminium       | Water jet   | 3, 6, 10, 20, 30 | 1000, 600, 380, 180, 120      | 1.5, 3, 6, 14, 22   | 0.9, 1, 1, 1.1, 1.2      |
+| Aluminum        | Water jet   | 3, 6, 10, 20, 30 | 1000, 600, 380, 180, 120      | 1.5, 3, 6, 14, 22   | 0.9, 1, 1, 1.1, 1.2      |
 
 Densities: steel 7.85, stainless 8, aluminium 2.7, plywood 0.6 and acrylic 1.19 g/cm³. The machine
 rate starts at 90 an hour and the currency at €; a one-character currency leads the amount, a longer
@@ -279,6 +280,11 @@ thick plate the pierce leaves a crater, so its parts sit further apart.
 
 ## Saved files
 
+**Save Nesting** becomes available when the search has stopped, every requested piece is on a
+sheet and the exact check passes. If pieces are missing, check the advice below the result. Add
+stock, allow another sheet size or change the allowed turns. Only complete, checked nestings can
+supply cut sheets for a fabrication handoff.
+
 **Save Nesting** writes a new folder beside the first drawing, named for its parts: "Nesting of 3
 parts". It goes through file operations like any export: the folder is made in a private stage,
 published whole, and **File operations** offers Undo, which moves it to the Trash. The drawings are
@@ -307,8 +313,10 @@ mm. Coordinates are written to a millionth of a millimeter.
 length, pierces, cutting time, cost and weight; a sheets table with the material used and the offcut
 of each; a parts table with each part's number, file, size, quantities, area, cut length and
 pierces; and the assumptions behind the estimate, with the closest distance the exact check found.
-Each further page draws one sheet to scale with its margin, every part numbered, and a legend. A
-sheet with more than about 5,000 outlines and holes is drawn without holes and marks, and says so.
+Each further page draws one sheet to scale with its margin, part numbers and a legend. If a sheet
+is too dense, its drawing omits part numbers. If the outlines exceed the page or report limits, a
+location overview shows a dot for one or more nearby parts. A note on the sheet identifies either
+case. The sheet DXF retains all cut outlines and marks.
 
 The report and the parts list measure in the units chosen when the nesting was saved; the sheet DXFs
 are in millimeters whatever the units.

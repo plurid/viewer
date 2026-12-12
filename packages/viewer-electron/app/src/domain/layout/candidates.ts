@@ -1,4 +1,5 @@
 /** Other layouts of the current mode worth a look, best first, each with its reason. */
+import { contactColumnChoices } from './contact-sheet';
 import { collageStyleAvailable, collageStyles } from './collage';
 import type { CollageStyle } from './collage';
 import { nUpCounts } from './n-up';
@@ -84,21 +85,15 @@ function variants(
         mode,
       );
       const base = isProblem(automatic) ? 4 : (automatic.columns ?? 4);
-      const counts = [base, base + 1, base - 1, base + 2].filter((value) => value >= 2);
-      return [
-        {
-          id: 'contact-sheet:auto',
-          label: 'Automatic',
-          settings: changeMode(settings, 'contact-sheet', { columns: 'auto' }),
-        },
-        ...counts
-          .filter((value) => value !== current)
-          .map((columns) => ({
-            id: 'contact-sheet:' + columns,
-            label: `${columns} columns`,
-            settings: changeMode(settings, 'contact-sheet', { columns }),
-          })),
-      ];
+      const counts = [...contactColumnChoices].sort(
+        (a, b) => Math.abs(a - base) - Math.abs(b - base) || b - a,
+      );
+      const choices = [...new Set([current, 'auto' as const, ...counts])];
+      return choices.map((columns) => ({
+        id: 'contact-sheet:' + columns,
+        label: columns === 'auto' ? 'Automatic' : `${columns} columns`,
+        settings: changeMode(settings, 'contact-sheet', { columns }),
+      }));
     }
     case 'n-up': {
       const current = settings['n-up'].perSheet;

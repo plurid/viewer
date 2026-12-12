@@ -55,6 +55,60 @@ function toggled(path: string): SettingsSnapshot {
 }
 
 describe('Settings pages', () => {
+  it.each(['Browsing', 'Previews', 'Space', 'Editor'])(
+    'resets every %s control in a single confirmed write',
+    async (category) => {
+      HTMLDialogElement.prototype.showModal ??= function () {
+        this.setAttribute('open', '');
+      };
+      HTMLDialogElement.prototype.close ??= function () {
+        this.removeAttribute('open');
+      };
+      const save = vi.fn<typeof window.viewer.settingsPatch>().mockResolvedValue(snapshot);
+      window.viewer.settingsPatch = save;
+      const view = render(createElement(SettingsWindow));
+      fireEvent.click(await view.findByRole('button', { name: category }));
+      fireEvent.click(view.getByRole('button', { name: `Reset ${category} Defaults` }));
+      expect(save).not.toHaveBeenCalled();
+      fireEvent.click(view.getByRole('button', { name: 'Reset' }));
+      await waitFor(() => expect(save).toHaveBeenCalledOnce());
+      const changes = save.mock.calls[0]![0];
+      const covers = (path: string) =>
+        changes.some((change) => change.path === path || path.startsWith(change.path + '.'));
+      expect(
+        settingCatalog.filter((d) => d.category === category && !covers(d.path)).map((d) => d.path),
+      ).toEqual([]);
+      expect(
+        [
+          'settings.folders',
+          'settings.fileOpening.types',
+          'settings.terminalFont',
+          'settings.customActions',
+        ].filter(covers),
+      ).toEqual([]);
+      for (const change of changes)
+        expect(change.value, change.path).toEqual(settingValue(snapshot, change.path));
+    },
+  );
+
+  it('keeps the Git column preference while Git status is switched off', async () => {
+    snapshot.settings.git.enabled = false;
+    snapshot.ui.list.visible.git = true;
+    const view = render(createElement(SettingsWindow));
+    const input = (await view.findByRole('checkbox', {
+      name: /Show Git column/,
+    })) as HTMLInputElement;
+    expect(input.disabled).toBe(true);
+    expect(input.checked).toBe(true);
+    act(() =>
+      listeners.forEach((listener) =>
+        listener({ type: 'settings', snapshot: toggled('settings.git.enabled') }),
+      ),
+    );
+    expect(input.disabled).toBe(false);
+    expect(input.checked).toBe(true);
+  });
+
   it('omits the License page when the desktop returns no license status', async () => {
     history.replaceState(null, '', '/?window=settings&category=License&focus=license');
     const view = render(createElement(SettingsWindow));
@@ -210,7 +264,7 @@ it.each([[], ['/fixtures/work']].map((roots) => ({ roots })))(
     const save = vi.fn();
     const view = render(createElement(ConfigurationSettings, { snapshot, save }));
     fireEvent.click(view.getByRole('button', { name: /Configuration section/i }));
-    fireEvent.click(view.getByRole('menuitemradio', { name: 'Search' }));
+    fireEvent.click(view.getByRole('option', { name: 'Search' }));
     fireEvent.click(view.getByRole('button', { name: 'Reset Section' }));
     fireEvent.click(view.getByRole('button', { name: 'Reset' }));
     expect(save).toHaveBeenCalledWith([

@@ -304,7 +304,7 @@ export class Reconstructions {
         ...job,
         state: 'failed',
         error:
-          'The returned GLB is invalid, uses external assets, or exceeds supported geometry or texture limits.',
+          'The returned GLB is invalid, uses external assets or unsupported compression, or exceeds the geometry or texture limits.',
       });
     }
     const asset = await this.ports.canvases.attach(

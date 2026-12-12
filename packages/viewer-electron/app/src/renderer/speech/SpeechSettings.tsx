@@ -8,6 +8,7 @@ import {
 } from '../../domain/speech/recognition';
 import { errorMessage } from '../../domain/errors';
 import { DictationDialog } from './DictationDialog';
+import { statusLabel } from '../ui/status-labels';
 import { Loading, tryAgainLabel } from '../ui/primitives';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { defaultShortcuts, shortcutGlyphs } from '../../domain/preferences/shortcuts';
@@ -96,6 +97,9 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
       <Loading label="Reading speech settings…" />
     );
   const active = status.setup.filter((task) => task.state === 'running');
+  const incomplete = status.models.records.filter(
+    (record) => !record.available && record.status !== 'downloading',
+  );
   const ready =
     status.preferences.backend === 'hosted'
       ? !!status.hosted?.providers.some(
@@ -227,6 +231,49 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
             Download a model once, or import its GGML file. Viewer checks its size and checksum. A
             canceled download can’t be used.
           </p>
+          {incomplete.length > 0 && (
+            <section className="speech-incomplete" aria-label="Unfinished downloads">
+              <h3>Unfinished downloads</h3>
+              <p className="settings-note">
+                Review a file to make room. Installed models and import sources are kept.
+              </p>
+              {incomplete.map((record) => {
+                const name =
+                  status.models.models.find((item) => item.id === record.model)?.name ??
+                  record.model;
+                const forget = record.missing || record.changed;
+                const label = record.missing
+                  ? 'Missing file'
+                  : record.changed
+                    ? 'File changed'
+                    : record.status === 'ready' || record.status === 'downloading'
+                      ? 'Unavailable'
+                      : record.status === 'interrupted'
+                        ? 'Interrupted'
+                        : statusLabel(record.status);
+                return (
+                  <div className="speech-model-heading" key={record.id}>
+                    <span>
+                      {name} · {label} · {formatBytes(record.received)}
+                    </span>
+                    <button
+                      type="button"
+                      title={record.file}
+                      disabled={busy || !!active.length}
+                      onClick={() =>
+                        void request({
+                          kind: forget ? 'forget-setup' : 'trash-setup',
+                          id: record.id,
+                        })
+                      }
+                    >
+                      {forget ? 'Forget Record' : 'Move to Trash…'}
+                    </button>
+                  </div>
+                );
+              })}
+            </section>
+          )}
           {status.models.models.map(model)}
         </>
       )}

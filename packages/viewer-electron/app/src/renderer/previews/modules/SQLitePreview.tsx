@@ -166,7 +166,7 @@ function SQLiteDatabase({
       () => [
         {
           id: 'sqlite-preview-view',
-          label: view === 'schema' ? 'Show table rows' : 'Show table schema',
+          label: view === 'schema' ? 'Show Table Rows' : 'Show Table Schema',
           aliases: ['database', 'sqlite', 'columns'],
           available: Boolean(selected),
           run: () => setView(view === 'schema' ? 'rows' : 'schema'),

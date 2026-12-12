@@ -47,7 +47,7 @@ vi.mock('three', async (original) => ({
 vi.mock('../src/renderer/previews/model/mesh', async () => {
   const THREE = await import('three');
   return {
-    importMesh: vi.fn(async () => undefined),
+    importMesh: vi.fn(async () => ({ meshes: [], libraries: [] })),
     meshObjects: () =>
       new THREE.Mesh(new THREE.BoxGeometry(2, 4, 6), new THREE.MeshStandardMaterial()),
   };

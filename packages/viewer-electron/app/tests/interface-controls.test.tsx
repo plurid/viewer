@@ -10,6 +10,7 @@ import { twoLineName } from '../src/domain/files/path-label';
 import { FileName } from '../src/renderer/ui/FileName';
 import { NumberField, numberFromText } from '../src/renderer/ui/NumberField';
 import { typeAheadIndex, useListKeys } from '../src/renderer/ui/useListKeys';
+import { NameDialog } from '../src/renderer/ui/primitives';
 import { buttonOrder } from '../src/renderer/dialogs/DialogHost';
 import { MenuButton, SegmentedControl } from '../src/renderer/ui/ChoiceMenu';
 
@@ -226,7 +227,57 @@ describe('NumberField', () => {
   });
 });
 
+it('selects a name stem only on opening and keeps the edited caret on return', () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open');
+  };
+  render(
+    <NameDialog
+      title="Rename"
+      initial="First.png"
+      selection="stem"
+      action="Rename"
+      onSubmit={() => {}}
+      onClose={() => {}}
+    />,
+  );
+  const input = screen.getByRole('textbox') as HTMLInputElement;
+  expect([input.selectionStart, input.selectionEnd]).toEqual([0, 5]);
+  fireEvent.change(input, { target: { value: 'Longer description.png' } });
+  input.setSelectionRange(10, 10);
+  input.blur();
+  input.focus();
+  expect([input.selectionStart, input.selectionEnd]).toEqual([10, 10]);
+});
+
 describe('useListKeys', () => {
+  it('cycles canonically equivalent names, then refines from the current letter', () => {
+    const names = ['Alpha', 'E\u0301clair', 'Éden', 'Éclair'];
+    function List() {
+      const [active, select] = useState(0);
+      const onKeyDown = useListKeys({ labels: names, active, select });
+      return (
+        <div role="listbox" tabIndex={0} onKeyDown={onKeyDown}>
+          {active}
+        </div>
+      );
+    }
+    render(<List />);
+    const list = screen.getByRole('listbox');
+    for (const [key, index] of [
+      ['é', '1'],
+      ['É', '2'],
+      ['c', '3'],
+      ['ArrowUp', '2'],
+      ['A', '0'],
+    ]) {
+      fireEvent.keyDown(list, { key });
+      expect(list.textContent).toBe(index);
+    }
+  });
   it('finds the next row by its first letters, wrapping', () => {
     const labels = ['Alpha', 'Beta', 'Bravo', 'Charlie'];
     expect(typeAheadIndex(labels, 'b', 2)).toBe(2);

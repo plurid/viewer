@@ -5256,7 +5256,7 @@ async function verifyServiceWorkflows(): Promise<void> {
       '',
       'An unapproved connection exposes no tools or file metadata.',
     );
-    assert.ok(agentErrors.includes('approve agent access'), agentErrors);
+    assert.ok(agentErrors.includes('allow agent access in Settings → Agents'), agentErrors);
     console.log(
       'Agent smoke: native approval remains pending; named credentials cannot enable the broker. Authorized protocol checks run in the service suite.',
     );
@@ -7333,7 +7333,7 @@ async function verify(): Promise<void> {
     'Preview controls belong in the plane header',
   );
   await paletteCommand('Show wireframe');
-  await paletteCommand('Hide wireframe');
+  await paletteCommand('Hide Wireframe');
   const transforms = () =>
     evaluate(
       pageCall(() =>

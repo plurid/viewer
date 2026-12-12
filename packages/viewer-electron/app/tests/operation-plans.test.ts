@@ -50,6 +50,55 @@ async function fixture() {
   };
 }
 describe('shared reviewed operation plans', () => {
+  it('discards the exact pending review and ignores a late dismissal of a different revision', async () => {
+    const f = await fixture();
+    try {
+      const plan = (await f.plans.request({
+        kind: 'prepare',
+        title: 'Review copy',
+        intents: [{ kind: 'copy', sources: [f.source], destination: f.dest }],
+      })) as OperationPlan;
+      const dismiss = (revision: number) =>
+        f.plans.request({ kind: 'cancel', id: plan.id, revision });
+      await expect(dismiss(plan.revision + 1)).resolves.toMatchObject({ status: 'review' });
+      await expect(dismiss(plan.revision)).resolves.toMatchObject({ status: 'cancelled' });
+      expect(f.operations.all()).toEqual([]);
+    } finally {
+      await f.close();
+    }
+  });
+  it('rechecks edited names before dispatch without touching either source', async () => {
+    const f = await fixture();
+    const start = vi.spyOn(f.operations, 'start').mockReturnValue('unused');
+    try {
+      const other = path.join(f.root, 'Other.txt');
+      await writeFile(other, 'Other');
+      const plan = (await f.plans.request({
+        kind: 'prepare',
+        title: 'Review names',
+        intents: [
+          { kind: 'rename', sources: [f.source], name: 'One.txt' },
+          { kind: 'rename', sources: [other], name: 'Two.txt' },
+        ],
+      })) as OperationPlan;
+      await expect(
+        f.plans.request({
+          kind: 'apply',
+          id: plan.id,
+          revision: plan.revision,
+          checkpoint: false,
+          rows: plan.rows.map(({ id }, index) => ({
+            id,
+            approved: true,
+            name: index ? 'Two.txt' : 'OTHER.txt',
+          })),
+        }),
+      ).rejects.toThrow('swap or chain');
+      expect(start).not.toHaveBeenCalled();
+    } finally {
+      await f.close();
+    }
+  });
   it('refuses renames that swap names between planned files', async () => {
     const f = await fixture();
     const other = path.join(path.dirname(f.source), 'Other.txt');
@@ -128,6 +177,8 @@ describe('shared reviewed operation plans', () => {
         rows: plan.rows.map((row, index) => ({ id: row.id, approved: index === 0 })),
       })) as OperationPlan;
       expect(queued.checkpointID).toBeTruthy();
+      const late = await f.plans.request({ kind: 'cancel', id: plan.id, revision: plan.revision });
+      expect(late).not.toMatchObject({ status: 'cancelled' });
       await vi.waitFor(() => expect(f.operations.all()[0]?.status).toBe('completed'), {
         timeout: 10000,
       });

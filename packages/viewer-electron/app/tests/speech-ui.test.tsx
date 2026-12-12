@@ -89,6 +89,29 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
+it('offers a separate review for each failed download while keeping installed weights', async () => {
+  const failed = {
+    id: crypto.randomUUID(),
+    model: 'whisper-tiny',
+    file: 'tiny.bin',
+    status: 'failed' as const,
+    received: 1200,
+    available: false,
+  };
+  request.mockResolvedValueOnce({
+    ...status,
+    models: {
+      ...status.models,
+      records: [failed, { ...failed, id: crypto.randomUUID(), status: 'ready', available: true }],
+    },
+  });
+  render(<SpeechSettings />);
+  const remove = await screen.findByRole('button', { name: /Move to Trash/ });
+  expect(screen.getByText(/Failed/)).toBeTruthy();
+  fireEvent.click(remove);
+  await waitFor(() => expect(request).toHaveBeenCalledWith({ kind: 'trash-setup', id: failed.id }));
+});
+
 it('keeps connection checks separate from recording consent and shows advisory failures', async () => {
   const provider = {
     ...newSpeechProvider('meta', crypto.randomUUID()),

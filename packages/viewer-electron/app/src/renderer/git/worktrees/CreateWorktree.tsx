@@ -6,7 +6,8 @@ import {
   type WorktreeCatalog,
   type WorktreeCreation,
 } from '../../../domain/comparison/worktrees';
-import { PathLabel } from '../../ui/PathLabel';
+import { pathFromInput, pathInputText } from '../../../domain/files/path-label';
+import { PathLabel, useHome } from '../../ui/PathLabel';
 import { ChoiceButton } from '../../ui/ChoiceMenu';
 import { errorMessage } from '../../../domain/errors';
 
@@ -40,7 +41,9 @@ export function CreateWorktree({
     mode === 'new' ? name : (selected?.branch ?? 'task'),
   );
   const [customDestination, setCustomDestination] = useState<string>();
-  const destination = customDestination ?? suggested;
+  const home = useHome();
+  const destination = customDestination ?? pathInputText(suggested, home);
+  const target = pathFromInput(destination, home);
   const [error, setError] = useState('');
   const occupied = mode === 'existing' && selected?.worktreeID;
   const occupiedPath = catalog.worktrees.find((tree) => tree.id === occupied)?.path;
@@ -58,7 +61,7 @@ export function CreateWorktree({
             mode === 'new'
               ? { kind: 'new', name, baseID }
               : { kind: 'existing', branchID: existingID },
-            destination,
+            target,
           );
       }}
     >
@@ -163,6 +166,7 @@ export function CreateWorktree({
                   disabled={busy}
                   maxLength={32768}
                   value={destination}
+                  title={target}
                   onChange={(event) => setCustomDestination(event.target.value)}
                 />
                 <button
@@ -174,7 +178,10 @@ export function CreateWorktree({
                       .then((parent) => {
                         if (parent)
                           setCustomDestination(
-                            parent.replace(/[\\/]+$/, '') + '/' + destination.split(/[\\/]/).at(-1),
+                            pathInputText(
+                              parent.replace(/[\\/]+$/, '') + '/' + target.split(/[\\/]/).at(-1),
+                              home,
+                            ),
                           );
                       })
                       .catch((value) => setError(errorMessage(value)));

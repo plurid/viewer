@@ -352,6 +352,28 @@ describe('removing a checkpoint', () => {
     });
     return { table, checkpoints, confirmCheckpointRemoval };
   };
+  it('rejects a renderer agent dispatch that asks to remove, approve or undo files', async () => {
+    const run = vi.fn(),
+      remove = vi.fn();
+    const table = createOperationHandlers({
+      operations: { start: run, undo: run, redo: run, resolve: run } as never,
+      plans: { request: run },
+      checkpoints: { remove, list: run, restore: run, estimate: run },
+      isAgent: () => true,
+      confirmCheckpointRemoval: run,
+    });
+    await expect(
+      table.operate([{ kind: 'trash', sources: ['/fixtures/item'] }], 3),
+    ).rejects.toThrow(/review/);
+    await expect(async () => table.undo(['id'], 3)).rejects.toThrow(/person/);
+    await expect(async () => table.redo(['id'], 3)).rejects.toThrow(/person/);
+    await expect(async () => table.resolveCollision(['id', 'replace', true, 1], 3)).rejects.toThrow(
+      /person/,
+    );
+    await expect(table.checkpoints([{ kind: 'remove', id: 'id' }], 3)).rejects.toThrow(/person/);
+    expect(remove).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+  });
   it('erases its saved copy only after the person confirms in the window that asked', async () => {
     const declined = handlers(false);
     await expect(declined.table.checkpoints([{ kind: 'remove', id: 'kept' }], 7)).resolves.toBe(

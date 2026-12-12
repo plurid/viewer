@@ -12,6 +12,7 @@ import { z } from 'zod';
 import {
   chatDocumentSchema,
   chatStepSchema,
+  chatToolBytes,
   type ChatDocument,
   type ChatLink,
   type ChatMessage,
@@ -342,7 +343,7 @@ export class Chats {
           const source = await this.ports.canvases.read(owner, request.id);
           const original = await this.load(source.conversationID);
           const id = randomUUID();
-          const canvas = await this.ports.canvases.fork(owner, source.id, id);
+          const canvas = await this.ports.canvases.fork(owner, source.id, id, 'copy');
           const duplicate: ChatDocument = {
             version: 4,
             id,
@@ -518,7 +519,11 @@ export class Chats {
     const id = principal.document.id;
     // Source binding and a complete interface can span several individually timed model requests.
     const initial = await this.load(id);
-    const signal = AbortSignal.any([stop, AbortSignal.timeout(initial.canvasID ? 480000 : 120000)]);
+    // Both deadlines start with the turn, including one that creates its first canvas.
+    const canvasSignal = AbortSignal.any([stop, AbortSignal.timeout(480000)]);
+    let signal = initial.canvasID
+      ? canvasSignal
+      : AbortSignal.any([stop, AbortSignal.timeout(120000)]);
     let bytes = 0;
     let needsRepair = false;
     let repaired = false;
@@ -611,6 +616,10 @@ export class Chats {
           await this.edit(id, (current) => ({ ...current, status: 'idle' }));
           return;
         }
+        if (step.kind.startsWith('canvas_')) {
+          signal = canvasSignal;
+          signal.throwIfAborted();
+        }
         const result = await this.tool(principal, provider, step, signal);
         if (
           step.kind === 'canvas_write' &&
@@ -622,7 +631,7 @@ export class Chats {
         const text = JSON.stringify(result);
         steps.push({ arguments: step, result: text });
         bytes += Buffer.byteLength(text);
-        if (bytes > 1024 * 1024)
+        if (bytes > chatToolBytes)
           throw new Error(
             'This request read as much as one request may. Ask a narrower question to continue.',
           );

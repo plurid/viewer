@@ -21,6 +21,19 @@ describe('page helpers', () => {
     expect(run(buttonState('Cancel', 'nav'))).toBe('missing');
   });
 
+  it('takes the rendered label when Play and Pause share a fixed-width button', () => {
+    document.body.innerHTML =
+      '<button><span>Play</span><span style="visibility:hidden">Pause</span></button>';
+    const button = document.querySelector('button')!;
+    Object.defineProperty(button, 'innerText', { value: 'Play' });
+    const pressed = vi.fn();
+    button.addEventListener('click', pressed);
+    expect(run(buttonState('Play'))).toBe('enabled');
+    expect(run(buttonState('Pause'))).toBe('missing');
+    run(pressButton('Play'));
+    expect(pressed).toHaveBeenCalledOnce();
+  });
+
   it('presses an enabled button and refuses a missing or disabled one', () => {
     document.body.innerHTML = '<button>Done</button><button disabled>Retry</button>';
     const pressed = vi.fn();

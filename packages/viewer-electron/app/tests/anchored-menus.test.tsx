@@ -146,7 +146,7 @@ it.each(surfaces)(
     expect(menu.getBoundingClientRect().bottom).toBe(triggerBox.top - 4);
     // two rows found: the menu is shorter, its bottom where it was
     menuHeight = 80;
-    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Format 1' } });
+    fireEvent.change(view.getByRole('combobox'), { target: { value: 'Format 1' } });
 
     expect(menu.getBoundingClientRect().height).toBe(80);
     expect(menu.getBoundingClientRect().bottom).toBe(triggerBox.top - 4);
@@ -317,11 +317,11 @@ it('places context flyouts beside their parent in an offset fixed containing blo
       />
     </dialog>,
   );
-  const branch = view.getByRole('menuitem', { name: 'View' });
+  const branch = view.getByRole('option', { name: 'View' });
   branch.getBoundingClientRect = () => new DOMRect(190, 130, 280, 34);
   fireEvent.click(branch);
-  const parent = view.getByRole('menu', { name: 'Actions' }).closest('.context-menu')!;
-  const flyout = view.getByRole('menu', { name: 'View' });
+  const parent = view.getByRole('listbox', { name: 'Actions' }).closest('.context-menu')!;
+  const flyout = view.getByRole('listbox', { name: 'View' });
 
   expect(flyout.getBoundingClientRect().left).toBe(parent.getBoundingClientRect().right - 2);
   expect(flyout.getBoundingClientRect().top).toBe(124);

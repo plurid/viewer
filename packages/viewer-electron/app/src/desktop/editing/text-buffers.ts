@@ -2,7 +2,7 @@ import { lstat, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { DocumentStore } from '../persistence/document-store';
-import { assertTestRemovalAllowed } from '../operations/removal';
+import { assertDirectRemovalAllowed } from '../operations/removal';
 import { inspectReviewedFile, type ReviewedFile } from '../native/reviewed-file';
 import { localPath } from '../schemas';
 
@@ -158,7 +158,7 @@ export class TextBuffers {
         if (textBufferSchema.parse(JSON.parse(bytes.toString('utf8'))).id !== id)
           throw new Error('This draft’s file now belongs to another draft. The draft was kept.');
         if (!this.trash) {
-          assertTestRemovalAllowed(store.file);
+          assertDirectRemovalAllowed(store.file);
           throw new Error(
             'This build of Viewer can’t move drafts to the Trash. The draft was kept.',
           );

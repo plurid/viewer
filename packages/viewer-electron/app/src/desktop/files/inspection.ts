@@ -1,5 +1,6 @@
 import type { InspectionResult } from '../../domain/files/inspection';
 import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import { fileFacts } from './inspection-facts';
 import { entry } from './filesystem';
 import { extractDocument, documentBytes } from '../previews/formats';
 import { DXF_MAX_BYTES } from '../../domain/previews/drawings/dxf/math';
@@ -18,17 +19,7 @@ export async function inspectFile(
   } = {},
 ): Promise<InspectionResult> {
   const before = await entry(file);
-  const result: InspectionResult = {
-    path: file,
-    version: sourceVersion(before),
-    availability: 'available',
-    facts: {
-      bytes: { value: before.size, unit: 'bytes', source: 'filesystem' },
-      kind: { value: before.directory ? 'folder' : before.extension, source: 'filesystem' },
-    },
-    evidence: [],
-    coverage: { content: 'not-requested' },
-  };
+  const result = fileFacts(before);
   if (!options.content || before.directory) return result;
   await fileCoordination.run(
     [{ path: file, mode: 'read' }],

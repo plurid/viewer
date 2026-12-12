@@ -16,6 +16,16 @@
   pointer-events: none;
 }
 
+.tour-stops > .tour-stops-footer {
+  flex-wrap: nowrap;
+}
+.tour-stops-footer button:first-child {
+  flex: 1;
+  justify-content: center;
+}
+.tour-stops-footer button:last-child {
+  max-width: 42%;
+}
 .tour-stops-footer button {
   display: inline-flex;
   align-items: center;
@@ -165,8 +175,7 @@
   margin: var(--gap-content) 0 0;
 }
 .tour-stops-destination {
-  flex: 1 1 100%;
-  order: -1;
+  margin: var(--gap-inline) 0 0;
   font-size: var(--text-compact);
   overflow-wrap: anywhere;
 }

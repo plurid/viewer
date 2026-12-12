@@ -40,7 +40,7 @@ then keep their size when the window changes; **⌘0** frames them all again.
 | See every plane                      | **⌘0** (**Frame All Planes**)                     |
 | Give one plane the whole window      | **⌘Return**, or **Dock plane** in its header      |
 | Lay the planes out face-on           | **⌘K** → **Tile the Planes in View**              |
-| Go to the parent plane               | **⌥⌘↑** (**Back to parent plane**)                |
+| Go to the parent plane               | **⌥⌘↑** (**Back to Parent Plane**)                |
 | Close a plane                        | **⌥⌘W**, or **×** in its header                   |
 | Undo a move, resize or close         | **⌥⌘Z**; **⌥⇧⌘Z** redoes it                       |
 | Hide the window's chrome for a while | **⇧⌘F** (**Focus Mode**); press it again to leave |

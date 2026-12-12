@@ -27,7 +27,7 @@ import type {
   DesktopPlatform,
 } from '../../domain/files/trash';
 import type { Resource } from '../../domain/contracts';
-import { trashName } from '../../domain/files/trash';
+import { checkTrashSelection, trashName } from '../../domain/files/trash';
 import { linuxMounts, trashRoots, type TrashRoot } from './trash-locations';
 import { macFiles } from '../native/macos-files';
 import { renameExclusive } from './rename-exclusive';
@@ -50,7 +50,7 @@ const restoreRecycledItem = [
   "if($null -eq $target){throw 'Destination is unavailable.'}",
   '$target.MoveHere($item[0],8)',
   '$deadline=[DateTime]::UtcNow.AddSeconds(90)',
-  "while(Test-Path -LiteralPath $env:VIEWER_TRASH_SOURCE){if([DateTime]::UtcNow -gt $deadline){throw 'Restore was not completed. Refresh Recycle Bin.'}; Start-Sleep -Milliseconds 100}",
+  "while(Test-Path -LiteralPath $env:VIEWER_TRASH_SOURCE){if([DateTime]::UtcNow -gt $deadline){throw 'Put Back did not finish. Refresh Recycle Bin.'}; Start-Sleep -Milliseconds 100}",
 ].join('; ');
 
 /** Windows: empties the Recycle Bin through the shell API. */
@@ -263,9 +263,8 @@ export class Trash {
     this.#busy = true;
     let restored = 0;
     try {
+      checkTrashSelection(itemIDs);
       const selected = [...new Set(itemIDs)].map((itemID) => this.#get(itemID));
-      if (!selected.length || selected.length > 1000)
-        throw new Error('Select up to 1,000 items to restore.');
       // A selected folder carries its descendants exactly once.
       const items = selected.filter(
         (item) =>
@@ -317,12 +316,12 @@ export class Trash {
           throw new Error('The destination is no longer a folder.');
         if (!sameDevice(await lstat(item.file), parentInfo))
           throw new Error(
-            'Restore needs a destination on the same disk. The item remains in Trash.',
+            'Choose a folder on the same disk for Put Back. The item stays in the Trash.',
           );
         const key = process.platform === 'linux' ? target : target.toLocaleLowerCase();
         if (targets.has(key))
           throw new Error(
-            'Two selected items have the same destination name. Restore them separately.',
+            'Two selected items have the same destination name. Put them back separately.',
           );
         targets.add(key);
         try {
@@ -380,7 +379,7 @@ export class Trash {
     } catch (error) {
       if (restored)
         throw new Error(
-          `${restored} ${restored === 1 ? 'item restored' : 'items restored'}. Remaining items were kept in Trash. ${errorMessage(error)}`,
+          `${restored} ${restored === 1 ? 'item' : 'items'} put back. The remaining items are in the Trash. ${errorMessage(error)}`,
         );
       throw error;
     } finally {

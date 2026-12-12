@@ -53,6 +53,16 @@ type Check = {
   log?: string;
   reason?: string;
 };
+export function qualificationEnvironment(input: NodeJS.ProcessEnv) {
+  return releaseEnvironment({ ...input, VIEWER_TEST_PRESERVE: '1', VIEWER_TEST_NO_REMOVAL: '1' });
+}
+
+/** The process reports only the automated checks requested for this run. */
+export function qualificationExitCode(checks: readonly Pick<Check, 'result'>[]) {
+  if (checks.some((check) => check.result === 'failed')) return 1;
+  return checks.length && checks.every((check) => check.result === 'passed') ? 0 : 2;
+}
+
 type Candidate = {
   channel: string;
   bundle: string;
@@ -172,7 +182,7 @@ async function main() {
     console.log('Qualification: ' + id);
     const child = spawn('pnpm', args, {
       cwd: root,
-      env: releaseEnvironment({ ...process.env, ...environment }),
+      env: qualificationEnvironment({ ...process.env, ...environment }),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     child.stdout!.pipe(log, { end: false });
@@ -358,11 +368,7 @@ async function main() {
       VIEWER_LOW_SPACE_EVIDENCE: path.join(directory, 'direct-low-space.json'),
     });
     // the laser job end to end; it keeps every file it makes and moves nothing to the Trash
-    await run('direct-fabrication', ['test:fabrication-native'], {
-      ...directEnvironment,
-      VIEWER_TEST_PRESERVE: '1',
-      VIEWER_TEST_NO_REMOVAL: '1',
-    });
+    await run('direct-fabrication', ['test:fabrication-native'], directEnvironment);
     if (mas) {
       if (checks.some((check) => check.result === 'failed')) {
         checks.push({
@@ -391,12 +397,7 @@ async function main() {
             reason: 'Resolve the failed signed model-consent check before starting the soak.',
           });
       }
-    } else
-      checks.push({
-        id: 'mas-native',
-        result: 'blocked',
-        reason: 'Run with --mas to qualify the actual signed App Sandbox runtime.',
-      });
+    } else report.gates.push('Run with --mas to qualify the signed App Sandbox runtime.');
     if (soak < 120)
       report.gates.push(
         'The final signed candidate has not completed the required two-hour lifecycle soak.',
@@ -426,7 +427,7 @@ async function main() {
     await save();
     console.log('Evidence: ' + path.join(directory, 'report.json'));
     console.log('Release ready: false. See the explicit native/distribution gates in the report.');
-    process.exitCode = checks.some((check) => check.result === 'failed') ? 1 : 2;
+    process.exitCode = qualificationExitCode(checks);
   }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))

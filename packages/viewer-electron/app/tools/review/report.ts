@@ -68,7 +68,7 @@ ${styles}
       <h2 id="coverage">Coverage</h2>
       <div id="coverage-list"></div>
     </main>
-    <div class="lightbox" id="lightbox" hidden>
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged capture" hidden>
       <div class="tools">
         <strong class="title"></strong>
         <span class="modes"></span>

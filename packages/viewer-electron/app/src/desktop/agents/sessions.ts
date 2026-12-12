@@ -45,7 +45,9 @@ export class AgentSessions {
       .then(async () => {
         const report = sessionReportSchema.parse(input);
         const directory = await authorize(report.directory);
-        const info = await lstat(directory);
+        // Authorize first. Its canonical path can hide a link at the submitted name.
+        const submitted = path.resolve(report.directory);
+        const info = await lstat(submitted);
         if (!info.isDirectory() || info.isSymbolicLink())
           throw new Error('Choose an ordinary session folder.');
         const identity = itemIdentity(info);
@@ -65,8 +67,13 @@ export class AgentSessions {
           })),
         );
         // Repeat checks after asynchronous authorization; a grant can be revoked while a report waits.
-        const current = await lstat(directory);
-        if ((await authorize(directory)) !== directory || itemIdentity(current) !== identity)
+        const current = await lstat(submitted);
+        if (
+          !current.isDirectory() ||
+          (await authorize(report.directory)) !== directory ||
+          itemIdentity(current) !== identity ||
+          itemIdentity(await lstat(directory)) !== identity
+        )
           throw new Error('The session folder changed. Report again.');
         const values = (await this.store.load()) ?? [];
         const existing = values.find(

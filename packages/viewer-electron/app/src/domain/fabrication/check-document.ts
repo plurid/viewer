@@ -8,6 +8,7 @@ import {
   inventoryRefSchema,
   requestPartSchema,
 } from './answer';
+import { cutRecordSchema } from './cut-choices';
 import { checkStatuses, pageTextSchema } from './check';
 import { dxfCorrectionSchema } from './plan';
 import {
@@ -71,7 +72,7 @@ const finding = z
   })
   .strict();
 const provenance = {
-  source: z.enum(['request', 'drawing', 'name']),
+  source: z.enum(['request', 'drawing', 'name', 'choice']),
   quote: text.optional(),
   requirements: z.array(acceptedRequirementSchema).max(200).optional(),
 };
@@ -159,6 +160,7 @@ const record = z
     output: z.unknown().optional(),
     validation: z.object({ valid: z.boolean(), error: text.optional(), issues: strings }).strict(),
     grades: z.array(grade).max(300),
+    cutSheets: cutRecordSchema.optional(),
     segmentation: z
       .array(outline.extend({ ref: inventoryRefSchema, page: number.int().positive().optional() }))
       .max(500),

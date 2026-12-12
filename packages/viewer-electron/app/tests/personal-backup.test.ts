@@ -20,7 +20,7 @@ import { defaultSettings } from '../src/domain/services';
 import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
 import type { SavedState } from '../src/domain/contracts';
 import type { BackupReply } from '../src/domain/persistence/backup';
-import { normalizePreferences } from '../src/domain/preferences/ui';
+import { commandHistoryIDLength, normalizePreferences } from '../src/domain/preferences/ui';
 import { readText } from '../src/desktop/editing/text-files';
 import { SettingsService } from '../src/desktop/preferences/settings';
 import { temporaryRoot } from '../tools/temporary';
@@ -834,13 +834,21 @@ async function importWithNote(root: string, recentCommands: string[] = [], diagn
   return { backups, incoming, destination };
 }
 
+it('restores preferences with a full-length command identifier', async () => {
+  const root = await temporaryRoot('viewer-backup-command-');
+  const { backups, incoming } = await importWithNote(root, ['a'.repeat(commandHistoryIDLength)]);
+  await expect(
+    backups.request({ kind: 'restore', id: incoming.id, preferences: true }, 1),
+  ).resolves.toMatchObject({ kind: 'restored' });
+});
+
 it.each(['diagnostic', 'invalid UI'])(
   'preflights %s before creating restored documents',
   async (reason) => {
     const root = await temporaryRoot('viewer-backup-preferences-');
     const { backups, incoming, destination } = await importWithNote(
       root,
-      reason === 'invalid UI' ? ['a'.repeat(201)] : [],
+      reason === 'invalid UI' ? ['a'.repeat(commandHistoryIDLength + 1)] : [],
       reason === 'diagnostic' ? 'Invalid config.jsonc' : undefined,
     );
     await expect(

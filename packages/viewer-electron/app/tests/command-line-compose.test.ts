@@ -102,6 +102,9 @@ describe('a named line’s words', () => {
       'e ~/My\\ Docs | tabnew Studio',
     );
     expect(withArguments('mkdir $* | echo $$', ['a', 'b c'], 'Dev')).toBe('mkdir a b\\ c | echo $');
+    expect(withArguments('echo $$', [], 'Cost')).toBe('echo $');
+    expect(withArguments('echo $$1 $$$1', ['ok'], 'Cost')).toBe('echo $1 $ok');
+    expect(() => withArguments('echo $$1', ['extra'], 'Cost')).toThrow('takes no words');
     expect(withArguments('vs $1', [], 'Dev')).toBe('vs ');
     expect(() => withArguments('frame-all', ['x'], 'Dev')).toThrow(LineError);
   });

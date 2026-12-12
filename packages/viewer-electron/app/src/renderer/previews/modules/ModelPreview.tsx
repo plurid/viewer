@@ -7,11 +7,15 @@ import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
 import { importMesh, meshObjects } from '../model/mesh';
-import { meshTriangleLimit, meshVertexLimit } from '../model/mesh-data';
-import type { MeshResult } from '../model/mesh-data';
+import {
+  isMeshFormat,
+  meshSizeProblem,
+  meshTriangleLimit,
+  meshVertexLimit,
+} from '../model/mesh-data';
 import { fileName, isSceneFormat, loadScene, sceneNotices } from '../model/scenes';
 import { assertModelMemory } from '../model/memory';
-import { cadFormats } from '../../../domain/previews/models/formats';
+import { cadConversionBytes, cadFormats } from '../../../domain/previews/models/formats';
 import { cadObject, importCad, retainCadWorker } from '../model/cad';
 import { modelCacheKey, modelGeometryCache } from '../model/cache';
 import type { ParsedModel } from '../model/cache';
@@ -207,8 +211,18 @@ export default function ModelPreview(context: PreviewContext) {
     setDistance(undefined);
     setInfo('');
     setAnimations([]);
-    if (resource.entry.size > maxModelMB * 1_000_000) {
-      setError('This model exceeds the file limit in Settings.');
+    const ext = resource.entry.extension;
+    const size = resource.entry.size;
+    const sizeProblem =
+      size > maxModelMB * 1_000_000
+        ? 'This model exceeds the file limit in Settings.'
+        : isMeshFormat(ext)
+          ? meshSizeProblem(ext, size)
+          : cadFormats.includes(ext) && size > cadConversionBytes
+            ? 'This CAD file exceeds the conversion limit (64 MB).'
+            : undefined;
+    if (sizeProblem) {
+      setError(sizeProblem);
       setLoading(false);
       return;
     }
@@ -531,14 +545,15 @@ export default function ModelPreview(context: PreviewContext) {
       }
     };
     type Materials = Awaited<ReturnType<typeof materialLibrary>>;
-    /** A mesh parse two previews of one file version share. */
-    const shared = (parse: (signal: AbortSignal) => Promise<MeshResult>) =>
-      modelGeometryCache.share(
-        cacheKey,
-        resource.entry.path,
-        async (signal): Promise<ParsedModel> => ({ kind: 'mesh', data: await parse(signal) }),
-        abort.signal,
-      );
+    const read = async (signal: AbortSignal) => {
+      const response = await fetch(resource.url, { signal });
+      if (!response.ok)
+        throw new Error(
+          resourceStatusMessage(response.status) ??
+            "Couldn't read this model file. Check that it's still there, then try again.",
+        );
+      return response;
+    };
     const parsedObject = (parsed: ParsedModel, materials?: Materials) =>
       parsed.kind === 'cad' ? cadObject(parsed.meshes) : meshObjects(parsed.data, materials);
     const load = async (): Promise<LoadedModel> => {
@@ -546,44 +561,31 @@ export default function ModelPreview(context: PreviewContext) {
         const materials = await materialLibrary(library);
         return { object: parsedObject(cached, materials), notes: [], parsed: cached };
       }
-      const response = await fetch(resource.url, { signal: abort.signal });
-      if (!response.ok)
-        throw new Error(
-          resourceStatusMessage(response.status) ??
-            "Couldn't read this model file. Check that it's still there, then try again.",
+      if (isMeshFormat(ext) || cadFormats.includes(ext)) {
+        const parsed = await modelGeometryCache.share(
+          cacheKey,
+          resource.entry.path,
+          async (signal) => {
+            const response = await read(signal);
+            const bytes = await response.arrayBuffer();
+            return isMeshFormat(ext)
+              ? { kind: 'mesh', data: await importMesh(bytes, ext, signal) }
+              : { kind: 'cad', meshes: await importCad(bytes, ext, signal) };
+          },
+          abort.signal,
         );
-      const ext = resource.entry.extension;
+        const materials =
+          ext === 'obj' && parsed.kind === 'mesh'
+            ? await materialLibrary(parsed.data.libraries[0])
+            : undefined;
+        return { object: parsedObject(parsed, materials), notes: [], parsed };
+      }
+      const response = await read(abort.signal);
       if (ext === 'gltf' || ext === 'glb') {
         const data = ext === 'gltf' ? await response.text() : await response.arrayBuffer();
         const gltf = await new GLTFLoader(manager).parseAsync(data, base);
         clips = gltf.animations;
         return { object: gltf.scene, notes: [] };
-      }
-      if (ext === 'obj') {
-        const source = await response.text();
-        const parsing = shared((signal) => importMesh(source, 'obj', signal));
-        // Attach the rejection immediately while a companion request is pending.
-        void parsing.catch(() => {});
-        const materials = await materialLibrary(/^mtllib\s+(.+)$/m.exec(source)?.[1]?.trim());
-        const parsed = await parsing;
-        return { object: parsedObject(parsed, materials), notes: [], parsed };
-      }
-      if (ext === 'stl' || ext === 'ply' || ext === 'off') {
-        const source = ext === 'off' ? await response.text() : await response.arrayBuffer();
-        const parsed = await shared((signal) => importMesh(source, ext, signal));
-        return { object: parsedObject(parsed), notes: [], parsed };
-      }
-      if (cadFormats.includes(ext)) {
-        if (resource.entry.size > 64_000_000)
-          throw new Error('This CAD file exceeds the conversion limit (64 MB).');
-        const buffer = await response.arrayBuffer();
-        const parsed = await modelGeometryCache.share(
-          cacheKey,
-          resource.entry.path,
-          async (signal) => ({ kind: 'cad', meshes: await importCad(buffer, ext, signal) }),
-          abort.signal,
-        );
-        return { object: parsedObject(parsed), notes: [], parsed };
       }
       if (ext === '3mf') {
         const data = await response.arrayBuffer();
@@ -814,13 +816,13 @@ export default function ModelPreview(context: PreviewContext) {
       () => [
         {
           id: 'model-measure',
-          label: measure ? 'Stop measuring model' : 'Measure model distance',
+          label: measure ? 'Stop Measuring Model' : 'Measure Model Distance',
           available: !loading && !error,
           run: () => setMeasure((value) => !value),
         },
         {
           id: 'model-frame',
-          label: 'Frame model',
+          label: 'Frame Model',
           aliases: ['fm', 'reset view', 'reset rotation'],
           primary: true,
           available: !loading && !error,
@@ -828,28 +830,28 @@ export default function ModelPreview(context: PreviewContext) {
         },
         {
           id: 'model-rotation',
-          label: rotation === 'free' ? 'Use turntable rotation' : 'Use free rotation',
+          label: rotation === 'free' ? 'Use Turntable Rotation' : 'Use Free Rotation',
           aliases: ['rotation', 'free', 'turntable', 'trackball', 'tumble'],
           available: !loading && !error,
           run: () => setRotation((value) => (value === 'free' ? 'turntable' : 'free')),
         },
         {
           id: 'model-wireframe',
-          label: wire ? 'Hide wireframe' : 'Show wireframe',
+          label: wire ? 'Hide Wireframe' : 'Show Wireframe',
           aliases: ['wf'],
           available: !loading && !error,
           run: () => setWire((value) => !value),
         },
         {
           id: 'model-shading',
-          label: shadingOpen ? 'Hide shading controls' : 'Model shading…',
+          label: shadingOpen ? 'Hide Shading Controls' : 'Model Shading…',
           aliases: ['lighting', 'clay', 'shadows', 'brightness'],
           available: !loading && !error,
           run: () => setShadingOpen((value) => !value),
         },
         {
           id: 'model-playback',
-          label: playing ? 'Pause animation' : 'Play animation',
+          label: playing ? 'Pause Animation' : 'Play Animation',
           available: animations.length > 0 && !error,
           run: () => setPlaying((value) => !value),
         },

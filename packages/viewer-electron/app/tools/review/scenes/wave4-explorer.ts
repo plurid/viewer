@@ -43,6 +43,11 @@ export const wave4Explorer: ReviewArea = {
       mustBeTrue: ['The selected file is visible and its option identifies the active cursor.'],
       async steps(page) {
         await page.select(page.path(samples.folder, sampleFiles.picture));
+        if (view === 'map')
+          await page.expectPresent(
+            '.map-tile .file-name-label[data-fit="two-lines"]',
+            'Map fits file names on two measured lines.',
+          );
         await page.expectPresent(
           '.folder-explorer[aria-activedescendant] [role="option"][id][aria-selected="true"]',
           'The selected option has a cursor target.',
@@ -74,6 +79,10 @@ export const wave4Explorer: ReviewArea = {
         await page.clickFirst('.search-explorer [data-file-path]');
         await page.type('.search-explorer input[aria-label="Search query"]', sampleFiles.text);
         await page.waitFor('.search-explorer [data-file-path$="' + sampleFiles.text + '"]');
+        await page.expectPresent(
+          '.search-explorer[aria-label="' + sampleFiles.text + '"]',
+          'The plane title follows the edited query.',
+        );
         await page.expectNone(
           '.search-explorer [aria-selected="true"]',
           'The new search has no selection.',

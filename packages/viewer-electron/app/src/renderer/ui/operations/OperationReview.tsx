@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { OperationIntent, OperationPlan } from '../../../domain/operations/operation-plan';
-import { Dialog, Loading } from '../primitives';
-import { setOperationsOpen } from '../../state/store';
+import { OperationWait } from '../../operations/ConflictPrompt';
+import { Dialog } from '../primitives';
+import { reviewNameEditable, reviewProblem } from '../../../domain/operations/operation-plan';
+import { getState, report, setOperationsOpen } from '../../state/store';
+import { useHome } from '../PathLabel';
+import { homeText, pathInputText, pathFromInput } from '../../../domain/files/path-label';
 import { transformDescription } from '../../../domain/operations/transforms';
 import { sendWindowEvent, useWindowEvent } from '../../app/window-events';
 import { plural } from '../../../domain/plural';
@@ -13,14 +17,33 @@ export async function prepareOperationReview(title: string, intents: OperationIn
   const plan = await window.viewer.operationPlan({ kind: 'prepare', title, intents });
   if (!Array.isArray(plan)) reviewOperationPlan(plan);
 }
+function discard(plan: OperationPlan) {
+  if (plan.status !== 'review') return;
+  void window.viewer
+    .operationPlan({ kind: 'cancel', id: plan.id, revision: plan.revision })
+    .catch(report);
+}
+
 export function OperationReviewControls() {
+  const home = useHome();
   const [plan, setPlan] = useState<OperationPlan>();
+  const current = useRef<OperationPlan | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [checkpoint, setCheckpoint] = useState(false);
   const [page, setPage] = useState(0);
-  useWindowEvent('viewer:operation-plan', (plan) => {
-    setPlan(plan);
+  useWindowEvent('viewer:operation-plan', (next) => {
+    const previous = current.current;
+    if (previous?.id === next.id && previous.revision >= next.revision) return;
+    if (previous && previous.id !== next.id) discard(previous);
+    current.current = next;
+    setPlan({
+      ...next,
+      rows: next.rows.map((row) =>
+        row.destination ? { ...row, destination: pathInputText(row.destination, home) } : row,
+      ),
+    });
+    setBusy(false);
     setError('');
     setCheckpoint(false);
     setPage(0);
@@ -28,8 +51,20 @@ export function OperationReviewControls() {
   if (!plan) return null;
   const selected = plan.rows.filter((row) => row.approved),
     start = page * 100;
+  const platform = getState()?.bootstrap.platform ?? 'darwin';
+  const problem = (row: OperationPlan['rows'][number]) =>
+    reviewProblem(
+      row.destination ? { ...row, destination: pathFromInput(row.destination, home) } : row,
+      platform,
+    );
+  const invalid = selected.find(problem);
+  const pending = () =>
+    current.current?.id === plan.id && current.current.revision === plan.revision;
   const close = () => {
-    if (!busy) setPlan(undefined);
+    if (busy || !pending()) return;
+    current.current = undefined;
+    discard(plan);
+    setPlan(undefined);
   };
   const edit = (id: string, value: Partial<OperationPlan['rows'][number]>) =>
     setPlan({
@@ -47,6 +82,7 @@ export function OperationReviewControls() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
+          if (!pending() || busy || invalid || !selected.length || plan.status !== 'review') return;
           setBusy(true);
           setError('');
           void window.viewer
@@ -55,19 +91,30 @@ export function OperationReviewControls() {
               id: plan.id,
               revision: plan.revision,
               checkpoint,
-              rows: plan.rows.map(({ id, approved, destination, name }) => ({
-                id,
-                approved,
-                destination,
-                name,
-              })),
+              rows: plan.rows.map(({ id, approved, destination, name }) =>
+                approved
+                  ? {
+                      id,
+                      approved,
+                      destination: destination && pathFromInput(destination, home),
+                      name,
+                    }
+                  : { id, approved },
+              ),
             })
             .then(() => {
-              setPlan(undefined);
+              if (pending()) {
+                current.current = undefined;
+                setPlan(undefined);
+              }
               setOperationsOpen(true);
             })
-            .catch((error: Error) => setError(error.message))
-            .finally(() => setBusy(false));
+            .catch((error: Error) => {
+              if (pending()) {
+                setBusy(false);
+                setError(error.message);
+              } else report(error);
+            });
         }}
       >
         <div className="dialog-body operation-review-body">
@@ -108,14 +155,16 @@ export function OperationReviewControls() {
                 <strong>
                   {operationLabel(row.kind)} “{row.source?.split('/').pop() ?? row.name}”
                 </strong>
-                <span className="muted">{row.source}</span>
+                <span className="muted" title={row.source}>
+                  {homeText(row.source ?? '', home)}
+                </span>
                 {row.sources?.slice(1).map((source) => (
                   <span className="muted" key={source}>
-                    {source}
+                    {homeText(source, home)}
                   </span>
                 ))}
                 {row.transform && <p>{transformDescription(row.transform)}</p>}
-                {row.kind === 'rename' || row.kind === 'mkdir' || row.kind === 'convert' ? (
+                {reviewNameEditable(row) ? (
                   <label>
                     Name
                     <input
@@ -126,18 +175,24 @@ export function OperationReviewControls() {
                     />
                   </label>
                 ) : null}
-                {row.destination && (
+                {row.destination !== undefined && (
                   <label>
                     Destination folder
                     <input
                       aria-label="Destination folder"
                       disabled={busy}
+                      title={pathFromInput(row.destination, home)}
                       value={row.destination}
                       onChange={(event) => edit(row.id, { destination: event.target.value })}
                     />
                   </label>
                 )}
                 {row.issue && <p className="error">{row.issue}</p>}
+                {problem(row) && (
+                  <p className="error" role="alert">
+                    {problem(row)}
+                  </p>
+                )}
               </div>
             </div>
           ))}
@@ -170,12 +225,20 @@ export function OperationReviewControls() {
               <small>Keeps contents and permissions. A copy also keeps what it replaces.</small>
             </span>
           </label>
+          {invalid && !plan.rows.slice(start, start + 100).includes(invalid) && (
+            <button
+              type="button"
+              onClick={() => setPage(Math.floor(plan.rows.indexOf(invalid) / 100))}
+            >
+              Show the first change that needs attention
+            </button>
+          )}
           {error && (
             <p className="error" role="alert">
               {error}
             </p>
           )}
-          {busy && <Loading label="Checking and queuing changes…" />}
+          {busy && <OperationWait label="Checking and queuing changes…" />}
         </div>
         <footer>
           <button type="button" data-autofocus disabled={busy} onClick={close}>
@@ -184,7 +247,7 @@ export function OperationReviewControls() {
           <button
             className="primary"
             type="submit"
-            disabled={busy || !selected.length || plan.status !== 'review'}
+            disabled={busy || !!invalid || !selected.length || plan.status !== 'review'}
           >
             Apply {plural(selected.length, 'Change')}
           </button>

@@ -31,7 +31,7 @@
     "plurid:sync": "tsx tools/sync-plurid.ts",
     "plurid:update": "tsx tools/plurid-registry.ts --update",
     "plurid:check": "tsx tools/plurid-registry.ts --registry",
-    "start": "tsx tools/build-helpers.ts && electron-forge start",
+    "start": "tsx tools/build-helpers.ts && tsx tools/development.ts",
     "check": "tsc -p tsconfig.main.json && tsc -p tsconfig.preload.json && tsc -p tsconfig.renderer.json && tsc -p tsconfig.tools.json",
     "lint": "eslint src tests tools *.ts",
     "format": "prettier --write src tests tools *.ts *.json *.mjs *.html",

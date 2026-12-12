@@ -215,6 +215,7 @@ const pane = z.discriminatedUnion('type', [
     path: localPath,
     query: z.string().max(maxQueryLength),
     name: z.string().max(searchNameLength),
+    queryTitle: z.boolean().optional(),
     allLocations: z.boolean(),
     recursive: z.boolean().optional(),
     content: z.boolean().optional(),

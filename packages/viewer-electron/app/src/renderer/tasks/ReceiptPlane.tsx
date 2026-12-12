@@ -12,28 +12,36 @@ export function receiptOutcome(receipt: Pick<CommandReceipt, 'status' | 'exitCod
 export default function ReceiptPlane({ pane, active }: { pane: Record; active: boolean }) {
   const [receipt, setReceipt] = useState<CommandReceipt>(),
     [error, setError] = useState(''),
-    [attempt, setAttempt] = useState(0);
+    [attempt, setAttempt] = useState(0),
+    [reviewing, setReviewing] = useState(false),
+    [moved, setMoved] = useState('');
   useEffect(() => {
     if (!active) return;
-    let live = true;
-    const read = () =>
-      window.viewer
+    let version = 0;
+    const read = () => {
+      const current = ++version;
+      return window.viewer
         .receipts({ kind: 'read', id: pane.receiptID })
         .then((reply) => {
-          if (live && reply.kind === 'receipt') {
+          if (version === current && reply.kind === 'receipt') {
+            setMoved('');
             setReceipt(reply.receipt);
             setError('');
           }
         })
         .catch((value) => {
-          if (live) setError(errorMessage(value));
+          if (version === current) {
+            setReceipt(undefined);
+            setError(errorMessage(value));
+          }
         });
+    };
     void read();
     const stop = window.viewer.onEvent((event) => {
       if (event.type === 'receipt-changed' && event.id === pane.receiptID) void read();
     });
     return () => {
-      live = false;
+      version++;
       stop();
     };
   }, [active, pane.receiptID, attempt]);
@@ -49,7 +57,26 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
       await window.viewer.textEditEnd(id);
     }
   };
-  if (!receipt)
+  const trashReceipt = async (id: string) => {
+    if (reviewing) return;
+    setReviewing(true);
+    setError('');
+    try {
+      const reply = await window.viewer.receipts({ kind: 'trash', id });
+      if (reply.kind === 'trash' && reply.moved) setMoved(id);
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setReviewing(false);
+    }
+  };
+  if (moved === pane.receiptID)
+    return (
+      <p className="settings-note" role="status">
+        Receipt moved to the Trash.
+      </p>
+    );
+  if (!receipt || receipt.id !== pane.receiptID)
     return error ? (
       <Failure
         title="Can’t read this command receipt"
@@ -88,6 +115,11 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
           onError={(value) => setError(errorMessage(value))}
         />
         <button onClick={() => void exportReceipt()}>Export Markdown…</button>
+        {receipt.status !== 'running' && (
+          <button disabled={reviewing} onClick={() => void trashReceipt(receipt.id)}>
+            Move to Trash…
+          </button>
+        )}
       </header>
       <div className="receipt-scroll">
         {error && (

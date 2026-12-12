@@ -29,8 +29,9 @@ landscape, no cropping". Choose one to use it.
    paper size such as A4, a print size such as 10 × 15 cm, or a screen size such as 1080 × 1350 px.
 5. Set the **Margin**, the **Gap** and the **Background**. **Transparent** leaves a PNG clear around
    the photos.
-6. Under **Save as**, choose **PDF**, **PNG** or **JPEG**, check the **Name** and choose the button
-   that names the format, such as **Save JPEG**.
+6. Under **Save as**, choose **PDF**, **PNG** or **JPEG**. Check **File name** and **Save in**.
+   Use **Choose…** to use a different folder.
+7. Select the button for the format, such as **Save JPEG**.
 
 **Featured** gives one photo most of the page; **Large photo** chooses which.
 
@@ -189,10 +190,11 @@ it, use the [sample job](../../examples/laser-job/README.md).
    quoted dimension boxed and the hole it is about outlined, the DXF holes with the pitch Viewer
    measured. The panel collapses to its title bar while the tour plays and opens again when it ends.
    **Esc** stops it.
-8. Under **Cut sheets**, read each part's quantity and thickness and where it comes from, such as "2
-   pieces · 6 mm, both from the request". To choose the sheets yourself, choose **Prepare Cut
-   Sheets**: the Nesting plane opens on the job's parts, the corrected copy in place of its
-   original, a tab per thickness. Wait for **Checked** on each tab.
+8. Under **Cut sheets**, check each part’s quantity, thickness and source. If a value is missing,
+   review the drawing and request. Enter the **Sets** or **Thickness (mm)** you want to use. Check
+   the piece count before choosing **Prepare Cut Sheets**. Viewer records your choices and opens
+   Nesting with a tab for each thickness. It uses corrected copies where available and leaves out
+   parts with zero pieces. Wait for **Checked** on each tab.
 9. Choose **Export Handoff**. When a thickness is not nested yet, the button reads **Nest and Export
    Handoff**: Viewer nests it first as the Nesting plane starts it, saying which thickness and how
    much, such as "Nesting 6 mm: 3 parts, 8 pieces…". A folder such as "Job 1042 handoff" appears in
@@ -202,8 +204,8 @@ it, use the [sample job](../../examples/laser-job/README.md).
    open the folder in the check's workspace. **File operations** offers Undo.
    - If a part does not fit the sheet, or a drawing cannot be read, the panel names it and exports
      nothing. Nest that thickness under **Prepare Cut Sheets**, then export again.
-   - A part whose quantity or thickness remains unresolved is never nested for you. Review its
-     requirement in the check first.
+   - After a failure or cancellation, use the same Save or Export button to try again. A new
+     model run is unnecessary.
 
 The check opens as a pinned plane. Its title bar offers **Collapse pinned plane**, **Place plane in
 space** and **Close plane**. **Pin Plane** in the command palette pins a placed check or note again.

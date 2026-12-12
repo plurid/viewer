@@ -77,6 +77,9 @@ export interface SceneSetup {
   /** A defined workspace with a command whose working folder is missing. */
   missingTerminalFolder?: boolean;
   spatial?: 'fifty' | 'resume';
+  cutSheetReview?: boolean;
+  unfinishedSpeech?: boolean;
+  commandReceipt?: boolean;
   /** This many more workspaces, for long switcher lists. */
   extraWorkspaces?: number;
   /** Sample commands local to this capture's configuration. */

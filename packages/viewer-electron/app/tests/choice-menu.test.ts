@@ -48,7 +48,7 @@ it('uses a list without search for four choices, with type-to-select, arrows and
   const trigger = view.getByRole('button', { name: choiceLabel('Language') });
   fireEvent.click(trigger);
 
-  expect(view.queryByRole('textbox')).toBeNull();
+  expect(view.queryByRole('combobox')).toBeNull();
   const list = view.getByRole('menu', { name: 'Language' });
   expect(document.activeElement).toBe(list);
   fireEvent.keyDown(list, { key: 'p' });
@@ -188,7 +188,7 @@ it.each(['Python version', 'PDF zoom'])(
       }),
     );
     fireEvent.click(view.getByRole('button', { name: choiceLabel(label) }));
-    const search = view.getByRole('textbox', { name: 'Search ' + label });
+    const search = view.getByRole('combobox', { name: 'Search ' + label });
     expect(search.getAttribute('placeholder')).toBe('Search');
   },
 );
@@ -217,7 +217,7 @@ it('opens a long list with its current choice in view', () => {
       }),
     );
     fireEvent.click(view.getByRole('button', { name: choiceLabel('Language') }));
-    const current = view.getByRole('menuitemradio', { name: 'Language 33' });
+    const current = view.getByRole('option', { name: 'Language 33', selected: true });
 
     expect(current.getAttribute('data-active')).toBe('true');
     expect(current.closest<HTMLElement>('.command-results')!.scrollTop).toBe(1256 - 300);
@@ -384,9 +384,9 @@ it('keeps the active row in view as the keyboard moves it back up', () => {
       }),
     );
     fireEvent.click(view.getByRole('button', { name: choiceLabel('Language') }));
-    const list = view.getByRole('menu', { name: 'Language' });
+    const list = view.getByRole('listbox', { name: 'Language' });
     expect(list.scrollTop).toBe(100 + 34 * 34 - 300);
-    fireEvent.keyDown(view.getByRole('textbox'), { key: 'Home' });
+    fireEvent.keyDown(view.getByRole('combobox'), { key: 'Home' });
     expect(list.scrollTop).toBe(0);
   } finally {
     spy.mockRestore();
@@ -396,7 +396,7 @@ it('keeps the active row in view as the keyboard moves it back up', () => {
 it('lists what a search finds as options, none of them a checked radio item', () => {
   const view = button(vi.fn(), longChoices);
   fireEvent.click(view.getByRole('button', { name: choiceLabel('Language') }));
-  fireEvent.change(view.getByRole('textbox'), { target: { value: 'P' } });
+  fireEvent.change(view.getByRole('combobox'), { target: { value: 'P' } });
   const options = view.getAllByRole('option');
 
   expect(options.length).toBeGreaterThan(0);
@@ -438,13 +438,13 @@ it.each([
     act(() => trigger.focus());
     fireEvent.keyDown(trigger, { key: 'ArrowDown' });
     const holder = document.activeElement!;
-    const list = view.getByRole('menu', { name: 'Language' });
+    const list = view.getByRole(options.length > 8 ? 'listbox' : 'menu', { name: 'Language' });
     const owner =
-      options.length > 8 ? view.getByRole('textbox', { name: 'Search Language' }) : list;
+      options.length > 8 ? view.getByRole('combobox', { name: 'Search Language' }) : list;
 
     expect(holder).toBe(owner);
     expect(owner.getAttribute('aria-activedescendant')).toBe(
-      view.getByRole('menuitemradio', { name: 'Python' }).id,
+      view.getByRole(options.length > 8 ? 'option' : 'menuitemradio', { name: 'Python' }).id,
     );
     fireEvent.keyDown(holder, { key });
     expect(onChoose).toHaveBeenCalledExactlyOnceWith('python');
@@ -477,7 +477,7 @@ it('chooses what the search finds, by name or alias', async () => {
   const view = button(onChoose, longChoices);
   fireEvent.click(view.getByRole('button', { name: choiceLabel('Language') }));
   const search = await waitFor(() => view.getByLabelText('Search Language'));
-  expect(view.getAllByRole('menuitemradio')).toHaveLength(12);
+  expect(view.getAllByRole('option')).toHaveLength(12);
   expect(document.activeElement).toBe(search);
   fireEvent.change(search, { target: { value: 'rs' } });
   await waitFor(() =>
@@ -504,20 +504,20 @@ it('closes on Escape without choosing', async () => {
 it.each([8, 9])('shows search only above eight choices, with %i choices', (count) => {
   const view = button(vi.fn(), longChoices.slice(0, count));
   fireEvent.click(view.getByRole('button', { name: choiceLabel('Language') }));
-  expect(!!view.queryByRole('textbox', { name: 'Search Language' })).toBe(count > 8);
+  expect(!!view.queryByRole('combobox', { name: 'Search Language' })).toBe(count > 8);
 });
 
 it('keeps the full short list and keyboard focus when an open list loses its search field', () => {
   const onChoose = vi.fn();
   const view = button(onChoose, longChoices);
   fireEvent.click(view.getByRole('button', { name: choiceLabel('Language') }));
-  fireEvent.change(view.getByRole('textbox'), { target: { value: 'rs' } });
+  fireEvent.change(view.getByRole('combobox'), { target: { value: 'rs' } });
   view.rerender(
     createElement(ChoiceButton, { label: 'Language', value: 'markdown', choices, onChoose }),
   );
   const list = view.getByRole('menu', { name: 'Language' });
 
-  expect(view.queryByRole('textbox')).toBeNull();
+  expect(view.queryByRole('combobox')).toBeNull();
   expect(view.getAllByRole('menuitemradio')).toHaveLength(4);
   expect(document.activeElement).toBe(list);
   fireEvent.keyDown(list, { key: 'P' });
@@ -569,7 +569,7 @@ it.each(choiceLists)(
     const view = button(onChoose, options);
     const trigger = view.getByRole('button', { name: choiceLabel('Language') });
     fireEvent.click(trigger);
-    fireEvent.click(view.getAllByRole('menuitemradio')[0]!);
+    fireEvent.click(view.getAllByRole(options.length > 8 ? 'option' : 'menuitemradio')[0]!);
 
     expect(onChoose).toHaveBeenCalledExactlyOnceWith('markdown');
     expect(view.queryByRole('dialog')).toBeNull();

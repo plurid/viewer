@@ -68,6 +68,8 @@ const span = (first: number, last: number) =>
 interface Units {
   pieces: readonly string[];
   lines: readonly (readonly number[])[];
+  page?: Squashed;
+  lineTexts?: string[];
 }
 /**
  * The passages of the page a quote is read from, each the indexes of its pieces; undefined when
@@ -79,7 +81,7 @@ function locate(
   quote: string,
   rank?: (pieces: number[]) => number,
 ): number[][] | undefined {
-  const page = squash(units.pieces);
+  const page = (units.page ??= squash(units.pieces));
   const asked = squashed(quote);
   if (!asked) return undefined;
   const passage = (at: number, length: number) =>
@@ -112,7 +114,9 @@ function locate(
 /** The printed lines a squashed quote is made of, whole and in order, joined where they follow one
  * another; undefined when no such lines make it. */
 function wholeLines(units: Units, asked: string): number[][] | undefined {
-  const texts = units.lines.map((line) => squash(line.map((index) => units.pieces[index]!)).text);
+  const texts = (units.lineTexts ??= units.lines.map(
+    (line) => squash(line.map((index) => units.pieces[index]!)).text,
+  ));
   // For each length of the quote made so far, the earliest last line that makes it, and how.
   const reach = new Map<number, { line: number; previous: number }>([
     [0, { line: -1, previous: -1 }],
@@ -142,8 +146,14 @@ function wholeLines(units: Units, asked: string): number[][] | undefined {
 
 /** Whether a quote is on a page's text, whose lines are its printed lines (`pageText`). */
 export function quoteOn(text: string, quote: string): boolean {
+  return pageQuoteMatcher(text)(quote);
+}
+
+/** Normalize a page once when checking a batch of its printed runs. */
+export function pageQuoteMatcher(text: string): (quote: string) => boolean {
   const pieces = text.split('\n');
-  return locate({ pieces, lines: pieces.map((_, index) => [index]) }, quote) !== undefined;
+  const units: Units = { pieces, lines: pieces.map((_, index) => [index]) };
+  return (quote) => locate(units, quote) !== undefined;
 }
 
 /** `[left, top, right, bottom]` in page fractions. */

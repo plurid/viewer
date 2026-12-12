@@ -1,5 +1,7 @@
 # Conversation canvases own content separately from input state
 
+Accepted.
+
 ## Decision
 
 The desktop canvas service owns revisioned generated HTML, saved user state and immutable assets.

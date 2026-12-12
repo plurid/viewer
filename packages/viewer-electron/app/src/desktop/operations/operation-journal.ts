@@ -105,6 +105,7 @@ const job = z
       })
       .optional(),
     undoable: z.boolean(),
+    historyOrder: z.number().int().nonnegative().optional(),
     dismissed: z.boolean().optional(),
     redoable: z.boolean().optional(),
     recovery: z
@@ -178,6 +179,8 @@ export const outputProofLimit = 10000;
 export type OutputProofVersion = 1 | 2;
 export type ProofFailure = 'limit' | 'legacy-identity' | 'changed';
 export interface OutputEvidence {
+  /** Counts describe the very entries included in the proof. Symbolic links are never followed. */
+  contents?: { items: number; bytes: number; links: number };
   proof?: string;
   proofVersion?: 2;
   failure?: ProofFailure;
@@ -201,11 +204,18 @@ export async function outputEvidence(
   const recordedSynthetic: string[] = [];
   const queue = [''];
   let count = 0;
+  let contents: OutputEvidence['contents'];
   while (queue.length) {
     if (++count > outputProofLimit) return { failure: 'limit' };
     const relative = queue.pop()!;
     const file = path.join(root, relative);
     const info = await lstat(file);
+    if (!relative && info.isDirectory()) contents = { items: 0, bytes: 0, links: 0 };
+    if (relative && contents) {
+      contents.items++;
+      if (info.isFile()) contents.bytes += info.size;
+      else if (info.isSymbolicLink()) contents.links++;
+    }
     const previous = legacyIdentityParts(info);
     if (!previous) large = true;
     const unstable = info.isFile() && syntheticInode(info);
@@ -237,6 +247,7 @@ export async function outputEvidence(
   if (version === 1 && large) return { failure: 'changed' };
   if (version === 2 || large)
     return {
+      contents,
       proof: temporal.digest('hex'),
       proofVersion: 2,
       exactProof: exact?.digest('hex'),
@@ -244,7 +255,7 @@ export async function outputEvidence(
         ? { proofSynthetic: recordedSynthetic, proofBirthtime: true }
         : {}),
     };
-  return { proof: temporal.digest('hex') };
+  return { contents, proof: temporal.digest('hex') };
 }
 
 export async function outputProof(

@@ -305,7 +305,8 @@ components:
 
 Viewer uses the Plurid application family: compact native-feeling controls, dense file views and a
 quiet workspace. The goal is readable work and obvious actions. The token catalog above records
-current light/dark roles; source styles remain the implementation authority.
+current light and dark roles. Source styles remain the implementation authority. The minimum
+workspace window is 780 × 560 px.
 
 ## Reading and hierarchy
 
@@ -316,15 +317,14 @@ terminal face. Source typography belongs inside rendered Office/PDF/HTML content
 controls.
 
 Use shared surface, ink, muted, selection and semantic syntax roles. Selected metadata must remain
-readable in both looks. Format source paths as selectable, wrapping detail when they exceed a row;
-preserve filenames as the primary label.
+readable in both looks. Preserve filenames as primary labels. Use the
+[shared path controls](#shared-controls) for the location.
 
 ## Workspace and input
 
-Keep one contextual header per plane. Frame, Dock, Close and applicable commands must remain
-reachable in narrow headers; overflow uses the existing searchable menu. Avoid duplicate floating
-controls over file content. The workspace title bar and plane controls use their existing
-configurable visibility preferences.
+Keep one contextual header per plane. Follow the [plane header rules](#browsing-and-commands)
+for the controls it contains. The workspace title bar and plane controls respect their visibility
+preferences. Keep floating controls clear of file content.
 
 Keep file input separate from spatial navigation. A clicked plane owns its content's wheel and
 keyboard input; Escape or the background releases it. Docked content scrolls immediately. File
@@ -348,9 +348,9 @@ every arrow moves the selection as the plane's own view would, from the file sho
 preview scrolls or moves with it. Once the plane has closed, the arrows step through what Quick
 Preview shows.
 
-Commands bind to a captured target and show applicability, active result and a useful empty state.
-The palette has a stable search position, bounded scrolling and keyboard navigation. Use concise
-names, omit tooltips that repeat visible menu labels, and keep recent-history clearing discoverable.
+The palette keeps search in place above a scrolling list. Make results keyboard accessible, mark
+the active result and explain an empty list. Use concise names, omit tooltips that repeat visible
+menu labels and keep recent-history clearing discoverable.
 
 Preserve the established keyboard feedback: selected/active fills and input carets, without adding
 focus halos. Dialog and Settings controls use visible surface/text feedback for keyboard focus;
@@ -369,8 +369,8 @@ control, one choice away in Settings. A hidden button never hides its command.
 
 **The Header Spill Rule.** Measure a narrow plane header, never hide its items by breakpoint. The
 header takes its plane's width and never widens the plane. Items give way strictly in rank order
-into the plane's **…** menu, where they lead as their commands; a read-only detail such as a size
-just gives way. The title keeps 96 px; Frame, Dock, **…** and × stay. A format control with no
+into the plane's searchable **…** menu, where their commands appear first. Read-only details such
+as size can disappear. The title keeps 96 px; Frame, Dock, **…** and × stay. A format control with no
 command never gives way: the format's toolbar scrolls only as the last resort, with a fading edge
 and a compact scrollbar. A format control the person also pinned shows once, as the pin.
 
@@ -383,8 +383,8 @@ menu, but never for an item that would give way anyway. Controls that act as one
 its level, give way together. A change of state never adds or removes a toolbar control: one that
 waits keeps the keyboard and says why, to a pointer, the keyboard and VoiceOver, and the rarest
 gives way first. A table's or view's own toolbar under its format's is measured the same way where
-it stands. File facts belong in the footer. Controls without commands may scroll horizontally as a
-last resort. A pinned plane's format tools stand in its content, where it floats.
+it stands. File facts belong in the footer. A pinned plane's format tools stand in its content,
+where it floats.
 
 **The Preview Identity Rule.** Keep the footer one fixed-height line. Truncate the filename in the
 middle and retain its extension; it keeps 96 px before details give way. Dimensions give way before
@@ -403,16 +403,15 @@ quick actions make one, about the picture's size and looking as it did.
 
 Place format tools with their content. PDF page controls, worksheet tabs, model Shading and
 structured-tree controls stay usable in a narrow inspector. Keep Office Layout versus Reading/Sheet
-explicit. Worksheet keyboard navigation keeps focus during loading, and the searchable menu uses the
-same sheet selection.
+explicit.
 
 **The Search Coverage Rule.** Keep search scope, progress, exclusions, partial coverage and missing
 document text access in one disclosure. Bound expanded details so empty-result text and search
 controls remain visible in short views.
 
 **The Worksheet Navigation Rule.** Give virtual worksheets one keyboard stop, direct source cell
-addressing and explicit saved formula details. Keyboard sheet changes and page loading retain grid
-focus.
+addressing and explicit saved formula details. The searchable menu follows the sheet selection.
+Keyboard sheet changes and page loading retain grid focus.
 
 **The Worksheet Range Rule.** Keep the virtualized source grid dominant. Use the shared selection
 fill for the range and a thin accent outline for the active cell while the grid has focus. Keep the
@@ -428,26 +427,15 @@ labeled fields and Add, Rename and Remove actions. Let names wrap, keep the read
 the sidebar at narrow desktop widths, and show unavailable chapters as disabled bookmarks with an
 explanation.
 
-**The Robot Check Rule.** Keep robot checks outside the generated canvas in a compact disclosure
-that starts closed. Show Checking…, Passed, Needs review or Check again in its summary, with errors
-and stale reasons in the report. Bound and scroll the report; let actions and details wrap at narrow
-desktop widths. Show target positions, measured error, tolerance and units together. Link hard joint
-limit violations to their source definitions. Keep Check poses and Save check JSON… in the Viewer
-report; enable export only for a current check. State that checks cover endpoint positions and hard
-joint limits only. Keep Compare base placements in a separate disclosure that starts closed. Show
-original and alternative bases with measured target errors, keeping the model, world targets, tool
-point and tolerance fixed. Invalidate the comparison when either canvas changes. Keep Save
-comparison JSON… in the native Viewer report and enable it only for current, comparable checks.
-Never present visual replay as trajectory verification.
-
 Canvas details share a compact row above the workbench. Open one inspector at a time, bound its
 height and scroll its contents so the canvas stays visible. Inset summaries and file rows from the
 plane edges. Align asset source actions, allow long names to wrap and keep keyboard focus on the
 summary when Escape closes its section.
 
 **The Canvas Action Status Rule.** Keep the actor, action and current outcome together in a compact,
-wrapping row above the canvas. Keep Take over reachable while an action runs. Action completion
-describes execution; checked robot results remain in Viewer's independent report.
+wrapping row above the canvas. Keep Take over reachable while an action runs. Report whether the
+action ran. The [generated tool](docs/adr/0015-generated-tool-host.md) owns its calculations and
+checks. Label their results as the tool's own.
 
 **The Canvas Drawing Review Rule.** Put cutting geometry beside measured width, height, outline and
 hole counts, and hole diameters. Keep millimetre units visible and mark approximate diameters. Use
@@ -474,9 +462,7 @@ available and offers Close project for a missing definition.
 
 ## Forms, review and outcomes
 
-Use persistent labels, clear action verbs, inline validation and reachable footers. A malformed
-branch name must explain the problem instead of silently disabling creation. Keep the checkout,
-branch/base and destination visible together.
+Use persistent labels, clear action verbs, inline validation and reachable footers.
 
 **The Output Form Rule.** Export forms, command parameters and project folder choices put labels
 above their fields, with the small gap below each label and the content gap between fields. Fields
@@ -488,10 +474,10 @@ names, which start with the visible label. Validation and name-conflict outcomes
 field, name the item that is there and say what export does. A name loses trailing spaces and typed
 copies of its suffix (`.jpeg` for `.jpg` too) when the field is left; a leading space stays, since
 it sorts a name first. A name that starts with a dot is allowed with a warning that the file will be
-hidden; control characters and names past 255 characters with their series number are refused. Put
-source dimensions beside size controls and show the selected export's dimensions and format there;
-explain a skipped enlargement only when it applies. Help text states facts the person needs at that
-field; it never describes how Viewer works inside.
+hidden. Reject control characters. Count the series number and extension in the 255-byte name limit
+(255 UTF-16 units on Windows). Put source dimensions beside size controls and show the selected
+export's dimensions and format there. Explain a skipped enlargement only when it applies. Help text
+states facts the person needs at that field.
 
 Optimize follows Prepare candidates → Review/select → Save smaller copies. Keep the optional target
 size per file beside the preset; quality/dimensions and saved recipes use disclosures. Show relative
@@ -506,8 +492,7 @@ distinguish a near-boundary miss.
 Before/after review keeps Original and Optimized together. PDF panes share page controls; images
 share fit/actual-size mode and synchronized pan. Keep the Optimize header and footer fixed while the
 work area scrolls. Paginate large batches and let narrow result tables scroll horizontally so action
-names stay whole. Comparison controls and Save remain reachable at the shipped minimum window width
-(780px).
+names stay whole. Comparison controls and Save remain reachable at the minimum window width.
 
 File proposals expose exact scope, per-row inclusion, evidence and conflicts before Apply. Removal
 review names every selected path and folder contents; Reject/Cancel and the affirmative action
@@ -531,9 +516,8 @@ commands or inferring completion.
 
 ## Visual restraint
 
-Keep the shared token system and authored icon family. Use real file content for preview imagery and
-dedicated public-safe sample work for documentation. Dense tables need hierarchy and alignment, not
-decorative cards or extra labels.
+Use the shared token system and authored icon family. Use public-safe sample work for documentation.
+Give dense tables hierarchy through alignment.
 
 **The Token Scale Rule.** Size app type with the five type steps only: label (never under 11 px),
 compact, body, section and title, each following the interface density. Space with the six gap
@@ -557,8 +541,7 @@ answers one binding: a shipped key the person gave to something else is left to 
 command's row says so. A key shared on purpose, as ⌘L by Go to Folder… and Rotate Picture Left, says
 so in both rows.
 
-Settings rows keep a shared control edge, including shortcut recorders. Color swatches have fixed
-square bounds. Permission checkboxes keep their own width and sit beside their text. Models lists
+Color swatches have fixed square bounds. Permission checkboxes keep their own width and sit beside their text. Models lists
 show the full saved model ID, an honest connection status and the effective default before setup
 details; opening Settings must not connect to a provider.
 
@@ -606,7 +589,7 @@ Never re-add a border to one button to make it look secondary.
 
 **The Shared Edge Rule.** A setting-like row in a dialog or panel is the Settings row: a sentence
 label, an optional muted detail line, and the control at the shared 180 px edge. Below 540 px of its
-container the control goes under the label.
+container the control goes under the label. Shortcut recorders follow the same alignment.
 
 **The Held Panel Rule.** A panel beside the work has a title bar, a body that scrolls and an
 optional footer, with sections headed inside the body. It never places itself and never takes a
@@ -656,10 +639,8 @@ Protected approval and platform access prompts retain the native boundaries desc
 ### Contextual discovery and pinned tools
 
 What can I do here? uses the shared dialog and ordinary action rows. Show the context name first,
-then the captured path on one line: one click selects all of it, its copy button copies it and
-hovering shows it whole. Keep search and Done stationary around the scrolling action list. With
-optional sections closed, the minimum window (760 × 540px) shows two complete action rows even with
-eight saved pins.
+then its captured path in a single-line path field. At the minimum window size, with optional
+sections closed and eight saved pins, show two complete action rows.
 
 **The Defined Workspaces Rule.** Open rows lead within the same search band and are never hidden.
 Definitions are searched by name, not listed as hundreds of open workspaces. A first run stays
@@ -697,13 +678,13 @@ Keep Run the one primary action. Discovery never executes a tool, asks for acces
 agent-driven window. Slow reads leave typing available without an error notice.
 
 **The Discovery Space Rule.** Pinned tools and keyboard help start closed. Opening either closes the
-other; each expanded section has bounded scrolling while search and the footer stay reachable.
+other. Each expanded section scrolls while search and Done stay in place.
 Escape closes an open disclosure before dismissing the dialog.
 
 Keep the pin count in the collapsed summary. At 8 of 8, explain that a tool must be unpinned before
 another can be added. Empty results offer Clear search or Show all actions when applicable.
 
-**The Captured Action Rule.** Discovery, pinned tools, menus and shortcuts retain the captured
+**The Captured Action Rule.** The palette, discovery, pins, menus and shortcuts retain the captured
 target. Show why an action is unavailable, and preserve missing saved action IDs for repair or
 explicit unpinning without substituting another action.
 
@@ -736,10 +717,10 @@ the existing dialog, with Cancel and the save or restore action reachable around
 ### Speech and dictation
 
 **The Speech Setup Rule.** Reuse compact Settings controls. Separate local model rows with the
-shared line role; show each model's name, MiB size, installation/selection state, description and
-applicable actions. Language and Microphone use the shared choice control, searchable above 8
-choices, and stack below their labels at narrow widths. Keep a missing saved microphone visible as
-unavailable rather than silently selecting another device.
+shared line role. Show the model name, decimal size (MB or GB), installation and selection state,
+description and applicable actions. Language and Microphone use the shared choice control and stack
+below their labels at narrow widths. Mark a missing saved microphone as unavailable and let the
+person choose a replacement.
 
 **The Hosted Speech Access Rule.** Keep the saved provider, full model ID and wrapping endpoint
 visible with ordinary setup actions. Use the shared choice control and labeled fields; mask
@@ -770,7 +751,8 @@ send a message or run a command.
 **The Task Parameter Form Rule.** Treat suggested task parameters as ordinary editable fields for
 task name, repository, workspace, branch mode, optional local base and new worktree folder. Align
 full-width fields and the workspace choice within the task dialog; bound its height to the viewport
-and scroll fields while the header and footer stay reachable. Show validation inline. Yield the
+and scroll fields while the header and footer stay reachable. Explain a malformed branch name
+beside its field. Yield the
 modal for native confirmation, preserve canceled parameters and offer retained-worktree recovery
 after partial failure instead of blind retry.
 

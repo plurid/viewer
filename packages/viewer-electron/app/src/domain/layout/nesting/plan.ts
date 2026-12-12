@@ -12,7 +12,17 @@ export const nestingLimits = {
   pieces: 20_000,
   sheets: 500,
   formats: 12,
+  price: 1e9,
+  thickness: 1000,
+  speed: 1_000_000,
 } as const;
+
+export function nestingSizeProblem(parts: number, pieces: number) {
+  if (parts > nestingLimits.parts)
+    return 'A nesting takes at most 2,000 parts. Choose fewer drawings.';
+  if (pieces > nestingLimits.pieces)
+    return 'A nesting takes at most 20,000 pieces. Reduce quantities or split the job.';
+}
 
 /** How far a part may turn on the sheet. */
 export const rotationModes = ['none', 'quarter', 'eighth', 'fine', 'free'] as const;
@@ -166,7 +176,7 @@ export const cuttingPresets: readonly CuttingPreset[] = [
     [3, 5000, 0.3, 0.2],
     [5, 2000, 0.6, 0.3],
   ]),
-  ...rows('Aluminium', 'fiber', 2.7, [
+  ...rows('Aluminum', 'fiber', 2.7, [
     [1, 18000, 0.1, 0.1],
     [2, 8000, 0.2, 0.15],
     [3, 5000, 0.3, 0.2],
@@ -195,7 +205,7 @@ export const cuttingPresets: readonly CuttingPreset[] = [
     [10, 180, 12, 1],
     [20, 80, 25, 1.1],
   ]),
-  ...rows('Aluminium', 'waterjet', 2.7, [
+  ...rows('Aluminum', 'waterjet', 2.7, [
     [3, 1000, 1.5, 0.9],
     [6, 600, 3, 1],
     [10, 380, 6, 1],
@@ -208,12 +218,14 @@ export const presetName = (preset: CuttingPreset) =>
 /** The preset for a process: the same material at the nearest thickness, thicker on a tie, or
  * else the process's nearest thickness in any material. */
 export function presetFor(process: CuttingProcess, material: string, thickness: number): number {
+  // Earlier versions stored the preset name in saved plans.
+  const name = material.replace(/^Aluminium$/, 'Aluminum');
   const ranked = cuttingPresets
     .map((preset, index) => ({ preset, index }))
     .filter(({ preset }) => preset.process === process)
     .sort(
       (a, b) =>
-        Number(b.preset.material === material) - Number(a.preset.material === material) ||
+        Number(b.preset.material === name) - Number(a.preset.material === name) ||
         Math.abs(a.preset.thickness - thickness) - Math.abs(b.preset.thickness - thickness) ||
         b.preset.thickness - a.preset.thickness ||
         a.index - b.index,
@@ -261,8 +273,8 @@ export const cuttingSchema = z
   .object({
     material: z.string().max(100),
     process: z.enum(cuttingProcesses),
-    thickness: z.number().finite().min(0).max(1000),
-    speed: z.number().finite().positive().max(1_000_000),
+    thickness: z.number().finite().min(0).max(nestingLimits.thickness),
+    speed: z.number().finite().positive().max(nestingLimits.speed),
     pierce: z.number().finite().min(0).max(600),
     density: z.number().finite().min(0).max(30),
     /** Machine cost per hour. */
@@ -327,7 +339,7 @@ export const nestingTransformSchema = z
           .object({
             width: millimetres.min(1),
             height: millimetres.min(1),
-            price: z.number().finite().min(0).max(1e9),
+            price: z.number().finite().min(0).max(nestingLimits.price),
           })
           .strict(),
       )
@@ -368,6 +380,10 @@ export const nestingTransformSchema = z
         else placed[placement.part]!++;
       }
     if (total > nestingLimits.pieces) issue('A nesting holds at most 20,000 placed parts.');
+    if (!total || plan.sheets.some((sheet) => !sheet.placements.length))
+      issue('Every sheet needs at least one piece.');
+    if (plan.parts.some((part, index) => placed[index]! < part.quantity))
+      issue('This nesting is incomplete because not all requested pieces are placed.');
     if (plan.parts.some((part, index) => placed[index]! > part.quantity))
       issue('A part is placed more often than requested.');
   });

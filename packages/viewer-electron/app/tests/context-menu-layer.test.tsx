@@ -123,7 +123,13 @@ it.each(surfaces)(
     fireEvent.click(trigger);
     const layer = view.getByRole('dialog', { name: 'Actions' });
     const menu = layer.querySelector<HTMLElement>('.context-menu')!;
-    const search = view.getByRole('textbox', { name: 'Search actions' });
+    const search = view.getByRole('combobox', { name: 'Search actions' });
+    expect(search.getAttribute('aria-expanded')).toBe('true');
+    const list = document.getElementById(search.getAttribute('aria-controls')!)!;
+    expect(list.getAttribute('role')).toBe('listbox');
+    const row = document.getElementById(search.getAttribute('aria-activedescendant')!)!;
+    expect(row.getAttribute('role')).toBe('option');
+    expect(list.contains(row)).toBe(true);
 
     expect(menu.getBoundingClientRect().left).toBe(400);
     expect(menu.getBoundingClientRect().top).toBe(160);

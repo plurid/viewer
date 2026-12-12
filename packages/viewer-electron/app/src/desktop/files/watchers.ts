@@ -29,6 +29,7 @@ export class Watchers {
   constructor(
     private emit: (event: DesktopEvent) => void,
     private watchVolumes: (changed: () => void) => () => void = watchVolumeChanges,
+    private platform: NodeJS.Platform = process.platform,
   ) {}
   async add(folder: string, subscriber: string, owner?: number): Promise<void> {
     assertLocalPath(folder);
@@ -57,14 +58,20 @@ export class Watchers {
   }
   private create(folder: string, subscribers = new Set<string>()): SharedWatch {
     const owned = { subscribers } as SharedWatch;
+    let firstChange: number | undefined;
+    const reconcile = () => {
+      firstChange = undefined;
+      if (this.watches.get(folder) === owned && owned.subscribers.size && !owned.failed)
+        this.emit({ type: 'folder-changed', path: folder });
+    };
     owned.watcher = watchDirectory(folder, {
       changed: () => {
         if (this.watches.get(folder) !== owned || owned.failed) return;
+        // Wait for a quiet moment, with a bound for folders that are always changing.
+        const now = performance.now();
+        firstChange ??= now;
         clearTimeout(owned.timer);
-        owned.timer = setTimeout(() => {
-          if (this.watches.get(folder) === owned && owned.subscribers.size && !owned.failed)
-            this.emit({ type: 'folder-changed', path: folder });
-        }, 100);
+        owned.timer = setTimeout(reconcile, Math.min(100, Math.max(0, firstChange + 750 - now)));
       },
       failed: (error) => {
         if (this.watches.get(folder) !== owned) return;
@@ -79,6 +86,9 @@ export class Watchers {
       },
     });
     this.watches.set(folder, owned);
+    // FSEvents can miss a write between the initial listing and the native subscription.
+    // Share one catch-up read across planes. The first regular notification replaces it.
+    if (this.platform === 'darwin') owned.timer = setTimeout(reconcile, 250);
     return owned;
   }
   /** FSEvents drops unmount events on watched subdirectories; fan out /Volumes changes to them. */

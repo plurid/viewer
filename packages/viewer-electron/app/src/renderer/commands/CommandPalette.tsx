@@ -790,7 +790,7 @@ function FileFinder({
           onClick={() => {
             workspace.newSearch(
               query,
-              query,
+              undefined,
               scope === 'all' ? undefined : directory,
               scope !== 'folder',
               content,

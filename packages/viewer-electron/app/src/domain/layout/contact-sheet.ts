@@ -14,6 +14,7 @@ export interface ContactSheetGrid {
   /** A cell's height, picture and caption. */
   cellHeight: number;
 }
+export const contactColumnChoices = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const captionSize = 7;
 export const captionLine = captionSize * 1.3;
 export const headerHeight = 22;

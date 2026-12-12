@@ -447,8 +447,15 @@ export class GitActions {
       if (!Number.isSafeInteger(value) || value < 2 || value > 1000)
         throw new Error(`Git terminal ${label} must be between 2 and 1,000.`);
     if (request.kind === 'commit') {
-      boundedArgument(request.message, 'Commit message', gitCommitMessageLimit);
-      if (!request.message.trim()) throw new Error('Enter a commit message.');
+      if (
+        typeof request.message !== 'string' ||
+        !request.message.trim() ||
+        request.message.includes('\0') ||
+        request.message.length > gitCommitMessageLimit
+      )
+        throw new Error(
+          'Enter a commit message of at most 16,000 characters without null characters.',
+        );
     } else if ('message' in request) throw new Error('Only Commit accepts a message.');
     await this.options.validateTarget(ticket.owner, request.target);
     this.check(ticket);

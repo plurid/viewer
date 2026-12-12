@@ -428,7 +428,7 @@ function layoutState() {
     modes: all('[aria-label="Layout mode"] button').map(text),
     mode: text(plane?.querySelector('[aria-label="Layout mode"] button[aria-pressed="true"]')),
     summary: text(plane?.querySelector('.layout-toolbar [role="status"]')),
-    name: plane?.querySelector<HTMLInputElement>('[aria-label="Output name"]')?.value ?? '',
+    name: plane?.querySelector<HTMLInputElement>('.file-name-control input')?.value ?? '',
     save: text(plane?.querySelector('.layout-options button.primary')),
     suggested: all('[aria-label="Suggested layouts"] button strong').map(text),
     pictures: all('.layout-stage svg image').length,

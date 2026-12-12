@@ -39,7 +39,6 @@ import type * as FileSystem from '../src/desktop/files/filesystem';
 import { Operations } from '../src/desktop/operations/operations';
 import { Resources } from '../src/desktop/previews/resources';
 import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { sourceVersion } from '../src/domain/files/inspection';
 
 const memory = vi.hoisted(() => ({
   stores: new Map<string, unknown>(),
@@ -160,6 +159,8 @@ async function fixture(roots = ['/Granted'], content = false, navigation = false
     'trash',
     'custom.cleanup',
     'copy-path',
+    'lay-out',
+    'nest-parts',
     'open-terminal',
   ].map((id) => ({ id, label: id, group: 'Files', aliases: [] }));
   const execute = vi.fn(async (): Promise<void | { operationID: string }> => {}),
@@ -188,6 +189,19 @@ async function fixture(roots = ['/Granted'], content = false, navigation = false
     confirm,
     exportTransform,
   );
+  const probeMedia = vi.fn(async (_file: string, _signal?: AbortSignal) => ({
+    duration: 6.25,
+    extension: 'mp4',
+    video: true,
+    audio: true,
+    videoCodec: 'h264',
+    audioCodec: 'aac',
+    width: 800,
+    height: 450,
+    fps: 30,
+    channels: 2,
+    sampleRate: 48000,
+  }));
   const broker: AgentBroker = new AgentBroker(
     '/Memory/Viewer',
     () => config,
@@ -200,7 +214,13 @@ async function fixture(roots = ['/Granted'], content = false, navigation = false
     }),
     {} as FileServices,
     { all: async () => [], cancel: () => {} } as unknown as ActionPlanner,
-    { requests, config: settings, catalog: () => ({ target, commands }), access: async () => {} },
+    {
+      requests,
+      config: settings,
+      catalog: () => ({ target, commands }),
+      access: async () => {},
+      probeMedia,
+    },
   );
   const authority = { enabled: true, add: roots };
   await broker.access.approve(authority, await broker.access.captureReview(authority));
@@ -241,6 +261,7 @@ async function fixture(roots = ['/Granted'], content = false, navigation = false
     broker,
     created,
     call,
+    probeMedia,
   };
 }
 beforeEach(() => {
@@ -467,6 +488,52 @@ describe('agent removal safety', () => {
     expect(f.requests.get(proposal.id).status).toBe('cancelled');
     await expect(f.call('list_commands')).rejects.toThrow('disabled');
   });
+  it.each(['lay-out', 'nest-parts'])(
+    'reviews %s against only the captured, granted selection',
+    async (commandID) => {
+      const f = await fixture();
+      const proposal = await f.call<{ id: string }>('propose_command', { commandID });
+      expect(f.requests.get(proposal.id)).toMatchObject({
+        status: 'review',
+        target: { selection: f.target.selection },
+      });
+      expect(f.execute).not.toHaveBeenCalled();
+      expect(f.exportTransform).not.toHaveBeenCalled();
+      f.target.selection = [item('/Other/Sheet.dxf')];
+      await expect(f.call('propose_command', { commandID })).rejects.toThrow('outside');
+    },
+  );
+  it('gives media facts only to named content readers and rechecks the inspected source', async () => {
+    const file = '/Granted/Clip.mp4';
+    const movie = { ...item(file), extension: 'mp4', mime: 'video/mp4' };
+    memory.files.set(file, movie);
+    const denied = await fixture();
+    await expect(denied.call('inspect_file', { path: file })).rejects.toThrow();
+    expect(denied.probeMedia).not.toHaveBeenCalled();
+    const allowed = await fixture(['/Granted'], true);
+    await expect(allowed.call('inspect_file', { path: '/Other/movie.mp4' })).rejects.toThrow(
+      'outside',
+    );
+    expect(allowed.probeMedia).not.toHaveBeenCalled();
+    await expect(allowed.call('inspect_file', { path: file })).resolves.toMatchObject({
+      version: { size: movie.size },
+      facts: {
+        duration: { value: 6.25, unit: 's' },
+        videoCodec: { value: 'h264' },
+        audioCodec: { value: 'aac' },
+        width: { value: 800 },
+        channels: { value: 2 },
+      },
+      coverage: { content: 'partial' },
+    });
+    const probe = allowed.probeMedia.getMockImplementation()!;
+    allowed.probeMedia.mockImplementationOnce(async (path) => {
+      memory.files.set(file, { ...movie, size: 1000 });
+      return probe(path);
+    });
+    await expect(allowed.call('inspect_file', { path: file })).rejects.toThrow('source changed');
+    expect(allowed.exportTransform).not.toHaveBeenCalled();
+  });
   it('admits only granted typed exports with content permission, fresh review and unchanged sources', async () => {
     const denied = await fixture();
     const input = {
@@ -569,7 +636,7 @@ describe('agent removal safety', () => {
       f.requests.operation(job);
     });
     f.execute.mockImplementationOnce(async () => {
-      const operationID = operations.start({ kind: 'trash', sources: ['/Granted/Report.txt'] });
+      const operationID = operations.trashAfterAgentReview([item()], new Map());
       // Finish before returning the ID to exercise the early-completion race.
       await vi.waitFor(() => expect(operations.all()[0].status).toBe('failed'));
       return { operationID };
@@ -604,7 +671,7 @@ describe('agent removal safety', () => {
     await active;
     f.cancelOperation.mockImplementation((id: string) => operations.cancel(id));
     f.execute.mockImplementationOnce(async () => ({
-      operationID: operations.start({ kind: 'trash', sources: ['/Granted/Report.txt'] }),
+      operationID: operations.trashAfterAgentReview([item()], new Map()),
     }));
     const proposal = await f.call<{ id: string }>('propose_command', { commandID: 'trash' });
     await f.requests.review(proposal.id, true);
@@ -629,16 +696,7 @@ describe('agent removal safety', () => {
     const trash = vi.fn(async () => {});
     const operations = new Operations(trash, () => {});
     memory.beforeCoordinate = () => memory.files.set(file.path, { ...file, modified: 99 });
-    const id = operations.start({
-      kind: 'trash',
-      sources: [file.path],
-      expectedSources: [
-        {
-          path: file.path,
-          version: sourceVersion(file),
-        },
-      ],
-    });
+    const id = operations.trashAfterAgentReview([file], new Map());
     await vi.waitFor(() =>
       expect(operations.all().find((job) => job.id === id)?.status).toBe('failed'),
     );
@@ -1375,7 +1433,12 @@ describe('agent removal safety', () => {
       'list_commands',
     );
     expect(catalog.removalPolicy).toEqual(agentRemovalPolicy);
-    expect(catalog.commands.map((command) => command.id)).toEqual(['trash', 'copy-path']);
+    expect(catalog.commands.map((command) => command.id)).toEqual([
+      'trash',
+      'copy-path',
+      'lay-out',
+      'nest-parts',
+    ]);
     const list = (await f.broker.handle(f.created.token, { method: 'tools/list' })) as {
       tools: { name: string }[];
     };

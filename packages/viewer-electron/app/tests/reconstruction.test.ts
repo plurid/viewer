@@ -191,6 +191,24 @@ describe('reconstruction assets', () => {
     expect(() => reconstructionMask('No objects found.', 64, 64)).toThrow('aligned');
   });
 
+  it.each([
+    { extensionsRequired: ['KHR_draco_mesh_compression'] },
+    { extensionsUsed: ['EXT_meshopt_compression'] },
+    {
+      meshes: [
+        {
+          primitives: [
+            { attributes: { POSITION: 0 }, extensions: { KHR_draco_mesh_compression: {} } },
+          ],
+        },
+      ],
+    },
+    { bufferViews: [{ buffer: 0, byteLength: 36, extensions: { EXT_meshopt_compression: {} } }] },
+    { textures: [{ extensions: { KHR_texture_basisu: { source: 0 } } }] },
+  ])('refuses reconstruction compression before attaching a GLB (%j)', (metadata) => {
+    expect(() => validateReconstructedGLB(mesh(metadata))).toThrow('compression');
+  });
+
   it('rejects external model assets, oversized allocations, malformed meshes, and other hosts', () => {
     expect(() => validateReconstructedGLB(mesh())).not.toThrow();
     expect(() => validateReconstructedGLB(Buffer.from('not a model'))).toThrow();

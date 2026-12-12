@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { MeasurementSummary } from '../../fabrication/measure';
 import type { SourceVersion } from '../../files/inspection';
 import type { Bounds, Drawing, DrawingEntity, Point } from './dxf/math';
 import { unitInfo } from './dxf/units';
@@ -9,6 +10,7 @@ export const drawingGeometryOptionsSchema = z
     limit: z.number().int().min(1).max(100).default(50),
     layer: z.string().min(1).max(200).optional(),
     points: z.boolean().default(false),
+    measurements: z.boolean().optional(),
   })
   .strict();
 export type DrawingGeometryOptions = z.input<typeof drawingGeometryOptionsSchema>;
@@ -39,6 +41,8 @@ export interface DrawingGeometryPage {
   path: string;
   version: SourceVersion;
   contentHash: string;
+  measurements?:
+    ({ status: 'measured' } & MeasurementSummary) | { status: 'refused'; reason: string };
   coordinateSpace: 'drawing-2d';
   units: { code: number; label: string; symbol: string; millimetres: number | null };
   bounds: Bounds;

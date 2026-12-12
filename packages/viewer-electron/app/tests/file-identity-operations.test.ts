@@ -1,3 +1,4 @@
+import { answerConflict } from './support/conflict';
 import { temporalIdentity } from '../src/domain/files/item-identity';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
@@ -613,7 +614,7 @@ describe('exact identity at operation boundaries', () => {
       expect(service.all().find((job) => job.id === id)?.status).toBe('collision'),
     );
     await highInode(target, -30n);
-    service.resolve(id, 'replace', false);
+    answerConflict(service, id, 'replace', false);
     await service.drained();
     expect(service.all().find((job) => job.id === id)?.status).toBe('completed');
     expect(await readFile(target, 'utf8')).toBe('complete');
@@ -697,7 +698,7 @@ describe('exact identity at operation boundaries', () => {
         source,
         destination: target,
       });
-      service.resolve(id, 'skip', false);
+      answerConflict(service, id, 'skip', false);
       await service.drained();
       expect(await readFile(source, 'utf8')).toBe('incoming content');
       expect(await readFile(target, 'utf8')).toBe('existing content');

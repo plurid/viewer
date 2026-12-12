@@ -14,9 +14,8 @@ import {
 } from './AutomationSettings';
 import { useEffect, useRef, useState } from 'react';
 import type { SettingsSnapshot, SettingsPatch } from '../../../domain/services';
-import { defaultSettings } from '../../../domain/services';
+import { pageReset } from './page-resets';
 import { categories, settingCatalog } from '../../../domain/preferences/catalog';
-import { normalizePreferences } from '../../../domain/preferences/ui';
 import { Icon } from '../Icon';
 import { Loading } from '../primitives';
 import type { SettingsEditor } from './editor';
@@ -242,6 +241,7 @@ export function SettingsWindow() {
   // a failure that a catalog row on this page shows beside itself needs no banner
   const rowShowsError = !!failure && definitions.some((item) => item.path === failure.path);
   const page = !query && shownCategory;
+  const reset = page && pageReset(page);
   return (
     <PathHome.Provider value={snapshot.home ?? ''}>
       <div className="settings-window">
@@ -330,45 +330,24 @@ export function SettingsWindow() {
           {page === 'Agents' && <AgentSettings editor={editor} />}
           {page === 'Shortcuts' && <ShortcutSettings editor={editor} />}
           {page === 'Themes' && <ThemeSettings editor={editor} />}
-          {!query &&
-            ['Browsing', 'Previews', 'Editor', 'Terminals', 'Space'].includes(category) && (
-              <button
-                className="settings-reset danger"
-                onClick={() =>
-                  confirmation.ask({
-                    title:
-                      category === 'Terminals'
-                        ? 'Reset the terminal font?'
-                        : `Reset the ${category} settings?`,
-                    detail:
-                      category === 'Browsing'
-                        ? 'Every Browsing setting, the appearance and the list columns go back to their defaults.'
-                        : category === 'Terminals'
-                          ? 'The terminal font and its size go back to their defaults. Profiles and programs stay.'
-                          : `Every ${category} setting goes back to its default.`,
-                    action: 'Reset',
-                    run: () => {
-                      const defaults = defaultSettings(snapshot.home || '/');
-                      if (category === 'Space') patch('ui.space', normalizePreferences().space);
-                      else if (category === 'Previews')
-                        patch('settings.previews', defaults.previews);
-                      else if (category === 'Editor') patch('settings.editor', defaults.editor);
-                      // the font only: profiles and programs are the person's own
-                      else if (category === 'Terminals')
-                        patch('settings.terminalFont', defaults.terminalFont);
-                      else
-                        patches([
-                          { path: 'settings.browsing', value: defaults.browsing },
-                          { path: 'settings.appearance', value: defaults.appearance },
-                          { path: 'ui.list', value: normalizePreferences().list },
-                        ]);
-                    },
-                  })
-                }
-              >
-                {category === 'Terminals' ? 'Reset Terminal Font' : `Reset ${category} Defaults`}
-              </button>
-            )}
+          {reset && (
+            <button
+              className="settings-reset danger"
+              onClick={() =>
+                confirmation.ask({
+                  title: reset.title,
+                  detail: reset.detail,
+                  action: 'Reset',
+                  run: () => {
+                    flushColors.current?.();
+                    patches(reset.changes(snapshot.home || '/'));
+                  },
+                })
+              }
+            >
+              {reset.label}
+            </button>
+          )}
           {confirmation.dialog}
         </main>
       </div>

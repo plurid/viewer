@@ -413,6 +413,7 @@ function contactSheetDraft(
     score: -grid.pages + grid.picture.width / 10000,
     perSheet: grid.perPage,
     columns: grid.columns,
+    ...(isScreenSize(options.page.size) ? { dpi: 72 } : {}),
   };
 }
 function captionLines(
@@ -690,6 +691,8 @@ function posterDraft(
       problem: `This poster needs more than ${layoutLimits.pages} sheets. Choose a smaller size.`,
     };
   const { sheet, columns, rows } = tiling;
+  const labels = options.labels && margin >= 9;
+  const guides = options.marks && margin >= 6;
   const pages = tiling.tiles.map((tile) => {
     const { window } = tile;
     const items: LayoutItem[] = [
@@ -705,7 +708,7 @@ function posterDraft(
       ),
     ];
     const room = margin - 2;
-    if (options.labels && margin >= 9) {
+    if (labels) {
       const size = Math.min(9, margin * 0.55);
       items.push(
         textItem(tile.label, margin, margin - 3, size, { weight: 'bold' }),
@@ -715,7 +718,7 @@ function posterDraft(
         }),
       );
     }
-    if (options.marks && room >= 4) {
+    if (guides) {
       const right = margin + window.width;
       const bottom = margin + window.height;
       const trims: Segment[] = [];
@@ -747,8 +750,15 @@ function posterDraft(
     reason: `${plural(pages.length, 'sheet')}, poster ${dimensions}`,
     score: -pages.length,
     note:
-      pages.length > 1
-        ? 'Trim each sheet after the first at the solid marks, then glue it over the dashed overlap of its neighbour, starting from A1.'
-        : undefined,
+      [
+        options.labels && !labels && 'Increase the margin to 4 mm to include sheet labels.',
+        options.marks && !guides && 'Increase the margin to 3 mm to include trim and glue marks.',
+        pages.length > 1 &&
+          guides &&
+          'Trim at the solid marks, then glue each sheet over the dashed overlap of the adjacent sheet.' +
+            (labels ? ' Start at A1.' : ''),
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined,
   };
 }

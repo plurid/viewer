@@ -13,7 +13,7 @@ import { pageCall } from '../../tests/native/runtime/page-function';
 import { screenshot } from '../docs/record';
 import { temporaryRoot } from '../temporary';
 import { applyAllowances } from './allowlist';
-import { acceptRun, compareWithBaseline } from './baseline';
+import { acceptRun, compareWithBaseline, hasAcceptedCaptures } from './baseline';
 import { checkSelectors, runChecks } from './checks';
 import { coverage, readCatalog } from './coverage';
 import { launchHidden, quit, readTemplate, RunStop } from './launch';
@@ -320,10 +320,7 @@ async function writeSheet(runFolder: string, written: RunResults): Promise<void>
       .split(JSON.stringify(home).slice(1, -1) + '/')
       .join('~/'),
   ) as RunResults;
-  const hasBaseline = await lstat(path.join(reviewRoot, 'baseline', 'index.json')).then(
-    () => true,
-    () => false,
-  );
+  const hasBaseline = await hasAcceptedCaptures(reviewRoot);
   await writeFile(path.join(runFolder, 'results.json'), JSON.stringify(results, null, 2) + '\n', {
     flag: 'wx',
   });
@@ -335,9 +332,8 @@ async function writeSheet(runFolder: string, written: RunResults): Promise<void>
 async function acceptExisting(run: string): Promise<void> {
   const runFolder = path.join(reviewRoot, run);
   const results = JSON.parse(await readFile(path.join(runFolder, 'results.json'), 'utf8'));
-  const retired = await acceptRun(reviewRoot, runFolder, results as RunResults);
+  await acceptRun(reviewRoot, runFolder, results as RunResults);
   console.log('Accepted ' + run + ' as the baseline.');
-  if (retired) console.log('The replaced baselines are in ' + retired + '.');
 }
 
 async function main(): Promise<void> {
@@ -475,9 +471,8 @@ async function main(): Promise<void> {
     await release('finished');
   }
   if (options.accept && !results.stopped) {
-    const retired = await acceptRun(reviewRoot, runFolder, results);
+    await acceptRun(reviewRoot, runFolder, results);
     console.log('Accepted this run as the baseline.');
-    if (retired) console.log('The replaced baselines are in ' + retired + '.');
   }
   const problems = results.scenes
     .flatMap((scene) => scene.captures)

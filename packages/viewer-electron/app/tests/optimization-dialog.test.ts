@@ -63,6 +63,38 @@ function setup(optimization: ViewerAPI['optimization']) {
   return { cancelJob };
 }
 
+it('offers a folder structure only when the selected files have one', () => {
+  setup(vi.fn());
+  const view = render(createElement(OptimizeDialog, { files, onClose: vi.fn() }));
+  expect(screen.queryByText(/^Keep folders relative/)).toBeNull();
+  view.unmount();
+  const deeper = {
+    ...files[1]!,
+    path: '/fixture/drawings/source.pdf',
+    parent: '/fixture/drawings',
+  };
+  render(createElement(OptimizeDialog, { files: [files[0]!, deeper], onClose: vi.fn() }));
+  expect(screen.getByText('Keep folders relative to fixture')).toBeTruthy();
+});
+
+it('keeps one section open and returns to its summary before closing Optimize', async () => {
+  setup(vi.fn());
+  const onClose = vi.fn();
+  render(createElement(OptimizeDialog, { files, onClose }));
+  const quality = screen.getByText('Quality and dimensions');
+  const recipes = screen.getByText('Saved batch recipes');
+  fireEvent.click(quality);
+  await waitFor(() => expect(quality.closest('details')?.open).toBe(true));
+  fireEvent.click(recipes);
+  await waitFor(() => expect(quality.closest('details')?.open).toBe(false));
+  const name = screen.getByLabelText('Recipe name');
+  name.focus();
+  fireEvent.keyDown(name, { key: 'Escape' });
+  expect(recipes.closest('details')?.open).toBe(false);
+  expect(document.activeElement).toBe(recipes);
+  expect(onClose).not.toHaveBeenCalled();
+});
+
 it('releases a candidate arriving after cancellation and never starts the next file', async () => {
   let admit!: (value: OptimizationCandidate) => void;
   const optimization = vi.fn<ViewerAPI['optimization']>(async (request) =>
@@ -155,6 +187,27 @@ it('reads a file as saved when another file of its export failed', async () => {
     document.querySelector(`[data-optimization-file="${file.name}"] td:nth-child(5)`)?.textContent;
   await waitFor(() => expect(result(image)).toBe('Saved'));
   expect(result(pdf)).toBe('Generated encoder failure');
+});
+
+it('uses the focused numeric draft when a button is activated without moving focus', async () => {
+  const optimization = vi.fn<ViewerAPI['optimization']>(async (request) =>
+    request.kind === 'prepare' ? candidate(files[1]!) : undefined,
+  );
+  setup(optimization);
+  render(createElement(OptimizeDialog, { files: [files[1]!], onClose: vi.fn() }));
+  fireEvent.click(screen.getByText('Quality and dimensions'));
+  fireEvent.click(screen.getByLabelText('Recompress scanned images'));
+  const input = screen.getByLabelText('PDF maximum image edge');
+  input.focus();
+  fireEvent.change(input, { target: { value: '1600' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare candidates' }));
+  await screen.findByRole('button', { name: 'Save 1 smaller copy' });
+  expect(optimization).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: 'prepare',
+      options: { preset: 'balanced', pdfImages: { maximum: 1600 } },
+    }),
+  );
 });
 
 it('preserves digit-by-digit entry, clamps once when applied and prepares with it', async () => {
@@ -254,7 +307,7 @@ it('leaves an unmet target unselected and retries only the chosen file', async (
   fail = false;
   const row = screen.getByText('Temporary processor failure').closest('tr')!;
   fireEvent.click(
-    [...row.querySelectorAll('button')].find((button) => button.textContent === 'Retry')!,
+    [...row.querySelectorAll('button')].find((button) => button.textContent === 'Try Again')!,
   );
   await waitFor(() =>
     expect(optimization.mock.calls.filter(([request]) => request.kind === 'prepare')).toHaveLength(

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { manualCommandLimit } from '../../domain/automation/receipts';
 import type { CommandContext } from '../commands/registry';
 import { useWorkspace } from '../workspace/context';
 import { CopyButton, IconButton, PathField } from '../ui/primitives';
@@ -64,7 +65,7 @@ export function QuickCommand({
         value={current.draft}
         onChange={(event) => editQuickCommand(event.target.value)}
         rows={2}
-        maxLength={16000}
+        maxLength={manualCommandLimit}
         spellCheck={false}
         readOnly={busy}
         onKeyDown={(event) => {

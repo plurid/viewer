@@ -9,6 +9,7 @@ import {
   matchesVersionIdentity,
 } from '../../domain/files/item-identity';
 
+import { journalFile, journalFolder } from '../journal/location';
 import { lstat, stat } from '../files/stats';
 
 import type { FileChange } from '../../domain/files/changes';
@@ -21,6 +22,7 @@ import { mkdir, open, readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type {
   CollisionDecision,
+  FileEntry,
   OperationJob,
   OperationKind,
   OperationProgress,
@@ -48,6 +50,12 @@ import {
   type ReviewedFile,
   type ReviewedFileExpectation,
 } from '../native/reviewed-file';
+import {
+  agentOperation,
+  requirePersonForRemoval,
+  runQueuedOperation,
+  type OperationActor,
+} from './actor';
 import { privateStage } from './staging';
 import { renameExclusive } from './rename-exclusive';
 import { keepMetadata } from '../files/file-metadata';
@@ -108,9 +116,7 @@ interface UndoStep {
   directory?: boolean;
 }
 class ReceiptFailure extends Error {}
-/** Who asked for a job. An agent's replacements stay Trash-only: on a volume without a Trash they
- * refuse, where the person's keep the previous version beside its replacement. */
-export type OperationActor = 'person' | 'agent';
+export type { OperationActor } from './actor';
 /** A volume without a Trash, as many network shares are. The native adapter reports it as ENOTSUP
  * (Foundation's NSFeatureUnsupportedError), and no other Trash failure carries that code. */
 const withoutTrash = (error: unknown) => (error as NodeJS.ErrnoException)?.code === 'ENOTSUP';
@@ -224,6 +230,7 @@ export function operationRoots(sources: readonly string[], paths = path): string
 }
 export class Operations {
   private tasks = new Map<string, Task>();
+  private historyOrder = 0;
   /** Jobs whose state changed since their last durable record. */
   private dirty = new Set<Task>();
   private queue: Task[] = [];
@@ -240,6 +247,7 @@ export class Operations {
   private undoing = new Map<string, Promise<void>>();
   private settled: (() => void)[] = [];
   private journal?: OperationLog;
+  private readonly eventHistory?: string;
   private origins: TrashOrigins;
   private loaded?: Promise<void>;
   constructor(
@@ -258,7 +266,10 @@ export class Operations {
     private images: ImageConverter = unavailableConverter,
     private transforms?: TransformExecutor,
   ) {
-    if (dataPath) this.journal = new OperationLog(dataPath);
+    if (dataPath) {
+      this.journal = new OperationLog(dataPath);
+      this.eventHistory = absolute(journalFile(journalFolder(dataPath)));
+    }
     this.origins = new TrashOrigins(dataPath, (message) => this.notice(message));
   }
   load(): Promise<void> {
@@ -303,6 +314,9 @@ export class Operations {
       }
       // Redo is offered only within the session that performed the Undo.
       delete job.redoable;
+      // Legacy receipts arrive in journal order.
+      this.historyOrder = Math.max(this.historyOrder, job.historyOrder ?? 0);
+      this.updateHistory(job);
       const task: Task = {
         job,
         request: receipt.request,
@@ -444,11 +458,42 @@ export class Operations {
     return result.reverse();
   }
   start(request: OperationRequest, actor: OperationActor = 'person'): string {
+    if (request.kind === 'trash' && (actor === 'agent' || agentOperation())) {
+      assertLocalOperation(request);
+      throw new Error('Agents need a separate Trash review for these paths.');
+    }
     return this.startOperation(request, false, undefined, actor);
   }
 
-  /** A native review pins the script through queueing, coordination and the OS Trash adapter. */
+  /** Only the desktop review service supplies the captured entries and folder proofs. */
+  trashAfterAgentReview(
+    selection: readonly FileEntry[],
+    contents: ReadonlyMap<string, string>,
+  ): string {
+    if (
+      !selection.length ||
+      selection.some((item) => item.kind === 'directory' && !contents.get(item.path))
+    )
+      throw new Error('Review the exact items and folder contents before moving them to Trash.');
+    return this.startOperation(
+      {
+        kind: 'trash',
+        sources: selection.map((item) => item.path),
+        expectedSources: selection.map((item) => ({
+          path: item.path,
+          version: sourceVersion(item),
+        })),
+        expectedContents: [...contents].map(([path, proof]) => ({ path, proof })),
+      },
+      false,
+      undefined,
+      'agent',
+    );
+  }
+
+  /** A native review pins one file through queueing, coordination and the OS Trash adapter. */
   async trashReviewedFile(reviewed: ReviewedFile): Promise<void> {
+    requirePersonForRemoval();
     const id = this.startOperation(
       {
         kind: 'trash',
@@ -461,7 +506,7 @@ export class Operations {
     const task = this.tasks.get(id)!;
     while (isActiveJob(task.job)) await new Promise<void>((resolve) => this.settled.push(resolve));
     if (task.job.status !== 'completed')
-      throw new Error(task.job.errors[0]?.message || 'The shell command was preserved.');
+      throw new Error(task.job.errors[0]?.message || 'The reviewed file was preserved.');
   }
 
   createImage(destination: string, png: Buffer, actor: OperationActor = 'person'): string {
@@ -594,7 +639,7 @@ export class Operations {
     );
     task.image = image;
     task.reviewedFile = reviewedFile;
-    if (actor === 'agent') task.actor = actor;
+    if (actor === 'agent' || agentOperation()) task.actor = 'agent';
     this.queue.push(task);
     void this.run();
     return task.job.id;
@@ -679,6 +724,7 @@ export class Operations {
     text: string,
     expected?: { version: SourceVersion; sha256?: string },
   ): Promise<OperationJob> {
+    requirePersonForRemoval();
     if (this.stopped) throw new Error('The file operation queue has closed.');
     file = absolute(file);
     const bytes = Buffer.from(text, 'utf8');
@@ -904,11 +950,16 @@ export class Operations {
       this.notice(`Trash original locations couldn’t be updated: ${errorMessage(error)}`);
     });
   }
-  resolve(id: string, decision: CollisionDecision, applyAll: boolean): void {
+  resolve(id: string, decision: CollisionDecision, applyAll: boolean, revision: number): void {
+    requirePersonForRemoval();
     const task = this.tasks.get(id);
-    if (!task?.decision) throw new Error('This collision has already been resolved.');
+    if (!task?.decision || task.job.revision !== revision || !task.job.collision)
+      throw new Error('This conflict has already been resolved.');
+    // Consume the prompt before waking the queue. A second window can answer in the same turn.
+    const respond = task.decision;
+    task.decision = undefined;
     if (applyAll) task.policy = decision;
-    task.decision(decision);
+    respond(decision);
   }
   /** What Quit would cancel: queued, running and prompting jobs, and exclusive work. */
   pendingCount(): number {
@@ -935,6 +986,7 @@ export class Operations {
     await this.origins.close();
   }
   undo(id: string): Promise<void> {
+    requirePersonForRemoval();
     // a second ⌘Z while the first Undo waits would fail: the job is no longer undoable once it ran
     let undoing = this.undoing.get(id);
     if (!undoing) {
@@ -1075,6 +1127,7 @@ export class Operations {
       await this.checkpoint(task, false);
     }
     task.job.undoable = false;
+    delete task.job.historyOrder;
     // Redo may only act on the very items Undo put back.
     const expectedSources: NonNullable<OperationRequest['expectedSources']> = [];
     for (const file of task.request.sources)
@@ -1100,6 +1153,7 @@ export class Operations {
   }
   /** Starts an undone operation again as a new job, with every usual check. */
   redo(id: string): string {
+    requirePersonForRemoval();
     const task = this.tasks.get(id);
     if (!task?.redo) throw new Error('This operation cannot be redone.');
     const request = task.redo;
@@ -1128,6 +1182,15 @@ export class Operations {
         const actual = fileCoordination.path(file);
         await this.access([actual]);
         signal?.throwIfAborted();
+        if (
+          task.actor === 'agent' &&
+          (replaced ||
+            task.request.kind !== 'trash' ||
+            !task.request.expectedSources?.some((item) => item.path === file))
+        )
+          throw new Error(
+            'Review the exact items and folder contents before moving them to Trash.',
+          );
         if (replaced && !unchanged(await lstat(actual), replaced))
           throw new Error(
             'The existing item changed after Replace was chosen, so it was kept. Retry to review it again.',
@@ -1136,8 +1199,15 @@ export class Operations {
           if (expected.path !== file && !expected.path.startsWith(file + path.sep)) continue;
           const current = fileCoordination.path(expected.path);
           await this.access([current]);
-          if (!sameSourceVersion(expected.version, sourceVersion(await entry(current))))
+          const selected = await entry(current);
+          if (!sameSourceVersion(expected.version, sourceVersion(selected)))
             throw new Error('The source changed after review. This item was not moved to Trash.');
+          if (
+            task.actor === 'agent' &&
+            selected.kind === 'directory' &&
+            !task.request.expectedContents?.some((item) => item.path === expected.path)
+          )
+            throw new Error('Review the exact folder contents before moving them to Trash.');
         }
         // A folder's version misses nested edits; the contents a person reviewed are compared here,
         // where nothing else can change them before the move. Compared only at approval, a Trash
@@ -1216,15 +1286,8 @@ export class Operations {
     }
     await this.checkpoint(task);
   }
-  /**
-   * A replaced item is kept beside its replacement under a free name on a volume without a Trash,
-   * when the person replaces it; the name is returned. An agent's replacement refuses there.
-   */
+  /** On volumes without a Trash, preserve the person's replaced item under a free name. */
   private async keepReplaced(task: Task, destination: string, replaced: Replaced): Promise<string> {
-    if (task.actor === 'agent')
-      throw new Error(
-        `${path.basename(destination)} was not replaced: this volume has no Trash, and agents replace items only by moving them to the Trash.`,
-      );
     const kept = await previousName(destination, replaced.info.isDirectory());
     await publish(destination, kept, this.access, undefined, async () => {
       if (!unchanged(await lstat(destination), replaced))
@@ -1297,6 +1360,8 @@ export class Operations {
     await guard?.();
     let kept: string | undefined;
     if (replaced) {
+      if (task.actor === 'agent')
+        throw new Error('Agents need a separate Trash review before replacing an item.');
       await this.protection.check(destination, 'replaced');
       await this.trashItem(task, destination, replaced).catch(async (error: unknown) => {
         if (!(error instanceof NoTrash)) throw error;
@@ -1362,7 +1427,15 @@ export class Operations {
     );
     return task;
   }
+  private updateHistory(job: OperationJob): void {
+    // Clearing the Journal immediately creates a new file in the same place. Keep the
+    // old file's Trash receipt without offering an Undo that must refuse the new file.
+    if (job.kind === 'trash' && job.sources.length === 1 && job.sources[0] === this.eventHistory)
+      job.undoable = false;
+    if (job.undoable || job.redoable) job.historyOrder ??= ++this.historyOrder;
+  }
   private emit(task: Task): void {
+    this.updateHistory(task.job);
     if (isActiveJob(task.job)) delete task.job.dismissed;
     this.dirty.add(task);
     task.job.revision++;
@@ -1462,7 +1535,8 @@ export class Operations {
     if (task.request.imageBytes !== undefined) return { path: await numberedName(destination) };
     if (task.request.transform) return { path: await keepBothName(destination) };
     // Creating something new never replaces what is already there.
-    let replaceable = !['mkdir', 'mkfile'].includes(task.request.kind);
+    const agent = task.actor === 'agent';
+    let replaceable = !agent && !['mkdir', 'mkfile'].includes(task.request.kind);
     if (source) {
       // Another spelling of the source itself must never be offered for Replace. A copy, or a
       // conversion to the source's own format, keeps both.
@@ -1476,7 +1550,12 @@ export class Operations {
     let decision = task.policy;
     if (!decision) {
       task.job.status = 'collision';
-      task.job.collision = { source, destination, ...(replaceable ? {} : { replaceable }) };
+      task.job.collision = {
+        source,
+        destination,
+        ...(replaceable ? {} : { replaceable }),
+        ...(agent ? { requiresTrashReview: true } : {}),
+      };
       const pending = new Promise<CollisionDecision>((resolve) => {
         task.decision = resolve;
       });
@@ -1502,6 +1581,7 @@ export class Operations {
         (!!source && (await lstat(source)).isDirectory());
       return { path: await keepBothName(destination, directory) };
     }
+    if (agent) throw new Error('Agents need a separate Trash review before replacing an item.');
     if (!replaceable)
       throw new Error(
         task.request.kind === 'mkdir' || task.request.kind === 'mkfile'
@@ -1528,6 +1608,10 @@ export class Operations {
         this.reportRenameRecovery(task, error, destination);
       }
     }
+    if (move && task.actor === 'agent')
+      throw new Error(
+        'Moving between volumes removes the original. Copy it and request a separate Trash review.',
+      );
     const stage = await privateStage(path.dirname(destination), '.viewer-transfer-', this.trash);
     const staging = stage.file;
     task.intent = { source, destination, staging };
@@ -1620,6 +1704,13 @@ export class Operations {
       return;
     }
     if (!kept) return;
+    if (task.actor === 'agent') {
+      task.job.errors.push({
+        path: kept,
+        message: 'Temporary content was kept here. Moving it to Trash needs a separate review.',
+      });
+      return;
+    }
     // The stage keeps its contents' names wherever cleanup moved it.
     const copy = unused && path.join(kept, path.basename(unused));
     task.job.errors.push(
@@ -1652,7 +1743,7 @@ export class Operations {
         this.active = task;
         this.settle();
         try {
-          await this.runTask(task);
+          await runQueuedOperation(task.actor ?? 'person', () => this.runTask(task));
         } finally {
           task.image = undefined;
         }
@@ -1763,6 +1854,8 @@ export class Operations {
     | 'kept'
   > {
     const { job, request } = task;
+    if (move && task.actor === 'agent' && process.platform !== 'darwin')
+      throw new Error('Copy the item and request a separate Trash review for the original.');
     const named = await this.nameOutput(task, source);
     // Case-only renames on case-insensitive macOS volumes need an intermediate name.
     if (request.kind === 'rename' && (await sameItemAt(source, named))) {

@@ -1,9 +1,14 @@
 import { z } from 'zod';
+export const manualCommandLimit = 16_000;
+export const receiptLimit = 1000;
+export const receiptSpaceFull =
+  'All 1,000 command records are in use. Open a finished receipt in Command History and choose Move to Trash… to make room.';
+
 export const receiptSchema = z
   .object({
     id: z.uuid(),
     title: z.string().max(100),
-    command: z.string().min(1).max(16000),
+    command: z.string().min(1).max(manualCommandLimit),
     directory: z.string().min(1).max(32768),
     folderIdentity: z.string().max(100).optional(),
     started: z.number().finite(),
@@ -32,9 +37,11 @@ export const receiptRequestSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('read'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('summary'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('list') }).strict(),
+  z.object({ kind: z.literal('trash'), id: z.uuid() }).strict(),
 ]);
 export type ReceiptRequest = z.infer<typeof receiptRequestSchema>;
 export type ReceiptReply =
   | { kind: 'receipt'; receipt: CommandReceipt }
+  | { kind: 'trash'; moved: boolean }
   | { kind: 'summary'; receipt: ReceiptSummary }
   | { kind: 'list'; receipts: ReceiptSummary[]; problems: string[] };

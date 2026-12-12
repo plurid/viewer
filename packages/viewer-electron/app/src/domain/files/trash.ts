@@ -1,4 +1,9 @@
 export const trashLocation = 'viewer://trash';
+export const trashSelectionLimit = 1000;
+export function checkTrashSelection(ids: readonly string[]): void {
+  if (!ids.length || ids.length > trashSelectionLimit)
+    throw new Error('Select between 1 and 1,000 items at a time.');
+}
 export const trashPersonOnly = 'Only the person using Viewer can browse the Trash.';
 export type DesktopPlatform = 'darwin' | 'win32' | 'linux';
 export const trashName = (platform: DesktopPlatform) =>

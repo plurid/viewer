@@ -1,5 +1,6 @@
 import type { MediaTransform } from '../../domain/operations/transforms';
 
+import { canCopyVideo } from '../../domain/media/sequence';
 import type { MediaInfo } from '../../domain/media/documents';
 export const mediaDemuxer = (extension: string): string => {
   const formats: Record<string, string> = {
@@ -115,8 +116,13 @@ export function compileMedia(
     if (!info || segment.end > info.duration + 0.001 || segment.start >= info.duration)
       throw new Error('A segment is outside its source duration.');
     if (video && !info.video) throw new Error('Every video segment must have a video stream.');
-    if (!video && !info.audio) throw new Error('Every audio segment must have an audio stream.');
   }
+  if (
+    !video &&
+    !['mix', 'replace'].includes(plan.audio.mode) &&
+    !plan.segments.some((segment) => facts[segment.source]!.audio)
+  )
+    throw new Error('Choose a segment with an audio stream or add audio.');
   const sources = plan.segments.map((segment) => segment.source);
   const duration = plan.segments.reduce((total, segment) => total + segment.end - segment.start, 0);
   const first = facts[sources[0]!]!;
@@ -129,8 +135,7 @@ export function compileMedia(
     !frame &&
     (plan.cut === 'keyframe' ||
       (whole && plan.audio.mode === 'keep' && plan.quality === 'balanced')) &&
-    first.videoCodec === 'h264' &&
-    (!first.audio || first.audioCodec === 'aac');
+    canCopyVideo(first);
   if (plan.cut === 'keyframe' && !copied)
     throw new Error(
       'Fast cuts require H.264 video with AAC audio in MP4 or MOV. Choose Exact for this file.',

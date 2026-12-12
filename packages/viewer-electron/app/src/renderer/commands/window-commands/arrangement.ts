@@ -102,7 +102,7 @@ export function arrangementCommands({
     },
     {
       id: 'parent-plane',
-      label: 'Back to parent plane',
+      label: 'Back to Parent Plane',
       group: 'Plane',
       icon: 'parent-plane',
       aliases: ['parent plane', 'back to parent'],

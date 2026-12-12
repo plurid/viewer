@@ -13,7 +13,7 @@ export function searchPaneRecord(
   id: string,
   home: string,
   query: string,
-  name: string,
+  name: string | undefined,
   root?: string,
   recursive = true,
   content = false,
@@ -25,7 +25,8 @@ export function searchPaneRecord(
     content,
     path: root || home,
     query,
-    name: searchName(name),
+    name: searchName(name ?? query) || 'Search',
+    ...(name === undefined ? { queryTitle: true } : {}),
     allLocations: !root,
   };
 }

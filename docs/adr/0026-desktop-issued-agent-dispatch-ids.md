@@ -29,6 +29,13 @@ handler inside an `AsyncLocalStorage` context (`requestDispatch`). `isAgentDrive
 per-request context. The window-level `hasPendingAgentCommand` remains only for the Start panel's
 Run notice.
 
+A file command also carries the dispatch ID in its command context until the last operation starts,
+including after a destination dialog or a folder lookup. The desktop records the actor on each
+queued file job. The queue restores that actor when the job runs, even if a different request
+started the queue. Only the desktop review service can submit an agent's exact selection and
+folder contents for a Trash move. Ordinary operations cannot use Replace or unlink an original
+on an agent's behalf.
+
 ## Consequences
 
 A person's own actions in a window are never attributed to a pending agent command, and agent

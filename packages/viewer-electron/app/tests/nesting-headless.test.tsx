@@ -149,6 +149,30 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
+it.each([{ entries: [big] }, { entries: [big, bracket] }])(
+  'keeps incomplete nests out of Save and handoff with $entries.length drawings',
+  async ({ entries }) => {
+    render(<NestingPanel files={entries} />);
+    await screen.findByText('Search Longer', {}, { timeout: 5000 });
+    expect(
+      (screen.getByRole('button', { name: 'Save Nesting' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.queryByText(/^Checked:/)).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).not.toContain('undefined');
+    expect(screen.getByText(/is larger than every sheet/)).toBeTruthy();
+    expect(preparedNestings()).toEqual([]);
+  },
+);
+
+it('withdraws a checked layout from handoff as soon as the last part is excluded', async () => {
+  render(<NestingPanel files={[bracket]} />);
+  const field = await screen.findByRole('textbox', { name: /^Quantity of / });
+  await waitFor(() => expect(preparedNestings()).toHaveLength(1), { timeout: 5000 });
+  fireEvent.change(field, { target: { value: '0' } });
+  fireEvent.blur(field);
+  expect(preparedNestings()).toEqual([]);
+});
+
 it('nests a thickness as the Layout plane starts it, with the plan its Save nesting writes', async () => {
   // the plane, opened as Prepare cut sheets opens it, checks its 6 mm tab
   render(<NestingPanel files={job} quantities={{ [bracket.path]: 6 }} />);

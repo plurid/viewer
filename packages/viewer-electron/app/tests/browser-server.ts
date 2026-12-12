@@ -998,7 +998,12 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
     case 'cancelJob':
       return operations.cancel(args[0] as string);
     case 'resolveCollision':
-      return operations.resolve(args[0] as string, args[1] as 'skip', args[2] as boolean);
+      return operations.resolve(
+        args[0] as string,
+        args[1] as 'skip',
+        args[2] as boolean,
+        args[3] as number,
+      );
     case 'undo':
       return operations.undo(args[0] as string);
     case 'redo':

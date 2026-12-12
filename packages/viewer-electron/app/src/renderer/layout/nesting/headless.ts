@@ -22,7 +22,7 @@ import { listText } from '../../../domain/fabrication/plan';
 import { sourceVersion } from '../../../domain/files/inspection';
 import { fitsFormat } from '../../../domain/layout/nesting/advice';
 import { countText, gapText, sizeText, unitSymbol } from '../../../domain/layout/nesting/format';
-import { sheetName } from '../../../domain/layout/nesting/plan';
+import { nestingSizeProblem, sheetName } from '../../../domain/layout/nesting/plan';
 import { nestProblem } from '../../../domain/layout/nesting/problem';
 import { verifyNest } from '../../../domain/layout/nesting/verify';
 import { fileName } from '../../../domain/tours/tour';
@@ -180,6 +180,8 @@ async function nestGroup(
       ...(format.stock === undefined ? {} : { stock: format.stock }),
     }));
   const pieces = rows.reduce((sum, row) => sum + row.choice.quantity, 0);
+  const sizeProblem = nestingSizeProblem(rows.length, pieces);
+  if (sizeProblem) throw new Error(sizeProblem);
   const counts = `${countText(rows.length, 'part')}, ${countText(pieces, 'piece')}`;
   if (!rows.length) throw new Error(`${group.label} has no part to nest: every quantity is 0.`);
   if (!formats.length) throw new Error(`${group.label} has no sheet to nest on.`);
@@ -317,7 +319,7 @@ function search(problem: NestProblem, budget: number, signal: AbortSignal): Prom
         resolve(reply.update);
       }
     };
-    worker.onerror = (event) => {
+    worker.onerror = worker.onmessageerror = (event: Event) => {
       event.preventDefault();
       end();
       reject(new Error('Nesting stopped unexpectedly.'));

@@ -79,10 +79,13 @@ When the captures are right, accept them:
 pnpm review --accept-run <run>
 ```
 
-or run and accept in one go with `pnpm review --accept`. A partial run replaces the baseline of its
-own scenes only. Accepting never deletes: a scene's previous baseline moves to
-`out/review/baseline-retired/<time>/`. Move retired baselines to the Trash when you no longer need
-them.
+or run and accept in one go with `pnpm review --accept`. A partial run updates only the captured
+variants. The other sizes and appearances keep their previous baselines. An interrupted run, a
+capture failure or an unreadable picture leaves the baseline unchanged. Scenes blocked on a
+prerequisite keep their previous captures.
+
+Accepted pictures stay in versioned folders under `out/review/baseline/`. The latest numbered
+index names the pictures in use. A single index may refer to several folders.
 
 Each run's sample home has its own random folder name. A path the app shows from the disk root
 instead of `~` therefore differs between runs and shows as **Changed**; the **Full home path** check

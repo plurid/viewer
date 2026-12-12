@@ -1,4 +1,6 @@
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { temporaryRoot } from '../tools/temporary';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { inspectImports } from '../tools/architecture/imports';
@@ -9,6 +11,27 @@ import { inspectStatIdentity } from '../tools/architecture/file-identity';
 const wholeProgram = { timeout: 180_000 };
 
 describe('application module seams', () => {
+  it('rejects renderer imports in the desktop and native services in either preload', async () => {
+    const root = await temporaryRoot('viewer-imports-');
+    for (const folder of ['desktop', 'renderer', 'domain']) await mkdir(path.join(root, folder));
+    const files = {
+      'domain/request.ts': 'export type Request = string;',
+      'renderer/view.tsx': 'export const open = true;',
+      'desktop/files.ts': "import type { open } from '../renderer/view';",
+      'preload.ts': "import './domain/request'; import('./desktop/files');",
+      'report-preload.ts': "export * from './renderer/view';",
+      'main.ts': "import './renderer/view';",
+    };
+    for (const [name, code] of Object.entries(files))
+      await writeFile(path.join(root, name), code, { flag: 'wx' });
+    const report = await inspectImports(root);
+    expect(report.violations.map(({ file }) => file).sort()).toEqual([
+      'desktop/files.ts',
+      'main.ts',
+      'preload.ts',
+      'report-preload.ts',
+    ]);
+  });
   it('keeps numeric Node stats out of identity consumers', wholeProgram, () => {
     const app = fileURLToPath(new URL('..', import.meta.url));
     expect(inspectStatIdentity(app)).toEqual([]);

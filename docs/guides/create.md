@@ -73,8 +73,8 @@ the keyframe before the start, which is quicker; the clip can start a few second
 
 1. Select one or more PDFs and choose **PDF Tools…**. In a PDF's preview, **PDF Tools…** opens it
    too, and **Add PDFs…** brings in more.
-2. Under **Output order**, select a page and choose **Move page up**, **Move page down** or **Rotate
-   page clockwise**.
+2. Under **Output order**, drag a page to its new position. You can also select it and choose **Move
+   page up**, **Move page down** or **Rotate page clockwise**.
 3. Untick the pages you do not need, or type **Pages to include**, such as `1-3, 8`, for the PDF
    chosen under **Source PDF**, and choose **Apply Range**. **Include All** brings every page back.
 4. Check the name and folder, then choose **Save PDF**. To get one PDF per page instead, turn on

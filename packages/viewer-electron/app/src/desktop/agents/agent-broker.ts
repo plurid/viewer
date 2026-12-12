@@ -1,3 +1,4 @@
+import { asAgent } from '../operations/actor';
 import { sameCapturedItem } from '../../domain/files/entries';
 import { agentPlaneCopy, agentWorkspaceCopy } from '../../domain/agents/requests';
 import type { CapturedTarget } from '../../domain/automation/actions';
@@ -53,6 +54,9 @@ import type {
   AgentConnection,
   AgentConnectionEnd,
 } from '../../domain/agents/clients';
+import type { MediaInfo } from '../../domain/media/documents';
+import { editableMedia } from '../../domain/operations/transforms';
+import { mediaFacts } from '../files/inspection-facts';
 import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
 import { parseDelimited } from '../../domain/previews/data/delimited';
 import type { RelationshipsResult, FileRelation } from '../../domain/files/relationships';
@@ -216,6 +220,7 @@ export class AgentBroker {
       config: SettingsService;
       access?(files: readonly string[]): Promise<void>;
       workspaceState?(): Promise<AgentWorkspaceSnapshot | undefined>;
+      probeMedia?(file: string, signal?: AbortSignal): Promise<MediaInfo>;
       relationships?(file: string, content: boolean): Promise<RelationshipsResult>;
       agentAccess?: AgentAccess;
       sessions?: AgentSessions;
@@ -841,6 +846,11 @@ export class AgentBroker {
       }
     }
   }
+  private async requireNamedContent(): Promise<AgentClient> {
+    const client = await this.clients.require('content');
+    if (!client) throw new Error('Use a named client with content permission.');
+    return client;
+  }
   private serviceContext(signal: AbortSignal): AgentServiceContext {
     return {
       clientID: this.clients.actor(),
@@ -848,10 +858,9 @@ export class AgentBroker {
       authorize: (file) => this.authorize(file),
       require: async (capability) => {
         signal.throwIfAborted();
-        const client = await this.clients.require(capability);
+        if (capability === 'content') await this.requireNamedContent();
+        else await this.clients.require(capability);
         signal.throwIfAborted();
-        if (capability === 'content' && !client)
-          throw new Error('Use a named client with content permission.');
       },
       catalog: () => this.extension?.catalog(),
       workspaceState: async () => this.extension?.workspaceState?.(),
@@ -912,7 +921,7 @@ export class AgentBroker {
                 .safeParse(parsed.data.params)
             : undefined;
         try {
-          const result = await this.handleAuthenticated(request, signal);
+          const result = await asAgent(() => this.handleAuthenticated(request, signal));
           signal.throwIfAborted();
           const latest = await this.clients.get();
           if (
@@ -970,7 +979,8 @@ export class AgentBroker {
       .parse(message.params);
     const args = call.arguments || {};
     const capability = toolCapability(call.name);
-    if (capability) await this.clients.require(capability);
+    if (capability === 'content') await this.requireNamedContent();
+    else if (capability) await this.clients.require(capability);
     else await this.clients.get();
     let value: unknown;
     if (serviceToolNames.has(call.name)) {
@@ -1249,11 +1259,7 @@ export class AgentBroker {
     } else if (call.name === 'get_relationships') {
       const input = parseToolInput('get_relationships', args);
       await this.authorize(input.path);
-      const client = await this.clients.get();
-      if (input.content) {
-        await this.clients.require('content');
-        if (!client) throw new Error('Use a named client for content reference scans.');
-      }
+      if (input.content) await this.requireNamedContent();
       if (!this.extension?.relationships) throw new Error('Relationship services are unavailable.');
       const result = await this.extension.relationships(input.path, input.content),
         relations: FileRelation[] = [];
@@ -1309,11 +1315,18 @@ export class AgentBroker {
       const input = parseToolInput('read_metadata', args);
       await this.authorize(input.path);
       value = await entry(input.path);
+    } else if (call.name === 'read_fabrication_check') {
+      const input = parseToolInput('read_fabrication_check', args);
+      await this.authorize(input.path);
+      const { readFabricationCheck } = await import('./fabrication');
+      value = await readFabricationCheck(
+        this.dataPath,
+        input,
+        (file) => this.authorize(file),
+        signal,
+      );
     } else if (call.name === 'read_drawing_geometry') {
       const input = parseToolInput('read_drawing_geometry', args);
-      const client = await this.clients.get();
-      if (!client)
-        throw new Error('Use a named client with content permission for drawing geometry.');
       await this.authorize(input.path);
       const before = await entry(input.path);
       const { path: file, ...options } = input;
@@ -1323,11 +1336,6 @@ export class AgentBroker {
         throw new Error('The drawing changed. Read its geometry again.');
     } else if (isToolIn(call.name, ['read_sqlite', 'list_archive', 'read_archive_entry'])) {
       const input = parseToolInput(call.name, args);
-      const client = await this.clients.get();
-      if (!client)
-        throw new Error(
-          'Create a named agent client with explicit content permission in Settings.',
-        );
       await this.authorize(input.path);
       const before = await entry(input.path);
       if (before.directory || before.kind !== 'file') throw new Error('Choose a regular file.');
@@ -1373,15 +1381,18 @@ export class AgentBroker {
         throw new Error('The source changed. Read it again.');
     } else if (isToolIn(call.name, ['inspect_file', 'read_content', 'query_table'])) {
       const input = parseToolInput(call.name, args);
-      const client = await this.clients.get();
-      if (!client)
-        throw new Error(
-          'Create a named agent client with explicit content permission in Settings.',
-        );
       await this.authorize(input.path);
       const before = await entry(input.path);
       if (before.directory) throw new Error('Choose a file.');
-      if (call.name === 'inspect_file')
+      if (
+        call.name === 'inspect_file' &&
+        this.extension?.probeMedia &&
+        editableMedia(before) &&
+        (before.extension !== 'ts' || ('media' in input && input.media))
+      ) {
+        const info = await this.extension.probeMedia(input.path, signal);
+        value = mediaFacts(before, info);
+      } else if (call.name === 'inspect_file')
         value = await this.files.inspect(
           input.path,
           true,
@@ -1460,11 +1471,7 @@ export class AgentBroker {
     } else if (call.name === 'search_files') {
       const input = parseToolInput('search_files', args);
       await this.authorize(input.root);
-      const client = await this.clients.get();
-      if (input.content) {
-        await this.clients.require('content');
-        if (!client) throw new Error('Use a named client with content permission.');
-      }
+      const client = input.content ? await this.requireNamedContent() : await this.clients.get();
       const content =
         input.content ??
         (client?.capabilities ?? (await this.access.capabilities())).includes('content');

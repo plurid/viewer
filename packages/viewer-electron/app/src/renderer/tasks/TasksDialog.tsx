@@ -29,6 +29,7 @@ export function TasksDialog({
     [folderID, setFolderID] = useState(target?.paneID ?? folders[0]?.id ?? ''),
     [query, setQuery] = useState(''),
     [history, setHistory] = useState(false),
+    [visibleCount, setVisibleCount] = useState(100),
     [receipts, setReceipts] = useState<ReceiptSummary[]>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -41,7 +42,7 @@ export function TasksDialog({
       .then((reply) => {
         if (live && reply.kind === 'list') {
           setReceipts(reply.receipts);
-          if (reply.problems.length) setError(reply.problems.join(' '));
+          setError(reply.problems.join(' '));
         }
       })
       .catch((value) => {
@@ -89,12 +90,10 @@ export function TasksDialog({
             .toLocaleLowerCase()
             .includes(term),
       ) ?? [];
-  const filtered = receipts
-    ?.filter(
-      (receipt) =>
-        !term || (receipt.title + ' ' + receipt.directory).toLocaleLowerCase().includes(term),
-    )
-    .slice(0, 100);
+  const filtered = receipts?.filter(
+    (receipt) =>
+      !term || (receipt.title + ' ' + receipt.directory).toLocaleLowerCase().includes(term),
+  );
   return (
     <Dialog
       title="Tasks"
@@ -145,7 +144,10 @@ export function TasksDialog({
           placeholder={history ? 'Find command or folder' : 'Find task, branch or folder'}
           aria-label={history ? 'Find command receipt' : 'Find task area'}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setVisibleCount(100);
+          }}
         />
         {error && (
           <p className="error" role="alert">
@@ -219,7 +221,7 @@ export function TasksDialog({
         )}
         <div className="tasks-list">
           {history
-            ? filtered?.map((receipt) => (
+            ? filtered?.slice(0, visibleCount).map((receipt) => (
                 <button
                   key={receipt.id}
                   onClick={() => {
@@ -255,8 +257,10 @@ export function TasksDialog({
                 </button>
               ))}
         </div>
-        {history && receipts && receipts.length > 100 && (
-          <p className="muted">Showing the first 100 commands.</p>
+        {history && filtered && filtered.length > visibleCount && (
+          <button onClick={() => setVisibleCount((count) => count + 100)}>
+            Show {Math.min(100, filtered.length - visibleCount)} More Commands
+          </button>
         )}
       </div>
       <footer>

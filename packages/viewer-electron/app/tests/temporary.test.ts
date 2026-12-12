@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -44,6 +44,16 @@ describe('owned test folders', () => {
   });
 });
 describe('temporary test folders', () => {
+  it('records generated folders for review even without preservation flags', async () => {
+    vi.stubEnv('VIEWER_TEST_PRESERVE', undefined);
+    vi.stubEnv('VIEWER_TEST_NO_REMOVAL', undefined);
+    try {
+      const root = await temporaryRoot('viewer-default-fixture-', os.tmpdir());
+      expect(readFileSync(keptManifest, 'utf8').includes('\t' + root + '\t')).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it('reopens a private retained native root without gaining cleanup ownership', async () => {
     const root = realpathSync.native(
       await mkdtemp(path.join(os.tmpdir(), 'viewer-retained-native-')),

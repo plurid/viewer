@@ -15,6 +15,7 @@ import { lensFolder, lensSchema, lensSubfolder, lensSuffix } from '../../src/dom
 import { projectDefinitionSchema } from '../../src/domain/workspaces/project';
 import { fieldNotesPDF } from '../docs/sample';
 import { localSamples } from '../playground/catalog';
+import { nestingParts } from '../playground/samples/nesting';
 import { modelSamples } from '../playground/samples/models';
 import { encodePNG } from './png';
 
@@ -29,6 +30,7 @@ export const sampleFolders = {
   /** One file for each preview kind. */
   kinds: 'Kinds',
   research: 'Research',
+  drawings: 'Sheet drawings',
   /** A model for each axis convention, and one that cannot be read. */
   models: 'Models',
 } as const;
@@ -151,6 +153,7 @@ export const reviewActions = [
   sampleCommand('sequence', 'Refresh and Select', {
     kind: 'sequence',
     commands: ['refresh', 'select-all'],
+    command: 'RefreshFiles',
   }),
   sampleCommand('workflow', 'Review Workflow', {
     kind: 'workflow',
@@ -271,6 +274,13 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     model: model.bytes,
     movie: await readFile(path.join(appRoot, 'tools/playground/assets/motion.mp4')),
   };
+  const drawings = path.join(home, sampleFolders.drawings);
+  await mkdir(drawings, { recursive: true });
+  await writeFile(
+    path.join(drawings, 'Bracket with holes.dxf'),
+    nestingParts['Bracket with holes'](),
+    { flag: 'wx' },
+  );
   const research = path.join(home, sampleFolders.research);
   await mkdir(research, { recursive: true });
   for (const [name, source] of Object.entries({
@@ -410,7 +420,8 @@ export async function createSamples(home: string, appRoot: string): Promise<void
   });
   // the review run's own Trash: a QA build lists only this one (src/desktop/operations/trash.ts)
   const trash = path.join(home, '.Trash');
-  await mkdir(path.join(trash, 'Project archive'), { recursive: true });
+  await mkdir(trash, { mode: 0o700 });
+  await mkdir(path.join(trash, 'Project archive'));
   await writeFile(path.join(trash, 'Project archive', 'Brief.txt'), sources.text, { flag: 'wx' });
   await writeFile(path.join(trash, sampleFiles.text), sources.text, { flag: 'wx' });
   await writeFile(path.join(trash, longName('txt')), sources.text, { flag: 'wx' });

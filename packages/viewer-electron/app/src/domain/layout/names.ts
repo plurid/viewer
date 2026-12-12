@@ -53,7 +53,11 @@ export function layoutName(
     .slice(0, 120);
 }
 /** The output name without the extension a person may have typed. */
-const outputStem = (name: string) => name.trim().replace(/\.(?:pdf|png|jpe?g)$/i, '');
+export const outputStem = (name: string) =>
+  name
+    .trimEnd()
+    .replace(/(?:\.(?:pdf|png|jpe?g))+$/i, '')
+    .trimEnd();
 export const layoutFileName = (name: string, format: LayoutFormat) =>
   outputStem(name) + '.' + transformExtension(format);
 /** The plan as saved under `name`: a PDF is titled with the name the person chose, which a PDF

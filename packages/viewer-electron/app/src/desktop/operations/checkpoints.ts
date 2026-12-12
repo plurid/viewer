@@ -16,7 +16,7 @@ import { DocumentStore } from '../persistence/document-store';
 import { fileCoordination } from '../files/file-coordination';
 import { operationRoots, type Operations } from './operations';
 import type { CheckpointEstimate, CheckpointRecord } from '../../domain/operations/change-plan';
-import { assertTestRemovalAllowed, removePrivateData } from './removal';
+import { assertDirectRemovalAllowed, removePrivateData } from './removal';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { errorMessage } from '../../domain/errors';
 const recordSchema = z
@@ -429,7 +429,7 @@ export class Checkpoints {
       )
     )
       throw new Error('Wait for the checkpoint restore to finish before removing it.');
-    assertTestRemovalAllowed(path.join(this.directory, record.id));
+    assertDirectRemovalAllowed(path.join(this.directory, record.id));
     const prior = record.status;
     record.status = 'failed';
     try {
@@ -564,7 +564,7 @@ export class Checkpoints {
     return bytes;
   }
   private async drop(folder: string): Promise<void> {
-    assertTestRemovalAllowed(folder);
+    assertDirectRemovalAllowed(folder);
     const pending = [folder];
     while (pending.length) {
       const file = pending.pop()!,

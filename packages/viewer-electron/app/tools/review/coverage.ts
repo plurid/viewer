@@ -153,8 +153,8 @@ export async function readCatalog(appRoot: string): Promise<Catalog> {
   };
 }
 
-/** Whether a dialog title as written, with `*` for filled-in parts, names this shown title. */
-function titleMatches(written: string, shown: string): boolean {
+/** Dialog names and command IDs can use `*` for a nonempty variable part. */
+function matchesPattern(written: string, shown: string): boolean {
   if (written === '*') return false;
   const pattern = written
     .split('*')
@@ -168,7 +168,7 @@ function titleMatches(written: string, shown: string): boolean {
  * the dialogs their captures had open. */
 export function coverage(catalog: Catalog, scenes: readonly SceneResult[]): Coverage {
   const completed = scenes
-    .filter((scene) => !scene.blocked)
+    .filter((scene) => !scene.blocked && !scene.newerBuild)
     .map((scene) => ({
       ...scene,
       captures: scene.captures.filter(
@@ -195,13 +195,14 @@ export function coverage(catalog: Catalog, scenes: readonly SceneResult[]): Cove
     commands: entries(
       catalog.commands,
       (entry, scene) =>
-        !!scene.covers.commands?.includes(entry.id) || ran(scene).has(entry.label.toLowerCase()),
+        !!scene.covers.commands?.some((pattern) => matchesPattern(pattern, entry.id)) ||
+        ran(scene).has(entry.label.toLowerCase()),
     ),
     dialogs: entries(
       catalog.dialogs,
       (entry, scene) =>
         !!scene.covers.dialogs?.includes(entry.id) ||
-        opened(scene).some((title) => titleMatches(entry.label, title)),
+        opened(scene).some((title) => matchesPattern(entry.label, title)),
     ),
     settings: entries(
       catalog.settings,

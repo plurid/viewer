@@ -3,7 +3,6 @@
  * run (the microphone, a native confirmation, your mounted volumes) are listed with the reason
  * they are not captured.
  */
-import { exists } from '../../../tests/native/runtime/page';
 import { pageCall } from '../../../tests/native/runtime/page-function';
 import { NewerBuildNeeded } from '../page';
 import type { ReviewPage } from '../page';
@@ -447,6 +446,7 @@ const operationReview: Scene = {
     ...dialogRules,
     'Each change shows its source, destination and inclusion checkbox.',
     'Cancel starts with focus and stays reachable beside Apply.',
+    'Each selected destination can be corrected before applying.',
   ],
   setup: { folder: samples, view: 'list' },
   variants: coverageVariants,
@@ -471,6 +471,7 @@ const replaceExisting: Scene = {
   mustBeTrue: [
     ...dialogRules,
     'The message names the existing item and explains when it moves to the Trash.',
+    'Only the current conflict asks for replacement. Applying it to other files starts off.',
     'Cancel stays beside the danger action.',
   ],
   setup: { folder: samples, view: 'list' },
@@ -496,6 +497,11 @@ const replaceExisting: Scene = {
         'Sample copy cancelled',
       );
     });
+    await page.waitFor('.operations-panel .collision-actions');
+    await page.expectNone(
+      '.operations-panel .collision input:checked',
+      'Use for remaining conflicts starts off',
+    );
     await page.button('Replace', '.operations-panel .collision-actions');
     await page.waitFor('dialog[open][aria-label="Replace existing item?" i]');
   },
@@ -507,6 +513,7 @@ const journalExport: Scene = {
   mustBeTrue: [
     ...dialogRules,
     'The export scope and its preview stay readable while the preview scrolls.',
+    'The Journal keeps Last hour selected when events refresh.',
     'The save action and Cancel stay on one line.',
   ],
   setup: { folder: journalSample, view: 'list' },
@@ -521,6 +528,9 @@ const journalExport: Scene = {
     await page.button('Create', folderDialog);
     await page.waitFor(page.row(page.path(journalSample, name)));
     await page.palette('Open Journal');
+    await page.click('.journal-plane button[aria-label="Event time range"]');
+    await page.click('button[data-menu-id="choice:60"]');
+    await page.expectText('Last hour', 'Keep the relative time label');
     await page.button('Export…', '.journal-plane');
     await page.waitFor('dialog[open].journal-export');
   },
@@ -549,8 +559,6 @@ const forgetPlanes: Scene = {
     await page.button('Close ' + workspaceName, manager);
     await page.waitFor('button[aria-label="Workspace: Projects"]');
     await page.gone('dialog[open].definition-dialog');
-    // Closing the workspace can unmount its dialog before the save returns to Manage.
-    if (!(await page.evaluate(exists(manager)))) await page.palette('Manage Workspaces…');
     await page.waitFor(manager);
     await page.gone(manager + ' [data-workspace-id="review"]');
     await page.click(manager + ' #workspace-tab-defined');

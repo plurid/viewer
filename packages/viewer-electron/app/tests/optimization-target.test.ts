@@ -8,6 +8,16 @@ import { optimizationPlan, formatOptimizationSize } from '../src/domain/operatio
 import { validateTransform } from '../src/domain/operations/transforms';
 import { formatBytes } from '../src/domain/files/entries';
 
+it('accepts a long-edge ceiling without treating it as a square output', () => {
+  const plan = optimizationPlan(
+    { kind: 'file', extension: 'jpg' },
+    { preset: 'balanced', maximum: 32768 },
+  );
+  expect(() => validateTransform(plan, 1)).not.toThrow();
+  for (const fit of ['fill', 'cover'])
+    expect(() => validateTransform({ ...plan, fit }, 1)).toThrow('100 megapixels');
+});
+
 it('keeps the highest tested quality within a requested size and bounds work', async () => {
   const encode = vi.fn(async (quality: number) => Buffer.alloc(quality * 100));
   const value = await encodeToTarget(

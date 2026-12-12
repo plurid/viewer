@@ -56,6 +56,7 @@ async function fixture() {
     microphone: (): SpeechStatus['microphone'] => 'granted',
     requestMicrophone: vi.fn(async () => true),
     chooseModel: vi.fn(async (): Promise<string | undefined> => undefined),
+    trashAttempt: vi.fn(async () => {}),
     event: (owner: number, event: SpeechSessionEvent) => {
       events.push({ owner, event });
     },
@@ -90,6 +91,15 @@ async function fixture() {
   return { root, speech, models, runtime, ports, events };
 }
 describe('human speech session ownership', () => {
+  it('only lets the person review one failed download in Settings', async () => {
+    const f = await fixture();
+    const request = { kind: 'trash-setup' as const, id: crypto.randomUUID() };
+    await expect(f.speech.request(request, 0)).rejects.toThrow('person');
+    await expect(f.speech.request(request, 1)).rejects.toThrow('Settings');
+    expect(f.ports.trashAttempt).not.toHaveBeenCalled();
+    await f.speech.request(request, 2);
+    expect(f.ports.trashAttempt).toHaveBeenCalledWith(2, request.id, false);
+  });
   it('never records, downloads or writes audio when reading status', async () => {
     const f = await fixture();
     expect(await f.speech.request({ kind: 'status' }, 1)).toMatchObject({

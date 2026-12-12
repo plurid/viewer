@@ -1,4 +1,7 @@
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { acceptRun, compareWithBaseline } from '../tools/review/baseline';
+import { temporaryRoot } from '../tools/temporary';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { customActionSchema } from '../src/desktop/actions/automation-schema';
@@ -25,6 +28,55 @@ function picture(width: number, height: number, fill: number): Picture {
 }
 
 describe('review captures', () => {
+  it('updates only reviewed variants and keeps the last good baseline on failure', async () => {
+    const root = await temporaryRoot('viewer-review-baseline-');
+    const capture = async (run: string, variants = standardVariants.slice(0, 2)) => {
+      const folder = path.join(root, run);
+      await mkdir(path.join(folder, 'files'), { recursive: true });
+      const captures = variants.map((variant) => ({
+        variant,
+        image: 'files/' + variant.id + '.png',
+        milliseconds: 4,
+        findings: [],
+        commands: [],
+        dialogs: [],
+      }));
+      for (const { image } of captures)
+        await writeFile(path.join(folder, image), encodePNG(picture(4, 3, 80)), { flag: 'wx' });
+      const results: RunResults = {
+        version: 1,
+        run,
+        binary: 'Viewer',
+        parallel: 1,
+        commandSource: 'runtime',
+        started: new Date().toISOString(),
+        milliseconds: 4,
+        samples: '',
+        areas: [],
+        coverage: { commands: [], dialogs: [], settings: [], previews: [] },
+        scenes: [
+          { id: 'files', area: 'files', title: 'Files', mustBeTrue: [], covers: {}, captures },
+        ],
+      };
+      return { folder, results };
+    };
+    const first = await capture('initial');
+    await acceptRun(root, first.folder, first.results);
+    const narrow = await capture('filtered', [standardVariants[1]!]);
+    await acceptRun(root, narrow.folder, narrow.results);
+    const compare = async (run: string) => {
+      const next = await capture(run);
+      await compareWithBaseline(root, next.folder, next.results);
+      return next.results.scenes[0]!.captures.map((item) => item.baseline?.acceptedRun);
+    };
+    expect(await compare('check')).toEqual(['initial', 'filtered']);
+    const failed = await capture('failed');
+    failed.results.scenes[0]!.captures[1]!.error = 'Dialog never opened';
+    await expect(acceptRun(root, failed.folder, failed.results)).rejects.toThrow(
+      /failed|incomplete/i,
+    );
+    expect(await compare('after')).toEqual(['initial', 'filtered']);
+  });
   it('reads back the PNG it writes and counts changed pixels', () => {
     const before = picture(7, 5, 40);
     const after = picture(7, 5, 40);
@@ -157,6 +209,7 @@ describe('review samples and scenes', () => {
     const evaluate = vi.fn().mockResolvedValueOnce('sample-copy').mockResolvedValue(undefined);
     const page = {
       afterCapture,
+      expectNone: vi.fn(),
       evaluate,
       path: (...parts: string[]) => path.join('/sample-home', ...parts),
       button: vi.fn(),
@@ -165,6 +218,10 @@ describe('review samples and scenes', () => {
     };
 
     await scene.steps(page as unknown as ReviewPage, standardVariants[0]!);
+    expect(page.expectNone).toHaveBeenCalledWith(
+      '.operations-panel .collision input:checked',
+      expect.any(String),
+    );
     expect(page.button).toHaveBeenCalledExactlyOnceWith(
       'Replace',
       '.operations-panel .collision-actions',
@@ -267,14 +324,20 @@ describe('review coverage and sheet', () => {
     };
     const result = coverage(
       {
-        commands: [{ id: 'image-tools', label: 'Image Tools…', source: '' }],
+        commands: [
+          { id: 'image-tools', label: 'Image Tools…', source: '' },
+          { id: 'view-grid', label: 'Grid', source: 'runtime' },
+          { id: 'preview-raw', label: 'Raw', source: 'runtime' },
+        ],
         dialogs: [{ id: 'ImageToolsDialog', label: 'Image Tools · *', source: '' }],
         settings: [],
         previews: [],
       },
-      [scene],
+      [{ ...scene, covers: { commands: ['view-*'] } }],
     );
     expect(result.commands[0]!.scenes).toEqual(['image-tools']);
+    expect(result.commands[1]!.scenes).toEqual(['image-tools']);
+    expect(result.commands[2]!.scenes).toEqual([]);
     expect(result.dialogs[0]!.scenes).toEqual(['image-tools']);
   });
 

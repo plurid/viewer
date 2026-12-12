@@ -6,6 +6,7 @@ import { contextMenuSections } from '../commands/menu';
 import { rankCommands } from '../commands/registry';
 import type { Suggestion } from '../commands/suggestions';
 import type { HeaderLead } from '../workspace/header-overflow';
+import { nextPrefix, typeAheadIndex, typeAheadPause } from './useListKeys';
 import { Icon } from './Icon';
 import { layerCoordinates } from './Popover';
 
@@ -21,27 +22,10 @@ interface TypeAhead {
   text: string;
   at: number;
 }
-/** A pause in typing this long, in milliseconds, starts a new prefix, as in native menus. */
-const typeAheadPause = 1000;
-/** Text as type-ahead compares it: an é typed or stored as e and its accent is the same letter. */
-const folded = (text: string) => text.normalize('NFC').toLocaleLowerCase();
-
-/**
- * Where type-ahead moves in a list without search: letters typed together spell a prefix, found
- * from the active row on; one letter typed again moves on to the next row starting with it.
- */
-function typeAhead(
-  rows: readonly MenuEntry[],
-  current: MenuEntry | undefined,
-  text: string,
-): MenuEntry | undefined {
-  const repeated = [...text].every((letter) => letter === text[0]);
-  const prefix = repeated ? text.slice(0, 1) : text;
+function typeAhead(rows: readonly MenuEntry[], current: MenuEntry | undefined, text: string) {
   const start = current ? rows.indexOf(current) : -1;
-  const from = repeated ? start + 1 : Math.max(0, start);
-  return [...rows.slice(from), ...rows.slice(0, from)].find((entry) =>
-    folded(entryLabel(entry)).startsWith(prefix),
-  );
+  const from = [...text].length === 1 ? start + 1 : Math.max(0, start);
+  return rows[typeAheadIndex(rows.map(entryLabel), text, from)];
 }
 
 /**
@@ -289,7 +273,7 @@ export function ContextMenuResults({
             if (current) select(current, depth);
             return;
           }
-          const text = (typing ? typed.current.text : '') + folded(event.key);
+          const text = nextPrefix(typing ? typed.current.text : '', event.key);
           typed.current = { text, at: now };
           const target = typeAhead(rows, current, text);
           if (target) {
@@ -309,9 +293,9 @@ export function ContextMenuResults({
               data-autofocus
               aria-label={`Search ${searchLabel}`}
               placeholder={choiceList ? 'Search' : `Search ${searchLabel}…`}
-              role={searching ? 'combobox' : undefined}
-              aria-autocomplete={searching ? 'list' : undefined}
-              aria-expanded={searching ? true : undefined}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="true"
               aria-controls={`${id}-list-${depth}`}
               aria-activedescendant={current ? rowID(depth, current.id) : undefined}
               autoComplete="off"
@@ -338,6 +322,7 @@ export function ContextMenuResults({
           empty={empty}
           none={none}
           checkedID={currentID}
+          listbox={searchable}
           focusable={!searchable}
           searching={searching}
           blankIcons={blankIcons}
@@ -366,6 +351,7 @@ export function ContextMenuResults({
               key={opened.slice(0, popupDepth).join('/')}
               sections={sections}
               depth={popupDepth}
+              listbox={searchable}
               id={`${id}-list-${popupDepth}`}
               label={branch?.kind === 'submenu' ? branch.label : 'Actions'}
               blankIcons={blankIcons}
@@ -396,6 +382,7 @@ function MenuList({
   none = 'No actions available',
   checkedID,
   searching = false,
+  listbox,
   focusable = false,
   blankIcons = false,
   anchor,
@@ -417,6 +404,7 @@ function MenuList({
   /** With it, a list of choices: its rows are radio items, this one checked. */
   checkedID?: string;
   searching?: boolean;
+  listbox: boolean;
   focusable?: boolean;
   blankIcons?: boolean;
   anchor?: HTMLElement;
@@ -474,7 +462,7 @@ function MenuList({
       data-side={depth ? placement.side : undefined}
       ref={list}
       id={id}
-      role={searching ? 'listbox' : 'menu'}
+      role={listbox ? 'listbox' : 'menu'}
       aria-label={label}
       tabIndex={focusable ? -1 : undefined}
       aria-activedescendant={focusable && activeID ? rowID(depth, activeID) : undefined}
@@ -488,7 +476,9 @@ function MenuList({
       )}
       {sections.map((section, sectionIndex) => (
         <div key={section.label ?? sectionIndex} role="group" aria-label={section.label}>
-          {sectionIndex > 0 && <div className="command-divider" role="separator" />}
+          {sectionIndex > 0 && (
+            <div className="command-divider" role={listbox ? 'presentation' : 'separator'} />
+          )}
           {section.label && (
             <div className="command-group" aria-hidden="true">
               {section.label}
@@ -498,7 +488,7 @@ function MenuList({
             const command = entry.kind === 'command' ? entry.command : undefined;
             const name = command?.label ?? (entry.kind === 'submenu' ? entry.label : '');
             const elementID = rowID(depth, entry.id);
-            const radio = !searching && checkedID !== undefined;
+            const radio = !listbox && checkedID !== undefined;
             return (
               <button
                 type="button"
@@ -510,10 +500,12 @@ function MenuList({
                 id={elementID}
                 data-menu-id={entry.id}
                 tabIndex={-1}
-                role={searching ? 'option' : radio ? 'menuitemradio' : 'menuitem'}
-                aria-selected={searching ? activeID === entry.id : undefined}
+                role={listbox ? 'option' : radio ? 'menuitemradio' : 'menuitem'}
+                aria-selected={listbox ? (checkedID ?? activeID) === entry.id : undefined}
                 aria-checked={radio ? checkedID === entry.id : undefined}
-                aria-haspopup={entry.kind === 'submenu' ? 'menu' : undefined}
+                aria-haspopup={
+                  entry.kind === 'submenu' ? (listbox ? 'listbox' : 'menu') : undefined
+                }
                 aria-expanded={entry.kind === 'submenu' ? openedID === entry.id : undefined}
                 data-active={activeID === entry.id}
                 className="command-result"

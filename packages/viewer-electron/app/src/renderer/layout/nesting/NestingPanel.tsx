@@ -26,6 +26,7 @@ import {
   defaultSheet,
   inchSheetPresets,
   nestingDefaults,
+  nestingSizeProblem,
   rotationAngles,
   rotationLabels,
   sheetAllowance,
@@ -42,6 +43,7 @@ import { packBoxes, type BoxEstimate } from '../../../domain/layout/nesting/rect
 import { offcutText } from '../../../domain/layout/nesting/report';
 import { verifyNest } from '../../../domain/layout/nesting/verify';
 import { changePreferences, report, useViewer } from '../../state/store';
+import { statusLabel } from '../../ui/status-labels';
 import { IconButton } from '../../ui/primitives';
 import { useHome } from '../../ui/PathLabel';
 import { useWorkspace } from '../../workspace/context';
@@ -55,7 +57,7 @@ import { PartThumbnail, SheetView } from './SheetView';
 import { ThicknessGroups } from './ThicknessGroups';
 import { useNestingFiles, type NestingFile } from './useNestingFiles';
 import { useNestSearch } from './useNestSearch';
-import { prepareNesting } from './prepared';
+import { invalidateNesting, prepareNesting } from './prepared';
 import './nesting.css';
 
 interface Row {
@@ -187,6 +189,8 @@ export function NestingPanel({
   const [picked, setPicked] = useState<string>();
   const group = groups.find((item) => item.key === picked) ?? groups[0];
   const groupKey = group?.key ?? '';
+  const [instance] = useState(() => crypto.randomUUID());
+  const tab = JSON.stringify([paneID ?? instance, groupKey]);
   const [settingsBy, setSettingsBy] = useState<ReadonlyMap<string, NestingChoices>>(new Map());
   // Made once per thickness and unit: the estimates below follow the settings object itself.
   const startingBy = useMemo(
@@ -292,16 +296,24 @@ export function NestingPanel({
       })),
     [enabled],
   );
+  const requested = active.reduce((sum, row) => sum + choices.get(row.key)!.quantity, 0);
+  const sizeProblem = nestingSizeProblem(active.length, requested);
+  const groupFiles = grouped
+    ? read.filter((file) => groupOf.get(file.entry.path) === groupKey)
+    : read;
+  const incomplete = groupFiles.some(
+    (file) => file.status !== 'ready' || !!file.parts?.problem || !file.parts?.parts.length,
+  );
   const problem = useMemo(
     () =>
-      active.length && formats.length
+      !sizeProblem && active.length && formats.length
         ? nestProblem(
             active.map((row) => ({ part: row.part, choice: choices.get(row.key)! })),
             formats,
             { margin: settings.margin, spacing: settings.spacing, direction: settings.direction },
           )
         : undefined,
-    [active, choices, formats, settings.margin, settings.spacing, settings.direction],
+    [sizeProblem, active, choices, formats, settings.margin, settings.spacing, settings.direction],
   );
   const looser = useMemo(
     () =>
@@ -339,9 +351,11 @@ export function NestingPanel({
   const search = useNestSearch(problem, looser?.problem, settings.budget * 1000);
   const best = search.update?.best;
   const settled = search.status === 'done' || search.status === 'stopped';
+  const complete = !incomplete && best?.placed === requested && !!best.sheets;
   const verification = useMemo(
-    () => (problem && best && settled ? verifyNest(problem, best.layout.sheets) : undefined),
-    [problem, best, settled],
+    () =>
+      problem && best && complete && settled ? verifyNest(problem, best.layout.sheets) : undefined,
+    [problem, best, complete, settled],
   );
   const names = useMemo(() => active.map((row) => row.part.name), [active]);
   const advice = useMemo(
@@ -453,7 +467,6 @@ export function NestingPanel({
       settings.cutting,
     );
   }, [best, formats, boxFormat, boxes, active, placedCounts, choices, settings.cutting]);
-  const requested = active.reduce((sum, row) => sum + choices.get(row.key)!.quantity, 0);
 
   // Each thickness's figures: the shown one live, the others from a finished search of theirs
   // while nothing they nest has changed, or else from the box estimate.
@@ -522,7 +535,13 @@ export function NestingPanel({
                 : [];
             });
             const sheets = own.formats.filter((format) => format.enabled);
-            return demand.length && sheets.length && !tab.reading
+            return demand.length &&
+              sheets.length &&
+              !tab.reading &&
+              !nestingSizeProblem(
+                demand.length,
+                demand.reduce((total, row) => total + row.quantity, 0),
+              )
               ? {
                   ...tab,
                   figures: boxFigures(demand, sheets, own.margin, own.spacing, own.cutting),
@@ -576,7 +595,7 @@ export function NestingPanel({
   const job = jobs.find((item) => item.id === saving.job);
   // What Save nesting writes, and what a fabrication handoff saves as its cut sheets.
   const savable = useMemo(() => {
-    if (!best || !problem) return undefined;
+    if (!best || !problem || !verification?.ok) return undefined;
     const used = read.filter((file) => active.some((row) => row.file.key === file.key));
     const source = new Map(used.map((file, index) => [file.key, index]));
     const plan: NestingTransform = {
@@ -613,15 +632,19 @@ export function NestingPanel({
       units,
     };
     return { plan, used };
-  }, [best, problem, read, active, choices, formats, settings, title, units]);
+  }, [best, problem, verification, read, active, choices, formats, settings, title, units]);
   useEffect(() => {
     if (savable && settled && verification?.ok)
-      prepareNesting({
-        title,
-        sources: savable.used.map((file) => ({ path: file.entry.path, version: file.version! })),
-        plan: savable.plan,
-      });
-  }, [savable, settled, verification, title]);
+      prepareNesting(
+        {
+          title,
+          sources: savable.used.map((file) => ({ path: file.entry.path, version: file.version! })),
+          plan: savable.plan,
+        },
+        tab,
+      );
+    else invalidateNesting(tab);
+  }, [savable, settled, verification, title, tab]);
   const save = async () => {
     if (!savable) return;
     const { plan, used } = savable;
@@ -662,7 +685,7 @@ export function NestingPanel({
       <aside className="nesting-sidebar">
         {!drawings.length && <p className="muted">Select DXF drawings to nest.</p>}
         <PartList
-          files={grouped ? read.filter((file) => groupOf.get(file.entry.path) === groupKey) : read}
+          files={groupFiles}
           origins={origins}
           choices={choices}
           choose={choose}
@@ -686,15 +709,19 @@ export function NestingPanel({
             <>
               <h2>
                 {best
-                  ? countText(best.sheets, 'sheet')
+                  ? best.sheets
+                    ? countText(best.sheets, 'sheet')
+                    : 'No parts placed'
                   : boxFormat !== undefined
                     ? `About ${countText(boxes[boxFormat]!.sheets.length, 'sheet')}`
                     : ''}
                 {best
-                  ? ` · ${formatsUsed(
-                      best.layout.sheets.map((sheet) => formats[sheet.format]!),
-                      units,
-                    )}`
+                  ? best.sheets
+                    ? ` · ${formatsUsed(
+                        best.layout.sheets.map((sheet) => formats[sheet.format]!),
+                        units,
+                      )}`
+                    : ''
                   : boxFormat !== undefined
                     ? ` · ${formatsUsed([formats[boxFormat]!], units)}`
                     : ''}
@@ -702,7 +729,7 @@ export function NestingPanel({
               <p className="nesting-figures">
                 {best && <span>{percentText(best.utilisation)} used</span>}
                 <span>
-                  {best ? best.placed : requested} of {countText(requested, 'part')}
+                  {figures?.placed ?? 0} of {countText(requested, 'part')}
                 </span>
                 <span>{lengthText(estimate.cutLength, units)} cut</span>
                 <span>{countText(estimate.pierces, 'pierce')}</span>
@@ -722,6 +749,13 @@ export function NestingPanel({
                 <span className={search.status === 'failed' ? 'nesting-problem' : 'muted'}>
                   {best ? status : `Boxes estimate. ${status}`}
                 </span>
+                {settled && best && !complete && (
+                  <span className="nesting-problem">
+                    {incomplete
+                      ? 'Resolve each drawing problem before saving.'
+                      : 'Place every requested piece before saving.'}
+                  </span>
+                )}
                 {verification && (
                   <span className={verification.ok ? 'muted' : 'nesting-problem'}>
                     {verification.ok
@@ -744,7 +778,11 @@ export function NestingPanel({
                 <button
                   type="button"
                   className="primary"
-                  disabled={!best || !!saving.busy || (verification && !verification.ok)}
+                  disabled={
+                    !savable ||
+                    !!saving.busy ||
+                    !!(job && ['queued', 'running', 'collision'].includes(job.status))
+                  }
                   onClick={() => void save()}
                 >
                   Save Nesting
@@ -762,7 +800,7 @@ export function NestingPanel({
                       ? `${Math.round((job.progress || 0) * 100)}% · ${job.detail || 'Saving…'}`
                       : job.status === 'completed'
                         ? `Saved ${title}.`
-                        : `${job.status}${job.errors[0] ? `: ${job.errors[0].message}` : ''}`,
+                        : `${statusLabel(job.status)}${job.errors[0] ? `: ${job.errors[0].message}` : ''}`,
                     home,
                   )}
                   {job.completed
@@ -796,9 +834,10 @@ export function NestingPanel({
             !reading && (
               <>
                 <p className="nesting-empty">
-                  {!formats.length
-                    ? 'Choose a sheet format to nest on.'
-                    : 'Give at least one part a quantity.'}
+                  {sizeProblem ??
+                    (!formats.length
+                      ? 'Choose a sheet format to nest on.'
+                      : 'Give at least one part a quantity.')}
                 </p>
                 {drawings.length > 0 && (
                   <div className="nesting-status">

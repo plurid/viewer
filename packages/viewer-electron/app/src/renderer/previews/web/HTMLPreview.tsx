@@ -96,7 +96,7 @@ export default function HTMLPreview(context: PreviewContext) {
       () => [
         {
           id: 'view-source',
-          label: tab === 'preview' ? 'Show source' : 'Show HTML preview',
+          label: tab === 'preview' ? 'Show Source' : 'Show HTML Preview',
           aliases: ['vs'],
           run: async () => {
             await choose(tab === 'preview' ? 'source' : 'preview');

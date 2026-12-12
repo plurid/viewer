@@ -140,6 +140,83 @@ describe('managed speech-model weights', () => {
     },
   );
 
+  it('reviews only one failed download, keeps canceled reviews and makes room after a successful review', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(new Uint8Array(bytes.length)));
+    const f = await fixture(fetcher);
+    try {
+      const setup = { kind: 'install' as const, model: model.id };
+      for (let i = 0; i < 8; i++)
+        await expect(f.models.request(setup, 'failed' + i)).rejects.toThrow('checksum');
+      await expect(f.models.request(setup, 'full')).rejects.toThrow('Move to Trash');
+      const [first, second] = (await f.models.status()).records;
+      const folder = path.join(f.profile, 'speech-models');
+      const before = await readdir(folder);
+      const review = vi.fn(async () => false);
+      await f.models.trashAttempt(first!.id, review);
+      expect(review).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: path.join(folder, first!.file),
+          sha256: expect.any(String),
+        }),
+      );
+      expect((await f.models.status()).records).toHaveLength(8);
+      review.mockRejectedValueOnce(new Error('No Trash'));
+      await expect(f.models.trashAttempt(first!.id, review)).rejects.toThrow('No Trash');
+      expect((await f.models.status()).records).toHaveLength(8);
+      const recorded = vi.fn(async () => true);
+      await f.models.trashAttempt(first!.id, recorded);
+      expect(await readdir(folder)).toEqual(before);
+      const kept = (await f.models.status()).records;
+      expect(kept).toHaveLength(7);
+      expect(kept[0].id).toBe(second!.id);
+      fetcher.mockImplementationOnce(async () => new Response(bytes));
+      await f.models.request(setup, 'retry');
+      const ready = (await f.models.status()).records.at(-1)!;
+      await expect(f.models.trashAttempt(ready.id, recorded)).rejects.toThrow('installed');
+      expect(recorded).toHaveBeenCalledOnce();
+    } finally {
+      await f.close();
+    }
+  });
+
+  it('frees a missing record without touching anything that appears in its place', async () => {
+    const f = await fixture();
+    try {
+      await f.models.close();
+      const id = crypto.randomUUID();
+      const file = model.id + '-' + crypto.randomUUID() + '.bin';
+      await writeFile(
+        path.join(f.profile, 'speech-models-v1.json'),
+        JSON.stringify({
+          version: 1,
+          records: [{ id, file, model: model.id, status: 'failed', received: 0 }],
+        }),
+      );
+      const restored = new SpeechModels(f.profile, [model]);
+      const review = vi.fn(async () => false);
+      expect((await restored.status()).records[0]).toMatchObject({ missing: true });
+      const folder = path.join(f.profile, 'speech-models');
+      await mkdir(folder);
+      await writeFile(path.join(folder, file), 'replacement');
+      await expect(restored.trashAttempt(id, review, true)).rejects.toThrow('changed');
+      expect(await readFile(path.join(folder, file), 'utf8')).toBe('replacement');
+      await restored.close();
+      const another = await fixture();
+      await another.models.close();
+      await writeFile(
+        path.join(another.profile, 'speech-models-v1.json'),
+        await readFile(path.join(f.profile, 'speech-models-v1.json')),
+      );
+      const missing = new SpeechModels(another.profile, [model]);
+      await missing.trashAttempt(id, review, true);
+      expect((await missing.status()).records).toHaveLength(0);
+      expect(review).not.toHaveBeenCalled();
+      await missing.close();
+    } finally {
+      await f.close();
+    }
+  });
+
   it('refuses redirects outside the catalog hosts before contacting them', async () => {
     const fetcher = vi.fn<typeof fetch>(
       async () =>

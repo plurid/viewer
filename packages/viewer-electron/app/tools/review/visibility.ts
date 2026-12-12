@@ -206,8 +206,8 @@ function visibility() {
     }
   }
 
-  function appendText(labels: VisibleLabel[], node: Text, boxes: DOMRect[]) {
-    const spans = visibleRanges(node, boxes);
+  function appendText(labels: VisibleLabel[], node: Text, boxes: DOMRect[], clip?: DOMRect) {
+    const spans = visibleRanges(node, boxes, clip);
     let element = node.parentElement;
     if (!element || !spans.length) return;
     while (element.parentElement && !element.matches('button, label, summary, [role], a[href]')) {
@@ -239,7 +239,7 @@ function visibility() {
     }
   }
 
-  function readLabels(root: Element): string[] {
+  function readLabels(root: Element, clip?: DOMRect): string[] {
     const labels: VisibleLabel[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
@@ -258,12 +258,13 @@ function visibility() {
       )
         continue;
       range.selectNodeContents(node);
-      appendText(labels, node as Text, [...range.getClientRects()]);
+      appendText(labels, node as Text, [...range.getClientRects()], clip);
     }
     return labels.map(({ text }) => text.replace(/\s+/g, ' ').trim());
   }
-  function boxVisible(element: Element): boolean {
+  function boxVisible(element: Element, complete = false): boolean {
     const clip = outerClip(element);
+    const rect = element.getBoundingClientRect();
     return (
       !element.closest('.visually-hidden') &&
       element.checkVisibility({
@@ -271,7 +272,12 @@ function visibility() {
         visibilityProperty: true,
         contentVisibilityAuto: true,
       }) &&
-      intersects(element.getBoundingClientRect(), clip)
+      intersects(rect, clip) &&
+      (!complete ||
+        (rect.top >= clip.top - 1 &&
+          rect.left >= clip.left - 1 &&
+          rect.bottom <= clip.bottom + 1 &&
+          rect.right <= clip.right + 1))
     );
   }
   return { appendText, fieldText, readLabels, boxVisible };

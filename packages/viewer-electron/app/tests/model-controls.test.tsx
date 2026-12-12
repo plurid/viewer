@@ -2,6 +2,7 @@
 import type * as ThreeModule from 'three';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { modelGeometryCache } from '../src/renderer/previews/model/cache';
 import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
 import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
 import type { ModelCamera } from '../src/renderer/previews/model/navigation';
@@ -33,13 +34,14 @@ vi.mock('three', async (original) => ({
 vi.mock('../src/renderer/previews/model/mesh', async () => {
   const THREE = await import('three');
   return {
-    importMesh: vi.fn(async () => undefined),
+    importMesh: vi.fn(async () => ({ meshes: [], libraries: [] })),
     meshObjects: () =>
       new THREE.Mesh(new THREE.BoxGeometry(2, 4, 6), new THREE.MeshStandardMaterial()),
   };
 });
 
 beforeEach(() => {
+  modelGeometryCache.clear();
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -298,7 +300,7 @@ it('switches rotation from the toolbar and palette without reloading or moving t
   expect((view.values.get('model.camera') as ModelCamera).rotation).toBe('turntable');
   expect(graphics.camera!.position.toArray()).toEqual(before);
   expect(graphics.camera!.up.toArray()).toEqual(up);
-  expect(view.command('model-rotation')?.label).toBe('Use free rotation');
+  expect(view.command('model-rotation')?.label).toBe('Use Free Rotation');
   view.run('model-rotation');
   expect((view.values.get('model.camera') as ModelCamera).rotation).toBe('free');
   expect(fetch).toHaveBeenCalledOnce();
@@ -310,7 +312,7 @@ it('switches rotation from the toolbar and palette without reloading or moving t
 it('keeps Essential headers quiet and the rotation command available', async () => {
   const view = await preview('obj', new Map(), true);
   expect(screen.queryByRole('button', { name: /^Rotation\b/ })).toBeNull();
-  expect(view.command('model-rotation')?.label).toBe('Use free rotation');
+  expect(view.command('model-rotation')?.label).toBe('Use Free Rotation');
   view.run('model-rotation');
   expect((view.values.get('model.camera') as ModelCamera).rotation).toBe('free');
   fireEvent.keyDown(view.canvas, { key: 'Home' });

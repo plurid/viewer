@@ -2,9 +2,18 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
 /** Production native review checks with a recording OS Trash selector. Fixtures stay on disk. */
 import { expect, it } from 'vitest';
 import { createRequire } from 'node:module';
-import { lstat, mkdir, readFile, realpath, symlink, utimes, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  open,
+  readFile,
+  realpath,
+  symlink,
+  utimes,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
-import { inspectReviewedFile } from '../src/desktop/native/reviewed-file';
+import { inspectReviewedFile, reviewFileDigest } from '../src/desktop/native/reviewed-file';
 import type { MacFiles } from '../src/desktop/native/macos-files';
 import { temporaryRoot } from '../tools/temporary';
 import { guardNativeTestRemovals } from '../src/desktop/native/test-removal-policy';
@@ -82,5 +91,16 @@ it.skipIf(process.platform !== 'darwin' || !process.env.VIEWER_TEST_REVIEW_BINDI
       native.trash(file, undefined, { ...inspected.reviewed, sha256: 'invalid' }),
     ).toThrow('Invalid native file argument');
     expect(native.recordedTrashCalls()).toBe(before + 1);
+    const large = path.join(root, 'Unfinished download');
+    const handle = await open(large, 'wx', 0o600);
+    try {
+      await handle.write(Buffer.from('sample'), 0, 6, 65 * 1024 * 1024);
+    } finally {
+      await handle.close();
+    }
+    const reviewed = await reviewFileDigest(large, 1024 ** 3);
+    await expect(native.trash(large, undefined, reviewed)).resolves.toMatchObject({ path: large });
+    expect(native.recordedTrashCalls()).toBe(before + 2);
+    expect((await lstat(large)).size).toBe(reviewed.version.size);
   },
 );

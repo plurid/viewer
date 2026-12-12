@@ -424,6 +424,7 @@ export const readerProblems = {
     'This model exceeds the 128 MB decoded texture limit.',
     'This CAD file exceeds the conversion limit (64 MB).',
     'This mesh exceeds the 128 MB parsing limit.',
+    'OBJ and OFF previews support files up to 64 MB.',
     'This 3D format is not supported.',
     'CAD conversion took too long. Try a simpler model or reopen the file.',
     "This model loads files from the internet, which Viewer doesn't do. Put its textures next to the model file.",

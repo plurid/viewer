@@ -1,4 +1,11 @@
-import { imageCredits, safeImageXmp } from './image';
+import {
+  creditTags,
+  captureTags,
+  exifPointer,
+  imageCaptureTime,
+  imageCredits,
+  safeImageXmp,
+} from './image';
 import type { ImageTransform } from '../../domain/operations/transforms';
 function exifOrientation(bytes: Buffer): number {
   try {
@@ -22,45 +29,66 @@ function exifOrientation(bytes: Buffer): number {
   }
   return 1;
 }
-function descriptiveExif(bytes: Buffer, credit: boolean): Buffer | undefined {
-  const orientation = exifOrientation(bytes),
-    values = credit ? imageCredits(bytes) : {};
-  const tags = Object.entries(values)
-    .map(([name, value]) => ({
-      tag: ({ ImageDescription: 270, Artist: 315, Copyright: 33432 } as Record<string, number>)[
-        name
-      ]!,
-      value: Buffer.from(value + '\0', 'utf8'),
-    }))
-    .sort((a, b) => a.tag - b.tag);
-  if (!tags.length && orientation === 1) return;
-  const entries = [
-    ...tags.map((tag) => ({ ...tag, type: 2, count: tag.value.length })),
-    { tag: 274, type: 3, count: 1, value: Buffer.from([orientation, 0]) },
-  ].sort((a, b) => a.tag - b.tag);
-  const count = entries.length,
-    dataStart = 8 + 2 + count * 12 + 4;
+interface ExifEntry {
+  tag: number;
+  type: number;
+  count: number;
+  value: Buffer;
+}
+function textEntries(
+  tags: Readonly<Record<number, string>>,
+  values: Record<string, string>,
+): ExifEntry[] {
+  return Object.entries(tags).flatMap(([tag, name]) => {
+    if (!values[name]) return [];
+    const value = Buffer.from(values[name] + '\0', 'utf8');
+    return [{ tag: Number(tag), type: 2, count: value.length, value }];
+  });
+}
+function descriptiveExif(bytes: Buffer, keep: boolean): Buffer | undefined {
+  const orientation = exifOrientation(bytes);
+  const primary = keep ? textEntries(creditTags, imageCredits(bytes)) : [];
+  const capture = keep ? textEntries(captureTags, imageCaptureTime(bytes)) : [];
+  if (!primary.length && !capture.length && orientation === 1) return;
+  primary.push({ tag: 274, type: 3, count: 1, value: Buffer.from([orientation, 0]) });
+  // Write fresh directories with relative offsets. Copying an old subdirectory would also
+  // copy private fields such as the camera serial number.
+  const directorySize = (count: number) => 2 + count * 12 + 4;
+  const captureStart = 8 + directorySize(primary.length + (capture.length ? 1 : 0));
+  if (capture.length) {
+    const value = Buffer.alloc(4);
+    value.writeUInt32LE(captureStart);
+    primary.push({ tag: exifPointer, type: 4, count: 1, value });
+  }
+  let dataOffset = captureStart + (capture.length ? directorySize(capture.length) : 0);
+  const aligned = (length: number) => length + (length % 2);
   const tiff = Buffer.alloc(
-    dataStart +
-      entries.reduce((sum, tag) => sum + (tag.value.length > 4 ? tag.value.length : 0), 0),
+    dataOffset +
+      [...primary, ...capture].reduce(
+        (size, { value }) => size + (value.length > 4 ? aligned(value.length) : 0),
+        0,
+      ),
   );
   tiff.write('II');
   tiff.writeUInt16LE(42, 2);
   tiff.writeUInt32LE(8, 4);
-  tiff.writeUInt16LE(count, 8);
-  let dataOffset = dataStart;
-  for (const [index, item] of entries.entries()) {
-    const offset = 10 + index * 12;
-    tiff.writeUInt16LE(item.tag, offset);
-    tiff.writeUInt16LE(item.type, offset + 2);
-    tiff.writeUInt32LE(item.count, offset + 4);
-    if (item.value.length <= 4) item.value.copy(tiff, offset + 8);
-    else {
-      tiff.writeUInt32LE(dataOffset, offset + 8);
-      item.value.copy(tiff, dataOffset);
-      dataOffset += item.value.length;
+  function writeDirectory(start: number, entries: ExifEntry[]) {
+    tiff.writeUInt16LE(entries.length, start);
+    for (const [index, item] of entries.sort((a, b) => a.tag - b.tag).entries()) {
+      const offset = start + 2 + index * 12;
+      tiff.writeUInt16LE(item.tag, offset);
+      tiff.writeUInt16LE(item.type, offset + 2);
+      tiff.writeUInt32LE(item.count, offset + 4);
+      if (item.value.length <= 4) item.value.copy(tiff, offset + 8);
+      else {
+        tiff.writeUInt32LE(dataOffset, offset + 8);
+        item.value.copy(tiff, dataOffset);
+        dataOffset += aligned(item.value.length);
+      }
     }
   }
+  writeDirectory(8, primary);
+  if (capture.length) writeDirectory(captureStart, capture);
   return Buffer.concat([Buffer.from('Exif\0\0', 'binary'), tiff]);
 }
 function app(marker: number, data: Buffer): Buffer {

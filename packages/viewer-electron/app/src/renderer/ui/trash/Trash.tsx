@@ -3,6 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { FileEntry } from '../../../domain/contracts';
 import type { TrashItem, TrashSnapshot, TrashSortKey } from '../../../domain/files/trash';
 import {
+  checkTrashSelection,
   originalTrashFolder,
   sortTrashItems,
   trashDateColumn,
@@ -16,6 +17,7 @@ import { openWorkspacePath } from '../../workspace/open-path';
 import { FileIcon } from '../../explorer/views';
 import { FileSelection } from '../../explorer/selection';
 import { Dialog, Empty, IconButton, Loading, PathField } from '../primitives';
+import { OperationWait } from '../../operations/ConflictPrompt';
 import { Icon } from '../Icon';
 import { FileName } from '../FileName';
 import { PathLabel, useHome } from '../PathLabel';
@@ -33,12 +35,14 @@ export function Trash({ onClose }: { onClose(): void }) {
   const title = trashName(platform);
   const rowID = useId();
   const [snapshot, setSnapshot] = useState<TrashSnapshot>();
+  const [ancestors, setAncestors] = useState<TrashItem[]>([]);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const home = useHome();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [puttingBack, setPuttingBack] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: TrashSortKey; descending: boolean }>({
@@ -80,6 +84,7 @@ export function Trash({ onClose }: { onClose(): void }) {
       const value = await window.viewer.trashList(requested);
       if (live.current && requested === folder.current) {
         setSnapshot(value);
+        setAncestors(value.ancestors ?? []);
         setError('');
         const present = new Set(value.items.map((item) => item.id));
         const remaining = selectionState.current.selection.filter((id) => present.has(id));
@@ -154,7 +159,6 @@ export function Trash({ onClose }: { onClose(): void }) {
   });
   const unavailable =
     snapshot?.locations.filter((location) => location.state === 'unavailable') ?? [];
-  const ancestors = snapshot?.ancestors ?? [];
   useEffect(() => {
     if (!loading && focusAfterRead.current && scroll.current) {
       focusAfterRead.current = false;
@@ -163,6 +167,18 @@ export function Trash({ onClose }: { onClose(): void }) {
   }, [loading]);
   const go = (id?: string) => {
     focusAfterRead.current = true;
+    // The rows still show the last read while a child loads. Navigate from the requested path.
+    const index = ancestors.findIndex((entry) => entry.id === id);
+    const child = items.find((entry) => entry.id === id);
+    setAncestors(
+      !id
+        ? []
+        : index >= 0
+          ? ancestors.slice(0, index + 1)
+          : child
+            ? [...ancestors, child]
+            : ancestors,
+    );
     folder.current = id;
     selection.clear();
     setMenu(undefined);
@@ -187,10 +203,14 @@ export function Trash({ onClose }: { onClose(): void }) {
     }
   }
   async function restore(ids: string[], destination: 'original' | 'choose') {
-    const value = await window.viewer.trashRestore(ids, destination);
+    checkTrashSelection(ids);
+    setPuttingBack(true);
+    const value = await window.viewer.trashRestore(ids, destination).finally(() => {
+      if (live.current) setPuttingBack(false);
+    });
     if (value.cancelled) return false;
     if (live.current) {
-      setNotice(`${plural(value.restored, 'item')} restored.`);
+      setNotice(`${plural(value.restored, 'item')} put back.`);
       selection.clear();
       await refresh();
     }
@@ -281,7 +301,6 @@ export function Trash({ onClose }: { onClose(): void }) {
               <IconButton
                 icon="left"
                 label="Back to parent folder"
-                disabled={loading}
                 onClick={() => go(ancestors.at(-2)?.id)}
               />
               <nav className="trash-breadcrumbs" aria-label="Trash path">
@@ -356,6 +375,7 @@ export function Trash({ onClose }: { onClose(): void }) {
         </div>
         <div className="trash-body">
           {/* a folder opening keeps the rows before it until its own arrive */}
+          {puttingBack && <OperationWait label="Putting items back…" />}
           {loading && !items.length && <Loading label={`Loading ${title}…`} />}
           {(error || actionError) && (
             <p className="error trash-message" role="alert">
@@ -435,6 +455,12 @@ export function Trash({ onClose }: { onClose(): void }) {
                 }}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing || menu) return;
+                  if (
+                    loading &&
+                    event.key !== 'Backspace' &&
+                    !(event.key === 'ArrowUp' && event.altKey)
+                  )
+                    return;
                   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
                     event.preventDefault();
                     selection.all(files);
@@ -524,13 +550,17 @@ export function Trash({ onClose }: { onClose(): void }) {
                           transform: `translateY(${row.start}px)`,
                         }}
                         onClick={(event) => {
+                          if (loading) return;
                           scroll.current?.focus({ preventScroll: true });
                           selection.click(file, event, files);
                         }}
-                        onDoubleClick={() => open(item)}
+                        onDoubleClick={() => {
+                          if (!loading) open(item);
+                        }}
                         onContextMenu={(event) => {
                           event.preventDefault();
                           event.stopPropagation();
+                          if (loading) return;
                           selection.target(file);
                           setMenu({
                             x: event.clientX,

@@ -4,6 +4,7 @@ import type { OptimizationOptions } from '../../domain/operations/optimization';
 import { formatOptimizationSize } from '../../domain/operations/optimization';
 import type { OptimizationSession } from './useOptimizationSession';
 import { isActiveJob } from '../../domain/operations/jobs';
+import { tryAgainLabel } from '../ui/primitives';
 import { statusLabel } from '../ui/status-labels';
 import { homeText } from '../../domain/files/path-label';
 import { useHome } from '../ui/PathLabel';
@@ -54,7 +55,7 @@ export function OptimizationResults({
                 row.error ||
                 job?.errors.find((value) => value.path === row.file.path)?.message ||
                 (job?.status === 'failed' && !item
-                  ? job.errors[0]?.message || 'Export failed. Retry this file.'
+                  ? job.errors[0]?.message || 'Export failed. Try again.'
                   : undefined);
               const smaller = !!candidate && candidate.outputBytes < candidate.inputBytes;
               return (
@@ -125,7 +126,7 @@ export function OptimizationResults({
                           disabled={working || !options}
                           onClick={() => void session.prepare(options!, row.file.path)}
                         >
-                          Retry
+                          {tryAgainLabel}
                         </button>
                       )}
                       {item?.destination && (

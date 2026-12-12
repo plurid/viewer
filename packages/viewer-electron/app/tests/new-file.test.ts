@@ -1,3 +1,4 @@
+import { answerConflict } from './support/conflict';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -50,12 +51,12 @@ describe('new file', () => {
     const id = operations.start(create('notes.txt'));
     await settle(id, ['collision']);
     expect(job(id).collision?.replaceable).toBe(false);
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     expect((await settle(id, ['failed'])).errors[0].message).toContain('cannot replace');
     expect(await readFile(path.join(root, 'notes.txt'), 'utf8')).toBe('kept');
     const both = operations.start(create('notes.txt'));
     await settle(both, ['collision']);
-    operations.resolve(both, 'keep-both', false);
+    answerConflict(operations, both, 'keep-both', false);
     await settle(both, ['completed']);
     expect(await readFile(path.join(root, 'notes copy.txt'), 'utf8')).toBe('');
     expect(await readFile(path.join(root, 'notes.txt'), 'utf8')).toBe('kept');

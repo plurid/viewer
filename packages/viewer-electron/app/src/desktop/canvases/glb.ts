@@ -1,11 +1,29 @@
 import { z } from 'zod';
 import { imageDimensions } from '../previews/image-dimensions';
 const index = z.number().int().nonnegative();
+const compression = new Set([
+  'KHR_draco_mesh_compression',
+  'EXT_meshopt_compression',
+  'KHR_meshopt_compression',
+  'KHR_texture_basisu',
+  'MSFT_texture_dds',
+]);
+const extensions = z.record(z.string(), z.unknown()).optional();
 const schema = z.object({
+  extensionsRequired: z.array(z.string()).default([]),
+  extensionsUsed: z.array(z.string()).default([]),
+  textures: z.array(z.object({ extensions })).max(256).default([]),
   asset: z.object({ version: z.literal('2.0') }),
   buffers: z.array(z.object({ byteLength: index, uri: z.string().optional() })).max(1),
   bufferViews: z
-    .array(z.object({ buffer: z.literal(0), byteOffset: index.default(0), byteLength: index }))
+    .array(
+      z.object({
+        buffer: z.literal(0),
+        byteOffset: index.default(0),
+        byteLength: index,
+        extensions,
+      }),
+    )
     .max(100000)
     .default([]),
   accessors: z
@@ -21,7 +39,7 @@ const schema = z.object({
     .array(
       z.object({
         primitives: z
-          .array(z.object({ attributes: z.object({ POSITION: index }) }))
+          .array(z.object({ attributes: z.object({ POSITION: index }), extensions }))
           .min(1)
           .max(10000),
       }),
@@ -52,6 +70,16 @@ export function validateReconstructedGLB(bytes: Buffer): void {
   )
     throw new Error('The GLB metadata is invalid or too large.');
   const document = schema.parse(JSON.parse(bytes.subarray(20, 20 + jsonLength).toString('utf8')));
+  const compressed = (item: { extensions?: Record<string, unknown> }) =>
+    Object.keys(item.extensions ?? {}).some((name) => compression.has(name));
+  if (
+    document.extensionsRequired.some((name) => compression.has(name)) ||
+    document.extensionsUsed.some((name) => compression.has(name)) ||
+    document.meshes.some((mesh) => mesh.primitives.some(compressed)) ||
+    document.bufferViews.some(compressed) ||
+    document.textures.some(compressed)
+  )
+    throw new Error('This GLB uses unsupported compression. Request an uncompressed model.');
   const binStart = 28 + jsonLength;
   const binSize = bytes.readUInt32LE(20 + jsonLength);
   if (

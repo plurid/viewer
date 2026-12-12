@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '26'
-      - run: npm install --global pnpm@11.3.0
+      - run: npm install --global "$(node -p "require(process.env.GITHUB_WORKSPACE + '/package.json').packageManager")"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter viewer-electron exec vitest run tests/docs.test.ts
       - run: pnpm docs:check

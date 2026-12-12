@@ -4,6 +4,7 @@ import {
   promptLineProblem,
   promptAnswerSchema,
   promptSchema,
+  promptAnswer,
   type PromptAnswer,
   type PromptRequest,
 } from '../../domain/command-line/prompt';
@@ -80,7 +81,7 @@ export async function answerPrompt(
         settings.layouts,
       )
     : undefined;
-  return { line, explanation, ...(problem ? { problem } : {}) };
+  return promptAnswer({ line, explanation, problem });
 }
 /**
  * A spoken request read by Ask Viewer's model, at the "names" level its permission allows: a plan

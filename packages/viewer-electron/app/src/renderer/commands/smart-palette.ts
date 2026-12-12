@@ -21,7 +21,7 @@ const verbs: readonly [RegExp, Extract<PaletteIntent, { kind: 'argument' }>['com
   [/^(?:go to|go|cd)\s+/i, 'go-to'],
 ];
 /** A typed path made absolute: `~` is home, `./` and `../` start in the current folder. */
-function absolute(path: string, home: string, current: string): string {
+export function resolveFolderInput(path: string, home: string, current: string): string {
   if (path === trashLocation) return path;
   const joined =
     path === '~' || path.startsWith('~/')
@@ -43,7 +43,7 @@ export function paletteIntent(query: string, home: string, current: string): Pal
   const jump = /^z\s+(.+)$/.exec(text);
   if (jump) return { kind: 'jump', text: jump[1]!.trim() };
   if (/^(~(\/|$)|\/|\.{1,2}\/)/.test(text)) {
-    const path = absolute(text, home, current);
+    const path = resolveFolderInput(text, home, current);
     const directory = text === '~' || path.endsWith('/') ? path.replace(/(.)\/$/, '$1') : path;
     if (text === '~' || text.endsWith('/') || text === '~/')
       return { kind: 'path', directory, partial: '' };
@@ -59,7 +59,9 @@ export function paletteIntent(query: string, home: string, current: string): Pal
       kind: 'argument',
       command,
       text:
-        command === 'go-to' ? absolute(argument, home, current).replace(/(.)\/$/, '$1') : argument,
+        command === 'go-to'
+          ? resolveFolderInput(argument, home, current).replace(/(.)\/$/, '$1')
+          : argument,
     };
   }
   return null;

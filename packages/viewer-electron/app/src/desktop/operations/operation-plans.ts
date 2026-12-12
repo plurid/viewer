@@ -13,11 +13,13 @@ import {
 } from '../../domain/operations/transforms';
 import {
   operationPlanRowSchema,
+  reviewProblem,
   operationPlanRequestSchema,
   type OperationPlan,
   type OperationPlanRequest,
   type OperationPlanReply,
 } from '../../domain/operations/operation-plan';
+
 import { isActiveJob } from '../../domain/operations/jobs';
 const planSchema = z
   .object({
@@ -42,6 +44,23 @@ const planSchema = z
     checkpointID: z.uuid().optional(),
   })
   .strict();
+function assertIndependentRenames(rows: OperationPlan['rows']) {
+  // Each row runs as its own job, so a rename onto another row's source would meet
+  // that file as a collision, where Replace would trash it.
+  const key = (file: string) => file.normalize('NFC').toLocaleLowerCase('en-US');
+  const sources = new Set(
+    rows.flatMap((row) => (row.sources ?? (row.source ? [row.source] : [])).map(key)),
+  );
+  for (const row of rows)
+    if (row.kind === 'rename' && row.source && row.name) {
+      const target = key(path.join(path.dirname(row.source), row.name));
+      if (target !== key(row.source) && sources.has(target))
+        throw new Error(
+          'These renames swap or chain names between planned files. Use a batch rename recipe, which stages them safely.',
+        );
+    }
+}
+
 /** Every mutation is submitted to the existing journaled operation executor. */
 export class OperationPlans {
   private plans: OperationPlan[] = [];
@@ -156,18 +175,7 @@ export class OperationPlans {
               });
             }
           }
-          // Each row runs as its own job, so a rename onto another row's source would meet
-          // that file as a collision, where Replace would trash it.
-          const key = (file: string) => file.normalize('NFC').toLocaleLowerCase('en-US');
-          const sources = new Set(rows.flatMap((row) => (row.source ? [key(row.source)] : [])));
-          for (const row of rows)
-            if (row.kind === 'rename' && row.source && row.name) {
-              const target = key(path.join(path.dirname(row.source), row.name));
-              if (target !== key(row.source) && sources.has(target))
-                throw new Error(
-                  'These renames swap or chain names between planned files. Use a batch rename recipe, which stages them safely.',
-                );
-            }
+          assertIndependentRenames(rows);
           const plan: OperationPlan = {
             version: 1,
             id: randomUUID(),
@@ -193,12 +201,10 @@ export class OperationPlans {
           return structuredClone(plan);
         }
         await this.operations.load();
-        const jobs = this.operations.all();
+        const jobs = new Map(this.operations.all().map((job) => [job.id, job]));
         for (const plan of this.plans)
           if (plan.status === 'applying') {
-            const assigned = plan.rows.flatMap((row) =>
-              row.jobID ? [jobs.find((job) => job.id === row.jobID)] : [],
-            );
+            const assigned = plan.rows.flatMap((row) => (row.jobID ? [jobs.get(row.jobID)] : []));
             if (assigned.some((job) => !job)) plan.status = 'recovery';
             else if (assigned.length && assigned.every((job) => job && !isActiveJob(job))) {
               plan.status = assigned.every((job) => job?.status === 'completed')
@@ -213,6 +219,20 @@ export class OperationPlans {
         if (!plan) throw new Error('This review has ended. Prepare it again.');
         if (request.kind === 'get') return structuredClone(plan);
         if (request.kind === 'cancel') {
+          // A dismissed review may race an approval. Only an explicit workflow stop cancels jobs.
+          if (request.revision !== undefined) {
+            if (plan.status !== 'review' || plan.revision !== request.revision)
+              return structuredClone(plan);
+            const cancelled = {
+              ...plan,
+              status: 'cancelled' as const,
+              revision: plan.revision + 1,
+            };
+            const next = this.plans.map((item) => (item === plan ? cancelled : item));
+            await this.store.save(next);
+            this.plans = next;
+            return structuredClone(cancelled);
+          }
           for (const row of plan.rows) if (row.jobID) this.operations.cancel(row.jobID);
           plan.status = 'cancelled';
           plan.revision++;
@@ -221,14 +241,12 @@ export class OperationPlans {
         }
         if (plan.status !== 'review' || plan.revision !== request.revision)
           throw new Error('This plan changed. Reload the review.');
-        const ids = new Set(request.rows.map((row) => row.id));
-        if (
-          ids.size !== request.rows.length ||
-          request.rows.some((row) => !plan.rows.some((original) => original.id === row.id))
-        )
+        const choices = new Map(request.rows.map((row) => [row.id, row]));
+        const ids = new Set(plan.rows.map((row) => row.id));
+        if (choices.size !== request.rows.length || request.rows.some((row) => !ids.has(row.id)))
           throw new Error('Review contains invalid rows.');
         const edited = plan.rows.map((row) => {
-          const choice = request.rows.find((value) => value.id === row.id);
+          const choice = choices.get(row.id);
           return {
             ...row,
             approved: !!choice?.approved,
@@ -238,6 +256,11 @@ export class OperationPlans {
         });
         const selected = edited.filter((row) => row.approved);
         if (!selected.length) throw new Error('Choose a change to apply.');
+        assertIndependentRenames(selected);
+        for (const row of selected) {
+          const problem = reviewProblem(row, process.platform);
+          if (problem) throw new Error(problem);
+        }
         const original = structuredClone(plan);
         await this.operations.exclusive(async () => {
           const recover: string[] = [];

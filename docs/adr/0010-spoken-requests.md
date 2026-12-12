@@ -1,5 +1,7 @@
 # Spoken requests
 
+Accepted.
+
 ## Decision
 
 A spoken request is Ask Viewer by voice. Its transcript is data, as a document's text is: its only

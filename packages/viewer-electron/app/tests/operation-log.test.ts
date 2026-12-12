@@ -51,6 +51,49 @@ const receipt = (overrides: Partial<OperationJob> = {}): OperationReceipt => {
 const logFile = (id: string) => path.join(data, 'operation-journal-v2', id + '.jsonl');
 
 describe('append-only operation log', () => {
+  it('keeps the previous Journal in Trash history without offering to overwrite its replacement', async () => {
+    const log = new OperationLog(data);
+    await log.load();
+    const original = path.join(data, 'journal', 'events.jsonl');
+    const trashed = path.join(root, 'Trash', 'events.jsonl');
+    const value = receipt({
+      kind: 'trash',
+      sources: [original],
+      status: 'completed',
+      undoable: true,
+    });
+    value.request = { kind: 'trash', sources: [original] };
+    delete value.intent;
+    value.undo = [
+      {
+        from: trashed,
+        to: original,
+        identity: temporalIdentity('1:1'),
+        size: 12,
+        modified: 8,
+        trash: true,
+      },
+    ];
+    await log.record(value);
+    const operations = new Operations(
+      async () => {},
+      () => {},
+      undefined,
+      undefined,
+      undefined,
+      data,
+    );
+    try {
+      await operations.load();
+      expect(operations.all()[0]).toMatchObject({ undoable: false });
+      expect(await operations.trashOrigins()).toContainEqual(
+        expect.objectContaining({ file: trashed, originalPath: original }),
+      );
+      await expect(operations.undo(value.job.id)).rejects.toThrow('cannot be undone');
+    } finally {
+      await operations.close();
+    }
+  });
   it('clears finished notifications durably while preserving receipts and Undo', async () => {
     const log = new OperationLog(data);
     await log.load();

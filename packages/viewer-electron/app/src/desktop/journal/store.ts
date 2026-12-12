@@ -1,4 +1,5 @@
 import type { TemporalIdentity } from '../../domain/files/item-identity';
+import { journalFile } from './location';
 import { lstat, fileStat } from '../files/stats';
 
 import { versionIdentity, matchesVersionIdentity } from '../../domain/files/item-identity';
@@ -55,7 +56,7 @@ export class JournalStore {
     private readonly changed: () => void = () => {},
     limits: Partial<JournalLimits> = {},
   ) {
-    this.file = path.join(directory, 'events.jsonl');
+    this.file = journalFile(directory);
     this.limits = { ...defaultLimits, ...limits };
     this.ready = this.load().catch(() => {
       this.state = 'unavailable';

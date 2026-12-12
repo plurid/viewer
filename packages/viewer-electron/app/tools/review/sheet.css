@@ -171,6 +171,7 @@ figure {
 
 /* every capture the same height, wide and narrow alike, so a row lines up */
 .shot {
+  padding: 0;
   position: relative;
   display: inline-block;
   border: 1px solid var(--line);

@@ -178,6 +178,12 @@
   padding-top: var(--gap-inline);
   border-top: 1px solid var(--line);
 }
+.check-cut-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: var(--gap-inline);
+  margin-bottom: var(--gap-tight);
+}
 .check-requirement-value {
   display: grid;
   gap: var(--gap-small);

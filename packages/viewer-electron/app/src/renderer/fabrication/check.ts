@@ -19,9 +19,11 @@ import type { EvidenceNavigation } from '../../domain/files/inspection';
 import type { WorkspaceController } from '../workspace/context';
 import type { PlayableTour } from '../workspace/tours/player';
 import { chooseNestings, handoffOperation, nestingHold } from '../../domain/fabrication/handoff';
+import { needsCutValues, toCut, type CutChoice } from '../../domain/fabrication/cut-choices';
 import { changesText } from '../../domain/fabrication/job-files';
 import { listText } from '../../domain/fabrication/plan';
 import { sourceVersion } from '../../domain/files/inspection';
+import { isActiveJob } from '../../domain/operations/jobs';
 import { errorMessage } from '../../domain/errors';
 import { activeWorkspace, getState, updatePane } from '../state/store';
 import { subscribe as subscribeState } from '../state/core';
@@ -240,7 +242,7 @@ function release(check: CheckSession): void {
 }
 
 /** One job, however its folder or files were listed. */
-const jobKey = (paths: readonly string[]) => [...paths].sort().join('\n');
+const jobKey = (paths: readonly string[]) => JSON.stringify([...paths].sort());
 /** The finished check this window keeps for a job, if it does. */
 export const keptCheck = (paths: readonly string[]) =>
   kept.find((item) => jobKey(item.paths) === jobKey(paths));
@@ -424,26 +426,30 @@ async function listCheck(
   workspaceID: string,
   paneID?: string,
   providerID?: string,
+  previous?: CheckSession,
 ): Promise<CheckSession | undefined> {
   const opening: CheckSession = {
     workspaceID,
+    viewPaneID: previous?.viewPaneID,
     ...(paneID ? { paneID } : {}),
     paths: [...paths],
     phase: 'opening',
     problems: [],
     corrections: {},
   };
-  change(opening);
+  const listing: CheckSession = previous?.viewPaneID ? { ...previous, phase: 'opening' } : opening;
+  change(listing);
   try {
     const reply = await ask({ kind: 'open', paths: [...paths] });
     if (reply.kind === 'nothing') {
       // whatever offered the check counted otherwise: count again next time
       for (const path of paths) forgetJobContents(path);
-      if (session === opening) change({ ...opening, phase: 'empty', nothing: reply });
+      if (session === listing) change({ ...listing, phase: 'empty', nothing: reply });
       return undefined;
     }
     if (reply.kind !== 'opened') throw new Error('The job could not be listed.');
-    if (session !== opening) {
+    if (session !== listing || activeWorkspace().id !== workspaceID) {
+      if (session === listing) change(previous ?? null);
       void ask({ kind: 'close', id: reply.id }).catch(() => {});
       return undefined;
     }
@@ -454,7 +460,7 @@ async function listCheck(
     change(ready);
     return ready;
   } catch (error) {
-    if (session === opening) change({ ...opening, phase: 'failed', error: errorMessage(error) });
+    if (session === listing) change({ ...listing, phase: 'failed', error: errorMessage(error) });
     return undefined;
   }
 }
@@ -473,14 +479,14 @@ export async function runCheck(current = session): Promise<void> {
       current.workspaceID,
       current.paneID,
       current.providerID,
+      current,
     );
     if (listed && session === listed) {
       if (current.viewPaneID && listed.opening && activeWorkspace().id === current.workspaceID) {
         updatePane(current.viewPaneID, { checkID: listed.opening.id, title: listed.opening.job });
-        update(listed, { viewPaneID: current.viewPaneID });
       }
       release(current);
-      await runCheck();
+      await runCheck(listed);
     }
     return;
   }
@@ -560,6 +566,10 @@ export function closeCheck(current = session): void {
   else release(current);
 }
 
+/** A pending or successful save owns its action until its final status is known. */
+export const canStartCheckSave = (id: string | undefined, job: OperationJob | undefined) =>
+  !id || (!!job && !isActiveJob(job) && job.status !== 'completed');
+
 /** Saves a finding's reviewed correction through File operations, beside its DXF. */
 export async function saveCorrection(finding: CheckFinding, current = session): Promise<void> {
   const correction = finding.correction;
@@ -571,7 +581,9 @@ export async function saveCorrection(finding: CheckFinding, current = session): 
   });
   if (reply.kind !== 'operation') throw new Error('The correction could not be started.');
   const id = reply.id;
-  update(current, { corrections: { ...current.corrections, [finding.finding.id]: id } });
+  const latest = checkSession(current.opening!.id, current.workspaceID) ?? current;
+  if (latest.result === current.result)
+    update(latest, { corrections: { ...latest.corrections, [finding.finding.id]: id } });
 }
 
 export async function confirmRequirement(
@@ -757,32 +769,40 @@ export function correctedCopies(
  * quantity and thickness when it gives them. */
 export function cutSheets(current: CheckSession, jobs: readonly OperationJob[]) {
   const copies = correctedCopies(current, jobs);
-  const parts: (PartPlan & { cut: string })[] = (current.result?.parts ?? []).map((part) => ({
+  const all: (PartPlan & { cut: string })[] = (current.result?.parts ?? []).map((part) => ({
     ...part,
     cut: copies.get(part.path) ?? part.path,
   }));
+  const parts = all.filter(toCut);
   const quantities: Record<string, number> = {};
   const thicknesses: Record<string, number> = {};
   for (const part of parts) {
     if (part.quantity) quantities[part.cut] = part.quantity.sets;
     if (part.thickness) thicknesses[part.cut] = part.thickness.value;
   }
-  return { parts, copies, quantities, thicknesses };
+  return { all, parts, copies, quantities, thicknesses };
 }
 /** Opens the Nesting plane on the job's parts, with the quantities and thicknesses reconciled. */
 export async function prepareCutSheets(
   workspace: WorkspaceController,
   current = session,
+  choices: CutChoice[] = [],
 ): Promise<void> {
   if (!current?.result || current.stale) return;
   if (activeWorkspace().id !== current.workspaceID)
     throw new Error('This check belongs to another workspace. Check the job here again.');
-  const verified = await ask({ kind: 'validate', id: current.opening!.id });
+  const id = current.opening!.id;
+  const verified = await ask(
+    choices.length ? { kind: 'prepare', id, choices } : { kind: 'validate', id },
+  );
   if (verified.kind !== 'result') throw new Error('The check could not be validated.');
   if (activeWorkspace().id !== current.workspaceID)
     throw new Error('The workspace changed. Open the cut sheets again.');
+  if (choices.length)
+    update(current, { result: verified, handoff: undefined, handoffError: undefined });
   current = { ...current, result: verified };
   const { parts, quantities, thicknesses } = cutSheets(current, getState().jobs);
+  if (!parts.length) return;
   const paneID = activeWorkspace().panes.some((pane) => pane.id === current.paneID)
     ? current.paneID
     : undefined;
@@ -879,7 +899,11 @@ export function handoffNestings(
     copies,
     (file) => thicknesses[file],
   );
-  const hold = chosen.missing.length ? nestingHold(parts, chosen.missing) : undefined;
+  const hold =
+    nestingHold(parts, chosen.missing) ??
+    (parts.some(needsCutValues)
+      ? 'Fill in the missing values under Cut sheets before exporting.'
+      : undefined);
   return hold ? { ...chosen, hold } : chosen;
 }
 /**
@@ -894,6 +918,8 @@ export async function exportHandoff(current = session): Promise<void> {
     if (verified.kind !== 'result') throw new Error('The check could not be validated.');
     current = { ...current, result: verified };
     await saveHandoff(current);
+  } catch (error) {
+    update(current, { handoffError: errorMessage(error) });
   } finally {
     exporting = false;
   }

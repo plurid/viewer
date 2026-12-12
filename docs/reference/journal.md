@@ -44,15 +44,14 @@ The Journal is diagnostic history. Operation receipts own changes and Undo; comm
 process output. An event cannot authorize, apply, undo or replay anything. No window can append to
 it, and agents have no route to read it. An event has no field for who asked, so it cannot tell an
 agent's approved change from your own. For a client's own calls, see
-[Watch and stop](agents.md#watch-and-stop). An event has no field for who asked: a change an agent
-proposed and you approved reads like your own. **Activity** on a client in **Settings → Agents**
+[Watch and stop](agents.md#watch-and-stop). **Activity** on a client in **Settings → Agents**
 lists that client's calls.
 
 ## Find an event
 
 | Control                   | Values                                                                                    |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
-| **Search events or IDs**  | Up to 200 characters, matched against the summary, source and IDs                         |
+| **Search Journal**  | Up to 200 characters, matched against the summary, source and IDs                         |
 | **Event source**          | **All sources** or one source                                                             |
 | **Event severity**        | **All levels**, **Info**, **Warning**, **Error**                                          |
 | **Event time range**      | **All time**, **Last 15 minutes**, **Last hour**, **Last 24 hours**, **Time range…**      |
@@ -73,7 +72,11 @@ lists that client's calls.
 | **Local servers**          | Source **Server**    |
 | **Workspace saves**        | Source **Workspace** |
 
-The list shows 200 events at a time; **Load Older Events** reads the next 200. **↑**, **↓**,
+**Last 15 minutes**, **Last hour** and **Last 24 hours** advance with new events and once a minute
+while following. Saved filters keep the period. Pausing holds the start time for older pages and
+exports. **Time range…** keeps the dates you choose.
+
+The list starts with up to 200 events. **Load Older Events** adds the next 200. **↑**, **↓**,
 **Home** and **End** move through it. Select a row for its details: **Show Trace** filters to its
 trace, **Go to Plane** or **Go to Workspace** opens its source when it is still open, and **Copy
 Event ID** copies the ID.
@@ -89,7 +92,7 @@ matches then add to a count (**N new · Show Latest**) without replacing the row
 **Export…** prepares the matching events as JSON (`{ "version": 1, "records": [...] }`) and shows
 the exact text with its count and size. It includes the internal workspace, plane and task IDs and
 nothing else beyond the event fields. **Save Export…** suggests a filename using your local calendar
-date and writes it to a new file you choose; it never overwrites an existing file.
+date and writes a new file. If the name is taken, choose **Save Export…** again with another name.
 
 | Export limit      | Value                                                        |
 | ----------------- | ------------------------------------------------------------ |
@@ -104,7 +107,10 @@ then move its history to the Trash to record again.**, and counts the events it 
 this session.
 
 **Move History to Trash…** asks for confirmation, then moves the Journal file to the Trash and
-starts an empty one. If the file changed outside Viewer, recording stops and the file is kept:
+starts an empty one. **Undo File Operation** skips this move because the new Journal occupies the
+same path. Earlier file operations remain available to undo.
+
+If the file changed outside Viewer, recording stops and the file is kept.
 **Journal can’t record right now. Its history is kept, and everything else works.**
 
 **Related:** [Get back to your work](../guides/troubleshooting.md) ·

@@ -1,15 +1,6 @@
 import { lstat } from '../files/stats';
 import { itemIdentity, nativeItemIdentity } from '../../domain/files/item-identity';
-/**
- * The only module that removes filesystem entries without the native Trash;
- * ESLint rejects `rm`, `rmdir` and `unlink` elsewhere. Each function names the
- * one narrow case it serves. Anything a person could want back goes to the
- * Trash instead (AGENTS.md). One exception runs outside Viewer: a terminal
- * launcher script removes its own file with `/bin/rm`, guarded, as the terminal
- * app runs it (`launcherScript`); those never run go at startup through
- * `removePrivateFile`. Failed native publication uses the Trash or keeps its
- * recovered reservations; that path never permanently deletes an entry.
- */
+import { agentOperation, requirePersonForRemoval } from './actor';
 import { readdir, rm, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import type {
@@ -55,7 +46,11 @@ export async function disposeRenameRecovery(
 ): Promise<string[]> {
   const notes: string[] = [];
   const dispose = async (file: string): Promise<void> => {
-    if (process.env.VIEWER_TEST_NO_REMOVAL === '1' || process.env.VIEWER_TEST_PRESERVE === '1') {
+    if (
+      agentOperation() ||
+      process.env.VIEWER_TEST_NO_REMOVAL === '1' ||
+      process.env.VIEWER_TEST_PRESERVE === '1'
+    ) {
       notes.push(`An empty Viewer reservation was kept at ${file}.`);
       return;
     }
@@ -110,7 +105,10 @@ function ignoreMissing(error: NodeJS.ErrnoException): void {
   if (error.code !== 'ENOENT') throw error;
 }
 
-export function assertTestRemovalAllowed(file: string): void {
+/** These helpers are for private housekeeping and the person's own file transactions.
+ * Agents can remove items only through a separately reviewed native Trash request. */
+export function assertDirectRemovalAllowed(file: string): void {
+  requirePersonForRemoval();
   if (process.env.VIEWER_TEST_NO_REMOVAL !== '1') return;
   throw Object.assign(new Error('Validation must preserve this filesystem entry: ' + file), {
     code: 'TEST_REMOVAL_BLOCKED',
@@ -122,21 +120,25 @@ export function assertTestRemovalAllowed(file: string): void {
 export async function discardOwnTemporaryFile(file: string): Promise<void> {
   // Atomic publication usually consumed this path already. Retaining a leftover temporary
   // file must not turn an otherwise successful write into a validation failure.
-  if (process.env.VIEWER_TEST_NO_REMOVAL === '1' || process.env.VIEWER_TEST_PRESERVE === '1')
+  if (
+    agentOperation() ||
+    process.env.VIEWER_TEST_NO_REMOVAL === '1' ||
+    process.env.VIEWER_TEST_PRESERVE === '1'
+  )
     return;
   await unlink(file).catch(ignoreMissing);
 }
 
 /** An empty directory. Fails instead of removing any contents. */
 export async function removeEmptyDirectory(directory: string): Promise<void> {
-  assertTestRemovalAllowed(directory);
+  assertDirectRemovalAllowed(directory);
   await rmdir(directory);
 }
 
 /** A file whose identity the caller has just verified: an output this process
  * created exclusively, or a fully copied and re-verified move source. */
 export async function unlinkVerified(file: string): Promise<void> {
-  assertTestRemovalAllowed(file);
+  assertDirectRemovalAllowed(file);
   await unlink(file);
 }
 
@@ -150,7 +152,7 @@ function assertPrivateData(privateRoot: string, entry: string): void {
  * checkpoint copy or workflow receipt. Paths outside that directory are refused. */
 export async function removePrivateData(privateRoot: string, entry: string): Promise<void> {
   assertPrivateData(privateRoot, entry);
-  assertTestRemovalAllowed(entry);
+  assertDirectRemovalAllowed(entry);
   await rm(entry, { recursive: true, force: true });
 }
 
@@ -158,6 +160,6 @@ export async function removePrivateData(privateRoot: string, entry: string): Pro
  * launcher that never ran. A folder or a path outside that directory is refused. */
 export async function removePrivateFile(privateRoot: string, file: string): Promise<void> {
   assertPrivateData(privateRoot, file);
-  assertTestRemovalAllowed(file);
+  assertDirectRemovalAllowed(file);
   await unlink(file);
 }

@@ -4,6 +4,7 @@ import {
   discardOwnTemporaryFile,
   removeEmptyDirectory,
   removePrivateData,
+  removePrivateFile,
   unlinkVerified,
 } from '../src/desktop/operations/removal';
 
@@ -21,6 +22,7 @@ afterEach(() => {
 const attempts = [
   ['empty directory', () => removeEmptyDirectory('/generated/empty')],
   ['verified source', () => unlinkVerified('/generated/source')],
+  ['private file', () => removePrivateFile('/generated/private', '/generated/private/item')],
   ['private data', () => removePrivateData('/generated/private', '/generated/private/item')],
 ] as const;
 
@@ -39,6 +41,22 @@ describe('preserved validation filesystem', () => {
     expect(rm).not.toHaveBeenCalled();
   });
 
+  it('protects all five cleanup paths across awaits without restricting a parallel user operation', async () => {
+    vi.stubEnv('VIEWER_TEST_NO_REMOVAL', '0');
+    vi.stubEnv('VIEWER_TEST_PRESERVE', '0');
+    const { asAgent } = await import('../src/desktop/operations/actor');
+    const agent = asAgent(async () => {
+      await Promise.resolve();
+      for (const [, remove] of attempts)
+        await expect(remove()).rejects.toMatchObject({ code: 'AGENT_REMOVAL_BLOCKED' });
+      await discardOwnTemporaryFile('/generated/private/temporary');
+    });
+    await removeEmptyDirectory('/user');
+    await agent;
+    expect(unlink).not.toHaveBeenCalled();
+    expect(rm).not.toHaveBeenCalled();
+    expect(rmdir).toHaveBeenCalledExactlyOnceWith('/user');
+  });
   it('retains ordinary adapter behavior outside preservation checks', async () => {
     vi.stubEnv('VIEWER_TEST_NO_REMOVAL', '0');
     vi.stubEnv('VIEWER_TEST_PRESERVE', '0');

@@ -7,9 +7,11 @@ import { folderContents, jobContents } from '../../domain/fabrication/job-files'
 import { listText } from '../../domain/fabrication/plan';
 import { countText } from '../../domain/layout/nesting/format';
 import { fileName } from '../../domain/tours/tour';
-import { activeWorkspace } from '../state/store';
+import { needsCutValues, toCut } from '../../domain/fabrication/cut-choices';
+import { activeWorkspace, getState } from '../state/store';
 import {
   checkSession,
+  canStartCheckSave,
   clockText,
   exportHandoff,
   handoffNestings,
@@ -199,12 +201,20 @@ function notGraded(): string {
     : 'Check a laser job first: this follows its check.';
 }
 /** The corrections the open check proposes that are not saved yet. */
-const unsaved = () => {
+const unsaved = (jobs: CommandContext['jobs'] = getState().jobs) => {
   const current = graded();
-  return (current?.result?.findings ?? []).filter(
-    (item) => item.correction && !current?.corrections[item.finding.id],
-  );
+  return (current?.result?.findings ?? []).filter((item) => {
+    const id = current?.corrections[item.finding.id];
+    return (
+      !!item.correction &&
+      canStartCheckSave(
+        id,
+        jobs.find((job) => job.id === id),
+      )
+    );
+  });
 };
+const cuttingParts = () => graded()?.result?.parts.filter(toCut) ?? [];
 /** A spoken plan names each after "check this job": the check's result is what they act on. */
 const afterCheck = ['check-laser-job'];
 
@@ -249,9 +259,14 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       icon: 'drawing',
       aliases: ['cut sheets', 'nest', 'nest the parts', 'nesting'],
       detail: () =>
-        `Nest ${checkedJob()}’s ${countText(graded()!.result!.parts.length, 'part')} in a Layout plane, as the check reads them`,
-      when: () => !!graded()?.result?.parts.length,
-      unavailable: notGraded,
+        `Nest ${checkedJob()}’s ${countText(cuttingParts().length, 'part')} in a Layout plane, as the check reads them`,
+      when: () => !!cuttingParts().length && !cuttingParts().some(needsCutValues),
+      unavailable: () =>
+        !graded()
+          ? notGraded()
+          : !cuttingParts().length
+            ? 'There are no pieces to cut.'
+            : 'Enter the missing values under Cut sheets in the check.',
       run: () => prepareCutSheets(workspace),
       spoken: {
         phrase: () =>
@@ -260,7 +275,7 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
         subject,
         after: afterCheck,
         run: async () => {
-          const parts = graded()!.result!.parts.length;
+          const parts = cuttingParts().length;
           await prepareCutSheets(workspace);
           return `Opened ${countText(parts, 'part')} in a Layout plane`;
         },
@@ -292,7 +307,7 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       aliases: ['save the corrections', 'correct the dxf', 'fix the pitch', 'fix the holes'],
       detail: () =>
         `${listText(unsaved().map((item) => item.correction!.name))}, beside each original, which is kept`,
-      when: () => unsaved().length > 0,
+      when: (context) => unsaved(context.jobs).length > 0,
       unavailable: () => (graded() ? 'The check proposes no correction to save.' : notGraded()),
       run: async () => {
         for (const item of unsaved()) await saveCorrection(item);
@@ -317,7 +332,10 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
         const current = graded();
         return (
           !!current &&
-          !current.handoff &&
+          canStartCheckSave(
+            current.handoff,
+            context.jobs.find((job) => job.id === current.handoff),
+          ) &&
           !current.handoffProgress &&
           !handoffNestings(current, context.jobs).hold
         );
@@ -325,7 +343,11 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       unavailable: (context) => {
         const current = graded();
         if (!current) return notGraded();
-        if (current.handoff) return 'The handoff is saved.';
+        if (
+          current.handoff &&
+          context.jobs.some((job) => job.id === current.handoff && job.status === 'completed')
+        )
+          return 'The handoff is saved.';
         return handoffNestings(current, context.jobs).hold ?? 'The handoff is being exported.';
       },
       run: () => exportHandoff(),

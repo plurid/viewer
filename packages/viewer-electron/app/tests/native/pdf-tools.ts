@@ -189,8 +189,8 @@ try {
     }
   };
   const press = (text: string, scope = '.pdf-tools-dialog') => evaluate(pressButton(text, scope));
-  const field = async (label: string, text: string) => {
-    await evaluate(pageCall(selectField, `[aria-label="${label}"]`));
+  const field = async (selector: string, text: string) => {
+    await evaluate(pageCall(selectField, selector));
     await command('Input.insertText', { text });
   };
   const run = async (text: string) => {
@@ -222,13 +222,13 @@ try {
       windowsVirtualKeyCode: 65,
       modifiers: 4,
     });
-  await run('PDF tools');
+  await run('PDF Tools');
   await until(
     () => evaluate(textOf('.pdf-tools-dialog')),
     (text) => text.includes('5 of 5 pages included'),
     'five PDF source pages',
   );
-  await field('PDF page range', '3, 1');
+  await field('[aria-label="PDF page range"]', '3, 1');
   await press('Apply Range');
   await evaluate(
     pageCall(clickEach, ['[aria-label="Rotate page clockwise"]', '[aria-label="Move page down"]']),
@@ -275,7 +275,7 @@ try {
     (text) => text.includes('1 PDF saved'),
     'saved acknowledgement',
   );
-  await field('PDF output name', 'Pages.pdf');
+  await field('.pdf-tools-export .file-name-control input', 'Pages');
   await until(
     () => evaluate(pageCall(requiredText, '.pdf-tools-dialog footer')),
     (text) => !text.includes('PDF saved'),
@@ -306,7 +306,13 @@ try {
   await capture('pdf-scan-light');
   await press('Prepare candidates', '.optimize-dialog');
   await until(
-    () => evaluate(buttonState('Save 1 smaller copy', '.optimize-dialog')),
+    async () => {
+      const problem = await evaluate(
+        textOf('.optimize-dialog .error, .optimize-dialog [role=alert]'),
+      );
+      assert.ok(!problem, problem);
+      return evaluate(buttonState('Save 1 smaller copy', '.optimize-dialog'));
+    },
     (state) => state === 'enabled',
     'reviewed scan candidate',
     60000,

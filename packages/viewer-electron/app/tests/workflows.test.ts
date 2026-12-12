@@ -331,7 +331,15 @@ describe('explicit portable workflows', () => {
       await f.reopen();
       expect(await f.flows.request({ kind: 'get', id: run.id })).toMatchObject({
         status: 'failed',
-        steps: [{}, { status: 'failed' }, {}],
+        steps: [
+          {},
+          {
+            status: 'failed',
+            error:
+              'The run stopped before recording its task ID. Check the task history before starting another run.',
+          },
+          {},
+        ],
       });
       await expect(f.flows.request({ kind: 'resume', id: run.id })).rejects.toThrow('paused');
       expect(f.operations.all()).toEqual([]);

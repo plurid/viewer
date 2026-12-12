@@ -52,7 +52,7 @@ describe('human Journal access, exports and removal review', () => {
     const file = path.join(directory, 'export.json');
     await writeFile(file, 'keep existing export');
     choose.mockResolvedValue(file);
-    await expect(handlers.journalExport([preview.id], 1)).rejects.toMatchObject({ code: 'EEXIST' });
+    await expect(handlers.journalExport([preview.id], 1)).rejects.toThrow('Choose another name');
     expect(await readFile(file, 'utf8')).toBe('keep existing export');
     const fresh = path.join(directory, 'new-export.json');
     choose.mockResolvedValue(fresh);

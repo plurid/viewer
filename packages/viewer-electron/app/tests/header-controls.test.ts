@@ -294,7 +294,7 @@ describe('the header as this window shows it', () => {
     });
     const view = header(registry);
     fireEvent.click(await view.findByRole('button', { name: 'Lens: Lens 7' }));
-    const search = view.getByRole('textbox', { name: 'Search Lenses' });
+    const search = view.getByRole('combobox', { name: 'Search Lenses' });
     const selected = document.getElementById(search.getAttribute('aria-activedescendant')!);
     expect(selected?.textContent).toBe('Lens 7');
     fireEvent.keyDown(search, { key: 'Enter' });

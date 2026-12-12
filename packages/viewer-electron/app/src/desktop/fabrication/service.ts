@@ -72,6 +72,12 @@ import {
   fabricationAnswerSchema,
   modelInventory,
 } from '../../domain/fabrication/answer';
+import {
+  cutChoicesSchema,
+  needsCutValues,
+  toCut,
+  withCutChoices,
+} from '../../domain/fabrication/cut-choices';
 import { checkFileKind, checkLimits, pageTextLabel } from '../../domain/fabrication/check';
 import { checkAnswerSchema, checkInput, checkInstructions } from '../../domain/fabrication/prompt';
 import { correctedName, listText } from '../../domain/fabrication/plan';
@@ -102,7 +108,7 @@ import { commonFolder, tourDefinitionSchema } from '../../domain/tours/tour';
 import { boxRegion } from '../../domain/files/regions';
 import { modelBoxLabel } from '../../domain/models/segmentation';
 import { countText } from '../../domain/layout/nesting/format';
-import { quoteOn } from '../../domain/fabrication/quotes';
+import { pageQuoteMatcher } from '../../domain/fabrication/quotes';
 import { errorMessage } from '../../domain/errors';
 import { DXF_MAX_BYTES } from '../../domain/previews/drawings/dxf/math';
 import { absolute, entry, list } from '../files/filesystem';
@@ -210,8 +216,7 @@ export class FabricationChecks {
   private closing = false;
   private runs = new Set<Promise<CheckResult>>();
   constructor(private ports: FabricationPorts) {
-    if (ports.dataPath)
-      this.store = new CheckStore(path.join(ports.dataPath, 'fabrication-checks'));
+    if (ports.dataPath) this.store = CheckStore.forProfile(ports.dataPath);
   }
   async registerRestored(document: CheckDocument): Promise<void> {
     if (!this.store) throw new Error('The private check store is unavailable.');
@@ -244,6 +249,8 @@ export class FabricationChecks {
         return this.read(request.id, owner);
       case 'confirm':
         return this.confirm(request, owner);
+      case 'prepare':
+        return this.chooseCutValues(request, owner);
       case 'validate': {
         const check = this.own(request.id, owner);
         await this.validate(check);
@@ -489,6 +496,40 @@ export class FabricationChecks {
     await this.current(check);
     await this.recheck(check);
   }
+  private async chooseCutValues(
+    request: Extract<FabricationRequest, { kind: 'prepare' }>,
+    owner: number,
+  ): Promise<CheckResult> {
+    const check = this.own(request.id, owner);
+    const choices = cutChoicesSchema.parse(request.choices);
+    await this.validate(check);
+    const parts = withCutChoices(check.result!.parts, choices);
+    const recorded = parts.flatMap((part) =>
+      part.quantity?.source === 'choice' || part.thickness?.source === 'choice'
+        ? [
+            {
+              ref: part.ref,
+              ...(part.quantity?.source === 'choice' && { sets: part.quantity.sets }),
+              ...(part.thickness?.source === 'choice' && { thickness: part.thickness.value }),
+            },
+          ]
+        : [],
+    );
+    const candidate: Check = {
+      ...check,
+      result: { ...check.result!, parts },
+      record: { ...check.record!, cutSheets: { decidedAt: this.now(), choices: recorded } },
+      handoffs: [],
+    };
+    this.requireCutPlan(candidate);
+    await this.current(check);
+    await this.save(candidate);
+    check.result = candidate.result;
+    check.record = candidate.record;
+    check.handoffs = candidate.handoffs;
+    check.updated = candidate.updated;
+    return check.result!;
+  }
   private async confirm(
     request: Extract<FabricationRequest, { kind: 'confirm' }>,
     owner: number,
@@ -520,6 +561,13 @@ export class FabricationChecks {
     const previousResult = check.result;
     const previousRecord = structuredClone(check.record);
     const previousTour = check.tour;
+    if (claim.part && check.record?.cutSheets) {
+      const remaining = check.record.cutSheets.choices.filter(
+        (choice) => choice.ref !== claim.part,
+      );
+      if (remaining.length) check.record.cutSheets.choices = remaining;
+      else delete check.record.cutSheets;
+    }
     check.confirmations = [...previous.filter((item) => item.key !== claim.key), confirmation];
     try {
       const result = await this.recheck(check);
@@ -585,7 +633,7 @@ export class FabricationChecks {
   ): Promise<void> {
     const result = check.result!;
     this.requireCutPlan(check);
-    const allowed = new Map(result.parts.map((part) => [part.path, part]));
+    const allowed = new Map(result.parts.filter(toCut).map((part) => [part.path, part]));
     for (const operation of this.ports.operations?.() ?? []) {
       if (
         operation.status !== 'completed' ||
@@ -631,7 +679,7 @@ export class FabricationChecks {
     }
   }
   private requireCutPlan(check: Check): void {
-    if (check.result!.parts.some((part) => part.question || !part.quantity || !part.thickness))
+    if (check.result!.parts.some(needsCutValues))
       throw new Error(
         'Resolve the job’s quantities and thicknesses before preparing cut sheets or exporting.',
       );
@@ -845,6 +893,7 @@ export class FabricationChecks {
     check.verification = undefined;
     check.confirmations = [];
     check.corrections = {};
+    check.handoffs = [];
     const signal = abort.signal;
     const started = this.now();
     const record: CheckRecord = {
@@ -1060,7 +1109,8 @@ export class FabricationChecks {
           if (total !== undefined && page.page > total)
             throw new Error(`Page ${page.page} does not exist in ${source.name}.`);
           const sourceText = out.texts.get(`${source.ref}:${page.page}`) ?? '';
-          const runs = page.text.filter((run) => quoteOn(sourceText, run.text));
+          const matches = pageQuoteMatcher(sourceText);
+          const runs = page.text.filter((run) => matches(run.text));
           out.runs.set(`${source.ref}:${page.page}`, runs);
           if (!fits(image)) {
             left++;
@@ -1373,7 +1423,9 @@ export class FabricationChecks {
         stops: check.tour ? tour.stops : [],
         skipped: tour.skipped,
       },
-      parts: reconciled.parts,
+      parts: record.cutSheets
+        ? withCutChoices(reconciled.parts, record.cutSheets.choices)
+        : reconciled.parts,
       notSent: inputs.notSent,
       seconds: 0,
       requirements: enumerateRequirements(answer).map((claim) => ({

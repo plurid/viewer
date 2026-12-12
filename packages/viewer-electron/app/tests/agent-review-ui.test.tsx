@@ -11,6 +11,9 @@ import {
   OperationReviewControls,
   reviewOperationPlan,
 } from '../src/renderer/ui/operations/OperationReview';
+import { initialize } from '../src/renderer/state/store';
+import { PathHome } from '../src/renderer/ui/PathLabel';
+import { CheckpointControls } from '../src/renderer/ui/operations/Checkpoints';
 import { sendWindowEvent } from '../src/renderer/app/window-events';
 
 const workspace = vi.hoisted(() => ({
@@ -30,6 +33,83 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+it('shows a home-relative destination and applies the edited absolute folder', async () => {
+  const operationPlan = vi.fn(async () => {
+    throw new Error('Review kept');
+  });
+  Object.assign(window, { viewer: { operationPlan, save: vi.fn(async () => {}) } });
+  initialize({
+    platform: 'darwin',
+    home: '/Users/test',
+    state: null,
+    locations: [],
+    openPaths: [],
+  });
+  render(
+    <PathHome.Provider value="/Users/test">
+      <OperationReviewControls />
+    </PathHome.Provider>,
+  );
+  act(() =>
+    reviewOperationPlan({
+      version: 1,
+      id: 'plan',
+      revision: 1,
+      created: 1,
+      title: 'Review',
+      status: 'review',
+      undoable: false,
+      rows: [
+        {
+          id: 'item',
+          kind: 'copy',
+          source: '/Users/test/a',
+          destination: '/Users/test/Work',
+          approved: true,
+        },
+      ],
+    }),
+  );
+  const field = screen.getByLabelText<HTMLInputElement>('Destination folder');
+  expect(field.value).toBe('~/Work');
+  fireEvent.change(field, { target: { value: '~/Another folder' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Apply 1 Change' }));
+  await screen.findByText('Review kept');
+  expect(operationPlan).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: 'apply',
+      rows: [expect.objectContaining({ destination: '/Users/test/Another folder' })],
+    }),
+  );
+});
+
+it('shows an interrupted removal immediately and prevents restoring the partial copy', async () => {
+  const record = {
+    id: 'copy',
+    title: 'Originals',
+    created: 1,
+    bytes: 42,
+    roots: [{ path: '/Work', slot: '0' }],
+    status: 'ready',
+  };
+  const list = () => ({ records: [{ ...record }], usedBytes: 42, budgetBytes: 1024 });
+  const checkpoints = vi.fn(async ({ kind }) => {
+    if (kind === 'remove') {
+      record.status = 'failed';
+      throw new Error('The disk went offline.');
+    }
+    return list();
+  });
+  Object.assign(window, { viewer: { checkpoints } });
+  render(<CheckpointControls />);
+  act(() => sendWindowEvent('viewer:checkpoints'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('disk went offline');
+  expect(screen.getByText(/Removal was interrupted/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Restore/ }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: 'Remove' }).hasAttribute('disabled')).toBe(false);
 });
 
 describe('approval dialogs keep initial keyboard focus on Reject, Cancel or Discard', () => {
@@ -181,6 +261,23 @@ describe('approval dialogs keep initial keyboard focus on Reject, Cancel or Disc
     );
     await screen.findByText('Second Model Rename Plan');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+    expect(window.viewer.operationPlan).toHaveBeenCalledWith({
+      kind: 'cancel',
+      id: 'op-1',
+      revision: 1,
+    });
+    fireEvent.change(screen.getByLabelText('Destination name'), { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Apply 1 Change' }).hasAttribute('disabled')).toBe(
+      true,
+    );
+    expect(screen.getByText('Enter a destination name.')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' })));
+    expect(window.viewer.operationPlan).toHaveBeenLastCalledWith({
+      kind: 'cancel',
+      id: 'op-2',
+      revision: 1,
+    });
+    expect(screen.queryByText('Second Model Rename Plan')).toBeNull();
   });
 
   it('shows Discard with initial focus in ActionHub review and cancels the plan', async () => {

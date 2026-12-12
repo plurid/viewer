@@ -3,10 +3,14 @@
 This page states how Viewer copies, moves, creates, saves and removes files, and how collisions,
 Undo, the Trash and recovery work.
 
-Choose **File Operations** in **⌘K**, or **File → File Operations**, to toggle the operations panel,
-even when its list is empty. It lists each job with its progress, collision prompt, completed
-outputs, errors, recovery paths and **Undo**. Jobs run one at a time, in order. The list keeps the
-100 most recent finished jobs; a pending job is never dropped.
+Choose **File Operations** in **⌘K**, or **File → File Operations**, to toggle the panel. It shows
+active jobs and up to 100 recent finished jobs. Jobs run one at a time, in order. A job shows the
+current path, item count, progress and any errors or recovery paths. Select **Cancel operation** to
+stop a pending job or use its **Undo** button when available.
+
+**Clear Finished** hides the finished rows. Their undo steps remain available through **Undo File
+Operation**. When the panel opens automatically, it can show just active jobs and failures. Reopen
+it from the title bar or **⌘K** to see all undismissed jobs.
 
 The title-bar button appears when work lasts at least one second, when a conflict or unread failure
 needs attention, or while the panel is open. Fast successful operations keep the title bar quiet.
@@ -59,7 +63,9 @@ both.
 ## Collisions
 
 When the destination name is taken, the job waits in **File Operations** with "_Name_ already
-exists." and these choices:
+exists." If **Put Back** or **Apply Changes** is waiting for that job, you can answer the same
+prompt in the open dialog. Each answer applies to one item unless you select **Use for remaining
+conflicts**.
 
 | Choice                          | Result                                                                                                                                 |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -282,13 +288,16 @@ items or 64 folder levels in all), and stops if the Trash changes before or duri
 
 An agent's removal follows the policy in [AGENTS.md](../../AGENTS.md):
 
-- it can only propose **Move to Trash** for the exact items it names, and Viewer shows each path,
-  with each folder's item count and size;
-- you approve every removal yourself, in a native confirmation; aliases, imported settings and saved
-  execution grants cannot approve it;
-- a change to an approved folder's contents cancels the approval, and a folder of more than 10,000
-  items is refused;
-- nothing is permanently deleted.
+- **Move to Trash** names each selected path. Folder totals count all entries inside, including
+  hidden items and symbolic links. Links move on their own and their targets stay in place.
+  The folder itself counts toward the limit of 10,000 entries per tree.
+- You review each request in Viewer and confirm it in a system dialog. Aliases, imported settings
+  and saved execution grants cannot approve it.
+- A change to an approved item or a folder's contents invalidates its approval, even while the job
+  waits in the queue. If the system Trash is unavailable, the item stays in place.
+- An agent's copy or move offers **Keep Both** and **Skip**. **Replace** requires removal of the
+  existing item, which needs its own review. For a move between volumes, copy first and review
+  the original separately.
 
 ## Interrupted work
 
@@ -298,7 +307,10 @@ Completed items were kept.**, its **Recovery paths** (source, destination and te
 finished. After a power failure, the last items of a copy can show as interrupted although their
 copies are complete; the copies are kept. An orphaned checkpoint folder left behind by a crash
 appears in **Content Checkpoints…** as a failed **Incomplete checkpoint**, counts toward the
-checkpoint budget and can be removed there. If operation receipts cannot be saved, Viewer stops
+checkpoint budget and can be removed there. If removal stops partway through, Viewer disables
+**Restore to Folder…** for that copy. Choose **Remove** to try again.
+
+If operation receipts cannot be saved, Viewer stops
 every further file change and fails the queued jobs with their recovery paths.
 
 All sizes use decimal units, as Finder shows them: 1 KB is 1,000 bytes.

@@ -54,6 +54,18 @@ function findings() {
   );
 }
 
+it('checks the rendered filename extension even when the accessible name is complete', () => {
+  document.body.innerHTML = `
+    <span data-file-name="Very long name.jpg"><span aria-hidden="true">Very…</span><span class="visually-hidden">Very long name.jpg</span></span>
+    <span data-file-name="Very long name.png"><span aria-hidden="true">Ve…me.png</span><span class="visually-hidden">Very long name.png</span></span>
+  `;
+  expect(
+    findings()
+      .filter(({ check }) => check === 'name-extension')
+      .map(({ text }) => text),
+  ).toEqual(['Very long name.jpg']);
+});
+
 it('reads visible text and fields without reading hidden descendants', () => {
   const forbidden = `${home}/Pictures \u2014 undefined 1 files ENOENT`;
   document.body.innerHTML = `
@@ -450,7 +462,42 @@ it('checks only visible character ranges on clipped lines and at either horizont
   expect(await page.shows('Ready undefined')).toBe(false);
 });
 
-it('allows two lines only in Grid filenames', () => {
+it('keeps internal clipping checks while the camera shows a neighboring plane in part', () => {
+  document.body.innerHTML = `
+    <div role="application" aria-label="plurid space"><div id="camera" style="overflow-x:hidden">
+      <div role="group" data-plurid-plane aria-label="/one"><div data-plane-in-view="true"></div></div>
+      <div role="group" data-plurid-plane aria-label="/two">
+        <button id="outside" aria-label="Adjacent"></button>
+        <div id="inside" style="overflow-x:hidden"><button id="local" aria-label="Cut"></button></div>
+      </div>
+    </div></div>
+  `;
+  for (const node of document.querySelectorAll('#camera,#inside'))
+    Object.defineProperty(node, 'clientWidth', { value: 50 });
+  const clipped = findings().filter((f) => f.check === 'clipped');
+  expect(clipped.map((f) => f.text)).toEqual(['Cut']);
+});
+
+it('checks a file label in its own box when a strip scrolls, including its hidden accessible name', () => {
+  document.body.innerHTML = `<div class="gallery-strip" style="overflow-x:auto">
+    <span data-file-name="Very long name.jpg"><span aria-hidden="true">Very…</span><span class="visually-hidden">Very long name.jpg</span></span>
+    <span data-file-name="Very long name.png"><span aria-hidden="true">Ve…me.png</span><span class="visually-hidden">Very long name.png</span></span>
+  </div>`;
+  const strip = document.querySelector('.gallery-strip')!;
+  Object.defineProperties(strip, { clientWidth: { value: 40 }, offsetWidth: { value: 100 } });
+  vi.spyOn(Range.prototype, 'getClientRects').mockImplementation(function (this: Range) {
+    return [
+      new DOMRect(20 + this.startOffset * 10, 20, (this.endOffset - this.startOffset) * 10, 10),
+    ] as unknown as DOMRectList;
+  });
+  expect(
+    findings()
+      .filter((f) => f.check === 'name-extension')
+      .map((f) => f.text),
+  ).toEqual(['Very long name.jpg']);
+});
+
+it('allows two lines only in Grid and Map filenames', () => {
   document.body.innerHTML = `
     <div class="file-tile" role="option" id="grid-two"><span class="file-linked-label">
       <span class="file-name-label" data-fit="two-lines" data-lines="2">Two lines.txt</span></span></div>
@@ -458,6 +505,8 @@ it('allows two lines only in Grid filenames', () => {
       <span class="file-name-label" data-fit="two-lines" data-lines="3">Three lines.txt</span></span></div>
     <div class="file-tile" role="option" id="grid-other"><small data-lines="2">More details</small></div>
     <button id="button" data-lines="2">Two lines</button>
+    <div class="map-tile" role="option" id="map-two"><span class="file-name-label" data-fit="two-lines" data-lines="2">Two lines.txt</span></div>
+    <div class="map-tile" role="option" id="map-three"><span class="file-name-label" data-fit="two-lines" data-lines="3">Three lines.txt</span></div>
     <div id="other" role="option"><span class="file-name-label" data-fit="two-lines" data-lines="2">Two lines.txt</span></div>
   `;
 
@@ -465,7 +514,7 @@ it('allows two lines only in Grid filenames', () => {
     findings()
       .filter(({ check }) => check === 'wrap')
       .map(({ selector }) => selector),
-  ).toEqual(['div#grid-three', 'div#grid-other', 'button#button', 'div#other']);
+  ).toEqual(['div#grid-three', 'div#grid-other', 'button#button', 'div#map-three', 'div#other']);
 });
 
 it('measures the Image Tools stem and suffix together after revealing the field', async () => {
@@ -506,14 +555,36 @@ it('measures the Image Tools stem and suffix together after revealing the field'
 
 it('opens the sample Trash through the palette and waits for the dialog', async () => {
   const scene = reviewAreas.flatMap((area) => area.scenes).find(({ id }) => id === 'trash')!;
-  const page = { palette: vi.fn(), waitFor: vi.fn(), settle: vi.fn(), key: vi.fn() };
+  const page = {
+    palette: vi.fn(),
+    waitFor: vi.fn(),
+    settle: vi.fn(),
+    key: vi.fn(),
+    expectText: vi.fn(),
+  };
   await scene.steps(page as unknown as ReviewPage, standardVariants[0]!);
   expect(scene.requires).toEqual([{ qaHooks: true }]);
   expect(page.palette).toHaveBeenCalledWith('Trash');
-  expect(page.waitFor).toHaveBeenCalledWith(
-    'dialog[open] .trash-footer, dialog[open][aria-label*="trash" i]',
-  );
+  expect(page.waitFor).toHaveBeenCalledWith('dialog[open] .trash-row[data-trash-id]');
+  expect(page.expectText).toHaveBeenCalledWith('Put Back', expect.any(String));
   expect(page.key).not.toHaveBeenCalledWith('Backspace', 'Backspace', modifiers.command);
+});
+
+it('measures a menu gap in plane pixels and outlines it in screenshot pixels', async () => {
+  document.body.innerHTML = '<button>Choose</button><div class="menu">Choices</div>';
+  for (const [selector, y] of [
+    ['button', 20],
+    ['.menu', 44],
+  ] as const) {
+    const element = document.querySelector(selector)!;
+    Object.defineProperty(element, 'offsetWidth', { value: 200 });
+    element.getBoundingClientRect = () => new DOMRect(20, y, 100, 20);
+  }
+  const page = reviewPage();
+  await page.expectGap('.menu', 'button', 8, 'Menu clears the trigger');
+  expect(page.findings).toEqual([]);
+  await page.expectBox('.menu', { height: 32 }, 'Menu height');
+  expect(page.findings[0]?.box).toEqual({ x: 20, y: 44, width: 100, height: 20 });
 });
 
 function reviewPage() {
@@ -524,6 +595,20 @@ function reviewPage() {
     standardVariants[0]!,
   );
 }
+
+it('rejects a primary action with only its top edge visible inside a dialog', async () => {
+  document.body.innerHTML = '<div style="overflow-y:hidden"><button>Export</button></div>';
+  const parent = document.querySelector('div')!;
+  Object.defineProperty(parent, 'getBoundingClientRect', {
+    value: () => new DOMRect(10, 10, 120, 14),
+  });
+  const page = reviewPage();
+  await page.expectFullyVisible('button', 'Export must fit.');
+  expect(page.findings).toHaveLength(1);
+  parent.style.overflowY = 'visible';
+  await page.expectFullyVisible('button', 'Export must fit.');
+  expect(page.findings).toHaveLength(1);
+});
 
 it('requires every seeded command summary in Settings even when built-in recipes are present', async () => {
   const scene = reviewAreas

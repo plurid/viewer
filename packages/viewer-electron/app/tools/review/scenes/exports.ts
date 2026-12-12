@@ -3,7 +3,7 @@
  * deep, so the name field and the destination meet their hardest case.
  */
 import { planeInView } from '../checks';
-import { deepFolder, deepLevels, longName, sampleFolders } from '../samples';
+import { deepFolder, deepLevels, longName, sampleFolders, sampleFiles } from '../samples';
 import type { ReviewArea, Scene } from '../types';
 
 /** The Output Form Rule (DESIGN.md) and the owner's standards for every output form. */
@@ -29,6 +29,10 @@ const imageTools: Scene = {
     await page.palette('Image tools…');
     await page.waitFor('dialog[open][aria-label^="image tools" i]');
     await page.settle(800);
+    await page.expectFullyVisible(
+      '.image-tools-dialog footer button.primary',
+      'Export Image stays visible beside the preview.',
+    );
   },
 };
 
@@ -47,6 +51,17 @@ const optimize: Scene = {
     await page.select(page.path(...deep(longName('jpg'))));
     await page.palette('Optimize…');
     await page.waitFor('dialog[open][aria-label^="optimize" i]');
+    await page.clickFirst('.optimization-advanced summary');
+    await page.clickFirst('.optimization-recipes summary');
+    await page.expectNone('.optimization-advanced[open]', 'Only one options section is open.');
+    await page.key('Escape', 'Escape');
+    await page.expectNone('.optimization-recipes[open]', 'Escape closes the options section.');
+    await page.button('Prepare candidates');
+    await page.waitFor('.optimization-row-actions button');
+    await page.expectFullyVisible(
+      '.optimize-dialog[open] [data-optimization-file]',
+      'The long file name remains in the results.',
+    );
     await page.settle(800);
   },
 };
@@ -67,6 +82,15 @@ const mediaExport: Scene = {
     await page.palette('Edit media…');
     await page.waitFor('[role="group"][aria-label^="/media/"]');
     await page.settle(1500);
+    await page.expectFullyVisible(
+      '.media-export-options button.primary',
+      'Export Sequence stays in view while editing.',
+    );
+    await page.scrollIntoView('.media-export-options .destination-field');
+    await page.expectFullyVisible(
+      '.media-editor-player',
+      'The player stays visible while changing the destination.',
+    );
   },
 };
 
@@ -79,9 +103,104 @@ const pdfTools: Scene = {
   focus: ['dialog[open]'],
   async steps(page) {
     await page.select(page.path(...deep(longName('pdf'))));
+    await page.addToSelection(page.path(...deep(sampleFiles.pdf)));
     await page.palette('PDF tools…');
     await page.waitFor('dialog[open][aria-label="pdf tools" i]');
+    await page.waitFor('.pdf-tools-row[draggable="true"]', 2);
     await page.settle(1200);
+    await page.expectFullyVisible(
+      '.pdf-tools-dialog footer button.primary',
+      'Save PDF stays visible beside the current page.',
+    );
+    await page.expectFullyVisible(
+      '.pdf-tools-split input',
+      'The option to save each page stays in view.',
+    );
+    await page.expectFullyVisible(
+      '.pdf-tools-export > p.muted',
+      'The warning about features lost in the copy stays in view.',
+    );
+  },
+};
+
+const layout: Scene = {
+  id: 'layout-contact-sheet',
+  title: 'Contact sheet output in a deep folder',
+  setup: { folder: deepFolder, view: 'list' },
+  covers: { commands: ['lay-out'] },
+  focus: [planeInView],
+  mustBeTrue: [
+    'The file name, fixed suffix and destination share the panel width.',
+    'The save button stays in view while the settings scroll.',
+  ],
+  async steps(page) {
+    await page.select(page.path(...deep(longName('jpg'))));
+    await page.palette('Lay Out…');
+    await page.waitFor('.layout-modes');
+    await page.button('Contact sheet', '.layout-modes');
+    await page.waitFor('.layout-section .file-name-control');
+    await page.scrollIntoView('.layout-section .destination-field');
+    await page.expectFullyVisible(
+      '.layout-stage .layout-sheet',
+      'The preview stays in view while editing the destination.',
+    );
+    await page.expectFullyVisible(
+      '.layout-save button.primary:not(:disabled)',
+      'A valid contact sheet can be saved.',
+    );
+  },
+};
+const nesting: Scene = {
+  id: 'layout-nesting',
+  title: 'Checked sheet and editable stock and price',
+  setup: { folder: sampleFolders.drawings, view: 'list' },
+  covers: { commands: ['nest-parts'] },
+  focus: [planeInView],
+  mustBeTrue: [
+    'The part controls and sheet quantities fit their rows.',
+    'Stock and price have visible labels, and Save is available after the check.',
+  ],
+  async steps(page) {
+    await page.select(page.path(sampleFolders.drawings, 'Bracket with holes.dxf'));
+    await page.palette('Nest for Cutting…');
+    await page.waitFor('.nesting-status button.primary:not(:disabled)');
+    await page.scrollIntoView('.nesting-formats');
+    await page.expectFullyVisible(
+      '.nesting-status button.primary:not(:disabled)',
+      'The checked sheet can be saved while editing stock.',
+    );
+    await page.expectFullyVisible(
+      '.nesting-format [role="cell"] input.number-field',
+      'The price field sits inside its table cell.',
+    );
+  },
+};
+
+const cutValues: Scene = {
+  id: 'fabrication-cut-values',
+  title: 'Review missing quantity and thickness in a saved check',
+  setup: { folder: sampleFolders.drawings, cutSheetReview: true },
+  covers: { commands: ['check-laser-job'] },
+  focus: [planeInView],
+  mustBeTrue: [
+    'A saved check reopens beside the drawing without asking a model.',
+    'The fields start empty. A complete choice enables Prepare Cut Sheets and keeps export on hold.',
+  ],
+  async steps(page) {
+    await page.select(page.path(sampleFolders.drawings, 'Bracket with holes.dxf'));
+    await page.palette('Check Laser Job…');
+    await page.waitFor('.check-cut-values');
+    await page.expectNone(
+      '.check-cut-values input:not([value=""])',
+      'Viewer does not guess the missing values.',
+    );
+    await page.type('.check-cut-values input[inputmode="numeric"]', '4');
+    await page.type('.check-cut-values input[inputmode="decimal"]', '3.5');
+    await page.scrollIntoView('.check-parts + button');
+    await page.expectFullyVisible(
+      '.check-parts + button:enabled',
+      'Preparing the reviewed sheets is available.',
+    );
   },
 };
 
@@ -135,5 +254,15 @@ const copyTo: Scene = {
 export const exports: ReviewArea = {
   id: 'exports',
   title: 'Output dialogs',
-  scenes: [imageTools, optimize, mediaExport, pdfTools, projectFolders, copyTo],
+  scenes: [
+    imageTools,
+    optimize,
+    mediaExport,
+    pdfTools,
+    layout,
+    nesting,
+    cutValues,
+    projectFolders,
+    copyTo,
+  ],
 };

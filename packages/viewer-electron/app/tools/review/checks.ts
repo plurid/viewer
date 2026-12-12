@@ -138,12 +138,13 @@ function pageChecks(visibility: ReviewVisibility, options: PageCheckOptions): Pa
     .map((node) => node.textContent ?? '')
     .find((text) => text.includes('plurid://'));
   const viewedRoute = /plurid:\/\/[^/\s]+(\/\S+)/.exec(status ?? '')?.[1];
-  const planes = [...(space?.querySelectorAll('[role="group"][aria-label^="/"]') ?? [])];
+  const planeSelector = '[data-plurid-plane], [role="group"][aria-label^="/"]';
+  const planes = [...(space?.querySelectorAll(planeSelector) ?? [])];
   // newer builds mark the plane in view; older ones only name it in the status text
-  const marked = document.querySelector('[data-plane-in-view="true"]')?.closest('[role="group"]');
+  const marked = document.querySelector('[data-plane-in-view="true"]')?.closest(planeSelector);
   const viewed = marked ?? planes.find((plane) => plane.getAttribute('aria-label') === viewedRoute);
   const inBackgroundPlane = (element: Element) => {
-    const plane = element.closest('[role="group"][aria-label^="/"]');
+    const plane = element.closest(planeSelector);
     return !!viewed && !!plane && plane !== viewed && planes.includes(plane);
   };
   /** The plurid space draws planes inside it; its own edges are the camera's, not a layout's. */
@@ -314,6 +315,7 @@ function pageChecks(visibility: ReviewVisibility, options: PageCheckOptions): Pa
     edges: { left: number; right: number },
   ): Cut | 'scrolls' | undefined => {
     for (let node = start; node && !spaceRoot(node); node = node.parentElement) {
+      if (node.matches(planeSelector) && inBackgroundPlane(node)) return 'scrolls';
       const overflow = style(node).overflowX;
       if (overflow === 'visible') continue;
       if (overflow === 'auto' || overflow === 'scroll') return 'scrolls';
@@ -329,7 +331,8 @@ function pageChecks(visibility: ReviewVisibility, options: PageCheckOptions): Pa
     edges.right > width + 1 || edges.left < -1;
   // One pass over the visible text: wrapping, clipping and window edges.
   const groups = new Map<Element, { control: Element; boxes: DOMRect[]; limit: number }>();
-  const gridNameSelector = '.file-tile > .file-linked-label > .file-name-label';
+  const tileNameSelector =
+    '.file-tile > .file-linked-label > .file-name-label[data-fit="two-lines"], .map-tile > .file-name-label[data-fit="two-lines"]';
   const texts: VisibleLabel[] = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -355,11 +358,9 @@ function pageChecks(visibility: ReviewVisibility, options: PageCheckOptions): Pa
     if (!text.data.trim()) continue;
     const control = parent.closest(singleLine);
     if (control) {
-      const gridName = control.matches('.file-tile[role="option"]')
-        ? parent.closest(gridNameSelector)
-        : null;
-      const label = gridName ?? container;
-      const group = groups.get(label) ?? { control, boxes: [], limit: gridName ? 2 : 1 };
+      const tileName = parent.closest(tileNameSelector);
+      const label = tileName ?? container;
+      const group = groups.get(label) ?? { control, boxes: [], limit: tileName ? 2 : 1 };
       group.boxes.push(...boxes);
       groups.set(label, group);
     }
@@ -588,7 +589,14 @@ function pageChecks(visibility: ReviewVisibility, options: PageCheckOptions): Pa
       '';
     const extension = extensionOf(full);
     if (!extension) continue;
-    const text = (cell.textContent ?? '').trim();
+    // A scroll strip or a plane behind the one in view can crop a perfectly fitted name.
+    // In that case check the glyphs inside the label's own box, including its right edge.
+    const box = cell.getBoundingClientRect();
+    const scrolls = cutBy(cell.parentElement, box) === 'scrolls';
+    const text = visibility
+      .readLabels(cell, scrolls ? box : undefined)
+      .join('')
+      .trim();
     const container = lineContainer(cell);
     const cutAtEnd =
       style(container).textOverflow === 'ellipsis' &&

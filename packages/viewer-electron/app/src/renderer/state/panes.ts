@@ -27,6 +27,7 @@ import type {
 import { normalizePreferences } from '../../domain/preferences/ui';
 import { trimSessions } from '../workspace/sessions';
 import { parentPath } from '../../domain/workspaces/planes';
+import { searchName } from '../../domain/search/saved';
 import { languageFor } from '../../domain/editing/languages';
 import {
   scratchPaneRecord,
@@ -91,6 +92,14 @@ export function setActivePane(id: string): void {
 }
 export function updatePane(id: string, patch: Partial<Pane>): void {
   const pane = activeWorkspace().panes.find((pane) => pane.id === id);
+  if (
+    pane?.type === 'search' &&
+    pane.queryTitle &&
+    'query' in patch &&
+    typeof patch.query === 'string'
+  ) {
+    patch = { ...patch, name: searchName(patch.query) || 'Search' };
+  }
   if (pane?.type === 'folder' && !('path' in patch)) {
     const presentation = Object.fromEntries(
       Object.entries(patch).filter(([key]) =>
@@ -413,7 +422,7 @@ export function reconcilePanes(ids: string[]): void {
 }
 export function addSearchPane(
   query: string,
-  name: string,
+  name: string | undefined,
   root?: string,
   recursive = true,
   content = false,

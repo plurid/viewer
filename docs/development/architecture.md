@@ -114,12 +114,9 @@ Each boundary has one typed definition that both sides use.
 - A worker's requests form a method map (`WorkerMethods` in `desktop/workers/utility-client.ts`).
   The client's `call` checks the arguments and types the reply; the worker narrows its
   `WorkerRequest` by `method`. The file-services map is `desktop/workers/index-protocol.ts`.
-- `desktop/agents/tool-catalog.ts` holds the capability and zod input of each of the broker's own
-  tools. The broker parses with it and `tools/list` advertises its JSON Schema, so the two cannot
-  drift. The service tools in `desktop/agents/service-catalog.ts` advertise hand-written JSON
-  Schema, and `service-tools.ts` parses their arguments with its own zod: change both together. The
-  service tools in `desktop/agents/service-catalog.ts` still carry a JSON Schema written by hand
-  beside their zod parser in `service-tools.ts`.
+- `desktop/agents/tool-catalog.ts` and `desktop/agents/service-catalog.ts` define each tool's
+  input with Zod. The broker and service handlers parse with those same schemas. `tools/list`
+  advertises the JSON Schema generated from each input.
 - Every window and page starts from `isolatedContent` in `desktop/windows/web-content-policy.ts`:
   sandboxed, context-isolated, without Node.
 
@@ -131,8 +128,17 @@ recoverable. Profiles are window-local presentation overlays; shared configurati
 
 File access, provider data permission and local agent grants remain separate. Captured targets and
 source identities are rechecked after asynchronous work or review. Editable configuration is not
-effective authority. The desktop removal boundary enforces agent approval and OS Trash; see
-[AGENTS.md](../../AGENTS.md).
+effective authority. The desktop removal boundary enforces [AGENTS.md](../../AGENTS.md).
+[Request IDs](../adr/0026-desktop-issued-agent-dispatch-ids.md) distinguish a person's actions
+from an agent's work in the same window. The desktop carries that distinction through asynchronous
+calls in `operations/actor.ts` and captures the actor when queuing a job.
+
+Only a reviewed agent request can submit its captured selection and folder proofs to
+`Operations.trashAfterAgentReview`. The queue checks them again under file coordination. A failed
+Trash move leaves the item in place. The direct filesystem helpers in `operations/removal.ts`
+serve the person's own file transactions and private housekeeping. Agent work cannot use them,
+even for temporary files, empty folders or recovery reservations. A cross-volume move would
+unlink the original, so the agent must copy first and propose Trash separately.
 
 `AgentAccess` notifies the broker before persisting a withdrawal. The broker owns authority
 lifetimes independently of socket lifetimes: a completed CLI request can leave a task running, while

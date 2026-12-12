@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import type { ApplicationSettings } from '../../domain/services';
 import type { TerminalProfile } from '../../domain/automation/actions';
-import { childEnvironment, reservedEnvironment } from './process-environment';
+import { childEnvironment, reservedEnvironment, shellExecutable } from './process-environment';
 import { absolute } from '../files/filesystem';
 import { readApplications } from '../native/applications';
 import { discardOwnTemporaryFile, removePrivateFile } from '../operations/removal';
@@ -331,7 +331,7 @@ export class ExternalTerminals {
         target,
       ];
     } else {
-      executable = await executablePath(profile.executable || process.env.SHELL || '/bin/zsh');
+      executable = await executablePath(shellExecutable(profile));
     }
     const folder = await this.launchFolder();
     const file = path.join(folder, randomUUID() + '.command');

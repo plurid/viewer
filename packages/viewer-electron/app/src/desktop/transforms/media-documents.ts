@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { editedSequence, separateAudioProblem } from '../../domain/media/sequence';
+import { nameLengthError } from '../../domain/files/name-length';
 import { DocumentStore } from '../persistence/document-store';
 import { absolute, entry, validName } from '../files/filesystem';
 import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
@@ -64,6 +66,8 @@ export class MediaDocuments {
     const draft = await this.store(id).load();
     if (!draft) throw new Error('Viewer can’t find this media draft. It may have been deleted.');
     await this.current(draft);
+    // Older drafts could save Fast together with replacement audio.
+    draft.plan = editedSequence(draft.plan, draft.sources);
     return draft;
   }
   async request(raw: MediaRequest, owner: number): Promise<MediaReply> {
@@ -154,7 +158,10 @@ export class MediaDocuments {
           if (!original) throw new Error('This draft’s original edits couldn’t be read.');
           const sources: MediaDraft['sources'] = [];
           for (const source of original.sources) sources.push(await this.source(source.path));
-          const plan = validateTransform(original.plan, sources.length) as MediaDraft['plan'];
+          const plan = validateTransform(
+            editedSequence(original.plan, sources),
+            sources.length,
+          ) as MediaDraft['plan'];
           if (
             plan.segments.some(
               (segment) => segment.end > (sources[segment.source]?.info.duration ?? 0) + 0.001,
@@ -179,6 +186,7 @@ export class MediaDocuments {
           throw new Error('This draft changed in another plane. Reload it before editing.');
         if (request.kind === 'choose') {
           const files = await this.choose(owner, request.media);
+          if (!files.length) return draft;
           for (const file of files)
             if (!draft.sources.some((source) => source.path === file)) {
               if (draft.sources.length >= 16)
@@ -189,8 +197,12 @@ export class MediaDocuments {
             const source = draft.sources.findIndex((source) => source.path === files[0]);
             if (!draft.sources[source]?.info.audio)
               throw new Error('The selected source has no audio.');
-            draft.plan.audio = { ...draft.plan.audio, mode: 'replace', source };
+            draft.plan = editedSequence(
+              { ...draft.plan, audio: { ...draft.plan.audio, mode: 'replace', source } },
+              draft.sources,
+            );
           }
+          validateTransform(draft.plan, draft.sources.length);
           draft.revision++;
           await this.store(draft.id).save(draft);
           return draft;
@@ -224,10 +236,18 @@ export class MediaDocuments {
         const extension = transformExtension(exportPlan.format);
         if (!request.name.toLowerCase().endsWith('.' + extension))
           throw new Error(`Choose a .${extension} output name.`);
-        const plans =
-          request.separate && !request.frame
-            ? exportPlan.segments.map((segment) => ({ ...exportPlan, segments: [segment] }))
-            : [exportPlan];
+        const separate = request.separate && !request.frame;
+        const problem = separate && separateAudioProblem(exportPlan, draft.sources);
+        if (problem) throw new Error(problem);
+        const plans = separate
+          ? exportPlan.segments.map((segment) => ({ ...exportPlan, segments: [segment] }))
+          : [exportPlan];
+        const stem = path.basename(request.name, path.extname(request.name));
+        const nameProblem = nameLengthError(
+          separate ? `${stem} ${plans.length}.${extension}` : request.name,
+          process.platform,
+        );
+        if (nameProblem) throw new Error(nameProblem);
         const jobs: string[] = [];
         for (const [index, plan] of plans.entries()) {
           const used = [
@@ -252,9 +272,7 @@ export class MediaDocuments {
                 : { source: undefined }),
             },
           };
-          const name = request.separate
-            ? `${path.basename(request.name, path.extname(request.name))} ${index + 1}.${extension}`
-            : request.name;
+          const name = separate ? `${stem} ${index + 1}.${extension}` : request.name;
           jobs.push(
             await this.operations.start({
               kind: 'convert',

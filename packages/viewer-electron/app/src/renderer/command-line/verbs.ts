@@ -280,7 +280,7 @@ export const verbRuns: Record<string, VerbRun> = {
     const text = step.rest?.text ?? '';
     if (!text) throw new Error(':find needs a query.');
     readQuery(text);
-    host.workspace.newSearch(text, text, places(host).folder, true, false);
+    host.workspace.newSearch(text, undefined, places(host).folder, true, false);
   },
   // a commander's select by pattern: globs or a query, added or taken out
   select: async ({ step }, host) => choose(host, step.rest?.text ?? '', true),

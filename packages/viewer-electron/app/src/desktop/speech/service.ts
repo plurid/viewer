@@ -37,6 +37,7 @@ interface Ports {
   microphone(): SpeechStatus['microphone'];
   requestMicrophone(owner: number): Promise<boolean>;
   chooseModel(owner: number): Promise<string | undefined>;
+  trashAttempt?(owner: number, id: string, forgetOnly: boolean): Promise<void>;
   event(owner: number, event: SpeechSessionEvent): void;
   changed(): void;
 }
@@ -125,6 +126,12 @@ export class Speech {
       await this.store.save(request.preferences);
       this.preferences = Promise.resolve(request.preferences);
       this.ports.changed();
+      return this.status(owner);
+    }
+    if (request.kind === 'trash-setup' || request.kind === 'forget-setup') {
+      this.settings(owner);
+      if (!this.ports.trashAttempt) throw new Error('Review the download in Settings.');
+      await this.ports.trashAttempt(owner, request.id, request.kind === 'forget-setup');
       return this.status(owner);
     }
     if (request.kind === 'setup') {

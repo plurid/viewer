@@ -181,10 +181,13 @@ them itself and never picks one silently.
   6 mm, both from the request", or "4 pieces, from the request · 6 mm, from the file name (“g6”)"
   when they differ. Parts the request lists apart that are one drawing, such as a left and a right,
   add up.
-- **Unverified.** Each row must pass source verification or explicit human confirmation before
-  quantities are added or thicknesses enter nesting. An unsupported document value remains
-  unresolved; the file name does not silently override it. **Prepare Cut Sheets** and handoff
-  validation refuse unresolved quantities and thicknesses.
+- **Unverified.** Document values require source verification or explicit human confirmation
+  before Viewer uses them. If a claimed value fails verification, the file name cannot replace it.
+- **Your choice.** Missing values and counts that give a fraction of a set leave fields under
+  **Cut sheets**. Enter a positive whole number of **Sets** yielding up to 20,000 pieces per
+  drawing, or a **Thickness (mm)** above 0 and up to 1,000. **Prepare Cut Sheets** records the
+  choice for the current run. It leaves source claims and their grades unchanged. A drawing
+  requesting zero pieces stays in the evidence and takes no space on the sheets.
 
 **Unread.** When the job has a request, what the answer leaves unread in it is a finding of its own,
 one for each part, **Unverified** and without a number of Viewer's:
@@ -244,6 +247,7 @@ folders. This portable record contains:
 | Field                    | Holds                                                                                                                                                                   |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `provider`, `level`      | The provider's kind, name, endpoint and model ID, and `images`                                                                                                          |
+| `cutSheets`              | When set, the decision time and chosen set counts or thicknesses in millimeters by source ref                                                                            |
 | `instructions`, `schema` | Exactly what the model was asked, and the JSON Schema of its answer                                                                                                     |
 | `inputs`                 | Each file's ref, kind, name, size, date, SHA-256, how it was sent, and each picture's number, size and SHA-256                                                          |
 | `output`                 | The model's answer as it parsed, before Viewer checked it                                                                                                               |
@@ -289,10 +293,11 @@ yourself, prepare the cut sheets and wait for Checked."
 - **One at a time.** Thinnest first, each named with its parts and pieces: "Nesting 6 mm: 3 parts, 8
   pieces… · 4 s". **Cancel** stops it. Each nesting checked is kept as a plane's is, so an export
   after a stop nests only what is left.
-- **What Viewer does not choose.** A part whose quantity the job leaves open, or whose quantity or
-  thickness nothing in the job gives, is not nested for the export, and the button is unavailable:
-  "How many sets of g6-MB20-A1-4buc.dxf to cut is open, so Viewer does not nest it for the export.
-  Prepare the cut sheets and set it in the Layout plane, then export once its tab says Checked."
+- **Missing values.** Export stays unavailable until you supply missing values under **Cut sheets**
+  and choose **Prepare Cut Sheets**. A previously checked layout cannot supply those values.
+- **Retry.** A failed or canceled export leaves the action available with the last result.
+  **Run Again** starts a fresh check and clears the previous run’s cut choices and links to
+  corrections and handoffs. Existing files stay in place.
 
 Nothing is exported when a nesting stops:
 

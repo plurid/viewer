@@ -42,6 +42,7 @@ import { plural } from '../../../domain/plural';
 import { fileRowID, FileIcon, Thumbnail, type FileViewProps } from '../views';
 import { useMarquee } from '../marquee';
 import { useFileReveal } from '../anchors';
+import { FileName } from '../../ui/FileName';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/primitives';
 import type { LensPrompt } from '../LensDialogs';
@@ -650,7 +651,9 @@ export const MapView = memo(function MapView({
                       <FileIcon entry={tile.entry} size={36} />
                     )}
                   </div>
-                  {detail === 'full' && <span className="map-tile-name">{tile.entry.name}</span>}
+                  {detail === 'full' && (
+                    <FileName className="map-tile-name" name={tile.entry.name} fit="two-lines" />
+                  )}
                 </div>
               );
             })}

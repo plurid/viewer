@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { localBuild, trashPreviousBuild } from '../tools/trash-previous-build';
-import { packageBuild, requireNewPackage } from '../tools/package-build';
+import { packageBuild, requireNewPackage, requireNewVite } from '../tools/package-build';
 import manifest from '../package.json' with { type: 'json' };
 import { temporaryRoot, trashTemporary } from '../tools/temporary';
 
@@ -284,6 +284,36 @@ it.each(['linux', 'win32'])('requires one concrete package target on %s', async 
   expect(child).not.toHaveBeenCalled();
   expect(trash).not.toHaveBeenCalled();
   expect(await readFile(path.join(directory, 'sentinel'), 'utf8')).toBe('retained');
+});
+
+it('keeps retained development and package outputs across two starts', async () => {
+  expect(manifest.scripts.start).toContain('tools/development.ts');
+  const { developmentProject } = await import('../tools/development');
+  await build();
+  for (const name of ['src', 'tools', 'assets']) await mkdir(path.join(app(), name));
+  await writeFile(path.join(app(), 'src/main.ts'), 'source');
+  for (const name of [
+    'package.json',
+    'index.html',
+    'forge.config.ts',
+    'mac-app-store.json',
+    'tsconfig.json',
+    'vite.main.config.ts',
+    'vite.preload.config.ts',
+    'vite.renderer.config.ts',
+    'vite.services.config.ts',
+  ])
+    await writeFile(path.join(app(), name), name);
+  await expect(requireNewVite(app())).rejects.toThrow(/preserve/i);
+  const first = await developmentProject(app());
+  await requireNewVite(first);
+  await mkdir(path.join(first, '.vite'));
+  await writeFile(path.join(first, '.vite', 'saved'), 'saved');
+  const second = await developmentProject(app());
+  await requireNewVite(second);
+  expect(await readFile(path.join(second, 'src', 'main.ts'), 'utf8')).toBe('source');
+  expect(await readFile(path.join(first, '.vite', 'saved'), 'utf8')).toBe('saved');
+  expect(await readFile(path.join(app(), '.vite', 'build', 'main.js'), 'utf8')).toBe('main');
 });
 
 it.each(['.vite', 'out/Viewer-mas-arm64'])(

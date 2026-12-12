@@ -18,10 +18,12 @@ import {
   utimes,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { suffixedName } from '../../domain/files/name-length';
 import { exists } from '../files/filesystem';
 import { macFiles } from '../native/macos-files';
 import { renameExclusive } from './rename-exclusive';
 import { fileCoordination } from '../files/file-coordination';
+import { agentOperation, requirePersonForRemoval } from './actor';
 import { removeEmptyDirectory, unlinkVerified } from './removal';
 import { errorMessage } from '../../domain/errors';
 
@@ -130,6 +132,9 @@ export async function publish(
       job?.signal ?? signal,
     );
   }
+  // A non-macOS transfer publishes a staged file with a second link or copy.
+  // An agent may publish staged output, but may never consume the source of a rename.
+  if (!job) requirePersonForRemoval();
   await access([source, destination]);
   await guard?.();
   signal?.throwIfAborted();
@@ -155,6 +160,7 @@ export async function publish(
         await copyFile(source, destination, info, job, undefined, 'flushed');
       }
     }
+    if (agentOperation()) return;
     try {
       // The destination now holds the same inode or a verified copy.
       await unlinkVerified(source);
@@ -186,40 +192,39 @@ function splitName(destination: string, directory: boolean): { stem: string; ext
   const ext = tail && tail.index > 0 ? tail[0] : '';
   return { stem: destination.slice(0, destination.length - ext.length), ext };
 }
-/** The Finder-style "copy" name that is free next to `destination`. */
-export async function keepBothName(destination: string, directory = false): Promise<string> {
-  const { stem, ext } = splitName(destination, directory);
-  let suffix = 1;
-  let candidate = `${stem} copy${ext}`;
-  while (await exists(candidate)) candidate = `${stem} copy ${++suffix}${ext}`;
-  return candidate;
+async function freeName(
+  destination: string,
+  directory: boolean,
+  ending: (index: number) => string,
+) {
+  const parent = path.dirname(destination);
+  const { stem, ext } = splitName(path.basename(destination), directory);
+  for (let index = 1; ; index++) {
+    const name = suffixedName(stem, ending(index) + ext, process.platform);
+    const candidate = path.join(parent, name);
+    if (!(await exists(candidate))) return candidate;
+  }
 }
-/**
- * The free name for something newly created beside an existing one: "Pasted image 2.png", then
- * "Pasted image 3.png". A copy keeps "copy" in its name; a new item only counts.
- */
-export async function numberedName(destination: string, directory = false): Promise<string> {
-  const { stem, ext } = splitName(destination, directory);
-  let suffix = 2;
-  let candidate = `${stem} ${suffix}${ext}`;
-  while (await exists(candidate)) candidate = `${stem} ${++suffix}${ext}`;
-  return candidate;
+
+/** "Name copy.ext", then "Name copy 2.ext". */
+export function keepBothName(destination: string, directory = false): Promise<string> {
+  return freeName(destination, directory, (n) => (n === 1 ? ' copy' : ' copy ' + n));
 }
-/** Where a replaced item is kept on a volume without a Trash: "Notes (previous).md", then
- * "Notes (previous 2).md". */
-export async function previousName(destination: string, directory = false): Promise<string> {
-  const { stem, ext } = splitName(destination, directory);
-  let suffix = 1;
-  let candidate = `${stem} (previous)${ext}`;
-  while (await exists(candidate)) candidate = `${stem} (previous ${++suffix})${ext}`;
-  return candidate;
+
+export function numberedName(destination: string, directory = false): Promise<string> {
+  return freeName(destination, directory, (n) => ' ' + (n + 1));
 }
-/** The Finder-style alias name that is free next to `source`: "Report.pdf alias", then "… alias 2". */
-export async function aliasName(source: string): Promise<string> {
-  let suffix = 1;
-  let candidate = `${source} alias`;
-  while (await exists(candidate)) candidate = `${source} alias ${++suffix}`;
-  return candidate;
+
+/** Where a replaced item is kept on a volume without a Trash. */
+export function previousName(destination: string, directory = false): Promise<string> {
+  return freeName(destination, directory, (n) =>
+    n === 1 ? ' (previous)' : ' (previous ' + n + ')',
+  );
+}
+
+/** Finder appends “ alias” after the extension. */
+export function aliasName(source: string): Promise<string> {
+  return freeName(source, true, (n) => (n === 1 ? ' alias' : ' alias ' + n));
 }
 /** Copies `source` to the new path `target`, recording a fingerprint of every
  * copied item so a move can verify its sources before removing them. */

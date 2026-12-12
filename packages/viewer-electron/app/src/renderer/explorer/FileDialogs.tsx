@@ -2,6 +2,7 @@ import { effectiveWindowSettings } from '../state/effective-ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CommandContext } from '../commands/registry';
 import type { FolderActions } from '../commands/folder';
+import { operateFrom } from '../commands/file-operation';
 import { DestinationDialog } from '../commands/DestinationDialog';
 import { FileInformation } from './FileInformation';
 import { NetworkSharingDialog } from './NetworkSharing';
@@ -18,7 +19,7 @@ import { plural } from '../../domain/plural';
 import { untitledFileName } from '../../domain/editing/languages';
 import { calculateSize, cancelFolderSize, useFolderSize } from './sizes';
 const moveToTrash = async (context: CommandContext) => {
-  await window.viewer.operate({
+  await operateFrom(context, {
     kind: 'trash',
     sources: context.selection.map((file) => file.path),
     expectedSources: context.selection.map((file) => ({
@@ -68,7 +69,7 @@ export function TrashContents({ context }: { context: CommandContext }) {
  * targets the folder actually created and only the items as they were chosen. */
 export async function groupSelection(context: CommandContext, name: string): Promise<void> {
   const created = await settledJob(
-    await window.viewer.operate({
+    await operateFrom(context, {
       kind: 'mkdir',
       name,
       sources: [],
@@ -77,7 +78,7 @@ export async function groupSelection(context: CommandContext, name: string): Pro
   );
   const folder = created.status === 'completed' ? created.completed[0]?.destination : undefined;
   if (!folder) throw new Error(created.errors[0]?.message || "Viewer couldn't create the folder.");
-  await window.viewer.operate({
+  await operateFrom(context, {
     kind: 'move',
     sources: context.selection.map((file) => file.path),
     destination: folder,
@@ -245,7 +246,7 @@ export function useFileDialogs(): {
             onSubmit={async (value) => {
               if (name.kind === 'group') await groupSelection(name.context, value);
               else if (name.kind !== 'go-to')
-                await window.viewer.operate({
+                await operateFrom(name.context, {
                   kind: name.kind,
                   name: value,
                   sources:

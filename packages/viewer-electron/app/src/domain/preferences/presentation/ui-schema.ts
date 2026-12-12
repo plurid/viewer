@@ -3,7 +3,12 @@ import { portablePath as localPath } from '../../schemas';
 import type { HeaderControl } from '../header';
 import { headerControlKeys, headerPresets } from '../header';
 import { firstRunSteps } from '../first-run';
-import { minimapCorners, uiPreferencesVersion } from '../ui';
+import {
+  commandHistoryIDLength,
+  recentCommandLimit,
+  minimapCorners,
+  uiPreferencesVersion,
+} from '../ui';
 const sections = z.enum(['locations', 'favorites', 'recents']);
 const fields = z.enum(['name', 'modified', 'created', 'kind', 'extension', 'size', 'git']);
 const boolean = z.boolean();
@@ -100,9 +105,9 @@ export const preferencesSchema = z
       .object({ units: z.enum(['mm', 'in']) })
       .strict()
       .default({ units: 'mm' }),
-    recentCommands: z.array(z.string().max(200)).max(30),
+    recentCommands: z.array(z.string().max(commandHistoryIDLength)).max(recentCommandLimit),
     suggestionHistory: z
-      .record(z.string().max(60), z.array(z.string().max(200)).max(8))
+      .record(z.string().max(60), z.array(z.string().max(commandHistoryIDLength)).max(8))
       .refine((kinds) => Object.keys(kinds).length <= 40)
       .optional(),
     insightsDismissed: z

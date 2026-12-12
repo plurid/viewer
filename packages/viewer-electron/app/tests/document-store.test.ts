@@ -484,6 +484,51 @@ it.each(['public', 'alias', 'shared', 'different', 'symlink'])(
   },
 );
 
+it.each(['matching', 'changed witness', 'changed backup', 'shared witness', 'missing backup'])(
+  'checks a copied profile after interrupted recovery (%s)',
+  async (condition) => {
+    const source = path.join(root, 'origin');
+    const copy = path.join(root, 'profile');
+    await mkdir(source);
+    const generation = crypto.randomUUID();
+    const previous = 'state.json.publishing-' + generation;
+    const witness = previous + '.verifying';
+    const backup = 'state.json.recovery-' + generation + '.bak';
+    const value = { version: 1 as const, value: 'saved' };
+    const original = JSON.stringify(value);
+    await writeFile(path.join(source, previous), original, { mode: 0o600 });
+    await writeFile(path.join(source, backup), original, { mode: 0o600 });
+    await link(path.join(source, backup), path.join(source, witness));
+    await cp(source, copy, {
+      recursive: true,
+      force: false,
+      errorOnExist: true,
+      filter: (file) => condition !== 'missing backup' || path.basename(file) !== backup,
+    });
+    const check = path.join(copy, witness);
+    const file = path.join(copy, 'state.json');
+    if (condition === 'changed witness') await writeFile(check, '{}');
+    if (condition === 'changed backup') await writeFile(path.join(copy, backup), '{}');
+    if (condition === 'shared witness') await link(check, path.join(copy, 'unrelated'));
+    const store = new DocumentStore(file, parse);
+    if (
+      process.platform === 'darwin' &&
+      (condition === 'matching' || condition === 'missing backup')
+    ) {
+      const saved = await store.loadSnapshot();
+      expect(saved.value).toEqual(value);
+      expect(await readFile(file, 'utf8')).toBe(original);
+      await store.save({ ...value, value: 'next' }, saved.revision);
+      expect((await store.load())?.value).toBe('next');
+    } else {
+      await expect(store.load()).rejects.toThrow('interrupted metadata');
+      await expect(lstat(file)).rejects.toMatchObject({ code: 'ENOENT' });
+    }
+    expect(await readFile(path.join(copy, previous), 'utf8')).toBe(original);
+    expect(await readFile(check, 'utf8')).toBe(condition === 'changed witness' ? '{}' : original);
+  },
+);
+
 it('resumes a verified recovery with an independently named backup', async () => {
   const file = path.join(root, 'state.json');
   const previous = file + '.publishing-' + crypto.randomUUID();

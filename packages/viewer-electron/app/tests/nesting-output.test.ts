@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { layoutTransformSchema } from '../src/domain/layout/plan';
+import { nestingReport } from '../src/domain/layout/nesting/report';
 import { readCutDrawing } from '../src/domain/layout/nesting/drawing';
 import { nestingFiles, type NestingSource } from '../src/domain/layout/nesting/output';
 import { extractParts, suggestedMarks } from '../src/domain/layout/nesting/parts';
@@ -81,9 +82,70 @@ describe('saved nesting', () => {
     expect(transformDescription(plan)).toBe(
       `Nesting · 3 parts on ${plan.sheets.length === 1 ? '1 sheet' : `${plan.sheets.length} sheets`} · a DXF per sheet, a PDF report and a CSV parts list`,
     );
+    const incomplete = structuredClone(plan);
+    incomplete.parts[0]!.quantity++;
+    expect(() => validateTransform(incomplete, 3)).toThrow('not all requested pieces');
+    expect(() =>
+      validateTransform({ ...plan, sheets: [{ format: 0, placements: [] }] }, 3),
+    ).toThrow();
     const overplaced = structuredClone(plan);
     overplaced.parts[2]!.quantity = 0;
     expect(() => transformPlanSchema.parse(overplaced)).toThrow('placed more often than requested');
+  });
+
+  it.each([
+    { count: 2600, edges: 4 },
+    { count: 20000, edges: 4 },
+    { count: 1100, edges: 1000 },
+  ])('makes a bounded sheet report for $count parts with $edges edges', ({ count, edges }) => {
+    const { sources, plan } = nested();
+    const { estimate } = nestingFiles(plan, sources, 'today');
+    const ring = Array.from({ length: edges }, (_, i) => [
+      Math.cos((2 * Math.PI * i) / edges) * 10 + 10,
+      Math.sin((2 * Math.PI * i) / edges) * 10 + 10,
+    ]).flat();
+    const part = {
+      ...sources[0]!.parts[0]!,
+      width: 20,
+      height: 20,
+      rings: [ring],
+      paths: [],
+      marks: [],
+      label: { x: 10, y: 10 },
+    };
+    const placements = Array.from({ length: count }, (_, i) => ({
+      part: 0,
+      x: 20 + 30 * (i % 200),
+      y: 20 + 30 * Math.floor(i / 200),
+      rotation: 0,
+      mirror: false,
+    }));
+    const report = nestingReport({
+      title: 'Small parts',
+      date: 'today',
+      estimate,
+      cutting,
+      parts: [{ part, name: 'Tab', file: 'Tab.dxf', requested: count, placed: count, number: 1 }],
+      sheets: [
+        {
+          placements,
+          size: { width: 3200, height: 6200 },
+          price: 0,
+          area: count * 300,
+          bounds: { x0: 20, x1: 6040, y0: 20, y1: 3040 },
+        },
+      ],
+      margin: 10,
+      spacing: 5,
+      closest: 10,
+      units: 'mm',
+    });
+    const parsed = layoutTransformSchema.parse(report);
+    const page = parsed.pages.at(-1)!;
+    expect(page.items.some((item) => item.kind === 'text' && item.text.includes('DXF'))).toBe(true);
+    expect(
+      page.items.some((item) => item.kind === 'text' && item.text.includes('Tab × ' + count)),
+    ).toBe(true);
   });
 
   it('writes a DXF per sheet, a parts list and a report plan of shapes and text', () => {

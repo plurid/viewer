@@ -158,6 +158,7 @@ describe('answering a prompt', () => {
       new AbortController().signal,
     );
     expect(answer.problem).toMatch(/:trash/);
+    expect(answer.line).toBe('');
     const none = defaultSettings('/Users/me');
     await expect(
       answerPrompt(request, none, vi.fn(), new AbortController().signal),

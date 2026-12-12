@@ -196,6 +196,23 @@ describe('removing revoked clients (2026-10-30)', () => {
       await trashTemporary(root);
     }
   });
+  it('keeps desktop approval and credentials outside agent dispatches', async () => {
+    const review = vi.fn(),
+      grant = vi.fn(),
+      changeAccess = vi.fn(),
+      credential = vi.fn();
+    const handlers = createAgentHandlers({
+      sessions: { request: vi.fn() },
+      requests: { list: vi.fn(), review, listGrants: vi.fn(), grant },
+      broker: { credential, start: vi.fn() } as never,
+      isAgent: () => true,
+      changeAccess,
+    });
+    await expect(async () => handlers.agentReview(['request', true], 1)).rejects.toThrow(/person/);
+    await expect(async () => handlers.agentToken([], 1)).rejects.toThrow(/person/);
+    expect(review).not.toHaveBeenCalled();
+    expect(credential).not.toHaveBeenCalled();
+  });
   it('offers agents no way to remove a client', async () => {
     expect(agentTools.filter((tool) => /client/i.test(tool.name))).toEqual([]);
     const clientRequest = vi.fn(async () => []);

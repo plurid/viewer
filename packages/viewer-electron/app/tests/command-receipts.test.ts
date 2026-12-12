@@ -1,8 +1,10 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { CommandReceipts } from '../src/desktop/actions/receipts';
+import type { ReviewedFile } from '../src/desktop/native/reviewed-file';
+import { createNoteHandlers } from '../src/desktop/ipc/note-handlers';
 import type { ExecutionTask } from '../src/domain/automation/actions';
 import { receiptMarkdown } from '../src/domain/automation/receipts';
 import { temporaryRoot } from '../tools/temporary';
@@ -102,6 +104,53 @@ it('refuses linked receipt data without reading or replacing its target', async 
   await expect(new CommandReceipts(root).request({ kind: 'read', id: aliasID })).rejects.toThrow();
   expect(await readFile(target, 'utf8')).toBe('retained secret');
 });
+it('keeps command records private and reviews a single completed receipt by ID', async () => {
+  const root = await temporaryRoot('viewer-command-review-');
+  const service = new CommandReceipts(root);
+  const id = randomUUID();
+  const task: ExecutionTask = {
+    id,
+    title: 'Result',
+    command: 'sample',
+    directory: root,
+    started: 1,
+    workspaceID: 'space',
+    paneID: 'pane',
+    status: 'running',
+    output: 'preview',
+  };
+  await service.record(task);
+  const review = vi.fn(async (_owner: number, _file: ReviewedFile) => false);
+  const { receipts } = createNoteHandlers({
+    notes: { request: vi.fn() },
+    receipts: service,
+    reviewReceipt: review,
+    readyWindows: () => [],
+    flushes: { request: vi.fn() },
+    emit: vi.fn(),
+    isAgent: (owner) => owner === 2,
+  });
+  const request = { kind: 'trash' as const, id };
+  await expect(receipts([{ kind: 'list' }], 2)).rejects.toThrow('private');
+  await expect(receipts([request], 2)).rejects.toThrow('private');
+  await expect(receipts([request], 1)).rejects.toThrow('running');
+  expect(review).not.toHaveBeenCalled();
+  await service.record({ ...task, status: 'completed', ended: 2 });
+  await expect(receipts([request], 1)).resolves.toEqual({ kind: 'trash', moved: false });
+  const file = path.join(root, 'command-receipts', id + '.json');
+  expect(review).toHaveBeenCalledWith(
+    1,
+    expect.objectContaining({ path: file, sha256: expect.any(String) }),
+  );
+  review.mockRejectedValueOnce(new Error('Trash unavailable'));
+  await expect(receipts([request], 1)).rejects.toThrow('Trash unavailable');
+  expect(await readFile(file, 'utf8')).toContain('preview');
+  const linked = randomUUID();
+  await symlink(file, path.join(root, 'command-receipts', linked + '.json'));
+  await expect(receipts([{ ...request, id: linked }], 1)).rejects.toThrow();
+  expect(review).toHaveBeenCalledTimes(2);
+});
+
 it('exports command and output as literal fenced data even when they contain Markdown or HTML', () => {
   const text = receiptMarkdown({
     id: randomUUID(),

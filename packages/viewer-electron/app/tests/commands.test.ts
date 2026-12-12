@@ -15,6 +15,8 @@ import { copyPathCommand } from '../src/renderer/commands/copy-path';
 import { programCommands } from '../src/renderer/commands/programs';
 import { paletteRows } from '../src/renderer/commands/palette-sections';
 import { catalogCommands } from '../src/renderer/commands/window-commands/catalog';
+import { historyCommands } from '../src/renderer/commands/window-commands/history';
+import { setJobs } from '../src/renderer/state/jobs';
 import { windowScopes } from '../src/renderer/commands/window-commands/scope';
 import type { Pane } from '../src/domain/contracts';
 import { windowCommands } from '../src/renderer/commands/window';
@@ -122,6 +124,41 @@ afterEach(async () => {
 });
 
 describe('contextual commands', () => {
+  it('keeps Undo and Redo on the most recent action after Clear Finished and a snapshot', async () => {
+    const undo = vi.fn();
+    const redo = vi.fn();
+    Object.assign(window.viewer, { undo, redo });
+    registry.register('window', {
+      context: () => ({ ...context, scope: 'window' }),
+      definitions: () => historyCommands(windowScopes({ ready: true } as WindowActions)),
+    });
+    const first = { ...pictureJob('completed'), id: 'one' };
+    const last = { ...pictureJob('completed'), id: 'two' };
+    receiveJob(first);
+    receiveJob(last);
+    for (const job of [last, first]) receiveJob({ ...job, dismissed: true, revision: 3 });
+    await registry.invoke('undo-file', {});
+    expect(undo).toHaveBeenLastCalledWith('two');
+    const undone = (job: OperationJob) => ({
+      ...job,
+      revision: 4,
+      undoable: false,
+      redoable: true,
+      dismissed: true,
+    });
+    receiveJob(undone(last));
+    receiveJob(undone(first));
+    setJobs([undone(first), undone(last)]);
+    await registry.invoke('redo-file', {});
+    expect(redo).toHaveBeenLastCalledWith('one');
+    // A long-running operation can finish after a later save in another window.
+    setJobs([
+      { ...first, revision: 5, historyOrder: 20 },
+      { ...last, revision: 5, historyOrder: 19 },
+    ]);
+    await registry.invoke('undo-file', {});
+    expect(undo).toHaveBeenLastCalledWith('one');
+  });
   it('keeps a command an agent ran out of Recent commands (2026-10-20)', async () => {
     // An agent's commands ran through the person's path and were ranked first in the palette.
     const chosen = vi.fn();

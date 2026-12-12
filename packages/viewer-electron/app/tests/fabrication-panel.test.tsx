@@ -27,11 +27,13 @@ import {
   closeCheck,
   forgetChecks,
   keptCheck,
+  loadCheck,
+  subscribeCheck,
   openCheck,
   runCheck,
   toggleCheckPanel,
 } from '../src/renderer/fabrication/check';
-import { checkCommands } from '../src/renderer/fabrication/commands';
+import { checkCommands, checkResultCommands } from '../src/renderer/fabrication/commands';
 import { forgetNestings, prepareNesting } from '../src/renderer/layout/nesting/prepared';
 import { nestWithoutPlane } from '../src/renderer/layout/nesting/headless';
 import { WorkspaceContext } from '../src/renderer/workspace/context';
@@ -46,6 +48,7 @@ import {
   switchWorkspace,
 } from '../src/renderer/state/store';
 import { update } from '../src/renderer/state/core';
+import { addContentPane } from '../src/renderer/state/panes';
 import { playTour, stopTour, tourControls, tourPlayback } from '../src/renderer/workspace/tour';
 import { SpaceOverlay } from '../src/renderer/workspace/tours/TourBar';
 import type * as Tours from '../src/renderer/workspace/tour';
@@ -252,6 +255,7 @@ const workspace = { openLayout, openPath, openEvidence } as unknown as Workspace
 
 /** The desktop revalidates a check and owns the correction operation. */
 function desktopReply(request: { kind: string }) {
+  if (request.kind === 'prepare') return given;
   if (request.kind === 'validate') return checkSession()?.result ?? result;
   if (request.kind === 'correct') return { kind: 'operation', id: 'job-correction' };
   return { kind: 'done' };
@@ -440,6 +444,13 @@ it('shows what is sent, asks for pictures, runs, and acts on the findings only w
     (screen.getByRole('button', { name: 'Prepare Cut Sheets' }) as HTMLButtonElement).disabled,
   ).toBe(true);
   expect(openLayout).not.toHaveBeenCalled();
+  const sets = screen.getByRole('textbox', { name: 'Sets for g6-MB20-A1-4buc.dxf' });
+  fireEvent.change(sets, { target: { value: '2.5' } });
+  expect(screen.getByRole('button', { name: 'Prepare Cut Sheets' }).hasAttribute('disabled')).toBe(
+    true,
+  );
+  fireEvent.change(sets, { target: { value: '4' } });
+  expect(screen.getByText('4 sets × 2 pieces = 8 pieces')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Play the Tour' }));
   expect(playTour).toHaveBeenCalledWith(workspace, {
     name: 'Job 1042',
@@ -450,12 +461,24 @@ it('shows what is sent, asks for pictures, runs, and acts on the findings only w
   // 6 mm is not nested, and the export does not choose the bracket's open quantity for anyone
   expect(
     screen.getByText(
-      'How many sets of g6-MB20-A1-4buc.dxf to cut is open, so Viewer does not nest it for the export. Prepare the cut sheets and set it in the Layout plane, then export once its tab says Checked.',
+      'Review the cut values for g6-MB20-A1-4buc.dxf. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.',
     ),
   ).toBeTruthy();
   expect(
     (screen.getByRole('button', { name: 'Nest and Export Handoff' }) as HTMLButtonElement).disabled,
   ).toBe(true);
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare Cut Sheets' })),
+  );
+  expect(fabrication).toHaveBeenCalledWith({
+    kind: 'prepare',
+    id: opening.id,
+    choices: [{ ref: 'S3', sets: 4 }],
+  });
+  expect(openLayout).toHaveBeenCalledWith([bracket, corrected], undefined, 'nesting', {
+    quantities: { [bracket]: 4, [corrected]: 2 },
+    thicknesses: { [bracket]: 6, [corrected]: 6 },
+  });
   // the Layout plane checks its 6 mm tab: the handoff saves that nesting, as it is
   act(() =>
     prepareNesting({
@@ -698,13 +721,24 @@ async function checkedAndSaved(): Promise<void> {
 }
 const kinds = () => fabrication.mock.calls.map(([request]) => (request as { kind: string }).kind);
 
+function commandState(): CommandContext {
+  return {
+    scope: 'folder',
+    workspaceID: activeWorkspace().id,
+    directory: folder,
+    selection: [],
+    clipboard: null,
+    jobs: getState().jobs,
+  };
+}
+
 async function exportingHandoff() {
   level = 'images';
   fabrication.mockImplementation(async (request: { kind: string }) =>
     request.kind === 'open'
       ? opening
       : request.kind === 'run'
-        ? result
+        ? given
         : request.kind === 'changes'
           ? { kind: 'changes', id: opening.id, changes: [] }
           : desktopReply(request),
@@ -725,6 +759,71 @@ async function exportingHandoff() {
   await waitFor(() => expect(checkSession()?.handoff).toBe('job-handoff'));
 }
 
+it.each(['failed', 'cancelled'] as const)(
+  'offers a correction again after it is %s',
+  async (status) => {
+    level = 'images';
+    panel();
+    await act(() => openCheck([folder], activeWorkspace().id));
+    await act(() => runCheck());
+    const save = () => screen.getByRole('button', { name: /^Save g6/ });
+    await act(async () => fireEvent.click(save()));
+    expect(screen.queryByRole('button', { name: /^Save g6/ })).toBeNull();
+    finish({ id: 'job-correction', status });
+    expect(save()).toBeTruthy();
+    expect(
+      checkResultCommands(workspace)
+        .find((command) => command.id === 'check-corrections')
+        ?.when(commandState()),
+    ).toBe(true);
+    await act(async () => fireEvent.click(save()));
+    expect(kinds().filter((kind) => kind === 'correct')).toHaveLength(2);
+  },
+);
+
+it('keeps a stale rerun in the same plane from listing to the new result', async () => {
+  const view = 'check-pane',
+    owner = activeWorkspace().id;
+  addContentPane({
+    type: 'check',
+    id: view,
+    path: folder,
+    title: opening.job,
+    checkID: opening.id,
+  });
+  const next = { ...opening, id: '9d2e4b1a-7c3f-4a5e-9b8d-1f2a3b4c5d6e' };
+  fabrication.mockImplementation(async (request: { kind: string }) => {
+    if (request.kind === 'read')
+      return {
+        kind: 'saved',
+        paths: [folder],
+        opening,
+        result,
+        updated: evening,
+        changes: [{ name: 'plate.dxf', change: 'changed' }],
+      };
+    if (request.kind === 'open') return next;
+    if (request.kind === 'run') return { ...result, id: next.id };
+    return desktopReply(request);
+  });
+  const stale = await loadCheck(opening.id, owner, undefined, view);
+  expect(stale?.stale).toBeTruthy();
+  const views: (string | undefined)[] = [];
+  const stop = subscribeCheck(() => {
+    if (checkSession()) views.push(checkSession()?.viewPaneID);
+  });
+  try {
+    await runCheck(stale);
+    expect(checkSession(next.id)?.phase).toBe('checked');
+    expect(activeWorkspace().panes.find((pane) => pane.id === view)).toMatchObject({
+      checkID: next.id,
+    });
+    expect(new Set(views)).toEqual(new Set([view]));
+  } finally {
+    stop();
+  }
+});
+
 it.each(['running', 'failed', 'cancelled', 'missing destination'] as const)(
   'does not offer a saved handoff for %s',
   async (status) => {
@@ -740,6 +839,14 @@ it.each(['running', 'failed', 'cancelled', 'missing destination'] as const)(
     expect(screen.queryByRole('button', { name: 'Copy path' })).toBeNull();
     expect(screen.queryByText('Saved “Job 1042 handoff”.')).toBeNull();
     expect(document.querySelector('.check-panel-footer')).toBeNull();
+    expect(
+      checkResultCommands(workspace)
+        .find((command) => command.id === 'check-handoff')
+        ?.when(commandState()),
+    ).toBe(status === 'failed' || status === 'cancelled');
+    expect(!!screen.queryByRole('button', { name: 'Export Handoff' })).toBe(
+      status === 'failed' || status === 'cancelled',
+    );
     expect(screen.getByRole('region', { name: 'Handoff' }).textContent).toContain(
       missing
         ? 'The handoff finished without a location. Check File Operations.'
@@ -1167,6 +1274,35 @@ const given: CheckResult = {
 };
 const bracket = `${folder}/g6-MB20-A1-4buc.dxf`;
 
+it('shows zero pieces in the check and keeps them out of the layout', async () => {
+  level = 'images';
+  const zero: CheckResult = {
+    ...given,
+    parts: [
+      {
+        ...given.parts[0]!,
+        quantity: { sets: 0, pieces: 0, source: 'request' },
+        thickness: undefined,
+      },
+      given.parts[1]!,
+    ],
+  };
+  fabrication.mockImplementation(async (request: { kind: string }) =>
+    request.kind === 'open' ? opening : request.kind === 'run' ? zero : desktopReply(request),
+  );
+  panel();
+  await act(() => openCheck([folder], activeWorkspace().id));
+  await act(() => runCheck());
+  expect(screen.getByText(/0 pieces, from the request/)).toBeTruthy();
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare Cut Sheets' })),
+  );
+  expect(openLayout).toHaveBeenCalledWith([plate], undefined, 'nesting', {
+    quantities: { [plate]: 2 },
+    thicknesses: { [plate]: 6 },
+  });
+});
+
 it('nests the thickness no Layout plane has, saying which and how much, then exports', async () => {
   level = 'images';
   fabrication.mockImplementation(async (request: { kind: string }) =>
@@ -1339,11 +1475,24 @@ it('reviews the exact source and records a typed human confirmation separately f
   const input = screen.getByRole('textbox', { name: 'Value (mm)' }) as HTMLInputElement;
   expect(input.value).toBe('');
   expect(document.activeElement).toBe(input);
+  const section = input.closest('details')!;
+  expect(section.classList.contains('disclosure')).toBe(true);
+  expect(document.querySelectorAll('.check-panel button.primary')).toHaveLength(1);
+  fireEvent.keyDown(input, { key: 'Escape' });
+  expect(section.open).toBe(true);
+  expect(document.activeElement).toBe(section.querySelector('summary'));
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(section.open).toBe(false);
+  expect(checkSession()?.phase).toBe('checked');
+  fireEvent.click(section.querySelector('summary')!);
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm from Source…' }));
+  const reopened = screen.getByRole('textbox', { name: 'Value (mm)' });
+  expect(document.activeElement).toBe(reopened);
   expect(
     (screen.getByRole('button', { name: 'Confirm Value' }) as HTMLButtonElement).disabled,
   ).toBe(true);
-  fireEvent.change(input, { target: { value: '60' } });
-  await act(async () => fireEvent.submit(input.closest('form')!));
+  fireEvent.change(reopened, { target: { value: '60' } });
+  await act(async () => fireEvent.submit(reopened.closest('form')!));
   expect(fabrication).toHaveBeenCalledWith({
     kind: 'confirm',
     id: opening.id,

@@ -338,6 +338,21 @@
   width: 1050px;
   max-height: calc(100vh - 60px);
 }
+.wide-dialog:is(.image-tools-dialog, .pdf-tools-dialog)[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+}
+.wide-dialog:is(.image-tools-dialog, .pdf-tools-dialog) > :is(header, footer) {
+  flex: none;
+  padding-block: var(--gap-content);
+}
+.wide-dialog:is(.image-tools-dialog, .pdf-tools-dialog) :is(footer .muted, .dialog-error) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 4lh;
+  overflow: auto;
+}
 .quick-preview {
   height: min(650px, calc(100vh - 200px));
 }

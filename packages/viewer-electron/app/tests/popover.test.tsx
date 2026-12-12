@@ -264,6 +264,18 @@ describe('Popover', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
+  it('catches a press outside a button menu before the next control can start a drag', () => {
+    render(<Opener onElsewhere={vi.fn()} />);
+    open();
+    const elsewhere = screen.getByRole('button', { name: 'Elsewhere' });
+    const drag = vi.fn();
+    elsewhere.addEventListener('pointerdown', drag);
+    fireEvent.pointerDown(elsewhere);
+    expect(drag).not.toHaveBeenCalled();
+    fireEvent.pointerDown(elsewhere);
+    expect(drag).toHaveBeenCalledTimes(1);
+  });
+
   it('only closes on a press outside: the click that ends that press reaches nothing', async () => {
     const onElsewhere = vi.fn();
     render(<Opener onElsewhere={onElsewhere} />);

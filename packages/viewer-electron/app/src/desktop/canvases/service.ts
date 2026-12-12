@@ -268,7 +268,12 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
       });
     });
   }
-  fork(owner: number, id: string, conversationID: string): Promise<D> {
+  fork(
+    owner: number,
+    id: string,
+    conversationID: string,
+    kind: 'branch' | 'copy' = 'branch',
+  ): Promise<D> {
     return this.serial(async () => {
       const current = await this.load(owner, id);
       return this.save(owner, {
@@ -279,7 +284,7 @@ export class Canvases<D extends CanvasDocument = CanvasDocument> {
         revision: 0,
         stateRevision: 0,
         at: Date.now(),
-        fork: { id, revision: current.revision },
+        fork: kind === 'branch' ? { id, revision: current.revision } : undefined,
       });
     });
   }

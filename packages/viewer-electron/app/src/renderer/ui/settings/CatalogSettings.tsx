@@ -190,6 +190,7 @@ export function CatalogSettings({
                 definition.kind === 'boolean' ? (
                   <input
                     type="checkbox"
+                    disabled={definition.path === 'ui.list.visible.git' && !settings.git.enabled}
                     checked={checked}
                     onChange={(event) => patch(definition.path, event.target.checked)}
                   />

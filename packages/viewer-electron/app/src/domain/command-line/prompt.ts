@@ -37,6 +37,10 @@ export interface PromptAnswer {
   /** Why the line may not run as the model gave it; the line is then not offered. */
   problem?: string;
 }
+/** A refused proposal is never text the person can edit or run. */
+export function promptAnswer({ line, explanation, problem }: PromptAnswer): PromptAnswer {
+  return problem ? { line: '', explanation: '', problem } : { line, explanation };
+}
 export const promptHistoryEntrySchema = z
   .object({
     prompt: z.string().trim().min(1).max(2000),

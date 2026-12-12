@@ -5,6 +5,7 @@
  * refuses keys it does not know. So the profile starts from the settings the app itself reports on
  * a first launch (its template) and changes only keys that template has.
  */
+import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sampleFolders, sampleProject, workspaceName } from './samples';
@@ -142,6 +143,45 @@ export async function writeProfile(
         false,
       ),
     );
+  if (setup.unfinishedSpeech) {
+    const file = 'whisper-tiny-' + randomUUID() + '.bin';
+    await mkdir(path.join(directory, 'speech-models'), { mode: 0o700 });
+    await writeFile(path.join(directory, 'speech-models', file), Buffer.alloc(4096), {
+      flag: 'wx',
+      mode: 0o600,
+    });
+    await writeFile(
+      path.join(directory, 'speech-models-v1.json'),
+      JSON.stringify({
+        version: 1,
+        records: [
+          { id: randomUUID(), model: 'whisper-tiny', file, status: 'failed', received: 4096 },
+        ],
+      }),
+      { flag: 'wx', mode: 0o600 },
+    );
+  }
+  if (setup.commandReceipt) {
+    const { CommandReceipts } = await import('../../src/desktop/actions/receipts');
+    const history = new CommandReceipts(directory);
+    await history.record({
+      id: randomUUID(),
+      title: 'Review project files',
+      command: 'git status --short',
+      output: ' M Notes/Assembly.md\n?? Drawings/Plate.dxf',
+      directory: folder,
+      workspaceID: 'review',
+      paneID: 'folder',
+      started: 1793293500000,
+      ended: 1793293500700,
+      status: 'completed',
+      exitCode: 0,
+    });
+  }
+  if (setup.cutSheetReview) {
+    const { savedCutSheetReview } = await import('./fabrication');
+    await savedCutSheetReview(directory, folder);
+  }
   if (setup.spatial === 'fifty') {
     const planes = Array.from({ length: 49 }, (_, index) => ({
       id: 'drawing-' + index,

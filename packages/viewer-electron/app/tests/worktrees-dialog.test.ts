@@ -9,6 +9,8 @@ import type { WorktreeCatalog } from '../src/domain/comparison/worktrees';
 import { WorktreesDialog } from '../src/renderer/git/worktrees/WorktreesDialog';
 import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
 import type { WorkspaceController } from '../src/renderer/workspace/context';
+import { programCommands } from '../src/renderer/commands/programs';
+import type { CommandContext } from '../src/renderer/commands/registry';
 import { gitCommands } from '../src/renderer/git/commands';
 import { windowScopes, type WindowActions } from '../src/renderer/commands/window-commands/scope';
 import { addContentPane } from '../src/renderer/state/panes';
@@ -174,6 +176,45 @@ describe('existing worktree picker', () => {
     expect(newTask).toHaveBeenCalledOnce();
     expect(setup).toHaveBeenCalledTimes(2);
   });
+  it('keeps the branch destination editable as a home path and sends its absolute path', async () => {
+    getState().bootstrap.home = '/fixture';
+    const baseID = crypto.randomUUID();
+    catalog.branches = [{ id: baseID, name: 'main', branch: 'main', commit: 'a'.repeat(40) }];
+    catalog.defaultBaseID = baseID;
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Create Worktree…' }));
+    const input = screen.getByLabelText('Worktree destination') as HTMLInputElement;
+    expect(input.value).toMatch(/^~\//);
+    fireEvent.change(input, { target: { value: '~/Another checkout' } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create and Open' })));
+    expect(api).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'create', destination: '/fixture/Another checkout' }),
+    );
+  });
+
+  it('hides branch task creation where Git actions are unavailable', () => {
+    const branchTask = vi.fn();
+    const commands = programCommands(
+      { rootID: () => target.rootID } as unknown as WorkspaceController,
+      vi.fn(),
+      undefined,
+      undefined,
+      undefined,
+      { branchTask },
+    );
+    const command = commands.find((item) => item.id === 'new-task-from-branch')!;
+    const context = {
+      ...target,
+      folder: activeWorkspace().panes[0],
+      scope: 'folder',
+      jobs: [],
+      clipboard: null,
+    } as CommandContext;
+    expect(command.when(context)).toBe(true);
+    getState().bootstrap.gitActionsAvailable = false;
+    expect(command.when(context)).toBe(false);
+  });
+
   it('captures a pinned new branch and editable sibling destination, then links its Git view', async () => {
     const baseID = crypto.randomUUID();
     catalog.branches = [

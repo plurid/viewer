@@ -1,3 +1,4 @@
+import { answerConflict } from './support/conflict';
 import { execFile } from 'node:child_process';
 import {
   lstat,
@@ -942,13 +943,11 @@ describe.skipIf(process.platform !== 'darwin')('publication without exclusive re
     await vi.waitFor(() =>
       expect(service.all().find((job) => job.id === id)?.status).toBe('collision'),
     );
-    service.resolve(id, 'replace', false);
+    answerConflict(service, id, 'replace', false);
     await service.drained();
     const job = service.all().find((job) => job.id === id)!;
     expect(job.status).toBe('failed');
-    expect(job.errors[0]?.message).toContain(
-      'agents replace items only by moving them to the Trash',
-    );
+    expect(job.errors[0]?.message).toContain('separate Trash review');
     expect(await readFile(path.join(target, 'Agent.txt'), 'utf8')).toBe('other');
     expect(await readFile(source, 'utf8')).toBe('complete');
     expect(native.renameExclusive).not.toHaveBeenCalled();

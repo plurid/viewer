@@ -48,6 +48,8 @@ shows up to four layouts of the current mode, the one in use among them, each wi
 | Step and repeat | 10 mm           | 0            |
 | Poster          | 6 mm            | none         |
 
+With one photo, **Step and repeat** starts with a 5 mm margin for 10 × 15 cm prints.
+
 ## Mode choices
 
 | Mode            | Choice                                    | Values                                                                                                                   |
@@ -93,13 +95,17 @@ shows up to four layouts of the current mode, the one in use among them, each wi
 A label sheet replaces the page choices with a line that names its paper, such as "Printed on A4,
 where the label sheet has its labels."
 
+When the poster margin is too small to print sheet labels or trim and glue marks, the preview
+explains which items are missing. A 4 mm margin leaves room for both.
+
 ## Save
 
 | Choice         | Values                                                                                                                              |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **Save as**    | **PDF**, **PNG** or **JPEG**. An image holds one page without PDF pages; otherwise only **PDF** is offered                          |
 | **Resolution** | PNG and JPEG on a paper size: 150, 300 (at first) or 600 dpi, lowered when the image would pass 100 megapixels                      |
-| **Name**       | Up to 200 characters. The file is saved in the plane's folder, beside the originals. A PDF is titled with it, without the extension |
+| **File name** | The extension follows the selected format. The full name, including the extension, must fit in 255 bytes on macOS. A PDF uses the first 200 characters of the name without the extension as its title. |
+| **Save in** | The plane's folder by default. **Choose…** selects another folder. |
 
 The button reads **Save PDF**, **Save PNG** or **Save JPEG**. It is unavailable while the layout's
 PDFs are over 512 MB together, with "The PDFs in this layout are over 512 MB together. Choose
@@ -224,7 +230,7 @@ Control characters become spaces, and text is composed to Unicode NFC.
 ### Document
 
 The plan's `title` becomes the document title, which readers show in place of the file name. The
-Layout plane sets it to the **Name**, without its extension. qpdf writes the file with compressed
+Layout plane sets it to the **File name**, without its extension. qpdf writes the file with compressed
 streams and object streams.
 
 ## PNG and JPEG output

@@ -501,7 +501,7 @@ try {
     await active(modelID);
     await settle();
     assert.equal((await saved()).workspaces[0].panes.length, count, 'View open plane never spawns');
-    await palette('Back to parent plane');
+    await palette('Back to Parent Plane');
     await active(folderID);
     await settle();
     await evaluate(focus(marker));
@@ -514,7 +514,7 @@ try {
     await active(modelID);
     await settle();
     assert.equal((await saved()).workspaces[0].panes.length, count, 'link marker never spawns');
-    await palette('Back to parent plane');
+    await palette('Back to Parent Plane');
     await active(folderID);
     await settle();
     await evaluate(patchSettings({ path: 'ui.space.headerControls.parent', value: false }));
@@ -525,7 +525,7 @@ try {
     );
     await evaluate(patchSettings({ path: 'ui.space.headerControls.parent', value: true }));
     await until(() => evaluate(exists(parentButton(folderID))), Boolean, 'restored parent buttons');
-    await palette('Back to parent plane');
+    await palette('Back to Parent Plane');
     await active('parent');
     await settle();
     assert.ok(

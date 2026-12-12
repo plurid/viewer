@@ -414,6 +414,41 @@ it('picks a part on a sheet, lights its copies and tells what it is', async () =
   );
 });
 
+it('exposes stock and price fields inside cells and caps edits in the saved units', async () => {
+  mount();
+  await screen.findByLabelText('Quantity of Disc');
+  const table = within(screen.getByRole('table', { name: 'Sheet formats' }));
+  expect(table.getByRole('textbox', { name: /in stock/ }).parentElement?.getAttribute('role')).toBe(
+    'cell',
+  );
+  const price = table.getByRole('textbox', { name: /Price of/ });
+  expect(price.parentElement?.getAttribute('role')).toBe('cell');
+  const typeLimit = (input: HTMLElement) => {
+    fireEvent.change(input, { target: { value: '99999999999' } });
+    fireEvent.blur(input);
+    return Number((input as HTMLInputElement).value);
+  };
+  expect(typeLimit(price)).toBe(1e9);
+  expect(typeLimit(screen.getByLabelText('Thickness'))).toBe(1000);
+  fireEvent.click(within(screen.getByRole('group', { name: 'Units' })).getByText('in'));
+  expect(typeLimit(screen.getByLabelText('Speed'))).toBeCloseTo(1_000_000 / 25.4, 2);
+  await checked();
+  fireEvent.click(screen.getByRole('button', { name: 'Save Nesting' }));
+  const operation = vi.mocked(window.viewer.operate);
+  expect(operation).toHaveBeenCalledOnce();
+  expect(() => validateTransform(operation.mock.calls[0]![0].transform, 3)).not.toThrow();
+});
+it('refuses more than 20,000 pieces before estimating or starting the search', async () => {
+  mount();
+  const field = await screen.findByLabelText('Quantity of Disc');
+  fireEvent.change(field, { target: { value: '20000' } });
+  fireEvent.blur(field);
+  await screen.findByText(/at most 20,000 pieces/);
+  expect((screen.getByRole('button', { name: 'Save Nesting' }) as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+  expect(screen.queryByText('Stop')).toBeNull();
+});
 it('reads lengths in inches, with sheets in feet, and saves the plan in them', async () => {
   mount();
   await screen.findByLabelText('Quantity of Disc');

@@ -460,27 +460,47 @@ export function CustomActionSettings({
             </label>
           )}
           {action.executor.kind === 'sequence' && (
-            <label className="settings-row">
-              <span>
-                Commands
-                <small>Command IDs in order, separated by commas. Record Macro fills it in.</small>
-              </span>
-              <Field
-                label="Command sequence"
-                value={action.executor.commands.join(', ')}
-                save={(text) =>
-                  patch(action.id, {
-                    executor: {
-                      kind: 'sequence',
-                      commands: text
-                        .split(',')
-                        .map((command) => command.trim())
-                        .filter(Boolean),
-                    },
-                  })
-                }
-              />
-            </label>
+            <>
+              <label className="settings-row">
+                <span>
+                  Command line name
+                  <small>Optional. Start with a capital letter. Enter Tidy to use :Tidy.</small>
+                </span>
+                <Field
+                  label="Sequence command name"
+                  value={action.executor.command ?? ''}
+                  save={(name) =>
+                    executor(action.id, 'sequence', { command: name.trim() || undefined })
+                  }
+                />
+              </label>
+              {action.executor.commands.some((line) => /[\r\n]/.test(line)) ? (
+                <JsonField
+                  label="Commands with line breaks (JSON)"
+                  value={action.executor.commands}
+                  save={(commands) => executor(action.id, 'sequence', { commands })}
+                />
+              ) : (
+                <label className="settings-row">
+                  <span>
+                    Commands
+                    <small>
+                      One command per line, in the order to run them. Record Macro fills these in.
+                    </small>
+                  </span>
+                  <Field
+                    label="Command sequence"
+                    multiline
+                    value={action.executor.commands.join('\n')}
+                    save={(text) =>
+                      executor(action.id, 'sequence', {
+                        commands: text.split('\n').filter((line) => line.trim()),
+                      })
+                    }
+                  />
+                </label>
+              )}
+            </>
           )}
           {action.executor.kind === 'recipe' && (
             <div className="settings-row">

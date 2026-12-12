@@ -301,6 +301,45 @@ const nameField: Scene = {
   },
 };
 
+const unfinishedSpeech: Scene = {
+  id: 'speech-unfinished',
+  title: 'Settings › Speech › Unfinished download',
+  mustBeTrue: [
+    'The failed download has its own action. No installed model is selected for removal.',
+  ],
+  setup: { folder: sampleFolders.samples, unfinishedSpeech: true },
+  covers: { settings: ['Speech'] },
+  async steps(page) {
+    await page.settings('Speech');
+    const button = '.speech-incomplete button';
+    await page.scrollIntoView(button);
+    await page.expectFullyVisible(button, 'The failed file has a visible action.');
+  },
+};
+
+const commandReceipt: Scene = {
+  id: 'command-receipt',
+  title: 'A finished command in Command History',
+  mustBeTrue: [
+    'Command, status, output and folder are readable. Export and Move to Trash are separate actions.',
+  ],
+  setup: { folder: sampleFolders.samples, commandReceipt: true },
+  covers: { dialogs: ['TasksDialog'] },
+  focus: ['.receipt-plane'],
+  async steps(page) {
+    await page.palette('Tasks…');
+    await page.button('Command History', '.tasks-dialog');
+    await page.click('.tasks-list > button');
+    await page.waitFor('.receipt-plane .receipt-output');
+    await page.settle(500);
+    await page.expectText('Move to Trash…', 'Only a finished receipt offers a Trash review.');
+    await page.expectFullyVisible(
+      '.receipt-plane > header button:last-child',
+      'The receipt action stays visible.',
+    );
+  },
+};
+
 const speechLanguage: Scene = {
   id: 'speech-language-menu',
   title: 'Settings › Speech › Language menu',
@@ -354,6 +393,8 @@ export const checklists: ReviewArea = {
     longSwitcher,
     nameField,
     speechLanguage,
+    unfinishedSpeech,
+    commandReceipt,
     foundBlocked('found-manage-row', 'Manage Workspaces: a found row', [
       'Name, ~/… path showing its end, Found badge, Open, Not a Workspace and Forget on one line at the minimum dialog width.',
       'After Not a Workspace the footer shows Hid “name” and Undo in the count’s place, at the same height.',

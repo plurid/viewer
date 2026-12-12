@@ -232,10 +232,30 @@
 .media-export-options {
   width: 256px;
   flex: 0 0 256px;
-  padding: var(--gap-panel);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border-left: 1px solid var(--line);
+}
+.media-export-fields,
+.media-export-actions {
   overflow: auto;
+  scroll-padding: var(--gap-inline);
+  padding: var(--gap-panel);
+}
+.media-export-fields {
+  flex: 1;
+}
+.media-export-actions {
+  display: grid;
+  gap: var(--gap-inline);
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 45%;
+  border-top: 1px solid var(--line);
+}
+.media-export-actions button,
+.media-export-options p {
+  overflow-wrap: anywhere;
 }
 .media-export-options p {
   font-size: var(--text-label);
@@ -250,19 +270,24 @@
 .media-export-progress progress {
   width: 100%;
 }
-@container (max-width: 720px) {
+@container (width < 550px) {
   .media-editor-body {
     flex-direction: column;
   }
   .media-editor-main {
-    min-height: 600px;
+    min-height: 360px;
   }
   .media-export-options {
     width: auto;
     flex-basis: auto;
     border-left: 0;
     border-top: 1px solid var(--line);
-    overflow: visible;
+  }
+  .media-export-fields {
+    flex: none;
+  }
+  .media-export-actions {
+    max-height: none;
   }
 }
 /* the transport and range rows are chrome; names and values in fields stay selectable */

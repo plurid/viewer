@@ -1,5 +1,6 @@
 /* Existing Viewer command prompt: captured folder, explicit Run, background output. */
 import { useRef, useState } from 'react';
+import { manualCommandLimit } from '../../domain/automation/receipts';
 import type { CapturedTarget } from '../../domain/automation/actions';
 import { errorMessage } from '../../domain/errors';
 import { Dialog, PathField } from '../ui/primitives';
@@ -88,7 +89,7 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
             ref={input}
             data-autofocus
             rows={4}
-            maxLength={16000}
+            maxLength={manualCommandLimit}
             spellCheck={false}
             disabled={busy}
             value={script}

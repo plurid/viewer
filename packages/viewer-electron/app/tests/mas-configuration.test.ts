@@ -17,7 +17,11 @@ import {
   type ProfileSummary,
 } from '../tools/mas-configuration';
 import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { qualificationStoreCandidate } from '../tools/qualification';
+import {
+  qualificationEnvironment,
+  qualificationExitCode,
+  qualificationStoreCandidate,
+} from '../tools/qualification';
 
 const config = storeConfiguration.parse(store);
 const profile: ProfileSummary = {
@@ -32,6 +36,20 @@ const profile: ProfileSummary = {
   certificateHashes: ['authorized-certificate'],
 };
 describe('Store release boundaries', () => {
+  it('keeps every qualification fixture and distinguishes automated success from blocked checks', () => {
+    const env = qualificationEnvironment({
+      VIEWER_TEST_PRESERVE: '0',
+      VIEWER_TEST_NO_REMOVAL: '0',
+      VIEWER_UPDATE_SIGNING_KEY: 'example',
+    });
+    expect(env.VIEWER_TEST_PRESERVE).toBe('1');
+    expect(env.VIEWER_TEST_NO_REMOVAL).toBe('1');
+    expect(env.VIEWER_UPDATE_SIGNING_KEY).toBeUndefined();
+    expect(qualificationExitCode([])).toBe(2);
+    expect(qualificationExitCode([{ result: 'passed' }])).toBe(0);
+    expect(qualificationExitCode([{ result: 'passed' }, { result: 'blocked' }])).toBe(2);
+    expect(qualificationExitCode([{ result: 'failed' }, { result: 'blocked' }])).toBe(1);
+  });
   it('freezes the newly built Store target even when the inherited architecture conflicts', async () => {
     const root = await temporaryRoot('viewer-mas-candidate-');
     const expected = path.join(root, 'out/mac-app-store/mas-dev/arm64/Viewer.app');

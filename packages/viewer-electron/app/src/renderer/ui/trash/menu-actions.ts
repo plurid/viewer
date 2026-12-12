@@ -1,3 +1,4 @@
+import { checkTrashSelection } from '../../../domain/files/trash';
 import type { TrashItem } from '../../../domain/files/trash';
 import type { MenuAction } from './items';
 
@@ -64,7 +65,11 @@ export function trashMenuActions(
           id: 'copy-path',
           label: items.length === 1 ? 'Copy Path' : 'Copy Paths',
           icon: 'copy',
-          run: () => handlers.act(() => window.viewer.trashCopyPaths(ids)),
+          run: () =>
+            handlers.act(() => {
+              checkTrashSelection(ids);
+              return window.viewer.trashCopyPaths(ids);
+            }),
         },
         ...(only
           ? [

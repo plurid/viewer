@@ -6,7 +6,7 @@
   min-height: 0;
   background: var(--surface);
   color: var(--ink);
-  container-type: inline-size;
+  container: layout-plane / inline-size;
 }
 /* One fixed line: the summary gives way to an ellipsis (the whole summary is its tooltip) and the
    modes scroll as the last resort, so a new plan never moves the sheet under the toolbar. */
@@ -46,14 +46,15 @@
 }
 .layout-main {
   flex: 1;
-  min-width: 280px;
+  min-width: 0;
   min-height: 0;
+  container-type: size;
   display: flex;
   flex-direction: column;
 }
 .layout-stage {
   flex: 1;
-  min-height: 240px;
+  min-height: 0;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
@@ -91,7 +92,8 @@
 }
 .layout-candidates {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--gap-inline);
   padding: 10px var(--gap-content);
   border-top: 1px solid var(--line);
@@ -99,7 +101,7 @@
 }
 .layout-candidate {
   display: grid;
-  grid-template-rows: 96px auto auto;
+  grid-template-rows: clamp(48px, 14cqh, 96px) auto auto;
   gap: var(--gap-tight);
   min-width: 0;
   padding: var(--gap-inline);
@@ -118,6 +120,27 @@
 }
 .layout-candidate-sheet .layout-sheet {
   filter: drop-shadow(0 1px 3px #00000033);
+}
+@container (width < 600px) {
+  .layout-candidates {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+    max-height: 45%;
+    overflow-y: auto;
+    gap: var(--gap-small);
+    padding: var(--gap-small) var(--gap-inline);
+  }
+  .layout-candidate {
+    padding: var(--gap-tight) var(--gap-inline);
+  }
+}
+@container (height < 400px) or (width < 600px) {
+  .layout-candidate {
+    grid-template-rows: auto auto;
+  }
+  .layout-candidate-sheet {
+    display: none;
+  }
 }
 .layout-candidate strong {
   font-weight: 500;
@@ -145,6 +168,7 @@
   flex-direction: column;
   gap: var(--gap-panel);
   overflow: auto;
+  scroll-padding: var(--gap-inline);
 }
 .layout-save {
   display: flex;
@@ -207,13 +231,10 @@
   border: 0;
   background: none;
 }
-.layout-note,
-.layout-folder {
+.layout-note {
   margin: 0;
   font-size: var(--text-label);
   line-height: 1.5;
-}
-.layout-note {
   color: var(--ink);
 }
 .layout-job {
@@ -227,12 +248,12 @@
   min-height: 0;
   overflow: auto;
 }
-@container (max-width: 720px) {
+@container layout-plane (width < 560px) {
   .layout-body {
     flex-direction: column;
   }
   .layout-main {
-    min-height: 520px;
+    min-height: 320px;
   }
   .layout-options {
     width: auto;

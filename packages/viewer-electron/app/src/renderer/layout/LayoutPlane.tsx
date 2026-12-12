@@ -10,7 +10,10 @@ import { suggestLayout } from '../../domain/layout/suggest';
 import type { ModeSuggestion } from '../../domain/layout/suggest';
 import { changeMode, defaultLayoutSettings, isPlannedMode } from '../../domain/layout/settings';
 import type { LayoutSettings, PlannedMode } from '../../domain/layout/settings';
-import { layoutFileName, layoutName, titledPlan } from '../../domain/layout/names';
+import { FileNameField, fileNameError } from '../ui/FileNameField';
+import { DestinationField } from '../ui/DestinationField';
+import { transformExtension } from '../../domain/operations/transforms';
+import { layoutFileName, layoutName, outputStem, titledPlan } from '../../domain/layout/names';
 import { isScreenSize } from '../../domain/layout/pages';
 import { sourceLimits } from '../../domain/layout/sources';
 import type { LayoutSource } from '../../domain/layout/sources';
@@ -22,7 +25,8 @@ import { homeText } from '../../domain/files/path-label';
 import { useHome } from '../ui/PathLabel';
 import { Empty, Failure, IconButton, Loading, Row } from '../ui/primitives';
 import { ChoiceButton } from '../ui/ChoiceMenu';
-import { report, updatePane, useViewer } from '../state/store';
+import { report, updatePane } from '../state/store';
+import { useExportJobs } from '../operations/useExportJobs';
 import { useWorkspace } from '../workspace/context';
 import { NestingPanel } from './nesting/NestingPanel';
 import { LayoutSheet } from './LayoutSheet';
@@ -88,7 +92,6 @@ function initialSettings(
 export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
   const workspace = useWorkspace();
   const home = useHome();
-  const jobs = useViewer((state) => state.jobs);
   const [read, setRead] = useState<ReadSelection>();
   const [progress, setProgress] = useState({ done: 0, total: pane.sources.length });
   const [failure, setFailure] = useState('');
@@ -100,14 +103,17 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [ids, setIDs] = useState<string[]>([]);
-  const key = pane.sources.join('\n');
+  const [folder, setFolder] = useState(pane.path);
+  const key = JSON.stringify(pane.sources);
   useEffect(() => {
     const abort = new AbortController();
     let found: ReadSelection | undefined;
     setRead(undefined);
     setFailure('');
     setSettings(undefined);
-    void readSelection(key.split('\n'), abort.signal, (done, total) => {
+    setFolder(pane.path);
+    setCustomName(undefined);
+    void readSelection(pane.sources, abort.signal, (done, total) => {
       if (!abort.signal.aborted) setProgress({ done, total });
     })
       .then((value) => {
@@ -160,8 +166,9 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
   const current = useMemo(() => (plan ? layoutFingerprint(plan) : ''), [plan]);
   const pages = plan?.plan.pages.length ?? 0;
   const shown = Math.min(sheet, Math.max(0, pages - 1));
-  const exports = jobs.filter((job) => ids.includes(job.id));
-  const working = saving || exports.some((job) => isActiveJob(job));
+  const tracking = useExportJobs(ids);
+  const exports = tracking.jobs;
+  const working = saving || tracking.working;
 
   if (failure)
     return (
@@ -206,14 +213,16 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
   const name =
     customName ??
     (planned && plan ? layoutName(settings, planned, read.sources, plan.perSheet) : '');
+  const invalid = plan && fileNameError(outputStem(name), transformExtension(plan.plan.format));
   const save = async (value: LayoutResult) => {
+    if (invalid || !folder.trim()) return;
     setSaving(true);
     setSaveError('');
     try {
       const id = await window.viewer.operate({
         kind: 'convert',
         sources: value.sources,
-        destination: pane.path,
+        destination: folder,
         name: layoutFileName(name, value.plan.format),
         transform: titledPlan(value.plan, name),
         expectedSources: value.sources.map((path) => ({
@@ -358,7 +367,9 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
                   mode={planned}
                   plan={plan}
                   name={name}
-                  folder={pane.path}
+                  folder={folder}
+                  onFolder={setFolder}
+                  disabled={working}
                   onName={setCustomName}
                   onChange={choose}
                 />
@@ -374,15 +385,15 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
               {plan && (
                 <button
                   className="primary"
-                  disabled={working || heavy || !name.trim()}
+                  disabled={working || heavy || !!invalid || !folder.trim()}
                   onClick={() => void save(plan)}
                 >
                   {working ? 'Saving…' : `Save ${formatLabels[plan.plan.format]}`}
                 </button>
               )}
-              {saveError && (
+              {(saveError || tracking.problem) && (
                 <p className="error" role="alert">
-                  {saveError}
+                  {saveError || tracking.problem}
                 </p>
               )}
               {exports.map((job) => (
@@ -436,6 +447,8 @@ function Output({
   plan,
   name,
   folder,
+  onFolder,
+  disabled,
   onName,
   onChange,
 }: {
@@ -444,6 +457,8 @@ function Output({
   plan: LayoutResult;
   name: string;
   folder: string;
+  disabled: boolean;
+  onFolder(folder: string): void;
   onName(name: string): void;
   onChange(settings: LayoutSettings): void;
 }) {
@@ -492,21 +507,15 @@ function Output({
         />
       )}
       {plan.note && <p className="layout-note">{plan.note}</p>}
-      <Row
-        compact
-        label="Name"
-        control={
-          <input
-            aria-label="Output name"
-            value={name}
-            maxLength={200}
-            onChange={(event) => onName(event.target.value)}
-          />
-        }
+      <FileNameField
+        value={name}
+        folder={folder}
+        extension={transformExtension(format)}
+        normalize={outputStem}
+        disabled={disabled}
+        onChange={onName}
       />
-      <p className="muted layout-folder" title={folder}>
-        Saves a new file in {baseName(folder)}, beside the originals.
-      </p>
+      <DestinationField path={folder} disabled={disabled} onChange={onFolder} />
     </section>
   );
 }

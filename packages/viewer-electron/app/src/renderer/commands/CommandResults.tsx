@@ -111,7 +111,7 @@ export function CommandResults({
   /** Backspace with nothing typed: out of a palette's mode. */
   onEmptyBackspace?(): void;
   /** A key the field handles itself first (the command line's Tab and history); true when it did. */
-  onKey?(event: React.KeyboardEvent): boolean;
+  onKey?(event: React.KeyboardEvent, highlighted: ResolvedCommand | undefined): boolean;
   /** The line a row is, shown beside it: `:q`, `:set grid!`. */
   hint?(row: ResolvedCommand): string | undefined;
   /** Clear the mode's existing history without changing its query or selected scope. */
@@ -172,7 +172,7 @@ export function CommandResults({
           event.target.closest('.command-search-field button')
         )
           return;
-        if (onKey?.(event)) {
+        if (onKey?.(event, rows[index])) {
           event.preventDefault();
           event.stopPropagation();
           return;

@@ -42,21 +42,27 @@ refused. Every path argument must be inside the client's folders.
 | `read_metadata`         | `metadata`                                                    | One file's entry: name, kind, size, dates and identity                                                                                                                                                                                                                                                                         |
 | `search_files`          | `metadata`; `content: true` needs `content`, named            | Searches an indexed granted folder (`root`) with the [search syntax](search.md); `query` up to 1,000 characters, `offset` for the next page. Matching passages come back only for `content: true`                                                                                                                              |
 | `get_relationships`     | `metadata`; `content: true` needs `content`, named            | Operation provenance between granted files and, with `content: true`, local references in the file. Private notes and reported links are left out                                                                                                                                                                              |
-| `inspect_file`          | `content`, named                                              | Source-versioned facts and original evidence; `ocr: true` runs OCR                                                                                                                                                                                                                                                             |
+| `inspect_file`          | `content`, named                                              | Source-versioned facts and original evidence. `ocr: true` runs OCR                                                                                                                                                                                                                                                             |
 | `read_content`          | `content`, named                                              | Bounded extracted passages with the source version and reader coverage                                                                                                                                                                                                                                                         |
 | `query_table`           | `content`, named                                              | A row window of a CSV, TSV or XLSX file (also XLSM, XLTX and XLTM): `offset` 0 to 100,000, `limit` 1 to 200 (default 100), `sheet` for XLSX (default: the first visible sheet). Stored values and formula text; no formula runs                                                                                                |
-| `read_drawing_geometry` | `content`, named                                              | DXF entity bounds, lengths, areas, radii and bounded TEXT/MTEXT strings (untrusted file data, up to 512 characters per entity, 50 text entities and 16,384 characters per page, with a coverage notice): `offset` 0 to 50,000, `limit` 1 to 100 (default 50), optional `layer` and `points`. Units are declared, never guessed |
+| `read_drawing_geometry` | `content`, named                                              | DXF entity bounds, lengths, areas, radii and bounded TEXT/MTEXT strings (untrusted file data, up to 512 characters per entity, 50 text entities and 16,384 characters per page, with a coverage notice): `offset` 0 to 50,000, `limit` 1 to 100 (default 50), optional `layer` and `points`. Use `measurements: true` to include whole-drawing manufacturing dimensions in mm, hole counts and pitches, or a refusal reason. Entity filters apply only to the list. Viewer uses the declared units |
+| `read_fabrication_check` | `content`, named | Most recent completed check for a job folder or originally selected `path`. Returns the saved summary, versioned sources, parts and findings. `offset` 0 to 200 and `limit` 1 to 50 (default 20) page parts and findings together. All sources must still match and be in scope. No model runs |
 | `read_sqlite`           | `content`, named                                              | Read-only, immutable, file-coordinated SQLite inspection (up to 2 GB): list tables, views and `CREATE` schema (`kind: "tables"`, default), or page rows (`kind: "rows"`, `table` up to 1,024 characters, `offset` 0 to 10,000,000, `limit` 1 to 200, default 100). Returns the file's `version`; stored SQL never runs         |
 | `list_archive`          | `content`, named                                              | Lists ZIP and TAR entries without extracting to disk: `offset` 0 to 20,000, `limit` 1 to 500 (default 200)                                                                                                                                                                                                                     |
 | `read_archive_entry`    | `content`, named                                              | Reads bounded UTF-8 text (untrusted file data) from one ZIP or TAR `entry` (up to 4,096 characters; `maxBytes` 1 to 262,144, default 65,536) without extracting; trims trailing incomplete UTF-8 bytes and refuses unsafe paths, binary entries, invalid UTF-8 and private keys (PEM, OpenSSH, OpenPGP and DER)                |
 | `git_status`            | `metadata`                                                    | Git status of the checkout that contains `path`                                                                                                                                                                                                                                                                                |
-| `git_diff`              | `metadata`, `content`, named                                  | A bounded tracked-file diff against `base`, a branch or commit (default `HEAD`)                                                                                                                                                                                                                                                |
+| `git_diff`              | `metadata`, `content`, named                                  | A bounded tracked-file diff against `base`, a branch or commit up to 300 characters (default `HEAD`)                                                                                                                                                                                                                                                |
 | `read_terminal`         | `terminal-read` and a [terminal read grant](#terminal-output) | A terminal's folder and the last 128,000 characters it showed. `id` is the terminal plane's ID from `list_planes`                                                                                                                                                                                                              |
 
 When `search_files` omits `content`, it searches document text if the client holds `content`, and
 returns no passages. Read `coverage.state` and `coverage.reasons` before treating an empty result as
 complete. `scanLimited` reports the 20,000-candidate limit. `coverage.roots` includes only
 authorized indexed roots within the requested folder.
+
+For [editable media](media.md), `inspect_file` reports duration in seconds, available streams,
+codecs, pixel dimensions, sample rate and channel count when known. Set `media: true` to read a
+`.ts` file as a transport stream. Other `.ts` files open as text. Media coverage is partial because
+stream information does not describe the recording's contents.
 
 `git_status` and `git_diff` run system Git 2.36 or later inside a macOS sandbox that denies writes,
 network access and child processes. A repository that configures `filter.*.clean`, `smudge` or
@@ -333,9 +339,11 @@ and an agent request cannot elevate to a person's action, including across multi
   It needs the review and the system dialog every time, and goes to the system Trash only.
 - **Remove protected items.** Trash contents, a granted folder itself, Home, a whole disk and system
   folders (`/Users`, `/System`, `/Library`, `/Applications`, `/Volumes`, `/private`, `/usr`, `/bin`,
-  `/sbin`, `/etc`, `/tmp`, `/var`) are refused. So is a folder holding more than 10,000 items.
-- **Use a volume without a Trash.** A removal there fails and nothing is deleted. An agent's copy or
-  move that would replace an item there fails too.
+  `/sbin`, `/etc`, `/tmp`, `/var`) are refused. A folder and its contents must fit within 10,000 entries.
+- **Replace an existing item.** Choose **Keep Both** or **Skip** at a conflict. Removing the
+  existing item requires its own review, even on a volume with a Trash.
+- **Move an original across volumes.** Copy it first, check the copy and propose moving the
+  original to the Trash separately. On a volume without a Trash, the original stays in place.
 - **Empty or browse the Trash, or use file Undo.** Only the person can choose **Empty Trash…** in
   the Trash window, after a native confirmation; no agent tool, CLI verb, workflow or custom action
   reaches it.
@@ -359,7 +367,7 @@ is refused, including commands added later.
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Files             | `trash`, `duplicate`, `compress`, `extract`, `make-alias`, `rename`, `new-folder`, `new-file`, `new-folder-with-selection`, `copy-to`, `move-to`                                                                                                         |
 | New copies        | `rotate-copy-left`, `rotate-copy-right`, `convert-jpeg`, `convert-png`, `images-to-pdf`                                                                                                                                                                  |
-| Dialogs           | `new-workspace`, `rename-workspace`, `new-task-from-branch`                                                                                                                                                                                              |
+| Dialogs           | `new-workspace`, `rename-workspace`, `new-task-from-branch`, `lay-out`, `nest-parts`                                                                                                                                                                                              |
 | Inspect           | `copy-path`, `path`, `add-to-basket`, `calculate-size`, `info`, `tags`, `inspect-file`, `related-files`, `quick-preview`, `native-quick-look`                                                                                                            |
 | Select and find   | `select-all`, `invert-selection`, `refresh`, `hidden`, `search`, `find-file`, `go-to`, `back`, `forward`, `parent`                                                                                                                                       |
 | Planes and layout | `linked`, `another-plane`, `frame-plane`, `frame-all`, `dock`, `arrange-horizontal`, `arrange-vertical`, `plane-notes`, `plane-sidebar`, `toggle-sidebar`, `focus-mode`, `profile-restore`, `wrap-file-names`, `reset-list-columns`, `reset-folder-view` |
@@ -479,7 +487,7 @@ Calls fail with these:
 | `Branch task creation is available in the direct build only.`                                                    | `propose_task_create` in the Mac App Store build                                                                                                                                                                                                                                                                          |
 
 A result over its budget names its size and the budget, then what to ask for instead: fewer rows
-(`limit`, `offset`) for `query_table`, fewer entities or no points for `read_drawing_geometry`, the
+(`limit`, `offset`) for `query_table` and `read_fabrication_check`, fewer entities or no points or measurements for `read_drawing_geometry`, the
 passages through `search_files` with `content: true` for `read_content` and `inspect_file`, a
 narrower query or a later `offset` for `search_files`, and otherwise a smaller range, fewer files or
 a summary. A named client's message suggests raising **Maximum returned content** to the size that
@@ -626,7 +634,7 @@ consent or agent grants. Agents cannot start one, and the check's next steps are
 
 ## For an agent reading this
 
-1. Call `initialize`, then `tools/list`: its schemas are exact.
+1. Call `initialize`, then `tools/list` for the accepted fields, defaults and limits. Viewer checks paths, grants and combinations of fields when each tool runs.
 2. Call `get_context` and `list_planes` to see where the person is. `list_commands` gives the
    command IDs for that place; never infer an ID from a label.
 3. After a proposal, poll `get_proposal` until it is final, then read the context again. A reviewed

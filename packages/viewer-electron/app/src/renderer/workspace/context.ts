@@ -110,7 +110,7 @@ export interface WorkspaceController {
   subscribeLinks(listener: () => void): () => void;
   newSearch(
     query: string,
-    name: string,
+    name: string | undefined,
     root?: string,
     recursive?: boolean,
     content?: boolean,

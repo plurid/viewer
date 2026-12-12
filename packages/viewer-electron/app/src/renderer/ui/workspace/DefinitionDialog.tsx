@@ -58,11 +58,13 @@ export function DefinitionDialog({
         const result = info.proposal
           ? await closeDefinedWorkspace(workspace.id, false, { layoutToken: info.proposal.token })
           : await closeDefinedWorkspace(workspace.id);
-        if (!alive()) return;
+        // Closing the last plane unmounts this dialog before the replacement is saved.
+        // The window still owns the request and ignores a close from a superseded one.
         if (typeof result === 'boolean') {
           onClose();
           return;
         }
+        if (!alive()) return;
         setMemoryProblem(result.problem);
       }
       setShells(count);

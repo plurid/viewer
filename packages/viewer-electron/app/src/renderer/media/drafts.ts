@@ -1,6 +1,7 @@
 import type { ViewerAPI } from '../../domain/contracts';
 import type { MediaDraft, MediaReply } from '../../domain/media/documents';
 import type { MediaTransform } from '../../domain/operations/transforms';
+import { editedSequence } from '../../domain/media/sequence';
 import { errorMessage } from '../../domain/errors';
 interface Snapshot {
   draft?: MediaDraft;
@@ -23,6 +24,10 @@ class DraftSession {
   private edits = 0;
   private reloads = 0;
   private pending?: Promise<void>;
+  private choosing?: Promise<void>;
+  get idle() {
+    return !this.listeners.size && !this.value.dirty && !this.pending && !this.choosing;
+  }
   private timer?: ReturnType<typeof setTimeout>;
   private off: () => void;
   constructor(
@@ -82,21 +87,45 @@ class DraftSession {
     if (!this.value.draft) return;
     this.edits++;
     this.publish({
-      draft: { ...this.value.draft, plan: update(this.value.draft.plan) },
+      draft: {
+        ...this.value.draft,
+        plan: editedSequence(update(this.value.draft.plan), this.value.draft.sources),
+      },
       dirty: true,
       error: undefined,
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.flush().catch(() => {}), 200);
   }
-  replace(draft: MediaDraft) {
-    this.edits++;
-    this.reloads++;
-    this.revision = draft.revision;
-    this.publish({ draft, dirty: false, saving: false, error: undefined });
+  async choose(media: 'audio' | 'video') {
+    await this.flush();
+    if (this.choosing) throw new Error('Finish choosing a source in the other plane first.');
+    const revision = this.revision;
+    const run = async () => {
+      const reply = mediaDraft(
+        await this.api.media({ kind: 'choose', id: this.id, revision, media }),
+      );
+      if (reply.revision === revision) return;
+      this.reloads++;
+      this.revision = reply.revision;
+      const local = this.value.draft?.plan;
+      // Another view of this draft can edit the sequence while the picker is open.
+      if (local && this.value.dirty) {
+        const plan = media === 'audio' ? { ...local, audio: reply.plan.audio } : local;
+        this.publish({ draft: { ...reply, plan: editedSequence(plan, reply.sources) } });
+      } else this.publish({ draft: reply, error: undefined });
+    };
+    this.choosing = run();
+    try {
+      await this.choosing;
+    } finally {
+      this.choosing = undefined;
+      if (this.value.dirty) void this.flush().catch(() => {});
+    }
   }
   flush(): Promise<void> {
     clearTimeout(this.timer);
+    if (this.choosing) return this.choosing.then(() => this.flush());
     if (this.pending) return this.pending;
     const run = async () => {
       while (this.value.dirty && this.value.draft) {
@@ -146,7 +175,7 @@ export function mediaSession(id: string, api = window.viewer): DraftSession {
     sessions.set(id, session);
   }
   for (const [key, value] of sessions)
-    if (sessions.size > 64 && !value.snapshot().dirty && !value.snapshot().saving && key !== id) {
+    if (sessions.size > 64 && value.idle && key !== id) {
       value.dispose();
       sessions.delete(key);
     }

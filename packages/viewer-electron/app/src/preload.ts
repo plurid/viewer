@@ -206,7 +206,8 @@ const api: ViewerAPI = {
   jobs: () => invoke('jobs'),
   dismissJobs: (ids) => invoke('dismissJobs', ids),
   cancelJob: (id) => invoke('cancelJob', id),
-  resolveCollision: (id, decision, all) => invoke('resolveCollision', id, decision, all),
+  resolveCollision: (id, decision, all, revision) =>
+    invoke('resolveCollision', id, decision, all, revision),
   undo: (id) => invoke('undo', id),
   redo: (id) => invoke('redo', id),
   resource: (file, requestID) => invoke('resource', file, requestID),

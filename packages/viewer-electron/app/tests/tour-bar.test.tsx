@@ -289,6 +289,8 @@ it('fits the full file and tour names into their footer actions', () => {
       <TourStops />
     </WorkspaceContext.Provider>,
   );
+  expect(view.container.querySelector('.tour-stops-body .tour-stops-destination')).toBeTruthy();
+  expect(view.container.querySelectorAll('.tour-stops-footer > button')).toHaveLength(3);
   for (const [action, filename] of [
     [/^Add /, name],
     [/^Save /, stem + '.viewer-tour.jsonc'],

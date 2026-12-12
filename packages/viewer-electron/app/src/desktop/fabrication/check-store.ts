@@ -5,6 +5,9 @@ import { DocumentStore } from '../persistence/document-store';
 
 /** Each paid result has its own durable document; the small index only discovers documents. */
 export class CheckStore {
+  static forProfile(dataPath: string) {
+    return new CheckStore(path.join(dataPath, 'fabrication-checks'));
+  }
   private documents = new Map<string, DocumentStore<CheckDocument>>();
   private index: DocumentStore<CheckIndex>;
   private writes: Promise<void> = Promise.resolve();

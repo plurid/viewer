@@ -246,6 +246,8 @@ export interface SearchPane {
   path: string;
   query: string;
   name: string;
+  /** Find File and :find follow the query. Saved names and legacy titles stay as written. */
+  queryTitle?: boolean;
   allLocations: boolean;
   recursive?: boolean;
   content?: boolean;
@@ -641,8 +643,9 @@ export type CollisionDecision = 'skip' | 'keep-both' | 'replace' | 'cancel';
 export interface Collision {
   source: string;
   destination: string;
-  /** False when the existing item contains the source, or a new folder would replace it. */
+  /** False when preserving the existing item is mandatory. */
   replaceable?: boolean;
+  requiresTrashReview?: boolean;
 }
 export interface OperationJob {
   /** Hidden from the operations panel; its receipt and Undo remain available. */
@@ -674,6 +677,8 @@ export interface OperationJob {
   errorCount: number;
   collision?: Collision;
   undoable: boolean;
+  /** Order of the last Undo or Redo offer, independent of notifications and list position. */
+  historyOrder?: number;
   /** Set after Undo until another operation starts; Redo runs it again as a new job. */
   redoable?: boolean;
   recovery?: { source: string; destination?: string; staging?: string };
@@ -1017,7 +1022,12 @@ export interface ViewerAPI {
   jobs(): Promise<OperationJob[]>;
   dismissJobs(ids: string[]): Promise<void>;
   cancelJob(id: string): Promise<void>;
-  resolveCollision(id: string, decision: CollisionDecision, applyAll: boolean): Promise<void>;
+  resolveCollision(
+    id: string,
+    decision: CollisionDecision,
+    applyAll: boolean,
+    revision: number,
+  ): Promise<void>;
   undo(id: string): Promise<void>;
   /** Starts an undone operation again; resolves with the new job ID. */
   redo(id: string): Promise<string>;

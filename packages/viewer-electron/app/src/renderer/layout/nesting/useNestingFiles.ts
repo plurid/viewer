@@ -35,24 +35,37 @@ export interface NestingFile {
 }
 export type FileOptions = Pick<NestingFile, 'units' | 'marks' | 'together'>;
 
-type Pending = (reply: PartsReply) => void;
+type Pending = { resolve(reply: PartsReply): void; reject(error: Error): void };
 /** The parts worker, each question answered once by its number; headless.ts reads with it too. */
 export class PartsClient {
   private worker = nestingWorkers.parts();
   private next = 0;
+  private stopped?: Error;
   private pending = new Map<number, Pending>();
   constructor() {
     this.worker.onmessage = (event: MessageEvent<PartsReply>) => {
       const reply = event.data;
-      this.pending.get(reply.id)?.(reply);
+      this.pending.get(reply.id)?.resolve(reply);
       this.pending.delete(reply.id);
     };
+    this.worker.onerror = (event) => {
+      event.preventDefault();
+      this.close(new Error('The drawing reader stopped unexpectedly. Open the drawings again.'));
+    };
+    this.worker.onmessageerror = () =>
+      this.close(new Error('Viewer couldn’t read the drawing response. Open the drawings again.'));
   }
   private ask(question: PartsQuestion): Promise<PartsReply> {
+    if (this.stopped) return Promise.reject(this.stopped);
     const id = ++this.next;
-    return new Promise((resolve) => {
-      this.pending.set(id, resolve);
-      this.worker.postMessage({ ...question, id } satisfies PartsRequest);
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      try {
+        this.worker.postMessage({ ...question, id } satisfies PartsRequest);
+      } catch (error) {
+        this.pending.delete(id);
+        reject(error);
+      }
     });
   }
   async read(key: string, url: string): Promise<DrawingFacts> {
@@ -68,16 +81,20 @@ export class PartsClient {
     return reply.parts;
   }
   forget(key: string) {
-    this.worker.postMessage({ kind: 'forget', key } satisfies PartsRequest);
+    if (!this.stopped) this.worker.postMessage({ kind: 'forget', key } satisfies PartsRequest);
   }
-  close() {
+  close(error = new Error('The drawing reader closed.')) {
+    if (this.stopped) return;
+    this.stopped = error;
     this.worker.terminate();
+    for (const request of this.pending.values()) request.reject(error);
     this.pending.clear();
   }
 }
 export const baseName = (entry: FileEntry) => entry.name.replace(/\.dxf$/i, '');
 /** A drawing as selected: a changed file is read again. */
-const fileKey = (entry: FileEntry) => `${entry.path}\0${entry.identity}\0${entry.modified}`;
+const fileKey = (entry: FileEntry) =>
+  `${entry.path}\0${entry.identity}\0${entry.modified}\0${entry.size}`;
 
 export function useNestingFiles(entries: readonly FileEntry[]) {
   const [files, setFiles] = useState<NestingFile[]>([]);
@@ -105,21 +122,23 @@ export function useNestingFiles(entries: readonly FileEntry[]) {
           name: baseName(file.entry),
         })
         .then((parts) => {
-          if (asked.current.get(file.key) === ticket)
+          if (client.current === reader && asked.current.get(file.key) === ticket)
             change(file.key, { ...options, parts, status: 'ready', error: undefined });
         })
         .catch((error: unknown) => {
-          if (asked.current.get(file.key) === ticket)
+          if (client.current === reader && asked.current.get(file.key) === ticket)
             change(file.key, { status: 'failed', error: errorMessage(error) });
         });
     },
     [change],
   );
-  const selection = entries.map(fileKey).join('\n');
+  const selection = JSON.stringify(entries.map(fileKey));
   useEffect(() => {
     const reader = new PartsClient();
     client.current = reader;
     let live = true;
+    const pending = new Set<string>();
+    asked.current.clear();
     const initial: NestingFile[] = latest.current.entries.map((entry) => ({
       entry,
       key: fileKey(entry),
@@ -132,8 +151,12 @@ export function useNestingFiles(entries: readonly FileEntry[]) {
     for (const file of initial)
       void (async () => {
         let resource: Resource | undefined;
+        const request = crypto.randomUUID();
+        pending.add(request);
         try {
-          resource = await window.viewer.resource(file.entry.path);
+          resource = await window.viewer.resource(file.entry.path, request);
+          pending.delete(request);
+          if (!live) return;
           const drawing = await reader.read(file.key, resource.url);
           if (!live) return;
           const ready: NestingFile = {
@@ -148,12 +171,14 @@ export function useNestingFiles(entries: readonly FileEntry[]) {
         } catch (error) {
           if (live) change(file.key, { status: 'failed', error: errorMessage(error) });
         } finally {
+          pending.delete(request);
           if (resource) void window.viewer.release(resource.id).catch(() => {});
         }
       })();
     return () => {
       live = false;
       reader.close();
+      for (const id of pending) void window.viewer.release(id).catch(() => {});
       if (client.current === reader) client.current = null;
     };
   }, [selection, change, extract]);
@@ -163,7 +188,7 @@ export function useNestingFiles(entries: readonly FileEntry[]) {
       const file = latest.current.files.find((item) => item.key === key);
       if (!file) return;
       const options = { units: file.units, marks: file.marks, together: file.together, ...patch };
-      change(key, options);
+      change(key, { ...options, status: 'reading', parts: undefined });
       extract(file, options);
     },
     [change, extract],

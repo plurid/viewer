@@ -2,6 +2,7 @@ import { readerProblemFields } from '../domain/previews/reader-problem';
 import { ZodError } from 'zod';
 import type { IpcMainInvokeEvent } from 'electron';
 import { createTaskLabel } from '../domain/agents/review';
+import { asAgent } from './operations/actor';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { realpath } from 'node:fs/promises';
 import { RemoteConnections, remoteConnectionRoot } from './remote/connections';
@@ -163,6 +164,8 @@ import type { DesktopPlatform } from '../domain/files/trash';
 import { FileAccess } from './files/file-access';
 import { NativeSelections } from './native/native-selections';
 import { Pasteboard } from './native/pasteboard';
+import type { ReviewedFile } from './native/reviewed-file';
+import { formatBytes } from '../domain/files/entries';
 import { confirmAgentProposal, confirmNatively } from './native/native-confirmation';
 import { chooseRemembered, chooseRememberedFiles, openOnce, saveOnce } from './native/dialogs';
 import { attachWindowDialogs, windowDialogs, WindowDialogs } from './native/window-dialogs';
@@ -209,6 +212,7 @@ import { resolveWindowPreferences } from '../domain/preferences/presentation/res
 import { modelEndpoint } from '../domain/models/permissions';
 import { WindowFlushRequests } from './windows/flush-requests';
 import type { RendererStop } from './windows/window-health';
+import { journalFolder } from './journal/location';
 import { JournalStore } from './journal/store';
 import { JournalActivity } from './journal/activity';
 import { realHome } from './native/home';
@@ -446,7 +450,7 @@ export class Desktop {
       serviceError?(service: string, message: string): void;
     },
   ) {
-    this.journal = new JournalStore(path.join(dataPath, 'journal'), () =>
+    this.journal = new JournalStore(journalFolder(dataPath), () =>
       this.emit({ type: 'journal-changed' }),
     );
     this.activity = new JournalActivity(this.journal);
@@ -1090,6 +1094,12 @@ export class Desktop {
             : 'unknown',
         requestMicrophone: async () =>
           process.platform !== 'darwin' || systemPreferences.askForMediaAccess('microphone'),
+        trashAttempt: (owner, id, forgetOnly) =>
+          this.speechModels.trashAttempt(
+            id,
+            (file) => this.reviewPrivateTrash(owner, 'unfinished speech download', file),
+            forgetOnly,
+          ),
         chooseModel: async (owner) => {
           const window = this.windows.get(owner)?.window;
           if (!window) throw new Error('The speech settings window closed.');
@@ -1180,19 +1190,9 @@ export class Desktop {
         const resolved = agentCommandID(command, this.settings.snapshot().settings.customActions);
         if (resolved === 'trash') {
           return {
-            operationID: this.operations.start(
-              {
-                kind: 'trash',
-                sources: target.selection.map((file) => file.path),
-                expectedSources: target.selection.map((file) => ({
-                  path: file.path,
-                  version: sourceVersion(file),
-                })),
-                // a folder's contents are checked again as the move runs, not only at approval:
-                // a nested edit while it waited in the queue moved the changed folder
-                expectedContents: [...(contents ?? [])].map(([path, proof]) => ({ path, proof })),
-              },
-              'agent',
+            operationID: this.operations.trashAfterAgentReview(
+              target.selection,
+              contents ?? new Map(),
             ),
           };
         }
@@ -1259,6 +1259,7 @@ export class Desktop {
         catalog: () => this.commandCatalog,
         requests: this.agentRequests,
         config: this.settings,
+        probeMedia: (file, signal) => this.transforms.probe(file, signal),
         access,
         workspaceState: async () => this.workspaceCatalog,
         authorizeTask: (setup) => this.agentTaskWorkflows.authorize(setup),
@@ -1546,6 +1547,34 @@ export class Desktop {
     if (window.isDestroyed()) return;
     const record = this.windows.get(window.webContents.id);
     if (record) record.stopped = false;
+  }
+  private async reviewPrivateTrash(
+    owner: number,
+    item: 'command receipt' | 'unfinished speech download',
+    reviewed: ReviewedFile,
+  ): Promise<boolean> {
+    const record = this.windows.get(owner);
+    const available = () =>
+      record &&
+      this.windows.get(owner) === record &&
+      !record.window.isDestroyed() &&
+      !record.stopped &&
+      !this.isAgentDriven(owner);
+    if (!record || !available()) throw new Error('Review the file in its original window.');
+    const detail =
+      item === 'command receipt'
+        ? 'This file contains the command, saved output and run details. Moving it leaves the command’s results in place.'
+        : 'Only this unfinished model file will move. Viewer keeps installed models and the original import file.';
+    const confirmed = await confirmNatively(
+      record.window,
+      `Move this ${item} to the Trash?`,
+      `${reviewed.path}\n${formatBytes(reviewed.version.size)}\n\n${detail}`,
+      'Move to Trash',
+    );
+    if (!confirmed) return false;
+    if (!available()) throw new Error('The review window changed. The file was kept.');
+    await this.operations.trashReviewedFile(reviewed);
+    return true;
   }
   /** True when the current IPC request echoes a desktop-issued agent dispatch ID for `owner`.
    * Person-initiated actions in the same window never carry a dispatch ID and are not blocked. */
@@ -2661,6 +2690,7 @@ export class Desktop {
       ...createNoteHandlers({
         notes: this.notes,
         receipts: this.receipts,
+        reviewReceipt: (owner, file) => this.reviewPrivateTrash(owner, 'command receipt', file),
         flushes: this.flushes,
         readyWindows: () => this.readyWindows(),
         isAgent,
@@ -2676,6 +2706,7 @@ export class Desktop {
           if (!window || window.isDestroyed()) throw new Error('The export window closed.');
           return saveOnce(this.fileAccess, window, {
             title: 'Export Journal',
+            message: 'Choose a new name. Journal exports keep existing files.',
             defaultPath: `viewer-journal-${localDateStamp()}.json`,
             filters: [{ name: 'Journal JSON', extensions: ['json'] }],
           });
@@ -2980,7 +3011,7 @@ export class Desktop {
         handler(parsed, senderID),
       );
     return tag && this.requestDispatch
-      ? this.requestDispatch.run({ owner: senderID, dispatchID: tag }, run)
+      ? this.requestDispatch.run({ owner: senderID, dispatchID: tag }, () => asAgent(run))
       : run();
   }
 }

@@ -76,19 +76,32 @@ export const journalFilterSchema = z
     workspaceID: identifier.optional(),
     planeID: identifier.optional(),
     traceID: z.uuid().optional(),
+    lastMinutes: z.literal([15, 60, 1440]).optional(),
     since: z.number().finite().nonnegative().optional(),
     until: z.number().finite().nonnegative().optional(),
-    search: z.string().trim().max(200).optional(),
+    search: z.string().max(200).optional(),
   })
   .strict()
   .refine(
     (value) => value.since === undefined || value.until === undefined || value.since <= value.until,
     'The end of the time range must follow its start.',
+  )
+  .refine(
+    (value) => !value.lastMinutes || (value.since === undefined && value.until === undefined),
+    'Choose a relative period or a fixed time range.',
   );
+
+/** Freeze a relative period at the start of a page or export, including its later pages. */
+export function journalWindow(filter: JournalFilter): JournalFilter {
+  const { lastMinutes, ...fixed } = filter;
+  if (fixed.search) fixed.search = fixed.search.trim();
+  if (lastMinutes) fixed.since = Math.max(0, Date.now() - lastMinutes * 60_000);
+  return fixed;
+}
 
 export const journalQuerySchema = z
   .object({
-    filter: journalFilterSchema,
+    filter: journalFilterSchema.transform(journalWindow),
     through: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
     before: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
     limit: z.number().int().min(1).max(500).default(200),

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
+import { normalizePreferences } from '../src/domain/preferences/ui';
+import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
 import { CommandPalette } from '../src/renderer/commands/CommandPalette';
 import { CommandsContext } from '../src/renderer/commands/context';
 import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
@@ -168,6 +170,16 @@ describe('palette recent history controls', () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
+  it('preserves the full configured command list across use and restart', () => {
+    const names = Array.from({ length: 31 }, (_, i) => 'custom.' + String(i).padStart(200, 'a'));
+    act(() => {
+      for (const name of names) rememberCommand(name);
+    });
+    const saved = getState().saved.ui;
+    expect(saved.recentCommands).toEqual(names.slice(1).reverse());
+    const restored = normalizePreferences(preferencesSchema.parse(saved));
+    expect(restored.recentCommands).toEqual(saved.recentCommands);
+  });
   it('keeps a new recent command recorded while the clear acknowledgement is outstanding', async () => {
     histories(['frame-all']);
     let finish!: (snapshot: SettingsSnapshot) => void;

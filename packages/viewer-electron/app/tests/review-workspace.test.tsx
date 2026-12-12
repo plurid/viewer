@@ -167,7 +167,7 @@ it('reaches Forget Remembered Planes when saving the replacement outlives the cl
     expect(activeWorkspace().id).toBe('other');
     release.resolve();
     await steps;
-    expect(palette.mock.calls.filter(([label]) => label === 'Manage Workspaces…')).toHaveLength(2);
+    expect(palette.mock.calls.filter(([label]) => label === 'Manage Workspaces…')).toHaveLength(1);
     expect(view.getByRole('dialog', { name: 'Forget remembered planes?' }).textContent).toContain(
       'Field work',
     );

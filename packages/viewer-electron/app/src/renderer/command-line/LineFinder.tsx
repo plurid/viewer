@@ -292,11 +292,12 @@ export function LineFinder({
             </span>
           </>
         }
-        onKey={(event) => {
+        onKey={(event, highlighted) => {
           if (event.key === 'Tab' && !event.shiftKey) {
-            const first = rows.find((row) => row.id.startsWith('complete:'));
-            if (!first?.insert) return false;
-            change(first.insert);
+            const id = highlighted?.id.startsWith('complete:') ? highlighted.id : 'complete:0';
+            const completion = rows.find((row) => row.id === id);
+            if (!completion?.insert) return false;
+            change(completion.insert);
             return true;
           }
           if (event.ctrlKey && (event.key === 'p' || event.key === 'n')) {

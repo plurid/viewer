@@ -1,7 +1,7 @@
-export function deferred() {
-  let resolve!: () => void;
+export function deferred<T = void>() {
+  let resolve!: (value: T) => void;
   let reject!: (error: unknown) => void;
-  const promise = new Promise<void>((success, failure) => {
+  const promise = new Promise<T>((success, failure) => {
     resolve = success;
     reject = failure;
   });

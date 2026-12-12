@@ -429,6 +429,18 @@ select {
   filter: brightness(1.1);
   background: var(--accent);
 }
+:is(#viewer, .dialog) button.primary:focus-visible {
+  color: var(--space);
+  background: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:is(#viewer, .dialog) button.danger:focus-visible {
+  color: var(--danger);
+  background: var(--raised);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* a primary action at work keeps its colour: the disabled hover cleared it, leaving dark text */
 .primary:disabled,
 .primary:disabled:hover {
@@ -664,7 +676,7 @@ select {
   min-width: 15px;
   height: 15px;
   padding: 0 var(--gap-tight);
-  border-radius: var(--radius-menu);
+  border-radius: var(--radius-panel);
   background: var(--accent);
   color: var(--space);
   line-height: 15px;
@@ -988,6 +1000,12 @@ select {
 }
 .copy-button[data-copied='copied'] {
   color: var(--accent);
+}
+.copy-failure {
+  min-width: 0;
+  white-space: normal;
+  font-size: var(--text-compact);
+  user-select: text;
 }
 .copy-button[data-copied='failed'] {
   color: var(--danger);

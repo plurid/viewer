@@ -2,14 +2,20 @@ import { useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 
 /** How long typed letters keep adding to one type-ahead search, as Finder's lists do. */
-const typeAheadPause = 1000;
+export const typeAheadPause = 1000;
+const folded = (text: string) => text.normalize('NFC').toLocaleLowerCase();
+
+export function nextPrefix(previous: string, letter: string) {
+  const next = folded(letter);
+  return previous === next ? next : folded(previous + letter);
+}
 
 /** The index whose label starts with `typed`, looking from `from` on and wrapping; -1 for none. */
 export function typeAheadIndex(labels: readonly string[], typed: string, from: number): number {
-  const wanted = typed.toLocaleLowerCase();
+  const wanted = folded(typed);
   for (let step = 0; step < labels.length; step++) {
     const index = (Math.max(0, from) + step) % labels.length;
-    if (labels[index]!.toLocaleLowerCase().startsWith(wanted)) return index;
+    if (folded(labels[index]!).startsWith(wanted)) return index;
   }
   return -1;
 }
@@ -44,6 +50,8 @@ export function useListKeys({
   const typed = useRef({ text: '', at: 0 });
   const keyDown = (event: KeyboardEvent<HTMLElement>): boolean => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey) return false;
+    if (event.nativeEvent?.isComposing) return false;
+    if (event.key.length > 1 && !event.key.match(/^.$/u)) typed.current.text = '';
     const last = labels.length - 1;
     const take = (index: number) => {
       event.preventDefault();
@@ -83,13 +91,15 @@ export function useListKeys({
         escape();
         return true;
     }
-    if (!typeAhead || event.key.length !== 1 || event.key === ' ' || !labels.length) return false;
+    if (!typeAhead || !/^.$/u.test(event.key) || event.key === ' ' || !labels.length) return false;
     const now = event.timeStamp || Date.now();
-    const text =
-      now - typed.current.at < typeAheadPause ? typed.current.text + event.key : event.key;
+    const text = nextPrefix(
+      now - typed.current.at < typeAheadPause ? typed.current.text : '',
+      event.key,
+    );
     typed.current = { text, at: now };
     // a first letter looks past the selected row, as pressing it again cycles; more letters refine
-    const index = typeAheadIndex(labels, text, text.length === 1 ? active + 1 : active);
+    const index = typeAheadIndex(labels, text, [...text].length === 1 ? active + 1 : active);
     if (index < 0) return false;
     return take(index);
   };

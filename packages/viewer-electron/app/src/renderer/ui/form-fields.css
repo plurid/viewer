@@ -27,7 +27,7 @@
   max-width: none;
 }
 /* A number is a compact control by nature. */
-.dialog-field > input[type='number'] {
+.dialog-field > input:is([type='number'], .number-field) {
   width: 110px;
   max-width: 100%;
 }

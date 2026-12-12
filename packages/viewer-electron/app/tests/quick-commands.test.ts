@@ -171,10 +171,33 @@ it('keeps failures and bounded output, and prevents another window from cancelli
   await vi.waitFor(() => expect(service.list(1)[1].ended).toBeDefined());
   expect(service.list(1)[1].status).toBe('cancelled');
 });
+it.skipIf(!existsSync('/bin/zsh'))(
+  'accepts a Unicode command at the input limit and shares the terminal shell fallback',
+  async () => {
+    const runTerminal = vi.fn<RunTerminalCommand>(async () => 0);
+    const { service, target, settings } = await fixture(runTerminal);
+    settings.terminals.profiles[0].executable = '';
+    vi.stubEnv('SHELL', '');
+    try {
+      const script = '# ' + '測'.repeat(15998);
+      expect(schemas.runCommand.safeParse([script, target]).success).toBe(true);
+      await service.startManual(script, target, 1);
+      await vi.waitFor(() => expect(runTerminal).toHaveBeenCalledOnce());
+      expect(runTerminal.mock.calls[0][0]).toMatchObject({
+        executable: '/bin/zsh',
+        args: expect.arrayContaining([script]),
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  },
+);
 it('rejects invalid scripts and keeps manual execution out of agents, aliases and model lines', async () => {
   const { service, target } = await fixture();
   await expect(service.startManual('bad\0command', target, 1)).rejects.toThrow('null');
-  await expect(service.startManual('x'.repeat(16001), target, 1)).rejects.toThrow('16 KB');
+  await expect(service.startManual('x'.repeat(16001), target, 1)).rejects.toThrow(
+    '16,000 characters',
+  );
   expect(() => agentCommandID('run-command', [])).toThrow();
   expect(modelLineCommandProblem('run-command', [])).toBeTruthy();
   expect(methodWindows.runCommand).toBe('viewer');

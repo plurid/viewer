@@ -23,9 +23,8 @@ interface Placed {
   y0: number;
   x1: number;
   y1: number;
-  /** A point on its outline, for containment. */
-  px: number;
-  py: number;
+  /** Each closed outline or open cut can lie on a different region of material. */
+  starts: Float64Array;
 }
 
 export interface VerifiedProblem {
@@ -84,13 +83,15 @@ function place(problem: VerifiedProblem, placement: Placement): Placed {
   };
   const rings = part.rings.map(map),
     paths = part.paths.map(map);
-  const edges: number[] = [];
+  const edges: number[] = [],
+    starts: number[] = [];
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
     y1 = -Infinity;
   const take = (values: Float64Array, closed: boolean) => {
     const count = values.length / 2;
+    if (count) starts.push(values[0]!, values[1]!);
     for (let i = 0; i < count; i++) {
       x0 = Math.min(x0, values[2 * i]!);
       x1 = Math.max(x1, values[2 * i]!);
@@ -104,8 +105,15 @@ function place(problem: VerifiedProblem, placement: Placement): Placed {
   };
   for (const ring of rings) take(ring, true);
   for (const path of paths) take(path, false);
-  const first = rings[0] ?? paths[0]!;
-  return { edges: Float64Array.from(edges), rings, x0, y0, x1, y1, px: first[0]!, py: first[1]! };
+  return {
+    edges: Float64Array.from(edges),
+    rings,
+    x0,
+    y0,
+    x1,
+    y1,
+    starts: Float64Array.from(starts),
+  };
 }
 
 /** The distance between two placed parts, from their nearest edges; zero when one lies on the
@@ -142,8 +150,22 @@ function gap(a: Placed, b: Placed, near: number): number {
       if (best === 0) return 0;
     }
   // Without an edge nearby, one part can still lie wholly on the other's material.
-  if (a.rings.length && b.rings.length) {
-    if (insideRings(b.px, b.py, a.rings) || insideRings(a.px, a.py, b.rings)) return 0;
-  }
+  if (onMaterial(a, b) || onMaterial(b, a)) return 0;
   return best;
+}
+function onMaterial(part: Placed, other: Placed) {
+  if (!other.rings.length) return false;
+  for (let i = 0; i < part.starts.length; i += 2) {
+    const x = part.starts[i]!,
+      y = part.starts[i + 1]!;
+    if (
+      x >= other.x0 &&
+      x <= other.x1 &&
+      y >= other.y0 &&
+      y <= other.y1 &&
+      insideRings(x, y, other.rings)
+    )
+      return true;
+  }
+  return false;
 }

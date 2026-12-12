@@ -201,6 +201,55 @@ describe('values the request and the name disagree on', () => {
     expect(said.findings).toEqual([]);
   });
 
+  it('keeps the other part’s mismatch when a drawing covers two DXFs', () => {
+    const drawing = {
+      ref: 'S2',
+      page: 1,
+      quantity: null,
+      thickness: 5,
+      material: null,
+      quote: 'Thickness 5 mm',
+    };
+    const { findings } = reconcileJob({
+      sources: [
+        ...sources,
+        { ...sources[2]!, ref: 'S4', name: 'Other.dxf', path: '/jobs/Other.dxf' },
+      ],
+      grading,
+      answer: {
+        ...answer([part({ drawing }), part({ part: 'Other', dxf: 'S4', drawing })]),
+        findings: [
+          {
+            id: 'F1',
+            kind: 'thickness',
+            summary: 'The other part differs.',
+            drawing: {
+              ref: 'S2',
+              page: 1,
+              value: 5,
+              quote: 'Thickness 5 mm',
+              box: null,
+              feature: null,
+            },
+            dxf: { ref: 'S4', value: 6, axis: null, entities: [] },
+            photo: null,
+            proposal: null,
+          },
+        ],
+      },
+      pieces: () => 1,
+    });
+    expect(
+      findings.filter((item) => item.finding.kind === 'thickness').map((item) => item.part),
+    ).toEqual(['S3']);
+  });
+
+  it('reports an explicit zero as zero pieces, even for multiple outlines', () => {
+    const quote = 'PL60-B2 base plate, 6 mm, 0 pieces';
+    const { parts } = reconcile([part({ quantity: 0, quote })], 3, quote);
+    expect(partValuesText(parts[0]!)).toBe('0 pieces · 6 mm, both from the request');
+  });
+
   it('takes the file name only when nothing else gives a value, and says so', () => {
     const { parts, findings } = reconcile([part({ quantity: null, thickness: null, quote: null })]);
     expect(findings).toHaveLength(1);

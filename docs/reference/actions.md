@@ -95,9 +95,13 @@ and stops at the first that fails: `“Name” stopped at “line”: reason`. A
 a full line such as `vs ~/Documents | set grid!`. A sequence cannot run a custom command or a named
 command, so none runs itself.
 
-Give a sequence a command name (a capital, then up to 30 letters and digits) and it also runs as
-`:Name` on the command line, with its words as `$1` to `$9` and `$*`. Two sequences cannot share a
-name. **Record Macro** saves the commands you run as a new sequence.
+In **Settings → Actions**, enter one command per line in **Commands**. Commas stay in the
+arguments. If a saved argument contains a line break, the editor shows the list as JSON to keep
+that line break inside the argument.
+
+**Command line name** is optional. Start with a capital and add up to 30 letters and digits. Enter
+`Tidy` to run `:Tidy` with its words as `$1` to `$9` and `$*`. Two sequences cannot share a name.
+**Record Macro** saves the commands you run as a new sequence.
 
 ## Workflow commands
 
@@ -109,8 +113,8 @@ Program steps run in the folder and selection where the workflow started. Each u
 first-run confirmation, including after its program, arguments or script change. The next step waits
 for completion. Before each launch, Viewer checks the child against the definition selected when the
 workflow started. A change stops the workflow at that step, even if the replacement has its own
-approval. A failed step also stops the workflow and reports its position. Changing the originating
-workspace or removing its plane stops the workflow. Dialogs still wait for you.
+approval. A failed step, a workspace change or a change to the original plane stops the workflow.
+Viewer reports the step number and the reason. Dialogs still wait for you.
 
 For inspection, comparison and reviewed file changes with explicit dependencies, use a
 [workflow file](automation.md).

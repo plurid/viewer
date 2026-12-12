@@ -177,7 +177,7 @@ steps are described in [automation](automation.md). An export's `--plan` is the 
 names the plan kinds.
 
 Service tools without their own command, such as `get_context`, `inspect_file`,
-`read_drawing_geometry`, `read_sqlite`, `list_archive`, `read_archive_entry`, `list_proposals`,
+`read_drawing_geometry`, `read_fabrication_check`, `read_sqlite`, `list_archive`, `read_archive_entry`, `list_proposals`,
 `list_tasks`, `propose_selection`, `read_terminal` and `report_session`, are reachable with
 `tools call`. [Agents](agents.md#what-an-agent-can-do) describes each tool.
 

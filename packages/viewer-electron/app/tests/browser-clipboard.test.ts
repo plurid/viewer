@@ -1,3 +1,4 @@
+import { answerConflict } from './support/conflict';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clipboard } from 'electron';
 import type { ClipboardItem } from 'electron';
@@ -372,7 +373,7 @@ describe('pasting clipboard pictures', () => {
       expect(operations.all().find((job) => job.id === cancelled)?.status).toBe('cancelled');
       expect(records.mock.calls.map(([receipt]) => receipt.job.id)).toEqual([cancelled]);
     } finally {
-      operations.resolve(running, 'skip', false);
+      answerConflict(operations, running, 'skip', false);
     }
     await operations.drained();
     expect(operations.all().find((job) => job.id === running)?.status).toBe('completed');

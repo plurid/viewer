@@ -35,6 +35,8 @@ beforeEach(() => {
       journalClear: clear,
       onEvent: () => () => {},
       copyPaths: vi.fn(async () => {}),
+      clipboardWriteText: vi.fn(async () => {}),
+      clipboardRead: vi.fn(async () => null),
     },
   });
   initialize({ home: '/fixture', platform: 'darwin', state: null, locations: [], openPaths: [] });
@@ -97,6 +99,32 @@ const mount = () =>
   );
 
 describe('Journal plane integration', () => {
+  it('keeps a rolling period selected across workspace saves and exports the displayed window', async () => {
+    mount();
+    await act(async () => {});
+    const range = () => screen.getByRole('button', { name: /^Event time range/ });
+    fireEvent.click(range());
+    await act(async () => fireEvent.click(screen.getByText('Last hour')));
+    expect(range().textContent).toContain('Last hour');
+    const saved = stateSchema.parse(getState().saved);
+    expect(
+      saved.workspaces.flatMap((space) => space.panes).find((item) => item.id === pane.id),
+    ).toMatchObject({ filter: { lastMinutes: 60 } });
+    const applied = query.mock.calls.at(-1)![0].filter;
+    expect(applied.since).toBeGreaterThan(0);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Export…' })));
+    expect(exported).toHaveBeenLastCalledWith({ filter: applied, through: 1 });
+  });
+  it('lets the person type spaces while querying whole words', async () => {
+    mount();
+    await act(async () => {});
+    const search = screen.getByRole('searchbox', { name: 'Search Journal' }) as HTMLInputElement;
+    for (const key of 'file copy') {
+      await act(async () => fireEvent.change(search, { target: { value: search.value + key } }));
+    }
+    expect(search.value).toBe('file copy');
+    expect(query.mock.calls.at(-1)?.[0].filter.search).toBe('file copy');
+  });
   it('opens authoritative event details, filters a trace, navigates to the source and persists filters', async () => {
     mount();
     await act(async () => {});
@@ -105,6 +133,9 @@ describe('Journal plane integration', () => {
     fireEvent.click(row);
     expect(screen.getByRole('complementary', { name: 'Event details' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Paused · Resume' })).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy Event ID' })));
+    expect(window.viewer.clipboardWriteText).toHaveBeenCalledWith(records[0]!.id);
+    expect(window.viewer.copyPaths).not.toHaveBeenCalled();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Go to Plane' })));
     expect(focus).toHaveBeenCalledWith(records[0]!.origin.planeID, { activate: true });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Show Trace' })));

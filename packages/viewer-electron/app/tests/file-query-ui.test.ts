@@ -113,7 +113,7 @@ describe(':filter and :find', () => {
     await runLine('find kind:image modified<7d', live);
     expect(live.workspace.newSearch).toHaveBeenCalledWith(
       'kind:image modified<7d',
-      'kind:image modified<7d',
+      undefined,
       '/fixtures',
       true,
       false,

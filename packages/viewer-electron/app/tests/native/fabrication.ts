@@ -393,7 +393,7 @@ function panelState() {
     since: text(panel?.querySelector('.check-since')),
     stale: text(panel?.querySelector('.check-stale')),
     handoff: text(panel?.querySelector('.check-panel-footer p[role="status"]')),
-    handoffPath: text(panel?.querySelector('.check-panel-footer .path-text')),
+    handoffPath: text(panel?.querySelector('.check-panel-footer .path-label-whole')),
     handoffError: text(panel?.querySelector('[aria-label="Handoff"] [role="alert"]')),
     error: text(panel?.querySelector('.check-panel-body > .error')),
   };

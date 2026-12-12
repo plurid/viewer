@@ -12,6 +12,7 @@ import {
   type KeyboardEventHandler,
 } from 'react';
 import type { HTMLAttributes } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon, type IconName } from './Icon';
 import { PathLabel, usePathCopy } from './PathLabel';
 import { FileName } from './FileName';
@@ -259,6 +260,14 @@ export function Dialog({
       onPointerDown={(event) => {
         pressedOutside.current = outside(event);
       }}
+      onClickCapture={(event) => {
+        // An accessibility action can activate a button while a number still has focus.
+        // Commit the draft before the button reads it and disables the field.
+        const field = document.activeElement;
+        if (!field?.matches('input.number-field') || !event.currentTarget.contains(field)) return;
+        const button = event.target instanceof Element && event.target.closest('button');
+        if (button && !button.disabled) flushSync(() => button.focus({ preventScroll: true }));
+      }}
       onClick={(event) => {
         if (closeOnBackdrop && pressedOutside.current && outside(event)) onClose();
         pressedOutside.current = false;
@@ -306,13 +315,19 @@ export function NameDialog({
   const input = useRef<HTMLInputElement>(null);
   // React autofocus runs before showModal(); focus after the dialog enters the top layer.
   useEffect(() => {
-    input.current?.focus();
-  }, []);
+    const field = input.current;
+    if (!field) return;
+    field.focus();
+    const stem = selection === 'stem' ? initial.lastIndexOf('.') : -1;
+    const end = stem > 0 ? stem : initial.length;
+    field.setSelectionRange(selection === 'end' ? end : 0, end);
+  }, [initial, selection]);
   return (
     <Dialog title={title} onClose={onClose} className="name-dialog">
       <form
         onSubmit={async (event) => {
           event.preventDefault();
+          if (busy || !name.trim()) return;
           setBusy(true);
           try {
             await onSubmit(name);
@@ -327,15 +342,10 @@ export function NameDialog({
           {label}
           <input
             ref={input}
-            autoFocus
+            data-autofocus
+            readOnly={busy}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            onFocus={(event) => {
-              const stem = selection === 'stem' ? initial.lastIndexOf('.') : -1;
-              if (selection === 'end')
-                event.target.setSelectionRange(initial.length, initial.length);
-              else event.target.setSelectionRange(0, stem > 0 ? stem : initial.length);
-            }}
             required
             maxLength={maxLength}
           />
@@ -425,6 +435,7 @@ export function CopyButton({
     } catch (error) {
       setResult({ status: 'failed', reason: errorMessage(error) });
       onError(error);
+      if (appearance === 'text') return;
     }
     timer.current = window.setTimeout(() => setResult(undefined), copyFeedbackDuration);
   };
@@ -440,14 +451,17 @@ export function CopyButton({
         data-copied={result?.status}
         aria-label={icon ? label : undefined}
         aria-describedby={describedBy}
-        title={icon ? said : undefined}
+        title={icon || result?.status === 'failed' ? said : undefined}
         disabled={disabled}
         onClick={() => void run()}
       >
         {icon ? <Icon name={!result ? 'copy' : copied ? 'check' : 'warning'} /> : shown}
       </button>
       {/* a live region without the status role: a dialog's own status stays the one it has */}
-      <span className="visually-hidden" aria-live="polite">
+      <span
+        className={!icon && result?.status === 'failed' ? 'copy-failure error' : 'visually-hidden'}
+        aria-live="polite"
+      >
         {result ? said : ''}
       </span>
     </>

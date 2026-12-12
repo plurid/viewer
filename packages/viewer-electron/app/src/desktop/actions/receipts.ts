@@ -4,11 +4,14 @@ import { z } from 'zod';
 import type { ExecutionTask } from '../../domain/automation/actions';
 import {
   receiptSchema,
+  receiptLimit,
+  receiptSpaceFull,
   receiptRequestSchema,
   type CommandReceipt,
   type ReceiptRequest,
   type ReceiptReply,
 } from '../../domain/automation/receipts';
+import { assertPrivateFile, inspectReviewedFile, type ReviewedFile } from '../native/reviewed-file';
 import { DocumentStore } from '../persistence/document-store';
 import { errorMessage } from '../../domain/errors';
 
@@ -23,6 +26,7 @@ export class CommandReceipts {
   private writes = new Map<string, Promise<void>>();
   private live = new Map<string, CommandReceipt>();
   private failures = new Map<string, string>();
+  private reviews = new Set<string>();
   private admission?: Promise<Set<string>>;
   constructor(
     private root: string,
@@ -77,16 +81,15 @@ export class CommandReceipts {
       workspaceID: task.workspaceID,
       paneID: task.paneID,
     });
+    if (this.reviews.has(receipt.id))
+      return Promise.reject(new Error('This receipt is in review.'));
     this.live.set(receipt.id, receipt);
     this.latest.set(receipt.id, receipt);
     const pending = this.writes.get(receipt.id);
     if (pending) return pending;
     const work = (async () => {
       const names = await this.names();
-      if (!names.has(receipt.id) && names.size >= 1000)
-        throw new Error(
-          'Viewer’s space for command records is full. Earlier records were kept; clear some to record more.',
-        );
+      if (!names.has(receipt.id) && names.size >= receiptLimit) throw new Error(receiptSpaceFull);
       names.add(receipt.id);
       while (this.latest.has(receipt.id)) {
         const next = this.latest.get(receipt.id)!;
@@ -111,8 +114,37 @@ export class CommandReceipts {
     this.writes.set(receipt.id, work);
     return work;
   }
-  async request(input: ReceiptRequest): Promise<ReceiptReply> {
+  private async trash(id: string, review: (file: ReviewedFile) => Promise<boolean>) {
+    if (this.live.has(id) || this.writes.has(id))
+      throw new Error('Wait for this running command to finish.');
+    if (this.reviews.has(id)) throw new Error('This receipt is already in review.');
+    this.reviews.add(id);
+    try {
+      const file = this.store(id).file;
+      await assertPrivateFile(this.root, 'command-receipts', file);
+      const { reviewed, bytes } = await inspectReviewedFile(file, 16_000_000);
+      const receipt = receiptSchema.parse(JSON.parse(bytes.toString('utf8')));
+      if (receipt.id !== id) throw new Error('This file belongs to another command.');
+      if (!(await review(reviewed))) return false;
+      this.stores.delete(id);
+      this.failures.delete(id);
+      this.refreshDocuments();
+      this.changed(id);
+      return true;
+    } finally {
+      this.reviews.delete(id);
+    }
+  }
+  async request(
+    input: ReceiptRequest,
+    review?: (file: ReviewedFile) => Promise<boolean>,
+  ): Promise<ReceiptReply> {
     const request = receiptRequestSchema.parse(input);
+    if (request.kind === 'trash') {
+      if (!review)
+        throw new Error('Review this command receipt in Viewer before moving it to the Trash.');
+      return { kind: 'trash', moved: await this.trash(request.id, review) };
+    }
     if (request.kind === 'summary') {
       const reply = await this.request({ kind: 'read', id: request.id });
       if (reply.kind !== 'receipt') throw new Error('Viewer couldn’t read this command’s record.');
@@ -142,7 +174,9 @@ export class CommandReceipts {
     }
     const receipts: Extract<ReceiptReply, { kind: 'list' }>['receipts'] = [],
       problems: string[] = [];
-    for (const id of [...(await this.names())].slice(0, 1000)) {
+    const names = await this.names();
+    if (names.size >= receiptLimit) problems.push(receiptSpaceFull);
+    for (const id of [...names].slice(0, receiptLimit)) {
       if (!z.uuid().safeParse(id).success) continue;
       try {
         const reply = await this.request({ kind: 'read', id });
@@ -151,7 +185,8 @@ export class CommandReceipts {
           receipts.push(summary);
         }
       } catch {
-        problems.push('A command record couldn’t be read. Viewer kept it.');
+        const message = 'A command record couldn’t be read. Viewer kept it.';
+        if (!problems.includes(message)) problems.push(message);
       }
     }
     return { kind: 'list', receipts: receipts.sort((a, b) => b.started - a.started), problems };

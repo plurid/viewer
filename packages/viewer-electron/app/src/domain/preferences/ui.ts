@@ -15,6 +15,9 @@ import { normalizeFirstRunHint } from './first-run';
  * plane header from Essential (header.ts), once.
  */
 export const uiPreferencesVersion = 4;
+export const recentCommandLimit = 30;
+// Includes the namespace prefix of a custom command.
+export const commandHistoryIDLength = 300;
 
 export const minimapCorners = [
   'automatic',
@@ -228,11 +231,11 @@ export function normalizePreferences(value?: unknown): UIPreferences {
         : {}),
     },
     layout: { units: object(ui.layout).units === 'in' ? 'in' : 'mm' },
-    recentCommands: strings(ui.recentCommands, 20, 300),
+    recentCommands: strings(ui.recentCommands, recentCommandLimit, commandHistoryIDLength),
     suggestionHistory: Object.fromEntries(
       Object.entries(object(ui.suggestionHistory))
         .slice(0, 40)
-        .map(([kind, ids]) => [kind.slice(0, 60), strings(ids, 8, 200)]),
+        .map(([kind, ids]) => [kind.slice(0, 60), strings(ids, 8, commandHistoryIDLength)]),
     ),
     // the latest folders are last (domain/suggestions/insights.ts)
     insightsDismissed: Object.fromEntries(

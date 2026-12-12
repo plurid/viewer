@@ -1,7 +1,7 @@
 # Build and run Viewer
 
 The current development setup is macOS with Xcode command-line tools, Node **22.22 or later** and
-pnpm **11**. `package.json` records the exact package-manager pin. Native helpers and bundled
+pnpm **12**. `package.json` records the exact package-manager pin. Native helpers and bundled
 processors make the first setup larger than a renderer-only web project.
 
 ## Run from source
@@ -16,6 +16,11 @@ pnpm start
 The app builds native helpers and starts Electron. No model credential is needed for ordinary
 browsing, previews and local tools. Use the [first-five-minutes guide](../guides/getting-started.md)
 once it opens.
+
+Each `pnpm start` keeps its own build in `packages/viewer-electron/app/out/development-<id>`.
+The source, tools and assets directories link to the checkout so edits stay live. The build uses
+a copy of the manifest and Vite and Forge configuration. Restart after changing those files.
+Starting from source leaves the last packaged build and earlier development sessions in place.
 
 ## Make a local application
 

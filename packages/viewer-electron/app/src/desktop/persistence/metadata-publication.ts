@@ -217,6 +217,17 @@ async function recoverySnapshot(
     await syncRecoveryCopy(source, kept, complete ? 'complete' : 'staging');
     await link(source, witness);
   }
+  // A file-by-file profile copy can split the verification link and the snapshot. Check
+  // both private files against the validated predecessor before publishing either one.
+  if (witnessed && (await lstat(witness)).nlink === 1) {
+    await syncRecoveryCopy(witness, kept, 'complete');
+    if (entries.includes(path.basename(snapshot))) {
+      await syncRecoveryCopy(snapshot, kept, 'complete');
+      await syncParentDirectory(snapshot);
+      return snapshot;
+    }
+    await link(witness, snapshot);
+  }
   const identity = await syncRecoveryCopy(witness, kept, 'witnessed');
   // A recovery started with a randomly named backup can resume from its verifying link.
   await link(witness, snapshot).catch(allowExisting);

@@ -61,14 +61,13 @@ take absolute paths to the production and recording bindings respectively.
 
 ## Kept test folders
 
-Tests and tools never delete what they create (see [AGENTS.md](../../AGENTS.md)). With
-`VIEWER_TEST_PRESERVE=1` everything they made is kept and listed in
-`$TMPDIR/viewer-kept-test-folders.log`, one line per kept folder, with its time.
+Both `pnpm test` and `pnpm test:full` keep generated fixtures and block test removals.
+Tools keep their folders by default. Each run records the paths and times in
+`$TMPDIR/viewer-kept-test-folders.log`. See [AGENTS.md](../../AGENTS.md).
 
 - A `pnpm test` run makes its folders inside one run folder, `$TMPDIR/viewer-run-<random>`, and
   lists only that folder. A full run keeps about 900 folders and 200 MB there; move the run folder
-  to the Trash when you no longer need it. Without preservation, each test moves its own folder to
-  the Trash and the empty run folder follows.
+  to the Trash when you no longer need it.
 - Native scenarios and tools such as `tests/native/*.ts`, `tools/office-engine-smoke.ts` and
   `tools/docs/capture.ts` list their own folders.
 - Release and acceptance tools copy the app with `tools/clone.ts`, an APFS clone that shares the

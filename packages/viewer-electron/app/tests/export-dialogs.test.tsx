@@ -21,6 +21,7 @@ import type { PathLabelRoom } from './support/path-label-room';
 import {
   activeWorkspace,
   associateProject,
+  receiveJob,
   flushState,
   initialize,
 } from '../src/renderer/state/store';
@@ -341,6 +342,12 @@ it('shows a newer name without the answer about the last one while its check run
   ).toBeTruthy();
 });
 
+it('counts UTF-8 bytes including a numbered suffix for portable export names', () => {
+  expect(fileNameError('ä'.repeat(123) + 'a', 'png', ' 001')).toBe('');
+  expect(fileNameError('ä'.repeat(124), 'png', ' 001')).toContain('255 bytes');
+  expect(fileNameError('👩'.repeat(63), 'jpg')).toContain('255 bytes');
+});
+
 it('checks the first numbered name and counts its number in the 255 limit', async () => {
   const view = render(
     <FileNameField
@@ -351,8 +358,8 @@ it('checks the first numbered name and counts its number in the 255 limit', asyn
       onChange={vi.fn()}
     />,
   );
-  // 250 + " 001" + ".pdf" = 258 code units: over the limit, so nothing is checked
-  expect(screen.getByRole('alert').textContent).toBe('Keep the file name within 255 characters.');
+  // 250 + " 001" + ".pdf" = 258 bytes: over the limit, so nothing is checked
+  expect(screen.getByRole('alert').textContent).toBe('Keep the file name within 255 bytes.');
   expect(window.viewer.stat).not.toHaveBeenCalled();
   view.rerender(
     <FileNameField
@@ -369,7 +376,7 @@ it('checks the first numbered name and counts its number in the 255 limit', asyn
     expect(window.viewer.stat).toHaveBeenCalledWith(folder + '/' + 'a'.repeat(247) + ' 001.pdf'),
   );
   expect(fileNameError('a'.repeat(251), 'png')).toBe('');
-  expect(fileNameError('a'.repeat(252), 'png')).toBe('Keep the file name within 255 characters.');
+  expect(fileNameError('a'.repeat(252), 'png')).toBe('Keep the file name within 255 bytes.');
 });
 
 it.each([
@@ -516,6 +523,85 @@ it('keeps a path outside home shortened from the left and reports chooser errors
   const error = await screen.findByRole('alert');
   expect(error.textContent).toBe('Folder access was refused.');
   expect(error.closest('.dialog-field')).toBeTruthy();
+});
+
+it.each(['failed', 'cancelled'] as const)(
+  'shows readable Image Tools feedback after an export is %s',
+  async (status) => {
+    render(<ImageToolsDialog files={[file]} onClose={vi.fn()} />);
+    await screen.findByText('2400 × 900 px, transparent');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Export Image' })));
+    act(() =>
+      receiveJob({
+        id: 'export',
+        kind: 'convert',
+        status,
+        revision: 1,
+        sources: [file.path],
+        completed: [],
+        bytesDone: 0,
+        bytesTotal: 0,
+        itemsDone: 0,
+        itemsTotal: 1,
+        errors:
+          status === 'failed'
+            ? [{ path: file.path, message: 'Cannot write to ' + home + '/Pictures.' }]
+            : [],
+        errorCount: status === 'failed' ? 1 : 0,
+        undoable: false,
+      }),
+    );
+    if (status === 'failed')
+      expect(screen.getByRole('alert').textContent).toContain('Cannot write to ~/Pictures.');
+    else expect(screen.getByText('Canceled')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Export Image' }).hasAttribute('disabled')).toBe(
+      false,
+    );
+  },
+);
+
+it('keeps the result of an open Image Tools export when newer jobs fill File Operations', async () => {
+  render(<ImageToolsDialog files={[file]} onClose={vi.fn()} />);
+  await screen.findByText('2400 × 900 px, transparent');
+  const save = screen.getByRole('button', { name: 'Export Image' });
+  await act(async () => fireEvent.click(save));
+  const finished = {
+    id: 'export',
+    kind: 'convert' as const,
+    status: 'completed' as const,
+    revision: 1,
+    sources: [file.path],
+    completed: [{ source: file.path, destination: folder + '/saved.png' }],
+    bytesDone: 1,
+    bytesTotal: 1,
+    itemsDone: 1,
+    itemsTotal: 1,
+    errors: [],
+    errorCount: 0,
+    undoable: false,
+  };
+  act(() => receiveJob(finished));
+  expect(screen.getByRole('button', { name: 'Open Result' })).toBeTruthy();
+  act(() => {
+    for (let index = 0; index < 101; index++) receiveJob({ ...finished, id: 'later-' + index });
+  });
+  expect(save.hasAttribute('disabled')).toBe(false);
+  expect(screen.getByRole('button', { name: 'Open Result' })).toBeTruthy();
+});
+
+it('recovers a missed job update and reports an unavailable receipt without claiming success', async () => {
+  window.viewer.jobs = vi.fn(async () => []);
+  render(<ImageToolsDialog files={[file]} onClose={vi.fn()} />);
+  await screen.findByText('2400 × 900 px, transparent');
+  const save = screen.getByRole('button', { name: 'Export Image' });
+  await act(async () => fireEvent.click(save));
+  expect(save.hasAttribute('disabled')).toBe(true);
+  expect((await screen.findByRole('alert', {}, { timeout: 2000 })).textContent).toContain(
+    'Check File Operations',
+  );
+  expect(save.hasAttribute('disabled')).toBe(false);
+  expect(screen.queryByRole('button', { name: 'Open Result' })).toBeNull();
+  expect(window.viewer.jobs).toHaveBeenCalledOnce();
 });
 
 it('uses the chosen image format suffix without losing dots in the edited stem', async () => {
@@ -705,6 +791,59 @@ it.each(surfaces)(
     }
   },
 );
+
+it('offers Fast for the segment clip and switches to audio when an audio segment joins it', async () => {
+  const clip = draft.sources[0]!;
+  draft.sources.push({
+    ...clip,
+    path: folder + '/music.wav',
+    info: { ...clip.info, video: false, videoCodec: undefined, extension: 'wav' },
+  });
+  render(
+    <MediaPlane
+      pane={{ id: 'media', type: 'media', path: clip.path, draftID: draft.id }}
+      active={false}
+    />,
+  );
+  await screen.findByLabelText('Export current frame as PNG');
+  await choose('Audio treatment', 'Remove audio');
+  await choose('Source', 'music.wav');
+  await choose('Cut accuracy', 'Fast');
+  fireEvent.click(screen.getByRole('button', { name: 'Add Segment' }));
+  expect(screen.getByRole('button', { name: /Export format AAC audio/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Cut accuracy Exact/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Audio treatment Keep original/ })).toBeTruthy();
+  await act(() => flushMediaDrafts());
+  expect(draft.plan).toMatchObject({ format: 'm4a', cut: 'exact', audio: { mode: 'keep' } });
+  expect(draft.plan.segments.map((segment) => segment.source)).toEqual([0, 1]);
+});
+
+it('switches between exporting a frame and numbered segments without leaving hidden choices', async () => {
+  const clip = draft.sources[0]!;
+  draft.sources.push({
+    ...clip,
+    path: folder + '/music.wav',
+    info: { ...clip.info, video: false, extension: 'wav' },
+  });
+  render(
+    <MediaPlane
+      pane={{ id: 'media', type: 'media', path: clip.path, draftID: draft.id }}
+      active={false}
+    />,
+  );
+  const segments = await screen.findByLabelText<HTMLInputElement>('Export each segment');
+  const frame = screen.getByLabelText<HTMLInputElement>('Export current frame as PNG');
+  fireEvent.click(segments);
+  fireEvent.click(frame);
+  expect(segments.checked).toBe(false);
+  expect(screen.queryByText(/File names start with/)).toBeNull();
+  fireEvent.click(segments);
+  expect(frame.checked).toBe(false);
+  fireEvent.click(frame);
+  await choose('Source', 'music.wav');
+  expect(screen.getByRole('button', { name: 'Export Sequence' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Export Frame' })).toBeNull();
+});
 
 it('keeps media stems while switching audio formats and PNG frame export', async () => {
   render(

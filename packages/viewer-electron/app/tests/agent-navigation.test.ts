@@ -13,6 +13,8 @@ import type { ActionPlanner } from '../src/desktop/actions/planner';
 import type { ActionPlan, ActionRequest } from '../src/domain/services';
 import type { FileRelation } from '../src/domain/files/relationships';
 import { readDrawingGeometry } from '../src/desktop/previews/drawing-geometry';
+import { CheckStore } from '../src/desktop/fabrication/check-store';
+import type { CheckDocument } from '../src/domain/fabrication/check-document';
 import { panelDrawing } from './dxf-fixtures';
 import { officeFixture } from './office-fixtures';
 import { extractDocument } from '../src/desktop/previews/formats';
@@ -306,6 +308,23 @@ it('returns content search evidence only for granted paths and rechecks a change
   ).rejects.toThrow('no content');
 });
 
+it.each([
+  'inspect_file',
+  'read_content',
+  'read_drawing_geometry',
+  'read_fabrication_check',
+  'read_sqlite',
+  'list_archive',
+  'get_relationships',
+  'search_files',
+])('gives the shared connection one actionable refusal for %s', async (tool) => {
+  const args =
+    tool === 'search_files'
+      ? { root: files, query: 'notes', content: true }
+      : { path: files, ...(tool === 'get_relationships' ? { content: true } : {}) };
+  await expect(call(tool, args)).rejects.toThrow('Use a named client with content permission.');
+});
+
 it('stores only explicitly reported own sessions with granted references and no navigation or execution', async () => {
   const report = {
     sessionID: 'local-session',
@@ -322,6 +341,11 @@ it('stores only explicitly reported own sessions with granted references and no 
       },
     ],
   };
+  const alias = path.join(files, 'Linked job');
+  await symlink(files, alias);
+  await expect(call('report_session', { ...report, directory: alias + '/' })).rejects.toThrow(
+    'ordinary session folder',
+  );
   const reported = await call<{ id: string; status: string }>('report_session', report);
   expect(reported.status).toBe('waiting');
   const stored = await sessions.request({ kind: 'read', id: reported.id });
@@ -596,6 +620,87 @@ describe('reviewed MCP workspace navigation', () => {
     token = metadata.token;
     await expect(call('query_table', { path: file })).rejects.toThrow('no content');
   });
+  it('reads only a current, fully granted fabrication result and keeps the private record out', async () => {
+    const file = path.join(files, 'Panel.dxf');
+    await writeFile(file, panelDrawing);
+    const store = new CheckStore(path.join(root, 'profile', 'fabrication-checks'));
+    const id = crypto.randomUUID();
+    const version = sourceVersion(await entry(file));
+    const document: CheckDocument = {
+      version: 1,
+      id,
+      created: 1,
+      updated: 2,
+      status: 'completed',
+      folder: files,
+      job: 'Workshop',
+      paths: [files],
+      corrections: {},
+      confirmations: [],
+      handoffs: [],
+      sources: [{ ref: 'S1', path: file, name: 'Panel.dxf', kind: 'dxf', version }],
+      skipped: [{ name: 'Private skip', reason: secret }],
+      result: {
+        id,
+        kind: 'result',
+        provider: { name: 'Private provider', model: 'Private model' },
+        summary: 'Check the plate thickness.',
+        request: [],
+        findings: [],
+        issues: [],
+        tour: { root: files, name: 'Private guide', stops: [], skipped: [] },
+        parts: [{ ref: 'S1', path: file, name: 'Panel.dxf', pieces: 2 }],
+        notSent: [],
+        seconds: 1,
+      },
+    };
+    await store.save(document);
+    const read = () => call('read_fabrication_check', { path: files });
+    await expect(read()).rejects.toThrow('named client');
+    const reader = await broker.clients.create({
+      name: 'Shop',
+      roots: [files],
+      capabilities: ['content'],
+      budgets: { maxReadBytes: 1048576, maxTasks: 2 },
+    });
+    token = reader.token;
+    const saved = await read();
+    expect(saved).toMatchObject({
+      id,
+      summary: 'Check the plate thickness.',
+      parts: [{ ref: 'S1', pieces: 2 }],
+      sources: [{ ref: 'S1', path: file, version }],
+    });
+    expect(JSON.stringify(saved)).not.toContain('Private');
+    await expect(call('read_fabrication_check', { path: secret })).rejects.toThrow('outside');
+    const other = path.join(secret, 'Private.dxf');
+    await writeFile(other, panelDrawing);
+    await store.save({
+      ...document,
+      sources: [
+        ...document.sources,
+        {
+          ref: 'S2',
+          path: other,
+          name: 'Private.dxf',
+          kind: 'dxf',
+          version: sourceVersion(await entry(other)),
+        },
+      ],
+    });
+    await expect(read()).rejects.toThrow('No current fabrication check');
+    await store.save(document);
+    await writeFile(file, panelDrawing + '\n');
+    await expect(read()).rejects.toThrow('No current fabrication check');
+    const names = await broker.clients.create({
+      name: 'Names',
+      roots: [files],
+      capabilities: ['metadata'],
+      budgets: reader.client.budgets,
+    });
+    token = names.token;
+    await expect(read()).rejects.toThrow('no content');
+  });
   it('requires a named content grant and canonical folder scope for bounded drawing geometry', async () => {
     const file = path.join(files, 'Panel.dxf');
     await writeFile(file, panelDrawing);
@@ -607,11 +712,17 @@ describe('reviewed MCP workspace navigation', () => {
     });
     token = reader.token;
     expect(
-      await call('read_drawing_geometry', { path: file, points: true, limit: 1 }),
+      await call('read_drawing_geometry', {
+        path: file,
+        points: true,
+        limit: 1,
+        measurements: true,
+      }),
     ).toMatchObject({
       path: file,
       units: { symbol: 'mm' },
       bounds: { max: { x: 200, y: 100 } },
+      measurements: { status: 'measured', units: 'mm', size: { width: 200, height: 100 } },
     });
     await writeFile(path.join(secret, 'Secret.dxf'), panelDrawing);
     await expect(

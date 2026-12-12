@@ -182,6 +182,39 @@ describe('authoritative JSONC configuration', () => {
     expect(documented.match(/Viewer configuration editing guide \(v1\)\./g)).toHaveLength(1);
     expect(documentConfiguration(documented)).toBe(documented);
   });
+  it('keeps the built-in guide current without rewriting personal comments or restoring omitted lines', () => {
+    const initial = {
+      settings: { customActions: [], layouts: [], tour: {}, themes: [], profiles: [] },
+      ui: { firstRunHint: { used: [] }, list: { visible: {} }, recentCommands: [] },
+    };
+    const current = documentConfiguration(JSON.stringify(initial, null, 2));
+    for (const fragment of [
+      'sequence {commands,command?}',
+      'workflow {steps}',
+      'content?,recursive?',
+      'Space pauses',
+      'Escape stops',
+      'metrics?',
+      'Leave Profile',
+      'frame-all',
+      'size, git',
+      '30 command IDs',
+    ])
+      expect(current, fragment).toContain(fragment);
+    const old = current
+      .replace(
+        /loop true.*$/m,
+        'loop true starts again after the last view. Any key or click stops a tour.',
+      )
+      .replace(/ +\/\/.*30 command IDs.*\n/, '')
+      .replace('  "ui":', '  // Personal note. Any key or click stops a tour.\n  "ui":');
+    const migrated = documentConfiguration(old, new Set());
+    expect(migrated).toContain('Space pauses');
+    expect(migrated).toContain('// Personal note. Any key or click stops a tour.');
+    expect(migrated).not.toContain('30 command IDs');
+    expect(documentConfiguration(migrated, new Set())).toBe(migrated);
+    expect(parse(migrated)).toEqual(initial);
+  });
   it('rewords earlier guidance in place instead of repeating it', () => {
     const current = documentConfiguration(
       JSON.stringify({

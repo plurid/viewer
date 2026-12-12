@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { OperationsPanel } from '../src/renderer/operations/OperationsPanel';
+import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { OperationJob } from '../src/domain/contracts';
 import type { CommandContext } from '../src/renderer/commands/registry';
@@ -47,6 +48,28 @@ it('never flashes for a fast success and shows work still running after one seco
   act(() => receiveJob(job('running', 3)));
   act(() => vi.advanceTimersByTime(1000));
   expect(result.current).toBe(true);
+});
+
+it('binds a conflict action to one prompt even across double clicks and held keys', () => {
+  const resolveCollision = vi.fn(async () => {});
+  Object.assign(window.viewer, { resolveCollision });
+  const prompt = (revision: number) => ({
+    ...job('collision', revision),
+    collision: { source: '/fixtures/file', destination: '/fixtures/' + revision },
+  });
+  receiveJob(prompt(2));
+  const view = render(<OperationsPanel />);
+  const skip = () => view.getByRole('button', { name: 'Skip' });
+  fireEvent.click(skip(), { detail: 1 });
+  expect(resolveCollision).toHaveBeenCalledWith('indicator-job', 'skip', false, 2);
+  expect(skip().hasAttribute('disabled')).toBe(true);
+  act(() => receiveJob(prompt(4)));
+  fireEvent.click(skip(), { detail: 2 });
+  expect(fireEvent.keyDown(skip(), { key: 'Enter', repeat: true })).toBe(false);
+  expect(resolveCollision).toHaveBeenCalledTimes(1);
+  fireEvent.click(view.getByRole('checkbox'));
+  fireEvent.click(view.getByRole('button', { name: 'Keep Both' }));
+  expect(resolveCollision).toHaveBeenLastCalledWith('indicator-job', 'keep-both', true, 4);
 });
 
 it('shows failures and conflicts immediately and stays visible while history is open', () => {

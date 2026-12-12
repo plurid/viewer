@@ -3,6 +3,7 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { FileEntry, ViewerAPI, OperationJob } from '../src/domain/contracts';
+import { mockElementBox } from './support/layout';
 import { PDFToolsDialog } from '../src/renderer/pdf-tools/PDFToolsDialog';
 import { flushState, initialize, receiveJob } from '../src/renderer/state/store';
 vi.mock('../src/renderer/workspace/context', () => ({
@@ -39,21 +40,36 @@ const files = ['First.pdf', 'Second.pdf'].map(
       hidden: false,
     }) as FileEntry,
 );
-function setup(operate: ViewerAPI['operate']) {
+function setup(operate: ViewerAPI['operate'], failInitial = false) {
   Object.assign(window, {
     viewer: {
       operate,
       cancelJob: vi.fn(async () => {}),
-      pdfInspect: vi.fn(async (file) => ({
-        pages: file.endsWith('First.pdf') ? 3 : 2,
-        version: { identity: temporalIdentity(file), modified: 7, size: 100 },
-      })),
+      choosePDFs: vi.fn(async () => [files[1]!.path]),
+      stat: vi.fn(async () => files[1]),
+      pdfInspect: vi.fn(async (file: string) => {
+        if (failInitial && file === files[0]!.path) throw new Error('Unreadable file');
+        return {
+          pages: file.endsWith('First.pdf') ? 3 : 2,
+          version: { identity: temporalIdentity(file), modified: 7, size: 100 },
+        };
+      }),
       save: vi.fn(async () => {}),
     },
   });
   initialize({ home: '/fixture', platform: 'darwin', state: null, locations: [], openPaths: [] });
   render(<PDFToolsDialog files={files} onClose={vi.fn()} />);
 }
+it('selects and previews the first added PDF when the initial document failed', async () => {
+  const operate = vi.fn<ViewerAPI['operate']>(async () => 'export-job');
+  setup(operate, true);
+  await screen.findByText('No PDF pages loaded');
+  fireEvent.click(screen.getByRole('button', { name: 'Add PDFs…' }));
+  await screen.findByText('Page preview');
+  expect((screen.getByLabelText('PDF page range') as HTMLInputElement).value).toBe('1-2');
+  fireEvent.click(screen.getByRole('button', { name: 'Save PDF' }));
+  await waitFor(() => expect(operate.mock.calls[0]?.[0].sources).toEqual([files[1]!.path]));
+});
 it('submits the reordered extraction with source versions from inspection and one combined PDF output', async () => {
   const operate = vi.fn<ViewerAPI['operate']>(async () => 'export-job');
   setup(operate);
@@ -84,6 +100,55 @@ it('submits the reordered extraction with source versions from inspection and on
     })),
   });
 });
+it('keeps a rotation when the adjacent move is dispatched before the next render', async () => {
+  mockElementBox(420, 230);
+  const operate = vi.fn<ViewerAPI['operate']>(async () => 'export-job');
+  setup(operate);
+  await screen.findByText('Page preview');
+  const rotate = screen.getByRole('button', { name: 'Rotate page clockwise' });
+  const down = screen.getByRole('button', { name: 'Move page down' });
+  act(() => {
+    rotate.click();
+    down.click();
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save PDF' }));
+  await waitFor(() => expect(operate).toHaveBeenCalledOnce());
+  const plan = operate.mock.calls[0]![0].transform;
+  expect(plan?.kind === 'pdf-pages' && plan.pages[1]).toEqual({ source: 0, page: 1, rotate: 90 });
+});
+
+it('drags a rotated page across PDFs, preserving its selection and ignoring outside drops', async () => {
+  mockElementBox(420, 230);
+  const operate = vi.fn<ViewerAPI['operate']>(async () => 'export-job');
+  setup(operate);
+  const pages = () => screen.getAllByRole('listitem');
+  const first = (await screen.findAllByRole('listitem'))[0]!;
+  const last = pages().at(-1)!;
+  const transfer = { effectAllowed: 'none', setData: vi.fn(), dropEffect: 'none' };
+  fireEvent.click(screen.getByRole('button', { name: 'Rotate page clockwise' }));
+  fireEvent.drop(last, { dataTransfer: transfer });
+  expect(pages()[0]).toBe(first);
+  expect(first.draggable).toBe(true);
+  fireEvent.dragStart(first, { dataTransfer: transfer });
+  fireEvent.dragOver(last, { dataTransfer: transfer });
+  expect(last.getAttribute('data-insert')).toBe('after');
+  fireEvent.drop(last, { dataTransfer: transfer });
+  expect(pages().at(-1)).toBe(first);
+  expect(first.querySelector('button')!.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Save PDF' }));
+  await waitFor(() =>
+    expect(operate.mock.calls[0]?.[0].transform).toMatchObject({
+      pages: [
+        { source: 0, page: 2, rotate: 0 },
+        { source: 0, page: 3, rotate: 0 },
+        { source: 1, page: 1, rotate: 0 },
+        { source: 1, page: 2, rotate: 0 },
+        { source: 0, page: 1, rotate: 90 },
+      ],
+    }),
+  );
+});
+
 it('cancels a split job admitted after Cancel and stops admitting the remaining pages', async () => {
   let admitted!: (id: string) => void;
   const operate = vi.fn<ViewerAPI['operate']>(

@@ -68,7 +68,16 @@ export function createJournalHandlers(ports: JournalPorts): JournalHandlers {
         const file = await ports.chooseExport(owner);
         if (!file) return false;
         // A new file only. Never overwrite an existing export, link or user document.
-        const handle = await open(file, 'wx', 0o600);
+        ports.allowHuman(owner);
+        if (previews.get(owner) !== preview || Date.now() - preview.at > 10 * 60_000)
+          throw new Error('The export preview expired. Preview these events again.');
+        const handle = await open(file, 'wx', 0o600).catch((error: NodeJS.ErrnoException) => {
+          if (error.code === 'EEXIST')
+            throw new Error(
+              'That name is taken. Choose another name with Save Export… to keep both files.',
+            );
+          throw error;
+        });
         try {
           await handle.writeFile(preview.text);
           await handle.sync();

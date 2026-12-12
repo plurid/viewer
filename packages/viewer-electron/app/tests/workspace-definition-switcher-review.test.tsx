@@ -77,6 +77,6 @@ it('excludes an open definition from Recently closed even while the command cata
       />
     </CommandsContext.Provider>,
   );
-  expect(view.getByRole('menuitem', { name: 'Closed sample' })).toBeTruthy();
-  expect(view.queryByRole('menuitem', { name: 'Stale defined row' })).toBeNull();
+  expect(view.getByRole('option', { name: 'Closed sample' })).toBeTruthy();
+  expect(view.queryByRole('option', { name: 'Stale defined row' })).toBeNull();
 });

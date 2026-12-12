@@ -86,7 +86,7 @@ afterEach(() => {
   cleanup();
 });
 
-async function mountSearch() {
+async function mountSearch(name: string | null = 'Search') {
   const indexedQuery = vi.fn(async ({ query }: { query: string }) => {
     if (query === 'report') return makeResult([oldReport], oldReport.path);
     return makeResult([newDraft], newDraft.path);
@@ -112,7 +112,8 @@ async function mountSearch() {
     id: 'search-1',
     type: 'search',
     path: '/Users/test',
-    name: 'Search',
+    name: name ?? 'report',
+    ...(name === null ? { queryTitle: true } : {}),
     query: 'report',
     content: true,
     recursive: true,
@@ -141,6 +142,20 @@ async function mountSearch() {
 }
 
 describe('Search plane selection', () => {
+  it.each([
+    [null, 'draft 2026'],
+    ['report', 'report'],
+    ['My files', 'My files'],
+  ])('updates a query title and preserves the explicit name %s', async (name, expected) => {
+    await mountSearch(name);
+    const input = screen.getByRole('textbox', { name: 'Search query' });
+    fireEvent.change(input, { target: { value: '  draft   2026 ' } });
+    expect(screen.getByRole('group', { name: expected! })).toBeTruthy();
+    expect(activeWorkspace().panes[0]).toMatchObject({ name: expected });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(activeWorkspace().panes[0]).toMatchObject({ name: name ?? 'Search' });
+  });
+
   it('pressing Escape clears selection and removes 1 selected from footer', async () => {
     const { registry } = await mountSearch();
     const option = screen.getByRole('option', { name: /old-report\.pdf/ });

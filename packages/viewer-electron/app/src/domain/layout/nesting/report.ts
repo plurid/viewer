@@ -81,7 +81,31 @@ export function offcutText(offcut: Offcut | undefined, units: LengthUnit): strin
 
 export function nestingReport(report: NestingReport): LayoutTransform {
   const pages: LayoutPage[] = [...summaryPages(report)];
-  report.sheets.forEach((sheet, index) => pages.push(sheetPage(report, sheet, index)));
+  // Reserve the margin rectangle on each sheet before assigning the remaining path coordinates.
+  let remaining = layoutLimits.pathNumbers - report.sheets.length * 8;
+  const costs = report.parts.map(({ part }) => {
+    const paths = [...part.rings, ...part.paths, ...part.marks];
+    return { items: paths.length, coordinates: paths.reduce((sum, path) => sum + path.length, 0) };
+  });
+  for (const [index, sheet] of report.sheets.entries()) {
+    let items = 0,
+      coordinates = 0;
+    for (const placement of sheet.placements) {
+      const cost = costs[placement.part]!;
+      items += cost.items;
+      coordinates += cost.coordinates;
+    }
+    // Leave room for title, sheet, margin, legend and a note on dense drawings.
+    const available = layoutLimits.itemsPerPage - 100;
+    const detail =
+      coordinates > remaining || items > available
+        ? 'positions'
+        : items + sheet.placements.length > available
+          ? 'outlines'
+          : 'numbered';
+    if (detail !== 'positions') remaining -= coordinates;
+    pages.push(sheetPage(report, sheet, index, detail));
+  }
   return { kind: 'layout', format: 'pdf', dpi: 300, quality: 90, title: report.title, pages };
 }
 
@@ -293,7 +317,12 @@ function summaryPages(report: NestingReport): LayoutPage[] {
   return pages;
 }
 
-function sheetPage(report: NestingReport, sheet: ReportSheet, index: number): LayoutPage {
+function sheetPage(
+  report: NestingReport,
+  sheet: ReportSheet,
+  index: number,
+  detail: 'positions' | 'outlines' | 'numbered',
+): LayoutPage {
   const items: LayoutItem[] = [];
   const length = sheetLength(sheet.size),
     width = sheetWidth(sheet.size);
@@ -336,16 +365,29 @@ function sheetPage(report: NestingReport, sheet: ReportSheet, index: number): La
       ),
     );
   const byIndex = new Map(report.parts.map((part, at) => [at, part]));
-  // A page holds at most 5,000 items: holes go first when a sheet has more.
-  const loops = sheet.placements.reduce((sum, p) => {
-    const part = byIndex.get(p.part)!.part;
-    return sum + part.rings.length + part.paths.length + part.marks.length + 1;
-  }, 0);
-  const withHoles = loops + 20 < layoutLimits.itemsPerPage;
+  // At most one dot per grid cell. This is a location guide, never a cutting outline.
+  const occupied = new Set<number>();
   for (const placement of sheet.placements) {
     const entry = byIndex.get(placement.part)!,
       part = entry.part;
     const m = placementMatrix(placement.rotation, placement.mirror, placement.x, placement.y);
+    if (detail === 'positions') {
+      const at = apply(m, part.label);
+      const column = Math.max(0, Math.min(89, Math.floor((at.x * 90) / length)));
+      const row = Math.max(0, Math.min(49, Math.floor((at.y * 50) / width)));
+      const index = row * 90 + column;
+      if (!occupied.has(index)) {
+        occupied.add(index);
+        const [x, y] = toPage(at.x, at.y);
+        items.push({
+          kind: 'rect',
+          frame: { x: x - 1.25, y: y - 1.25, width: 2.5, height: 2.5 },
+          fill: accent,
+          lineWidth: 0,
+        });
+      }
+      continue;
+    }
     const mapped = (values: readonly number[]) => {
       const points: [number, number][] = [];
       for (let i = 0; i < values.length; i += 2) {
@@ -358,15 +400,14 @@ function sheetPage(report: NestingReport, sheet: ReportSheet, index: number): La
     const outer = part.rings.filter((ring) => outerRing(ring, part.rings));
     for (const ring of outer)
       items.push(polygon(mapped(ring), { fill, stroke: accent, lineWidth: 0.4 }));
-    if (withHoles) {
-      for (const ring of part.rings)
-        if (!outer.includes(ring))
-          items.push(polygon(mapped(ring), { fill: '#ffffff', stroke: accent, lineWidth: 0.4 }));
-      for (const path of part.paths)
-        items.push(polygon(mapped(path), { stroke: accent, lineWidth: 0.4 }, false));
-      for (const path of part.marks)
-        items.push(polygon(mapped(path), { stroke: mark, lineWidth: 0.3 }, false));
-    }
+    for (const ring of part.rings)
+      if (!outer.includes(ring))
+        items.push(polygon(mapped(ring), { fill: '#ffffff', stroke: accent, lineWidth: 0.4 }));
+    for (const path of part.paths)
+      items.push(polygon(mapped(path), { stroke: accent, lineWidth: 0.4 }, false));
+    for (const path of part.marks)
+      items.push(polygon(mapped(path), { stroke: mark, lineWidth: 0.3 }, false));
+    if (detail === 'outlines') continue;
     const at = apply(m, part.label);
     const [x, y] = toPage(at.x, at.y);
     const size = Math.max(4, Math.min(9, Math.min(part.width, part.height) * scale * 0.35));
@@ -392,10 +433,12 @@ function sheetPage(report: NestingReport, sheet: ReportSheet, index: number): La
     items.push(text(label, lx, ly, { size: 8, color: muted, width: widthGuess }));
     lx += widthGuess + 12;
   }
-  if (!withHoles)
+  if (detail !== 'numbered')
     items.push(
       text(
-        'Holes and marks are left out of this drawing; the DXF has them all.',
+        detail === 'positions'
+          ? 'Location overview. Each dot marks one or more nearby parts. See the sheet DXF for exact outlines and marks.'
+          : 'Part numbers are omitted on this dense sheet. The sheet DXF contains all outlines and marks.',
         page.margin,
         page.height - page.margin + 10,
         {

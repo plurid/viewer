@@ -73,7 +73,7 @@ folder; on a Map with a selection they move the selected items instead.
 | ------------------------------------------- | -------------------- | --------------------------------------- |
 | **Frame All Planes**                        | **⌘0**               | `frame-all`                             |
 | **Dock Plane** / **Reveal Space**           | **⌘Return**          | `dock`                                  |
-| **Back to parent plane**                    | **⌥⌘↑**              | `parent-plane`                          |
+| **Back to Parent Plane**                    | **⌥⌘↑**              | `parent-plane`                          |
 | **Close Plane**                             | **⌥⌘W**              | `close-plane`                           |
 | **Undo Arrangement** / **Redo Arrangement** | **⌥⌘Z** / **⌥⇧⌘Z**   | `undo-arrangement` / `redo-arrangement` |
 | **Go to View 1** to **9**                   | **⌥⌘1** to **⌥⌘9**   | `bookmark.1` to `bookmark.9`            |

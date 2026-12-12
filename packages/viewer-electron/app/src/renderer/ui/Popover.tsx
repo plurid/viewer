@@ -272,6 +272,7 @@ export function useAnchoredLayer({
       // press go on to what it lands on.
       if (trigger.current) {
         event.preventDefault();
+        event.stopPropagation();
         swallowPress(target);
       }
       close.current();
@@ -286,7 +287,7 @@ export function useAnchoredLayer({
       if (anchor && !layer?.contains(event.target as Node)) close.current();
     };
     const leave = () => close.current();
-    window.addEventListener('pointerdown', dismiss);
+    window.addEventListener('pointerdown', dismiss, true);
     // scroll does not bubble: only a capturing listener hears every box that scrolls
     window.addEventListener('scroll', scrolled, true);
     window.addEventListener('wheel', wheeled, { capture: true, passive: true });
@@ -315,7 +316,7 @@ export function useAnchoredLayer({
     for (let parent = restore?.parentElement; parent; parent = parent.parentElement)
       ancestry.push(parent);
     return () => {
-      window.removeEventListener('pointerdown', dismiss);
+      window.removeEventListener('pointerdown', dismiss, true);
       window.removeEventListener('scroll', scrolled, true);
       window.removeEventListener('wheel', wheeled, true);
       window.removeEventListener('blur', leave);

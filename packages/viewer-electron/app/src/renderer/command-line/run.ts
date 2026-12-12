@@ -68,6 +68,11 @@ export function planLine(
     if (name.kind === 'verb') {
       const bound = bindStep(step, name.verb);
       if (name.verb.key === 'task-new') {
+        if (getState().bootstrap.gitActionsAvailable === false)
+          throw new LineError(
+            'Branch tasks require Git actions, which are unavailable in this edition.',
+            step.at,
+          );
         if (depth !== 0 || steps.length !== 1 || step.count !== undefined)
           throw new LineError(
             'Task requests must run alone, without a count or a named sequence.',

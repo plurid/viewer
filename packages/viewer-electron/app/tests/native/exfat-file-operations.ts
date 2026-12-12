@@ -1,5 +1,6 @@
 /** The production operation engine and real helper on generated exFAT and FAT32 volumes.
  * Unmounting is the only cleanup. The disk image, profile and all inputs remain retained. */
+import { answerConflict } from '../support/conflict';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -136,7 +137,7 @@ async function scenario(filesystem: ScenarioFilesystem): Promise<void> {
   async function collision(action: string, request: OperationRequest): Promise<void> {
     const id = operations.start(request);
     await waitCollision(id);
-    operations.resolve(id, 'skip', false);
+    answerConflict(operations, id, 'skip', false);
     await completed(action, id);
   }
 
@@ -263,7 +264,7 @@ async function scenario(filesystem: ScenarioFilesystem): Promise<void> {
       ),
       changed: watched.filter((file) => before[file] !== after[file]),
     };
-    operations.resolve(replaceID, 'replace', false);
+    answerConflict(operations, replaceID, 'replace', false);
     await completed('Replace after delayed empty-file collision', replaceID);
     const { sha256, ...version } = read.version;
     const saved = await operations.writeText(text, 'Saved after the pause.', { version, sha256 });

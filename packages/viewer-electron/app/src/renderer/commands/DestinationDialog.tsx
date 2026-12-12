@@ -1,3 +1,4 @@
+import { operateFrom } from './file-operation';
 import { useState } from 'react';
 import type { CommandContext } from './registry';
 import { Dialog } from '../ui/primitives';
@@ -36,7 +37,7 @@ export function DestinationDialog({
           try {
             const destination = await window.viewer.stat(path);
             if (!destination.directory) throw new Error('Choose a folder.');
-            await window.viewer.operate({
+            await operateFrom(context, {
               kind,
               sources: context.selection.map((entry) => entry.path),
               destination: destination.path,

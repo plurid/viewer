@@ -4,7 +4,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { parseOFF } from './off';
 import {
-  meshByteLimit,
+  meshSizeProblem,
   meshTransfers,
   meshTriangleLimit,
   meshVertexLimit,
@@ -43,8 +43,11 @@ function materialData(material: THREE.Material): MeshMaterial {
   };
 }
 export function parseMesh(source: string | ArrayBuffer, extension: MeshFormat): MeshResult {
-  if ((typeof source === 'string' ? source.length * 2 : source.byteLength) > meshByteLimit)
-    throw new Error('This mesh exceeds the 128 MB parsing limit.');
+  const problem = meshSizeProblem(
+    extension,
+    typeof source === 'string' ? source.length : source.byteLength,
+  );
+  if (problem) throw new Error(problem);
   let object: THREE.Object3D;
   if (extension === 'obj')
     object = new OBJLoader().parse(

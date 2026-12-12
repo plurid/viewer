@@ -12,7 +12,8 @@ export const chatScopeSchema = z
   })
   .strict();
 
-export const chatMessageSchema = z
+export const chatToolBytes = 1024 * 1024;
+const previousMessage = z
   .object({
     id: z.uuid(),
     role: z.enum(['user', 'assistant', 'tool']),
@@ -39,6 +40,21 @@ export const chatMessageSchema = z
   })
   .strict();
 
+// A tool result can contain the complete canvas. Keep the saved snapshot for quote branches.
+export const chatMessageSchema = z.discriminatedUnion('role', [
+  previousMessage.extend({ role: z.enum(['user', 'assistant']) }),
+  previousMessage.extend({
+    role: z.literal('tool'),
+    text: z
+      .string()
+      .max(chatToolBytes)
+      .refine(
+        (value) => new TextEncoder().encode(value).length <= chatToolBytes,
+        'A tool result may use up to 1 MiB.',
+      ),
+  }),
+]);
+
 const chatDocumentFields = {
   id: z.uuid(),
   title: z.string().max(200),
@@ -63,7 +79,7 @@ export const legacyChatDocumentSchema = z
   .object({
     ...chatDocumentFields,
     version: z.literal(1),
-    messages: z.array(chatMessageSchema.omit({ provider: true })).max(1000),
+    messages: z.array(previousMessage.omit({ provider: true })).max(1000),
   })
   .strict()
   .refine(withinDocumentBudget, { message: documentLimitMessage });
@@ -72,7 +88,7 @@ const chatV3Schema = z
   .object({
     ...chatDocumentFields,
     version: z.literal(3),
-    messages: z.array(chatMessageSchema).max(1000),
+    messages: z.array(previousMessage).max(1000),
   })
   .strict()
   .refine(withinDocumentBudget, { message: documentLimitMessage });
@@ -103,7 +119,7 @@ const chatV2Schema = z
   .object({
     ...chatDocumentFields,
     version: z.literal(2),
-    messages: z.array(chatMessageSchema.omit({ links: true })).max(1000),
+    messages: z.array(previousMessage.omit({ links: true })).max(1000),
   })
   .strict()
   .refine(withinDocumentBudget, { message: documentLimitMessage });

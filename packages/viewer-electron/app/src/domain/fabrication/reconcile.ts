@@ -21,7 +21,7 @@ import { requestRequirement } from './requirements';
 import { readJobName, thicknessText } from './names';
 
 /** Where a value comes from, in the order Viewer takes it. */
-export type ValueSource = 'request' | 'drawing' | 'name';
+export type ValueSource = 'request' | 'drawing' | 'name' | 'choice';
 export interface PartQuantity {
   /** Sets of what the drawing holds, as nesting counts them. */
   sets: number;
@@ -99,11 +99,22 @@ export function reconcileJob(job: ReconcileJob): { parts: PartPlan[]; findings: 
   let next = Math.max(0, ...used) + 1;
   const findings: ViewerFinding[] = [];
   const parts: PartPlan[] = [];
+  const drawingParts = new Map<string, Set<string>>();
+  for (const { drawing, dxf } of answer.request) {
+    if (!drawing || !dxf) continue;
+    const refs = drawingParts.get(drawing.ref) ?? new Set<string>();
+    refs.add(dxf);
+    drawingParts.set(drawing.ref, refs);
+  }
   const said = (kind: Compared, ref: string, drawing?: string) =>
     answer.findings.some(
       (finding) =>
         finding.kind === kind &&
-        (finding.dxf?.ref === ref || (drawing !== undefined && finding.drawing?.ref === drawing)),
+        (finding.dxf
+          ? finding.dxf.ref === ref
+          : drawing !== undefined &&
+            finding.drawing?.ref === drawing &&
+            drawingParts.get(drawing)?.size === 1),
     );
   const grading = { ...job.grading, sources: job.sources };
   const raise = (entry: Omit<ViewerFinding, 'grade'>, grade: (finding: Finding) => Grade) => {

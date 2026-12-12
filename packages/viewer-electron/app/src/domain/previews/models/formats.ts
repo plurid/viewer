@@ -19,6 +19,7 @@ export const modelFormats = [
   'off',
 ];
 export const cadFormats = ['step', 'stp', 'iges', 'igs'];
+export const cadConversionBytes = 64_000_000;
 /** Previewed from the file's own bytes and what it embeds. The textures, layers and worlds
  * these name are reported and never read, so their preview has no grant to the folder. */
 export const selfContainedModelFormats = ['dae', '3ds', 'usdz', 'x3d', 'wrl', 'off'];

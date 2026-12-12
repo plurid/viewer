@@ -76,7 +76,7 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
   if (input.kerf && input.spacing !== undefined && input.spacing < input.kerf)
     advice.push({
       tone: 'warning',
-      text: `Spacing ${gapText(input.spacing, units)} is narrower than the ${gapText(input.kerf, units)} kerf: neighbouring cuts would run together. Set it to ${gapText(2 * input.kerf, units)} or more.`,
+      text: `Spacing ${gapText(input.spacing, units)} is narrower than the ${gapText(input.kerf, units)} kerf. Adjacent cuts would run together. Set it to ${gapText(2 * input.kerf, units)} or more.`,
     });
   const requested = input.parts.reduce((sum, part) => sum + part.quantity, 0);
   let tooLarge = 0;

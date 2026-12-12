@@ -233,7 +233,7 @@ describe('fixed human Git actions', () => {
     await writeFile(path.join(f.root, 'staged.txt'), 'staged\n');
     await f.git('add', '--', 'staged.txt');
     await writeFile(path.join(f.root, 'tracked.txt'), 'leave this edit unstaged\n');
-    const message = 'literal $(touch marker) "quotes"\n\nsecond paragraph';
+    const message = 'literal $(touch marker) "quotes"\n\nsecond paragraph ' + '測'.repeat(8000);
     await f.service.start({ id: 'commit-job', kind: 'commit', message, target: f.target }, 6);
     const program = f.program();
     expect(program.args.slice(-3)).toEqual(['commit', '-m', message]);
@@ -348,7 +348,7 @@ describe('Git preparation and lifetime binding', () => {
     const f = await fixture();
     for (const kind of ['push', 'pull'] as const)
       await expect(f.service.start(f.request(kind, kind), 3)).rejects.toThrow('upstream');
-    for (const message of ['', '\0hidden', '🙂'.repeat(4001)])
+    for (const message of ['', '\0hidden', '🙂'.repeat(8001)])
       await expect(
         f.service.start({ id: 'commit', kind: 'commit', target: f.target, message }, 3),
       ).rejects.toThrow(/message/i);

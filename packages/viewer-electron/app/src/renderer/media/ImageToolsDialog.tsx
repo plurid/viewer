@@ -16,9 +16,11 @@ import { NumberField } from '../ui/NumberField';
 import { useHomeText } from '../ui/PathLabel';
 import { measureLocalPoint } from '../ui/projectedResize';
 import type { Point } from '../ui/projectedResize';
-import { report, useViewer } from '../state/store';
+import { report } from '../state/store';
+import { useExportJobs } from '../operations/useExportJobs';
 import { useWorkspace } from '../workspace/context';
 import './image-tools.css';
+import { statusLabel } from '../ui/status-labels';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { errorMessage } from '../../domain/errors';
 
@@ -91,8 +93,9 @@ export function ImageToolsDialog({
   const drag = useRef<CropGesture>(undefined);
   const extension = transformExtension(plan.format);
   const nameError = fileNameError(name, extension);
-  const job = useViewer((state) => state.jobs.find((job) => job.id === jobID));
-  const working = busy || (!!job && isActiveJob(job));
+  const tracking = useExportJobs(jobID ? [jobID] : []);
+  const [job] = tracking.jobs;
+  const working = busy || tracking.working;
   useEffect(() => {
     let live = true,
       resource: string | undefined;
@@ -195,7 +198,9 @@ export function ImageToolsDialog({
     return () => appearance.disconnect();
   }, [decoded, plan.rotate, swapped, bounds.width, bounds.height]);
   const exportImages = async () => {
+    if (working) return;
     setBusy(true);
+    setJobID(undefined);
     setError('');
     try {
       const normalized = imageTransformSchema.parse(plan);
@@ -218,8 +223,21 @@ export function ImageToolsDialog({
   };
   const crop = plan.crop;
   const output = inspection ? exportDimensions(width, height, plan) : undefined;
-  const shownError = useHomeText(error);
-  const status = useHomeText(job ? `${job.status}${job.detail ? ' · ' + job.detail : ''}` : '');
+  const shownError = useHomeText(
+    error ||
+      tracking.problem ||
+      (job?.status === 'failed'
+        ? job.errors[0]?.message ||
+          'Image export failed. Check the source and destination and try again.'
+        : ''),
+  );
+  const status = useHomeText(
+    job
+      ? [statusLabel(job.status), job.detail].filter(Boolean).join(' · ')
+      : busy || tracking.starting
+        ? 'Preparing export…'
+        : 'Originals are kept.',
+  );
   return (
     <Dialog
       title={
@@ -486,13 +504,15 @@ export function ImageToolsDialog({
           <DestinationField path={folder} onChange={setFolder} disabled={working} />
         </div>
       </div>
-      {error && (
+      {shownError && (
         <p className="dialog-error" role="alert">
           {shownError}
         </p>
       )}
       <footer>
-        <span className="muted">{job ? status : 'Originals are kept.'}</span>
+        <span className="muted" role="status">
+          {status}
+        </span>
         <span className="toolbar-spacer" />
         {job?.completed[0]?.destination && (
           <button

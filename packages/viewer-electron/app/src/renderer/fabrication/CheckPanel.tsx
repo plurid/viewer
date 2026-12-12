@@ -11,7 +11,7 @@ import type { CheckPhase, CheckSession } from './check';
 import { checkSendingLabels } from '../../domain/fabrication/check';
 import { correctionProposal, listText, savedPitches } from '../../domain/fabrication/plan';
 import { namedRefs } from '../../domain/fabrication/answer';
-import { partValuesText } from '../../domain/fabrication/part-values';
+import { CutSheets, useCutChoices } from './CutSheets';
 import { findingRequirementKey, requirementUnit } from '../../domain/fabrication/requirements';
 import { countText } from '../../domain/layout/nesting/format';
 import {
@@ -23,6 +23,7 @@ import { providerTakesImages } from '../../domain/models/providers';
 import { fileName, findingGradeLabels } from '../../domain/tours/tour';
 import { errorMessage } from '../../domain/errors';
 import { report, useViewer } from '../state/store';
+import { Disclosure } from '../ui/Disclosure';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { overlayOpen } from '../ui/modal';
 import { Panel, PanelSection } from '../ui/Panel';
@@ -34,6 +35,7 @@ import { useWorkspace } from '../workspace/context';
 import {
   cancelCheck,
   cancelHandoff,
+  canStartCheckSave,
   checkCollapsed,
   checkSession,
   chooseCheckProvider,
@@ -41,11 +43,9 @@ import {
   closeCheck,
   confirmRequirement,
   correctedCopies,
-  cutSheets,
   exportHandoff,
   handoffNestings,
   playCheckTour,
-  prepareCutSheets,
   restoreEvidenceArrangement,
   reviewEvidence,
   runCheck,
@@ -426,6 +426,7 @@ function Result({ current }: { current: CheckSession }) {
   const result = current.result!;
   const jobs = useViewer((state) => state.jobs);
   const workspace = useWorkspace();
+  const cuts = useCutChoices(current, jobs);
   const confirmed = result.findings.filter((item) => item.grade.status === 'confirmed').length;
   const notSent = [...current.problems, ...result.notSent];
   const stale = !!current.stale;
@@ -505,8 +506,8 @@ function Result({ current }: { current: CheckSession }) {
           Play the Tour
         </button>
       </PanelSection>
-      <CutSheets current={current} jobs={jobs} />
-      <Handoff current={current} jobs={jobs} />
+      <CutSheets cuts={cuts} />
+      <Handoff current={current} jobs={jobs} edited={cuts.changed || cuts.busy} />
       {!shownAgain && (
         <footer className="check-actions">
           <button type="button" onClick={() => void runCheck(current)}>
@@ -586,8 +587,12 @@ function RequirementReview({
   current: CheckSession;
 }) {
   const workspace = useWorkspace();
-  const details = useRef<HTMLDetailsElement>(null);
-  const [expanded, setExpanded] = useState(verification.status === 'unverified');
+  const label = useRef<HTMLSpanElement>(null);
+  function closeForm() {
+    setReviewing(false);
+    setError('');
+    label.current?.closest('summary')?.focus();
+  }
   const [reviewing, setReviewing] = useState(false);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -612,21 +617,31 @@ function RequirementReview({
       : Number.isInteger(parsed) && parsed >= 0 && parsed <= 20_000);
   const disabled = !!current.stale || busy || !source;
   return (
-    <details
-      ref={details}
+    <Disclosure
+      variant="compact"
       className="check-requirement"
-      open={expanded}
-      onToggle={(event) => setExpanded(event.currentTarget.open)}
+      group={`requirements-${current.opening?.id}-${current.viewPaneID ?? 'panel'}`}
+      closeOnEscape
+      defaultOpen={
+        verification.status === 'unverified' &&
+        current.result?.requirements?.find((entry) => entry.verification.status === 'unverified')
+          ?.claim.key === claim.key
+      }
+      onOpenChange={(open) => {
+        if (!open) setReviewing(false);
+      }}
+      summary={
+        <>
+          <span ref={label} className="check-requirement-label">
+            {part?.name ?? claim.label ?? source?.name ?? 'Requirement'} · {claim.kind}
+          </span>
+          <span className="check-requirement-status" data-status={verification.status}>
+            {accepted ? `${accepted.value} ${accepted.unit} · ` : ''}
+            {status}
+          </span>
+        </>
+      }
     >
-      <summary>
-        <span className="check-requirement-label">
-          {part?.name ?? claim.label ?? source?.name ?? 'Requirement'} · {claim.kind}
-        </span>
-        <span className="check-requirement-status" data-status={verification.status}>
-          {accepted ? `${accepted.value} ${accepted.unit} · ` : ''}
-          {status}
-        </span>
-      </summary>
       <div className="check-requirement-body">
         <p className="muted check-note">
           {source?.name ?? 'Source not found'} · page {claim.page}
@@ -686,6 +701,12 @@ function RequirementReview({
         {reviewing && (
           <form
             className="check-requirement-form"
+            onKeyDownCapture={(event) => {
+              if (event.key !== 'Escape' || event.defaultPrevented) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if (!busy) closeForm();
+            }}
             onSubmit={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -693,10 +714,7 @@ function RequirementReview({
               setBusy(true);
               setError('');
               void confirmRequirement(current, claim.key, parsed, unit)
-                .then(() => {
-                  setReviewing(false);
-                  details.current?.querySelector('summary')?.focus();
-                })
+                .then(closeForm)
                 .catch((reason: unknown) => setError(errorMessage(reason)))
                 .finally(() => setBusy(false));
             }}
@@ -721,14 +739,7 @@ function RequirementReview({
               <Button variant="primary" type="submit" disabled={disabled || !valid}>
                 {busy ? 'Confirming…' : 'Confirm Value'}
               </Button>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => {
-                  setReviewing(false);
-                  details.current?.querySelector('summary')?.focus();
-                }}
-              >
+              <Button variant="secondary" disabled={busy} onClick={closeForm}>
                 Cancel
               </Button>
             </div>
@@ -743,7 +754,7 @@ function RequirementReview({
           </p>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -758,6 +769,7 @@ function Finding({
 }) {
   const [error, setError] = useState('');
   const [reviewing, setReviewing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const workspace = useWorkspace();
   const { finding, grade, correction } = item;
   const requirement = grade.requirement?.status !== 'unverified' ? grade.requirement : undefined;
@@ -804,7 +816,7 @@ function Finding({
       )}
       <div className="check-evidence-actions">
         <Button
-          variant="primary"
+          variant="secondary"
           disabled={!!current.stale || reviewing}
           onClick={() => {
             setError('');
@@ -860,7 +872,7 @@ function Finding({
           <p>
             <strong>Proposed:</strong> {correctionProposal(correction.plan, correction.name)}.
           </p>
-          {current.corrections[finding.id] ? (
+          {current.corrections[finding.id] && (
             <p className="check-note" role="status">
               {jobStatus(job, (done) => {
                 const report = done.completed[0]?.correction;
@@ -869,15 +881,18 @@ function Finding({
                   : 'Saved.';
               })}
             </p>
-          ) : (
+          )}
+          {canStartCheckSave(current.corrections[finding.id], job) && (
             <button
               type="button"
-              disabled={!!current.stale}
-              onClick={() =>
-                void saveCorrection(item, current).catch((value: unknown) =>
-                  setError(errorMessage(value)),
-                )
-              }
+              disabled={!!current.stale || saving}
+              onClick={() => {
+                setSaving(true);
+                setError('');
+                void saveCorrection(item, current)
+                  .catch((value: unknown) => setError(errorMessage(value)))
+                  .finally(() => setSaving(false));
+              }}
             >
               Save {correction.name}
             </button>
@@ -890,36 +905,6 @@ function Finding({
         </p>
       )}
     </li>
-  );
-}
-
-function CutSheets({ current, jobs }: { current: CheckSession; jobs: readonly OperationJob[] }) {
-  const workspace = useWorkspace();
-  const { parts, copies } = cutSheets(current, jobs);
-  return (
-    <PanelSection title="Cut sheets">
-      <ul className="check-parts">
-        {parts.map((part) => (
-          <li key={part.ref} data-question={part.question ? true : undefined}>
-            <span className="check-file">
-              {copies.has(part.path) ? `${part.name}, corrected copy` : part.name}
-            </span>
-            <span className="muted">
-              {part.question ??
-                partValuesText(part) ??
-                'Nothing in the job gives its quantity or thickness.'}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        disabled={!!current.stale || !parts.length || parts.some((part) => !!part.question)}
-        onClick={() => void prepareCutSheets(workspace, current).catch(report)}
-      >
-        Prepare Cut Sheets
-      </button>
-    </PanelSection>
   );
 }
 
@@ -938,11 +923,20 @@ function missingText(missing: readonly ThicknessGroup<string>[]): string {
  * The handoff: what the folder holds, then Export handoff; when a thickness is not nested yet,
  * Nest and export handoff nests it first, saying which thickness and how much while it runs.
  */
-function Handoff({ current, jobs }: { current: CheckSession; jobs: readonly OperationJob[] }) {
+function Handoff({
+  current,
+  jobs,
+  edited,
+}: {
+  current: CheckSession;
+  jobs: readonly OperationJob[];
+  edited: boolean;
+}) {
   // a Layout plane checking a nesting changes what the export saves, and what it nests first
   const prepared = useSyncExternalStore(subscribeNestings, preparedNestings);
   const { nestings, notes, missing, hold } = handoffNestings(current, jobs, prepared);
   const job = jobs.find((entry) => entry.id === current.handoff);
+  const available = canStartCheckSave(current.handoff, job);
   const corrections = correctedCopies(current, jobs).size;
   const files = current.opening!.sources.length + corrections;
   const sheets = nestings.map(
@@ -959,32 +953,36 @@ function Handoff({ current, jobs }: { current: CheckSession; jobs: readonly Oper
           {note}
         </p>
       ))}
-      {!current.handoff && missing.length > 0 && (
-        <p className="check-note">{hold ?? missingText(missing)}</p>
+      {available && (hold || edited || missing.length > 0) && (
+        <p className="check-note">
+          {hold ?? (edited ? 'Prepare the cut sheets to use your changes.' : missingText(missing))}
+        </p>
       )}
       {job?.status === 'completed' && job.completed[0]?.destination ? null : current.handoff ? (
         <p className="check-note" role="status">
           {jobStatus(job, () => 'The handoff finished without a location. Check File Operations.')}
         </p>
-      ) : current.handoffProgress ? (
-        <div className="check-progress" role="status">
-          <span>
-            {current.handoffProgress}
-            <Elapsed since={current.handoffSince} />
-          </span>
-          <button type="button" onClick={() => cancelHandoff(current)}>
-            Cancel
+      ) : null}
+      {available &&
+        (current.handoffProgress ? (
+          <div className="check-progress" role="status">
+            <span>
+              {current.handoffProgress}
+              <Elapsed since={current.handoffSince} />
+            </span>
+            <button type="button" onClick={() => cancelHandoff(current)}>
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={!!current.stale || !!hold || edited}
+            onClick={() => void exportHandoff(current)}
+          >
+            {missing.length ? 'Nest and Export Handoff' : 'Export Handoff'}
           </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          disabled={!!current.stale || !!hold}
-          onClick={() => void exportHandoff(current)}
-        >
-          {missing.length ? 'Nest and Export Handoff' : 'Export Handoff'}
-        </button>
-      )}
+        ))}
       {current.handoffError && (
         <p className="error" role="alert">
           {current.handoffError}

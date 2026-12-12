@@ -8,7 +8,8 @@
 #include <optional>
 #include <unistd.h>
 
-static constexpr uint64_t reviewedFileByteLimit = 64 * 1024 * 1024;
+// Keep in step with the maximum managed speech download. Hashing uses a 64 KiB buffer.
+static constexpr uint64_t reviewedFileByteLimit = 1024ULL * 1024 * 1024;
 
 struct ReviewedFileVersion {
   NSString *identity = nil;

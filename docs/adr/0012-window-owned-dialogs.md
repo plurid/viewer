@@ -1,5 +1,7 @@
 # Ordinary dialogs belong to the requesting Viewer window
 
+Accepted.
+
 ## Decision
 
 `desktop/native/window-dialogs.ts` owns a bounded queue of ordinary file and message questions for

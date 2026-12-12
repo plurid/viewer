@@ -1,4 +1,5 @@
 import { customActionSchema } from '../actions/automation-schema';
+import { trashSelectionLimit } from '../../domain/files/trash';
 import { readItemIdentity } from '../../domain/files/item-identity';
 import { remoteRequest } from '../../domain/remote/contracts';
 import { reconstructionRequestSchema } from '../../domain/canvases/reconstruction';
@@ -38,7 +39,7 @@ import { rootKey, validKeymapKey } from '../../domain/preferences/keymap';
 import { lineSchema } from '../preferences/keymap-schema';
 import { gitSourceSchema, commitPattern } from '../../domain/comparison/git';
 import { gitActionKinds, gitCommitMessageLimit } from '../../domain/comparison/git-actions';
-import { receiptRequestSchema } from '../../domain/automation/receipts';
+import { manualCommandLimit, receiptRequestSchema } from '../../domain/automation/receipts';
 import { chatRequestSchema } from '../../domain/models/chat';
 import { modelSuggestionRequestSchema } from '../../domain/suggestions/model';
 import { providerCheckKinds } from '../../domain/models/provider-checks';
@@ -755,7 +756,7 @@ export const schemas = {
     z
       .string()
       .refine((value) => !!value.trim())
-      .max(16000)
+      .max(manualCommandLimit)
       .refine((value) => !value.includes('\0')),
     targetSchema.extend({ rootID: id.or(z.literal('')), paneID: id.or(z.literal('')) }).strict(),
   ]),
@@ -765,7 +766,7 @@ export const schemas = {
         script: z
           .string()
           .min(1)
-          .max(16000)
+          .max(manualCommandLimit)
           .refine((value) => !value.includes('\0')),
         name: z.string().trim().min(1).max(100),
       })
@@ -930,7 +931,12 @@ export const schemas = {
   jobs: z.tuple([]),
   dismissJobs: z.tuple([z.array(id).max(100)]),
   cancelJob: z.tuple([id]),
-  resolveCollision: z.tuple([id, z.enum(['skip', 'keep-both', 'replace', 'cancel']), z.boolean()]),
+  resolveCollision: z.tuple([
+    id,
+    z.enum(['skip', 'keep-both', 'replace', 'cancel']),
+    z.boolean(),
+    z.number().int().positive(),
+  ]),
   undo: z.tuple([id]),
   redo: z.tuple([id]),
   resource: z.tuple([localPath, id.optional()]),
@@ -1007,13 +1013,13 @@ export const schemas = {
     z
       .array(z.string().regex(/^[a-f0-9]{64}$/))
       .min(1)
-      .max(1000),
+      .max(trashSelectionLimit),
   ]),
   trashRestore: z.tuple([
     z
       .array(z.string().regex(/^[a-f0-9]{64}$/))
       .min(1)
-      .max(1000),
+      .max(trashSelectionLimit),
     z.enum(['original', 'choose']),
   ]),
   trashAccess: z.tuple([z.string().regex(/^[a-f0-9]{64}$/)]),

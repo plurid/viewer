@@ -88,6 +88,8 @@ export const speechRequestSchema = z.discriminatedUnion('kind', [
       model: z.string().min(1).max(100),
     })
     .strict(),
+  z.object({ kind: z.literal('forget-setup'), id: z.uuid() }).strict(),
+  z.object({ kind: z.literal('trash-setup'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('cancel-setup'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('begin'), id: z.uuid() }).strict(),
   z

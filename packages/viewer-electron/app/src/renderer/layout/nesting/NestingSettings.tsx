@@ -198,31 +198,34 @@ export function NestingSettings({
                   className="nesting-format"
                 >
                   <span role="cell">{sheetName(format, units)}</span>
-                  <input
-                    role="cell"
-                    // a text field with no spin arrows; empty means any number of sheets
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="Any"
-                    aria-label={`Sheets of ${name} in stock`}
-                    value={format.stock ?? ''}
-                    onChange={(event) =>
-                      setFormat(index, {
-                        stock:
-                          event.target.value === ''
-                            ? undefined
-                            : Math.floor(amount(event.target.value, 0, 500)),
-                      })
-                    }
-                  />
-                  <NumberInput
-                    role="cell"
-                    kind="decimal"
-                    min={0}
-                    aria-label={`Price of a ${name} sheet`}
-                    value={format.price}
-                    onCommit={(price) => setFormat(index, { price })}
-                  />
+                  <span role="cell">
+                    <input
+                      // a text field with no spin arrows; empty means any number of sheets
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Any"
+                      aria-label={`Sheets of ${name} in stock`}
+                      value={format.stock ?? ''}
+                      onChange={(event) =>
+                        setFormat(index, {
+                          stock:
+                            event.target.value === ''
+                              ? undefined
+                              : Math.floor(amount(event.target.value, 0, 500)),
+                        })
+                      }
+                    />
+                  </span>
+                  <span role="cell">
+                    <NumberInput
+                      kind="decimal"
+                      max={nestingLimits.price}
+                      min={0}
+                      aria-label={`Price of a ${name} sheet`}
+                      value={format.price}
+                      onCommit={(price) => setFormat(index, { price })}
+                    />
+                  </span>
                   <span role="cell">
                     <IconButton
                       icon="close"
@@ -389,14 +392,18 @@ export function NestingSettings({
             label="Thickness"
             unit="mm"
             value={choices.cutting.thickness}
-            set={(thickness) => setCutting({ thickness })}
+            set={(thickness) =>
+              setCutting({ thickness: Math.min(nestingLimits.thickness, thickness) })
+            }
           />
           <NumberField
             label="Speed"
             unit={`${unit}/min`}
             units={units}
             value={choices.cutting.speed}
-            set={(speed) => setCutting({ speed: Math.max(1, speed) })}
+            set={(speed) =>
+              setCutting({ speed: Math.min(nestingLimits.speed, Math.max(1, speed)) })
+            }
           />
           <NumberField
             label="Pierce"

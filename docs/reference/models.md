@@ -47,7 +47,7 @@ Measurement is for inspection; it does not replace the source CAD system.
 
 STEP, STP, IGES, IGS, STL, 3MF and 3DS start with **Free** rotation. glTF, OBJ, FBX, PLY, Collada,
 USDZ, X3D, VRML and OFF start with **Turntable**. Choose either mode with **Rotation** in the full
-preview toolbar. With Essential headers, use **Use free rotation** or **Use turntable rotation** in
+preview toolbar. With Essential headers, use **Use Free Rotation** or **Use Turntable Rotation** in
 the plane's **…** menu or command palette. Switching keeps the camera where it is; a camera rolled
 in **Free** turns level in a third of a second for **Turntable**, which always turns around the
 model's top.
@@ -91,12 +91,12 @@ The rotation mode and camera position, target and up vector are remembered per f
 wireframe, the assumed unit and shading. Measure stays with the current preview. When graphics
 memory runs out, the stage pauses with "The 3D view was paused to free graphics memory."
 
-A STEP, IGES, STL, PLY or OFF model opened again shows at once, with its remembered camera. An OBJ
-is not read again either, but it waits for its material library, which is. Each window keeps the
-last 16 models it read in memory, up to 512 MiB of geometry, one version of each file: a file whose
-size, modification time or identity changed is read again. Two previews of one file opening
-together, such as a plane and Quick Preview, each read the file, and it is converted once. Revoking
-a folder's access or ejecting its volume forgets its models. Nothing is written to disk.
+Reopening a STEP, IGES, STL, PLY or OFF model restores its geometry and camera immediately.
+For OBJ, Viewer reuses the geometry and reads the material library again. Each window keeps the
+last 16 models in memory, up to 512 MiB of geometry. Viewer reads the file again if its size,
+modification time or identity changes. Two previews of one local file opening together, such as a
+plane and Quick Preview, share a single read and conversion. Revoking access to a folder or
+ejecting its volume clears its models from memory.
 
 Files on a server are read each time they open. On a disk whose times have whole seconds, such as
 HFS+, or two seconds, such as FAT, a file rewritten at the same size within that time shows its

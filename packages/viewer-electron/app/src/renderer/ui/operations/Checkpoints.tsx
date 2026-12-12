@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CheckpointRecord } from '../../../domain/operations/change-plan';
 import { formatBytes } from '../../../domain/files/entries';
-import { report, setOperationsOpen } from '../../state/store';
+import { setOperationsOpen } from '../../state/store';
+import { errorMessage } from '../../../domain/errors';
 import { Dialog, Loading } from '../primitives';
 import { useWindowEvent } from '../../app/window-events';
 export function CheckpointControls() {
@@ -10,17 +11,30 @@ export function CheckpointControls() {
   const [usage, setUsage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const refresh = async () => {
-    const reply = await window.viewer.checkpoints({ kind: 'list' });
-    if (reply && 'records' in reply) {
+  const revision = useRef(0);
+  const refresh = async (failure = '') => {
+    const current = ++revision.current;
+    try {
+      const reply = await window.viewer.checkpoints({ kind: 'list' });
+      if (current !== revision.current) return;
+      if (!reply || !('records' in reply)) throw new Error('Couldn’t load the checkpoints.');
       setRecords(reply.records);
       setUsage(formatBytes(reply.usedBytes) + ' of ' + formatBytes(reply.budgetBytes));
+      setError(failure);
+    } catch (reason) {
+      if (current !== revision.current) return;
+      setRecords(undefined);
+      setUsage('');
+      setError([failure, errorMessage(reason)].filter(Boolean).join(' '));
     }
   };
   useWindowEvent('viewer:checkpoints', () => {
+    if (busy) return;
     setOpen(true);
+    setRecords(undefined);
+    setUsage('');
     setError('');
-    void refresh().catch(report);
+    void refresh();
   });
   if (!open) return null;
   return (
@@ -30,7 +44,19 @@ export function CheckpointControls() {
           {usage && `${usage} used · `}Keeps contents and permissions, not Finder tags or ACLs.
         </p>
         {!records ? (
-          <Loading />
+          error ? (
+            <button
+              disabled={busy}
+              onClick={() => {
+                setError('');
+                void refresh();
+              }}
+            >
+              Try Again
+            </button>
+          ) : (
+            <Loading />
+          )
         ) : records.length === 0 ? (
           <p>No checkpoints. Choose Keep a copy of the originals when you review a batch change.</p>
         ) : (
@@ -43,7 +69,9 @@ export function CheckpointControls() {
                 </p>
                 {record.status !== 'ready' && (
                   <small className="muted">
-                    This copy was not finished, so it can’t be restored. Remove it.
+                    {record.roots.length
+                      ? 'Removal was interrupted. This copy can’t be restored. Try removing it again.'
+                      : 'This copy was not finished, so it can’t be restored. Remove it.'}
                   </small>
                 )}
               </div>
@@ -77,8 +105,10 @@ export function CheckpointControls() {
                   setError('');
                   void window.viewer
                     .checkpoints({ kind: 'remove', id: record.id })
-                    .then(refresh)
-                    .catch((error: Error) => setError(error.message))
+                    .then(
+                      () => refresh(),
+                      (error) => refresh(errorMessage(error)),
+                    )
                     .finally(() => setBusy(false));
                 }}
               >

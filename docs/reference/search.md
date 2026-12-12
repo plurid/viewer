@@ -13,6 +13,10 @@ search covers.
 | Command line             | `:filter`, `:find`, `:select`, `:deselect`                              | See [the command language](command-line.md)                                                                                                                                                  |
 | **Find Files with Tag…** | ⌘K                                                                      | One Finder tag; macOS only                                                                                                                                                                   |
 
+A plane opened with **Open Results** or `:find` takes its title from the query. Editing the
+query updates the title. A saved search keeps its chosen name even when it matches the original
+query. Clearing an unnamed query shows **Search**.
+
 ## Query syntax
 
 | Form            | Meaning                                                                     |

@@ -1,6 +1,7 @@
 import type { ViewerAPI } from '../../domain/contracts';
 import {
   journalFilterSchema,
+  journalWindow,
   type JournalFilter,
   type JournalPage,
   type JournalRecord,
@@ -10,6 +11,7 @@ import { errorMessage } from '../../domain/errors';
 export interface JournalSnapshot {
   filter: JournalFilter;
   page?: JournalPage;
+  pageFilter?: JournalFilter;
   loading: boolean;
   following: boolean;
   unseen: number;
@@ -57,7 +59,11 @@ export class JournalSession {
       if (event.type === 'journal-changed') void this.refresh();
     });
     void this.refresh();
+    const timer = setInterval(() => {
+      if (this.state.following && this.state.filter.lastMinutes) void this.refresh();
+    }, 60_000);
     return () => {
+      clearInterval(timer);
       this.connected = false;
       this.revision += 1;
       this.unsubscribe?.();
@@ -94,11 +100,12 @@ export class JournalSession {
     }
     this.loading = true;
     const revision = this.revision;
-    const { filter, page: previous, following } = this.state;
+    const { filter, page: previous, following, pageFilter } = this.state;
+    const windowFilter = !following && pageFilter ? pageFilter : journalWindow(filter);
     this.update({ loading: true });
     try {
       const page = await this.api.journalQuery({
-        filter,
+        filter: windowFilter,
         limit: 200,
         ...(older && previous ? { through: previous.through, before: previous.nextBefore } : {}),
       });
@@ -120,7 +127,12 @@ export class JournalSession {
                 ),
               ]
             : page.records;
-        this.update({ page: { ...page, records }, unseen: 0, error: undefined });
+        this.update({
+          page: { ...page, records },
+          pageFilter: windowFilter,
+          unseen: 0,
+          error: undefined,
+        });
       }
     } catch (error) {
       if (this.connected && revision === this.revision) this.update({ error: errorMessage(error) });

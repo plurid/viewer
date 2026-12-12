@@ -1,3 +1,10 @@
+import type { TerminalProfile } from '../../domain/automation/actions';
+
+export const shellExecutable = (profile: TerminalProfile) =>
+  profile.executable ||
+  process.env.SHELL ||
+  (process.platform === 'win32' ? 'powershell.exe' : '/bin/zsh');
+
 /** Variables that change how Electron, Node or the dynamic loader start a child. */
 export const reservedEnvironment = (key: string) =>
   key.startsWith('DYLD_') || key.startsWith('ELECTRON_') || key === 'NODE_OPTIONS';

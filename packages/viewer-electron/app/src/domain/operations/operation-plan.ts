@@ -2,7 +2,8 @@ import { z } from 'zod';
 import type { ChangePlan } from './change-plan';
 import { sourceVersionSchema } from '../files/inspection';
 import { portablePath as localPath } from '../schemas';
-import { transformPlanSchema } from './transforms';
+import { nameLengthError } from '../files/name-length';
+import { transformPlanSchema, transformExtension } from './transforms';
 export const operationIntentSchema = z
   .object({
     kind: z.enum(['copy', 'move', 'trash', 'rename', 'mkdir', 'convert']),
@@ -34,6 +35,38 @@ export const operationPlanRowSchema = z
   })
   .strict();
 export type OperationPlanRow = z.infer<typeof operationPlanRowSchema>;
+export function reviewNameEditable(row: OperationPlanRow) {
+  return (
+    row.kind === 'rename' ||
+    row.kind === 'mkdir' ||
+    (row.kind === 'convert' && row.name !== undefined)
+  );
+}
+
+export function reviewProblem(row: OperationPlanRow, platform: string): string | undefined {
+  if (!row.approved) return;
+  if (row.name !== undefined || reviewNameEditable(row)) {
+    if (!row.name?.trim()) return 'Enter a destination name.';
+    if (
+      row.name === '.' ||
+      row.name === '..' ||
+      /[\0/]/.test(row.name) ||
+      (platform === 'win32' && /[<>:"\\|?*]/.test(row.name))
+    )
+      return 'Choose a valid file name without path separators.';
+    const lengthError = nameLengthError(row.name, platform);
+    if (lengthError) return lengthError;
+    if (
+      row.transform &&
+      'format' in row.transform &&
+      !row.name.toLowerCase().endsWith('.' + transformExtension(row.transform.format))
+    )
+      return 'The output filename must match its export format.';
+  }
+  if (row.destination !== undefined && !localPath.safeParse(row.destination).success)
+    return 'Enter the full path of a destination folder.';
+}
+
 export interface OperationPlan extends ChangePlan<OperationPlanRow> {
   version: 1;
   created: number;
@@ -43,7 +76,7 @@ export type OperationPlanRequest =
   | { kind: 'prepare'; title: string; intents: OperationIntent[] }
   | { kind: 'get'; id: string }
   | { kind: 'list' }
-  | { kind: 'cancel'; id: string }
+  | { kind: 'cancel'; id: string; revision?: number }
   | {
       kind: 'apply';
       id: string;
@@ -62,7 +95,13 @@ export const operationPlanRequestSchema = z.discriminatedUnion('kind', [
     .strict(),
   z.object({ kind: z.literal('get'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('list') }).strict(),
-  z.object({ kind: z.literal('cancel'), id: z.uuid() }).strict(),
+  z
+    .object({
+      kind: z.literal('cancel'),
+      id: z.uuid(),
+      revision: z.number().int().nonnegative().optional(),
+    })
+    .strict(),
   z
     .object({
       kind: z.literal('apply'),

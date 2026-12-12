@@ -82,6 +82,7 @@ export function runProcessor(
     const chunks: Buffer[] = [];
     let bytes = 0,
       progress = '',
+      furthest = 0,
       failed: Error | undefined,
       done = false,
       processExited = false;
@@ -154,7 +155,13 @@ export function runProcessor(
           progress = progress.slice(end + 1);
           if (line.startsWith('out_time_us=')) {
             const value = Number(line.slice(12)) / 1_000_000;
-            if (Number.isFinite(value)) options.progress(Math.max(0, value));
+            if (!Number.isFinite(value)) continue;
+            // Advancing output keeps long exports alive. Repeated timestamps signal a stall.
+            if (value > furthest && !done && !failed && !processExited) {
+              furthest = value;
+              timer.refresh();
+            }
+            options.progress(Math.max(0, value));
           }
         }
       } else {

@@ -189,7 +189,7 @@ export interface CutPart {
 /** What keeps a part from being nested for the export: what the job leaves to the person. */
 type HoldReason = 'open' | 'quantity' | 'thickness' | 'both';
 const holdTexts: Record<HoldReason, (names: string) => string> = {
-  open: (names) => `How many sets of ${names} to cut is open`,
+  open: (names) => `Review the cut values for ${names}`,
   quantity: (names) => `Nothing in the job gives the quantity of ${names}`,
   thickness: (names) => `Nothing in the job gives the thickness of ${names}`,
   both: (names) => `Nothing in the job gives the quantity or thickness of ${names}`,
@@ -221,11 +221,7 @@ export function nestingHold(
   }
   if (!held.size) return undefined;
   const reasons = [...held].map(([reason, names]) => holdTexts[reason](listText(names)));
-  const one = [...held.values()].flat().length === 1;
-  return (
-    `${reasons.join('. ')}, so Viewer does not nest ${one ? 'it' : 'them'} for the export. ` +
-    `Prepare the cut sheets and set ${one ? 'it' : 'them'} in the Layout plane, then export once ${missing.length === 1 ? 'its tab says' : 'each tab says'} Checked.`
-  );
+  return `${reasons.join('. ')}. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.`;
 }
 
 /** The operation that saves a check's handoff in the job's folder, every file version-checked. */

@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { MediaPane as Pane } from '../../domain/contracts';
 import type { MediaTransform } from '../../domain/operations/transforms';
+import { canCutFast, sequenceFormats, separateAudioProblem } from '../../domain/media/sequence';
 import { mediaTime, transformExtension } from '../../domain/operations/transforms';
 import { baseName, parentPath } from '../../domain/workspaces/planes';
 import { Failure, IconButton, Loading, tryAgainLabel } from '../ui/primitives';
@@ -14,7 +15,8 @@ import { FileNameField, fileNameError } from '../ui/FileNameField';
 import { FormField } from '../ui/FormField';
 import { NumberField } from '../ui/NumberField';
 import { useHome } from '../ui/PathLabel';
-import { report, useViewer, updatePane } from '../state/store';
+import { report, updatePane } from '../state/store';
+import { useExportJobs } from '../operations/useExportJobs';
 import { useWorkspace } from '../workspace/context';
 import { useResource } from '../previews/useResource';
 import { mediaDraft, mediaSession } from './drafts';
@@ -24,6 +26,13 @@ import './media.css';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { errorMessage } from '../../domain/errors';
 import { homeText } from '../../domain/files/path-label';
+
+function detachMedia(item: HTMLMediaElement | null) {
+  if (!item) return;
+  item.pause();
+  item.removeAttribute('src');
+  item.load();
+}
 
 export default function MediaPlane({ pane, active }: { pane: Pane; active: boolean }) {
   const workspace = useWorkspace();
@@ -36,9 +45,10 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
   const [range, setRange] = useState({ start: 0, end: 1 });
   const [folder, setFolder] = useState(parentPath(pane.path)),
     [name, setName] = useState(baseName(pane.path).replace(/\.[^.]+$/, '') + ' edited');
-  const [separate, setSeparate] = useState(false),
-    [frame, setFrame] = useState(false),
-    [busy, setBusy] = useState(false),
+  const [output, setOutput] = useState<'sequence' | 'segments' | 'frame'>('sequence');
+  const separate = output === 'segments',
+    frame = output === 'frame' && !!draft?.sources[source]?.info.video;
+  const [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
   const [jobs, setJobs] = useState<string[]>([]);
   const home = useHome();
@@ -68,24 +78,26 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
   );
   const segment = draft?.plan.segments[selected];
   const selectedRange = segment?.source === source ? segment : range;
-  const allJobs = useViewer((state) => state.jobs);
-  const outputJobs = allJobs.filter((job) => jobs.includes(job.id));
+  const tracking = useExportJobs(jobs);
+  const outputJobs = tracking.jobs;
   const destinations = outputJobs.flatMap((job) =>
     job.completed.flatMap((item) => (item.destination ? [item.destination] : [])),
   );
   const runningExport = outputJobs.find((job) => isActiveJob(job));
   const exportFailure = outputJobs.find((job) => job.status === 'failed');
-  const exportNotice = !jobs.length
-    ? ''
-    : exportFailure
-      ? `Export failed${exportFailure.errors[0]?.message ? ` · ${exportFailure.errors[0].message}` : ''}`
-      : runningExport
-        ? `${runningExport.status === 'queued' ? 'Waiting to export' : 'Exporting'} · ${runningExport.detail || `${runningExport.itemsDone.toLocaleString('en-US')} of ${plural(runningExport.itemsTotal, 'file')}`}`
-        : outputJobs.some((job) => job.status === 'cancelled')
-          ? `Export canceled · ${plural(destinations.length, 'file')} made`
-          : outputJobs.length === jobs.length
-            ? `Exported ${plural(destinations.length, 'file')}${destinations.length === 1 ? ' · ' + baseName(destinations[0]!) : ''}`
-            : 'Preparing export…';
+  const exportNotice =
+    tracking.problem ??
+    (!jobs.length
+      ? ''
+      : exportFailure
+        ? `Export failed${exportFailure.errors[0]?.message ? ` · ${exportFailure.errors[0].message}` : ''}`
+        : runningExport
+          ? `${runningExport.status === 'queued' ? 'Waiting to export' : 'Exporting'} · ${runningExport.detail || `${runningExport.itemsDone.toLocaleString('en-US')} of ${plural(runningExport.itemsTotal, 'file')}`}`
+          : outputJobs.some((job) => job.status === 'cancelled')
+            ? `Export canceled · ${plural(destinations.length, 'file')} made`
+            : outputJobs.length === jobs.length
+              ? `Exported ${plural(destinations.length, 'file')}${destinations.length === 1 ? ' · ' + baseName(destinations[0]!) : ''}`
+              : 'Preparing export…');
   const retryPlayback = () => {
     setPlaying(false);
     setPlaybackError('');
@@ -111,17 +123,13 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     }
   }, [active]);
   useEffect(() => {
-    const media = player.current,
-      sound = overlay.current;
-    return () => {
-      for (const item of [media, sound])
-        if (item) {
-          item.pause();
-          item.removeAttribute('src');
-          item.load();
-        }
-    };
-  }, [granted.resource?.id, overlayGrant.resource?.id]);
+    const media = player.current;
+    return () => detachMedia(media);
+  }, [granted.resource?.id]);
+  useEffect(() => {
+    const media = overlay.current;
+    return () => detachMedia(media);
+  }, [overlayGrant.resource?.id]);
   useEffect(() => {
     setName(baseName(pane.path).replace(/\.[^.]+$/, '') + ' edited');
   }, [pane.path]);
@@ -129,6 +137,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     const segment = draft?.plan.segments[index];
     if (!segment) return;
     setSelected(index);
+    if (frame && !draft?.sources[segment.source]?.info.video) setOutput('sequence');
     setSource(segment.source);
     setPosition(segment.start);
     if (player.current && source === segment.source) player.current.currentTime = segment.start;
@@ -151,16 +160,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     setBusy(true);
     setMessage('');
     try {
-      await session.flush();
-      const value = mediaDraft(
-        await window.viewer.media({
-          kind: 'choose',
-          id: pane.draftID,
-          revision: session.snapshot().draft!.revision,
-          media: kind,
-        }),
-      );
-      session.replace(value);
+      await session.choose(kind);
     } catch (error) {
       setMessage(String(errorMessage(error) || error));
     } finally {
@@ -183,7 +183,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     if (!player.current.paused && sound.paused) void sound.play().catch(() => {});
   };
   const exportMedia = async () => {
-    if (!draft) return;
+    if (!draft || busy || tracking.working) return;
     setBusy(true);
     setMessage('');
     try {
@@ -257,14 +257,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     info = sourceFile!.info;
   const step = info.video ? 1 / info.fps : 1 / (info.sampleRate || 48000);
   const total = plan.segments.reduce((total, segment) => total + segment.end - segment.start, 0);
-  const formats = [
-    ...(plan.segments.every((segment) => draft.sources[segment.source]?.info.video)
-      ? ['mp4', 'mov']
-      : []),
-    'm4a',
-    'wav',
-    'flac',
-  ];
+  const formats = sequenceFormats(plan, draft.sources);
+  const separateProblem = separate && separateAudioProblem(plan, draft.sources);
+  const numberedSuffix = separate ? ' ' + plan.segments.length : '';
   const mediaProps = {
     src: granted.resource?.url,
     // Viewer's own transport below plays it: a native one beside it would be a second
@@ -377,6 +372,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
           }))}
           onChoose={(value) => {
             const index = Number(value);
+            if (frame && !draft.sources[index]!.info.video) setOutput('sequence');
             setSource(index);
             setSelected(-1);
             setRange({ start: 0, end: draft.sources[index]!.info.duration });
@@ -617,253 +613,269 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             ))}
           </div>
         </div>
-        <aside className="media-export-options dialog-form" aria-label="Export options">
-          <FormField label="Format">
-            <ChoiceButton
-              label="Export format"
-              value={plan.format}
-              choices={formats.map((value) => ({
-                value,
-                label: (
-                  {
-                    mp4: 'MP4 video',
-                    mov: 'QuickTime video',
-                    m4a: 'AAC audio',
-                    wav: 'WAV audio',
-                    flac: 'FLAC audio',
-                  } as Record<string, string>
-                )[value]!,
-              }))}
-              onChoose={(format) => {
-                setFrame(false);
-                session.plan((plan) => ({
-                  ...plan,
-                  format: format as MediaTransform['format'],
-                  cut: 'exact',
-                  audio: {
-                    ...plan.audio,
-                    mode:
-                      ['m4a', 'wav', 'flac'].includes(format) && plan.audio.mode === 'mute'
-                        ? 'keep'
-                        : plan.audio.mode,
-                  },
-                }));
-              }}
-            />
-          </FormField>
-          <FormField label="Quality">
-            <ChoiceButton
-              label="Export quality"
-              value={plan.quality}
-              choices={[
-                { value: 'small', label: 'Smaller file' },
-                { value: 'balanced', label: 'Balanced' },
-                { value: 'high', label: 'High quality' },
-              ]}
-              onChoose={(quality) =>
-                session.plan((plan) => ({ ...plan, quality: quality as MediaTransform['quality'] }))
-              }
-            />
-          </FormField>
-          <FormField label="Cut">
-            <ChoiceButton
-              label="Cut accuracy"
-              value={plan.cut}
-              choices={[
-                { value: 'exact', label: 'Exact' },
-                ...(plan.segments.length === 1 &&
-                ['mp4', 'mov'].includes(plan.format) &&
-                ['keep', 'mute'].includes(plan.audio.mode) &&
-                info.videoCodec === 'h264' &&
-                (!info.audio || info.audioCodec === 'aac')
-                  ? [{ value: 'keyframe', label: 'Fast' }]
-                  : []),
-              ]}
-              onChoose={(cut) =>
-                session.plan((plan) => ({ ...plan, cut: cut as MediaTransform['cut'] }))
-              }
-            />
-          </FormField>
-          {plan.cut === 'keyframe' && (
-            <p className="muted">Fast cuts can start a few seconds early.</p>
-          )}
-          <FormField label="Audio">
-            <ChoiceButton
-              label="Audio treatment"
-              value={plan.audio.mode}
-              choices={[
-                { value: 'keep', label: 'Keep original' },
-                ...(['mp4', 'mov'].includes(plan.format)
-                  ? [{ value: 'mute', label: 'Remove audio' }]
-                  : []),
-                ...(plan.audio.source !== undefined
-                  ? [
-                      { value: 'replace', label: 'Replace audio' },
-                      { value: 'mix', label: 'Mix with original' },
-                    ]
-                  : []),
-              ]}
-              onChoose={(mode) =>
-                session.plan((plan) => ({
-                  ...plan,
-                  cut: 'exact',
-                  audio: { ...plan.audio, mode: mode as MediaTransform['audio']['mode'] },
-                }))
-              }
-            />
-          </FormField>
-          {['mix', 'replace'].includes(plan.audio.mode) && (
-            <>
-              <span className="muted">{overlayFile && baseName(overlayFile.path)}</span>
-              <FormField label="Audio offset (seconds)">
-                <NumberField
-                  aria-label="Audio offset (seconds)"
-                  kind="decimal"
-                  min={-86400}
-                  max={86400}
-                  step={0.1}
-                  value={plan.audio.offset}
-                  onCommit={(offset) =>
-                    session.plan((plan) => ({ ...plan, audio: { ...plan.audio, offset } }))
-                  }
-                />
-              </FormField>
-              <FormField label="Added audio gain">
-                <input
-                  aria-label="Added audio gain"
-                  type="range"
-                  min={0}
-                  max={1}
-                  step="0.05"
-                  value={plan.audio.gain}
-                  onChange={(event) =>
-                    session.plan((plan) => ({
-                      ...plan,
-                      audio: { ...plan.audio, gain: Number(event.target.value) },
-                    }))
-                  }
-                />
-              </FormField>
-              {plan.audio.mode === 'mix' && (
-                <FormField label="Original gain">
+        <aside className="media-export-options" aria-label="Export options">
+          <div className="dialog-form media-export-fields">
+            <FormField label="Format">
+              <ChoiceButton
+                label="Export format"
+                value={plan.format}
+                choices={formats.map((value) => ({
+                  value,
+                  label: (
+                    {
+                      mp4: 'MP4 video',
+                      mov: 'QuickTime video',
+                      m4a: 'AAC audio',
+                      wav: 'WAV audio',
+                      flac: 'FLAC audio',
+                    } as Record<string, string>
+                  )[value]!,
+                }))}
+                onChoose={(format) => {
+                  if (frame) setOutput('sequence');
+                  session.plan((plan) => ({
+                    ...plan,
+                    format: format as MediaTransform['format'],
+                    cut: 'exact',
+                    audio: {
+                      ...plan.audio,
+                      mode:
+                        ['m4a', 'wav', 'flac'].includes(format) && plan.audio.mode === 'mute'
+                          ? 'keep'
+                          : plan.audio.mode,
+                    },
+                  }));
+                }}
+              />
+            </FormField>
+            <FormField label="Quality">
+              <ChoiceButton
+                label="Export quality"
+                value={plan.quality}
+                choices={[
+                  { value: 'small', label: 'Smaller file' },
+                  { value: 'balanced', label: 'Balanced' },
+                  { value: 'high', label: 'High quality' },
+                ]}
+                onChoose={(quality) =>
+                  session.plan((plan) => ({
+                    ...plan,
+                    quality: quality as MediaTransform['quality'],
+                  }))
+                }
+              />
+            </FormField>
+            <FormField label="Cut">
+              <ChoiceButton
+                label="Cut accuracy"
+                value={plan.cut}
+                choices={[
+                  { value: 'exact', label: 'Exact' },
+                  ...(canCutFast(plan, draft.sources)
+                    ? [{ value: 'keyframe', label: 'Fast' }]
+                    : []),
+                ]}
+                onChoose={(cut) =>
+                  session.plan((plan) => ({ ...plan, cut: cut as MediaTransform['cut'] }))
+                }
+              />
+            </FormField>
+            {plan.cut === 'keyframe' && (
+              <p className="muted">Fast cuts can start a few seconds early.</p>
+            )}
+            <FormField label="Audio">
+              <ChoiceButton
+                label="Audio treatment"
+                value={plan.audio.mode}
+                choices={[
+                  { value: 'keep', label: 'Keep original' },
+                  ...(['mp4', 'mov'].includes(plan.format)
+                    ? [{ value: 'mute', label: 'Remove audio' }]
+                    : []),
+                  ...(plan.audio.source !== undefined
+                    ? [
+                        { value: 'replace', label: 'Replace audio' },
+                        { value: 'mix', label: 'Mix with original' },
+                      ]
+                    : []),
+                ]}
+                onChoose={(mode) =>
+                  session.plan((plan) => ({
+                    ...plan,
+                    cut: 'exact',
+                    audio: { ...plan.audio, mode: mode as MediaTransform['audio']['mode'] },
+                  }))
+                }
+              />
+            </FormField>
+            {['mix', 'replace'].includes(plan.audio.mode) && (
+              <>
+                <span className="muted">{overlayFile && baseName(overlayFile.path)}</span>
+                <FormField label="Audio offset (seconds)">
+                  <NumberField
+                    aria-label="Audio offset (seconds)"
+                    kind="decimal"
+                    min={-86400}
+                    max={86400}
+                    step={0.1}
+                    value={plan.audio.offset}
+                    onCommit={(offset) =>
+                      session.plan((plan) => ({ ...plan, audio: { ...plan.audio, offset } }))
+                    }
+                  />
+                </FormField>
+                <FormField label="Added audio gain">
                   <input
-                    aria-label="Original gain"
+                    aria-label="Added audio gain"
                     type="range"
                     min={0}
                     max={1}
                     step="0.05"
-                    value={plan.audio.originalGain}
-                    onChange={(event) => {
-                      if (player.current) player.current.volume = Number(event.target.value);
+                    value={plan.audio.gain}
+                    onChange={(event) =>
                       session.plan((plan) => ({
                         ...plan,
-                        audio: { ...plan.audio, originalGain: Number(event.target.value) },
-                      }));
-                    }}
+                        audio: { ...plan.audio, gain: Number(event.target.value) },
+                      }))
+                    }
                   />
                 </FormField>
-              )}
-            </>
-          )}
-          <label className="dialog-field-toggle">
-            <input
-              type="checkbox"
-              checked={separate}
-              onChange={(event) => setSeparate(event.target.checked)}
-            />
-            Export each segment
-          </label>
-          {info.video && (
+                {plan.audio.mode === 'mix' && (
+                  <FormField label="Original gain">
+                    <input
+                      aria-label="Original gain"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step="0.05"
+                      value={plan.audio.originalGain}
+                      onChange={(event) => {
+                        if (player.current) player.current.volume = Number(event.target.value);
+                        session.plan((plan) => ({
+                          ...plan,
+                          audio: { ...plan.audio, originalGain: Number(event.target.value) },
+                        }));
+                      }}
+                    />
+                  </FormField>
+                )}
+              </>
+            )}
             <label className="dialog-field-toggle">
               <input
                 type="checkbox"
-                checked={frame}
-                onChange={(event) => setFrame(event.target.checked)}
+                checked={separate}
+                onChange={(event) => setOutput(event.target.checked ? 'segments' : 'sequence')}
               />
-              Export current frame as PNG
+              Export each segment
             </label>
-          )}
-          <FileNameField
-            value={name}
-            extension={extension}
-            onChange={setName}
-            folder={folder}
-            disabled={busy || !!runningExport}
-            numberedSuffix={separate ? ' 1' : ''}
-          />
-          <DestinationField path={folder} onChange={setFolder} disabled={busy || !!runningExport} />
-          {separate && (
-            <p className="muted">
-              File names start with {name} 1.{extension}.
-            </p>
-          )}
-          <button
-            className="primary"
-            disabled={
-              busy ||
-              snapshot.saving ||
-              !!fileNameError(name, extension, separate ? ' 1' : '') ||
-              !folder.trim()
-            }
-            onClick={() => void exportMedia()}
-          >
-            {busy
-              ? 'Preparing…'
-              : frame
-                ? 'Export Frame'
-                : separate
-                  ? 'Export Segments'
-                  : 'Export Sequence'}
-          </button>
-          {outputJobs.flatMap((job) =>
-            job.completed.flatMap((item) =>
-              item.destination
-                ? [
-                    <button
-                      key={item.destination}
-                      onClick={() =>
-                        void workspace
-                          .openPath(item.destination!, {
-                            paneID: pane.id,
-                            linked: true,
-                            activate: true,
-                          })
-                          .catch(report)
-                      }
-                    >
-                      Open {baseName(item.destination)}
-                    </button>,
-                  ]
-                : [],
-            ),
-          )}
-          {outputJobs
-            .filter(
-              (job) => isActiveJob(job) || job.status === 'failed' || job.status === 'cancelled',
-            )
-            .map((job) => (
-              <div className="media-export-progress" key={job.id}>
-                <span role="status">
-                  {statusLabel(job.status)} ·{' '}
-                  {job.detail
-                    ? homeText(job.detail, home)
-                    : `${job.itemsDone.toLocaleString('en-US')} of ${plural(job.itemsTotal, 'file')}`}
-                </span>
-                {isActiveJob(job) && (
-                  <>
-                    <progress max={1} value={job.progress} />
-                    <button onClick={() => void window.viewer.cancelJob(job.id).catch(report)}>
-                      Cancel Export
-                    </button>
-                  </>
-                )}
-                {job.errors.map((error, index) => (
-                  <p className="error" key={index}>
-                    {homeText(error.message, home)}
-                  </p>
-                ))}
-              </div>
-            ))}
+            {info.video && (
+              <label className="dialog-field-toggle">
+                <input
+                  type="checkbox"
+                  checked={frame}
+                  onChange={(event) => setOutput(event.target.checked ? 'frame' : 'sequence')}
+                />
+                Export current frame as PNG
+              </label>
+            )}
+            <FileNameField
+              value={name}
+              extension={extension}
+              onChange={setName}
+              folder={folder}
+              disabled={busy || tracking.working}
+              numberedSuffix={separate ? ' 1' : ''}
+              longestSuffix={numberedSuffix}
+            />
+            <DestinationField
+              path={folder}
+              onChange={setFolder}
+              disabled={busy || tracking.working}
+            />
+            {separateProblem ? (
+              <p role="alert" className="error">
+                {separateProblem}
+              </p>
+            ) : (
+              separate && (
+                <p className="muted">
+                  File names start with {name} 1.{extension}.
+                </p>
+              )
+            )}
+          </div>
+          <div className="media-export-actions">
+            <button
+              className="primary"
+              disabled={
+                busy ||
+                !!separateProblem ||
+                snapshot.saving ||
+                tracking.working ||
+                !!fileNameError(name, extension, numberedSuffix) ||
+                !folder.trim()
+              }
+              onClick={() => void exportMedia()}
+            >
+              {busy
+                ? 'Preparing…'
+                : frame
+                  ? 'Export Frame'
+                  : separate
+                    ? 'Export Segments'
+                    : 'Export Sequence'}
+            </button>
+            {outputJobs.flatMap((job) =>
+              job.completed.flatMap((item) =>
+                item.destination
+                  ? [
+                      <button
+                        key={item.destination}
+                        onClick={() =>
+                          void workspace
+                            .openPath(item.destination!, {
+                              paneID: pane.id,
+                              linked: true,
+                              activate: true,
+                            })
+                            .catch(report)
+                        }
+                      >
+                        Open {baseName(item.destination)}
+                      </button>,
+                    ]
+                  : [],
+              ),
+            )}
+            {outputJobs
+              .filter(
+                (job) => isActiveJob(job) || job.status === 'failed' || job.status === 'cancelled',
+              )
+              .map((job) => (
+                <div className="media-export-progress" key={job.id}>
+                  <span role="status">
+                    {statusLabel(job.status)} ·{' '}
+                    {job.detail
+                      ? homeText(job.detail, home)
+                      : `${job.itemsDone.toLocaleString('en-US')} of ${plural(job.itemsTotal, 'file')}`}
+                  </span>
+                  {isActiveJob(job) && (
+                    <>
+                      <progress max={1} value={job.progress} />
+                      <button onClick={() => void window.viewer.cancelJob(job.id).catch(report)}>
+                        Cancel Export
+                      </button>
+                    </>
+                  )}
+                  {job.errors.map((error, index) => (
+                    <p className="error" key={index}>
+                      {homeText(error.message, home)}
+                    </p>
+                  ))}
+                </div>
+              ))}
+          </div>
         </aside>
       </div>
     </section>

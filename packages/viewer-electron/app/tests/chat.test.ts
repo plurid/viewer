@@ -136,6 +136,8 @@ describe('quoted conversations and canvases', () => {
     expect(copy.scopes).toEqual(parent.scopes);
     expect(copy.messages).toEqual([]);
     const tool = await canvases.read(1, copy.canvasID!);
+    expect(tool.fork).toBeUndefined();
+    await expect(canvases.apply(1, tool.id, tool.revision)).rejects.toThrow();
     expect(tool).toMatchObject({
       title: 'Cost estimate copy',
       enabled: false,
@@ -146,6 +148,66 @@ describe('quoted conversations and canvases', () => {
     await expect(
       chat.request({ kind: 'duplicate-canvas', id: source.id }, 2, origin),
     ).rejects.toThrow('another window');
+  });
+
+  it.each(['canvas_read', 'metadata'] as const)(
+    'keeps the original deadline only for ordinary chat when the first step is %s',
+    async (kind) => {
+      const canvases = new Canvases(path.join(root, 'private'), { changed() {} });
+      ports.canvases = canvases;
+      const conversation = await create();
+      const ordinary = new AbortController();
+      const canvas = new AbortController();
+      const timeout = AbortSignal.timeout;
+      const deadlines = vi
+        .spyOn(AbortSignal, 'timeout')
+        .mockImplementation((ms) =>
+          ms === 120000 ? ordinary.signal : ms === 480000 ? canvas.signal : timeout(ms),
+        );
+      try {
+        generate
+          .mockResolvedValueOnce(step(kind, { path: path.join(root, 'context', 'notes.txt') }))
+          .mockImplementationOnce(async () => {
+            ordinary.abort();
+            return step('reply', { text: 'Finished.' });
+          });
+        await send(conversation.id);
+        const first = await settled(conversation.id);
+        expect(first.status, first.error).toBe(kind === 'canvas_read' ? 'idle' : 'stopped');
+        if (kind === 'canvas_read') {
+          generate.mockImplementationOnce(async () => {
+            canvas.abort();
+            return step('reply', { text: 'Too late.' });
+          });
+          await send(conversation.id);
+          expect((await settled(conversation.id)).status).toBe('stopped');
+        }
+      } finally {
+        deadlines.mockRestore();
+      }
+    },
+  );
+
+  it('saves and reopens a large canvas tool snapshot within the request budget', async () => {
+    const canvases = new Canvases(path.join(root, 'private'), { changed() {} });
+    ports.canvases = canvases;
+    const conversation = await create();
+    const saved = document(await chat.request({ kind: 'canvas', id: conversation.id }, 1));
+    const html = '<main>' + 'x'.repeat(165000) + '</main>';
+    await canvases.write(1, saved.canvasID!, 0, 'Table', html, {});
+    generate
+      .mockResolvedValueOnce(step('canvas_read'))
+      .mockResolvedValueOnce(step('reply', { text: 'Done.' }));
+    await send(saved.id);
+    const result = await settled(saved.id);
+    expect(result.status, result.error).toBe('idle');
+    expect(generate.mock.calls.at(-1)![2].canvas.html).toBe(html);
+    await chat.close();
+    chat = new Chats(path.join(root, 'private'), ports);
+    const reopened = document(await chat.request({ kind: 'open', id: saved.id }, 1, origin));
+    expect(
+      JSON.parse(reopened.messages.find((message) => message.role === 'tool')!.text).html,
+    ).toBe(html);
   });
 
   it.each(['meta', 'openai'] as const)(

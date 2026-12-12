@@ -11,6 +11,7 @@ import { clearRecentFolders } from '../state/places';
 import { Button, Dialog } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { PathLabel, useHomeText } from '../ui/PathLabel';
+import { resolveFolderInput } from '../commands/smart-palette';
 import { useFolderSuggestions } from './useFolderSuggestions';
 import { plural } from '../../domain/plural';
 import './go-to-folder.css';
@@ -26,13 +27,16 @@ export function GoToFolderDialog({
   onOpen(path: string): Promise<unknown>;
   onClose(): void;
 }) {
-  const [query, setQuery] = useState(() => {
+  const [folder] = useState(() => {
     const { bootstrap, saved, activePane } = getState();
     const current = saved.workspaces
       .find((space) => space.id === saved.activeWorkspace)
       ?.panes.find((pane) => pane.id === activePane && pane.type === 'folder');
-    return pathInputText(initial ?? current?.path ?? bootstrap.home, bootstrap.home);
+    return current?.path ?? bootstrap.home;
   });
+  const [query, setQuery] = useState(() =>
+    pathInputText(initial ?? folder, getState().bootstrap.home),
+  );
   const [edited, setEdited] = useState(false);
   const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
@@ -83,8 +87,8 @@ export function GoToFolderDialog({
       const path =
         suggestion ||
         (typedPath
-          ? query === '~' || query.startsWith('~/')
-            ? getState().bootstrap.home + query.slice(1)
+          ? /^(?:\.{1,2}\/|~(?:\/|$))/.test(query)
+            ? resolveFolderInput(query, getState().bootstrap.home, folder).replace(/(.)\/$/, '$1')
             : query
           : paths[0]);
       if (!path)

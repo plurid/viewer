@@ -20,6 +20,8 @@ export interface SpeechModelRecord {
   modified?: number;
   error?: string;
   available: boolean;
+  missing?: boolean;
+  changed?: boolean;
 }
 export interface SpeechModelsSnapshot {
   selected?: string;

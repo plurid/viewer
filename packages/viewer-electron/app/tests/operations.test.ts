@@ -1,3 +1,4 @@
+import { answerConflict } from './support/conflict';
 import { temporalIdentity } from '../src/domain/files/item-identity';
 import type * as FileSystemModule from 'node:fs/promises';
 import type * as MacFilesModule from '../src/desktop/native/macos-files';
@@ -115,6 +116,8 @@ import {
   outputProof,
 } from '../src/desktop/operations/operation-journal';
 import { entry } from '../src/desktop/files/filesystem';
+import { FileCoordination, fileCoordination } from '../src/desktop/files/file-coordination';
+import { asAgent } from '../src/desktop/operations/actor';
 import { sourceVersion } from '../src/domain/files/inspection';
 import { transformPlanSchema } from '../src/domain/operations/transforms';
 let root: string, destination: string, trash: string, operations: Operations;
@@ -310,7 +313,7 @@ describe('file operation queue', () => {
     await writeFile(target, 'old');
     const id = operations.start({ kind: 'copy', sources: [source], destination });
     await waitFor(id, (job) => job.status === 'collision');
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     await waitFor(id);
     await operations.undo(id);
     expect(await readFile(target, 'utf8')).toBe('old');
@@ -630,6 +633,36 @@ describe('file operation queue', () => {
     await operations.undo(moved.id);
     expect(await readFile(original, 'utf8')).toBe('notes');
   });
+  it('keeps completion order across a collision, Clear Finished and reopening', async () => {
+    const data = path.join(root, 'history');
+    const service = () =>
+      new Operations(
+        async () => undefined,
+        () => {},
+        undefined,
+        undefined,
+        undefined,
+        data,
+      );
+    operations = service();
+    const name = 'already exists';
+    await mkdir(path.join(destination, name));
+    const waiting = operations.start({ kind: 'mkdir', sources: [], destination, name });
+    await waitFor(waiting, (job) => job.status === 'collision');
+    const file = path.join(root, 'draft.txt');
+    const saved = await operations.writeText(file, 'first');
+    answerConflict(operations, waiting, 'keep-both', false);
+    const completed = await waitFor(waiting);
+    await operations.dismiss([waiting, saved.id]);
+    await operations.close();
+    operations = service();
+    await operations.load();
+    const reopened = operations.all();
+    expect(reopened.find((job) => job.id === waiting)?.historyOrder).toBeGreaterThan(
+      reopened.find((job) => job.id === saved.id)!.historyOrder!,
+    );
+    expect(reopened.find((job) => job.id === waiting)?.historyOrder).toBe(completed.historyOrder);
+  });
   it('allows text saves, Undo and Clear Finished while New Folder waits at its collision prompt', async () => {
     const dataPath = path.join(root, 'private');
     const other = path.join(root, 'other');
@@ -669,7 +702,7 @@ describe('file operation queue', () => {
     await expect(operations.dismiss([earlier.id])).resolves.toBeUndefined();
     await expect(operations.undo(earlier.id)).resolves.toBeUndefined();
     expect(await readFile(movable, 'utf8')).toBe('move');
-    operations.resolve(waiting, 'keep-both', false);
+    answerConflict(operations, waiting, 'keep-both', false);
     expect((await waitFor(waiting)).status).toBe('completed');
   });
   it('stops before changing files when the operation receipt cannot be saved', async () => {
@@ -721,10 +754,30 @@ describe('file operation queue', () => {
     await writeFile(path.join(destination, 'one.txt'), 'old');
     const id = operations.start({ kind: 'copy', sources: [source], destination });
     await waitFor(id, (job) => job.status === 'collision');
-    operations.resolve(id, 'keep-both', false);
+    answerConflict(operations, id, 'keep-both', false);
     await waitFor(id);
     expect(await readFile(path.join(destination, 'one.txt'), 'utf8')).toBe('old');
     expect(await readFile(path.join(destination, 'one copy.txt'), 'utf8')).toBe('new');
+  });
+  it('consumes each conflict answer only once and ignores stale remaining-conflict choices', async () => {
+    const sources = ['A', 'B', 'C'].map((name) => path.join(root, name));
+    for (const source of sources) {
+      await writeFile(source, 'incoming');
+      await writeFile(path.join(destination, path.basename(source)), 'original');
+    }
+    const id = operations.start({ kind: 'copy', sources, destination });
+    const conflict = (index: number) =>
+      waitFor(id, (job) => job.collision?.source === sources[index]);
+    const first = await conflict(0);
+    operations.resolve(id, 'skip', false, first.revision);
+    expect(() => operations.resolve(id, 'keep-both', true, first.revision)).toThrow(/resolved/);
+    const second = await conflict(1);
+    expect(() => operations.resolve(id, 'skip', true, first.revision)).toThrow(/resolved/);
+    operations.resolve(id, 'keep-both', false, second.revision);
+    const last = await conflict(2);
+    operations.resolve(id, 'skip', false, last.revision);
+    expect((await waitFor(id)).completed.map((item) => item.source)).toEqual([sources[1]]);
+    expect(await readFile(path.join(destination, 'B'), 'utf8')).toBe('original');
   });
   it('replaces through Trash and applies a decision to remaining conflicts', async () => {
     const sources = [path.join(root, 'one.txt'), path.join(root, 'two.txt')];
@@ -734,7 +787,7 @@ describe('file operation queue', () => {
     }
     const id = operations.start({ kind: 'copy', sources, destination });
     await waitFor(id, (job) => job.status === 'collision');
-    operations.resolve(id, 'replace', true);
+    answerConflict(operations, id, 'replace', true);
     const job = await waitFor(id);
     expect(job.completed).toHaveLength(2);
     expect(await readdir(trash)).toHaveLength(2);
@@ -761,6 +814,83 @@ describe('file operation queue', () => {
     await writeFile(path.join(destination, 'file'), 'changed');
     await expect(operations.undo(job.id)).rejects.toThrow('changed');
   });
+  it('requires a separate review even for an agent with source versions or a previous job', async () => {
+    const file = path.join(root, 'report.txt');
+    await writeFile(file, 'original');
+    const expected = { version: sourceVersion(await entry(file)) };
+    const copied = await run({ kind: 'copy', sources: [file], destination });
+    await asAgent(async () => {
+      expect(() =>
+        operations.start({
+          kind: 'trash',
+          sources: [file],
+          expectedSources: [{ path: file, ...expected }],
+        }),
+      ).toThrow('separate Trash review');
+      await expect(operations.writeText(file, 'new', expected)).rejects.toThrow(
+        'separate Trash review',
+      );
+      await expect(async () => operations.undo(copied.id)).rejects.toThrow('separate Trash review');
+      expect(() => operations.redo(copied.id)).toThrow('separate Trash review');
+    });
+    expect(await readFile(file, 'utf8')).toBe('original');
+    expect(await readFile(path.join(destination, 'report.txt'), 'utf8')).toBe('original');
+    expect(await readdir(trash)).toEqual([]);
+  });
+  it('completes agent copies and refuses moves before exclusive publication would unlink a source', async () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('linux');
+    const coordination = new FileCoordination();
+    vi.spyOn(fileCoordination, 'acquire').mockImplementation(
+      coordination.acquire.bind(coordination),
+    );
+    const file = path.join(root, 'report.txt');
+    const other = path.join(root, 'other.txt');
+    await writeFile(file, 'original');
+    await writeFile(other, 'keep');
+    const copy = await waitFor(
+      operations.start({ kind: 'copy', sources: [file], destination }, 'agent'),
+    );
+    expect(copy.status, JSON.stringify(copy.errors)).toBe('completed');
+    expect(copy.errors[0]?.message).toContain('kept');
+    expect(await readFile(file, 'utf8')).toBe('original');
+    expect(await readFile(path.join(destination, 'report.txt'), 'utf8')).toBe('original');
+    const move = await waitFor(
+      operations.start({ kind: 'move', sources: [other], destination }, 'agent'),
+    );
+    expect(move.status).toBe('failed');
+    expect(await readFile(other, 'utf8')).toBe('keep');
+    await expect(lstat(path.join(destination, 'other.txt'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+    expect(await readdir(trash)).toEqual([]);
+  });
+  it('keeps both sides untouched when an agent move would require removing its source', async () => {
+    const source = path.join(root, 'Agent move.txt');
+    await writeFile(source, 'Source content');
+    exdev.source = source;
+    const job = await waitFor(
+      operations.start({ kind: 'move', sources: [source], destination }, 'agent'),
+    );
+    expect(job.status).toBe('failed');
+    expect(job.errors[0]?.message).toContain('separate Trash');
+    expect(await readFile(source, 'utf8')).toBe('Source content');
+    expect(await readdir(destination)).toEqual([]);
+    expect(await readdir(trash)).toEqual([]);
+  });
+  it('never applies a bulk Replace to an agent operation, including on a volume with a Trash', async () => {
+    const file = path.join(root, 'Agent copy.txt');
+    const existing = path.join(destination, 'Agent copy.txt');
+    await writeFile(file, 'new');
+    await writeFile(existing, 'old');
+    const id = operations.start({ kind: 'copy', sources: [file], destination }, 'agent');
+    const waiting = await waitFor(id, (job) => job.status === 'collision');
+    expect(waiting.collision?.replaceable).toBe(false);
+    answerConflict(operations, id, 'replace', true);
+    expect((await waitFor(id)).status).toBe('failed');
+    expect(await readFile(existing, 'utf8')).toBe('old');
+    expect(await readdir(trash)).toEqual([]);
+  });
+
   it('stages cross-volume moves and removes the source only after a full copy', async () => {
     const source = path.join(root, 'file');
     await writeFile(source, 'cross volume');
@@ -982,7 +1112,7 @@ describe('replace safety', () => {
     const id = operations.start({ kind: 'move', sources: [inner], destination: root });
     const pending = await waitFor(id, (job) => job.status === 'collision');
     expect(pending.collision?.replaceable).toBe(false);
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     const job = await waitFor(id);
     expect(job.errors[0]?.message).toContain('contains the source');
     expect(await readFile(path.join(inner, 'keep.txt'), 'utf8')).toBe('inner data');
@@ -996,7 +1126,7 @@ describe('replace safety', () => {
     await writeFile(path.join(existing, 'work.txt'), 'keep me');
     const id = operations.start({ kind: 'extract', sources: [archive], destination });
     await waitFor(id, (job) => job.status === 'collision');
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     const job = await waitFor(id);
     expect(job.status).toBe('failed');
     expect(await readFile(path.join(existing, 'work.txt'), 'utf8')).toBe('keep me');
@@ -1010,7 +1140,7 @@ describe('replace safety', () => {
     const id = operations.start({ kind: 'copy', sources: [source], destination });
     await waitFor(id, (job) => job.status === 'collision');
     await writeFile(existing, 'a newer save made while the prompt was open');
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     const job = await waitFor(id);
     expect(job.errors[0]?.message).toContain('changed after Replace');
     expect(await readFile(existing, 'utf8')).toBe('a newer save made while the prompt was open');
@@ -1023,7 +1153,7 @@ describe('replace safety', () => {
     const id = operations.start({ kind: 'mkdir', sources: [], destination, name: 'Projects' });
     const pending = await waitFor(id, (job) => job.status === 'collision');
     expect(pending.collision?.replaceable).toBe(false);
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     await waitFor(id);
     expect(await readFile(path.join(existing, 'plan.txt'), 'utf8')).toBe('work');
     expect(await readdir(trash)).toEqual([]);
@@ -1207,7 +1337,7 @@ describe('protected folders', () => {
     await mkdir(replacement);
     const id = operations.start({ kind: 'copy', sources: [replacement], destination: home });
     await waitFor(id, (job) => job.status === 'collision');
-    operations.resolve(id, 'replace', false);
+    answerConflict(operations, id, 'replace', false);
     expect((await waitFor(id)).errors[0]?.message).toContain('protected folder');
     expect(await readFile(path.join(desktop, 'note.txt'), 'utf8')).toBe('inside is fine');
     const inside = await run({ kind: 'trash', sources: [path.join(desktop, 'note.txt')] });
@@ -1271,7 +1401,7 @@ describe('reviewed work that waits (2026-10-20)', () => {
       });
       await waitFor(id, (job) => job.status === 'collision');
       await writeFile(source, 'edited after the review');
-      operations.resolve(id, 'keep-both', false);
+      answerConflict(operations, id, 'keep-both', false);
       const job = await waitFor(id);
       expect(job.errors[0]?.message).toContain('changed after review');
       expect(await readdir(destination)).toEqual(['a.txt']);
@@ -1316,14 +1446,16 @@ describe('reviewed work that waits (2026-10-20)', () => {
     await mkdir(path.join(folder, 'inner'), { recursive: true });
     await writeFile(path.join(folder, 'inner', 'a.txt'), 'a');
     const holder = await held();
-    const id = operations.start({
-      kind: 'trash',
-      sources: [folder],
-      expectedSources: [{ path: folder, version: sourceVersion(await entry(folder)) }],
-      expectedContents: [{ path: folder, proof: (await outputProof(folder))! }],
-    });
+    const selected = await entry(folder);
+    expect(() => operations.trashAfterAgentReview([selected], new Map())).toThrow(
+      'folder contents',
+    );
+    const id = operations.trashAfterAgentReview(
+      [selected],
+      new Map([[folder, (await outputProof(folder))!]]),
+    );
     await writeFile(path.join(folder, 'inner', 'new.txt'), 'added after the approval');
-    operations.resolve(holder, 'skip', false);
+    answerConflict(operations, holder, 'skip', false);
     const job = await waitFor(id);
     expect(job.status).toBe('failed');
     expect(job.errors[0]?.message).toContain('changed after review');
@@ -1486,7 +1618,7 @@ describe('reviewed work that waits (2026-10-20)', () => {
       // it would put a file back into the folder the held job copies into
       const waiting = operations.undo(related.id);
       expect(await settles(waiting)).toBe('waiting');
-      operations.resolve(holder, 'skip', false);
+      answerConflict(operations, holder, 'skip', false);
       await waiting;
       expect(await readFile(near, 'utf8')).toBe('near');
     });
@@ -1497,7 +1629,7 @@ describe('reviewed work that waits (2026-10-20)', () => {
       const undoing = operations.undo(unrelated.id);
       await vi.waitFor(() => expect(gate.reached).toBe(true), { timeout: 3000 });
       const later = operations.start({ kind: 'mkdir', sources: [], destination, name: 'Later' });
-      operations.resolve(holder, 'replace', false);
+      answerConflict(operations, holder, 'replace', false);
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(await readFile(path.join(destination, 'held.txt'), 'utf8')).toBe('old');
       expect(status(later)).toBe('queued');
@@ -1546,7 +1678,7 @@ describe('reviewed work that waits (2026-10-20)', () => {
       await waitFor(renaming, (job) => job.status === 'collision');
       const waiting = operations.undo(moved.id);
       expect(await settles(waiting)).toBe('waiting');
-      operations.resolve(renaming, 'skip', false);
+      answerConflict(operations, renaming, 'skip', false);
       await waiting;
       expect(await readFile(path.join(folder, 'sibling.txt'), 'utf8')).toBe('sibling');
     });
@@ -1563,7 +1695,7 @@ describe('reviewed work that waits (2026-10-20)', () => {
         () => [path.join(trash, 'near.txt'), path.join(destination, 'near.txt')],
       );
       expect(await settles(related)).toBe('waiting');
-      operations.resolve(holder, 'skip', false);
+      answerConflict(operations, holder, 'skip', false);
       expect(await related).toBe('restored');
     });
   });
@@ -1577,7 +1709,7 @@ describe('reviewed work that waits (2026-10-20)', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(drained).toBe(false);
-    operations.resolve(holder, 'skip', false);
+    answerConflict(operations, holder, 'skip', false);
     await done;
     expect(operations.pendingCount()).toBe(0);
   });
@@ -1878,7 +2010,7 @@ describe('an item from start to finish', () => {
       await mkdir(path.join(destination, 'Project v1.2'));
       const id = operations.start({ kind: 'copy', sources: [dottedFolder], destination });
       await waitFor(id, (job) => job.status === 'collision');
-      operations.resolve(id, 'keep-both', false);
+      answerConflict(operations, id, 'keep-both', false);
       const kept = await waitFor(id);
       expect(kept.completed).toEqual([
         { source: dottedFolder, destination: path.join(destination, 'Project v1.2 copy') },
@@ -1886,7 +2018,7 @@ describe('an item from start to finish', () => {
       await writeFile(path.join(destination, 'Dr. Jones letter'), 'existing');
       const fileId = operations.start({ kind: 'copy', sources: [dottedFile], destination });
       await waitFor(fileId, (job) => job.status === 'collision');
-      operations.resolve(fileId, 'keep-both', false);
+      answerConflict(operations, fileId, 'keep-both', false);
       const keptFile = await waitFor(fileId);
       expect(keptFile.completed).toEqual([
         { source: dottedFile, destination: path.join(destination, 'Dr. Jones letter copy') },
@@ -2308,7 +2440,7 @@ describe('an item from start to finish', () => {
       const records = journal(existing);
       const id = operations.start({ kind: 'copy', sources: [source], destination });
       await waitFor(id, (job) => job.status === 'collision');
-      operations.resolve(id, 'replace', false);
+      answerConflict(operations, id, 'replace', false);
       expect((await waitFor(id)).status).toBe('completed');
       const staging = expect.stringMatching(/\/\.viewer-transfer-[^/]+\/item$/);
       expect(effects(records, id)).toEqual([
@@ -2443,7 +2575,7 @@ describe('an item from start to finish', () => {
       const removed = await run({ kind: 'trash', sources: [trashed] });
       const id = operations.start({ kind: 'copy', sources: [source], destination });
       await waitFor(id, (job) => job.status === 'collision');
-      operations.resolve(id, 'replace', false);
+      answerConflict(operations, id, 'replace', false);
       await waitFor(id);
       const origins = await operations.trashOrigins();
       const receipt = async (original: string) => {
@@ -2570,7 +2702,7 @@ describe('an item from start to finish', () => {
       await writeFile(path.join(destination, 'one.txt'), 'old');
       const id = operations.start({ kind: 'copy', sources: [missing, source], destination });
       await waitFor(id, (job) => job.status === 'collision');
-      operations.resolve(id, 'skip', false);
+      answerConflict(operations, id, 'skip', false);
       const job = await waitFor(id);
       expect(job).toMatchObject({ status: 'failed', itemsDone: 2, completed: [], errorCount: 1 });
       expect(job.recovery).toEqual({
@@ -2586,7 +2718,7 @@ describe('an item from start to finish', () => {
       const records = journal(existing);
       const id = operations.start({ kind: 'copy', sources: [source], destination });
       await waitFor(id, (job) => job.status === 'collision');
-      operations.resolve(id, 'skip', false);
+      answerConflict(operations, id, 'skip', false);
       const job = await waitFor(id);
       expect(job).toMatchObject({ status: 'completed', itemsDone: 1, completed: [], errors: [] });
       expect(job.recovery).toBeUndefined();

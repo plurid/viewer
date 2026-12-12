@@ -39,6 +39,9 @@ const agentCommands = new Set([
   'convert-jpeg',
   'convert-png',
   'images-to-pdf',
+  // These open a plane. Only the person can start an export from it.
+  'lay-out',
+  'nest-parts',
   'make-alias',
   'rename',
   'new-folder',

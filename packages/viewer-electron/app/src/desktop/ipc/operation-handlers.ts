@@ -32,9 +32,16 @@ interface OperationPorts {
 
 /** A checkpoint is restored through the operations queue, as an ordinary file operation. */
 export function createOperationHandlers(ports: OperationPorts): OperationHandlers {
+  const requirePerson = (owner: number) => {
+    if (ports.isAgent(owner))
+      throw new Error('Only the person can resolve conflicts, undo files or approve a file plan.');
+  };
   return {
     operate: async ([request], owner) => {
-      const id = ports.operations.start(request, ports.isAgent(owner) ? 'agent' : 'person');
+      const agent = ports.isAgent(owner);
+      if (agent && request.kind === 'trash')
+        throw new Error('Agents need a separate Trash review for these paths.');
+      const id = ports.operations.start(request, agent ? 'agent' : 'person');
       await ports.recorded?.(request, id);
       return id;
     },
@@ -44,14 +51,30 @@ export function createOperationHandlers(ports: OperationPorts): OperationHandler
     },
     dismissJobs: ([ids]) => ports.operations.dismiss(ids),
     cancelJob: ([id]) => ports.operations.cancel(id),
-    resolveCollision: ([id, decision, applyAll]) =>
-      ports.operations.resolve(id, decision, applyAll),
-    undo: ([id]) => ports.operations.undo(id),
-    redo: ([id]) => ports.operations.redo(id),
-    operationPlan: ([request]) => ports.plans.request(request),
+    resolveCollision: ([id, decision, applyAll, revision], owner) => {
+      requirePerson(owner);
+      return ports.operations.resolve(id, decision, applyAll, revision);
+    },
+    undo: ([id], owner) => {
+      requirePerson(owner);
+      return ports.operations.undo(id);
+    },
+    redo: ([id], owner) => {
+      requirePerson(owner);
+      return ports.operations.redo(id);
+    },
+    operationPlan: ([request], owner) => {
+      if (
+        request.kind === 'apply' ||
+        (request.kind === 'prepare' && request.intents.some((intent) => intent.kind === 'trash'))
+      )
+        requirePerson(owner);
+      return ports.plans.request(request);
+    },
     checkpoints: async ([request], owner) => {
       if (request.kind === 'list') return ports.checkpoints.list();
       if (request.kind === 'estimate') return ports.checkpoints.estimate(request.paths);
+      requirePerson(owner);
       if (request.kind === 'remove') {
         if (await ports.confirmCheckpointRemoval(owner)) await ports.checkpoints.remove(request.id);
         return null;

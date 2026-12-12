@@ -116,6 +116,79 @@ describe('durable fabrication checks', () => {
     });
   });
 
+  it('checks, records and reopens manual cut values without rewriting source evidence', async () => {
+    await writeFile(path.join(folder, 'Extra.dxf'), '0\nEOF\n');
+    const checks = service(),
+      opening = await open(checks);
+    const result = await run(checks, opening);
+    const extra = result.parts.find((part) => part.name === 'Extra.dxf')!;
+    const known = result.parts.find((part) => part.quantity)!;
+    const validate = { kind: 'validate', id: opening.id } as const;
+    await expect(checks.request(validate, 1)).rejects.toThrow(/quantities/);
+    const request = {
+      kind: 'prepare',
+      id: opening.id,
+      choices: [{ ref: extra.ref, sets: 2, thickness: 3.5 }],
+    } as const;
+    await expect(
+      checks.request({ ...request, choices: [{ ref: known.ref, sets: 2 }] }, 1),
+    ).rejects.toThrow(/already|known/);
+    await expect(
+      checks.request({ ...request, choices: [{ ref: extra.ref, thickness: 3.5 }] }, 1),
+    ).rejects.toThrow(/quantities/);
+    await expect(
+      checks.request({ ...request, choices: [...request.choices, ...request.choices] }, 1),
+    ).rejects.toThrow(/once/);
+    const prepared = await checks.request({ ...request, choices: [...request.choices] }, 1);
+    expect(prepared).toMatchObject({
+      kind: 'result',
+      parts: expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Extra.dxf',
+          quantity: { sets: 2, pieces: 2, source: 'choice' },
+          thickness: { value: 3.5, source: 'choice' },
+        }),
+      ]),
+    });
+    expect(JSON.parse(checks.handoff(opening.id)!.record)).toMatchObject({
+      cutSheets: { choices: request.choices, decidedAt: expect.any(Number) },
+      output: jobAnswer(opening),
+    });
+    await checks.close();
+    const next = service();
+    await next.request({ kind: 'read', id: opening.id }, 2);
+    expect(await next.request(validate, 2)).toMatchObject(prepared);
+    expect(generate).toHaveBeenCalledOnce();
+    await appendFile(path.join(folder, 'Extra.dxf'), 'changed');
+    await expect(next.request({ ...request, choices: [...request.choices] }, 2)).rejects.toThrow(
+      /changed|again/,
+    );
+  });
+
+  it('keeps operation receipts on the run that produced them when run again', async () => {
+    const checks = service(),
+      opening = await open(checks);
+    await run(checks, opening);
+    await checks.request({ kind: 'correct', id: opening.id, finding: 'F1' }, 1);
+    await checks.rememberOperation(
+      handoffOperation({
+        check: opening.id,
+        folder,
+        job: opening.job,
+        files: opening.sources,
+        nestings: [],
+      }),
+      randomUUID(),
+    );
+    await run(checks, opening);
+    await checks.close();
+    expect(await service().request({ kind: 'read', id: opening.id }, 1)).toMatchObject({
+      kind: 'saved',
+      handoffs: [],
+      corrections: {},
+    });
+  });
+
   it('confirms an unresolved requirement explicitly and uses that canonical target without another model call', async () => {
     const checks = service(),
       opening = await open(checks);

@@ -13,7 +13,7 @@ import { alphaVersionSchema, storeVersion } from './src/domain/updates/version';
 import { restoreAlphaVersion } from './tools/bundle-version';
 import { macChannel, storeConfiguration, storeInputs } from './tools/mas-configuration';
 import { documentTypes } from './tools/document-types';
-import { claimForgePhase, requireNewPackage } from './tools/package-build';
+import { claimForgePhase, requireNewPackage, requireNewVite } from './tools/package-build';
 import { copyPDFRuntime } from './tools/pdf-runtime';
 import { officeRuntimeName } from './src/desktop/previews/office-runtime-manifest';
 import { prepareNativeRebuild } from './tools/native-build/rebuild';
@@ -145,6 +145,7 @@ const config: ForgeConfig = {
   },
   rebuildConfig: { onlyModules: ['node-pty'], force: true },
   hooks: {
+    preStart: async () => requireNewVite(appRoot),
     prePackage: async (_config, platform, arch) => {
       if (channel === 'direct') assertRetainedNotarization(process.env.VIEWER_NOTARY_PROFILE);
       if ((platform === 'mas') !== (channel !== 'direct'))

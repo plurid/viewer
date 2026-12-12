@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { nameLengthError } from '../../domain/files/name-length';
 import { getState } from '../state/store';
 import { FormField } from './FormField';
 
@@ -14,9 +15,7 @@ const extensionAliases: readonly (readonly string[])[] = [
 ];
 
 /**
- * What is wrong with an output name's stem, in words; empty when it can be used. A numbered series
- * adds `numberedSuffix` (" 001") before the extension, and the 255 limit counts it: APFS counts
- * UTF-16 code units, as `length` does.
+ * A numbered series adds the number before the extension. Check the name exactly as written.
  */
 export function fileNameError(stem: string, extension: string, numberedSuffix = ''): string {
   if (!stem.trim()) return 'Enter a file name.';
@@ -25,9 +24,7 @@ export function fileNameError(stem: string, extension: string, numberedSuffix = 
   if (invisible.test(stem)) return 'Remove the invisible control character from the name.';
   if (getState().bootstrap.platform === 'win32' && /[<>:"\\|?*]/.test(stem))
     return 'On Windows, a file name can\'t contain < > : " \\ | ? *.';
-  if ((stem + numberedSuffix + '.' + extension).length > 255)
-    return 'Keep the file name within 255 characters.';
-  return '';
+  return nameLengthError(stem + numberedSuffix + '.' + extension, getState().bootstrap.platform);
 }
 
 /** Whether a name will be hidden: macOS and Linux hide a name that starts with a dot. */
@@ -75,6 +72,8 @@ export function FileNameField({
   label = 'File name',
   disabled,
   numberedSuffix = '',
+  longestSuffix = numberedSuffix,
+  normalize = cleanStem,
 }: {
   value: string;
   extension: string;
@@ -85,14 +84,18 @@ export function FileNameField({
   disabled?: boolean;
   /** What a numbered series adds to the first file's stem, such as " 001". */
   numberedSuffix?: string;
+  /** A series can gain digits after the first output. */
+  longestSuffix?: string;
+  normalize?(value: string, extension: string): string;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [existing, setExisting] = useState<Existing>();
-  const fullName = value + '.' + extension;
-  const error = fileNameError(value, extension, numberedSuffix);
+  const stem = normalize(value, extension);
+  const fullName = stem + '.' + extension;
+  const error = fileNameError(stem, extension, longestSuffix);
   const separator = folder.includes('\\') && !folder.includes('/') ? '\\' : '/';
-  const firstName = value + numberedSuffix + '.' + extension;
+  const firstName = stem + numberedSuffix + '.' + extension;
   const target = folder ? folder.replace(/[\\/]+$/, '') + separator + firstName : '';
 
   useLayoutEffect(() => {
@@ -150,7 +153,6 @@ export function FileNameField({
           spellCheck={false}
           onChange={(event) => onChange(event.target.value)}
           onBlur={() => {
-            const stem = cleanStem(value, extension);
             if (stem !== value) onChange(stem);
           }}
         />

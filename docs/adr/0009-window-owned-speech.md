@@ -1,5 +1,7 @@
 # Window-owned speech
 
+Accepted.
+
 ## Decision
 
 `desktop/speech` owns microphone authorization, verified model selection and one capture or

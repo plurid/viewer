@@ -8,10 +8,10 @@ Terminal commands use the selected folder, a selected file's folder, or the acti
 ## Quick commands in the palette
 
 In **⌘K**, type `!` to open **Quick Command**. **Return** runs the text verbatim using the default
-shell profile; **⇧Return** adds a line. The limit is 16,000 bytes: a character outside ASCII counts
-as two to four. The folder displayed above the input is captured on opening: the folder or active
-browsing column, a terminal's starting folder, a preview's parent, or Home when no file context is
-active. Execution refuses a context whose workspace, plane or path has changed.
+shell profile. **⇧Return** adds a line. The limit is 16,000 characters, counted in UTF-16 code
+units as in the command field. The folder displayed above the input is captured on opening.
+It can be the folder or active browsing column, a terminal's starting folder, a preview's parent,
+or Home when no file context is active. Execution refuses a context whose workspace, plane or path has changed.
 
 Output streams inline with status, exit code, **Stop**, **Copy Output** and **Open Receipt**.
 Closing the palette does not cancel the command, and reopening returns to its last output. Only one
@@ -29,7 +29,7 @@ a row never runs it.
 
 | Control             | Behavior                                                                                  |
 | ------------------- | ----------------------------------------------------------------------------------------- |
-| **Command**         | One or more shell lines, up to 16,000 bytes. **⌘Return** runs it.                         |
+| **Command**         | One or more shell lines, up to 16,000 characters. **⌘Return** runs it.                         |
 | **Recent**          | The last 20 commands run from this window; **Clear** empties the list.                    |
 | **Run**             | Starts the command in the folder and shows it in **Command Progress**.                    |
 | **Save as Action…** | Names it (**Name**), then **Review in Settings** sends a draft to **Settings → Actions**. |
@@ -136,8 +136,12 @@ its search field, and **Open Receipt** opens one as a plane.
 
 **Export Markdown…** saves a receipt as a Markdown file. A receipt still running when Viewer quit
 reads **Interrupted**: _Viewer closed before a final outcome was recorded. The command was not
-replayed._ Viewer keeps up to 1,000 receipts; past that, new runs report **Command receipt storage
-is full. Existing receipts were preserved.** Closing a receipt plane keeps the receipt.
+replayed._ Closing a receipt plane keeps the receipt.
+
+Viewer keeps up to 1,000 receipts. When the history fills, new commands can run but their receipts
+cannot be saved. Open **Tasks… → Command History** and select a finished receipt. Choose **Move to
+Trash…** and review the exact file in the system dialog. Only the receipt moves. The command's
+output files stay in place. A running command must finish or stop before you can move its receipt.
 
 ## Terminal planes
 

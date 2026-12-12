@@ -244,7 +244,7 @@ it('offers Remove from Favorites directly and removes only the clicked shortcut'
   });
   const view = mount();
   fireEvent.contextMenu(view.getByRole('button', { name: 'Favorite Downloads' }));
-  const suggested = await view.findByRole('menuitem', { name: /Remove from Favorites/ });
+  const suggested = await view.findByRole('option', { name: /Remove from Favorites/ });
   expect(view.getByText('Suggested')).toBeTruthy();
   fireEvent.click(suggested);
   await waitFor(() =>

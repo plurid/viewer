@@ -117,8 +117,8 @@ function boxOf(
     right -= Number.parseFloat(style.paddingRight) + Number.parseFloat(style.borderRightWidth);
   }
   return {
-    x: rect.x,
-    y: rect.y,
+    screen: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+    scale,
     width: rect.width / scale,
     height: rect.height / scale,
     right,
@@ -145,9 +145,18 @@ function centreOf(selector: string, requireHit = false) {
 }
 
 type MeasuredBox = NonNullable<ReturnType<typeof boxOf>>;
+
+function outline({ screen }: MeasuredBox) {
+  return {
+    x: Math.round(screen.x),
+    y: Math.round(screen.y),
+    width: Math.round(screen.width),
+    height: Math.round(screen.height),
+  };
+}
 const emptyBox: MeasuredBox = {
-  x: 0,
-  y: 0,
+  screen: { x: 0, y: 0, width: 0, height: 0 },
+  scale: 1,
   width: 0,
   height: 0,
   right: 0,
@@ -231,7 +240,7 @@ export class ReviewPage {
     await this.waitFor(selector);
     await this.evaluate(
       pageCall((selector: string) => {
-        document.querySelector(selector)!.scrollIntoView({ block: 'center' });
+        document.querySelector(selector)!.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }, selector),
     );
     await this.settle();
@@ -397,12 +406,7 @@ export class ReviewPage {
       selector,
       text: box.text,
       detail,
-      box: {
-        x: Math.round(box.x),
-        y: Math.round(box.y),
-        width: Math.round(box.width),
-        height: Math.round(box.height),
-      },
+      box: outline(box),
     });
   }
 
@@ -488,6 +492,26 @@ export class ReviewPage {
       });
   }
 
+  /** Require the whole control inside the window and every scrolling or clipping parent. */
+  async expectFullyVisible(selector: string, what: string): Promise<void> {
+    const complete = await this.evaluate(
+      visibilityCall(
+        (visibility, selector: string) =>
+          [...document.querySelectorAll(selector)].some((element) =>
+            visibility.boxVisible(element, true),
+          ),
+        selector,
+      ),
+    );
+    if (!complete)
+      this.findings.push({
+        check: 'measure',
+        selector,
+        text: '',
+        detail: what + ' It is clipped, hidden or missing.',
+      });
+  }
+
   /** Records a finding when the page shows a match for `selector`. */
   async expectNone(selector: string, what: string): Promise<void> {
     const box = await this.evaluate(visibilityCall(boxOf, selector, null));
@@ -553,9 +577,9 @@ export class ReviewPage {
     const outer = await this.evaluate(visibilityCall(boxOf, layer, null));
     const inner = await this.evaluate(visibilityCall(boxOf, anchor, null));
     if (!outer || !inner) return this.measured(layer, emptyBox, what + ': it is not there.');
-    const below = outer.y - (inner.y + inner.height);
-    const above = inner.y - (outer.y + outer.height);
-    const actual = below >= -1 ? below : above;
+    const below = outer.screen.y - (inner.screen.y + inner.screen.height);
+    const above = inner.screen.y - (outer.screen.y + outer.screen.height);
+    const actual = (below >= -1 ? below : above) / outer.scale;
     if (Math.abs(actual - gap) > 1)
       this.measured(layer, outer, what + ': the gap is ' + Math.round(actual) + ' px.');
   }
@@ -573,7 +597,7 @@ export class ReviewPage {
         what + ': it is hidden or missing.',
       );
     const moved = (['x', 'y', 'width', 'height'] as const).filter(
-      (key) => Math.abs(after[key] - before[key]) > 1,
+      (key) => Math.abs(after.screen[key] - before.screen[key]) > 1,
     );
     if (moved.length)
       this.findings.push({
@@ -584,15 +608,13 @@ export class ReviewPage {
           what +
           ': ' +
           moved
-            .map((key) => key + ' ' + Math.round(before[key]) + ' to ' + Math.round(after[key]))
+            .map(
+              (key) =>
+                key + ' ' + Math.round(before.screen[key]) + ' to ' + Math.round(after.screen[key]),
+            )
             .join(', ') +
           '.',
-        box: {
-          x: Math.round(after.x),
-          y: Math.round(after.y),
-          width: Math.round(after.width),
-          height: Math.round(after.height),
-        },
+        box: outline(after),
       });
   }
 

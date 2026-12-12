@@ -331,11 +331,11 @@ try {
   );
   await preview(image);
   await until(
-    () => evaluate(buttonState('Image tools…', '.quick-preview')),
+    () => evaluate(buttonState('Image Tools…', '.quick-preview')),
     (state) => state !== 'missing',
     'image tools action',
   );
-  await clickText('.quick-preview', 'Image tools…');
+  await clickText('.quick-preview', 'Image Tools…');
   await until(
     () => evaluate(pageCall(canvasWidth)),
     (value) => value > 0,

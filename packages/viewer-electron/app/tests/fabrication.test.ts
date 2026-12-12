@@ -13,7 +13,7 @@ import {
 } from '../src/domain/fabrication/answer';
 import { correctDrawing, correctionFor } from '../src/domain/fabrication/correction';
 import { pageText } from '../src/domain/fabrication/prompt';
-import { quoteOn, quotePassages } from '../src/domain/fabrication/quotes';
+import { pageQuoteMatcher, quoteOn, quotePassages } from '../src/domain/fabrication/quotes';
 import { checkTour } from '../src/domain/fabrication/tour';
 import { boxRegion } from '../src/domain/files/regions';
 import { tourDefinitionSchema } from '../src/domain/tours/tour';
@@ -782,6 +782,15 @@ describe('quotes', () => {
 
   it('takes one passage, passages on lines of their own, or whole lines, in order', () => {
     expect(quoteOn(page, 'hinge  plate 6mm 2')).toBe(true);
+    const matches = pageQuoteMatcher(page);
+    const quotes = [
+      'hinge  plate 6mm 2',
+      'HP50-A3 Hinge plate 6 mm 4',
+      'Quantity: 2 pieces',
+      '',
+      '36',
+    ];
+    expect(quotes.map(matches)).toEqual(quotes.map((quote) => quoteOn(page, quote)));
     // a request's lines with the line between them left out
     expect(quoteOn(request, 'Job 2103, in S355 steel:\n\n- CL10-D1 clip, 3 mm, 6 pieces')).toBe(
       true,

@@ -10,7 +10,7 @@ import { terminalReadCharacters } from '../../domain/agents/requests';
 import { absolute } from '../files/filesystem';
 import { executablePath } from './terminal-launch';
 import { terminateTerminalGroup } from './terminal-groups';
-import { childEnvironment } from './process-environment';
+import { childEnvironment, shellExecutable } from './process-environment';
 import { errorMessage } from '../../domain/errors';
 import {
   gitTerminalProfileID,
@@ -359,11 +359,7 @@ export class Terminals {
     checkStart();
     if (options.initialInput === undefined) await this.confirm(profile);
     checkStart();
-    const executable = await executablePath(
-      profile.executable ||
-        process.env.SHELL ||
-        (process.platform === 'win32' ? 'powershell.exe' : '/bin/zsh'),
-    );
+    const executable = await executablePath(shellExecutable(profile));
     checkStart();
     await this.access([request.cwd, cwd]);
     checkStart();

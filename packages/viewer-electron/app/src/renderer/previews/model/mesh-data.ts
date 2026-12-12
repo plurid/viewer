@@ -28,6 +28,15 @@ export interface MeshResult {
   libraries: string[];
 }
 export const meshByteLimit = 128_000_000;
+export const isMeshFormat = (extension: string): extension is MeshFormat =>
+  extension === 'obj' || extension === 'off' || extension === 'ply' || extension === 'stl';
+
+/** Decoding a byte of ASCII mesh data can take two bytes in the parser. */
+export function meshSizeProblem(extension: MeshFormat, bytes: number) {
+  if ((extension === 'obj' || extension === 'off') && bytes > meshByteLimit / 2)
+    return 'OBJ and OFF previews support files up to 64 MB.';
+  if (bytes > meshByteLimit) return 'This mesh exceeds the 128 MB parsing limit.';
+}
 export const meshVertexLimit = 4000000;
 export const meshTriangleLimit = 2000000;
 /** Objects a scene may build. Collada, VRML and X3D reuse nodes by reference, and each reuse

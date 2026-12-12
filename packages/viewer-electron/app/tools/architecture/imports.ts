@@ -49,6 +49,10 @@ function runtimeImport(node: ts.ImportDeclaration | ts.ExportDeclaration): boole
   return clause.namedBindings.elements.some((item) => !item.isTypeOnly);
 }
 
+const renderer = (file: string) => file.startsWith('renderer/') || file === 'renderer.tsx';
+const desktop = (file: string) => file.startsWith('desktop/') || file === 'main.ts';
+const preload = (file: string) => file.startsWith('preload/') || /(^|-)preload\.ts$/.test(file);
+
 /** Inspect source imports, including type-only imports, without loading application code. */
 export async function inspectImports(root: string): Promise<ArchitectureReport> {
   const files = await sourceFiles(root);
@@ -65,11 +69,15 @@ export async function inspectImports(root: string): Promise<ArchitectureReport> 
     const relative = path.relative(root, file).split(path.sep).join('/');
     const edges: string[] = [];
     const inspect = (specifier: string, runtime: boolean) => {
-      const base = path.resolve(path.dirname(file), specifier);
+      const base = path.resolve(path.dirname(file), specifier.replace(/\.jsx?$/, ''));
       const target = specifier.startsWith('.')
-        ? [base, base + '.ts', base + '.tsx', path.join(base, 'index.ts')].find((item) =>
-            known.has(item),
-          )
+        ? [
+            base,
+            base + '.ts',
+            base + '.tsx',
+            path.join(base, 'index.ts'),
+            path.join(base, 'index.tsx'),
+          ].find((item) => known.has(item))
         : undefined;
       const targetName = target ? path.relative(root, target).split(path.sep).join('/') : '';
       let reason: string | undefined;
@@ -78,13 +86,17 @@ export async function inspectImports(root: string): Promise<ArchitectureReport> 
           reason = 'Domain code must be independent of Node, Electron and React.';
         else if (targetName && !targetName.startsWith('domain/'))
           reason = 'Domain code must not depend on desktop or renderer adapters.';
-      } else if (relative.startsWith('renderer/') || relative === 'renderer.tsx') {
-        if (platformImport(specifier) || targetName.startsWith('desktop/'))
+      } else if (renderer(relative)) {
+        if (platformImport(specifier) || desktop(targetName) || preload(targetName))
           reason = 'Renderer code must reach native services through the typed preload API.';
         else if (specifier.includes('/tools/'))
           reason = 'Build and test tools do not belong in the renderer.';
-      } else if (relative.startsWith('desktop/') && reactImport(specifier)) {
-        reason = 'Desktop code must be independent of React rendering.';
+      } else if (desktop(relative)) {
+        if (reactImport(specifier) || renderer(targetName) || preload(targetName))
+          reason = 'Desktop code must be independent of rendering and preload scripts.';
+      } else if (preload(relative)) {
+        if (reactImport(specifier) || desktop(targetName) || renderer(targetName))
+          reason = 'Preload scripts must use shared contracts, never desktop or renderer code.';
       }
       if (reason) violations.push({ file: relative, specifier, reason });
       if (runtime && target) edges.push(target);

@@ -53,7 +53,7 @@ export const buttonState = (label: string, scope?: string) =>
         ...document.querySelectorAll<HTMLButtonElement>(
           scope === null ? 'button' : scope + ' button',
         ),
-      ].find((button) => button.textContent.trim() === label);
+      ].find((button) => (button.innerText ?? button.textContent).trim() === label);
       return !button ? 'missing' : button.disabled ? 'disabled' : 'enabled';
     },
     label,
@@ -69,7 +69,7 @@ export const pressButton = (label: string, scope?: string) =>
         ...document.querySelectorAll<HTMLButtonElement>(
           scope === null ? 'button' : scope + ' button',
         ),
-      ].find((button) => button.textContent.trim() === label);
+      ].find((button) => (button.innerText ?? button.textContent).trim() === label);
       if (!button || button.disabled) throw new Error('Unavailable button: ' + label);
       button.click();
     },

@@ -41,7 +41,7 @@ const noFiller = [
 // alias opts out with an eslint-disable comment.
 const spellingMessage = 'Use US spelling in interface text: color, center, gray, canceled.';
 const british =
-  '/\\b(colour|centre|behaviour|favourite|millimetre|centimetre|labell(ed|ing)|utilis|optimis|recognis)|\\bgrey\\b|\\s.*\\bcancell(ed|ing)\\b|\\bcancell(ed|ing)\\b.*\\s/i';
+  '/\\b(aluminium|neighbour|colour|centre|behaviour|favourite|millimetre|centimetre|labell(ed|ing)|utilis|optimis|recognis)|\\bgrey\\b|\\s.*\\bcancell(ed|ing)\\b|\\bcancell(ed|ing)\\b.*\\s/i';
 const usSpelling = [
   `Literal[value=${british}]`,
   `TemplateElement[value.raw=${british}]`,

@@ -144,19 +144,16 @@ export function parseLine(
  * each stays one word; `$$` is a dollar. Words given to a line that takes none are an error.
  */
 export function withArguments(line: string, words: readonly string[], name: string): string {
-  if (!/\$[1-9*]/.test(line)) {
-    if (words.length) throw new LineError(`:${name} takes no words.`, 0);
-    return line;
-  }
-  return line.replace(/\$([1-9*$])/g, (_match, which: string) =>
-    which === '$'
-      ? '$'
-      : which === '*'
-        ? words.map(escapeWord).join(' ')
-        : words[Number(which) - 1] === undefined
-          ? ''
-          : escapeWord(words[Number(which) - 1]!),
-  );
+  let acceptsWords = false;
+  const expanded = line.replace(/\$([1-9*$])/g, (_match, which: string) => {
+    if (which === '$') return '$';
+    acceptsWords = true;
+    if (which === '*') return words.map(escapeWord).join(' ');
+    const word = words[Number(which) - 1];
+    return word === undefined ? '' : escapeWord(word);
+  });
+  if (!acceptsWords && words.length) throw new LineError(`:${name} takes no words.`, 0);
+  return expanded;
 }
 /** A word kept one word by backslashes, not quotes: `~` and `%` in it still expand. */
 export const escapeWord = (text: string) => (text ? text.replace(/([\s'"\\|;$])/g, '\\$1') : "''");

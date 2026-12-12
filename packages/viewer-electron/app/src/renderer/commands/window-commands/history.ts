@@ -1,3 +1,4 @@
+import type { OperationJob } from '../../../domain/contracts';
 import { titleCase } from '../../../domain/title-case';
 import { getState, setOperationsOpen } from '../../state/store';
 import { redoableTime, undoableTime } from '../../state/jobs';
@@ -9,9 +10,11 @@ import { hasHiddenOffers } from '../../workspace/workspace-offer';
 
 /** Undo and Redo pick the most recent action, whether a file operation or a lens edit. */
 function latest(direction: 'undo' | 'redo') {
-  const job = getState().jobs.find((item) =>
-    direction === 'undo' ? item.undoable : item.redoable,
-  );
+  let job: OperationJob | undefined;
+  for (const item of getState().jobs) {
+    if (!(direction === 'undo' ? item.undoable : item.redoable)) continue;
+    if (!job || (item.historyOrder ?? 0) > (job.historyOrder ?? 0)) job = item;
+  }
   const lens = direction === 'undo' ? lastLensUndo() : lastLensRedo();
   const jobTime = job ? (direction === 'undo' ? undoableTime(job.id) : redoableTime(job.id)) : 0;
   if (lens && (!job || lens.time >= jobTime)) return { lens };

@@ -395,6 +395,17 @@ describe('lens editing', () => {
     await expect(revealFile('p-zoom', items[1]!.path)).resolves.toBeTruthy();
     expect(view.container.querySelectorAll('[role=option]')).toHaveLength(1);
   });
+  it('uses the same measured two-line file names as Grid for full Map tiles', () => {
+    const name = 'Quarterly report '.repeat(5) + 'final.pdf';
+    const items = [entry(name)];
+    const view = render(createElement(MapView, mapProps(items)));
+    expect(
+      view
+        .getByRole('option')
+        .querySelector('[data-fit="two-lines"]')
+        ?.getAttribute('data-file-name'),
+    ).toBe(name);
+  });
   it('identifies the cursor option by its explorer prefix', () => {
     const items = [entry('Acme')];
     const view = render(

@@ -1,3 +1,4 @@
+import { cadConversionBytes } from '../../../domain/previews/models/formats';
 import { restoreReaderError } from '../../../domain/previews/reader-problem';
 import * as THREE from 'three';
 import wasmURL from 'occt-import-js/dist/occt-import-js.wasm?url';
@@ -9,8 +10,6 @@ interface Conversion {
   request: CadRequest;
   finish(error?: Error, meshes?: CadMesh[]): void;
 }
-
-const conversionLimit = 64_000_000;
 
 function cadWorker(): Worker {
   return new Worker(new URL('./cad.worker.ts', import.meta.url), { type: 'module' });
@@ -93,7 +92,7 @@ export class WarmCadWorker {
   }
 
   request(buffer: ArrayBuffer, extension: string, signal: AbortSignal): Promise<CadMesh[]> {
-    if (buffer.byteLength > conversionLimit)
+    if (buffer.byteLength > cadConversionBytes)
       return Promise.reject(new Error('This CAD file exceeds the conversion limit (64 MB).'));
     if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
     return new Promise((resolve, reject) => {

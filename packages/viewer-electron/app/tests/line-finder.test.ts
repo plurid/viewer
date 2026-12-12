@@ -89,6 +89,19 @@ const show = (initial: PaletteMode = 'commands') => {
   return { view, run, field, type, key };
 };
 
+it('uses the highlighted completion on Tab', () => {
+  HTMLElement.prototype.scrollIntoView ??= () => {};
+  const { view, field, type, key } = show('line');
+  type('tab');
+  key('ArrowDown');
+  key('ArrowDown');
+  const chosen = view.getByRole('option', { selected: true });
+  const label = chosen.querySelector('.command-result-text span')?.textContent;
+  expect(label).toBeTruthy();
+  key('Tab');
+  expect(field().value.trim()).toBe(label);
+});
+
 it('starts after a colon, completes with Tab and runs with Enter', async () => {
   const { view, run, field, type, key } = show();
   fireEvent.change(view.getByRole('combobox', { name: 'Search commands' }), {

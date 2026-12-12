@@ -75,6 +75,20 @@ it('reports a failed copy and says why', async () => {
   expect(button.title).toBe('Copy path');
 });
 
+it('makes the reason a text copy failed visible and clears it on a successful retry', async () => {
+  writeText.mockRejectedValueOnce(new Error('The pasteboard is unavailable.'));
+  render(
+    <CopyButton appearance="text" label="Copy key" copy={{ text: 'key' }} onError={() => {}} />,
+  );
+  const button = screen.getByRole('button', { name: 'Copy key' });
+  await press(button);
+  expect(button.title).toContain('The pasteboard is unavailable.');
+  expect(announced().classList.contains('visually-hidden')).toBe(false);
+  await press(button);
+  expect(button.textContent).toBe('Copied');
+  expect(announced().classList.contains('visually-hidden')).toBe(true);
+});
+
 it('copies text through the desktop when browser clipboard writes are denied', async () => {
   render(<CopyButton appearance="text" label="Copy output" copy={{ text: 'exit 0' }} />);
   const button = screen.getByRole('button', { name: 'Copy output' });

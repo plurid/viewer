@@ -62,6 +62,16 @@
   border-radius: var(--radius-control, 4px);
   caret-color: var(--accent);
 }
+.speech-incomplete {
+  display: grid;
+  gap: var(--gap-inline);
+  margin-block: var(--gap-content);
+  font-variant-numeric: tabular-nums;
+}
+.speech-incomplete h3 {
+  font-size: inherit;
+  margin: 0;
+}
 .speech-model {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);

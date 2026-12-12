@@ -31,6 +31,7 @@ import {
 } from '../src/renderer/state/workspaces';
 import {
   addPane,
+  setActivePane,
   addContentPane,
   historyNavigate,
   navigate,
@@ -358,6 +359,20 @@ describe('Go to folder suggestions', () => {
     expect(input.selectionEnd).toBe(shown.length);
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(open).toHaveBeenCalledWith(path));
+  });
+
+  it.each([
+    ['./Drafts/', '/fixtures/Design/Drafts'],
+    ['../Job Files', '/fixtures/Job Files'],
+    ['../../../../Users', '/Users'],
+  ])('resolves %s from the active folder before checking access', async (query, path) => {
+    setActivePane(addPane('/fixtures/Design', 'folder', true).id);
+    available.add(path);
+    render(<GoToFolderDialog onOpen={open} onClose={close} />);
+    fireEvent.change(field(), { target: { value: query } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    await waitFor(() => expect(open).toHaveBeenCalledWith(path));
+    expect(stat).not.toHaveBeenCalledWith(query);
   });
 
   it('passes the typed Trash location to the workspace without inspecting it', async () => {

@@ -19,6 +19,7 @@ import {
 } from '../../domain/speech/models';
 import type { SpeechRuntimeStatus } from '../../domain/speech/recognition';
 import { formatBytes } from '../../domain/files/entries';
+import { assertPrivateFile, reviewFileDigest, type ReviewedFile } from '../native/reviewed-file';
 import { DocumentStore } from '../persistence/document-store';
 
 const recordSchema = z
@@ -148,28 +149,43 @@ export class SpeechModels {
       throw new Error('The speech-model directory must be an ordinary private folder.');
     return folder;
   }
-  private async usable(record: ModelRecord): Promise<boolean> {
-    if (record.status !== 'ready') return false;
+  private async fileState(record: ModelRecord) {
     try {
-      const file = path.join(await this.folder(false), record.file),
-        info = await lstat(file),
-        model = this.model(record.model);
-      return (
-        info.isFile() &&
-        !info.isSymbolicLink() &&
-        info.size === model.bytes &&
-        record.identity !== undefined &&
-        matchesVersionIdentity(info, record.identity) &&
-        info.mtimeMs === record.modified
-      );
-    } catch {
-      return false;
+      const file = path.join(await this.folder(false), record.file);
+      const info = await lstat(file);
+      if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) return 'changed';
+      const model = this.model(record.model);
+      if (record.identity && !matchesVersionIdentity(info, record.identity)) return 'changed';
+      if (record.status === 'ready')
+        return record.identity && info.size === model.bytes && info.mtimeMs === record.modified
+          ? 'ready'
+          : 'changed';
+      if (
+        record.identity &&
+        record.status !== 'downloading' &&
+        (info.size !== record.received || info.mtimeMs !== record.modified)
+      )
+        return 'changed';
+      return 'partial';
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : 'changed';
     }
+  }
+  private async usable(record: ModelRecord) {
+    return record.status === 'ready' && (await this.fileState(record)) === 'ready';
   }
   async status(): Promise<SpeechModelsSnapshot> {
     const state = await this.state();
     const records = await Promise.all(
-      state.records.map(async (record) => ({ ...record, available: await this.usable(record) })),
+      state.records.map(async (record) => {
+        const status = await this.fileState(record);
+        return {
+          ...record,
+          available: status === 'ready',
+          ...(status === 'missing' && { missing: true }),
+          ...(status === 'changed' && { changed: true }),
+        };
+      }),
     );
     return {
       selected: state.selected,
@@ -231,7 +247,7 @@ export class SpeechModels {
       return this.status();
     if (state.records.length >= 8)
       throw new Error(
-        'Eight speech model downloads are already kept. Delete one before starting another.',
+        'All eight downloads are in use. Choose Move to Trash… beside an unfinished download to make room.',
       );
     const folder = await this.folder(),
       space = await statfs(folder);
@@ -328,6 +344,12 @@ export class SpeechModels {
       this.changed();
       return this.status();
     } catch (error) {
+      const kept = await (handle && fileStat(handle).catch(() => undefined));
+      if (kept) {
+        record.identity = versionIdentity(kept);
+        record.modified = kept.mtimeMs;
+        record.received = kept.size;
+      }
       record.status = signal.aborted ? 'cancelled' : 'failed';
       // Shared model status must not disclose the private path of an imported file.
       record.error = signal.aborted
@@ -339,6 +361,48 @@ export class SpeechModels {
     } finally {
       await handle?.close();
     }
+  }
+  /** Only a human Settings review can retire one unusable download. Never touch the import source. */
+  async trashAttempt(
+    id: string,
+    review: (file: ReviewedFile) => Promise<boolean>,
+    forgetOnly = false,
+  ): Promise<void> {
+    if (this.active.size) throw new Error('Finish or cancel speech setup first.');
+    const work = this.queue
+      .catch(() => {})
+      .then(async () => {
+        if (this.closed) throw new Error('Speech model management has closed.');
+        const state = await this.state();
+        const record = state.records.find((item) => item.id === id);
+        if (!record) throw new Error('This download is no longer listed.');
+        const current = await this.fileState(record);
+        if (current === 'ready')
+          throw new Error('An installed model cannot be removed as an unfinished download.');
+        if (forgetOnly !== (current !== 'partial'))
+          throw new Error('This model file changed. Review it again in Settings.');
+        if (!forgetOnly) {
+          const model = this.model(record.model);
+          if (
+            !record.file.startsWith(model.id + '-') ||
+            !z.uuid().safeParse(record.file.slice(model.id.length + 1, -4)).success ||
+            state.records.some((other) => other !== record && other.file === record.file)
+          )
+            throw new Error('The saved download name is not unique. The file was kept.');
+          const file = path.join(await this.folder(false), record.file);
+          await assertPrivateFile(this.directory, 'speech-models', file);
+          const reviewed = await reviewFileDigest(file, model.bytes);
+          if (record.identity && record.identity !== reviewed.version.identity)
+            throw new Error('The model file changed. It was kept.');
+          if (!(await review(reviewed))) return;
+        }
+        const updated = { ...state, records: state.records.filter((item) => item !== record) };
+        await this.store.save(updated);
+        this.loaded = Promise.resolve(updated);
+        this.changed();
+      });
+    this.queue = work;
+    return work;
   }
   cancel(id: string): void {
     this.active.get(id)?.abort();

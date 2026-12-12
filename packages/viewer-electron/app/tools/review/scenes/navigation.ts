@@ -46,7 +46,7 @@ const switcher: Scene = {
   focus: ['.context-menu', switcherButton],
   async steps(page) {
     await page.clickFirst(switcherButton);
-    await page.waitFor('[role="menu"]');
+    await page.waitFor('.context-menu [role="listbox"]');
   },
 };
 

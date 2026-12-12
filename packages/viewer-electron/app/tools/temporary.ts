@@ -4,8 +4,8 @@ import { itemIdentity } from '../src/domain/files/item-identity';
  * Temporary test and tool folders follow AGENTS.md: they are never permanently
  * deleted. Cleanup moves a folder this process created to the user Trash after
  * identity and location checks; any doubt keeps the folder and reports it.
- * VIEWER_TEST_PRESERVE=1 keeps everything, so removal can wait for the owner's
- * approval, and lists each kept path in `keptManifest`.
+ * Keep generated folders by default. Register them in `keptManifest` on
+ * creation so even a failed run leaves an inventory for the owner.
  *
  * A test run makes its folders inside one run folder (`VIEWER_TEST_RUN_ROOT`, made by
  * tests/support/run-root.ts): a kept run is one path to review, not hundreds.
@@ -29,7 +29,7 @@ const lstatSync = (file: string) => fileStats(nodeLstatSync(file, { bigint: true
 const owned = new Map<string, string>();
 const retainedNative = new Map<string, string>();
 const preserve = () =>
-  process.env.VIEWER_TEST_PRESERVE === '1' || process.env.VIEWER_TEST_NO_REMOVAL === '1';
+  process.env.VIEWER_TEST_PRESERVE !== '0' || process.env.VIEWER_TEST_NO_REMOVAL === '1';
 /** This run's folder: one directly inside a system temporary folder, named as a run. */
 function runRoot(): string | undefined {
   const root = process.env.VIEWER_TEST_RUN_ROOT;
@@ -81,7 +81,7 @@ function gone(file: string): boolean {
 }
 function keep(file: string, reason: string): void {
   // a run's own folder is listed once, when the run starts
-  if (reason === 'VIEWER_TEST_PRESERVE=1' && inRun(file)) return;
+  if (reason === 'preserved fixture' && inRun(file)) return;
   console.warn(`Kept ${file} (${reason}). Move it to Trash yourself when it is no longer needed.`);
   try {
     appendFileSync(keptManifest, `${new Date().toISOString()}\t${file}\t${reason}\n`);
@@ -112,7 +112,7 @@ export async function temporaryRoot(
   owned.set(canonical(root), itemIdentity(info));
   // Register retained roots immediately so early failures remain discoverable.
 
-  if (preserve()) keep(root, 'VIEWER_TEST_PRESERVE=1');
+  if (preserve()) keep(root, 'preserved fixture');
   return root;
 }
 
@@ -124,7 +124,7 @@ export async function ownedDirectory(directory: string): Promise<string> {
   mkdirSync(directory);
   const info = lstatSync(directory);
   owned.set(canonical(directory), itemIdentity(info));
-  if (preserve()) keep(directory, 'VIEWER_TEST_PRESERVE=1');
+  if (preserve()) keep(directory, 'preserved fixture');
   return directory;
 }
 

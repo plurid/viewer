@@ -11,6 +11,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { JournalPane as Pane } from '../../domain/contracts';
 import {
   journalFilterSchema,
+  journalWindow,
   journalSources,
   type JournalExportPreview,
   type JournalFilter,
@@ -19,7 +20,7 @@ import {
 import { errorMessage } from '../../domain/errors';
 import {
   activeWorkspace,
-  copyPaths,
+  copyText,
   getState,
   switchWorkspace,
   updatePane,
@@ -168,7 +169,13 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
         />
         <ChoiceButton
           label="Event time range"
-          value={filter.since || filter.until ? 'range' : 'all'}
+          value={
+            filter.lastMinutes
+              ? String(filter.lastMinutes)
+              : timeRange || filter.since !== undefined || filter.until !== undefined
+                ? 'range'
+                : 'all'
+          }
           choices={[
             { value: 'all', label: 'All time' },
             { value: '15', label: 'Last 15 minutes' },
@@ -178,12 +185,17 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           ]}
           onChoose={(value) => {
             setTimeRange(value === 'range');
-            if (value !== 'range')
-              change({
-                ...filter,
-                until: undefined,
-                since: value === 'all' ? undefined : Date.now() - Number(value) * 60_000,
-              });
+            if (value === 'range') {
+              if (filter.lastMinutes) change(journalWindow(filter));
+              return;
+            }
+            change({
+              ...filter,
+              until: undefined,
+              since: undefined,
+              lastMinutes:
+                value === 'all' ? undefined : (Number(value) as JournalFilter['lastMinutes']),
+            });
           }}
         />
         <IconButton
@@ -239,7 +251,10 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
             const item =
               presets.find((item) => item.value === value) ??
               saved.find((item) => item.id === value);
-            if (item) change(item.filter);
+            if (item) {
+              setTimeRange(false);
+              change(item.filter);
+            }
           }}
         />
         <IconButton
@@ -252,7 +267,10 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           icon="close"
           label="Clear Journal filters"
           disabled={!Object.values(filter).some(Boolean)}
-          onClick={() => change({})}
+          onClick={() => {
+            setTimeRange(false);
+            change({});
+          }}
         />
         <span className="journal-control-space" />
         <button
@@ -275,11 +293,14 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
         </button>
         <button
           type="button"
-          disabled={busy || !page?.matched}
+          disabled={busy || snapshot.loading || !page?.matched || !!snapshot.error}
           onClick={() => {
             void perform(async () => {
               setPreview(
-                await window.viewer.journalExportPreview({ filter, through: page!.through }),
+                await window.viewer.journalExportPreview({
+                  filter: snapshot.pageFilter ?? filter,
+                  through: page!.through,
+                }),
               );
             });
           }}
@@ -401,7 +422,7 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
               void goSource();
             }}
             onCopy={() => {
-              void perform(() => copyPaths([selected.id]));
+              void perform(() => copyText(selected.id));
             }}
           />
         )}

@@ -18,6 +18,11 @@ const introduction = [
   '// Configuration changes do not run a recipe or approve file changes. Those require their action workflow.',
 ];
 
+const earlierLines = new Map<string, string>();
+function revise(previous: string, current: string): string {
+  earlierLines.set(previous, current);
+  return current;
+}
 const descriptions: Record<string, string[]> = {
   'settings.checkpoints': [
     'Optional recovery copies for reviewed batch changes. Disabled unless selected during review.',
@@ -108,12 +113,27 @@ const descriptions: Record<string, string[]> = {
     'Example: "pdf": "plane", "mkv": "native". Office files open in planes by default.',
   ],
   'settings.customActions': [
-    'User commands for the context menu, Command-K, native Actions menu and optional shortcuts.',
-    'Each action has id, name, aliases, icon, shortcut, order, pinned, when and executor.',
+    revise(
+      'User commands for the context menu, Command-K, native Actions menu and optional shortcuts.',
+      'Custom commands can appear in file menus, Commands (Cmd+K) and the Actions menu. Each can have a shortcut.',
+    ),
+    revise(
+      'Each action has id, name, aliases, icon, shortcut, order, pinned, when and executor.',
+      'Actions use id, name, aliases, icon, shortcut, order, pinned, when and executor. Optional folder groups commands and inputs define parameters.',
+    ),
     'IDs must be unique and use letters, digits, dots, underscores or hyphens; keep referenced IDs stable.',
-    'when: {target:"any"|"files"|"folders"|"background",extensions:[],min:0,max:10000}.',
-    'Empty extensions permits any type; otherwise every selected file must match a lowercase extension.',
-    'executor kinds: builtin {command}, recipe {recipeID}, terminal {profileID},',
+    revise(
+      'when: {target:"any"|"files"|"folders"|"background",extensions:[],min:0,max:10000}.',
+      'when matches target ("any", "files", "folders" or "background"), extensions, min, max and optional directories.',
+    ),
+    revise(
+      'Empty extensions permits any type; otherwise every selected file must match a lowercase extension.',
+      'An empty extensions array permits any type. Otherwise every selected file must match a lowercase extension.',
+    ),
+    revise(
+      'executor kinds: builtin {command}, recipe {recipeID}, terminal {profileID},',
+      'Executors include builtin {command}, sequence {commands,command?}, workflow {steps}, recipe {recipeID}, terminal {profileID},',
+    ),
     'executable {executable,args,perItem}, or shell {executable,script,perItem}.',
     'Example executor: {"kind":"terminal","profileID":"login"}. A missing recipe or profile is a warning; the action fails.',
     'Executable args support {directory}, {path}, {name}, {extension}; a whole {paths} arg expands the batch.',
@@ -251,25 +271,46 @@ const descriptions: Record<string, string[]> = {
     'Prompts (> in the palette) ask providerID\'s model to turn words into a command line; "" asks the first provider.',
   ],
   'settings.themes': [
-    'Color themes: {id,name,look,shell,syntax,terminal}, each a map of tokens to #rrggbb colors.',
-    'shell: space surface raised field ink muted subtle accent line selection danger. syntax: comment string keyword number function.',
-    'terminal: background foreground cursor selectionBackground and the 16 ANSI colors. What a theme leaves out is the built-in one.',
+    revise(
+      'Color themes: {id,name,look,shell,syntax,terminal}, each a map of tokens to #rrggbb colors.',
+      'Themes have {id,name,look,shell,syntax,terminal,metrics?}. Colors accept #rgb, #rrggbb and #rrggbbaa.',
+    ),
+    revise(
+      'shell: space surface raised field ink muted subtle accent line selection danger. syntax: comment string keyword number function.',
+      'The shell and syntax maps set named colors. Optional metrics set fontFamily, density and radius.',
+    ),
+    revise(
+      'terminal: background foreground cursor selectionBackground and the 16 ANSI colors. What a theme leaves out is the built-in one.',
+      'Terminal colors include background, foreground, cursor, selectionBackground and 16 ANSI colors. Missing tokens use built-in colors.',
+    ),
   ],
   'settings.theme': [
     'The theme id for each appearance: {dark,light}; "" is the built-in Viewer theme.',
   ],
   'settings.profiles': [
     'Setting profiles: {id,name,values}. values maps setting paths to values, e.g. {"ui.space.minimap":false}.',
-    'Built in: focus, present, full. Profile: <name> applies one; Leave profile puts back what it replaced.',
+    revise(
+      'Built in: focus, present, full. Profile: <name> applies one; Leave profile puts back what it replaced.',
+      'Built-in profiles are focus, present and full. Leave Profile returns to the underlying settings.',
+    ),
   ],
   'settings.layouts': [
     'Layout templates: {id,name,planes,layout,main}. Save Layout as Template… captures the planes in view.',
-    'planes: {kind:"folder"|"file",path} | {kind:"terminal",path,profileID?} | {kind:"scratch"} | {kind:"search",query,name,root?}.',
+    revise(
+      'planes: {kind:"folder"|"file",path} | {kind:"terminal",path,profileID?} | {kind:"scratch"} | {kind:"search",query,name,root?}.',
+      'Planes accept {kind:"folder"|"file",path}, {kind:"terminal",path,profileID?}, {kind:"scratch"} or {kind:"search",query,name,root?,content?,recursive?}.',
+    ),
     'A path starting ~ is in the home folder; an empty path is the folder in view when the layout opens.',
   ],
   'settings.tour': [
-    'Tour flies through the saved views (bookmarks) in turn: dwell ms at each, duration ms for each flight.',
-    'loop true starts again after the last view. Any key or click stops a tour.',
+    revise(
+      'Tour flies through the saved views (bookmarks) in turn: dwell ms at each, duration ms for each flight.',
+      'A tour visits saved views or recorded stops. dwell and duration set reading and travel times in milliseconds.',
+    ),
+    revise(
+      'loop true starts again after the last view. Any key or click stops a tour.',
+      'loop true starts again after the last view. Space pauses or resumes. Escape stops. A click or scroll in the space pauses.',
+    ),
   ],
   'settings.keymap': [
     'Key sequences, as tmux: press prefix (Ctrl+B), then a key from bindings. "" turns the prefix off.',
@@ -350,7 +391,10 @@ const descriptions: Record<string, string[]> = {
     'Global List-view defaults; settings.folders[path].list overrides these for one folder.',
   ],
   'ui.list.visible': [
-    'Optional metadata fields. Name is always visible: modified, created, kind, extension, size.',
+    revise(
+      'Optional metadata fields. Name is always visible: modified, created, kind, extension, size.',
+      'Optional columns are modified, created, kind, extension, size, git. Name always shows. Git needs settings.git.enabled.',
+    ),
   ],
   'ui.list.widths': [
     'Column widths in pixels. name:0 uses the available space; name max 1600, other fields 60-600.',
@@ -362,17 +406,29 @@ const descriptions: Record<string, string[]> = {
     'What the Layout plane measures nesting in: "mm" or "in". Values are kept in millimeters.',
   ],
   'ui.recentCommands': [
-    'App-managed recent command IDs for ranking. Clearing this resets the recent-action list.',
+    revise(
+      'App-managed recent command IDs for ranking. Clearing this resets the recent-action list.',
+      'App-managed history keeps the last 30 command IDs for ranking. Use [] to clear it.',
+    ),
   ],
   'ui.suggestionHistory': [
-    'App-managed: the commands chosen for each kind of file, which rise in Suggested. Clearing it forgets them.',
+    revise(
+      'App-managed: the commands chosen for each kind of file, which rise in Suggested. Clearing it forgets them.',
+      'Suggested ranks learned commands by file kind. Use {} to forget them.',
+    ),
   ],
   'ui.insightsDismissed': [
     'App-managed: the insight cards dismissed in each folder, by folder path. Clearing it shows them again.',
   ],
   'ui.firstRunHint': [
-    'App-managed: the tips a new profile shows above its first folder. used gains "palette" (Cmd+K)',
-    'and "quick-preview" (Space) as each is used. "retired", or no field, shows no tips.',
+    revise(
+      'App-managed: the tips a new profile shows above its first folder. used gains "palette" (Cmd+K)',
+      'App-managed: the tips a new profile shows above its first folder. Track "palette" (Cmd+K), "frame-all" (Cmd+0)',
+    ),
+    revise(
+      'and "quick-preview" (Space) as each is used. "retired", or no field, shows no tips.',
+      'and "quick-preview" (Space) in used. "retired" or an absent field hides the tips.',
+    ),
   ],
 };
 
@@ -488,8 +544,13 @@ const revisedGuidance: [RegExp, string][] = [
  */
 export function documentConfiguration(text: string, added?: ReadonlySet<string>): string {
   const documented = text.split(/\r?\n/).includes(guide);
-  if (documented)
+  if (documented) {
     for (const [earlier, current] of revisedGuidance) text = text.replace(earlier, current);
+    text = text.replace(/^([\t ]*\/\/ )([^\r\n]+)$/gm, (line, prefix: string, previous: string) => {
+      const current = earlierLines.get(previous);
+      return current ? prefix + current : line;
+    });
+  }
   const errors: ParseError[] = [];
   const root = parseTree(text, errors, { allowTrailingComma: true });
   if (!root || root.type !== 'object' || errors.length)

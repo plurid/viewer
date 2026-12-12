@@ -58,7 +58,7 @@ export function TourStops() {
     ? `Saves to ${fileName(draft.file)}`
     : file && folder
       ? `Saves ${fileName(file)} in “${fileName(folder)}”, beside its files`
-      : 'Add file planes as stops; the tour saves in the folder that holds them.';
+      : 'The tour saves in the folder shared by its files.';
   return (
     <Panel
       className="tour-stops"
@@ -83,7 +83,6 @@ export function TourStops() {
               'Add a File Plane'
             )}
           </Button>
-          <span className="tour-stops-destination muted">{destination}</span>
           <Button
             variant="secondary"
             disabled={busy || !draft.stops.length}
@@ -128,6 +127,7 @@ export function TourStops() {
           />
         }
       />
+      <p className="tour-stops-destination muted">{destination}</p>
       {draft.stops.length ? (
         <ol className="tour-stop-list">
           {draft.stops.map((stop, index) => (
@@ -174,8 +174,7 @@ export function TourStops() {
         </ol>
       ) : (
         <p className="tour-stops-empty muted">
-          Open a file, show the place to point at (a page, a zoomed region, a camera view), then
-          choose Add.
+          Open a file and choose Add to save the current page, zoom or camera view as a stop.
         </p>
       )}
     </Panel>

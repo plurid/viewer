@@ -74,8 +74,10 @@ microphone or submit audio for recognition.
 - Setup retains at most eight model downloads and runs at most four setup tasks. Downloads have a
   20-minute limit, pinned byte sizes and SHA-256 verification, and fetch over HTTPS from
   `huggingface.co`, `cdn-lfs.huggingface.co` and `*.hf.co` only, through at most five redirects
-  among them. Canceled and interrupted files remain retained and cannot be used. Removal is a
-  separate exact-scope Trash action.
+  among them. Unfinished downloads stay on disk and cannot be used. In **Settings → Speech →
+  Unfinished downloads**, choose **Move to Trash…** and check the exact file in the system dialog.
+  Viewer keeps installed models and the original files you imported. If the file is missing or
+  changed, **Forget Record** frees a slot and leaves the disk contents alone.
 
 ## Hosted adapters
 

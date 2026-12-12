@@ -6,26 +6,34 @@ import type { HandoffNesting } from '../../../domain/fabrication/handoff';
  * fabrication handoff saves these as its cut sheets; the operation checks each drawing's version
  * again before anything is written.
  */
-const prepared = new Map<string, HandoffNesting>();
+const prepared = new Map<string, { nesting: HandoffNesting; owner?: string }>();
 /** Nestings kept, the oldest forgotten first. */
 const limit = 32;
 /** What `preparedNestings` gives until the next change, so a view can subscribe to it. */
 let snapshot: readonly HandoffNesting[] = [];
 const listeners = new Set<() => void>();
 const key = (nesting: HandoffNesting) =>
-  nesting.sources
-    .map((source) => source.path)
-    .sort()
-    .join('\n');
+  JSON.stringify(nesting.sources.map((source) => source.path).sort());
 function changed(): void {
-  snapshot = [...prepared.values()];
+  snapshot = [...prepared.values()].map((item) => item.nesting);
   for (const listener of listeners) listener();
 }
 
-export function prepareNesting(nesting: HandoffNesting): void {
+/** Invalidate just the edited tab. A newer layout of the same drawings may belong to another plane. */
+export function invalidateNesting(owner: string): void {
+  for (const [id, entry] of prepared)
+    if (entry.owner === owner) {
+      prepared.delete(id);
+      changed();
+      return;
+    }
+}
+export function prepareNesting(nesting: HandoffNesting, owner?: string): void {
   const id = key(nesting);
+  if (owner)
+    for (const [previous, item] of prepared) if (item.owner === owner) prepared.delete(previous);
   prepared.delete(id);
-  prepared.set(id, structuredClone(nesting));
+  prepared.set(id, { nesting: structuredClone(nesting), owner });
   if (prepared.size > limit) prepared.delete(prepared.keys().next().value!);
   changed();
 }

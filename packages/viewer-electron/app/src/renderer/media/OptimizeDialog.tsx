@@ -15,6 +15,7 @@ import { ChoiceButton } from '../ui/ChoiceMenu';
 import { DestinationField } from '../ui/DestinationField';
 import { FormField } from '../ui/FormField';
 import { useHomeText } from '../ui/PathLabel';
+import { useExportJobs } from '../operations/useExportJobs';
 import { getState, receiveSettings, report, useViewer } from '../state/store';
 import { useWorkspace } from '../workspace/context';
 import { useOptimizationSession } from './useOptimizationSession';
@@ -24,7 +25,6 @@ import { OptimizationNumberField } from './OptimizationNumberField';
 import { Disclosure } from '../ui/Disclosure';
 import './optimization.css';
 import { pathContains } from '../../domain/files/paths';
-import { isActiveJob } from '../../domain/operations/jobs';
 
 const presets = [
   { value: 'balanced', label: 'Balanced · high quality' },
@@ -64,7 +64,6 @@ export function OptimizeDialog({
   initial?: PDFExportPreset;
 }) {
   const workspace = useWorkspace();
-  const allJobs = useViewer((state) => state.jobs);
   const recipes = useViewer((state) => state.settings.settings.optimizationRecipes);
   const session = useOptimizationSession(files);
   const [options, setOptions] = useState<OptimizationOptions>(() =>
@@ -77,19 +76,15 @@ export function OptimizeDialog({
   const [recipeBusy, setRecipeBusy] = useState(false);
   const [localError, setLocalError] = useState('');
   const root = optimizationRoot(files);
-  const [preserveFolders, setPreserveFolders] = useState(
-    !!root && files.some((file) => file.parent !== root),
-  );
+  const nested = !!root && files.some((file) => file.parent !== root);
+  const [preserveFolders, setPreserveFolders] = useState(nested);
   const [folder, setFolder] = useState(root ?? files[0]!.parent);
   const [unit, setUnit] = useState(
     files.some((file) => file.extension === 'pdf') ? 1_000_000 : 1000,
   );
-  const jobs = session.jobs.flatMap((id) => {
-    const job = allJobs.find((value) => value.id === id);
-    return job ? [job] : [];
-  });
-  const running = jobs.some((job) => isActiveJob(job));
-  const working = session.busy || running;
+  const tracking = useExportJobs(session.jobs);
+  const jobs = tracking.jobs;
+  const working = session.busy || tracking.working;
   // Lossless keeps every pixel, so the size limits do not apply to it. They stay as typed, to come
   // back when another preset is chosen, and only what applies is prepared or saved.
   const limitsApply = options.preset !== 'lossless';
@@ -153,6 +148,7 @@ export function OptimizeDialog({
   const error =
     localError ||
     session.error ||
+    tracking.problem ||
     (!validation.success
       ? 'Check the target size, quality and dimensions before preparing files.'
       : '');
@@ -229,6 +225,8 @@ export function OptimizeDialog({
           <p className="muted">Originals are kept.</p>
           <Disclosure
             variant="compact"
+            group="optimize-options"
+            closeOnEscape
             className="optimization-advanced"
             summary="Quality and dimensions"
           >
@@ -325,6 +323,8 @@ export function OptimizeDialog({
           </Disclosure>
           <Disclosure
             variant="compact"
+            group="optimize-options"
+            closeOnEscape
             className="optimization-recipes"
             summary="Saved batch recipes"
             meta={recipeID && recipes.find((recipe) => recipe.id === recipeID)?.name}
@@ -385,7 +385,7 @@ export function OptimizeDialog({
             onChange={setFolder}
             disabled={working}
           />
-          {root && (
+          {nested && root && (
             <label className="optimization-preserve dialog-field-toggle">
               <input
                 type="checkbox"

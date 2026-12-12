@@ -6,7 +6,7 @@ import path from 'node:path';
 import { temporaryRoot } from '../tools/temporary';
 import { localSamples } from '../tools/playground/catalog';
 import { imageTransformSchema, transformPlanSchema } from '../src/domain/operations/transforms';
-import { transformImage } from '../src/desktop/transforms/image';
+import { imageCaptureTime, transformImage } from '../src/desktop/transforms/image';
 import { Transforms } from '../src/desktop/transforms/transforms';
 import { runProcessor } from '../src/desktop/transforms/process';
 const processors = path.resolve('assets', `viewer-processors-${process.platform}-${process.arch}`),
@@ -94,8 +94,16 @@ it.skipIf(!ready)(
       async () => {},
       (bytes, plan) => transformImage(processors, bytes, plan),
     );
+    const taken = {
+      DateTimeOriginal: '2026:03:12 11:10:00',
+      SubSecTimeOriginal: '234',
+      OffsetTimeOriginal: '+02:00',
+    };
     const jpeg = await sharp(Buffer.from(sample.bytes))
-      .withExif({ IFD0: { Artist: 'Viewer credit', Orientation: '6' } })
+      .withExif({
+        IFD0: { Artist: 'Viewer credit', Orientation: '6' },
+        IFD2: { ...taken, BodySerialNumber: 'private_serial' },
+      })
       .withMetadata({ orientation: 6 })
       .withIccProfile('srgb')
       .jpeg({ quality: 95, optimiseCoding: false })
@@ -124,6 +132,8 @@ it.skipIf(!ready)(
         expect(metadata.orientation).toBe(6);
         expect(metadata.icc?.length).toBeGreaterThan(0);
         expect(metadata.exif?.toString()).toContain('Viewer credit');
+        expect(imageCaptureTime(metadata.exif)).toEqual(taken);
+        expect(metadata.exif?.toString()).not.toContain('private_serial');
       }
       expect(await readFile(source)).toEqual(bytes);
     }

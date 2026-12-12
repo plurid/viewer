@@ -139,10 +139,10 @@ describe('handoff plans', () => {
         groups(6),
       ),
     ).toBe(
-      'How many sets of g6-MB20-A1-4buc.dxf to cut is open, so Viewer does not nest it for the export. Prepare the cut sheets and set it in the Layout plane, then export once its tab says Checked.',
+      'Review the cut values for g6-MB20-A1-4buc.dxf. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.',
     );
     expect(nestingHold([{ cut: '/jobs/1042/g6-MB20-A1-4buc.dxf' }, plate], groups(undefined))).toBe(
-      'Nothing in the job gives the quantity or thickness of g6-MB20-A1-4buc.dxf. Nothing in the job gives the thickness of g6-PL60-B2-2buc.dxf, so Viewer does not nest them for the export. Prepare the cut sheets and set them in the Layout plane, then export once its tab says Checked.',
+      'Nothing in the job gives the quantity or thickness of g6-MB20-A1-4buc.dxf. Nothing in the job gives the thickness of g6-PL60-B2-2buc.dxf. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.',
     );
   });
 

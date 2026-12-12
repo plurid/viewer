@@ -17,16 +17,19 @@ function requireConcreteArch(arch: string) {
     throw new Error('Choose one concrete architecture for each Viewer package.');
 }
 
+export async function requireNewVite(root: string) {
+  const target = path.join(root, '.vite');
+  if (await buildDirectory(target))
+    throw new Error(`Preserve this build folder before starting Forge: ${target}`);
+}
+
 export async function requireNewPackage(root: string, platform: string, arch: string) {
   requireConcreteArch(arch);
   await buildDirectory(path.join(root, 'out'));
-  for (const target of [
-    path.join(root, '.vite'),
-    path.join(root, 'out', `Viewer-${platform}-${arch}`),
-  ]) {
-    if (await buildDirectory(target))
-      throw new Error(`Preserve this build folder in another location before packaging: ${target}`);
-  }
+  await requireNewVite(root);
+  const target = path.join(root, 'out', `Viewer-${platform}-${arch}`);
+  if (await buildDirectory(target))
+    throw new Error(`Preserve this build folder in another location before packaging: ${target}`);
 }
 
 /** Every build retains its ownership record. An interrupted wrapper may have live children,

@@ -14,6 +14,7 @@ import type { MailAttachmentPlan } from '../previews/mail/attachments';
 import { plural } from '../plural';
 const seconds = z.number().finite().min(0).max(86400);
 const source = z.number().int().min(0).max(15);
+export const imagePixelLimit = 100_000_000;
 const dimension = z.number().int().min(1).max(32768);
 export const imageTransformSchema = z
   .object({
@@ -197,7 +198,15 @@ export function validateTransform(value: unknown, sources: number): TransformPla
       (plan.kind === 'image' ? plan.quality : (plan.quality ?? (plan.preset === 'small' ? 65 : 85)))
   )
     throw new Error('Minimum quality must not exceed the starting quality.');
-  if (plan.kind === 'image' && plan.width && plan.height && plan.width * plan.height > 100_000_000)
+  // Optimize sets an upper bound on the long edge. The processor caps input pixels and
+  // never enlarges the image, so fitting inside that box cannot exceed the input area.
+  if (
+    plan.kind === 'image' &&
+    !(plan.optimize && plan.fit === 'inside') &&
+    plan.width &&
+    plan.height &&
+    plan.width * plan.height > imagePixelLimit
+  )
     throw new Error('Choose output dimensions below 100 megapixels.');
   if (
     plan.kind === 'image' &&

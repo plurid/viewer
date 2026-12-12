@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
+import { CustomActionSettings } from '../src/renderer/ui/settings/AutomationSettings';
+import type { SettingsChange } from '../src/renderer/ui/settings/settings-edits';
 import { ActionParameters } from '../src/renderer/commands/ActionParameters';
 import { programCommands } from '../src/renderer/commands/programs';
 import { commandFolders } from '../src/renderer/commands/folders';
@@ -97,6 +99,59 @@ function command(actions: CustomAction[]) {
         .run(context),
   };
 }
+it('edits each sequence line without losing its command name or splitting arguments', () => {
+  const snapshot = getState().settings;
+  snapshot.settings.customActions = [
+    {
+      ...action('Sort files'),
+      executor: { kind: 'sequence', command: 'Sort', commands: ['e "one,two"', 'refresh'] },
+    },
+  ];
+  const save = vi.fn<(change: SettingsChange) => void>();
+  render(<CustomActionSettings snapshot={snapshot} save={save} />);
+  fireEvent.click(screen.getByText('Sort files'));
+  const commands = screen.getByLabelText<HTMLTextAreaElement>('Command sequence');
+  expect(commands.value).toBe('e "one,two"\nrefresh');
+  fireEvent.change(commands, { target: { value: 'e "x,y"\nrefresh\n' } });
+  fireEvent.blur(commands);
+  const rename = screen.getByLabelText('Sequence command name');
+  fireEvent.change(rename, { target: { value: 'Tidy' } });
+  fireEvent.blur(rename);
+  for (const [edit] of save.mock.calls) {
+    snapshot.settings.customActions = edit(snapshot)[0]!.value as CustomAction[];
+  }
+  expect(snapshot.settings.customActions[0]!.executor).toEqual({
+    kind: 'sequence',
+    command: 'Tidy',
+    commands: ['e "x,y"', 'refresh'],
+  });
+});
+it.each(['plane', 'workspace'])(
+  'identifies the interrupted step when the %s changes',
+  async (target) => {
+    const flow: CustomAction = {
+      ...action('workflow'),
+      executor: {
+        kind: 'workflow',
+        steps: [
+          { kind: 'action', actionID: 'test' },
+          { kind: 'action', actionID: 'build' },
+        ],
+      },
+    };
+    const work = command([action('test'), action('build'), flow]).run();
+    await waitFor(() => expect(execute).toHaveBeenCalledOnce());
+    if (target === 'plane') activeWorkspace().panes[0]!.path = '/changed';
+    else {
+      getState().saved.workspaces.push({ ...activeWorkspace(), id: 'changed' });
+      getState().saved.activeWorkspace = 'changed';
+    }
+    status('test', 'completed');
+    await expect(work).rejects.toThrow(new RegExp('workflow stopped at step 2:.*' + target));
+    expect(execute).toHaveBeenCalledOnce();
+  },
+);
+
 it('waits for a direct executable and reports process failure', async () => {
   const work = command([action('workflow')]).run();
   await waitFor(() => expect(execute).toHaveBeenCalledOnce());

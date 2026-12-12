@@ -326,7 +326,7 @@ const shortcutNames: Readonly<Record<string, string>> = {
   'open-selection': 'Open Selection',
   parent: 'Parent Folder',
   // DESIGN.md names this command in these words
-  'parent-plane': 'Back to parent plane',
+  'parent-plane': 'Back to Parent Plane',
   'close-plane': 'Close Plane',
   back: 'Back',
   forward: 'Forward',

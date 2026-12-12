@@ -12,6 +12,54 @@ class Watch {
 }
 
 describe('shared watcher recovery', () => {
+  it('reconciles once across the macOS startup gap, sharing and retiring the pending read', async () => {
+    vi.useFakeTimers();
+    try {
+      const events = vi.fn();
+      watch.mockReset().mockImplementation(() => new Watch());
+      const watchers = new Watchers(events, undefined, 'darwin');
+      await watchers.add('/silent', 'first');
+      await watchers.add('/silent', 'second');
+      await watchers.add('/moving', 'third');
+      await watchers.add('/closed', 'fourth');
+      await watchers.add('/failed', 'fifth');
+      watch.mock.calls[1][1].changed('/moving/one.txt');
+      await watchers.remove('fourth');
+      watch.mock.calls[3][1].failed(new Error('Unavailable'));
+      events.mockClear();
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(events.mock.calls.map(([event]) => event.path)).toEqual(['/moving', '/silent']);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(events).toHaveBeenCalledTimes(2);
+      await watchers.close();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('refreshes during continuous changes and once after the last write', async () => {
+    vi.useFakeTimers();
+    try {
+      const events = vi.fn();
+      watch.mockReset().mockImplementation(() => new Watch());
+      const watchers = new Watchers(events, undefined, 'linux');
+      await watchers.add('/busy', 'pane');
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(events).not.toHaveBeenCalled();
+      for (let i = 0; i < 30; i++) {
+        watch.mock.calls[0][1].changed('/busy/file.txt');
+        await vi.advanceTimersByTimeAsync(50);
+      }
+      expect(events).toHaveBeenCalled();
+      events.mockClear();
+      watch.mock.calls[0][1].changed('/busy/last.txt');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(events).toHaveBeenCalledOnce();
+      await watchers.close();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('replaces a failed watcher without losing other subscribers or accepting retired events', async () => {
     const first = new Watch(),
       recovered = new Watch(),

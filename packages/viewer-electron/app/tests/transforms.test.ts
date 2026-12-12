@@ -163,6 +163,23 @@ it('limits typed plans and refuses execution text, excessive dimensions, invalid
     'ape',
   ]);
 });
+it('fills a silent segment in an audio sequence without accepting an entirely silent export', () => {
+  const plan = mediaTransformSchema.parse({
+    kind: 'media',
+    format: 'wav',
+    segments: [
+      { source: 0, start: 0, end: 4 },
+      { source: 1, start: 0, end: 6 },
+    ],
+  });
+  const silent = { ...facts, audio: false };
+  const command = compileMedia(plan, [facts, silent], (index) => index + 3, 5);
+  expect(command.duration).toBe(10);
+  expect(command.args.join(' ')).toContain('anullsrc');
+  expect(() => compileMedia(plan, [silent, silent], (index) => index + 3, 5)).toThrow(
+    'audio stream',
+  );
+});
 it('copies only a compatible whole clip by default, encodes exact partial cuts and restricts all input/output protocols to held descriptors', () => {
   const full = compileMedia(media(), [facts], (index) => index + 3, 4);
   expect(full.copied).toBe(true);
@@ -349,6 +366,112 @@ it.each(['media', 'pdf-pages'] as const)(
     }
   },
 );
+it('keeps Fast cut drafts editable when adding audio and never numbers an exported frame', async () => {
+  const root = await temporaryRoot('viewer-media-audio-');
+  const movie = path.join(root, 'movie.mp4'),
+    audio = path.join(root, 'audio.wav');
+  for (const file of [movie, audio]) await writeFile(file, 'generated', { flag: 'wx' });
+  const operations = { start: vi.fn(() => 'job') };
+  const choose = vi.fn(async () => [audio]);
+  const documents = new MediaDocuments(
+    root,
+    {
+      probe: async (file: string) =>
+        file === movie ? facts : { ...facts, extension: 'wav', video: false },
+    } as unknown as Transforms,
+    operations as unknown as Operations,
+    {} as Resources,
+    async () => {},
+    choose,
+  );
+  const draft = (await documents.request({ kind: 'create', paths: [movie] }, 1)) as MediaDraft;
+  await documents.request(
+    { kind: 'update', id: draft.id, revision: 1, plan: { ...draft.plan, cut: 'keyframe' } },
+    1,
+  );
+  const mixed = (await documents.request(
+    { kind: 'choose', media: 'audio', id: draft.id, revision: 2 },
+    1,
+  )) as MediaDraft;
+  expect(mixed.plan).toMatchObject({ cut: 'exact', audio: { mode: 'replace', source: 1 } });
+  expect(validateTransform(mixed.plan, 2)).toEqual(mixed.plan);
+  const saved = (await documents.request(
+    {
+      kind: 'update',
+      id: draft.id,
+      revision: mixed.revision,
+      plan: { ...mixed.plan, quality: 'high' },
+    },
+    1,
+  )) as MediaDraft;
+  choose.mockResolvedValueOnce([]);
+  const cancelled = await documents.request(
+    { kind: 'choose', media: 'video', id: draft.id, revision: saved.revision },
+    1,
+  );
+  expect(cancelled).toEqual(saved);
+  await documents.request(
+    {
+      kind: 'export',
+      id: draft.id,
+      revision: saved.revision,
+      name: 'Cover.png',
+      separate: true,
+      destination: root,
+      frame: { format: 'png', seconds: 0, source: 0 },
+    },
+    1,
+  );
+  expect(operations.start).toHaveBeenCalledWith(
+    expect.objectContaining({ name: 'Cover.png', sources: [movie] }),
+  );
+});
+
+it('checks every segment before queuing any separate audio exports', async () => {
+  const root = await temporaryRoot('viewer-media-separate-');
+  const files = ['one.mp4', 'silent.mp4'].map((name) => path.join(root, name));
+  for (const file of files) await writeFile(file, 'generated', { flag: 'wx' });
+  const start = vi.fn(() => crypto.randomUUID());
+  const service = new MediaDocuments(
+    root,
+    {
+      probe: async (file: string) => ({ ...facts, audio: file === files[0] }),
+    } as unknown as Transforms,
+    { start } as unknown as Operations,
+    {} as Resources,
+    async () => {},
+    async () => [],
+  );
+  const draft = (await service.request({ kind: 'create', paths: files }, 1)) as MediaDraft;
+  const next = (await service.request(
+    {
+      kind: 'update',
+      id: draft.id,
+      revision: draft.revision,
+      plan: {
+        ...draft.plan,
+        format: 'wav',
+        segments: [
+          { source: 0, start: 0, end: 1 },
+          { source: 1, start: 0, end: 2 },
+        ],
+      },
+    },
+    1,
+  )) as MediaDraft;
+  const request = {
+    kind: 'export' as const,
+    id: draft.id,
+    revision: next.revision,
+    name: 'Sound.wav',
+    destination: root,
+    separate: true,
+  };
+  await expect(service.request(request, 1)).rejects.toThrow('Segment 2 has no audio');
+  expect(start).not.toHaveBeenCalled();
+  await service.request({ ...request, separate: false }, 1);
+  expect(start).toHaveBeenCalledOnce();
+});
 it('restores private media drafts, serializes revisions, remaps separate exports and reuses only version-current inspection data', async () => {
   const root = await temporaryRoot('viewer-media-documents-'),
     files = [path.join(root, 'one.mp4'), path.join(root, 'two.mp4')];

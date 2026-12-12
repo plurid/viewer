@@ -13,6 +13,7 @@ import type { Finding, InventoryKind, RequestPart } from './answer';
 import type { Grade } from './grade';
 import type { PartPlan } from './reconcile';
 import type { RequirementClaim, RequirementVerification } from './requirements';
+import { cutChoicesSchema, type cutRecordSchema } from './cut-choices';
 import { requirementUnits } from './requirements';
 import type { CheckChange } from './job-files';
 import type { SegmentationSource } from '../models/segmentation';
@@ -118,6 +119,7 @@ export const fabricationRequestSchema = z.discriminatedUnion('kind', [
     .object({ kind: z.literal('list'), paths: z.array(path).min(1).max(inventoryLimit).optional() })
     .strict(),
   z.object({ kind: z.literal('validate'), id: checkID }).strict(),
+  z.object({ kind: z.literal('prepare'), id: checkID, choices: cutChoicesSchema }).strict(),
   z
     .object({
       kind: z.literal('correct'),
@@ -369,6 +371,7 @@ export interface CheckRecord {
   output?: unknown;
   validation: { valid: boolean; error?: string; issues: string[] };
   grades: Grade[];
+  cutSheets?: z.infer<typeof cutRecordSchema>;
   segmentation: (CheckOutline & { ref: string; page?: number })[];
   /** Findings one cause explains: the finding shown, its readings and the cause in words. */
   causes: { finding: string; readings: string[]; summary: string }[];

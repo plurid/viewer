@@ -12,6 +12,7 @@ import { replaceState } from '../src/renderer/state/core';
 import type { OperationJob } from '../src/domain/contracts';
 import { OperationsPanel } from '../src/renderer/operations/OperationsPanel';
 import { DuplicateControls } from '../src/renderer/ui/comparison/Duplicates';
+import { currentAgentDispatch } from '../src/renderer/app/agent-dispatch';
 import { TrashContents, groupSelection } from '../src/renderer/explorer/FileDialogs';
 import type { CommandContext } from '../src/renderer/commands/registry';
 import { Thumbnail } from '../src/renderer/explorer/views';
@@ -204,10 +205,17 @@ describe('new folder with selection', () => {
       errorCount: 0,
       undoable: true,
     } as OperationJob;
-    viewer.operate.mockImplementationOnce(async () => {
-      setTimeout(() => receiveJob(created));
-      return 'mkdir-job';
-    });
+    const tags: (string | undefined)[] = [];
+    viewer.operate
+      .mockImplementationOnce(async () => {
+        tags.push(currentAgentDispatch());
+        setTimeout(() => receiveJob(created));
+        return 'mkdir-job';
+      })
+      .mockImplementationOnce(async () => {
+        tags.push(currentAgentDispatch());
+        return 'move-job';
+      });
     const file = {
       path: '/Work/a.txt',
       name: 'a.txt',
@@ -217,9 +225,15 @@ describe('new folder with selection', () => {
       size: 4,
     };
     await groupSelection(
-      { directory: '/Work', selection: [file] } as unknown as CommandContext,
+      {
+        directory: '/Work',
+        selection: [file],
+        agentDispatchID: 'approval',
+      } as unknown as CommandContext,
       'Items',
     );
+    expect(tags).toEqual(['approval', 'approval']);
+    expect(currentAgentDispatch()).toBeUndefined();
     expect(viewer.operate).toHaveBeenLastCalledWith({
       kind: 'move',
       sources: ['/Work/a.txt'],

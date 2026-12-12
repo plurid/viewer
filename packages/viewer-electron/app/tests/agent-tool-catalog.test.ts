@@ -30,6 +30,7 @@ function previousCapability(name: string): AgentCapability | undefined {
               'read_content',
               'query_table',
               'read_drawing_geometry',
+              'read_fabrication_check',
               'read_sqlite',
               'list_archive',
               'read_archive_entry',
@@ -264,6 +265,7 @@ const samples: Record<AgentToolName, Arguments> = {
     plan: { kind: 'image', format: 'webp' },
   },
   read_drawing_geometry: { path: '/Granted/a.dxf' },
+  read_fabrication_check: { path: '/Granted' },
   read_sqlite: { path: '/Granted/a.sqlite' },
   list_archive: { path: '/Granted/a.zip' },
   read_archive_entry: { path: '/Granted/a.zip', entry: 'README.md' },
@@ -322,6 +324,26 @@ const advertised = (name: string) => {
 };
 
 describe('agent tool catalog', () => {
+  it('advertises service limits taken from the runtime inputs, including workflow keys', () => {
+    expect(advertised('git_diff')).toMatchObject({ properties: { base: { maxLength: 300 } } });
+    expect(advertised('propose_task_create')).toMatchObject({
+      properties: { branch: { maxLength: 1024 }, base: { maxLength: 1024 } },
+    });
+    expect(advertised('run_workflow')).toMatchObject({
+      properties: { bindings: { propertyNames: { minLength: 1, maxLength: 100 } } },
+    });
+  });
+  it('describes the five reviewable transform plans only', () => {
+    const props = advertised('propose_transform').properties as Record<string, Schema>;
+    const plans = props.plan.oneOf as { properties: { kind: { const: string } } }[];
+    expect(plans.map((plan) => plan.properties.kind.const).sort()).toEqual([
+      'image',
+      'layout',
+      'media',
+      'pdf',
+      'pdf-pages',
+    ]);
+  });
   it('requires the capability each tool required before the catalog', () => {
     for (const name of toolNames) {
       expect([name, agentToolCatalog[name].capability]).toEqual([name, previousCapability(name)]);

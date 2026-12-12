@@ -188,6 +188,14 @@ export function reviewSheetScript(): void {
   // The enlarged view shows the capture's true pixels and scrolls when it is larger.
   const lightbox = document.getElementById('lightbox')!;
   const lightboxFrame = lightbox.querySelector('.frame')!;
+  const closeButton = lightbox.querySelector<HTMLButtonElement>('.close')!;
+  let origin: HTMLElement | undefined;
+  const closeLightbox = () => {
+    if (lightbox.hidden) return;
+    lightbox.hidden = true;
+    origin?.focus();
+    origin = undefined;
+  };
   const lightboxTitle = lightbox.querySelector('.title')!;
   const lightboxModes = lightbox.querySelector('.modes')!;
   const enlarge = (scene: SceneResult, capture: Capture, mode: CaptureMode) => {
@@ -207,16 +215,22 @@ export function reviewSheetScript(): void {
       ...modeButtons(capture, mode, (next) => enlarge(scene, capture, next)),
     );
     lightbox.hidden = false;
+    closeButton.focus();
   };
   lightbox.addEventListener('click', (event) => {
-    if (event.target === lightbox || event.target === lightboxFrame.parentElement)
-      lightbox.hidden = true;
+    if (event.target === lightbox || event.target === lightboxFrame.parentElement) closeLightbox();
   });
-  lightbox.querySelector('.close')!.addEventListener('click', () => {
-    lightbox.hidden = true;
-  });
+  closeButton.addEventListener('click', closeLightbox);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') lightbox.hidden = true;
+    if (lightbox.hidden) return;
+    if (event.key === 'Escape') closeLightbox();
+    if (event.key === 'Tab') {
+      const first = lightbox.querySelector<HTMLButtonElement>('button')!;
+      if (document.activeElement === (event.shiftKey ? first : closeButton)) {
+        event.preventDefault();
+        (event.shiftKey ? closeButton : first).focus();
+      }
+    }
   });
 
   const baselineState = (capture: Capture): HTMLElement | null => {
@@ -262,7 +276,16 @@ export function reviewSheetScript(): void {
         alt: scene.title + ', ' + capture.variant.label,
         loading: 'lazy',
       });
-      const shot = element('div', { class: 'shot', title: 'Enlarge' }, image);
+      const shot = element(
+        'button',
+        {
+          type: 'button',
+          class: 'shot',
+          title: 'Enlarge',
+          'aria-label': 'Enlarge ' + scene.title + ', ' + capture.variant.label,
+        },
+        image,
+      );
       const drawn: HTMLElement[] = [];
       for (const finding of capture.findings) {
         const box = outline(finding, capture);
@@ -272,7 +295,10 @@ export function reviewSheetScript(): void {
         shot.append(box);
       }
       let mode: CaptureMode = 'capture';
-      shot.addEventListener('click', () => enlarge(scene, capture, mode));
+      shot.addEventListener('click', () => {
+        origin = shot;
+        enlarge(scene, capture, mode);
+      });
       const modes = element('span', { class: 'modes' });
       const choose = (next: CaptureMode) => {
         mode = next;
@@ -379,13 +405,14 @@ export function reviewSheetScript(): void {
           class: 'mark',
           'data-mark': mark,
           text: markLabels[mark],
-          'aria-label': 'Mark: ' + text,
+          'aria-label': markLabels[mark] + ', ' + text,
         });
         button.addEventListener('click', () => {
           mark = nextMark[mark];
           store.set(markKey(scene, index), mark);
           button.dataset.mark = mark;
           button.textContent = markLabels[mark];
+          button.setAttribute('aria-label', markLabels[mark] + ', ' + text);
         });
         return element('li', {}, button, element('span', { text }));
       }),
@@ -415,10 +442,19 @@ export function reviewSheetScript(): void {
     return lines.join('\n');
   };
 
+  const failedCapture = (capture: Capture) =>
+    !!capture.error || (!capture.image && !capture.newerBuild);
+  function missingScene(scene: SceneResult) {
+    if (scene.blocked) return 'Not captured: ' + scene.blocked;
+    const newer = scene.newerBuild || scene.captures.find((item) => item.newerBuild)?.newerBuild;
+    if (newer) return 'Needs a newer build: ' + newer;
+    if (!scene.captures.length) return 'Not captured';
+    return undefined;
+  }
   const sceneCard = (scene: SceneResult): HTMLElement => {
     const problems = problemsOf(scene);
     const open = problems.filter((item) => !item.allowed);
-    const errors = scene.captures.filter((capture) => capture.error).length;
+    const errors = scene.captures.filter(failedCapture).length;
     const changed = scene.captures.some(
       (capture) =>
         capture.baseline && ((capture.baseline.changed ?? 1) > 0 || !capture.baseline.sameSize),
@@ -430,11 +466,7 @@ export function reviewSheetScript(): void {
         ...(rows.get(variantKey(capture.variant)) ?? []),
         capture,
       ]);
-    const notice = scene.blocked
-      ? 'Not captured: ' + scene.blocked
-      : scene.newerBuild
-        ? 'Needs a newer build: ' + scene.newerBuild
-        : undefined;
+    const notice = missingScene(scene);
     return element(
       'section',
       {
@@ -456,7 +488,7 @@ export function reviewSheetScript(): void {
               class: 'count bad',
               text: open.length + (open.length === 1 ? ' problem' : ' problems'),
             })
-          : notice
+          : notice || errors
             ? null
             : element('span', { class: 'count', text: 'No problems found' }),
         errors
@@ -508,6 +540,7 @@ export function reviewSheetScript(): void {
   const search = document.getElementById('search') as HTMLInputElement;
   const applyFilter = () => {
     const query = search.value.trim().toLowerCase();
+    const visibleAreas = new Set<string>();
     for (const card of document.querySelectorAll<HTMLElement>('.scene')) {
       const kept =
         (filter === 'all' ||
@@ -518,6 +551,11 @@ export function reviewSheetScript(): void {
           (card.dataset.area === picked.area &&
             (!picked.check || card.dataset.checks!.split(' ').includes(picked.check))));
       card.classList.toggle('hidden', !kept);
+      if (kept) visibleAreas.add(card.dataset.area!);
+    }
+    for (const { id } of data.areas) {
+      const heading = document.getElementById('area-' + id);
+      if (heading) heading.hidden = !visibleAreas.has(id);
     }
     document.getElementById('picked')!.textContent = picked
       ? 'Showing ' +
@@ -597,9 +635,7 @@ export function reviewSheetScript(): void {
             const waiting = data.scenes.filter(
               (scene) =>
                 scene.area === area.id &&
-                (scene.blocked ||
-                  scene.newerBuild ||
-                  scene.captures.some((capture) => capture.error)),
+                (missingScene(scene) || scene.captures.some(failedCapture)),
             ).length;
             return element(
               'tr',

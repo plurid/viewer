@@ -1,30 +1,43 @@
-/**
- * The accepted captures every run is compared with. Accepting never deletes: a scene's previous
- * baseline moves into `baseline-retired/<time>/`, kept until the owner moves it to the Trash.
- */
-import { copyFile, lstat, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+/** Publish an immutable index only after every selected capture is ready. */
+import {
+  copyFile,
+  link,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { comparePictures, decodePNG, encodePNG } from './png';
 import type { RunResults } from './types';
 
 interface BaselineIndex {
   version: 1;
-  /** For each scene, the run its accepted captures come from. */
+  /** Scene-wide entries from builds before variant selection. */
   scenes: Record<string, { run: string; accepted: string }>;
+  captures?: Record<string, { run: string; folder: string; accepted: string }>;
 }
 
-const exists = (file: string) =>
-  lstat(file).then(
-    () => true,
-    () => false,
-  );
+async function readIndex(baseline: string) {
+  const files: string[] = await readdir(baseline).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  });
+  const revision = files.reduce((latest, file) => {
+    const number = /^index-(\d+)\.json$/.exec(file)?.[1];
+    return number ? Math.max(latest, Number(number)) : latest;
+  }, 0);
+  const name = revision ? 'index-' + revision + '.json' : 'index.json';
+  if (!files.includes(name)) return { revision, index: undefined };
+  const index = JSON.parse(await readFile(path.join(baseline, name), 'utf8')) as BaselineIndex;
+  if (index.version !== 1 || !index.scenes) throw new Error('Unsupported review baseline.');
+  return { revision, index };
+}
 
-async function readIndex(baseline: string): Promise<BaselineIndex> {
-  try {
-    return JSON.parse(await readFile(path.join(baseline, 'index.json'), 'utf8')) as BaselineIndex;
-  } catch {
-    return { version: 1, scenes: {} };
-  }
+export async function hasAcceptedCaptures(reviewRoot: string): Promise<boolean> {
+  return !!(await readIndex(path.join(reviewRoot, 'baseline'))).index;
 }
 
 /** Compares each capture of the run with its accepted capture, writing the difference beside it. */
@@ -34,13 +47,24 @@ export async function compareWithBaseline(
   results: RunResults,
 ): Promise<void> {
   const baseline = path.join(reviewRoot, 'baseline');
-  const index = await readIndex(baseline);
+  const { index } = await readIndex(baseline);
+  if (!index) return;
   for (const scene of results.scenes)
     for (const capture of scene.captures) {
       if (!capture.image) continue;
-      const accepted = path.join(baseline, scene.id, capture.variant.id + '.png');
-      const acceptedRun = index.scenes[scene.id]?.run;
-      if (!acceptedRun || !(await exists(accepted))) continue;
+      const file = path.join(scene.id, capture.variant.id + '.png');
+      const source = index.captures?.[file];
+      const acceptedRun = source?.run ?? index.scenes[scene.id]?.run;
+      if (!acceptedRun) continue;
+      const accepted = path.join(baseline, source?.folder ?? '', file);
+      if (
+        !source &&
+        !(await lstat(accepted).catch((error: unknown) => {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+          throw error;
+        }))
+      )
+        continue;
       const before = decodePNG(await readFile(accepted));
       const after = decodePNG(await readFile(path.join(runFolder, capture.image)));
       const stem = path.join(scene.id, capture.variant.id);
@@ -70,45 +94,53 @@ export async function compareWithBaseline(
     }
 }
 
-/** Makes the run's captures the baseline for the scenes it captured. Returns the folder that now
- * holds the replaced baselines, when there were any. */
+/** A filtered run updates only its successful variants. A failed run cannot become a baseline. */
 export async function acceptRun(
   reviewRoot: string,
   runFolder: string,
   results: RunResults,
-): Promise<string | undefined> {
-  const baseline = path.join(reviewRoot, 'baseline');
-  const retired = path.join(
-    reviewRoot,
-    'baseline-retired',
-    new Date().toISOString().replace(/[:.]/g, '-'),
-  );
-  await mkdir(baseline, { recursive: true });
-  const index = await readIndex(baseline);
-  let moved = false;
+): Promise<void> {
+  if (results.stopped) throw new Error('Cannot accept an interrupted review.');
+  const files = new Set<string>();
   for (const scene of results.scenes) {
-    const captures = scene.captures.filter((capture) => capture.image);
-    if (!captures.length) continue;
-    const target = path.join(baseline, scene.id);
-    if (await exists(target)) {
-      await mkdir(retired, { recursive: true });
-      await rename(target, path.join(retired, scene.id));
-      moved = true;
+    if (scene.blocked || scene.newerBuild) continue;
+    if (!scene.captures.length) throw new Error('Incomplete review of ' + scene.id);
+    for (const capture of scene.captures) {
+      if (capture.newerBuild) continue;
+      const id = capture.variant.id;
+      const file = path.join(scene.id, id + '.png');
+      if (
+        capture.error ||
+        capture.image !== file ||
+        ![scene.id, id].every(
+          (part) => part && !part.startsWith('.') && path.basename(part) === part,
+        ) ||
+        files.has(file)
+      )
+        throw new Error('Failed or incomplete capture of ' + file);
+      files.add(file);
     }
-    await mkdir(target);
-    for (const capture of captures)
-      await copyFile(
-        path.join(runFolder, capture.image!),
-        path.join(target, capture.variant.id + '.png'),
-      );
-    index.scenes[scene.id] = { run: results.run, accepted: new Date().toISOString() };
   }
-  const indexFile = path.join(baseline, 'index.json');
-  if (await exists(indexFile)) {
-    await mkdir(retired, { recursive: true });
-    await rename(indexFile, path.join(retired, 'index.json'));
-    moved = true;
+  if (!files.size) throw new Error('No completed captures to accept.');
+  const baseline = path.join(reviewRoot, 'baseline');
+  await mkdir(baseline, { recursive: true });
+  const { index, revision } = await readIndex(baseline);
+  const snapshot = await mkdtemp(path.join(baseline, 'snapshot-'));
+  const captures = { ...index?.captures };
+  const accepted = new Date().toISOString();
+  for (const file of files) {
+    const source = path.join(runFolder, file);
+    if (!(await lstat(source)).isFile()) throw new Error('Missing capture ' + file);
+    const bytes = await readFile(source);
+    decodePNG(bytes);
+    const target = path.join(snapshot, file);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, bytes, { flag: 'wx' });
+    captures[file] = { run: results.run, folder: path.basename(snapshot), accepted };
   }
-  await writeFile(indexFile, JSON.stringify(index, null, 2) + '\n', { flag: 'wx' });
-  return moved ? retired : undefined;
+  const next: BaselineIndex = { version: 1, scenes: index?.scenes ?? {}, captures };
+  const manifest = path.join(snapshot, 'index.json');
+  await writeFile(manifest, JSON.stringify(next, null, 2) + '\n', { flag: 'wx' });
+  // An interrupted write is invisible. Concurrent acceptances of the same revision cannot win twice.
+  await link(manifest, path.join(baseline, 'index-' + (revision + 1) + '.json'));
 }

@@ -1,22 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { PDFPageOrder } from './PDFPageOrder';
 import type { FileEntry } from '../../domain/contracts';
 import { pdfOutput, pdfPageRange } from '../../domain/operations/pdf-pages';
 import type { PDFDraftPage, PDFInput } from '../../domain/operations/pdf-pages';
-import { Dialog, Failure, IconButton, Loading } from '../ui/primitives';
+import { Dialog, Failure, Loading } from '../ui/primitives';
 import { plural } from '../../domain/plural';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { DestinationField } from '../ui/DestinationField';
 import { FileNameField, fileNameError } from '../ui/FileNameField';
 import { FormField } from '../ui/FormField';
 import { useHome } from '../ui/PathLabel';
-import { report, useViewer } from '../state/store';
+import { report } from '../state/store';
+import { useExportJobs } from '../operations/useExportJobs';
 import { useWorkspace } from '../workspace/context';
 import { PDFPagePreview } from './PDFPagePreview';
 import './pdf-tools.css';
-import { isActiveJob } from '../../domain/operations/jobs';
+import { statusLabel } from '../ui/status-labels';
 import { errorMessage } from '../../domain/errors';
 import { homeText } from '../../domain/files/path-label';
+
+const initialPages = (values: PDFInput[], offset = 0): PDFDraftPage[] =>
+  values.flatMap((input, index) =>
+    Array.from({ length: input.pages }, (_, page) => ({
+      id: `${index + offset}:${page + 1}`,
+      source: index + offset,
+      page: page + 1,
+      rotate: 0,
+      included: true,
+    })),
+  );
 
 export function PDFToolsDialog({
   files,
@@ -27,8 +39,7 @@ export function PDFToolsDialog({
   paneID?: string;
   onClose(): void;
 }) {
-  const workspace = useWorkspace(),
-    jobs = useViewer((state) => state.jobs);
+  const workspace = useWorkspace();
   const [inputs, setInputs] = useState<PDFInput[]>([]),
     [pages, setPages] = useState<PDFDraftPage[]>([]),
     [active, setActive] = useState('');
@@ -61,16 +72,14 @@ export function PDFToolsDialog({
     }
     return result;
   };
-  const initialPages = (values: PDFInput[], offset = 0): PDFDraftPage[] =>
-    values.flatMap((input, index) =>
-      Array.from({ length: input.pages }, (_, page) => ({
-        id: `${index + offset}:${page + 1}`,
-        source: index + offset,
-        page: page + 1,
-        rotate: 0,
-        included: true,
-      })),
-    );
+  const showFirst = useCallback((values: PDFInput[]) => {
+    const pages = initialPages(values);
+    setInputs(values);
+    setPages(pages);
+    setActive(pages[0]?.id || '');
+    setSource(0);
+    setRange(values.length ? `1-${values[0]!.pages}` : '');
+  }, []);
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -80,12 +89,7 @@ export function PDFToolsDialog({
     void load(files)
       .then((values) => {
         if (!live) return;
-        const pages = initialPages(values);
-        setInputs(values);
-        setPages(pages);
-        setActive(pages[0]?.id || '');
-        setSource(0);
-        setRange(`1-${values[0]!.pages}`);
+        showFirst(values);
       })
       .catch((reason) => {
         if (live) setError(String(reason.message || reason));
@@ -96,47 +100,31 @@ export function PDFToolsDialog({
     return () => {
       live = false;
     };
-  }, [files, attempt]);
-  const scroll = useRef<HTMLDivElement>(null);
-  const rows = useVirtualizer({
-    count: pages.length,
-    getScrollElement: () => scroll.current,
-    estimateSize: () => 42,
-    overscan: 8,
-    getItemKey: (index) => pages[index]!.id,
-  });
+  }, [files, attempt, showFirst]);
   const selected = pages.find((page) => page.id === active),
-    selectedIndex = pages.findIndex((page) => page.id === active),
     included = pages.filter((page) => page.included);
-  const exports = jobs.filter((job) => ids.includes(job.id)),
+  const tracking = useExportJobs(ids);
+  const exports = tracking.jobs,
     outputs = exports.flatMap((job) => job.completed).filter((item) => item.destination);
-  const working = busy || exports.some((job) => isActiveJob(job));
-  const update = (id: string, change: Partial<PDFDraftPage>) =>
-    setPages((pages) => pages.map((page) => (page.id === id ? { ...page, ...change } : page)));
-  const move = (delta: number) => {
-    if (selectedIndex < 0 || selectedIndex + delta < 0 || selectedIndex + delta >= pages.length)
-      return;
-    setPages((pages) => {
-      const next = [...pages],
-        index = pages.findIndex((page) => page.id === active);
-      if (index < 0 || index + delta < 0 || index + delta >= next.length) return pages;
-      [next[index], next[index + delta]] = [next[index + delta]!, next[index]!];
-      return next;
-    });
-    rows.scrollToIndex(selectedIndex + delta);
-  };
+  const working = busy || tracking.working;
+  const splitProblem =
+    separate && included.length > 100
+      ? 'Split up to 100 pages at once. Choose a smaller range.'
+      : '';
   const applyRange = () => {
     try {
       const order = pdfPageRange(range, inputs[source]!.pages),
         previous = pages.filter((page) => page.source === source),
         first = pages.findIndex((page) => page.source === source);
+      const byNumber = new Map(previous.map((page) => [page.page, page]));
+      const included = new Set(order);
       const changed = [
         ...order.map((number) => ({
-          ...previous.find((page) => page.page === number)!,
+          ...byNumber.get(number)!,
           included: true,
         })),
         ...previous
-          .filter((page) => !order.includes(page.page))
+          .filter((page) => !included.has(page.page))
           .map((page) => ({ ...page, included: false })),
       ];
       const others = pages.filter((page) => page.source !== source);
@@ -144,20 +132,23 @@ export function PDFToolsDialog({
       setPages(others);
       setActive(changed[0]!.id);
       setError('');
-      rows.scrollToIndex(first);
     } catch (reason) {
       setError(String(errorMessage(reason) || reason));
     }
   };
   const add = async () => {
     setLoading(true);
-    setError('');
     try {
-      const paths = await window.viewer.choosePDFs(),
-        entries = await Promise.all(paths.map((file) => window.viewer.stat(file))),
-        next = await load(entries, inputs);
-      setInputs(next);
-      setPages((pages) => [...pages, ...initialPages(next.slice(inputs.length), inputs.length)]);
+      const paths = await window.viewer.choosePDFs();
+      if (!paths.length) return;
+      const entries = await Promise.all(paths.map((file) => window.viewer.stat(file)));
+      const next = await load(entries, inputs);
+      setError('');
+      if (!inputs.length) showFirst(next);
+      else {
+        setInputs(next);
+        setPages((pages) => [...pages, ...initialPages(next.slice(inputs.length), inputs.length)]);
+      }
     } catch (reason) {
       setError(String(errorMessage(reason) || reason));
     } finally {
@@ -165,6 +156,7 @@ export function PDFToolsDialog({
     }
   };
   const start = async () => {
+    if (working || splitProblem || loading || !included.length) return;
     const current = { cancelled: false, ids: [] as string[] };
     run.current = current;
     setIDs([]);
@@ -172,8 +164,6 @@ export function PDFToolsDialog({
     setBusy(true);
     try {
       const groups = separate ? included.map((page) => [page]) : [included];
-      if (separate && groups.length > 100)
-        throw new Error('Split up to 100 pages at once. Choose a smaller range.');
       for (const [index, group] of groups.entries()) {
         if (current.cancelled) break;
         const output = pdfOutput(group, inputs);
@@ -261,70 +251,14 @@ export function PDFToolsDialog({
         </div>
       )}
       <div className="pdf-tools-body">
-        <div className="pdf-tools-order">
-          <div className="pdf-tools-order-actions">
-            <span>Output order</span>
-            <span className="toolbar-spacer" />
-            <IconButton
-              icon="up"
-              label="Move page up"
-              disabled={working || selectedIndex <= 0}
-              onClick={() => move(-1)}
-            />
-            <IconButton
-              icon="down"
-              label="Move page down"
-              disabled={working || selectedIndex < 0 || selectedIndex >= pages.length - 1}
-              onClick={() => move(1)}
-            />
-            <IconButton
-              icon="rotate"
-              label="Rotate page clockwise"
-              disabled={working || !selected}
-              onClick={() =>
-                selected &&
-                update(selected.id, {
-                  rotate: ((selected.rotate + 90) % 360) as PDFDraftPage['rotate'],
-                })
-              }
-            />
-          </div>
-          <div className="pdf-tools-list" ref={scroll} role="list" aria-label="PDF output pages">
-            <div style={{ height: rows.getTotalSize(), position: 'relative' }}>
-              {rows.getVirtualItems().map((row) => {
-                const page = pages[row.index]!,
-                  input = inputs[page.source]!;
-                return (
-                  <div
-                    role="listitem"
-                    key={page.id}
-                    className={`pdf-tools-row${page.id === active ? ' is-active' : ''}${page.included ? '' : ' is-excluded'}`}
-                    style={{ height: row.size, transform: `translateY(${row.start}px)` }}
-                  >
-                    <input
-                      type="checkbox"
-                      aria-label={`Include ${input.file.name} page ${page.page}`}
-                      checked={page.included}
-                      disabled={working}
-                      onChange={(event) => update(page.id, { included: event.target.checked })}
-                    />
-                    <button
-                      title={`${input.file.path} · page ${page.page}`}
-                      aria-pressed={page.id === active}
-                      onClick={() => setActive(page.id)}
-                    >
-                      <span>{input.file.name}</span>
-                      <span className="muted">
-                        Page {page.page}
-                        {page.rotate ? ` · +${page.rotate}°` : ''}
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <PDFPageOrder
+          pages={pages}
+          inputs={inputs}
+          active={active}
+          onSelect={setActive}
+          onChange={setPages}
+          working={working || loading}
+        />
         <div className="pdf-tools-inspection">
           {selected && inputs[selected.source] ? (
             <>
@@ -373,9 +307,9 @@ export function PDFToolsDialog({
           Originals are kept. Exported PDFs lose bookmarks, forms and accessibility tags.
         </p>
         {separate && <p className="muted">File names start with {name} 001.pdf.</p>}
-        {error && (
+        {(error || tracking.problem || splitProblem) && (
           <p className="dialog-error" role="alert">
-            {homeText(error, home)}
+            {homeText(error || tracking.problem || splitProblem, home)}
           </p>
         )}
         {exports.length > 0 && (
@@ -386,7 +320,8 @@ export function PDFToolsDialog({
                   {homeText(
                     (job.status === 'running'
                       ? `${Math.round((job.progress || 0) * 100)}% · ${job.detail || 'Exporting…'}`
-                      : job.status) + (job.errors[0] ? ` · ${job.errors[0].message}` : ''),
+                      : statusLabel(job.status)) +
+                      (job.errors[0] ? ` · ${job.errors[0].message}` : ''),
                     home,
                   )}
                 </span>
@@ -429,6 +364,7 @@ export function PDFToolsDialog({
             className="primary"
             disabled={
               loading ||
+              !!splitProblem ||
               !included.length ||
               !folder.trim() ||
               !!fileNameError(name, 'pdf', separate ? ' 001' : '')

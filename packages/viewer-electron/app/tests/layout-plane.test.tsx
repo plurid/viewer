@@ -13,7 +13,13 @@ import { layoutTransformSchema, millimetres as mm } from '../src/domain/layout/p
 import type { LayoutTransform } from '../src/domain/layout/plan';
 import { paneTitle } from '../src/domain/workspaces/planes';
 import { stateSchema } from '../src/desktop/persistence/storage';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
+import {
+  activeWorkspace,
+  flushState,
+  getState,
+  initialize,
+  receiveJob,
+} from '../src/renderer/state/store';
 import { addContentPane } from '../src/renderer/state/panes';
 import { WorkspaceContext } from '../src/renderer/workspace/context';
 import type { WorkspaceController } from '../src/renderer/workspace/context';
@@ -96,7 +102,11 @@ beforeEach(() => {
   Object.assign(window, {
     viewer: {
       save: vi.fn(async () => {}),
-      stat: vi.fn(async (path: string) => entry(path)),
+      stat: vi.fn(async (path: string) => {
+        if (/\/(Collage|Contact sheet|Booklet|Poster|Prints) of /.test(path))
+          throw new Error('No such file');
+        return entry(path);
+      }),
       inspect: vi.fn(async (path: string) => inspection(path)),
       thumbnail: vi.fn(async (path: string) => {
         const seen = photos[path]?.seen ?? [128, 96];
@@ -172,7 +182,7 @@ describe('the Layout plane', () => {
     await ready();
     expect(modeButton('Collage').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('status').textContent).toMatch(/^3 photos · \d+ × \d+ px$/);
-    const name = screen.getByRole('textbox', { name: 'Output name' }) as HTMLInputElement;
+    const name = screen.getByRole('textbox', { name: /^File name:/ }) as HTMLInputElement;
     expect(name.value).toBe('Collage of 3 photos');
     const frames = drawn();
     expect(frames).toHaveLength(3);
@@ -213,7 +223,7 @@ describe('the Layout plane', () => {
     open(Object.keys(photos));
     await ready();
     const save = screen.getByRole('button', { name: 'Save JPEG' });
-    const choices = screen.getByRole('textbox', { name: 'Output name' }).closest('div')!;
+    const choices = screen.getByRole('textbox', { name: /^File name:/ }).closest('div')!;
     expect(choices.closest('.layout-options-choices')).toBeTruthy();
     expect(save.closest('.layout-options-choices')).toBeNull();
     expect(save.closest('.layout-save')).toBeTruthy();
@@ -226,7 +236,7 @@ describe('the Layout plane', () => {
     await ready();
     fireEvent.click(modeButton('Contact sheet'));
     expect(modeButton('Contact sheet').getAttribute('aria-pressed')).toBe('true');
-    expect((screen.getByRole('textbox', { name: 'Output name' }) as HTMLInputElement).value).toBe(
+    expect((screen.getByRole('textbox', { name: /^File name:/ }) as HTMLInputElement).value).toBe(
       'Contact sheet of 3 photos',
     );
     expect(screen.getByRole('status').textContent).toMatch(/columns · 1 page · A4 portrait$/);
@@ -291,7 +301,7 @@ describe('the Layout plane', () => {
     ).toBe(true);
     fireEvent.click(modeButton('Booklet'));
     expect(screen.getByText(/^Print on both sides, flipping on the short edge/)).toBeTruthy();
-    expect((screen.getByRole('textbox', { name: 'Output name' }) as HTMLInputElement).value).toBe(
+    expect((screen.getByRole('textbox', { name: /^File name:/ }) as HTMLInputElement).value).toBe(
       'Booklet of Zine',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save PDF' }));
@@ -314,18 +324,74 @@ describe('the Layout plane', () => {
     expect(screen.getAllByText(/^Fills/).length).toBeGreaterThan(0);
   });
 
+  it('treats a newline in a path as part of one photo', async () => {
+    const file = '/Photos/Beach\nDay.jpg';
+    photos[file] = photos['/Photos/Beach.jpg']!;
+    try {
+      open([file, '/Photos/Dunes.jpg']);
+      await ready();
+      expect(window.viewer.inspect).toHaveBeenCalledWith(file, true);
+      fireEvent.click(screen.getByRole('button', { name: 'Save JPEG' }));
+      await waitFor(() =>
+        expect(operate.mock.calls[0]?.[0].sources).toEqual([file, '/Photos/Dunes.jpg']),
+      );
+    } finally {
+      delete photos[file];
+    }
+  });
+  it('checks the complete file name and saves to the chosen folder', async () => {
+    window.viewer.chooseFolder = vi.fn(async () => '/Exports');
+    open(Object.keys(photos), 'contact-sheet');
+    await ready();
+    const name = screen.getByRole('textbox', { name: /^File name:/ });
+    const save = screen.getByRole('button', { name: 'Save PDF' });
+    for (const value of ['.pdf', 'a/b', 'a'.repeat(252)]) {
+      fireEvent.change(name, { target: { value } });
+      expect(save.hasAttribute('disabled')).toBe(true);
+    }
+    fireEvent.change(name, { target: { value: 'Contacts.pdf' } });
+    fireEvent.blur(name);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose…' }));
+    await screen.findByText('Exports');
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(operate.mock.calls[0]?.[0]).toMatchObject({
+        destination: '/Exports',
+        name: 'Contacts.pdf',
+      }),
+    );
+  });
+
   it('keeps the person’s own name for the output', async () => {
     open(Object.keys(photos));
     await ready();
-    const name = screen.getByRole('textbox', { name: 'Output name' });
+    const name = screen.getByRole('textbox', { name: /^File name:/ });
     fireEvent.change(name, { target: { value: 'Holiday' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save JPEG' }));
     await waitFor(() => expect(operate).toHaveBeenCalled());
     expect(operate.mock.calls[0]![0].name).toBe('Holiday.jpg');
     // a picture has no title to carry
     expect((operate.mock.calls[0]![0].transform as LayoutTransform).title).toBeUndefined();
+    await screen.findByRole('button', { name: 'Saving…' });
+    act(() =>
+      receiveJob({
+        id: 'layout-job',
+        kind: 'convert',
+        status: 'completed',
+        revision: 1,
+        sources: operate.mock.calls[0]![0].sources,
+        completed: [],
+        bytesDone: 1,
+        bytesTotal: 1,
+        itemsDone: 1,
+        itemsTotal: 1,
+        errors: [],
+        errorCount: 0,
+        undoable: false,
+      }),
+    );
     fireEvent.click(modeButton('Contact sheet'));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Output name' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: /^File name:/ }), {
       target: { value: 'Contacts for Ana.pdf' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save PDF' }));

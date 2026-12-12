@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { z } from 'zod';
+import { serviceInputs } from './service-catalog';
 import type { CapturedTarget } from '../../domain/automation/actions';
 import type { AgentCapability } from '../../domain/agents/clients';
 import type { AgentWorkspaceSnapshot, CommandDescriptor } from '../../domain/agents/requests';
@@ -14,7 +14,7 @@ import type { Workflows } from '../automation/workflows';
 import type { SpeechModels } from '../speech/models';
 import type { AgentRequests } from './agent-requests';
 import { answerPrompt } from '../models/prompts';
-import { taskWorkflowInputSchema, selectAgentWorkspace } from '../../domain/agents/task-workflow';
+import { selectAgentWorkspace } from '../../domain/agents/task-workflow';
 import type { AgentTaskWorkflows } from './task-workflow';
 
 export interface AgentServiceContext {
@@ -35,14 +35,6 @@ interface Dependencies {
   settings(): ApplicationSettings;
   generate: Parameters<typeof answerPrompt>[2];
 }
-const local = z
-  .string()
-  .min(1)
-  .max(32768)
-  .refine((value) => path.isAbsolute(value) && !value.includes('\0'));
-const id = z.string().min(1).max(200);
-const empty = z.object({}).strict();
-
 /** Existing feature owners execute the work; this adapter only binds client scopes and ownership. */
 export class AgentServiceTools {
   constructor(private ports: Dependencies) {}
@@ -93,7 +85,10 @@ export class AgentServiceTools {
     if (name === 'propose_task_create') {
       if (!this.ports.tasks || !this.ports.proposals.taskWorkflow)
         throw new Error('Task creation is unavailable.');
-      const setup = await this.ports.tasks.prepare(taskWorkflowInputSchema.parse(args), context);
+      const setup = await this.ports.tasks.prepare(
+        serviceInputs.propose_task_create.parse(args),
+        context,
+      );
       context.signal.throwIfAborted();
       const result = this.ports.proposals.taskWorkflow(setup);
       context.own(result.id);
@@ -118,13 +113,9 @@ export class AgentServiceTools {
     throw new Error('Unknown service tool.');
   }
   private async readGit(name: string, args: Record<string, unknown>, context: AgentServiceContext) {
-    const input = z
-      .object({
-        path: local,
-        ...(name === 'git_diff' ? { base: z.string().min(1).max(300).default('HEAD') } : {}),
-      })
-      .strict()
-      .parse(args);
+    const input = (name === 'git_diff' ? serviceInputs.git_diff : serviceInputs.git_status).parse(
+      args,
+    );
     await context.authorize(input.path);
     const root = await this.ports.git.root(input.path);
     await context.authorize(root);
@@ -135,15 +126,16 @@ export class AgentServiceTools {
       return status;
     }
     await context.require('content');
-    const result = await this.ports.git.inspectDiff(root, String(input.base), context.signal);
+    const result = await this.ports.git.inspectDiff(
+      root,
+      'base' in input ? String(input.base) : 'HEAD',
+      context.signal,
+    );
     await context.authorize(result.root);
     return result;
   }
   private async taskAreas(args: Record<string, unknown>, context: AgentServiceContext) {
-    const input = z
-      .object({ workspace: z.string().trim().min(1).max(200).optional() })
-      .strict()
-      .parse(args);
+    const input = serviceInputs.list_task_areas.parse(args);
     const state = await context.workspaceState();
     const workspaces = input.workspace
       ? [selectAgentWorkspace(state, input.workspace)]
@@ -161,7 +153,7 @@ export class AgentServiceTools {
     return result;
   }
   private speechStatus(args: Record<string, unknown>) {
-    empty.parse(args);
+    serviceInputs.speech_status.parse(args);
     return this.ports.speech.status();
   }
   private async proposeSpeech(
@@ -169,17 +161,18 @@ export class AgentServiceTools {
     args: Record<string, unknown>,
     context: AgentServiceContext,
   ) {
-    const input = z
-      .object({ model: id, ...(name === 'propose_speech_import' ? { source: local } : {}) })
-      .strict()
-      .parse(args);
+    const input = (
+      name === 'propose_speech_import'
+        ? serviceInputs.propose_speech_import
+        : serviceInputs.propose_speech_install
+    ).parse(args);
     await context.require('propose');
-    if (typeof input.source === 'string') {
+    if ('source' in input && typeof input.source === 'string') {
       await context.require('content');
       await context.authorize(input.source);
     }
     const setup: SpeechSetup =
-      name === 'propose_speech_import'
+      'source' in input
         ? { kind: 'import', model: input.model, source: String(input.source) }
         : { kind: name === 'propose_speech_use' ? 'use' : 'install', model: input.model };
     const detail = await this.ports.speech.describe(setup);
@@ -189,10 +182,7 @@ export class AgentServiceTools {
     return result;
   }
   private async ask(args: Record<string, unknown>, context: AgentServiceContext) {
-    const { prompt } = z
-      .object({ prompt: z.string().min(1).max(12000) })
-      .strict()
-      .parse(args);
+    const { prompt } = serviceInputs.ask_in_words.parse(args);
     await context.require('propose');
     const catalog = context.catalog();
     if (!catalog) throw new Error('Focus a granted folder in Viewer before asking for a command.');
@@ -235,15 +225,9 @@ export class AgentServiceTools {
     args: Record<string, unknown>,
     context: AgentServiceContext,
   ) {
-    const input = z
-      .object({
-        file: local,
-        ...(name === 'run_workflow'
-          ? { bindings: z.record(z.string().min(1).max(100), local).default({}) }
-          : {}),
-      })
-      .strict()
-      .parse(args);
+    const input = (
+      name === 'run_workflow' ? serviceInputs.run_workflow : serviceInputs.read_workflow
+    ).parse(args);
     await context.require('content');
     await context.authorize(input.file);
     const document = await this.ports.workflows.request({ kind: 'read', file: input.file });
@@ -258,7 +242,7 @@ export class AgentServiceTools {
     await context.authorize(document.file);
     if (name === 'read_workflow') return document;
     await context.require('propose');
-    const bindings = (input.bindings ?? {}) as Record<string, string>;
+    const bindings = ('bindings' in input ? input.bindings : {}) as Record<string, string>;
     const target = context.catalog()?.target;
     if (!target) throw new Error('Focus a granted folder in Viewer before starting a workflow.');
     await context.authorize(target.directory);
@@ -287,7 +271,7 @@ export class AgentServiceTools {
     return { id: run.id, status: run.status };
   }
   private async listWorkflows(args: Record<string, unknown>, context: AgentServiceContext) {
-    empty.parse(args);
+    serviceInputs.list_workflows.parse(args);
     await context.require('content');
     const runs = await this.ports.workflows.request({ kind: 'list' });
     if (!Array.isArray(runs)) throw new Error('Workflow history is unavailable.');
@@ -308,7 +292,7 @@ export class AgentServiceTools {
     args: Record<string, unknown>,
     context: AgentServiceContext,
   ) {
-    const input = z.object({ id }).strict().parse(args);
+    const input = serviceInputs.get_workflow.parse(args);
     const run = workflowRunSchema.parse(
       await this.ports.workflows.request({ kind: 'get', id: input.id }),
     );

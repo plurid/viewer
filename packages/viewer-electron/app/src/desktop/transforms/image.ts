@@ -1,3 +1,4 @@
+import { imagePixelLimit } from '../../domain/operations/transforms';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { ImageTransform } from '../../domain/operations/transforms';
@@ -68,7 +69,7 @@ export async function previewSvg(root: string, input: Buffer, size: number): Pro
     path.join(root, 'node_modules/sharp'),
   ) as Sharp;
   const image = sharp(input, {
-    limitInputPixels: 100_000_000,
+    limitInputPixels: imagePixelLimit,
     sequentialRead: true,
     failOn: 'warning',
   });
@@ -132,19 +133,19 @@ export function jpegQuality(bytes: Buffer): number | undefined {
   }
 }
 /** The descriptive ASCII tags the default policy keeps: who made the picture and what it shows. */
-const creditTags: Readonly<Record<number, string>> = {
+export const creditTags: Readonly<Record<number, string>> = {
   270: 'ImageDescription',
   315: 'Artist',
   33432: 'Copyright',
 };
 /** When the picture was taken, kept with it too: the date photos sort by. */
-const captureTags: Readonly<Record<number, string>> = {
+export const captureTags: Readonly<Record<number, string>> = {
   36867: 'DateTimeOriginal',
   36881: 'OffsetTimeOriginal',
   37521: 'SubSecTimeOriginal',
 };
 /** The EXIF sub-IFD's pointer in IFD0. */
-const exifPointer = 34665;
+export const exifPointer = 34665;
 /**
  * A deliberately small EXIF reader: only the named ASCII tags of IFD0, and of the EXIF sub-IFD
  * when `nested` names some, survive the default policy. GPS, device serials and opaque nested
@@ -247,7 +248,7 @@ export async function transformImage(
     path.join(root, 'node_modules/sharp'),
   ) as Sharp;
   let image = sharp(input, {
-    limitInputPixels: 100_000_000,
+    limitInputPixels: imagePixelLimit,
     sequentialRead: true,
     failOn: 'warning',
   });
@@ -326,7 +327,7 @@ export async function inspectImage(root: string, input: Buffer): Promise<ImageIn
     path.join(root, 'node_modules/sharp'),
   ) as Sharp;
   const image = sharp(input, {
-    limitInputPixels: 100_000_000,
+    limitInputPixels: imagePixelLimit,
     sequentialRead: true,
     failOn: 'warning',
   });

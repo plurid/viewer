@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LineError } from '../../domain/command-line/lex';
-import type { PromptAnswer, PromptContext } from '../../domain/command-line/prompt';
+import {
+  promptAnswer,
+  promptLineProblem,
+  type PromptAnswer,
+  type PromptContext,
+} from '../../domain/command-line/prompt';
 import { modelPermissionCovers } from '../../domain/models/permissions';
 import { CommandResults } from '../commands/CommandResults';
 import type { ResolvedCommand } from '../commands/registry';
@@ -91,6 +96,18 @@ export function PromptFinder({
     },
     [],
   );
+  const checkAnswer = (answer: PromptAnswer) => {
+    if (!answer.line || answer.problem) return promptAnswer(answer);
+    const { customActions, layouts } = getState().settings.settings;
+    const problem = promptLineProblem(
+      answer.line,
+      new Set(host.registry.ids()),
+      customActions,
+      userCommands(),
+      layouts,
+    );
+    return promptAnswer({ ...answer, problem });
+  };
   const ask = async () => {
     const prompt = query.trim();
     if (!prompt || !provider || !allowed) return;
@@ -98,10 +115,11 @@ export function PromptFinder({
     asking.current = id;
     setState({ kind: 'asking', id });
     try {
-      const answer = await window.viewer.promptLine({ id, prompt, context: promptContext(host) });
+      const response = await window.viewer.promptLine({ id, prompt, context: promptContext(host) });
       if (asking.current === id) {
+        const answer = checkAnswer(response);
         setState({ kind: 'answer', asked: prompt, answer });
-        if (answer.line && !answer.problem)
+        if (answer.line)
           rememberPrompt({ prompt, line: answer.line, explanation: answer.explanation });
       }
     } catch (error) {
@@ -162,11 +180,9 @@ export function PromptFinder({
                 {
                   id: 'run',
                   label: state.answer.line,
-                  detail: state.answer.problem ?? state.answer.explanation,
-                  icon: state.answer.problem ? 'warning' : 'right',
-                  run: () => {
-                    if (!state.answer.problem) run(state.answer.line);
-                  },
+                  detail: state.answer.explanation,
+                  icon: 'right',
+                  run: () => run(state.answer.line),
                 },
                 {
                   id: 'edit',
@@ -179,8 +195,8 @@ export function PromptFinder({
             : [
                 {
                   id: 'none',
-                  label: state.answer.explanation || 'No line for that.',
-                  icon: 'info',
+                  label: state.answer.problem || state.answer.explanation || 'No line for that.',
+                  icon: state.answer.problem ? 'warning' : 'info',
                   run: () => {},
                 },
               ]
@@ -207,14 +223,14 @@ export function PromptFinder({
     ? (history ?? []).slice(0, 5).map((item, index) => ({
         id: `recent-prompt:${index}`,
         label: item.prompt,
-        detail: item.line,
+        detail: checkAnswer(item).line || undefined,
         icon: 'clock',
         run: () => {
           setQuery(item.prompt);
           setState({
             kind: 'answer',
             asked: item.prompt,
-            answer: { line: item.line, explanation: item.explanation },
+            answer: checkAnswer(item),
           });
         },
       }))
@@ -290,7 +306,9 @@ export function PromptFinder({
       <div className="palette-context">
         <span>
           {provider
-            ? `${provider.name} · ↩ asks, then runs the line · ⇥ edits it`
+            ? answered && !answered.line
+              ? `${provider.name} · Try a different request`
+              : `${provider.name} · ↩ asks, then runs the line · ⇥ edits it`
             : 'Ask in words with a model from Settings → Models'}
         </span>
         {!!query.trim() && <button onClick={() => onChat(query.trim())}>Continue in Chat</button>}

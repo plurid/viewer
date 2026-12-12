@@ -11,7 +11,7 @@ The page list is the output plan; the preview shows the selected source page.
 | ------- | ---------------------------------------------------------------------------------------------------------- |
 | Extract | Choose the **Source PDF**, type a range in **Pages to include**, such as `1-3, 8, 5`, then **Apply Range** |
 | Merge   | Select several PDFs, or use **Add PDFs…**, then arrange their pages                                        |
-| Reorder | Select a page, then **Move page up** or **Move page down**                                                 |
+| Reorder | Drag a page, press **⌥↑** or **⌥↓** on its row, or choose **Move page up** or **Move page down**           |
 | Rotate  | Select a page, then **Rotate page clockwise** (90° each press)                                             |
 | Include | Tick each page, or use **Include All** and **Exclude All**                                                 |
 | Split   | Tick **Save each included page separately**, then **Split Pages**                                          |

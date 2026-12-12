@@ -1,7 +1,7 @@
 import { areaText, sizeText } from '../../../domain/layout/nesting/format';
 import { NumberField } from '../../ui/NumberField';
 import type { LengthUnit, RotationMode } from '../../../domain/layout/nesting/plan';
-import { rotationLabels, rotationModes } from '../../../domain/layout/nesting/plan';
+import { nestingLimits, rotationLabels, rotationModes } from '../../../domain/layout/nesting/plan';
 import type { PartChoice } from '../../../domain/layout/nesting/problem';
 import { units, unitInfo } from '../../../domain/previews/drawings/dxf/units';
 import { ChoiceButton, type Choice } from '../../ui/ChoiceMenu';
@@ -83,7 +83,7 @@ export function PartList({
                       Quantity
                       <NumberField
                         min={0}
-                        max={20000}
+                        max={nestingLimits.pieces}
                         aria-label={`Quantity of ${part.name}`}
                         value={choice.quantity}
                         onCommit={(quantity) => choose(key, { quantity })}

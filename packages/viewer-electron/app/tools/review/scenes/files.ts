@@ -6,7 +6,8 @@ const trash: Scene = {
   id: 'trash',
   title: 'The Trash',
   mustBeTrue: [
-    'One title; no Back button at the top level.',
+    'One title and no Back button at the top level.',
+    'The sample items load and Put Back remains reachable alongside Quick Look.',
     'Column headings line up with their rows and sort when pressed.',
     'A long name keeps its extension; original locations show from ~ with the folder’s own name.',
     'An unknown origin says so plainly.',
@@ -22,7 +23,8 @@ const trash: Scene = {
   focus: ['dialog[open]'],
   async steps(page) {
     await page.palette('Trash');
-    await page.waitFor('dialog[open] .trash-footer, dialog[open][aria-label*="trash" i]');
+    await page.waitFor('dialog[open] .trash-row[data-trash-id]');
+    await page.expectText('Put Back', 'Put Back is visible beside Quick Look');
     await page.settle(800);
   },
 };

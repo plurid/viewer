@@ -39,7 +39,8 @@ const size = (bytes: number) =>
 /** What to ask for instead of a result that is too large, by tool. */
 const smaller: Record<string, string> = {
   query_table: 'Read fewer rows with a smaller limit, or page through them with offset',
-  read_drawing_geometry: 'Request fewer entities, or omit points',
+  read_drawing_geometry: 'Request fewer entities, or omit points and measurements',
+  read_fabrication_check: 'Request fewer parts and findings with a smaller limit',
   read_content: 'Find the passages you need with search_files and content: true',
   inspect_file: 'Find the passages you need with search_files and content: true',
   search_files: 'Narrow the query, or page through the results with offset',

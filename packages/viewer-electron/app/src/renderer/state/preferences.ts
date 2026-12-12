@@ -1,6 +1,7 @@
 // Two-way sync of settings and interface preferences with the desktop configuration.
 import type { FileEntry, UIPreferences, Look } from '../../domain/contracts';
 import type { SettingsSnapshot } from '../../domain/services';
+import { recentCommandLimit } from '../../domain/preferences/ui';
 import { panePresentation } from '../../domain/preferences/folder-presentation';
 import { getState, report, savePatch, update } from './core';
 import { scopedPresentation } from './folder-presentation';
@@ -253,7 +254,10 @@ export function rememberCommand(id: string, selection: readonly FileEntry[] = []
   const kind = selectionKind(selection);
   changePreferences((ui) => ({
     ...ui,
-    recentCommands: [id, ...ui.recentCommands.filter((item) => item !== id)].slice(0, 20),
+    recentCommands: [id, ...ui.recentCommands.filter((item) => item !== id)].slice(
+      0,
+      recentCommandLimit,
+    ),
     ...(kind ? { suggestionHistory: rememberSuggestion(ui.suggestionHistory, kind, id) } : {}),
   }));
 }

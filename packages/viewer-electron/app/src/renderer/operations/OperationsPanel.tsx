@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CollisionDecision } from '../../domain/contracts';
+import { ConflictPrompt } from './ConflictPrompt';
+import { baseName } from '../../domain/workspaces/planes';
 import { formatBytes } from '../../domain/files/entries';
 import { copyPaths, report, setOperationsOpen, useViewer } from '../state/store';
-import { Dialog, IconButton } from '../ui/primitives';
+import { IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { Panel } from '../ui/Panel';
 import { PathLabel, useHome } from '../ui/PathLabel';
 import { homeText } from '../../domain/files/path-label';
-import { baseName } from '../../domain/workspaces/planes';
 import { dialogOpen } from '../ui/modal';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { plural } from '../../domain/plural';
@@ -22,11 +22,7 @@ export function OperationsPanel() {
     .toSorted((a, b) => Number(b.status === 'collision') - Number(a.status === 'collision'));
   const finished = jobs.filter((job) => !job.dismissed && !isActiveJob(job));
   const [clearing, setClearing] = useState(false);
-  const [all, setAll] = useState<Record<string, boolean>>({});
   const home = useHome();
-  const [replace, setReplace] = useState<{ id: string; path: string; applyAll: boolean } | null>(
-    null,
-  );
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -72,7 +68,7 @@ export function OperationsPanel() {
       onClose={() => setOperationsOpen(false)}
       closeLabel="Close operations"
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !replace) {
+        if (event.key === 'Escape' && !dialogOpen()) {
           event.preventDefault();
           event.stopPropagation();
           setOperationsOpen(false);
@@ -124,50 +120,7 @@ export function OperationsPanel() {
             {job.errorCount > 0 && ` · ${plural(job.errorCount, 'error')}`}
           </div>
           {job.collision && (
-            <div className="collision">
-              <strong>“{baseName(job.collision.destination)}” already exists.</strong>
-              <p>
-                {job.collision.replaceable === false
-                  ? job.kind === 'mkdir' || job.kind === 'mkfile'
-                    ? 'A new item can’t replace an existing one.'
-                    : 'The existing item holds what you’re moving, so it can’t be replaced.'
-                  : 'Replace moves the existing item to the Trash once its replacement is ready.'}
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={!!all[job.id]}
-                  onChange={(event) => setAll({ ...all, [job.id]: event.target.checked })}
-                />
-                Use for remaining conflicts
-              </label>
-              <div className="collision-actions">
-                {[
-                  ['skip', 'Skip'],
-                  ['keep-both', 'Keep Both'],
-                  ...(job.collision.replaceable === false ? [] : [['replace', 'Replace']]),
-                ].map(([decision, label]) => (
-                  <button
-                    key={decision}
-                    onClick={() => {
-                      if (decision === 'replace') {
-                        setReplace({
-                          id: job.id,
-                          path: job.collision!.destination,
-                          applyAll: !!all[job.id],
-                        });
-                        return;
-                      }
-                      void window.viewer
-                        .resolveCollision(job.id, decision as CollisionDecision, !!all[job.id])
-                        .catch(report);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <ConflictPrompt key={job.revision} job={job} collision={job.collision} />
           )}
           {job.errors.map((error, index) => (
             <p className="error" key={index}>
@@ -213,34 +166,6 @@ export function OperationsPanel() {
           )}
         </section>
       ))}
-      {replace && (
-        <Dialog title="Replace existing item?" onClose={() => setReplace(null)}>
-          <div className="dialog-copy">
-            <p>
-              “{baseName(replace.path)}” moves to the Trash once its replacement is ready. If the
-              replacement fails, Viewer puts it back when it can.
-            </p>
-            {replace.applyAll && <p>This applies to the remaining conflicts in this operation.</p>}
-          </div>
-          <footer>
-            <button onClick={() => setReplace(null)}>Cancel</button>
-            <button
-              className="danger"
-              onClick={() => {
-                if (
-                  jobs.find((job) => job.id === replace.id)?.collision?.destination === replace.path
-                )
-                  void window.viewer
-                    .resolveCollision(replace.id, 'replace', replace.applyAll)
-                    .catch(report);
-                setReplace(null);
-              }}
-            >
-              Replace
-            </button>
-          </footer>
-        </Dialog>
-      )}
     </Panel>
   );
 }

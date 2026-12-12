@@ -4,6 +4,7 @@
  * says so; an agent's Replace refuses. The trash port reports such a volume as ENOTSUP, and only
  * that failure counts as one.
  */
+import { answerConflict } from './support/conflict';
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +48,7 @@ async function settled(id: string): Promise<OperationJob> {
 async function replaced(request: OperationRequest, actor: OperationActor = 'person') {
   const id = operations.start(request, actor);
   expect((await settled(id)).status).toBe('collision');
-  operations.resolve(id, 'replace', false);
+  answerConflict(operations, id, 'replace', false);
   await vi.waitFor(() =>
     expect(operations.all().find((item) => item.id === id)!.status).not.toBe('collision'),
   );
@@ -105,12 +106,11 @@ describe('a volume without a Trash', () => {
     const job = await replaced({ kind: 'copy', sources: [source], destination }, 'agent');
     expect(job.status).toBe('failed');
     expect(job.errors[0]?.message).toBe(
-      'Report.pdf was not replaced: this volume has no Trash, and agents replace items only by moving them to the Trash.',
+      'Agents need a separate Trash review before replacing an item.',
     );
     expect(await readFile(path.join(destination, 'Report.pdf'), 'utf8')).toBe('old');
-    // the private stage stays under the test removal policy; nothing beside the item was made
-    const visible = (await readdir(destination)).filter((name) => !name.startsWith('.viewer-'));
-    expect(visible).toEqual(['Report.pdf']);
+    expect(trash).not.toHaveBeenCalled();
+    expect(await readdir(destination)).toEqual(['Report.pdf']);
   });
 
   it('does not mistake another Trash failure for a volume without one', async () => {

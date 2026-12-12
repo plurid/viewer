@@ -103,6 +103,28 @@ const shellCommand: Scene = {
   },
 };
 
+const sequenceEditor: Scene = {
+  id: 'settings-command-sequence',
+  title: 'Settings › Actions › Command sequence',
+  mustBeTrue: [
+    'The optional name is visible with its command line example.',
+    'Each command has its own line. The first and last lines are readable.',
+  ],
+  setup: { folder: sampleFolders.samples, view: 'list', customActions: reviewActions },
+  variants: coverageVariants,
+  covers: { settings: ['Actions'] },
+  focus: ['main.settings-page'],
+  async steps(page) {
+    await page.settings('Actions');
+    await page.button('Refresh and Select', '.settings-page');
+    const name = 'details[open] input[aria-label="Sequence command name"]';
+    const lines = 'details[open] textarea[aria-label="Command sequence"]';
+    await page.scrollIntoView(lines);
+    await page.expectFullyVisible(name, 'The command name shows');
+    await page.expectFullyVisible(lines, 'The commands are readable');
+  },
+};
+
 const workflowEditor: Scene = {
   id: 'settings-workflow-editor',
   title: 'Settings › Actions › Workflow editor',
@@ -161,5 +183,5 @@ const license: Scene = {
 export const settings: ReviewArea = {
   id: 'settings',
   title: 'Settings',
-  scenes: [...categories.map(section), shellCommand, workflowEditor, license],
+  scenes: [...categories.map(section), shellCommand, sequenceEditor, workflowEditor, license],
 };

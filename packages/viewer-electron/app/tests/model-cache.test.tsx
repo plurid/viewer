@@ -216,8 +216,8 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.releasePointerCapture = vi.fn();
   HTMLCanvasElement.prototype.hasPointerCapture = () => true;
   vi.mocked(importCad).mockImplementation(async () => cadBox());
-  vi.mocked(importMesh).mockImplementation(async (source) =>
-    meshBox(typeof source === 'string' ? ['part.mtl'] : []),
+  vi.mocked(importMesh).mockImplementation(async (_source, extension) =>
+    meshBox(extension === 'obj' ? ['part.mtl'] : []),
   );
 });
 
@@ -792,6 +792,35 @@ describe('remembered models and the preview around them', () => {
     expect(strict.container.querySelectorAll('canvas')).toHaveLength(1);
     expect(screen.getByText(/1 mesh · 12 triangles · 36 vertices/)).toBeTruthy();
     expect(importCad).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['obj', 70_000_000, 'OBJ and OFF previews support files up to 64 MB.'],
+    ['off', 64_000_001, 'OBJ and OFF previews support files up to 64 MB.'],
+    ['stl', 128_000_001, 'This mesh exceeds the 128 MB parsing limit.'],
+    ['step', 64_000_001, 'This CAD file exceeds the conversion limit (64 MB).'],
+  ] as const)('reports the %s limit before reading any geometry', async (ext, size, message) => {
+    render(<ModelPreview {...context(entry(ext, { size }))} />);
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(importMesh).not.toHaveBeenCalled();
+    expect(importCad).not.toHaveBeenCalled();
+  });
+
+  it('reads one OBJ buffer for simultaneous previews and decodes it in the mesh worker', async () => {
+    const file = entry('obj');
+    render(<ModelPreview {...context(file)} />);
+    render(<ModelPreview {...context(file)} />);
+    await waitFor(() => expect(screen.getAllByText(/1 mesh · 12 triangles/)).toHaveLength(2));
+    expect(
+      vi.mocked(fetch).mock.calls.filter(([url]) => !String(url).endsWith('.mtl')),
+    ).toHaveLength(1);
+    expect(importMesh).toHaveBeenCalledOnce();
+    expect(importMesh).toHaveBeenCalledWith(
+      expect.any(ArrayBuffer),
+      'obj',
+      expect.any(AbortSignal),
+    );
   });
 
   it('applies the file limit in Settings to a remembered model too', async () => {

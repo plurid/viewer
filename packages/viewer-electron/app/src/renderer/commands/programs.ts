@@ -91,6 +91,8 @@ export function programCommands(
     );
   };
   const folder = (context: CommandContext) => !!context.directory || !!context.folder;
+  const branchTasksAvailable = () =>
+    !!tools.branchTask && getState().bootstrap.gitActionsAvailable !== false;
   const target = (context: CommandContext) => {
     const captured = captureTarget(context, workspace);
     return { ...captured, directory: terminalDirectory(captured.directory, captured.selection) };
@@ -111,8 +113,10 @@ export function programCommands(
       group: 'Workspace',
       icon: 'folder',
       aliases: ['branch task', 'task worktree', 'new development task'],
-      when: (context) => !!tools.branchTask && !!context.folder && folder(context),
-      run: (context) => tools.branchTask?.(target(context)),
+      when: (context) => branchTasksAvailable() && !!context.folder && folder(context),
+      run: (context) => {
+        if (branchTasksAvailable()) tools.branchTask?.(target(context));
+      },
     },
     {
       id: 'open-tasks',
@@ -390,15 +394,15 @@ export function programCommands(
             const values = await requestParameters(action.name, actionInputs(action, actions));
             if (!values) return;
             for (const [index, step] of executor.steps.entries()) {
-              if (activeWorkspace().id !== captured.workspaceID)
-                throw new Error('The workspace changed. The workflow stopped.');
-              if (
-                !activeWorkspace().panes.some(
-                  (pane) => pane.id === captured.paneID && pane.path === captured.panePath,
-                )
-              )
-                throw new Error('The plane this started from changed, so the workflow stopped.');
               try {
+                if (activeWorkspace().id !== captured.workspaceID)
+                  throw new Error('The workspace changed. The workflow stopped.');
+                if (
+                  !activeWorkspace().panes.some(
+                    (pane) => pane.id === captured.paneID && pane.path === captured.panePath,
+                  )
+                )
+                  throw new Error('The plane this started from changed, so the workflow stopped.');
                 if (step.kind === 'action') {
                   const child = workflowProgram(actions, step.actionID);
                   const currentChild = workflowProgram(

@@ -7,6 +7,7 @@ import { toMillimetres, millimetres } from '../../domain/layout/plan';
 import { collageStyleAvailable, collageStyles } from '../../domain/layout/collage';
 import { collageStyleLabel, itemLabel } from '../../domain/layout/candidates';
 import { cropAnchors } from '../../domain/layout/geometry';
+import { contactColumnChoices } from '../../domain/layout/contact-sheet';
 import { nUpCounts } from '../../domain/layout/n-up';
 import { isScreenSize, itemPresets, pageLabel, pagePresets } from '../../domain/layout/pages';
 import type { ItemSizeID, PageOrientation, PageSizeID } from '../../domain/layout/pages';
@@ -252,9 +253,9 @@ function ModeOptions({
               value={String(options.columns)}
               choices={[
                 { value: 'auto', label: 'Automatic' },
-                ...Array.from({ length: 9 }, (_, index) => ({
-                  value: String(index + 2),
-                  label: String(index + 2),
+                ...contactColumnChoices.map((columns) => ({
+                  value: String(columns),
+                  label: String(columns),
                 })),
               ]}
               onChoose={(value) => set({ columns: value === 'auto' ? 'auto' : Number(value) })}

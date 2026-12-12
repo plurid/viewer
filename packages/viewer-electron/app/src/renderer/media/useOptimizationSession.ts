@@ -115,7 +115,7 @@ export function useOptimizationSession(files: FileEntry[]) {
             options,
           });
           if (value?.kind !== 'prepared')
-            throw new Error("Viewer couldn't make a smaller copy. Retry this file.");
+            throw new Error("Viewer couldn't make a smaller copy. Try again.");
           if (!active.live || active.generation !== generation) {
             release([value.id]);
             break;
@@ -146,7 +146,7 @@ export function useOptimizationSession(files: FileEntry[]) {
     try {
       const value = await window.viewer.optimization({ kind: 'review', id: candidate.id });
       if (value?.kind !== 'review')
-        throw new Error('The comparison could not be opened. Retry this file.');
+        throw new Error('The comparison could not be opened. Try again.');
       if (!state.current.live || state.current.review !== sequence) {
         releaseComparison(value);
         return;
@@ -201,7 +201,7 @@ export function useOptimizationSession(files: FileEntry[]) {
     setRows((values) =>
       values.map((row) =>
         row.preparing
-          ? { ...row, preparing: false, error: 'Preparation canceled. Retry this file when ready.' }
+          ? { ...row, preparing: false, error: 'Preparation canceled. Try again when ready.' }
           : row,
       ),
     );

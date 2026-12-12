@@ -20,7 +20,8 @@ import { actionArguments, actionAvailable, actionValues } from '../../domain/aut
 import type { ApplicationSettings } from '../../domain/services';
 import { entry, absolute } from '../files/filesystem';
 import { executablePath } from '../terminals/terminal-launch';
-import { childEnvironment } from '../terminals/process-environment';
+import { manualCommandLimit } from '../../domain/automation/receipts';
+import { childEnvironment, shellExecutable } from '../terminals/process-environment';
 import { errorMessage } from '../../domain/errors';
 import { containsPath } from '../files/containment';
 import type { RunTerminalCommand } from '../terminals/terminal-commands';
@@ -109,8 +110,10 @@ export class Executions {
   /** Only the window's manual command form calls this. No configuration or agent
    * request supplies an executor, environment or an approval override. */
   startManual(script: string, target: CapturedTarget, owner: number): Promise<string> {
-    if (!script.trim() || script.includes('\0') || Buffer.byteLength(script) > 16000)
-      return Promise.reject(new Error('Enter a command of at most 16 KB without null characters.'));
+    if (!script.trim() || script.includes('\0') || script.length > manualCommandLimit)
+      return Promise.reject(
+        new Error('Enter a command of at most 16,000 characters without null characters.'),
+      );
     return this.enqueue('', target, { script, owner });
   }
   private enqueue(
@@ -170,7 +173,7 @@ export class Executions {
           when: { target: 'any', extensions: [], min: 0, max: 2000 },
           executor: {
             kind: 'shell',
-            executable: profile!.executable || process.env.SHELL || '/bin/sh',
+            executable: shellExecutable(profile!),
             script: manual.script,
             perItem: false,
           },

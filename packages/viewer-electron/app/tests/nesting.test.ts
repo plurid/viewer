@@ -437,6 +437,35 @@ describe('true-shape nesting', () => {
     }
   });
 
+  it('checks each disconnected outline and open path while leaving holes available', () => {
+    const box = [10, 10, 110, 10, 110, 110, 10, 110];
+    const other = [200, 10, 210, 10, 210, 20, 200, 20];
+    const inner = [40, 40, 50, 40, 50, 50, 40, 50];
+    const check = (rings: number[][], paths: number[][], hole = false) =>
+      verifyNest(
+        {
+          parts: [
+            { rings: hole ? [box, [20, 20, 100, 20, 100, 100, 20, 100]] : [box], paths: [] },
+            { rings, paths },
+          ],
+          formats: [{ width: 300, height: 300 }],
+          margin: 1,
+          spacing: 2,
+          tolerance: 0.05,
+        },
+        [
+          {
+            format: 0,
+            placements: [0, 1].map((part) => ({ part, x: 0, y: 0, mirror: false, rotation: 0 })),
+          },
+        ],
+      );
+    expect(check([other, inner], []).ok).toBe(false);
+    expect(check([other], [[45, 45, 65, 58]]).ok).toBe(false);
+    expect(check([], [[45, 45, 65, 58]]).ok).toBe(false);
+    expect(check([other, inner], [[45, 45, 65, 58]], true).ok).toBe(true);
+  });
+
   it('finds overlaps and margin crossings in a layout it did not make', () => {
     const square100 = only(drawing([square(0, 0, 100)]));
     const problem = nestProblem(
@@ -741,6 +770,15 @@ describe('nesting direction and offcut', () => {
 });
 
 describe('cutting presets', () => {
+  it('uses the same aluminum preset for a saved material and a new choice', () => {
+    for (const material of ['Aluminium', 'Aluminum']) {
+      expect(cuttingPresets[presetFor('fiber', material, 3)]).toMatchObject({
+        material: 'Aluminum',
+        thickness: 3,
+      });
+    }
+  });
+
   it('cuts with an abrasive water jet: about a millimetre of kerf, slower than a laser', () => {
     const jet = cuttingPresets[presetFor('waterjet', 'Mild steel', 6)]!;
     expect(jet).toMatchObject({ material: 'Mild steel', process: 'waterjet', thickness: 6 });
@@ -778,7 +816,7 @@ describe('cutting presets', () => {
     });
     expect(advice[0]).toEqual({
       tone: 'warning',
-      text: 'Spacing 0.5 mm is narrower than the 1 mm kerf: neighbouring cuts would run together. Set it to 2 mm or more.',
+      text: 'Spacing 0.5 mm is narrower than the 1 mm kerf. Adjacent cuts would run together. Set it to 2 mm or more.',
     });
   });
 });

@@ -250,6 +250,55 @@ describe('plans', () => {
     );
   });
 
+  it('preserves the manual column count and only suggests counts shown by the picker', () => {
+    for (const columns of [2, 6, 10]) {
+      const chosen = changeMode(
+        changePage(defaultLayoutSettings(), 'contact-sheet', { size: 'px-3840x2160' }),
+        'contact-sheet',
+        { columns },
+      );
+      const cards = layoutCandidates(chosen, photos(200), 'contact-sheet');
+      const values = cards.map((card) => card.settings['contact-sheet'].columns);
+      expect(values).toContain(columns);
+      expect(values.every((value) => value === 'auto' || (value >= 2 && value <= 10))).toBe(true);
+    }
+  });
+  it('writes a screen-size contact sheet at the advertised pixels', () => {
+    const chosen = changeMode(
+      changePage(defaultLayoutSettings(), 'contact-sheet', { size: 'px-1080' }),
+      'contact-sheet',
+      { format: 'png' },
+    );
+    const output = plan(chosen, photos(3), 'contact-sheet');
+    expect(output.plan).toMatchObject({
+      dpi: 72,
+      format: 'png',
+      pages: [{ width: 1080, height: 1080 }],
+    });
+    valid(output);
+  });
+  it.each([2, 3])('refuses split layouts of %i photos with no room between gaps', (count) => {
+    const settings = changeMode(
+      changePage(defaultLayoutSettings(), 'collage', { size: 'px-1080', margin: 400, gap: 400 }),
+      'collage',
+      { style: 'split' },
+    );
+    expect(planLayout(settings, photos(count), 'collage')).toMatchObject({
+      problem: expect.stringMatching(/margin or gap/),
+    });
+  });
+  it('states when a poster margin hides labels or marks and omits instructions for absent marks', () => {
+    const sources = [pdf('Plan.pdf', 1, mm(594), mm(841))];
+    const chosen = changePage(defaultLayoutSettings(), 'poster', { margin: 0 });
+    const result = plan(chosen, sources, 'poster');
+    expect(result.note).toMatch(/labels/i);
+    expect(result.note).toMatch(/marks/i);
+    expect(result.note).not.toContain('solid marks');
+    expect(
+      plan(changeMode(chosen, 'poster', { labels: false, marks: false }), sources, 'poster').note,
+    ).toBeUndefined();
+  });
+
   it('caption a contact sheet and number its pages', () => {
     const result = plan(defaultLayoutSettings(), photos(200), 'contact-sheet');
     const pages = valid(result).pages;
