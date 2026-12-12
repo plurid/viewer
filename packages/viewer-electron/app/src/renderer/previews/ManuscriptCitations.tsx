@@ -5,8 +5,8 @@ import {
   matchCitations,
   referenceTarget,
   searchRow,
-  type RecordLocation,
 } from '../../domain/previews/bibliography/catalog';
+import type { RecordLocation } from '../../domain/previews/bibliography/catalog';
 import type { Reference } from '../../domain/previews/bibliography/reference';
 import type { Manuscript } from '../../domain/previews/bibliography/manuscript';
 import { plural } from '../../domain/plural';
@@ -23,18 +23,28 @@ import { parseManuscript, useNearby } from './nearby';
 import type { PreviewContext } from './contracts';
 
 const pageSize = 40;
-const filters = ['Cited', 'Missing', 'Ambiguous', 'Uncited'] as const;
+const filters = ['Cited', 'Missing', 'Ambiguous', 'Resolved', 'Uncited'] as const;
 type Filter = (typeof filters)[number];
 
-function Matches<T>({ items, render }: { items: T[]; render: (item: T) => ReactNode }) {
+function Matches<T>({
+  items,
+  render,
+  choice,
+}: {
+  items: T[];
+  choice?: T;
+  render: (item: T, index: number) => ReactNode;
+}) {
   const [limit, setLimit] = useState(pageSize);
+  const visible = items.slice(0, limit);
+  const extra = choice !== undefined && !visible.includes(choice);
+  const remaining = items.length - visible.length - (extra ? 1 : 0);
   return (
     <>
-      {items.slice(0, limit).map(render)}
-      {items.length > limit && (
-        <button onClick={() => setLimit(limit + pageSize)}>
-          Show more ({items.length - limit} left)
-        </button>
+      {extra && render(choice, items.indexOf(choice))}
+      {visible.map(render)}
+      {remaining > 0 && (
+        <button onClick={() => setLimit(limit + pageSize)}>Show more ({remaining} left)</button>
       )}
     </>
   );
@@ -95,7 +105,14 @@ export function ManuscriptCitations({
     >
       <strong>{row.entry.title || 'Untitled reference'}</strong>
       <span>
-        {researchLabel(row.file, resource.entry.parent)} · {row.entry.key}
+        {[
+          researchLabel(row.file, resource.entry.parent),
+          row.entry.authors,
+          row.entry.date,
+          row.entry.key,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </span>
     </button>
   );
@@ -279,7 +296,21 @@ function CitationReview<T extends { entry: Reference }>({
 }) {
   const [selectedFilter, setFilter] = useState<Filter>('Cited');
   const [requestedPage, setPage] = useState(0);
-  const { cited, unused, unkeyed } = review;
+  // A refresh can return different records under the same key. Bind a choice to this group only.
+  const [choices, setChoices] = useState(() => new Map<T[], T>());
+  useEffect(() => {
+    setChoices((previous) => (previous.size ? new Map() : previous));
+    setFilter((previous) => (previous === 'Resolved' ? 'Cited' : previous));
+  }, [review]);
+  const checked = useMemo(() => {
+    if (!choices.size) return review;
+    const cited = review.cited.map((match) => {
+      const choice = choices.get(match.candidates);
+      return choice ? { ...match, status: 'Resolved' as const, choice } : match;
+    });
+    return { ...review, cited };
+  }, [review, choices]);
+  const { cited, unused, unkeyed } = checked;
   const filter = noLibraries ? 'Cited' : selectedFilter;
   const label = (name: string) => {
     if (limited && name === 'Missing') return 'Unverified';
@@ -290,8 +321,22 @@ function CitationReview<T extends { entry: Reference }>({
     Cited: cited.length,
     Missing: cited.filter((item) => item.status === 'Missing').length,
     Ambiguous: cited.filter((item) => item.status === 'Ambiguous').length,
+    Resolved: choices.size,
     Uncited: unused.length,
   };
+  function choose(candidates: T[], row: T) {
+    const next = new Map(choices);
+    if (choices.get(candidates) === row) next.delete(candidates);
+    else next.set(candidates, row);
+    setChoices(next);
+    if (filter === 'Resolved' && !next.size) {
+      setFilter('Ambiguous');
+      setPage(0);
+    } else if (filter === 'Ambiguous' && counts.Ambiguous === 1) {
+      setFilter('Resolved');
+      setPage(0);
+    }
+  }
   const rows = filter === 'Cited' ? cited : cited.filter((item) => item.status === filter);
   const total = counts[filter];
   const page = Math.min(requestedPage, Math.max(0, Math.ceil(total / pageSize) - 1));
@@ -307,23 +352,25 @@ function CitationReview<T extends { entry: Reference }>({
       )}
       {manuscript.includeAll && <p className="muted">This manuscript includes all references.</p>}
       <div className="citation-filters">
-        {filters.map((name) => (
-          <button
-            key={name}
-            aria-pressed={name === filter}
-            disabled={name !== 'Cited' && noLibraries}
-            onClick={() => {
-              setFilter(name);
-              setPage(0);
-            }}
-          >
-            {label(name)} {noLibraries && name !== 'Cited' ? '' : counts[name]}
-          </button>
-        ))}
+        {filters
+          .filter((name) => name !== 'Resolved' || counts.Resolved > 0)
+          .map((name) => (
+            <button
+              key={name}
+              aria-pressed={name === filter}
+              disabled={name !== 'Cited' && noLibraries}
+              onClick={() => {
+                setFilter(name);
+                setPage(0);
+              }}
+            >
+              {label(name)} {noLibraries && name !== 'Cited' ? '' : counts[name]}
+            </button>
+          ))}
         {!noLibraries && (!!cited.length || manuscript.includeAll) && (
           <ExportCited
             name={name}
-            review={review}
+            review={checked}
             partial={partial || limited || !!manuscript.notice}
           />
         )}
@@ -337,26 +384,59 @@ function CitationReview<T extends { entry: Reference }>({
       )}
       {filter === 'Uncited'
         ? unused.slice(start, start + pageSize).map(link)
-        : rows.slice(start, start + pageSize).map(({ key, hits, candidates, status }) => (
+        : rows.slice(start, start + pageSize).map(({ key, hits, candidates, status, choice }) => (
             <article className="citation-result" key={key}>
               <div className="reference-type">
                 <code>{key}</code>
-                <span className={status !== 'Matched' ? 'citation-issue' : undefined}>
+                <span
+                  className={
+                    status === 'Missing' || status === 'Ambiguous' ? 'citation-issue' : undefined
+                  }
+                >
                   {noLibraries ? 'Unchecked' : label(status)}
                 </span>
               </div>
-              <p>{hits[0]!.excerpt}</p>
-              <div className="citation-lines">
-                <Matches
-                  items={hits}
-                  render={(hit) => (
-                    <button key={hit.offset} title={hit.excerpt} onClick={() => onLine(hit.line)}>
-                      Line {hit.line}
-                    </button>
-                  )}
-                />
-              </div>
-              <Matches items={candidates} render={link} />
+              {hits.length > 0 && (
+                <>
+                  <p>{hits[0]!.excerpt}</p>
+                  <div className="citation-lines">
+                    <Matches
+                      items={hits}
+                      render={(hit) => (
+                        <button
+                          key={hit.offset}
+                          title={hit.excerpt}
+                          onClick={() => onLine(hit.line)}
+                        >
+                          Line {hit.line}
+                        </button>
+                      )}
+                    />
+                  </div>
+                </>
+              )}
+              <Matches
+                items={candidates}
+                choice={choice}
+                render={(row, index) =>
+                  candidates.length === 1 ? (
+                    link(row)
+                  ) : (
+                    <div
+                      className="citation-choice"
+                      data-chosen={choice === row}
+                      role="group"
+                      aria-label={row.entry.title || 'Untitled reference'}
+                      key={index}
+                    >
+                      {link(row)}
+                      <button className="button-secondary" onClick={() => choose(candidates, row)}>
+                        {choice === row ? 'Clear Choice' : 'Use for Export'}
+                      </button>
+                    </div>
+                  )
+                }
+              />
             </article>
           ))}
       {total > pageSize && (

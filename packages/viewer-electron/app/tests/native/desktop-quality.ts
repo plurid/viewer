@@ -131,8 +131,8 @@ function dialogGeometry() {
 
 /** The plane controls and file list are inside the viewport, opaque and not moving. */
 function fullyFramed() {
-  const controls = document.querySelector('.plane-controls')!.getBoundingClientRect(),
-    scroll = document.querySelector('.file-scroll')!.getBoundingClientRect();
+  const controls = [...document.querySelectorAll('.plane-controls')];
+  const scroll = document.querySelector('.file-scroll')!.getBoundingClientRect();
   let element = document.querySelector('.folder-explorer'),
     opacity = 1;
   while (element) {
@@ -140,8 +140,11 @@ function fullyFramed() {
     element = element.parentElement;
   }
   return (
-    controls.left >= 0 &&
-    controls.right <= innerWidth + 1 &&
+    controls.length > 0 &&
+    controls.every((header) => {
+      const rect = header.getBoundingClientRect();
+      return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth + 1;
+    }) &&
     scroll.bottom <= innerHeight + 1 &&
     opacity > 0.999 &&
     !document.querySelector('[data-plurid-motion]')
@@ -244,6 +247,17 @@ async function session(restart: boolean) {
     const appearance = (value: 'dark' | 'light') =>
       evaluate(patchSettings({ path: 'settings.appearance', value }));
     const press = (label: string, scope: string) => evaluate(pressButton(label, scope));
+    const palette = async (label: string) => {
+      await evaluate(click('[aria-label="Commands (⌘K)"]'));
+      await until(() => evaluate(exists('.command-palette[open]')), Boolean, 'Commands opens');
+      await command('Input.insertText', { text: label });
+      await until(
+        () => evaluate(textOf('.command-result[aria-selected=true]')),
+        (text) => text.includes(label),
+        label + ' command',
+      );
+      await evaluate(click('.command-result[aria-selected=true]'));
+    };
     const field = async (value: string) => {
       await evaluate(pageCall(focusActionSearch));
       if (value) await command('Input.insertText', { text: value });
@@ -355,7 +369,7 @@ async function session(restart: boolean) {
       await until(
         () => evaluate(exists('.folder-tips')),
         (shown) => !shown,
-        'used tips retire',
+        'no unused tips for a single plane',
       );
       for (const type of ['keyDown', 'keyUp'])
         await command('Input.dispatchKeyEvent', {
@@ -378,6 +392,18 @@ async function session(restart: boolean) {
           'minimap starts at three planes',
         );
       }
+      await until(
+        () => evaluate(textOf('.folder-tips')),
+        (text) => text.includes('frames all planes'),
+        'the last tip appears with multiple planes',
+      );
+      await palette('Frame All Planes');
+      await until(
+        () => evaluate(exists('.folder-tips')),
+        (shown) => !shown,
+        'used tips retire',
+      );
+      await until(() => evaluate(pageCall(fullyFramed)), Boolean, 'all three planes framed');
       await capture('minimap-three-planes');
       for (const count of [2, 1]) {
         await evaluate(
@@ -394,6 +420,8 @@ async function session(restart: boolean) {
         (shown) => !shown,
         'minimap retires below three',
       );
+      await palette('Frame All Planes');
+      await until(() => evaluate(pageCall(fullyFramed)), Boolean, 'remaining folder framed');
     } else {
       const current = await evaluate(pageCall(() => window.viewer.settingsGet()));
       assert.equal(current.ui.firstRunHint, 'retired');
@@ -403,20 +431,18 @@ async function session(restart: boolean) {
         'Tips stay retired after restart',
       );
     }
+    await settle();
     await evaluate(pageCall(openDiscovery));
     await until(() => evaluate(exists('.capabilities-dialog')), Boolean, 'discovery dialog');
     if (!restart) {
       await field('New file');
       await until(() => evaluate(pageCall(listsAction, 'New File…')), Boolean, 'new file action');
       await evaluate(pageCall(pinAction, 'New File…'));
-      await until(
-        () => evaluate(exists('[aria-label="Move New file… earlier"]')),
-        Boolean,
-        'saved pin',
-      );
+      const moveEarlier = '[aria-label="Move New File… earlier"]';
+      await until(() => evaluate(exists(moveEarlier)), Boolean, 'saved pin');
       await evaluate(click('.capabilities-pins > summary'));
       for (let index = 0; index < 2; index++) {
-        await evaluate(click('[aria-label="Move New file… earlier"]'));
+        await evaluate(click(moveEarlier));
         await until(
           () => evaluate(countOf('.capabilities-pins button:disabled')),
           (count) => count === 2,
@@ -433,9 +459,14 @@ async function session(restart: boolean) {
       await field('');
       await evaluate(click('.capabilities-search input[type=checkbox]'));
       await until(
-        () => evaluate(textOf('.capabilities-dialog')),
-        (text) => text.includes('Select exactly one'),
-        'unavailable explanation',
+        () =>
+          evaluate(
+            textOf(
+              '.capabilities-results li:has([aria-label="Run Save"]:disabled) .capability-unavailable',
+            ),
+          ),
+        (text) => text === 'Open a text editor with changes to save.',
+        'Save explains why it is unavailable in a folder',
       );
       await geometry('capabilities-dark-wide');
       await capture('capabilities-dark-wide');
@@ -521,14 +552,7 @@ async function session(restart: boolean) {
     if (!restart) {
       await viewport(1280, 900);
       await appearance('dark');
-      await evaluate(click('[aria-label="Commands (⌘K)"]'));
-      await command('Input.insertText', { text: 'Backup and Restore' });
-      await until(
-        () => evaluate(textOf('.command-result[aria-selected=true]')),
-        (text) => text.includes('Backup and Restore'),
-        'backup command',
-      );
-      await evaluate(click('.command-result[aria-selected=true]'));
+      await palette('Backup and Restore');
       await until(() => evaluate(exists('.backup-dialog')), Boolean, 'backup dialog');
       await capture('backup-start-dark-wide');
       await press('Create Backup…', '.backup-dialog');

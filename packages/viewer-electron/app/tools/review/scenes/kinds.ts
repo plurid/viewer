@@ -207,6 +207,29 @@ export const kinds: ReviewArea = {
       },
     },
     {
+      id: 'manuscript-resolution',
+      title: 'Choose a reference for an ambiguous key',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The Resolved filter shows one key and Ambiguous shows zero.',
+        'The chosen atlas offers Clear Choice and the other offers Use for Export.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['text'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Field report.md'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.markdown');
+        await page.palette('Check Citations');
+        await page.waitFor('.citation-result', 3);
+        await page.button('Ambiguous 1');
+        await page.clickFirst('.citation-choice > .button-secondary');
+        await page.waitFor('.citation-choice[data-chosen="true"]');
+        await page.settle(500);
+      },
+    },
+    {
       id: 'manuscript-export',
       title: 'Preview cited references before export',
       variants: coverageVariants,

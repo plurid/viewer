@@ -159,6 +159,18 @@
   margin-top: var(--gap-small);
   background: var(--field);
 }
+.citation-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--gap-inline);
+}
+.citation-choice > .button-secondary {
+  margin-top: var(--gap-inline);
+}
+.citation-choice[data-chosen='true'] .citation-link {
+  background: var(--selection);
+}
 .zotero-match {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -303,6 +315,14 @@
   }
 }
 @container references (max-width:340px) {
+  .citation-choice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .citation-choice > .button-secondary {
+    justify-self: end;
+    margin-top: var(--gap-small);
+  }
   .reference-tools {
     gap: var(--gap-tight);
   }

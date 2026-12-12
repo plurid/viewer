@@ -207,13 +207,16 @@ forgets the collection and closes its planes. The files stay in place.
 ## Export cited references
 
 1. [Check a manuscript](#check-a-manuscript) against bibliography files or a Zotero collection.
-   Choose **Export Cited…** beside the citation filters. The export covers the whole check, even
-   when a filter or page shows only some keys.
-2. Choose **BibTeX**, **CSL JSON** or **RIS**. Review the filename, reference count and preview.
-   Viewer includes each uniquely matched key once, in the order you first cited it.
-3. Check any exclusions. For a missing key, check spelling and capitalization. For an ambiguous key,
-   choose one library or collection that contains the intended record and repeat the check.
-4. Choose **Save As…** to select a destination, or **Copy** to put the bibliography on the
+2. Open **Ambiguous** to compare records that share a key. Choose **Use for Export** beside the
+   intended record. In **Resolved**, choose another record or **Clear Choice** to undo the
+   selection. Choices apply to this check only. Refreshing, switching libraries or closing the check
+   clears them. Viewer leaves the manuscript and libraries unchanged.
+3. Choose **Export Cited…** beside the filters, then **BibTeX**, **CSL JSON** or **RIS**. The export
+   covers the whole check, even when a filter or page shows only some keys.
+4. Review the filename, reference count, exclusions and preview. Viewer includes each matched or
+   resolved key once, in the order you first cited it. For a missing key, check spelling and
+   capitalization.
+5. Choose **Save As…** to select a destination, or **Copy** to put the bibliography on the
    clipboard. See [export limits and key handling](../reference/formats.md#bibliographies).
 
 ## Read and annotate a paper

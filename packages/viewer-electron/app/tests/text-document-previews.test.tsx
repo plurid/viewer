@@ -6,7 +6,7 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
  * Source view of that text, and fall back to the text view for content they do not read.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import type { FileEntry, ResourceRead } from '../src/domain/contracts';
 import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
@@ -530,15 +530,19 @@ describe('bibliography preview', () => {
     fireEvent.click(view.getByText('Previous'));
     expect(view.getByText('Study 1')).toBeTruthy();
   });
-  async function citationDialog(text: string, extra: PreviewContext[] = []) {
-    const props = withFolder('Draft.tex', text, extra);
+  async function folderCheck(props: PreviewContext) {
     const view = render(
       <PreviewFrameFixture>
         <TextPreview {...props} />
       </PreviewFrameFixture>,
     );
     fireEvent.click(await view.findByRole('button', { name: 'Citations' }));
-    fireEvent.click(await view.findByRole('button', { name: 'Export Cited…' }));
+    await view.findByRole('button', { name: 'Export Cited…' });
+    return view;
+  }
+  async function citationDialog(text: string, extra: PreviewContext[] = []) {
+    const view = await folderCheck(withFolder('Draft.tex', text, extra));
+    fireEvent.click(view.getByText('Export Cited…'));
     await waitFor(() => expect(view.queryByText('Formatting…')).toBeNull());
     return view;
   }
@@ -713,6 +717,200 @@ describe('bibliography preview', () => {
     expect(view.getByRole('button', { name: 'Save As…' })).toHaveProperty('disabled', true);
     expect(view.getByRole('button', { name: 'Copy' })).toHaveProperty('disabled', true);
   });
+  it('uses a folder citation choice once for repeated citations and keeps other matches in order', async () => {
+    const props = withFolder('draft.tex', '\\cite{one,two} Later \\cite{one}', [
+      context('Second.bib', '@article{one,title={Alternative}}'),
+    ]);
+    const view = await folderCheck(props);
+    fireEvent.click(await view.findByText('Ambiguous 1'));
+    const record = view.getByRole('group', { name: 'Alternative' });
+    fireEvent.click(within(record).getByRole('button', { name: 'Use for Export' }));
+    expect(view.getByText('Ambiguous 0')).toBeTruthy();
+    expect(view.getByText('Resolved 1')).toBeTruthy();
+    fireEvent.click(view.getByText('Export Cited…'));
+    const preview = await view.findByLabelText('Bibliography preview');
+    expect(preview.textContent).toBe(
+      '@article{one,\n  title = {Alternative}\n}\n\n@book{two,\n  title = {Hill},\n  author = {J. Park},\n  year = {2023}\n}',
+    );
+    expect(view.getByRole('dialog').textContent).not.toContain('ambiguous');
+    expect(props.openEvidence).not.toHaveBeenCalled();
+  });
+
+  it('can change a citation choice after switching filters and clear it before exporting', async () => {
+    const view = await folderCheck(
+      withFolder('draft.tex', '\\cite{two,one,missing}', [
+        context('Second.bib', '@article{one,title={Alternative}}'),
+      ]),
+    );
+    const record = (name: string) => within(view.getByRole('group', { name }));
+    fireEvent.click(record('Café').getByText('Use for Export'));
+    fireEvent.click(view.getByText('Missing 1'));
+    fireEvent.click(view.getByText('Resolved 1'));
+    fireEvent.click(record('Alternative').getByText('Use for Export'));
+    expect(record('Café').getByText('Use for Export')).toBeTruthy();
+    fireEvent.click(view.getByText('Export Cited…'));
+    fireEvent.click(view.getByText('CSL JSON'));
+    const preview = await view.findByLabelText('Bibliography preview');
+    expect(JSON.parse(preview.textContent!)).toEqual([
+      expect.objectContaining({ id: 'two', title: 'Hill' }),
+      expect.objectContaining({ id: 'one', title: 'Alternative' }),
+    ]);
+    expect(view.getByRole('dialog').textContent).toContain('1 missing key');
+    fireEvent.click(view.getByText('Cancel'));
+    fireEvent.click(record('Alternative').getByText('Clear Choice'));
+    expect(view.getByRole('button', { name: 'Ambiguous 1', pressed: true })).toBeTruthy();
+    expect(view.queryByText('Resolved 1')).toBeNull();
+    fireEvent.click(view.getByText('Export Cited…'));
+    expect(view.getByRole('dialog').textContent).toContain('1 ambiguous key');
+    expect((await view.findByLabelText('Bibliography preview')).textContent).not.toContain(
+      'Alternative',
+    );
+  });
+
+  it('exports the manuscript key for a citation choice within one library and keeps the original source link', async () => {
+    const props = withFolder('draft.tex', '\\cite{map,map!}', [
+      context(
+        'Atlas.bib',
+        '@book{map,title={North}}\n@book{map,title={South}}\n@book{map!,title={East}}\n@book{map!,title={West}}',
+      ),
+    ]);
+    const view = await folderCheck(props);
+    await view.findByText('Ambiguous 2');
+    for (const name of ['South', 'West'])
+      fireEvent.click(within(view.getByRole('group', { name })).getByText('Use for Export'));
+    fireEvent.click(view.getByText('Export Cited…'));
+    expect(view.getByRole('dialog').textContent).toContain('1 key Viewer cannot export to BibTeX');
+    expect((await view.findByLabelText('Bibliography preview')).textContent).toBe(
+      '@book{map,\n  title = {South}\n}',
+    );
+    fireEvent.click(view.getByText('RIS'));
+    const ris = (await view.findByLabelText('Bibliography preview')).textContent!;
+    expect(ris).toContain('ID  - map\n');
+    expect(ris).toContain('ID  - map!\n');
+    expect(ris).not.toMatch(/North|East/);
+    fireEvent.click(view.getByText('Cancel'));
+    fireEvent.click(view.getByText('South'));
+    expect(props.openEvidence).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/fixtures/Atlas.bib',
+        anchor: { kind: 'reference', index: 1, key: 'south' },
+      }),
+    );
+  });
+
+  it('discards a Zotero citation choice when the same key returns in a refreshed check', async () => {
+    const north = { ...zoteroBook('hill', 'North slope'), citationKey: 'lee2023-1' };
+    const south = { ...zoteroBook('hill', 'South slope'), citationKey: 'lee2023-2' };
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({ kind: 'references', limited: false, entries: [north, south] })
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: false,
+        entries: [south, { ...north, title: 'Revised north slope' }],
+      });
+    const view = await checkWithZotero('paper.qmd', '[@hill]', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    fireEvent.click(await view.findByText('Ambiguous 1'));
+    fireEvent.click(
+      within(view.getByRole('group', { name: 'South slope' })).getByText('Use for Export'),
+    );
+    fireEvent.click(view.getByText('Export Cited…'));
+    const output = (await view.findByLabelText('Bibliography preview')).textContent!;
+    expect(output).toContain('@book{hill,');
+    expect(output).toContain('South slope');
+    expect(output).not.toContain('North slope');
+    expect(zotero).toHaveBeenCalledTimes(2);
+    fireEvent.click(view.getByText('Cancel'));
+    fireEvent.click(view.getByText('Refresh'));
+    await view.findByText('Revised north slope');
+    expect(view.queryByText('Resolved 1')).toBeNull();
+    expect(view.getByText('Ambiguous 1')).toBeTruthy();
+    fireEvent.click(view.getByText('Export Cited…'));
+    expect(view.getByRole('dialog').textContent).toContain('1 ambiguous key');
+    expect(view.getByText('Save As…')).toHaveProperty('disabled', true);
+  });
+
+  it('allows a citation choice for an include-all directive without inventing line numbers', async () => {
+    const view = await folderCheck(
+      withFolder('draft.tex', '\\nocite{*}', [
+        context('Third.bib', '@article{one,title={Conflict}}\n@article{more,title={One more}}'),
+      ]),
+    );
+    fireEvent.click(view.getByText('Ambiguous 1'));
+    expect(view.queryByRole('button', { name: /^Line / })).toBeNull();
+    fireEvent.click(
+      within(view.getByRole('group', { name: 'Conflict' })).getByText('Use for Export'),
+    );
+    fireEvent.click(view.getByText('Export Cited…'));
+    expect(view.getByRole('dialog').textContent).toContain('3 references');
+    const text = (await view.findByLabelText('Bibliography preview')).textContent!;
+    expect(text.match(/@\w+\{[^,]+/g)).toEqual(['@article{one', '@book{two', '@article{more']);
+    expect(text).toContain('Conflict');
+    expect(text).not.toContain('Café');
+  });
+
+  it('keeps a citation choice beyond the first 40 records visible when reopening Resolved', async () => {
+    const books = Array.from({ length: 41 }, (_, i) => ({
+      ...zoteroBook('hill', 'Study ' + (i + 1)),
+      citationKey: 'book' + i,
+    }));
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({ kind: 'references', limited: false, entries: books });
+    const view = await checkWithZotero('draft.md', '[@hill]', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    fireEvent.click(await view.findByText('Show more (1 left)'));
+    fireEvent.click(
+      within(view.getByRole('group', { name: 'Study 41' })).getByText('Use for Export'),
+    );
+    fireEvent.click(view.getByText('Resolved 1'));
+    expect(
+      within(view.getByRole('group', { name: 'Study 41' })).getByText('Clear Choice'),
+    ).toBeTruthy();
+    expect(view.getAllByText('Study 41')).toHaveLength(1);
+  });
+
+  it('counts a citation choice only in formats that can include it and explains remaining conflicts', async () => {
+    const view = await folderCheck(
+      withFolder('draft.tex', '\\cite{one,rare!}', [
+        context(
+          'Maps.bib',
+          '@article{one,title={Conflict}}\n@book{rare!,title={Atlas}}\n@book{rare!,title={Map}}',
+        ),
+      ]),
+    );
+    fireEvent.click(within(view.getByRole('group', { name: 'Atlas' })).getByText('Use for Export'));
+    fireEvent.click(view.getByText('Export Cited…'));
+    const dialog = view.getByRole('dialog');
+    expect(dialog.textContent).toContain('1 ambiguous key');
+    expect(dialog.textContent).toContain('Use for Export');
+    expect(dialog.textContent).not.toContain('1 resolved key');
+    fireEvent.click(view.getByText('CSL JSON'));
+    expect(dialog.textContent).toContain('1 resolved key');
+    expect(dialog.textContent).toContain('1 ambiguous key');
+    expect(JSON.parse((await view.findByLabelText('Bibliography preview')).textContent!)).toEqual([
+      expect.objectContaining({ id: 'rare!', title: 'Atlas' }),
+    ]);
+  });
+
+  it('distinguishes identical titles by author and date before making a citation choice', async () => {
+    const view = await folderCheck(
+      withFolder('draft.tex', '\\cite{map}', [
+        context(
+          'Maps.bib',
+          '@book{map,title={Atlas},author={J. Park},year={2021}}\n@book{map,title={Atlas},author={R. Shaw},year={2024}}',
+        ),
+      ]),
+    );
+    expect(view.getByRole('button', { name: /Atlas.*J\. Park.*2021/ })).toBeTruthy();
+    expect(view.getByRole('button', { name: /Atlas.*R\. Shaw.*2024/ })).toBeTruthy();
+  });
+
   it('resolves a missing key in a subfolder and discards results when that folder changes', async () => {
     const directory = context('Studies', '');
     directory.resource.entry.directory = true;

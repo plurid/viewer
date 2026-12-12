@@ -1,5 +1,6 @@
 import type { FileEntry } from '../../contracts';
 import { sourceVersion, type EvidenceNavigation } from '../../files/inspection';
+import { isBibTeXKey } from './keys';
 import type { Citation, Manuscript } from './manuscript';
 import type { Reference } from './reference';
 import { searchText } from './tex';
@@ -58,6 +59,14 @@ export function checkCitations(manuscript: Manuscript, libraries: Library[]) {
   return matchCitations(manuscript, records(libraries));
 }
 
+interface CitationMatch<T> {
+  key: string;
+  hits: Citation[];
+  candidates: T[];
+  status: 'Matched' | 'Missing' | 'Ambiguous' | 'Resolved';
+  choice?: T;
+}
+
 export function matchCitations<T extends { entry: Reference }>(manuscript: Manuscript, rows: T[]) {
   const keys = keyIndex(rows);
   const grouped = new Map<string, Citation[]>();
@@ -66,7 +75,12 @@ export function matchCitations<T extends { entry: Reference }>(manuscript: Manus
     if (group) group.push(citation);
     else grouped.set(citation.key, [citation]);
   }
-  const cited = Array.from(grouped, ([key, hits]) => {
+  if (manuscript.includeAll) {
+    for (const key of keys.keys()) {
+      if (!grouped.has(key)) grouped.set(key, []);
+    }
+  }
+  const cited = Array.from(grouped, ([key, hits]): CitationMatch<T> => {
     const candidates = keys.get(key) ?? [];
     return {
       key,
@@ -79,12 +93,12 @@ export function matchCitations<T extends { entry: Reference }>(manuscript: Manus
     manuscript.includeAll || manuscript.notice
       ? []
       : rows.filter(({ entry }) => entry.key && !grouped.has(entry.key));
-  const included = manuscript.includeAll
-    ? Array.from(keys)
-        .filter(([key]) => !grouped.has(key))
-        .map(([, candidates]) => candidates)
-    : undefined;
-  return { cited, included, unused, unkeyed: rows.filter(({ entry }) => !entry.key).length };
+  return {
+    cited,
+    includeAll: manuscript.includeAll,
+    unused,
+    unkeyed: rows.filter(({ entry }) => !entry.key).length,
+  };
 }
 
 /** A manuscript must keep its original keys after export. Substituting a suggested
@@ -96,22 +110,23 @@ export function citedReferences(
   const entries: Reference[] = [];
   let missing = 0,
     ambiguous = 0,
-    unsupported = 0;
-  function collect(candidates: { entry: Reference }[]) {
-    const entry = candidates[0]?.entry;
+    unsupported = 0,
+    resolved = 0;
+  for (const { candidates, choice } of review.cited) {
+    const entry = (choice ?? candidates[0])?.entry;
     if (!entry?.key) missing++;
-    else if (candidates.length > 1) ambiguous++;
+    else if (candidates.length > 1 && !choice) ambiguous++;
     else if (
-      (format === 'BibTeX' && entry.key !== entry.citationKey) ||
+      (format === 'BibTeX' && !isBibTeXKey(entry.key)) ||
       (format === 'RIS' && /[\r\n\u2028\u2029]/.test(entry.key))
     )
       unsupported++;
-    else
+    else {
+      if (choice) resolved++;
       entries.push(entry.key === entry.citationKey ? entry : { ...entry, citationKey: entry.key });
+    }
   }
-  for (const { candidates } of review.cited) collect(candidates);
-  for (const candidates of review.included ?? []) collect(candidates);
-  return { entries, missing, ambiguous, unsupported };
+  return { entries, missing, ambiguous, unsupported, resolved };
 }
 
 export interface SearchRow {

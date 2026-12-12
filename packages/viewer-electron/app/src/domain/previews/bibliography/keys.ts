@@ -30,17 +30,16 @@ export function exportRecords(entries: Reference[]) {
   });
 }
 
+export function isBibTeXKey(key: string) {
+  return key.length <= 256 && /^[\p{L}\p{N}._:+/-]{1,256}$/u.test(key);
+}
+
 /** Allocate once in file order. Filtering and sorting must never change generated keys. */
 export function assignKeys(entries: Reference[]) {
   const used = new Set(entries.map((entry) => entry.key));
   const counts = new Map<string, number>();
   for (const entry of entries) {
-    if (
-      entry.key &&
-      entry.key.length <= 256 &&
-      /^[\p{L}\p{N}._:+/-]{1,256}$/u.test(entry.key) &&
-      !entry.issues.includes('Duplicate key')
-    ) {
+    if (entry.key && isBibTeXKey(entry.key) && !entry.issues.includes('Duplicate key')) {
       entry.citationKey = entry.key;
       continue;
     }

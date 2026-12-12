@@ -279,14 +279,16 @@ details show the first 40 linked records and first 40 matching citations. Use **
 the scan.
 
 **Export Cited…** generates BibTeX (`.bib`), CSL JSON (`.csl.json`) or RIS (`.ris`) from the current
-citation check. It includes the first occurrence of each key with one match. An include-all
-directive adds the remaining uniquely keyed references in library order. Viewer skips missing and
-ambiguous keys and records without keys. A partial check only covers the loaded data.
+citation check. It includes one record per matched or resolved key in first-citation order. An
+include-all directive adds the remaining keys in library order. **Use for Export** selects one
+record for every occurrence of that key in the current check, including keys added by the directive.
+Viewer skips missing keys, unresolved duplicates and records without keys. A partial check only
+covers the loaded data.
 
-Export preserves the original keys. BibTeX export skips keys that would require a suggested key. RIS
-skips multiline keys. CSL JSON preserves those identifiers. The preview shows up to 16,384
-characters. **Save As…** accepts up to 4 MiB of UTF-8 text. **Copy** accepts up to 16,777,216
-characters. Both actions use the full output.
+Export preserves the original keys. BibTeX export accepts keys of up to 256 characters containing
+letters, digits or `._:+/-`. RIS skips multiline keys. CSL JSON preserves those identifiers. The
+preview shows up to 16,384 characters. **Save As…** accepts up to 4 MiB of UTF-8 text. **Copy**
+accepts up to 16,777,216 characters. Both actions use the full output.
 
 **Copy As** copies plain text in APA, MLA, Chicago author-date, IEEE or Vancouver style. The bundled
 CSL styles run locally. Conversion supports BibTeX, RIS, CSL JSON, EndNote tagged text and PubMed

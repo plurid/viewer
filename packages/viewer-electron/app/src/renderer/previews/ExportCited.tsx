@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_TEXT_BYTES } from '../../domain/editing/documents';
 import { errorMessage } from '../../domain/errors';
-import { citedReferences, type matchCitations } from '../../domain/previews/bibliography/catalog';
+import type { matchCitations } from '../../domain/previews/bibliography/catalog';
+import { citedReferences } from '../../domain/previews/bibliography/catalog';
 import type { Reference } from '../../domain/previews/bibliography/reference';
 import { formatReferences } from './format-references';
 import { plural } from '../../domain/plural';
@@ -30,7 +31,7 @@ export function ExportCited(props: Props) {
     <>
       <button
         className="button-secondary export-cited"
-        title="Export unique matches from the whole manuscript"
+        title="Export matched and resolved references from the whole manuscript"
         onClick={() => setOpen(true)}
       >
         Export Cited…
@@ -65,7 +66,7 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
   const [busy, setBusy] = useState(false);
   const [format, setFormat] = useState<Format>('BibTeX');
   const [status, setStatus] = useState('');
-  const { entries, missing, ambiguous, unsupported } = useMemo(
+  const { entries, missing, ambiguous, unsupported, resolved } = useMemo(
     () => citedReferences(review, format),
     [review, format],
   );
@@ -74,7 +75,7 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
       missing && plural(missing, partial ? 'unverified key' : 'missing key'),
       ambiguous && plural(ambiguous, 'ambiguous key'),
       unsupported && plural(unsupported, 'key') + ' Viewer cannot export to ' + format,
-      review.included && review.unkeyed && plural(review.unkeyed, 'reference') + ' without a key',
+      review.includeAll && review.unkeyed && plural(review.unkeyed, 'reference') + ' without a key',
     ].filter((line): line is string => typeof line === 'string'),
   );
   const output = useCitedText(entries, format);
@@ -130,16 +131,24 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
         </div>
         <div className="cited-summary">
           <strong>{filename}</strong>
-          <span className="muted">{plural(entries.length, 'reference')}</span>
+          <span className="muted">
+            {plural(entries.length, 'reference')}
+            {resolved > 0 && ' · ' + plural(resolved, 'resolved key')}
+          </span>
         </div>
-        {review.included && <p className="muted">The manuscript requests all references.</p>}
+        {review.includeAll && <p className="muted">The manuscript requests all references.</p>}
         {partial && (
           <p className="inline-warning">
             Partial check. The export only covers the citations and references Viewer could read.
             Other records may change these matches.
           </p>
         )}
-        {skipped && <p className="inline-warning">Excluded {skipped}.</p>}
+        {skipped && (
+          <p className="inline-warning">
+            Excluded {skipped}.
+            {ambiguous > 0 && ' To resolve a key, return to Ambiguous and choose Use for Export.'}
+          </p>
+        )}
         {tooLarge && (
           <p className="inline-warning">
             This bibliography exceeds the 4 MiB file limit. Use Copy for the full text.
@@ -152,7 +161,7 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
           <p>
             {unsupported
               ? 'Choose CSL JSON to preserve the original keys.'
-              : 'No unique matches to export.'}
+              : 'No references to export.'}
           </p>
         ) : !output ? (
           <p role="status">Formatting…</p>
