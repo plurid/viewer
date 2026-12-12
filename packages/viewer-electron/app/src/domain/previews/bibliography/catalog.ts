@@ -1,0 +1,211 @@
+import type { FileEntry } from '../../contracts';
+import { sourceVersion, type EvidenceNavigation } from '../../files/inspection';
+import type { Citation, Manuscript } from './manuscript';
+import type { Reference } from './reference';
+import { searchText } from './tex';
+
+export interface Library {
+  file: FileEntry;
+  entries: Reference[];
+}
+export interface RecordLocation {
+  file: FileEntry;
+  entry: Reference;
+  index: number;
+}
+
+export function referenceTarget({ file, entry, index }: RecordLocation): EvidenceNavigation {
+  return {
+    path: file.path,
+    version: sourceVersion(file),
+    anchor: { kind: 'reference', index, key: entry.citationKey! },
+    quote: entry.title.slice(0, 512),
+  };
+}
+export function citationTarget(file: FileEntry, citation: Citation): EvidenceNavigation {
+  return {
+    path: file.path,
+    version: sourceVersion(file),
+    anchor: {
+      kind: 'text',
+      line: citation.line,
+      start: citation.offset,
+      end: citation.offset + citation.key.length,
+    },
+    quote: citation.key,
+  };
+}
+
+export function records(libraries: Library[]) {
+  return libraries.flatMap(({ file, entries }) =>
+    entries.map((entry, index) => ({ file, entry, index })),
+  );
+}
+
+function keyIndex(rows: RecordLocation[]) {
+  const keys = new Map<string, RecordLocation[]>();
+  for (const row of rows) {
+    const key = row.entry.key;
+    if (!key) continue;
+    const matches = keys.get(key);
+    if (matches) matches.push(row);
+    else keys.set(key, [row]);
+  }
+  return keys;
+}
+
+export function checkCitations(manuscript: Manuscript, libraries: Library[]) {
+  const rows = records(libraries);
+  const keys = keyIndex(rows);
+  const grouped = new Map<string, Citation[]>();
+  for (const citation of manuscript.citations) {
+    const group = grouped.get(citation.key);
+    if (group) group.push(citation);
+    else grouped.set(citation.key, [citation]);
+  }
+  const cited = Array.from(grouped, ([key, hits]) => {
+    const candidates = keys.get(key) ?? [];
+    return {
+      key,
+      hits,
+      candidates,
+      status: candidates.length === 1 ? 'Matched' : candidates.length ? 'Ambiguous' : 'Missing',
+    };
+  });
+  const unused =
+    manuscript.includeAll || manuscript.notice
+      ? []
+      : rows.filter(({ entry }) => entry.key && !grouped.has(entry.key));
+  return { cited, unused, unkeyed: rows.filter(({ entry }) => !entry.key).length };
+}
+
+export interface ReferenceRow extends RecordLocation {
+  i: number;
+  terms: string;
+  issues: string[];
+}
+
+/** Keep separately allocated keys local to their original file. */
+export function libraryIndex(libraries: Library[]): ReferenceRow[] {
+  const seen = new Map<string, ReferenceRow>();
+  const rows = records(libraries).map((location, i) => ({
+    ...location,
+    i,
+    issues: [...location.entry.issues],
+    terms: searchText(
+      Object.values(location.entry)
+        .filter((value) => typeof value === 'string')
+        .join(' ') +
+        ' ' +
+        location.file.name,
+    ),
+  }));
+  if (libraries.length > 1)
+    for (const row of rows) {
+      for (const [field, value] of [
+        ['key', row.entry.key],
+        ['DOI', row.entry.doi?.toLowerCase()],
+        ['PMID', row.entry.pmid],
+      ]) {
+        if (!value) continue;
+        const id = field + ' ' + value;
+        const first = seen.get(id);
+        if (!first) {
+          seen.set(id, row);
+          continue;
+        }
+        if (first.file.path === row.file.path) continue;
+        const issue = 'Duplicate ' + field + ' across libraries';
+        if (!first.issues.includes(issue)) first.issues.push(issue);
+        row.issues.push(issue);
+      }
+    }
+  return rows;
+}
+
+export function connections(index: ReferenceRow[], current: ReferenceRow) {
+  const key = current.entry.key;
+  const targets = (entry: Reference) =>
+    [entry.crossref, ...(entry.related ?? '').split(',', 64).map((value) => value.trim())].filter(
+      Boolean,
+    );
+  const related = new Set(targets(current.entry));
+  // A second library must not redirect a link that resolves inside the first one.
+  const localTargets = new Set<string>();
+  const definingFiles = new Set<string>();
+  for (const row of index) {
+    if (row.entry.key && row.file === current.file && related.has(row.entry.key))
+      localTargets.add(row.entry.key);
+    if (key && row.entry.key === key) definingFiles.add(row.file.path);
+  }
+  return index.flatMap((row) => {
+    if (row === current) return [];
+    const local = row.file === current.file;
+    if (row.entry.key && related.has(row.entry.key) && (local || !localTargets.has(row.entry.key)))
+      return [{ row, reason: row.entry.key === current.entry.crossref ? 'Parent' : 'Related' }];
+    if (
+      key &&
+      (local || !definingFiles.has(row.file.path)) &&
+      (row.entry.crossref === key || (row.entry.related && targets(row.entry).includes(key)))
+    )
+      return [{ row, reason: 'Referenced by' }];
+    return [];
+  });
+}
+
+function condition(name: string, value: string): (row: ReferenceRow) => boolean {
+  if (name === 'year') {
+    const range = /^(\d{4})\.\.(\d{4})$/.exec(value);
+    return ({ entry }) => {
+      const year = entry.date.match(/\d{4}/)?.[0];
+      return !!year && (range ? year >= range[1]! && year <= range[2]! : year === value);
+    };
+  }
+  if (name === 'has')
+    return ({ entry, issues }) => {
+      switch (value) {
+        case 'issues':
+          return !!issues.length;
+        case 'doi':
+        case 'pmid':
+        case 'abstract':
+        case 'key':
+        case 'url':
+          return !!entry[value];
+        default:
+          return false;
+      }
+    };
+  if (name === 'file') return (row) => searchText(row.file.name).includes(value);
+  switch (name) {
+    case 'author':
+      return (row) => searchText(row.entry.authors).includes(value);
+    case 'journal':
+    case 'publication':
+      return (row) => searchText(row.entry.publication ?? '').includes(value);
+    case 'keyword':
+      return (row) => searchText(row.entry.keywords ?? '').includes(value);
+    case 'type':
+    case 'title':
+    case 'key':
+    case 'doi':
+    case 'pmid':
+    case 'abstract':
+      return (row) => searchText(row.entry[name] ?? '').includes(value);
+    default:
+      return (row) => row.terms.includes(value);
+  }
+}
+
+export function referenceQuery(input: string) {
+  const conditions = Array.from(
+    searchText(input.trim().slice(0, 1024)).matchAll(
+      /(-?)(?:(author|title|type|year|key|doi|pmid|journal|publication|file|keyword|abstract|has):)?(?:"([^"]+)"|(\S+))/g,
+    ),
+    (match) => {
+      const test = condition(match[2] ?? '', match[3] ?? match[4]!);
+      return match[1] ? (row: ReferenceRow) => !test(row) : test;
+    },
+  );
+  return (row: ReferenceRow) => conditions.every((test) => test(row));
+}

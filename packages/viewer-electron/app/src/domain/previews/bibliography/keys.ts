@@ -11,6 +11,25 @@ function stem(entry: Reference) {
   return (author || title || 'ref') + (entry.date.match(/\d{4}/)?.[0] ?? '');
 }
 
+/** Reserve keys from all the libraries before naming collisions in the combined output. */
+export function exportRecords(entries: Reference[]) {
+  const reserved = new Set(entries.map((entry) => entry.citationKey));
+  if (reserved.size === entries.length) return entries;
+  const counts = new Map<string, number>();
+  return entries.map((entry) => {
+    const key = entry.citationKey!;
+    let count = counts.get(key) ?? 0;
+    let citationKey = key;
+    if (count) {
+      do citationKey = key.slice(0, 248) + '-' + ++count;
+      while (reserved.has(citationKey));
+      reserved.add(citationKey);
+    }
+    counts.set(key, count || 1);
+    return citationKey === key ? entry : { ...entry, citationKey };
+  });
+}
+
 /** Allocate once in file order. Filtering and sorting must never change generated keys. */
 export function assignKeys(entries: Reference[]) {
   const used = new Set(entries.map((entry) => entry.key));

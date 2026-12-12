@@ -474,7 +474,7 @@ controlled exports; do not imply clinical diagnosis or validated scientific anal
 | Solver results: ODB/OP2/RST/CASE/FOAM ecosystems                         | No solver-specific reader.                                      | Individual versioned readers for fields/results and linked files, with neutral extracts.                                   | P3       |
 | Experimental signals: EDF/BDF/WFDB, mzML/mzXML, JCAMP-DX, instrument CSV | CSV can show values, not instrument semantics.                  | Channels, units, sampling/time axes, spectra and metadata; preserve raw measurements and transformations.                  | P2/P3    |
 | ML artifacts: safetensors, ONNX, GGUF, HDF5 models                       | Generic byte inspection.                                        | Tensor/graph metadata, shapes, types and bounded samples; opening does not load executable model code.                     | P2       |
-| Technical publishing: TeX/BibTeX, RIS/ENW, notebook IPYNB                | Local citations, PDF notes and saved notebook outputs.          | Manuscript citation checks, static document export and sandboxed typesetting without running notebooks on open.            | P2       |
+| Technical publishing: TeX/BibTeX, RIS/ENW, notebook IPYNB                | Citation checks, folder search, PDF notes and notebook outputs. | Cross-folder search, static document export and sandboxed typesetting without running notebooks on open.                   | P2       |
 
 The
 [DICOM standard](https://dicom.nema.org/medical/dicom/current/output/chtml/part10/chapter_7.html),

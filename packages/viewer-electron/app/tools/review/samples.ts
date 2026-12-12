@@ -28,6 +28,7 @@ export const sampleFolders = {
   copies: 'Copies',
   /** One file for each preview kind. */
   kinds: 'Kinds',
+  research: 'Research',
   /** A model for each axis convention, and one that cannot be read. */
   models: 'Models',
 } as const;
@@ -270,6 +271,27 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     model: model.bytes,
     movie: await readFile(path.join(appRoot, 'tools/playground/assets/motion.mp4')),
   };
+  const research = path.join(home, sampleFolders.research);
+  await mkdir(research, { recursive: true });
+  for (const [name, source] of Object.entries({
+    'Field report.md': [
+      '# Reading the floodplain',
+      '',
+      'Bank deposits reveal how far the flood reached [@river2025, p. 18].',
+      'We compared three willow surveys [@willow2024].',
+      'Earlier water levels appear in the regional atlas [@atlas2021].',
+      'A second visit confirmed the deposits described by @river2025.',
+    ].join('\n'),
+    'Sources.bib': [
+      '@article{river2025,title={Reading a river from its floodplain},author={Mira Patel and Eli Rhodes},year=2025,journal={Field Studies},related={atlas2021}}',
+      '@book{atlas2021,title={A field atlas of urban waterways},author={Samira Chen},year=2021}',
+    ].join('\n'),
+    'Archive.bib': [
+      '@book{atlas2021,title={An atlas of river basins},author={Ana Pop},year=2021}',
+      '@article{delta2019,title={Life in a tidal delta},author={Imani Baker},year=2019}',
+    ].join('\n'),
+  }))
+    await writeFile(path.join(research, name), source, { flag: 'wx' });
   await fill(path.join(home, sampleFolders.samples), sources);
   await fill(path.join(home, deepFolder), sources);
   const projects = path.join(home, sampleFolders.projects);

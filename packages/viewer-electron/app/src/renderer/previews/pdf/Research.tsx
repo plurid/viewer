@@ -242,7 +242,19 @@ export function Research({
             <blockquote>{passage.quote}</blockquote>
             {item.note && <p>{item.note}</p>}
             {passage.key && (
-              <button title={item.to.path} onClick={() => context.openRelated?.(item.to.path)}>
+              <button
+                title={item.to.path}
+                onClick={() => {
+                  if (context.openEvidence && item.to.version && passage.key)
+                    context.openEvidence({
+                      path: item.to.path,
+                      version: item.to.version,
+                      anchor: { kind: 'reference', key: passage.key },
+                      quote: '',
+                    });
+                  else context.openRelated?.(item.to.path);
+                }}
+              >
                 {passage.key} · {item.to.path.split('/').at(-1)}
               </button>
             )}

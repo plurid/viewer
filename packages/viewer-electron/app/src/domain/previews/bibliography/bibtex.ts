@@ -148,6 +148,7 @@ export function* bibtex(text: string): Records {
       pmid: field('pmid'),
       file: field('file'),
       crossref: field('crossref'),
+      related: field('related'),
       xdata: field('xdata'),
       issues,
     };

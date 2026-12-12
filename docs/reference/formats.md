@@ -25,7 +25,7 @@ and platform limits still apply.
 | Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                                                                   |
 | Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`, `.xps`, `.oxps`                                                                                               | The preview image the document saved, said to be one, with its canvas size or page count. A Pages, Numbers or Keynote package folder shows the same way. Nothing is rendered.                                                                                            |
 | Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                                                             |
-| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Search, checks, citation formatting, format conversion, local PDF matches and editable source.                                                                                                                                                                           |
+| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Folder search, citation checks, conversion, local PDF matches and editable source.                                                                                                                                                                                       |
 | Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                                                          |
 | Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                                                          |
 | Saved web pages         | `.webarchive`                                                                                                                                                          | Safari's saved page with the stylesheets, images and fonts it holds, without scripts. Nothing loads from the network.                                                                                                                                                    |
@@ -222,11 +222,38 @@ DOIs, PubMed identifiers and BibTeX fields, and unresolved parent references. DO
 case and common resolver prefixes. A matching title, author list and year can suggest a duplicate.
 Records stay separate.
 
+**Reference search.** All terms must match. Text search ignores case and accents. Double quotes
+group a phrase and a leading `-` excludes a term. The search accepts up to 1,024 characters. Field
+filters are `author:`, `title:`, `type:`, `key:`, `doi:`, `pmid:`, `journal:` (also `publication:`),
+`file:`, `keyword:` and `abstract:`. Use `year:2024` or an inclusive range such as
+`year:2020..2024`. The `has:` filter accepts `issues`, `key`, `doi`, `pmid`, `abstract` or `url`.
+
+**Folder Libraries** includes other named bibliography formats in the same folder. Ordinary JSON
+files are excluded unless named `.csl.json`. **Check** also flags keys, DOIs and PubMed identifiers
+repeated across libraries. **Linked references** follows BibTeX `crossref` and `related` keys in
+both directions. A match in the same file takes precedence.
+
+**Check Citations** reads literal keys in TeX (`.tex`, `.ltx`, `.latex`) and Markdown (`.md`,
+`.markdown`, `.mdx`, `.qmd`, `.rmd`). It recognizes common commands such as `\cite{a,b}`,
+`\citep[see]{a}`, `\parencites{a}{b}` and `\nocite{a}`, and Pandoc forms such as `@a` and
+`[@a, p. 2; -@b]`. It skips common code blocks and comments. It never expands macros, follows
+includes or runs the document. Keys match the original spelling, including case. Suggested keys are
+excluded. `\nocite{*}` and a Markdown header with `nocite: '@*'` include the entire library.
+
+**Scan limits.** Each check reads saved, visible regular files in the same folder on request, in
+name order. Viewer considers the first 12 eligible files. Libraries are limited to 16 MB each, 32 MB
+and 25,000 additional records in total. **Find Citations** checks manuscripts up to 4 MB each and 8
+MB in total. Checks stop at 10,000 citations and skip keys over 256 characters. An incomplete
+manuscript scan hides unused records. The manuscript view lists 40 distinct keys or unused records
+per page. Reference details show the first 40 linked records and first 40 matching citations. Use
+**Refresh** to repeat the scan.
+
 **Copy As** copies plain text in APA, MLA, Chicago author-date, IEEE or Vancouver style. The bundled
 CSL styles run locally. Conversion supports BibTeX, RIS, CSL JSON, EndNote tagged text and PubMed
 tagged text. PubMed output requires a PMID for every record. Suggested keys are assigned in file
-order. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to the
-source before using the result. The clipboard accepts up to 16,777,216 characters.
+order. When several libraries use the same key, combined exports add a numbered suffix to later
+copies. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to
+the source before using the result. The clipboard accepts up to 16,777,216 characters.
 
 **Local PDFs.** In a plane, Viewer checks visible regular PDFs in the same folder against the
 citation key, title and attachment file name. It never follows paths in the bibliography. **Find PDF
@@ -372,8 +399,8 @@ editing in a workspace plane; Quick Preview remains a reading surface.
 | HTML/component source        | `.html`, `.htm`, `.xhtml`, `.vue`, `.svelte`                                                          |
 | XML                          | `.xml`, `.svg`, `.plist`, `.xsl`, `.xsd`, `.gpx`, `.kml`                                              |
 | Stylesheets                  | `.css`, `.scss`, `.less`                                                                              |
-| Markdown and other markup    | `.md`, `.markdown`, `.mdx`, `.rst`, `.adoc`, `.asciidoc`                                              |
-| LaTeX                        | `.tex`, `.sty`, `.cls`, `.ltx`                                                                        |
+| Markdown and other markup    | `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.rst`, `.adoc`, `.asciidoc`                              |
+| LaTeX                        | `.tex`, `.sty`, `.cls`, `.ltx`, `.latex`                                                              |
 | Python                       | `.py`, `.pyw`, `.pyi`                                                                                 |
 | Shell and Windows scripts    | `.sh`, `.bash`, `.zsh`, `.ksh`, `.ps1`, `.psm1`, `.psd1`, `.bat`, `.cmd`                              |
 | C/C++/Objective-C            | `.c`, `.h`, `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.m`, `.mm`                                 |

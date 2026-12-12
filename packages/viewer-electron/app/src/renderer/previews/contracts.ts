@@ -85,6 +85,8 @@ export interface PreviewContext {
   shortcuts?: Readonly<Record<string, string>>;
   /** Opens a local file the preview refers to (a relative link) beside its plane. */
   openRelated?(path: string, referenceKey?: string): void;
+  /** Open a checked location alongside this plane, after confirming the file version. */
+  openEvidence?(target: EvidenceNavigation): void;
   reference?: PreviewPane['reference'];
   relationships?: ViewerAPI['relationships'];
   retry?(): void;
@@ -130,6 +132,8 @@ export interface PreviewContext {
     /** Files beside the previewed one, such as a video's subtitles: each is listed and read
      * through its own authorized resource. Test hosts and galleries may omit them. */
     list?(folder: string): Promise<FolderListing>;
+    stat?: ViewerAPI['stat'];
+    observeFolder?(folder: string, changed: () => void): () => void;
     resource?(path: string): Promise<Resource>;
     release(id: string): Promise<void>;
   };

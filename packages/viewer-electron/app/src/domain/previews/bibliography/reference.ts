@@ -24,6 +24,7 @@ export interface Reference {
   pmid?: string;
   file?: string;
   crossref?: string;
+  related?: string;
   xdata?: string;
   offset?: number;
   issues: string[];

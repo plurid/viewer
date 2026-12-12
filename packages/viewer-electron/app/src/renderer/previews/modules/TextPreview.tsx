@@ -25,6 +25,8 @@ import { languageFor, loadPrismGrammar } from '../languages';
 import { MarkdownContent, usePrismGrammar } from '../Markdown';
 import { usePreviewState } from '../state';
 import { usePreviewScroll } from '../scroll';
+import { manuscriptFormats } from '../../../domain/previews/bibliography/manuscript';
+import { ManuscriptCitations } from '../ManuscriptCitations';
 import { BibliographyView } from '../Bibliography';
 import { useBibliography } from '../useBibliography';
 import { StructuredTree } from '../StructuredTree';
@@ -208,9 +210,7 @@ export default function TextPreview(context: TextPreviewProps) {
   const [reading, setReading] = useState(0);
   const evidenceLine =
     context.evidence?.anchor.kind === 'text' ? context.evidence.anchor.line : undefined;
-  useEffect(() => {
-    if (evidenceLine) setRaw(true);
-  }, [evidenceLine, setRaw]);
+
   useEffect(() => {
     // the file's grammar loads beside its text, so it shows highlighted from the first paint
     const grammar = languageFor(resource.entry)?.prism;
@@ -268,33 +268,65 @@ export default function TextPreview(context: TextPreviewProps) {
   const references = !!bibliography?.entries.length;
   const [preferTree, setPreferTree] = useState(false);
   const [recordLine, setRecordLine] = useState<number>();
+  const [checking, setChecking] = useState(false);
+  const canCheck =
+    !!context.openEvidence &&
+    resource.entry.kind === 'file' &&
+    !resource.derivation &&
+    !!data &&
+    !data.binary &&
+    !data.truncated &&
+    manuscriptFormats.includes(resource.entry.extension.toLowerCase());
+  const showCitations = checking && canCheck;
+  useEffect(() => {
+    const anchor = context.evidence?.anchor;
+    if (anchor?.kind !== 'text' && anchor?.kind !== 'reference') return;
+    setChecking(false);
+    setPreferTree(false);
+    setRecordLine(undefined);
+    setRaw(anchor.kind === 'text');
+  }, [context.evidence, setRaw]);
   const canChooseTree = references && !!structured && !structured.error;
   const showReferences = references && !raw && !(preferTree && canChooseTree);
   const tree = !showReferences && !raw && !structured?.error ? structured : null;
   const table = ['csv', 'tsv'].includes(resource.entry.extension);
-  const textControls = !table && !showReferences;
+  const textControls = !table && !showReferences && !showCitations;
   usePreviewCommands(
     context,
     useMemo(
       () => [
+        ...(canCheck
+          ? [
+              {
+                id: 'check-citations',
+                label: showCitations ? 'Close Citation Check' : 'Check Citations',
+                aliases: ['bibliography', 'references'],
+                available: !editing,
+                run: () => setChecking((value) => !value),
+              },
+            ]
+          : []),
         {
           id: 'view-source',
-          label: raw
-            ? references && !(preferTree && canChooseTree)
-              ? 'Show References'
-              : 'Show Document'
-            : 'Show Source',
+          label:
+            raw && !showCitations
+              ? references && !(preferTree && canChooseTree)
+                ? 'Show References'
+                : 'Show Document'
+              : 'Show Source',
           aliases: ['vs'],
           available:
             !editing &&
             !!data &&
             !data.binary &&
             (references ||
+              showCitations ||
               ['md', 'markdown', 'mdx'].includes(resource.entry.extension) ||
               (!!structured && !data.truncated)),
           run: () => {
             setRecordLine(undefined);
-            setRaw((value) => !value);
+            setChecking(false);
+            setRaw((value) => showCitations || !value);
           },
         },
         ...(canChooseTree
@@ -352,6 +384,8 @@ export default function TextPreview(context: TextPreviewProps) {
         wrap,
         setWrap,
         textControls,
+        showCitations,
+        canCheck,
         references,
         preferTree,
         canChooseTree,
@@ -391,6 +425,17 @@ export default function TextPreview(context: TextPreviewProps) {
   if (bibliography === null && !raw) return <Loading label="Reading references…" />;
   const viewControls = (
     <>
+      {canCheck && (
+        <button
+          {...headerItem('citations', 5, ['preview.check-citations'])}
+          aria-pressed={showCitations}
+          className={showCitations ? 'selected' : ''}
+          title="Check citations against bibliographies in this folder"
+          onClick={() => setChecking((value) => !value)}
+        >
+          Citations
+        </button>
+      )}
       {references && (
         <button
           {...headerItem('references', 5, [
@@ -411,9 +456,10 @@ export default function TextPreview(context: TextPreviewProps) {
           {...headerItem('document', 5, [
             canChooseTree ? 'preview.bibliography-view' : 'preview.view-source',
           ])}
-          className={!raw && !showReferences ? 'selected' : ''}
-          aria-pressed={!raw && !showReferences}
+          className={!showCitations && !raw && !showReferences ? 'selected' : ''}
+          aria-pressed={!showCitations && !raw && !showReferences}
           onClick={() => {
+            setChecking(false);
             setPreferTree(references);
             setRaw(false);
           }}
@@ -421,13 +467,14 @@ export default function TextPreview(context: TextPreviewProps) {
           {markdown ? 'Document' : 'Tree'}
         </button>
       )}
-      {(references || markdown || (!!structured && !data.truncated)) && (
+      {(references || markdown || showCitations || (!!structured && !data.truncated)) && (
         <button
           {...headerItem('source', 5, ['preview.view-source'])}
-          className={raw ? 'selected' : ''}
-          aria-pressed={raw}
+          className={raw && !showCitations ? 'selected' : ''}
+          aria-pressed={raw && !showCitations}
           onClick={() => {
             setRecordLine(undefined);
+            setChecking(false);
             setRaw(true);
           }}
         >
@@ -516,7 +563,17 @@ export default function TextPreview(context: TextPreviewProps) {
           />
         </Activity>
       )}
-      {showReferences ? null : table ? (
+      {showCitations ? (
+        <ManuscriptCitations
+          context={context}
+          text={data.text}
+          onLine={(line) => {
+            setRecordLine(line);
+            setChecking(false);
+            setRaw(true);
+          }}
+        />
+      ) : showReferences ? null : table ? (
         <DelimitedTable
           text={data.text}
           state={context.state}

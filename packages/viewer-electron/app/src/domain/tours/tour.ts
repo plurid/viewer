@@ -250,6 +250,8 @@ const count = (value: number, one: string, many: string) =>
 /** Where in its file an anchor points, as a reader says it: "the outline on page 2". */
 export function describeAnchor(anchor: EvidenceAnchor): string {
   switch (anchor.kind) {
+    case 'reference':
+      return 'reference ' + anchor.key;
     case 'text':
       return `line ${anchor.line.toLocaleString()}`;
     case 'pdf':

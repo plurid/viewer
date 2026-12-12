@@ -49,7 +49,12 @@ export const textLanguages: TextLanguage[] = [
   { id: 'css', label: 'CSS', prism: 'css', extensions: ['css'] },
   { id: 'scss', label: 'SCSS', prism: 'scss', extensions: ['scss'] },
   { id: 'less', label: 'Less', prism: 'less', extensions: ['less'] },
-  { id: 'markdown', label: 'Markdown', prism: 'markdown', extensions: ['md', 'markdown', 'mdx'] },
+  {
+    id: 'markdown',
+    label: 'Markdown',
+    prism: 'markdown',
+    extensions: ['md', 'markdown', 'mdx', 'rmd', 'qmd'],
+  },
   { id: 'python', label: 'Python', prism: 'python', extensions: ['py', 'pyw', 'pyi'] },
   {
     id: 'bash',
@@ -140,7 +145,12 @@ export const textLanguages: TextLanguage[] = [
   { id: 'rest', label: 'reStructuredText', prism: 'rest', extensions: ['rst'] },
   { id: 'asciidoc', label: 'AsciiDoc', prism: 'asciidoc', extensions: ['adoc', 'asciidoc'] },
   { id: 'nginx', label: 'Nginx', prism: 'nginx', extensions: [], names: ['nginx.conf'] },
-  { id: 'latex', label: 'LaTeX', prism: 'latex', extensions: ['tex', 'sty', 'cls', 'ltx'] },
+  {
+    id: 'latex',
+    label: 'LaTeX',
+    prism: 'latex',
+    extensions: ['tex', 'sty', 'cls', 'ltx', 'latex'],
+  },
 ];
 
 const byExtension = new Map(

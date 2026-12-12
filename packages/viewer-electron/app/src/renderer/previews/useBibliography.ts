@@ -7,7 +7,7 @@ import type { Bibliography } from '../../domain/previews/bibliography/read';
 import { PreviewWorker } from './worker-client';
 import { reportPreviewProblem } from './preview-problem';
 
-async function parseLarge(text: string, extension: string, signal: AbortSignal) {
+export async function parseLarge(text: string, extension: string, signal: AbortSignal) {
   const worker = new PreviewWorker(
     () => new Worker(new URL('./bibliography.worker.ts', import.meta.url), { type: 'module' }),
     'Bibliography preview',

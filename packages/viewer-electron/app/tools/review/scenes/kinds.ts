@@ -69,5 +69,50 @@ const kindScene = (kind: BuiltInPreviewKind, label: string): Scene => ({
 export const kinds: ReviewArea = {
   id: 'kinds',
   title: 'Preview kinds',
-  scenes: filePreviewModules.map((module) => kindScene(module.id, module.label)),
+  scenes: [
+    ...filePreviewModules.map((module) => kindScene(module.id, module.label)),
+    {
+      id: 'manuscript-citations',
+      title: 'Check manuscript citations',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'Each citation key shows its lines and whether it matched.',
+        'Both library names appear for an ambiguous key.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['text'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Field report.md'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.markdown');
+        await page.palette('Check Citations');
+        await page.waitFor('.citation-result', 3);
+        await page.waitFor('.citation-link', 3);
+        await page.settle(750);
+      },
+    },
+    {
+      id: 'folder-libraries',
+      title: 'References across libraries',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'Each result names its library.',
+        'Related records and links to the manuscript show below the actions.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['bibliography'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Sources.bib'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.reference-list');
+        await page.button('Folder Libraries');
+        await page.waitFor('.reference-row', 4);
+        await page.button('Find Citations');
+        await page.waitFor('.reference-connections .citation-link', 3);
+        await page.settle(750);
+      },
+    },
+  ],
 };

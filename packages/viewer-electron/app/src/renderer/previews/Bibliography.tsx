@@ -1,7 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Reference } from '../../domain/previews/bibliography/reference';
-import { searchText } from '../../domain/previews/bibliography/tex';
+import {
+  libraryIndex,
+  referenceQuery,
+  referenceTarget,
+  type ReferenceRow,
+} from '../../domain/previews/bibliography/catalog';
+import { ReferenceLinks } from './ReferenceLinks';
+import { useNearby } from './nearby';
 import { plural } from '../../domain/plural';
 import { copyText, report } from '../state/store';
 import { LocalPapers } from './LocalPapers';
@@ -41,15 +48,21 @@ function sortValue(row: Reference, sort: string) {
 const formats = [...styles, ...conversions].map((value) => ({ value, label: value }));
 function Details({
   context,
-  entry,
+  current,
+  index,
+  follow,
   rows,
   onSource,
 }: {
   context: PreviewContext;
-  entry: Reference;
+  current: ReferenceRow;
+  index: ReferenceRow[];
+  follow: (row: ReferenceRow) => void;
   rows: { entry: Reference }[];
   onSource: (offset: number) => void;
 }) {
+  const { entry, file, issues } = current;
+  const local = file.path === context.resource.entry.path;
   const [status, setStatus] = useState<{ entry: Reference; message: string }>();
   const [busy, setBusy] = useState(false);
   const details = useRef<HTMLElement>(null);
@@ -103,6 +116,7 @@ function Details({
     >
       <div className="reference-type">
         <span>{entry.type}</span>
+        {!local && <span>{file.name}</span>}
         {entry.key && <code>{entry.key}</code>}
         {entry.citationKey && entry.citationKey !== entry.key && (
           <code>Suggested key · {entry.citationKey}</code>
@@ -110,8 +124,14 @@ function Details({
       </div>
       <h2>{entry.title || 'Untitled reference'}</h2>
       {entry.authors && <p>{entry.authors}</p>}
-      {!!entry.issues.length && <p className="reference-warning">{entry.issues.join(' · ')}</p>}
-      <LocalPapers context={context} entry={entry} />
+      {!!issues.length && <p className="reference-warning">{issues.join(' · ')}</p>}
+      {local ? (
+        <LocalPapers context={context} entry={entry} />
+      ) : (
+        <button className="primary" onClick={() => follow(current)}>
+          Open Reference
+        </button>
+      )}
       <div className="reference-actions">
         <MenuButton
           label="Copy As"
@@ -142,13 +162,14 @@ function Details({
             Copy DOI
           </button>
         )}
-        {entry.offset !== undefined && (
+        {local && entry.offset !== undefined && (
           <button onClick={() => onSource(entry.offset!)}>Show in Source</button>
         )}
         <span role="status">
           {busy ? 'Formatting…' : status?.entry === entry && status.message}
         </span>
       </div>
+      <ReferenceLinks context={context} index={index} current={current} follow={follow} />
       <dl>
         {fields.flatMap(([label, value]) =>
           value
@@ -183,25 +204,57 @@ export function BibliographyView({
   const [query, setQuery] = useState('');
   const [review, setReview] = useState(false);
   const [sort, setSort] = usePreviewState(context, 'bibliography.sort', 'source');
-  const [selected, select] = usePreviewState(context, 'bibliography.index', 0);
+  const [selected, selectLocal] = usePreviewState(context, 'bibliography.index', 0);
+  const [folder, setFolder] = useState(false);
+  const [external, setExternal] = useState<Reference>();
+  const { result, refresh } = useNearby(context, 'libraries', folder);
+  const file = context.resource.entry;
   const index = useMemo(
-    () =>
-      entries.map((entry, i) => ({
-        entry,
-        i,
-        terms: searchText(
-          Object.values(entry)
-            .filter((value) => typeof value === 'string')
-            .join(' '),
-        ),
-      })),
-    [entries],
+    () => libraryIndex([{ file, entries }, ...(result?.libraries ?? [])]),
+    [file, entries, result],
   );
-  const checks = useMemo(() => entries.filter((entry) => entry.issues.length).length, [entries]);
+  const checks = useMemo(() => index.filter((row) => row.issues.length).length, [index]);
+  function select(i: number) {
+    const row = index[i];
+    if (!row) return;
+    if (row.file.path !== file.path) {
+      setExternal(row.entry);
+      return;
+    }
+    setExternal(undefined);
+    selectLocal(row.index);
+  }
+  function follow(row: ReferenceRow) {
+    if (row.file.path !== file.path) {
+      context.openEvidence?.(referenceTarget(row));
+      return;
+    }
+    setQuery('');
+    setReview(false);
+    select(row.i);
+  }
+  const [missing, setMissing] = useState(false);
+  const lastTarget = useRef<PreviewContext['evidence']>(undefined);
+  useEffect(() => {
+    const target = context.evidence;
+    const anchor = target?.anchor;
+    if (!target || anchor?.kind !== 'reference' || target === lastTarget.current) return;
+    lastTarget.current = target;
+    const i = anchor.index ?? entries.findIndex((entry) => entry.citationKey === anchor.key);
+    if (entries[i]?.citationKey !== anchor.key) {
+      setMissing(true);
+      return;
+    }
+    setExternal(undefined);
+    setReview(false);
+    setQuery('');
+    setMissing(false);
+    selectLocal(i);
+  }, [context.evidence, entries, selectLocal]);
   const rows = useMemo(() => {
-    const search = searchText(query.trim());
+    const match = referenceQuery(query);
     const matches = index.filter(
-      ({ entry, terms }) => (!checks || !review || !!entry.issues.length) && terms.includes(search),
+      (row) => (!checks || !review || !!row.issues.length) && match(row),
     );
     if (sort !== 'source')
       matches.sort((a, b) => {
@@ -214,7 +267,7 @@ export function BibliographyView({
   }, [index, sort, query, review, checks]);
   const active = Math.max(
     0,
-    rows.findIndex((row) => row.i === selected),
+    rows.findIndex((row) => (external ? row.entry === external : row.i === selected)),
   );
   const current = rows[active];
   const id = useId();
@@ -236,6 +289,10 @@ export function BibliographyView({
           type="search"
           aria-label="Search references"
           placeholder="Search references"
+          title={
+            'Combine terms such as author:Patel year:2020..2025 -has:doi or title:"field guide"'
+          }
+          maxLength={1024}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -247,6 +304,20 @@ export function BibliographyView({
           }}
         />
         <ChoiceButton label="Sort references" choices={sorts} value={sort} onChoose={setSort} />
+        {context.openEvidence && file.kind === 'file' && !context.resource.derivation && (
+          <button
+            className="button-secondary"
+            aria-pressed={folder}
+            title="Include bibliographies in this folder"
+            onClick={() => {
+              setFolder(!folder);
+              setExternal(undefined);
+              setReview(false);
+            }}
+          >
+            Folder Libraries
+          </button>
+        )}
         {checks > 0 && (
           <button
             className="button-secondary"
@@ -257,11 +328,36 @@ export function BibliographyView({
           </button>
         )}
         <span role="status">
-          {rows.length === entries.length
-            ? plural(entries.length, 'reference')
-            : rows.length + ' of ' + entries.length}
+          {rows.length === index.length
+            ? plural(index.length, 'reference')
+            : rows.length + ' of ' + index.length}
         </span>
       </div>
+      {missing && <p className="inline-warning">The linked reference could not be found.</p>}
+      {folder && (
+        <div className="reference-scope">
+          <span role="status">
+            {result
+              ? result.libraries.length
+                ? result.libraries.length + 1 + ' libraries in this folder'
+                : 'Only this library was read'
+              : 'Reading libraries…'}
+          </span>
+          {result && (
+            <button
+              onClick={() => {
+                setExternal(undefined);
+                refresh();
+              }}
+            >
+              Refresh
+            </button>
+          )}
+          {!!result?.warnings.length && (
+            <span className="reference-warning">{result.warnings.join(' ')}</span>
+          )}
+        </div>
+      )}
       {current ? (
         <div className="reference-body">
           <div
@@ -290,7 +386,7 @@ export function BibliographyView({
           >
             <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
               {virtual.getVirtualItems().map((item) => {
-                const { entry, i } = rows[item.index]!;
+                const { entry, i, file: origin, issues } = rows[item.index]!;
                 return (
                   <div
                     key={i}
@@ -310,8 +406,11 @@ export function BibliographyView({
                   >
                     <strong>{entry.title || entry.key || 'Untitled reference'}</strong>
                     <span className="tabular">{entry.date.match(/\d{4}/)?.[0]}</span>
-                    <span>{entry.authors || entry.publication || entry.type}</span>
-                    {!!entry.issues.length && <small>Check</small>}
+                    <span>
+                      {folder && origin.name + ' · '}
+                      {entry.authors || entry.publication || entry.type}
+                    </span>
+                    {!!issues.length && <small>Check</small>}
                   </div>
                 );
               })}
@@ -320,7 +419,9 @@ export function BibliographyView({
           <Details
             context={context}
             rows={rows}
-            entry={current.entry}
+            index={index}
+            current={current}
+            follow={follow}
             onSource={(offset) => {
               select(current.i);
               onSource(offset);

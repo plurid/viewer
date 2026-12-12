@@ -91,6 +91,94 @@ const notebook = JSON.stringify({
 });
 
 describe('bibliography preview', () => {
+  function withFolder(name: string, text: string) {
+    const props = context(name, text);
+    const siblings = [
+      context(
+        'Other.bib',
+        '@article{one,title={Café}}\n@book{two,title={Hill},year=2023,author={J. Park}}',
+      ),
+      context('Notes.md', 'A draft.\nFrom [@two].'),
+    ];
+    props.openEvidence = vi.fn();
+    props.services.list = vi.fn(async () => ({
+      path: '/fixtures',
+      parent: '/',
+      entries: siblings.map((item) => item.resource.entry),
+    }));
+    props.services.resource = vi.fn(async (path) => ({
+      ...siblings.find((item) => item.resource.entry.path === path)!.resource,
+      id: path,
+    }));
+    const original = props.services.read;
+    props.services.read = vi.fn(async (id) =>
+      id === 'resource'
+        ? original(id)
+        : siblings.find((item) => item.resource.entry.path === id)!.services.read(id),
+    );
+    props.services.release = vi.fn(async () => {});
+    return props;
+  }
+  it('checks a manuscript on request, opens a particular reference and reveals a missing key in source', async () => {
+    const props = withFolder('draft.tex', 'A paper.\n\\cite{two}\n\\citep{unknown}');
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    const button = await view.findByRole('button', { name: 'Citations' });
+    expect(props.services.list).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    fireEvent.click(await view.findByRole('button', { name: /Hill/ }));
+    expect(props.openEvidence).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/fixtures/Other.bib',
+        anchor: { kind: 'reference', index: 1, key: 'two' },
+      }),
+    );
+    fireEvent.click(view.getByRole('button', { name: 'Missing 1' }));
+    fireEvent.click(view.getByRole('button', { name: 'Line 3' }));
+    await waitFor(() =>
+      expect(view.container.querySelector('.evidence-line')?.textContent).toContain('unknown'),
+    );
+  });
+  it('limits the initial line buttons for a frequently cited key and can show the rest', async () => {
+    const props = withFolder('draft.md', '[@two]\n'.repeat(45));
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Citations' }));
+    const more = await view.findByRole('button', { name: 'Show more (5 left)' });
+    expect(view.queryByRole('button', { name: 'Line 45' })).toBeNull();
+    fireEvent.click(more);
+    expect(view.getByRole('button', { name: 'Line 45' })).toBeTruthy();
+  });
+  it('searches additional libraries on request and links back to a manuscript line', async () => {
+    const props = withFolder('papers.bib', '@book{first,title={One}}');
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Folder Libraries' }));
+    await view.findByText('3 references');
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'file:other year:2023' } });
+    fireEvent.click(view.getByRole('button', { name: 'Open Reference' }));
+    expect(props.openEvidence).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/fixtures/Other.bib' }),
+    );
+    expect(view.queryByRole('button', { name: 'Show in Source' })).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: 'Find Citations' }));
+    fireEvent.click(await view.findByRole('button', { name: /Notes.md.*Line 2/ }));
+    expect(props.openEvidence).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        path: '/fixtures/Notes.md',
+        anchor: expect.objectContaining({ kind: 'text', line: 2 }),
+      }),
+    );
+  });
   it('opens only a matching local PDF with the selected reference key', async () => {
     const props = context('papers.bib', '@article{one,title={Café},file={:/nested/book.pdf:PDF}}');
     props.openRelated = vi.fn();

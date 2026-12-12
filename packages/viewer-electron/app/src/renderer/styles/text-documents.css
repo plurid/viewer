@@ -13,6 +13,7 @@
   user-select: text;
 }
 
+.manuscript-citations,
 .bibliography {
   container: references / inline-size;
   display: flex;
@@ -49,6 +50,82 @@
 .reference-paper {
   margin-top: var(--gap-content);
 }
+.reference-scope,
+.citation-lines,
+.citation-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+  flex-wrap: wrap;
+}
+.reference-scope {
+  color: var(--muted);
+  font-size: var(--text-compact);
+  padding: var(--gap-small) var(--gap-content);
+  border-bottom: 1px solid var(--line);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  max-height: 30%;
+}
+.manuscript-citations .choice-button {
+  width: min(19em, 100%);
+}
+.citation-scroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding: var(--gap-content);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.citation-result {
+  border-top: 1px solid var(--line);
+  padding: var(--gap-content) 0;
+}
+.citation-filters {
+  margin-bottom: var(--gap-content);
+}
+.citation-result p {
+  margin: var(--gap-small) 0;
+  line-height: 1.5;
+}
+.citation-result code {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.citation-result .reference-type .citation-issue {
+  color: var(--danger);
+}
+.citation-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-tight);
+  align-items: flex-start;
+  width: 100%;
+  height: auto;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: var(--gap-inline);
+  margin-top: var(--gap-small);
+  background: var(--field);
+}
+.citation-link:hover {
+  background: var(--raised);
+}
+.citation-link span,
+.citation-lines button {
+  font-size: var(--text-compact);
+  color: var(--muted);
+}
+.citation-link strong {
+  font-weight: 600;
+}
+.citation-lines {
+  max-height: 9em;
+  overflow: auto;
+}
+.citation-filters button[aria-pressed='true'],
 .reference-tools button[aria-pressed='true'] {
   background: var(--selection);
 }

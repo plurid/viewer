@@ -37,6 +37,13 @@ export type DrawingMeasureTool = (typeof drawingMeasureTools)[number];
 export const evidenceAnchorSchema = z.discriminatedUnion('kind', [
   z
     .object({
+      kind: z.literal('reference'),
+      key: z.string().min(1).max(256),
+      index: z.number().int().min(0).max(24999).optional(),
+    })
+    .strict(),
+  z
+    .object({
       kind: z.literal('text'),
       line: z.number().int().min(1),
       start: z.number().int().min(0),

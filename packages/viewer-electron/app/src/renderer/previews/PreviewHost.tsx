@@ -115,6 +115,15 @@ const services: PreviewContext['services'] = {
   renderPostscript: (id, requestID) => window.viewer.renderPostscript(id, requestID),
   officeImage: (id, part, requestID) => window.viewer.officeImage(id, part, requestID),
   list: (folder) => window.viewer.list(folder),
+  stat: (path) => window.viewer.stat(path),
+  observeFolder: (folder, changed) =>
+    window.viewer.onEvent((event) => {
+      if (
+        (event.type === 'folder-changed' && event.path === folder) ||
+        (event.type === 'file-access' && parentPath(event.path) === folder)
+      )
+        changed();
+    }),
   resource: (file) => window.viewer.resource(file),
   release: (id) => window.viewer.release(id),
 };
@@ -523,6 +532,11 @@ export const PreviewHost = memo(function PreviewHost({
                 reading={{ fontSize }}
                 shortcuts={shortcuts}
                 openRelated={openRelated}
+                openEvidence={
+                  paneID && workspace && editable && !supplied && !comparison
+                    ? (target) => void workspace.openEvidence(target, paneID).catch(report)
+                    : undefined
+                }
                 reference={reference}
                 relationships={
                   paneID && !supplied && !comparison && editable

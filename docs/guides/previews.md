@@ -113,6 +113,30 @@ import, follow or download it.
    plane, choose **Edit** when available to make corrections. Choose **References** to return to the
    list.
 
+## Search nearby bibliographies
+
+1. Open a bibliography in a linked plane. Choose **Folder Libraries** to include other libraries in
+   the same folder. Each result names its file.
+2. Enter `author:Patel year:2020..2025 -has:doi` to find work by Patel from those years without a
+   DOI. Use quotes for a phrase, such as `title:"field guide"`. Add `file:archive` to narrow the
+   results by file name.
+3. Choose a result. For a record from another file, choose **Open Reference** to open its library at
+   that record. Follow a title under **Linked references** to read a related work.
+4. Choose **Find Citations** to see where manuscripts in this folder use the key. Choose a line to
+   read it in the manuscript. After saving changes, choose **Refresh** to check again.
+
+## Check a manuscript
+
+1. Save a TeX or Markdown manuscript beside its bibliographies. Open the manuscript in a linked
+   plane and choose **Citations**, or run **Check Citations** from the command palette.
+2. **Cited** groups the lines by key. Choose **Missing** for keys with no match or **Ambiguous** for
+   keys with several matches. To check one library, choose it from **Folder libraries**.
+3. Choose a line number to see the citation in the source. Choose a reference title to open its
+   record in a linked plane.
+4. Choose **Uncited** to review records whose keys never appear in the manuscript. If Viewer reports
+   a partial check, review the [file and citation limits](../reference/formats.md) before acting on
+   the results.
+
 ## Read and annotate a paper
 
 1. Keep the PDF beside the bibliography. For example, name it `river2025.pdf` for the key
@@ -125,8 +149,8 @@ import, follow or download it.
 4. Leave **Link to** checked to connect the highlight to the bibliography. Choose **Save
    Highlight**. Viewer stores the quote and note locally and leaves the PDF intact.
 5. Reopen **Research** to see saved highlights and any paper details Viewer found. Choose the page
-   number to return to the passage, **Edit Note** to revise it or the citation key to open its
-   bibliography.
+   number to return to the passage, **Edit Note** to revise it or the citation key to return to the
+   linked reference.
 
 A scan needs selectable text for highlighting. For a changed PDF, Viewer keeps the earlier quotes
 and labels them **Earlier version**. See [supported formats and limits](../reference/formats.md).
