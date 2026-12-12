@@ -168,6 +168,8 @@ function condition(name: string, value: string): (row: ReferenceRow) => boolean 
           return !!issues.length;
         case 'doi':
         case 'pmid':
+        case 'arxiv':
+        case 'isbn':
         case 'abstract':
         case 'key':
         case 'url':
@@ -191,6 +193,8 @@ function condition(name: string, value: string): (row: ReferenceRow) => boolean 
     case 'key':
     case 'doi':
     case 'pmid':
+    case 'arxiv':
+    case 'isbn':
     case 'abstract':
       return (row) => searchText(row.entry[name] ?? '').includes(value);
     default:
@@ -201,7 +205,7 @@ function condition(name: string, value: string): (row: ReferenceRow) => boolean 
 export function referenceQuery(input: string) {
   const conditions = Array.from(
     searchText(input.trim().slice(0, 1024)).matchAll(
-      /(-?)(?:(author|title|type|year|key|doi|pmid|journal|publication|file|keyword|abstract|has):)?(?:"([^"]+)"|(\S+))/g,
+      /(-?)(?:(author|title|type|year|key|doi|pmid|arxiv|isbn|journal|publication|file|keyword|abstract|has):)?(?:"([^"]+)"|(\S+))/g,
     ),
     (match) => {
       const test = condition(match[2] ?? '', match[3] ?? match[4]!);

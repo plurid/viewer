@@ -299,6 +299,85 @@
   font-size: var(--text-title);
 }
 .research-start h3,
+.dialog.metadata-lookup {
+  width: 480px;
+  overflow-wrap: anywhere;
+}
+.metadata-lookup.with-result {
+  width: 720px;
+  max-height: calc(100vh - 60px);
+}
+.metadata-lookup.with-result[open] {
+  display: flex;
+  flex-direction: column;
+}
+.metadata-lookup .dialog-body {
+  min-height: 0;
+}
+.metadata-lookup .field-label,
+.metadata-lookup input {
+  min-width: 0;
+}
+.metadata-lookup form {
+  padding: 0;
+  display: grid;
+  gap: var(--gap-content);
+}
+.metadata-lookup p {
+  margin: 0;
+  line-height: 1.5;
+}
+.metadata-lookup [role='alert'] {
+  margin-top: var(--gap-content);
+}
+.metadata-lookup .research-actions,
+.metadata-lookup footer {
+  flex-wrap: wrap;
+}
+.metadata-lookup [aria-pressed='true'] {
+  background: var(--selection);
+}
+.metadata-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  user-select: text;
+}
+.metadata-lookup thead {
+  position: sticky;
+  top: calc(-1 * var(--gap-dialog));
+  background: var(--surface);
+}
+.metadata-submit {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-inline);
+}
+.metadata-lookup table {
+  table-layout: fixed;
+  width: 100%;
+  margin-top: var(--gap-dialog);
+  border-collapse: collapse;
+  user-select: text;
+}
+.metadata-lookup th,
+.metadata-lookup td {
+  border-top: 1px solid var(--line);
+  padding: var(--gap-inline);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.45;
+}
+.metadata-lookup th:first-child {
+  color: var(--muted);
+  width: 20%;
+  font-weight: normal;
+}
+.metadata-lookup .dialog-leading-action {
+  flex: 1 1 12em;
+}
 .research-collections h3 {
   font-size: var(--text-section);
   margin: var(--gap-panel) 0 var(--gap-inline);

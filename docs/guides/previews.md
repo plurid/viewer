@@ -113,6 +113,21 @@ import, follow or download it.
    plane, choose **Edit** when available to make corrections. Choose **References** to return to the
    list.
 
+## Look up publication metadata
+
+1. Select a reference in a bibliography or a research collection. For a PDF, open its plane and
+   choose **Research**.
+2. Choose **Look Up Metadata…**. Select a detected identifier or paste one DOI, PMID, arXiv ID or
+   ISBN. Check the identifier and the service that will receive it.
+3. Choose **Look Up** to send that identifier. Choose **Cancel** to stay offline. Opening a file,
+   searching a collection and checking citations work locally.
+4. Compare **In file** with the returned record. Choose **Copy BibTeX** or **Copy CSL JSON** to
+   paste the result into your library. Check the names and citation key before replacing an entry.
+   Viewer leaves the file unchanged.
+
+[Lookup services and limits](../reference/formats.md#bibliographies) lists the providers and the
+identifiers Viewer accepts.
+
 ## Search nearby bibliographies
 
 1. Open a bibliography in a linked plane. Choose **Folder Libraries** to include other libraries in

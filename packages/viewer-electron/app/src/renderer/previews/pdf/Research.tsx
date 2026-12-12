@@ -5,6 +5,7 @@ import { sourceVersion, sameSourceVersion } from '../../../domain/files/inspecti
 import { errorMessage } from '../../../domain/errors';
 import type { Paper } from '../../../domain/previews/bibliography/papers';
 import type { PreviewContext } from '../contracts';
+import { MetadataLookup } from '../MetadataLookup';
 import { inspectPaper } from './paper-info';
 import { selectedPassage, passageRange } from './passages';
 
@@ -261,19 +262,25 @@ export function Research({
           </article>
         );
       })}
-      {paper && Object.values(paper).some(Boolean) && (
+      {paper && (Object.values(paper).some(Boolean) || context.services.lookupMetadata) && (
         <article>
           <strong>Paper details</strong>
+          {!Object.values(paper).some(Boolean) && (
+            <p className="muted">Enter a publication identifier to find this paper.</p>
+          )}
           {paper.title && <p>{paper.title}</p>}
           {paper.authors && <p>{paper.authors}</p>}
           {paper.doi && <p>DOI {paper.doi}</p>}
           {paper.pmid && <p>PMID {paper.pmid}</p>}
+          {paper.arxiv && <p>arXiv {paper.arxiv}</p>}
+          {paper.isbn && <p>ISBN {paper.isbn}</p>}
           {paper.abstract && (
             <details>
               <summary>Abstract</summary>
               {paper.abstract}
             </details>
           )}
+          <MetadataLookup context={context} source={paper} />
         </article>
       )}
     </aside>

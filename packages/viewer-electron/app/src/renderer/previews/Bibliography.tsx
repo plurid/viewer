@@ -7,6 +7,7 @@ import {
   referenceTarget,
   type ReferenceRow,
 } from '../../domain/previews/bibliography/catalog';
+import { MetadataLookup } from './MetadataLookup';
 import { ReferenceLinks } from './ReferenceLinks';
 import { useNearby, type Nearby } from './nearby';
 import {
@@ -119,6 +120,7 @@ function Details({
     ['Pages', entry.pages],
     ['DOI', entry.doi],
     ['PMID', entry.pmid],
+    ['arXiv', entry.arxiv],
     ['ISBN / ISSN', entry.isbn],
     ['URL', entry.url],
     ['Keywords', entry.keywords],
@@ -170,6 +172,7 @@ function Details({
             onChoose={(value) => void copyAs(value, true)}
           />
         )}
+        <MetadataLookup key={file.path + ':' + current.index} context={context} source={entry} />
         {entry.citationKey && entry.citationKey !== entry.key && (
           <button className="button-secondary" onClick={() => copy('Key', entry.citationKey!)}>
             Copy Suggested Key

@@ -1,3 +1,4 @@
+import { arxivID } from './identifiers';
 import type { Records } from './reference';
 import { display } from './tex';
 import { bibliographyBytes } from './formats';
@@ -146,6 +147,11 @@ export function* bibtex(text: string): Records {
       abstract: field('abstract'),
       isbn: field('isbn'),
       pmid: field('pmid'),
+      arxiv:
+        arxivID(field('arxiv')) ??
+        (/^(?:arxiv)?$/i.test(field('archiveprefix') || field('eprinttype'))
+          ? arxivID(field('eprint'))
+          : undefined),
       file: field('file'),
       crossref: field('crossref'),
       related: field('related'),

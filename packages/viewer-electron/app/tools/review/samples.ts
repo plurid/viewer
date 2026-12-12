@@ -283,7 +283,7 @@ export async function createSamples(home: string, appRoot: string): Promise<void
       'A second visit confirmed the deposits described by @river2025.',
     ].join('\n'),
     'Sources.bib': [
-      '@article{river2025,title={Reading a river from its floodplain},author={Mira Patel and Eli Rhodes},year=2025,journal={Field Studies},related={atlas2021}}',
+      '@article{river2025,title={Reading a river from its floodplain},author={Mira Patel and Eli Rhodes},year=2025,journal={Field Studies},doi={10.5555/floodplain.2025},eprint={2503.01234},archivePrefix={arXiv},related={atlas2021}}',
       '@book{atlas2021,title={A field atlas of urban waterways},author={Samira Chen},year=2021}',
     ].join('\n'),
     'Archive.bib': [

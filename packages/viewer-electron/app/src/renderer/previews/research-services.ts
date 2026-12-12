@@ -2,6 +2,17 @@ import { parentPath } from '../../domain/workspaces/planes';
 import type { ResearchContext } from './research-files';
 
 export const researchServices: ResearchContext['services'] = {
+  async lookupMetadata(identifier, signal) {
+    signal.throwIfAborted();
+    const requestID = crypto.randomUUID();
+    const cancel = () => void window.viewer.cancelMetadata(requestID).catch(() => {});
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      return await window.viewer.lookupMetadata(identifier, requestID);
+    } finally {
+      signal.removeEventListener('abort', cancel);
+    }
+  },
   read: (id, limit) => window.viewer.read(id, limit),
   list: (folder) => window.viewer.list(folder),
   chooseFolder: (folder) => window.viewer.chooseFolder(folder),

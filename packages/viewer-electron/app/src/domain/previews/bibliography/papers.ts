@@ -1,3 +1,4 @@
+import { arxivID, identifier } from './identifiers';
 import type { Reference } from './reference';
 import { searchText } from './tex';
 
@@ -6,6 +7,8 @@ export interface Paper {
   authors?: string;
   doi?: string;
   pmid?: string;
+  arxiv?: string;
+  isbn?: string;
   abstract?: string;
 }
 
@@ -17,6 +20,8 @@ export function paperInfo(info: Record<string, unknown>, text: string): Paper {
   const first = text.slice(0, 16000);
   const identifiers = [
     field('DOI'),
+    field('arXiv') && 'arXiv:' + field('arXiv'),
+    field('ISBN') && 'ISBN ' + field('ISBN'),
     field('PMID') && 'PMID ' + field('PMID'),
     field('Subject'),
     field('Keywords'),
@@ -26,7 +31,17 @@ export function paperInfo(info: Record<string, unknown>, text: string): Paper {
     .split(/\babstract\b\s*[:.\u2014-]?\s*/i, 2)[1]
     ?.split(/\b(?:keywords|introduction|index terms)\b/i, 1)[0]
     ?.trim();
+  const book = identifiers.match(
+    /\bISBN(?:-1[03])?\s*:?\s*((?:97[89][ -]?)?(?:\d[ -]?){9}[\dX])\b/i,
+  )?.[1];
+  const isbn = book && identifier(book);
   return {
+    isbn: isbn && isbn.kind === 'isbn' ? isbn.value : undefined,
+    arxiv: arxivID(
+      identifiers
+        .match(/\barxiv(?:\s*:\s*|\.org\/(?:abs|pdf)\/)([\w./-]+)/i)?.[1]
+        ?.replace(/\.$/, '') ?? '',
+    ),
     title: field('Title') || undefined,
     authors: field('Author') || undefined,
     doi: identifiers.match(/\b10\.\d{4,9}\/[^\s<>"']+/i)?.[0].replace(/[.,;:]+$/, ''),

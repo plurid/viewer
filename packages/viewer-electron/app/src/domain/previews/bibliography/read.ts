@@ -1,3 +1,4 @@
+import { arxivID } from './identifiers';
 import { plural } from '../../plural';
 import { assignKeys } from './keys';
 import { inherit } from './inherit';
@@ -20,6 +21,7 @@ function check(entries: Reference[]) {
     if (!entry.authors) entry.issues.push('Missing author or editor');
     if (!entry.date) entry.issues.push('Missing date');
     entry.doi = entry.doi?.replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, '').trim();
+    if (!entry.arxiv && entry.url) entry.arxiv = arxivID(entry.url);
     const year = entry.date.match(/\d{4}/)?.[0];
     if (year && entry.title && entry.authors) {
       const match =

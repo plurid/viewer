@@ -7,6 +7,7 @@ import type { Thumbnails } from '../previews/thumbnails';
 import type { WebPreviews } from '../previews/web/service';
 import type { FileServices } from '../files/file-services';
 import type { FileAccess } from '../files/file-access';
+import { MetadataLookups } from '../previews/metadata';
 import { macFiles } from '../native/macos-files';
 
 type ResourceHandlers = Pick<
@@ -21,6 +22,8 @@ type ResourceHandlers = Pick<
   | 'videoRendition'
   | 'officeLayout'
   | 'inspectPostscript'
+  | 'lookupMetadata'
+  | 'cancelMetadata'
   | 'postscriptStatus'
   | 'renderPostscript'
   | 'officeWarm'
@@ -66,6 +69,7 @@ interface ResourcePorts {
 /** Previews are read through the resource leases that authorized them; a nested image is a
  * child lease, released when its read fails. */
 export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
+  const metadata = new MetadataLookups();
   return {
     resource: ([file, requestID], owner) => ports.resources.grant(file, requestID, owner),
     read: ([id, requested], owner) => ports.resources.read(id, requested, owner),
@@ -83,6 +87,12 @@ export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
     officeLayout: ([id, request], owner) => ports.resources.officeLayout(id, request, owner),
     inspectPostscript: ([id, requestID], owner) =>
       ports.resources.inspectPostscript(id, requestID, owner),
+    lookupMetadata: ([value, requestID], owner) => {
+      if (!ports.isAgent || ports.isAgent(owner))
+        throw new Error('Only a person can request publication metadata.');
+      return metadata.lookup(owner, requestID, value);
+    },
+    cancelMetadata: async ([requestID], owner) => metadata.cancel(owner, requestID),
     postscriptStatus: () => ports.resources.postscriptStatus(),
     renderPostscript: ([id, requestID], owner) => {
       if (!ports.isAgent || ports.isAgent(owner))

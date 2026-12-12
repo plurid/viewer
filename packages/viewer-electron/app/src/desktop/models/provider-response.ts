@@ -60,12 +60,14 @@ export async function requestProvider(
   }
 }
 
-/** Bound streamed JSON independently of Content-Length, including stalled or cancelled bodies. */
-export async function providerResponseJSON(
+/** Decode in the same promise as the bounded read. An extra async wrapper delays release
+ * of the provider check slot when a person cancels and immediately retries. */
+async function readProviderResponse<T>(
   response: Response,
   signal: AbortSignal,
-  limit = 4_000_000,
-): Promise<unknown> {
+  limit: number,
+  decode: (bytes: Buffer) => T,
+): Promise<T> {
   if (signal.aborted) {
     void response.body?.cancel().catch(() => {});
     throw providerAbort(signal);
@@ -112,9 +114,27 @@ export async function providerResponseJSON(
     signal.removeEventListener('abort', onAbort);
     reader.releaseLock();
   }
-  try {
-    return JSON.parse(Buffer.concat(parts, size).toString('utf8'));
-  } catch {
-    throw new ProviderResponseError(size ? 'json' : 'empty');
-  }
+  return decode(Buffer.concat(parts, size));
+}
+
+export function providerResponseBytes(
+  response: Response,
+  signal: AbortSignal,
+  limit: number,
+): Promise<Buffer> {
+  return readProviderResponse(response, signal, limit, (bytes) => bytes);
+}
+
+export function providerResponseJSON(
+  response: Response,
+  signal: AbortSignal,
+  limit = 4_000_000,
+): Promise<unknown> {
+  return readProviderResponse(response, signal, limit, (bytes): unknown => {
+    try {
+      return JSON.parse(bytes.toString('utf8'));
+    } catch {
+      throw new ProviderResponseError(bytes.length ? 'json' : 'empty');
+    }
+  });
 }

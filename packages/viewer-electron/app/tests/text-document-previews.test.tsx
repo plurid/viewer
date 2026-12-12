@@ -131,6 +131,85 @@ describe('bibliography preview', () => {
     props.services.release = vi.fn(async () => {});
     return props;
   }
+  it('sends only the chosen identifier, compares metadata and copies without changing the source', async () => {
+    const props = context(
+      'notes.bib',
+      '@article{river,title={Local notes},doi={10.1234/test},pmid={12345},abstract={Private text}}',
+    );
+    const lookup = vi.fn(async () => ({
+      citationKey: 'remote',
+      title: 'Published paper',
+      authors: 'Li May',
+      type: 'article',
+      date: '2020',
+      pmid: '12345',
+      issues: [],
+    }));
+    props.services.lookupMetadata = lookup;
+    const clipboardWriteText = vi.fn(async () => {});
+    vi.stubGlobal('viewer', { clipboardWriteText, clipboardRead: async () => null });
+    try {
+      const view = render(
+        <PreviewFrameFixture>
+          <TextPreview {...props} />
+        </PreviewFrameFixture>,
+      );
+      fireEvent.click(await view.findByRole('button', { name: 'Look Up Metadata…' }));
+      expect(view.getByRole('dialog').textContent).toContain('api.crossref.org');
+      fireEvent.click(view.getByRole('button', { name: 'PMID' }));
+      expect(view.getByRole('dialog').textContent).toContain('eutils.ncbi.nlm.nih.gov');
+      expect(lookup).not.toHaveBeenCalled();
+      fireEvent.click(view.getByRole('button', { name: 'Look Up' }));
+      const table = await view.findByRole('table', { name: 'Compare metadata' });
+      expect(table.textContent).toContain('Local notes');
+      expect(table.textContent).toContain('Published paper');
+      expect(lookup).toHaveBeenCalledWith('12345', expect.any(AbortSignal));
+      fireEvent.click(view.getByText('Copy BibTeX'));
+      await view.findByText('BibTeX copied');
+      expect(clipboardWriteText).toHaveBeenCalledWith(expect.stringContaining('@article{river,'));
+      expect(clipboardWriteText).toHaveBeenCalledWith(expect.stringContaining('Published paper'));
+      expect(clipboardWriteText).not.toHaveBeenCalledWith(expect.stringContaining('Private text'));
+      fireEvent.click(view.getByText('Copy CSL JSON'));
+      await view.findByText('CSL JSON copied');
+      expect(clipboardWriteText).toHaveBeenLastCalledWith(expect.stringContaining('"id": "river"'));
+      fireEvent.click(view.getByText('Change Identifier'));
+      fireEvent.change(view.getByLabelText('DOI, PMID, arXiv ID or ISBN'), {
+        target: { value: '9780140328720' },
+      });
+      expect(view.queryByText('Published paper')).toBeNull();
+      expect(view.getByRole('button', { name: 'Look Up' })).toHaveProperty('disabled', true);
+      fireEvent.click(view.getByText('Cancel'));
+      expect(view.getByRole('heading', { name: 'Local notes' })).toBeTruthy();
+      expect(lookup).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('allows manual lookup without a local ID, shows failures and cancels when closed', async () => {
+    const props = context('book.bib', '@book{a,title={Title}}');
+    const lookup = vi
+      .fn<NonNullable<PreviewContext['services']['lookupMetadata']>>()
+      .mockRejectedValueOnce(new Error('No matching record.'))
+      .mockImplementationOnce(async () => new Promise(() => {}));
+    props.services.lookupMetadata = lookup;
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByText('Look Up Metadata…'));
+    fireEvent.change(view.getByLabelText('DOI, PMID, arXiv ID or ISBN'), {
+      target: { value: 'ISBN 978-0-14-032872-1' },
+    });
+    expect(view.getByRole('dialog').textContent).toContain('Open Library');
+    fireEvent.click(view.getByText('Look Up'));
+    expect((await view.findByRole('alert')).textContent).toContain('No matching record');
+    fireEvent.click(view.getByText('Look Up'));
+    expect(lookup).toHaveBeenCalledWith('9780140328721', expect.any(AbortSignal));
+    fireEvent.click(view.getByText('Cancel'));
+    expect(lookup.mock.calls[1]?.[1].aborted).toBe(true);
+    expect(view.queryByRole('dialog')).toBeNull();
+  });
   it('checks a manuscript on request, opens a particular reference and reveals a missing key in source', async () => {
     const props = withFolder('draft.tex', 'A paper.\n\\cite{two}\n\\citep{unknown}');
     const view = render(
@@ -308,6 +387,7 @@ describe('bibliography preview', () => {
     const viewer = {
       ...services,
       stat: vi.fn(async (path) => (path === directory.path ? directory : stat(path))),
+      lookupMetadata: vi.fn(),
       onEvent: vi.fn(() => () => {}),
     };
     vi.stubGlobal('viewer', viewer);
@@ -335,6 +415,9 @@ describe('bibliography preview', () => {
       await view.findByRole('heading', { name: 'Hill' });
       expect(view.getByText('1 of 2')).toBeTruthy();
       expect(view.getByRole('searchbox')).toHaveProperty('value', 'author:park');
+      fireEvent.click(view.getByText('Look Up Metadata…'));
+      expect(viewer.lookupMetadata).not.toHaveBeenCalled();
+      fireEvent.click(view.getByText('Cancel'));
       fireEvent.click(view.getByRole('button', { name: 'Open Reference' }));
       expect(workspace.openEvidence).toHaveBeenCalledWith(
         expect.objectContaining({ path: '/fixtures/Other.bib' }),

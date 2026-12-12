@@ -25,6 +25,7 @@ export async function inspectPaper(pdf: PDFDocumentProxy) {
     Title: 'dc:title',
     Author: 'dc:creator',
     DOI: 'prism:doi',
+    ISBN: 'prism:isbn',
     Abstract: 'dc:description',
   })) {
     const value = meta?.metadata?.get(field);

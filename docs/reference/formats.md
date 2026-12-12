@@ -25,7 +25,7 @@ and platform limits still apply.
 | Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                                                                   |
 | Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`, `.xps`, `.oxps`                                                                                               | The preview image the document saved, said to be one, with its canvas size or page count. A Pages, Numbers or Keynote package folder shows the same way. Nothing is rendered.                                                                                            |
 | Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                                                             |
-| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Saved research collections, reference search, citation graphs and checks, conversion, local PDF matches and editable source.                                                                                                                                             |
+| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Saved research collections, reference search, citation graphs and checks, optional metadata lookup, conversion, local PDF matches and editable source.                                                                                                                   |
 | Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                                                          |
 | Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                                                          |
 | Saved web pages         | `.webarchive`                                                                                                                                                          | Safari's saved page with the stylesheets, images and fonts it holds, without scripts. Nothing loads from the network.                                                                                                                                                    |
@@ -226,9 +226,10 @@ Records stay separate.
 
 **Reference search.** All terms must match. Text search ignores case and accents. Double quotes
 group a phrase and a leading `-` excludes a term. The search accepts up to 1,024 characters. Field
-filters are `author:`, `title:`, `type:`, `key:`, `doi:`, `pmid:`, `journal:` (also `publication:`),
-`file:`, `keyword:` and `abstract:`. Use `year:2024` or an inclusive range such as
-`year:2020..2024`. The `has:` filter accepts `issues`, `key`, `doi`, `pmid`, `abstract` or `url`.
+filters are `author:`, `title:`, `type:`, `key:`, `doi:`, `pmid:`, `arxiv:`, `isbn:`, `journal:`
+(also `publication:`), `file:`, `keyword:` and `abstract:`. Use `year:2024` or an inclusive range
+such as `year:2020..2024`. The `has:` filter accepts `issues`, `key`, `doi`, `pmid`, `arxiv`,
+`isbn`, `abstract` or `url`.
 
 **Folder Libraries** starts with the open bibliography’s folder. **Subfolders** includes visible
 subfolders under every selected folder. **Add Folder…** accepts up to seven more folders. The index
@@ -276,17 +277,38 @@ order. When several libraries use the same key, combined exports add a numbered 
 copies. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to
 the source before using the result. The clipboard accepts up to 16,777,216 characters.
 
+**Look Up Metadata…** accepts one identifier of up to 512 characters. Viewer recognizes common DOI
+resolver links, PubMed links and arXiv abstract and PDF links. It reads arXiv identifiers from
+BibTeX `eprint` fields unless the record names a different archive.
+
+| Identifier                                           | Online service                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| DOI                                                  | [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) |
+| PMID of up to nine digits                            | [PubMed](https://pmc.ncbi.nlm.nih.gov/tools/get-metadata/)                     |
+| Current or legacy arXiv ID, with an optional version | [arXiv](https://info.arxiv.org/help/api/user-manual.html)                      |
+| ISBN-10 or ISBN-13 with a valid check digit          | [Open Library](https://openlibrary.org/dev/docs/api/books)                     |
+
+Only **Look Up** contacts a service. Viewer sends the displayed identifier over HTTPS. The service
+can see the request and your IP address. Viewer sends no file, path, notes or cookies. Agents cannot
+start lookups. Each service handles one lookup at a time. Requests start at least one second apart
+per service, or three seconds for arXiv. Viewer stops after 12 seconds or 2 MB. It does not follow
+redirects or try another service. A valid identifier may be missing from the selected service.
+
+The comparison lasts until you change the identifier or close the dialog. **Copy BibTeX** and **Copy
+CSL JSON** use the provider’s fields. If the identifier matches one in the selected reference,
+Viewer keeps its citation key or suggested key. Otherwise it generates a key for the result.
+
 **Local PDFs.** In a plane, Viewer checks visible regular PDFs in the selected folders against the
 citation key, title and attachment file name. It never follows paths in the bibliography. **Find PDF
 by Metadata** checks up to 12 of these PDFs, each up to 32 MB, for an identifier or matching title.
 This reads the metadata and first page locally. Protected and unreadable files may be skipped. Only
 a file you choose opens in a plane.
 
-**Research** in a PDF plane shows available title, author, DOI, PMID and abstract information.
-Identification from first-page text is approximate. A highlight stores up to 2,000 characters from a
-single page and an optional note up to 4,000 characters. These count toward the 2,000 relationship
-notes in the Viewer profile. Highlights display only when the file version and quote match. The
-original PDF and bibliography stay unchanged.
+**Research** in a PDF plane shows available title, author, DOI, PMID, arXiv ID, ISBN and abstract
+information. Identification from first-page text is approximate. A highlight stores up to 2,000
+characters from a single page and an optional note up to 4,000 characters. These count toward the
+2,000 relationship notes in the Viewer profile. Highlights display only when the file version and
+quote match. The original PDF and bibliography stay unchanged.
 
 ### Notebooks, calendars, subtitles and saved previews
 

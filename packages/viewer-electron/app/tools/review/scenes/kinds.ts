@@ -1,9 +1,10 @@
 /** Every preview kind, each on its playground sample in its own plane. */
+import { pageCall } from '../../../tests/native/runtime/page-function';
 import { buttonState, countOf } from '../../../tests/native/runtime/page';
 import { filePreviewModules } from '../../../src/domain/previews/formats';
 import type { BuiltInPreviewKind } from '../../../src/domain/previews/formats';
 import { planeInView } from '../checks';
-import { kindSamples, sampleFolders } from '../samples';
+import { kindSamples, sampleFiles, sampleFolders } from '../samples';
 import type { ReviewArea, Scene } from '../types';
 import { coverageVariants } from '../variants';
 
@@ -131,6 +132,43 @@ export const kinds: ReviewArea = {
     researchScene('start'),
     researchScene('results'),
     {
+      id: 'metadata-lookup',
+      title: 'Review the identifier before an online lookup',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The DOI and arXiv options are both visible.',
+        'The dialog names the provider and shows the identifier before any request.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: ['dialog[open]'],
+      covers: { previews: ['bibliography'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Sources.bib'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.reference-details');
+        await page.button('Look Up Metadata…');
+        await page.waitFor('.metadata-lookup .research-actions button', 2);
+        await page.settle(500);
+      },
+    },
+    {
+      id: 'pdf-research',
+      title: 'Look up paper details from PDF research',
+      variants: coverageVariants,
+      mustBeTrue: ['Paper details and the lookup button fit alongside the page.'],
+      setup: { folder: sampleFolders.samples, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['pdf'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.samples, sampleFiles.pdf));
+        await page.palette('Open linked plane');
+        await page.waitFor('.pdf-scroll');
+        await page.palette('Show PDF Research');
+        await page.waitFor('.pdf-research article button');
+        await page.settle(750);
+      },
+    },
+    {
       id: 'manuscript-citations',
       title: 'Check manuscript citations',
       variants: coverageVariants,
@@ -204,6 +242,15 @@ export const kinds: ReviewArea = {
         await page.waitFor('.reference-row', 4);
         await page.button('Find Citations');
         await page.waitFor('.reference-connections .citation-link', 3);
+        await page.evaluate(
+          pageCall(() => {
+            const details = document.querySelector('.reference-details')!;
+            const links = details.querySelector('.reference-connections')!;
+            const frame = details.getBoundingClientRect();
+            const bounds = links.getBoundingClientRect();
+            if (bounds.bottom > frame.bottom) details.scrollBy(0, bounds.top - frame.top - 8);
+          }),
+        );
         await page.settle(750);
       },
     },

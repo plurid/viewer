@@ -11,6 +11,7 @@ import { definitionKeySchema, definitionLimits } from '../../domain/workspaces/d
 /** Argument schemas for every IPC method. The bridge validates each call against these
  * before it reaches a handler, and `ApiCall` carries the inferred argument types. */
 import { z } from 'zod';
+import { identifier } from '../../domain/previews/bibliography/identifiers';
 import { backupRequestSchema } from '../../domain/persistence/backup';
 import { officeLayoutRequestSchema } from '../../domain/previews/documents/layout';
 import type { ApiMethod, DesktopEvent, ViewerAPI } from '../../domain/contracts';
@@ -947,6 +948,14 @@ export const schemas = {
   videoRendition: z.tuple([id, id]),
   officeLayout: z.tuple([id, officeLayoutRequestSchema]),
   inspectPostscript: z.tuple([id, id]),
+  lookupMetadata: z.tuple([
+    z
+      .string()
+      .max(512)
+      .refine((value) => identifier(value)?.value === value),
+    z.uuid(),
+  ]),
+  cancelMetadata: z.tuple([z.uuid()]),
   postscriptStatus: z.tuple([]),
   renderPostscript: z.tuple([id, id]),
   officeWarm: z.tuple([]),
@@ -1214,6 +1223,8 @@ export const methodWindows = {
   videoRendition: 'viewer',
   officeLayout: 'viewer',
   inspectPostscript: 'viewer',
+  lookupMetadata: 'viewer',
+  cancelMetadata: 'viewer',
   postscriptStatus: 'viewer',
   renderPostscript: 'viewer',
   officeWarm: 'viewer',

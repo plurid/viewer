@@ -22,6 +22,7 @@ export interface Reference {
   abstract?: string;
   isbn?: string;
   pmid?: string;
+  arxiv?: string;
   file?: string;
   crossref?: string;
   related?: string;

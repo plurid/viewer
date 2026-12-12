@@ -103,6 +103,8 @@ function bib(entry: Reference) {
     url: entry.url,
     isbn: entry.isbn,
     pmid: entry.pmid,
+    archivePrefix: entry.arxiv ? 'arXiv' : undefined,
+    eprint: entry.arxiv,
     keywords: entry.keywords,
     abstract: entry.abstract,
   };

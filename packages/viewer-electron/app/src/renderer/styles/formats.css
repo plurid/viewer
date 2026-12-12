@@ -232,6 +232,9 @@
   flex: none;
   width: 100%;
 }
+.pdf-research details {
+  margin-bottom: var(--gap-inline);
+}
 .pdf-research button {
   max-width: 100%;
   white-space: normal;

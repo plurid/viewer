@@ -7,7 +7,14 @@ import type { PreviewContext } from './contracts';
 
 type ResearchServices = Pick<
   PreviewContext['services'],
-  'list' | 'stat' | 'chooseFolder' | 'observeFolders' | 'read' | 'resource' | 'release'
+  | 'list'
+  | 'stat'
+  | 'chooseFolder'
+  | 'observeFolders'
+  | 'read'
+  | 'resource'
+  | 'release'
+  | 'lookupMetadata'
 >;
 export type ResearchContext = Pick<
   PreviewContext,

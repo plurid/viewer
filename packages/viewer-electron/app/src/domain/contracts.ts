@@ -1,3 +1,4 @@
+import type { Reference } from './previews/bibliography/reference';
 import type { ReaderProblemFields } from './previews/reader-problem';
 import type { CheckedFolder } from './files/folder-checks';
 import type { PrivacySettingsPane } from './files/access';
@@ -1031,6 +1032,8 @@ export interface ViewerAPI {
   videoRendition(id: string, requestID: string): Promise<Resource>;
   officeLayout(id: string, request: OfficeLayoutRequest): Promise<Resource>;
   inspectPostscript(id: string, requestID: string): Promise<PostScriptInspection>;
+  lookupMetadata(identifier: string, requestID: string): Promise<Reference>;
+  cancelMetadata(requestID: string): Promise<void>;
   postscriptStatus(): Promise<GhostscriptStatus>;
   renderPostscript(id: string, requestID: string): Promise<Resource>;
   /** Starts the Office engine for a document about to be previewed; its layout then waits less. */
