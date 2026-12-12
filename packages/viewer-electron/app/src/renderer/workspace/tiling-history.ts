@@ -24,8 +24,13 @@ function placementKey(tree: TreePlane[]): string {
 export function rememberTiling(tree: TreePlane[], tiling: Tiling | undefined): void {
   const id = activeWorkspace().id;
   const history = histories.get(id) ?? new Map();
+  const key = placementKey(tree);
+  // A grid revisited on every Undo can be the oldest entry by insertion time.
+  // Refresh both positions so the limits evict the least recently used layout.
+  histories.delete(id);
   histories.set(id, history);
-  history.set(placementKey(tree), tiling && structuredClone(tiling));
+  history.delete(key);
+  history.set(key, tiling && structuredClone(tiling));
   if (history.size > 100) history.delete(history.keys().next().value!);
   if (histories.size > 30) histories.delete(histories.keys().next().value!);
 }

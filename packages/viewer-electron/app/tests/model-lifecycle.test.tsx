@@ -29,9 +29,13 @@ afterEach(() => {
   disposedWhileConnected.length = 0;
 });
 
-it.each(['glb', 'stl'])(
-  'releases %s control listeners before React detaches a model canvas',
-  (extension) => {
+it.each([
+  { extension: 'glb', detached: false },
+  { extension: 'stl', detached: false },
+  { extension: 'glb', detached: true },
+])(
+  'releases $extension control listeners when the plane is already detached = $detached',
+  ({ extension, detached }) => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -91,16 +95,22 @@ it.each(['glb', 'stl'])(
             (capture ? typeof options === 'object' && options?.capture : !options),
         );
       expect(listeners).toHaveLength(2);
+      // The control constructor also disconnects before it registers the first listener.
+      const beforeUnmount = removed.mock.calls.length;
+      // A distant plane can leave the document before React tears its preview down.
+      if (detached) view.container.remove();
       view.unmount();
       try {
         for (const [name, listener] of listeners)
           expect(
-            removed.mock.calls.some(
-              ([event, callback, options]) =>
-                event === name &&
-                callback === listener &&
-                (capture ? typeof options === 'object' && options?.capture : !options),
-            ),
+            removed.mock.calls
+              .slice(beforeUnmount)
+              .some(
+                ([event, callback, options]) =>
+                  event === name &&
+                  callback === listener &&
+                  (capture ? typeof options === 'object' && options?.capture : !options),
+              ),
           ).toBe(true);
       } finally {
         // A failing baseline test must release only its own captured listeners.
@@ -108,7 +118,7 @@ it.each(['glb', 'stl'])(
           root.removeEventListener(name, listener, { capture });
       }
     }
-    expect(disposedWhileConnected).toEqual([true, true, true]);
+    expect(disposedWhileConnected).toEqual(Array(3).fill(!detached));
   },
 );
 

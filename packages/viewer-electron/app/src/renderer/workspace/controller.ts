@@ -1115,13 +1115,14 @@ export function useWorkspaceController({
           }
           cancelWorkspaceFraming(api);
         }
+        const closesTile = space.tiling?.panes.some((id) => removed.has(id));
+        if (closesTile) rememberTiling(tree, space.tiling);
         api.history.transaction(() => {
           api.tree.remove(node.planeID);
           removePanes([...removed]);
           // Removing a tile and arranging its survivors form one user action.
           // The later React effect sees identical geometry and adds no history step.
-          if (space.tiling?.panes.some((id) => removed.has(id)))
-            applyTiling(engine, surface, 0, false);
+          if (closesTile) applyTiling(engine, surface, 0, false);
           if (!closesActive) return;
           // Independent roots retain the store's established first-survivor fallback.
           const next = destination ?? space.panes.find((pane) => surviving.has(pane.id))?.id;

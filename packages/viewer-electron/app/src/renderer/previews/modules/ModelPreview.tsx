@@ -191,8 +191,7 @@ export default function ModelPreview(context: PreviewContext) {
   const previewStore = context.state;
   // OCCT stays loaded while any 3D preview is open, and for a while after the last one closes.
   useEffect(() => retainCadWorker(), []);
-  // OrbitControls disconnects keyboard listeners from canvas.getRootNode().
-  // Dispose while the canvas still belongs to that root, before React detaches it.
+  // Release graphics resources as React unmounts the preview, before the next paint.
   useLayoutEffect(() => {
     const element = stage.current;
     if (!element) return;

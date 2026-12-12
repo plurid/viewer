@@ -97,6 +97,22 @@ export interface ModelNavigationOptions {
   scrollDevice?(): ModelScrollDevice;
 }
 
+/**
+ * OrbitControls asks for the root again when releasing its keyboard listeners. A plane can
+ * leave the document before teardown, so give the controls the root they connected to.
+ * DOM methods still need the real canvas as their receiver.
+ */
+function orbitTarget(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const root = canvas.getRootNode();
+  return new Proxy(canvas, {
+    get(element, key) {
+      if (key === 'getRootNode') return () => root;
+      const member = Reflect.get(element, key);
+      return typeof member === 'function' ? member.bind(element) : member;
+    },
+  });
+}
+
 /** Keeps model state and input independent of the controls' different damping APIs. */
 export function modelNavigation(
   camera: THREE.PerspectiveCamera,
@@ -126,7 +142,7 @@ export function modelNavigation(
     const next: ModelControls =
       rotation === 'free'
         ? new TrackballControls(camera, canvas)
-        : new OrbitControls(camera, canvas);
+        : new OrbitControls(camera, orbitTarget(canvas));
     if (next instanceof TrackballControls) {
       next.staticMoving = false;
       next.dynamicDampingFactor = 0.1;

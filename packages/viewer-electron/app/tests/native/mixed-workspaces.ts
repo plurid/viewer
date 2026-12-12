@@ -305,6 +305,17 @@ try {
       off();
       closeSync(descriptor);
     }
+    if (label === 'warm') return;
+    const phase = label === 'reopened-' + cycleCount ? 'final-heap-summary' : 'heap-summary';
+    const summary = await modelHeapSummary(file);
+    observations.push({ phase, label, ...summary });
+    console.log(JSON.stringify(observations.at(-1)));
+    assert.equal(summary.detachedModelStages, 0, 'Closed model stages are collectable at ' + label);
+    assert.equal(
+      summary.detachedModelCanvases,
+      0,
+      'Disposed WebGL canvases are collectable at ' + label,
+    );
   };
   await command('Performance.enable');
   await command('Emulation.setDeviceMetricsOverride', {
@@ -494,13 +505,18 @@ try {
     );
     await measure('ten-after-close-' + cycle);
     for (let index = 0; index < closing.length; index += 1) await palette('Undo Arrangement');
-    await until(
+    const reopened = await until(
       saved,
       (state) => {
         const ids = new Set(state.workspaces[0]!.panes.map((pane) => pane.id));
         return ids.size === panes.length && panes.every((pane) => ids.has(pane.id));
       },
       'Undo restores all twenty original planes',
+    );
+    assert.deepEqual(
+      reopened.workspaces[0]!.tiling?.panes,
+      panes.map((pane) => pane.id),
+      'Undo keeps every plane in the original grid on cycle ' + (cycle + 1),
     );
     // Closing a child frames its parent. Bring distant planes back into view before
     // counting mounted headers and measuring the reopened previews.
@@ -528,13 +544,6 @@ try {
       String(value.phase).startsWith('twenty-after-reopen-'),
   );
   assert.equal(cycles.length, cycleCount);
-  if (captureHeaps) {
-    const summary = await modelHeapSummary(path.join(root, `reopened-${cycleCount}.heapsnapshot`));
-    observations.push({ phase: 'final-heap-summary', ...summary });
-    console.log(JSON.stringify(observations.at(-1)));
-    assert.equal(summary.detachedModelStages, 0, 'Closed model stages are collectable');
-    assert.equal(summary.detachedModelCanvases, 0, 'Disposed WebGL canvases are collectable');
-  }
   assert.ok(
     cycles.at(-1)!.heap.usedSize - cycles[0]!.heap.usedSize < 32 * 1024 * 1024,
     'Reopened views have bounded retained heap',
@@ -606,6 +615,11 @@ try {
         await browserReadiness(`browser-${look}-${width}`);
         const geometry = await evaluate(pageCall(headerGeometry));
         observations.push({ phase: 'header-geometry', look, width, geometry });
+        assert.equal(
+          geometry.length,
+          panes.length,
+          'All plane headers remain mounted after resize',
+        );
         for (const header of geometry) {
           assert.ok(header.overflow <= 1, 'Header controls fit: ' + header.id);
           assert.ok(header.frame && header.dock, 'Frame and Dock remain reachable: ' + header.id);

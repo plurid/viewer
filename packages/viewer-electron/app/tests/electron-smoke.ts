@@ -4735,13 +4735,10 @@ async function verifyDrawingsAndWorkspaces(): Promise<void> {
 async function closePreview(): Promise<void> {
   await click('dialog [aria-label="Close"]');
 }
-async function snapshot(name: string, clip?: Record<string, number>): Promise<string> {
+async function snapshot(name: string): Promise<string> {
   await evaluate(animationFrames(2));
   const capture = settingsMode ? settingsCommand : command;
-  const value = await capture<{ data: string }>('Page.captureScreenshot', {
-    format: 'png',
-    ...(clip ? { clip } : {}),
-  });
+  const value = await capture<{ data: string }>('Page.captureScreenshot', { format: 'png' });
   const buffer = Buffer.from(value.data, 'base64');
   await writeFile(path.join(captureRoot, name), buffer);
   return createHash('sha256').update(buffer).digest('hex');
@@ -7384,7 +7381,15 @@ async function verifyNavigation(untouched: string[]): Promise<void> {
   });
   const beforeTransform = await transforms();
   const bounds = await evaluate(pageCall(visibleModelCanvas));
-  const beforeImage = await snapshot('model-before-orbit.png', bounds);
+  // A clipped capture resizes the offscreen WebGL surface and can yield a blank first frame.
+  // Read the cube orientation as well, so unrelated screen changes cannot satisfy the orbit test.
+  const orientation = () =>
+    evaluate(
+      pageCall(() => document.querySelector<HTMLElement>('.model-viewcube-solid')?.style.transform),
+    );
+  const beforeRotation = await orientation();
+  assert.ok(beforeRotation, 'The view cube shows the initial model orientation');
+  const beforeImage = await snapshot('model-before-orbit.png');
   const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
   await command('Input.dispatchMouseEvent', {
     type: 'mousePressed',
@@ -7414,8 +7419,11 @@ async function verifyNavigation(untouched: string[]): Promise<void> {
     beforeTransform,
     'Model orbit must not move the file planes',
   );
+  const afterRotation = await orientation();
+  assert.ok(afterRotation, 'The view cube remains visible after orbit');
+  assert.notEqual(afterRotation, beforeRotation, 'The gesture rotates the model camera');
   assert.notEqual(
-    await snapshot('model-after-orbit.png', bounds),
+    await snapshot('model-after-orbit.png'),
     beforeImage,
     'Model orbit should change the rendered view',
   );

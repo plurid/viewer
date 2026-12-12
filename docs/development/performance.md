@@ -58,10 +58,11 @@ targets. A passing coarse count can still hide a specific retained context. Comp
 reopened groups after warm-up.
 
 The known model regressions are OrbitControls disconnecting after its original DOM root detached,
-and shared lighting-texture listeners retaining old renderers. Layout-effect teardown and
-renderer-owned lookup textures remove those paths. The qualified 40-cycle workload finds zero
-detached model stages/canvases and bounded DOM/listener counts. Post-GC heap still grows modestly;
-do not generalize this into a claim that every cache is stable indefinitely.
+and shared lighting-texture listeners retaining old renderers. Each orbit control keeps its original
+event root even if the plane leaves the document before React unmounts it. Each renderer owns its
+lookup texture. Check for detached stages and canvases at cycles 5, 20 and 40, and verify that Undo
+restores all tile IDs in order before resizing. Post-GC heap can still grow modestly, so do not
+generalize this into a claim that every cache is stable indefinitely.
 
 ## Scheduling and input
 

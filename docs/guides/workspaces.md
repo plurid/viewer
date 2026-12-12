@@ -73,7 +73,10 @@ its group. Pinned planes stay in place.
 **Previous View** and **Next View** retrace jumps within this workspace and window, including jumps
 from the minimap. Dragging or zooming the camera adds no steps. The history lasts for this session.
 
-**⌥⌘Z** only undoes arrangement. File changes have their own **⌘Z**; see
+In a tiled group, closing one plane lets the others fill the gap. Press **⌥⌘Z** to restore the plane
+to its place in the group. The tiles still fit together when you resize the window.
+
+Use **⌥⌘Z** for the arrangement and **⌘Z** for file changes. See
 [Browse and organize](files.md#copy-move-and-rename).
 
 ## Keep notes and checks visible

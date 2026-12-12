@@ -262,6 +262,47 @@ describe('a saved workspace', () => {
   const geometry = (handle: PluridApplicationHandle) =>
     handle.tree.get().map((root) => [hostID(root), root.location, root.width, root.height]);
 
+  it('keeps restored tiles together through repeated close, undo and resize', async () => {
+    const { handle, controller, container } = await mount();
+    const folder = activeWorkspace().roots[0]!;
+    await openRoot(controller, 'Drawing.txt');
+    const closing = await openRoot(controller, 'Request.txt');
+    const ids = [...activeWorkspace().roots];
+    const engine = { current: handle };
+    const surface = { current: container };
+    let area = new DOMRect(0, 0, 1200, 800);
+    Object.defineProperties(container, {
+      clientWidth: { get: () => area.width },
+      clientHeight: { get: () => area.height },
+    });
+    vi.spyOn(container, 'getBoundingClientRect').mockImplementation(() => area);
+    act(() => {
+      setActivePane(folder);
+      setTiling({ panes: ids, layout: 'tiled', main: 0.5 });
+      applyTiling(engine, surface, 0, false);
+    });
+    const before = structuredClone(geometry(handle));
+    // Each close places the remaining tiles at a new camera location. The same
+    // three-plane grid stays current across more than a full history of edits.
+    for (let step = 1; step <= 105; step++) {
+      act(() => {
+        handle.camera.moveBy({ absolute: { offset: { x: step, y: 0, z: 0 } } });
+        controller.closePane(closing);
+      });
+      expect(activeWorkspace().tiling?.panes).toEqual(ids.slice(0, 2));
+      act(() => controller.undo());
+      expect(activeWorkspace().tiling?.panes, 'Undo ' + step).toEqual(ids);
+      act(() => reconcileTiling(engine, surface));
+      expect(geometry(handle)).toEqual(before);
+      expect(handle.history.get().canRedo).toBe(true);
+    }
+    const previousWidth = node(handle, closing).width;
+    area = new DOMRect(0, 0, 960, 800);
+    act(() => applyTiling(engine, surface, 0, false));
+    expect(node(handle, closing).width).not.toBe(previousWidth);
+    expectApart(handle.tree.get());
+  });
+
   it('restores tiling policy after stack undo without reflowing geometry or replacing redo', async () => {
     const { handle, controller, container } = await mount();
     await openRoot(controller, 'Drawing.txt');
