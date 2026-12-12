@@ -1,0 +1,131 @@
+import { useEffect, useMemo, useState } from 'react';
+import { baseName } from '../../domain/workspaces/planes';
+import { getState, quickPreview } from '../state/store';
+import { Dialog } from '../ui/primitives';
+import { useWorkspace } from '../workspace/context';
+import { PreviewHost } from './PreviewHost';
+import { ComparisonViews } from './comparison';
+import { choosePreview } from './registry';
+import type { FileEntry } from '../../domain/contracts';
+
+type Session = NonNullable<ReturnType<typeof getState>['quickPreview']>;
+export function PreviewTogether({ session }: { session: Session }) {
+  const workspace = useWorkspace();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [linked, setLinked] = useState(false);
+  const [files, setFiles] = useState<FileEntry[]>([]);
+  const { paths, paneID } = session;
+  const { views, tiles } = useMemo(() => {
+    const views = new ComparisonViews();
+    return { views, tiles: paths.map((_, index) => views.tile(index)) };
+  }, [paths]);
+  useEffect(() => {
+    let current = true;
+    setLinked(false);
+    setError('');
+    setFiles([]);
+    Promise.all(paths.map((path) => window.viewer.stat(path)))
+      .then((entries) => {
+        if (!current) return;
+        if (entries.some((file) => file.kind !== 'file'))
+          throw new Error('Choose regular files to keep in space.');
+        setFiles(entries);
+      })
+      .catch((reason) => {
+        if (current) setError(String(reason));
+      });
+    return () => {
+      current = false;
+    };
+  }, [paths]);
+  const families = files.map((file) => {
+    const kind = choosePreview(file).id;
+    return kind === 'rendered-image' ? 'image' : kind;
+  });
+  const compatible = families.filter(
+    (kind, index) => ['pdf', 'model', 'image'].includes(kind) && families.indexOf(kind) !== index,
+  );
+  const close = () => quickPreview(null);
+  async function keep() {
+    if (!paneID || busy) return;
+    setBusy(true);
+    try {
+      const latest = await Promise.all(paths.map((path) => window.viewer.stat(path)));
+      if (getState().quickPreview !== session) return;
+      if (
+        latest.some(
+          (file, i) =>
+            file.kind !== 'file' ||
+            file.identity !== files[i]?.identity ||
+            file.modified !== files[i]?.modified ||
+            file.size !== files[i]?.size,
+        )
+      )
+        throw new Error('A file changed. Select the files again.');
+      window.dispatchEvent(new Event('viewer-preview-flush'));
+      const id = workspace.keepTogether(paneID, session.workspaceID, latest, views.positions());
+      close();
+      requestAnimationFrame(() => workspace.focusPane(id, { activate: true, frame: false }));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Dialog
+      wide
+      className="quick-preview-dialog comparison-dialog"
+      title="Preview Together"
+      onClose={close}
+    >
+      <div className="comparison-grid">
+        {paths.map((path, index) => (
+          <section
+            key={path}
+            tabIndex={0}
+            aria-label={baseName(path)}
+            className="comparison-cell"
+            onPointerDownCapture={() => {
+              views.leader = index;
+            }}
+            onWheelCapture={() => {
+              views.leader = index;
+            }}
+            onFocusCapture={() => {
+              views.leader = index;
+            }}
+          >
+            <strong title={path}>{baseName(path)}</strong>
+            <PreviewHost path={path} comparison={tiles[index]} renderFooter={() => null} />
+          </section>
+        ))}
+      </div>
+      <footer>
+        {compatible.length > 0 && (
+          <label title="Match pages, image zoom and pan, or 3D orientation">
+            <input
+              type="checkbox"
+              checked={linked}
+              onChange={(event) => {
+                views.sync(event.target.checked);
+                setLinked(event.target.checked);
+              }}
+            />{' '}
+            Sync views
+          </label>
+        )}
+        {error && <span role="alert">{error}</span>}
+        <button onClick={close}>Done</button>
+        <button
+          className="primary"
+          disabled={busy || !paneID || files.length !== paths.length}
+          onClick={() => void keep()}
+        >
+          Keep in Space
+        </button>
+      </footer>
+    </Dialog>
+  );
+}

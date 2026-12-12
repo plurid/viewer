@@ -21,6 +21,19 @@ The footer also opens the file in its own app, offers **Edit** (**⌘E**) for a 
 the [Suggested](../reference/terms.md#suggestions) next step for the file, such as **Optimize…** for
 a large PDF.
 
+## Preview files together
+
+1. Select two to four files. Right-click and choose **Preview Together**, or use **⌘K**. You can
+   also choose **Preview Together** while stepping through a selection in Quick Preview.
+2. Read each file independently. With matching previews, turn on **Sync views** to follow PDF page
+   numbers, image zoom and pan, or the direction of a 3D view in the same rotation mode. A shorter
+   PDF stops at its last page.
+3. Press **Escape** or choose **Done** to return to the folder with the same selection. **Keep in
+   Space** keeps the files as linked planes. Viewer reuses matching previews in that branch. **⌥⌘Z**
+   undoes the arrangement in one step.
+
+To inspect differences between two files, choose **Compare Files**.
+
 ## Each kind of file has its own controls
 
 A file's plane shows its main controls in the header. The rest are in the plane's **…** menu and

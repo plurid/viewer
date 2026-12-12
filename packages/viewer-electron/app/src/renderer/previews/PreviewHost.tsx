@@ -127,7 +127,9 @@ export const PreviewHost = memo(function PreviewHost({
   paneID,
   editable = false,
   renderFooter,
+  comparison,
 }: {
+  comparison?: NonNullable<PreviewContext['state']>;
   path?: string;
   evidence?: EvidenceNavigation;
   active?: boolean;
@@ -275,8 +277,8 @@ export const PreviewHost = memo(function PreviewHost({
     };
   }, [paneID, path, supplied, activated, subscriber, recheck]);
   const viewState = useMemo(
-    () => previewState(paneID || path || supplied?.id || 'temporary', entry),
-    [paneID, path, supplied?.id, entry],
+    () => comparison ?? previewState(paneID || path || supplied?.id || 'temporary', entry),
+    [comparison, paneID, path, supplied?.id, entry],
   );
   const limits = useViewer((state) => state.settings.settings.previews);
   const fontSize = useViewer((state) => effectiveWindowSettings(state).previews.textFontSize);
@@ -406,13 +408,13 @@ export const PreviewHost = memo(function PreviewHost({
     });
   }, [commandSource, paneID, resource, registry, signal, active, hostCommands]);
   // stable, so a message's commands are not registered again on every render
-  const message = supplied ? undefined : resource?.entry;
+  const message = supplied || comparison ? undefined : resource?.entry;
   const saveMessageAttachments = useMemo(
     () => (message ? (request: AttachmentSave) => saveAttachments(message, request) : undefined),
     [message],
   );
   const locate =
-    !supplied && (paneID || workspace)
+    !comparison && !supplied && (paneID || workspace)
       ? async (target: FileEntry) => {
           // A dirty editor stays attached to its original draft. A located copy opens
           // separately; Save As remains the person's explicit choice.
@@ -518,11 +520,11 @@ export const PreviewHost = memo(function PreviewHost({
                 shortcuts={shortcuts}
                 openRelated={openRelated}
                 editing={editing}
-                optimize={!supplied ? invokeFile('optimize-files') : undefined}
-                editPDF={!supplied ? invokeFile('pdf-tools') : undefined}
-                editImage={!supplied ? invokeFile('image-tools') : undefined}
+                optimize={!comparison && !supplied ? invokeFile('optimize-files') : undefined}
+                editPDF={!comparison && !supplied ? invokeFile('pdf-tools') : undefined}
+                editImage={!comparison && !supplied ? invokeFile('image-tools') : undefined}
                 rotatedCopy={
-                  !supplied && rotatableImage(resource.entry)
+                  !comparison && !supplied && rotatableImage(resource.entry)
                     ? (turn) =>
                         void window.viewer
                           .operate(rotatedCopyRequest(current ?? resource.entry, turn))
@@ -530,7 +532,7 @@ export const PreviewHost = memo(function PreviewHost({
                     : undefined
                 }
                 editMedia={
-                  !supplied && workspace && editableMedia(resource.entry)
+                  !comparison && !supplied && workspace && editableMedia(resource.entry)
                     ? () =>
                         void workspace
                           .openMedia(

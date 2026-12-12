@@ -18,6 +18,7 @@ import { AppIcon, hasBundleIcon } from '../explorer/app-icon';
 import { Dialog, IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { OpenDefaultButton } from '../ui/navigation/OpenDefaultButton';
+import { PreviewTogether } from './PreviewTogether';
 import { HeldPreview, HeldPreviewHiddenContext } from './HeldPreview';
 import { PreviewFacts, PreviewFileInfo } from './PreviewFileInfo';
 import type { PreviewModule } from './contracts';
@@ -188,6 +189,17 @@ export const QuickPreview = memo(function QuickPreview({
 }: {
   session: NonNullable<ReturnType<typeof getState>['quickPreview']>;
 }) {
+  return session.together ? (
+    <PreviewTogether session={session} />
+  ) : (
+    <OnePreview session={session} />
+  );
+});
+function OnePreview({
+  session,
+}: {
+  session: NonNullable<ReturnType<typeof getState>['quickPreview']>;
+}) {
   const workspace = useWorkspace();
   // Quick Look opens with at least one path, and stepping wraps within them.
   const path = session.paths[session.index] ?? session.paths[0] ?? '';
@@ -280,13 +292,18 @@ export const QuickPreview = memo(function QuickPreview({
       count > 1 && (
         <div className="quick-preview-navigation">
           <IconButton icon="left" label="Previous file" onClick={() => stepQuickPreview(-1)} />
+          {count <= 4 && !session.folders?.length && (
+            <button onClick={() => quickPreview(session.paths, session, true)}>
+              Preview Together
+            </button>
+          )}
           <span className="readout quick-preview-count">
             {session.index + 1} / {count}
           </span>
           <IconButton icon="right" label="Next file" onClick={() => stepQuickPreview(1)} />
         </div>
       ),
-    [count, session.index],
+    [count, session],
   );
   // a folder the plane's selection moved to has no preview of its own: Quick Preview names it
   const folder = session.folders?.find((entry) => entry.path === path);
@@ -346,4 +363,4 @@ export const QuickPreview = memo(function QuickPreview({
       </div>
     </Dialog>
   );
-});
+}

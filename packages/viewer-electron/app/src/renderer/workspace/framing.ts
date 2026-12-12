@@ -104,10 +104,13 @@ export function frameWorkspace(
         plane,
       ]),
     );
+    const group = !!targets && targets.length > 1;
     const measured =
       nodes.length > 0 &&
       nodes.every((node) => {
         const box = boxes.get(node.planeID);
+        // Off-screen planes may be detached. The engine can fit a measured group from its tree.
+        if (group && !options.recover && !box) return node.width > 0 && node.height > 0;
         return (
           !!box &&
           node.width > 0 &&
@@ -132,17 +135,22 @@ export function frameWorkspace(
       resolved &&
       expected &&
       viewport &&
-      targets?.length === 1 &&
-      nodes.length === 1 &&
+      (group || targets?.length === 1) &&
+      nodes.length > 0 &&
       stable >= stableLayoutFrames &&
-      (!nodes[0]!.width || !nodes[0]!.height)
+      nodes.some((item) => !item.width || !item.height)
     ) {
       // A new distant child can be culled before its first measurement. Reveal
       // it through the engine's configured-size fallback, then wait for its real
       // box before the final fit. Never invent or persist substitute dimensions.
       revealedUnmeasured = true;
       const node = nodes[0]!;
-      if (options.dock) api.camera.dock(node.planeID, { animate: !options.recover });
+      if (group)
+        api.pubsub.publish({
+          topic: PLURID_PUBSUB_TOPIC.SPACE_FRAME,
+          data: { planeIDs: nodes.map((item) => item.planeID), yaw: 'best', animate: false },
+        });
+      else if (options.dock) api.camera.dock(node.planeID, { animate: !options.recover });
       else api.camera.frame({ planeID: node.planeID }, { animate: !options.recover });
       stable = 0;
       previous = '';
@@ -171,7 +179,12 @@ export function frameWorkspace(
       )
         return;
     }
-    const motion = { animate: !options.recover };
+    const motion = {
+      animate:
+        !options.recover &&
+        (typeof matchMedia !== 'function' ||
+          !matchMedia('(prefers-reduced-motion: reduce)').matches),
+    };
     const [node] = nodes;
     if (options.camera) {
       // Returning focus from a menu can scroll overflow-hidden engine wrappers.

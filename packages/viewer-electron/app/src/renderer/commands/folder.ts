@@ -335,6 +335,24 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
         ),
     },
     {
+      id: 'preview-together',
+      label: 'Preview Together',
+      group: 'Files',
+      icon: 'side-by-side',
+      aliases: ['compare side by side', 'view together'],
+      when: (context) =>
+        selected(context) &&
+        context.selection.length >= 2 &&
+        context.selection.length <= 4 &&
+        context.selection.every((file) => file.kind === 'file'),
+      run: (context) =>
+        quickPreview(
+          context.selection.map((file) => file.path),
+          context,
+          true,
+        ),
+    },
+    {
       id: 'another-plane',
       label: 'Open in Another Plane',
       group: 'Files',

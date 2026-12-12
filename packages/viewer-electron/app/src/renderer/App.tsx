@@ -240,6 +240,7 @@ function AppWindow() {
   const paletteShortcut = shortcutGlyphs(resolvedShortcut(settings, 'palette'));
   const [overview, setOverview] = useState<SpatialOverviewHandle>();
   const bootstrap = useViewer((state) => state.bootstrap);
+  const undoNotice = useViewer((state) => state.undoNotice);
   const notice = useViewer((state) => state.notice);
   const unavailableFolder = useViewer((state) => state.unavailableFolder);
   const noticeKind = useViewer((state) => state.noticeKind);
@@ -415,7 +416,7 @@ function AppWindow() {
     // moment: a project reload remounts it, and this stayed on the old one's store.
     return controller.subscribeEngine(() => {
       const history = controller.arrangementHistory();
-      const value = `${history.canUndo}/${history.canRedo}/${controller.isDocked()}`;
+      const value = `${history.canUndo}/${history.canRedo}/${controller.isDocked()}/${controller.hasView('previous')}/${controller.hasView('next')}/${engine.current?.selection.get().length}`;
       if (value !== previous) {
         previous = value;
         registry.touch();
@@ -1044,6 +1045,7 @@ function AppWindow() {
           >
             <Icon name={noticeKind === 'info' ? 'info' : 'warning'} />
             <span>{homeText(notice, bootstrap.home)}</span>
+            {undoNotice && <button onClick={() => void undoNotice().catch(report)}>Undo</button>}
             {definitionNotice && (
               <button
                 onClick={() =>

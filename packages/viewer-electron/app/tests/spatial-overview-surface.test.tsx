@@ -4,7 +4,7 @@
  * fixture cannot reproduce. The handle is the same one used by the Overview command.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
 import { createElement, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -12,6 +12,7 @@ import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import { installMatchMedia, installPointerEvents } from '@plurid/plurid-react/testing';
 import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
 import { update } from '../src/renderer/state/core';
+import { viewNavigation, frameTargets } from '../src/renderer/workspace/view-history';
 import { WorkspaceSurface } from '../src/renderer/workspace/WorkspaceSurface';
 import { WorkspaceContext } from '../src/renderer/workspace/context';
 import { useWorkspaceController } from '../src/renderer/workspace/controller';
@@ -154,6 +155,57 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+describe('framing and navigation', () => {
+  it('frames visible descendants or only the selected free planes', () => {
+    const node = (id: string) => ({
+      show: true,
+      routeDivisions: { plane: { parameters: { id } } },
+    });
+    const tree = [
+      {
+        ...node('branch'),
+        children: [
+          node('child'),
+          { ...node('pinned'), pinned: {} },
+          { ...node('hidden'), show: false },
+        ],
+      },
+      node('other'),
+    ] as unknown as Parameters<typeof frameTargets>[0];
+    expect(frameTargets(tree, 'branch')).toEqual(['branch', 'child']);
+    expect(frameTargets(tree, ['child', 'pinned', 'other'])).toEqual(['child', 'other']);
+    expect(frameTargets(tree, 'gone')).toEqual([]);
+  });
+  it('keeps at most 50 jumps, clears forward history on a new jump and isolates restored epochs', () => {
+    update({ ...getState(), activePane: '' });
+    let pose = '0';
+    const moveTo = vi.fn((next: string) => {
+      pose = next;
+    });
+    const api = {
+      camera: { docked: () => undefined, moveTo },
+      tree: { get: () => [] },
+      getViewpoint: () => pose,
+    } as unknown as PluridApplicationHandle;
+    const history = viewNavigation({ current: api }, { current: document.createElement('div') });
+    for (let i = 1; i <= 55; i++) {
+      history.rememberView();
+      pose = String(i);
+    }
+    for (let i = 0; i < 55; i++) history.travelView('previous');
+    expect(moveTo).toHaveBeenCalledTimes(50);
+    expect(pose).toBe('5');
+    expect(history.hasView('previous')).toBe(false);
+    history.travelView('next');
+    expect(pose).toBe('6');
+    history.rememberView();
+    expect(history.hasView('next')).toBe(false);
+    expect(history.hasView('previous')).toBe(true);
+    activeWorkspace().epoch = 1;
+    expect(history.hasView('previous')).toBe(false);
+  });
+});
+
 describe('Overview on the real engine', () => {
   it('names overview planes for their content', async () => {
     setSpace(
@@ -165,6 +217,17 @@ describe('Overview on the real engine', () => {
     const button = view.querySelector('[data-plurid-minimap-plane]')!;
     expect(button?.getAttribute('aria-label')).toBe('Go to File Overview');
     expect(button.getAttribute('title')).toBe('File Overview');
+    act(() => handle!.open());
+    await settle();
+    const input = view.querySelector<HTMLInputElement>('.overview-search input')!;
+    fireEvent.change(input, { target: { value: 'no such plane' } });
+    expect(button.getAttribute('data-search-hit')).toBe('false');
+    fireEvent.change(input, { target: { value: 'File overview' } });
+    expect(button.getAttribute('data-search-hit')).toBe('true');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await settle();
+    expect(handle!.expanded).toBe(false);
+    expect(controllerHandle!.hasView('previous')).toBe(true);
   });
   it.each([false, true])('S1 an empty space: Overview from ⌘K, minimap=%s', async (minimap) => {
     setSpace({ minimap, minimapAuto: false }, { roots: [] });

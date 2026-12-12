@@ -1,3 +1,4 @@
+import { viewNavigation } from './view-history';
 import { contentPlaneActions } from './content-planes';
 import { effectiveWindowSettings, effectiveWindowUI } from '../state/effective-ui';
 import type { PlanePlacement } from '../../domain/workspaces/project';
@@ -34,6 +35,7 @@ import {
 import { focusPlane, rootOwners } from './sessions';
 import { editingPlane } from '../editing/planes';
 import { continueEditing } from '../editing/sessions';
+import { previewState } from '../previews/state';
 import { choosePreview } from '../previews/registry';
 import { repeatedPreviews } from './recovery';
 import { flattenTree, hostID, paneRoute, parentPaneID, linkedPaneID } from './tree';
@@ -171,6 +173,7 @@ export function useWorkspaceController({
   const controller: WorkspaceController = useMemo<WorkspaceController>(
     () => ({
       ...contentPlaneActions({ controller: () => controller, registerContent }),
+      ...viewNavigation(engine, surface),
       ...spatialActions(engine, surface, waitForPlanes),
       whenPanesReady: (ids) => waitForPlanes(ids, activeWorkspace().id),
       async openCheckPlane(check, parentPaneID) {
@@ -838,6 +841,7 @@ export function useWorkspaceController({
             if (node?.show === false) api.tree.open(node.planeID);
           }
           controller.focusPane(existing.id, {
+            jump: !!parent && options?.frame !== false,
             activate: options?.activate,
             ...(options?.frame === false ? { frame: false } : {}),
           });
@@ -845,6 +849,7 @@ export function useWorkspaceController({
           return;
         }
         if (parentPaneID && !parent) throw new Error('The plane this started from was closed.');
+        if (parent && options?.frame !== false) controller.rememberView();
         const linked = !!parent && !options?.another;
         const pane = addPane(entry.path, type, !linked, {
           keepSeparate: options?.another,
@@ -893,6 +898,7 @@ export function useWorkspaceController({
           if (options?.activate) activatePlane(engine, id);
           return;
         }
+        if (options?.jump) controller.rememberView();
         if (node && api) {
           api.tree.open(node.planeID);
           const docked = api.camera.docked();
@@ -905,6 +911,7 @@ export function useWorkspaceController({
         if (options?.activate) activatePlane(engine, id);
       },
       frameAll: () => {
+        controller.rememberView();
         noteFirstRunStep('frame-all');
         frameWorkspace(engine, surface);
       },
@@ -920,6 +927,7 @@ export function useWorkspaceController({
           !api?.bookmarks.get().some((entry) => entry.source === 'bookmark' && entry.name === name)
         )
           return false;
+        if (!options) controller.rememberView();
         api.bookmarks.go(name, { animate: true, easing: 'in-out-cubic', ...options });
         return true;
       },
@@ -927,6 +935,75 @@ export function useWorkspaceController({
       retile: (previous) => {
         if (engine.current) rememberTiling(engine.current.tree.get(), previous);
         applyTiling(engine, surface);
+      },
+      keepTogether(origin, owner, files, positions) {
+        const api = engine.current;
+        const space = activeWorkspace();
+        const nodes = api && flattenTree(api.tree.get());
+        const parent = nodes?.find((item) => hostID(item) === origin);
+        if (
+          !api ||
+          !nodes ||
+          !parent ||
+          !readyRef.current ||
+          space.id !== owner ||
+          !surface.current
+        )
+          throw new Error('The source plane is no longer available.');
+        const platform = getState().bootstrap.platform;
+        if (
+          files.length < 2 ||
+          files.length > 4 ||
+          files.some((file) => file.kind !== 'file') ||
+          new Set(files.map((file) => normalizedPanePath(file.path, platform))).size !==
+            files.length
+        )
+          throw new Error('Choose two to four different files.');
+        const root = controller.rootID(origin) ?? origin;
+        const existing = files.map((file) => {
+          const id = controller.existingPaneID(origin, file);
+          return id && controller.rootID(id) === root ? id : undefined;
+        });
+        if (space.panes.length + existing.filter((id) => !id).length > 200)
+          throw new Error('Close some planes to make room for this group.');
+        if (
+          nodes.some((node) => node.pinned && existing.includes(hostID(node))) ||
+          captureStacks(api).some((stack) => stack.panes.some((id) => existing.includes(id)))
+        )
+          throw new Error('Place pinned previews in space and unstack grouped previews first.');
+        if (
+          space.tiling?.panes.some((id) => existing.includes(id)) &&
+          space.tiling.panes.some((id) => !existing.includes(id))
+        )
+          throw new Error('An existing preview belongs to another tiled group. Untile it first.');
+        controller.rememberView();
+        rememberTiling(api.tree.get(), space.tiling);
+        cancelWorkspaceFraming(api);
+        const ids: string[] = [];
+        api.history.transaction(() => {
+          files.forEach((file, index) => {
+            const reuse = existing[index];
+            if (reuse) {
+              ids.push(reuse);
+              return;
+            }
+            const pane = addPane(file.path, 'preview', false);
+            ownPending(owner, pane.id, root);
+            const state = previewState(pane.id, file);
+            for (const [key, value] of Object.entries(positions[index] ?? {}))
+              state.set(key, value);
+            api.tree.spawn(paneRoute('preview', pane.id), parent.planeID);
+            ids.push(pane.id);
+          });
+          // One-shot placement leaves any unrelated resize policy intact.
+          applyTiling(engine, surface, 0, true, {
+            panes: ids,
+            layout: ids.length === 2 ? 'even-horizontal' : 'tiled',
+            main: 0.5,
+          });
+        });
+        setActivePane(ids[0]!);
+        return ids[0]!;
       },
       async explode(id, depth) {
         const api = engine.current;

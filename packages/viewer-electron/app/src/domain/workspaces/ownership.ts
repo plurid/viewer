@@ -76,6 +76,50 @@ export function definitionShares(
         a.definition.root.length - b.definition.root.length,
     );
 }
+/** Count every open plane here. Unsupported tools and unscoped searches require a review
+ * of what would be left out, even when every file belongs to the project. */
+export function projectMatch(
+  workspace: Workspace,
+  definitions: readonly WorkspaceDefinition[],
+  dismissed: readonly string[] = [],
+) {
+  if (
+    workspace.definition ||
+    workspace.project ||
+    workspace.panes.length < 2 ||
+    workspace.taskAreas?.length ||
+    workspace.basket?.length ||
+    workspace.collections?.length
+  )
+    return;
+  const primary = definitionShares(workspace, definitions)[0];
+  if (!primary || primary.planes.length < 2 || primary.planes.length / workspace.panes.length < 0.6)
+    return;
+  const { definition, planes } = primary;
+  if (
+    definition.hidden ||
+    definition.rootState === 'missing' ||
+    !definition.root.startsWith('/') ||
+    definition.root === '/' ||
+    dismissed.includes(definition.root)
+  )
+    return;
+  if (
+    rootIndex(definitions)
+      .get(definition.root)!
+      .filter((item) => !item.hidden && item.source !== 'found').length > 1
+  )
+    return;
+  const kept = new Set(planes);
+  if (
+    !workspace.panes.some(
+      (pane) => kept.has(pane.id) && (pane.type !== 'folder' || pane.path !== definition.root),
+    )
+  )
+    return;
+  return { definition, planes, partial: planes.length !== workspace.panes.length };
+}
+
 export function mostlyIn(
   workspace: Workspace,
   definitions: readonly WorkspaceDefinition[],
@@ -84,6 +128,20 @@ export function mostlyIn(
   return primary && ((primary.planes.length >= 2 && primary.share >= 0.6) || primary.share === 1)
     ? primary.definition
     : undefined;
+}
+export function canRememberLayout(
+  workspace: Workspace,
+  workspaces: readonly Workspace[],
+  catalog: { definitions: WorkspaceDefinition[]; dismissedOffers?: string[] } | undefined,
+  settings: { findWorkspaces: boolean; rememberLayouts: boolean },
+) {
+  if (!catalog || !settings.findWorkspaces || !settings.rememberLayouts) return false;
+  const match = projectMatch(workspace, catalog.definitions, catalog.dismissedOffers);
+  return (
+    !!match &&
+    !match.definition.remembered &&
+    !workspaces.some((item) => item.definition?.key === match.definition.key)
+  );
 }
 /**
  * Whether most of the workspace's planes are anywhere inside the root, inner definitions' roots

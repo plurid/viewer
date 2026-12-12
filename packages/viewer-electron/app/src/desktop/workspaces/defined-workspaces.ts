@@ -182,18 +182,29 @@ export class DefinedWorkspaces {
   remember(
     workspace: Workspace,
     state: Pick<SavedState, 'previewStates' | 'previewHistory'>,
+    onlyNew = false,
   ): Promise<void> {
     const entry = rememberedEntry(workspace, state);
     const problem = this.problem(workspace, state);
     if (problem)
       return Promise.reject(new Error('Viewer cannot remember its planes: ' + problem + '.'));
-    return this.change(
-      (current) => ({
+    return this.change((current) => {
+      if (onlyNew && current.closed.some((item) => item.key === entry.key))
+        throw new Error('This project already remembers a layout.');
+      const next = {
         ...current,
         closed: [entry, ...current.closed.filter((item) => item.key !== entry.key)],
-      }),
-      entry.key,
-    );
+      };
+      if (
+        onlyNew &&
+        (next.closed.length > rememberedWorkspaceLimit ||
+          Buffer.byteLength(JSON.stringify(next)) > rememberedWorkspaceBytes)
+      )
+        throw new Error(
+          'There is no room for another remembered layout. Review remembered planes in Manage Workspaces.',
+        );
+      return next;
+    }, entry.key);
   }
   async opened(key: string): Promise<void> {
     definitionKeySchema.parse(key);
@@ -212,11 +223,15 @@ export class DefinedWorkspaces {
       opened: { ...current.opened, [key]: Date.now() },
     }));
   }
-  forget(key: string): Promise<void> {
-    return this.change((current) => ({
-      ...current,
-      closed: current.closed.filter((item) => item.key !== key),
-    }));
+  forget(key: string, expectedAt?: number): Promise<void> {
+    return this.change((current) => {
+      if (
+        expectedAt !== undefined &&
+        !current.closed.some((item) => item.key === key && item.at === expectedAt)
+      )
+        throw new Error('The remembered layout changed. Review it in Manage Workspaces.');
+      return { ...current, closed: current.closed.filter((entry) => entry.key !== key) };
+    });
   }
   async rekeyFound(changes: readonly FoundKeyChange[]): Promise<void> {
     await this.load();

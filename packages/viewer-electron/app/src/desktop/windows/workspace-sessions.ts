@@ -48,7 +48,10 @@ export class WorkspaceSessions {
   private current?: SavedState;
   private sessions = new Map<number, Session>();
   private reservations = new Map<number, string>();
-  private definitionReservations = new Map<string, { owner: number; expires: number }>();
+  private definitionReservations = new Map<
+    string,
+    { owner: number; expires: number; closing?: string }
+  >();
   private writes: Promise<unknown> = Promise.resolve();
   private definitionRemaps = new Map<string, string>();
   private historyRevision = 0;
@@ -215,11 +218,11 @@ export class WorkspaceSessions {
     return reservation?.owner;
   }
 
-  reserveDefinition(owner: number, key: string): number {
+  reserveDefinition(owner: number, key: string, closing?: string): number {
     if (!this.sessions.has(owner)) throw new Error('This workspace window has closed.');
     const existing = this.definitionOwner(key);
     if (existing !== undefined && existing !== owner) return existing;
-    this.definitionReservations.set(key, { owner, expires: Date.now() + 30000 });
+    this.definitionReservations.set(key, { owner, expires: Date.now() + 30000, closing });
     return owner;
   }
 
@@ -391,6 +394,14 @@ export class WorkspaceSessions {
   ): void {
     const session = this.sessions.get(owner);
     if (session) {
+      // A newly remembered workspace has no definition link in the old baseline.
+      for (const [key, reservation] of this.definitionReservations)
+        if (
+          reservation.owner === owner &&
+          reservation.closing &&
+          !merged.workspaces.some((item) => item.id === reservation.closing)
+        )
+          this.definitionReservations.delete(key);
       for (const space of session.baseline.workspaces) {
         const key = space.definition?.key;
         if (

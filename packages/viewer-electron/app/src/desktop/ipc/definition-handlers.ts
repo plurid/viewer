@@ -1,3 +1,5 @@
+import { projectMatch } from '../../domain/workspaces/ownership';
+import { learnedLayout, layoutProposal } from '../workspaces/learned';
 import { shell } from 'electron';
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
@@ -11,6 +13,7 @@ import { chooseRemembered } from '../native/dialogs';
 import type { DefinedWorkspaces } from '../workspaces/defined-workspaces';
 
 interface DefinitionPorts {
+  learningEnabled?(): boolean;
   definitions: Pick<
     WorkspaceDefinitions,
     | 'load'
@@ -81,7 +84,10 @@ export function createDefinitionHandlers(
           ports.sessions.owner(open.id) !== owner
         )
           throw new Error('Switch to that window to forget its remembered planes.');
-        await ports.memory.forget(request.key);
+        if (request.expectedAt !== undefined) {
+          if (open) throw new Error('This layout is already open.');
+          await ports.memory.forget(request.key, request.expectedAt);
+        } else await ports.memory.forget(request.key);
         return { kind: 'forgotten' };
       }
       if (request.kind !== 'open') {
@@ -96,14 +102,18 @@ export function createDefinitionHandlers(
           );
         const key = workspace.definition?.key;
         if (request.kind === 'save-as') {
-          if (key && !definitionWasRemoved(workspace, ports.definitions.snapshot()))
+          const found =
+            workspace.definition?.source === 'found' &&
+            !!key &&
+            ports.definitions.entry(key)?.source === 'found';
+          if (key && !found && !definitionWasRemoved(workspace, ports.definitions.snapshot()))
             throw new Error('This workspace already has a definition. Use Save to Definition.');
           const proposed = ports.definitions.proposal(workspace);
           if (request.key === undefined && request.name === undefined)
             return { kind: 'proposal', ...proposed };
           if (!request.key || !request.name) throw new Error('Enter a key and name.');
           const existing = ports.sessions.findByDefinition(request.key);
-          if (existing)
+          if (existing && !(found && existing.id === workspace.id && request.key === key))
             throw new Error('This key is already open. Use Save to Definition in that workspace.');
           if (ports.sessions.reserveDefinition(owner, request.key) !== owner)
             throw new Error('This definition is being opened in another window.');
@@ -115,6 +125,61 @@ export function createDefinitionHandlers(
             { key: request.key, name: request.name },
             () => human(owner),
           );
+        }
+        if (!key && (request.kind === 'close-info' || request.kind === 'close')) {
+          const catalog = ports.definitions.snapshot();
+          const match =
+            ports.learningEnabled?.() &&
+            projectMatch(workspace, catalog.definitions, catalog.dismissedOffers);
+          if (!match)
+            throw new Error(
+              'No single project can remember this workspace. Use Save as Definition to keep it.',
+            );
+          const target = match.definition;
+          const proposal = layoutProposal(workspace, match);
+          if ((await ports.definitions.checkRoot(target.key)) !== 'present')
+            throw new Error('The project folder is unavailable. The workspace stays open.');
+          human(owner);
+          const fresh = ports.sessions.snapshot();
+          const current = fresh?.workspaces.find((item) => item.id === workspace.id);
+          const latest = ports.definitions.snapshot();
+          const verified =
+            current && projectMatch(current, latest.definitions, latest.dismissedOffers);
+          if (
+            !current ||
+            !fresh ||
+            !verified ||
+            !ports.learningEnabled?.() ||
+            layoutProposal(current, verified).token !== proposal.token ||
+            (ports.sessions.owner(current.id) ?? owner) !== owner
+          )
+            throw new Error('The workspace changed. Review it before closing.');
+          if (ports.sessions.findByDefinition(target.key) || ports.memory.get(target.key))
+            throw new Error(
+              'This project is open or already remembers a layout. Save this workspace under a new definition.',
+            );
+          const projected = learnedLayout(
+            current,
+            fresh,
+            verified,
+            request.kind === 'close' ? request.layout : undefined,
+          );
+          const problem = ports.memory.problem(projected.workspace, projected.positions);
+          if (problem) throw new Error('Cannot remember this layout. ' + problem);
+          if (request.kind === 'close-info') return { kind: 'close-info', proposal };
+          if (request.layoutToken !== proposal.token || request.withoutMemory)
+            throw new Error('Review the matching planes again before closing.');
+          if (ports.sessions.reserveDefinition(owner, target.key, current.id) !== owner)
+            throw new Error('This project is opening in another window.');
+          human(owner);
+          await ports.memory.remember(projected.workspace, projected.positions, true);
+          const saved = ports.memory.get(target.key);
+          if (!saved || saved.workspace.id !== current.id)
+            throw new Error('The layout could not be verified.');
+          return {
+            kind: 'closed',
+            learned: { key: target.key, at: saved.at, name: proposal.name, count: proposal.count },
+          };
         }
         if (!key) throw new Error('This workspace has no definition.');
         if (
@@ -190,6 +255,21 @@ export function createDefinitionHandlers(
         const other = ports.sessions.owner(open.id);
         if (other !== undefined && other !== owner) return elsewhere(other);
         return { kind: 'active', workspaceID: open.id };
+      }
+      // An interrupted close can leave the unlinked original in the saved session.
+      const saved = ports.memory.get(request.key);
+      if (
+        saved &&
+        !(saved.workspace.definition?.source === 'found' && definition.source !== 'found')
+      ) {
+        const original = ports.sessions
+          .snapshot()
+          ?.workspaces.find((space) => space.id === saved.workspace.id);
+        if (original && !original.definition) {
+          const other = ports.sessions.owner(original.id);
+          if (other !== undefined && other !== owner) return elsewhere(other);
+          return { kind: 'active', workspaceID: original.id };
+        }
       }
       const reserved = ports.sessions.reserveDefinition(owner, request.key);
       if (reserved !== owner) return elsewhere(reserved);

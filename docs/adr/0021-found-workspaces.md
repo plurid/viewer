@@ -66,8 +66,21 @@ Not a Workspace adds a root to the private hidden list. A hidden root's folders 
 root at or around it, so its visits never make the folder around it a workspace; roots inside it can
 still be found. A hidden repository still counts toward an outer repository giving way to inner
 ones, so hiding one never folds its siblings into the outer one. The workspace offer keeps its
-dismissals in a private file of its own, never in configuration. Learned arrangements are a separate
-work package; the source tag and ownership helpers provide their foundations.
+dismissals in a private file of its own, never in configuration. A lone files plane can point to an
+existing multi-plane workspace, including an unlinked one whose planes all belong to the same
+project.
+
+## Remembering a layout on Close
+
+The desktop recomputes project ownership from the flushed workspace when the person chooses Close.
+It checks the folder and window again and compares a digest of the proposed membership before
+writing. A partial match requires review. Only the matching planes and their view state enter
+private memory. A partial layout uses validated placements in place of the opaque engine snapshot,
+which could retain excluded planes. The desktop refuses to overwrite an existing snapshot. Undo
+names the specific saved revision. Delete has no path to this operation.
+
+This keeps the written definition under the person's control. Promoting a found workspace uses the
+explicit Save as Definition action.
 
 See [workspace instructions](../guides/workspaces.md#workspaces-viewer-finds) and
 [configuration](../reference/configuration.md#found-workspaces).

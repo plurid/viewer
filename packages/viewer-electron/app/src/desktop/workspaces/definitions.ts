@@ -709,6 +709,8 @@ export class WorkspaceDefinitions {
         }
         let entry = written as DefinitionEntry;
         if (create) {
+          if (Object.hasOwn(current.workspaces, key))
+            throw new Error('That key is already written. Choose a new key.');
           const proposed = this.proposal(workspace);
           const root = definition?.root ?? proposed.root;
           const roots = new Map(

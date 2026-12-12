@@ -118,6 +118,34 @@ afterEach(async () => {
   await flushState(false);
 });
 describe('workspace definition dialogs', () => {
+  it('shows the excluded planes and leaves a mixed project untouched on Cancel', async () => {
+    actions.shells.mockResolvedValue(0);
+    vi.mocked(window.viewer.workspaceDefinitions).mockResolvedValueOnce({
+      kind: 'close-info',
+      proposal: {
+        token: 'a'.repeat(64),
+        name: 'Drawings',
+        root: '/fixtures/drawings',
+        count: 2,
+        excluded: ['Music.txt'],
+      },
+    });
+    const done = vi.fn();
+    const view = render(
+      <DefinitionDialog
+        kind="close"
+        workspace={activeWorkspace()}
+        controller={{} as WorkspaceController}
+        onClose={done}
+      />,
+    );
+    expect(await view.findByRole('button', { name: 'Remember and Close' })).toBeTruthy();
+    expect(view.getByText(/Music.txt/)).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Cancel' }));
+    expect(done).toHaveBeenCalledOnce();
+    expect(actions.close).not.toHaveBeenCalled();
+    expect(actions.save).not.toHaveBeenCalled();
+  });
   it('clears forced-save authority after a failed forced save and asks again after plain retry', async () => {
     actions.save
       .mockResolvedValueOnce({ kind: 'needs-confirmation', curated: true, dropsCommands: false })

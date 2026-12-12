@@ -28,6 +28,9 @@ import {
 import { FileSelection, useFileKeyboard } from '../src/renderer/explorer/selection';
 import { routeExplorerInput } from '../src/renderer/explorer/input';
 
+vi.mock('../src/renderer/previews/PreviewHost', () => ({
+  PreviewHost: ({ path }: { path: string }) => <div>{path}</div>,
+}));
 vi.mock('../src/renderer/previews/HeldPreview', () => ({
   HeldPreview: ({ path }: { path: string }) => (
     <div className="held-preview" data-testid="preview">
@@ -96,6 +99,7 @@ let paneID = '';
 beforeEach(() => {
   Object.assign(window, {
     viewer: {
+      stat: async (path: string) => entries.find((entry) => entry.path === path),
       save: vi.fn(async () => {}),
       settingsPatch: vi.fn(async () => getState().settings),
       applications: vi.fn(async () => ({ defaultName: 'Preview', applications: [] })),
@@ -141,6 +145,23 @@ const shown = () => {
 };
 const selected = () => selectedFiles(paneID).map((entry) => entry.name);
 
+it('compares a captured selection and returns without creating planes', async () => {
+  open('a.png', 'b.png');
+  const before = getState().saved.workspaces;
+  act(() =>
+    quickPreview(
+      [entries[0]!.path, entries[1]!.path],
+      { paneID, workspaceID: getState().saved.activeWorkspace },
+      true,
+    ),
+  );
+  expect(await screen.findByText('Sync views')).toBeTruthy();
+  expect(screen.getAllByRole('region')).toHaveLength(2);
+  fireEvent.click(screen.getByText('Done'));
+  expect(getState().quickPreview).toBeNull();
+  expect(getState().saved.workspaces).toEqual(before);
+  expect(selected()).toEqual(['a.png', 'b.png']);
+});
 it('moves the plane’s selection with Up and Down and shows what it selects', () => {
   open('a.png');
   expect(shown()).toContain('a.png');

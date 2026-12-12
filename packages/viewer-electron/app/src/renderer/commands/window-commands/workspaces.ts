@@ -1,3 +1,4 @@
+import { canRememberLayout } from '../../../domain/workspaces/ownership';
 import { plural } from '../../../domain/plural';
 import { definitionWasRemoved, maximumWorkspaces } from '../../../domain/workspaces/catalog';
 import { canCaptureDefinition } from '../../../domain/workspaces/definitions/capture';
@@ -105,14 +106,24 @@ export function workspacesCommands({
       when: (context) =>
         workspaceScope(context) &&
         (kind === 'save-as'
-          ? !linked && canCaptureDefinition(space)
-          : linked && (kind !== 'save' || !found)),
+          ? (!linked || found) && canCaptureDefinition(space)
+          : (kind === 'close' &&
+              !linked &&
+              canRememberLayout(
+                space,
+                state.saved.workspaces,
+                state.bootstrap.definitions,
+                state.settings.settings.browsing,
+              )) ||
+            (linked && (kind !== 'save' || !found))),
       unavailable:
-        kind === 'save' && found
-          ? 'Found workspaces have no written definition.'
-          : kind === 'save-as' && !canCaptureDefinition(space)
-            ? 'Open a folder, file, terminal, scratch or search plane first.'
-            : undefined,
+        kind === 'close' && !linked
+          ? 'Use Save as Definition to keep this workspace. Close can remember a layout for one available project.'
+          : kind === 'save' && found
+            ? 'Found workspaces have no written definition.'
+            : kind === 'save-as' && !canCaptureDefinition(space)
+              ? 'Open a folder, file, terminal, scratch or search plane first.'
+              : undefined,
       run: () => actions.workspaceDialog(kind),
     });
   return commands;

@@ -7,6 +7,7 @@ import {
   effectiveWindowUI,
 } from '../state/effective-ui';
 import type { SpatialOverviewHandle } from './overlays/useSpatialOverview';
+import { OverviewSearch } from './overlays/OverviewSearch';
 import { useSpatialOverview } from './overlays/useSpatialOverview';
 import type { RefObject } from 'react';
 import {
@@ -514,10 +515,14 @@ export function WorkspaceSurface({
         ? flattenTree(engine.current.tree.get()).find((item) => item.planeID === engineID)
         : undefined;
       if (!node || !activeWorkspace().panes.some((item) => item.id === hostID(node))) return;
+      workspace.rememberView?.();
       setActivePane(hostID(node));
       focusPlane(hostID(node), true);
     },
   });
+  const map = overview.expanded
+    ? surface.current?.querySelector<HTMLElement>('[data-plurid-overlay="minimap"]')
+    : null;
   const minimap = minimapVisible || overview.requested;
   useEffect(() => onOverviewChange?.(overview), [overview, onOverviewChange]);
   useEffect(() => () => onOverviewChange?.(undefined), [onOverviewChange]);
@@ -715,6 +720,7 @@ export function WorkspaceSurface({
           (node) => node.planeID === hit.dataset.pluridMinimapPlane,
         );
         if (node && activeWorkspace().panes.some((pane) => pane.id === hostID(node))) {
+          workspace.rememberView?.();
           setActivePane(hostID(node));
           if (event.detail) focusPlane(hostID(node), true);
         }
@@ -736,6 +742,9 @@ export function WorkspaceSurface({
         renderPinnedControls={renderPinnedControls}
         renderEmpty={renderEmpty}
       />
+      {map && engine.current && (
+        <OverviewSearch api={engine.current} map={map} close={overview.close} />
+      )}
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function RelatedPlanes({ id, parentShown }: { id: string; parentShown: bo
       value=""
       choices={choices}
       placeholder={String(choices.length)}
-      onChoose={(id) => workspace.focusPane(id, { activate: true })}
+      onChoose={(id) => workspace.focusPane(id, { activate: true, jump: true })}
     />
   );
 }

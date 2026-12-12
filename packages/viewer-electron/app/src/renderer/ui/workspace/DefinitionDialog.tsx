@@ -1,6 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Workspace } from '../../../domain/contracts';
-import type { WorkspaceDefinitionReply } from '../../../domain/workspaces/definitions/schema';
+import type {
+  LayoutProposal,
+  WorkspaceDefinitionReply,
+} from '../../../domain/workspaces/definitions/schema';
 import { definitionKeySchema } from '../../../domain/workspaces/definitions/schema';
 import type { WorkspaceController } from '../../workspace/context';
 import {
@@ -10,7 +13,7 @@ import {
   workspaceShells,
 } from '../../state/definitions';
 import { linkedDefinition } from '../../../domain/workspaces/catalog';
-import { useViewer } from '../../state/store';
+import { getState, useViewer } from '../../state/store';
 import { Dialog, tryAgainLabel } from '../primitives';
 import { errorMessage } from '../../../domain/errors';
 import { flushState } from '../../state/persistence';
@@ -31,6 +34,7 @@ export function DefinitionDialog({
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shells, setShells] = useState(0);
+  const [proposal, setProposal] = useState<LayoutProposal>();
   const [memoryProblem, setMemoryProblem] = useState('');
   const [reply, setReply] = useState<WorkspaceDefinitionReply>();
   const [key, setKey] = useState('');
@@ -49,8 +53,11 @@ export function DefinitionDialog({
       const count = await workspaceShells(workspace);
       if (!alive()) return;
       setMemoryProblem(info.problem ?? '');
-      if (!count && !info.problem) {
-        const result = await closeDefinedWorkspace(workspace.id);
+      setProposal(info.proposal);
+      if (!count && !info.problem && !info.proposal?.excluded.length) {
+        const result = info.proposal
+          ? await closeDefinedWorkspace(workspace.id, false, { layoutToken: info.proposal.token })
+          : await closeDefinedWorkspace(workspace.id);
         if (!alive()) return;
         if (typeof result === 'boolean') {
           onClose();
@@ -118,7 +125,16 @@ export function DefinitionDialog({
     setError('');
     try {
       if (kind === 'close') {
-        const result = await closeDefinedWorkspace(workspace.id, !!memoryProblem);
+        const result = proposal
+          ? await closeDefinedWorkspace(workspace.id, false, {
+              layoutToken: proposal.token,
+              layout: proposal.excluded.length
+                ? getState().saved.activeWorkspace === workspace.id
+                  ? controller.captureLayout()
+                  : workspace.layout
+                : undefined,
+            })
+          : await closeDefinedWorkspace(workspace.id, !!memoryProblem);
         if (typeof result !== 'boolean') {
           setMemoryProblem(result.problem);
           return;
@@ -166,7 +182,7 @@ export function DefinitionDialog({
       >
         <div className="dialog-copy">
           {!ready && <p role="status">Preparing…</p>}
-          {ready && kind === 'close' && (
+          {ready && kind === 'close' && (workspace.definition || proposal || !error) && (
             <p>
               Close “{workspace.name}”?{' '}
               {shells > 0 && (
@@ -174,11 +190,27 @@ export function DefinitionDialog({
                   Its {shells} {shells === 1 ? 'terminal stops' : 'terminals stop'}.{' '}
                 </>
               )}
-              {memoryProblem
-                ? 'Viewer can’t remember its planes: ' +
-                  memoryProblem +
-                  '. It opens from its definition next time.'
-                : 'Viewer remembers its planes for next time.'}
+              {proposal ? (
+                <span>
+                  Remember {proposal.count} planes for “{proposal.name}” ({proposal.root}) on this
+                  Mac.
+                  {proposal.excluded.length > 0 && (
+                    <>
+                      <strong> The following planes close without being remembered. </strong>
+                      {proposal.excluded.join(', ')}.
+                      {getState().saved.activeWorkspace !== workspace.id &&
+                        !workspace.layout &&
+                        ' Switch to this workspace before closing to keep the exact positions of the remaining planes.'}
+                    </>
+                  )}
+                </span>
+              ) : memoryProblem ? (
+                'Viewer can’t remember its planes: ' +
+                memoryProblem +
+                '. It opens from its definition next time.'
+              ) : (
+                'Viewer remembers its planes for next time.'
+              )}
             </p>
           )}
           {kind === 'reset' && (
@@ -254,10 +286,17 @@ export function DefinitionDialog({
             className={
               kind === 'save-as' || (kind === 'save' && !confirmingSave) ? 'primary' : 'danger'
             }
-            disabled={!ready || busy || (kind === 'reset' && !definition)}
+            disabled={
+              !ready ||
+              busy ||
+              (kind === 'reset' && !definition) ||
+              (kind === 'close' && !workspace.definition && !proposal && !!error)
+            }
           >
             {kind === 'close'
-              ? 'Close Workspace'
+              ? proposal
+                ? 'Remember and Close'
+                : 'Close Workspace'
               : kind === 'reset'
                 ? 'Reset to Definition'
                 : kind === 'save-as'

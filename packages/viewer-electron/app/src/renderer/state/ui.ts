@@ -9,6 +9,7 @@ import { previewsAsFile } from '../../domain/previews/documents/embedded';
 export function quickPreview(
   paths: string | string[] | null,
   origin?: { paneID?: string; workspaceID: string },
+  together = false,
 ): void {
   const old = getState().quickPreview;
   update({
@@ -17,6 +18,7 @@ export function quickPreview(
       ? {
           paths: typeof paths === 'string' ? [paths] : paths,
           index: 0,
+          ...(together ? { together: true } : {}),
           paneID: origin?.paneID ?? getState().activePane,
           workspaceID: origin?.workspaceID ?? getState().saved.activeWorkspace,
         }

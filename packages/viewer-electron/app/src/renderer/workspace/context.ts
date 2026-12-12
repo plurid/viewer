@@ -70,10 +70,20 @@ export interface WorkspaceController {
   placePane(id: string): Promise<'placed' | 'interrupted' | 'refused'>;
   planePinState(id: string): { pinnable: boolean; pinned: boolean; collapsed: boolean };
   collapsePinnedPane(id: string, collapsed: boolean): boolean;
+  rememberView(): void;
+  hasView(direction: 'previous' | 'next'): boolean;
+  travelView(direction: 'previous' | 'next'): void;
+  frameGroup(request: string | readonly string[]): void;
   selectedPaneIDs(): string[];
   stackPanes(ids: readonly string[]): string | undefined;
   unstackPanes(reference: string | readonly string[]): boolean;
   planeStacks(): { id: string; panes: string[] }[];
+  keepTogether(
+    origin: string,
+    owner: string,
+    files: readonly FileEntry[],
+    positions: Record<string, unknown>[],
+  ): string;
   comparePanes(ids: readonly string[]): Promise<void>;
   whenPanesReady(ids: readonly string[]): Promise<void>;
   restorePaneLayout(layout: ProjectLayout, ids: readonly string[]): void;
@@ -154,7 +164,10 @@ export interface WorkspaceController {
   ): Promise<void>;
   /** Shows a plane and makes it Viewer's active pane; `activate` also gives it the wheel and the
    * keys, as following a link does. Plurid's selection is not changed. */
-  focusPane(hostID: string, options?: { activate?: boolean; frame?: boolean }): void;
+  focusPane(
+    hostID: string,
+    options?: { jump?: boolean; activate?: boolean; frame?: boolean },
+  ): void;
   frameAll(): void;
   /** The space's named views: plurid's bookmarks, saved with the arrangement. */
   bookmarks(): { name: string; label: string }[];

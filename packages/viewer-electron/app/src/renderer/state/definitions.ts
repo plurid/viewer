@@ -3,6 +3,7 @@ import type {
   WorkspaceDefinition,
   WorkspaceDefinitionReply,
 } from '../../domain/workspaces/definitions/schema';
+import type { ProjectLayout } from '../../domain/workspaces/project';
 import type { Workspace } from '../../domain/contracts';
 import { plural } from '../../domain/plural';
 import type { WorkspaceController } from '../workspace/context';
@@ -179,11 +180,13 @@ export type DefinitionCloseResult = boolean | DefinitionCloseProblem;
 export async function closeDefinedWorkspace(
   id: string,
   withoutMemory = false,
+  learned?: { layoutToken: string; layout?: ProjectLayout },
 ): Promise<DefinitionCloseResult> {
   if (id !== activeWorkspace().id && getState().saved.openWindows?.includes(id))
     throw new Error('Switch to that window to close it.');
   const space = getState().saved.workspaces.find((item) => item.id === id);
-  if (!space?.definition) throw new Error('This workspace has no definition.');
+  if (!space || (!space.definition && !learned))
+    throw new Error('This workspace has no definition.');
   const commit = await prepareClose(
     space.panes.map((pane) => pane.id),
     space.panes,
@@ -195,6 +198,7 @@ export async function closeDefinedWorkspace(
     kind: 'close',
     workspaceID: id,
     ...(withoutMemory ? { withoutMemory } : {}),
+    ...learned,
   });
   if (reply.kind === 'close-info')
     return {
@@ -262,6 +266,12 @@ export async function closeDefinedWorkspace(
       });
     if (!before.saved.workspaces.some((space) => space.id === replacement.id))
       adapters.delete(replacement.id);
+    if (reply.learned)
+      await window.viewer.workspaceDefinitions({
+        kind: 'forget',
+        key: reply.learned.key,
+        expectedAt: reply.learned.at,
+      });
     throw error;
   }
   await commit();
@@ -269,6 +279,20 @@ export async function closeDefinedWorkspace(
   if (getState().definitionNotice === id) dismissNotice();
   closedPanes.delete(id);
   for (const pane of space.panes) if (pane.type === 'terminal') closeTerminal(pane.id);
+  if (reply.learned) {
+    const receipt = reply.learned;
+    announce(
+      'Remembered ' + plural(receipt.count, 'plane') + ' for “' + receipt.name + '”.',
+      async () => {
+        await window.viewer.workspaceDefinitions({
+          kind: 'forget',
+          key: receipt.key,
+          expectedAt: receipt.at,
+        });
+        announce('Forgot the layout for “' + receipt.name + '”.');
+      },
+    );
+  }
   return true;
 }
 

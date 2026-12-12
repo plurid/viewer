@@ -268,6 +268,7 @@ export default function ModelPreview(context: PreviewContext) {
     renderer.domElement.tabIndex = 0;
     const remembered = readModelCamera(resource.entry.extension, previewStore?.get('model.camera'));
     let restoringView = true;
+    let stopFollowing: (() => void) | undefined;
     // Damping changes the camera every frame; remember it at most every 250 ms.
     let cameraTimer: ReturnType<typeof setTimeout> | undefined;
     const rememberCamera = () => {
@@ -281,7 +282,8 @@ export default function ModelPreview(context: PreviewContext) {
       playback.current.rotation,
       {
         change: () => {
-          if (!restoringView && object) cameraTimer ??= setTimeout(rememberCamera, 250);
+          if (!restoringView && object)
+            cameraTimer ??= setTimeout(rememberCamera, previewStore?.subscribe ? 32 : 250);
           dirty = true;
           schedule();
         },
@@ -720,6 +722,25 @@ export default function ModelPreview(context: PreviewContext) {
       frame();
       if (remembered) controls.view({ ...remembered, rotation: playback.current.rotation });
       restoringView = false;
+      stopFollowing = previewStore?.subscribe?.('model.camera', (value) => {
+        const other = readModelCamera(resource.entry.extension, value);
+        const here = controls.snapshot();
+        if (!other || here.rotation !== other.rotation) return;
+        // A part may be drawn in different units or around another origin. Transfer direction only.
+        const eye = new THREE.Vector3()
+          .fromArray(other.position)
+          .sub(new THREE.Vector3().fromArray(other.target));
+        if (!eye.lengthSq()) return;
+        const target = new THREE.Vector3().fromArray(here.target);
+        const distance = new THREE.Vector3().fromArray(here.position).distanceTo(target);
+        controls.view({
+          ...here,
+          position: eye.setLength(distance).add(target).toArray(),
+          up: other.up,
+        });
+        dirty = true;
+        schedule();
+      });
       // Only a model that is shown is remembered: a failed or cancelled parse never is.
       if (parsed) modelGeometryCache.set(cacheKey, resource.entry.path, parsed, begun);
       setLoading(false);
@@ -744,6 +765,7 @@ export default function ModelPreview(context: PreviewContext) {
       }
     } else void load().then(show).catch(fail);
     return () => {
+      stopFollowing?.();
       if (cameraTimer) rememberCamera();
       window.removeEventListener('pagehide', flushCamera);
       window.removeEventListener('viewer-preview-flush', flushCamera);

@@ -34,6 +34,9 @@ then keep their size when the window changes; **⌘0** frames them all again.
 
 | To                                   | Do                                                |
 | ------------------------------------ | ------------------------------------------------- |
+| See one plane and its descendants    | **⌘K** → **Frame Branch**                         |
+| See the planes you selected          | **⌘K** → **Frame Selected Planes**                |
+| Retrace a jump through the space     | **⌘K** → **Previous View** or **Next View**       |
 | See every plane                      | **⌘0** (**Frame All Planes**)                     |
 | Give one plane the whole window      | **⌘Return**, or **Dock plane** in its header      |
 | Lay the planes out face-on           | **⌘K** → **Tile the Planes in View**              |
@@ -62,6 +65,13 @@ planes. Press **Escape**, click outside, choose a plane or run **Overview** agai
 minimap returns to its previous visibility without changing its settings. In an empty space,
 Overview says **Open a plane first.** If a plane is docked, choose **Reveal Space** (**⌘Return**)
 first.
+
+Type a plane name, parent or path in **Overview** to highlight matches on the map. Use **↓** and
+**↑** to choose a result and **Return** to visit it. Choose **Frame Branch** beside a parent to see
+its group. Pinned planes stay in place.
+
+**Previous View** and **Next View** retrace jumps within this workspace and window, including jumps
+from the minimap. Dragging or zooming the camera adds no steps. The history lasts for this session.
 
 **⌥⌘Z** only undoes arrangement. File changes have their own **⌘Z**; see
 [Browse and organize](files.md#copy-move-and-rename).
@@ -254,7 +264,8 @@ inner definition leaves the folder to the workspace around it. A plane in an inn
 folder belongs to that one, so the outer workspace's card goes to a plane of its own. A workspace
 that only opens a folder at its root shows no card, since you are already browsing there. No card
 shows in the workspace linked to it, or in one whose planes are mostly inside its root, inner
-workspaces included: two or more planes and at least 60% of them, or its only plane.
+workspaces included. A lone files plane can still offer **Resume 5 planes** for a remembered
+five-plane layout, or **Switch** when the project is already open.
 
 The card is one of the three insight cards and follows **Settings → Browsing → Suggestions → Show
 folder insights**. Choose **×** to hide it for that workspace's root. Viewer keeps that choice on
@@ -330,6 +341,22 @@ workspace alone exceeds the limit, Close explains that Viewer cannot remember it
 before closing it. Snapshots stay on this computer and are excluded from personal backups and agent
 discovery.
 
+### Remember a project you put together
+
+Open a project folder and its files, then choose **Workspace → Close Workspace**. If the planes
+belong to one available project, Viewer remembers them on this Mac. Choose **Undo** in the notice to
+forget the new layout. When some planes belong elsewhere, review what will be left out before
+choosing **Remember and Close**. **Cancel** keeps the whole workspace open.
+
+Return to the folder and choose **Resume** on its card. If the workspace is still open, choose
+**Switch**. To keep a named definition, choose **Save as Definition…**. This also works for a
+workspace marked **Found**.
+
+Turn off **Settings → Browsing → Remember project layouts on Close** to keep this choice manual.
+**Delete Workspace…** never teaches Viewer a layout. See
+[Saving and remembered planes](../reference/configuration.md#saving-and-remembered-planes) for the
+matching rules.
+
 ## Reset or save a definition
 
 - **Reset to Definition…** replaces the open planes with the definition's planes. The confirmation
@@ -345,11 +372,11 @@ discovery.
   and **Name**. A project owning most planes supplies the proposed key; otherwise Viewer uses the
   workspace's name and common folder. An existing entry must use **Save to Definition**.
 
-Manage's **Open** tab offers **Close** for defined workspaces and **Delete** for ad-hoc workspaces.
-The **Defined** tab shows **Found**, remembered-plane counts (such as **Remembers 2 planes**), what
-a multi-plane or custom definition opens (such as **Opens 3 planes** or **Has its own look**),
-**Asks before saving**, **Hidden** and **Folder missing** badges. Its problem disclosure shows
-diagnostics without covering the list.
+Manage's **Open** tab offers **Close** for defined workspaces and matching project layouts.
+Workspaces you built yourself also offer **Delete**. The **Defined** tab shows **Found**,
+remembered-plane counts (such as **Remembers 2 planes**), what a multi-plane or custom definition
+opens (such as **Opens 3 planes** or **Has its own look**), **Asks before saving**, **Hidden** and
+**Folder missing** badges. Its problem disclosure shows diagnostics without covering the list.
 
 If a valid catalog no longer contains a standalone definition’s key, its row says the definition was
 removed. **Delete** and **Save as Definition…** become available. Project Manager and override links

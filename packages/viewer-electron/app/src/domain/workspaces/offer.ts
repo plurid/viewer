@@ -2,7 +2,7 @@ import type { Workspace } from '../contracts';
 import type { WorkspaceDefinition } from './definitions/schema';
 import { searchableDefinition } from './definitions/query';
 import { definitionLinkMatches, richDefinition } from './catalog';
-import { mostlyInside, owningDefinition } from './ownership';
+import { mostlyInside, owningDefinition, projectMatch } from './ownership';
 
 /** What opening the definition adds to browsing its folder. */
 export type WorkspaceOfferReason = 'open-elsewhere' | 'remembered' | 'rich';
@@ -21,6 +21,7 @@ export type WorkspaceOffer =
     }
   | {
       reason: 'remembered' | 'rich';
+      resume?: boolean;
       definition: WorkspaceDefinition;
       command: `defined:${string}`;
     };
@@ -56,11 +57,21 @@ export function offeredDefinition(
  * workspace open for it elsewhere, its remembered planes or a rich definition. A plain definition
  * opens one files plane at its root, which browsing already gives, so it is not offered. Nothing
  * is offered when the current workspace is linked to that definition or mostly inside its root,
- * inner roots included, as it already is that workspace.
+ * inner roots included. A lone folder can still offer a multi-plane destination.
  */
 export function workspaceOffer(input: WorkspaceOfferInput): WorkspaceOffer | undefined {
   const owner = offeredDefinition(input.folder, input.definitions);
-  if (!owner || mostlyInside(input.current, owner.root)) return;
+  if (!owner) return;
+  const browsing =
+    !input.current.definition &&
+    input.current.panes.length === 1 &&
+    input.current.panes[0]?.type === 'folder';
+  if (!browsing && mostlyInside(input.current, owner.root)) return;
+  const holder = input.workspaces.find((space) => {
+    if (space.id === input.current.id || space.definition) return false;
+    const match = projectMatch(space, input.definitions);
+    return match && !match.partial && match.definition.key === owner.key;
+  });
   const definition = owningDefinition(
     owner.root,
     input.definitions,
@@ -68,14 +79,17 @@ export function workspaceOffer(input: WorkspaceOfferInput): WorkspaceOffer | und
       item.root === owner.root &&
       searchableDefinition(item) &&
       (owner.source === 'found' || item.source !== 'found') &&
-      (richDefinition(item) ||
+      ((holder && item.key === owner.key) ||
+        richDefinition(item) ||
         !!item.remembered?.planes ||
         input.workspaces.some((space) => linkedTo(space, item))),
   );
   if (!definition || linkedTo(input.current, definition)) return;
-  const open = input.workspaces.find(
-    (space) => space.id !== input.current.id && linkedTo(space, definition),
-  );
+  const open =
+    input.workspaces.find(
+      (space) => space.id !== input.current.id && linkedTo(space, definition),
+    ) ?? (definition.key === owner.key ? holder : undefined);
+  if (browsing && (open?.panes.length ?? definition.remembered?.planes ?? 0) < 2) return;
   if (open)
     return {
       reason: 'open-elsewhere',
@@ -84,7 +98,12 @@ export function workspaceOffer(input: WorkspaceOfferInput): WorkspaceOffer | und
       command: `workspace:${open.id}`,
     };
   if (definition.remembered?.planes)
-    return { reason: 'remembered', definition, command: `defined:${definition.key}` };
+    return {
+      reason: 'remembered',
+      ...(browsing ? { resume: true } : {}),
+      definition,
+      command: `defined:${definition.key}`,
+    };
   if (richDefinition(definition))
     return { reason: 'rich', definition, command: `defined:${definition.key}` };
 }

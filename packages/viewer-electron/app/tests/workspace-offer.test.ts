@@ -174,9 +174,17 @@ describe('the workspace offer', () => {
       panes: [folder('a', root + '/src'), folder('c', home + '/Downloads')],
     });
     expect(offer([definition], half)?.reason).toBe('remembered');
-    // a single plane browsing inside the root already is that workspace
+    // A single folder can resume a larger project.
     const single = sampleWorkspace('current', { panes: [folder('a', root + '/src')] });
-    expect(offer([definition], single)).toBeUndefined();
+    expect(offer([definition], single)).toMatchObject({ reason: 'remembered', resume: true });
+    expect(offer([remembered(found(), 1)], single)).toBeUndefined();
+    const open = sampleWorkspace('other', {
+      panes: [folder('b', root), { id: 'p', type: 'preview', path: root + '/README' }],
+    });
+    expect(offer([definition], single, [single, open])).toMatchObject({
+      reason: 'open-elsewhere',
+      command: 'workspace:other',
+    });
   });
 
   it('switches to the workspace already open for the root', () => {

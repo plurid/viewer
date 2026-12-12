@@ -120,7 +120,7 @@ export function catalogCommands({
       icon: pane.type === 'folder' ? 'folder' : 'file',
       remember: false,
       when: (context) => windowScope(context) && actions.ready,
-      run: () => actions.workspace.focusPane(pane.id),
+      run: () => actions.workspace.focusPane(pane.id, { jump: true }),
     });
   for (const area of space.taskAreas ?? [])
     commands.push({

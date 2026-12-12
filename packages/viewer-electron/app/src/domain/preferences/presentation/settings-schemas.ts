@@ -24,6 +24,7 @@ export const browsingSchema = z
     showHidden: z.boolean(),
     restoreSession: z.boolean(),
     findWorkspaces: z.boolean().default(true),
+    rememberLayouts: z.boolean().default(true),
     confirmTrash: z.boolean().default(true),
     suggestions: z.boolean().default(true),
     // rule ids from domain/suggestions/rules.ts

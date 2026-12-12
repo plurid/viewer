@@ -61,11 +61,11 @@ Risky key lines are bindings and sequences that type into a terminal, move files
 rename files or close with `!` and drop unsaved text. A canceled import changes nothing.
 
 A workspace window may change only its own presentation: `ui`, `settings.folders`,
-`settings.toolbars`, `settings.appearance`, `settings.browsing` (except `confirmTrash` and
-`findWorkspaces`), `settings.savedSearches`, `settings.editor`, `settings.terminalFont`,
-`settings.tour`, `settings.previews.darkPages`, `settings.tiling`, `settings.layouts`,
-`settings.optimizationRecipes`, `settings.profiles` and `settings.theme`. Everything else changes
-only in Settings or in the file.
+`settings.toolbars`, `settings.appearance`, `settings.browsing` (except `confirmTrash`,
+`rememberLayouts` and `findWorkspaces`), `settings.savedSearches`, `settings.editor`,
+`settings.terminalFont`, `settings.tour`, `settings.previews.darkPages`, `settings.tiling`,
+`settings.layouts`, `settings.optimizationRecipes`, `settings.profiles` and `settings.theme`.
+Everything else changes only in Settings or in the file.
 
 Permissions and update state use separate private files. An existing current file takes precedence.
 When it is missing, Viewer checks for an interrupted save named `<filename>.publishing-<uuid>`. On
@@ -117,6 +117,7 @@ controls.
 | `settings.browsing.foldersFirst`           | `true`        | Boolean                                                                                                                                    | **Sort folders first**                                                    |
 | `settings.browsing.showHidden`             | `false`       | Boolean                                                                                                                                    | **Show hidden files in new planes**                                       |
 | `settings.browsing.restoreSession`         | `true`        | Boolean                                                                                                                                    | **Restore the previous workspace**                                        |
+| `settings.browsing.rememberLayouts`        | `true`        | Boolean. See [Saving and remembered planes](#saving-and-remembered-planes)                                                                 | **Remember project layouts on Close**                                     |
 | `settings.browsing.findWorkspaces`         | `true`        | Boolean; see [Found workspaces](#found-workspaces)                                                                                         | **Suggest workspaces from folders you open**                              |
 | `settings.browsing.confirmTrash`           | `true`        | Boolean; `false` moves to the Trash without asking; nothing is deleted                                                                     | **Confirm before moving to Trash**                                        |
 | `settings.browsing.newPlaneLocation`       | `current`     | `current`, `home`, `desktop`, `documents`, `downloads`, `pictures`, `movies`, `music`, `custom`                                            | **New files planes open at**                                              |
@@ -405,6 +406,15 @@ and hidden remain as written.
 **Save as Definition…** creates one entry and links the open workspace to it. Its proposed key uses
 the project owning most panes, with ties going to the shorter root, or the workspace name's slug.
 The common folder supplies a standalone root. A key already written in the file is refused.
+
+With both `findWorkspaces` and `rememberLayouts` enabled, **Close Workspace** also recognizes a
+layout built by hand. At least two planes and 60% of all planes must belong to one available
+project, with more than its root folder open. Files, folders, terminals, scratch and scoped searches
+count toward the match. The deepest owning root wins. A partial match asks before keeping only the
+matched planes. Hidden or dismissed projects, conflicting definitions, projects already open or
+remembered, project files, task areas, baskets and collections prevent automatic capture. A new
+layout cannot displace an existing snapshot. Only the matching preview positions travel with it.
+Folder histories start at the current folders.
 
 Closed snapshots live in `<data>/defined-workspaces-v1.json`, mode 0600. The file holds up to 100
 most recently closed workspaces, then drops the oldest while above 16 MB. Per-key opened recency is
@@ -827,20 +837,21 @@ offered, **Move to Trash** and **Describe a Task…** are never shown.
 `settings.browsing.insights` shows up to three insight cards above a folder's files, from the
 folder's listing alone. Hidden files take no part.
 
-| Insight ID             | Shows when                                                                    | Action                         |
-| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
-| `downloads.installers` | DMG or PKG files in Home's Downloads are more than 7 days old                 | **Move to Trash**              |
-| `archives.extracted`   | A `.zip`, `.tar`, `.tar.gz` or `.tgz` has a folder of the same name beside it | **Move to Trash**              |
-| `pdfs.large`           | PDFs over 10 MB                                                               | **Optimize**                   |
-| `names.copies`         | Two or more names end in ` copy`, ` copy 2` or ` (1)`                         | **Find duplicates**            |
-| `screenshots`          | Five or more screenshots or screen recordings                                 | **Put in a folder**            |
-| `photos.heic`          | Three or more HEIC or HEIF photos                                             | **Convert copies to JPEG**     |
-| `workspace.open`       | Its workspace remembers planes, opens more than a folder or is open elsewhere | **Open Workspace**, **Switch** |
+| Insight ID             | Shows when                                                                    | Action                                     |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------ |
+| `downloads.installers` | DMG or PKG files in Home's Downloads are more than 7 days old                 | **Move to Trash**                          |
+| `archives.extracted`   | A `.zip`, `.tar`, `.tar.gz` or `.tgz` has a folder of the same name beside it | **Move to Trash**                          |
+| `pdfs.large`           | PDFs over 10 MB                                                               | **Optimize**                               |
+| `names.copies`         | Two or more names end in ` copy`, ` copy 2` or ` (1)`                         | **Find duplicates**                        |
+| `screenshots`          | Five or more screenshots or screen recordings                                 | **Put in a folder**                        |
+| `photos.heic`          | Three or more HEIC or HEIF photos                                             | **Convert copies to JPEG**                 |
+| `workspace.open`       | Its workspace remembers planes, opens more than a folder or is open elsewhere | **Open Workspace**, **Resume**, **Switch** |
 
 `workspace.open` is the workspace offer. It reads the catalog, not the listing, and leads the cards
-in the first files plane whose innermost searchable definition root is the offered one. It never
-shows in the workspace linked to that definition or mostly inside its root. Its dismissals live in
-`workspace-offers-v1.json`, never here; see [Found workspaces](#found-workspaces).
+in the first files plane whose innermost searchable definition root is the offered one. It stays
+hidden in the linked workspace and in workspaces mostly inside the root, except when a lone folder
+can open a larger layout. Its dismissals live in `workspace-offers-v1.json`, never here; see
+[Found workspaces](#found-workspaces).
 
 `ui.insightsDismissed` records the insights hidden in each folder. **⌘K** → **Show Hidden Insights**
 clears it and empties the workspace offer's dismissals too.
@@ -868,12 +879,12 @@ then a chosen profile, then its own local choices. Folder overrides refine brows
 }
 ```
 
-| Item     | Rule                                                                                                                                                                                                                                                                                    |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`     | Lowercase letters, digits and `-`, up to 100; `focus`, `present` and `full` are reserved                                                                                                                                                                                                |
-| `values` | Up to 100 paths from `ui.sidebar`, `ui.titlebar`, `ui.space`, `ui.list`, `settings.appearance`, `settings.browsing` (except `restoreSession`, `findWorkspaces` and `confirmTrash`), `settings.editor`, `settings.terminalFont`, `settings.tiling`, `settings.tour` and `settings.theme` |
-| Built in | **Focus** hides the title bar, navigation, space toolbar, minimap, viewcube and grid; **Present** also hides plane headers; **Full** shows them all, with every plane toolbar button                                                                                                    |
-| Commands | **Profile: _name_** applies one; **Leave Profile** puts back what it replaced; **Focus Mode** (**⇧⌘F**) toggles **Focus**                                                                                                                                                               |
+| Item     | Rule                                                                                                                                                                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`     | Lowercase letters, digits and `-`, up to 100; `focus`, `present` and `full` are reserved                                                                                                                                                                                                                   |
+| `values` | Up to 100 paths from `ui.sidebar`, `ui.titlebar`, `ui.space`, `ui.list`, `settings.appearance`, `settings.browsing` (except `restoreSession`, `findWorkspaces`, `rememberLayouts` and `confirmTrash`), `settings.editor`, `settings.terminalFont`, `settings.tiling`, `settings.tour` and `settings.theme` |
+| Built in | **Focus** hides the title bar, navigation, space toolbar, minimap, viewcube and grid; **Present** also hides plane headers; **Full** shows them all, with every plane toolbar button                                                                                                                       |
+| Commands | **Profile: _name_** applies one; **Leave Profile** puts back what it replaced; **Focus Mode** (**⇧⌘F**) toggles **Focus**                                                                                                                                                                                  |
 
 A missing profile keeps its reference and shows a diagnostic; it never rewrites the shared
 configuration. Profiles cannot hold credentials, provider permissions, agent scopes or process

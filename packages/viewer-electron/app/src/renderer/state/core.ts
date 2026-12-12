@@ -30,6 +30,7 @@ export interface ViewerState {
   activePane: string;
   quickPreview: {
     paths: string[];
+    together?: boolean;
     index: number;
     paneID?: string;
     workspaceID: string;
@@ -38,6 +39,7 @@ export interface ViewerState {
     folders?: readonly FileEntry[];
   } | null;
   notice: string | null;
+  undoNotice?: () => Promise<void>;
   folderRecovery?: FolderRecovery;
   unavailableFolder?: string;
   /** Whether the notice is information or a problem: it shows and stays as such. */
@@ -81,23 +83,31 @@ export function report(error: unknown): void {
   update({
     ...current,
     notice: errorMessage(error),
+    undoNotice: undefined,
     noticeKind: 'error',
     definitionNotice: undefined,
     unavailableFolder: undefined,
   });
 }
 /** A notice that is information, not an error. */
-export function announce(message: string): void {
+export function announce(message: string, undoNotice?: () => Promise<void>): void {
   update({
     ...current,
     notice: message,
+    undoNotice,
     noticeKind: 'info',
     unavailableFolder: undefined,
     definitionNotice: undefined,
   });
 }
 export function dismissNotice(): void {
-  update({ ...current, notice: null, unavailableFolder: undefined, definitionNotice: undefined });
+  update({
+    ...current,
+    notice: null,
+    undoNotice: undefined,
+    unavailableFolder: undefined,
+    definitionNotice: undefined,
+  });
 }
 export function savePatch(patch: Partial<SavedState>): void {
   update(

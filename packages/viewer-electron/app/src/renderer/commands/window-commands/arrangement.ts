@@ -42,6 +42,34 @@ export function arrangementCommands({
       run: () => actions.overview?.(),
     },
     {
+      id: 'frame-branch',
+      label: 'Frame Branch',
+      group: 'Space',
+      icon: 'frame',
+      aliases: ['focus descendants'],
+      when: paneScope,
+      run: (context) => actions.workspace.frameGroup(context.paneID!),
+    },
+    {
+      id: 'frame-selected-planes',
+      label: 'Frame Selected Planes',
+      group: 'Space',
+      icon: 'frame',
+      when: (context) =>
+        windowScope(context) && actions.ready && !!actions.workspace.selectedPaneIDs?.().length,
+      run: () => actions.workspace.frameGroup(actions.workspace.selectedPaneIDs()),
+    },
+    ...(['previous', 'next'] as const).map((direction): CommandDefinition => ({
+      id: direction + '-view',
+      label: direction === 'previous' ? 'Previous View' : 'Next View',
+      group: 'Space',
+      icon: 'frame',
+      aliases: direction === 'previous' ? ['camera back'] : ['camera forward'],
+      when: (context) =>
+        windowScope(context) && actions.ready && !!actions.workspace.hasView?.(direction),
+      run: () => actions.workspace.travelView(direction),
+    })),
+    {
       id: 'frame-all',
       label: 'Frame All Planes',
       group: 'Space',
@@ -70,7 +98,7 @@ export function arrangementCommands({
       icon: 'frame',
       aliases: ['fp'],
       when: paneScope,
-      run: (context) => actions.workspace.focusPane(context.paneID!),
+      run: (context) => actions.workspace.focusPane(context.paneID!, { jump: true }),
     },
     {
       id: 'parent-plane',
@@ -82,7 +110,7 @@ export function arrangementCommands({
       when: (context) => paneScope(context) && !!actions.workspace.parentPaneID(context.paneID!),
       run: (context) => {
         const parent = actions.workspace.parentPaneID(context.paneID!);
-        if (parent) actions.workspace.focusPane(parent);
+        if (parent) actions.workspace.focusPane(parent, { jump: true });
       },
     },
     {
@@ -102,7 +130,7 @@ export function arrangementCommands({
         if (!entry) return;
         const id = actions.workspace.existingPaneID(context.paneID!, entry);
         if (!id) throw new Error('This plane is no longer open.');
-        actions.workspace.focusPane(id, { activate: true });
+        actions.workspace.focusPane(id, { activate: true, jump: true });
       },
     },
     {

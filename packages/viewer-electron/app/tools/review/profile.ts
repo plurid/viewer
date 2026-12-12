@@ -86,7 +86,7 @@ export async function writeProfile(
   setKnown(settings, ['providers'], []);
   if (setup.customActions) setKnown(settings, ['customActions'], setup.customActions);
   setKnown(settings, ['updates', 'checkAtLaunch'], false);
-  setKnown(settings, ['browsing', 'findWorkspaces'], false);
+  setKnown(settings, ['browsing', 'findWorkspaces'], setup.spatial === 'resume');
   setKnown(settings, ['browsing', 'confirmTrash'], true);
   setKnown(settings, ['search', 'roots'], [home]);
   setKnown(settings, ['search', 'contentRoots'], []);
@@ -142,6 +142,52 @@ export async function writeProfile(
         false,
       ),
     );
+  if (setup.spatial === 'fifty') {
+    const planes = Array.from({ length: 49 }, (_, index) => ({
+      id: 'drawing-' + index,
+      type: 'preview',
+      path: path.join(directory, 'Drawing ' + (index + 1) + '.txt'),
+    }));
+    for (const plane of planes)
+      await writeFile(plane.path, 'Drawing ' + plane.id + '\\nProduction notes', { flag: 'wx' });
+    const workspace = workspaces[0]!;
+    workspace.panes = [...(workspace.panes as unknown[]), ...planes];
+    workspace.layout = {
+      active: 'folder',
+      placements: ['folder', ...planes.map((p) => p.id)].map((id, index) => ({
+        id,
+        parent:
+          index === 0
+            ? undefined
+            : index % 7 === 1
+              ? 'folder'
+              : 'drawing-' + Math.floor((index - 1) / 7) * 7,
+        width: 640,
+        height: 420,
+        show: true,
+        location: {
+          translateX: (index % 7) * 680,
+          translateY: Math.floor(index / 7) * 460,
+          translateZ: 0,
+          rotateX: 0,
+          rotateY: 0,
+        },
+      })),
+    };
+  }
+  if (setup.spatial === 'resume') {
+    const next = folderWorkspace('return', 'Return', folder, view, false);
+    workspaces.push(next);
+    await writeFile(
+      path.join(directory, 'workspaces.jsonc'),
+      JSON.stringify({
+        version: 1,
+        sources: { projectManager: { enabled: false } },
+        workspaces: { drawings: { name: 'Drawings', root: folder } },
+      }),
+      { flag: 'wx' },
+    );
+  }
   const state = {
     version: template.stateVersion,
     look: variant.look,

@@ -622,6 +622,8 @@ describe('settings the workspace window may change (2026-10-20)', () => {
       ['settings.terminals', service.snapshot().settings.terminals],
       ['settings', service.snapshot().settings],
       // Trash confirmation is the person's, in Settings, even inside a whole browsing section
+      ['settings.browsing.rememberLayouts', false],
+      ['settings.browsing', { ...service.snapshot().settings.browsing, rememberLayouts: false }],
       ['settings.browsing.findWorkspaces', false],
       ['settings.browsing', { ...service.snapshot().settings.browsing, findWorkspaces: false }],
       ['settings.browsing.confirmTrash', false],

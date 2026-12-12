@@ -40,7 +40,7 @@ let pressed: Element[] = [];
 /** A plane, as the space draws it, or the pinned layer its content floats in. */
 const planes = '[data-plurid-plane], .plurid-plane';
 /** Where a press is remembered up to: past these, it is another plane or dialog. */
-const boundary = `dialog, ${planes}, .column-preview, .gallery-preview`;
+const boundary = `.comparison-cell, dialog, ${planes}, .column-preview, .gallery-preview`;
 
 const answers = (claim: Claim) =>
   claim.node.isConnected && !claim.node.closest('.held-preview-waiting');
@@ -126,6 +126,7 @@ function scopeOf(node: HTMLElement, header?: HTMLElement): HTMLElement {
   const plane = node.closest<HTMLElement>(planes);
   const together = !!header && !!plane && header.closest(planes) === plane;
   return (
+    node.closest<HTMLElement>('.comparison-cell') ??
     node.closest<HTMLElement>('dialog') ??
     (together ? plane : undefined) ??
     node.closest<HTMLElement>('.column-preview, .gallery-preview') ??

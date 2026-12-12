@@ -697,6 +697,111 @@ select {
   /* Engine mounting and popup expansion can span frames when the minimap is hidden. */
   visibility: hidden;
 }
+/* Keep the engine's projection at its original size inside the expanded map. */
+.workspace-surface [data-plurid-minimap]:has(.overview-search) {
+  width: min(530px, 95vw);
+  height: min(380px, 80vh);
+  pointer-events: auto;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 24%);
+}
+.workspace-surface [data-plurid-minimap]:has(.overview-search) > svg {
+  width: 172px;
+  height: 120px;
+}
+[data-plurid-minimap-plane][data-search-hit='false'] {
+  opacity: 0.2;
+}
+[data-plurid-minimap-plane][data-search-hit='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+.overview-navigation {
+  position: absolute;
+  inset: 124px auto auto 0;
+  width: 176px;
+  padding: var(--gap-content);
+  display: grid;
+  gap: var(--gap-inline);
+  text-align: center;
+}
+.overview-navigation small {
+  color: var(--muted);
+  font-size: var(--text-compact);
+}
+.overview-navigation button,
+.overview-results button:not([data-result]) {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: var(--gap-small);
+  font: inherit;
+  color: var(--ink);
+}
+.overview-navigation button:disabled {
+  opacity: 0.5;
+}
+.overview-navigation button:not(:disabled):hover,
+.overview-results button:not([data-result]):hover {
+  background: var(--selection);
+}
+.overview-search {
+  position: absolute;
+  inset: 0 0 0 176px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+.overview-results {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.overview-results > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.overview-results button[data-result] {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  text-align: left;
+  justify-content: stretch;
+  gap: var(--gap-tight);
+  padding: var(--gap-small);
+  background: transparent;
+  border: 0;
+}
+.overview-results button[data-result]:is(:hover, :focus-visible) {
+  background: var(--selection);
+}
+.overview-results span,
+.overview-results small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overview-results small {
+  color: var(--muted);
+}
+@media (max-width: 540px) {
+  .overview-navigation {
+    inset: 0 0 auto auto;
+    width: calc(100% - 176px);
+  }
+  .overview-search {
+    inset: 124px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
 .workspace-surface > div {
   height: 100%;
 }

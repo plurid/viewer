@@ -1,3 +1,4 @@
+import type { ProjectLayout } from '../project';
 import { z } from 'zod';
 import { validTerminalCommand, terminalCommandProblem } from '../../terminals/command-text';
 import type { SavedState, Workspace } from '../../contracts';
@@ -228,22 +229,41 @@ export interface DefinitionSaveResult {
   skipped: { id: string; kind: string; reason: string }[];
   literalPaths: string[];
 }
+export interface LayoutProposal {
+  token: string;
+  name: string;
+  root: string;
+  count: number;
+  excluded: string[];
+}
+export interface LayoutReceipt {
+  key: string;
+  at: number;
+  name: string;
+  count: number;
+}
 export type LinkedDefinitionMutation = 'close-info' | 'reset';
 export type DefinitionAcknowledgement = 'closed' | 'forgotten';
 export type WorkspaceDefinitionRequest =
   | { kind: 'open'; key: string }
   | { kind: LinkedDefinitionMutation; workspaceID: string }
-  | { kind: 'close'; workspaceID: string; withoutMemory?: boolean }
+  | {
+      kind: 'close';
+      workspaceID: string;
+      withoutMemory?: boolean;
+      layoutToken?: string;
+      layout?: ProjectLayout;
+    }
   | { kind: 'save'; workspaceID: string; order: string[]; confirmed?: boolean }
   | { kind: 'save-as'; workspaceID: string; order: string[]; key?: string; name?: string }
-  | { kind: 'forget'; key: string };
+  | { kind: 'forget'; key: string; expectedAt?: number };
 export type WorkspaceDefinitionReply =
   | { kind: 'elsewhere' }
   | { kind: 'active'; workspaceID: string }
   | { kind: 'build'; definition: WorkspaceDefinition; closed?: RememberedWorkspace }
-  | { kind: DefinitionAcknowledgement }
+  | { kind: DefinitionAcknowledgement; learned?: LayoutReceipt }
   | { kind: 'reset'; definition: WorkspaceDefinition }
-  | { kind: 'close-info'; problem?: string }
+  | { kind: 'close-info'; problem?: string; proposal?: LayoutProposal }
   | ({ kind: 'saved' } & DefinitionSaveResult)
   | { kind: 'needs-confirmation'; curated: boolean; dropsCommands: boolean; changed?: boolean }
   | { kind: 'proposal'; key: string; name: string; root: string };

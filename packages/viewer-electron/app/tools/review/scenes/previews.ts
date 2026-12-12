@@ -66,6 +66,72 @@ const quickPreview: Scene = {
   },
 };
 
+async function together(page: ReviewPage) {
+  await page.select(page.path(samples, sampleFiles.picture));
+  await page.addToSelection(page.path(samples, sampleFiles.pdf));
+  await page.addToSelection(page.path(samples, sampleFiles.text));
+  await page.palette('Preview Together');
+  await page.waitFor('.comparison-cell .preview-host', 3);
+  await page.settle(650);
+}
+const previewTogether: Scene = {
+  id: 'preview-together',
+  title: 'Preview three different files together',
+  setup: { folder: samples, view: 'list' },
+  covers: { commands: ['preview-together'] },
+  focus: ['dialog[open]'],
+  mustBeTrue: [
+    'The three names are visible and each file has its own reading area.',
+    'Done and Keep in Space stay in reach when the grid scrolls.',
+  ],
+  async steps(page) {
+    await together(page);
+    await page.key('Escape', 'Escape');
+    await page.gone('.comparison-dialog');
+    await page.palette('Preview Together');
+    await page.waitFor('.comparison-cell .preview-host', 3);
+    await page.settle(650);
+  },
+};
+const resumeLayout: Scene = {
+  id: 'resume-layout',
+  title: 'Return to a folder after keeping and closing a comparison',
+  setup: { folder: samples, view: 'list', spatial: 'resume' },
+  mustBeTrue: [
+    'The files plane offers to resume the four planes for Drawings.',
+    'The notice offers Undo.',
+  ],
+  async steps(page) {
+    await together(page);
+    await page.button('Keep in Space', '.comparison-dialog');
+    await page.gone('.comparison-dialog');
+    await page.waitFor('.preview-host', 3);
+    await page.settle();
+    await page.palette('Close Workspace');
+    await page.waitFor('[data-insight="workspace.open"]');
+    await page.expectText('Resume 4 planes', 'Resume the folder and all three previews');
+  },
+};
+const findBranch: Scene = {
+  id: 'overview-search',
+  title: 'Find a related group among fifty planes',
+  setup: { folder: samples, spatial: 'fifty' },
+  covers: { commands: ['overview', 'frame-branch', 'previous-view', 'next-view'] },
+  mustBeTrue: ['The map and search results fit together.', 'Only matching planes are highlighted.'],
+  async steps(page) {
+    await page.palette('Overview');
+    await page.type('.overview-search input', 'Drawing 8');
+    await page.clickFirst('.overview-results button[aria-label^="Frame branch"]');
+    await page.settle(600);
+    await page.palette('Previous View');
+    await page.settle(600);
+    await page.palette('Next View');
+    await page.settle(600);
+    await page.palette('Overview');
+    await page.type('.overview-search input', 'Drawing 8');
+    await page.waitFor('[data-search-hit="true"]');
+  },
+};
 const picture: Scene = {
   id: 'picture-preview',
   title: 'A picture in its own plane',
@@ -133,5 +199,15 @@ const model: Scene = {
 export const previews: ReviewArea = {
   id: 'previews',
   title: 'Previews',
-  scenes: [columnsPreview, quickPreview, picture, pdf, text, model],
+  scenes: [
+    columnsPreview,
+    quickPreview,
+    previewTogether,
+    findBranch,
+    resumeLayout,
+    picture,
+    pdf,
+    text,
+    model,
+  ],
 };

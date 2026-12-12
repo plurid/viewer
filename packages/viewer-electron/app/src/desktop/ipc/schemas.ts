@@ -26,7 +26,7 @@ import { sourceVersionSchema } from '../../domain/files/inspection';
 import { agentCapabilities, agentClientInputSchema } from '../../domain/agents/clients';
 import { watchRuleRequestSchema } from '../../domain/automation/watch-rules';
 import { workflowDefinitionSchema } from '../../domain/automation/workflows';
-import { projectDefinitionSchema } from '../../domain/workspaces/project';
+import { projectDefinitionSchema, layoutSchema } from '../../domain/workspaces/project';
 import { tourDefinitionSchema, tourPathSchema } from '../../domain/tours/tour';
 import { fabricationRequestSchema } from '../../domain/fabrication/check';
 import { lensGroupIDSchema, lensOpSchema } from '../../domain/files/lenses';
@@ -309,6 +309,11 @@ export const schemas = {
           kind: z.literal('close'),
           workspaceID: id,
           withoutMemory: z.boolean().optional(),
+          layoutToken: z
+            .string()
+            .regex(/^[a-f0-9]{64}$/)
+            .optional(),
+          layout: layoutSchema.optional(),
         })
         .strict(),
       z.object({ kind: z.literal('close-info'), workspaceID: id }).strict(),
@@ -330,7 +335,13 @@ export const schemas = {
           name: z.string().trim().min(1).max(100).optional(),
         })
         .strict(),
-      z.object({ kind: z.literal('forget'), key: definitionKeySchema }).strict(),
+      z
+        .object({
+          kind: z.literal('forget'),
+          key: definitionKeySchema,
+          expectedAt: z.number().int().positive().optional(),
+        })
+        .strict(),
     ]),
   ]),
   workspaceDefinitionFile: z.tuple([

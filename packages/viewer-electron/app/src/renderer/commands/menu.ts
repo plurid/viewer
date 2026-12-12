@@ -16,7 +16,14 @@ export type MenuEntry =
 // Contextual presentation is separate from search ranking and command execution.
 const direct = [
   // a package's contents next to Open, as Finder's menu has it (shown only for a package)
-  ['open-selection', 'show-package-contents', 'quick-preview', 'open-with', 'extract'],
+  [
+    'open-selection',
+    'show-package-contents',
+    'quick-preview',
+    'preview-together',
+    'open-with',
+    'extract',
+  ],
   ['rename', 'copy', 'copy-path', 'paste', 'new-folder', 'select-all'],
   ['network-sharing', 'info', 'trash'],
 ];

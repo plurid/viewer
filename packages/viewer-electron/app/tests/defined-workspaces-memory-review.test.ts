@@ -67,6 +67,21 @@ it('never overwrites a retained unreadable file, while fresh definitions still o
   }
 });
 
+it('protects the previous snapshot and limits Undo to the layout just remembered', async () => {
+  const root = await temporaryRoot('viewer-private-layout-');
+  const memory = new DefinedWorkspaces(root);
+  await memory.remember(space, {}, true);
+  const at = memory.get('sample')!.at;
+  await expect(memory.remember({ ...space, name: 'Another' }, {}, true)).rejects.toThrow(
+    'already remembers',
+  );
+  await expect(memory.forget('sample', at + 1)).rejects.toThrow('changed');
+  expect(memory.get('sample')?.workspace.name).toBe(space.name);
+  await memory.forget('sample', at);
+  expect(memory.get('sample')).toBeUndefined();
+  await memory.close();
+});
+
 it('stores preview history and identifies buffers held by remembered snapshots', async () => {
   const root = await temporaryRoot('viewer-defined-memory-history-');
   const history = [{ path: '/projects/sample/readme.pdf', updated: 1, values: { 'pdf.page': 4 } }];

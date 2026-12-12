@@ -62,7 +62,11 @@ export interface PreviewContext {
   /** Undefined shows every control: Quick Preview, galleries and tests. */
   toolbar?: PreviewToolbarSet;
   resource: Resource;
-  state?: { get(key: string): unknown; set(key: string, value: unknown): void };
+  state?: {
+    get(key: string): unknown;
+    set(key: string, value: unknown): void;
+    subscribe?(key: string, receive: (value: unknown) => void): () => void;
+  };
   limits?: { maxImagePixels: number; maxModelMB: number; modelScrollDevice?: ModelScrollDevice };
   reading?: { fontSize: number };
   active: boolean;

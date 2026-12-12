@@ -28,7 +28,7 @@ export function LinkedPlaneButton({ paneID, entry }: { paneID?: string; entry: F
         event.stopPropagation();
         const live = paneID && workspace?.linkedPaneID(paneID, entry);
         // following the link makes its plane the active one, as clicking it would
-        if (live) workspace?.focusPane(live, { activate: true });
+        if (live) workspace?.focusPane(live, { activate: true, jump: true });
       }}
     >
       <Icon name="link" size={14} />

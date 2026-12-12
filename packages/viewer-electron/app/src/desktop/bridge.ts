@@ -2511,6 +2511,10 @@ export class Desktop {
       },
       ...createLicenseHandlers({ license: this.options?.license, isSettings }),
       ...createDefinitionHandlers({
+        learningEnabled: () => {
+          const settings = this.settings.snapshot().settings.browsing;
+          return settings.rememberLayouts && settings.findWorkspaces;
+        },
         definitions: this.definitions,
         memory: this.definedWorkspaces,
         sessions: this.workspaceSessions,

@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { pluridStateModules, type PluridApplicationHandle } from '@plurid/plurid-react';
 import { PLURID_PUBSUB_TOPIC, type TreePlane } from '@plurid/plurid-data';
+import type { Tiling } from '../../domain/workspaces/tiling';
 import { readableTiling } from '../../domain/workspaces/tiling';
 import { activeWorkspace } from '../state/store';
 import { setTiling } from '../state/workspaces';
@@ -30,15 +31,16 @@ export function applyTiling(
   surface: RefObject<HTMLDivElement | null>,
   attempts = 60,
   frame = true,
+  once?: Tiling,
 ): void {
   const space = activeWorkspace();
-  const tiling = space.tiling;
+  const tiling = once ?? space.tiling;
   const api = engine.current;
   const element = surface.current;
   if (!tiling || !api || !element) return;
   const panes = tiling.panes.filter((id) => space.panes.some((pane) => pane.id === id));
   if (panes.length !== tiling.panes.length) {
-    setTiling(panes.length ? { ...tiling, panes } : undefined);
+    if (!once) setTiling(panes.length ? { ...tiling, panes } : undefined);
     if (!panes.length) return;
   }
   const previous = api.tree.get();
@@ -46,7 +48,7 @@ export function applyTiling(
   const byPane = new Map(nodes.map((node) => [hostID(node), node]));
   if (panes.some((id) => !byPane.has(id))) {
     if (attempts > 0)
-      requestAnimationFrame(() => applyTiling(engine, surface, attempts - 1, frame));
+      requestAnimationFrame(() => applyTiling(engine, surface, attempts - 1, frame, once));
     return;
   }
   const area = folderPairArea(element);
@@ -109,7 +111,7 @@ export function applyTiling(
       api.store.dispatch(pluridStateModules.space.actions.historyEnd());
     }
   }
-  rememberTiling(api.tree.get(), { ...tiling, panes });
+  rememberTiling(api.tree.get(), once ? space.tiling : { ...tiling, panes });
   if (!frame) return;
   api.pubsub.publish({ topic: PLURID_PUBSUB_TOPIC.ISOLATE_PLANE, data: { planeID: '' } });
   frameWorkspace(engine, surface, panes, {

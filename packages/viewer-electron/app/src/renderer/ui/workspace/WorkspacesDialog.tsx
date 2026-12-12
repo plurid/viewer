@@ -3,6 +3,7 @@ import type { ReactNode, RefObject } from 'react';
 import type { DefinitionDialogKind } from './DefinitionDialog';
 import type { WorkspaceDefinition } from '../../../domain/workspaces/definitions/schema';
 import { rankWorkspaceChoices } from '../../../domain/workspaces/definitions/query';
+import { canRememberLayout } from '../../../domain/workspaces/ownership';
 import { canCaptureDefinition } from '../../../domain/workspaces/definitions/capture';
 import { openDefinition, receiveDefinitions } from '../../state/definitions';
 import { ProjectManagerOffer } from './ProjectManagerOffer';
@@ -43,6 +44,7 @@ export function WorkspacesDialog({
   onAction(kind: WorkspaceRowAction, id: string): void;
   initialTab?: WorkspaceTab;
 }) {
+  const browsing = useViewer((state) => state.settings.settings.browsing);
   const saved = useViewer((state) => state.saved);
   const catalog = useViewer((state) => state.bootstrap.definitions);
   const [tab, setTab] = useState<WorkspaceTab>(initialTab);
@@ -277,7 +279,15 @@ export function WorkspacesDialog({
                       }
                       onClick={() => onAction(linked ? 'close' : 'delete', space.id)}
                     />
-                    {!linked && (
+                    {!linked && canRememberLayout(space, saved.workspaces, catalog, browsing) && (
+                      <IconButton
+                        icon="close"
+                        label={'Close ' + space.name}
+                        disabled={opening || elsewhere}
+                        onClick={() => onAction('close', space.id)}
+                      />
+                    )}
+                    {(!linked || definition?.source === 'found') && (
                       <IconButton
                         icon="dock"
                         label={`Save ${space.name} as definition…`}

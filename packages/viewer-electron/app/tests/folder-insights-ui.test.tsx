@@ -552,11 +552,13 @@ describe('the workspace offer card', () => {
     expect(offerCard()).toBeTruthy();
   });
 
-  it('stays away while insights are off and when the workspace is mostly in the root', async () => {
+  it('offers a larger layout from one folder and stays away with insights off', async () => {
     offering([]);
     mount();
     await waitFor(() => expect(strip()).toBeTruthy());
-    expect(offerCard()).toBeUndefined();
+    expect(
+      within(offerCard()!).getByRole('button', { name: 'Resume inbox with 5 planes' }).textContent,
+    ).toBe('Resume 5 planes');
     cleanup();
     offering();
     const { settings } = getState();

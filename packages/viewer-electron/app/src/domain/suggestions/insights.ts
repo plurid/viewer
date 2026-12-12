@@ -253,8 +253,12 @@ export function workspaceInsight(offer: WorkspaceOffer): WorkspaceInsight {
     ...card,
     title: `“${name}” ${adds}`,
     reason: sentence(adds),
-    action: 'Open Workspace',
-    actionName: `Open Workspace “${name}”`,
+    action: offer.resume
+      ? 'Resume ' + plural(offer.definition.remembered!.planes, 'plane')
+      : 'Open Workspace',
+    actionName: offer.resume
+      ? 'Resume ' + name + ' with ' + plural(offer.definition.remembered!.planes, 'plane')
+      : `Open Workspace “${name}”`,
   };
 }
 

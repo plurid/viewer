@@ -73,6 +73,7 @@ export const workspaceSettingPaths: readonly (readonly string[])[] = [
 export const settingsOnlyPaths: readonly (readonly string[])[] = [
   ['settings', 'browsing', 'confirmTrash'],
   ['settings', 'browsing', 'findWorkspaces'],
+  ['settings', 'browsing', 'rememberLayouts'],
 ];
 const within = (paths: readonly (readonly string[])[], keys: readonly string[]) =>
   paths.some((prefix) => prefix.every((key, index) => keys[index] === key));
@@ -261,6 +262,14 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'settings.browsing.findWorkspaces',
     category: 'Browsing',
     label: 'Suggest workspaces from folders you open',
+    kind: 'boolean',
+  },
+  {
+    path: 'settings.browsing.rememberLayouts',
+    category: 'Browsing',
+    label: 'Remember project layouts on Close',
+    detail:
+      'Keep a private layout when two or more planes belong to one project. Ask before keeping part of a workspace.',
     kind: 'boolean',
   },
   {

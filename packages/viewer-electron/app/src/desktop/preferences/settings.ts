@@ -370,6 +370,8 @@ export class SettingsService {
             scope === 'workspace' &&
             (parsed.settings.browsing.confirmTrash !==
               this.document.settings.browsing.confirmTrash ||
+              parsed.settings.browsing.rememberLayouts !==
+                this.document.settings.browsing.rememberLayouts ||
               parsed.settings.browsing.findWorkspaces !==
                 this.document.settings.browsing.findWorkspaces)
           )

@@ -77,7 +77,9 @@ function fixture() {
     remember: vi.fn<DefinedWorkspaces['remember']>(async () => {}),
     forget: vi.fn(async () => {}),
   };
+  const learningEnabled = vi.fn(() => true);
   const handlers = createDefinitionHandlers({
+    learningEnabled,
     definitions,
     memory,
     sessions,
@@ -103,11 +105,93 @@ function fixture() {
     windows,
     isAgent,
     handlers,
+    learningEnabled,
     memory,
     open,
   };
 }
 
+describe('Closing an improvised project', () => {
+  function project() {
+    const f = fixture();
+    const space = f.a.workspaces.find((w) => w.id === f.first)!;
+    space.panes = [
+      { type: 'preview', path: f.definition.root + '/report.pdf', id: 'file', bufferID: 'draft' },
+      {
+        type: 'terminal',
+        path: f.definition.root,
+        profileID: 'standard',
+        startOnOpen: true,
+        id: 'shell',
+      },
+    ];
+    space.roots = ['file', 'shell'];
+    space.activePane = 'file';
+    f.sessions.save(1, f.a);
+    return {
+      ...f,
+      space,
+      info: () =>
+        f.handlers.workspaceDefinitions([{ kind: 'close-info', workspaceID: space.id }], 1),
+    };
+  }
+  it('keeps only checked planes in private memory and leaves the terminal stopped', async () => {
+    const f = project();
+    const info = await f.info();
+    if (info.kind !== 'close-info' || !info.proposal) throw new Error('Expected a project');
+    expect(info.proposal).toMatchObject({ count: 2, excluded: [] });
+    f.memory.remember.mockImplementationOnce(async (workspace) => {
+      f.memory.get.mockReturnValue({ workspace, at: 1 });
+    });
+    const result = await f.handlers.workspaceDefinitions(
+      [{ kind: 'close', workspaceID: f.first, layoutToken: info.proposal.token }],
+      1,
+    );
+    expect(result).toMatchObject({ kind: 'closed', learned: { count: 2, at: 1 } });
+    const [closed] = f.memory.remember.mock.calls[0]!;
+    expect(closed.panes[0]).not.toHaveProperty('bufferID');
+    expect(closed.panes[1]).toMatchObject({ startOnOpen: false });
+    expect(f.definitions.save).not.toHaveBeenCalled();
+    expect(f.sessions.definitionOwner(f.definition.key)).toBe(1);
+    f.a.workspaces = f.a.workspaces.filter((item) => item.id !== f.first);
+    f.a.workspaces.push(sampleWorkspace('replacement'));
+    f.a.activeWorkspace = 'replacement';
+    f.sessions.save(1, f.a);
+    expect(f.sessions.definitionOwner(f.definition.key)).toBeUndefined();
+    expect(await f.open(2)).toMatchObject({ kind: 'build', closed: { workspace: closed } });
+  });
+  it('prefers the original after a close is interrupted between the two saves', async () => {
+    const f = project();
+    f.memory.get.mockReturnValue({
+      workspace: { ...f.space, definition: { key: f.definition.key, basis: f.definition.basis } },
+      at: 1,
+    });
+    expect(await f.open(2)).toEqual({ kind: 'elsewhere' });
+    expect(await f.open(1)).toEqual({ kind: 'active', workspaceID: f.first });
+    expect(f.definitions.opened).not.toHaveBeenCalled();
+  });
+  it('refuses disabled discovery, stale reviews, occupied keys and agent requests', async () => {
+    const f = project();
+    const info = await f.info();
+    if (info.kind !== 'close-info' || !info.proposal) throw new Error('Expected a project');
+    f.space.panes.push({ type: 'preview', id: 'other', path: '/other/file.txt' });
+    f.sessions.save(1, f.a);
+    expect(await f.info()).toMatchObject({ proposal: { count: 2, excluded: ['file.txt'] } });
+    await expect(
+      f.handlers.workspaceDefinitions(
+        [{ kind: 'close', workspaceID: f.first, layoutToken: info.proposal.token }],
+        1,
+      ),
+    ).rejects.toThrow('Review');
+    f.learningEnabled.mockReturnValueOnce(false);
+    await expect(f.info()).rejects.toThrow('No single project');
+    f.memory.get.mockReturnValue({ at: 1 });
+    await expect(f.info()).rejects.toThrow('already remembers');
+    f.isAgent.mockReturnValue(true);
+    await expect(f.info()).rejects.toThrow('person');
+    expect(f.memory.remember).not.toHaveBeenCalled();
+  });
+});
 describe('desktop definition open decisions', () => {
   it('never focuses or restores a found workspace for an explicit definition that took its key', async () => {
     const f = fixture();

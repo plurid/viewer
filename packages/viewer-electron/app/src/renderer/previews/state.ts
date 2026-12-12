@@ -1,4 +1,4 @@
-import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import type { PreviewContext } from './contracts';
 import type { FileEntry } from '../../domain/contracts';
 import {
@@ -91,6 +91,10 @@ export function usePreviewState<T>(
 ): [T, Dispatch<SetStateAction<T>>] {
   const [value, setValue] = useState<T>(
     () => (context.state?.get(key) as T | undefined) ?? initial,
+  );
+  useEffect(
+    () => context.state?.subscribe?.(key, (next) => setValue(() => next as T)),
+    [context.state, key],
   );
   const set = useCallback(
     (next: SetStateAction<T>) => {
