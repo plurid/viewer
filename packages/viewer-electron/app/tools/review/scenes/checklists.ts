@@ -295,8 +295,10 @@ const nameField: Scene = {
   async steps(page) {
     await page.select(page.path(longStemPicture));
     await page.palette('Image tools…');
+    await page.waitFor('dialog[open].image-tools-dialog .image-tools-canvas');
     const field = 'dialog[open].image-tools-dialog .file-name-control';
     await page.scrollIntoView(field);
+    await page.expectFullyVisible(field, 'The file name and extension are fully visible');
     await page.expectFillsRow(field, '.dialog-field', 'The file name field fills its row');
   },
 };

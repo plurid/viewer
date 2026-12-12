@@ -8,10 +8,10 @@ Terminal commands use the selected folder, a selected file's folder, or the acti
 ## Quick commands in the palette
 
 In **⌘K**, type `!` to open **Quick Command**. **Return** runs the text verbatim using the default
-shell profile. **⇧Return** adds a line. The limit is 16,000 characters, counted in UTF-16 code
-units as in the command field. The folder displayed above the input is captured on opening.
-It can be the folder or active browsing column, a terminal's starting folder, a preview's parent,
-or Home when no file context is active. Execution refuses a context whose workspace, plane or path has changed.
+shell profile. **⇧Return** adds a line. The limit is 16,000 characters, counted in UTF-16 code units
+as in the command field. The folder displayed above the input is captured on opening. It can be the
+folder or active browsing column, a terminal's starting folder, a preview's parent, or Home when no
+file context is active. Execution refuses a context whose workspace, plane or path has changed.
 
 Output streams inline with status, exit code, **Stop**, **Copy Output** and **Open Receipt**.
 Closing the palette does not cancel the command, and reopening returns to its last output. Only one
@@ -29,7 +29,7 @@ a row never runs it.
 
 | Control             | Behavior                                                                                  |
 | ------------------- | ----------------------------------------------------------------------------------------- |
-| **Command**         | One or more shell lines, up to 16,000 characters. **⌘Return** runs it.                         |
+| **Command**         | One or more shell lines, up to 16,000 characters. **⌘Return** runs it.                    |
 | **Recent**          | The last 20 commands run from this window; **Clear** empties the list.                    |
 | **Run**             | Starts the command in the folder and shows it in **Command Progress**.                    |
 | **Save as Action…** | Names it (**Name**), then **Review in Settings** sends a draft to **Settings → Actions**. |

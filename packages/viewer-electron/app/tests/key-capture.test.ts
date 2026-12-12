@@ -260,7 +260,7 @@ it.each([
       { id: zoomID, label: 'Zoom', group: 'Preview', when: () => true, run: vi.fn() },
     ],
   });
-  const route = (paneID: string, prefs: typeof saved) =>
+  const route = (paneID: string, prefs: typeof settings) =>
     windowKeyCommand(event, prefs, (ids) => registry.list({ ids, paneID })[0]);
 
   expect(route('folder', saved)).toBe('focus-mode');

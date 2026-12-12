@@ -44,6 +44,8 @@ import {
   outputProofLimit,
   type OperationReceipt,
 } from './operation-journal';
+import { reviewedSources } from './reviewed-sources';
+import { inSystemTrash } from './trash-locations';
 import { TrashOrigins } from './trash-origins';
 import {
   verifyReviewedFile,
@@ -87,10 +89,14 @@ import { errorMessage } from '../../domain/errors';
 import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '../../domain/files/clipboard';
 import { assertLocalPath } from '../files/local-path';
 
-function assertLocalOperation(request: OperationRequest): void {
-  request.sources.forEach(assertLocalPath);
+function assertLocalDestinations(request: OperationRequest): void {
   if (request.destination) assertLocalPath(request.destination);
   if (request.reviewedDestination) assertLocalPath(request.reviewedDestination.path);
+}
+
+function assertLocalOperation(request: OperationRequest): void {
+  request.sources.forEach(assertLocalPath);
+  assertLocalDestinations(request);
   for (const files of [
     request.expectedSources,
     request.expectedContents,
@@ -133,6 +139,7 @@ interface Task {
   /** Publication commits a picture even if cancellation races the native rename's reply. */
   imagePublished?: boolean;
   reviewedFile?: ReviewedFile;
+  reviews?: ReturnType<typeof reviewedSources>['checks'];
   /** Absent for the person's own. */
   actor?: OperationActor;
   job: OperationJob;
@@ -552,33 +559,8 @@ export class Operations {
     // A selected descendant is already carried by its selected parent.
     const roots = operationRoots(sources);
     if (request.destination) request = { ...request, destination: absolute(request.destination) };
-    // Reviewed versions and contents are matched by path; a spelling that matched no source
-    // would silently skip its check, so normalize and require a match.
-    const pinned = <T extends { path: string }>(reviewed: T[]): T[] => {
-      const normalized = reviewed.map((expected) => ({
-        ...expected,
-        path: absolute(expected.path),
-      }));
-      if (
-        normalized.some(
-          (expected) =>
-            !roots.some(
-              (root) => expected.path === root || expected.path.startsWith(root + path.sep),
-            ),
-        )
-      )
-        throw new Error('The reviewed items no longer match this operation. Prepare a new plan.');
-      return normalized;
-    };
-    if (request.expectedSources)
-      request = { ...request, expectedSources: pinned(request.expectedSources) };
-    if (request.expectedContents)
-      request = { ...request, expectedContents: pinned(request.expectedContents) };
-    if (request.preparedTransforms) {
-      if (request.kind !== 'convert' || !request.transform)
-        throw new Error('Prepared candidates require a conversion plan.');
-      request = { ...request, preparedTransforms: pinned(request.preparedTransforms) };
-    }
+    const { normalized, checks } = reviewedSources(request, roots);
+    request = normalized;
     if (
       request.reviewedDestination &&
       absolute(request.reviewedDestination.path) !== request.destination
@@ -637,6 +619,7 @@ export class Operations {
       { ...request, sources: roots, ...(image ? { imageBytes: image.length } : {}) },
       singleOutput(request) ? 1 : roots.length,
     );
+    task.reviews = checks;
     task.image = image;
     task.reviewedFile = reviewedFile;
     if (actor === 'agent' || agentOperation()) task.actor = 'agent';
@@ -1182,11 +1165,12 @@ export class Operations {
         const actual = fileCoordination.path(file);
         await this.access([actual]);
         signal?.throwIfAborted();
+        const review = task.reviews?.get(file);
         if (
           task.actor === 'agent' &&
           (replaced ||
             task.request.kind !== 'trash' ||
-            !task.request.expectedSources?.some((item) => item.path === file))
+            !review?.versions.some((item) => item.path === file))
         )
           throw new Error(
             'Review the exact items and folder contents before moving them to Trash.',
@@ -1195,8 +1179,15 @@ export class Operations {
           throw new Error(
             'The existing item changed after Replace was chosen, so it was kept. Retry to review it again.',
           );
-        for (const expected of task.request.expectedSources ?? []) {
-          if (expected.path !== file && !expected.path.startsWith(file + path.sep)) continue;
+        const applies = (item: { path: string }) =>
+          item.path === file || item.path.startsWith(file + path.sep);
+        const versions = replaced
+          ? task.request.expectedSources?.filter(applies)
+          : review?.versions;
+        const contents = replaced
+          ? task.request.expectedContents?.filter(applies)
+          : review?.contents;
+        for (const expected of versions ?? []) {
           const current = fileCoordination.path(expected.path);
           await this.access([current]);
           const selected = await entry(current);
@@ -1205,15 +1196,14 @@ export class Operations {
           if (
             task.actor === 'agent' &&
             selected.kind === 'directory' &&
-            !task.request.expectedContents?.some((item) => item.path === expected.path)
+            !contents?.some((item) => item.path === expected.path)
           )
             throw new Error('Review the exact folder contents before moving them to Trash.');
         }
         // A folder's version misses nested edits; the contents a person reviewed are compared here,
         // where nothing else can change them before the move. Compared only at approval, a Trash
         // queued behind other work ran on whatever the folder held by then.
-        for (const expected of task.request.expectedContents ?? []) {
-          if (expected.path !== file && !expected.path.startsWith(file + path.sep)) continue;
+        for (const expected of contents ?? []) {
           const current = fileCoordination.path(expected.path);
           await this.access([current]);
           if ((await outputProof(current)) !== expected.proof)
@@ -1369,7 +1359,10 @@ export class Operations {
       });
     }
     try {
-      await publish(source, destination, this.access, this.transferJob(task), guard);
+      await publish(source, destination, this.access, this.transferJob(task), async () => {
+        await this.checkAgentOutput(task, destination);
+        await guard?.();
+      });
     } catch (error) {
       if (replaced && !(await this.restoreReplaced(task, destination, kept)))
         throw new Error(
@@ -1517,14 +1510,22 @@ export class Operations {
           'The output folder changed after review. Choose it again before exporting.',
         );
     }
-    for (const expected of task.request.expectedSources ?? []) {
-      if (source && expected.path !== source && !expected.path.startsWith(source + path.sep))
-        continue;
+    const versions = source ? task.reviews?.get(source)?.versions : task.request.expectedSources;
+    for (const expected of versions ?? []) {
       const current = fileCoordination.path(expected.path);
       await this.access([current]);
       if (!sameSourceVersion(expected.version, sourceVersion(await entry(current))))
         throw new Error('The source changed after review. Prepare a new plan.');
     }
+  }
+  private async checkAgentOutput(task: Task, destination: string) {
+    if (task.actor !== 'agent') return;
+    const target = fileCoordination.path(destination);
+    const folder = await realpath(path.dirname(target));
+    if (inSystemTrash(path.join(folder, path.basename(target))))
+      throw new Error(
+        'Agents cannot use the Trash as a destination. Request a separate Trash review.',
+      );
   }
   private async target(task: Task, source: string, destination: string): Promise<Target | null> {
     const existing = await lstat(destination).catch((error: NodeJS.ErrnoException) => {
@@ -1746,6 +1747,7 @@ export class Operations {
           await runQueuedOperation(task.actor ?? 'person', () => this.runTask(task));
         } finally {
           task.image = undefined;
+          task.reviews = undefined;
         }
         current = undefined;
         this.active = undefined;
@@ -1764,6 +1766,7 @@ export class Operations {
    * starts; a cancelled job stops at its current item. */
   private async runTask(task: Task): Promise<void> {
     const { job, request } = task;
+    assertLocalOperation(request);
     job.status = 'running';
     this.emit(task);
     let failure: Failure | undefined;
@@ -1794,9 +1797,12 @@ export class Operations {
   }
   /** One source, or the one output of a single-output job. */
   private async runItem(task: Task, source: string): Promise<ItemOutcome> {
-    assertLocalPath(source);
-    assertLocalOperation(task.request);
     const { job, request } = task;
+    // A combined output reads every input. An individual item only touches its source and targets.
+    if (source) {
+      assertLocalPath(source);
+      assertLocalDestinations(request);
+    } else assertLocalOperation(request);
     await this.admit(task, source);
     // A transfer moves only within one volume. Its destination folder is resolved, as
     // the transfer itself resolves it, so a link to a folder on another volume copies.
@@ -1904,6 +1910,7 @@ export class Operations {
           : outputName(request, source);
     await this.access([destination]);
     task.intent = { source, destination };
+    await this.checkAgentOutput(task, destination);
     await guardDestination(request, source, destination);
     return destination;
   }

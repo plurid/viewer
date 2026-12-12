@@ -70,6 +70,9 @@ describe('owned native application launcher', () => {
           preserve: '1',
           noRemoval: '1',
         });
+        expect(output.args.includes('--use-mock-keychain')).toBe(
+          process.platform === 'darwin' && mode === 'hidden',
+        );
         expect(output.args).toContain('--remote-debugging-port=0');
         expect(output.args).toContain('--remote-debugging-address=127.0.0.1');
         await expect(owned.launch()).rejects.toThrow('already running');

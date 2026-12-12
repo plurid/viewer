@@ -44,14 +44,14 @@ The Journal is diagnostic history. Operation receipts own changes and Undo; comm
 process output. An event cannot authorize, apply, undo or replay anything. No window can append to
 it, and agents have no route to read it. An event has no field for who asked, so it cannot tell an
 agent's approved change from your own. For a client's own calls, see
-[Watch and stop](agents.md#watch-and-stop). **Activity** on a client in **Settings → Agents**
-lists that client's calls.
+[Watch and stop](agents.md#watch-and-stop). **Activity** on a client in **Settings → Agents** lists
+that client's calls.
 
 ## Find an event
 
 | Control                   | Values                                                                                    |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
-| **Search Journal**  | Up to 200 characters, matched against the summary, source and IDs                         |
+| **Search Journal**        | Up to 200 characters, matched against the summary, source and IDs                         |
 | **Event source**          | **All sources** or one source                                                             |
 | **Event severity**        | **All levels**, **Info**, **Warning**, **Error**                                          |
 | **Event time range**      | **All time**, **Last 15 minutes**, **Last hour**, **Last 24 hours**, **Time range…**      |
@@ -110,8 +110,8 @@ this session.
 starts an empty one. **Undo File Operation** skips this move because the new Journal occupies the
 same path. Earlier file operations remain available to undo.
 
-If the file changed outside Viewer, recording stops and the file is kept.
-**Journal can’t record right now. Its history is kept, and everything else works.**
+If the file changed outside Viewer, recording stops and the file is kept. **Journal can’t record
+right now. Its history is kept, and everything else works.**
 
 **Related:** [Get back to your work](../guides/troubleshooting.md) ·
 [File operations](file-operations.md) · [Terminals and command output](terminals.md) ·

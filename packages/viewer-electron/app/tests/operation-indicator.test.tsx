@@ -84,6 +84,15 @@ it('shows failures and conflicts immediately and stays visible while history is 
   expect(result.current).toBe(true);
 });
 
+it('closes the next automatic conflict once answered after a person closed history', () => {
+  setOperationsOpen(true, true);
+  setOperationsOpen(false, true);
+  receiveJob(job('collision', 1));
+  expect(getState()).toMatchObject({ operationsOpen: true, operationsHistory: false });
+  receiveJob(job('completed', 2));
+  expect(getState().operationsOpen).toBe(false);
+});
+
 it('opens and closes file operation history from commands even with no jobs', async () => {
   const command = historyCommands(windowScopes({} as WindowActions)).find(
     (command) => command.id === 'recent-operations',

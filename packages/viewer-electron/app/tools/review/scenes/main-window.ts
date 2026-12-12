@@ -148,14 +148,16 @@ const sortHeaders: Scene = {
   title: 'List view sorted by each column in turn',
   mustBeTrue: [
     ...browsing,
-    'Pressing a heading moves no heading label: the sort chevron has its own slot at the end.',
+    'Sorting keeps each heading in place. Size stays aligned with its values on the right.',
     'Dates show a time, as “Today at 3:04 PM”; Kind reads in words, as “PDF document”.',
     'Rows show no tooltip unless a name is cut.',
   ],
   setup: { folder: samples, view: 'list', sidebar: false },
   async steps(page) {
-    for (const index of [1, 2, 0])
-      await page.layoutShift(() => page.clickNth('[role="columnheader"] > button', index));
+    for (const column of ['modified', 'kind', 'name', 'size']) {
+      const selector = '[role="columnheader"][data-column="' + column + '"] > button.column-label';
+      await page.layoutShift(() => page.click(selector));
+    }
     await page.settle(400);
   },
 };

@@ -27,6 +27,10 @@ export function indexedCoverage(
     if (root.status === 'indexing') reasons.push('Indexing is still in progress.');
     if (root.status === 'paused')
       reasons.push('Indexing is paused; saved results may be incomplete.');
+    if (root.status === 'limited')
+      reasons.push(
+        'The index size limit was reached. Raise it or exclude folders in Settings → Search.',
+      );
     if (root.status === 'offline')
       reasons.push('An indexed location is offline, such as a disk that is not connected.');
     if (root.errors) reasons.push('Some files or folders could not be read.');

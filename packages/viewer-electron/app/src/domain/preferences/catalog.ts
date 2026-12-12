@@ -743,6 +743,15 @@ export const settingCatalog: SettingDefinition[] = [
     };
   }),
   {
+    path: 'settings.search.indexLimitMB',
+    category: 'Search',
+    label: 'Index size limit (MB)',
+    detail: 'Index names first. Stop adding files near this size. Enter 0 for no limit.',
+    kind: 'number',
+    min: 0,
+    max: 1000000,
+  },
+  {
     path: 'settings.search.paused',
     category: 'Search',
     label: 'Pause background indexing',

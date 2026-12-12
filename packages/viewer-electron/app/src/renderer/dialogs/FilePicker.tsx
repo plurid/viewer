@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { FileDialogPrompt, DialogRequest } from '../../domain/dialogs';
+import { pathFromInput, pathInputText } from '../../domain/files/path-label';
+import { useHome, useHomeText } from '../ui/PathLabel';
 import { matchesDialogFilter } from '../../domain/dialogs';
 import type { FileEntry, FolderListing } from '../../domain/contracts';
 import { formatBytes, isPackage } from '../../domain/files/entries';
@@ -23,8 +25,9 @@ function replaceQuestion(path: string, separator: string): string {
 }
 
 export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
+  const home = useHome();
   const [listing, setListing] = useState<FolderListing>();
-  const [pathText, setPathText] = useState(prompt.folder);
+  const [pathText, setPathText] = useState(() => pathInputText(prompt.folder, home));
   const [name, setName] = useState(prompt.name);
   const [query, setQuery] = useState('');
   const [hidden, setHidden] = useState(prompt.hidden);
@@ -35,6 +38,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const shownError = useHomeText(error);
   const [conflict, setConflict] = useState<string>();
   const [newFolder, setNewFolder] = useState<string>();
   const [history, setHistory] = useState<string[]>([]);
@@ -53,7 +57,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         const reply = await window.viewer.dialog({ kind: 'browse', id: prompt.id, path });
         if (current !== epoch.current.value || !reply.listing) return;
         setListing(reply.listing);
-        setPathText(reply.listing.path);
+        setPathText(pathInputText(reply.listing.path, home));
         setSelection([]);
         setCursor(-1);
         setQuery('');
@@ -63,8 +67,12 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         if (current === epoch.current.value) setLoading(false);
       }
     },
-    [prompt.id],
+    [home, prompt.id],
   );
+  useLayoutEffect(() => {
+    const field = pathInput.current;
+    if (field && field !== document.activeElement) field.scrollLeft = field.scrollWidth;
+  }, [listing]);
   useEffect(() => {
     const requests = epoch.current;
     void browse(prompt.folder);
@@ -286,7 +294,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            navigate(pathText);
+            navigate(pathFromInput(pathText, home));
           }}
         >
           <Icon name="folder" size={16} />
@@ -509,7 +517,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         )}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {shownError}
           </p>
         )}
         {conflict && (

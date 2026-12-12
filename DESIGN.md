@@ -322,8 +322,8 @@ readable in both looks. Preserve filenames as primary labels. Use the
 
 ## Workspace and input
 
-Keep one contextual header per plane. Follow the [plane header rules](#browsing-and-commands)
-for the controls it contains. The workspace title bar and plane controls respect their visibility
+Keep one contextual header per plane. Follow the [plane header rules](#browsing-and-commands) for
+the controls it contains. The workspace title bar and plane controls respect their visibility
 preferences. Keep floating controls clear of file content.
 
 Keep file input separate from spatial navigation. A clicked plane owns its content's wheel and
@@ -348,9 +348,9 @@ every arrow moves the selection as the plane's own view would, from the file sho
 preview scrolls or moves with it. Once the plane has closed, the arrows step through what Quick
 Preview shows.
 
-The palette keeps search in place above a scrolling list. Make results keyboard accessible, mark
-the active result and explain an empty list. Use concise names, omit tooltips that repeat visible
-menu labels and keep recent-history clearing discoverable.
+The palette keeps search in place above a scrolling list. Make results keyboard accessible, mark the
+active result and explain an empty list. Use concise names, omit tooltips that repeat visible menu
+labels and keep recent-history clearing discoverable.
 
 Preserve the established keyboard feedback: selected/active fills and input carets, without adding
 focus halos. Dialog and Settings controls use visible surface/text feedback for keyboard focus;
@@ -369,8 +369,8 @@ control, one choice away in Settings. A hidden button never hides its command.
 
 **The Header Spill Rule.** Measure a narrow plane header, never hide its items by breakpoint. The
 header takes its plane's width and never widens the plane. Items give way strictly in rank order
-into the plane's searchable **…** menu, where their commands appear first. Read-only details such
-as size can disappear. The title keeps 96 px; Frame, Dock, **…** and × stay. A format control with no
+into the plane's searchable **…** menu, where their commands appear first. Read-only details such as
+size can disappear. The title keeps 96 px; Frame, Dock, **…** and × stay. A format control with no
 command never gives way: the format's toolbar scrolls only as the last resort, with a fading edge
 and a compact scrollbar. A format control the person also pinned shows once, as the pin.
 
@@ -541,9 +541,9 @@ answers one binding: a shipped key the person gave to something else is left to 
 command's row says so. A key shared on purpose, as ⌘L by Go to Folder… and Rotate Picture Left, says
 so in both rows.
 
-Color swatches have fixed square bounds. Permission checkboxes keep their own width and sit beside their text. Models lists
-show the full saved model ID, an honest connection status and the effective default before setup
-details; opening Settings must not connect to a provider.
+Color swatches have fixed square bounds. Permission checkboxes keep their own width and sit beside
+their text. Models lists show the full saved model ID, an honest connection status and the effective
+default before setup details; opening Settings must not connect to a provider.
 
 ## Components
 
@@ -678,8 +678,8 @@ Keep Run the one primary action. Discovery never executes a tool, asks for acces
 agent-driven window. Slow reads leave typing available without an error notice.
 
 **The Discovery Space Rule.** Pinned tools and keyboard help start closed. Opening either closes the
-other. Each expanded section scrolls while search and Done stay in place.
-Escape closes an open disclosure before dismissing the dialog.
+other. Each expanded section scrolls while search and Done stay in place. Escape closes an open
+disclosure before dismissing the dialog.
 
 Keep the pin count in the collapsed summary. At 8 of 8, explain that a tool must be unpinned before
 another can be added. Empty results offer Clear search or Show all actions when applicable.
@@ -751,10 +751,9 @@ send a message or run a command.
 **The Task Parameter Form Rule.** Treat suggested task parameters as ordinary editable fields for
 task name, repository, workspace, branch mode, optional local base and new worktree folder. Align
 full-width fields and the workspace choice within the task dialog; bound its height to the viewport
-and scroll fields while the header and footer stay reachable. Explain a malformed branch name
-beside its field. Yield the
-modal for native confirmation, preserve canceled parameters and offer retained-worktree recovery
-after partial failure instead of blind retry.
+and scroll fields while the header and footer stay reachable. Explain a malformed branch name beside
+its field. Yield the modal for native confirmation, preserve canceled parameters and offer
+retained-worktree recovery after partial failure instead of blind retry.
 
 **The Task Creation Review Rule.** Keep repository, worktree destination, workspace name/identity,
 branch mode and pinned revision readable in wrapping detail. Use Create task for the affirmative

@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { DesktopEvent, FileEntry, ViewerAPI } from '../src/domain/contracts';
 import type { DialogReply, FileDialogPrompt, MessageDialogPrompt } from '../src/domain/dialogs';
+import { PathHome } from '../src/renderer/ui/PathLabel';
 import FilePicker from '../src/renderer/dialogs/FilePicker';
 import { DialogHost } from '../src/renderer/dialogs/DialogHost';
 
@@ -75,6 +76,29 @@ function setup(handler?: ViewerAPI['dialog'], entries = files) {
   Object.assign(window, { viewer: { dialog } });
   return dialog;
 }
+
+it('shows home as ~ and expands an edited folder before browsing it', async () => {
+  const dialog = setup();
+  const question = prompt({ folder: '/fixture/Project' });
+  render(
+    <PathHome.Provider value="/fixture">
+      <FilePicker prompt={question} />
+    </PathHome.Provider>,
+  );
+  await screen.findByRole('option', { name: /First.pdf/ });
+  const field = screen.getByLabelText<HTMLInputElement>('Folder path');
+  expect(field.value).toBe('~/Project');
+  fireEvent.change(field, { target: { value: '~/Plans & drawings' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+  await waitFor(() =>
+    expect(dialog).toHaveBeenLastCalledWith({
+      id: question.id,
+      kind: 'browse',
+      path: '/fixture/Plans & drawings',
+    }),
+  );
+  expect(field.value).toBe('~/Plans & drawings');
+});
 
 it('navigates with the keyboard and selects only supported files with Select All', async () => {
   const dialog = setup(undefined, [...files].reverse());

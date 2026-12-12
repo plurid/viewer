@@ -29,8 +29,8 @@ landscape, no cropping". Choose one to use it.
    paper size such as A4, a print size such as 10 × 15 cm, or a screen size such as 1080 × 1350 px.
 5. Set the **Margin**, the **Gap** and the **Background**. **Transparent** leaves a PNG clear around
    the photos.
-6. Under **Save as**, choose **PDF**, **PNG** or **JPEG**. Check **File name** and **Save in**.
-   Use **Choose…** to use a different folder.
+6. Under **Save as**, choose **PDF**, **PNG** or **JPEG**. Check **File name** and **Save in**. Use
+   **Choose…** to use a different folder.
 7. Select the button for the format, such as **Save JPEG**.
 
 **Featured** gives one photo most of the page; **Large photo** chooses which.
@@ -204,8 +204,8 @@ it, use the [sample job](../../examples/laser-job/README.md).
    open the folder in the check's workspace. **File operations** offers Undo.
    - If a part does not fit the sheet, or a drawing cannot be read, the panel names it and exports
      nothing. Nest that thickness under **Prepare Cut Sheets**, then export again.
-   - After a failure or cancellation, use the same Save or Export button to try again. A new
-     model run is unnecessary.
+   - After a failure or cancellation, use the same Save or Export button to try again. A new model
+     run is unnecessary.
 
 The check opens as a pinned plane. Its title bar offers **Collapse pinned plane**, **Place plane in
 space** and **Close plane**. **Pin Plane** in the command palette pins a placed check or note again.

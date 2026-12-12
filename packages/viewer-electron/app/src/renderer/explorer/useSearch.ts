@@ -23,7 +23,13 @@ export function useSearch(path: string, query: string, enabled: boolean, showHid
     }
   }, [enabled, query]);
   const indexed = useIndexedSearch(query, path, valid, showHidden);
-  const fallback = valid && (indexed.result?.indexed === false || !!indexed.error);
+  const fallback =
+    valid &&
+    (indexed.result?.indexed === false ||
+      !!indexed.error ||
+      indexed.result?.status.roots.some(
+        (root) => root.status === 'limited' && pathContains(root.path, path),
+      ) === true);
   const [entries, setEntries] = useState<FileEntry[]>([]);
   const [running, setRunning] = useState(false);
   const [summary, setSummary] = useState('');

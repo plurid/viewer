@@ -49,6 +49,30 @@ afterEach(() => {
 });
 
 describe('incomplete query with Subfolders on triggers live fallback and fake unreadable count', () => {
+  it.each([
+    ['/Projects', 1],
+    ['/Unrelated', 0],
+  ] as const)(
+    'uses live subfolder search only when a limited index covers the folder (%s)',
+    async (path, calls) => {
+      viewer.indexedQuery.mockResolvedValue({
+        entries: [],
+        more: false,
+        indexed: true,
+        scanLimited: false,
+        status: { running: false, roots: [{ path, status: 'limited', count: 10, errors: 0 }] },
+      });
+      const view = renderHook(() => useSearch('/Projects/acme', 'report', true, false));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300);
+      });
+      expect(viewer.search).toHaveBeenCalledTimes(calls);
+      view.unmount();
+    },
+  );
   it('valid query stays on indexed search without fallback scan', async () => {
     const view = renderHook(() => useSearch('/Projects/acme', 'report', true, false));
     await act(async () => {

@@ -12,6 +12,7 @@ import { replaceState } from '../src/renderer/state/core';
 import type { OperationJob } from '../src/domain/contracts';
 import { OperationsPanel } from '../src/renderer/operations/OperationsPanel';
 import { DuplicateControls } from '../src/renderer/ui/comparison/Duplicates';
+import { operateFrom } from '../src/renderer/commands/file-operation';
 import { currentAgentDispatch } from '../src/renderer/app/agent-dispatch';
 import { TrashContents, groupSelection } from '../src/renderer/explorer/FileDialogs';
 import type { CommandContext } from '../src/renderer/commands/registry';
@@ -183,6 +184,29 @@ describe('Trash confirmation', () => {
     expect(viewer.folderSizeStart).toHaveBeenCalledWith(['/Users/fixture/Drafts']);
     expect(view.container.textContent).toContain('12 files in 3 folders');
   });
+});
+
+describe('file operations from a dialog', () => {
+  it.each(['rename', 'copy', 'move'] as const)(
+    'checks the selected source version again on %s',
+    async (kind) => {
+      const file = { path: '/Work/a.txt', identity: '1:5', modified: 3, size: 4 };
+      const context = {
+        selection: [file],
+        agentDispatchID: 'approval',
+      } as unknown as CommandContext;
+      const target = kind === 'rename' ? { name: 'new.txt' } : { destination: '/Other' };
+      await operateFrom(context, { kind, ...target });
+      expect(viewer.operate).toHaveBeenCalledWith({
+        kind,
+        ...target,
+        sources: [file.path],
+        expectedSources: [
+          { path: file.path, version: { identity: temporalIdentity('1:5'), modified: 3, size: 4 } },
+        ],
+      });
+    },
+  );
 });
 
 describe('new folder with selection', () => {

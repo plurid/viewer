@@ -532,6 +532,8 @@ it('measures the Image Tools stem and suffix together after revealing the field'
     </dialog>
   `;
   const reveal = vi.fn();
+  const ready = vi.fn();
+  const visibility = vi.fn();
   document.querySelector('.file-name-control')!.scrollIntoView = reveal;
   const measure = vi.fn(async (field: string, row: string) => {
     expect(document.querySelector(field)?.closest(row)?.className).toBe('dialog-field');
@@ -543,14 +545,18 @@ it('measures the Image Tools stem and suffix together after revealing the field'
     path: vi.fn(),
     select: vi.fn(),
     palette: vi.fn(),
-    waitFor: vi.fn(),
+    waitFor: ready,
     settle: vi.fn(),
+    expectFullyVisible: visibility,
     scrollIntoView: async (selector: string) => document.querySelector(selector)!.scrollIntoView(),
     evaluate,
     expectFillsRow: measure,
   } as unknown as ReviewPage;
   await scene.steps(page, standardVariants[0]!);
-  expect(reveal).toHaveBeenCalledBefore(measure);
+  expect(ready).toHaveBeenCalledWith('dialog[open].image-tools-dialog .image-tools-canvas');
+  expect(ready).toHaveBeenCalledBefore(reveal);
+  expect(reveal).toHaveBeenCalledBefore(visibility);
+  expect(visibility).toHaveBeenCalledBefore(measure);
 });
 
 it('opens the sample Trash through the palette and waits for the dialog', async () => {

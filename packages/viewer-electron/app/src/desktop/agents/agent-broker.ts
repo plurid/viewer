@@ -72,6 +72,7 @@ import { isToolIn, parseToolInput, toolCapability, writeTerminalInput } from './
 import type { AgentSessions } from './sessions';
 import { indexedCoverage } from '../../domain/search/coverage';
 import { containsPath } from '../files/containment';
+import { inSystemTrash } from '../operations/trash-locations';
 import { realHome } from '../native/home';
 import { officeFamily, readsOfficeContent } from '../../domain/previews/documents/layout';
 import { sqliteRequestSchema } from '../../domain/previews/data/sqlite';
@@ -559,21 +560,8 @@ export class AgentBroker {
     );
     for (const file of files) {
       const actual = await this.authorize(file);
-      const trash =
-        containsPath(path.join(realHome(), '.Trash'), actual) ||
-        containsPath(path.join(realHome(), '.local/share/Trash'), actual) ||
-        (process.platform === 'linux' &&
-          process.env.XDG_DATA_HOME &&
-          path.isAbsolute(process.env.XDG_DATA_HOME) &&
-          containsPath(path.join(process.env.XDG_DATA_HOME, 'Trash'), actual)) ||
-        actual
-          .split(path.sep)
-          .some(
-            (part) =>
-              ['.Trash', '.Trashes', '$Recycle.Bin'].includes(part) || /^\.Trash-\d+$/.test(part),
-          );
       if (
-        trash ||
+        inSystemTrash(actual) ||
         actual === path.parse(actual).root ||
         roots.includes(actual) ||
         (process.platform !== 'win32' &&

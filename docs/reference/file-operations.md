@@ -289,15 +289,15 @@ items or 64 folder levels in all), and stops if the Trash changes before or duri
 An agent's removal follows the policy in [AGENTS.md](../../AGENTS.md):
 
 - **Move to Trash** names each selected path. Folder totals count all entries inside, including
-  hidden items and symbolic links. Links move on their own and their targets stay in place.
-  The folder itself counts toward the limit of 10,000 entries per tree.
+  hidden items and symbolic links. Links move on their own and their targets stay in place. The
+  folder itself counts toward the limit of 10,000 entries per tree.
 - You review each request in Viewer and confirm it in a system dialog. Aliases, imported settings
   and saved execution grants cannot approve it.
 - A change to an approved item or a folder's contents invalidates its approval, even while the job
   waits in the queue. If the system Trash is unavailable, the item stays in place.
 - An agent's copy or move offers **Keep Both** and **Skip**. **Replace** requires removal of the
-  existing item, which needs its own review. For a move between volumes, copy first and review
-  the original separately.
+  existing item, which needs its own review. For a move between volumes, copy first and review the
+  original separately.
 
 ## Interrupted work
 
@@ -310,8 +310,8 @@ appears in **Content Checkpoints…** as a failed **Incomplete checkpoint**, cou
 checkpoint budget and can be removed there. If removal stops partway through, Viewer disables
 **Restore to Folder…** for that copy. Choose **Remove** to try again.
 
-If operation receipts cannot be saved, Viewer stops
-every further file change and fails the queued jobs with their recovery paths.
+If operation receipts cannot be saved, Viewer stops every further file change and fails the queued
+jobs with their recovery paths.
 
 All sizes use decimal units, as Finder shows them: 1 KB is 1,000 bytes.
 

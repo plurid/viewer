@@ -14,7 +14,7 @@ How to read an item:
 - Findings about security, an agent acting beyond its grant, or losing files are kept out of this
   page until they are fixed.
 
-Open here: 8 (S1 0, S2 0, S3 8); 0 confirmed.
+Open here: 1 (S1 0, S2 0, S3 1); 0 confirmed.
 
 ## Decisions the owner made
 
@@ -32,24 +32,7 @@ the public entry point and run the relevant checks. For interface changes, captu
 
 See the [roadmap](../research/roadmap.md) for what comes next.
 
-## Browsing and search
-
-- **S3** The file index has no size limit of its own. Settings → Search shows its size, 5.3 GB for 3
-  million files on the owner's Mac, where three in four are hidden files in the Home folder.
-  `src/desktop/search/index-core.ts`
-
-## Interface controls and styles
-
-- **S3** Seven screens show full home paths instead of ~.
-
 ## Documents and the pages that describe the code
 
-- **S3** DESIGN.md gives two minimum window sizes; the window's own minimum is 780 × 560.
-  `DESIGN.md:509`
-- **S3** DESIGN.md states seven rules twice in different words. `DESIGN.md:324`
 - **S3** docs/reference/agents.md is loaded as agent instructions (AGENTS.md) on a case-insensitive
   volume. `docs/reference/agents.md:1`
-- **S3** Robot Check Rule governs panels the shipped app never mounts. `DESIGN.md:431`
-- **S3** Rules disagree: DESIGN.md keeps a Robot Check Rule for a report the app no longer has.
-  `DESIGN.md:431`
-- **S3** Speech Setup Rule asks for MiB; Settings → Speech shows decimal MB. `DESIGN.md:734`

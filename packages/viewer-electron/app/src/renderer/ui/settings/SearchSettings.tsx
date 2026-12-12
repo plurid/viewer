@@ -97,6 +97,12 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
           </div>
         );
       })}
+      {index?.roots.some((root) => root.status === 'limited') && (
+        <p className="settings-note" role="status">
+          Results are incomplete. Raise the index size limit or exclude folders to continue
+          indexing. You can still search the current folder.
+        </p>
+      )}
       {index && indexSizeLabel(index) && (
         <p className="settings-note">
           {indexSizeLabel(index)}

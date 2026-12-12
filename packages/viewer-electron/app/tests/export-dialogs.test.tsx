@@ -758,6 +758,16 @@ it.each(surfaces)(
         });
         break;
       case 'destination':
+        initialize({
+          home,
+          platform: 'darwin',
+          state: null,
+          locations: [
+            { path: 'viewer://trash', name: 'Trash' },
+            { path: home, name: 'Home' },
+          ],
+          openPaths: [],
+        });
         view = render(
           <DestinationDialog
             kind="copy"
@@ -772,6 +782,8 @@ it.each(surfaces)(
             onClose={vi.fn()}
           />,
         );
+        expect(screen.getByText('Home')).toBeTruthy();
+        expect(screen.queryByText('Trash')).toBeNull();
         break;
     }
     assertStackedFields(view.container);

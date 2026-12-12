@@ -36,11 +36,11 @@ sources. An open canvas loads a fresh frame when enabled. Send a new message to 
 request.
 
 **Duplicate** creates a new conversation and canvas with copied inputs, sources and asset
-references. The copy has no **Apply to Original** action. Duplicating makes no model request.
-**Show Source Code**, **Undo Revision**, quoted alternatives
-and portable export operate on the same document; there is no separate plugin registry or executor.
-The library reads at most 1,000 documents from its own private directory. Invalid entries show an
-error, linked files are ignored, and documents open in another window cannot be changed.
+references. The copy has no **Apply to Original** action. Duplicating makes no model request. **Show
+Source Code**, **Undo Revision**, quoted alternatives and portable export operate on the same
+document; there is no separate plugin registry or executor. The library reads at most 1,000
+documents from its own private directory. Invalid entries show an error, linked files are ignored,
+and documents open in another window cannot be changed.
 
 ## Runtime API
 
@@ -190,8 +190,8 @@ renderer report arrived. The agent may make one repair after a runtime error, wi
 eight-round request budget; remaining errors stop further automatic repairs.
 
 A canvas turn has eight minutes from the start of the turn, including the turn that creates the
-canvas. Each model request has a two-minute timeout. **Stop** cancels the turn. Ordinary Chat
-turns have two minutes in total.
+canvas. Each model request has a two-minute timeout. **Stop** cancels the turn. Ordinary Chat turns
+have two minutes in total.
 
 ## Branches
 

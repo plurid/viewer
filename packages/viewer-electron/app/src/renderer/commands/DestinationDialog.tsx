@@ -1,3 +1,4 @@
+import { trashLocation } from '../../domain/files/trash';
 import { operateFrom } from './file-operation';
 import { useState } from 'react';
 import type { CommandContext } from './registry';
@@ -39,7 +40,6 @@ export function DestinationDialog({
             if (!destination.directory) throw new Error('Choose a folder.');
             await operateFrom(context, {
               kind,
-              sources: context.selection.map((entry) => entry.path),
               destination: destination.path,
             });
             onClose();
@@ -58,7 +58,9 @@ export function DestinationDialog({
         <div className="destination-options">
           {[...favorites, ...locations]
             .filter(
-              (item, index, all) => all.findIndex((other) => other.path === item.path) === index,
+              (item, index, all) =>
+                item.path !== trashLocation &&
+                all.findIndex((other) => other.path === item.path) === index,
             )
             .slice(0, 12)
             .map((item) => (

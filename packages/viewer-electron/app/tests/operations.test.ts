@@ -864,6 +864,23 @@ describe('file operation queue', () => {
     });
     expect(await readdir(trash)).toEqual([]);
   });
+  it('never treats a Trash folder or a link into one as an ordinary agent destination', async () => {
+    const file = path.join(root, 'report.txt');
+    const reserved = path.join(root, '.Trash');
+    const linked = path.join(root, 'shortcut');
+    await writeFile(file, 'original');
+    await mkdir(reserved);
+    await symlink(reserved, linked);
+    for (const folder of [reserved, linked]) {
+      const job = await waitFor(
+        operations.start({ kind: 'copy', sources: [file], destination: folder }, 'agent'),
+      );
+      expect(job.errors[0]?.message).toContain('Trash');
+      expect(job.status).toBe('failed');
+      expect(await readdir(reserved)).toEqual([]);
+    }
+    expect(await readFile(file, 'utf8')).toBe('original');
+  });
   it('keeps both sides untouched when an agent move would require removing its source', async () => {
     const source = path.join(root, 'Agent move.txt');
     await writeFile(source, 'Source content');
@@ -1285,6 +1302,42 @@ describe('replace safety', () => {
     const job = await run({ kind: 'rename', sources: [source], name: 'case.txt' });
     expect(job.status, JSON.stringify(job.errors)).toBe('completed');
     expect(staged.some((file) => path.basename(file).startsWith('.viewer-rename-'))).toBe(true);
+  });
+  it('queues 10,000 reviewed siblings without blocking the desktop for a second', () => {
+    const sources = Array.from({ length: 10000 }, (_, index) =>
+      path.join(root, 'measure', 'file-' + index),
+    );
+    const version = { identity: temporalIdentity('1:5'), modified: 0, size: 0 };
+    const request = {
+      kind: 'copy' as const,
+      sources,
+      destination,
+      expectedSources: sources.map((path) => ({ path, version })),
+    };
+    const start = performance.now();
+    const id = operations.start(request);
+    const elapsed = performance.now() - start;
+    operations.cancel(id);
+    expect(elapsed).toBeLessThan(1000);
+  });
+  it('keeps every nested review when a selected folder carries a child', async () => {
+    const folder = path.join(root, 'selected');
+    await mkdir(folder);
+    const child = path.join(folder, 'child.txt');
+    await writeFile(child, 'reviewed');
+    const before = sourceVersion(await entry(child));
+    await writeFile(child, 'changed later');
+    const job = await run({
+      kind: 'copy',
+      sources: [child, folder],
+      destination,
+      expectedSources: [
+        { path: child, version: before },
+        { path: folder, version: sourceVersion(await entry(folder)) },
+      ],
+    });
+    expect(job.errors[0]?.message).toContain('changed after review');
+    expect(await readdir(destination)).toEqual([]);
   });
   it('rejects reviewed versions that no longer match the operation sources', () => {
     expect(() =>

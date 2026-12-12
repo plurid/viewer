@@ -61,8 +61,8 @@ take absolute paths to the production and recording bindings respectively.
 
 ## Kept test folders
 
-Both `pnpm test` and `pnpm test:full` keep generated fixtures and block test removals.
-Tools keep their folders by default. Each run records the paths and times in
+Both `pnpm test` and `pnpm test:full` keep generated fixtures and block test removals. Tools keep
+their folders by default. Each run records the paths and times in
 `$TMPDIR/viewer-kept-test-folders.log`. See [AGENTS.md](../../AGENTS.md).
 
 - A `pnpm test` run makes its folders inside one run folder, `$TMPDIR/viewer-run-<random>`, and
@@ -97,12 +97,18 @@ desktop binary is the regular packaged output; use `VIEWER_TEST_BINARY` for a re
 VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 pnpm test:desktop
 ```
 
-Routine native tests use hidden offscreen windows, isolated profiles and generated files. They keep
-the QA app out of the Dock and check it never becomes active. Run one native scenario at a time when
-it owns native dialogs or shared platform resources. Never modify the user's running profile to make
-a test pass. When a scenario's Quit takes more than five seconds, the harness records
-`quit-sample.txt`, a stack sample of the app, in the run's evidence folder before it terminates the
-app.
+For a focused run, set `VIEWER_TEST_SCENARIO=navigation` on the same command. It exercises folder
+views and sidebar navigation, previews, file conflicts, Undo, and restoring a workspace through a
+native quit. Leave the variable unset to include the preceding checks for alignment, selection,
+Settings, services and plane ownership.
+
+Routine native tests use hidden offscreen windows, isolated profiles and generated files. Hidden
+macOS tests use Chromium’s temporary key store by default so they can start without a login keychain
+prompt. Verify real credential access separately. The tests keep the QA app out of the Dock and
+check it never becomes active. Run one native scenario at a time when it owns native dialogs or
+shared platform resources. Never modify the user's running profile to make a test pass. When a
+scenario's Quit takes more than five seconds, the harness records `quit-sample.txt`, a stack sample
+of the app, in the run's evidence folder before it terminates the app.
 
 ## Look at every changed screen
 

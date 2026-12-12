@@ -95,9 +95,9 @@ and stops at the first that fails: `“Name” stopped at “line”: reason`. A
 a full line such as `vs ~/Documents | set grid!`. A sequence cannot run a custom command or a named
 command, so none runs itself.
 
-In **Settings → Actions**, enter one command per line in **Commands**. Commas stay in the
-arguments. If a saved argument contains a line break, the editor shows the list as JSON to keep
-that line break inside the argument.
+In **Settings → Actions**, enter one command per line in **Commands**. Commas stay in the arguments.
+If a saved argument contains a line break, the editor shows the list as JSON to keep that line break
+inside the argument.
 
 **Command line name** is optional. Start with a capital and add up to 30 letters and digits. Enter
 `Tidy` to run `:Tidy` with its words as `$1` to `$9` and `$*`. Two sequences cannot share a name.

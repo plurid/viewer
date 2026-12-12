@@ -147,8 +147,8 @@ reads "About 4 sheets" until the true-shape result arrives.
 Half a second after the last change, a worker starts the true-shape search; better layouts replace
 the shown one as they are found. **Stop** keeps the best so far. **Search Longer** searches again,
 each time for longer, from a different random start, and keeps the shown layout until it finds a
-better one. **Search** sets the initial time to 5, 15 (the default), 30 or 60 seconds. Changing
-the parts, the sheet layout, the thickness tab or **Search** resets the extra time.
+better one. **Search** sets the initial time to 5, 15 (the default), 30 or 60 seconds. Changing the
+parts, the sheet layout, the thickness tab or **Search** resets the extra time.
 
 **Raster.** Each orientation of each part is drawn on a square grid. A cell is marked when it comes
 within half the spacing, plus 0.05 mm for flattening, of the part's material; holes stay empty, so
@@ -280,10 +280,10 @@ thick plate the pierce leaves a crater, so its parts sit further apart.
 
 ## Saved files
 
-**Save Nesting** becomes available when the search has stopped, every requested piece is on a
-sheet and the exact check passes. If pieces are missing, check the advice below the result. Add
-stock, allow another sheet size or change the allowed turns. Only complete, checked nestings can
-supply cut sheets for a fabrication handoff.
+**Save Nesting** becomes available when the search has stopped, every requested piece is on a sheet
+and the exact check passes. If pieces are missing, check the advice below the result. Add stock,
+allow another sheet size or change the allowed turns. Only complete, checked nestings can supply cut
+sheets for a fabrication handoff.
 
 **Save Nesting** writes a new folder beside the first drawing, named for its parts: "Nesting of 3
 parts". It goes through file operations like any export: the folder is made in a private stage,
@@ -313,8 +313,8 @@ mm. Coordinates are written to a millionth of a millimeter.
 length, pierces, cutting time, cost and weight; a sheets table with the material used and the offcut
 of each; a parts table with each part's number, file, size, quantities, area, cut length and
 pierces; and the assumptions behind the estimate, with the closest distance the exact check found.
-Each further page draws one sheet to scale with its margin, part numbers and a legend. If a sheet
-is too dense, its drawing omits part numbers. If the outlines exceed the page or report limits, a
+Each further page draws one sheet to scale with its margin, part numbers and a legend. If a sheet is
+too dense, its drawing omits part numbers. If the outlines exceed the page or report limits, a
 location overview shows a dot for one or more nearby parts. A note on the sheet identifies either
 case. The sheet DXF retains all cut outlines and marks.
 

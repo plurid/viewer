@@ -201,6 +201,10 @@ const descriptions: Record<string, string[]> = {
     'Applies to indexing, document text search and recursive folder search, before reading files.',
     'Examples: "/absolute/path/private", ".git", "node_modules". These are not glob patterns.',
   ],
+  'settings.search.indexLimitMB': [
+    'Soft size limit in decimal MB. New profiles use 2000. Zero keeps indexing without a size limit.',
+    'At the limit, results remain available. Exclude folders or raise the limit for more coverage.',
+  ],
   'settings.search.contentRoots': [
     'Explicit absolute folders whose extracted document text may be stored in the local index.',
     'Empty disables content indexing. This does not grant permission to send document text to a model.',

@@ -146,7 +146,7 @@ export function FileTable({
                     onClick={() => onSort(column)}
                   >
                     <span className="column-heading-text">{definition.label}</span>
-                    {/* a slot of its own at the end, so no label moves as the sort changes */}
+                    {/* A reserved slot keeps the label still when the sort changes. */}
                     <span className="sort-chevron" aria-hidden="true">
                       {sort === column && <Icon name={descending ? 'down' : 'up'} size={11} />}
                     </span>

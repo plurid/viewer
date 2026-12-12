@@ -85,6 +85,20 @@ describe('action proposals', () => {
     expect(merged.selected).toEqual([merged.rows[0], merged.rows[1]]);
     expect(merged.selected[0]).toBe(merged.rows[0]);
   });
+  it('rejects conflicting approvals for the same row', () => {
+    const row = change('a');
+    const edit = { id: row.id, destination: row.destination };
+    expect(() =>
+      mergeApproval([row], {
+        id: 'plan',
+        revision: 1,
+        rows: [
+          { ...edit, approved: true },
+          { ...edit, approved: false },
+        ],
+      }),
+    ).toThrow('The same proposal row was submitted twice.');
+  });
   it('refuses a relative destination before an unknown row, and an unknown row before an empty selection', () => {
     const rows = [change('a')];
     const merge = (edits: { id: string; destination: string; approved: boolean }[]) => () =>

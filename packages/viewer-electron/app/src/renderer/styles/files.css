@@ -250,6 +250,10 @@ button.column-label {
   justify-content: flex-end;
   text-align: right;
 }
+/* Keep the right edge of Size aligned with the right edge of its values. */
+.file-heading[data-column='size'] .sort-chevron {
+  order: -1;
+}
 .file-heading .column-resizer {
   position: absolute;
   z-index: 1;

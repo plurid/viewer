@@ -424,7 +424,7 @@ try {
     console.log(JSON.stringify(record));
   };
   // Loading/paint assertions apply to visible content, after the saved layout is framed.
-  await palette('Frame all');
+  await palette('Frame All Planes');
   await browserReadiness('browser-initial');
   await measure('twenty-warm');
   await evaluate(pageCall(startMixedProbe));
@@ -463,13 +463,30 @@ try {
   for (let cycle = 0; cycle < cycleCount; cycle += 1) {
     for (const id of closing) {
       const selector = `.plane-controls[data-viewer-plane="${id}"] [aria-label="Close plane"]`;
-      await evaluate(click(selector));
+      const closed = await evaluate(
+        pageCall((target: string) => {
+          const button = document.querySelector<HTMLButtonElement>(target);
+          if (!button) return false;
+          button.click();
+          return true;
+        }, selector),
+      );
+      if (!closed) {
+        await palette('Frame All Planes');
+        await until(
+          () => evaluate(countOf(selector)),
+          (count) => count === 1,
+          'Show ' + id,
+        );
+        await evaluate(click(selector));
+      }
       await until(
         saved,
         (state) => !state.workspaces[0]!.panes.some((pane) => pane.id === id),
         'Closed ' + id,
       );
     }
+    await palette('Frame All Planes');
     await until(
       () => evaluate(countOf('.plane-controls')),
       (count) => count === 10,
@@ -477,6 +494,17 @@ try {
     );
     await measure('ten-after-close-' + cycle);
     for (let index = 0; index < closing.length; index += 1) await palette('Undo Arrangement');
+    await until(
+      saved,
+      (state) => {
+        const ids = new Set(state.workspaces[0]!.panes.map((pane) => pane.id));
+        return ids.size === panes.length && panes.every((pane) => ids.has(pane.id));
+      },
+      'Undo restores all twenty original planes',
+    );
+    // Closing a child frames its parent. Bring distant planes back into view before
+    // counting mounted headers and measuring the reopened previews.
+    await palette('Frame All Planes');
     await until(
       () => evaluate(countOf('.plane-controls')),
       (count) => count === 20,

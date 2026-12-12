@@ -16,7 +16,7 @@ export interface OwnedApplicationOptions {
   evidenceRoot: string;
   environment?: NodeJS.ProcessEnv;
   startupTimeoutMs?: number;
-  /** Chromium's ephemeral key store for generated profiles containing no real credentials. */
+  /** Use Chromium's temporary key store. Defaults to on for hidden macOS fixtures. */
   mockKeychain?: boolean;
 }
 
@@ -144,8 +144,10 @@ async function prepareApplication(
           });
         }),
     );
+    const mockKeychain =
+      options.mockKeychain ?? (process.platform === 'darwin' && options.mode === 'hidden');
     const args = [
-      ...(options.mockKeychain ? ['--use-mock-keychain'] : []),
+      ...(mockKeychain ? ['--use-mock-keychain'] : []),
       '--remote-debugging-port=0',
       '--remote-debugging-address=127.0.0.1',
       '--disable-features=MacWebContentsOcclusion',

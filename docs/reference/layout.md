@@ -100,12 +100,12 @@ explains which items are missing. A 4 mm margin leaves room for both.
 
 ## Save
 
-| Choice         | Values                                                                                                                              |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Save as**    | **PDF**, **PNG** or **JPEG**. An image holds one page without PDF pages; otherwise only **PDF** is offered                          |
-| **Resolution** | PNG and JPEG on a paper size: 150, 300 (at first) or 600 dpi, lowered when the image would pass 100 megapixels                      |
-| **File name** | The extension follows the selected format. The full name, including the extension, must fit in 255 bytes on macOS. A PDF uses the first 200 characters of the name without the extension as its title. |
-| **Save in** | The plane's folder by default. **Choose…** selects another folder. |
+| Choice         | Values                                                                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Save as**    | **PDF**, **PNG** or **JPEG**. An image holds one page without PDF pages; otherwise only **PDF** is offered                                                                                             |
+| **Resolution** | PNG and JPEG on a paper size: 150, 300 (at first) or 600 dpi, lowered when the image would pass 100 megapixels                                                                                         |
+| **File name**  | The extension follows the selected format. The full name, including the extension, must fit in 255 bytes on macOS. A PDF uses the first 200 characters of the name without the extension as its title. |
+| **Save in**    | The plane's folder by default. **Choose…** selects another folder.                                                                                                                                     |
 
 The button reads **Save PDF**, **Save PNG** or **Save JPEG**. It is unavailable while the layout's
 PDFs are over 512 MB together, with "The PDFs in this layout are over 512 MB together. Choose
@@ -230,8 +230,8 @@ Control characters become spaces, and text is composed to Unicode NFC.
 ### Document
 
 The plan's `title` becomes the document title, which readers show in place of the file name. The
-Layout plane sets it to the **File name**, without its extension. qpdf writes the file with compressed
-streams and object streams.
+Layout plane sets it to the **File name**, without its extension. qpdf writes the file with
+compressed streams and object streams.
 
 ## PNG and JPEG output
 

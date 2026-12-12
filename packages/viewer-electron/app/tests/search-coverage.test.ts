@@ -13,6 +13,15 @@ function result(roots: IndexStatus['roots'], extra: Partial<IndexedResult> = {})
 }
 const ready = { path: '/Books', status: 'ready', count: 4, errors: 0 } as const;
 
+it('explains how to restore coverage only for a search affected by a size limit', () => {
+  const results = result([ready, { ...ready, path: '/Films', status: 'limited' }]);
+  expect(indexedCoverage(results, { root: '/Books' }, []).state).toBe('complete');
+  expect(indexedCoverage(results, {}, [])).toMatchObject({
+    state: 'partial',
+    reasons: [expect.stringContaining('Settings → Search')],
+  });
+});
+
 it('does not confuse pagination or unrelated indexing with incomplete coverage', () => {
   const coverage = indexedCoverage(
     result([ready, { ...ready, path: '/Pictures', status: 'indexing' }], { more: true }),

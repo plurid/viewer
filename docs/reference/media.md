@@ -81,17 +81,17 @@ WebM, AAC, MPEG, TS and M2TS files of at most 24 hours. Use the filmstrip, wavef
 
 - **Fast** copies the streams without re-encoding. It is offered for one segment exported as MP4 or
   MOV, with original or removed audio, from H.264 video with AAC or no audio. It starts at the
-  keyframe before the chosen start, which can be a few seconds early. The segment determines
-  whether **Fast** is available. Adding another audio track switches the cut to **Exact**.
+  keyframe before the chosen start, which can be a few seconds early. The segment determines whether
+  **Fast** is available. Adding another audio track switches the cut to **Exact**.
 - An untrimmed H.264 clip exported as MP4 or MOV at **Balanced** with its own audio is copied the
   same way, also under **Exact**: it is not re-encoded, so it is about the size of its source.
 - Joined video takes the first segment's size and frame rate; other clips are scaled to fit inside
   it. Audio is resampled to 48 kHz stereo.
-- Adding an audio-only segment to a video sequence switches the output to **AAC audio**.
-  Silent clips contribute silence to a joined audio file. To export each segment separately,
-  choose clips with audio or add an audio track.
-- Video is at most 8,192 px on each edge. **Export current frame as PNG** saves one picture from
-  the current source, with no sequence number. Choosing it clears **Export each segment**.
+- Adding an audio-only segment to a video sequence switches the output to **AAC audio**. Silent
+  clips contribute silence to a joined audio file. To export each segment separately, choose clips
+  with audio or add an audio track.
+- Video is at most 8,192 px on each edge. **Export current frame as PNG** saves one picture from the
+  current source, with no sequence number. Choosing it clears **Export each segment**.
 - A media export stops after 10 minutes without progress. Viewer keeps the sources and any partial
   output.
 - **Remove audio** is offered for MP4 and MOV only; **Replace audio** and **Mix with original**
@@ -120,8 +120,8 @@ is named `Name optimized.ext`.
 | **Lossless · keep image pixels**   | Same pixels; a JPEG keeps its coefficients |
 
 **Limit image dimensions**, under **Quality and dimensions**, caps the longest edge at 64 to 32,768
-px, 2,048 at first. The limit never enlarges a picture. **Lossless** keeps the original size.
-For JPEGs, all three presets keep the capture date, offset and fractional seconds when present.
+px, 2,048 at first. The limit never enlarges a picture. **Lossless** keeps the original size. For
+JPEGs, all three presets keep the capture date, offset and fractional seconds when present.
 [PDF tools](pdf.md#optimize) describes what each preset does to a PDF.
 
 1. **Prepare candidates** makes each copy privately and shows the original and candidate sizes.

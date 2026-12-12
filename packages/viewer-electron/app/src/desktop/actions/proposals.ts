@@ -245,8 +245,12 @@ export function mergeApproval(
   rows: readonly ProposedChange[],
   approval: ActionApproval,
 ): MergedApproval {
+  const edits = new Map(approval.rows.map((edit) => [edit.id, edit]));
+  if (edits.size !== approval.rows.length)
+    throw new Error('The same proposal row was submitted twice.');
   const merged = rows.map((row) => {
-    const edit = approval.rows.find((item) => item.id === row.id);
+    const edit = edits.get(row.id);
+    edits.delete(row.id);
     return edit
       ? {
           ...row,
@@ -256,8 +260,7 @@ export function mergeApproval(
         }
       : { ...row, approved: false };
   });
-  for (const edit of approval.rows)
-    if (!rows.some((row) => row.id === edit.id)) throw new Error('Unknown proposal row.');
+  if (edits.size) throw new Error('Unknown proposal row.');
   const selected = merged.filter((row) => row.approved);
   if (!selected.length) throw new Error('Select at least one change.');
   return { rows: merged, selected };

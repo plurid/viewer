@@ -240,7 +240,9 @@ export class ReviewPage {
     await this.waitFor(selector);
     await this.evaluate(
       pageCall((selector: string) => {
-        document.querySelector(selector)!.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        document
+          .querySelector(selector)!
+          .scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       }, selector),
     );
     await this.settle();

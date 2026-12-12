@@ -29,6 +29,7 @@ const sectionRules: Record<string, readonly string[]> = {
   ],
   Speech: ['The hosted provider’s policy is one line; Name sits at the shared edge.'],
   Search: [
+    'The index size limit, its unit and the setting for unlimited indexing stay together.',
     'The exclusion editor shows home paths beginning with ~/ and keeps folder names as entered.',
   ],
   Agents: ['A grant’s folder button shows the folder’s name, its path once below.'],
@@ -52,6 +53,7 @@ const section = (category: string): Scene => ({
   covers: { commands: ['settings'], settings: [category] },
   async steps(page) {
     await page.settings(category);
+    if (category === 'Search') await page.waitFor('input[aria-label="Index size limit (MB)"]');
     if (category === 'Actions') {
       const missingCommands = pageCall(
         (names: string[]) => {

@@ -4,7 +4,7 @@
  * now purged when the exclusions change, so the count needs the roots alone; and the purges, which
  * read every row, run only when the configuration they apply has changed.
  */
-import { chmod, mkdir } from 'node:fs/promises';
+import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -125,6 +125,128 @@ it.each(['retained', 'retained-📚'])(
     }
   },
 );
+
+it('indexes names first, discloses a text limit and resumes after the limit is raised', async () => {
+  const paths = Array.from({ length: 12 }, (_, n) => path.join(files(), 'Paper-' + n + '.txt'));
+  await Promise.all(paths.map((file) => writeFile(file, 'source')));
+  const visible: number[] = [];
+  const index = new FileIndex(':memory:', undefined, async () => {
+    visible.push(found(index, 'ext:txt').length);
+    return 'searchable passage '.repeat(7000);
+  });
+  const scope = { ...search(), contentRoots: [files()], paused: false, indexLimitMB: 1 };
+  try {
+    await index.configure(scope);
+    await index.settled();
+    expect(visible[0]).toBe(paths.length);
+    expect(visible.length).toBeLessThan(paths.length);
+    expect(index.status()).toMatchObject({
+      running: false,
+      roots: [{ status: 'limited', errors: 0 }],
+      count: paths.length,
+    });
+    expect(found(index, 'ext:txt')).toHaveLength(paths.length);
+    expect(() => index.snapshot({ root: files(), query: 'ext:txt' })).toThrow('index size limit');
+    const before = visible.length;
+    const fresh = path.join(files(), 'New.txt');
+    await writeFile(fresh, 'new');
+    await index.update(fresh);
+    expect(visible).toHaveLength(before);
+    expect(index.status().roots[0]?.status).toBe('limited');
+    await index.configure({ ...scope, indexLimitMB: 0 });
+    await index.settled();
+    expect(index.status().roots[0]?.status).toBe('ready');
+    expect(index.query({ root: files(), query: 'passage', content: true }).entries).toHaveLength(
+      paths.length + 1,
+    );
+  } finally {
+    await index.close();
+  }
+});
+
+it('finishes names across locations before reading text and invalidates changes at capacity', async () => {
+  const other = path.join(root, 'Second');
+  await mkdir(other);
+  for (let n = 0; n < 4; n++) await writeFile(path.join(files(), 'First-' + n + '.txt'), 'before');
+  await writeFile(path.join(other, 'Second.txt'), 'second');
+  let firstCount: number | undefined;
+  const index = new FileIndex(':memory:', undefined, async () => {
+    firstCount ??= index.status().count;
+    return 'indextest '.repeat(15000);
+  });
+  const scope = {
+    ...search(),
+    roots: [files(), other],
+    contentRoots: [files()],
+    paused: false,
+    indexLimitMB: 1,
+  };
+  try {
+    await index.configure(scope);
+    await index.settled();
+    expect(firstCount).toBe(5);
+    expect(index.query({ query: 'Second.txt' }).entries).toHaveLength(1);
+    const matches = () =>
+      index.query({ query: 'indextest', content: true }).entries.map((item) => item.path);
+    const old = matches()[0]!;
+    expect(old).toBeDefined();
+    expect(index.status().bytes).toBeGreaterThanOrEqual(1_000_000);
+    await writeFile(old, 'changed example');
+    await index.update(old);
+    expect(matches()).not.toContain(old);
+    expect(index.status().roots[1]?.status).toBe('ready');
+  } finally {
+    await index.close();
+  }
+});
+
+it('shows how many names remain searchable after the budget is lowered, even after reopening', async () => {
+  const file = path.join(root, 'limited.db');
+  const index = new FileIndex(file);
+  await index.configure(search());
+  await index.settled();
+  await rows(
+    index,
+    Array.from({ length: 2500 }, (_, n) => 'Build/file-' + n + '.txt'),
+  );
+  expect(index.status().bytes).toBeGreaterThan(1_000_000);
+  await index.close();
+  const next = new FileIndex(file);
+  try {
+    await next.configure({ ...search(), paused: false, indexLimitMB: 1 });
+    await next.settled();
+    expect(next.status()).toMatchObject({
+      count: 2500,
+      roots: [{ status: 'limited', count: 2500 }],
+    });
+    expect(found(next, 'file-2499')).toEqual(['Build/file-2499.txt']);
+  } finally {
+    await next.close();
+  }
+});
+
+it('limits large filename-only batches and still purges revoked paths while paused', async () => {
+  const index = new FileIndex(':memory:');
+  const scope = { ...search(), paused: false, indexLimitMB: 1 };
+  try {
+    await index.configure(scope);
+    await index.settled();
+    await rows(
+      index,
+      Array.from({ length: 5000 }, (_, n) => 'Build/file-' + n + '.txt'),
+    );
+    const status = index.status();
+    expect(status.count).toBeGreaterThan(0);
+    expect(status.count).toBeLessThan(5000);
+    expect(status.roots[0]?.status).toBe('limited');
+    await index.configure({ ...scope, paused: true, exclusions: ['Build'] });
+    await index.settled();
+    expect(index.status().count).toBe(0);
+    expect(found(index, 'ext:txt')).toEqual([]);
+  } finally {
+    await index.close();
+  }
+});
 
 it('reports the size of its file on disk, which grows with what it holds', async () => {
   const file = path.join(root, 'sized.db');

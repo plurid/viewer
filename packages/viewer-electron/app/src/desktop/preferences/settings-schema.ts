@@ -255,6 +255,7 @@ export const settingsSchema = z
         roots: z.array(localPath).max(100),
         exclusions: z.array(z.string().min(1).max(32768)).max(200),
         contentRoots: z.array(localPath).max(100),
+        indexLimitMB: z.number().int().min(0).max(1000000).default(0),
         paused: z.boolean(),
       })
       .strict(),

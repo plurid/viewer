@@ -317,10 +317,11 @@ pass into a current release claim.
 
 `pnpm qualify` takes `--mas`, `--no-build` and `--soak-minutes=<n>` (120 by default, 0 to 1,440) and
 needs an Apple Silicon Mac. It writes `report.json` and one log per check under
-`packages/viewer-electron/app/out/qualification/<time>/`. The runner preserves test fixtures and blocks file removal during tests. A zero exit code means
-every requested automated check passed. A failed check gives 1. A blocked check or an empty run
-gives 2 when no check failed. The report keeps `releaseReady: false` and lists the gates a person
-must still pass, including signed Store checks when you run without `--mas`.
+`packages/viewer-electron/app/out/qualification/<time>/`. The runner preserves test fixtures and
+blocks file removal during tests. A zero exit code means every requested automated check passed. A
+failed check gives 1. A blocked check or an empty run gives 2 when no check failed. The report keeps
+`releaseReady: false` and lists the gates a person must still pass, including signed Store checks
+when you run without `--mas`.
 
 The [platform reference](../reference/platforms.md) is the user-facing status. [Testing](testing.md)
 describes routine checks and fixture preservation.

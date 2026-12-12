@@ -31,6 +31,7 @@ const statusLabels: Readonly<Record<ShownStatus, string>> = {
   running: 'Running',
   starting: 'Starting',
   indexing: 'Indexing',
+  limited: 'Size limit reached',
   collision: 'Name in use',
   paused: 'Paused',
   completed: 'Done',

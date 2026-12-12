@@ -1,5 +1,17 @@
 import path from 'node:path';
 import type { DesktopPlatform } from '../../domain/files/trash';
+import { containsPath } from '../files/containment';
+import { realHome } from '../native/home';
+
+/** Use a resolved path so a folder shortcut cannot turn a move into a Trash operation. */
+export function inSystemTrash(actual: string) {
+  const xdg = process.platform === 'linux' && process.env.XDG_DATA_HOME;
+  return (
+    containsPath(path.join(realHome(), '.local/share/Trash'), actual) ||
+    !!(xdg && path.isAbsolute(xdg) && containsPath(path.join(xdg, 'Trash'), actual)) ||
+    actual.split(path.sep).some((part) => /^(?:\.Trash(?:es|-\d+)?|\$Recycle\.Bin)$/i.test(part))
+  );
+}
 export interface TrashRoot {
   path: string;
   name: string;

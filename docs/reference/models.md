@@ -91,12 +91,12 @@ The rotation mode and camera position, target and up vector are remembered per f
 wireframe, the assumed unit and shading. Measure stays with the current preview. When graphics
 memory runs out, the stage pauses with "The 3D view was paused to free graphics memory."
 
-Reopening a STEP, IGES, STL, PLY or OFF model restores its geometry and camera immediately.
-For OBJ, Viewer reuses the geometry and reads the material library again. Each window keeps the
-last 16 models in memory, up to 512 MiB of geometry. Viewer reads the file again if its size,
-modification time or identity changes. Two previews of one local file opening together, such as a
-plane and Quick Preview, share a single read and conversion. Revoking access to a folder or
-ejecting its volume clears its models from memory.
+Reopening a STEP, IGES, STL, PLY or OFF model restores its geometry and camera immediately. For OBJ,
+Viewer reuses the geometry and reads the material library again. Each window keeps the last 16
+models in memory, up to 512 MiB of geometry. Viewer reads the file again if its size, modification
+time or identity changes. Two previews of one local file opening together, such as a plane and Quick
+Preview, share a single read and conversion. Revoking access to a folder or ejecting its volume
+clears its models from memory.
 
 Files on a server are read each time they open. On a disk whose times have whole seconds, such as
 HFS+, or two seconds, such as FAT, a file rewritten at the same size within that time shows its

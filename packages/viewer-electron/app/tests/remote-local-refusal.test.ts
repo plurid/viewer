@@ -384,6 +384,13 @@ describe('restored operation and terminal internals', () => {
         ),
       );
       await refused(() =>
+        runItem.call(
+          service,
+          { request: { kind: 'copy', sources: ['/fixtures/a.txt'], destination: file } },
+          '/fixtures/a.txt',
+        ),
+      );
+      await refused(() =>
         runItem.call(service, { request: { kind: 'mkdir', sources: [], destination: file } }, ''),
       );
     }

@@ -9,6 +9,8 @@ import { useModelPermission } from '../ui/models/ModelDataPermission';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { modelDataLabels, modelPermissionCovers } from '../../domain/models/permissions';
 import type { CheckpointEstimate } from '../../domain/operations/change-plan';
+import { pathFromInput, pathInputText, pathText } from '../../domain/files/path-label';
+import { useHome } from '../ui/PathLabel';
 import { formatBytes } from '../../domain/files/entries';
 import { baseName } from '../../domain/workspaces/planes';
 import { planOrigin } from './commands';
@@ -411,6 +413,7 @@ function ConfigureTask({
   );
 }
 function TaskReview({ plan }: { plan: ActionPlan }) {
+  const home = useHome();
   const [checkpoint, setCheckpoint] = useState(false);
   const [estimate, setEstimate] = useState<CheckpointEstimate>();
   const [checkpointError, setCheckpointError] = useState('');
@@ -418,7 +421,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
     plan.rows.map((row) => ({ id: row.id, destination: row.destination, approved: row.approved })),
   );
   const [inspect, setInspect] = useState<string>();
-  const [editingPath, setEditingPath] = useState<string>();
+  const [editingPath, setEditingPath] = useState<{ id: string; text: string }>();
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
   const [exportAt, setExportAt] = useState<string>();
@@ -434,12 +437,15 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
   useEffect(() => {
     if (review) discardButton.current?.focus({ preventScroll: true });
   }, [review]);
+  const issueAt = (index: number, destination: string) => {
+    const row = plan.rows[index];
+    return row?.destination === destination ? row.issue : undefined;
+  };
   const selected = edits.filter((edit) => edit.approved).length;
+  const available = edits.filter((edit, index) => !issueAt(index, edit.destination)).length;
   const checkpointPaths = [
     ...new Set(
-      edits
-        .filter((edit) => edit.approved)
-        .flatMap((edit) => plan.rows.find((row) => row.id === edit.id)?.source?.path || []),
+      edits.flatMap((edit, index) => (edit.approved ? plan.rows[index]?.source?.path || [] : [])),
     ),
   ];
   const checkpointKey = JSON.stringify(checkpointPaths);
@@ -496,14 +502,13 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
             <label>
               <input
                 type="checkbox"
-                checked={selected > 0 && selected === edits.length}
-                disabled={!review}
+                checked={selected > 0 && selected === available}
+                disabled={!review || working || !available}
                 onChange={(event) =>
                   setEdits(
-                    edits.map((edit) => ({
+                    edits.map((edit, index) => ({
                       ...edit,
-                      approved:
-                        event.target.checked && !plan.rows.find((row) => row.id === edit.id)?.issue,
+                      approved: event.target.checked && !issueAt(index, edit.destination),
                     })),
                   )
                 }
@@ -520,11 +525,11 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                 const row = plan.rows[virtual.index],
                   edit = edits[virtual.index];
                 if (!row || !edit) return null;
-                const issue = edit.destination === row.destination ? row.issue : undefined;
+                const issue = issueAt(virtual.index, edit.destination);
                 const destination = destinationParts(edit.destination);
                 // a new folder or a summary has no source: its own name, never its kind
                 const label = row.source?.name || name(row.destination);
-                const fullPath = editingPath === row.id;
+                const fullPath = editingPath?.id === row.id;
                 return (
                   <div
                     key={row.id}
@@ -561,7 +566,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                         <input
                           aria-label={`Destination for ${label}`}
                           disabled={!review}
-                          value={fullPath ? edit.destination : destination.filename}
+                          value={fullPath ? editingPath.text : destination.filename}
                           title={edit.destination}
                           onChange={(event) => {
                             const value = event.target.value;
@@ -574,27 +579,38 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                               return;
                             }
                             setError('');
+                            if (fullPath) setEditingPath({ id: row.id, text: value });
+                            const next = fullPath
+                              ? pathFromInput(value, home)
+                              : destination.prefix + value;
                             setEdits(
-                              edits.map((value) =>
-                                value.id === edit.id
+                              edits.map((item) =>
+                                item.id === edit.id
                                   ? {
-                                      ...value,
-                                      destination: fullPath
-                                        ? event.target.value
-                                        : destination.prefix + event.target.value,
+                                      ...item,
+                                      destination: next,
+                                      approved: item.approved && !issueAt(virtual.index, next),
                                     }
-                                  : value,
+                                  : item,
                               ),
                             );
                           }}
                         />
                       </label>
                       <div className="task-location">
-                        <span title={destination.directory}>In {destination.directory}</span>
+                        <span title={destination.directory}>
+                          In {pathText(destination.directory, home)}
+                        </span>
                         {review && (
                           <button
                             aria-label={`${fullPath ? 'Edit Name' : 'Edit Path'} for ${label}`}
-                            onClick={() => setEditingPath(fullPath ? undefined : row.id)}
+                            onClick={() =>
+                              setEditingPath(
+                                fullPath
+                                  ? undefined
+                                  : { id: row.id, text: pathInputText(edit.destination, home) },
+                              )
+                            }
                           >
                             {fullPath ? 'Edit Name' : 'Edit Path'}
                           </button>

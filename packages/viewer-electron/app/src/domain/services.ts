@@ -178,7 +178,13 @@ export interface ApplicationSettings {
     /** Whether the last view leads to the first again. */
     loop: boolean;
   };
-  search: { roots: string[]; exclusions: string[]; contentRoots: string[]; paused: boolean };
+  search: {
+    roots: string[];
+    exclusions: string[];
+    contentRoots: string[];
+    paused: boolean;
+    indexLimitMB?: number;
+  };
   providers: ModelProvider[];
   recipes: ActionRecipe[];
   optimizationRecipes: OptimizationRecipe[];
@@ -229,7 +235,7 @@ export interface SettingsPatch {
 export interface IndexStatus {
   roots: {
     path: string;
-    status: 'indexing' | 'ready' | 'offline' | 'paused';
+    status: 'indexing' | 'ready' | 'offline' | 'paused' | 'limited';
     count: number;
     errors: number;
   }[];
@@ -496,6 +502,7 @@ export function defaultSettings(home: string): ApplicationSettings {
     tour: { dwell: 3000, duration: 900, loop: true },
     search: {
       roots: [home],
+      indexLimitMB: 2000,
       exclusions: [home + '/Library', ...commonSearchExclusions],
       contentRoots: [],
       paused: false,

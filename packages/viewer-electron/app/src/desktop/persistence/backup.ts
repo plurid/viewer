@@ -19,6 +19,7 @@ import { checkDocumentSchema } from '../../domain/fabrication/check-document';
 import type { CheckDocument } from '../../domain/fabrication/check-document';
 import { syncParentDirectory } from './directory-sync';
 import { publishExclusiveFile } from './exclusive-file';
+import { upgradeUIPreferences } from '../../domain/preferences/ui';
 import { preferencesSchema } from '../preferences/preferences-schema';
 import { inspectReviewedFile } from '../native/reviewed-file';
 import { textBufferSchema } from '../editing/text-buffers';
@@ -112,6 +113,7 @@ interface RestoredCopy {
   sha256: string;
 }
 interface Prepared {
+  invalidPreferences?: boolean;
   attempt?: RestoreAttempt;
   completed?: { reply: Extract<BackupReply, { kind: 'restored' }>; copies: RestoredCopy[] };
   owner: number;
@@ -145,6 +147,23 @@ async function verifyRestoredCopy(root: string, copy: RestoredCopy) {
   }
   if (digest !== copy.sha256)
     throw new Error(`The restored copy ${copy.name} changed after the previous attempt.`);
+}
+
+/** Workspace recovery normalizes individual controls. An explicit settings restore must
+ * validate the original values before that recovery can shorten or replace them. */
+function invalidPreferences(value: unknown) {
+  if (!value || typeof value !== 'object' || !('state' in value)) return false;
+  const state = value.state;
+  if (!state || typeof state !== 'object' || !('ui' in state)) return false;
+  const ui = state.ui;
+  if (
+    ui &&
+    typeof ui === 'object' &&
+    !Array.isArray(ui) &&
+    (!('version' in ui) || ui.version === 1 || ui.version === 2)
+  )
+    return false;
+  return !preferencesSchema.safeParse(upgradeUIPreferences(ui)).success;
 }
 
 function validate(value: unknown): Backup {
@@ -365,6 +384,7 @@ export class PersonalBackups {
     if (request.kind === 'prepare-export' || request.kind === 'choose-import') {
       if (this.prepared.size >= 4) throw new Error('Close another backup review first.');
       let backup: Backup;
+      let invalidUI = false;
       if (request.kind === 'prepare-export') {
         await this.host.flush();
         const stored = await this.host.state();
@@ -406,7 +426,9 @@ export class PersonalBackups {
         const file = await this.host.choose(owner, 'import');
         if (!file) return { kind: 'cancelled' };
         const inspected = await inspectReviewedFile(file, maximumBackupBytes);
-        backup = validate(JSON.parse(inspected.bytes.toString('utf8')));
+        const input: unknown = JSON.parse(inspected.bytes.toString('utf8'));
+        backup = validate(input);
+        invalidUI = invalidPreferences(input);
       }
       const bytes = Buffer.byteLength(JSON.stringify(backup, null, 2));
       if (bytes > maximumBackupBytes)
@@ -429,6 +451,7 @@ export class PersonalBackups {
         item: Prepared = {
           owner,
           backup,
+          invalidPreferences: invalidUI,
           mode: request.kind === 'prepare-export' ? 'export' : 'import',
           roots,
           bindings: new Map(),
@@ -476,6 +499,10 @@ export class PersonalBackups {
       this.requireOwner(owner);
       return item.completed.reply;
     }
+    if (request.preferences && item.invalidPreferences)
+      throw new Error(
+        'This backup contains invalid interface settings. Clear “Also restore appearance, shortcuts, tools and recipes” to restore the workspaces without changing your preferences.',
+      );
     await this.host.flush(request.preferences ? undefined : 'workspace');
     this.requireOwner(owner);
     const current = await this.host.state();

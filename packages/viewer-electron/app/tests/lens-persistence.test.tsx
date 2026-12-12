@@ -284,21 +284,25 @@ describe('lens persistence durability', () => {
       await Promise.resolve();
     });
     holdInFlight = true;
-    editLens(
-      folder,
-      'a.json',
-      [{ kind: 'set-group', group: { id: 'g1111', name: 'InFlight', order: 0 } }],
-      'Rename',
-    );
-    vi.advanceTimersByTime(130);
+    act(() => {
+      editLens(
+        folder,
+        'a.json',
+        [{ kind: 'set-group', group: { id: 'g1111', name: 'InFlight', order: 0 } }],
+        'Rename',
+      );
+      vi.advanceTimersByTime(130);
+    });
     let flushed = false;
     const waiting = flushState(false).then(() => {
       flushed = true;
     });
     await Promise.resolve();
     expect(flushed).toBe(false);
-    releaseInFlight();
-    await waiting;
+    await act(async () => {
+      releaseInFlight();
+      await waiting;
+    });
     expect(flushed).toBe(true);
     expect(applied).toEqual(['a.json']);
   });

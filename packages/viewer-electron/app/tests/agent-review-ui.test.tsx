@@ -14,6 +14,7 @@ import {
 import { initialize } from '../src/renderer/state/store';
 import { PathHome } from '../src/renderer/ui/PathLabel';
 import { CheckpointControls } from '../src/renderer/ui/operations/Checkpoints';
+import { mockElementBox } from './support/layout';
 import { sendWindowEvent } from '../src/renderer/app/window-events';
 
 const workspace = vi.hoisted(() => ({
@@ -33,6 +34,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
 it('shows a home-relative destination and applies the edited absolute folder', async () => {
@@ -280,68 +282,125 @@ describe('approval dialogs keep initial keyboard focus on Reject, Cancel or Disc
     expect(screen.queryByText('Second Model Rename Plan')).toBeNull();
   });
 
-  it('shows Discard with initial focus in ActionHub review and cancels the plan', async () => {
-    const plan: ActionPlan = {
-      id: 'plan-1',
-      revision: 1,
-      recipeID: 'batch-rename',
-      title: 'Batch rename',
-      status: 'review',
-      undoable: true,
-      context: {
-        workspaceID: 'workspace',
-        paneID: 'pane',
-        rootID: 'root',
-        actor: 'agent',
-        sources: ['/Granted/a.txt'],
-      },
-      rows: [
-        {
-          id: 'row-1',
-          kind: 'rename',
-          source: {
-            path: '/Granted/a.txt',
-            name: 'a.txt',
-            parent: '/Granted',
-            extension: '.txt',
-            kind: 'file',
-            directory: false,
-            size: 10,
-            modified: 1,
-            created: 1,
-            hidden: false,
-            mime: 'text/plain',
-            identity: itemIdentity({ dev: 1n, ino: 2n }),
-          },
-          destination: '/Granted/b.txt',
-          approved: true,
-          evidence: [],
+  it.each(['discard', 'apply', 'correct'])(
+    'shows a home-relative destination in ActionHub review and can %s the plan',
+    async (step) => {
+      mockElementBox(720, 460);
+      const plan: ActionPlan = {
+        id: 'plan-1',
+        revision: 1,
+        recipeID: 'batch-rename',
+        title: 'Batch rename',
+        status: 'review',
+        undoable: true,
+        context: {
+          workspaceID: 'workspace',
+          paneID: 'pane',
+          rootID: 'root',
+          actor: 'agent',
+          sources: ['/Granted/a.txt'],
         },
-      ],
-    };
-    const actionCancel = vi.fn(async () => ({
-      ...plan,
-      status: 'cancelled' as const,
-      revision: 2,
-    }));
-    const actionApply = vi.fn(async () => plan);
-    Object.assign(window, {
-      viewer: {
-        actionList: vi.fn(async () => [plan]),
-        actionCancel,
-        actionApply,
-        onEvent: () => () => {},
-      },
-    });
-    render(<ActionHub />);
-    await screen.findByRole('button', { name: 'Action tasks' });
-    act(() => sendWindowEvent('viewer:tasks', 'plan-1'));
-    const discard = await screen.findByRole('button', { name: 'Discard' });
-    const apply = screen.getByRole('button', { name: 'Apply 1 Change' });
-    expect(document.activeElement).toBe(discard);
-    expect(document.activeElement).not.toBe(apply);
-    fireEvent.click(discard);
-    await waitFor(() => expect(actionCancel).toHaveBeenCalledWith('plan-1'));
-    expect(actionApply).not.toHaveBeenCalled();
-  });
+        rows: [
+          {
+            id: 'row-1',
+            kind: 'rename',
+            source: {
+              path: '/Granted/a.txt',
+              name: 'a.txt',
+              parent: '/Granted',
+              extension: '.txt',
+              kind: 'file',
+              directory: false,
+              size: 10,
+              modified: 1,
+              created: 1,
+              hidden: false,
+              mime: 'text/plain',
+              identity: itemIdentity({ dev: 1n, ino: 2n }),
+            },
+            destination: '/Granted/b.txt',
+            approved: true,
+            evidence: [],
+          },
+        ],
+      };
+      if (step === 'correct') {
+        plan.rows.push({
+          ...plan.rows[0]!,
+          id: 'row-2',
+          source: { ...plan.rows[0]!.source!, path: '/Granted/c.txt', name: 'c.txt' },
+          approved: false,
+          destination: '/Granted/c.txt',
+          issue: 'The filename is unchanged.',
+        });
+      }
+      const actionCancel = vi.fn(async () => ({
+        ...plan,
+        status: 'cancelled' as const,
+        revision: 2,
+      }));
+      const actionApply = vi.fn(async () => plan);
+      Object.assign(window, {
+        viewer: {
+          actionList: vi.fn(async () => [plan]),
+          actionCancel,
+          actionApply,
+          onEvent: () => () => {},
+        },
+      });
+      render(
+        <PathHome.Provider value="/Granted">
+          <ActionHub />
+        </PathHome.Provider>,
+      );
+      await screen.findByRole('button', { name: 'Action tasks' });
+      act(() => sendWindowEvent('viewer:tasks', 'plan-1'));
+      const discard = await screen.findByRole('button', { name: 'Discard' });
+      const apply = screen.getByRole('button', { name: 'Apply 1 Change' });
+      expect(document.activeElement).toBe(discard);
+      expect(document.activeElement).not.toBe(apply);
+      if (step === 'correct') {
+        const all = screen.getByRole<HTMLInputElement>('checkbox', {
+          name: 'Select available changes',
+        });
+        const second = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Approve c.txt' });
+        expect(second.disabled).toBe(true);
+        expect(all.checked).toBe(true);
+        fireEvent.click(all);
+        expect(
+          screen.getByRole<HTMLInputElement>('checkbox', { name: 'Approve a.txt' }).checked,
+        ).toBe(false);
+        const field = screen.getByLabelText('Destination for c.txt');
+        fireEvent.change(field, { target: { value: 'd.txt' } });
+        fireEvent.click(all);
+        expect(second.checked).toBe(true);
+        fireEvent.change(field, { target: { value: 'c.txt' } });
+        expect(second.checked).toBe(false);
+        expect(second.disabled).toBe(true);
+        expect(all.checked).toBe(true);
+        expect(screen.getByRole('button', { name: 'Apply 1 Change' })).toBeTruthy();
+        return;
+      }
+      if (step === 'apply') {
+        expect(screen.getByText('In ~')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Edit Path for a.txt' }));
+        const field = screen.getByLabelText<HTMLInputElement>('Destination for a.txt');
+        expect(field.value).toBe('~/b.txt');
+        fireEvent.change(field, { target: { value: '~/Saved/new.txt' } });
+        expect(screen.getByText('In ~/Saved')).toBeTruthy();
+        fireEvent.click(apply);
+        await waitFor(() =>
+          expect(actionApply).toHaveBeenCalledWith(
+            expect.objectContaining({
+              rows: [expect.objectContaining({ destination: '/Granted/Saved/new.txt' })],
+            }),
+          ),
+        );
+        return;
+      }
+      fireEvent.click(discard);
+      await waitFor(() => expect(actionCancel).toHaveBeenCalledWith('plan-1'));
+      expect(actionApply).not.toHaveBeenCalled();
+    },
+  );
 });

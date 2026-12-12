@@ -368,7 +368,23 @@ const chooser: Scene = {
   async steps(page) {
     await page.evaluate(pageCall(chooseFolder, page.path(deepFolder)));
     await page.waitFor('.viewer-file-picker[open]');
-    await page.settle(800);
+    await page.until(
+      () =>
+        page.evaluate(
+          pageCall(() => {
+            const input = document.querySelector<HTMLInputElement>(
+              '.viewer-file-picker[open] input[aria-label="Folder path"]',
+            );
+            return (
+              !!input &&
+              input.value.startsWith('~/') &&
+              input.scrollWidth - input.clientWidth <= input.scrollLeft + 1
+            );
+          }),
+        ),
+      Boolean,
+      'The folder path starts from home and shows its end',
+    );
   },
 };
 
@@ -436,6 +452,8 @@ const actionReview: Scene = {
     );
     await page.button('Prepare Changes', 'dialog[open].action-config');
     await page.waitFor('dialog[open].task-dialog footer button[data-autofocus]');
+    await page.waitFor('.task-dialog .task-location');
+    await page.expectText('In ~/', 'The destination folder starts from home');
   },
 };
 

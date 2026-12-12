@@ -153,7 +153,7 @@ export class SettingsService {
       $schema: 'config.schema.json',
       version: 1,
       revision: 0,
-      settings: defaultSettings(home),
+      settings: settingsSchema.parse(defaultSettings(home)),
       ui: normalizePreferences(),
     };
   }

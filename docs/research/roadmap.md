@@ -6,12 +6,9 @@ directions, not a release schedule.
 
 ## Now
 
-The review's fix waves are over. They closed every finding of the highest severity and most of the
-next, across agents and actions, operations and the Trash engine, previews, windows and saved state,
-files and native helpers, models and speech, settings and commands, the CLI, license, updates and
-build, persistence, the explorer and workspaces, and canvases, Git and runtimes. What remains is
-listed in [Review findings](../development/findings.md) and is fixed when a person meets it or when
-it blocks a release. The layout, fabrication and media items are the largest group left.
+[Review findings](../development/findings.md) tracks remaining defects. Follow the
+[packaged review](../development/review.md) when changing a screen and verify the affected workflow
+on the target platform.
 
 1. **Keep every push green.** The source checks on GitHub run types, lint, formatting and the whole
    suite; a red run is fixed before anything else.
@@ -25,10 +22,9 @@ it blocks a release. The layout, fabrication and media items are the largest gro
    and a signed Mac App Store build with dictation (the Store entitlement and sandboxed helper are
    written and unit-tested, not yet run signed) ([Testing](../development/testing.md),
    [Release gates](../development/releases.md)).
-5. **The improvements left from the interface audit**, when there is room: dragging to reorder PDF
-   Tools pages, tour times with their unit, readable megapixel choices, hiding the update row in
-   Store builds, turning off the Git column option while Git is off, one place for Tree and Source
-   in the structured tree header, and disabled menu-button rows.
+5. **Finish the interface audit.** Show units beside tour times, make megapixel choices readable,
+   hide the update row in Store builds, keep Tree and Source in one place in the structured tree
+   header and clarify disabled menu actions.
 
 ## Next
 

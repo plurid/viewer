@@ -1,8 +1,23 @@
-import type { RendererOperationRequest } from '../../domain/contracts';
+import { sourceVersion } from '../../domain/files/inspection';
 import { withAgentDispatch } from '../app/agent-dispatch';
 import type { CommandContext } from './registry';
 
-/** Carry the originating request through a dialog or an earlier job without tagging other work. */
-export function operateFrom(context: CommandContext, request: RendererOperationRequest) {
-  return withAgentDispatch(context.agentDispatchID, () => window.viewer.operate(request));
+interface DialogOperation {
+  kind: 'rename' | 'copy' | 'move' | 'trash' | 'mkdir' | 'mkfile';
+  name?: string;
+  destination?: string;
+}
+
+/** Carry the original selection and its versions through the dialog and any earlier job. */
+export function operateFrom(context: CommandContext, request: DialogOperation) {
+  const files = request.kind === 'mkdir' || request.kind === 'mkfile' ? [] : context.selection;
+  return withAgentDispatch(context.agentDispatchID, () =>
+    window.viewer.operate({
+      ...request,
+      sources: files.map((file) => file.path),
+      ...(files.length && {
+        expectedSources: files.map((file) => ({ path: file.path, version: sourceVersion(file) })),
+      }),
+    }),
+  );
 }

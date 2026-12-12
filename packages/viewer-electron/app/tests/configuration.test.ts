@@ -41,6 +41,23 @@ describe('authoritative JSONC configuration', () => {
     expect(opening).toEqual(defaultSettings(root).fileOpening);
     expect(opening.types.docx).toBe('plane');
   });
+  it('limits new indexes to 2 GB and keeps older profiles unlimited until the person chooses a limit', async () => {
+    const service = create();
+    await service.load();
+    const config = await read();
+    expect(config.settings.search.indexLimitMB).toBe(2000);
+    expect(config.settings.search.contentRoots).toEqual([]);
+    delete config.settings.search.indexLimitMB;
+    await fs.writeFile(file(), JSON.stringify(config));
+    await service.reload();
+    expect(service.snapshot().settings.search.indexLimitMB).toBe(0);
+    const setLimit = (value: number) =>
+      service.patch([{ path: 'settings.search.indexLimitMB', value }], service.snapshot().revision);
+    await expect(setLimit(-1)).rejects.toThrow();
+    await expect(setLimit(1.5)).rejects.toThrow();
+    await setLimit(500);
+    expect((await read()).settings.search.indexLimitMB).toBe(500);
+  });
   it('defaults existing configurations to Trash confirmation and persists the explicit preference', async () => {
     const service = create();
     await service.load();

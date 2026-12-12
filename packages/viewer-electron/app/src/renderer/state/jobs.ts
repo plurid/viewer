@@ -23,7 +23,7 @@ export function setOperationsOpen(open: boolean, history = false): void {
     ...getState(),
     operationsOpen: open,
     operationsHistory:
-      history || getState().jobs.some((job) => !job.dismissed && job.status === 'failed'),
+      open && (history || getState().jobs.some((job) => !job.dismissed && job.status === 'failed')),
     acknowledgedJobs: open
       ? [
           ...new Set([

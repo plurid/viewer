@@ -13,9 +13,9 @@ search covers.
 | Command line             | `:filter`, `:find`, `:select`, `:deselect`                              | See [the command language](command-line.md)                                                                                                                                                  |
 | **Find Files with Tag…** | ⌘K                                                                      | One Finder tag; macOS only                                                                                                                                                                   |
 
-A plane opened with **Open Results** or `:find` takes its title from the query. Editing the
-query updates the title. A saved search keeps its chosen name even when it matches the original
-query. Clearing an unnamed query shows **Search**.
+A plane opened with **Open Results** or `:find` takes its title from the query. Editing the query
+updates the title. A saved search keeps its chosen name even when it matches the original query.
+Clearing an unnamed query shows **Search**.
 
 ## Query syntax
 
@@ -142,6 +142,7 @@ marks the column. A folder filter keeps its last valid query while you correct i
 | **Indexed locations**, **Add Location…** | Folders to index; the default is your Home folder; at most 100 |
 | **Contents** beside a location           | Also extracts document text there; off by default              |
 | **Rebuild Index**                        | Reads every location again                                     |
+| **Index size limit (MB)**                | Soft limit for the local index. Set to 0 for no limit          |
 | **Pause background indexing**            | Stops indexing; results may be incomplete while paused         |
 | **Saved searches**                       | Lists saved searches; remove one here                          |
 | **Excluded names and paths**             | One name or absolute path per line; at most 200                |
@@ -150,13 +151,22 @@ marks the column. A folder filter keeps its last valid query while you correct i
 The index stores each file's name, path, extension, kind, size and modification time, locally.
 Indexing never runs OCR and never sends data to a model. Offline drives keep their last results.
 Removing a location removes its rows and its **Contents** grant. Turning **Contents** off removes
-the stored text for that location, also while indexing is paused. Index size depends on the number
-of files and enabled content locations, with no limit of its own: the page states the index's size
-on disk under the locations, and from 1 GB it says how to make the index smaller. A million files
-take about 1.7 GB. Each file has one metadata record. File names and enabled text have a trigram
-index for substring matching. Each text-indexed file keeps up to 150,000 characters of searchable
-text and up to 150,000 characters of source passages with their locations. Rebuilding rereads the
-files and returns unused database pages to disk.
+the stored text for that location, also while indexing is paused.
+
+### Index size
+
+New profiles have a 2 GB limit (2,000 MB). Older profiles keep indexing without a limit until you
+set one. With a limit, Viewer indexes names across locations before reading document text. Each
+document contributes at most 150,000 characters for searching and 150,000 characters of source
+passages with their locations.
+
+The limit applies to database space in use. The last batch of up to 100 names or one document can
+take it slightly over. Settings shows the size on disk, including reusable pages. Rebuilding returns
+unused pages to disk. A lower limit stops additional indexing and keeps existing results.
+
+**Size limit reached** means indexed searches can miss files. Increase the limit or exclude folders
+in **Settings → Search**. Searching the current folder still works. A subfolder search can scan the
+folder directly when the index is incomplete.
 
 ### Excluded names and paths
 
@@ -222,12 +232,12 @@ Recursive folder searches and search planes show a coverage summary. Expand it t
 whether hidden files are included, index progress, unreadable entries and the excluded names and
 paths. Indexing in another location does not make this search incomplete.
 
-| Summary                  | Meaning                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Search finished**      | The available filename scope was searched                                                              |
-| **Partial coverage**     | Paused or offline locations, unreadable entries, a scan limit, or document text not enabled everywhere |
-| **Indexing in progress** | Results may change                                                                                     |
-| **Location not indexed** | The folder is outside **Indexed locations**                                                            |
+| Summary                  | Meaning                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **Search finished**      | The available filename scope was searched                                                                |
+| **Partial coverage**     | Paused or offline locations, unreadable entries, size or scan limits, or text indexing off in a location |
+| **Indexing in progress** | Results may change                                                                                       |
+| **Location not indexed** | The folder is outside **Indexed locations**                                                              |
 
 | Limit                                                                | Value                                                       |
 | -------------------------------------------------------------------- | ----------------------------------------------------------- |

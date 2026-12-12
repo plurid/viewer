@@ -132,7 +132,15 @@ it('reaches Forget Remembered Planes when saving the replacement outlives the cl
     ],
   });
   const view = render(<WorkspaceWindow />);
-  const connection = { evaluate: (source: string) => window.eval(source) } as unknown as Connection;
+  const connection = {
+    async evaluate(source: string) {
+      let result: unknown;
+      await act(async () => {
+        result = await window.eval(source);
+      });
+      return result;
+    },
+  } as unknown as Connection;
   const page = new ReviewPage(
     {} as Awaited<ReturnType<typeof ownedApp>>,
     connection,
@@ -165,7 +173,9 @@ it('reaches Forget Remembered Planes when saving the replacement outlives the cl
     await Promise.race([saving.promise, steps]);
     await waitFor(() => expect(document.querySelector('dialog.definition-dialog')).toBeNull());
     expect(activeWorkspace().id).toBe('other');
-    release.resolve();
+    await act(async () => {
+      release.resolve();
+    });
     await steps;
     expect(palette.mock.calls.filter(([label]) => label === 'Manage Workspaces…')).toHaveLength(1);
     expect(view.getByRole('dialog', { name: 'Forget remembered planes?' }).textContent).toContain(

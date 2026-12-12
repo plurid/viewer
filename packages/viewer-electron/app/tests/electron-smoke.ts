@@ -745,7 +745,7 @@ async function verifyDailyFileWork(): Promise<void> {
   await snapshot('desktop-native-measured-selection.png');
   await evaluate(pageCall(() => (window as unknown as SmokeWindow).__qaSizeOff()));
 
-  await paletteCommand('Columns view');
+  await paletteCommand('Columns View');
   await click(fileSelector(note));
   await until(
     () => evaluate(pageCall(columnPreviewPath)),
@@ -1641,7 +1641,7 @@ function dragPayload(row: string) {
   return data.getData('application/x-viewer-files');
 }
 async function verifyColumnWorkflows(): Promise<void> {
-  await paletteCommand('Columns view');
+  await paletteCommand('Columns View');
   await click(fileSelector(path.join(fixture.files, 'Data')));
   await key('ArrowDown', 'ArrowDown');
   const selected = await evaluate(pageCall(selectedFilePath));
@@ -1688,7 +1688,7 @@ async function verifyColumnWorkflows(): Promise<void> {
   );
   // Presentation belongs to the folder, so this new fixture starts with the
   // default List view rather than inheriting its parent's Columns override.
-  await paletteCommand('Columns view');
+  await paletteCommand('Columns View');
   const source = path.join(fixture.files, 'Transfers', 'Source');
   const target = path.join(fixture.files, 'Transfers', 'Target');
   const peer = path.join(fixture.files, 'Transfers', 'Peer');
@@ -1790,7 +1790,9 @@ function columnOffsets() {
   return Array.from(head.children as HTMLCollectionOf<HTMLElement>).flatMap((cell) => {
     if (getComputedStyle(cell).display === 'none') return [];
     const column = cell.dataset.column!;
-    const heading = textRect(cell.querySelector('.column-label')!),
+    const heading = textRect(
+        cell.querySelector('.column-heading-text') ?? cell.querySelector('.column-label')!,
+      ),
       value = textRect(row.querySelector(targets[column]!)!);
     return {
       name: cell.textContent.trim(),
@@ -2113,7 +2115,7 @@ async function verifyAnchoredPreviews(): Promise<void> {
   await snapshot('desktop-native-file-anchored-preview.png');
   for (const mode of ['Grid', 'Columns', 'Gallery', 'List']) {
     await evaluate(focus('.folder-explorer'));
-    await paletteCommand(`${mode} view`);
+    await paletteCommand(`${mode} View`);
     await evaluate(focus('.folder-explorer'));
     const camera = await evaluate(pageCall(cameraJSON));
     await key('End', 'End');
@@ -2832,7 +2834,7 @@ async function verifyRefinements(): Promise<void> {
     'PLY geometry renders with explicit unknown units',
   );
   await closePreview();
-  await preview(path.join(fixture.files, 'Broken.step'), 'Model could not be loaded');
+  await preview(path.join(fixture.files, 'Broken.step'), "Can't show this model");
   await closePreview();
   if (process.env.VIEWER_TEST_STEP_FILE) {
     await evaluate(
@@ -3524,7 +3526,7 @@ async function verifyLook(): Promise<void> {
     ),
     true,
   );
-  await paletteCommand('Use the general settings in this workspace');
+  await paletteCommand('Use the General Settings in This Workspace');
   await until(chrome, (now) => now.minimap, 'the general settings again');
   // settings apart in the palette: after the commands, a few, with their switches; `,` for them alone
   await click('[aria-label="Commands (⌘K)"]');
@@ -3742,7 +3744,7 @@ async function verifySpace(): Promise<void> {
     'the template saved',
   );
   const panes = await count();
-  await paletteCommand('Open layout “Pair”');
+  await paletteCommand('Open Layout “Pair”');
   await until(count, (now) => now === panes + 2, 'the template opened its planes');
   await until(tiles, (list) => list.length === 2, 'the template’s planes tiled');
   await prefix();
@@ -4277,7 +4279,7 @@ async function verifySpatialTools(): Promise<void> {
   assert.equal(await evaluate(pageCall(transformMode)), 'ROTATION');
   await paletteCommand('Finish Spatial Tool');
   assert.equal(await evaluate(pageCall(transformMode)), 'ALL');
-  await paletteCommand('Translate space');
+  await paletteCommand('Translate Space');
   assert.equal(await evaluate(pageCall(transformMode)), 'TRANSLATION');
   await key('Escape', 'Escape');
   assert.equal(await evaluate(pageCall(transformMode)), 'ALL');
@@ -4313,7 +4315,14 @@ async function preview(file: string, expected: string): Promise<void> {
     `selected preview source ${path.basename(file)}`,
   );
   await key(' ', 'Space');
-  await until(text, (value) => value.includes(expected), `preview ${path.basename(file)}`);
+  await until(
+    () =>
+      evaluate(
+        pageCall(() => document.querySelector<HTMLElement>('.quick-preview')?.innerText ?? ''),
+      ),
+    (value) => value.includes(expected),
+    `preview ${path.basename(file)}`,
+  );
   console.log(`Preview: ${path.basename(file)}`);
 }
 /** Where the fixture's 200 by 100 rectangle corners fall on the fitted drawing stage. */
@@ -4648,7 +4657,7 @@ async function verifyDrawingsAndWorkspaces(): Promise<void> {
     await snapshot('desktop-native-dxf-user-panel.png');
     await closePreview();
   }
-  await paletteCommand('Change workspace');
+  await paletteCommand('Change Workspace');
   await until(
     () => evaluate(pageCall(activeLabel)),
     (value) => value === 'Search workspaces',
@@ -4706,7 +4715,7 @@ async function verifyDrawingsAndWorkspaces(): Promise<void> {
     (value) => value.includes('Engineering'),
     'direct name switches workspace',
   );
-  await paletteCommand('Change workspace');
+  await paletteCommand('Change Workspace');
   await until(
     () => evaluate(pageCall(activeLabel)),
     (value) => value === 'Search workspaces',
@@ -5137,8 +5146,16 @@ async function verifyServiceWorkflows(): Promise<void> {
   await command('Input.insertText', { text: 'Get info' });
   await key('Enter', 'Enter');
   await until(
-    text,
-    (value) => value.includes(`“${path.basename(book)}” Info`),
+    () =>
+      evaluate(
+        pageCall(() =>
+          document
+            .querySelector('.file-information')
+            ?.closest('dialog[open]')
+            ?.getAttribute('aria-label'),
+        ),
+      ),
+    (title) => title === `“${path.basename(book)}” Info`,
     'shared search result file information',
   );
   await closePreview();
@@ -6048,7 +6065,7 @@ function pathControlGeometry(scope: string) {
     const rect = field.getBoundingClientRect();
     const button = field.querySelector('.copy-button')!.getBoundingClientRect();
     return {
-      path: field.querySelector('.path-text')!.textContent,
+      path: field.querySelector('.path-label-whole')!.textContent,
       copyVisible:
         button.width > 0 &&
         button.left >= rect.left &&
@@ -6680,6 +6697,7 @@ async function verify(): Promise<void> {
     console.log('Packaged spatial tools verified in isolation.');
     return;
   }
+  if (scenario === 'navigation') return verifyNavigation(untouched);
   await verifyListAlignment();
   await verifyPreviewFooter();
   await verifySettingsScroll();
@@ -6692,6 +6710,11 @@ async function verify(): Promise<void> {
   await verifyPreviewOwnership();
   await verifyRestoredPreviews();
   await verifyRootPlanes();
+  await verifyNavigation(untouched);
+}
+
+/** Navigation, file jobs, previews and workspace restoration through a native quit. */
+async function verifyNavigation(untouched: string[]): Promise<void> {
   await click('[aria-label="Show window navigation"]');
   await paletteCommand('Frame Plane');
   await settleCamera();
@@ -7018,12 +7041,9 @@ async function verify(): Promise<void> {
     );
     await closePreview();
   }
-  await preview(path.join(fixture.files, 'Models', 'Malformed.glb'), 'Model could not be loaded');
+  await preview(path.join(fixture.files, 'Models', 'Malformed.glb'), "Can't show this model");
   await closePreview();
-  await preview(
-    path.join(fixture.files, 'Models', 'Missing-assets.gltf'),
-    'Model could not be loaded',
-  );
+  await preview(path.join(fixture.files, 'Models', 'Missing-assets.gltf'), "Can't show this model");
   await closePreview();
   await paletteCommand('Parent Folder');
   await until(text, (value) => value.includes('Reference files.zip'), 'return to Studio');
@@ -7122,8 +7142,11 @@ async function verify(): Promise<void> {
   );
   await click(fileSelector(path.join(fixture.files, 'Media')), 2);
   await until(text, (value) => value.includes('Tone.wav'), 'media');
-  for (const file of ['Tone.wav', 'Color.webm']) {
-    await preview(path.join(fixture.files, 'Media', file), 'Audio / video');
+  for (const [file, kind] of [
+    ['Tone.wav', 'WAV audio'],
+    ['Color.webm', 'WebM movie'],
+  ] as const) {
+    await preview(path.join(fixture.files, 'Media', file), kind);
     await until(
       () =>
         evaluate(
@@ -7215,12 +7238,22 @@ async function verify(): Promise<void> {
   await click('dialog [aria-label="Close"]');
   await evaluate(pageCall(collisionAction, 'Skip'));
   await until(
+    () => evaluate(countOf('.operations-panel .operation-completed')),
+    (count) => count >= 2,
+    'the manually reopened panel keeps both finished jobs',
+  );
+  await click('[aria-label="Close operations"]');
+  await until(
     () => evaluate(exists('.operations-button, .operations-panel')),
     (value) => !value,
     'operations control removed after completion',
   );
   await paletteCommand('File Operations');
-  await until(text, (value) => value.includes('completed'), 'explicit operation history');
+  await until(
+    () => evaluate(textOf('.operations-panel .operation-completed .operation-title')),
+    (value) => value.includes('Done'),
+    'explicit operation history',
+  );
   await click('[aria-label="Close operations"]');
   const renamed = await job({
     kind: 'rename',
@@ -7235,17 +7268,17 @@ async function verify(): Promise<void> {
   );
   await verifyResourceBoundaries(source);
 
-  await paletteCommand('Grid view');
+  await paletteCommand('Grid View');
   assert.equal(
     await evaluate(pageCall(() => document.querySelectorAll('.file-tile').length > 0)),
     true,
   );
-  await paletteCommand('Columns view');
+  await paletteCommand('Columns View');
   await click(fileSelector(path.join(fixture.files, 'Documents')));
   await until(text, (value) => value.includes('Project brief.pdf'), 'column child folder');
   await preview(path.join(fixture.files, 'Documents', 'Project notes.md'), 'A wider view');
   await closePreview();
-  await paletteCommand('Gallery view');
+  await paletteCommand('Gallery View');
   await until(
     () => evaluate(exists(fileSelector(path.join(fixture.files, 'Documents', 'Project notes.md')))),
     Boolean,
@@ -7257,13 +7290,22 @@ async function verify(): Promise<void> {
     Boolean,
     'parent folder returns to Studio before gallery inspection',
   );
+  // The parent restores its own Columns view. Select a file there before switching its view.
+  await until(() => evaluate(exists('.columns-view')), Boolean, 'restored parent column layout');
   await click(fileSelector(source));
+  await paletteCommand('Gallery View');
   await until(
-    text,
+    () => evaluate(exists('.gallery-strip ' + fileSelector(source))),
+    Boolean,
+    'the parent folder in Gallery',
+  );
+  await click('.gallery-strip ' + fileSelector(source));
+  await until(
+    () => evaluate(textOf('.gallery-preview')),
     (value) => value.includes('Synthetic files for local Viewer verification.'),
     'gallery preview',
   );
-  await paletteCommand('List view');
+  await paletteCommand('List View');
   await click(fileSelector(path.join(fixture.files, 'Models')), 2);
   await until(text, (value) => value.includes('Triangle.glb'), 'linked preview folder');
   await preview(
@@ -7332,19 +7374,14 @@ async function verify(): Promise<void> {
     true,
     'Preview controls belong in the plane header',
   );
-  await paletteCommand('Show wireframe');
+  await paletteCommand('Show Wireframe');
   await paletteCommand('Hide Wireframe');
-  const transforms = () =>
-    evaluate(
-      pageCall(() =>
-        JSON.stringify(
-          Array.from(
-            document.querySelectorAll('.workspace-surface [style*=transform]'),
-            (element) => getComputedStyle(element).transform,
-          ),
-        ),
-      ),
-    );
+  // Orbit also turns the model's view cube. Only the workspace camera and plane geometry must remain fixed.
+  const transforms = async () => ({
+    camera: await evaluate(pageCall(cameraJSON)),
+    tree: await evaluate(pageCall(treeJSON)),
+    bounds: await evaluate(pageCall(framedBounds)),
+  });
   const beforeTransform = await transforms();
   const bounds = await evaluate(pageCall(visibleModelCanvas));
   const beforeImage = await snapshot('model-before-orbit.png', bounds);
@@ -7372,7 +7409,11 @@ async function verify(): Promise<void> {
     y: point.y + 30,
   });
   await delay(700);
-  assert.equal(await transforms(), beforeTransform, 'Model orbit must not move the file planes');
+  assert.deepEqual(
+    await transforms(),
+    beforeTransform,
+    'Model orbit must not move the file planes',
+  );
   assert.notEqual(
     await snapshot('model-after-orbit.png', bounds),
     beforeImage,
@@ -7412,9 +7453,19 @@ async function verify(): Promise<void> {
   await snapshot('compact-native-initial.png');
   await paletteCommand('Dock Plane');
   await settleCamera();
-  // docked beside the sidebar, the plane keeps its width: the model's tools give way into "…"
-  // rather than widening it past the window
-  assert.equal(await frameModel(), 'menu', 'Frame model gives way in a narrow docked header');
+  // A docked model keeps Frame reachable while the lower-priority tools move into the menu.
+  await frameModel();
+  const header = await evaluate(
+    pageCall(() => {
+      const controls = document.querySelector('.plane-controls:has([aria-label="Frame model"])')!;
+      const rect = controls.getBoundingClientRect();
+      return {
+        fits: rect.left >= -1 && rect.right <= innerWidth + 1,
+        spilled: controls.querySelectorAll('[data-spilled]').length,
+      };
+    }),
+  );
+  assert.ok(header.fits && header.spilled > 0, 'Model tools share the available docked width');
   await delay(200);
   assert.equal(
     await evaluate(
@@ -7475,8 +7526,17 @@ async function verify(): Promise<void> {
   await command('Input.insertText', { text: 'Second workspace' });
   await click('dialog .primary');
   await until(
-    () => evaluate(countOf('[data-viewer-plane]')),
-    (count) => count === 1,
+    () =>
+      evaluate(
+        pageCall(
+          () =>
+            !document.querySelector('.name-dialog[open]') &&
+            document.querySelector('.workspace-switcher')?.textContent?.trim() ===
+              'Second workspace' &&
+            document.querySelectorAll('[data-viewer-plane]').length === 1,
+        ),
+      ),
+    Boolean,
     'new workspace',
   );
   const filesBeforeDelete = await inventory();
@@ -7491,6 +7551,11 @@ async function verify(): Promise<void> {
   await click('dialog [aria-label="Close"]');
   await paletteCommand('Delete Workspace');
   await click('dialog .danger');
+  await until(
+    () => evaluate(exists('dialog[open]')),
+    (open) => !open,
+    'workspace dialog closed',
+  );
   await until(
     () => evaluate(textOf('.workspace-switcher')),
     (value) => value.trim() === fixture.state.workspaces[0].name,
@@ -7513,7 +7578,20 @@ async function verify(): Promise<void> {
     'workspace recovery',
   );
   assert.deepEqual(await inventory(), filesBeforeDelete, 'Recovery must preserve fixture contents');
-  await paletteCommand(fixture.state.workspaces[0].name);
+  // A recent folder shares the workspace name. Search workspaces to choose the layout explicitly.
+  await paletteCommand('Change Workspace');
+  await until(
+    () => evaluate(pageCall(activeLabel)),
+    (value) => value === 'Search workspaces',
+    'workspace picker after recovery',
+  );
+  await command('Input.insertText', { text: fixture.state.workspaces[0].name });
+  await until(
+    () => evaluate(textOf('.command-result[aria-selected=true]')),
+    (value) => value.includes(fixture.state.workspaces[0].name),
+    'original workspace in the picker',
+  );
+  await key('Enter', 'Enter');
   await until(
     () => evaluate(countOf('[data-viewer-plane]')),
     (count) => count === 2,

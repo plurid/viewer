@@ -7,7 +7,7 @@ import { itemIdentity, temporalIdentity } from '../src/domain/files/item-identit
  * surface has rendered it.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { RefObject } from 'react';
 import { createElement, createRef, useEffect, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -117,8 +117,10 @@ beforeEach(() => {
   initialize({ home: '/Jobs', platform: 'darwin', state: null, locations: [], openPaths: [] });
 });
 afterEach(async () => {
-  stopTour();
-  act(() => unmount?.());
+  act(() => {
+    stopTour();
+    unmount?.();
+  });
   unmount = undefined;
   cleanup();
   await flushState(false);
@@ -179,7 +181,7 @@ it('shows each stop’s plane, opened as a new root, at rest where the engine an
       { dwell: 400, duration: 0, loop: false },
     );
   });
-  await vi.waitFor(() => expect(tourPlayback()?.status).toBe('ended'), {
+  await waitFor(() => expect(tourPlayback()?.status).toBe('ended'), {
     timeout: 8000,
     interval: 20,
   });

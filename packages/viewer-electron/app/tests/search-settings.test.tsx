@@ -77,6 +77,30 @@ it('shows the index size, and how to make a large index smaller', async () => {
   expect(await show(undefined, common)).toBeUndefined();
 });
 
+it('explains partial indexing without suggesting that a limited location is offline', async () => {
+  const home = '/sample/home';
+  const settings = defaultSettings(home);
+  Object.assign(window, {
+    viewer: {
+      indexStatus: async () => ({
+        roots: [{ ...root(home), status: 'limited' }],
+        count: 1,
+        running: false,
+        bytes: 2_000_000_000,
+      }),
+      onEvent: () => () => {},
+    },
+  });
+  render(
+    <PathHome.Provider value={home}>
+      <SearchSettings editor={searchEditor(settings)} />
+    </PathHome.Provider>,
+  );
+  expect((await screen.findByRole('status')).textContent).toContain('Raise the index size limit');
+  expect(screen.getByText('Size limit reached · 1 file')).toBeTruthy();
+  expect(screen.queryByText(/offline/i)).toBeNull();
+});
+
 it('shows home-relative exclusions and saves absolute paths while keeping bare folder names', () => {
   const home = '/sample/home';
   const settings = defaultSettings(home);

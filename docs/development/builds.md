@@ -17,10 +17,10 @@ The app builds native helpers and starts Electron. No model credential is needed
 browsing, previews and local tools. Use the [first-five-minutes guide](../guides/getting-started.md)
 once it opens.
 
-Each `pnpm start` keeps its own build in `packages/viewer-electron/app/out/development-<id>`.
-The source, tools and assets directories link to the checkout so edits stay live. The build uses
-a copy of the manifest and Vite and Forge configuration. Restart after changing those files.
-Starting from source leaves the last packaged build and earlier development sessions in place.
+Each `pnpm start` keeps its own build in `packages/viewer-electron/app/out/development-<id>`. The
+source, tools and assets directories link to the checkout so edits stay live. The build uses a copy
+of the manifest and Vite and Forge configuration. Restart after changing those files. Starting from
+source leaves the last packaged build and earlier development sessions in place.
 
 ## Make a local application
 

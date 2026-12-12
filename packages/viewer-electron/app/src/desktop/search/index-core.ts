@@ -14,7 +14,7 @@ import { opendir, mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import type { FileEntry } from '../../domain/contracts';
 import type { DocumentData } from '../../domain/services';
-import { searchEvidence, sourceVersion } from '../../domain/files/inspection';
+import { searchEvidence, sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
 import type {
   ApplicationSettings,
   IndexedQuery,
@@ -26,12 +26,21 @@ import { HiddenPaths } from '../files/hidden-paths';
 import { searchExclusions, searchExclusionRules } from './exclusions';
 import { containsPath } from '../files/containment';
 const maxIndexedCharacters = 150_000;
+type IndexRoot = IndexStatus['roots'][number];
 /** SQLite substr counts Unicode code points. JavaScript string length counts UTF-16 units. */
 const sqlLength = (value: string) => Array.from(value).length;
 
 interface IndexedEntry extends FileEntry {
   hiddenRoot?: string;
 }
+function indexedEntry(row: { path: string; data: string }): IndexedEntry {
+  const item = JSON.parse(row.data) as IndexedEntry;
+  item.path = row.path;
+  item.parent ??= path.dirname(row.path);
+  item.name ??= path.basename(row.path);
+  return item;
+}
+
 export class FileIndex {
   private db: DatabaseSync;
   private compaction?: Promise<void>;
@@ -145,16 +154,20 @@ export class FileIndex {
   }
   ingest(items: FileEntry[], root: string): void {
     for (let start = 0; start < items.length; start += 100)
-      this.putMany(
-        items
-          .slice(start, start + 100)
-          .map((item) => ({ item, root, seen: this.stamp(), content: '' })),
-      );
+      if (
+        !this.putMany(
+          items
+            .slice(start, start + 100)
+            .map((item) => ({ item, root, seen: this.stamp(), content: '' })),
+        )
+      )
+        break;
   }
   /** `content` undefined: a document unchanged since its text was stored, which stays as it is. */
   private putMany(
     items: { item: FileEntry; root: string; seen: number; content?: string | DocumentData }[],
-  ): void {
+  ): boolean {
+    if (items.length && this.atLimit(items[0]!.root)) return false;
     const drop = this.db.prepare(
       'DELETE FROM names WHERE rowid=(SELECT rowid FROM files WHERE path=?)',
     );
@@ -234,6 +247,7 @@ export class FileIndex {
       this.db.exec('ROLLBACK');
       throw error;
     }
+    return true;
   }
   remove(file: string): void {
     const paths = this.db
@@ -273,11 +287,30 @@ export class FileIndex {
     }
     return { where, params };
   }
-  /** The index file's pages in bytes. Its write-ahead log, 8 MB at most, is left out. */
-  private bytes(): number {
+  /** The main database, excluding its transient write-ahead log. A purge can leave
+   * reusable pages until compaction returns them to the filesystem. */
+  private bytes(usedOnly = false): number {
     const pages = Number(this.db.prepare('PRAGMA page_count').get()?.page_count);
     const pageSize = Number(this.db.prepare('PRAGMA page_size').get()?.page_size);
-    return pages * pageSize;
+    const reusable = usedOnly
+      ? Number(this.db.prepare('PRAGMA freelist_count').get()?.freelist_count)
+      : 0;
+    return (pages - reusable) * pageSize;
+  }
+  /** Stop between bounded transactions, leaving the last complete batch searchable.
+   * Permission changes, exclusions and removal of stale entries always remain possible. */
+  private atLimit(owner: string): boolean {
+    const limit = this.config?.indexLimitMB;
+    if (!limit || this.bytes(true) < limit * 1_000_000) return false;
+    const root = this.roots.find((item) => item.path === owner);
+    if (root && root.status !== 'paused' && root.status !== 'limited') {
+      // A reopened index may already hold more entries than a new, lower budget permits.
+      root.count = Number(
+        this.db.prepare('SELECT count(*) AS n FROM files WHERE root=?').get(owner)?.n,
+      );
+      root.status = 'limited';
+    }
+    return true;
   }
   status(): IndexStatus {
     if (this.scopePending && this.config) {
@@ -460,10 +493,7 @@ export class FileIndex {
     let more: boolean;
     let scanLimited = false;
     const decode = (row: { path: string; data: string }): FileEntry => {
-      const { hiddenRoot, ...item } = JSON.parse(row.data) as IndexedEntry;
-      item.path = row.path;
-      item.parent ??= path.dirname(row.path);
-      item.name ??= path.basename(row.path);
+      const { hiddenRoot, ...item } = indexedEntry(row);
       if (root && hiddenRoot) item.hidden = hiddenRoot !== root && containsPath(root, hiddenRoot);
       return item;
     };
@@ -516,6 +546,18 @@ export class FileIndex {
     const result = this.query({ ...request, offset: 0, limit: 10000 }, 10000, false);
     if (!result.indexed)
       throw new Error('Index this location before selecting all indexed matches.');
+    if (
+      result.status.roots.some(
+        (root) =>
+          root.status === 'limited' &&
+          (!request.root ||
+            containsPath(root.path, request.root) ||
+            containsPath(request.root, root.path)),
+      )
+    )
+      throw new Error(
+        'The index size limit was reached. Raise it or exclude folders in Settings → Search before selecting all matches.',
+      );
     if (
       result.status.running ||
       result.status.roots.some(
@@ -597,7 +639,7 @@ export class FileIndex {
           errors: 0,
         }));
         this.emit(this.status());
-        if (!config.paused) for (const root of this.roots) await this.crawl(root, generation);
+        if (!config.paused) await this.crawl(this.roots, generation);
         // the rebuild is done: a later crawl of a changed folder keeps what it extracted
         if (generation !== this.generation) return;
         this.rebuilding = false;
@@ -737,14 +779,16 @@ export class FileIndex {
     this.active = (this.active ?? Promise.resolve())
       .catch(() => {})
       .then(async () => {
-        for (const root of this.roots) {
-          if (generation !== this.generation) return;
-          if (root.status !== 'offline') continue;
+        if (generation !== this.generation) return;
+        const offline = this.roots.filter((root) => root.status === 'offline');
+        for (const root of offline) {
           root.status = 'indexing';
           root.count = 0;
           root.errors = 0;
+        }
+        if (offline.length) {
           this.emit(this.status());
-          await this.crawl(root, generation);
+          await this.crawl(offline, generation);
         }
       });
   }
@@ -757,26 +801,115 @@ export class FileIndex {
       .get(item.path) as { version: string } | undefined;
     return row?.version === JSON.stringify(sourceVersion(item));
   }
+  /** The filename pass stores metadata and keeps text only for unchanged documents.
+   * Read pending documents in row order without keeping a second list of paths in memory. */
+  private async fillText(
+    owner: string,
+    root: IndexRoot,
+    seen: number,
+    generation: number,
+  ): Promise<boolean> {
+    const config = this.config;
+    if (
+      !config?.indexLimitMB ||
+      !this.extract ||
+      !config.contentRoots.some(
+        (folder) => containsPath(folder, root.path) || containsPath(root.path, folder),
+      )
+    )
+      return true;
+    const next = this.db.prepare(
+      'SELECT rowid, path, data FROM files WHERE root=? AND seen=? AND rowid>? AND directory=0 AND size<=16000000 ' +
+        'AND NOT EXISTS (SELECT 1 FROM source_documents WHERE source_documents.path=files.path) ORDER BY rowid LIMIT 100',
+    );
+    let after = 0;
+    let tick = Date.now();
+    while (generation === this.generation) {
+      const rows = next.all(owner, seen, after) as { rowid: number; path: string; data: string }[];
+      if (!rows.length) return true;
+      for (const row of rows) {
+        after = row.rowid;
+        if (!config.contentRoots.some((root) => containsPath(root, row.path))) continue;
+        const item = indexedEntry(row);
+        if (item.kind !== 'file') continue;
+        if (this.atLimit(owner)) return false;
+        // A path may have become a link since the filename pass. Only extract and
+        // publish for the captured version and the still-authorized generation.
+        const version = sourceVersion(item);
+        const unchanged = async () => {
+          const current = await entry(row.path).catch(() => undefined);
+          return current?.kind === 'file' && sameSourceVersion(version, sourceVersion(current));
+        };
+        if (!(await unchanged())) {
+          root.errors++;
+          continue;
+        }
+        if (generation !== this.generation) return false;
+        const content = await this.extract(row.path).catch(() => '');
+        if (generation !== this.generation) return false;
+        if (content && !(await unchanged())) {
+          root.errors++;
+          continue;
+        }
+        if (generation !== this.generation) return false;
+        if (content && !this.putMany([{ item, root: owner, seen, content }])) return false;
+        if (Date.now() - tick > 500) {
+          this.emit(this.status());
+          tick = Date.now();
+        }
+      }
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    return false;
+  }
+
   async settled(): Promise<void> {
     await this.active;
   }
   private async crawl(
-    root: IndexStatus['roots'][number],
+    roots: IndexRoot[],
+    generation: number,
+    owner?: string,
+    visibility?: HiddenPaths,
+  ) {
+    const pending: { root: IndexRoot; seen: number }[] = [];
+    for (const root of roots) {
+      if (generation !== this.generation) return;
+      const seen = await this.crawlNames(root, generation, owner, visibility);
+      if (seen !== undefined) pending.push({ root, seen });
+    }
+    for (const { root, seen } of pending) {
+      if (generation !== this.generation) return;
+      const complete = await this.fillText(owner ?? root.path, root, seen, generation);
+      if (generation !== this.generation) return;
+      if (complete) root.status = 'ready';
+      this.emit(this.status());
+    }
+  }
+
+  private async crawlNames(
+    root: IndexRoot,
     generation: number,
     ownerRoot = root.path,
     visibility = new HiddenPaths(),
-  ): Promise<void> {
+  ): Promise<number | undefined> {
     const buffer: {
       item: FileEntry;
       root: string;
       seen: number;
       content?: string | DocumentData;
     }[] = [];
+    const stop = () => {
+      if (generation === this.generation) this.emit(this.status());
+      return undefined;
+    };
+    if (this.atLimit(ownerRoot)) return stop();
     const flush = () => {
-      if (buffer.length) {
-        this.putMany(buffer);
-        buffer.length = 0;
-      }
+      if (!buffer.length) return true;
+      const written = this.putMany(buffer);
+      if (written) root.count += buffer.length;
+      buffer.length = 0;
+      return written;
     };
     const seen = this.stamp();
     const queue = [absolute(root.path)];
@@ -808,15 +941,16 @@ export class FileIndex {
               content =
                 !this.rebuilding && this.extracted(item)
                   ? undefined
-                  : ((await this.extract?.(file).catch(() => '')) ?? '');
+                  : this.config.indexLimitMB
+                    ? ''
+                    : ((await this.extract?.(file).catch(() => '')) ?? '');
             item.hidden ||= path
               .relative(ownerRoot, file)
               .split('/')
               .some((part) => part.startsWith('.'));
             if (generation !== this.generation) return;
             buffer.push({ item, root: ownerRoot, seen, content });
-            if (buffer.length >= 100) flush();
-            root.count++;
+            if (buffer.length >= 100 && !flush()) return stop();
             if (child.isDirectory()) queue.push(file);
           } catch {
             unreadable.add(file);
@@ -843,7 +977,7 @@ export class FileIndex {
       }
     }
     if (generation !== this.generation) return;
-    flush();
+    if (!flush()) return stop();
     const prefix = root.path.replace(/\/$/, '') + '/';
     const unseen = this.db.prepare(
       'SELECT rowid,path FROM files WHERE root=? AND seen<? AND substr(path,1,?)=? AND rowid>? ORDER BY rowid LIMIT 500',
@@ -883,8 +1017,22 @@ export class FileIndex {
     }
     if (generation !== this.generation) return;
     this.count = undefined;
-    root.status = 'ready';
-    this.emit(this.status());
+    return seen;
+  }
+  /** An update at capacity must never leave an old document matching its old contents. */
+  private invalidateChanged(item: FileEntry) {
+    const previous = this.db.prepare('SELECT path,data FROM files WHERE path=?').get(item.path) as
+      { path: string; data: string } | undefined;
+    if (!previous) return;
+    const old = indexedEntry(previous);
+    if (
+      old.identity !== item.identity ||
+      old.modified !== item.modified ||
+      old.size !== item.size ||
+      old.kind !== item.kind ||
+      old.hidden !== item.hidden
+    )
+      this.remove(item.path);
   }
   update(file: string, removed = false, visibility?: HiddenPaths): Promise<void> {
     const flags = visibility ?? new HiddenPaths(undefined, 'item');
@@ -908,6 +1056,11 @@ export class FileIndex {
             .relative(root, file)
             .split('/')
             .some((part) => part.startsWith('.'));
+          if (this.atLimit(root)) {
+            this.invalidateChanged(item);
+            this.emit(this.status());
+            return;
+          }
           let content: string | DocumentData = '';
           if (
             !item.directory &&
@@ -917,10 +1070,14 @@ export class FileIndex {
           )
             content = (await this.extract?.(file).catch(() => '')) ?? '';
           if (generation !== this.generation) return;
-          this.putMany([{ item, root, seen: this.stamp(), content }]);
+          if (!this.putMany([{ item, root, seen: this.stamp(), content }])) {
+            this.invalidateChanged(item);
+            this.emit(this.status());
+            return;
+          }
           if (item.directory && item.kind !== 'symlink')
             await this.crawl(
-              { path: file, status: 'indexing', count: 0, errors: 0 },
+              [{ path: file, status: 'indexing', count: 0, errors: 0 }],
               this.generation,
               root,
               visibility ?? new HiddenPaths(),

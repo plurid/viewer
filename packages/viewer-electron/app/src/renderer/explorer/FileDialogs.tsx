@@ -13,20 +13,12 @@ import { getState, report, settledJob } from '../state/store';
 import { useWorkspace } from '../workspace/context';
 import { OpenWithDialog } from '../ui/navigation/OpenWithDialog';
 import { RenameActions } from '../actions/RenameActions';
-import { sourceVersion } from '../../domain/files/inspection';
 import { formatBytes } from '../../domain/files/entries';
 import { plural } from '../../domain/plural';
 import { untitledFileName } from '../../domain/editing/languages';
 import { calculateSize, cancelFolderSize, useFolderSize } from './sizes';
 const moveToTrash = async (context: CommandContext) => {
-  await operateFrom(context, {
-    kind: 'trash',
-    sources: context.selection.map((file) => file.path),
-    expectedSources: context.selection.map((file) => ({
-      path: file.path,
-      version: sourceVersion(file),
-    })),
-  });
+  await operateFrom(context, { kind: 'trash' });
 };
 
 /** What a Trash confirmation covers: selected folders are measured in the background
@@ -72,21 +64,12 @@ export async function groupSelection(context: CommandContext, name: string): Pro
     await operateFrom(context, {
       kind: 'mkdir',
       name,
-      sources: [],
       destination: context.directory,
     }),
   );
   const folder = created.status === 'completed' ? created.completed[0]?.destination : undefined;
   if (!folder) throw new Error(created.errors[0]?.message || "Viewer couldn't create the folder.");
-  await operateFrom(context, {
-    kind: 'move',
-    sources: context.selection.map((file) => file.path),
-    destination: folder,
-    expectedSources: context.selection.map((file) => ({
-      path: file.path,
-      version: sourceVersion(file),
-    })),
-  });
+  await operateFrom(context, { kind: 'move', destination: folder });
 }
 function TrashConfirmation({ context, onClose }: { context: CommandContext; onClose(): void }) {
   const submitted = useRef(false);
@@ -249,8 +232,6 @@ export function useFileDialogs(): {
                 await operateFrom(name.context, {
                   kind: name.kind,
                   name: value,
-                  sources:
-                    name.kind === 'rename' ? name.context.selection.map((file) => file.path) : [],
                   destination: name.kind === 'rename' ? undefined : name.context.directory,
                 });
             }}
