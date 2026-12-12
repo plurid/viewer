@@ -1,21 +1,40 @@
 import { useEffect, useMemo, useState } from 'react';
+import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
 import { paperMatcher, type Paper } from '../../domain/previews/bibliography/papers';
 import type { Reference } from '../../domain/previews/bibliography/reference';
 import type { FileEntry } from '../../domain/contracts';
 import type { PreviewContext } from './contracts';
 import { MenuButton } from '../ui/ChoiceMenu';
+import { researchLabel } from './research-files';
 import { plural } from '../../domain/plural';
 
 const maximum = 12;
 const maxBytes = 32_000_000;
-export function LocalPapers({ context, entry }: { context: PreviewContext; entry: Reference }) {
+export function LocalPapers({
+  context,
+  entry,
+  indexed,
+  library,
+}: {
+  context: PreviewContext;
+  entry: Reference;
+  indexed?: FileEntry[];
+  library: FileEntry;
+}) {
   const { services, signal, resource, openRelated } = context;
-  const [files, setFiles] = useState<FileEntry[]>([]);
+  const [nearby, setFiles] = useState<FileEntry[]>([]);
+  const files = indexed ?? nearby;
   const [scan, setScan] = useState(false);
   const [facts, setFacts] = useState<Map<string, Paper>>();
   const [error, setError] = useState('');
   useEffect(() => {
-    if (!services.list || !openRelated || resource.entry.kind !== 'file' || resource.derivation)
+    if (
+      indexed ||
+      !services.list ||
+      !openRelated ||
+      resource.entry.kind !== 'file' ||
+      resource.derivation
+    )
       return;
     let live = true;
     const folder = resource.entry.parent;
@@ -40,7 +59,7 @@ export function LocalPapers({ context, entry }: { context: PreviewContext; entry
     return () => {
       live = false;
     };
-  }, [services, signal, resource, openRelated]);
+  }, [services, signal, resource, openRelated, indexed]);
 
   useEffect(() => {
     const acquire = services.resource;
@@ -57,7 +76,11 @@ export function LocalPapers({ context, entry }: { context: PreviewContext; entry
           try {
             if (
               pdf.entry.kind === 'file' &&
+              !active.aborted &&
+              !pdf.derivation &&
+              !pdf.entry.hidden &&
               pdf.entry.path === file.path &&
+              sameSourceVersion(sourceVersion(file), sourceVersion(pdf.entry)) &&
               pdf.entry.size <= maxBytes
             )
               result.set(
@@ -84,12 +107,18 @@ export function LocalPapers({ context, entry }: { context: PreviewContext; entry
     const match = paperMatcher(entry);
     return files.flatMap((file) => {
       const reason = match(file.name, facts?.get(file.path));
-      return reason ? [{ value: file.path, label: file.name, detail: reason }] : [];
+      return reason
+        ? [{ value: file.path, label: researchLabel(file, resource.entry.parent), detail: reason }]
+        : [];
     });
-  }, [entry, files, facts]);
+  }, [entry, files, facts, resource.entry.parent]);
   if (error) return <p className="muted">{error}</p>;
   if (!files.length || !openRelated) return null;
-  const open = (path: string) => openRelated(path, entry.citationKey);
+  const open = (path: string) => {
+    const paper = indexed?.find((file) => file.path === path);
+    if (paper) openRelated(path, entry.citationKey, { paper, library });
+    else openRelated(path, entry.citationKey);
+  };
   const first = matches[0];
   return (
     <div className="reference-paper">
@@ -120,7 +149,7 @@ export function LocalPapers({ context, entry }: { context: PreviewContext; entry
             className="button-secondary"
             disabled={scan}
             onClick={() => setScan(true)}
-            title="Read the first page and metadata of up to 12 PDFs in this folder"
+            title="Read the first page and metadata of up to 12 PDFs in the selected folders"
           >
             {scan ? 'Checking PDFs…' : 'Find PDF by Metadata'}
           </button>

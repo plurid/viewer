@@ -26,14 +26,16 @@ Use the [desktop task protocol](usability.md) to qualify complete flows with peo
 evidence and observed human sessions separate.
 
 Tooling types include both `.ts` and React `.tsx` test files. Lint requires top-level type imports
-throughout source, tests and tools. Source CI runs the ordinary regression suite after preparing the
-verified native helpers and audits the full dependency graph, including Electron; see
-[runtime dependencies](dependencies.md).
+throughout source, tests and tools. Source CI audits the full dependency graph, including Electron.
+A separate macOS job verifies cached samples, prepares the native helpers and runs `pnpm test:full`.
+See [runtime dependencies](dependencies.md).
 
 ## Run every macOS source test
 
 1. [Install the project dependencies](builds.md). Use Node with its development headers and the
-   Xcode command line tools. Prepare the native helpers with
+   Xcode command line tools. The PostScript integration tests need Ghostscript at
+   `/opt/homebrew/bin/gs`, `/usr/local/bin/gs` or `/opt/local/bin/gs`. The macOS CI job installs
+   Ghostscript with Homebrew if it is missing. Prepare the native helpers with
    `pnpm --filter viewer-electron exec tsx tools/build-helpers.ts`.
 2. Run `pnpm test:samples` to verify the pinned camera RAW, Office and audio samples. The command
    uses the sibling playground first. It downloads missing samples into
@@ -48,6 +50,9 @@ The full run opts in to the system SFTP server over standard input and output an
 server on `127.0.0.1`. The SSH tests use generated keys and a private configuration. The run loads
 the macOS file binding for metadata and restore checks and builds a recording version for file
 review. The recording version counts requests in place of moving files to the system Trash.
+
+Both commands group skipped tests by file and show the reason in the terminal and the GitHub Actions
+job summary. A static skip lists the test's prerequisites when known.
 
 The ordinary `pnpm test` run uses available samples and probes real terminal support. It leaves SSH,
 SFTP and the native file checks opt-in. To run these groups independently, set `VIEWER_TEST_SSHD=1`,

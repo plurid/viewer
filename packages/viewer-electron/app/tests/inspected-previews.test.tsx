@@ -44,7 +44,11 @@ const samples = inspectionSamples();
 const sampleBytes = (suffix: string) =>
   new Uint8Array(Buffer.from(samples.find((sample) => sample.path.endsWith(suffix))!.bytes));
 const chain = sampleCertificates();
-const viewer = { openAddress: vi.fn(async () => {}), save: vi.fn(async () => {}) };
+const viewer = {
+  applications: vi.fn(async () => ({ defaultName: 'Preview', applications: [] })),
+  openAddress: vi.fn(async () => {}),
+  save: vi.fn(async () => {}),
+};
 let served = new Uint8Array();
 const fetched = vi.fn(async (_url: string, init?: RequestInit) => {
   const range = /^bytes=(\d+)-(\d+)$/.exec(new Headers(init?.headers).get('range') ?? '');

@@ -155,8 +155,11 @@ Viewer**, which opens the configured page in the person's browser. See the
    address defaults to its name beside the feed; set `VIEWER_RELEASE_DOWNLOAD_URL` to its exact
    https address when it is published elsewhere.
 
+Prepare the [full macOS source tests](testing.md#run-every-macos-source-test) before running
+`pnpm direct:release` or `pnpm qualify`. Both require every test to run and pass.
+
 Before packaging, `pnpm direct:release` checks that the signing key matches the embedded public key,
-then runs `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm docs:check` and
+then runs `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test:full`, `pnpm docs:check` and
 `pnpm plurid:check` with test folders preserved. Any failure stops the release. The gates never
 receive the signing key. After packaging, it checks the version and build in `Info.plist`.
 

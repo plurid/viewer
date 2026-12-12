@@ -228,10 +228,20 @@ filters are `author:`, `title:`, `type:`, `key:`, `doi:`, `pmid:`, `journal:` (a
 `file:`, `keyword:` and `abstract:`. Use `year:2024` or an inclusive range such as
 `year:2020..2024`. The `has:` filter accepts `issues`, `key`, `doi`, `pmid`, `abstract` or `url`.
 
-**Folder Libraries** includes other named bibliography formats in the same folder. Ordinary JSON
-files are excluded unless named `.csl.json`. **Check** also flags keys, DOIs and PubMed identifiers
-repeated across libraries. **Linked references** follows BibTeX `crossref` and `related` keys in
-both directions. A match in the same file takes precedence.
+**Folder Libraries** starts with the open bibliography’s folder. **Subfolders** includes visible
+subfolders under every selected folder. **Add Folder…** accepts up to seven more folders. The index
+stays in memory during the preview. Viewer reads saved files locally. With a slash in the query,
+`file:` matches the path. Otherwise it matches the file name. Ordinary JSON files are excluded
+unless named `.csl.json`. **Check** also flags keys, DOIs and PubMed identifiers repeated across
+libraries. **Linked references** follows BibTeX `crossref` and `related` keys in both directions. A
+match in the same file takes precedence.
+
+**Citation Graph** connects a reference to its authors or editors, linked records, matching PDF
+names and manuscript lines that use its key. A contributor groups works by name, including a
+reversed surname and given name separated by a comma. This does not establish identity. A PDF name
+match is a suggestion. The graph shows up to eight connections per page and remembers up to 40
+steps. Reference search filters the list of starting records. Connections can lead to records
+outside the filter.
 
 **Check Citations** reads literal keys in TeX (`.tex`, `.ltx`, `.latex`) and Markdown (`.md`,
 `.markdown`, `.mdx`, `.qmd`, `.rmd`). It recognizes common commands such as `\cite{a,b}`,
@@ -240,13 +250,14 @@ both directions. A match in the same file takes precedence.
 includes or runs the document. Keys match the original spelling, including case. Suggested keys are
 excluded. `\nocite{*}` and a Markdown header with `nocite: '@*'` include the entire library.
 
-**Scan limits.** Each check reads saved, visible regular files in the same folder on request, in
-name order. Viewer considers the first 12 eligible files. Libraries are limited to 16 MB each, 32 MB
-and 25,000 additional records in total. **Find Citations** checks manuscripts up to 4 MB each and 8
-MB in total. Checks stop at 10,000 citations and skip keys over 256 characters. An incomplete
-manuscript scan hides unused records. The manuscript view lists 40 distinct keys or unused records
-per page. Reference details show the first 40 linked records and first 40 matching citations. Use
-**Refresh** to repeat the scan.
+**Scan limits.** Each check considers visible regular files in name order within each folder. Viewer
+checks the selected folders first, then their subfolders by depth. It skips symbolic links and
+checks up to 64 folders, 20,000 items and 1,000 PDF names. It considers the first 12 eligible files
+per category, or 48 with subfolders or added folders. Libraries are limited to 16 MB each, 32 MB and
+25,000 additional records in total. Manuscripts are limited to 4 MB each, 8 MB and 10,000 citations
+in total. Viewer skips keys over 256 characters. An incomplete manuscript scan hides unused records.
+The manuscript view lists 40 distinct keys or unused records per page. Reference details show the
+first 40 linked records and first 40 matching citations. Use **Refresh** to repeat the scan.
 
 **Copy As** copies plain text in APA, MLA, Chicago author-date, IEEE or Vancouver style. The bundled
 CSL styles run locally. Conversion supports BibTeX, RIS, CSL JSON, EndNote tagged text and PubMed
@@ -255,7 +266,7 @@ order. When several libraries use the same key, combined exports add a numbered 
 copies. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to
 the source before using the result. The clipboard accepts up to 16,777,216 characters.
 
-**Local PDFs.** In a plane, Viewer checks visible regular PDFs in the same folder against the
+**Local PDFs.** In a plane, Viewer checks visible regular PDFs in the selected folders against the
 citation key, title and attachment file name. It never follows paths in the bibliography. **Find PDF
 by Metadata** checks up to 12 of these PDFs, each up to 32 MB, for an identifier or matching title.
 This reads the metadata and first page locally. Protected and unreadable files may be skipped. Only

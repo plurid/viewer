@@ -155,7 +155,14 @@ export async function releaseSource(git: GitCommand = runGit): Promise<ReleaseSo
 }
 
 /** Run before packaging, from the app directory, with test folders preserved (AGENTS.md). */
-export const releaseGates = ['check', 'lint', 'format:check', 'test', 'docs:check', 'plurid:check'];
+export const releaseGates = [
+  'check',
+  'lint',
+  'format:check',
+  'test:full',
+  'docs:check',
+  'plurid:check',
+];
 
 function pnpm(script: string, env: NodeJS.ProcessEnv): Promise<void> {
   return new Promise<void>((resolve, reject) => {

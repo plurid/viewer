@@ -1,3 +1,4 @@
+import { SkipReport } from './tests/support/skip-report.ts';
 import { canvasLibraries } from './tools/canvas-libraries.ts';
 import { defineConfig } from 'vitest/config';
 import { threeRendererOwnership } from './tools/three-renderer.ts';
@@ -7,6 +8,7 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     environment: 'node',
     testTimeout: 15000,
+    reporters: ['default', new SkipReport()],
     // each test starts with no recorded mock calls, as Vitest 5 does by default
     clearMocks: true,
     // a run's folders in one folder (tools/temporary.ts)

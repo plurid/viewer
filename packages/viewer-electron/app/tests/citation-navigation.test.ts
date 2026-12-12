@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FileEntry, Resource } from '../src/domain/contracts';
 import { evidenceNavigationSchema, sourceVersion } from '../src/domain/files/inspection';
+import { neighbors, worksByName } from '../src/domain/previews/bibliography/graph';
 import { exportRecords } from '../src/domain/previews/bibliography/keys';
 import { readBibliography } from '../src/domain/previews/bibliography/read';
 import { readManuscript } from '../src/domain/previews/bibliography/manuscript';
@@ -188,6 +189,127 @@ function folder(files: FileEntry[]) {
   return services as typeof services & PreviewContext['services'];
 }
 describe('folder citation scan', () => {
+  it('checks nested and selected folders once and keeps identical filenames distinct', async () => {
+    const child = (name: string, parent: string, directory = false): FileEntry => ({
+      ...file(name),
+      parent,
+      path: parent + '/' + name,
+      directory,
+      kind: directory ? 'directory' : 'file',
+    });
+    const nested = child('Studies', '/paper', true);
+    const files: FileEntry[] = [
+      nested,
+      child('Archive', '', true),
+      child('Sources.bib', '/paper/Studies'),
+      child('Sources.bib', '/Archive'),
+      child('Draft.md', '/Archive'),
+      child('a.pdf', '/Archive'),
+      { ...child('link', '/paper', true), kind: 'symlink' },
+      { ...child('hidden', '/Archive', true), hidden: true },
+      { ...child('spoof.bib', '/Archive'), path: '/outside/spoof.bib' },
+    ];
+    const services: PreviewContext['services'] = folder(files);
+    services.list = vi.fn(async (path) => ({
+      path,
+      parent: '/',
+      entries: files.filter((item) => item.parent === path),
+    }));
+    services.stat = vi.fn(async (path) => {
+      const entry = files.find((item) => item.path === path);
+      if (!entry) throw new Error('inaccessible');
+      return entry;
+    });
+    services.read = vi.fn(async (id) => ({
+      text: id.endsWith('md') ? 'First.\n[@a]' : '@book{a,title={Title}}',
+      binary: false,
+      truncated: false,
+    }));
+    const signal = new AbortController().signal;
+    expect((await scanNearby(services, file('main.bib'), 'research', signal)).folderCount).toBe(1);
+    expect(services.resource).not.toHaveBeenCalled();
+    const seen: string[] = [];
+    const result = await scanNearby(
+      services,
+      file('main.bib'),
+      'research',
+      signal,
+      { recursive: true, extra: ['/Archive', '/paper/Studies', '/denied'] },
+      (path) => seen.push(path),
+    );
+    expect(seen).toEqual(['/paper', '/Archive', '/paper/Studies']);
+    expect(result.folderCount).toBe(3);
+    expect(result.warnings).toEqual(['Could not inspect 1 item.']);
+    expect(services.resource).toHaveBeenCalledTimes(3);
+    expect(services.release).toHaveBeenCalledTimes(3);
+    const index = libraryIndex(result.libraries);
+    expect(index).toHaveLength(2);
+    const [work] = index.filter(referenceQuery('file:Studies/Sources.bib'));
+    expect(work?.file.path).toBe('/paper/Studies/Sources.bib');
+    expect(neighbors(index, work!, result.manuscripts, result.pdfs)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'citation',
+          relation: 'Ambiguous citation',
+          hit: expect.objectContaining({ line: 2 }),
+        }),
+        expect.objectContaining({ kind: 'paper', relation: 'PDF · Citation key' }),
+      ]),
+    );
+  });
+  it('links reversed contributor names without treating shared surnames as the same author', () => {
+    const index = libraryIndex([
+      ...books,
+      {
+        file: file('history.bib'),
+        entries: readBibliography('@book{a,author={Liu, Ana}}@book{b,author={Kai Liu}}', 'bib')
+          .entries,
+      },
+    ]);
+    expect(worksByName(index, 'Ana Liu').map((link) => link.relation)).toEqual([
+      'Authored',
+      'Edited',
+      'Authored',
+    ]);
+    expect(neighbors(index, index[0]!, [], [])).toContainEqual(
+      expect.objectContaining({ kind: 'work', relation: 'Parent' }),
+    );
+  });
+  it('rejects replaced directories and limits recursion and PDF names', async () => {
+    const folders = Array.from({ length: 66 }, (_, i): FileEntry => ({
+      ...file('D' + i),
+      kind: 'directory',
+      directory: true,
+    }));
+    const papers = Array.from({ length: 1001 }, (_, i) => file(i + '.pdf'));
+    const services: PreviewContext['services'] = folder([]);
+    services.list = vi.fn(async (path) => ({
+      path,
+      parent: '/',
+      entries:
+        path === '/paper'
+          ? [...folders, ...papers]
+          : [{ ...file('x.bib'), path: path + '/x.bib', parent: path }],
+    }));
+    const listed = new Set<string>();
+    services.stat = vi.fn(async (path) => {
+      const item = folders.find((f) => f.path === path)!;
+      if (listed.has(path)) return { ...item, kind: 'symlink' as const };
+      listed.add(path);
+      return item;
+    });
+    const result = await scanNearby(
+      services,
+      file('main.bib'),
+      'research',
+      new AbortController().signal,
+      { recursive: true, extra: [] },
+    );
+    expect(services.list).toHaveBeenCalledTimes(64);
+    expect(result.pdfs).toHaveLength(1000);
+    expect(services.resource).not.toHaveBeenCalled();
+    expect(result.warnings.join(' ')).toMatch(/Partial index.*63 items.*1,000 PDF/);
+  });
   it('reads only other visible regular bibliographies and releases each lease on success and failure', async () => {
     const services = folder([
       file('main.bib'),

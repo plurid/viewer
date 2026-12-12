@@ -807,6 +807,7 @@ describe('definition commands in workspace planes', () => {
     expect(view.getAllByText('This terminal changed in the definition.')).toHaveLength(2);
     expect(view.queryByRole('button', { name: 'Run echo sample-0' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Run echo sample-1' })).toBeNull();
+    await view.findByRole('button', { name: 'Run echo sample-2' });
     expect(view.getAllByRole('button', { name: 'Shell only' })).toHaveLength(3);
     fireEvent.click(view.getByRole('button', { name: 'Run all 3 commands' }));
     await waitFor(() => expect(fake.start).toHaveBeenCalledOnce());
@@ -846,6 +847,8 @@ describe('definition commands in workspace planes', () => {
     );
     expect(view.getByText('This terminal changed in the definition.')).toBeDefined();
     expect(view.queryByRole('button', { name: 'Run echo sample-0' })).toBeNull();
+    await view.findByRole('button', { name: 'Run echo sample-1' });
+    await view.findByRole('button', { name: 'Run echo sample-2' });
     expect(view.getAllByRole('button', { name: 'Shell only' })).toHaveLength(3);
     fireEvent.click(view.getByRole('button', { name: 'Run all 3 commands' }));
     await waitFor(() => expect(fake.all).toHaveBeenCalledOnce());

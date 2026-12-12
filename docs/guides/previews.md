@@ -116,19 +116,32 @@ import, follow or download it.
 ## Search nearby bibliographies
 
 1. Open a bibliography in a linked plane. Choose **Folder Libraries** to include other libraries in
-   the same folder. Each result names its file.
+   the same folder. Choose **Subfolders** to include folders inside it. Use **Add Folder…** for
+   libraries elsewhere. To drop an added folder from the selection, choose the × beside its name.
 2. Enter `author:Patel year:2020..2025 -has:doi` to find work by Patel from those years without a
    DOI. Use quotes for a phrase, such as `title:"field guide"`. Add `file:archive` to narrow the
-   results by file name.
+   results by file name. For two libraries with the same name, try `file:Studies/Sources.bib`.
 3. Choose a result. For a record from another file, choose **Open Reference** to open its library at
    that record. Follow a title under **Linked references** to read a related work.
-4. Choose **Find Citations** to see where manuscripts in this folder use the key. Choose a line to
-   read it in the manuscript. After saving changes, choose **Refresh** to check again.
+4. Choose **Find Citations** to see where manuscripts in the selected folders use the key. Choose a
+   line to read it in the manuscript. After saving changes, choose **Refresh** to check again.
+
+## Explore a citation graph
+
+1. Open a bibliography in a linked plane, select a reference and choose **Citation Graph**. Use
+   **Subfolders** or **Add Folder…** to bring more libraries, manuscripts and PDFs into view.
+2. Choose a related title to center it. Choose a contributor to see works with the same name. Check
+   the source files before assuming two authors are the same person.
+3. Choose a manuscript line to read the citation in context, or a PDF to open a possible match.
+   **Ambiguous citation** means several records share that key.
+4. Drag the background to pan. Use the zoom buttons to adjust the view. Choose **Next links** for
+   more connections, **Back** to retrace your steps or **Reference List** to return to the list.
 
 ## Check a manuscript
 
-1. Save a TeX or Markdown manuscript beside its bibliographies. Open the manuscript in a linked
-   plane and choose **Citations**, or run **Check Citations** from the command palette.
+1. Open a saved TeX or Markdown manuscript in a linked plane and choose **Citations**, or run
+   **Check Citations** from the command palette. Viewer starts with the manuscript’s folder. Choose
+   **Subfolders** or **Add Folder…** if the bibliographies are elsewhere.
 2. **Cited** groups the lines by key. Choose **Missing** for keys with no match or **Ambiguous** for
    keys with several matches. To check one library, choose it from **Folder libraries**.
 3. Choose a line number to see the citation in the source. Choose a reference title to open its
@@ -139,8 +152,8 @@ import, follow or download it.
 
 ## Read and annotate a paper
 
-1. Keep the PDF beside the bibliography. For example, name it `river2025.pdf` for the key
-   `river2025`.
+1. Keep the PDF beside the bibliography or include its folder in **Folder Libraries**. For example,
+   name it `river2025.pdf` for the key `river2025`.
 2. Open the bibliography in a linked plane and select the reference. Check the suggested file name
    and choose **Open PDF**. If several papers match, choose one from **Matching PDFs**. If the names
    differ, choose **Find PDF by Metadata** to check nearby papers.

@@ -5,7 +5,8 @@ import {
   type ReferenceRow,
 } from '../../domain/previews/bibliography/catalog';
 import type { PreviewContext } from './contracts';
-import { useNearby } from './nearby';
+import { researchLabel, type ResearchFolders } from './research-files';
+import { useNearby, type Nearby } from './nearby';
 import { plural } from '../../domain/plural';
 
 export function ReferenceLinks({
@@ -13,14 +14,24 @@ export function ReferenceLinks({
   index,
   current,
   follow,
+  folders,
+  research,
 }: {
+  research?: Nearby;
+  folders: ResearchFolders;
   context: PreviewContext;
   index: ReferenceRow[];
   current: ReferenceRow;
   follow: (row: ReferenceRow) => void;
 }) {
   const [enabled, setEnabled] = useState(false);
-  const { result, refresh } = useNearby(context, 'manuscripts', enabled);
+  const { result: scan, refresh } = useNearby(
+    context,
+    'manuscripts',
+    enabled && !research,
+    folders,
+  );
+  const result = enabled ? (research ?? scan) : undefined;
   const key = current.entry.key;
   const hits = useMemo(
     () =>
@@ -45,7 +56,8 @@ export function ReferenceLinks({
             <button key={row.i} className="citation-link" onClick={() => follow(row)}>
               <strong>{row.entry.title || row.entry.key}</strong>
               <span>
-                {reason} · {row.entry.key} · {row.file.name}
+                {reason} · {row.entry.key} ·{' '}
+                {researchLabel(row.file, context.resource.entry.parent)}
               </span>
             </button>
           ))}
@@ -58,7 +70,7 @@ export function ReferenceLinks({
             <button
               className="button-secondary"
               aria-pressed={enabled}
-              title="Check manuscripts in this folder for the current key"
+              title="Check manuscripts in the selected folders for this key"
               onClick={() => setEnabled(!enabled)}
             >
               {enabled ? 'Hide Citations' : 'Find Citations'}
@@ -72,9 +84,9 @@ export function ReferenceLinks({
                   : 'Checking manuscripts…'}
               </span>
             )}
-            {enabled && result && <button onClick={refresh}>Refresh</button>}
+            {enabled && result && !research && <button onClick={refresh}>Refresh</button>}
           </div>
-          {result && !!result.warnings.length && (
+          {!research && result && !!result.warnings.length && (
             <p className="inline-warning">{result.warnings.join(' ')}</p>
           )}
           {hits.slice(0, 40).map(({ file, hit }) => (
@@ -84,7 +96,7 @@ export function ReferenceLinks({
               onClick={() => context.openEvidence?.(citationTarget(file, hit))}
             >
               <strong>
-                {file.name} · Line {hit.line}
+                {researchLabel(file, context.resource.entry.parent)} · Line {hit.line}
               </strong>
               <span>{hit.excerpt}</span>
             </button>

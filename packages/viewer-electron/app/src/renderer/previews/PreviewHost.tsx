@@ -115,12 +115,13 @@ const services: PreviewContext['services'] = {
   renderPostscript: (id, requestID) => window.viewer.renderPostscript(id, requestID),
   officeImage: (id, part, requestID) => window.viewer.officeImage(id, part, requestID),
   list: (folder) => window.viewer.list(folder),
+  chooseFolder: (folder) => window.viewer.chooseFolder(folder),
   stat: (path) => window.viewer.stat(path),
-  observeFolder: (folder, changed) =>
+  observeFolders: (folders, changed) =>
     window.viewer.onEvent((event) => {
       if (
-        (event.type === 'folder-changed' && event.path === folder) ||
-        (event.type === 'file-access' && parentPath(event.path) === folder)
+        (event.type === 'folder-changed' && folders.has(event.path)) ||
+        (event.type === 'file-access' && folders.has(parentPath(event.path)))
       )
         changed();
     }),
@@ -174,9 +175,9 @@ export const PreviewHost = memo(function PreviewHost({
   const openRelated = useMemo(
     () =>
       paneID && workspace
-        ? (file: string, referenceKey?: string) =>
+        ? (file: string, referenceKey?: string, match?: { paper: FileEntry; library: FileEntry }) =>
             void workspace
-              .openPath(file, { paneID, linked: true, activate: true, referenceKey })
+              .openPath(file, { paneID, linked: true, activate: true, referenceKey, match })
               .catch(report)
         : undefined,
     [paneID, workspace],

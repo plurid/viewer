@@ -4,6 +4,7 @@ import type { DocumentData } from '../../domain/services';
 import type { ComponentType } from 'react';
 import type {
   ArchiveListing,
+  FileEntry,
   FolderListing,
   Resource,
   ResourceRead,
@@ -84,7 +85,11 @@ export interface PreviewContext {
    * Rotate Right ('' for none); the shipped ones where a host passes none. */
   shortcuts?: Readonly<Record<string, string>>;
   /** Opens a local file the preview refers to (a relative link) beside its plane. */
-  openRelated?(path: string, referenceKey?: string): void;
+  openRelated?(
+    path: string,
+    referenceKey?: string,
+    match?: { paper: FileEntry; library: FileEntry },
+  ): void;
   /** Open a checked location alongside this plane, after confirming the file version. */
   openEvidence?(target: EvidenceNavigation): void;
   reference?: PreviewPane['reference'];
@@ -132,8 +137,9 @@ export interface PreviewContext {
     /** Files beside the previewed one, such as a video's subtitles: each is listed and read
      * through its own authorized resource. Test hosts and galleries may omit them. */
     list?(folder: string): Promise<FolderListing>;
+    chooseFolder?: ViewerAPI['chooseFolder'];
     stat?: ViewerAPI['stat'];
-    observeFolder?(folder: string, changed: () => void): () => void;
+    observeFolders?(folders: ReadonlySet<string>, changed: () => void): () => void;
     resource?(path: string): Promise<Resource>;
     release(id: string): Promise<void>;
   };

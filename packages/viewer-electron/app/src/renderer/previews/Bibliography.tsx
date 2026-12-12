@@ -8,7 +8,10 @@ import {
   type ReferenceRow,
 } from '../../domain/previews/bibliography/catalog';
 import { ReferenceLinks } from './ReferenceLinks';
-import { useNearby } from './nearby';
+import { useNearby, type Nearby } from './nearby';
+import { localFolder, researchLabel, type ResearchFolders } from './research-files';
+import { FolderControls } from './ResearchFolders';
+import { CitationGraph } from './CitationGraph';
 import { plural } from '../../domain/plural';
 import { copyText, report } from '../state/store';
 import { LocalPapers } from './LocalPapers';
@@ -53,7 +56,13 @@ function Details({
   follow,
   rows,
   onSource,
+  folders,
+  result,
+  research,
 }: {
+  research?: Nearby;
+  folders: ResearchFolders;
+  result?: Nearby;
   context: PreviewContext;
   current: ReferenceRow;
   index: ReferenceRow[];
@@ -116,7 +125,9 @@ function Details({
     >
       <div className="reference-type">
         <span>{entry.type}</span>
-        {!local && <span>{file.name}</span>}
+        {!local && (
+          <span title={file.path}>{researchLabel(file, context.resource.entry.parent)}</span>
+        )}
         {entry.key && <code>{entry.key}</code>}
         {entry.citationKey && entry.citationKey !== entry.key && (
           <code>Suggested key · {entry.citationKey}</code>
@@ -125,9 +136,16 @@ function Details({
       <h2>{entry.title || 'Untitled reference'}</h2>
       {entry.authors && <p>{entry.authors}</p>}
       {!!issues.length && <p className="reference-warning">{issues.join(' · ')}</p>}
-      {local ? (
-        <LocalPapers context={context} entry={entry} />
-      ) : (
+      {(local || result) && (
+        <LocalPapers
+          key={result ? 'indexed' : 'local'}
+          context={context}
+          entry={entry}
+          library={file}
+          indexed={result?.pdfs}
+        />
+      )}
+      {!local && (
         <button className="primary" onClick={() => follow(current)}>
           Open Reference
         </button>
@@ -169,7 +187,14 @@ function Details({
           {busy ? 'Formatting…' : status?.entry === entry && status.message}
         </span>
       </div>
-      <ReferenceLinks context={context} index={index} current={current} follow={follow} />
+      <ReferenceLinks
+        context={context}
+        index={index}
+        current={current}
+        follow={follow}
+        folders={folders}
+        research={research}
+      />
       <dl>
         {fields.flatMap(([label, value]) =>
           value
@@ -205,9 +230,17 @@ export function BibliographyView({
   const [review, setReview] = useState(false);
   const [sort, setSort] = usePreviewState(context, 'bibliography.sort', 'source');
   const [selected, selectLocal] = usePreviewState(context, 'bibliography.index', 0);
-  const [folder, setFolder] = useState(false);
-  const [external, setExternal] = useState<Reference>();
-  const { result, refresh } = useNearby(context, 'libraries', folder);
+  const [scope, setScope] = useState<'local' | 'libraries' | 'research'>('local');
+  const folder = scope !== 'local';
+  const [graph, setGraph] = useState(false);
+  const [folders, setFolders] = useState(localFolder);
+  const [external, setExternal] = useState<{ path: string; index: number; key?: string }>();
+  const { result, refresh } = useNearby(
+    context,
+    scope === 'research' ? 'research' : 'libraries',
+    folder,
+    folders,
+  );
   const file = context.resource.entry;
   const index = useMemo(
     () => libraryIndex([{ file, entries }, ...(result?.libraries ?? [])]),
@@ -218,7 +251,7 @@ export function BibliographyView({
     const row = index[i];
     if (!row) return;
     if (row.file.path !== file.path) {
-      setExternal(row.entry);
+      setExternal({ path: row.file.path, index: row.index, key: row.entry.citationKey });
       return;
     }
     setExternal(undefined);
@@ -249,6 +282,7 @@ export function BibliographyView({
     setReview(false);
     setQuery('');
     setMissing(false);
+    setGraph(false);
     selectLocal(i);
   }, [context.evidence, entries, selectLocal]);
   const rows = useMemo(() => {
@@ -267,7 +301,13 @@ export function BibliographyView({
   }, [index, sort, query, review, checks]);
   const active = Math.max(
     0,
-    rows.findIndex((row) => (external ? row.entry === external : row.i === selected)),
+    rows.findIndex((row) =>
+      external
+        ? row.file.path === external.path &&
+          row.index === external.index &&
+          row.entry.citationKey === external.key
+        : row.i === selected,
+    ),
   );
   const current = rows[active];
   const id = useId();
@@ -280,8 +320,8 @@ export function BibliographyView({
     overscan: 6,
   });
   useEffect(() => {
-    if (rows.length) virtual.scrollToIndex(active, { align: 'auto' });
-  }, [rows, active, virtual]);
+    if (!graph && rows.length) virtual.scrollToIndex(active, { align: 'auto' });
+  }, [rows, active, virtual, graph]);
   return (
     <section className="bibliography" aria-label="Bibliography">
       <div className="reference-tools">
@@ -296,7 +336,7 @@ export function BibliographyView({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'ArrowDown' && current) {
+            if (event.key === 'ArrowDown' && current && !graph) {
               event.preventDefault();
               event.stopPropagation();
               list.current?.focus();
@@ -305,18 +345,40 @@ export function BibliographyView({
         />
         <ChoiceButton label="Sort references" choices={sorts} value={sort} onChoose={setSort} />
         {context.openEvidence && file.kind === 'file' && !context.resource.derivation && (
-          <button
-            className="button-secondary"
-            aria-pressed={folder}
-            title="Include bibliographies in this folder"
-            onClick={() => {
-              setFolder(!folder);
-              setExternal(undefined);
-              setReview(false);
-            }}
-          >
-            Folder Libraries
-          </button>
+          <>
+            <button
+              className="button-secondary"
+              aria-pressed={folder}
+              title={
+                folder
+                  ? 'Show only this bibliography'
+                  : 'Include bibliographies in the selected folders'
+              }
+              onClick={() => {
+                setScope(folder ? 'local' : 'libraries');
+                setGraph(false);
+                setExternal(undefined);
+                setReview(false);
+              }}
+            >
+              Folder Libraries
+            </button>
+            <button
+              className="button-secondary"
+              aria-pressed={graph}
+              title={
+                graph
+                  ? 'Return to the reference list'
+                  : 'Explore connected references, people, manuscripts and PDFs in these folders'
+              }
+              onClick={() => {
+                setScope('research');
+                setGraph(!graph);
+              }}
+            >
+              {graph ? 'Reference List' : 'Citation Graph'}
+            </button>
+          </>
         )}
         {checks > 0 && (
           <button
@@ -338,27 +400,50 @@ export function BibliographyView({
         <div className="reference-scope">
           <span role="status">
             {result
-              ? result.libraries.length
-                ? result.libraries.length + 1 + ' libraries in this folder'
-                : 'Only this library was read'
-              : 'Reading libraries…'}
+              ? plural(result.libraries.length + 1, 'library', 'libraries') +
+                ' · ' +
+                plural(result.folderCount, 'folder') +
+                ' · ' +
+                plural(result.pdfs.length, 'PDF') +
+                (scope === 'research'
+                  ? ' · ' + plural(result.manuscripts.length, 'manuscript')
+                  : '')
+              : 'Indexing folders…'}
           </span>
-          {result && (
-            <button
-              onClick={() => {
-                setExternal(undefined);
-                refresh();
-              }}
-            >
-              Refresh
-            </button>
-          )}
+          <FolderControls context={context} folders={folders} change={setFolders} />
+          {result && <button onClick={refresh}>Refresh</button>}
           {!!result?.warnings.length && (
             <span className="reference-warning">{result.warnings.join(' ')}</span>
           )}
         </div>
       )}
-      {current ? (
+      {graph && !result ? (
+        <p role="status" className="reference-empty">
+          Building citation graph…
+        </p>
+      ) : current && graph && result ? (
+        <CitationGraph
+          context={context}
+          current={current}
+          index={index}
+          results={result}
+          rows={rows}
+          active={active}
+          choose={(row) => {
+            if (!rows.includes(row)) {
+              setQuery('');
+              setReview(false);
+            }
+            select(row.i);
+          }}
+          open={() => {
+            if (current.file.path === file.path) {
+              select(current.i);
+              setGraph(false);
+            } else follow(current);
+          }}
+        />
+      ) : current ? (
         <div className="reference-body">
           <div
             ref={list}
@@ -407,7 +492,7 @@ export function BibliographyView({
                     <strong>{entry.title || entry.key || 'Untitled reference'}</strong>
                     <span className="tabular">{entry.date.match(/\d{4}/)?.[0]}</span>
                     <span>
-                      {folder && origin.name + ' · '}
+                      {folder && researchLabel(origin, file.parent) + ' · '}
                       {entry.authors || entry.publication || entry.type}
                     </span>
                     {!!issues.length && <small>Check</small>}
@@ -418,6 +503,9 @@ export function BibliographyView({
           </div>
           <Details
             context={context}
+            folders={folder ? folders : localFolder}
+            result={result}
+            research={scope === 'research' ? result : undefined}
             rows={rows}
             index={index}
             current={current}

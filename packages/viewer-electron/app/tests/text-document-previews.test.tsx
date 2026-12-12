@@ -6,7 +6,7 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
  * Source view of that text, and fall back to the text view for content they do not read.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import type { FileEntry, ResourceRead } from '../src/domain/contracts';
 import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
@@ -91,7 +91,7 @@ const notebook = JSON.stringify({
 });
 
 describe('bibliography preview', () => {
-  function withFolder(name: string, text: string) {
+  function withFolder(name: string, text: string, extra: PreviewContext[] = []) {
     const props = context(name, text);
     const siblings = [
       context(
@@ -99,17 +99,21 @@ describe('bibliography preview', () => {
         '@article{one,title={Café}}\n@book{two,title={Hill},year=2023,author={J. Park}}',
       ),
       context('Notes.md', 'A draft.\nFrom [@two].'),
+      ...extra,
     ];
     props.openEvidence = vi.fn();
-    props.services.list = vi.fn(async () => ({
-      path: '/fixtures',
+    props.services.list = vi.fn(async (path) => ({
+      path,
       parent: '/',
-      entries: siblings.map((item) => item.resource.entry),
+      entries: siblings.map((item) => item.resource.entry).filter((item) => item.parent === path),
     }));
     props.services.resource = vi.fn(async (path) => ({
       ...siblings.find((item) => item.resource.entry.path === path)!.resource,
       id: path,
     }));
+    props.services.stat = vi.fn(
+      async (path) => siblings.find((item) => item.resource.entry.path === path)!.resource.entry,
+    );
     const original = props.services.read;
     props.services.read = vi.fn(async (id) =>
       id === 'resource'
@@ -140,6 +144,38 @@ describe('bibliography preview', () => {
     fireEvent.click(view.getByRole('button', { name: 'Line 3' }));
     await waitFor(() =>
       expect(view.container.querySelector('.evidence-line')?.textContent).toContain('unknown'),
+    );
+  });
+  it('resolves a missing key in a subfolder and discards results when that folder changes', async () => {
+    const directory = context('Studies', '');
+    directory.resource.entry.directory = true;
+    directory.resource.entry.kind = 'directory';
+    const book = context('Other.bib', '@article{third,title={Highland}}');
+    book.resource.entry.parent = directory.resource.entry.path;
+    book.resource.entry.path = book.resource.entry.parent + '/Other.bib';
+    const props = withFolder('draft.md', '[@third]', [directory, book]);
+    const stop = vi.fn();
+    const observe = vi.fn((_folders: ReadonlySet<string>, _changed: () => void) => stop);
+    props.services.observeFolders = observe;
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Citations' }));
+    await view.findByRole('button', { name: 'Missing 1' });
+    fireEvent.click(view.getByRole('button', { name: 'Subfolders' }));
+    await view.findByRole('button', { name: /Highland/ });
+    expect(stop).toHaveBeenCalledTimes(1);
+    const [watched, changed] = observe.mock.calls.at(-1)!;
+    expect([...watched]).toEqual(['/fixtures', '/fixtures/Studies']);
+    act(() => changed());
+    await view.findByText(/A folder changed/);
+    expect(view.queryByRole('button', { name: /Highland/ })).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: 'Refresh' }));
+    fireEvent.click(await view.findByRole('button', { name: /Highland/ }));
+    expect(props.openEvidence).toHaveBeenCalledWith(
+      expect.objectContaining({ path: book.resource.entry.path }),
     );
   });
   it('limits the initial line buttons for a frequently cited key and can show the rest', async () => {
@@ -178,6 +214,83 @@ describe('bibliography preview', () => {
         anchor: expect.objectContaining({ kind: 'text', line: 2 }),
       }),
     );
+  });
+  it('follows contributors and connected works, then opens a citation and its matching PDF', async () => {
+    const props = withFolder(
+      'papers.bib',
+      '@article{first,title={One},author={J. Park and Maria},related={two}}',
+      [context('two.pdf', '')],
+    );
+    props.openRelated = vi.fn();
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Citation Graph' }));
+    fireEvent.click(await view.findByRole('button', { name: /Author J. Park/ }));
+    expect(view.getByText('2 works')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: /Authored Hill/ }));
+    fireEvent.click(view.getByRole('button', { name: /Cited by Notes.md/ }));
+    expect(props.openEvidence).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/fixtures/Notes.md',
+        anchor: expect.objectContaining({ line: 2 }),
+      }),
+    );
+    fireEvent.click(view.getByRole('button', { name: /PDF .*two.pdf/ }));
+    expect(props.openRelated).toHaveBeenCalledWith('/fixtures/two.pdf', 'two', {
+      library: expect.objectContaining({ path: '/fixtures/Other.bib' }),
+      paper: expect.objectContaining({ path: '/fixtures/two.pdf' }),
+    });
+    fireEvent.click(view.getByRole('button', { name: 'Back' }));
+    expect(view.getByText('2 works')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Back' }));
+    expect(view.getByRole('button', { name: /Related Hill/ })).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Reference List' }));
+    expect(view.getByRole('listbox')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Find Citations' }));
+    expect(props.services.read).toHaveBeenCalledTimes(3);
+  });
+  it('only reads an additional library when requested and can exclude it again', async () => {
+    const extra = context('Other.bib', '@book{third,title={Highland}}');
+    const directory: FileEntry = {
+      ...extra.resource.entry,
+      path: '/Archive',
+      name: 'Archive',
+      parent: '/',
+      kind: 'directory',
+      directory: true,
+    };
+    const book = extra.resource.entry;
+    book.parent = directory.path;
+    book.path = '/Archive/Other.bib';
+    const props = withFolder('papers.bib', '@book{first,title={One}}', [extra]);
+    props.services.chooseFolder = vi.fn(async () => directory.path);
+    const stat = props.services.stat!;
+    props.services.stat = vi.fn(async (path) => (path === directory.path ? directory : stat(path)));
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Folder Libraries' }));
+    await view.findByText('3 references');
+    expect(props.services.resource).not.toHaveBeenCalledWith(book.path);
+    fireEvent.click(view.getByRole('button', { name: 'Add Folder…' }));
+    await view.findByText('4 references');
+    expect(props.services.chooseFolder).toHaveBeenCalledWith('/fixtures');
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'file:Archive/Other.bib' } });
+    expect(view.getByRole('heading', { name: 'Highland' })).toBeTruthy();
+    fireEvent.click(view.getByRole('option', { name: /Highland/ }));
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: '' } });
+    fireEvent.click(view.getByRole('button', { name: 'Refresh' }));
+    await view.findByText('4 references');
+    expect(view.getByRole('heading', { name: 'Highland' })).toBeTruthy();
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'file:Archive/Other.bib' } });
+    fireEvent.click(view.getByRole('button', { name: 'Exclude /Archive' }));
+    await view.findByText('0 of 3');
+    expect(view.queryByText('Highland')).toBeNull();
   });
   it('opens only a matching local PDF with the selected reference key', async () => {
     const props = context('papers.bib', '@article{one,title={Café},file={:/nested/book.pdf:PDF}}');

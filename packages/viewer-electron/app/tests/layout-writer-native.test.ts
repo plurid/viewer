@@ -761,8 +761,7 @@ it.skipIf(!ready)(
       .then(() => existsSync(heic))
       .catch(() => false);
     if (!made) {
-      console.warn('sips cannot write HEIC on this Mac: the HEIC layout is not checked.');
-      context.skip();
+      context.skip('sips cannot write HEIC on this Mac.');
     }
     const frames = {
       upright: { x: 40, y: 40, width: 150, height: 200 },

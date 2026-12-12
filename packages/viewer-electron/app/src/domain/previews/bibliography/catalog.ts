@@ -176,7 +176,8 @@ function condition(name: string, value: string): (row: ReferenceRow) => boolean 
           return false;
       }
     };
-  if (name === 'file') return (row) => searchText(row.file.name).includes(value);
+  if (name === 'file')
+    return (row) => searchText(value.includes('/') ? row.file.path : row.file.name).includes(value);
   switch (name) {
     case 'author':
       return (row) => searchText(row.entry.authors).includes(value);

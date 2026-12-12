@@ -271,7 +271,7 @@ async function main() {
       run('types', ['check']),
       run('lint', ['lint']),
       run('format', ['format:check']),
-      run('tests', ['test']),
+      run('tests', ['test:full']),
     ]);
     await run('dependency-audit', ['audit', '--prod', '--json']);
     await run('build-dependency-audit', ['audit', '--json']);

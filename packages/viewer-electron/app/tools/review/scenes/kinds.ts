@@ -1,4 +1,5 @@
 /** Every preview kind, each on its playground sample in its own plane. */
+import { buttonState, countOf } from '../../../tests/native/runtime/page';
 import { filePreviewModules } from '../../../src/domain/previews/formats';
 import type { BuiltInPreviewKind } from '../../../src/domain/previews/formats';
 import { planeInView } from '../checks';
@@ -89,6 +90,40 @@ export const kinds: ReviewArea = {
         await page.palette('Check Citations');
         await page.waitFor('.citation-result', 3);
         await page.waitFor('.citation-link', 3);
+        await page.settle(750);
+      },
+    },
+    {
+      id: 'citation-graph',
+      title: 'Citation graph across subfolders',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The central article is connected to its authors, related works, a PDF and manuscript lines.',
+        'Two files named Sources.bib are distinguished by their folders.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['bibliography'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Sources.bib'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.reference-list');
+        await page.button('Citation Graph');
+        await page.waitFor('.graph-center');
+        await page.button('Subfolders');
+        await page.waitFor('.graph-person', 2);
+        const expected = { person: 2, work: 2, paper: 1, citation: 2 };
+        let pages = 0;
+        for (;;) {
+          for (const kind of Object.keys(expected) as (keyof typeof expected)[])
+            expected[kind] -= await page.evaluate(countOf('.graph-' + kind));
+          if ((await page.evaluate(buttonState('Next links', '.graph-tools'))) !== 'enabled') break;
+          if (++pages > 3) throw new Error('Unexpected extra page of connections.');
+          await page.button('Next links');
+        }
+        if (Object.values(expected).some((count) => count !== 0))
+          throw new Error('The graph does not show all seven expected connections.');
+        for (let i = 0; i < pages; i++) await page.button('Previous links');
         await page.settle(750);
       },
     },

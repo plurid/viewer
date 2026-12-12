@@ -9,6 +9,8 @@ import type { Manuscript } from '../../domain/previews/bibliography/manuscript';
 import { plural } from '../../domain/plural';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { Loading } from '../ui/primitives';
+import { FolderControls } from './ResearchFolders';
+import { localFolder, researchLabel } from './research-files';
 import { parseManuscript, useNearby } from './nearby';
 import type { PreviewContext } from './contracts';
 
@@ -40,7 +42,8 @@ export function ManuscriptCitations({
   onLine: (line: number) => void;
 }) {
   const { resource, signal, openEvidence } = context;
-  const { result, refresh } = useNearby(context, 'libraries', true);
+  const [folders, setFolders] = useState(localFolder);
+  const { result, refresh } = useNearby(context, 'libraries', true, folders);
   const [manuscript, setManuscript] = useState<Manuscript>();
   const [library, setLibrary] = useState('');
   const [selectedFilter, setFilter] = useState<Filter>('Cited');
@@ -91,7 +94,7 @@ export function ManuscriptCitations({
     >
       <strong>{row.entry.title || 'Untitled reference'}</strong>
       <span>
-        {row.file.name} · {row.entry.key}
+        {researchLabel(row.file, resource.entry.parent)} · {row.entry.key}
       </span>
     </button>
   );
@@ -103,10 +106,22 @@ export function ManuscriptCitations({
           value={library}
           choices={[
             { value: '', label: 'Folder libraries' },
-            ...result.libraries.map(({ file }) => ({ value: file.path, label: file.name })),
+            ...result.libraries.map(({ file }) => ({
+              value: file.path,
+              label: researchLabel(file, resource.entry.parent),
+            })),
           ]}
           onChoose={(value) => {
             setLibrary(value);
+            setPage(0);
+          }}
+        />
+        <FolderControls
+          context={context}
+          folders={folders}
+          change={(next) => {
+            setFolders(next);
+            setLibrary('');
             setPage(0);
           }}
         />
@@ -137,8 +152,8 @@ export function ManuscriptCitations({
         )}
         {noLibraries && (
           <p className="muted">
-            Put a bibliography beside this manuscript, then choose Refresh. The keys below have no
-            library to check against.
+            Add a folder with a bibliography, or save a library beside this manuscript and choose
+            Refresh.
           </p>
         )}
         {unkeyed > 0 && (

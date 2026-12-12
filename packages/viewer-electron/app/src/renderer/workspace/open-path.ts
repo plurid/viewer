@@ -1,4 +1,5 @@
 import type { FileEntry } from '../../domain/contracts';
+import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
 import { trashLocation, trashPersonOnly } from '../../domain/files/trash';
 import { currentAgentDispatch } from '../app/agent-dispatch';
 import { sendWindowEvent } from '../app/window-events';
@@ -40,6 +41,23 @@ export async function openWorkspacePath(
     requestRefresh();
   }
   if (!current()) return false;
+  if (target?.match) {
+    const { paper, library } = target.match;
+    const origin = await window.viewer.stat(library.path);
+    if (!current()) return false;
+    if (
+      entry.kind !== 'file' ||
+      entry.extension.toLowerCase() !== 'pdf' ||
+      entry.path !== paper.path ||
+      origin.path !== library.path ||
+      origin.kind !== 'file' ||
+      !sameSourceVersion(sourceVersion(paper), sourceVersion(entry)) ||
+      !sameSourceVersion(sourceVersion(library), sourceVersion(origin))
+    )
+      throw new Error(
+        'The paper or its library changed. Refresh the index before opening the PDF.',
+      );
+  }
   const pane = activeWorkspace().panes.find((pane) => pane.id === paneID);
   if (target?.referenceKey && (entry.kind !== 'file' || entry.extension.toLowerCase() !== 'pdf'))
     throw new Error('The matching PDF changed. Reopen the bibliography and try again.');
@@ -49,7 +67,7 @@ export async function openWorkspacePath(
   } else
     await controller.open(entry, pane?.id, {
       ...(target?.referenceKey && pane?.type === 'preview'
-        ? { reference: { path: pane.path, key: target.referenceKey } }
+        ? { reference: { path: target.match?.library.path ?? pane.path, key: target.referenceKey } }
         : {}),
       another: target?.another,
       link: target?.link,

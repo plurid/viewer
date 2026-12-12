@@ -54,14 +54,6 @@ if (!env.VIEWER_TEST_REVIEW_BINDING) {
 
 const run = await startVitest([], { watch: false, allowOnly: false, hookTimeout: 30000 });
 for (const file of run.state.getTestModules()) {
-  const skipped = [...file.children.allTests('skipped')];
-  if (!skipped.length) continue;
-  console.error(path.relative(process.cwd(), file.moduleId), skipped.length, 'skipped');
-  const reasons = new Set(
-    skipped
-      .map((test) => test.result())
-      .flatMap((result) => (result.state === 'skipped' && result.note ? [result.note] : [])),
-  );
-  for (const reason of reasons) console.error(reason);
+  if (file.children.allTests('skipped').next().done) continue;
   process.exitCode = 1;
 }

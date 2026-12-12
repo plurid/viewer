@@ -153,6 +153,7 @@ export interface WorkspaceController {
       workspaceID?: string;
       linked?: boolean;
       referenceKey?: string;
+      match?: { paper: FileEntry; library: FileEntry };
       another?: boolean;
       link?: string;
       modelRequest?: boolean;

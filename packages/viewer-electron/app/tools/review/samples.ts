@@ -292,6 +292,20 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     ].join('\n'),
   }))
     await writeFile(path.join(research, name), source, { flag: 'wx' });
+  const studies = path.join(research, 'Studies');
+  await mkdir(studies);
+  await writeFile(path.join(studies, 'river2025.pdf'), sources.pdf, { flag: 'wx' });
+  await writeFile(
+    path.join(studies, 'Sources.bib'),
+    [
+      '@article{bank2022,title={Mapping changes in river banks},author={Mira Patel},year=2022,related={river2025}}',
+      '@book{willow2024,title={A survey of riparian willows},author={Eli Rhodes},year=2024}',
+    ].join('\n'),
+    { flag: 'wx' },
+  );
+  await writeFile(path.join(studies, 'Survey.tex'), 'River survey\n\\cite{bank2022,willow2024}', {
+    flag: 'wx',
+  });
   await fill(path.join(home, sampleFolders.samples), sources);
   await fill(path.join(home, deepFolder), sources);
   const projects = path.join(home, sampleFolders.projects);

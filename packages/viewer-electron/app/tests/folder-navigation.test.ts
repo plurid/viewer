@@ -3,6 +3,7 @@ import type { FileEntry } from '../src/domain/contracts';
 import { openWorkspacePath } from '../src/renderer/workspace/open-path';
 import {
   activeWorkspace,
+  addPane,
   flushState,
   getState,
   initialize,
@@ -51,6 +52,50 @@ afterEach(async () => {
   await flushState(false);
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe('indexed PDFs', () => {
+  const library: FileEntry = {
+    ...folder('/studies/Other.bib'),
+    kind: 'file',
+    directory: false,
+    extension: 'bib',
+  };
+  const paper: FileEntry = {
+    ...folder('/pdfs/two.pdf'),
+    kind: 'file',
+    directory: false,
+    extension: 'pdf',
+  };
+  function previewTarget() {
+    const pane = addPane('/paper/Main.bib', 'preview', true);
+    return {
+      ...target(),
+      paneID: pane.id,
+      directory: false,
+      referenceKey: 'two',
+      match: { library, paper },
+    };
+  }
+  it('links back to the library containing the selected reference', async () => {
+    const destination = previewTarget();
+    stat.mockResolvedValueOnce(paper).mockResolvedValueOnce(library);
+    await openWorkspacePath(paper.path, destination, controller);
+    expect(controller.open).toHaveBeenCalledWith(
+      paper,
+      destination.paneID,
+      expect.objectContaining({ reference: { path: library.path, key: 'two' } }),
+    );
+  });
+  it.each(['paper', 'library'])('stops if the %s changed after indexing', async (changed) => {
+    stat
+      .mockResolvedValueOnce(changed === 'paper' ? { ...paper, modified: 3 } : paper)
+      .mockResolvedValueOnce(changed === 'library' ? { ...library, identity: 'other' } : library);
+    await expect(openWorkspacePath(paper.path, previewTarget(), controller)).rejects.toThrow(
+      'Refresh the index',
+    );
+    expect(controller.open).not.toHaveBeenCalled();
+  });
 });
 
 describe('native folder navigation recovery', () => {

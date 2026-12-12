@@ -196,7 +196,7 @@ describe('release gates', () => {
       'check',
       'lint',
       'format:check',
-      'test',
+      'test:full',
       'docs:check',
       'plurid:check',
     ]);
