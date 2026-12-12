@@ -7,7 +7,7 @@ import type { ResearchContext } from './research-files';
 import { MetadataLookup } from './MetadataLookup';
 import { plural } from '../../domain/plural';
 import { copyText, report } from '../state/store';
-import { PreviewWorker } from './worker-client';
+import { formatReferences } from './format-references';
 import { styles, conversions } from '../../domain/previews/bibliography/convert';
 import { ChoiceButton, MenuButton } from '../ui/ChoiceMenu';
 import { referenceQueryLimit } from '../../domain/workspaces/collections';
@@ -69,22 +69,16 @@ export function ReferenceDetails({
     if (details.current) details.current.scrollTop = 0;
   }, [entry]);
   async function copyAs(format: string, all = false) {
-    let worker: PreviewWorker | undefined;
     setBusy(true);
     try {
-      worker = new PreviewWorker(
-        () => new Worker(new URL('./citations.worker.ts', import.meta.url), { type: 'module' }),
-        'Citation formatting',
-      );
       const entries = all ? rows.map((row) => row.entry) : [entry];
-      const text = await worker.request<string>({ entries, format }, context.signal);
+      const text = await formatReferences(entries, format, context.signal);
       if (context.signal.aborted) return;
       await copyText(text);
       setStatus({ entry, message: format + ' copied' });
     } catch (error) {
       if (!context.signal.aborted) report(error);
     } finally {
-      worker?.close();
       setBusy(false);
     }
   }

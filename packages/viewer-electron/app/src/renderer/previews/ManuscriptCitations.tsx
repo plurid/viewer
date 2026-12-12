@@ -13,6 +13,7 @@ import { plural } from '../../domain/plural';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { Icon } from '../ui/Icon';
 import { Loading } from '../ui/primitives';
+import { ExportCited } from './ExportCited';
 import { ReferenceDetails } from './ReferenceBrowser';
 import { ZoteroSource } from './ZoteroSource';
 import { ResearchCollections, collectionFolders } from './ResearchCollections';
@@ -149,6 +150,7 @@ export function ManuscriptCitations({
           {({ entries, limited }, session) => (
             <ZoteroCheck
               manuscript={manuscript}
+              name={resource.entry.name}
               entries={entries}
               limited={limited}
               onLine={onLine}
@@ -160,11 +162,13 @@ export function ManuscriptCitations({
       ) : result && review ? (
         <CitationReview
           key={library}
+          name={resource.entry.name}
           manuscript={manuscript}
           review={review}
           onLine={onLine}
           link={link}
           noLibraries={noLibraries}
+          partial={!!result.warnings.length}
         >
           {!!result.warnings.length && (
             <p className="inline-warning">Partial check. {result.warnings.join(' ')}</p>
@@ -184,6 +188,7 @@ export function ManuscriptCitations({
 }
 
 interface CheckProps {
+  name: string;
   manuscript: Manuscript;
   onLine: (line: number) => void;
 }
@@ -214,6 +219,7 @@ function ZoteroMatch({ entry, context }: { entry: Reference; context: ZoteroCont
 }
 
 function ZoteroCheck({
+  name,
   manuscript,
   entries,
   limited,
@@ -230,6 +236,7 @@ function ZoteroCheck({
   );
   return (
     <CitationReview
+      name={name}
       manuscript={manuscript}
       review={review}
       onLine={onLine}
@@ -253,18 +260,21 @@ function ZoteroCheck({
 }
 
 function CitationReview<T extends { entry: Reference }>({
+  name,
   manuscript,
   review,
   onLine,
   link,
   noLibraries = false,
   limited = false,
+  partial = false,
   children,
 }: CheckProps & {
   review: ReturnType<typeof matchCitations<T>>;
   link: (row: T) => ReactNode;
   noLibraries?: boolean;
   limited?: boolean;
+  partial?: boolean;
   children?: ReactNode;
 }) {
   const [selectedFilter, setFilter] = useState<Filter>('Cited');
@@ -310,6 +320,13 @@ function CitationReview<T extends { entry: Reference }>({
             {label(name)} {noLibraries && name !== 'Cited' ? '' : counts[name]}
           </button>
         ))}
+        {!noLibraries && (!!cited.length || manuscript.includeAll) && (
+          <ExportCited
+            name={name}
+            review={review}
+            partial={partial || limited || !!manuscript.notice}
+          />
+        )}
       </div>
       {!total && (
         <p className="reference-empty" role="status">

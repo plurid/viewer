@@ -175,6 +175,15 @@ function tagged(entry: Reference, format: string) {
   return lines.join('\n');
 }
 
+export function checkedCitationText(value: string) {
+  if (!value.trim()) throw new Error('There is too little information to format this reference.');
+  if (value.length > 16 * 1024 * 1024)
+    throw new Error(
+      'The bibliography exceeds the clipboard limit. Choose a smaller library or a shorter format.',
+    );
+  return value;
+}
+
 export function convert(entries: Reference[], format: string) {
   if (!conversions.includes(format)) throw new Error('Choose a bibliography format.');
   return format === 'CSL JSON'

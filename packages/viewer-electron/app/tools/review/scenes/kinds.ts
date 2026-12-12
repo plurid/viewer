@@ -207,6 +207,28 @@ export const kinds: ReviewArea = {
       },
     },
     {
+      id: 'manuscript-export',
+      title: 'Preview cited references before export',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The suggested BibTeX file contains one reference despite two citations of that work.',
+        'The missing and ambiguous keys are counted before Copy or Save As.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: ['dialog[open]'],
+      covers: { previews: ['text'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Field report.md'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.markdown');
+        await page.palette('Check Citations');
+        await page.waitFor('.citation-result', 3);
+        await page.button('Export Cited…');
+        await page.waitFor('.cited-export pre');
+        await page.settle(500);
+      },
+    },
+    {
       id: 'manuscript-zotero',
       title: 'Choose Zotero for a manuscript citation check',
       variants: coverageVariants,

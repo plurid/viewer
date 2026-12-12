@@ -204,6 +204,18 @@ forgets the collection and closes its planes. The files stay in place.
 5. After changing a library, choose **Refresh**. If the check shows **Unverified**, try a smaller
    Zotero collection. See [citation and library limits](../reference/formats.md#bibliographies).
 
+## Export cited references
+
+1. [Check a manuscript](#check-a-manuscript) against bibliography files or a Zotero collection.
+   Choose **Export Cited…** beside the citation filters. The export covers the whole check, even
+   when a filter or page shows only some keys.
+2. Choose **BibTeX**, **CSL JSON** or **RIS**. Review the filename, reference count and preview.
+   Viewer includes each uniquely matched key once, in the order you first cited it.
+3. Check any exclusions. For a missing key, check spelling and capitalization. For an ambiguous key,
+   choose one library or collection that contains the intended record and repeat the check.
+4. Choose **Save As…** to select a destination, or **Copy** to put the bibliography on the
+   clipboard. See [export limits and key handling](../reference/formats.md#bibliographies).
+
 ## Read and annotate a paper
 
 1. Keep the PDF beside the bibliography or include its folder in **Folder Libraries**. For example,

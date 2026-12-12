@@ -278,12 +278,22 @@ unused records. The manuscript view lists 40 distinct keys or unused records per
 details show the first 40 linked records and first 40 matching citations. Use **Refresh** to repeat
 the scan.
 
+**Export Cited…** generates BibTeX (`.bib`), CSL JSON (`.csl.json`) or RIS (`.ris`) from the current
+citation check. It includes the first occurrence of each key with one match. An include-all
+directive adds the remaining uniquely keyed references in library order. Viewer skips missing and
+ambiguous keys and records without keys. A partial check only covers the loaded data.
+
+Export preserves the original keys. BibTeX export skips keys that would require a suggested key. RIS
+skips multiline keys. CSL JSON preserves those identifiers. The preview shows up to 16,384
+characters. **Save As…** accepts up to 4 MiB of UTF-8 text. **Copy** accepts up to 16,777,216
+characters. Both actions use the full output.
+
 **Copy As** copies plain text in APA, MLA, Chicago author-date, IEEE or Vancouver style. The bundled
 CSL styles run locally. Conversion supports BibTeX, RIS, CSL JSON, EndNote tagged text and PubMed
 tagged text. PubMed output requires a PMID for every record. Suggested keys are assigned in file
-order. When several libraries use the same key, combined exports add a numbered suffix to later
-copies. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to
-the source before using the result. The clipboard accepts up to 16,777,216 characters.
+order. When several libraries use the same key, **Copy As** adds a numbered suffix to later copies.
+Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to the source
+before using the result. The clipboard accepts up to 16,777,216 characters.
 
 **Zotero Library** uses the
 [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) on `127.0.0.1:23119`.

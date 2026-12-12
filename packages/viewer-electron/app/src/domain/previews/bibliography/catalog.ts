@@ -79,7 +79,39 @@ export function matchCitations<T extends { entry: Reference }>(manuscript: Manus
     manuscript.includeAll || manuscript.notice
       ? []
       : rows.filter(({ entry }) => entry.key && !grouped.has(entry.key));
-  return { cited, unused, unkeyed: rows.filter(({ entry }) => !entry.key).length };
+  const included = manuscript.includeAll
+    ? Array.from(keys)
+        .filter(([key]) => !grouped.has(key))
+        .map(([, candidates]) => candidates)
+    : undefined;
+  return { cited, included, unused, unkeyed: rows.filter(({ entry }) => !entry.key).length };
+}
+
+/** A manuscript must keep its original keys after export. Substituting a suggested
+ * key would leave the corresponding citation unresolved. */
+export function citedReferences(
+  review: ReturnType<typeof matchCitations>,
+  format: 'BibTeX' | 'CSL JSON' | 'RIS',
+) {
+  const entries: Reference[] = [];
+  let missing = 0,
+    ambiguous = 0,
+    unsupported = 0;
+  function collect(candidates: { entry: Reference }[]) {
+    const entry = candidates[0]?.entry;
+    if (!entry?.key) missing++;
+    else if (candidates.length > 1) ambiguous++;
+    else if (
+      (format === 'BibTeX' && entry.key !== entry.citationKey) ||
+      (format === 'RIS' && /[\r\n\u2028\u2029]/.test(entry.key))
+    )
+      unsupported++;
+    else
+      entries.push(entry.key === entry.citationKey ? entry : { ...entry, citationKey: entry.key });
+  }
+  for (const { candidates } of review.cited) collect(candidates);
+  for (const candidates of review.included ?? []) collect(candidates);
+  return { entries, missing, ambiguous, unsupported };
 }
 
 export interface SearchRow {

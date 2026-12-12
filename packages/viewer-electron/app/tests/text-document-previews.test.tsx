@@ -530,6 +530,189 @@ describe('bibliography preview', () => {
     fireEvent.click(view.getByText('Previous'));
     expect(view.getByText('Study 1')).toBeTruthy();
   });
+  async function citationDialog(text: string, extra: PreviewContext[] = []) {
+    const props = withFolder('Draft.tex', text, extra);
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Citations' }));
+    fireEvent.click(await view.findByRole('button', { name: 'Export Cited…' }));
+    await waitFor(() => expect(view.queryByText('Formatting…')).toBeNull());
+    return view;
+  }
+  it('saves a BibTeX cited export in first-use order, once per key and without uncited records', async () => {
+    const textSaveAs = vi.fn(async () => ({ file: '/exports/Draft-cited.bib' }));
+    const textEditEnd = vi.fn(async () => {});
+    vi.stubGlobal('viewer', { textSaveAs, textEditEnd });
+    try {
+      const view = await citationDialog('Private draft.\\cite{two,one} Later \\citep{two}', [
+        context('Unused.bib', '@book{other,title={Unused}}'),
+      ]);
+      expect(view.getByRole('dialog', { name: 'Export Cited References' })).toBeTruthy();
+      expect(textSaveAs).not.toHaveBeenCalled();
+      fireEvent.click(await view.findByRole('button', { name: 'Save As…' }));
+      await waitFor(() =>
+        expect(textSaveAs).toHaveBeenCalledWith(
+          '@book{two,\n  title = {Hill},\n  author = {J. Park},\n  year = {2023}\n}\n\n@article{one,\n  title = {Café}\n}',
+          'Draft-cited.bib',
+          expect.any(String),
+        ),
+      );
+      expect(textEditEnd).toHaveBeenCalledWith(textSaveAs.mock.calls[0]!.at(-1));
+      await waitFor(() => expect(view.queryByRole('dialog')).toBeNull());
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('previews omitted keys and copies only uniquely matched records in a CSL JSON cited export', async () => {
+    const clipboardWriteText = vi.fn(async (_text: string) => {});
+    vi.stubGlobal('viewer', { clipboardWriteText, clipboardRead: async () => null });
+    try {
+      const view = await citationDialog('\\cite{one,absent,two}', [
+        context('Another.bib', '@article{one,title={Different article}}'),
+      ]);
+      const dialog = view.getByRole('dialog');
+      expect(dialog.textContent).toContain('1 reference');
+      expect(dialog.textContent).toContain('1 missing key');
+      expect(dialog.textContent).toContain('1 ambiguous key');
+      expect(dialog.textContent).not.toContain('Different article');
+      fireEvent.click(view.getByRole('button', { name: 'CSL JSON' }));
+      expect(await view.findByText('Draft-cited.csl.json')).toBeTruthy();
+      await view.findByLabelText('Bibliography preview');
+      fireEvent.click(view.getByRole('button', { name: 'Copy' }));
+      await view.findByText('CSL JSON copied');
+      expect(JSON.parse(clipboardWriteText.mock.calls[0]![0])).toEqual([
+        expect.objectContaining({ id: 'two', title: 'Hill', type: 'book' }),
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('warns on a partial Zotero cited export and saves RIS from the whole check when viewing one filter', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: true,
+        entries: [
+          zoteroBook('hill', 'Brown Hill'),
+          zoteroBook('valley', 'Unused valley'),
+          zoteroBook(undefined, 'Suggested'),
+        ],
+      });
+    const textSaveAs = vi.fn(async () => null);
+    const textEditEnd = vi.fn(async () => {});
+    vi.stubGlobal('viewer', { textSaveAs, textEditEnd });
+    try {
+      const view = await checkWithZotero('paper.qmd', '[@hill; @lee2023]\nAgain @hill', zotero);
+      fireEvent.click(view.getByText('Connect to Zotero'));
+      fireEvent.click(await view.findByText('Check Citations'));
+      fireEvent.click(await view.findByText('Unverified 1'));
+      fireEvent.click(view.getByText('Export Cited…'));
+      const dialog = view.getByRole('dialog');
+      expect(dialog.textContent).toContain('Partial check');
+      expect(dialog.textContent).toContain('1 unverified key');
+      fireEvent.click(view.getByText('RIS'));
+      await view.findByLabelText('Bibliography preview');
+      fireEvent.click(view.getByText('Save As…'));
+      await waitFor(() =>
+        expect(textSaveAs).toHaveBeenCalledWith(
+          'TY  - BOOK\nID  - hill\nTI  - Brown Hill\nAU  - Ann Lee\nPY  - 2023\nER  -',
+          'paper-cited.ris',
+          expect.any(String),
+        ),
+      );
+      expect(textEditEnd).toHaveBeenCalledOnce();
+      expect(view.getByRole('dialog')).toBeTruthy();
+      expect(zotero).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('respects include-all in a cited export even without individual citations', async () => {
+    const view = await citationDialog('\\nocite{*}', [
+      context('Third.bib', '@article{one,title={Conflict}}\n@article{more,title={One more}}'),
+    ]);
+    const dialog = view.getByRole('dialog');
+    expect(dialog.textContent).toContain('2 references');
+    expect(dialog.textContent).toContain('1 ambiguous key');
+    expect(dialog.textContent).toContain('@book{two,');
+    expect(dialog.textContent).toContain('@article{more,');
+    expect(dialog.textContent).not.toContain('Conflict');
+  });
+  it('never substitutes suggested keys in a cited export and offers an exact ID in another format', async () => {
+    const view = await citationDialog('\\cite{map!}', [
+      context('Maps.bib', '@book{map!,title={Atlas},year=2020}'),
+    ]);
+    const dialog = view.getByRole('dialog');
+    expect(dialog.textContent).toContain('1 key Viewer cannot export to BibTeX');
+    expect(dialog.textContent).not.toContain('atlas2020');
+    expect(view.getByRole('button', { name: 'Save As…' })).toHaveProperty('disabled', true);
+    expect(view.getByRole('button', { name: 'Copy' })).toHaveProperty('disabled', true);
+    fireEvent.click(view.getByText('CSL JSON'));
+    await waitFor(() => expect(dialog.textContent).toContain('"id": "map!"'));
+    expect(view.getByRole('button', { name: 'Save As…' })).toHaveProperty('disabled', false);
+    fireEvent.click(view.getByText('RIS'));
+    await waitFor(() => expect(dialog.textContent).toContain('ID  - map!'));
+  });
+  it('limits the cited export preview while preserving the full bibliography when saving', async () => {
+    const textSaveAs = vi.fn(async (_text: string) => null);
+    vi.stubGlobal('viewer', { textSaveAs, textEditEnd: vi.fn(async () => {}) });
+    try {
+      const abstract = 'Sediment layers. '.repeat(1300) + 'End of chapter.';
+      const view = await citationDialog('\\cite{deep}', [
+        context('Bank.bib', '@book{deep,title={Depth},abstract={' + abstract + '}}'),
+      ]);
+      const dialog = view.getByRole('dialog');
+      expect(dialog.textContent).toContain('Preview shortened');
+      expect(dialog.textContent).not.toContain('End of chapter.');
+      fireEvent.click(view.getByRole('button', { name: 'Save As…' }));
+      await waitFor(() => expect(textSaveAs.mock.calls[0]?.[0]).toContain(abstract));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('lets a person copy an oversized cited export and prevents a save beyond the UTF-8 byte limit', async () => {
+    const abstract = '河'.repeat(1_400_000);
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: false,
+        entries: [{ ...zoteroBook('hill', 'Brown Hill'), abstract }],
+      });
+    const view = await checkWithZotero('paper.qmd', '[@hill]', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    fireEvent.click(await view.findByText('Export Cited…'));
+    expect(await view.findByText(/4 MiB/)).toBeTruthy();
+    expect(view.getByRole('button', { name: 'Save As…' })).toHaveProperty('disabled', true);
+    expect(view.getByRole('button', { name: 'Copy' })).toHaveProperty('disabled', false);
+  });
+  it('refuses a cited export that exceeds the clipboard limit without offering a truncated file', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: false,
+        entries: Array.from({ length: 17 }, (_, i) => ({
+          ...zoteroBook('hill' + i, 'Brown Hill'),
+          abstract: 'a'.repeat(1_000_000),
+        })),
+      });
+    const view = await checkWithZotero('paper.qmd', "---\nnocite: '@*'\n---\n", zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    fireEvent.click(await view.findByText('Export Cited…'));
+    expect((await view.findByRole('alert')).textContent).toContain('clipboard limit');
+    expect(view.getByRole('button', { name: 'Save As…' })).toHaveProperty('disabled', true);
+    expect(view.getByRole('button', { name: 'Copy' })).toHaveProperty('disabled', true);
+  });
   it('resolves a missing key in a subfolder and discards results when that folder changes', async () => {
     const directory = context('Studies', '');
     directory.resource.entry.directory = true;

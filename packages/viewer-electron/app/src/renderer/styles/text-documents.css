@@ -85,6 +85,55 @@
 .citation-filters {
   margin-bottom: var(--gap-content);
 }
+.citation-filters .export-cited {
+  margin-left: auto;
+}
+.dialog.cited-export {
+  width: 640px;
+  max-height: calc(100vh - 60px);
+  overflow-wrap: anywhere;
+}
+.cited-export[open] {
+  display: flex;
+  flex-direction: column;
+}
+.cited-export .dialog-body {
+  min-height: 0;
+  display: grid;
+  gap: var(--gap-content);
+  line-height: 1.5;
+}
+.cited-export .citation-filters,
+.cited-export p {
+  margin: 0;
+}
+.cited-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+}
+.cited-export pre {
+  padding: var(--gap-content);
+  margin: 0;
+  max-height: min(320px, 36vh);
+  min-height: 6em;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-compact);
+}
+.cited-export footer {
+  flex-wrap: wrap;
+}
+.cited-export [role='status'] {
+  color: var(--muted);
+}
 .citation-result p {
   margin: var(--gap-small) 0;
   line-height: 1.5;
