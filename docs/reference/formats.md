@@ -261,14 +261,22 @@ outside the filter.
 includes or runs the document. Keys match the original spelling, including case. Suggested keys are
 excluded. `\nocite{*}` and a Markdown header with `nocite: '@*'` include the entire library.
 
-**Scan limits.** Each check considers visible regular files in name order within each folder. Viewer
-checks the selected folders first, then their subfolders by depth. It skips symbolic links and
-checks up to 64 folders, 20,000 items and 1,000 PDF names. It considers the first 12 eligible files
-per category, or 48 with subfolders or added folders. Libraries are limited to 16 MB each, 32 MB and
-25,000 additional records in total. Manuscripts are limited to 4 MB each, 8 MB and 10,000 citations
-in total. Viewer skips keys over 256 characters. An incomplete manuscript scan hides unused records.
-The manuscript view lists 40 distinct keys or unused records per page. Reference details show the
-first 40 linked records and first 40 matching citations. Use **Refresh** to repeat the scan.
+**Zotero citation checks** use the original citation keys in the selected personal library or
+collection. Viewer compares them locally. It sends no manuscript text, paths or keys to Zotero. If
+no records have keys, citations stay **Unchecked**. At the 5,000-item limit, a partial check labels
+single matches **Found** and keys without a match **Unverified**. **Ambiguous** means at least two
+records share the key. **Uncited** covers only the loaded records. Changing sources or closing the
+check discards the Zotero results.
+
+**Folder scan limits.** Each check considers visible regular files in name order within each folder.
+Viewer checks the selected folders first, then their subfolders by depth. It skips symbolic links
+and checks up to 64 folders, 20,000 items and 1,000 PDF names. It considers the first 12 eligible
+files per category, or 48 with subfolders or added folders. Libraries are limited to 16 MB each, 32
+MB and 25,000 additional records in total. Manuscripts are limited to 4 MB each, 8 MB and 10,000
+citations in total. Viewer skips keys over 256 characters. An incomplete manuscript scan hides
+unused records. The manuscript view lists 40 distinct keys or unused records per page. Reference
+details show the first 40 linked records and first 40 matching citations. Use **Refresh** to repeat
+the scan.
 
 **Copy As** copies plain text in APA, MLA, Chicago author-date, IEEE or Vancouver style. The bundled
 CSL styles run locally. Conversion supports BibTeX, RIS, CSL JSON, EndNote tagged text and PubMed
@@ -279,10 +287,11 @@ the source before using the result. The clipboard accepts up to 16,777,216 chara
 
 **Zotero Library** uses the
 [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) on `127.0.0.1:23119`.
-**Connect to Zotero** lists up to 1,000 personal collections. **Read References** reads up to 5,000
-top-level items in **My Library** or directly in one collection. Selecting a collection excludes its
-subcollections. Viewer skips group libraries, attachments, annotations, notes and trashed items.
-Zotero must be running. No cloud account, API key or database file is required.
+**Connect to Zotero** lists up to 1,000 personal collections. **Read References** and **Check
+Citations** read up to 5,000 top-level items in **My Library** or directly in one collection.
+Selecting a collection excludes its subcollections. Viewer skips group libraries, attachments,
+annotations, notes and trashed items. Zotero must be running. No cloud account, API key or database
+file is required.
 
 Viewer requests 100 items per page. A page may contain up to 4 MB. A read may take up to 30 seconds
 and return up to 32 MB. A warning marks a partial list. Search, checks and copying use the loaded

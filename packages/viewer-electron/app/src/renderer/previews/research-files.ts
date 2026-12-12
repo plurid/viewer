@@ -14,6 +14,7 @@ type ResearchServices = Pick<
   | 'read'
   | 'resource'
   | 'release'
+  | 'zotero'
   | 'lookupMetadata'
 >;
 export type ResearchContext = Pick<

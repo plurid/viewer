@@ -2,6 +2,7 @@ import { parentPath } from '../../domain/workspaces/planes';
 import type { ResearchContext } from './research-files';
 
 export const researchServices: ResearchContext['services'] = {
+  zotero: (request) => window.viewer.zotero(request),
   async lookupMetadata(identifier, signal) {
     signal.throwIfAborted();
     const requestID = crypto.randomUUID();

@@ -207,6 +207,29 @@ export const kinds: ReviewArea = {
       },
     },
     {
+      id: 'manuscript-zotero',
+      title: 'Choose Zotero for a manuscript citation check',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The source selector and citation count remain visible above the connection instructions.',
+        'The connection waits for a person to choose Connect to Zotero.',
+      ],
+      setup: { folder: sampleFolders.research, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['text'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.research, 'Field report.md'));
+        await page.palette('Open linked plane');
+        await page.waitFor('.markdown');
+        await page.palette('Check Citations');
+        await page.waitFor('.citation-result', 3);
+        await page.button('Folder libraries', '.manuscript-citations');
+        await page.button('Zotero Library', '.choice-menu');
+        await page.waitFor('.manuscript-citations .zotero-start');
+        await page.settle(750);
+      },
+    },
+    {
       id: 'citation-graph',
       title: 'Citation graph across subfolders',
       variants: coverageVariants,

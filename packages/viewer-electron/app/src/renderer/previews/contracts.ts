@@ -137,6 +137,7 @@ export interface PreviewContext {
     /** Files beside the previewed one, such as a video's subtitles: each is listed and read
      * through its own authorized resource. Test hosts and galleries may omit them. */
     list?(folder: string): Promise<FolderListing>;
+    zotero?: ViewerAPI['zotero'];
     lookupMetadata?(
       identifier: string,
       signal: AbortSignal,

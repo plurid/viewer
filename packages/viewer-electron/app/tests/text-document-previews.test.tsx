@@ -351,6 +351,185 @@ describe('bibliography preview', () => {
       expect(view.container.querySelector('.evidence-line')?.textContent).toContain('unknown'),
     );
   });
+  const catalog = {
+    kind: 'collections',
+    collections: [
+      { key: 'ABCD1234', name: 'Studies' },
+      { key: 'ABCD1235', name: 'Papers', parent: 'ABCD1234' },
+    ],
+    limited: false,
+  };
+  function zoteroBook(key: string | undefined, title: string) {
+    return {
+      type: 'book',
+      key,
+      citationKey: key ?? 'lee2023',
+      title,
+      authors: 'Ann Lee',
+      date: '2023',
+      issues: [],
+    };
+  }
+  async function checkWithZotero(
+    name: string,
+    text: string,
+    zotero: NonNullable<PreviewContext['services']['zotero']>,
+  ) {
+    const props = withFolder(name, text);
+    props.services.zotero = zotero;
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Citations' }));
+    fireEvent.click(await view.findByRole('button', { name: /Check against/ }));
+    fireEvent.click(await view.findByText('Zotero Library'));
+    return view;
+  }
+  it('checks a Markdown manuscript against one Zotero collection independently of nearby files', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: false,
+        entries: [zoteroBook('third', 'Highland'), zoteroBook('other', 'Pasture')],
+      });
+    const view = await checkWithZotero('draft.md', '[@third]\n[@two]\nAgain @third', zotero);
+    expect(zotero).not.toHaveBeenCalled();
+    expect(view.getByText(/Your manuscript stays in Viewer/)).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Connect to Zotero' }));
+    fireEvent.click(await view.findByRole('button', { name: /Zotero collection/ }));
+    fireEvent.click(await view.findByText('Studies / Papers'));
+    expect(zotero.mock.calls).toEqual([[{ kind: 'collections', requestID: expect.any(String) }]]);
+    fireEvent.click(view.getByRole('button', { name: 'Check Citations' }));
+    await view.findByText('Highland');
+    expect(zotero).toHaveBeenLastCalledWith({
+      kind: 'references',
+      collection: 'ABCD1235',
+      requestID: expect.any(String),
+    });
+    expect(view.getByText('Matched')).toBeTruthy();
+    expect(view.getByText('Line 3')).toBeTruthy();
+    expect(view.queryByText('Hill')).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: 'Uncited 1' }));
+    expect(view.getByText('Pasture')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Missing 1' }));
+    expect(view.getByText('two')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Line 2' }));
+    await waitFor(() =>
+      expect(view.container.querySelector('.evidence-line')?.textContent).toContain('@two'),
+    );
+  });
+  it('distinguishes duplicate Zotero keys from suggestions and shows the chosen record in a TeX check', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: false,
+        entries: [
+          { ...zoteroBook('hill', 'North slope'), citationKey: 'lee2023-1' },
+          { ...zoteroBook('hill', 'South slope'), citationKey: 'lee2023-2', doi: '10.1234/south' },
+          zoteroBook(undefined, 'Only a suggestion'),
+        ],
+      });
+    const view = await checkWithZotero('draft.tex', '\\cite{hill,lee2023,Hill}', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    await view.findByText(/1 reference without a citation key/);
+    expect(view.getByText('Missing 2')).toBeTruthy();
+    expect(view.getByText('Uncited 0')).toBeTruthy();
+    fireEvent.click(view.getByText('Ambiguous 1'));
+    expect(view.getByText('North slope')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: /South slope/ }));
+    expect(view.getByText('10.1234/south')).toBeTruthy();
+    expect(view.queryByText('Show in Source')).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: /Check against/ }));
+    fireEvent.click(await view.findByText('Folder libraries'));
+    await view.findByText('Missing 3');
+    expect(view.queryByText('10.1234/south')).toBeNull();
+  });
+  it('marks a partial Zotero check as inconclusive until the requested collection is fully read', async () => {
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: true,
+        entries: [zoteroBook('hill', 'North slope')],
+      })
+      .mockResolvedValueOnce({
+        kind: 'references',
+        limited: false,
+        entries: [zoteroBook('plain', 'Meadow')],
+      });
+    const view = await checkWithZotero('draft.qmd', '[@hill; @plain]', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    await view.findByText('North slope');
+    expect(view.getByText(/Partial check.*5,000/)).toBeTruthy();
+    expect(view.queryByText('Missing 1')).toBeNull();
+    expect(view.queryByText('Matched')).toBeNull();
+    fireEvent.click(view.getByText('Unverified 1'));
+    expect(view.getByText('plain')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: /Zotero collection/ }));
+    fireEvent.click(view.getByText('Studies / Papers'));
+    expect(view.queryByText('Unverified 1')).toBeNull();
+    fireEvent.click(view.getByText('Check Citations'));
+    await view.findByText('Meadow');
+    expect(view.getByText('Matched')).toBeTruthy();
+    expect(view.getByText('Missing 1')).toBeTruthy();
+  });
+  it('keeps citations unchecked for an empty Zotero selection and cancels refresh on return to folders', async () => {
+    let finish!: (value: unknown) => void;
+    const pending = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({ kind: 'references', limited: false, entries: [] })
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce({ kind: 'canceled' });
+    const view = await checkWithZotero('draft.md', '[@two]', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    await view.findByText('Refresh');
+    expect(view.getByText('Unchecked')).toBeTruthy();
+    expect(view.getByText(/No references in this selection/)).toBeTruthy();
+    fireEvent.click(view.getByText('Refresh'));
+    const read = zotero.mock.calls.at(-1)![0];
+    fireEvent.click(view.getByRole('button', { name: /Check against/ }));
+    fireEvent.click(view.getByText('Folder libraries'));
+    await view.findByText('Hill');
+    expect(zotero).toHaveBeenLastCalledWith({ kind: 'cancel', requestID: read.requestID });
+    await act(async () =>
+      finish({ kind: 'references', limited: false, entries: [zoteroBook('two', 'Late reply')] }),
+    );
+    expect(view.queryByText('Late reply')).toBeNull();
+    expect(view.getByText('Hill')).toBeTruthy();
+  });
+  it('can page back when a Zotero refresh shortens a long list of unused records', async () => {
+    const books = Array.from({ length: 125 }, (_, i) => zoteroBook('key' + i, 'Study ' + i));
+    const zotero = vi
+      .fn()
+      .mockResolvedValueOnce(catalog)
+      .mockResolvedValueOnce({ kind: 'references', limited: false, entries: books })
+      .mockResolvedValueOnce({ kind: 'references', limited: false, entries: books.slice(0, 47) });
+    const view = await checkWithZotero('draft.tex', '\\cite{key0}', zotero);
+    fireEvent.click(view.getByText('Connect to Zotero'));
+    fireEvent.click(await view.findByText('Check Citations'));
+    fireEvent.click(await view.findByText('Uncited 124'));
+    for (let i = 0; i < 3; i++) fireEvent.click(view.getByText('Next'));
+    expect(view.getByText('Study 121')).toBeTruthy();
+    fireEvent.click(view.getByText('Refresh'));
+    await view.findByText('Uncited 46');
+    expect(view.getByText('Study 41')).toBeTruthy();
+    fireEvent.click(view.getByText('Previous'));
+    expect(view.getByText('Study 1')).toBeTruthy();
+  });
   it('resolves a missing key in a subfolder and discards results when that folder changes', async () => {
     const directory = context('Studies', '');
     directory.resource.entry.directory = true;

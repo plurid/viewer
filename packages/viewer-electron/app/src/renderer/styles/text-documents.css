@@ -67,7 +67,7 @@
   overflow-wrap: anywhere;
   max-height: 30%;
 }
-.manuscript-citations .choice-button {
+.manuscript-citations > .reference-tools .choice-button {
   width: min(19em, 100%);
 }
 .citation-scroll {
@@ -109,6 +109,15 @@
   padding: var(--gap-inline);
   margin-top: var(--gap-small);
   background: var(--field);
+}
+.zotero-match {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--gap-inline);
+}
+.zotero-match svg {
+  grid-row: span 2;
+  align-self: center;
 }
 .citation-link:hover {
   background: var(--raised);
@@ -297,6 +306,9 @@
 }
 .research-start h2 {
   font-size: var(--text-title);
+}
+.manuscript-citations .zotero-start h2 {
+  margin-top: 0;
 }
 .zotero-start p {
   line-height: 1.5;

@@ -430,7 +430,7 @@ export default function TextPreview(context: TextPreviewProps) {
           {...headerItem('citations', 5, ['preview.check-citations'])}
           aria-pressed={showCitations}
           className={showCitations ? 'selected' : ''}
-          title="Check citations against bibliographies in this folder"
+          title="Check citations against bibliography files or a local Zotero library"
           onClick={() => setChecking((value) => !value)}
         >
           Citations

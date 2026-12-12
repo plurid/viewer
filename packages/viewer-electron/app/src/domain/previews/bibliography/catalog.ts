@@ -42,8 +42,8 @@ export function records(libraries: Library[]) {
   );
 }
 
-function keyIndex(rows: RecordLocation[]) {
-  const keys = new Map<string, RecordLocation[]>();
+function keyIndex<T extends { entry: Reference }>(rows: T[]) {
+  const keys = new Map<string, T[]>();
   for (const row of rows) {
     const key = row.entry.key;
     if (!key) continue;
@@ -55,7 +55,10 @@ function keyIndex(rows: RecordLocation[]) {
 }
 
 export function checkCitations(manuscript: Manuscript, libraries: Library[]) {
-  const rows = records(libraries);
+  return matchCitations(manuscript, records(libraries));
+}
+
+export function matchCitations<T extends { entry: Reference }>(manuscript: Manuscript, rows: T[]) {
   const keys = keyIndex(rows);
   const grouped = new Map<string, Citation[]>();
   for (const citation of manuscript.citations) {

@@ -193,13 +193,16 @@ forgets the collection and closes its planes. The files stay in place.
 1. Open a saved TeX or Markdown manuscript in a linked plane and choose **Citations**, or run
    **Check Citations** from the command palette. Viewer starts with the manuscript’s folder. Choose
    **Subfolders** or **Add Folder…** if the bibliographies are elsewhere.
-2. **Cited** groups the lines by key. Choose **Missing** for keys with no match or **Ambiguous** for
-   keys with several matches. To check one library, choose it from **Folder libraries**.
-3. Choose a line number to see the citation in the source. Choose a reference title to open its
-   record in a linked plane.
-4. Choose **Uncited** to review records whose keys never appear in the manuscript. If Viewer reports
-   a partial check, review the [file and citation limits](../reference/formats.md) before acting on
-   the results.
+2. Open **Folder libraries** to check one file or choose **Zotero Library**. For Zotero,
+   [enable local access](#browse-your-local-zotero-library), then choose **Connect to Zotero**. Keep
+   **My Library** or select a collection and choose **Check Citations**. Viewer checks that
+   selection separately from your bibliography files. The manuscript stays in Viewer.
+3. **Cited** groups the lines by key. Choose **Missing** for keys with no match or **Ambiguous** for
+   keys with several matches. Choose **Uncited** to see records whose keys never appear.
+4. Choose a reference title to expand a Zotero record or open a bibliography record in a linked
+   plane. Choose a line number to return to the citation in the source.
+5. After changing a library, choose **Refresh**. If the check shows **Unverified**, try a smaller
+   Zotero collection. See [citation and library limits](../reference/formats.md#bibliographies).
 
 ## Read and annotate a paper
 
