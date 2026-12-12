@@ -114,6 +114,7 @@ function PreviewContent() {
       <PreviewHost
         path={record.path}
         evidence={record.type === 'preview' ? record.evidence : undefined}
+        reference={record.type === 'preview' ? record.reference : undefined}
         paneID={record.id}
         active={planeIsActive(plane)}
         interactive={interactive}

@@ -196,6 +196,50 @@
   min-height: 0;
   display: flex;
 }
+.pdf-research {
+  width: min(280px, 46%);
+  flex: none;
+  min-width: 0;
+  padding: var(--gap-content);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--text-compact);
+  user-select: text;
+}
+.pdf-research article {
+  border-top: 1px solid var(--line);
+  padding-top: var(--gap-content);
+}
+.pdf-research p {
+  margin: var(--gap-inline) 0;
+  white-space: pre-wrap;
+}
+.pdf-research blockquote {
+  border-left: 2px solid var(--accent);
+  margin: var(--gap-small) 0;
+  padding-left: var(--gap-inline);
+  max-height: 9em;
+  overflow: auto;
+  flex: none;
+}
+.pdf-research textarea {
+  resize: vertical;
+  flex: none;
+  width: 100%;
+}
+.pdf-research button {
+  max-width: 100%;
+  white-space: normal;
+}
+.textLayer ::highlight(pdf-passage) {
+  background-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  color: transparent;
+}
 .pdf-thumbnails,
 .pdf-outline {
   width: 168px;
@@ -321,6 +365,10 @@
   margin-left: var(--gap-tight);
 }
 .textLayer {
+  /* PDF.js supplies the font height and horizontal correction on each text run. */
+  --min-font-size: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
   position: absolute;
   inset: 0;
   overflow: clip;
@@ -331,7 +379,16 @@
   text-size-adjust: none;
   forced-color-adjust: none;
 }
+.textLayer span:not(.markedContent) {
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+    scale(calc(1 / var(--min-font-size)));
+}
+.textLayer .markedContent {
+  display: contents;
+}
 .textLayer :is(span, br) {
+  user-select: text;
   color: transparent;
   position: absolute;
   white-space: pre;

@@ -80,6 +80,12 @@ export async function licenseInventory() {
       if ((await stat(parent).catch(() => undefined))?.isDirectory()) directories.push(parent);
     }
     for (const directory of [...new Set(directories)]) {
+      if (item.name === '@citestyle/styles') {
+        for (const style of ['apa', 'mla', 'chicago-author-date', 'ieee', 'vancouver']) {
+          const source = await readFile(path.join(directory, style + '.js'), 'utf8');
+          text.push('\n' + source.slice(0, source.indexOf('*/') + 2) + '\n');
+        }
+      }
       const files = (await readdir(directory)).filter(noticeFile).sort();
       for (const file of files) {
         const content = await readFile(path.join(directory, file), 'utf8').catch(() => undefined);

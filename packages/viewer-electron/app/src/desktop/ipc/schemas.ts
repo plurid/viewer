@@ -22,6 +22,7 @@ import {
 } from '../../domain/contracts';
 import { modelDataLevels } from '../../domain/models/permissions';
 import { operationPlanRequestSchema } from '../../domain/operations/operation-plan';
+import { passageSchema } from '../../domain/files/relationships';
 import { sourceVersionSchema } from '../../domain/files/inspection';
 import { agentCapabilities, agentClientInputSchema } from '../../domain/agents/clients';
 import { watchRuleRequestSchema } from '../../domain/automation/watch-rules';
@@ -452,6 +453,26 @@ export const schemas = {
           from: localPath,
           to: localPath,
           note: z.string().trim().min(1).max(4000),
+        })
+        .strict(),
+      z.object({ kind: z.literal('passages'), file: localPath }).strict(),
+      z
+        .object({
+          kind: z.literal('edit-passage'),
+          file: localPath,
+          id: z.uuid(),
+          previous: z.string().max(4000),
+          note: z.string().trim().max(4000),
+        })
+        .strict(),
+      z
+        .object({
+          kind: z.literal('save-passage'),
+          file: localPath,
+          version: sourceVersionSchema,
+          library: localPath.optional(),
+          passage: passageSchema,
+          note: z.string().trim().max(4000),
         })
         .strict(),
       z.object({ kind: z.literal('remove-note'), id: z.uuid() }).strict(),

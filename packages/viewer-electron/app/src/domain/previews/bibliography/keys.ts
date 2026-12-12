@@ -1,0 +1,36 @@
+import type { Reference } from './reference';
+import { searchText } from './tex';
+
+function stem(entry: Reference) {
+  const first = entry.authors.slice(0, 256).split(/;| and /i, 1)[0]!;
+  const surname = first.includes(',') ? first.split(',')[0]! : first.trim().split(/\s+/).at(-1)!;
+  const author = searchText(surname)
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+    .slice(0, 32);
+  const title = searchText(entry.title.slice(0, 120)).match(/[\p{L}\p{N}]+/u)?.[0];
+  return (author || title || 'ref') + (entry.date.match(/\d{4}/)?.[0] ?? '');
+}
+
+/** Allocate once in file order. Filtering and sorting must never change generated keys. */
+export function assignKeys(entries: Reference[]) {
+  const used = new Set(entries.map((entry) => entry.key));
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    if (
+      entry.key &&
+      entry.key.length <= 256 &&
+      /^[\p{L}\p{N}._:+/-]{1,256}$/u.test(entry.key) &&
+      !entry.issues.includes('Duplicate key')
+    ) {
+      entry.citationKey = entry.key;
+      continue;
+    }
+    const base = stem(entry);
+    let next = counts.get(base) ?? 0;
+    let key = base;
+    while (used.has(key)) key = base + '-' + ++next;
+    counts.set(base, next);
+    used.add(key);
+    entry.citationKey = key;
+  }
+}

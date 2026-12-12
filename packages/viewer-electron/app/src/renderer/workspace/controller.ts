@@ -5,7 +5,7 @@ import type { PlanePlacement } from '../../domain/workspaces/project';
 import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import { pluridStateModules, type PluridApplicationHandle } from '@plurid/plurid-react';
 import { PLURID_PUBSUB_TOPIC, type TreePlane, type TreePlaneLocation } from '@plurid/plurid-data';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry, PreviewPane } from '../../domain/contracts';
 import type { EvidenceNavigation } from '../../domain/files/inspection';
 import {
   baseName,
@@ -766,6 +766,7 @@ export function useWorkspaceController({
           another?: boolean;
           link?: string;
           evidence?: EvidenceNavigation;
+          reference?: PreviewPane['reference'];
           activate?: boolean;
           edit?: boolean;
           browse?: boolean;
@@ -835,6 +836,8 @@ export function useWorkspaceController({
           // anchor, or at a changed file, keeps no outline or highlight from the stop before
           if (existing.type === 'preview' && options && 'evidence' in options)
             updatePane(existing.id, { evidence: options.evidence });
+          if (existing.type === 'preview' && options?.reference)
+            updatePane(existing.id, { reference: options.reference });
           if (options?.frame === false) {
             // a closed plane is shown again where it is; the stage then brings the camera to it
             const node = flattenTree(tree).find((item) => hostID(item) === existing.id);
@@ -855,6 +858,8 @@ export function useWorkspaceController({
           keepSeparate: options?.another,
         });
         pending.set(pane.id, linked ? (rootID ?? pane.id) : pane.id);
+        if (pane.type === 'preview' && options?.reference)
+          updatePane(pane.id, { reference: options.reference });
         if (pane.type === 'preview' && options?.evidence)
           updatePane(pane.id, { evidence: options.evidence });
         // its text preview starts editing when it mounts; any other preview has no editor to start

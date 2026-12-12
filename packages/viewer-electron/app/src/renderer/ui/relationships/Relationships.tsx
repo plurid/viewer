@@ -173,6 +173,12 @@ export function RelationshipControls() {
                         </div>
                       ))}
                     </div>
+                    {relation.passage && (
+                      <p>
+                        Page {relation.passage.page} · {relation.passage.key} “
+                        {relation.passage.quote}”
+                      </p>
+                    )}
                     {relation.note && <p>{relation.note}</p>}
                     {relation.receipt.service === 'note' && (
                       <button

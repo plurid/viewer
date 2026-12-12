@@ -74,6 +74,56 @@ async function fixture() {
   };
 }
 describe('recorded and declared file relationships', () => {
+  it('keeps PDF passages across restarts and refuses a stale or inaccessible source', async () => {
+    const f = await fixture();
+    try {
+      const file = path.join(f.root, 'Research.pdf');
+      const library = path.join(f.root, 'Library.bib');
+      await writeFile(file, 'paper');
+      await writeFile(library, '@book{a,title={Title}}');
+      const version = sourceVersion(await entry(file));
+      const request = {
+        kind: 'save-passage' as const,
+        file,
+        library,
+        version,
+        passage: { page: 2, quote: 'a sentence', offset: 13, key: 'a' },
+        note: 'Follow up',
+      };
+      await f.relationships.request(request);
+      await f.reopen();
+      const saved = (await f.relationships.request({
+        kind: 'passages',
+        file,
+      })) as RelationshipsResult;
+      expect(saved.relations).toHaveLength(1);
+      expect(saved.relations[0]).toMatchObject({
+        from: { path: file, version },
+        to: { path: library },
+        note: 'Follow up',
+        passage: request.passage,
+      });
+      const edit = {
+        kind: 'edit-passage' as const,
+        file,
+        id: saved.relations[0]!.id,
+        previous: request.note,
+        note: 'Revised note',
+      };
+      expect(await f.relationships.request(edit)).toMatchObject({
+        passage: request.passage,
+        note: edit.note,
+      });
+      await expect(f.relationships.request(edit)).rejects.toThrow('changed');
+      expect(await readFile(file, 'utf8')).toBe('paper');
+      await writeFile(file, 'edited paper');
+      await expect(f.relationships.request(request)).rejects.toThrow('changed');
+      f.deny(file);
+      await expect(f.relationships.request({ kind: 'passages', file })).rejects.toThrow('revoked');
+    } finally {
+      await f.close();
+    }
+  });
   it('rejects remote/encoded paths and ignores Markdown code examples without following any target', () => {
     const result = declaredReferences(
       'md',

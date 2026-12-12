@@ -22,6 +22,7 @@
 }
 .reference-tools,
 .reference-actions,
+.reference-paper,
 .reference-type {
   display: flex;
   align-items: center;
@@ -40,11 +41,20 @@
 .reference-tools .choice-button {
   width: 10em;
 }
+.reference-actions .choice-button {
+  width: auto;
+  max-width: 100%;
+}
+.reference-details .reference-actions,
+.reference-paper {
+  margin-top: var(--gap-content);
+}
 .reference-tools button[aria-pressed='true'] {
   background: var(--selection);
 }
 .reference-tools [role='status'],
 .reference-actions [role='status'],
+.reference-paper,
 .reference-details dt,
 .reference-row > span {
   color: var(--muted);

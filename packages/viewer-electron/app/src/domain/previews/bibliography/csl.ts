@@ -1,3 +1,4 @@
+import type { CslName } from '@citestyle/types';
 import type { Records } from './reference';
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -5,6 +6,29 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 function scalar(value: unknown) {
   return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+}
+function contributors(value: unknown): CslName[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(object).flatMap((name) => {
+    if (scalar(name.literal)) return [{ literal: scalar(name.literal) }] as CslName[];
+    if (!scalar(name.family) && !scalar(name.given)) return [];
+    return [
+      {
+        family: scalar(name.family) || undefined,
+        given: scalar(name.given) || undefined,
+        suffix: scalar(name.suffix) || undefined,
+        'non-dropping-particle': scalar(name['non-dropping-particle']) || undefined,
+        'dropping-particle': scalar(name['dropping-particle']) || undefined,
+      },
+    ];
+  });
+}
+function dateParts(value: unknown) {
+  if (!object(value)) return;
+  const dates = value['date-parts'];
+  if (!Array.isArray(dates) || !Array.isArray(dates[0])) return;
+  const parts = dates[0].slice(0, 3).map((part) => Number(scalar(part)));
+  return parts.length && parts.every(Number.isSafeInteger) ? parts : undefined;
 }
 function names(value: unknown) {
   if (!Array.isArray(value)) return '';
@@ -56,11 +80,15 @@ export function* csl(root: unknown): Records {
       yield undefined;
       continue;
     }
+    const authors = names(item.author);
     yield {
       type: scalar(item.type),
       key: scalar(item.id),
       title: scalar(item.title),
-      authors: names(item.author) || names(item.editor),
+      authors: authors || names(item.editor),
+      editorOnly: !authors && !!names(item.editor),
+      contributors: contributors(authors ? item.author : item.editor),
+      dateParts: dateParts(item.issued),
       date: issued(item.issued),
       publication: scalar(item['container-title']) || scalar(item['collection-title']),
       publisher: scalar(item.publisher),

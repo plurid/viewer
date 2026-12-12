@@ -5,7 +5,7 @@ import type { GitActionIntent } from '../../domain/comparison/git-actions';
 import type { PlaneLayoutEdit, PlaneLayoutTarget } from '../../domain/workspaces/plane-layout';
 import { createContext, useContext } from 'react';
 import type { DiffSource } from '../../domain/comparison/diff';
-import type { ChatPane, FileEntry, NewRootFolderTarget } from '../../domain/contracts';
+import type { ChatPane, PreviewPane, FileEntry, NewRootFolderTarget } from '../../domain/contracts';
 import type { Tiling } from '../../domain/workspaces/tiling';
 import type { JournalFilter } from '../../domain/journal/events';
 import type { WorktreeSelection } from '../../domain/comparison/worktrees';
@@ -135,6 +135,7 @@ export interface WorkspaceController {
       link?: string;
       /** Where a preview opens. Given as `undefined`, a preview already open loses its last one. */
       evidence?: EvidenceNavigation;
+      reference?: PreviewPane['reference'];
       /** A link followed: the plane also becomes the active one, taking the wheel and the keys. */
       activate?: boolean;
       /** `false` leaves the camera where it is: a tour's stage moves it to the plane itself. */
@@ -151,6 +152,7 @@ export interface WorkspaceController {
       paneID?: string;
       workspaceID?: string;
       linked?: boolean;
+      referenceKey?: string;
       another?: boolean;
       link?: string;
       modelRequest?: boolean;

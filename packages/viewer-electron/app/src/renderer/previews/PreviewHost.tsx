@@ -121,6 +121,7 @@ const services: PreviewContext['services'] = {
 export const PreviewHost = memo(function PreviewHost({
   path,
   evidence,
+  reference,
   active = true,
   interactive = true,
   resource: supplied,
@@ -132,6 +133,7 @@ export const PreviewHost = memo(function PreviewHost({
   comparison?: NonNullable<PreviewContext['state']>;
   path?: string;
   evidence?: EvidenceNavigation;
+  reference?: PreviewContext['reference'];
   active?: boolean;
   interactive?: boolean;
   resource?: Resource;
@@ -163,8 +165,10 @@ export const PreviewHost = memo(function PreviewHost({
   const openRelated = useMemo(
     () =>
       paneID && workspace
-        ? (file: string) =>
-            void workspace.openPath(file, { paneID, linked: true, activate: true }).catch(report)
+        ? (file: string, referenceKey?: string) =>
+            void workspace
+              .openPath(file, { paneID, linked: true, activate: true, referenceKey })
+              .catch(report)
         : undefined,
     [paneID, workspace],
   );
@@ -519,6 +523,12 @@ export const PreviewHost = memo(function PreviewHost({
                 reading={{ fontSize }}
                 shortcuts={shortcuts}
                 openRelated={openRelated}
+                reference={reference}
+                relationships={
+                  paneID && !supplied && !comparison && editable
+                    ? window.viewer.relationships
+                    : undefined
+                }
                 editing={editing}
                 optimize={!comparison && !supplied ? invokeFile('optimize-files') : undefined}
                 editPDF={!comparison && !supplied ? invokeFile('pdf-tools') : undefined}

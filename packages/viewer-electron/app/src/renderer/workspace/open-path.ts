@@ -41,11 +41,16 @@ export async function openWorkspacePath(
   }
   if (!current()) return false;
   const pane = activeWorkspace().panes.find((pane) => pane.id === paneID);
+  if (target?.referenceKey && (entry.kind !== 'file' || entry.extension.toLowerCase() !== 'pdf'))
+    throw new Error('The matching PDF changed. Reopen the bibliography and try again.');
   if (entry.directory && pane?.type === 'folder' && !target?.linked && !target?.another) {
     navigate(pane.id, entry.path);
     controller.focusPane(pane.id);
   } else
     await controller.open(entry, pane?.id, {
+      ...(target?.referenceKey && pane?.type === 'preview'
+        ? { reference: { path: pane.path, key: target.referenceKey } }
+        : {}),
       another: target?.another,
       link: target?.link,
       activate: target?.activate,

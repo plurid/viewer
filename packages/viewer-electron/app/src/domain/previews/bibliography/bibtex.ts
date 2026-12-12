@@ -1,8 +1,11 @@
 import type { Records } from './reference';
+import { display } from './tex';
+import { bibliographyBytes } from './formats';
 
 /** Braces in quoted values protect quotes. Backslashes escape a single delimiter.
  * Keep unknown TeX commands literal and never evaluate a preamble or follow a file field. */
-function delimited(text: string, start: number): number {
+const nextRecord = /[ \t]*@[a-z][\w-]*\s*[{(]/iy;
+function delimited(text: string, start: number, field = false): number {
   const opening = text[start];
   let depth = 0;
   for (let i = start + 1; i < text.length; i++) {
@@ -10,6 +13,11 @@ function delimited(text: string, start: number): number {
     if (char === '\\') {
       i++;
       continue;
+    }
+    // A new record at the start of a line resynchronises a broken field in one pass.
+    if (field && char === '\n') {
+      nextRecord.lastIndex = i + 1;
+      if (nextRecord.test(text)) return -1;
     }
     if (char === '{') depth++;
     else if (char === '}' && depth) depth--;
@@ -22,19 +30,13 @@ function delimited(text: string, start: number): number {
   return -1;
 }
 
-function display(value: string) {
-  return value
-    .replace(/\\([{}&%_$#])|[{}]/g, (_match, escaped?: string) => escaped ?? '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 export function* bibtex(text: string): Records {
   const start = /%[^\n\r]*|@([a-z][\w-]*)\s*([({])/gi;
   const word = /[^\s#=,{}()"%]+/y;
   const space = /(?:\s+|%[^\r\n]*)*/y;
   const strings = new Map<string, string>();
   let cursor = 0;
+  let recovering = false;
   function skip() {
     space.lastIndex = cursor;
     space.exec(text);
@@ -47,18 +49,19 @@ export function* bibtex(text: string): Records {
     return value;
   }
   // Limit expansion across the whole file, including @string definitions referring to earlier ones.
-  let budget = 4_000_000;
+  let budget = bibliographyBytes;
   function readValue() {
     const parts: string[] = [];
     for (;;) {
       skip();
       let value: string;
       if (text[cursor] === '{' || text[cursor] === '"') {
-        const end = delimited(text, cursor);
+        const end = delimited(text, cursor, true);
         if (end === -1) return;
         value = text.slice(cursor + 1, end);
         cursor = end + 1;
       } else {
+        if (text[cursor] === '@') return;
         const ref = token();
         if (!ref) return;
         value = strings.get(ref.toLowerCase()) ?? ref;
@@ -77,10 +80,11 @@ export function* bibtex(text: string): Records {
     cursor = start.lastIndex;
     const close = head[2] === '{' ? '}' : ')';
     if (type === 'comment' || type === 'preamble') {
-      const end = delimited(text, cursor - 1);
+      const end = delimited(text, cursor - 1, recovering);
       if (end < 0) {
         yield undefined;
-        return;
+        recovering = true;
+        continue;
       }
       start.lastIndex = end + 1;
       continue;
@@ -97,6 +101,7 @@ export function* bibtex(text: string): Records {
     const fields = new Map<string, string>();
     const issues: string[] = [];
     while (cursor < text.length && text[cursor] !== close) {
+      if (text[cursor] === '@') break;
       const name = token()?.toLowerCase();
       skip();
       if (!name || text[cursor] !== '=') break;
@@ -112,9 +117,7 @@ export function* bibtex(text: string): Records {
     if (budget < 0) throw new RangeError('String expansion limit');
     if (text[cursor] !== close || !fields.size) {
       yield undefined;
-      // Do not repeatedly rescan an unterminated value in a damaged export.
       start.lastIndex = Math.max(start.lastIndex, cursor);
-      if (text[cursor] === '{' || text[cursor] === '"') return;
       continue;
     }
     start.lastIndex = cursor + 1;
@@ -129,6 +132,7 @@ export function* bibtex(text: string): Records {
       type,
       title: field('title'),
       authors: field('author') || field('editor'),
+      editorOnly: !fields.has('author') && fields.has('editor'),
       date: field('year') || field('date'),
       publication:
         field('journaltitle') || field('journal') || field('booktitle') || field('series'),
@@ -141,6 +145,10 @@ export function* bibtex(text: string): Records {
       keywords: field('keywords'),
       abstract: field('abstract'),
       isbn: field('isbn'),
+      pmid: field('pmid'),
+      file: field('file'),
+      crossref: field('crossref'),
+      xdata: field('xdata'),
       issues,
     };
   }

@@ -7,6 +7,8 @@ import type {
   FolderListing,
   Resource,
   ResourceRead,
+  ViewerAPI,
+  PreviewPane,
   Look,
 } from '../../domain/contracts';
 import type { HtmlPreview } from '../../domain/previews/web';
@@ -82,7 +84,9 @@ export interface PreviewContext {
    * Rotate Right ('' for none); the shipped ones where a host passes none. */
   shortcuts?: Readonly<Record<string, string>>;
   /** Opens a local file the preview refers to (a relative link) beside its plane. */
-  openRelated?(path: string): void;
+  openRelated?(path: string, referenceKey?: string): void;
+  reference?: PreviewPane['reference'];
+  relationships?: ViewerAPI['relationships'];
   retry?(): void;
   editMedia?(): void;
   editImage?(): void;

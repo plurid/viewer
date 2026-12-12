@@ -1,9 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Reference } from '../../domain/previews/bibliography/reference';
+import { searchText } from '../../domain/previews/bibliography/tex';
 import { plural } from '../../domain/plural';
 import { copyText, report } from '../state/store';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import { LocalPapers } from './LocalPapers';
+import { PreviewWorker } from './worker-client';
+import { styles, conversions } from '../../domain/previews/bibliography/convert';
+import { ChoiceButton, MenuButton } from '../ui/ChoiceMenu';
 import type { PreviewContext } from './contracts';
 import { usePreviewState } from './state';
 
@@ -34,11 +38,47 @@ function sortValue(row: Reference, sort: string) {
   }
 }
 
-function Details({ entry, onSource }: { entry: Reference; onSource: (offset: number) => void }) {
-  const [copied, setCopied] = useState('');
+const formats = [...styles, ...conversions].map((value) => ({ value, label: value }));
+function Details({
+  context,
+  entry,
+  rows,
+  onSource,
+}: {
+  context: PreviewContext;
+  entry: Reference;
+  rows: { entry: Reference }[];
+  onSource: (offset: number) => void;
+}) {
+  const [status, setStatus] = useState<{ entry: Reference; message: string }>();
+  const [busy, setBusy] = useState(false);
+  const details = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (details.current) details.current.scrollTop = 0;
+  }, [entry]);
+  async function copyAs(format: string, all = false) {
+    let worker: PreviewWorker | undefined;
+    setBusy(true);
+    try {
+      worker = new PreviewWorker(
+        () => new Worker(new URL('./citations.worker.ts', import.meta.url), { type: 'module' }),
+        'Citation formatting',
+      );
+      const entries = all ? rows.map((row) => row.entry) : [entry];
+      const text = await worker.request<string>({ entries, format }, context.signal);
+      if (context.signal.aborted) return;
+      await copyText(text);
+      setStatus({ entry, message: format + ' copied' });
+    } catch (error) {
+      if (!context.signal.aborted) report(error);
+    } finally {
+      worker?.close();
+      setBusy(false);
+    }
+  }
   function copy(label: string, value: string) {
     void copyText(value)
-      .then(() => setCopied(label))
+      .then(() => setStatus({ entry, message: label + ' copied' }))
       .catch(report);
   }
   const fields = [
@@ -55,27 +95,43 @@ function Details({ entry, onSource }: { entry: Reference; onSource: (offset: num
     ['Keywords', entry.keywords],
   ] as const;
   return (
-    <article className="reference-details" aria-label="Reference details" tabIndex={0}>
+    <article
+      ref={details}
+      className="reference-details"
+      aria-label="Reference details"
+      tabIndex={0}
+    >
       <div className="reference-type">
         <span>{entry.type}</span>
         {entry.key && <code>{entry.key}</code>}
+        {entry.citationKey && entry.citationKey !== entry.key && (
+          <code>Suggested key · {entry.citationKey}</code>
+        )}
       </div>
       <h2>{entry.title || 'Untitled reference'}</h2>
       {entry.authors && <p>{entry.authors}</p>}
       {!!entry.issues.length && <p className="reference-warning">{entry.issues.join(' · ')}</p>}
-      <dl>
-        {fields.flatMap(([label, value]) =>
-          value
-            ? [
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>,
-              ]
-            : [],
-        )}
-      </dl>
+      <LocalPapers context={context} entry={entry} />
       <div className="reference-actions">
+        <MenuButton
+          label="Copy As"
+          items={formats}
+          disabled={busy}
+          onChoose={(value) => void copyAs(value)}
+        />
+        {rows.length > 1 && (
+          <MenuButton
+            label={'Copy ' + rows.length + ' As'}
+            items={formats}
+            disabled={busy}
+            onChoose={(value) => void copyAs(value, true)}
+          />
+        )}
+        {entry.citationKey && entry.citationKey !== entry.key && (
+          <button className="button-secondary" onClick={() => copy('Key', entry.citationKey!)}>
+            Copy Suggested Key
+          </button>
+        )}
         {entry.key && (
           <button className="button-secondary" onClick={() => copy('Key', entry.key!)}>
             Copy Key
@@ -89,8 +145,22 @@ function Details({ entry, onSource }: { entry: Reference; onSource: (offset: num
         {entry.offset !== undefined && (
           <button onClick={() => onSource(entry.offset!)}>Show in Source</button>
         )}
-        <span role="status">{copied && copied + ' copied'}</span>
+        <span role="status">
+          {busy ? 'Formatting…' : status?.entry === entry && status.message}
+        </span>
       </div>
+      <dl>
+        {fields.flatMap(([label, value]) =>
+          value
+            ? [
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>,
+              ]
+            : [],
+        )}
+      </dl>
       {entry.abstract && (
         <>
           <h3>Abstract</h3>
@@ -119,16 +189,17 @@ export function BibliographyView({
       entries.map((entry, i) => ({
         entry,
         i,
-        terms: Object.values(entry)
-          .filter((value) => typeof value === 'string')
-          .join(' ')
-          .toLowerCase(),
+        terms: searchText(
+          Object.values(entry)
+            .filter((value) => typeof value === 'string')
+            .join(' '),
+        ),
       })),
     [entries],
   );
   const checks = useMemo(() => entries.filter((entry) => entry.issues.length).length, [entries]);
   const rows = useMemo(() => {
-    const search = query.trim().toLowerCase();
+    const search = searchText(query.trim());
     const matches = index.filter(
       ({ entry, terms }) => (!checks || !review || !!entry.issues.length) && terms.includes(search),
     );
@@ -247,7 +318,8 @@ export function BibliographyView({
             </div>
           </div>
           <Details
-            key={current.i}
+            context={context}
+            rows={rows}
             entry={current.entry}
             onSource={(offset) => {
               select(current.i);

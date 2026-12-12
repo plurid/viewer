@@ -1,4 +1,7 @@
 import { plural } from '../../plural';
+import { assignKeys } from './keys';
+import { inherit } from './inherit';
+import { searchText } from './tex';
 import { bibtex } from './bibtex';
 import { tagged } from './tagged';
 import { csl } from './csl';
@@ -17,6 +20,24 @@ function check(entries: Reference[]) {
     if (!entry.authors) entry.issues.push('Missing author or editor');
     if (!entry.date) entry.issues.push('Missing date');
     entry.doi = entry.doi?.replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, '').trim();
+    const year = entry.date.match(/\d{4}/)?.[0];
+    if (year && entry.title && entry.authors) {
+      const match =
+        'work ' +
+        searchText(entry.title + ' ' + entry.authors).replace(/[^\p{L}\p{N}]+/gu, ' ') +
+        year;
+      const previous = seen.get(match);
+      if (!previous) seen.set(match, entry);
+      else if (
+        !(entry.doi && previous.doi) &&
+        !(entry.pmid && previous.pmid) &&
+        (!entry.key || entry.key !== previous.key)
+      ) {
+        const warning = 'Possible duplicate';
+        if (!previous.issues.includes(warning)) previous.issues.push(warning);
+        entry.issues.push(warning);
+      }
+    }
     for (const [field, value] of [
       ['key', entry.key],
       ['DOI', entry.doi],
@@ -39,6 +60,7 @@ function check(entries: Reference[]) {
 export function readBibliography(text: string, extension: string): Bibliography {
   const entries: Reference[] = [];
   const notices: string[] = [];
+  const shared: Reference[] = [];
   let skipped = 0;
   const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   try {
@@ -57,8 +79,12 @@ export function readBibliography(text: string, extension: string): Bibliography 
         notices.push('Showing the first ' + plural(referenceLimit, 'reference') + '.');
         break;
       }
-      entries.push(record);
+      if (record.type === 'xdata' && extension.startsWith('bib')) {
+        if (shared.length >= referenceLimit) throw new RangeError('Shared record limit');
+        shared.push(record);
+      } else entries.push(record);
     }
+    if (extension.startsWith('bib')) inherit([...entries, ...shared]);
   } catch {
     notices.push(
       extension === 'json'
@@ -70,5 +96,6 @@ export function readBibliography(text: string, extension: string): Bibliography 
   if (!entries.length && !notices.length)
     notices.push('No references found. Showing the file as text.');
   check(entries);
+  assignKeys(entries);
   return { entries, notice: notices.join(' ') || undefined };
 }

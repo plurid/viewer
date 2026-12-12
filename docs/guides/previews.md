@@ -103,14 +103,33 @@ import, follow or download it.
 2. In **References**, search for a title, author, year, publication, keyword, citation key or DOI.
    Choose **File order** to change how the list is sorted. Use **↓** and **↑** to browse the
    results.
-3. Select a reference to read its details and abstract. Choose **Copy Key** or **Copy DOI** when
-   available. **Check** filters the list to entries with missing or repeated information.
-4. Choose **Show in Source** on a BibTeX or tagged record to jump to its first line. **Source**
-   opens the file's text. In a linked plane, use **Edit** to make corrections. Choose **References**
-   to return to the list.
+3. Select a reference to read its details and abstract. **Check** shows records with missing or
+   repeated information and possible duplicates.
+4. Choose **Copy As** and pick a citation style or file format. For all results, use the button with
+   the count, such as **Copy 5 As**. Paste the result into your manuscript or a new file.
+5. Choose **Copy Key**, **Copy DOI** or **Copy Suggested Key** for just that value. A suggestion
+   leaves the original key alone.
+6. Choose **Show in Source** on a BibTeX or tagged record to jump to its first line. In a linked
+   plane, choose **Edit** when available to make corrections. Choose **References** to return to the
+   list.
 
-Viewer reads the file locally. Opening a bibliography makes no network requests and opens no
-attachments. See [supported formats and limits](../reference/formats.md).
+## Read and annotate a paper
+
+1. Keep the PDF beside the bibliography. For example, name it `river2025.pdf` for the key
+   `river2025`.
+2. Open the bibliography in a linked plane and select the reference. Check the suggested file name
+   and choose **Open PDF**. If several papers match, choose one from **Matching PDFs**. If the names
+   differ, choose **Find PDF by Metadata** to check nearby papers.
+3. In the PDF plane, choose **Research** or use **Show PDF Research** in the command palette. Select
+   a passage on one page. Type a note if you want one.
+4. Leave **Link to** checked to connect the highlight to the bibliography. Choose **Save
+   Highlight**. Viewer stores the quote and note locally and leaves the PDF intact.
+5. Reopen **Research** to see saved highlights and any paper details Viewer found. Choose the page
+   number to return to the passage, **Edit Note** to revise it or the citation key to open its
+   bibliography.
+
+A scan needs selectable text for highlighting. For a changed PDF, Viewer keeps the earlier quotes
+and labels them **Earlier version**. See [supported formats and limits](../reference/formats.md).
 
 ## Turn a picture
 

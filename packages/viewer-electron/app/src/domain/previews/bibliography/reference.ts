@@ -1,6 +1,12 @@
+import type { CslName } from '@citestyle/types';
+
 /** A reading view only. Source remains the authority for spelling and fields outside this set. */
 export interface Reference {
   key?: string;
+  citationKey?: string;
+  editorOnly?: boolean;
+  contributors?: CslName[];
+  dateParts?: number[];
   type: string;
   title: string;
   authors: string;
@@ -16,9 +22,12 @@ export interface Reference {
   abstract?: string;
   isbn?: string;
   pmid?: string;
+  file?: string;
+  crossref?: string;
+  xdata?: string;
   offset?: number;
   issues: string[];
 }
 
 export type Records = Generator<Reference | undefined>;
-export const referenceLimit = 5000;
+export const referenceLimit = 25000;

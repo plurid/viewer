@@ -13,7 +13,7 @@ and platform limits still apply.
 | Images                  | `.png`, `.apng`, `.jpg`, `.jpeg`, `.jpe`, `.jfif`, `.gif`, `.webp`, `.avif`, `.bmp`, `.ico`, `.svg`                                                                    | Image preview with zoom and image controls.                                                                                                                                                                                                                              |
 | Extended images         | `.tif`, `.tiff`, `.heic`, `.heif`, `.psd`, `.jp2`, `.exr`, `.tga`, `.icns`, `.pbm`, `.pgm`, `.ppm`, `.pnm`, `.ktx`, `.astc`, `.svgz`                                   | System-rendered bitmap; PSD coverage is its rendered composite. A compressed SVG is expanded, up to 8 MB, before drawing.                                                                                                                                                |
 | Camera RAW              | `.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.rw2`, `.nrw`, `.srw`, `.pef`, `.rwl`, `.3fr`, `.iiq`, `.erf`, `.mrw`, `.kdc`, `.dcr`, `.srf`, `.sr2`, `.mos` | Independent LibRaw camera image or half-size RAW rendition, up to 4096px. Exact camera/encoding coverage still requires qualification.                                                                                                                                   |
-| PDF                     | `.pdf`                                                                                                                                                                 | Pages, text-layer search/selection, thumbnails and outline navigation.                                                                                                                                                                                                   |
+| PDF                     | `.pdf`                                                                                                                                                                 | Pages, search, thumbnails, outline navigation, paper details and local highlights with notes.                                                                                                                                                                            |
 | Books                   | `.epub`, `.fb2`                                                                                                                                                        | Chapters, local illustrations, internal links/footnotes, book search and named bookmarks. A FictionBook opens on its cover, title and authors.                                                                                                                           |
 | DjVu                    | `.djvu`, `.djv`                                                                                                                                                        | Page rendering and text-layer search.                                                                                                                                                                                                                                    |
 | PostScript and EPS      | `.ps`, `.eps`, `.epsf`, `.epsi`                                                                                                                                        | Document comments and bounded source text; labeled TIFF or EPSI embedded pictures. Pages render only on request through an installed Ghostscript, outside the Store edition.                                                                                             |
@@ -25,7 +25,7 @@ and platform limits still apply.
 | Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                                                                   |
 | Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`, `.xps`, `.oxps`                                                                                               | The preview image the document saved, said to be one, with its canvas size or page count. A Pages, Numbers or Keynote package folder shows the same way. Nothing is rendered.                                                                                            |
 | Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                                                             |
-| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Searchable references, record details, duplicate and missing field checks, and editable source.                                                                                                                                                                          |
+| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Search, checks, citation formatting, format conversion, local PDF matches and editable source.                                                                                                                                                                           |
 | Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                                                          |
 | Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                                                          |
 | Saved web pages         | `.webarchive`                                                                                                                                                          | Safari's saved page with the stylesheets, images and fonts it holds, without scripts. Nothing loads from the network.                                                                                                                                                    |
@@ -207,15 +207,38 @@ CSL JSON. A regular `.json` file also offers **References** when its first item 
 identifier, type and citation fields in the JSON tree. **Tree** and **Source** remain available. A
 `.csl` citation style is separate from the reference data.
 
-Viewer shows up to 5,000 references. Files over the 4 MB text limit show a source excerpt. BibTeX
-supports nested braces, quoted values, concatenation and previously defined string names. The
-combined field values, including string expansion, have a 4,000,000 character limit. Viewer does not
-run TeX or resolve inherited fields. An unreadable record can leave only part of the list visible.
-Check the original spelling, commands and additional fields in **Source**.
+Viewer shows up to 25,000 references. Named bibliography formats open up to 16 MB. Files above 4 MB
+are read-only. Larger files show a 4 MB source excerpt. Ordinary `.json` files keep the text and
+tree limits.
+
+The BibTeX reader handles nested braces, quoted values, concatenation, earlier string definitions
+and common TeX accents. It never runs TeX. It reads shared publication fields from `crossref` and
+`xdata`, following up to 16 levels. Expanded fields and inherited values each have a 16,000,000
+character budget per file. A damaged record can be skipped. **Source** keeps the original spelling
+and extra fields.
 
 **Check** flags a missing title, author or editor, or date. It also flags repeated citation keys,
-DOIs, PubMed identifiers and BibTeX fields. Each record stays separate. DOI comparisons ignore case
-and common resolver prefixes.
+DOIs, PubMed identifiers and BibTeX fields, and unresolved parent references. DOI comparisons ignore
+case and common resolver prefixes. A matching title, author list and year can suggest a duplicate.
+Records stay separate.
+
+**Copy As** copies plain text in APA, MLA, Chicago author-date, IEEE or Vancouver style. The bundled
+CSL styles run locally. Conversion supports BibTeX, RIS, CSL JSON, EndNote tagged text and PubMed
+tagged text. PubMed output requires a PMID for every record. Suggested keys are assigned in file
+order. Conversion uses the fields Viewer reads. Check names, dates, types and fields specific to the
+source before using the result. The clipboard accepts up to 16,777,216 characters.
+
+**Local PDFs.** In a plane, Viewer checks visible regular PDFs in the same folder against the
+citation key, title and attachment file name. It never follows paths in the bibliography. **Find PDF
+by Metadata** checks up to 12 of these PDFs, each up to 32 MB, for an identifier or matching title.
+This reads the metadata and first page locally. Protected and unreadable files may be skipped. Only
+a file you choose opens in a plane.
+
+**Research** in a PDF plane shows available title, author, DOI, PMID and abstract information.
+Identification from first-page text is approximate. A highlight stores up to 2,000 characters from a
+single page and an optional note up to 4,000 characters. These count toward the 2,000 relationship
+notes in the Viewer profile. Highlights display only when the file version and quote match. The
+original PDF and bibliography stay unchanged.
 
 **Notebooks.** Images in outputs show up to 2 MB each. HTML outputs are never rendered; their source
 is available. Up to 1,000 cells are read.

@@ -1,15 +1,9 @@
 import { previewProblem } from '../preview-problem';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import {
-  getDocument,
-  GlobalWorkerOptions,
-  PasswordResponses,
-  PixelsPerInch,
-  TextLayer,
-  type PDFDocumentProxy,
-} from 'pdfjs-dist';
-import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
+import { PasswordResponses, PixelsPerInch, TextLayer, type PDFDocumentProxy } from 'pdfjs-dist';
+import { Research, type RenderedText } from '../pdf/Research';
+import { loadPDF } from '../pdf/paper-info';
 import { PreviewToolbar, usePreviewCommands } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
 import { usePreviewState } from '../state';
@@ -28,9 +22,8 @@ import { darkSheetStyle, drawPage, type PageDrawing } from '../pdf/darken';
 import { outlinesBounds, regionScale } from '../../../domain/files/regions';
 import type { EvidenceNavigation } from '../../../domain/files/inspection';
 
-type PDFSidebar = 'none' | 'pages' | 'outline';
+type PDFSidebar = 'none' | 'pages' | 'outline' | 'research';
 
-GlobalWorkerOptions.workerSrc = workerURL;
 /** `onPaint` follows each painted page: the Office layout holds a picture of its first page until
  * then, so nothing blank shows between them. */
 export default function PDFPreview(
@@ -48,6 +41,13 @@ export default function PDFPreview(
   const [scale, setScale] = useState(1);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [layerText, setLayerText] = useState<RenderedText>();
+  const research =
+    !!context.relationships &&
+    context.printable !== false &&
+    !resource.derivation &&
+    resource.entry.kind === 'file' &&
+    resource.entry.extension.toLowerCase() === 'pdf';
   const [sidebar, setSidebar] = usePreviewState<PDFSidebar>(context, 'pdf.sidebar', 'none');
   // The password lives only in this view's memory; it is never saved with preview state.
   const password = useRef('');
@@ -150,18 +150,7 @@ export default function PDFPreview(
     );
   }, [context.evidence, anchor, laidOut, section, page, regionFitted]);
   useEffect(() => {
-    const local = new URL('/pdfjs/', document.baseURI).href;
-    const task = getDocument({
-      url: resource.url,
-      disableAutoFetch: true,
-      disableStream: true,
-      enableXfa: false,
-      useSystemFonts: true,
-      cMapUrl: `${local}cmaps/`,
-      cMapPacked: true,
-      standardFontDataUrl: `${local}standard_fonts/`,
-      wasmUrl: `${local}wasm/`,
-    });
+    const task = loadPDF(resource.url);
     password.current = '';
     setUnlock(undefined);
     task.onPassword = (update: (password: string) => void, reason: number) => {
@@ -255,6 +244,7 @@ export default function PDFPreview(
           viewport,
         });
         await layer.render();
+        if (!cancelled) setLayerText({ element: container, page });
       })
       .catch((error) => {
         if (!cancelled && error.name !== 'RenderingCancelledException')
@@ -371,6 +361,13 @@ export default function PDFPreview(
           run: () => setSidebar(sidebar === 'pages' ? 'none' : 'pages'),
         },
         {
+          id: 'pdf-research',
+          label: sidebar === 'research' ? 'Hide PDF Research' : 'Show PDF Research',
+          aliases: ['highlight', 'research note', 'paper details'],
+          available: !!pdf && research,
+          run: () => setSidebar(sidebar === 'research' ? 'none' : 'research'),
+        },
+        {
           id: 'pdf-outline',
           label: sidebar === 'outline' ? 'Hide PDF Outline' : 'Show PDF Outline',
           aliases: ['contents', 'table of contents', 'bookmarks'],
@@ -405,7 +402,20 @@ export default function PDFPreview(
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),
         },
       ],
-      [pdf, page, scale, setPage, setZoom, sidebar, setSidebar, printable, print, dark, pages],
+      [
+        pdf,
+        page,
+        scale,
+        setPage,
+        setZoom,
+        sidebar,
+        setSidebar,
+        research,
+        printable,
+        print,
+        dark,
+        pages,
+      ],
     ),
   );
   // In a plane, ← and → turn pages, and Space and Page Down turn the page at its end, as Preview
@@ -489,6 +499,16 @@ export default function PDFPreview(
   return (
     <div className="pdf-viewer" ref={viewer}>
       <PreviewToolbar context={context}>
+        {research && (
+          <button
+            {...headerItem('research', 5, ['preview.pdf-research'])}
+            aria-pressed={sidebar === 'research'}
+            title="Highlights, notes and paper details"
+            onClick={() => setSidebar(sidebar === 'research' ? 'none' : 'research')}
+          >
+            Research
+          </button>
+        )}
         {every && context.optimize && (
           <button {...headerItem('optimize', 8, ['optimize-files'])} onClick={context.optimize}>
             Optimize…
@@ -649,6 +669,15 @@ export default function PDFPreview(
           <PDFThumbnails pdf={pdf} page={page} dark={dark} onSelect={setPage} />
         )}
         {sidebar === 'outline' && <PDFOutline pdf={pdf} page={page} onSelect={setPage} />}
+        {research && (
+          <Research
+            context={context}
+            visible={sidebar === 'research'}
+            pdf={pdf}
+            layer={layerText?.page === page ? layerText : undefined}
+            onSelect={setPage}
+          />
+        )}
         <div className="pdf-scroll" ref={scroll}>
           <div
             className="pdf-sheet"

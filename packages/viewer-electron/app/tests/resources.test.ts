@@ -16,6 +16,14 @@ afterEach(async () => {
   await trashTemporary(root);
 });
 describe('scoped preview resources', () => {
+  it('only extends an explicit bibliography read past the ordinary preview limit', async () => {
+    const bytes = Buffer.alloc(4_000_100, 65);
+    const bib = await resources.grantBytes(root, 'example.bib', bytes, 1);
+    const other = await resources.grantBytes(root, 'example.txt', bytes, 1);
+    expect((await resources.read(bib.id, undefined, 1)).truncated).toBe(true);
+    expect((await resources.read(other.id, 16_000_000, 1)).truncated).toBe(true);
+    expect((await resources.read(bib.id, 16_000_000, 1)).text).toHaveLength(bytes.length);
+  });
   it('keeps archived HTML readable and refuses a local page for that entry', async () => {
     const archive = path.join(root, 'pages.zip');
     await writeFile(archive, zipSync({ 'page.html': strToU8('<p>Page</p>') }));

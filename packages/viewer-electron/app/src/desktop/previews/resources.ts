@@ -54,6 +54,7 @@ import { embeddedListing, readEmbedded } from './embedded';
 import type { Ghostscript } from './postscript-renderer';
 import type { PostScriptInspection } from '../../domain/previews/documents/postscript';
 import { postscriptFormats } from '../../domain/previews/documents/postscript';
+import { bibliographyFile, bibliographyBytes } from '../../domain/previews/bibliography/formats';
 import { previewTextLimit } from '../../domain/files/read-limits';
 import { readPostScript } from './postscript';
 import { needsFolderAccess } from '../../domain/files/access';
@@ -624,7 +625,10 @@ export class Resources {
     if (grant.authority) await this.access([grant.authority]);
     if (this.get(id, owner) !== grant)
       throw new WebPreviewError(404, 'This preview resource has expired.');
-    const limit = Math.max(1, Math.min(requested, MAX_READ));
+    const limit = Math.max(
+      1,
+      Math.min(requested, bibliographyFile(grant.resource.entry) ? bibliographyBytes : MAX_READ),
+    );
     let buffer: Buffer;
     let size: number;
     if (grant.data) {

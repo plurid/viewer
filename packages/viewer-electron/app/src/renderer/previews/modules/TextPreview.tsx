@@ -1,3 +1,5 @@
+import { bibliographyBytes, bibliographyFile } from '../../../domain/previews/bibliography/formats';
+import { previewTextLimit } from '../../../domain/files/read-limits';
 import { resourceStatusMessage } from '../../../domain/previews/resource-status';
 import { previewProblem, reportPreviewProblem } from '../preview-problem';
 import { effectiveWindowSettings } from '../../state/effective-ui';
@@ -213,7 +215,11 @@ export default function TextPreview(context: TextPreviewProps) {
     // the file's grammar loads beside its text, so it shows highlighted from the first paint
     const grammar = languageFor(resource.entry)?.prism;
     void Promise.all([
-      services.read(resource.id),
+      bibliographyFile(resource.entry) &&
+      resource.entry.size > previewTextLimit &&
+      resource.entry.size <= bibliographyBytes
+        ? services.read(resource.id, bibliographyBytes)
+        : services.read(resource.id),
       grammar ? loadPrismGrammar(grammar).catch(() => undefined) : undefined,
     ])
       .then(async ([value]) => {
@@ -229,7 +235,13 @@ export default function TextPreview(context: TextPreviewProps) {
           setError(previewProblem(error, "Viewer couldn't read the text in this file."));
       });
   }, [resource.id, resource.url, resource.entry, services, signal, reading]);
-  const editable = !!paneID && !!data && !data.binary && !data.truncated && !data.decoded;
+  const editable =
+    resource.entry.size <= previewTextLimit &&
+    !!paneID &&
+    !!data &&
+    !data.binary &&
+    !data.truncated &&
+    !data.decoded;
   useEffect(() => {
     if (!paneID || editing || !editable) return;
     return registerEditingPlane(paneID, {
@@ -241,10 +253,13 @@ export default function TextPreview(context: TextPreviewProps) {
   }, [paneID, editing, editable, startEditing]);
   const structured = useMemo(
     () =>
-      data && !data.truncated && isStructured(resource.entry.extension)
+      data &&
+      !data.truncated &&
+      resource.entry.size <= previewTextLimit &&
+      isStructured(resource.entry.extension)
         ? inspectStructured(data.text, data.decoded ? 'json' : resource.entry.extension)
         : null,
-    [data, resource.entry.extension],
+    [data, resource.entry.extension, resource.entry.size],
   );
   useEffect(() => {
     if (structured?.diagnostic) reportPreviewProblem(structured.diagnostic);
@@ -276,7 +291,7 @@ export default function TextPreview(context: TextPreviewProps) {
             !data.binary &&
             (references ||
               ['md', 'markdown', 'mdx'].includes(resource.entry.extension) ||
-              (isStructured(resource.entry.extension) && !data.truncated)),
+              (!!structured && !data.truncated)),
           run: () => {
             setRecordLine(undefined);
             setRaw((value) => !value);
@@ -330,6 +345,7 @@ export default function TextPreview(context: TextPreviewProps) {
         raw,
         data,
         resource.entry.extension,
+        structured,
         setRaw,
         scale,
         setScale,
@@ -390,8 +406,7 @@ export default function TextPreview(context: TextPreviewProps) {
           References
         </button>
       )}
-      {(markdown ||
-        (isStructured(ext) && !data.truncated && (!references || !structured?.error))) && (
+      {(markdown || (!!structured && !data.truncated && (!references || !structured?.error))) && (
         <button
           {...headerItem('document', 5, [
             canChooseTree ? 'preview.bibliography-view' : 'preview.view-source',
@@ -406,7 +421,7 @@ export default function TextPreview(context: TextPreviewProps) {
           {markdown ? 'Document' : 'Tree'}
         </button>
       )}
-      {(references || markdown || (isStructured(ext) && !data.truncated)) && (
+      {(references || markdown || (!!structured && !data.truncated)) && (
         <button
           {...headerItem('source', 5, ['preview.view-source'])}
           className={raw ? 'selected' : ''}

@@ -240,6 +240,10 @@ const pane = z.discriminatedUnion('type', [
     type: z.literal('preview'),
     path: localPath,
     evidence: evidenceNavigationSchema.optional(),
+    reference: z
+      .object({ path: localPath, key: z.string().min(1).max(256) })
+      .strict()
+      .optional(),
     bufferID: z.uuid().optional(),
     keepSeparate: z
       .unknown()

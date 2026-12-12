@@ -219,6 +219,15 @@ importers:
 
   packages/viewer-electron/app:
     dependencies:
+      '@citestyle/registry':
+        specifier: 1.2.0
+        version: 1.2.0
+      '@citestyle/styles':
+        specifier: 1.1.0
+        version: 1.1.0
+      '@citestyle/types':
+        specifier: 1.1.0
+        version: 1.1.0
       '@codemirror/commands':
         specifier: 6.11.1
         version: 6.11.1
@@ -540,6 +549,20 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@citestyle/core@1.1.0':
+    resolution: {integrity: sha512-jTTSMKQSTQhoMRFFF65CB2isKr2e28sHQRp0IxeK9/CiuJoYc6XikN4/SDTY4uJrBztVsDAHuTtm/vLUkBGoeA==}
+    engines: {node: '>=20.19.0'}
+
+  '@citestyle/registry@1.2.0':
+    resolution: {integrity: sha512-2ish1VXksEMPQlcb+wy3KHLlDUxKGnnrQBXsl0Kq3+UsMqO2XOPqNIY0AuRT4/XUh+22nmWjNIh1JOTT4WPbSA==}
+    engines: {node: '>=20.19.0'}
+
+  '@citestyle/styles@1.1.0':
+    resolution: {integrity: sha512-Ka1P+1QWyDWa75P7uhXgh9MvGscT/lBOHZG1oJiUp6afM0nBH6chmN/EvI5iaEw2xyT/PCUGQoqLgXNH2Csgdg==}
+
+  '@citestyle/types@1.1.0':
+    resolution: {integrity: sha512-c1RG5AwQRMbX5QE9brM5jq5mrOXSW52zKIbKwaaIeLtMchko8DmI85ww533R1Y/HZ3aua+WHXR8egMZdRS/Gng==}
 
   '@codemirror/autocomplete@6.20.4':
     resolution: {integrity: sha512-yF8RhOf2SXlg00+qtupzLhrglcas61boqaONiNcbPIebHCpJocpqTBA6dyrtUrQO47hqyTdeob/3XnYilT7TaQ==}
@@ -3300,6 +3323,19 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@citestyle/core@1.1.0': {}
+
+  '@citestyle/registry@1.2.0':
+    dependencies:
+      '@citestyle/core': 1.1.0
+      '@citestyle/types': 1.1.0
+
+  '@citestyle/styles@1.1.0':
+    dependencies:
+      '@citestyle/core': 1.1.0
+
+  '@citestyle/types@1.1.0': {}
 
   '@codemirror/autocomplete@6.20.4':
     dependencies:

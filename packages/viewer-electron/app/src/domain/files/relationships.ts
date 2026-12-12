@@ -8,6 +8,19 @@ const file = z
 export const relationNodeSchema = z
   .object({ path: file, version: sourceVersionSchema.optional() })
   .strict();
+export const passageSchema = z
+  .object({
+    page: z.number().int().positive(),
+    offset: z.number().int().nonnegative(),
+    quote: z
+      .string()
+      .min(1)
+      .max(2000)
+      .refine((text) => !!text.trim()),
+    key: z.string().min(1).max(256).optional(),
+  })
+  .strict();
+export type Passage = z.infer<typeof passageSchema>;
 export const fileRelationSchema = z
   .object({
     id: z.string().min(1).max(300),
@@ -23,6 +36,7 @@ export const fileRelationSchema = z
       })
       .strict(),
     note: z.string().max(4000).optional(),
+    passage: passageSchema.optional(),
   })
   .strict();
 export type FileRelation = z.infer<typeof fileRelationSchema>;
@@ -51,6 +65,16 @@ export interface RelationshipsResult {
 export type RelationshipsRequest =
   | { kind: 'read'; file: string; content: boolean }
   | { kind: 'note'; from: string; to: string; note: string }
+  | { kind: 'passages'; file: string }
+  | { kind: 'edit-passage'; file: string; id: string; previous: string; note: string }
+  | {
+      kind: 'save-passage';
+      file: string;
+      version: SourceVersion;
+      library?: string;
+      passage: Passage;
+      note: string;
+    }
   | { kind: 'remove-note'; id: string };
 export type RelationshipsReply = RelationshipsResult | FileRelation | null;
 

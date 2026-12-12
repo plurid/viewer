@@ -206,6 +206,7 @@ export interface PreviewPane {
   /** Explicit Open another plane copies survive duplicate-preview recovery. */
   keepSeparate?: boolean;
   evidence?: EvidenceNavigation;
+  reference?: { path: string; key: string };
   /** Unsaved edits to the file, kept in the profile until saved or discarded. */
   bufferID?: string;
 }

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { selectedPassage, passageRange } from '../src/renderer/previews/pdf/passages';
 import { temporalIdentity } from '../src/domain/files/item-identity';
 /**
  * Notebooks, calendars and contacts, and subtitles render as documents from their text, keep a
@@ -90,6 +91,53 @@ const notebook = JSON.stringify({
 });
 
 describe('bibliography preview', () => {
+  it('opens only a matching local PDF with the selected reference key', async () => {
+    const props = context('papers.bib', '@article{one,title={Café},file={:/nested/book.pdf:PDF}}');
+    props.openRelated = vi.fn();
+    const local = {
+      ...props.resource.entry,
+      name: 'book.pdf',
+      path: '/fixtures/book.pdf',
+      extension: 'pdf',
+    };
+    props.services.list = vi.fn().mockResolvedValue({
+      path: '/fixtures',
+      entries: [local, { ...local, kind: 'symlink' }, { ...local, parent: '/nested' }],
+    });
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    const open = await view.findByRole('button', { name: 'Open PDF' });
+    expect(props.openRelated).not.toHaveBeenCalled();
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'cafe' } });
+    fireEvent.click(open);
+    expect(props.openRelated).toHaveBeenCalledWith('/fixtures/book.pdf', 'one');
+  });
+  it('rebuilds a selection across PDF spans after zoom and checks the quote', () => {
+    const view = render(
+      <div data-testid="layer">
+        <span>First part</span>
+        <span> ends</span>
+      </div>,
+    );
+    const layer = view.getByTestId('layer');
+    const range = document.createRange();
+    range.setStart(layer.firstChild!.firstChild!, 6);
+    range.setEnd(layer.lastChild!.firstChild!, 4);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(range);
+    const passage = selectedPassage(layer, 3)!;
+    expect(passage).toEqual({ page: 3, offset: 6, quote: 'part end' });
+    view.rerender(
+      <div data-testid="layer">
+        <span>First part ends</span>
+      </div>,
+    );
+    expect(passageRange(layer, passage)?.toString()).toBe('part end');
+    expect(passageRange(layer, { ...passage, offset: 5 })).toBeUndefined();
+  });
   it('filters, moves through the list and reveals the selected BibTeX source line', async () => {
     const source =
       '@book{first,title={One},author={Jack},year=2020}\n@article{second,title={Two},author={Ana},year=2021, keywords={surveys},doi={10.0000/2}}\n@book{third,title={Three}}';

@@ -31,7 +31,7 @@ export function useBibliography(
     if (!data || data.binary || (!requested && !(extension === 'json' && looksLikeCSL(jsonRoot))))
       return;
     if (data.truncated)
-      return { result: { entries: [], notice: 'Bibliographies over 4 MB show as text.' } };
+      return { result: { entries: [], notice: 'Bibliographies over 16 MB show as text.' } };
     if (data.text.length <= 65536) return { result: readBibliography(data.text, extension) };
     return { text: data.text };
   }, [data, requested, extension, jsonRoot]);

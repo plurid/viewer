@@ -69,17 +69,53 @@ export class Relationships {
       this.notes = notes;
       return null;
     }
-    if (request.kind === 'note') {
-      const from = absolute(request.from),
-        to = absolute(request.to);
+    if (request.kind === 'edit-passage') {
+      const file = absolute(request.file);
+      await this.dependencies.access([file]);
+      const item = this.notes.find(
+        (note) => note.id === request.id && note.from.path === file && note.passage,
+      );
+      if (!item || item.note !== request.previous)
+        throw new Error('This note changed. Reopen Research and try again.');
+      const updated = fileRelationSchema.parse({ ...item, note: request.note });
+      const next = this.notes.map((note) => (note === item ? updated : note));
+      await this.store.save(next);
+      this.notes = next;
+      return structuredClone(updated);
+    }
+    if (request.kind === 'passages') {
+      const file = absolute(request.file);
+      await this.dependencies.access([file]);
+      const relations = this.notes.filter((item) => item.passage && item.from.path === file);
+      return {
+        file,
+        relations: structuredClone(relations),
+        files: [],
+        coverage: 'complete',
+        reasons: [],
+      };
+    }
+    if (request.kind === 'note' || request.kind === 'save-passage') {
+      const from = absolute(request.kind === 'note' ? request.from : request.file),
+        to = absolute(request.kind === 'note' ? request.to : (request.library ?? request.file));
       await this.dependencies.access([from, to]);
       if (this.notes.length >= 2000)
         throw new Error('Remove old relationship notes before adding another.');
+      const source = await entry(from);
+      const version = sourceVersion(source);
+      if (
+        request.kind === 'save-passage' &&
+        (source.kind !== 'file' ||
+          source.extension.toLowerCase() !== 'pdf' ||
+          !sameSourceVersion(request.version, version))
+      )
+        throw new Error('The PDF changed. Reopen it and select the passage again.');
       const note = fileRelationSchema.parse({
         id: randomUUID(),
-        from: { path: from, version: sourceVersion(await entry(from)) },
+        from: { path: from, version },
         to: { path: to, version: sourceVersion(await entry(to)) },
-        kind: 'related',
+        kind: request.kind === 'save-passage' ? 'PDF highlight' : 'related',
+        ...(request.kind === 'save-passage' ? { passage: request.passage } : {}),
         basis: 'reported',
         receipt: { service: 'note', id: randomUUID() },
         note: request.note,
