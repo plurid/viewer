@@ -14,11 +14,19 @@ import NotebookPreview from '../src/renderer/previews/modules/NotebookPreview';
 import CardsPreview from '../src/renderer/previews/modules/CardsPreview';
 import SubtitlesPreview from '../src/renderer/previews/modules/SubtitlesPreview';
 import TextPreview from '../src/renderer/previews/modules/TextPreview';
-import { addPane, initialize } from '../src/renderer/state/store';
+import ResearchPlane from '../src/renderer/previews/ResearchPlane';
+import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
+import { addPane, initialize, saveCollection } from '../src/renderer/state/store';
 import { mockElementBox } from './support/layout';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close ??= function () {
+    this.removeAttribute('open');
+  };
   // the text view reads the editor's font settings
   initialize({ home: '/fixtures', platform: 'darwin', locations: [], state: null, openPaths: [] });
   // virtualized lists measure their scroller; jsdom lays nothing out
@@ -251,6 +259,147 @@ describe('bibliography preview', () => {
     expect(view.getByRole('listbox')).toBeTruthy();
     fireEvent.click(view.getByRole('button', { name: 'Find Citations' }));
     expect(props.services.read).toHaveBeenCalledTimes(3);
+  });
+  it('saves a named search and reapplies its query and subfolders from a reopened bibliography', async () => {
+    const props = withFolder('main.bib', '@article{first,title={One}}');
+    const show = () =>
+      render(
+        <PreviewFrameFixture>
+          <TextPreview {...props} />
+        </PreviewFrameFixture>,
+      );
+    const first = show();
+    fireEvent.click(await first.findByRole('button', { name: 'Folder Libraries' }));
+    await first.findByText('3 references');
+    fireEvent.click(first.getByRole('button', { name: 'Subfolders' }));
+    await first.findByText('3 references');
+    fireEvent.change(first.getByRole('searchbox'), { target: { value: 'author:park' } });
+    fireEvent.click(first.getByRole('button', { name: 'Collections…' }));
+    fireEvent.change(first.getByRole('textbox', { name: 'Collection name' }), {
+      target: { value: 'Hills' },
+    });
+    fireEvent.click(first.getByRole('button', { name: 'Save Search' }));
+    expect(first.queryByRole('dialog')).toBeNull();
+    first.unmount();
+    const next = show();
+    fireEvent.click(await next.findByRole('button', { name: 'Folder Libraries' }));
+    await next.findByText('3 references');
+    expect(next.getByRole('searchbox')).toHaveProperty('value', '');
+    fireEvent.click(next.getByRole('button', { name: 'Collections…' }));
+    fireEvent.click(next.getByRole('button', { name: 'Use Hills' }));
+    await next.findByText('1 of 3');
+    expect(next.getByRole('heading', { name: 'Hill' })).toBeTruthy();
+    expect(next.getByRole('button', { name: 'Subfolders' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+  it('shows the saved scope before reading a collection and opens a filtered reference in its own file', async () => {
+    const props = withFolder('main.bib', '');
+    const { services } = props;
+    const directory: FileEntry = {
+      ...props.resource.entry,
+      path: '/fixtures',
+      name: 'fixtures',
+      parent: '/',
+      kind: 'directory',
+      directory: true,
+    };
+    const stat = services.stat!;
+    const viewer = {
+      ...services,
+      stat: vi.fn(async (path) => (path === directory.path ? directory : stat(path))),
+      onEvent: vi.fn(() => () => {}),
+    };
+    vi.stubGlobal('viewer', viewer);
+    const collection = {
+      id: crypto.randomUUID(),
+      kind: 'research' as const,
+      name: 'Fieldwork',
+      sources: ['/fixtures'],
+      query: 'author:park',
+    };
+    const workspace = {
+      openEvidence: vi.fn(async () => 'new-plane'),
+    } as unknown as WorkspaceController;
+    try {
+      const view = render(
+        <WorkspaceContext.Provider value={workspace}>
+          <ResearchPlane paneID="saved" collection={collection} />
+        </WorkspaceContext.Provider>,
+      );
+      expect(view.getByText('Fieldwork')).toBeTruthy();
+      expect(view.getByText('/fixtures')).toBeTruthy();
+      expect(viewer.list).not.toHaveBeenCalled();
+      expect(viewer.stat).not.toHaveBeenCalled();
+      fireEvent.click(view.getByRole('button', { name: 'Search Folders' }));
+      await view.findByRole('heading', { name: 'Hill' });
+      expect(view.getByText('1 of 2')).toBeTruthy();
+      expect(view.getByRole('searchbox')).toHaveProperty('value', 'author:park');
+      fireEvent.click(view.getByRole('button', { name: 'Open Reference' }));
+      expect(workspace.openEvidence).toHaveBeenCalledWith(
+        expect.objectContaining({ path: '/fixtures/Other.bib' }),
+        'saved',
+      );
+      fireEvent.click(view.getByRole('button', { name: 'Citation Graph' }));
+      expect(await view.findByRole('button', { name: /Cited by Notes.md/ })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('checks a manuscript against the saved folders without narrowing its references to the saved filter', async () => {
+    const directory = context('Studies', '');
+    Object.assign(directory.resource.entry, { directory: true, kind: 'directory' });
+    const extra = context('Sources.bib', '@article{third,title={Highland}}');
+    Object.assign(extra.resource.entry, {
+      parent: '/fixtures/Studies',
+      path: '/fixtures/Studies/Sources.bib',
+    });
+    saveCollection({
+      id: crypto.randomUUID(),
+      kind: 'research',
+      name: 'Studies',
+      sources: ['/fixtures/Studies'],
+      query: 'author:Someone',
+    });
+    const props = withFolder('draft.md', '[@third]', [directory, extra]);
+    const view = render(
+      <PreviewFrameFixture>
+        <TextPreview {...props} />
+      </PreviewFrameFixture>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Citations' }));
+    await view.findByRole('button', { name: 'Missing 1' });
+    fireEvent.click(view.getByRole('button', { name: 'Collections…' }));
+    fireEvent.click(view.getByRole('button', { name: 'Use Studies' }));
+    await view.findByRole('button', { name: 'Missing 0' });
+    fireEvent.click(view.getByRole('button', { name: /Highland/ }));
+    expect(props.openEvidence).toHaveBeenCalledWith(
+      expect.objectContaining({ path: extra.resource.entry.path }),
+    );
+    expect(view.getByRole('button', { name: 'Uncited 0' })).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Replace /fixtures/Studies with /fixtures' }));
+    await view.findByRole('button', { name: 'Missing 1' });
+  });
+  it('can open a saved collection in a dedicated plane while keeping the current search', async () => {
+    const props = withFolder('main.bib', '@article{first,title={One}}');
+    const id = crypto.randomUUID();
+    saveCollection({ id, kind: 'research', name: 'Coastal papers', sources: ['/fixtures'] });
+    const workspace = { openCollection: vi.fn() } as unknown as WorkspaceController;
+    const view = render(
+      <WorkspaceContext.Provider value={workspace}>
+        <PreviewFrameFixture>
+          <TextPreview {...props} />
+        </PreviewFrameFixture>
+      </WorkspaceContext.Provider>,
+    );
+    fireEvent.click(await view.findByRole('button', { name: 'Folder Libraries' }));
+    await view.findByText('3 references');
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'title:Hill' } });
+    fireEvent.click(view.getByRole('button', { name: 'Collections…' }));
+    fireEvent.click(view.getByRole('button', { name: 'Open Plane for Coastal papers' }));
+    expect(workspace.openCollection).toHaveBeenCalledWith(id);
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(view.getByRole('searchbox')).toHaveProperty('value', 'title:Hill');
   });
   it('only reads an additional library when requested and can exclude it again', async () => {
     const extra = context('Other.bib', '@book{third,title={Highland}}');

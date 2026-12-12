@@ -3,9 +3,8 @@ import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection'
 import { paperMatcher, type Paper } from '../../domain/previews/bibliography/papers';
 import type { Reference } from '../../domain/previews/bibliography/reference';
 import type { FileEntry } from '../../domain/contracts';
-import type { PreviewContext } from './contracts';
 import { MenuButton } from '../ui/ChoiceMenu';
-import { researchLabel } from './research-files';
+import { researchBase, type ResearchContext, researchLabel } from './research-files';
 import { plural } from '../../domain/plural';
 
 const maximum = 12;
@@ -16,7 +15,7 @@ export function LocalPapers({
   indexed,
   library,
 }: {
-  context: PreviewContext;
+  context: ResearchContext;
   entry: Reference;
   indexed?: FileEntry[];
   library: FileEntry;
@@ -32,7 +31,7 @@ export function LocalPapers({
       indexed ||
       !services.list ||
       !openRelated ||
-      resource.entry.kind !== 'file' ||
+      resource?.entry.kind !== 'file' ||
       resource.derivation
     )
       return;
@@ -103,15 +102,14 @@ export function LocalPapers({
     });
     return () => controller.abort();
   }, [files, scan, services, signal]);
+  const base = researchBase(context);
   const matches = useMemo(() => {
     const match = paperMatcher(entry);
     return files.flatMap((file) => {
       const reason = match(file.name, facts?.get(file.path));
-      return reason
-        ? [{ value: file.path, label: researchLabel(file, resource.entry.parent), detail: reason }]
-        : [];
+      return reason ? [{ value: file.path, label: researchLabel(file, base), detail: reason }] : [];
     });
-  }, [entry, files, facts, resource.entry.parent]);
+  }, [entry, files, facts, base]);
   if (error) return <p className="muted">{error}</p>;
   if (!files.length || !openRelated) return null;
   const open = (path: string) => {

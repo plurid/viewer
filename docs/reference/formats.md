@@ -25,7 +25,7 @@ and platform limits still apply.
 | Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                                                                   |
 | Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`, `.xps`, `.oxps`                                                                                               | The preview image the document saved, said to be one, with its canvas size or page count. A Pages, Numbers or Keynote package folder shows the same way. Nothing is rendered.                                                                                            |
 | Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                                                             |
-| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Folder search, citation checks, conversion, local PDF matches and editable source.                                                                                                                                                                                       |
+| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Saved research collections, reference search, citation graphs and checks, conversion, local PDF matches and editable source.                                                                                                                                             |
 | Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                                                          |
 | Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                                                          |
 | Saved web pages         | `.webarchive`                                                                                                                                                          | Safari's saved page with the stylesheets, images and fonts it holds, without scripts. Nothing loads from the network.                                                                                                                                                    |
@@ -202,10 +202,12 @@ up to 2 GB open; encrypted or damaged files say so. A `.db` file that is not SQL
 font's own tables, up to 32 MB. WOFF2 shows sample text without those details, because its tables
 use Brotli compression.
 
-**Bibliographies.** Viewer reads BibTeX and BibLaTeX, RIS, EndNote tagged text, PubMed records and
-CSL JSON. A regular `.json` file also offers **References** when its first item has a CSL
-identifier, type and citation fields in the JSON tree. **Tree** and **Source** remain available. A
-`.csl` citation style is separate from the reference data.
+### Bibliographies
+
+Viewer reads BibTeX and BibLaTeX, RIS, EndNote tagged text, PubMed records and CSL JSON. A regular
+`.json` file also offers **References** when its first item has a CSL identifier, type and citation
+fields in the JSON tree. **Tree** and **Source** remain available. A `.csl` citation style is
+separate from the reference data.
 
 Viewer shows up to 25,000 references. Named bibliography formats open up to 16 MB. Files above 4 MB
 are read-only. Larger files show a 4 MB source excerpt. Ordinary `.json` files keep the text and
@@ -235,6 +237,14 @@ stays in memory during the preview. Viewer reads saved files locally. With a sla
 unless named `.csl.json`. **Check** also flags keys, DOIs and PubMed identifiers repeated across
 libraries. **Linked references** follows BibTeX `crossref` and `related` keys in both directions. A
 match in the same file takes precedence.
+
+**Research collections** belong to a workspace. Each stores a name of up to 100 characters, one to
+eight folders, the **Subfolders** setting and an optional reference query of up to 1,024 characters.
+They count toward the workspace limit of 200 collections. Saving a project includes these
+definitions with portable folder references. The index, file contents and folder permissions stay
+out of the collection. Opening or restoring a collection plane shows the saved locations. **Search
+Folders** starts a fresh local scan. Unavailable folders produce a warning and Viewer checks the
+other locations. Changes to a running search leave its saved definition intact.
 
 **Citation Graph** connects a reference to its authors or editors, linked records, matching PDF
 names and manuscript lines that use its key. A contributor groups works by name, including a
@@ -277,6 +287,8 @@ Identification from first-page text is approximate. A highlight stores up to 2,0
 single page and an optional note up to 4,000 characters. These count toward the 2,000 relationship
 notes in the Viewer profile. Highlights display only when the file version and quote match. The
 original PDF and bibliography stay unchanged.
+
+### Notebooks, calendars, subtitles and saved previews
 
 **Notebooks.** Images in outputs show up to 2 MB each. HTML outputs are never rendered; their source
 is available. Up to 1,000 cells are read.

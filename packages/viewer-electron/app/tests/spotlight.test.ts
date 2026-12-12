@@ -11,7 +11,10 @@ describe('finding files by Finder tag', () => {
   });
   it('stores tag smart folders, which need a tag name', () => {
     const base = { id: crypto.randomUUID(), name: 'Red', sources: ['/Users/fixture'] };
-    expect(collectionSchema.parse({ ...base, kind: 'tag', tag: 'Red' }).tag).toBe('Red');
+    expect(collectionSchema.parse({ ...base, kind: 'tag', tag: 'Red' })).toMatchObject({
+      kind: 'tag',
+      tag: 'Red',
+    });
     expect(collectionSchema.safeParse({ ...base, kind: 'tag' }).success).toBe(false);
   });
 });

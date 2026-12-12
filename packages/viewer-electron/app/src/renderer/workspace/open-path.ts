@@ -66,7 +66,8 @@ export async function openWorkspacePath(
     controller.focusPane(pane.id);
   } else
     await controller.open(entry, pane?.id, {
-      ...(target?.referenceKey && pane?.type === 'preview'
+      ...(target?.referenceKey &&
+      (pane?.type === 'preview' || (pane?.type === 'collection' && target.match))
         ? { reference: { path: target.match?.library.path ?? pane.path, key: target.referenceKey } }
         : {}),
       another: target?.another,

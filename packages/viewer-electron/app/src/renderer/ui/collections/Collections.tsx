@@ -13,7 +13,6 @@ import {
 import { useWorkspace } from '../../workspace/context';
 import { Dialog, Loading } from '../primitives';
 import { prepareOperationReview } from '../operations/OperationReview';
-import type { Collection } from '../../../domain/workspaces/collections';
 import { errorMessage } from '../../../domain/errors';
 import { maxQueryLength } from '../../../domain/search/query';
 import { useWindowEvent } from '../../app/window-events';
@@ -84,7 +83,7 @@ export function CollectionControls() {
   };
   if (!open) return null;
   const basket = space.basket ?? [];
-  const save = (kind: Collection['kind']) => {
+  const save = (kind: 'explicit' | 'query') => {
     saveCollection({
       id: crypto.randomUUID(),
       name: name.trim(),
@@ -234,11 +233,20 @@ export function CollectionControls() {
             <span>
               <strong>{collection.name}</strong>
               <small>
-                {collection.kind === 'explicit'
-                  ? plural(collection.sources.length, 'file')
-                  : collection.kind === 'tag'
-                    ? 'Tagged “' + collection.tag + '”'
-                    : collection.query}
+                {collection.kind === 'research'
+                  ? [
+                      'Research',
+                      plural(collection.sources.length, 'folder'),
+                      collection.recursive && 'Subfolders',
+                      collection.query,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : collection.kind === 'explicit'
+                    ? plural(collection.sources.length, 'file')
+                    : collection.kind === 'tag'
+                      ? 'Tagged “' + collection.tag + '”'
+                      : collection.query}
               </small>
             </span>
             <div className="settings-actions">

@@ -12,7 +12,23 @@ export const basketItemSchema = z
   })
   .strict();
 export type BasketItem = z.infer<typeof basketItemSchema>;
-export const collectionSchema = z
+export const researchFolderLimit = 8;
+export const referenceQueryLimit = 1024;
+
+/** Only the search definition travels with a project. Reading its folders needs a new request. */
+export function researchCollectionSchema<T extends z.ZodType>(path: T) {
+  return z
+    .object({
+      id: z.uuid(),
+      name: z.string().trim().min(1).max(100),
+      kind: z.literal('research'),
+      sources: z.array(path).min(1).max(researchFolderLimit),
+      query: z.string().max(referenceQueryLimit).optional(),
+      recursive: z.boolean().optional(),
+    })
+    .strict();
+}
+const fileCollectionSchema = z
   .object({
     id: z.uuid(),
     name: z.string().trim().min(1).max(100),
@@ -30,7 +46,12 @@ export const collectionSchema = z
     'A query collection needs search text.',
   )
   .refine((value) => value.kind !== 'tag' || !!value.tag, 'A tag collection needs a tag name.');
+export const collectionSchema = z.discriminatedUnion('kind', [
+  fileCollectionSchema,
+  researchCollectionSchema(localPath),
+]);
 export type Collection = z.infer<typeof collectionSchema>;
+export type ResearchCollection = Extract<Collection, { kind: 'research' }>;
 export interface QuerySnapshot {
   id: string;
   query: IndexedQuery;

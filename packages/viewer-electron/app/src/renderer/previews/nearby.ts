@@ -5,10 +5,14 @@ import type { FileEntry } from '../../domain/contracts';
 import type { Library } from '../../domain/previews/bibliography/catalog';
 import { bibliographyBytes } from '../../domain/previews/bibliography/formats';
 import { readManuscript, type Manuscript } from '../../domain/previews/bibliography/manuscript';
-import { researchFiles, localFolder, type ResearchFolders } from './research-files';
+import {
+  researchFiles,
+  localFolder,
+  type ResearchFolders,
+  type ResearchContext,
+} from './research-files';
 import { readBibliography } from '../../domain/previews/bibliography/read';
 import { plural } from '../../domain/plural';
-import type { PreviewContext } from './contracts';
 import { parseLarge } from './useBibliography';
 import { PreviewWorker } from './worker-client';
 
@@ -42,15 +46,20 @@ export async function parseManuscript(text: string, extension: string, signal: A
 }
 
 export async function scanNearby(
-  services: PreviewContext['services'],
-  source: FileEntry,
+  services: ResearchContext['services'],
+  source: FileEntry | string,
   scope: Scope,
   signal: AbortSignal,
   folders = localFolder,
   observe?: (folder: string) => void,
 ) {
   const found = empty();
-  if (!services.list || !services.resource || source.kind !== 'file') return found;
+  if (
+    !services.list ||
+    !services.resource ||
+    (typeof source !== 'string' && source.kind !== 'file')
+  )
+    return found;
   const files = await researchFiles(services, source, folders, signal, observe);
   found.warnings = files.warnings;
   found.pdfs = files.pdfs;
@@ -64,7 +73,7 @@ export async function scanNearby(
 }
 
 async function readFiles(
-  services: PreviewContext['services'],
+  services: ResearchContext['services'],
   found: Nearby,
   candidates: FileEntry[],
   libraries: boolean,
@@ -143,26 +152,27 @@ async function readFiles(
     );
 }
 export function useNearby(
-  context: PreviewContext,
+  context: ResearchContext,
   scope: Scope,
   enabled: boolean,
   folders: ResearchFolders = localFolder,
 ) {
   const { resource, services, signal } = context;
+  const source = resource ? resource.entry : context.root;
   const [revision, setRevision] = useState(0);
   const [scan, setScan] = useState<{
     revision: number;
-    resource: typeof resource;
+    source: typeof source;
     scope: Scope;
     folders: ResearchFolders;
     result: Nearby;
   }>();
   useEffect(() => {
     setScan(undefined);
-    if (!enabled || signal.aborted || resource.derivation) return;
+    if (!enabled || signal.aborted || resource?.derivation) return;
     const controller = new AbortController();
     const active = AbortSignal.any([controller.signal, signal]);
-    const show = (result: Nearby) => setScan({ resource, revision, result, scope, folders });
+    const show = (result: Nearby) => setScan({ source, revision, result, scope, folders });
     const warn = (message: string) => show({ ...empty(), warnings: [message] });
     const watched = new Set<string>();
     const off = services.observeFolders?.(watched, () => {
@@ -170,7 +180,7 @@ export function useNearby(
       controller.abort();
       warn('A folder changed. Refresh to check it again.');
     });
-    void scanNearby(services, resource.entry, scope, active, folders, (path) => watched.add(path))
+    void scanNearby(services, source, scope, active, folders, (path) => watched.add(path))
       .then((result) => {
         if (!active.aborted) show(result);
       })
@@ -181,11 +191,11 @@ export function useNearby(
       off?.();
       controller.abort();
     };
-  }, [enabled, resource, scope, services, signal, revision, folders]);
+  }, [enabled, resource, source, scope, services, signal, revision, folders]);
   return {
     result:
       enabled &&
-      scan?.resource === resource &&
+      scan?.source === source &&
       scan.revision === revision &&
       scan.scope === scope &&
       scan.folders === folders

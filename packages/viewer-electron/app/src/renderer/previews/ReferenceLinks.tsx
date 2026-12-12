@@ -4,8 +4,12 @@ import {
   connections,
   type ReferenceRow,
 } from '../../domain/previews/bibliography/catalog';
-import type { PreviewContext } from './contracts';
-import { researchLabel, type ResearchFolders } from './research-files';
+import {
+  researchBase,
+  type ResearchContext,
+  researchLabel,
+  type ResearchFolders,
+} from './research-files';
 import { useNearby, type Nearby } from './nearby';
 import { plural } from '../../domain/plural';
 
@@ -19,7 +23,7 @@ export function ReferenceLinks({
 }: {
   research?: Nearby;
   folders: ResearchFolders;
-  context: PreviewContext;
+  context: ResearchContext;
   index: ReferenceRow[];
   current: ReferenceRow;
   follow: (row: ReferenceRow) => void;
@@ -44,8 +48,7 @@ export function ReferenceLinks({
   const canFind =
     key &&
     context.openEvidence &&
-    context.resource.entry.kind === 'file' &&
-    !context.resource.derivation;
+    (!context.resource || (context.resource.entry.kind === 'file' && !context.resource.derivation));
   if (!links.length && !canFind) return null;
   return (
     <section className="reference-connections" aria-label="Reference links">
@@ -56,8 +59,7 @@ export function ReferenceLinks({
             <button key={row.i} className="citation-link" onClick={() => follow(row)}>
               <strong>{row.entry.title || row.entry.key}</strong>
               <span>
-                {reason} · {row.entry.key} ·{' '}
-                {researchLabel(row.file, context.resource.entry.parent)}
+                {reason} · {row.entry.key} · {researchLabel(row.file, researchBase(context))}
               </span>
             </button>
           ))}
@@ -96,7 +98,7 @@ export function ReferenceLinks({
               onClick={() => context.openEvidence?.(citationTarget(file, hit))}
             >
               <strong>
-                {researchLabel(file, context.resource.entry.parent)} · Line {hit.line}
+                {researchLabel(file, researchBase(context))} · Line {hit.line}
               </strong>
               <span>{hit.excerpt}</span>
             </button>

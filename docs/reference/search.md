@@ -208,6 +208,10 @@ saved query is as long as any query, up to 1,000 characters. Its name starts as 
 word to 100 characters. You can keep 100 saved searches. Each saved search is a command in ⌘K under
 **Saved searches**; choosing it opens a search plane.
 
+For a bibliography query such as `author:Patel`,
+[save a research collection](../guides/previews.md#save-and-reopen-a-research-collection) in the
+bibliography plane. These searches use [reference filters](formats.md#bibliographies).
+
 ## Coverage
 
 Recursive folder searches and search planes show a coverage summary. Expand it to see the location,

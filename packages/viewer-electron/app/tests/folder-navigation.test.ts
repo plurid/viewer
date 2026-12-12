@@ -4,6 +4,8 @@ import { openWorkspacePath } from '../src/renderer/workspace/open-path';
 import {
   activeWorkspace,
   addPane,
+  addCollectionPane,
+  saveCollection,
   flushState,
   getState,
   initialize,
@@ -84,6 +86,22 @@ describe('indexed PDFs', () => {
     expect(controller.open).toHaveBeenCalledWith(
       paper,
       destination.paneID,
+      expect.objectContaining({ reference: { path: library.path, key: 'two' } }),
+    );
+  });
+  it('links a PDF opened from a research collection back to its bibliography', async () => {
+    const id = crypto.randomUUID();
+    saveCollection({ id, name: 'References', kind: 'research', sources: ['/studies', '/pdfs'] });
+    const paneID = addCollectionPane(id);
+    stat.mockResolvedValueOnce(paper).mockResolvedValueOnce(library);
+    await openWorkspacePath(
+      paper.path,
+      { paneID, linked: true, referenceKey: 'two', match: { paper, library } },
+      controller,
+    );
+    expect(controller.open).toHaveBeenCalledWith(
+      paper,
+      paneID,
       expect.objectContaining({ reference: { path: library.path, key: 'two' } }),
     );
   });

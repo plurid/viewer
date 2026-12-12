@@ -9,6 +9,7 @@ import type { Manuscript } from '../../domain/previews/bibliography/manuscript';
 import { plural } from '../../domain/plural';
 import { ChoiceButton } from '../ui/ChoiceMenu';
 import { Loading } from '../ui/primitives';
+import { ResearchCollections, collectionFolders } from './ResearchCollections';
 import { FolderControls } from './ResearchFolders';
 import { localFolder, researchLabel } from './research-files';
 import { parseManuscript, useNearby } from './nearby';
@@ -49,6 +50,12 @@ export function ManuscriptCitations({
   const [selectedFilter, setFilter] = useState<Filter>('Cited');
   const [page, setPage] = useState(0);
   const [error, setError] = useState(false);
+  function changeFolders(next: typeof localFolder) {
+    setFolders(next);
+    setLibrary('');
+    setFilter('Cited');
+    setPage(0);
+  }
   useEffect(() => {
     const controller = new AbortController();
     const active = AbortSignal.any([signal, controller.signal]);
@@ -116,14 +123,11 @@ export function ManuscriptCitations({
             setPage(0);
           }}
         />
-        <FolderControls
+        <FolderControls context={context} folders={folders} change={changeFolders} />
+        <ResearchCollections
           context={context}
           folders={folders}
-          change={(next) => {
-            setFolders(next);
-            setLibrary('');
-            setPage(0);
-          }}
+          apply={(item) => changeFolders(collectionFolders(item))}
         />
         <button
           onClick={() => {

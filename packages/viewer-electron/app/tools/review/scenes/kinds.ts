@@ -67,11 +67,69 @@ const kindScene = (kind: BuiltInPreviewKind, label: string): Scene => ({
   },
 });
 
+function researchScene(stage: 'save' | 'basket' | 'start' | 'results'): Scene {
+  return {
+    id: 'research-' + stage,
+    title: {
+      save: 'Save and reuse research searches',
+      basket: 'Research in Collections and Basket',
+      start: 'Review saved research folders',
+      results: 'Search references in a collection plane',
+    }[stage],
+    variants: coverageVariants,
+    mustBeTrue: [
+      'The search for Patel covers the Research folder and its subfolders.',
+      'The collection name, filter and actions fit at both window sizes.',
+    ],
+    setup: { folder: sampleFolders.research, view: 'list' },
+    focus: stage === 'save' || stage === 'basket' ? ['dialog[open]'] : [planeInView],
+    covers: {
+      previews: ['bibliography'],
+      commands: stage === 'save' || stage === 'results' ? ['linked'] : ['linked', 'collections'],
+    },
+    async steps(page) {
+      await page.select(page.path(sampleFolders.research, 'Sources.bib'));
+      await page.palette('Open linked plane');
+      await page.waitFor('.reference-list');
+      await page.button('Folder Libraries');
+      await page.button('Subfolders');
+      await page.waitFor('.reference-row', 6);
+      await page.type('.reference-tools input', 'author:Patel');
+      await page.button('Collections…');
+      await page.type('.research-collections input', 'River studies');
+      await page.button('Save Search');
+      await page.gone('.research-collections');
+      if (stage === 'save' || stage === 'results') {
+        await page.button('Collections…');
+        await page.waitFor('.research-collections .project-control-row');
+      } else {
+        await page.palette('Collections and Basket…');
+        await page.waitFor('.collections-body .project-control-row', 2);
+        await page.scrollIntoView('.collections-body .project-control-row:last-child');
+      }
+      if (stage === 'start' || stage === 'results') {
+        await page.button('Open Plane');
+        await page.waitFor('.research-start');
+        if (stage === 'results') {
+          await page.button('Search Folders');
+          await page.waitFor('.reference-row', 4);
+          await page.waitFor('.reference-actions > .button-secondary');
+        }
+      }
+      await page.settle(750);
+    },
+  };
+}
+
 export const kinds: ReviewArea = {
   id: 'kinds',
   title: 'Preview kinds',
   scenes: [
     ...filePreviewModules.map((module) => kindScene(module.id, module.label)),
+    researchScene('save'),
+    researchScene('basket'),
+    researchScene('start'),
+    researchScene('results'),
     {
       id: 'manuscript-citations',
       title: 'Check manuscript citations',

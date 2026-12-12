@@ -123,6 +123,7 @@ function PreviewContent() {
     </PreviewFrame>
   );
 }
+const LazyResearchPlane = lazy(() => import('../previews/ResearchPlane'));
 const LazyScratchPlane = lazy(() => import('../editing/ScratchPlane'));
 const LazyNotePlane = lazy(() => import('../notes/NotePlane'));
 const LazyDiffPlane = lazy(() => import('../diff/DiffPlane'));
@@ -383,7 +384,23 @@ function SearchContent() {
 }
 function CollectionContent() {
   const plane = usePluridPlane();
-  return <CollectionExplorer id={plane.parameters.id ?? ''} />;
+  const id = plane.parameters.id ?? '';
+  const collection = useViewer((state) => {
+    const space = activeWorkspace(state);
+    const pane = space.panes.find((item) => item.id === id);
+    return pane?.type === 'collection'
+      ? space.collections?.find((item) => item.id === pane.collectionID)
+      : undefined;
+  });
+  if (collection?.kind === 'research')
+    return (
+      <PreviewFrame activate={() => setActivePane(id)}>
+        <Suspense fallback={<Loading label="Opening research collection…" />}>
+          <LazyResearchPlane key={JSON.stringify(collection)} paneID={id} collection={collection} />
+        </Suspense>
+      </PreviewFrame>
+    );
+  return <CollectionExplorer id={id} />;
 }
 /**
  * Each plane's content carries its pane's id: a plane is found by it whether or not its

@@ -269,6 +269,72 @@
   text-overflow: ellipsis;
   overflow: hidden;
 }
+.research-start {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--gap-dialog);
+  background: var(--field);
+}
+.research-start > div {
+  margin: auto;
+  width: min(100%, 38em);
+  padding: var(--gap-dialog);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow-wrap: anywhere;
+}
+.research-start svg {
+  color: var(--accent);
+}
+.research-start ul {
+  padding-left: var(--gap-panel);
+}
+.research-start li {
+  margin-block: var(--gap-small);
+}
+.research-start h2 {
+  font-size: var(--text-title);
+}
+.research-start h3,
+.research-collections h3 {
+  font-size: var(--text-section);
+  margin: var(--gap-panel) 0 var(--gap-inline);
+}
+.research-collections h3:first-child {
+  margin-top: 0;
+}
+.research-actions {
+  display: flex;
+  gap: var(--gap-small);
+  flex-shrink: 0;
+}
+.research-scope {
+  display: grid;
+  gap: var(--gap-tight);
+  color: var(--muted);
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+}
+.research-start code,
+.research-scope code {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.dialog .research-collections form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-inline);
+  padding: var(--gap-content) 0;
+  border-bottom: 1px solid var(--line);
+}
+.research-collections .field-label {
+  min-width: 0;
+  flex: 1;
+}
 .citation-graph {
   display: flex;
   min-height: 0;

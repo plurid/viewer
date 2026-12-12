@@ -1,15 +1,34 @@
 import type { FileEntry } from '../../domain/contracts';
+import { researchFolderLimit } from '../../domain/workspaces/collections';
 import { bibliographyFile } from '../../domain/previews/bibliography/formats';
 import { manuscriptFormats } from '../../domain/previews/bibliography/manuscript';
 import { plural } from '../../domain/plural';
 import type { PreviewContext } from './contracts';
 
+type ResearchServices = Pick<
+  PreviewContext['services'],
+  'list' | 'stat' | 'chooseFolder' | 'observeFolders' | 'read' | 'resource' | 'release'
+>;
+export type ResearchContext = Pick<
+  PreviewContext,
+  'openRelated' | 'openEvidence' | 'signal' | 'state' | 'evidence'
+> & {
+  services: ResearchServices;
+} & (
+    { resource: PreviewContext['resource']; root?: never } | { resource?: undefined; root: string }
+  );
+
+export function researchBase(context: ResearchContext) {
+  return context.resource ? context.resource.entry.parent : context.root;
+}
+
 export interface ResearchFolders {
+  root?: string;
   extra: string[];
   recursive: boolean;
 }
 export const localFolder: ResearchFolders = { extra: [], recursive: false };
-export const maximumExtra = 7;
+export const maximumExtra = researchFolderLimit - 1;
 
 export function researchLabel(file: FileEntry, base: string) {
   const prefix = base === '/' ? base : base + '/';
@@ -29,8 +48,8 @@ function visibleChild(file: FileEntry, parent: string) {
 /** Only descend through visible directories returned by the desktop. Bibliography fields
  * and manuscript paths never supply a directory, even for an attachment. */
 export async function researchFiles(
-  services: PreviewContext['services'],
-  source: FileEntry,
+  services: ResearchServices,
+  source: FileEntry | string,
   folders: ResearchFolders,
   signal: AbortSignal,
   observe?: (folder: string) => void,
@@ -40,7 +59,9 @@ export async function researchFiles(
     pdfs: FileEntry[] = [];
   const warnings: string[] = [];
   const queue = new Map<string, FileEntry | undefined>();
-  queue.set(source.parent, undefined);
+  const origin = typeof source === 'string' ? undefined : source;
+  const base = folders.root ?? (typeof source === 'string' ? source : source.parent);
+  queue.set(base, undefined);
   for (const root of folders.extra.slice(0, maximumExtra)) queue.set(root, undefined);
   let count = 0,
     entriesLeft = 20000,
@@ -54,9 +75,13 @@ export async function researchFiles(
       limited = true;
       break;
     }
+    const inaccessible = () => {
+      if (!parent) warnings.push('Could not inspect folder ' + folder + '.');
+      else unavailable++;
+    };
     try {
       let directory: FileEntry | undefined;
-      if (folder !== source.parent) {
+      if (folder !== origin?.parent) {
         const current = await services.stat?.(folder);
         if (
           !current ||
@@ -67,7 +92,7 @@ export async function researchFiles(
           current.error ||
           (parent && current.identity !== parent.identity)
         ) {
-          unavailable++;
+          inaccessible();
           continue;
         }
         directory = current;
@@ -88,7 +113,7 @@ export async function researchFiles(
           after.hidden ||
           after.error
         ) {
-          unavailable++;
+          inaccessible();
           continue;
         }
       }
@@ -99,7 +124,7 @@ export async function researchFiles(
         .sort((a, b) => a.name.localeCompare(b.name));
       entriesLeft -= entries.length;
       for (const file of entries) {
-        if (file.path === source.path || !visibleChild(file, folder) || seen.has(file.path))
+        if (file.path === origin?.path || !visibleChild(file, folder) || seen.has(file.path))
           continue;
         seen.add(file.path);
         if (file.error) {
@@ -125,8 +150,8 @@ export async function researchFiles(
       }
     } catch (error) {
       signal.throwIfAborted();
-      if (folder === source.parent && !folders.extra.length) throw error;
-      unavailable++;
+      if (folder === origin?.parent && !folders.extra.length) throw error;
+      inaccessible();
     }
   }
   if (limited) warnings.push('Partial index. Checked up to 64 folders and 20,000 items.');

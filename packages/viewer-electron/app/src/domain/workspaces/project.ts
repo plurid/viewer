@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { gitActionKinds, gitTerminalProfileID } from '../comparison/git-actions';
 import type { FolderOverride } from '../preferences/folder-presentation';
 import { viewModes } from '../contracts';
+import { researchCollectionSchema } from './collections';
 import { maxQueryLength } from '../search/query';
 import { searchNameLength } from '../search/saved';
 
@@ -288,18 +289,21 @@ export const projectDefinitionSchema = z
     arrangements: z.record(z.string().min(1).max(100), layoutSchema).default({}),
     collections: z
       .array(
-        z
-          .object({
-            id: z.uuid(),
-            name: z.string().min(1).max(100),
-            kind: z.enum(['explicit', 'query', 'tag']),
-            sources: z.array(projectPathSchema).min(1).max(10000),
-            query: z.string().max(maxQueryLength).optional(),
-            tag: z.string().trim().min(1).max(255).optional(),
-            recursive: z.boolean().optional(),
-            content: z.boolean().optional(),
-          })
-          .strict(),
+        z.discriminatedUnion('kind', [
+          researchCollectionSchema(projectPathSchema),
+          z
+            .object({
+              id: z.uuid(),
+              name: z.string().min(1).max(100),
+              kind: z.enum(['explicit', 'query', 'tag']),
+              sources: z.array(projectPathSchema).min(1).max(10000),
+              query: z.string().max(maxQueryLength).optional(),
+              tag: z.string().trim().min(1).max(255).optional(),
+              recursive: z.boolean().optional(),
+              content: z.boolean().optional(),
+            })
+            .strict(),
+        ]),
       )
       .max(200)
       .optional(),

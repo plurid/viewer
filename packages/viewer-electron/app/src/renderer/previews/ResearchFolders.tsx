@@ -1,19 +1,23 @@
 import { useState } from 'react';
-import { maximumExtra, type ResearchFolders } from './research-files';
-import type { PreviewContext } from './contracts';
+import {
+  maximumExtra,
+  researchBase,
+  type ResearchContext,
+  type ResearchFolders,
+} from './research-files';
 
 export function FolderControls({
   context,
   folders,
   change,
 }: {
-  context: PreviewContext;
+  context: ResearchContext;
   folders: ResearchFolders;
   change: (next: ResearchFolders) => void;
 }) {
   const [problem, setProblem] = useState('');
   const [choosing, setChoosing] = useState(false);
-  const base = context.resource.entry.parent;
+  const base = folders.root ?? researchBase(context);
   async function add() {
     setProblem('');
     setChoosing(true);
@@ -46,6 +50,22 @@ export function FolderControls({
           onClick={() => void add()}
         >
           Add Folder…
+        </button>
+      )}
+      {base !== researchBase(context) && (
+        <button
+          className="research-folder"
+          title={'Return to ' + researchBase(context)}
+          aria-label={'Replace ' + base + ' with ' + researchBase(context)}
+          onClick={() =>
+            change({
+              ...folders,
+              root: undefined,
+              extra: folders.extra.filter((path) => path !== researchBase(context)),
+            })
+          }
+        >
+          {base.split('/').pop() || '/'} ×
         </button>
       )}
       {folders.extra.map((path) => (

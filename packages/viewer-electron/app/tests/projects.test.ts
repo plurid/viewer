@@ -222,6 +222,46 @@ describe('project sessions', () => {
     expect(folderPresentation(root + '/Documents').mode).toBe('list');
     await flushState(false);
   });
+  it('resolves saved research folders through project bindings without opening any files', async () => {
+    const list = vi.fn();
+    vi.stubGlobal('window', {
+      dispatchEvent: vi.fn(),
+      viewer: { save: vi.fn(async () => {}), list },
+    });
+    initialize({ home: root, platform: 'darwin', locations: [], state: null, openPaths: [] });
+    const search = {
+      kind: 'research',
+      name: 'Rivers',
+      id: crypto.randomUUID(),
+      recursive: true,
+      query: 'author:Patel',
+      sources: [{ path: 'Library' }, { binding: 'assets', path: 'Sources' }],
+    };
+    const definition = projectDefinitionSchema.parse({ ...project(), collections: [search] });
+    await installProject(
+      { file: root + '/viewer.project.jsonc', root, revision: 'r', definition },
+      { assets: root + '/Shared' },
+    );
+    expect(activeWorkspace().collections).toEqual([
+      { ...search, sources: [root + '/Library', root + '/Shared/Sources'] },
+    ]);
+    expect(list).not.toHaveBeenCalled();
+    for (const invalid of [
+      { sources: [] },
+      { sources: Array(9).fill({ path: 'Library' }) },
+      { query: 'a'.repeat(1025) },
+      { entries: [] },
+      { sources: [{ path: '../private' }] },
+    ]) {
+      expect(
+        projectDefinitionSchema.safeParse({
+          ...project(),
+          collections: [{ ...search, ...invalid }],
+        }).success,
+      ).toBe(false);
+    }
+    await flushState(false);
+  });
   it('keeps a project folder view when Viewer moves or renames its folder', async () => {
     vi.stubGlobal('window', {
       dispatchEvent: vi.fn(),

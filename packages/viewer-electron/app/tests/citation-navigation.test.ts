@@ -239,7 +239,7 @@ describe('folder citation scan', () => {
     );
     expect(seen).toEqual(['/paper', '/Archive', '/paper/Studies']);
     expect(result.folderCount).toBe(3);
-    expect(result.warnings).toEqual(['Could not inspect 1 item.']);
+    expect(result.warnings).toEqual(['Could not inspect folder /denied.']);
     expect(services.resource).toHaveBeenCalledTimes(3);
     expect(services.release).toHaveBeenCalledTimes(3);
     const index = libraryIndex(result.libraries);
@@ -274,6 +274,26 @@ describe('folder citation scan', () => {
     expect(neighbors(index, index[0]!, [], [])).toContainEqual(
       expect.objectContaining({ kind: 'work', relation: 'Parent' }),
     );
+  });
+  it('checks every saved root, including the first one, and can still use the remaining folders', async () => {
+    const book = file('Sources.bib');
+    const services: PreviewContext['services'] = folder([book]);
+    services.stat = vi.fn(async (path) => {
+      if (path === book.path) return book;
+      return {
+        ...file('root'),
+        path,
+        kind: path === '/moved' ? ('symlink' as const) : ('directory' as const),
+        directory: true,
+      };
+    });
+    const result = await scanNearby(services, '/moved', 'libraries', new AbortController().signal, {
+      recursive: false,
+      extra: ['/paper'],
+    });
+    expect(services.list).toHaveBeenCalledExactlyOnceWith('/paper');
+    expect(result.libraries[0]?.file.path).toBe(book.path);
+    expect(result.warnings.join(' ')).toContain('/moved');
   });
   it('rejects replaced directories and limits recursion and PDF names', async () => {
     const folders = Array.from({ length: 66 }, (_, i): FileEntry => ({

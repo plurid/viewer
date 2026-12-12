@@ -13,6 +13,7 @@ import {
   getState,
   initialize,
   newWorkspace,
+  receiveFileChanges,
   saveCollection,
   updatePane,
   savePreviewValue,
@@ -112,6 +113,31 @@ it('returns folder panes to the shared folder preferences when the project close
   expect(after.type === 'folder' && after.mode).toBe(folderPresentation('/fixtures/A').mode);
   expect(after.type === 'folder' && after.mode).not.toBe('grid');
   expect(shared).toBe('grid');
+});
+it('restores a named research search after a folder move, without storing the index', async () => {
+  const id = crypto.randomUUID();
+  const saved = {
+    id,
+    name: 'Waterways',
+    kind: 'research' as const,
+    query: 'author:Patel year:2020..2025',
+    recursive: true,
+    sources: ['/fixtures/Notes', '/fixtures/Data/Studies'],
+  };
+  saveCollection(saved);
+  const pane = addCollectionPane(id);
+  receiveFileChanges([{ source: '/fixtures/Data', destination: '/fixtures/Papers' }]);
+  await flushState(false);
+  initialize({ ...getState().bootstrap, state: stateSchema.parse(getState().saved) });
+  expect(activeWorkspace().collections).toEqual([
+    { ...saved, sources: ['/fixtures/Notes', '/fixtures/Papers/Studies'] },
+  ]);
+  expect(activeWorkspace().panes.find((item) => item.id === pane)).toMatchObject({
+    type: 'collection',
+    collectionID: id,
+    path: '/fixtures/Notes',
+  });
+  expect(operate).not.toHaveBeenCalled();
 });
 it('makes an opened collection the active plane, as a search does (2026-10-20)', () => {
   const id = '6f1d4b3a-8c2e-4f5a-9b7d-1e2f3a4b5c6d';

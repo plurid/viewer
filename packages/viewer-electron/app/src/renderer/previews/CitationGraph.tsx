@@ -4,9 +4,8 @@ import { neighbors, worksByName, type Neighbor } from '../../domain/previews/bib
 import { plural } from '../../domain/plural';
 import { IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
-import type { PreviewContext } from './contracts';
 import type { Nearby } from './nearby';
-import { researchLabel } from './research-files';
+import { researchBase, type ResearchContext, researchLabel } from './research-files';
 
 const compactRow = 90;
 const fullRow = 116;
@@ -44,7 +43,7 @@ export function CitationGraph({
   rows,
   active,
 }: {
-  context: PreviewContext;
+  context: ResearchContext;
   index: ReferenceRow[];
   current: ReferenceRow;
   results: Nearby;
@@ -60,7 +59,7 @@ export function CitationGraph({
   const [zoom, setZoom] = useState(1);
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number }>(undefined);
-  const base = context.resource.entry.parent;
+  const base = researchBase(context);
   const person = pivot?.row === current ? pivot.person : undefined;
   const links = useMemo(
     () =>

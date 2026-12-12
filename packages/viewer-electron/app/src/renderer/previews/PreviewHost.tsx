@@ -47,6 +47,7 @@ import {
 } from '../../domain/files/inspection';
 import { parentPath } from '../../domain/workspaces/planes';
 import { editingPlane } from '../editing/planes';
+import { researchServices } from './research-services';
 import { useResource } from './useResource';
 import { PreviewRecovery } from './PreviewRecovery';
 import { documentServices } from './document-cache';
@@ -103,7 +104,7 @@ const services: PreviewContext['services'] = {
   thumbnail: (file, size) => window.viewer.thumbnail(file, size),
   document: (id, request) => window.viewer.document(id, request),
   cancelDocument: (id, requestID) => window.viewer.cancelDocument(id, requestID),
-  read: (id, limit) => window.viewer.read(id, limit),
+  ...researchServices,
   archive: (id) => window.viewer.archive(id),
   archiveEntry: (id, name) => window.viewer.archiveEntry(id, name),
   sqlite: (id, request) => window.viewer.sqlite(id, request),
@@ -114,19 +115,6 @@ const services: PreviewContext['services'] = {
   postscriptStatus: () => window.viewer.postscriptStatus(),
   renderPostscript: (id, requestID) => window.viewer.renderPostscript(id, requestID),
   officeImage: (id, part, requestID) => window.viewer.officeImage(id, part, requestID),
-  list: (folder) => window.viewer.list(folder),
-  chooseFolder: (folder) => window.viewer.chooseFolder(folder),
-  stat: (path) => window.viewer.stat(path),
-  observeFolders: (folders, changed) =>
-    window.viewer.onEvent((event) => {
-      if (
-        (event.type === 'folder-changed' && folders.has(event.path)) ||
-        (event.type === 'file-access' && folders.has(parentPath(event.path)))
-      )
-        changed();
-    }),
-  resource: (file) => window.viewer.resource(file),
-  release: (id) => window.viewer.release(id),
 };
 export const PreviewHost = memo(function PreviewHost({
   path,

@@ -126,6 +126,23 @@ import, follow or download it.
 4. Choose **Find Citations** to see where manuscripts in the selected folders use the key. Choose a
    line to read it in the manuscript. After saving changes, choose **Refresh** to check again.
 
+## Save and reopen a research collection
+
+1. Open a bibliography in a linked plane and choose **Folder Libraries**. Choose the folders to
+   search. To save a filter too, enter it in **Search references**, for example `author:Patel`.
+2. Choose **Collections…**, review the folders and enter a collection name. Choose **Save Search**
+   to include the filter or **Save Collection** when the search field is empty.
+3. To open the collection on its own, choose **Open Plane** beside its name in **Collections…**. You
+   can also run **Collections and Basket…** from the command palette. Review the locations and
+   choose **Search Folders** to read the current files.
+4. To reuse a search in another bibliography, choose **Folder Libraries**, **Collections…**, then
+   **Use**. The open bibliography stays in the results alongside the selected folders.
+5. In a manuscript, choose **Citations**, **Collections…**, then **Use Folders**. Viewer checks
+   every eligible reference in those folders, even if the saved search has a filter.
+
+To keep a revised search, save it under a new name. **Remove** in **Collections and Basket…**
+forgets the collection and closes its planes. The files stay in place.
+
 ## Explore a citation graph
 
 1. Open a bibliography in a linked plane, select a reference and choose **Citation Graph**. Use
