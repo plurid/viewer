@@ -1,3 +1,4 @@
+import { bibliographyFormats } from '../previews/bibliography/formats';
 import type { FileEntry } from '../contracts';
 
 /** A language text is highlighted in: the files it is chosen for, and its Prism grammar. */
@@ -18,7 +19,11 @@ export interface TextLanguage {
  * one place a language is named: highlighting, the text preview's detection and the editor read it.
  */
 export const textLanguages: TextLanguage[] = [
-  { id: 'plaintext', label: 'Plain text', extensions: ['txt', 'log', 'text', 'org', 'bib'] },
+  {
+    id: 'plaintext',
+    label: 'Plain text',
+    extensions: ['txt', 'log', 'text', 'org', ...bibliographyFormats],
+  },
   { id: 'javascript', label: 'JavaScript', prism: 'javascript', extensions: ['js', 'mjs', 'cjs'] },
   { id: 'jsx', label: 'JSX', prism: 'jsx', extensions: ['jsx'] },
   { id: 'typescript', label: 'TypeScript', prism: 'typescript', extensions: ['ts', 'mts', 'cts'] },

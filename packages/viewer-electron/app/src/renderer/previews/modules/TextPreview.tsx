@@ -1,7 +1,7 @@
 import { resourceStatusMessage } from '../../../domain/previews/resource-status';
 import { previewProblem, reportPreviewProblem } from '../preview-problem';
 import { effectiveWindowSettings } from '../../state/effective-ui';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Activity, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import Prism from 'prismjs';
@@ -23,6 +23,8 @@ import { languageFor, loadPrismGrammar } from '../languages';
 import { MarkdownContent, usePrismGrammar } from '../Markdown';
 import { usePreviewState } from '../state';
 import { usePreviewScroll } from '../scroll';
+import { BibliographyView } from '../Bibliography';
+import { useBibliography } from '../useBibliography';
 import { StructuredTree } from '../StructuredTree';
 import { UnknownFile } from '../UnknownFile';
 import { decodeBinaryPlist } from '../../../domain/previews/data/plist';
@@ -247,55 +249,98 @@ export default function TextPreview(context: TextPreviewProps) {
   useEffect(() => {
     if (structured?.diagnostic) reportPreviewProblem(structured.diagnostic);
   }, [structured]);
-  // a CSV or TSV shows as a table, which has no text size or line wrapping
+  const bibliography = useBibliography(resource.entry, data, structured?.nodes[0]?.value, signal);
+  const references = !!bibliography?.entries.length;
+  const [preferTree, setPreferTree] = useState(false);
+  const [recordLine, setRecordLine] = useState<number>();
+  const canChooseTree = references && !!structured && !structured.error;
+  const showReferences = references && !raw && !(preferTree && canChooseTree);
+  const tree = !showReferences && !raw && !structured?.error ? structured : null;
   const table = ['csv', 'tsv'].includes(resource.entry.extension);
+  const textControls = !table && !showReferences;
   usePreviewCommands(
     context,
     useMemo(
       () => [
         {
           id: 'view-source',
-          label: raw ? 'Show Document' : 'Show Source',
+          label: raw
+            ? references && !(preferTree && canChooseTree)
+              ? 'Show References'
+              : 'Show Document'
+            : 'Show Source',
           aliases: ['vs'],
           available:
             !editing &&
             !!data &&
             !data.binary &&
-            (['md', 'markdown', 'mdx'].includes(resource.entry.extension) ||
+            (references ||
+              ['md', 'markdown', 'mdx'].includes(resource.entry.extension) ||
               (isStructured(resource.entry.extension) && !data.truncated)),
-          run: () => setRaw((value) => !value),
+          run: () => {
+            setRecordLine(undefined);
+            setRaw((value) => !value);
+          },
         },
+        ...(canChooseTree
+          ? [
+              {
+                id: 'bibliography-view',
+                label: showReferences ? 'Show Tree' : 'Show References',
+                available: !editing,
+                run: () => {
+                  setRaw(false);
+                  setPreferTree(showReferences);
+                },
+              },
+            ]
+          : []),
         // the header's size and wrap buttons, which Essential leaves here
         {
           id: 'text-smaller',
           label: 'Smaller Preview Text',
           aliases: ['zoom out', 'font size'],
-          available: !editing && !!data && !data.binary && !table && scale > 0.6,
+          available: !editing && !!data && !data.binary && textControls && scale > 0.6,
           run: () => setScale((value) => Math.max(0.6, value - 0.1)),
         },
         {
           id: 'text-larger',
           label: 'Larger Preview Text',
           aliases: ['zoom in', 'font size'],
-          available: !editing && !!data && !data.binary && !table && scale < 2.5,
+          available: !editing && !!data && !data.binary && textControls && scale < 2.5,
           run: () => setScale((value) => Math.min(2.5, value + 0.1)),
         },
         {
           id: 'text-size-reset',
           label: 'Reset Preview Text Size',
           aliases: ['actual size', 'font size'],
-          available: !editing && !!data && !data.binary && !table && scale !== 1,
+          available: !editing && !!data && !data.binary && textControls && scale !== 1,
           run: () => setScale(1),
         },
         {
           id: 'text-wrap',
           label: wrap ? 'Stop Wrapping Lines' : 'Wrap Lines',
           aliases: ['wrap', 'word wrap'],
-          available: !editing && !!data && !data.binary && !table,
+          available: !editing && !!data && !data.binary && textControls,
           run: () => setWrap((value) => !value),
         },
       ],
-      [editing, raw, data, resource.entry.extension, setRaw, scale, setScale, wrap, setWrap, table],
+      [
+        editing,
+        raw,
+        data,
+        resource.entry.extension,
+        setRaw,
+        scale,
+        setScale,
+        wrap,
+        setWrap,
+        textControls,
+        references,
+        preferTree,
+        canChooseTree,
+        showReferences,
+      ],
     ),
   );
   if (editing && paneID)
@@ -327,42 +372,72 @@ export default function TextPreview(context: TextPreviewProps) {
   const ext = resource.entry.extension;
   const markdown = ['md', 'markdown', 'mdx'].includes(ext);
   const language = languageFor(resource.entry)?.prism;
+  if (bibliography === null && !raw) return <Loading label="Reading references…" />;
+  const viewControls = (
+    <>
+      {references && (
+        <button
+          {...headerItem('references', 5, [
+            canChooseTree ? 'preview.bibliography-view' : 'preview.view-source',
+          ])}
+          className={showReferences ? 'selected' : ''}
+          aria-pressed={showReferences}
+          onClick={() => {
+            setPreferTree(false);
+            setRaw(false);
+          }}
+        >
+          References
+        </button>
+      )}
+      {(markdown ||
+        (isStructured(ext) && !data.truncated && (!references || !structured?.error))) && (
+        <button
+          {...headerItem('document', 5, [
+            canChooseTree ? 'preview.bibliography-view' : 'preview.view-source',
+          ])}
+          className={!raw && !showReferences ? 'selected' : ''}
+          aria-pressed={!raw && !showReferences}
+          onClick={() => {
+            setPreferTree(references);
+            setRaw(false);
+          }}
+        >
+          {markdown ? 'Document' : 'Tree'}
+        </button>
+      )}
+      {(references || markdown || (isStructured(ext) && !data.truncated)) && (
+        <button
+          {...headerItem('source', 5, ['preview.view-source'])}
+          className={raw ? 'selected' : ''}
+          aria-pressed={raw}
+          onClick={() => {
+            setRecordLine(undefined);
+            setRaw(true);
+          }}
+        >
+          Source
+        </button>
+      )}
+      {editable && (
+        <button
+          {...headerItem('edit', 3, ['edit-file'])}
+          title={withShortcut('Edit Text', editKeys)}
+          onClick={startEditing}
+        >
+          Edit
+        </button>
+      )}
+    </>
+  );
   return (
     <div className="text-viewer">
-      {!(structured && !raw && !structured.error) && (
+      {!tree && (
         <PreviewToolbar context={context}>
-          {(markdown || (isStructured(ext) && !data.truncated)) && (
-            <>
-              <button
-                {...headerItem('document', 5, ['preview.view-source'])}
-                className={!raw ? 'selected' : ''}
-                aria-pressed={!raw}
-                onClick={() => setRaw(false)}
-              >
-                {markdown ? 'Document' : 'Tree'}
-              </button>
-              <button
-                {...headerItem('source', 5, ['preview.view-source'])}
-                className={raw ? 'selected' : ''}
-                aria-pressed={raw}
-                onClick={() => setRaw(true)}
-              >
-                Source
-              </button>
-            </>
-          )}
-          {editable && (
-            <button
-              {...headerItem('edit', 3, ['edit-file'])}
-              title={withShortcut('Edit Text', editKeys)}
-              onClick={startEditing}
-            >
-              Edit
-            </button>
-          )}
+          {viewControls}
           <span className="toolbar-spacer" />
           {/* Essential leaves the text size to "…"; a CSV or TSV table has neither size nor wrap */}
-          {context.toolbar !== 'essential' && !table && (
+          {context.toolbar !== 'essential' && textControls && (
             <>
               <button
                 {...headerItem('smaller', 8, ['preview.text-smaller'])}
@@ -389,7 +464,7 @@ export default function TextPreview(context: TextPreviewProps) {
               </button>
             </>
           )}
-          {!table && (
+          {textControls && (
             <button
               {...headerItem('wrap', 6, ['preview.text-wrap'])}
               aria-pressed={wrap}
@@ -405,7 +480,28 @@ export default function TextPreview(context: TextPreviewProps) {
           Showing the first 4 MB. Open in another app to read the entire file.
         </p>
       )}
-      {table ? (
+      {bibliography?.notice && !raw && !tree && (
+        <p className="inline-warning">{bibliography.notice}</p>
+      )}
+      {references && (
+        <Activity mode={showReferences ? 'visible' : 'hidden'}>
+          <BibliographyView
+            context={context}
+            entries={bibliography!.entries}
+            onSource={(offset) => {
+              setRecordLine(
+                data.text
+                  .replace(/^\uFEFF/, '')
+                  .replace(/\r\n?/g, '\n')
+                  .slice(0, offset)
+                  .split('\n').length,
+              );
+              setRaw(true);
+            }}
+          />
+        </Activity>
+      )}
+      {showReferences ? null : table ? (
         <DelimitedTable
           text={data.text}
           state={context.state}
@@ -420,39 +516,8 @@ export default function TextPreview(context: TextPreviewProps) {
             openRelated={context.openRelated}
           />
         </article>
-      ) : structured && !raw && !structured.error ? (
-        <StructuredTree
-          context={context}
-          data={structured}
-          viewControls={
-            <>
-              {/* as its own toolbar's: one Tree or Source item, and Edit */}
-              <button
-                {...headerItem('document', 5, ['preview.view-source'])}
-                className="selected"
-                aria-pressed={true}
-                onClick={() => setRaw(false)}
-              >
-                Tree
-              </button>
-              <button
-                {...headerItem('source', 5, ['preview.view-source'])}
-                onClick={() => setRaw(true)}
-              >
-                Source
-              </button>
-              {editable && (
-                <button
-                  {...headerItem('edit', 3, ['edit-file'])}
-                  title={withShortcut('Edit Text', editKeys)}
-                  onClick={startEditing}
-                >
-                  Edit
-                </button>
-              )}
-            </>
-          }
-        />
+      ) : tree ? (
+        <StructuredTree context={context} data={tree} viewControls={viewControls} />
       ) : (
         <>
           {structured?.error && !raw && (
@@ -465,7 +530,7 @@ export default function TextPreview(context: TextPreviewProps) {
             text={data.text}
             state={context.state}
             language={language}
-            line={evidenceLine}
+            line={recordLine ?? evidenceLine}
             settings={textSettings}
             wordWrap={wrap}
           />

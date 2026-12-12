@@ -1,3 +1,4 @@
+import { bibliographyFormats } from '../previews/bibliography/formats';
 import { zipContainers } from './containers';
 import { sameIdentity, sameTemporalIdentity, temporalIdentity } from './item-identity';
 import type { FileEntry, SortKey } from '../contracts';
@@ -251,6 +252,12 @@ const kindNames: Readonly<Record<string, string>> = {
   numbers: 'Numbers spreadsheet',
   key: 'Keynote presentation',
   epub: 'EPUB book',
+  bib: 'Bibliography',
+  bibtex: 'BibTeX bibliography',
+  biblatex: 'BibLaTeX bibliography',
+  ris: 'RIS references',
+  enw: 'EndNote references',
+  nbib: 'PubMed references',
   dxf: 'DXF drawing',
   stl: 'STL model',
   obj: 'OBJ model',
@@ -304,7 +311,11 @@ export function fileFamily(entry: Pick<FileEntry, 'extension' | 'directory' | 'm
   if (['zip', 'tar', 'gz', 'tgz', ...zipContainers].includes(entry.extension)) return 'archive';
   if (entry.extension === 'pdf') return 'pdf';
   if (mailFormats.includes(entry.extension)) return 'mail';
-  if (['csv', 'tsv', 'json', 'jsonl'].includes(entry.extension)) return 'data';
+  if (
+    bibliographyFormats.includes(entry.extension) ||
+    ['csv', 'tsv', 'json', 'jsonl'].includes(entry.extension)
+  )
+    return 'data';
   // certificates, armored keys, torrents and profiles, which Viewer reads field by field
   if (
     [...certificateFormats, 'asc', 'torrent', ...provisionFormats].some(

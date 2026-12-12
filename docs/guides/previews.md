@@ -97,6 +97,21 @@ import, follow or download it.
 
 [Supported formats](../reference/formats.md) lists every format and what its preview shows.
 
+## Read a bibliography
+
+1. Select the file and press **Space**, or choose **Open Linked Plane**.
+2. In **References**, search for a title, author, year, publication, keyword, citation key or DOI.
+   Choose **File order** to change how the list is sorted. Use **↓** and **↑** to browse the
+   results.
+3. Select a reference to read its details and abstract. Choose **Copy Key** or **Copy DOI** when
+   available. **Check** filters the list to entries with missing or repeated information.
+4. Choose **Show in Source** on a BibTeX or tagged record to jump to its first line. **Source**
+   opens the file's text. In a linked plane, use **Edit** to make corrections. Choose **References**
+   to return to the list.
+
+Viewer reads the file locally. Opening a bibliography makes no network requests and opens no
+attachments. See [supported formats and limits](../reference/formats.md).
+
 ## Turn a picture
 
 1. Click the picture, then press **⌘R** to turn it right or **⌘L** to turn it left, or choose

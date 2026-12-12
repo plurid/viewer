@@ -30,6 +30,8 @@ const recalledKeys = new Set([
   'epub.size',
   'epub.contents',
   'epub.bookmarks',
+  'bibliography.index',
+  'bibliography.sort',
   'mail.message',
   'mail.view',
   'office.formatted',

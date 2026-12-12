@@ -13,7 +13,7 @@ import { gzipLimits, gzipMember } from '../../../domain/files/containers';
 
 /** The previews a gzip file is expanded for: text, code, data and logs, and documents written as
  * text. Other kinds are described by name and size. */
-const textModules = ['text', 'subtitles', 'cards', 'notebook'];
+const textModules = ['text', 'subtitles', 'cards', 'notebook', 'bibliography'];
 
 type Expansion =
   | { state: 'reading' }

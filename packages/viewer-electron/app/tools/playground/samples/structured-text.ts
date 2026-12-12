@@ -90,6 +90,25 @@ Dialogue: 0,0:00:04.00,0:00:06.00,Default,{\\i1}A few photographs.{\\i0}
 export function structuredTextSamples(): Sample[] {
   return [
     sample(
+      'previews/documents/Reading list.csl.json',
+      ['json'],
+      'CSL JSON references',
+      'A fictional book with a structured author name and publication year.',
+      JSON.stringify(
+        [
+          {
+            id: 'atlas',
+            type: 'book',
+            title: 'A field atlas',
+            author: [{ given: 'Mia', family: 'Lin' }],
+            issued: { 'date-parts': [[2025]] },
+          },
+        ],
+        null,
+        2,
+      ),
+    ),
+    sample(
       'previews/documents/Field notes.ipynb',
       ['ipynb'],
       'Notebook cells and outputs',

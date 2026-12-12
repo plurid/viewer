@@ -30,6 +30,7 @@ const loaders: Record<BuiltInPreviewKind, PreviewModule['load']> = {
   shortcut: () => import('./modules/ShortcutPreview'),
   torrent: () => import('./modules/TorrentPreview'),
   provision: () => import('./modules/ProvisionPreview'),
+  bibliography: () => import('./modules/TextPreview'),
   text: () => import('./modules/TextPreview'),
   fallback: () => import('./modules/TextPreview'),
 };

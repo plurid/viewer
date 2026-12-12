@@ -50,6 +50,14 @@ describe('preview extension contract', () => {
   });
   it('routes the formats added beside Office to their own modules', () => {
     const routes = {
+      'Books.bib': 'bibliography',
+      'Books.BIBTEX': 'bibliography',
+      'Papers.biblatex': 'bibliography',
+      'Results.ris': 'bibliography',
+      'Records.enw': 'bibliography',
+      'PubMed.nbib': 'bibliography',
+      'Library.csl.json': 'bibliography',
+      'Other.json': 'text',
       'Field notes.ipynb': 'notebook',
       'Trip.ics': 'cards',
       'Friends.vcf': 'cards',

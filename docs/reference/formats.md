@@ -25,6 +25,7 @@ and platform limits still apply.
 | Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                                                                   |
 | Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`, `.xps`, `.oxps`                                                                                               | The preview image the document saved, said to be one, with its canvas size or page count. A Pages, Numbers or Keynote package folder shows the same way. Nothing is rendered.                                                                                            |
 | Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                                                             |
+| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Searchable references, record details, duplicate and missing field checks, and editable source.                                                                                                                                                                          |
 | Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                                                          |
 | Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                                                          |
 | Saved web pages         | `.webarchive`                                                                                                                                                          | Safari's saved page with the stylesheets, images and fonts it holds, without scripts. Nothing loads from the network.                                                                                                                                                    |
@@ -201,6 +202,21 @@ up to 2 GB open; encrypted or damaged files say so. A `.db` file that is not SQL
 font's own tables, up to 32 MB. WOFF2 shows sample text without those details, because its tables
 use Brotli compression.
 
+**Bibliographies.** Viewer reads BibTeX and BibLaTeX, RIS, EndNote tagged text, PubMed records and
+CSL JSON. A regular `.json` file also offers **References** when its first item has a CSL
+identifier, type and citation fields in the JSON tree. **Tree** and **Source** remain available. A
+`.csl` citation style is separate from the reference data.
+
+Viewer shows up to 5,000 references. Files over the 4 MB text limit show a source excerpt. BibTeX
+supports nested braces, quoted values, concatenation and previously defined string names. The
+combined field values, including string expansion, have a 4,000,000 character limit. Viewer does not
+run TeX or resolve inherited fields. An unreadable record can leave only part of the list visible.
+Check the original spelling, commands and additional fields in **Source**.
+
+**Check** flags a missing title, author or editor, or date. It also flags repeated citation keys,
+DOIs, PubMed identifiers and BibTeX fields. Each record stays separate. DOI comparisons ignore case
+and common resolver prefixes.
+
 **Notebooks.** Images in outputs show up to 2 MB each. HTML outputs are never rendered; their source
 is available. Up to 1,000 cells are read.
 
@@ -326,7 +342,7 @@ editing in a workspace plane; Quick Preview remains a reading surface.
 
 | Family                       | Extensions                                                                                            |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Plain text/logs              | `.txt`, `.text`, `.log`, `.org`, `.bib`                                                               |
+| Plain text/logs              | `.txt`, `.text`, `.log`, `.org`                                                                       |
 | JavaScript/JSX               | `.js`, `.mjs`, `.cjs`, `.jsx`                                                                         |
 | TypeScript/TSX               | `.ts`, `.mts`, `.cts`, `.tsx`                                                                         |
 | JSON and related text        | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.webmanifest`, `.geojson`, `.topojson`                        |

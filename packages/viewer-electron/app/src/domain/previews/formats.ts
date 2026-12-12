@@ -1,4 +1,5 @@
 import type { FileEntry } from '../contracts';
+import { bibliographyFormats, bibliographyFile } from './bibliography/formats';
 import { officeFormats } from './documents/layout';
 import { embeddedExtensions, embeddedFormat } from './documents/embedded';
 import { modelFormats } from './models/formats';
@@ -28,6 +29,7 @@ export type BuiltInPreviewKind =
   | 'postscript'
   | 'rendered-image'
   | 'media'
+  | 'bibliography'
   | 'notebook'
   | 'cards'
   | 'subtitles'
@@ -282,6 +284,13 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
     ],
     detect: (entry) =>
       /^(audio|video)\//.test(entry.mime) || convertedMedia.includes(entry.extension) ? 90 : 0,
+  },
+  {
+    id: 'bibliography',
+    editing: 'text',
+    label: 'Bibliography',
+    formats: bibliographyFormats,
+    detect: (entry) => (bibliographyFile(entry) ? 110 : 0),
   },
   {
     id: 'notebook',

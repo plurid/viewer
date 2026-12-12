@@ -89,6 +89,67 @@ const notebook = JSON.stringify({
   ],
 });
 
+describe('bibliography preview', () => {
+  it('filters, moves through the list and reveals the selected BibTeX source line', async () => {
+    const source =
+      '@book{first,title={One},author={Jack},year=2020}\n@article{second,title={Two},author={Ana},year=2021, keywords={surveys},doi={10.0000/2}}\n@book{third,title={Three}}';
+    const view = show(TextPreview, 'papers.bib', source);
+    const list = await view.findByRole('listbox', { name: 'References' });
+    expect(view.getByRole('heading', { name: 'One' })).toBeTruthy();
+    fireEvent.keyDown(list, { key: 'ArrowDown' });
+    expect(view.getByRole('heading', { name: 'Two' })).toBeTruthy();
+    expect(view.getByText('10.0000/2')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Check 1' }));
+    expect(view.getByRole('heading', { name: 'Three' })).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Check 1' }));
+    const search = view.getByRole('searchbox', { name: 'Search references' });
+    fireEvent.change(search, { target: { value: 'SURVEYS' } });
+    expect(view.getByText('1 of 3')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Show in Source' }));
+    await waitFor(() =>
+      expect(view.container.querySelector('.evidence-line')?.textContent).toContain(
+        '@article{second',
+      ),
+    );
+    fireEvent.click(view.getByRole('button', { name: 'References' }));
+    expect(view.getByRole('heading', { name: 'Two' })).toBeTruthy();
+    expect(view.getByText('1 of 3')).toBeTruthy();
+  });
+  it('keeps the original Tree and Source for CSL JSON and treats imported markup as text', async () => {
+    const title = '<img src="x">Birds';
+    const view = show(
+      TextPreview,
+      'export.json',
+      JSON.stringify([
+        {
+          id: 'birds',
+          type: 'book',
+          issued: { 'date-parts': [[2021]] },
+          author: [{ family: 'Lin' }],
+          title,
+        },
+      ]),
+    );
+    expect(await view.findByRole('heading', { name: title })).toBeTruthy();
+    expect(view.container.querySelector('img')).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: 'Tree' }));
+    expect(view.getByRole('tree')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Source' }));
+    expect(view.getByLabelText('File text')).toBeTruthy();
+  });
+  it('shows readable source with an explanation for malformed or truncated input', async () => {
+    const file = show(TextPreview, 'bad.bib', '@article{a,title="unterminated');
+    expect(await file.findByLabelText('File text')).toBeTruthy();
+    expect(file.container.textContent).toContain('unreadable record');
+    file.unmount();
+    const partial = render(
+      <TextPreview {...context('large.ris', 'TY  - JOUR\nTI  - Truncated', { truncated: true })} />,
+    );
+    expect(await partial.findByLabelText('File text')).toBeTruthy();
+    expect(partial.queryByRole('listbox')).toBeNull();
+  });
+});
+
 describe('notebook preview', () => {
   it('renders Markdown, highlighted code and safe outputs, never the HTML', async () => {
     const view = show(NotebookPreview, 'sales.ipynb', notebook);

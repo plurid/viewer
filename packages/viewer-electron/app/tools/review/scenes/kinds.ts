@@ -16,6 +16,10 @@ const previewRules = [
 
 /** What a kind's own plane must also show, from the layout batch (audit section 4). */
 const kindRules: Partial<Record<BuiltInPreviewKind, readonly string[]>> = {
+  bibliography: [
+    'The reference list and the selected record are both legible, with a way back to Source.',
+    'Long titles and field values stay within the plane.',
+  ],
   pdf: [
     'The page field shows a three-digit page whole, with no spin arrows; the zoom button keeps one width.',
     'The thumbnails are one Tab stop; outline titles end in “…” on one line.',
@@ -54,6 +58,10 @@ const kindScene = (kind: BuiltInPreviewKind, label: string): Scene => ({
     await page.select(page.path(sampleFolders.kinds, name));
     await page.palette('Open linked plane');
     await page.waitFor('.preview-host');
+    if (kind === 'bibliography') {
+      await page.waitFor('.reference-row');
+      await page.waitFor('.reference-details h2');
+    }
     await page.settle(1500);
   },
 });
