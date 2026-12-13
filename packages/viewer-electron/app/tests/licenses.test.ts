@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { noticeFile, noticesSource } from '../tools/licenses';
+import { createHash } from 'node:crypto';
+import { noticeFile, noticesSource, reviewedLicense } from '../tools/licenses';
 
 it('links generated notices to the manifest release without needing a build', () => {
   expect(noticesSource('0.1.0-0')).toBe(
@@ -28,6 +29,16 @@ it('collects licenses, notices and the notices of what a build links in', () => 
     expect(noticeFile(name), name).toBe(true);
   for (const name of ['README.md', 'package.json', 'licensed.js', 'party.txt'])
     expect(noticeFile(name), name).toBe(false);
+});
+
+it('identifies only the reviewed NIST and HDF5 notice and leaves any change for review', () => {
+  const license = readFileSync(new URL('../../LICENSE.txt', import.meta.resolve('h5wasm')));
+  const digest = createHash('sha256').update(license).digest('hex');
+  const notice = { file: 'LICENSE.txt', sha256: digest };
+  expect(reviewedLicense('h5wasm', [notice])).toBe('LicenseRef-h5wasm-NIST-HDF5');
+  expect(reviewedLicense('other', [notice])).toBe('Unknown');
+  expect(reviewedLicense('h5wasm', [{ ...notice, sha256: 'changed' }])).toBe('Unknown');
+  expect(reviewedLicense('h5wasm', [])).toBe('Unknown');
 });
 
 it('reports the pinned native processor versions in the generated notices', () => {

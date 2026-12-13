@@ -9,8 +9,7 @@ import type { PreviewContext } from '../contracts';
 import { IconButton, Loading } from '../../ui/primitives';
 import { PreviewFailure } from '../PreviewFailure';
 import { plural } from '../../../domain/plural';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { NumberField } from '../../ui/NumberField';
+import { pageControls } from '../page-controls';
 import { cssDPI, type DjVuReply, type DjVuRequest } from '../djvu/protocol';
 
 type Unsent = {
@@ -251,42 +250,7 @@ export default function DjVuPreview(context: PreviewContext) {
   return (
     <div className="pdf-viewer djvu-viewer">
       <PreviewToolbar context={context}>
-        <IconButton
-          icon="left"
-          label="Previous page"
-          disabled={page <= 1}
-          onClick={() => setPage(page - 1)}
-        />
-        <NumberField
-          className="page-number"
-          aria-label="Page number"
-          min={1}
-          max={pages}
-          value={page}
-          onCommit={setPage}
-        />
-        <span className="muted readout pdf-page-count">/ {pages}</span>
-        <IconButton
-          icon="right"
-          label="Next page"
-          disabled={page >= pages}
-          onClick={() => setPage(page + 1)}
-        />
-        <ChoiceButton
-          label="DjVu zoom"
-          className="pdf-zoom-choice"
-          value={String(zoom)}
-          choices={[
-            { value: 'page', label: 'Fit Page' },
-            { value: 'width', label: 'Fit Width' },
-            ...[...new Set([0.5, 0.75, 1, 1.5, 2, 3, ...(typeof zoom === 'number' ? [zoom] : [])])]
-              .sort((a, b) => a - b)
-              .map((value) => ({ value: String(value), label: `${Math.round(value * 100)}%` })),
-          ]}
-          onChoose={(value) =>
-            setZoom(pdfZoom(value === 'page' || value === 'width' ? value : Number(value)))
-          }
-        />
+        {pageControls({ name: 'DjVu', page, pages: pages, setPage, zoom, setZoom })}
         <IconButton icon="search" label="Find" onClick={() => setSearchOpen(true)} />
       </PreviewToolbar>
       {searchOpen && (

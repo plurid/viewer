@@ -44,6 +44,8 @@ const statusLabels: Readonly<Record<ShownStatus, string>> = {
   stopped: 'Stopped',
   offline: 'Offline',
   // an external agent's own report of its session
+  historical: 'History',
+  unknown: 'Unknown',
   working: 'Working',
   waiting: 'Waiting',
   done: 'Done',

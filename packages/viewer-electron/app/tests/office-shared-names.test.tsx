@@ -89,7 +89,7 @@ it('lays out a Publisher document and hands text on below Office, never back up'
     const document = fixture('Brochure.pub', { text: '', binary: true, truncated: true });
     const view = render(<OfficePreview {...document.context} />);
     await screen.findByText('Rendering Office layout…');
-    expect(document.services.officeLayout).toHaveBeenCalled();
+    await waitFor(() => expect(document.services.officeLayout).toHaveBeenCalledTimes(1));
     view.unmount();
 
     const key = fixture('id_ed25519.pub', {

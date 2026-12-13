@@ -1,4 +1,4 @@
-import type { MimePart } from './mime';
+import type { MimeMessage, MimePart } from './mime';
 import type { SavedPage, SavedPagePart } from '../saved-page';
 import {
   decodeText,
@@ -44,6 +44,10 @@ export interface MailMessage {
   /** The message has an HTML body, which Viewer shows as a page of its own. */
   html: boolean;
   attachments: MailAttachment[];
+  attachmentDetailsOnly?: boolean;
+  /** A directly attached message is readable separately from the files offered for saving. */
+  attached?: MailMessage[];
+  warning?: string;
   /** Parts, text or attachments past the reader's limits were left out. */
   limited: boolean;
 }
@@ -58,14 +62,14 @@ export function emlxMessage(bytes: Uint8Array): Uint8Array {
   return bytes.subarray(end + 1, Math.min(bytes.length, end + 1 + length));
 }
 
-const shown = (value: string | undefined) =>
+export const mailHeader = (value: string | undefined) =>
   decodeWords(value ?? '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, mailLimits.fieldCharacters);
 /** An address list as people read it: display names unquoted, one comma between addresses. */
 export function addressList(value: string | undefined): string {
-  return splitOutside(shown(value), ',')
+  return splitOutside(mailHeader(value), ',')
     .map((address) =>
       address
         .trim()
@@ -144,18 +148,24 @@ function attachmentName(part: MimePart, index: number): string {
     const subject = /^subject:(.*)$/im.exec(
       decodeText(part.body.subarray(0, 64 * 1024)).replace(/\r?\n[ \t]+/g, ' '),
     );
-    if (subject?.[1]?.trim()) return shown(subject[1]).slice(0, 200) + '.eml';
+    if (subject?.[1]?.trim()) return mailHeader(subject[1]).slice(0, 200) + '.eml';
   }
   const extension = extensionNames[part.type] ?? partExtension(part.type) ?? 'bin';
   return `Attachment ${index + 1}.${extension}`;
 }
 
+export type ParsedMail = MimeMessage & Pick<MailMessage, 'attached' | 'warning'>;
+type MessageSource = Uint8Array | ParsedMail;
+
+const parsed = (source: MessageSource): ParsedMail =>
+  source instanceof Uint8Array ? parseMime(source) : source;
+
 /** What a message's preview shows: its header, plain text, whether it has HTML, and its
  * attachments with their decoded sizes. */
-export function readMessage(bytes: Uint8Array): MailMessage {
-  const { root, limited } = parseMime(bytes);
+export function readMessage(sourceMessage: MessageSource): MailMessage {
+  const { root, limited, attached, warning } = parsed(sourceMessage);
   const found = bodies(root);
-  const date = shown(field(root.fields, 'date'));
+  const date = mailHeader(field(root.fields, 'date'));
   const time = date ? Date.parse(date.replace(/\s*\([^)]*\)\s*$/, '')) : NaN;
   let text: string | undefined;
   if (found.texts.length) {
@@ -168,7 +178,7 @@ export function readMessage(bytes: Uint8Array): MailMessage {
     size: transferSize(part.body, part.encoding),
   }));
   return {
-    subject: shown(field(root.fields, 'subject')),
+    subject: mailHeader(field(root.fields, 'subject')),
     from: addressList(field(root.fields, 'from')),
     to: addressList(field(root.fields, 'to')),
     cc: addressList(field(root.fields, 'cc')),
@@ -177,6 +187,8 @@ export function readMessage(bytes: Uint8Array): MailMessage {
     text,
     html: found.htmls.length > 0,
     attachments,
+    ...(attached?.length ? { attached } : {}),
+    ...(warning ? { warning } : {}),
     limited:
       limited ||
       found.attachments.length > mailLimits.attachments ||
@@ -191,10 +203,10 @@ export interface MailAttachmentContent extends MailAttachment {
 /** The attachment at `index` in `readMessage`'s list, found the same way and transfer-decoded:
  * what Save writes. Undefined when the message lists no attachment there. */
 export function messageAttachment(
-  bytes: Uint8Array,
+  sourceMessage: MessageSource,
   index: number,
 ): MailAttachmentContent | undefined {
-  const { root } = parseMime(bytes);
+  const { root } = parsed(sourceMessage);
   const part = bodies(root).attachments.slice(0, mailLimits.attachments)[index];
   if (!part) return undefined;
   const data = decodeTransfer(part.body, part.encoding);
@@ -220,8 +232,8 @@ function plainText(part: MimePart): string {
 }
 
 /** A short text for search and the index: the plain body, or the HTML body without its markup. */
-export function messageText(bytes: Uint8Array): string {
-  const { root } = parseMime(bytes);
+export function messageText(sourceMessage: MessageSource): string {
+  const { root } = parsed(sourceMessage);
   const found = bodies(root);
   if (found.texts.length) return found.texts.map(plainText).join('\n\n');
   return found.htmls
@@ -240,8 +252,8 @@ export function messageText(bytes: Uint8Array): string {
  * message's own parts, every other resource is removed and counted as blocked. A message without
  * HTML shows its plain text.
  */
-export function messagePage(bytes: Uint8Array): SavedPage {
-  const { root } = parseMime(bytes);
+export function messagePage(sourceMessage: MessageSource): SavedPage {
+  const { root } = parsed(sourceMessage);
   const found = bodies(root);
   if (!found.htmls.length) {
     const text = found.texts.map(plainText).join('\n\n');

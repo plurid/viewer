@@ -2,13 +2,23 @@ import type { FileEntry } from '../contracts';
 import { bibliographyFormats, bibliographyFile } from './bibliography/formats';
 import { officeFormats } from './documents/layout';
 import { embeddedExtensions, embeddedFormat } from './documents/embedded';
+import { circuitFormats } from './drawings/circuits/formats';
 import { modelFormats } from './models/formats';
 import { renderedImageFormats } from './images/rendered';
 import { fontFormats } from './fonts/formats';
-import { gzipMember, zipContainers } from '../files/containers';
+import {
+  compressedMember,
+  compressedFormats,
+  packedFormats,
+  tarVariants,
+  zipContainers,
+} from '../files/containers';
 import { languageExtensions, languageFor } from '../editing/languages';
 import { mailFormats } from './mail/formats';
+import { mobiFormats } from './documents/reading-book';
+import { webArchiveFormats } from './saved-page';
 import { certificateFormats, keyFormats, privateKeyNames } from './keys/certificates';
+import { subtitleFormats } from './data/subtitle-sidecars';
 import { shortcutFormats } from './data/shortcuts';
 import { provisionFormats } from './data/provision';
 import { postscriptFormats } from './documents/postscript';
@@ -30,10 +40,21 @@ export type BuiltInPreviewKind =
   | 'rendered-image'
   | 'media'
   | 'bibliography'
+  | 'math'
+  | 'columnar'
+  | 'arrays'
+  | 'scan'
+  | 'music'
+  | 'jxl'
+  | 'circuit'
+  | 'map'
+  | 'records'
+  | 'dbf'
   | 'notebook'
   | 'cards'
   | 'subtitles'
   | 'mail'
+  | 'mobi'
   | 'fictionbook'
   | 'webarchive'
   | 'sqlite'
@@ -72,7 +93,6 @@ const textFormats = [
   'json',
   'jsonc',
   'json5',
-  'jsonl',
   'csv',
   'tsv',
   'log',
@@ -148,8 +168,15 @@ const convertedMedia = [
   'mp2',
   'mpa',
 ];
+const recordFormats = ['jsonl', 'ndjson', 'jsonlines', 'har', 'qif', 'ofx', 'qfx', 'qbo', 'ubl'];
+const mathFormats = ['tex', 'latex', 'ltx', 'mml', 'mathml'];
+const columnarFormats = ['parquet', 'pq', 'arrow', 'arrows', 'feather'];
+const arraysFormats = ['npy', 'npz', 'fits', 'fts', 'nc', 'netcdf', 'nc4', 'h5', 'hdf5', 'mat'];
+const scanFormats = ['dcm', 'dicom', 'nii', 'nii.gz'];
+const musicFormats = ['mid', 'midi', 'musicxml', 'mxl'];
+const jxlFormats = ['jxl'];
+const mapFormats = ['geojson', 'topojson', 'gpx', 'kml'];
 const cardFormats = ['ics', 'ical', 'vcf', 'vcard'];
-const subtitleFormats = ['srt', 'vtt', 'ass', 'ssa'];
 /** Ahead of the text module, which claims some of these by their text MIME type. */
 const documentExtension = (formats: readonly string[]) => (entry: FileEntry) =>
   formats.includes(entry.extension.toLowerCase()) ? 110 : 0;
@@ -217,20 +244,24 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   {
     id: 'archive',
     label: 'Archive',
-    formats: ['zip', 'tar', 'tar.gz', 'tgz', ...zipContainers],
+    formats: ['zip', 'tar', 'tar.gz', 'tgz', ...tarVariants, ...packedFormats, ...zipContainers],
     // by the extension too: a file shown as the archive its bytes say keeps its own name
     detect: (entry) =>
-      /\.(zip|tar|tar\.gz|tgz)$/i.test(entry.name) ||
-      ['zip', 'tar', 'tgz', ...zipContainers].includes(entry.extension)
-        ? 100
-        : 0,
+      entry.directory
+        ? 0
+        : /\.(zip|tar|tar\.gz|tgz)$/i.test(entry.name) ||
+            tarVariants.some((suffix) => entry.name.toLowerCase().endsWith('.' + suffix)) ||
+            ['zip', 'tar', 'tgz', ...packedFormats, ...zipContainers].includes(
+              entry.extension.toLowerCase(),
+            )
+          ? 100
+          : 0,
   },
   {
     id: 'compressed',
     label: 'Compressed file',
-    formats: ['gz'],
-    // one gzip-compressed file; a .tar.gz is the archive's
-    detect: (entry) => (gzipMember(entry.name) ? 100 : 0),
+    formats: compressedFormats,
+    detect: (entry) => (compressedMember(entry.name) ? 100 : 0),
   },
   {
     id: 'font',
@@ -293,6 +324,61 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
     detect: (entry) => (bibliographyFile(entry) ? 110 : 0),
   },
   {
+    id: 'records',
+    label: 'Data records',
+    editing: 'text',
+    formats: recordFormats,
+    detect: documentExtension(recordFormats),
+  },
+  { id: 'dbf', label: 'dBASE table', formats: ['dbf'], detect: documentExtension(['dbf']) },
+  {
+    id: 'math',
+    label: 'Mathematical notation',
+    editing: 'text',
+    formats: mathFormats,
+    detect: documentExtension(mathFormats),
+  },
+  {
+    id: 'columnar',
+    label: 'Columnar dataset',
+    formats: columnarFormats,
+    detect: documentExtension(columnarFormats),
+  },
+  {
+    id: 'arrays',
+    label: 'Scientific array',
+    formats: arraysFormats,
+    detect: documentExtension(arraysFormats),
+  },
+  {
+    id: 'scan',
+    label: 'Medical image',
+    formats: scanFormats,
+    detect: (entry) =>
+      /\.nii\.gz$/i.test(entry.name) ? 115 : documentExtension(scanFormats)(entry),
+  },
+  {
+    id: 'music',
+    label: 'Musical score',
+    formats: musicFormats,
+    detect: documentExtension(musicFormats),
+  },
+  { id: 'jxl', label: 'JPEG XL image', formats: jxlFormats, detect: documentExtension(jxlFormats) },
+  {
+    id: 'circuit',
+    label: 'Circuit drawing',
+    editing: 'text',
+    formats: circuitFormats,
+    detect: documentExtension(circuitFormats),
+  },
+  {
+    id: 'map',
+    label: 'Map',
+    editing: 'text',
+    formats: mapFormats,
+    detect: documentExtension(mapFormats),
+  },
+  {
     id: 'notebook',
     editing: 'text',
     label: 'Jupyter notebook',
@@ -321,6 +407,12 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
     detect: (entry) => (entry.directory ? 0 : documentExtension(mailFormats)(entry)),
   },
   {
+    id: 'mobi',
+    label: 'Kindle and Mobipocket book',
+    formats: mobiFormats,
+    detect: (entry) => (entry.directory ? 0 : documentExtension(mobiFormats)(entry)),
+  },
+  {
     id: 'fictionbook',
     label: 'FictionBook',
     formats: ['fb2'],
@@ -329,8 +421,8 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   {
     id: 'webarchive',
     label: 'Web archive',
-    formats: ['webarchive'],
-    detect: (entry) => (entry.directory ? 0 : documentExtension(['webarchive'])(entry)),
+    formats: webArchiveFormats,
+    detect: (entry) => (entry.directory ? 0 : documentExtension(webArchiveFormats)(entry)),
   },
   {
     id: 'sqlite',

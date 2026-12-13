@@ -236,7 +236,8 @@ try {
       20000,
     );
     if (expectedRejection) {
-      assert.ok(result.error.includes(expectedRejection));
+      assert.match(result.error, /The archive is damaged or incomplete\./);
+      assert.ok(!result.error.includes(expectedRejection), 'Raw ZIP details stay in diagnostics');
       assert.equal(result.ready, false);
     } else if (['docx', 'xlsx', 'pptx', 'pdf'].includes(extension))
       assert.equal(result.error, '', extension + ' content opens');

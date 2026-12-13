@@ -110,6 +110,67 @@ shared platform resources. Never modify the user's running profile to make a tes
 scenario's Quit takes more than five seconds, the harness records `quit-sample.txt`, a stack sample
 of the app, in the run's evidence folder before it terminates the app.
 
+## Measure in-plane viewing tasks
+
+Build with `pnpm package`. Set `VIEWER_TEST_BINARY` to the absolute path of the packaged executable,
+then run this from the repository root.
+
+```sh
+VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 pnpm test:previews
+```
+
+The packaged app opens generated samples in linked planes, checks contents and interactions, then
+repeats each task. The result folder holds the files, profile and `result.json` with source
+descriptions, hashes, task weights, timings and verdicts. A missing, slow, incorrect or unrendered
+trial fails its task. The audience scores keep missing tasks in the denominator. The built-in
+weights express regression priorities. They do not measure user coverage.
+
+For a separate corpus, set `VIEWER_VIEWING_MANIFEST` to an absolute JSON file. Keep the permissioned
+inputs beside it. Use a single filename per task. The harness keeps copies up to 256 MiB each and 2
+GiB overall. Use synthetic or approved material safe to retain locally. An example for a CSV whose
+visible rows include both terms follows.
+
+```json
+{
+  "source": "Approved warehouse spreadsheet exports",
+  "weights": "One task per report",
+  "tasks": [
+    {
+      "id": "stock",
+      "file": "Stock.csv",
+      "audience": "everyday",
+      "format": "csv",
+      "weight": 1,
+      "maxMs": 8000,
+      "repetitions": 2,
+      "checks": [{ "selector": ".data-scroll", "text": ["Nylon", "Spacer"] }]
+    }
+  ]
+}
+```
+
+See
+[the manifest and built-in checks](../../packages/viewer-electron/app/tools/qualification/viewing-tasks.ts)
+for allowed actions, expected dimensions, pixel checks and restored navigation. Record the source,
+sampling method, permission and weighting basis separately for each audience. Inspect the renders
+for fidelity. A selector or pixel check by itself cannot establish it.
+
+For a 3D file, check **both** the expected model contents and the visible image. Use
+`{ "selector": ".model-stage", "pixels": "model" }` after a check for dimensions, counts or the
+expected schema. The benchmark opens from Quick Preview into a linked plane and takes a full-window
+screenshot in the isolated profile. It samples the stage in memory away from the view cube.
+Requesting a clipped capture from Chromium can change the composited WebGL image during opening. A
+successful reopen must never erase a first-open failure. For IFC, also check **Inspect** against an
+expected element name and examine a section visually in the packaged review.
+
+## Check installed agent clients offline
+
+On a direct Mac development installation, run
+`pnpm --filter viewer-electron exec node --import tsx tools/qualification/harness-handshakes.ts`.
+The probe checks local signed binaries and protocol startup with isolated settings. It keeps the
+generated profiles. It sends no model prompt. Live sign-in, model requests, cost reports and
+interruption during a real turn require separate acceptance with an authorized account.
+
 ## Look at every changed screen
 
 Tests prove behavior, not appearance. jsdom has no layout, and mocked widths miss wrapped labels,

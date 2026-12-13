@@ -1,5 +1,5 @@
 import { previewProblem } from '../preview-problem';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import type { Resource } from '../../../domain/contracts';
 import type { PreviewContext } from '../contracts';
@@ -8,43 +8,28 @@ import { preloadPreviewModule } from '../module-loading';
 import { Empty, Failure, Loading } from '../../ui/primitives';
 import { NativeOpenActions } from '../../ui/navigation/NativeOpenActions';
 import {
-  embeddedFactLimit,
   embeddedFacts,
   embeddedFormat,
   embeddedPictures,
   embeddedSummary,
+  embeddedPDFLimit,
+  iWorkPDF,
 } from '../../../domain/previews/documents/embedded';
 import type { EmbeddedFacts, EmbeddedFormat } from '../../../domain/previews/documents/embedded';
 import ImagePreview from './ImagePreview';
+import { memberText } from './package-parts';
+import FixedPages from './FixedPages';
+
+const PDFPreview = lazy(() => import('./PDFPreview'));
 
 type Reading =
   | { state: 'reading' }
-  | { state: 'shown'; picture: Resource; facts: EmbeddedFacts }
+  | { state: 'fixed'; facts: EmbeddedFacts; parts: (string | undefined)[]; names: Set<string> }
+  | { state: 'shown' | 'pdf'; preview: Resource; facts: EmbeddedFacts }
   | { state: 'missing'; facts: EmbeddedFacts }
   | { state: 'other'; Viewer: ComponentType<PreviewContext> }
   | { state: 'failed'; error: string };
 
-/** A member's text through its own resource, released once read. */
-async function memberText(
-  services: PreviewContext['services'],
-  id: string,
-  name: string,
-): Promise<string | undefined> {
-  const child = await services.archiveEntry(id, name).catch(() => undefined);
-  if (!child) return undefined;
-  try {
-    const read = await services.read(child.id, embeddedFactLimit);
-    return read.binary || read.truncated ? undefined : read.text;
-  } finally {
-    void services.release(child.id).catch(() => {});
-  }
-}
-
-/**
- * A document shown by the picture its app saved inside it: an iWork, Krita, OpenRaster, Sketch or
- * XPS file, or an iWork package folder. The desktop reads only the format's own pictures and fact
- * members, within their limits, and checks a picture is the PNG or JPEG it is named.
- */
 export default function EmbeddedPreview(context: PreviewContext) {
   const { resource, services, allowHex } = context;
   const format = embeddedFormat(resource.entry.extension) as EmbeddedFormat;
@@ -72,17 +57,28 @@ export default function EmbeddedPreview(context: PreviewContext) {
       const facts = await embeddedFacts(format, names, (name) =>
         memberText(services, resource.id, name),
       ).catch((): EmbeddedFacts => ({}));
-      for (const name of embeddedPictures(format, listing.entries)) {
+      if (!live) return;
+      if (facts.fixed) {
+        setReading({ state: 'fixed', facts, parts: facts.fixed, names: new Set(names) });
+        return;
+      }
+      const candidates = embeddedPictures(format, listing.entries);
+      if (
+        listing.entries.some(
+          (entry) => entry.name === iWorkPDF && entry.previewable && entry.size <= embeddedPDFLimit,
+        )
+      )
+        candidates.unshift(iWorkPDF);
+      for (const name of candidates) {
         if (!live) return;
-        // a picture over its pixel limit or not the image it is named: the next one is tried
-        const picture = await services.archiveEntry(resource.id, name).catch(() => undefined);
-        if (!picture) continue;
+        const preview = await services.archiveEntry(resource.id, name).catch(() => undefined);
+        if (!preview) continue;
         if (!live) {
-          void services.release(picture.id).catch(() => {});
+          void services.release(preview.id).catch(() => {});
           return;
         }
-        owned = picture;
-        setReading({ state: 'shown', picture, facts });
+        owned = preview;
+        setReading({ state: name === iWorkPDF ? 'pdf' : 'shown', preview, facts });
         return;
       }
       if (live) setReading({ state: 'missing', facts });
@@ -112,6 +108,30 @@ export default function EmbeddedPreview(context: PreviewContext) {
       </Failure>
     );
   const summary = embeddedSummary(format, reading.facts);
+  if (reading.state === 'fixed')
+    return (
+      <FixedPages context={context} parts={reading.parts} names={reading.names} summary={summary} />
+    );
+  if (reading.state === 'pdf')
+    return (
+      <div className="embedded-viewer">
+        <p className="embedded-caption">
+          <span>{summary}</span>
+          <span className="muted">Saved PDF preview</span>
+        </p>
+        <Suspense fallback={<Loading label="Opening saved pages…" />}>
+          <PDFPreview
+            {...context}
+            resource={reading.preview}
+            printable={false}
+            editing={undefined}
+            editPDF={undefined}
+            optimize={undefined}
+            relationships={undefined}
+          />
+        </Suspense>
+      </div>
+    );
   if (reading.state === 'missing')
     return (
       <Empty icon="image" title="No preview image in this document" detail={summary}>
@@ -127,10 +147,11 @@ export default function EmbeddedPreview(context: PreviewContext) {
       </p>
       <ImagePreview
         {...context}
-        resource={reading.picture}
+        resource={reading.preview}
         editing={undefined}
         optimize={undefined}
         editImage={undefined}
+        rotatedCopy={undefined}
       />
     </div>
   );

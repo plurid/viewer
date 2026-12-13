@@ -1,5 +1,7 @@
 import type { Sample } from '../types';
 import { sample } from './documents';
+import { samplePalmBook } from './palm-book';
+import { outlookSample } from './outlook';
 
 type PlistValue = string | number | boolean | Uint8Array | PlistValue[] | PlistDictionary;
 interface PlistDictionary {
@@ -302,7 +304,40 @@ h1 { color: #31556b; }
   });
 }
 
-/** Email, a mailbox, a FictionBook and a Safari web archive; `image` is a small PNG. */
+function browserArchive(image: Uint8Array): string {
+  return [
+    'From: <Saved by Browser>',
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/related; boundary="field-trip"; type="text/html"',
+    '',
+    '--field-trip',
+    'Content-Location: https://field-notes.example.invalid/study/',
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: quoted-printable',
+    '',
+    '<!doctype html><title>A coastal study</title>',
+    '<link rel=3D"stylesheet" href=3D"notes.css">',
+    '<h1>Route along the coast</h1>',
+    '<p>Sketch made at the observation point.</p>',
+    '<img src=3D"cid:sketch@viewer" alt=3D"Coastal study">',
+    '--field-trip',
+    'Content-Location: notes.css',
+    'Content-Type: text/css',
+    '',
+    'body { margin: 2rem; background: #f7f3ea; color: #1d2733; font: 16px Georgia, serif }',
+    'img { max-width: 100% }',
+    '--field-trip',
+    'Content-ID: <sketch@viewer>',
+    'Content-Type: image/png',
+    'Content-Transfer-Encoding: base64',
+    '',
+    base64Lines(image),
+    '--field-trip--',
+    '',
+  ].join('\r\n');
+}
+
+/** Email, a mailbox, a FictionBook and saved web pages with a small PNG. */
 export function messageSamples(image: Uint8Array): Sample[] {
   const message = fieldTripMessage(image);
   return [
@@ -312,6 +347,13 @@ export function messageSamples(image: Uint8Array): Sample[] {
       'Header, HTML body with its inline map, blocked remote image, attachment list',
       'A multipart message: plain and HTML forms, a Content-ID image and a text attachment.',
       message,
+    ),
+    sample(
+      'previews/messages/Harbor survey.msg',
+      ['msg'],
+      'Subject, sender, plain and HTML bodies, an inline image and two attachments',
+      'A Unicode Outlook message with a saved picture. The external image stays blocked.',
+      outlookSample(image),
     ),
     sample(
       'previews/messages/Field trip.emlx',
@@ -334,12 +376,32 @@ export function messageSamples(image: Uint8Array): Sample[] {
       'A FictionBook 2 book with an embedded PNG cover.',
       fictionBook(image),
     ),
+    ...['mobi', 'azw', 'azw3', 'prc'].map((format) =>
+      sample(
+        'previews/documents/The orchard.' + format,
+        [format],
+        'Two chapters with search, an image and bookmarks',
+        format === 'azw3'
+          ? 'Unencrypted KF8 with skeletons and fragments.'
+          : 'Unencrypted Mobipocket text and an embedded PNG.',
+        samplePalmBook(format, image),
+      ),
+    ),
     sample(
       'previews/documents/Lighthouse trip.webarchive',
       ['webarchive'],
       'The saved page with its stylesheet and picture; remote parts stay blocked',
       'A binary property list holding the page, its stylesheet and one image.',
       webArchive(image),
+    ),
+    ...['mhtml', 'mht'].map((extension) =>
+      sample(
+        'previews/documents/Coastal study.' + extension,
+        [extension],
+        'Saved web page with an embedded picture and style sheet',
+        'A MIME archive with a quoted-printable document and a base64 PNG.',
+        browserArchive(image),
+      ),
     ),
   ];
 }

@@ -4,7 +4,8 @@ These pages describe proposals, questions and product experiments. They are not 
 instructions or a list of shipped features. Current behavior is in the [guides](../README.md) and
 [capability reference](../reference/capabilities.md).
 
-- [Product priorities](roadmap.md)
+- [Product priorities](roadmap.md) and
+  [current scope, next work and professional acceptance cases](roadmap.md#current-scope-and-next-work)
 - [The paid build: trial, license key and what stays out](paid-build.md)
 - [Desktop quality and durable workspaces](desktop-quality.md)
 - [Speech input and local or hosted model setup](speech.md)

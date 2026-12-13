@@ -11,6 +11,8 @@ import { fileCoordination } from '../files/file-coordination';
 import type { WorksheetWindow } from '../../domain/previews/documents/office';
 import { epubReference, epubImagePath, epubImageLimit } from '../../domain/previews/documents/epub';
 import { officeFamily, readsOfficeContent } from '../../domain/previews/documents/layout';
+import { mobiFormats } from '../../domain/previews/documents/reading-book';
+import { webArchiveFormats } from '../../domain/previews/saved-page';
 import { mailFormats } from '../../domain/previews/mail/formats';
 import { inspectedKind, inspectedLimits } from '../../domain/previews/inspected';
 const run = promisify(execFile);
@@ -307,12 +309,15 @@ async function extractCoordinated(
   } else if (mailFormats.includes(extension.slice(1))) {
     const { extractMail } = await import('./mail');
     return extractMail(file, extension.slice(1), options.signal, options.message);
+  } else if (mobiFormats.includes(format)) {
+    const { extractPalmBook } = await import('./reading-book');
+    return extractPalmBook(file);
   } else if (extension === '.fb2') {
     const { extractFictionBook } = await import('./fiction-book');
     return extractFictionBook(file);
-  } else if (extension === '.webarchive') {
+  } else if (webArchiveFormats.includes(extension.slice(1))) {
     const { extractWebArchive } = await import('./saved-pages');
-    return extractWebArchive(file);
+    return extractWebArchive(file, extension.slice(1));
   } else if (inspectedKind(extension.slice(1), path.basename(file))) {
     const kind = inspectedKind(extension.slice(1), path.basename(file))!;
     const { inspectedText, readInspected } = await import('./inspected');

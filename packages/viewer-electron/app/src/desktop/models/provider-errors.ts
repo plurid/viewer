@@ -162,6 +162,15 @@ function diagnosis(data: unknown, status: number): { codes: string[]; detail: st
   };
 }
 
+export class ProviderHTTPError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 /** Only public allowlisted codes and fixed guidance cross the desktop boundary. */
 export async function providerHTTPError(
   response: Response,
@@ -190,7 +199,8 @@ export async function providerHTTPError(
   const heading = purpose === 'model' ? 'Model request failed' : 'Provider connection failed';
   const code = result.codes.length ? '; ' + result.codes.slice(0, 2).join('; ') : '';
   const unchanged = purpose === 'model' ? ' No file changes were applied.' : '';
-  return new Error(
+  return new ProviderHTTPError(
     `${heading} (${response.status}${code}). ${providerPresets[kind].name}: ${result.detail}${unchanged}`,
+    response.status,
   );
 }

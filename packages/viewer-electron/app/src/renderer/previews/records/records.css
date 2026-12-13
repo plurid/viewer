@@ -1,0 +1,55 @@
+.record-grid {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  height: 100%;
+  overflow: auto;
+}
+.record-facts {
+  flex: none;
+  padding: var(--gap-inline) var(--gap-content);
+  max-height: 5.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-compact);
+  user-select: text;
+}
+.record-grid .data-viewer {
+  flex: 1;
+  height: auto;
+  min-height: 160px;
+}
+.record-grid .inline-warning {
+  overflow-wrap: anywhere;
+  flex: none;
+}
+
+.columnar-reader {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.dataset-fields {
+  overflow: auto;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+.dataset-fields table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-compact);
+}
+.dataset-fields th,
+.dataset-fields td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dataset-fields th:last-child,
+.dataset-fields td:last-child {
+  text-align: right;
+}

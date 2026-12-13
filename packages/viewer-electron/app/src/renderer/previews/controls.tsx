@@ -13,6 +13,7 @@ import {
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import type { SelectionReader } from './selection';
 import type { PreviewCommand, PreviewContext } from './contracts';
 import type { HeaderLead, HeaderRank } from '../workspace/header-overflow';
 import type { Choice } from '../ui/ChoiceMenu';
@@ -63,6 +64,17 @@ export interface PreviewFrame {
   /** Shows a toolbar's facts in the footer; what it returns takes them away. */
   details(id: string, values: readonly string[]): () => void;
   commands?: PreviewCommandList;
+  selections?: Set<SelectionReader>;
+}
+export function useSelectionReader(read: SelectionReader) {
+  const collection = useContext(PreviewFrameContext).selections;
+  useEffect(() => {
+    if (!collection) return;
+    collection.add(read);
+    return () => {
+      collection.delete(read);
+    };
+  }, [read, collection]);
 }
 const noFrame: PreviewFrame = { details: () => () => {} };
 export const PreviewFrameContext = createContext<PreviewFrame>(noFrame);

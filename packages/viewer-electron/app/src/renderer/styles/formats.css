@@ -82,6 +82,14 @@
   display: grid;
   gap: var(--gap-small);
 }
+.drawing-find {
+  margin-bottom: var(--gap-inline);
+  overflow-wrap: anywhere;
+}
+.dxf-readout,
+.drawing-find .choice-button {
+  overflow-wrap: anywhere;
+}
 .dxf-details .choice-button {
   min-width: 0;
   max-width: none;

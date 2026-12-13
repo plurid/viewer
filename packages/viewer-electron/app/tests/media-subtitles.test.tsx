@@ -201,15 +201,98 @@ it('keeps the track on a compatibility copy', async () => {
   expect(services.list).toHaveBeenCalledTimes(1);
 });
 
-it('offers nothing for audio, or for a video inside an archive', async () => {
-  const audio = fixture({ video: entry('Movie.mp3', 1e6, 'audio/mpeg') });
-  render(<MediaPreview {...audio.context} />);
+it('skips archived and inactive media, links, hidden tracks and other folders', async () => {
   const archived = fixture({
     video: { ...entry('Movie.mp4', 1e8, 'video/mp4'), path: '/Movies/Clips.zip → Movie.mp4' },
   });
+  const inactive = fixture({ video: entry('Movie.mp3', 1e6, 'audio/mpeg') });
+  const unrelated = fixture({
+    files: [
+      { ...entry('Movie.srt'), hidden: true },
+      { ...entry('Movie.vtt'), path: '/Other/Movie.vtt' },
+      { ...entry('Movie.lrc'), linkTarget: '/elsewhere' },
+    ],
+  });
   render(<MediaPreview {...archived.context} />);
+  render(<MediaPreview {...inactive.context} active={false} />);
+  render(<MediaPreview {...unrelated.context} />);
   await new Promise((resolve) => setTimeout(resolve, 20));
-  expect(audio.services.list).not.toHaveBeenCalled();
   expect(archived.services.list).not.toHaveBeenCalled();
+  expect(inactive.services.list).not.toHaveBeenCalled();
+  expect(unrelated.services.resource).not.toHaveBeenCalled();
   expect(screen.queryByRole('button', { name: choiceLabel('Subtitles') })).toBeNull();
+});
+
+it('rechecks a subtitle file before reading any replacement', async () => {
+  const { context, services } = fixture();
+  services.resource.mockResolvedValue({
+    entry: { ...entry('Movie.srt'), identity: 'another' },
+    id: 'replaced',
+    url: '',
+  } as Resource);
+  render(<MediaPreview {...context} />);
+  await screen.findByText(/Movie.srt changed/);
+  expect(services.read).not.toHaveBeenCalled();
+  expect(services.release).toHaveBeenCalledWith('replaced');
+});
+
+it('shows timed lyrics for audio and seeks to a filtered line without starting playback', async () => {
+  const { context } = fixture({
+    video: entry('Recording.mp3', 1e6, 'audio/mpeg'),
+    files: [entry('Recording.lrc')],
+    reads: { 'Recording.lrc': '[00:00.00]First line\n[00:02.30]Second line\n[00:07.00]Last line' },
+  });
+  const view = render(<MediaPreview {...context} />);
+  const audio = view.container.querySelector('audio')!;
+  const play = vi.spyOn(audio, 'play');
+  fireEvent.loadedData(audio);
+  await screen.findByText('First line');
+  fireEvent.click(screen.getByRole('button', { name: 'Transcript' }));
+  const search = screen.getByRole('searchbox', { name: 'Search transcript' });
+  fireEvent.change(search, { target: { value: 'second' } });
+  expect(screen.queryByRole('button', { name: /Last line/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Second line/ }));
+  expect(audio.currentTime).toBeCloseTo(2.3);
+  expect(play).not.toHaveBeenCalled();
+  fireEvent.change(search, { target: { value: '' } });
+  expect(screen.getByRole('button', { name: /Second line/ }).getAttribute('aria-current')).toBe(
+    'time',
+  );
+  audio.currentTime = 7.1;
+  fireEvent.timeUpdate(audio);
+  expect(screen.getByRole('button', { name: /Last line/ }).getAttribute('aria-current')).toBe(
+    'time',
+  );
+});
+
+it('keeps the transcript tied to the selected video track and clears it on switching off', async () => {
+  const { context } = fixture();
+  const view = render(<MediaPreview {...context} />);
+  const video = view.container.querySelector('video')!;
+  Object.defineProperty(video, 'videoWidth', { value: 640 });
+  fireEvent.loadedData(video);
+  fireEvent.click(await screen.findByRole('button', { name: 'Transcript' }));
+  const line = screen.getByRole('button', { name: /Shapes in motion/ });
+  fireEvent.click(line);
+  expect(video.currentTime).toBeCloseTo(0.2);
+  await choose('Movie.en.vtt');
+  await screen.findByRole('button', { name: /A second pass/ });
+  expect(line.isConnected).toBe(false);
+  await choose('Subtitles off');
+  expect(screen.queryByRole('searchbox', { name: 'Search transcript' })).toBeNull();
+});
+
+it('seeks inside contiguous captions so the previous line can leave the video', async () => {
+  const { context } = fixture({
+    files: [entry('Movie.srt')],
+    reads: { 'Movie.srt': srt + '\n2\n00:00:01,000 --> 00:00:01,900\nThe next line.\n' },
+  });
+  const view = render(<MediaPreview {...context} />);
+  const video = view.container.querySelector('video')!;
+  Object.defineProperty(video, 'videoWidth', { value: 640 });
+  fireEvent.loadedData(video);
+  fireEvent.click(await screen.findByRole('button', { name: 'Transcript' }));
+  fireEvent.click(screen.getByRole('button', { name: /The next line/ }));
+  expect(video.currentTime).toBeGreaterThan(1);
+  expect(video.currentTime).toBeLessThan(1.002);
 });

@@ -59,6 +59,21 @@ if (process.platform === 'darwin') {
     ],
     { stdio: 'inherit' },
   );
+  execFileSync(
+    'xcrun',
+    [
+      'clang++',
+      '-std=c++17',
+      '-target',
+      target,
+      '-O2',
+      'tools/archive-preview.cpp',
+      '-larchive',
+      '-o',
+      'assets/viewer-archive-preview',
+    ],
+    { stdio: 'inherit' },
+  );
   await prepareProcessors(minimum, arch);
   await preparePDFProcessors(minimum, arch);
   await prepareRawProcessor(minimum, arch);
@@ -88,6 +103,12 @@ if (process.platform === 'darwin') {
       'Quartz',
       '-framework',
       'Security',
+      '-framework',
+      'ScreenCaptureKit',
+      '-framework',
+      'Vision',
+      '-framework',
+      'ApplicationServices',
       'tools/macos-files.mm',
       '-o',
       'assets/viewer-macos-files.node',

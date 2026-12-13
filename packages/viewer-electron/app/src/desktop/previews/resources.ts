@@ -28,6 +28,8 @@ import { fileCoordination } from '../files/file-coordination';
 import { modelFormats, selfContainedModelFormats } from '../../domain/previews/models/formats';
 import {
   cameraRawFormats,
+  isTIFF,
+  maxImagePages,
   type ImageRenditionRequest,
 } from '../../domain/previews/images/rendered';
 import type { DerivedPreviews, DerivedMode, DerivedLease } from './derived';
@@ -106,6 +108,7 @@ const hasDemuxer = (extension: string) => {
 // A preview worker needs the status even when the resource returns no bytes.
 const resourceHeaders = {
   'Access-Control-Allow-Origin': '*',
+  'Access-Control-Expose-Headers': 'Content-Range',
   'Cross-Origin-Resource-Policy': 'cross-origin',
   'Cache-Control': 'no-store',
 };
@@ -757,6 +760,12 @@ export class Resources {
   /** A preview of a file Chromium cannot decode, produced by a private decoder. */
   async rendition(id: string, request?: ImageRenditionRequest, owner?: number): Promise<Resource> {
     const grant = this.get(id, owner);
+    if (request?.mode === 'page') {
+      if (!isTIFF(grantExtension(grant))) throw new Error('Choose a TIFF file to preview a page.');
+      if (!Number.isInteger(request.page) || request.page < 1 || request.page > maxImagePages)
+        throw new Error('Choose a page from 1 to 10,000.');
+      return this.derivedRendition(id, 'image', request.requestID, 'page:' + request.page, owner);
+    }
     if (cameraRawFormats.includes(grantExtension(grant)))
       return this.derivedRendition(
         id,
@@ -930,7 +939,11 @@ export class Resources {
         grant.resource.entry.path,
         lease.value.data,
       );
-      child.derivation = { kind: lease.value.kind, decoder: lease.value.decoder };
+      child.derivation = {
+        kind: lease.value.kind,
+        decoder: lease.value.decoder,
+        ...(lease.value.pages ? { pages: lease.value.pages } : {}),
+      };
       child.office = lease.value.office;
       this.get(child.id).dispose = lease.release;
       return child;

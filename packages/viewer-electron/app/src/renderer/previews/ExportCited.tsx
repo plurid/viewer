@@ -25,19 +25,23 @@ type Props = {
 };
 
 export function ExportCited(props: Props) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [props.review]);
+  const [opened, open] = useState<Props['review']>();
+  // A refresh invalidates the displayed references. A first click may arrive before mount effects run.
+  const active = opened === props.review;
+  useEffect(() => {
+    if (opened && !active) open(undefined);
+  }, [opened, active]);
   return (
     <>
       <button
         className="button-secondary export-cited"
         title="Export matched and resolved references from the whole manuscript"
-        onClick={() => setOpen(true)}
+        onClick={() => open(props.review)}
       >
         Export Cited…
       </button>
-      {open &&
-        createPortal(<ExportDialog {...props} close={() => setOpen(false)} />, document.body)}
+      {active &&
+        createPortal(<ExportDialog {...props} close={() => open(undefined)} />, document.body)}
     </>
   );
 }

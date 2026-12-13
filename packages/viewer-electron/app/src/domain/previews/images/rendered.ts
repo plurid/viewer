@@ -22,10 +22,11 @@ export const cameraRawFormats: readonly string[] = [
   'sr2',
   'mos',
 ];
-export interface ImageRenditionRequest {
-  requestID: string;
-  mode: 'camera' | 'raw';
-}
+export const maxImagePages = 10000;
+export const isTIFF = (extension: string) => extension === 'tif' || extension === 'tiff';
+export type ImageRenditionRequest =
+  { requestID: string; mode: 'camera' | 'raw' } | { requestID: string; mode: 'page'; page: number };
+
 /** Formats Chromium cannot decode, rendered outside the renderer. */
 export const renderedImageFormats = [
   'tif',

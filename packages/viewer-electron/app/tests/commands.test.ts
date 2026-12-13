@@ -300,6 +300,32 @@ describe('contextual commands', () => {
     expect(registry.context('collection-pane')).toBe(collection);
     expect(registry.scopedSnapshot('collection-pane')).toBeGreaterThan(before);
   });
+  it('routes project and usage questions to read-only views before any work starts', () => {
+    const tools = { showWork: vi.fn(), showAgentSessions: vi.fn() };
+    registry.register('window', {
+      context: () => context,
+      definitions: () =>
+        programCommands(
+          {} as WorkspaceController,
+          async () => false,
+          undefined,
+          undefined,
+          undefined,
+          tools,
+        ).filter((d) => d.id === 'agent-runs' || d.id === 'where-are-we'),
+    });
+    const commands = registry.list({ paneID: context.paneID });
+    for (const [phrase, id] of [
+      ['Where are we with everything?', 'where-are-we'],
+      ['what needs my attention', 'where-are-we'],
+      ['agent usage', 'agent-runs'],
+      ['finish this batch and stop', 'agent-runs'],
+    ] as const) {
+      expect(paletteRows(commands, phrase, []).rows[0]?.id, phrase).toBe(id);
+    }
+    expect(tools.showWork).not.toHaveBeenCalled();
+  });
+
   it('searches short aliases and label prefixes before loose matches', () => {
     const rows = registry.list({ paneID: context.paneID });
     expect(rankCommands(rows, 'rn', [])[0].id).toBe('rename');

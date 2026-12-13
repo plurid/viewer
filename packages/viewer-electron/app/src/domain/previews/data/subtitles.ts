@@ -1,9 +1,7 @@
-/**
- * SubRip (.srt), WebVTT (.vtt) and SubStation Alpha (.ass, .ssa) subtitles: cues with their times
- * and plain text for reading, and a WebVTT conversion for a media player's sidecar track.
- */
+import { timedText } from './timed-text';
+import { lyricCues } from './lyrics';
 
-export type SubtitleFormat = 'srt' | 'vtt' | 'ass';
+export type SubtitleFormat = 'srt' | 'vtt' | 'ass' | 'lrc' | 'ttml';
 
 export interface SubtitleCue {
   /** Position in time order, from 1. */
@@ -64,7 +62,8 @@ export function subtitleFormat(extension: string, text = ''): SubtitleFormat | u
   if (/^WEBVTT(?:[ \t\r\n]|$)/.test(start)) return 'vtt';
   if (/^\s*\[(?:Script Info|V4\+? Styles|Events)\]/im.test(start)) return 'ass';
   const lower = extension.toLowerCase();
-  if (lower === 'srt' || lower === 'vtt') return lower;
+  if (lower === 'srt' || lower === 'vtt' || lower === 'lrc') return lower;
+  if (['ttml', 'dfxp', 'itt'].includes(lower)) return 'ttml';
   if (lower === 'ass' || lower === 'ssa') return 'ass';
   return undefined;
 }
@@ -265,6 +264,10 @@ function writtenCues(text: string, format: SubtitleFormat, limit: number): Writt
       return vttCues(text, limit);
     case 'ass':
       return assCues(text, limit);
+    case 'lrc':
+      return lyricCues(lines(text), limit);
+    case 'ttml':
+      return timedText(text, limit);
   }
 }
 
@@ -385,6 +388,9 @@ function render(cue: WrittenCue, format: SubtitleFormat): CueRendering {
       return renderVTT(cue.markup);
     case 'ass':
       return renderASS(cue.markup);
+    case 'lrc':
+    case 'ttml':
+      return { plain: cue.markup, vtt: escapeCueText(cue.markup), top: false };
   }
 }
 
@@ -393,7 +399,10 @@ export function parseSubtitles(
   format: SubtitleFormat,
   limits = subtitleLimits,
 ): Subtitles {
-  const written = writtenCues(text, format, limits.cues);
+  return documentFor(writtenCues(text, format, limits.cues), format);
+}
+
+function documentFor(written: WrittenSubtitles, format: SubtitleFormat): Subtitles {
   let duration = 0;
   const cues = written.cues.map((cue, position): SubtitleCue => {
     duration = Math.max(duration, cue.end);
@@ -450,8 +459,21 @@ export function subtitleTrack(
   format: SubtitleFormat,
   limits = subtitleLimits,
 ): SubtitleTrack {
-  const normalized = lines(text).join('\n');
+  return trackFor(text, format, writtenCues(text, format, limits.cues));
+}
+
+export function timedTrack(text: string, format: SubtitleFormat, limits = subtitleLimits) {
   const written = writtenCues(text, format, limits.cues);
+  return {
+    ...trackFor(text, format, written),
+    transcript: documentFor(written, format)
+      .cues.filter((cue) => !!cue.text)
+      .sort((a, b) => a.start - b.start),
+  };
+}
+
+function trackFor(text: string, format: SubtitleFormat, written: WrittenSubtitles): SubtitleTrack {
+  const normalized = lines(text).join('\n');
   if (format === 'vtt' && !written.truncated && /^WEBVTT(?:[ \t\n]|$)/.test(normalized))
     return {
       vtt: normalized.endsWith('\n') ? normalized : normalized + '\n',

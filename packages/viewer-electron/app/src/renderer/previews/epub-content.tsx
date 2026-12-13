@@ -289,7 +289,6 @@ export function bookNodes(
       );
     }
     const props = {
-      key: node.key,
       'data-epub-anchor': node.anchor,
       tabIndex: node.anchor ? -1 : undefined,
     };
@@ -313,7 +312,7 @@ export function bookNodes(
           context={options.context}
         />
       ) : (
-        <span {...props} className="muted">
+        <span key={node.key} {...props} className="muted">
           {node.alt}
         </span>
       );
@@ -328,6 +327,7 @@ export function bookNodes(
         options.navigate &&
         options.chapters?.some((chapter) => chapter.path === target.path) ? (
         <a
+          key={node.key}
           {...props}
           href={'#' + encodeURIComponent(target.fragment)}
           onClick={(event) => {
@@ -338,12 +338,14 @@ export function bookNodes(
           {children}
         </a>
       ) : (
-        <span {...props}>{children}</span>
+        <span key={node.key} {...props}>
+          {children}
+        </span>
       );
     }
     return createElement(
       node.tag,
-      props,
+      { key: node.key, ...props },
       ...(node.tag === 'br' || node.tag === 'hr' ? [] : children),
     );
   };

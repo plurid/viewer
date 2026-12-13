@@ -1,0 +1,29 @@
+.still-frame,
+.animation-view {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  height: 100%;
+  flex-direction: column;
+}
+.still-frame .image-viewer,
+.animation-view .image-viewer {
+  flex: 1;
+  height: auto;
+}
+.frame-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  padding: var(--gap-inline) var(--gap-content);
+  font-size: var(--text-compact);
+}
+.frame-tools button:last-child {
+  margin-inline-start: auto;
+}
+.still-frame > input {
+  margin: var(--gap-inline) var(--gap-content);
+  accent-color: var(--accent);
+}

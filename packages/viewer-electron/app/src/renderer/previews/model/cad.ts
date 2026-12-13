@@ -237,7 +237,7 @@ export const importCad = (buffer: ArrayBuffer, extension: string, signal: AbortS
  */
 export function cadObject(meshes: readonly CadMesh[]): THREE.Group {
   const group = new THREE.Group();
-  for (const mesh of meshes) {
+  for (const [index, mesh] of meshes.entries()) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3));
     geometry.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
@@ -248,6 +248,7 @@ export function cadObject(meshes: readonly CadMesh[]): THREE.Group {
     }
     const part = new THREE.Mesh(geometry, cadMaterial(mesh.color));
     part.name = mesh.name;
+    part.userData.viewerPart = mesh.part ?? index + 1;
     group.add(part);
   }
   return group;

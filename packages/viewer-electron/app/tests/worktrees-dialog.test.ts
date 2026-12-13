@@ -241,8 +241,9 @@ describe('existing worktree picker', () => {
         : previous(request),
     );
     mount();
-    await screen.findByRole('button', { name: 'Create Worktree…' });
-    fireEvent.click(screen.getByRole('button', { name: 'Create Worktree…' }));
+    const create = screen.getByRole('button', { name: 'Create Worktree…' });
+    await waitFor(() => expect(create).toHaveProperty('disabled', false));
+    fireEvent.click(create);
     fireEvent.change(screen.getByLabelText('New branch name'), {
       target: { value: 'invalid branch' },
     });

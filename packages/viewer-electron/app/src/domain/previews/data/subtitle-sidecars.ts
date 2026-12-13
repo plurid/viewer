@@ -1,6 +1,6 @@
 import type { FileEntry } from '../../contracts';
 
-/** A video's subtitles are read whole and converted in its window, so each is held small. */
+/** The window reads and converts each track in memory. */
 export const sidecarLimits = {
   bytes: 2_000_000,
   cues: 20_000,
@@ -14,7 +14,7 @@ export interface SubtitleSidecar {
   language?: string;
 }
 
-const subtitleExtensions = ['srt', 'vtt', 'ass', 'ssa'];
+export const subtitleFormats = ['srt', 'vtt', 'ass', 'ssa', 'lrc', 'ttml', 'dfxp', 'itt'];
 /** Release tags that read as language codes. */
 const notLanguages = ['sdh', 'cc'];
 
@@ -45,7 +45,7 @@ export function subtitleSidecars(
 ): SubtitleSidecar[] {
   const own = stem(video.name).toLowerCase();
   const longer = entries
-    .filter((entry) => entry.mime.startsWith('video/') && entry.path !== video.path)
+    .filter((entry) => /^(audio|video)\//.test(entry.mime) && entry.path !== video.path)
     .map((entry) => stem(entry.name).toLowerCase())
     .filter((name) => name.startsWith(own + '.'));
   return entries
@@ -53,8 +53,16 @@ export function subtitleSidecars(
       const name = stem(entry.name).toLowerCase();
       return (
         entry.kind === 'file' &&
+        !!entry.identity &&
+        !entry.hidden &&
+        !entry.error &&
+        !entry.linkTarget &&
+        entry.parent === video.parent &&
+        entry.path === (video.parent === '/' ? '/' : video.parent + '/') + entry.name &&
+        !entry.name.includes('/') &&
+        entry.size > 0 &&
         entry.size <= limits.bytes &&
-        subtitleExtensions.includes(entry.extension.toLowerCase()) &&
+        subtitleFormats.includes(entry.extension.toLowerCase()) &&
         (name === own || name.startsWith(own + '.')) &&
         !longer.some((other) => name === other || name.startsWith(other + '.'))
       );

@@ -8,50 +8,63 @@ and platform limits still apply.
 
 ## Current document, image, media and model previews
 
-| Family                  | Extensions                                                                                                                                                             | Current experience                                                                                                                                                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Images                  | `.png`, `.apng`, `.jpg`, `.jpeg`, `.jpe`, `.jfif`, `.gif`, `.webp`, `.avif`, `.bmp`, `.ico`, `.svg`                                                                    | Image preview with zoom and image controls.                                                                                                                                                                                                                              |
-| Extended images         | `.tif`, `.tiff`, `.heic`, `.heif`, `.psd`, `.jp2`, `.exr`, `.tga`, `.icns`, `.pbm`, `.pgm`, `.ppm`, `.pnm`, `.ktx`, `.astc`, `.svgz`                                   | System-rendered bitmap; PSD coverage is its rendered composite. A compressed SVG is expanded, up to 8 MB, before drawing.                                                                                                                                                |
-| Camera RAW              | `.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.rw2`, `.nrw`, `.srw`, `.pef`, `.rwl`, `.3fr`, `.iiq`, `.erf`, `.mrw`, `.kdc`, `.dcr`, `.srf`, `.sr2`, `.mos` | Independent LibRaw camera image or half-size RAW rendition, up to 4096px. Exact camera/encoding coverage still requires qualification.                                                                                                                                   |
-| PDF                     | `.pdf`                                                                                                                                                                 | Pages, search, thumbnails, outline navigation, paper details and local highlights with notes.                                                                                                                                                                            |
-| Books                   | `.epub`, `.fb2`                                                                                                                                                        | Chapters, local illustrations, internal links/footnotes, book search and named bookmarks. A FictionBook opens on its cover, title and authors.                                                                                                                           |
-| DjVu                    | `.djvu`, `.djv`                                                                                                                                                        | Page rendering and text-layer search.                                                                                                                                                                                                                                    |
-| PostScript and EPS      | `.ps`, `.eps`, `.epsf`, `.epsi`                                                                                                                                        | Document comments and bounded source text; labeled TIFF or EPSI embedded pictures. Pages render only on request through an installed Ghostscript, outside the Store edition.                                                                                             |
-| Illustrator             | `.ai`                                                                                                                                                                  | A file beginning with `%PDF` opens in the PDF preview and is labeled as Illustrator; older PostScript files use the PostScript preview.                                                                                                                                  |
-| Word                    | `.doc`, `.docx`, `.docm`, `.dot`, `.dotx`, `.dotm`, `.rtf`                                                                                                             | Local paginated layout; the OOXML forms also have bounded Reading view. Macros never run.                                                                                                                                                                                |
-| Excel                   | `.xls`, `.xlsx`, `.xlsm`, `.xlt`, `.xltx`, `.xltm`                                                                                                                     | Local print layout with worksheet navigation; the OOXML forms also have stored-value cell inspection.                                                                                                                                                                    |
-| PowerPoint              | `.ppt`, `.pptx`, `.pptm`, `.pps`, `.ppsx`, `.pot`, `.potx`, `.potm`                                                                                                    | Local slide layout, including supported charts, pictures and backgrounds.                                                                                                                                                                                                |
-| OpenDocument            | `.odt`, `.ods`, `.odp`, `.odg`, the templates `.ott`, `.ots`, `.otp`, and the flat `.fodt`, `.fods`, `.fodp`, `.fodg`                                                  | Local layout through the same engine; spreadsheets have worksheet navigation. A packaged file shows the picture of its first page it carries while the layout renders.                                                                                                   |
-| Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                                                                   |
-| Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`, `.xps`, `.oxps`                                                                                               | The preview image the document saved, said to be one, with its canvas size or page count. A Pages, Numbers or Keynote package folder shows the same way. Nothing is rendered.                                                                                            |
-| Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                                                             |
-| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Saved research collections, reference search, citation graphs and checks, optional metadata lookup, conversion, local PDF matches and editable source.                                                                                                                   |
-| Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                                                          |
-| Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                                                          |
-| Saved web pages         | `.webarchive`                                                                                                                                                          | Safari's saved page with the stylesheets, images and fonts it holds, without scripts. Nothing loads from the network.                                                                                                                                                    |
-| Structured data         | `.json`, `.jsonc`, `.json5`, `.yaml`, `.yml`, `.xml`, `.plist`                                                                                                         | Searchable expandable tree and source, with bounded parsing and copy controls. Binary property lists are decoded read-only, up to 8 MB, 200,000 visited objects and 64 levels of nesting.                                                                                |
-| Map data                | `.geojson`, `.topojson`, `.gpx`, `.kml`                                                                                                                                | The same tree, read as JSON or XML.                                                                                                                                                                                                                                      |
-| Delimited data          | `.csv`, `.tsv`                                                                                                                                                         | Table preview with filtering.                                                                                                                                                                                                                                            |
-| SQLite                  | `.sqlite`, `.sqlite3`, `.db3`, `.db`                                                                                                                                   | Tables, columns and paged rows, read-only.                                                                                                                                                                                                                               |
-| Calendar and contacts   | `.ics`, `.ical`, `.vcf`, `.vcard`                                                                                                                                      | Events by start time, or contact cards; a genomic VCF shows as text.                                                                                                                                                                                                     |
-| Email                   | `.eml`, `.emlx`, `.mbox`                                                                                                                                               | The message's sender, recipients, date and subject, its HTML or plain text body and a list of attachments. HTML shows without scripts or remote images. A mailbox lists its messages; each opens in the same view.                                                       |
-| Subtitles               | `.srt`, `.vtt`, `.ass`, `.ssa`                                                                                                                                         | A searchable table of cues with their times.                                                                                                                                                                                                                             |
-| Fonts                   | `.ttf`, `.otf`, `.woff`, `.woff2`                                                                                                                                      | Sample text at chosen sizes, names and the characters the face covers.                                                                                                                                                                                                   |
-| Certificates and keys   | `.pem`, `.crt`, `.cer`, `.der`, and PEM or OpenPGP armor in `.key`, `.pub`, `.asc`                                                                                     | Each certificate's subject, issuer, validity, key, names and fingerprints, and the chain a file holds. A private key shows its type and size only.                                                                                                                       |
-| Internet shortcuts      | `.url`, `.webloc`                                                                                                                                                      | The address and its host, with **Open** for a web or email address. Viewer never loads the address.                                                                                                                                                                      |
-| Torrents                | `.torrent`                                                                                                                                                             | Name, size, pieces, files, trackers, creation date and info-hash. Viewer contacts no tracker.                                                                                                                                                                            |
-| Provisioning profiles   | `.mobileprovision`, `.provisionprofile`                                                                                                                                | App ID, team, expiry, devices, entitlements and developer certificates. The signature is not checked.                                                                                                                                                                    |
-| Archives                | `.zip`, `.tar`, `.tar.gz`, `.tgz`                                                                                                                                      | Browse supported archive entries and open previewable contents.                                                                                                                                                                                                          |
-| ZIP packages            | `.jar`, `.war`, `.ear`, `.apk`, `.aab`, `.ipa`, `.whl`, `.nupkg`, `.vsix`, `.xpi`, `.kmz`, `.cbz`                                                                      | Listed and opened as the ZIP archives they are.                                                                                                                                                                                                                          |
-| Compressed files        | `.gz` that is not a tar archive                                                                                                                                        | The file inside, read-only, with its text, code, data, log, subtitle, calendar or notebook preview, from up to 16 MB compressed and 8 MB expanded; other kinds show the inner name and its expanded size. `.tar.gz` and `.tgz` are archives.                             |
-| 3D meshes/scenes        | `.glb`, `.gltf`, `.obj`, `.stl`, `.fbx`, `.3mf`, `.ply`, `.dae`, `.3ds`, `.usdz`, `.x3d`, `.wrl`, `.off`                                                               | Interactive 3D viewing, dimensions, appearance controls and surface-point distance measurement. Collada, 3DS, USDZ, X3D, VRML and OFF show only what the file holds; files they name are listed, never loaded.                                                           |
-| CAD exchange            | `.step`, `.stp`, `.iges`, `.igs`                                                                                                                                       | Locally converted geometry in the 3D viewer; dimensions normalized to millimeters.                                                                                                                                                                                       |
-| 2D drawings             | ASCII `.dxf`                                                                                                                                                           | Supported model-space entities, layers, inspection, snapping and measurements.                                                                                                                                                                                           |
-| Video                   | `.mp4`, `.webm`, `.mov`, `.m4v`, `.ogv`, `.f4v`                                                                                                                        | Original Chromium playback, with an automatic bounded local compatibility copy for unsupported video; see media tools. A subtitle file named like the video (`.srt`, `.vtt`, `.ass`, `.ssa`, also `Movie.en.srt`) can show as its subtitles, up to 2 MB and 20,000 cues. |
-| Converted video         | `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.m2ts`, `.wmv`, `.asf`, `.flv`, `.3gp`, `.3g2`, `.vob`, `.mxf`, `.m2v`, and recorded `.ts` and `.mts`                                | A complete local H.264 copy, at most 1280 × 720 and 64 MB, made by the bundled FFmpeg within two minutes when Chromium cannot play the original.                                                                                                                         |
-| Audio                   | `.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`, `.opus`, `.oga`                                                                                                       | Playback through Chromium's media decoder, subject to codec compatibility.                                                                                                                                                                                               |
-| Converted audio         | `.aif`, `.aiff`, `.caf`, `.wma`, `.mka`, `.ac3`, `.wv`, `.amr`, `.ape`, `.au`, `.snd`, `.mp2`, `.mpa`                                                                  | A complete local AAC copy of at most 64 MB, checked through its last frame.                                                                                                                                                                                              |
-| Other files             | Any file no preview reads                                                                                                                                              | The file's bytes in a hex view, under what its first bytes say it is. **Hex** shows any file this way.                                                                                                                                                                   |
+| Family                  | Extensions                                                                                                                                                             | Current experience                                                                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Images                  | `.png`, `.apng`, `.jpg`, `.jpeg`, `.jpe`, `.jfif`, `.gif`, `.webp`, `.avif`, `.bmp`, `.ico`, `.svg`                                                                    | Image preview with zoom and rotation. Frame controls appear for animations the local decoder can step through.                                                                                                                   |
+| JPEG XL                 | `.jxl`                                                                                                                                                                 | Still image up to 24 megapixels. The display copy has a maximum edge of 4,096 pixels.                                                                                                                                            |
+| Extended images         | `.tif`, `.tiff`, `.heic`, `.heif`, `.psd`, `.jp2`, `.exr`, `.tga`, `.icns`, `.pbm`, `.pgm`, `.ppm`, `.pnm`, `.ktx`, `.astc`, `.svgz`                                   | System-rendered bitmap. TIFF has page controls. Photoshop shows the saved composite and can isolate saved 8-bit RGB and grayscale pixel layers. A compressed SVG is expanded up to 8 MB before drawing.                          |
+| Camera RAW              | `.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.rw2`, `.nrw`, `.srw`, `.pef`, `.rwl`, `.3fr`, `.iiq`, `.erf`, `.mrw`, `.kdc`, `.dcr`, `.srf`, `.sr2`, `.mos` | Independent LibRaw camera image or half-size RAW rendition, up to 4096px. Exact camera/encoding coverage still requires qualification.                                                                                           |
+| PDF                     | `.pdf`                                                                                                                                                                 | Pages, search, thumbnails, outline navigation, paper details and local highlights with notes.                                                                                                                                    |
+| Books                   | `.epub`, `.fb2`, `.mobi`, `.prc`, `.azw`, `.azw3`                                                                                                                      | Chapters, local illustrations, internal links, search and bookmarks. Mobipocket and Kindle files require an unprotected book in a supported compression format.                                                                  |
+| DjVu                    | `.djvu`, `.djv`                                                                                                                                                        | Page rendering and text-layer search.                                                                                                                                                                                            |
+| PostScript and EPS      | `.ps`, `.eps`, `.epsf`, `.epsi`                                                                                                                                        | Document comments and bounded source text; labeled TIFF or EPSI embedded pictures. Pages render only on request through an installed Ghostscript, outside the Store edition.                                                     |
+| Illustrator             | `.ai`                                                                                                                                                                  | A file beginning with `%PDF` opens in the PDF preview and is labeled as Illustrator; older PostScript files use the PostScript preview.                                                                                          |
+| Word                    | `.doc`, `.docx`, `.docm`, `.dot`, `.dotx`, `.dotm`, `.rtf`                                                                                                             | Local paginated layout; the OOXML forms also have bounded Reading view. Macros never run.                                                                                                                                        |
+| Excel                   | `.xls`, `.xlsx`, `.xlsm`, `.xlt`, `.xltx`, `.xltm`                                                                                                                     | Local print layout with worksheet navigation; the OOXML forms also have stored-value cell inspection.                                                                                                                            |
+| PowerPoint              | `.ppt`, `.pptx`, `.pptm`, `.pps`, `.ppsx`, `.pot`, `.potx`, `.potm`                                                                                                    | Local slide layout, including supported charts, pictures and backgrounds.                                                                                                                                                        |
+| OpenDocument            | `.odt`, `.ods`, `.odp`, `.odg`, the templates `.ott`, `.ots`, `.otp`, and the flat `.fodt`, `.fods`, `.fodp`, `.fodg`                                                  | Local layout through the same engine; spreadsheets have worksheet navigation. A packaged file shows the picture of its first page it carries while the layout renders.                                                           |
+| Publisher and metafiles | `.pub`, `.emf`, `.wmf`                                                                                                                                                 | Local layout through the same engine, as drawing pages. A `.pub` file written as text, such as a public key, keeps the preview it had.                                                                                           |
+| Saved previews          | `.pages`, `.numbers`, `.key`, `.kra`, `.ora`, `.sketch`                                                                                                                | Pages, Numbers and Keynote open the PDF or picture stored in the document or package. Other formats show their saved picture with the canvas size or page count.                                                                 |
+| Fixed documents         | `.xps`, `.oxps`                                                                                                                                                        | Page navigation, zoom, selectable Unicode text, vector paths and local PNG and JPEG pictures. Fonts and some drawing effects differ from the original.                                                                           |
+| Markdown                | `.md`, `.markdown`, `.mdx`                                                                                                                                             | Rendered Markdown and source; MDX components do not execute.                                                                                                                                                                     |
+| Bibliographies          | `.bib`, `.bibtex`, `.biblatex`, `.ris`, `.enw`, `.nbib`, `.csl.json`                                                                                                   | Saved research collections, reference search, citation graphs and checks, optional metadata lookup, conversion, local PDF matches and editable source.                                                                           |
+| Notebooks               | `.ipynb`                                                                                                                                                               | Markdown and code cells with their saved outputs; nothing runs.                                                                                                                                                                  |
+| Web documents           | `.html`, `.htm`, `.xhtml`                                                                                                                                              | Sandboxed rendered preview and editable source.                                                                                                                                                                                  |
+| Saved web pages         | `.webarchive`, `.mhtml`, `.mht`                                                                                                                                        | Offline page with saved stylesheets, images and fonts. Scripts are disabled.                                                                                                                                                     |
+| Structured data         | `.json`, `.jsonc`, `.json5`, `.yaml`, `.yml`, `.xml`, `.plist`                                                                                                         | Searchable expandable tree and source, with bounded parsing and copy controls. Binary property lists are decoded read-only, up to 8 MB, 200,000 visited objects and 64 levels of nesting.                                        |
+| Music                   | `.mid`, `.midi`, `.musicxml`, `.mxl`                                                                                                                                   | Piano roll, part selection, note timing, tempo and synthesized playback.                                                                                                                                                         |
+| Map data                | `.geojson`, `.topojson`, `.gpx`, `.kml`                                                                                                                                | An offline map, feature details, the tree and source.                                                                                                                                                                            |
+| Records                 | `.jsonl`, `.ndjson`, `.jsonlines`, `.har`, `.dbf`                                                                                                                      | Filter JSON Lines, HTTP requests or dBASE records.                                                                                                                                                                               |
+| Accounting              | `.ofx`, `.qfx`, `.qbo`, `.qif`, `.ubl`                                                                                                                                 | Transaction and invoice tables. Recognized UBL invoices also open from `.xml`.                                                                                                                                                   |
+| Columnar data           | `.parquet`, `.pq`, `.arrow`, `.arrows`, `.feather`                                                                                                                     | Data and field types for supported Parquet, Arrow IPC and Feather v2 files.                                                                                                                                                      |
+| Equations               | `.tex`, `.ltx`, `.latex`, `.mml`, `.mathml`                                                                                                                            | Equations, source and plots of supported functions.                                                                                                                                                                              |
+| Arrays                  | `.npy`, `.npz`, `.fits`, `.fts`, `.nc`, `.netcdf`, `.nc4`, `.h5`, `.hdf5`, `.mat`                                                                                      | Numeric slices of NumPy arrays, FITS images, classic and 64-bit offset NetCDF, NetCDF-4, HDF5 and real MATLAB matrices. HDF5 and MAT files have a 64 MiB limit. MAT support includes IEEE Level 4, Level 5 and HDF5-based files. |
+| Scans                   | `.dcm`, `.dicom`, `.nii`, `.nii.gz`                                                                                                                                    | Stored grayscale DICOM frames or NIfTI slices for reference only.                                                                                                                                                                |
+| Delimited data          | `.csv`, `.tsv`                                                                                                                                                         | Table preview with filtering.                                                                                                                                                                                                    |
+| SQLite                  | `.sqlite`, `.sqlite3`, `.db3`, `.db`                                                                                                                                   | Tables, columns and paged rows, read-only.                                                                                                                                                                                       |
+| Calendar and contacts   | `.ics`, `.ical`, `.vcf`, `.vcard`                                                                                                                                      | Events by start time, or contact cards; a genomic VCF shows as text.                                                                                                                                                             |
+| Email                   | `.eml`, `.emlx`, `.msg`, `.mbox`, `.pst`, `.ost`                                                                                                                       | The message's sender, recipients, date and subject, its HTML or plain text body and a list of attachments. HTML shows without scripts or remote images. A mailbox lists its messages; each opens in the same view.               |
+| Subtitles and lyrics    | `.srt`, `.vtt`, `.ass`, `.ssa`, `.lrc`, `.ttml`, `.dfxp`, `.itt`                                                                                                       | Search cues and check their times. A matching local track adds a searchable transcript to its audio or video.                                                                                                                    |
+| Fonts                   | `.ttf`, `.otf`, `.woff`, `.woff2`                                                                                                                                      | Sample text at chosen sizes, names and the characters the face covers.                                                                                                                                                           |
+| Certificates and keys   | `.pem`, `.crt`, `.cer`, `.der`, and PEM or OpenPGP armor in `.key`, `.pub`, `.asc`                                                                                     | Each certificate's subject, issuer, validity, key, names and fingerprints, and the chain a file holds. A private key shows its type and size only.                                                                               |
+| Internet shortcuts      | `.url`, `.webloc`                                                                                                                                                      | The address and its host, with **Open** for a web or email address. Viewer never loads the address.                                                                                                                              |
+| Torrents                | `.torrent`                                                                                                                                                             | Name, size, pieces, files, trackers, creation date and info-hash. Viewer contacts no tracker.                                                                                                                                    |
+| Provisioning profiles   | `.mobileprovision`, `.provisionprofile`                                                                                                                                | App ID, team, expiry, devices, entitlements and developer certificates. The signature is not checked.                                                                                                                            |
+| Archives                | `.zip`, `.tar`, `.tar.gz`, `.tgz`                                                                                                                                      | Browse supported archive entries and open previewable contents.                                                                                                                                                                  |
+| Other archives          | `.7z`, `.rar`, `.cpio`, `.xar`, `.ar`, `.iso`, `.pkg`, `.deb`, `.cab`, `.cbr`, `.cb7`                                                                                  | Read supported archive entries on macOS. Packages and disk images stay uninstalled and unmounted.                                                                                                                                |
+| Compressed TAR          | `.tar.xz`, `.txz`, `.tar.bz2`, `.tbz`, `.tbz2`, `.tar.zst`, `.tar.zstd`, `.tzst`                                                                                       | Browse the expanded TAR and open supported entries.                                                                                                                                                                              |
+| ZIP packages            | `.jar`, `.war`, `.ear`, `.apk`, `.aab`, `.ipa`, `.whl`, `.nupkg`, `.vsix`, `.xpi`, `.kmz`, `.cbz`                                                                      | Listed and opened as the ZIP archives they are.                                                                                                                                                                                  |
+| Compressed files        | `.gz`, `.xz`, `.bz2`, `.zst`, `.zstd`                                                                                                                                  | Read supported single-file contents, including text, source, logs, subtitles and notebooks.                                                                                                                                      |
+| 3D meshes/scenes        | `.glb`, `.gltf`, `.obj`, `.stl`, `.fbx`, `.3mf`, `.ply`, `.dae`, `.3ds`, `.usdz`, `.x3d`, `.wrl`, `.off`                                                               | Interactive 3D viewing, dimensions, appearance controls and surface-point distance measurement. Collada, 3DS, USDZ, X3D, VRML and OFF show only what the file holds; files they name are listed, never loaded.                   |
+| Building models         | `.ifc`, `.ifczip`                                                                                                                                                      | [Building models](models.md#building-models) with solid geometry, element search, spatial hierarchy, properties and sections.                                                                                                    |
+| CAD exchange            | `.step`, `.stp`, `.iges`, `.igs`                                                                                                                                       | Locally converted geometry, part selection, isolation, section cuts and dimensions in millimeters.                                                                                                                               |
+| Circuit drawings        | KiCad board, footprint and schematic, Gerber and Excellon text files                                                                                                   | Inspect layers, components, pads, nets and drill holes. See [circuit drawings](models.md#circuit-drawings) for extensions and limits.                                                                                            |
+| 2D drawings             | ASCII `.dxf`                                                                                                                                                           | Supported model-space entities, layers, inspection, snapping and measurements.                                                                                                                                                   |
+| Video                   | `.mp4`, `.webm`, `.mov`, `.m4v`, `.ogv`, `.f4v`                                                                                                                        | Chromium playback with an automatic bounded local compatibility copy for unsupported video. See [media tools](media.md).                                                                                                         |
+| Converted video         | `.avi`, `.mkv`, `.mpg`, `.mpeg`, `.m2ts`, `.wmv`, `.asf`, `.flv`, `.3gp`, `.3g2`, `.vob`, `.mxf`, `.m2v`, and recorded `.ts` and `.mts`                                | A complete local H.264 copy, at most 1280 × 720 and 64 MB, made by the bundled FFmpeg within two minutes when Chromium cannot play the original.                                                                                 |
+| Audio                   | `.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, `.aac`, `.opus`, `.oga`                                                                                                       | Playback through Chromium's media decoder, subject to codec compatibility.                                                                                                                                                       |
+| Converted audio         | `.aif`, `.aiff`, `.caf`, `.wma`, `.mka`, `.ac3`, `.wv`, `.amr`, `.ape`, `.au`, `.snd`, `.mp2`, `.mpa`                                                                  | A complete local AAC copy of at most 64 MB, checked through its last frame.                                                                                                                                                      |
+| Other files             | Any file no preview reads                                                                                                                                              | The file's bytes in a hex view, under what its first bytes say it is. **Hex** shows any file this way.                                                                                                                           |
 
 Media detection also accepts other audio/video MIME types. These may reach the player without being
 listed above; Viewer tries to play the file, with no guarantee that it decodes.
@@ -63,6 +76,96 @@ plane all show what those bytes say.
 
 Detailed coverage: [Office](office.md), [models, CAD and DXF](models.md),
 [HTML and local servers](web.md), and [preview modules](../development/previews.md).
+
+## Compatibility estimates
+
+**Preview Compatibility…** checks the selection or the current folder using file names, types and
+sizes. It skips links, ordinary subfolders unless requested and hidden entries unless selected. It
+stops after 10,000 entries or 250 folders. The summary gives counts without file names. **Reader
+available** means Viewer has a matching reader. **Saved picture**, **Limited preview** and **Text or
+code** describe narrower views. **Check contents** means opening the file can identify a reader by
+its bytes. **Unavailable** indicates an access or size problem. These categories are estimates.
+**Preview** opens the selected item and checks its version.
+
+## Archives and compressed files
+
+Viewer reads the additional archive formats through an isolated system reader on macOS. It can show
+regular entries up to 32,000,000 bytes. Encrypted entries, multipart archives, links and unsupported
+compression methods may be unavailable. These additional readers provide previews only. No RAR
+program is required.
+
+The XZ, Bzip2 and Zstandard TAR readers accept up to 64,000,000 compressed bytes and 128 MiB
+expanded. Single-file compression accepts up to 16 MiB compressed and 8,000,000 bytes expanded. The
+inner name determines the available reader. An unsupported inner format can still show its name and
+size.
+
+## Maps, records and equations
+
+- **Map** reads longitude and latitude in degrees. It draws supported points, paths and polygons
+  over an offline Natural Earth outline. Distances are approximate. No online tiles or linked
+  resources load. The reader allows 4,000,000 characters, 3,000 features, 16,000 paths and a
+  processing budget of 80,000 coordinates.
+- JSON Lines and dBASE previews stop at 50,000 rows or 300,000 cells. The dBASE reader skips deleted
+  rows and leaves separate memo and index files closed. A HAR table summarizes requests. **Source**
+  can still contain private headers, URLs and responses.
+- Statement previews read up to 30,000 transactions. Check currency, omitted records and charges
+  against the original. The UBL reader accepts up to 30,000 invoice lines.
+- A columnar preview shows up to 5,000 rows, 100 columns and 100,000 cells. **Schema** shows field
+  types and counts missing values in the preview. Reader limits include a 48 MiB decoding budget.
+  Nested types, large row groups and some encodings may require another export.
+- **Equations** looks for up to 400 expressions in the first 800,000 characters of TeX. It also
+  reads presentation MathML and supported saved notebook equations. It does not run a TeX engine,
+  follow file includes or execute notebook cells. **Plot** samples supported single-variable
+  expressions. Inspect the expression for discontinuities and clipped extremes.
+
+## Image pages, layers and frames
+
+The TIFF reader can browse up to 10,000 pages. The Photoshop reader can list up to 1,024 layers from
+a 24-megapixel document with up to 4 MiB of layer records. Individual pixel layers use their saved
+channels, including supported transparency and masks. The saved composite remains available when a
+layer has no separate pixels.
+
+For GIF, animated PNG, WebP and AVIF, **Inspect Frames** depends on the local decoder. The file
+limit is 32 MiB, with up to 10,000 frames and 24 megapixels per frame. **Show Animation** returns to
+the original image. Viewer remembers the selected page, layer or frame for that version.
+
+A local photo can show up to six possible companions. Viewer pairs JPEG or HEIC/HEIF with a movie
+(`.mov`) or camera RAW file using the same name before the extension. It skips hidden files and
+links. A shared name does not establish that the camera recorded the files together.
+
+## Musical scores
+
+Viewer reads standard MIDI formats 0 and 1, partwise or timewise MusicXML and the first score
+declared in a compressed MusicXML container. It follows tempo changes and shows concert pitch.
+Playback uses a local synthesizer with up to 24 voices. It follows the written measures once.
+Printed notation, instrument sounds, percussion mapping, performance effects and repeats can differ
+from the original. No external instruments, MIDI devices or linked resources are used.
+
+The reader accepts 16 MiB per file, 4,000,000 bytes of score XML, 256 parts, 100,000 notes, 16,000
+tempo changes and 24 hours of music. Independent MIDI sequences need separate exports.
+
+## Numeric arrays and scans
+
+Viewer reads numeric NumPy arrays, FITS image data, NetCDF variables, HDF5 datasets and real MATLAB
+matrices. A slice can have at most 4,194,304 samples, with each side up to 16,384 samples. NumPy
+archives are limited to 32 MiB compressed and 64 MiB expanded.
+
+- NetCDF support includes classic, 64-bit offset and NetCDF-4 files. The reader uses scale, offset,
+  units and missing values where available. In NetCDF-4 it prefers fields with more dimensions over
+  coordinate vectors.
+- The HDF5 reader inspects up to 8,192 entries. It skips soft and external links, virtual datasets,
+  unsupported filters and compound types. At most 1,024 numeric datasets appear in the menu.
+- MATLAB support includes Level 4 with IEEE byte order, Level 5 with optional compression and
+  HDF5-based MAT files. The preview keeps MATLAB row and column order. It skips complex and sparse
+  matrices in Level 4 and Level 5 files.
+- HDF5, NetCDF-4 and MAT files have a 64 MiB input limit. Compressed Level 5 matrices have a
+  combined 64 MiB expansion limit.
+
+The scan reader accepts supported uncompressed grayscale DICOM files and single-file NIfTI-1 or
+NIfTI-2 data. Compressed NIfTI volumes are limited to 48 MiB compressed and 128 MiB expanded. The
+view uses stored pixel order and automatic contrast. It is unsuitable for diagnosis. Viewer omits
+identifying DICOM fields from this view. The file, its name and the pixels can still contain
+identifiers. This reader does not de-identify a study.
 
 ## EPUB reading limits
 
@@ -100,6 +203,13 @@ charset each part names. A part that names none reads as UTF-8, or as Windows-12
 UTF-8. An `.emlx` file is Apple Mail's: the message after its length line. Mail's flags after the
 message are not read.
 
+Outlook `.msg` files use the same mail view. Viewer reads the message headers, plain text, HTML,
+inline images and stored file attachments in Unicode or older Windows encodings. It reads up to
+eight directly attached emails as text, up to 100,000 characters each. **Back to original message**
+returns to the files available to save. Deeper messages, files inside an attached email, bodies
+stored only as compressed rich text and linked or embedded objects are omitted. The preview reports
+those limits. Viewer never follows a linked attachment.
+
 - Up to 1,000 parts nested 16 levels deep, 500 attachments and 1,000,000 characters of plain text
   are read. A message past these limits says so.
 - Of an alternative's forms, the HTML one shows and **Plain text** shows the other. Plain text
@@ -109,7 +219,7 @@ message are not read.
   together. Remote images, stylesheets, fonts, frames and forms are removed and never load; **Remote
   images are blocked.** says when the message named any. A link keeps its address as a tooltip and
   goes nowhere.
-- Attachments are listed with their name, kind and size. Viewer never opens or runs one.
+- File attachments show their name, kind and size. Viewer never runs an attachment.
 - **Save** writes an attachment beside its message, **Save To…** in a folder you choose, and **Save
   All** every attachment of the message. Each save is a file operation: a name in use keeps both
   (`Invoice copy.pdf`), and **Undo** moves the saved file to the Trash. The message is read again
@@ -126,6 +236,14 @@ from its first 2 GB. The list keeps only the start of each message's header; a m
 its own when you choose it, up to 64 MB. A message starts at a `From ` line at the start of the
 file, after a blank line, or with an envelope date. A body line quoted as `>From ` reads as `From `.
 A `.mbox` folder, as Mail exports one, opens as a folder.
+
+**Outlook mailboxes.** Viewer reads local `.pst` and `.ost` stores in versions 14, 23 and 36. It
+accepts plain and permuted blocks. Strongly encrypted or incomplete stores may refuse to open. The
+folder and message filters search the current list. It covers up to 2,000 items and 512 folders
+through 32 levels. Each request can read up to 64 MB across 100,000 reads. If a limit interrupts a
+list, the preview identifies it as partial. Only bodies present as text or HTML in the offline copy
+are readable. Stored attachments show details only, up to 100 and 32 MB together. Viewer makes no
+connection to Outlook or Exchange.
 
 **PostScript, EPS and Illustrator.** These extensions show document comments and readable source. A
 `%!` header, an initial comment, a leading Ctrl-D or UTF-8 byte order mark is accepted. `%PDF`
@@ -185,11 +303,20 @@ for each top-level section and one for its notes. Note links go to the note. Up 
 their bytes, at most 8 MB and 64 million pixels each and 16 MB together. **Find in Book** and
 bookmarks work as in an EPUB.
 
-**Saved web pages.** A `.webarchive` file, a binary or XML property list up to 64 MB, shows the page
-Safari saved, up to 4 MB of HTML. Stylesheets, images and fonts the archive holds load from it, up
-to 8 MB each and 32 MB together, and a stylesheet's own references resolve the same way. Scripts,
-frames, video, audio and anything the archive does not hold never load; **Content not saved in the
-archive is not loaded.** says when the page named any. Links go nowhere.
+**Mobipocket and Kindle.** Viewer reads unprotected `BOOKMOBI` books with uncompressed or PalmDOC
+text, including KF8 books with a supported section index. Other Palm databases, encrypted
+publications and Huffman compression are unsupported. The limits are 64 MB per file, 24 MB of
+decoded text and 32,768 records. The reader shows up to 300 chapters of 400,000 characters each.
+**Find in Book** and bookmarks work as in an EPUB. Chapter links can land at the start of the target
+chapter. Local PNG, JPEG, GIF and WebP pictures have the same size and pixel limits as in
+FictionBook.
+
+**Saved web pages.** Viewer reads Safari property lists (`.webarchive`) and MIME web archives
+(`.mhtml`, `.mht`) up to 64 MB. A MIME archive opens on the root part selected by its `start`
+parameter, or the first part when that parameter is absent. Saved images, stylesheets and fonts
+resolve by content ID or location, including relative paths in a stylesheet. The reader allows up to
+4 MB of HTML, 8 MB per asset and 32 MB of assets altogether. Scripts, frames, video, audio and
+network requests are blocked. Links are inert.
 
 ## Databases, fonts and other readers
 
@@ -353,21 +480,38 @@ is available. Up to 1,000 cells are read.
 **Calendar and contacts.** Times in a named zone are converted; a zone name the system does not know
 is shown as written. Photos show only when they are embedded image data.
 
-**Subtitles.** ASS and SSA style tags are removed from the cue text.
+**Subtitles and lyrics** support cue search by time or text. The standalone preview reads up to 4 MB
+and 100,000 cues. ASS and SSA style tags are removed from the cue text. LRC supports repeated lines
+and fractional seconds. A positive offset moves lines earlier. Each line ends at the next timestamp.
+Without a stated duration, the last line lasts five seconds. Word timing is shown as a single line.
 
-**Saved previews.** Viewer reads only the picture each format saves, and the part that gives its
-size or page count:
+TTML, DFXP and iTunes Timed Text use paragraph timing. Supported times include clock values, frame
+counts, ticks, offsets and sequential groups. The preview omits images, layout and styling. It skips
+wall-clock and drop-frame timing.
 
-- Pages, Numbers and Keynote: the largest of `preview.jpg`, `preview-web.jpg` and
-  `preview-micro.jpg`, or `QuickLook/Thumbnail.jpg` in an older document. A package folder is read
-  the same way, and links inside it are not followed. It opens in a preview plane, not a folder
-  plane, and the footer shows its total size, measured once per version of the package; **Show
+A local media preview can use up to eight matching files beside the audio or video. Each must be 2
+MB or smaller. The player reads up to 20,000 cues per file. A matching name such as `Film.srt` comes
+before a language variant such as `Film.en.srt`. Hidden files and links are excluded.
+
+**Fixed documents.** Viewer follows the page order in an XPS or OpenXPS file. It reads up to 16
+documents, 10,000 pages in the index and 4 MB of markup for the page on screen. It draws common
+paths, solid colors, linear gradients and up to 24 different local PNG or JPEG files per page,
+within a combined 32 MB and 64 million pixels. It uses substitute fonts for Unicode text. Glyph
+indices without text, external resources and some brushes and effects are omitted. If no page can be
+located, Viewer looks for the saved thumbnail in `docProps`.
+
+**Saved previews.** Each format has its own set of permitted parts.
+
+- Pages, Numbers and Keynote open `QuickLook/Preview.pdf` up to 32 MB for read-only navigation and
+  search. If there is no usable PDF header and trailer, Viewer tries the largest available
+  `preview.jpg`, `preview-web.jpg`, `preview-micro.jpg` or `QuickLook/Thumbnail.jpg`. The native
+  document body and formulas are outside this preview. A package folder opens as one document and
+  its footer shows the total size. Viewer reads the same named parts without following links. **Show
   Package Contents** opens the folder.
-- Krita: `mergedimage.png`, then `preview.png`; the canvas size from `maindoc.xml`.
-- OpenRaster: `mergedimage.png`, then `Thumbnails/thumbnail.png`; the canvas size from `stack.xml`.
-- Sketch: `previews/preview.png`; the page count from `meta.json`.
-- XPS and OpenXPS: `docProps/thumbnail.jpeg` or `.png`; the page count from up to 16 documents in
-  the file. Without a thumbnail the preview says **No preview image in this document**.
+- Krita shows `mergedimage.png` or `preview.png` with the canvas size from `maindoc.xml`.
+- OpenRaster shows `mergedimage.png` or `Thumbnails/thumbnail.png` with the canvas size from
+  `stack.xml`.
+- Sketch shows `previews/preview.png` with the page count from `meta.json`.
 
 A picture is at most 32 MB and 64 million pixels, and must be the PNG or JPEG its name says. A part
 read for a size or count is at most 1 MB. Double-click opens the document in its own app. A `.key`
@@ -430,8 +574,9 @@ holds a private key.
 
 These formats show in place with **Show as**, whatever the file is called: SQLite; ZIP, JAR, APK,
 tar and compressed tar archives; PDF and DjVu; PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, HEIC, TIFF,
-PSD, JPEG 2000, ICNS and OpenEXR images; MP4, MOV, WebM, M4A, MP3, AAC, FLAC, Ogg, Opus and WAV;
-TrueType, OpenType, WOFF and WOFF2 fonts; binary property lists.
+PSD, JPEG XL, JPEG 2000, ICNS and OpenEXR images, HDF5 and recognized MAT files, MP4, MOV, WebM,
+M4A, MP3, AAC, FLAC, Ogg, Opus and WAV, TrueType, OpenType, WOFF and WOFF2 fonts; binary property
+lists.
 
 - Images show as a rendered still of at most 4096 pixels on the long side, so an animated GIF or
   WebP shows its first frame.
@@ -440,7 +585,7 @@ TrueType, OpenType, WOFF and WOFF2 fonts; binary property lists.
   in Default App** and **Ask**.
 - A gzip file shows as an archive only when its name says `.tar`.
 
-EPUB books; Safari web archives; Word, Excel and PowerPoint (docx, xlsx, pptx, and their macro and
+EPUB books, saved web pages, Word, Excel and PowerPoint (docx, xlsx, pptx, and their macro and
 template files); Word, Excel and PowerPoint 97 to 2003 (doc, xls, ppt); OpenDocument (odt, ods, odp,
 odg); Krita and OpenRaster images and XPS documents (kra, ora, xps); camera raw photos from Canon
 (CR2, CR3), Fujifilm (RAF), Olympus and OM System (ORF) and Panasonic (RW2); and the video and audio
@@ -465,9 +610,9 @@ open it.
 ## Current text, code and configuration previews
 
 The following extensions are recognized by the registry and shared language catalog. Syntax
-highlighting depends on the language; entries such as `.env`, `.gitignore` and `.jsonl` also have
-text coverage without a dedicated document/data renderer. Text written as UTF-16 with a byte-order
-mark, as Windows tools and macOS `.strings` files often are, reads as text. A text preview can offer
+highlighting depends on the language; entries such as `.env` and `.gitignore` also have text
+coverage without a dedicated document/data renderer. Text written as UTF-16 with a byte-order mark,
+as Windows tools and macOS `.strings` files often are, reads as text. A text preview can offer
 editing in a workspace plane; Quick Preview remains a reading surface.
 
 | Family                       | Extensions                                                                                            |
@@ -511,8 +656,8 @@ property lists and map data offer a shared searchable tree with Expand All, Coll
 path/value and retained expansion state. Alias references remain explicit; bounded parsing prevents
 recursive expansion. Invalid or oversized structures retain Source with a visible explanation, and
 truncated structured files hide the **Tree** / **Source** switch. Read-only preview commands are
-disabled while editing text. JSONL remains source text. Other readable files may use the bounded
-generic text fallback.
+disabled while editing text. JSON Lines has a records view and source. Other readable files may use
+the bounded generic text fallback.
 
 XML Tree preserves qualified element/attribute names, repeated children and mixed text order. UTF-8
 and BOM-marked UTF-16 sources are supported. DTDs, custom entity declarations and external

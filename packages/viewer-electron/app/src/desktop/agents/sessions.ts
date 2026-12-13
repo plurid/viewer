@@ -13,6 +13,8 @@ import {
   type SessionRequest,
   type SessionReply,
 } from '../../domain/agents/sessions';
+import type { AgentCoordinator } from './coordinator';
+import type { ProjectHistory } from './history';
 import { DocumentStore } from '../persistence/document-store';
 
 const schema = z
@@ -22,13 +24,15 @@ const schema = z
     (value) => JSON.stringify(value).length <= 8 * 1024 * 1024,
     'Agent session storage reached its 8 MiB limit.',
   );
-/** Explicit adapter reports only. Neither terminal output nor filesystem chat logs are scraped. */
+/** Only the client's explicit reports belong in the persisted store. */
 export class AgentSessions {
   private store: DocumentStore<AgentSession[]>;
   private writing: Promise<unknown> = Promise.resolve();
   constructor(
     directory: string,
     private changed: (id: string) => void,
+    private history?: ProjectHistory,
+    private work?: Pick<AgentCoordinator, 'sessions' | 'session'>,
   ) {
     this.store = new DocumentStore(path.join(directory, 'agent-sessions-v1.json'), (value) =>
       schema.parse(value),
@@ -129,20 +133,37 @@ export class AgentSessions {
     this.writing = work;
     return work;
   }
-  async request(request: SessionRequest): Promise<SessionReply> {
+  async request(request: SessionRequest, owner?: number): Promise<SessionReply> {
+    if (request.kind !== 'list' && request.kind !== 'read') {
+      if (!this.history || owner === undefined)
+        throw new Error('Local project history is unavailable in this window.');
+      await this.history.change(request.kind, request.source, owner);
+      this.changed('history');
+      return this.request({ kind: 'list' }, owner);
+    }
     await this.writing.catch(() => {});
     const values = (await this.store.load()) ?? [];
     if (request.kind === 'list') {
       const directory = request.directory ? await realpath(request.directory) : undefined;
       return {
         kind: 'list',
-        sessions: values
+        ...(this.history ? { connections: this.history.connections() } : {}),
+        sessions: [
+          ...values.map(sessionSummary),
+          ...(this.history?.list() ?? []),
+          ...(owner && this.work ? await this.work.sessions(owner) : []),
+        ]
           .filter((value) => !directory || value.directory === directory)
-          .sort((left, right) => right.updated - left.updated)
-          .map(sessionSummary),
+          .sort((left, right) => right.updated - left.updated),
       };
     }
     const session = values.find((value) => value.id === request.id);
+    if (!session && this.history?.has(request.id))
+      return { kind: 'session', session: await this.history.read(request.id) };
+    if (!session && owner && this.work) {
+      const run = await this.work.session(owner, request.id);
+      if (run) return { kind: 'session', session: run };
+    }
     if (!session) throw new Error('Viewer has no record of this agent session.');
     return { kind: 'session', session };
   }

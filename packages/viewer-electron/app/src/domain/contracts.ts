@@ -1,3 +1,4 @@
+import type { ObservationRequest, ObservationReply, WatchSummary } from './agents/observation';
 import type { ZoteroRequest, ZoteroReply } from './previews/bibliography/zotero';
 import type { Reference } from './previews/bibliography/reference';
 import type { ReaderProblemFields } from './previews/reader-problem';
@@ -23,6 +24,7 @@ import type { FileGuess } from './files/file-guess';
 import type { FileIdentity } from './files/signatures';
 import type { ClipboardContent, ClipboardPaste } from './files/clipboard';
 import type { ReviewState, GitReviewRequest, GitReviewReply } from './comparison/review';
+import type { WorkRequest, WorkReply } from './agents/delegation';
 import type { SessionRequest, SessionReply } from './agents/sessions';
 import type { FlushResult } from './persistence/flush';
 import type { BackupRequest, BackupReply } from './persistence/backup';
@@ -712,7 +714,7 @@ export interface SearchBatch {
 }
 export interface Resource {
   office?: OfficeLayoutMetadata;
-  derivation?: { kind: PreviewDerivationKind; decoder: string };
+  derivation?: { kind: PreviewDerivationKind; decoder: string; pages?: number };
   dimensions?: { width: number; height: number };
   id: string;
   url: string;
@@ -751,6 +753,8 @@ export type DesktopEvent =
   | { type: 'chat'; document: ChatDocument }
   | { type: 'canvas'; document: CanvasDocument }
   | { type: 'canvas-action'; event: CanvasActionEvent }
+  | { type: 'observation'; watch?: WatchSummary }
+  | { type: 'agent-work'; id: string; active: number }
   | { type: 'agent-session'; id: string }
   | { type: 'launch'; request: LaunchRequest }
   | {
@@ -817,6 +821,8 @@ export interface ViewerAPI {
   createTask(input: TaskWorkflowInput): Promise<TaskWorkflowReply>;
   optimization(request: OptimizationRequest): Promise<OptimizationReply>;
   notes(request: NoteRequest): Promise<NoteReply>;
+  observeRegion(request: ObservationRequest): Promise<ObservationReply>;
+  agentWork(request: WorkRequest): Promise<WorkReply>;
   agentSessions(request: SessionRequest): Promise<SessionReply>;
   receipts(request: ReceiptRequest): Promise<ReceiptReply>;
   pdfInspect(file: string): Promise<{ pages: number; version: SourceVersion }>;

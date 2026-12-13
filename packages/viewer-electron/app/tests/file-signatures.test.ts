@@ -12,6 +12,7 @@ import { strToU8, zipSync } from 'fflate';
 import type { FileIdentity } from '../src/domain/files/signatures';
 import {
   compoundKind,
+  confirms,
   directoryProbe,
   identifyBytes,
   identifyProbe,
@@ -51,6 +52,7 @@ describe('playground samples', () => {
     ['library.sqlite', 'SQLite database', 'sqlite'],
     ['study.png', 'PNG image', 'png'],
     ['study.jpg', 'JPEG image', 'jpg'],
+    ['study.jxl', 'JPEG XL image', 'jxl'],
     ['study.gif', 'GIF image', 'gif'],
     ['study.webp', 'WebP image', 'webp'],
     ['study.bmp', 'BMP image', 'bmp'],
@@ -300,7 +302,10 @@ describe('OLE compound files', () => {
     });
     // a workbook that keeps an Excel 5.0/95 copy beside its own
     expect(identifyBytes(streams('Book', 'Workbook'))).toEqual(excel97);
-    expect(identifyBytes(streams('__substg1.0_0037001F'))).toEqual({ label: 'Outlook message' });
+    const outlook = { label: 'Outlook message', extension: 'msg' };
+    expect(identifyBytes(streams('__substg1.0_0037001F'))).toEqual(outlook);
+    expect(identifyBytes(streams('__properties_version1.0'))).toEqual(outlook);
+    expect(confirms(outlook, 'msg')).toBe(true);
     expect(identifyBytes(streams('Contents'))).toEqual({ label: 'Office 97-2003 or Outlook file' });
     expect(label(streams('Contents'), 'Reply.msg')).toBe('Outlook message');
     expect(label(streams('Contents'), 'Setup.msi')).toBe('Windows Installer package');
@@ -468,4 +473,10 @@ describe('a misnamed database or archive through its preview resource', () => {
       'notes.txt',
     ]);
   });
+});
+
+it('offers the numeric reader for unlabelled HDF5 and MAT files', () => {
+  expect(identifyBytes(bytes('\x89HDF\r\n\x1a\n'))?.extension).toBe('h5');
+  for (const version of ['5.0', '7.0', '7.3'])
+    expect(identifyBytes(bytes('MATLAB ' + version + ' MAT-file'))?.extension).toBe('mat');
 });

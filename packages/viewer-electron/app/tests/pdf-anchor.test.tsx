@@ -10,9 +10,13 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PDFPreview from '../src/renderer/previews/modules/PDFPreview';
 import type { PreviewContext } from '../src/renderer/previews/contracts';
+import type { SelectionReader } from '../src/renderer/previews/selection';
 import type { EvidenceAnchor } from '../src/domain/files/inspection';
 
-const pdf = vi.hoisted(() => ({ getDocument: vi.fn() }));
+const pdf = vi.hoisted(() => ({
+  getDocument: vi.fn(),
+  selection: vi.fn<(reader: SelectionReader) => void>(),
+}));
 vi.mock('pdfjs-dist', () => ({
   GlobalWorkerOptions: {},
   PixelsPerInch: { PDF_TO_CSS_UNITS: 96 / 72 },
@@ -26,6 +30,7 @@ vi.mock('pdfjs-dist', () => ({
 vi.mock('../src/renderer/previews/controls', () => ({
   PreviewToolbar: ({ children }: PropsWithChildren) => <div>{children}</div>,
   usePreviewCommands: () => {},
+  useSelectionReader: pdf.selection,
 }));
 vi.mock('../src/renderer/ui/primitives', () => ({
   IconButton: () => null,
@@ -131,6 +136,11 @@ it('does not search for the quote when the anchor says not to', async () => {
   await waitFor(() => expect(page()).toBe('3'));
   await new Promise((resolve) => setTimeout(resolve, 350));
   expect(view.container.querySelector('.pdf-search-results')).toBeNull();
+  const read = pdf.selection.mock.lastCall?.[0];
+  expect(read?.()).toMatchObject({
+    name: 'PDF page 3',
+    anchor: { kind: 'pdf', page: 3, zoom: 'width', search: false },
+  });
   expect(page()).toBe('3');
 });
 

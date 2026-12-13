@@ -7,8 +7,7 @@ import { Failure, Loading } from '../../ui/primitives';
 import { Icon } from '../../ui/Icon';
 import './mail.css';
 
-/** A Safari web archive: the saved page, with the subresources it holds, served without scripts.
- * Nothing loads from the network. */
+/** A saved web page and its embedded assets served without scripts or network access. */
 export default function WebArchivePreview(context: PreviewContext) {
   const [revision, setRevision] = useState(0);
   const reload = useCallback(() => setRevision((value) => value + 1), []);

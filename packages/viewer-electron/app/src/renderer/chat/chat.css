@@ -394,3 +394,121 @@
   min-height: 32px;
   margin-inline-start: auto;
 }
+
+.session-connections {
+  margin-bottom: var(--gap-content);
+  border-bottom: 1px solid var(--line);
+  padding-block: var(--gap-content);
+}
+.session-connections summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.session-search,
+.session-scope,
+.session-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  flex-wrap: wrap;
+}
+.session-search input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.session-search .choice-button {
+  max-width: 100%;
+}
+.session-connections .task-tool-row:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.session-summary {
+  background: var(--raised);
+  padding: var(--gap-content);
+  margin-bottom: var(--gap-content);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.session-summary small {
+  flex-basis: 100%;
+}
+.session-total {
+  color: var(--muted);
+  font-size: var(--text-compact);
+  margin: var(--gap-content) 0;
+}
+.session-project h3 {
+  margin: var(--gap-panel) 0 0;
+  font-size: var(--text-compact);
+  color: var(--muted);
+  min-width: 0;
+}
+.session-project strong {
+  overflow-wrap: anywhere;
+}
+.session-project [data-attention='true'] {
+  color: var(--accent);
+}
+.session-more {
+  margin-top: var(--gap-content);
+}
+
+.chat-toolbar .session-title {
+  flex: 1 1 160px;
+  min-width: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.handoff {
+  display: grid;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--gap-panel);
+  gap: var(--gap-content);
+}
+.handoff small {
+  color: var(--muted);
+}
+.handoff textarea {
+  font: inherit;
+  line-height: 1.55;
+  max-height: 40vh;
+  resize: vertical;
+}
+
+.handoff-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.handoff-dialog > footer {
+  flex-wrap: wrap;
+}
+.handoff-dialog > footer > :first-child {
+  margin-right: auto;
+}
+
+.session-selection {
+  padding: var(--gap-content) 0;
+  display: grid;
+  gap: var(--gap-inline);
+  border-bottom: 1px solid var(--line);
+}
+.session-project-choice {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--gap-inline);
+  flex: 1 1 180px;
+  white-space: nowrap;
+}
+.session-project-choice .choice-button {
+  min-width: 0;
+  flex: 1;
+}
+.session-selection .session-search > span {
+  margin-right: auto;
+  font-size: var(--text-compact);
+}

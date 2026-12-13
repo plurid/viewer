@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { ModelInspection } from '../../../domain/previews/models/parts';
 import type { ModelAppearance } from './appearance';
 
 /** Display overrides retain the source materials, textures, animation and mesh geometry. */
@@ -7,6 +8,13 @@ export function modelSurfaceAppearance(object: THREE.Object3D) {
   object.traverse((child) => {
     if (child instanceof THREE.Mesh) meshes.set(child, child.material);
   });
+  const selected = new THREE.MeshStandardMaterial({
+    color: 0x46b1df,
+    emissive: 0x062b3d,
+    roughness: 0.6,
+    side: THREE.DoubleSide,
+  });
+  const visibility = new Map<THREE.Mesh, boolean>();
   const clay = new THREE.MeshStandardMaterial({
     color: 0x9ca9b5,
     roughness: 0.9,
@@ -27,12 +35,25 @@ export function modelSurfaceAppearance(object: THREE.Object3D) {
   const hasDeformingMeshes = [...meshes.keys()].some((mesh) => !rigid(mesh));
   return {
     hasDeformingMeshes,
-    apply(value: ModelAppearance, wireframe: boolean) {
+    apply(value: ModelAppearance, wireframe: boolean, view: ModelInspection = {}) {
       clay.wireframe = wireframe;
       normals.wireframe = wireframe;
       for (const [mesh, original] of meshes) {
-        mesh.material =
-          value.shading === 'clay' ? clay : value.shading === 'normals' ? normals : original;
+        const active = view.part !== undefined && mesh.userData.viewerPart === view.part;
+        if (view.isolated && view.part !== undefined && !active) {
+          if (!visibility.has(mesh)) visibility.set(mesh, mesh.visible);
+          mesh.visible = false;
+        } else if (visibility.has(mesh)) {
+          mesh.visible = visibility.get(mesh)!;
+          visibility.delete(mesh);
+        }
+        mesh.material = active
+          ? selected
+          : value.shading === 'clay'
+            ? clay
+            : value.shading === 'normals'
+              ? normals
+              : original;
         for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
           if ('wireframe' in material)
             (material as THREE.MeshStandardMaterial).wireframe = wireframe;
@@ -59,6 +80,8 @@ export function modelSurfaceAppearance(object: THREE.Object3D) {
       for (const [mesh, original] of meshes) mesh.material = original;
       for (const [mesh, line] of edges) mesh.remove(line);
       for (const geometry of edgeGeometry.values()) geometry.dispose();
+      for (const [mesh, visible] of visibility) mesh.visible = visible;
+      selected.dispose();
       clay.dispose();
       normals.dispose();
       edgeMaterial.dispose();

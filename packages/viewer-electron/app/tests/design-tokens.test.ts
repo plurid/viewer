@@ -30,11 +30,7 @@ const source = (file: string) =>
  * mail. Their headings and specimens follow the document's own hierarchy (DESIGN.md: source
  * typography belongs inside rendered content, not in app controls), so their sizes stay free.
  */
-const documentFiles = new Set([
-  'styles/formats.css',
-  'styles/text-documents.css',
-  'previews/modules/mail.css',
-]);
+const documentFiles = new Set(['styles/formats.css', 'styles/text-documents.css']);
 /** Sizes outside the scale, each for a reason. */
 const sizeExceptions: Record<string, readonly string[]> = {
   // a diff's source reads at the read-only source size, 16 px (DESIGN.md typography.reading-preview)
@@ -94,7 +90,6 @@ const spacingBudgets: Record<string, number> = {
   'pdf-tools/pdf-tools.css': 7,
   'persistence/backup.css': 4,
   'previews/modules/inspection.css': 9,
-  'previews/modules/mail.css': 11,
   'previews/modules/sqlite.css': 5,
   'speech/speech.css': 6,
   'styles/base.css': 17,

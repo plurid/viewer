@@ -2,12 +2,14 @@ import type { Resource } from '../../../domain/contracts';
 import { sourceVersion } from '../../../domain/files/inspection';
 import { pathContains } from '../../../domain/files/paths';
 import { hasRemoteLocationScheme } from '../../../domain/remote/location';
+import type { Building } from '../../../domain/previews/models/parts';
 import type { CadMesh } from './cad-data';
 import type { MeshResult } from './mesh-data';
 import { onModelMemoryPressure } from './memory';
 
 /** Geometry as the workers return it: typed arrays only, never Three.js or GPU objects. */
-export type ParsedModel = { kind: 'cad'; meshes: CadMesh[] } | { kind: 'mesh'; data: MeshResult };
+export type ParsedModel =
+  { kind: 'cad'; meshes: CadMesh[]; building?: Building } | { kind: 'mesh'; data: MeshResult };
 
 interface CachedModel {
   path: string;
@@ -52,7 +54,7 @@ export function parsedModelBytes(model: ParsedModel): number | undefined {
   if (!arrays) return;
   const buffers = new Set<ArrayBufferLike>();
   for (const array of arrays) if (array) buffers.add(array.buffer);
-  let bytes = 0;
+  let bytes = model.kind === 'cad' ? (model.building?.bytes ?? 0) : 0;
   for (const buffer of buffers) bytes += buffer.byteLength;
   return bytes;
 }

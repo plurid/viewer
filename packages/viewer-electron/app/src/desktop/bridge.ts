@@ -149,7 +149,15 @@ import { TextFiles } from './editing/text-files';
 import { TextBuffers } from './editing/text-buffers';
 import { Notes } from './editing/notes';
 import { GitReviews } from './comparison/review';
+import { ObservationService } from './agents/observation';
+import { visibleWindows, captureWindow, capturePlane } from './native/window-observation';
+import { AgentCoordinator } from './agents/coordinator';
+import { modelWorkers } from './agents/model-worker';
+import { harnessWorkers } from './agents/harness/worker';
 import { AgentSessions } from './agents/sessions';
+import { homedir } from 'node:os';
+import { ProjectHistory } from './agents/history';
+import { historyNames } from '../domain/agents/sessions';
 import { Resources } from './previews/resources';
 import { DerivedPreviews, rawDecoder } from './previews/derived';
 import { officeDecoder, officePDFCopy, warmOffice } from './previews/office-renderer';
@@ -246,6 +254,8 @@ export class Desktop {
   readonly journal: JournalStore;
   private readonly activity: JournalActivity;
   readonly chats: Chats;
+  readonly observation: ObservationService;
+  readonly agentWork: AgentCoordinator;
   readonly agentSessions: AgentSessions;
   private shellCommand: ShellCommand;
   readonly speechModels: SpeechModels;
@@ -1248,7 +1258,110 @@ export class Desktop {
       (setup, operationID) => this.speechModels.request(setup, operationID),
       (setup, progress) => this.agentTaskWorkflows.execute(setup, progress),
     );
-    this.agentSessions = new AgentSessions(dataPath, (id) => emit({ type: 'agent-session', id }));
+    const personWindow = (owner: number) => {
+      const record = this.windows.get(owner);
+      return (
+        !!record &&
+        record.role === 'viewer' &&
+        !record.stopped &&
+        !record.window.isDestroyed() &&
+        !this.isAgentDriven(owner)
+      );
+    };
+    this.agentWork = new AgentCoordinator(dataPath, {
+      access,
+      currentSession: async (owner, version) => {
+        try {
+          const result = await this.agentSessions.request({ kind: 'read', id: version.id }, owner);
+          return (
+            result.kind === 'session' &&
+            result.session.id === version.id &&
+            result.session.sequence === version.sequence &&
+            result.session.updated === version.updated
+          );
+        } catch {
+          return false;
+        }
+      },
+      adapters: async () => [
+        ...(await modelWorkers(
+          () => this.settings.snapshot().settings.providers,
+          this.modelPermissions,
+          this.providers,
+        )),
+        ...(options.qaRuntime ? [] : await harnessWorkers()),
+      ],
+      person: personWindow,
+      confirm: (owner, detail) =>
+        confirmNatively(
+          this.requireWindow(owner),
+          'Send this work to the selected providers?',
+          detail,
+          'Send',
+        ),
+      changed: (id) => {
+        emit({ type: 'agent-work', id, active: this.agentWork.activeCount });
+        if (id !== 'preferences') emit({ type: 'agent-session', id });
+      },
+      failure: () =>
+        emit({
+          type: 'service-error',
+          service: 'models',
+          message:
+            'Viewer could not save the latest agent results. Copy the results before quitting.',
+        }),
+    });
+    this.observation = new ObservationService({
+      person: personWindow,
+      plane: (owner, rect) => capturePlane(this.requireWindow(owner), rect, !!options.qaRuntime),
+      windows: async () => {
+        if (options.qaRuntime)
+          throw new Error('External windows are unavailable during automated tests.');
+        return visibleWindows();
+      },
+      capture: captureWindow,
+      confirm: (owner, title, detail, action) =>
+        confirmNatively(this.requireWindow(owner), title, detail, action),
+      prepare: (owner, settings, detail, signal) =>
+        this.agentWork.prepareWatch(owner, settings, detail, signal),
+      changed: (owner, watch) => {
+        const record = this.windows.get(owner);
+        if (record?.ready && !record.stopped && !record.window.isDestroyed())
+          sendEvent(record.window.webContents, { type: 'observation', watch });
+      },
+    });
+    this.agentSessions = new AgentSessions(
+      dataPath,
+      (id) => emit({ type: 'agent-session', id }),
+      process.mas
+        ? undefined
+        : new ProjectHistory(homedir(), async (owner, source) => {
+            const record = this.windows.get(owner);
+            const valid = () =>
+              record &&
+              this.windows.get(owner) === record &&
+              !record.stopped &&
+              record.role === 'viewer' &&
+              !record.window.isDestroyed() &&
+              !this.isAgentDriven(owner);
+            if (!record || !valid()) return false;
+            const detail =
+              source === 'codex'
+                ? 'Viewer reads conversation titles and messages under ~/.codex/sessions and ~/.codex/session_index.jsonl.'
+                : source === 'claude'
+                  ? 'Viewer reads messages under ~/.claude/projects and checks the session list from ~/.local/bin/claude on Mac.'
+                  : 'Viewer reads the conversation list from ~/.local/bin/agy on Mac. Antigravity does not supply messages in this list.';
+            const consent = await confirmNatively(
+              record.window,
+              'Show ' + historyNames[source] + ' history in Viewer?',
+              detail +
+                '\n\nAll Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.',
+              'Show History',
+            );
+            return consent && !!valid();
+          }),
+      this.agentWork,
+    );
     this.agents = new AgentBroker(
       dataPath,
       () => this.settings.snapshot().settings,
@@ -1539,6 +1652,8 @@ export class Desktop {
     if (!record) return;
     record.stopped = true;
     this.remote?.ownerClosed(owner);
+    this.observation?.ownerClosed?.(owner);
+    this.agentWork?.ownerClosed(owner);
     if (stop === 'gone') record.ready = false;
     this.flushes.released(owner);
   }
@@ -1873,6 +1988,8 @@ export class Desktop {
       this.speech.stopOwner(sender);
       this.fabrication.stopOwner(sender);
       this.remote?.ownerClosed(sender);
+      this.observation?.ownerClosed?.(sender);
+      this.agentWork?.ownerClosed(sender);
       this.taskRequests.stopOwner(sender);
       this.personTaskWorkflows.stopOwner(sender);
       void this.watchers?.stopOwner?.(sender).catch((error) => this.diagnoseFailure(error));
@@ -1884,6 +2001,8 @@ export class Desktop {
     });
     window.on('closed', () => {
       this.remote?.ownerClosed(sender);
+      this.observation?.ownerClosed?.(sender);
+      this.agentWork?.ownerClosed(sender);
       this.speech.stopOwner(sender);
       this.fabrication.stopOwner(sender);
       this.backups.stopOwner(sender);
@@ -2080,6 +2199,8 @@ export class Desktop {
       }
     };
     try {
+      await settle(() => this.observation.close());
+      await settle(() => this.agentWork.close());
       await settle(() => this.remote?.close());
       await settle(() => this.chats.close());
       await settle(() => this.reconstructions.close());
@@ -2781,6 +2902,8 @@ export class Desktop {
         openSettings: (focus) => this.options.openSettings(focus),
       }),
       ...createAgentHandlers({
+        observation: this.observation,
+        work: this.agentWork,
         sessions: this.agentSessions,
         requests: this.agentRequests,
         broker: this.agents,

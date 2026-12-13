@@ -11,6 +11,8 @@ const sourceAssets = [
   'assets/512x512.png',
   'assets/entitlements.mac.plist',
   'assets/licenses/README.txt',
+  'assets/licenses/pst-extractor/LICENSE.txt',
+  'assets/licenses/jpeg-xl/THIRD_PARTY_NOTICES.txt',
   'assets/licenses/whisper-cpp.txt',
   'assets/licenses/opencascade.txt',
   'assets/licenses/occt-import-js.txt',

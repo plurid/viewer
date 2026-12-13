@@ -1,0 +1,166 @@
+.region-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 60px);
+  width: 740px;
+}
+.region-dialog header,
+.region-dialog footer {
+  flex: none;
+}
+.region-dialog footer,
+.region-line,
+.region-checks,
+.region-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  align-items: center;
+}
+.region-body {
+  overflow: auto;
+  min-height: 0;
+  padding: var(--gap-dialog);
+  overflow-wrap: anywhere;
+}
+.region-body,
+.region-body fieldset,
+.region-sharing,
+.region-state,
+.region-windows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-content);
+  min-width: 0;
+}
+.region-body fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.region-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.region-body p,
+.region-line span,
+.region-windows span {
+  font-size: var(--text-compact);
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0;
+}
+.region-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 36px;
+}
+.region-preview .region-crop {
+  display: block;
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  max-width: 100%;
+  user-select: none;
+  line-height: 0;
+}
+.region-preview img {
+  display: block;
+  max-height: min(43vh, max(125px, calc(100vh - 378px)));
+  max-width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.region-outline {
+  position: absolute;
+  box-shadow:
+    0 0 0 100vmax #0009,
+    inset 0 0 0 1px #fff,
+    inset 0 0 0 2px #111;
+  pointer-events: none;
+}
+.region-line {
+  justify-content: space-between;
+}
+.region-checks {
+  column-gap: var(--gap-dialog);
+}
+.region-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-tight);
+}
+.region-fields {
+  align-items: flex-end;
+}
+.region-fields label,
+.region-sharing label:not(.region-check),
+.region-body fieldset > label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline);
+  min-width: 0;
+}
+.region-fields label {
+  flex: 1 1 152px;
+}
+.region-fields input,
+.region-body .choice-button,
+.region-body textarea {
+  width: 100%;
+  max-width: 100%;
+}
+.region-sharing textarea {
+  padding: var(--gap-inline);
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+}
+.region-source {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-content);
+}
+.region-source img {
+  max-width: 33%;
+  max-height: 115px;
+  object-fit: contain;
+}
+.region-text {
+  margin-top: var(--gap-inline);
+  white-space: pre-wrap;
+  user-select: text;
+  max-height: 165px;
+  overflow: auto;
+  line-height: 1.5;
+}
+.region-windows {
+  gap: var(--gap-tight);
+}
+.region-windows button {
+  display: flex;
+  text-align: left;
+  align-items: baseline;
+  gap: var(--gap-content);
+  padding: var(--gap-content);
+  min-width: 0;
+  max-width: 100%;
+}
+.region-windows button strong,
+.region-windows button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.region-warning,
+.region-sharing [role='alert'] {
+  color: var(--danger);
+  padding: var(--gap-content) var(--gap-dialog);
+  overflow-wrap: anywhere;
+}

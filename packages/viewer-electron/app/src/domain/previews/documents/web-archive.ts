@@ -1,6 +1,8 @@
 import type { SavedPage, SavedPagePart } from '../saved-page';
 import { decodeBinaryPlist, isBinaryPlist, xmlPlistValue } from '../data/plist';
 import { decodeText } from '../mail/mime';
+import type { WebResource, WebArchive } from './mhtml';
+import { archiveAddress, isPage, mimeWebPage } from './mhtml';
 import {
   decodeEntities,
   escapeHtml,
@@ -28,18 +30,6 @@ export interface WebArchiveSummary {
   frames: number;
 }
 
-interface WebResource {
-  url: string;
-  type: string;
-  encoding?: string;
-  data: Uint8Array;
-}
-interface WebArchive {
-  main: WebResource;
-  resources: WebResource[];
-  frames: number;
-}
-
 const record = (value: unknown): Record<string, unknown> | undefined =>
   value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Uint8Array)
     ? (value as Record<string, unknown>)
@@ -59,10 +49,10 @@ function resource(value: unknown): WebResource | undefined {
     data,
   };
 }
-/** Safari's archive, a binary or XML property list: the main resource, its subresources and the
- * archives of its frames. */
-function readArchive(bytes: Uint8Array): WebArchive {
+/** Read a saved page from a Safari property list or a browser's MIME archive. */
+function readArchive(bytes: Uint8Array, format: string): WebArchive {
   if (bytes.length > webArchiveLimits.bytes) throw new Error('This web archive exceeds 64 MB.');
+  if (format === 'mht' || format === 'mhtml') return mimeWebPage(bytes);
   const value = isBinaryPlist(bytes)
     ? decodeBinaryPlist(bytes, { data: 'bytes' })
     : xmlPlistValue(decodeText(bytes, 'utf-8'), { data: 'bytes' });
@@ -81,19 +71,12 @@ function readArchive(bytes: Uint8Array): WebArchive {
   };
 }
 
-const html = (item: WebResource) => /^(?:text\/html|application\/xhtml\+xml)$/.test(item.type);
-const withoutFragment = (url: string) => url.split('#')[0]!;
-const absolute = (reference: string, base: string) => {
-  try {
-    return withoutFragment(new URL(reference, base || undefined).href);
-  } catch {
-    return undefined;
-  }
-};
-
-export function webArchiveSummary(bytes: Uint8Array): WebArchiveSummary & { text: string } {
-  const archive = readArchive(bytes);
-  const page = html(archive.main) ? decodeText(archive.main.data, archive.main.encoding) : '';
+export function webArchiveSummary(
+  bytes: Uint8Array,
+  format = 'webarchive',
+): WebArchiveSummary & { text: string } {
+  const archive = readArchive(bytes, format);
+  const page = isPage(archive.main) ? decodeText(archive.main.data, archive.main.encoding) : '';
   const title = decodeEntities(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(page)?.[1] ?? '');
   return {
     url: archive.main.url,
@@ -113,30 +96,38 @@ export function webArchiveSummary(bytes: Uint8Array): WebArchiveSummary & { text
  * against the page's address and base, to a resource the archive holds is rewritten to it, a
  * stylesheet's own references too. Anything else is removed; nothing loads from the network.
  */
-export function webArchivePage(bytes: Uint8Array): SavedPage {
-  const archive = readArchive(bytes);
+export function webArchivePage(bytes: Uint8Array, format = 'webarchive'): SavedPage {
+  const archive = readArchive(bytes, format);
   const { main } = archive;
+  const scope = 'https://saved.invalid/';
+  const origin = archiveAddress(main.url, scope) ?? scope;
   const byURL = new Map<string, WebResource>();
   for (const item of archive.resources) {
-    const url = absolute(item.url, '');
+    const url = item.url && archiveAddress(item.url, origin);
     if (url && !byURL.has(url)) byURL.set(url, item);
+    if (item.contentID) {
+      const cid = 'cid:' + item.contentID;
+      if (!byURL.has(cid)) byURL.set(cid, item);
+    }
   }
   const parts: SavedPagePart[] = [];
   const served = new Map<WebResource, string | null>();
   let total = 0;
   const count = { blocked: 0 };
-  const serve = (item: WebResource | undefined): string | undefined => {
+  const serve = (item: WebResource | undefined, depth = 0): string | undefined => {
     if (!item) return undefined;
     if (served.has(item)) return served.get(item) ?? undefined;
+    if (depth > 24) return undefined;
     served.set(item, null);
     const extension = partExtension(item.type);
     if (!extension || parts.length >= savedPageLimits.parts) return undefined;
     let data = item.data;
     if (extension === 'css') {
-      // a stylesheet's references resolve against its own address
+      if (data.length > savedPageLimits.partBytes) return undefined;
+      const styleBase = archiveAddress(item.url, origin) ?? origin;
       const css = rewriteStyle(
         decodeText(data, item.encoding),
-        (reference) => serve(byURL.get(absolute(reference, item.url) ?? '')),
+        (reference) => serve(byURL.get(archiveAddress(reference, styleBase) ?? ''), depth + 1),
         count,
       );
       data = new TextEncoder().encode(css);
@@ -149,7 +140,7 @@ export function webArchivePage(bytes: Uint8Array): SavedPage {
     served.set(item, path);
     return path;
   };
-  if (!html(main)) {
+  if (!isPage(main)) {
     const path = main.type.startsWith('image/') ? serve(main) : undefined;
     const body = path
       ? `<img src="${path}" alt="">`
@@ -162,9 +153,9 @@ export function webArchivePage(bytes: Uint8Array): SavedPage {
   if (source.length > savedPageLimits.htmlBytes)
     throw new Error('The saved page exceeds 4 MB of HTML.');
   const declared = pageBase(source);
-  const base = (declared && absolute(declared, main.url)) || main.url;
+  const base = (declared && archiveAddress(declared, origin)) || origin;
   const page = rewritePage(source, (reference, kind) =>
-    kind === 'navigation' ? undefined : serve(byURL.get(absolute(reference, base) ?? '')),
+    kind === 'navigation' ? undefined : serve(byURL.get(archiveAddress(reference, base) ?? '')),
   );
   return {
     html: page.html,

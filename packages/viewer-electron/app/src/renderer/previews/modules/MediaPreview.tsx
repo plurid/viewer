@@ -1,6 +1,8 @@
+import { Transcript } from '../media/Transcript';
+import { PhotoCompanions } from '../images/PhotoCompanions';
 import { previewProblem } from '../preview-problem';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
+import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
 import type { PreviewContext } from '../contracts';
 import { Failure } from '../../ui/primitives';
@@ -65,7 +67,8 @@ export default function MediaPreview(context: PreviewContext) {
   }, [requested, attempt, resource.id, services, cancelled]);
   const isAudio = fileFamily(resource.entry) === 'audio';
   const editMedia = editableMedia(resource.entry) ? context.editMedia : undefined;
-  if (audioOnly) return <MediaPlayer {...context} editMedia={editMedia} audioOnly />;
+  if (audioOnly)
+    return <MediaPlayer {...context} editMedia={editMedia} audioOnly subtitles={subtitles} />;
   if (requested && (!derived || cancelled)) {
     if (error || cancelled)
       return (
@@ -159,6 +162,48 @@ function MediaPlayer(
   const [pictureUnavailable, setPictureUnavailable] = useState(!!context.audioOnly);
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [mark, setMark] = useState<number>();
+  const subtitles = context.subtitles;
+  const transcript = subtitles?.track?.transcript;
+  const [showText, toggleText] = useState(false);
+  const showing = showText && !!transcript?.length;
+  useSelectionReader(() => {
+    const media = ref.current;
+    if (!media || !ready || !Number.isFinite(media.currentTime)) return;
+    const time = media.currentTime;
+    const seconds = Math.min(mark ?? time, time);
+    const end = Math.max(mark ?? time, time);
+    const captions: string[] = [];
+    if (transcript) {
+      for (const cue of transcript) {
+        if (cue.start > end * 1000 || captions.length >= 120) break;
+        if (cue.end > seconds * 1000)
+          captions.push((cue.start / 1000).toFixed(2) + ' s · ' + cue.text.slice(0, 1000));
+      }
+    } else
+      for (const track of Array.from(media.textTracks ?? [])) {
+        if (track.mode === 'disabled' || !track.cues) continue;
+        for (let i = 0; i < track.cues.length && captions.length < 120; i++) {
+          const cue = track.cues[i]!;
+          if (cue.startTime > end) break;
+          if (cue.endTime >= seconds && 'text' in cue && typeof cue.text === 'string')
+            captions.push(cue.startTime.toFixed(2) + ' s · ' + cue.text.slice(0, 1000));
+        }
+      }
+    const label = mark === undefined ? 'Playback position' : 'Media range';
+    return {
+      name: label,
+      text: [
+        label +
+          ' · ' +
+          seconds.toFixed(3) +
+          (mark === undefined ? '' : ' to ' + end.toFixed(3)) +
+          ' seconds',
+        ...captions,
+      ].join('\n'),
+      anchor: { kind: 'media', seconds },
+    };
+  });
   const [position, setPosition] = usePreviewState(context, 'media.position', 0);
   const restored = useRef(false);
   const state = context.state;
@@ -260,6 +305,22 @@ function MediaPlayer(
           },
         },
         {
+          id: 'media-mark-start',
+          label: mark === undefined ? 'Mark Range Start' : 'Clear Range Start',
+          available: ready && !error,
+          aliases: ['select time range', 'mark video', 'mark audio'],
+          run: () => {
+            setMark(mark === undefined ? ref.current?.currentTime : undefined);
+          },
+        },
+        {
+          id: 'media-transcript',
+          label: showing ? 'Hide Transcript' : 'Show Transcript',
+          aliases: ['search captions', 'lyrics', 'search transcript'],
+          available: !!transcript?.length,
+          run: () => toggleText(!showing),
+        },
+        {
           id: 'media-restart',
           label: 'Restart Playback',
           available: ready && !error,
@@ -268,7 +329,7 @@ function MediaPlayer(
           },
         },
       ],
-      [playing, ready, error],
+      [playing, ready, error, mark, transcript, showing],
     ),
   );
   if (error)
@@ -314,7 +375,6 @@ function MediaPlayer(
         ? onFallback()
         : setError("Viewer can't play this format. Open it in another app."),
   };
-  const subtitles = !audio && !pictureUnavailable ? context.subtitles : undefined;
   const media =
     audio || pictureUnavailable ? (
       <div className="audio-viewer">
@@ -330,7 +390,7 @@ function MediaPlayer(
       </div>
     );
   return (
-    <div className="media-preview">
+    <div className={showing ? 'media-preview with-transcript' : 'media-preview'}>
       {(context.editMedia || context.compatible || !!subtitles?.files.length) && (
         <PreviewToolbar context={context}>
           {context.compatible && (
@@ -349,6 +409,15 @@ function MediaPlayer(
               onChoose={subtitles.choose}
             />
           )}
+          {!!transcript?.length && (
+            <button
+              {...headerItem('transcript', 4, ['media-transcript'])}
+              aria-pressed={showing}
+              onClick={() => toggleText(!showing)}
+            >
+              Transcript
+            </button>
+          )}
           {context.editMedia && (
             <button {...headerItem('edit-media', 5, ['edit-media'])} onClick={context.editMedia}>
               Edit Media…
@@ -357,6 +426,17 @@ function MediaPlayer(
         </PreviewToolbar>
       )}
       {media}
+      {!!transcript?.length && (showing || audio || pictureUnavailable) && (
+        <Transcript
+          key={subtitles?.track?.url}
+          media={ref}
+          cues={transcript}
+          audio={audio || pictureUnavailable}
+          open={showing}
+          close={() => toggleText(false)}
+        />
+      )}
+      <PhotoCompanions context={context} />
       {ready && pictureUnavailable && (
         <p className="inline-warning" role="status">
           Viewer can't show this video's picture. Its sound plays.

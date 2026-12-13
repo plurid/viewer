@@ -11,6 +11,9 @@ import {
   embeddedMember,
   embeddedPictureLimits,
   embeddedPictureNames,
+  embeddedPDFLimit,
+  iWorkPDF,
+  fixedPageLimit,
 } from '../../domain/previews/documents/embedded';
 import type { EmbeddedFormat, EmbeddedMember } from '../../domain/previews/documents/embedded';
 import { fileCoordination } from '../files/file-coordination';
@@ -18,8 +21,12 @@ import type { Archives } from './archives';
 import { imageDimensions } from './image-dimensions';
 
 const PNG_SIGNATURE = '89504e470d0a1a0a';
-const limit = (member: EmbeddedMember) =>
-  member === 'picture' ? embeddedPictureLimits.bytes : embeddedFactLimit;
+const limits: Record<EmbeddedMember, number> = {
+  page: fixedPageLimit,
+  facts: embeddedFactLimit,
+  picture: embeddedPictureLimits.bytes,
+  pdf: embeddedPDFLimit,
+};
 
 /** The picture is the PNG or JPEG its name says, within the pixel limit. */
 function checkPicture(name: string, data: Buffer): void {
@@ -72,6 +79,8 @@ async function readPackaged(bundle: string, name: string, bytes: number): Promis
       if (!read.bytesRead) throw new Error('The file changed or is truncated.');
       offset += read.bytesRead;
     }
+    if (!sameVersionItem(info, await fileStat(handle)))
+      throw new Error('This package member changed while it was read.');
     return data;
   } finally {
     await handle.close();
@@ -96,14 +105,16 @@ export async function embeddedListing(
     };
   }
   const entries: ArchiveEntry[] = [];
-  for (const name of embeddedPictureNames(format)) {
+  const members = [...embeddedPictureNames(format)];
+  if (embeddedFormats[format].family === 'iwork') members.push(iWorkPDF);
+  for (const name of members) {
     const found = await packaged(file, name).catch(() => undefined);
     if (found)
       entries.push({
         name,
         size: found.info.size,
         directory: false,
-        previewable: found.info.size <= embeddedPictureLimits.bytes,
+        previewable: found.info.size <= limits[embeddedMember(format, name)!],
       });
   }
   return { entries, truncated: false };
@@ -118,18 +129,24 @@ export async function readEmbedded(
   bundle: boolean,
 ): Promise<Buffer> {
   const member = embeddedMember(format, name);
-  if (!member || (bundle && member !== 'picture'))
+  if (!member || (bundle && member !== 'picture' && member !== 'pdf'))
     throw new Error(
-      `${embeddedFormats[format].kind}: Viewer reads only its saved picture and a few details.`,
+      `${embeddedFormats[format].kind}: Viewer reads only its saved picture, supported pages and document details.`,
     );
   let data: Buffer;
-  if (bundle) data = await readPackaged(file, name, limit(member));
+  if (bundle) data = await readPackaged(file, name, limits[member]);
   else {
     const listed = (await archives.list(file)).entries.find((entry) => entry.name === name);
-    if (!listed?.previewable || listed.size > limit(member))
+    if (!listed?.previewable || listed.size > limits[member])
       throw new Error('This member is missing or exceeds its preview limit.');
     data = await archives.read(file, name);
   }
   if (member === 'picture') checkPicture(name, data);
+  if (
+    member === 'pdf' &&
+    (!/^%PDF-[12]\.\d(?:\s|$)/.test(data.subarray(0, 10).toString('latin1')) ||
+      !data.subarray(-1024).includes('%%EOF'))
+  )
+    throw new Error('This saved preview is not a complete PDF.');
   return data;
 }

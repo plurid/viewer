@@ -17,6 +17,8 @@ async function fixture() {
     'assets/512x512.png',
     'assets/entitlements.mac.plist',
     'assets/licenses/README.txt',
+    'assets/licenses/pst-extractor/LICENSE.txt',
+    'assets/licenses/jpeg-xl/THIRD_PARTY_NOTICES.txt',
     'assets/licenses/whisper-cpp.txt',
     'assets/licenses/opencascade.txt',
     'assets/licenses/occt-import-js.txt',
@@ -61,6 +63,22 @@ describe('qualification source fingerprint', () => {
     expect(editedConfig).not.toBe(workspaceConfig);
     await writeFile(path.join(appRoot, '.npmrc'), 'verify-deps-before-run=error\n');
     expect(await sourceHash(appRoot)).not.toBe(editedConfig);
+  });
+
+  it('fingerprints the notices for the bundled Outlook and JPEG XL readers', async () => {
+    const { appRoot } = await fixture();
+    const before = await sourceHash(appRoot);
+    await writeFile(
+      path.join(appRoot, 'assets/licenses/pst-extractor/LICENSE.txt'),
+      'Updated sample notice\n',
+    );
+    const updated = await sourceHash(appRoot);
+    expect(updated).not.toBe(before);
+    await writeFile(
+      path.join(appRoot, 'assets/licenses/jpeg-xl/THIRD_PARTY_NOTICES.txt'),
+      'Updated JPEG XL notices\n',
+    );
+    expect(await sourceHash(appRoot)).not.toBe(updated);
   });
 
   it('refuses linked install configuration without reading the target', async () => {

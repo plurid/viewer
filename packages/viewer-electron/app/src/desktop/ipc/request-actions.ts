@@ -9,6 +9,8 @@ export const requestActions: Record<ApiMethod, string> = {
   createTask: 'create the task',
   optimization: 'complete the file optimization request',
   gitReview: 'open the Git review',
+  observeRegion: 'inspect the selected region',
+  agentWork: 'supervise the assignments',
   agentSessions: 'read the agent sessions',
   receipts: 'complete the receipt request',
   notes: 'complete the note request',

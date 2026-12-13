@@ -1,0 +1,98 @@
+.array-reader {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+.array-reader .inline-warning {
+  margin: 0;
+  flex: none;
+}
+.array-heading,
+.array-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  padding: var(--gap-inline) var(--gap-content);
+  flex: none;
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.array-heading strong {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.array-display {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 110px;
+  margin: 6px var(--gap-content);
+  container-type: size;
+}
+.array-field {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  cursor: crosshair;
+  outline-offset: 3px;
+}
+.array-field canvas,
+.array-field svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.array-reticle,
+.array-rule {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid white;
+  box-shadow: 0 0 0 1px #000b;
+}
+.array-reticle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.array-rule {
+  height: 100%;
+  transform: translateX(-50%);
+  border-width: 0 0 0 1px;
+}
+.array-values output,
+.array-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.array-scale {
+  width: clamp(48px, 10vw, 112px);
+  height: 7px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #1a133e, #364288, #197d94, #2caf86, #9bd659, #faeb60);
+}
+.array-scale.grayscale {
+  background: linear-gradient(to right, black, white);
+  border: 1px solid var(--line);
+}
+.array-scrub {
+  margin: 0 var(--gap-content) var(--gap-content);
+  align-self: stretch;
+  width: auto;
+}
+.array-current {
+  white-space: nowrap;
+  font-size: var(--text-compact);
+}

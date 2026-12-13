@@ -37,6 +37,7 @@ vi.mock('pdfjs-dist', () => ({
 }));
 vi.mock('../src/renderer/previews/controls', () => ({
   PreviewToolbar: ({ children }: PropsWithChildren) => <div>{children}</div>,
+  useSelectionReader: () => {},
   usePreviewCommands: (_context: unknown, commands: readonly PreviewCommand[]) => {
     pdf.commands = commands;
   },

@@ -28,6 +28,8 @@ export const mailboxMessageRequestSchema = z
 export type MailboxMessageRequest = z.input<typeof mailboxMessageRequestSchema>;
 
 export interface MailboxRow {
+  /** The folder holding this message in a multi-folder archive. */
+  folder?: string;
   date: string;
   time?: number;
   from: string;
@@ -36,6 +38,7 @@ export interface MailboxRow {
   size: number;
 }
 export interface Mailbox {
+  warning?: string;
   messages: MailboxRow[];
   /** The scan stopped at its message or byte limit; later messages are not listed. */
   truncated: boolean;

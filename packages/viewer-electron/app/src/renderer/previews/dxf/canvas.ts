@@ -6,6 +6,7 @@ import {
   type DrawingEntity,
   type Point,
 } from '../../../domain/previews/drawings/dxf/math';
+import { insidePlot } from '../../../domain/previews/drawings/circuits/inspect';
 import { regionFill } from '../../../domain/files/regions';
 import {
   convertUnits,
@@ -165,6 +166,12 @@ export function createDrawingCanvas(
       const path = new Path2D();
       entity.points.forEach((p, i) => (i ? path.lineTo(p.x, p.y) : path.moveTo(p.x, p.y)));
       if (entity.closed) path.closePath();
+      for (const hole of entity.plot?.holes ?? []) {
+        hole.forEach((point, index) =>
+          index ? path.lineTo(point.x, point.y) : path.moveTo(point.x, point.y),
+        );
+        path.closePath();
+      }
       return [entity.id, path];
     }),
   );
@@ -275,6 +282,11 @@ export function createDrawingCanvas(
       best = 8 / view.scale;
     for (const entity of drawing.entities) {
       if (hidden.has(entity.layer) || !intersects(entity, p, best)) continue;
+      if (entity.plot?.fill && insidePlot(entity, p)) {
+        best = 0;
+        result = entity;
+        continue;
+      }
       if (entity.text || entity.points.length === 1) {
         const [point] = entity.points;
         const delta = point ? distance(p, point) : Infinity;
@@ -288,8 +300,8 @@ export function createDrawingCanvas(
         const a = entity.points[i - 1],
           b = entity.points[i];
         if (!a || !b) continue;
-        const delta = segmentDistance(p, a, b);
-        if (delta < best) {
+        const delta = Math.max(0, segmentDistance(p, a, b) - (entity.plot?.width ?? 0) / 2);
+        if (delta < best || (entity.plot && !delta)) {
           best = delta;
           result = entity;
         }
@@ -403,6 +415,11 @@ export function createDrawingCanvas(
     ctx!.translate(width / 2, height / 2);
     ctx!.scale(view.scale, -view.scale);
     ctx!.translate(-view.center.x, -view.center.y);
+    if (drawing.negative) {
+      const { min, max } = drawing.bounds;
+      ctx!.fillStyle = '#c48929';
+      ctx!.fillRect(min.x, min.y, max.x - min.x, max.y - min.y);
+    }
     const strokeEntity = (entity: DrawingEntity) => {
       if (entity.text) {
         ctx!.save();
@@ -441,7 +458,32 @@ export function createDrawingCanvas(
           : !color || ['#ffffff', '#000000'].includes(color.toLowerCase())
             ? palette.ink
             : color;
-      ctx!.lineWidth = (selected === entity ? 2.5 : 1.25) / view.scale;
+      const style = entity.plot;
+      if (style) {
+        const marked = selected === entity || highlighted.has(entity.id);
+        if (!marked && !!style.clear !== !!drawing.negative) ctx!.strokeStyle = palette.background;
+        ctx!.lineCap = 'round';
+        ctx!.lineJoin = 'round';
+        if (style.fill) {
+          ctx!.fillStyle = ctx!.strokeStyle;
+          if (!marked && entity.type === 'Copper zone') ctx!.globalAlpha = 0.32;
+          ctx!.fill(paths.get(entity.id)!, 'evenodd');
+          ctx!.globalAlpha = 1;
+          if (entity.type === 'Via' || entity.type === 'Pad') {
+            ctx!.fillStyle = palette.background;
+            for (const path of style.holes ?? []) {
+              ctx!.beginPath();
+              path.forEach((point, i) =>
+                i ? ctx!.lineTo(point.x, point.y) : ctx!.moveTo(point.x, point.y),
+              );
+              ctx!.closePath();
+              ctx!.fill();
+            }
+          }
+          if (!marked && !style.width) continue;
+        }
+      }
+      ctx!.lineWidth = Math.max(style?.width ?? 0, (selected === entity ? 2.5 : 1.25) / view.scale);
       strokeEntity(entity);
     }
     // Evidence on top: a soft band under each highlighted entity, then its line, so a hole

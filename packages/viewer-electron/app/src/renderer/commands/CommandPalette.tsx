@@ -88,11 +88,13 @@ export function CommandPalette({
   initialQuery = '',
   line,
   onManageDefinitions,
+  onDelegate,
 }: {
   mode: PaletteMode;
   onMode(mode: PaletteMode): void;
   onClose(): void;
   onManageDefinitions?(): void;
+  onDelegate?(directory: string, goal: string): void;
   /** Text the palette opens with (`:help` opens the command line at `help`). */
   initialQuery?: string;
   /** The command line: what a line runs against, and running one (App closes the palette first). */
@@ -183,6 +185,7 @@ export function CommandPalette({
           initialQuery={carried}
           onMode={change}
           onManageDefinitions={onManageDefinitions}
+          onDelegate={onDelegate}
         />
       )}
     </Dialog>
@@ -198,6 +201,7 @@ function CommandFinder({
   initialQuery,
   onMode,
   onManageDefinitions,
+  onDelegate,
 }: {
   context: CommandContext;
   active: string;
@@ -207,6 +211,7 @@ function CommandFinder({
   initialQuery: string;
   onMode(mode: PaletteMode, query?: string): void;
   onManageDefinitions?(): void;
+  onDelegate?(directory: string, goal: string): void;
 }) {
   const registry = useCommands();
   useCommandRevision();
@@ -249,7 +254,7 @@ function CommandFinder({
   const settings = mode === 'settings';
   const nested = workspaces || settings;
   const onCommands = () => onMode('commands');
-  const smart = useSmartRows(nested || folder.length ? '' : query, context, directory);
+  const smart = useSmartRows(nested || folder.length ? '' : query, context, directory, onDelegate);
   // Listing evaluates every command. The window's and this plane's commands change with their
   // revision; the palette's own rows, re-registered on every keystroke, do not count.
   const scoped = useSyncExternalStore(registry.subscribe, () => registry.scopedSnapshot(active));
@@ -476,6 +481,7 @@ function useSmartRows(
   query: string,
   context: CommandContext,
   directory: string,
+  onDelegate?: (directory: string, goal: string) => void,
 ): ResolvedCommand[] {
   const registry = useCommands();
   const workspace = useWorkspace();
@@ -599,6 +605,19 @@ function useSmartRows(
     }
     const name = intent.text;
     const selected = context.selection;
+    if (intent.command === 'delegate') {
+      if (!onDelegate || !directory || name.length > 12000) return [];
+      return [
+        row('delegate', {
+          label: 'Review Assignments…',
+          detail: homeText(directory, home),
+          group: 'Workspace',
+          icon: 'tasks',
+          humanOnly: true,
+          run: () => onDelegate(directory, name),
+        }),
+      ];
+    }
     if (intent.command === 'go-to')
       return [
         row('go', {

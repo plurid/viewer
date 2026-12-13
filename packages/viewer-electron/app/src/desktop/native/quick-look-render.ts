@@ -1,3 +1,4 @@
+import { maxImagePages } from '../../domain/previews/images/rendered';
 import { gunzipSync } from 'node:zlib';
 import { runProcessor } from '../transforms/process';
 import { imageDimensions } from '../previews/image-dimensions';
@@ -32,6 +33,12 @@ export function imageDecoder(
     const vector = compressed || source.file.toLowerCase().endsWith('.svg');
     if (vector && !svg) throw new Error('This build of Viewer can’t decode SVG images.');
     if (exr && !ffmpeg) throw new Error('This build of Viewer can’t decode OpenEXR images.');
+    const page = variant?.startsWith('page:') ? Number(variant.slice(5)) : undefined;
+    if (
+      page !== undefined &&
+      (!Number.isInteger(page) || page < 1 || page > maxImagePages || exr || vector || embedded)
+    )
+      throw new Error('Choose a page from 1 to 10,000.');
     const args = exr
       ? [
           '-nostdin',
@@ -65,7 +72,9 @@ export function imageDecoder(
           'image2pipe',
           'pipe:1',
         ]
-      : ['image', String(size)];
+      : page !== undefined
+        ? ['page', String(size), String(page)]
+        : ['image', String(size)];
     const render = async () => {
       if (embedded) {
         if (!ffmpeg) throw new Error('This build of Viewer can’t decode this TIFF image.');
@@ -122,7 +131,7 @@ export function imageDecoder(
       if (!vector)
         return runProcessor(exr ? ffmpeg! : helper, args, [source.handle.fd], signal, {
           timeout: 10000,
-          outputLimit: 32 * 1024 * 1024,
+          outputLimit: 32 * 1024 * 1024 + (page !== undefined ? 4 : 0),
         });
       const limit = 8_000_000;
       if (!source.info.size || source.info.size > limit)
@@ -147,7 +156,7 @@ export function imageDecoder(
         : input.subarray(0, length);
       return svg!(xml, size, signal);
     };
-    const data = await render().catch((error: Error) => {
+    const decoded = await render().catch((error: Error) => {
       if (signal.aborted) throw signal.reason ?? new Error('The image preview was canceled.');
       throw new Error(
         error.message.includes('timed out')
@@ -156,6 +165,11 @@ export function imageDecoder(
       );
     });
     signal.throwIfAborted();
+    const pages =
+      page === undefined ? undefined : decoded.length >= 4 ? decoded.readUInt32BE(0) : 0;
+    if (pages !== undefined && (pages < page! || pages > maxImagePages))
+      throw new Error('The image decoder returned an invalid preview.');
+    const data = page === undefined ? decoded : decoded.subarray(4);
     const dimensions = imageDimensions(data);
     if (
       data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
@@ -170,6 +184,7 @@ export function imageDecoder(
       data,
       extension: 'png',
       kind: 'image',
+      ...(pages ? { pages } : {}),
       decoder: vector
         ? 'librsvg isolated v1'
         : exr

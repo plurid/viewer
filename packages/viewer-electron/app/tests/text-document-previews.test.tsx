@@ -543,6 +543,7 @@ describe('bibliography preview', () => {
   async function citationDialog(text: string, extra: PreviewContext[] = []) {
     const view = await folderCheck(withFolder('Draft.tex', text, extra));
     fireEvent.click(view.getByText('Export Cited…'));
+    await view.findByRole('dialog', { name: 'Export Cited References' });
     await waitFor(() => expect(view.queryByText('Formatting…')).toBeNull());
     return view;
   }
@@ -884,7 +885,10 @@ describe('bibliography preview', () => {
         ),
       ]),
     );
-    fireEvent.click(within(view.getByRole('group', { name: 'Atlas' })).getByText('Use for Export'));
+    const candidate = within(view.getByRole('group', { name: 'Atlas' }));
+    fireEvent.click(candidate.getByText('Use for Export'));
+    expect(candidate.getByRole('button', { name: 'Clear Choice' })).toBeTruthy();
+    expect(view.getByText('Resolved 1')).toBeTruthy();
     fireEvent.click(view.getByText('Export Cited…'));
     const dialog = view.getByRole('dialog');
     expect(dialog.textContent).toContain('1 ambiguous key');

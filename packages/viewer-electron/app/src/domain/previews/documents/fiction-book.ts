@@ -1,5 +1,7 @@
 import type { XMLNode } from '../data/xml';
 import type { EPUBChapter } from './epub';
+import type { ReadingBook, BookImage } from './reading-book';
+import { bookPicture } from './reading-book';
 import { XMLStream } from '../data/xml';
 import { epubImageLimit } from './epub';
 import { decodeBase64, decodeText } from '../mail/mime';
@@ -15,20 +17,8 @@ export const fictionBookLimits = {
   imagesBytes: 16_000_000,
 } as const;
 
-export interface FictionBookImage {
-  /** The path the book's chapters name it by: `images/1.jpg`. */
-  path: string;
-  type: string;
-  data: Uint8Array;
-}
-export interface FictionBook {
-  /** `title`, `creator`, `language`, `date`, `publisher`, `subject` and `series`, as EPUB names them. */
-  metadata: Record<string, string>;
-  chapters: EPUBChapter[];
-  images: FictionBookImage[];
-  /** Chapters, pictures or text past the reader's limits were left out. */
-  truncated: boolean;
-}
+export type FictionBookImage = BookImage;
+export type FictionBook = ReadingBook;
 
 /** The text of an XML file in the encoding its declaration names: FictionBook is often
  * Windows-1251. */
@@ -90,21 +80,6 @@ const titleText = (node: XMLNode | undefined): string =>
   node ? elements(node).map(textOf).filter(Boolean).join(' ') || textOf(node) : '';
 const attribute = (node: XMLNode, name: string) =>
   Object.entries(node.attributes).find(([key]) => local(key) === name)?.[1];
-
-const signatures: readonly [
-  type: string,
-  extension: string,
-  test: (data: Uint8Array) => boolean,
-][] = [
-  ['image/png', 'png', (data) => data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e],
-  ['image/jpeg', 'jpg', (data) => data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff],
-  ['image/gif', 'gif', (data) => data[0] === 0x47 && data[1] === 0x49 && data[2] === 0x46],
-  [
-    'image/webp',
-    'webp',
-    (data) => data[0] === 0x52 && data[8] === 0x57 && data[9] === 0x45 && data[10] === 0x42,
-  ],
-];
 
 function author(node: XMLNode): string {
   const name = ['first-name', 'middle-name', 'last-name']
@@ -168,7 +143,7 @@ export function readFictionBook(bytes: Uint8Array): FictionBook {
       return undefined;
     }
     const data = decodeBase64(text);
-    const signature = signatures.find(([, , test]) => test(data));
+    const signature = bookPicture(data);
     if (!signature) return undefined;
     if (pictureBytes + data.length > fictionBookLimits.imagesBytes) {
       truncated = true;

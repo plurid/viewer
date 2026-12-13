@@ -1,5 +1,11 @@
 import type { ReaderProblemFields } from '../../../domain/previews/reader-problem';
+interface AssemblyNode {
+  name: string;
+  meshes: number[];
+  children: AssemblyNode[];
+}
 export interface ImportedCad {
+  root?: AssemblyNode;
   success: boolean;
   meshes: {
     name: string;
@@ -10,6 +16,8 @@ export interface ImportedCad {
 }
 export interface CadMesh {
   name: string;
+  part?: number;
+  path?: string[];
   color?: number[];
   positions: Float32Array;
   normals?: Float32Array;
@@ -29,6 +37,24 @@ export interface CadRequest {
 /** `heap` is OCCT's memory in bytes after the conversion; it only grows. */
 export type CadResponse = CadReply & { id: number; heap?: number };
 
+function assemblyPaths(root?: AssemblyNode) {
+  const paths = new Map<number, string[]>();
+  if (!root) return paths;
+  const stack: { node: AssemblyNode; path: string[] }[] = [{ node: root, path: [] }];
+  let remaining = 50000;
+  while (stack.length && remaining-- > 0) {
+    const { node, path } = stack.pop()!;
+    const label = node.name?.trim().slice(0, 160);
+    const next = label ? [...path, label].slice(-16) : path;
+    for (const index of node.meshes) paths.set(index, next);
+    for (const child of node.children) {
+      if (stack.length >= remaining) break;
+      stack.push({ node: child, path: next });
+    }
+  }
+  return paths;
+}
+
 /** Validate converter output before allocating GPU geometry. A worker owns the converter's heap. */
 export function cadMeshes(result: ImportedCad): CadMesh[] {
   if (!result.success || !result.meshes?.length)
@@ -37,7 +63,8 @@ export function cadMeshes(result: ImportedCad): CadMesh[] {
     throw new Error('This CAD assembly has too many parts to preview.');
   let vertices = 0,
     triangles = 0;
-  return result.meshes.map((mesh) => {
+  const paths = assemblyPaths(result.root);
+  return result.meshes.map((mesh, index) => {
     const positions = mesh.attributes.position.array,
       normals = mesh.attributes.normal?.array,
       indices = mesh.index.array;
@@ -58,7 +85,9 @@ export function cadMeshes(result: ImportedCad): CadMesh[] {
     )
       throw new Error('This CAD file produced invalid geometry.');
     return {
-      name: mesh.name,
+      name: mesh.name?.slice(0, 256) || paths.get(index)?.at(-1) || 'Part ' + (index + 1),
+      path: paths.get(index),
+      part: index + 1,
       color:
         mesh.color?.length === 3 &&
         mesh.color.every((value) => Number.isFinite(value) && value >= 0 && value <= 1)

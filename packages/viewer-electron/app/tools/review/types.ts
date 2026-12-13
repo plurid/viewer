@@ -80,6 +80,8 @@ export interface SceneSetup {
   cutSheetReview?: boolean;
   unfinishedSpeech?: boolean;
   commandReceipt?: boolean;
+  reportedSessions?: boolean;
+  workReport?: boolean | 'retry';
   /** This many more workspaces, for long switcher lists. */
   extraWorkspaces?: number;
   /** Sample commands local to this capture's configuration. */

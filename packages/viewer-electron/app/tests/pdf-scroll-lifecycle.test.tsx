@@ -23,6 +23,7 @@ vi.mock('pdfjs-dist', () => ({
 }));
 vi.mock('../src/renderer/previews/controls', () => ({
   PreviewToolbar: ({ children }: PropsWithChildren) => <div>{children}</div>,
+  useSelectionReader: () => {},
   usePreviewCommands: () => {},
 }));
 vi.mock('../src/renderer/ui/primitives', () => ({

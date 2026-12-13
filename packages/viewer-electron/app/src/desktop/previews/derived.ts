@@ -23,6 +23,7 @@ export interface DerivedRendition {
   extension: 'jpg' | 'mp4' | 'm4a' | 'png' | 'pdf';
   kind: DerivedMode;
   decoder: string;
+  pages?: number;
   office?: OfficeLayoutMetadata;
 }
 export interface DerivedLease {

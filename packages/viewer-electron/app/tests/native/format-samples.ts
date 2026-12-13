@@ -10,6 +10,7 @@ import { defaultPlaygroundDirectory } from '../../tools/playground/main';
 import { temporaryRoot } from '../../tools/temporary';
 import { ownedApp, until } from '../owned-app';
 import { countOf, exists } from './runtime/page';
+import { selectRow } from './runtime/select-row';
 import { pageCall } from './runtime/page-function';
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
@@ -32,16 +33,20 @@ const certificate = '[data-preview-module="certificate"]';
 const samples: Sample[] = [
   { path: 'saved-previews/Field notes.pages', selector: saved, texts: ['Pages document'] },
   { path: 'saved-previews/Field notes.numbers', selector: saved, texts: ['Numbers spreadsheet'] },
-  { path: 'saved-previews/Field notes.key', selector: saved, texts: ['Keynote presentation'] },
+  {
+    path: 'saved-previews/Field notes.key',
+    selector: '.embedded-viewer .pdf-sheet canvas',
+    texts: ['Keynote presentation', 'Saved PDF preview'],
+  },
   { path: 'saved-previews/Field notes package.pages', selector: saved, texts: ['Pages document'] },
   { path: 'saved-previews/Field notes.kra', selector: saved, texts: ['640 × 480 canvas'] },
   { path: 'saved-previews/Field notes.ora', selector: saved, texts: ['640 × 480 canvas'] },
   { path: 'saved-previews/Field notes.sketch', selector: saved, texts: ['2 pages'] },
-  { path: 'saved-previews/Field notes.xps', selector: saved, texts: ['3 pages'] },
+  { path: 'saved-previews/Field notes.xps', selector: '.fixed-page path', texts: ['3 pages'] },
   {
     path: 'saved-previews/Field notes.oxps',
-    selector: '[data-preview-module="embedded"]',
-    texts: ['No preview image in this document', '2 pages'],
+    selector: '.fixed-page path',
+    texts: ['OpenXPS document', '2 pages'],
   },
   ...['dae', '3ds', 'usdz', 'wrl', 'x3d', 'off'].map((extension) => ({
     path: 'models/Reference block.' + extension,
@@ -205,24 +210,6 @@ await writeFile(path.join(profile, 'config.jsonc'), JSON.stringify({ version: 1,
 });
 await writeFile(path.join(profile, 'viewer-state-v1.json'), JSON.stringify(state), { flag: 'wx' });
 
-/** Scrolls the virtualized list until `file`'s row renders, then selects it. */
-async function selectRow(file: string): Promise<boolean> {
-  const scroll = document.querySelector<HTMLElement>('.folder-explorer .file-scroll')!;
-  for (let top = 0; top <= scroll.scrollHeight; top += scroll.clientHeight / 2) {
-    scroll.scrollTop = top;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const row = [...document.querySelectorAll<HTMLElement>('[data-file-path]')].find(
-      (element) => element.dataset.filePath === file,
-    );
-    if (row) {
-      row.click();
-      document.querySelector<HTMLElement>('.folder-explorer')!.focus();
-      return true;
-    }
-  }
-  return false;
-}
-
 /** Whether Quick Preview shows `selector` with its content decoded, and the text it holds. */
 function previewState(selector: string, texts: string[]) {
   const root = document.querySelector<HTMLElement>('.quick-preview');
@@ -264,7 +251,7 @@ try {
   for (const sample of samples) {
     const file = path.join(files, path.basename(sample.path)),
       started = Date.now();
-    assert.ok(await evaluate(pageCall(selectRow, file)), 'Row for ' + sample.path);
+    assert.ok(await evaluate(selectRow(file)), 'Row for ' + sample.path);
     await press(' ', 'Space', 32);
     await until(() => evaluate(exists('.quick-preview')), Boolean, 'Quick Preview ' + sample.path);
     const result = await until(

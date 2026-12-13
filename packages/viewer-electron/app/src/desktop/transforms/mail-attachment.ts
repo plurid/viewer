@@ -2,9 +2,9 @@ import { open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import type { MailAttachmentPlan } from '../../domain/previews/mail/attachments';
-import { mailFormats } from '../../domain/previews/mail/formats';
+import { attachmentFormats } from '../../domain/previews/mail/formats';
 import { messageAttachment } from '../../domain/previews/mail/message';
-import { openedMessageBytes } from '../previews/mail';
+import { openedMessageBytes, parseMail } from '../previews/mail';
 import { macFiles } from '../native/macos-files';
 
 /** The message file a transform opened, under its read coordination claim. */
@@ -38,10 +38,10 @@ export async function saveAttachment(
   progress: (fraction: number, detail: string) => void,
 ): Promise<void> {
   const format = path.extname(source.file).slice(1).toLowerCase();
-  if (!mailFormats.includes(format)) throw new Error('Choose an email message.');
+  if (!attachmentFormats.includes(format)) throw new Error('Choose an email message.');
   progress(0.1, 'Reading message');
   const bytes = await openedMessageBytes(source.file, source.handle, format, plan.message, signal);
-  const attachment = messageAttachment(bytes, plan.part);
+  const attachment = messageAttachment(parseMail(bytes, format), plan.part);
   if (!attachment) throw new Error('This attachment is no longer in the message.');
   signal.throwIfAborted();
   const target = await open(output, 'wx', 0o644);

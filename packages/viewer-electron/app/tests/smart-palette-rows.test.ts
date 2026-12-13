@@ -72,6 +72,7 @@ const show = (
   } as unknown as CommandContext;
   // a fresh object each time, as the app's sources give: the rows must still settle
   registry.register('window', { context: () => ({ ...context }), definitions: () => definitions });
+  const delegate = vi.fn();
   const view = render(
     createElement(
       CommandsContext.Provider,
@@ -79,7 +80,12 @@ const show = (
       createElement(
         WorkspaceContext.Provider,
         { value: { openPath } as unknown as WorkspaceController },
-        createElement(CommandPalette, { mode: 'commands', onMode: vi.fn(), onClose: vi.fn() }),
+        createElement(CommandPalette, {
+          mode: 'commands',
+          onDelegate: delegate,
+          onMode: vi.fn(),
+          onClose: vi.fn(),
+        }),
       ),
     ),
   );
@@ -95,7 +101,7 @@ const show = (
     });
     fireEvent.click(row);
   };
-  return { type, choose, view, search };
+  return { type, choose, view, search, delegate };
 };
 
 it('copies a calculation', async () => {
@@ -348,4 +354,23 @@ it('opens the displayed Go to destination when its path needs quotes', async () 
   expect(expandPath(word, { home: '/fixtures', folder: '/fixtures/work' })).toBe(
     '/fixtures/Job Files',
   );
+});
+
+it('opens a local draft for a typed delegation without an operation or provider request', async () => {
+  const { type, choose, delegate } = show();
+  type('delegate Claude draft the update, Codex verify it');
+  expect(delegate).not.toHaveBeenCalled();
+  await choose('Review Assignments');
+  expect(delegate).toHaveBeenCalledWith('/fixtures', 'Claude draft the update, Codex verify it');
+  expect(viewer.operate).not.toHaveBeenCalled();
+});
+
+it('preserves every named project in a continuation request and opens only a draft', async () => {
+  const { type, choose, delegate } = show();
+  const goal = 'Continue Viewer and Procad. Give the design to Claude and verification to Codex.';
+  type(goal);
+  expect(delegate).not.toHaveBeenCalled();
+  await choose('Review Assignments');
+  expect(delegate).toHaveBeenCalledWith('/fixtures', goal);
+  expect(viewer.operate).not.toHaveBeenCalled();
 });

@@ -15,7 +15,15 @@ import {
 } from '../model/mesh-data';
 import { fileName, isSceneFormat, loadScene, sceneNotices } from '../model/scenes';
 import { assertModelMemory } from '../model/memory';
-import { cadConversionBytes, cadFormats } from '../../../domain/previews/models/formats';
+import { ModelInspector } from '../model/ModelInspector';
+import { assemblyParts, inspectionText, sectionPlanes, type Assembly } from '../model/inspection';
+import { modelInspectionSchema, type ModelInspection } from '../../../domain/previews/models/parts';
+import { importBuilding } from '../model/ifc';
+import {
+  buildingFormats,
+  cadConversionBytes,
+  cadFormats,
+} from '../../../domain/previews/models/formats';
 import { cadObject, importCad, retainCadWorker } from '../model/cad';
 import { modelCacheKey, modelGeometryCache } from '../model/cache';
 import type { ParsedModel } from '../model/cache';
@@ -28,7 +36,7 @@ import {
 import type { ModelAppearance } from '../model/appearance';
 import { modelSurfaceAppearance } from '../model/surface-appearance';
 import { ShadingControls } from '../model/ShadingControls';
-import { pickModelSurface } from '../model/pick-surface';
+import { pickModelDetail, type ModelHit } from '../model/pick-surface';
 import {
   defaultModelUp,
   modelNavigation,
@@ -40,7 +48,7 @@ import { homeOffset, standardModelView } from '../model/viewcube';
 import type { CubeView } from '../model/viewcube';
 import { ModelViewCube } from '../model/ModelViewCube';
 import type { ModelViewCubeHandle } from '../model/ModelViewCube';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
+import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
 import { usePreviewState } from '../state';
 import type { PreviewContext } from '../contracts';
@@ -51,6 +59,7 @@ import { ChoiceButton } from '../../ui/ChoiceMenu';
 import type { Look } from '../../../domain/contracts';
 
 interface ModelSession {
+  camera(): { position: number[]; target: number[]; points: number[][] };
   frame(): void;
   /** Turns to the fitted starting view, as Frame model places it. */
   home(): void;
@@ -71,6 +80,7 @@ interface ModelSession {
   active(value: boolean, interactive: boolean): void;
   measure(value: boolean): void;
   clearMeasure(): void;
+  inspect(view: ModelInspection): void;
   background(look: Look): void;
 }
 const backgrounds = { dark: '#292d34', light: '#e9edf1' } as const;
@@ -127,13 +137,16 @@ export default function ModelPreview(context: PreviewContext) {
   const [info, setInfo] = useState('');
   const [dimensions, setDimensions] = useState<number[]>([]);
   const [distance, setDistance] = useState<number>();
+  const [surface, setSurface] = useState<ModelHit>();
   const [rotation, setRotation] = useState<ModelRotation>(() =>
     modelRotation(resource.entry.extension, context.state?.get('model.camera')),
   );
   const [measure, setMeasure] = usePreviewState(context, 'model.measure', false);
   const [assumedUnit, setAssumedUnit] = usePreviewState(context, 'model.unit', 'units');
   const physicalUnits =
-    cadFormats.includes(resource.entry.extension) || resource.entry.extension === '3mf';
+    buildingFormats.includes(resource.entry.extension) ||
+    cadFormats.includes(resource.entry.extension) ||
+    resource.entry.extension === '3mf';
   const unit = physicalUnits ? 'mm' : assumedUnit;
   const [wire, setWire] = usePreviewState(context, 'model.wire', false);
   const [savedAppearance, saveAppearance] = usePreviewState<unknown>(
@@ -142,8 +155,66 @@ export default function ModelPreview(context: PreviewContext) {
     defaultModelAppearance,
   );
   const appearance = useMemo(() => normalizeModelAppearance(savedAppearance), [savedAppearance]);
+  const [assembly, setAssembly] = useState<Assembly>({ parts: [] });
+  const [inspector, setInspector] = useState(false);
+  const inspectButton = useRef<HTMLButtonElement>(null);
+  const [savedInspection, saveInspection] = usePreviewState<unknown>(
+    context,
+    'model.inspection',
+    {},
+  );
+  const inspection = useMemo<ModelInspection>(() => {
+    const view = modelInspectionSchema.safeParse(savedInspection).data ?? {};
+    if (view.part && !assembly.parts.some((part) => part.id === view.part))
+      return view.section ? { section: view.section } : {};
+    return view;
+  }, [savedInspection, assembly]);
+  const selected = assembly.parts.find((part) => part.id === inspection.part);
+  const changeInspection = (view: ModelInspection) => {
+    const value: ModelInspection = {};
+    if (view.section) value.section = view.section;
+    if (view.part) {
+      value.part = view.part;
+      if (view.isolated) value.isolated = true;
+    }
+    saveInspection(value);
+  };
   const [shadingOpen, setShadingOpen] = useState(false);
   const [hasDeformingMeshes, setHasDeformingMeshes] = useState(false);
+  useSelectionReader(() => {
+    const view = session.current?.camera();
+    if (!view || loading) return;
+    const coords = (values: number[]) => values.map((n) => Number(n.toPrecision(8))).join(', ');
+    return {
+      name: selected?.name ?? '3D model view',
+      text: [
+        info,
+        dimensions.length && 'Bounds ' + coords(dimensions) + ' ' + unit,
+        'Camera ' + coords(view.position) + ' · Target ' + coords(view.target),
+        inspectionText(selected, inspection),
+        ...view.points.map((p, i) => 'Selected point ' + (i + 1) + ' · ' + coords(p) + ' ' + unit),
+        surface &&
+          [
+            'Latest surface',
+            surface.name,
+            surface.face !== undefined && 'Triangle index ' + surface.face,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        surface?.triangle && 'Vertices · ' + surface.triangle.map(coords).join(' / ') + ' ' + unit,
+        distance !== undefined && 'Measured distance ' + distance + ' ' + unit,
+        !physicalUnits && unit !== 'units' && 'Units assumed by the viewer.',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      anchor: {
+        kind: 'model',
+        position: view.position as [number, number, number],
+        target: view.target as [number, number, number],
+        ...((selected || inspection.section) && { inspection }),
+      },
+    };
+  });
   const shadingID = useId();
   const shadingButton = useRef<HTMLButtonElement>(null);
   const closeShading = () => {
@@ -173,6 +244,9 @@ export default function ModelPreview(context: PreviewContext) {
     session.current?.animate(animation, playing);
   }, [animation, playing]);
   useEffect(() => {
+    session.current?.inspect(inspection);
+  }, [inspection, loading]);
+  useEffect(() => {
     session.current?.measure(measure);
   }, [measure]);
   useEffect(() => {
@@ -185,8 +259,13 @@ export default function ModelPreview(context: PreviewContext) {
   // Evidence places the camera once the model has loaded, and again whenever it changes.
   const anchor = context.evidence?.anchor.kind === 'model' ? context.evidence.anchor : undefined;
   useEffect(() => {
-    if (anchor && !loading) session.current?.view(anchor.position, anchor.target);
-  }, [anchor, loading]);
+    if (!anchor || loading) return;
+    session.current?.view(anchor.position, anchor.target);
+    if (anchor.inspection) {
+      saveInspection(anchor.inspection);
+      setInspector(true);
+    }
+  }, [anchor, loading, saveInspection]);
   const maxModelMB = context.limits?.maxModelMB ?? 256;
   const previewStore = context.state;
   // OCCT stays loaded while any 3D preview is open, and for a while after the last one closes.
@@ -207,8 +286,10 @@ export default function ModelPreview(context: PreviewContext) {
     setWarnings([]);
     setNotices([]);
     setDimensions([]);
+    setSurface(undefined);
     setDistance(undefined);
     setInfo('');
+    setAssembly({ parts: [] });
     setAnimations([]);
     const ext = resource.entry.extension;
     const size = resource.entry.size;
@@ -217,7 +298,7 @@ export default function ModelPreview(context: PreviewContext) {
         ? 'This model exceeds the file limit in Settings.'
         : isMeshFormat(ext)
           ? meshSizeProblem(ext, size)
-          : cadFormats.includes(ext) && size > cadConversionBytes
+          : (cadFormats.includes(ext) || buildingFormats.includes(ext)) && size > cadConversionBytes
             ? 'This CAD file exceeds the conversion limit (64 MB).'
             : undefined;
     if (sizeProblem) {
@@ -245,11 +326,14 @@ export default function ModelPreview(context: PreviewContext) {
     scene.add(markings);
     const points: THREE.Vector3[] = [];
     let measuring = playback.current.measure;
+    let sceneInspection: ModelInspection = {};
+    const hasParts = cadFormats.includes(ext) || buildingFormats.includes(ext);
     const clearMeasure = () => {
       disposeObject(markings);
       markings.clear();
       points.length = 0;
       previewStore?.set('model.measurement', []);
+      setSurface(undefined);
       setDistance(undefined);
       dirty = true;
       schedule();
@@ -331,7 +415,7 @@ export default function ModelPreview(context: PreviewContext) {
     let press: { x: number; y: number; id: number } | undefined;
     const down = (event: PointerEvent) => {
       press =
-        event.button === 0 && measuring && controls.enabled
+        event.button === 0 && (measuring || hasParts) && controls.enabled
           ? { x: event.clientX, y: event.clientY, id: event.pointerId }
           : undefined;
     };
@@ -349,21 +433,30 @@ export default function ModelPreview(context: PreviewContext) {
       if (
         !start ||
         start.id !== event.pointerId ||
-        !measuring ||
+        !(measuring || hasParts) ||
         !controls.enabled ||
         !object ||
         Math.hypot(start.x - event.clientX, start.y - event.clientY) > 4
       )
         return;
-      const point = pickModelSurface(
+      const hit = pickModelDetail(
         object,
         camera,
         event,
         renderer.domElement.getBoundingClientRect(),
+        renderer.clippingPlanes,
       );
-      if (!point) return;
+      if (!hit) return;
+      if (!measuring) {
+        if (hasParts && hit.part) {
+          saveInspection({ ...sceneInspection, part: hit.part });
+          setInspector(true);
+        }
+        return;
+      }
       if (points.length === 2) clearMeasure();
-      addMeasurementPoint(point);
+      setSurface(hit);
+      addMeasurementPoint(hit.point);
       previewStore?.set(
         'model.measurement',
         points.map((point) => point.toArray()),
@@ -403,7 +496,7 @@ export default function ModelPreview(context: PreviewContext) {
       renderer.toneMappingExposure = value.exposure;
       renderer.shadowMap.enabled = value.shadows && value.shading !== 'normals' && !wireframe;
       lighting.apply(value.lighting, renderer.shadowMap.enabled);
-      surfaces?.apply(value, wireframe);
+      surfaces?.apply(value, wireframe, sceneInspection);
       memoryCheck = true;
       dirty = true;
       schedule();
@@ -560,13 +653,14 @@ export default function ModelPreview(context: PreviewContext) {
         const materials = await materialLibrary(library);
         return { object: parsedObject(cached, materials), notes: [], parsed: cached };
       }
-      if (isMeshFormat(ext) || cadFormats.includes(ext)) {
+      if (isMeshFormat(ext) || cadFormats.includes(ext) || buildingFormats.includes(ext)) {
         const parsed = await modelGeometryCache.share(
           cacheKey,
           resource.entry.path,
           async (signal) => {
             const response = await read(signal);
             const bytes = await response.arrayBuffer();
+            if (buildingFormats.includes(ext)) return importBuilding(bytes, ext, signal);
             return isMeshFormat(ext)
               ? { kind: 'mesh', data: await importMesh(bytes, ext, signal) }
               : { kind: 'cad', meshes: await importCad(bytes, ext, signal) };
@@ -633,6 +727,8 @@ export default function ModelPreview(context: PreviewContext) {
       )
         throw new Error('This model has invalid geometry.');
       setDimensions(bounds.getSize(new THREE.Vector3()).toArray());
+      const assembly = assemblyParts(parsed);
+      setAssembly(assembly);
       const retained = previewStore?.get('model.measurement');
       if (
         Array.isArray(retained) &&
@@ -652,6 +748,7 @@ export default function ModelPreview(context: PreviewContext) {
       setHasDeformingMeshes(surfaces.hasDeformingMeshes);
       setInfo(
         [
+          ...(assembly.schema ? [assembly.schema, plural(assembly.parts.length, 'part')] : []),
           plural(meshes, 'mesh', 'meshes'),
           plural(Math.round(triangles), 'triangle'),
           plural(vertices, 'vertex', 'vertices'),
@@ -661,6 +758,7 @@ export default function ModelPreview(context: PreviewContext) {
       setAnimations(clips.map((clip, index) => clip.name || `Animation ${index + 1}`));
       if (clips.length) mixer = new THREE.AnimationMixer(loaded);
       session.current = {
+        camera: () => ({ ...controls.snapshot(), points: points.map((p) => p.toArray()) }),
         frame: () => frame(),
         home: () => frame(true),
         standardView: (view) =>
@@ -684,6 +782,16 @@ export default function ModelPreview(context: PreviewContext) {
           controls.view({ ...controls.snapshot(), position: [...position], target: [...target] });
         },
         clearMeasure,
+        inspect: (value) => {
+          const previous = sceneInspection;
+          sceneInspection = value;
+          if (previous.section !== value.section)
+            renderer.clippingPlanes = sectionPlanes(bounds, value.section);
+          if (previous.part !== value.part || previous.isolated !== value.isolated)
+            surfaces?.apply(playback.current.appearance, playback.current.wire, value);
+          dirty = true;
+          schedule();
+        },
         background: (look) => {
           scene.background = new THREE.Color(backgrounds[look]);
           dirty = true;
@@ -807,6 +915,7 @@ export default function ModelPreview(context: PreviewContext) {
     cacheKey,
     maxModelMB,
     previewStore,
+    saveInspection,
     signal,
   ]);
   usePreviewCommands(
@@ -842,6 +951,13 @@ export default function ModelPreview(context: PreviewContext) {
           run: () => setWire((value) => !value),
         },
         {
+          id: 'model-inspect',
+          label: inspector ? 'Hide Model Inspector' : 'Inspect Model…',
+          aliases: ['assembly', 'parts', 'properties', 'section', 'clip', 'isolate', 'IFC'],
+          available: !loading && !error,
+          run: () => setInspector((open) => !open),
+        },
+        {
           id: 'model-shading',
           label: shadingOpen ? 'Hide Shading Controls' : 'Model Shading…',
           aliases: ['lighting', 'clay', 'shadows', 'brightness'],
@@ -871,6 +987,7 @@ export default function ModelPreview(context: PreviewContext) {
         playing,
         animations,
         measure,
+        inspector,
         shadingOpen,
         rotation,
         setMeasure,
@@ -896,6 +1013,16 @@ export default function ModelPreview(context: PreviewContext) {
           onClick={() => setMeasure(!measure)}
         >
           Measure
+        </button>
+        <button
+          {...headerItem('inspect', 5, ['preview.model-inspect'])}
+          ref={inspectButton}
+          className={inspector || selected || inspection.section ? 'selected' : ''}
+          aria-expanded={inspector}
+          disabled={loading || !!error}
+          onClick={() => setInspector(!inspector)}
+        >
+          Inspect
         </button>
         {/* Essential leaves Wireframe to "…" */}
         {context.toolbar !== 'essential' && (
@@ -972,42 +1099,56 @@ export default function ModelPreview(context: PreviewContext) {
           {resource.entry.extension.toUpperCase()}
         </span>
       </PreviewToolbar>
-      <div className="model-stage" ref={stage}>
-        <ModelViewCube
-          ref={viewCube}
-          extension={resource.entry.extension}
-          hidden={loading || !!error || contextLost}
-          inactive={!active || !interactive}
-          choose={(view) => session.current?.standardView(view)}
-          home={() => session.current?.home()}
-          turnStart={() => session.current?.turnStart()}
-          turn={(x, y) => session.current?.turn(x, y)}
-          wheel={(event) => session.current?.wheel(event)}
-          zoom={(steps) => session.current?.zoom(steps)}
-        />
-        {shadingOpen && !loading && !error && (
-          <ShadingControls
-            id={shadingID}
-            value={appearance}
-            change={saveAppearance}
-            close={closeShading}
-            hasDeformingMeshes={hasDeformingMeshes}
+      <div className="model-workspace">
+        <div className="model-stage" ref={stage}>
+          <ModelViewCube
+            ref={viewCube}
+            extension={resource.entry.extension}
+            hidden={loading || !!error || contextLost}
+            inactive={!active || !interactive}
+            choose={(view) => session.current?.standardView(view)}
+            home={() => session.current?.home()}
+            turnStart={() => session.current?.turnStart()}
+            turn={(x, y) => session.current?.turn(x, y)}
+            wheel={(event) => session.current?.wheel(event)}
+            zoom={(steps) => session.current?.zoom(steps)}
           />
-        )}
-        {loading && (
-          <div className="preview-overlay">
-            <Loading label="Loading model…" />
-          </div>
-        )}
-        {error && (
-          <div className="preview-overlay">
-            <PreviewFailure
-              context={context}
-              icon="model"
-              title="Can't show this model"
-              detail={error}
+          {shadingOpen && !loading && !error && (
+            <ShadingControls
+              id={shadingID}
+              value={appearance}
+              change={saveAppearance}
+              close={closeShading}
+              hasDeformingMeshes={hasDeformingMeshes}
             />
-          </div>
+          )}
+          {loading && (
+            <div className="preview-overlay">
+              <Loading label="Loading model…" />
+            </div>
+          )}
+          {error && (
+            <div className="preview-overlay">
+              <PreviewFailure
+                context={context}
+                icon="model"
+                title="Can't show this model"
+                detail={error}
+              />
+            </div>
+          )}
+        </div>
+        {inspector && !loading && !error && (
+          <ModelInspector
+            assembly={assembly}
+            selected={selected}
+            view={inspection}
+            change={changeInspection}
+            close={() => {
+              setInspector(false);
+              inspectButton.current?.focus({ preventScroll: true });
+            }}
+          />
         )}
       </div>
       {contextLost && (
@@ -1032,12 +1173,33 @@ export default function ModelPreview(context: PreviewContext) {
         {measure ? (
           <span className="model-measurement" role="status">
             {distance === undefined
-              ? 'Click two surface points · drag to rotate'
+              ? surface
+                ? (surface.name || 'Surface selected') + ' · Pick the second point'
+                : 'Click two surface points · drag to rotate'
               : `Distance: ${distance.toLocaleString(undefined, { maximumFractionDigits: 3 })} ${unit}`}
             <button onClick={() => session.current?.clearMeasure()}>Clear</button>
           </span>
         ) : (
-          <span className="model-statistics">{info}</span>
+          <span className="model-statistics">
+            {!inspector && (inspection.section || selected) ? (
+              <button onClick={() => setInspector(true)}>
+                {[
+                  inspection.isolated && 'Isolated',
+                  selected?.name,
+                  inspection.section &&
+                    'Section ' +
+                      inspection.section.axis.toUpperCase() +
+                      ' ' +
+                      inspection.section.offset +
+                      '%',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </button>
+            ) : (
+              info
+            )}
+          </span>
         )}
       </footer>
     </div>

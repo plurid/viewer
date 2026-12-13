@@ -12,6 +12,7 @@ import { PreviewFailure } from '../PreviewFailure';
 import { plural } from '../../../domain/plural';
 import { useOfficeDocument } from '../useOfficeDocument';
 import { EPUBBookmarks } from '../EPUBBookmarks';
+import { mobiFormats } from '../../../domain/previews/documents/reading-book';
 import { readEPUBBookmarks } from '../../../domain/previews/documents/epub-bookmarks';
 import type { CSSProperties } from 'react';
 export { chapterNodes } from '../epub-content';
@@ -20,9 +21,15 @@ const emptyChapters: EPUBChapter[] = [];
  * reader checked them. */
 const pictureURL = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
-/** An EPUB, or a FictionBook read into the same chapters. */
+/** The reflowable book reader. */
 export default function EPUBPreview(context: PreviewContext) {
-  const kind = context.resource.entry.extension.toLowerCase() === 'fb2' ? 'FictionBook' : 'EPUB';
+  const extension = context.resource.entry.extension.toLowerCase();
+  const kind =
+    extension === 'fb2'
+      ? 'FictionBook'
+      : mobiFormats.includes(extension)
+        ? 'Kindle or Mobipocket book'
+        : 'EPUB';
   const { document, error, retry } = useOfficeDocument(context);
   const [chapter, setChapter] = usePreviewState(context, 'epub.chapter', 0);
   useEffect(() => {

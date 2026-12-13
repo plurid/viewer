@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
-import type { AgentSessionSummary } from '../../domain/agents/sessions';
+import type {
+  AgentSessionSummary,
+  HistorySource,
+  HistoryConnection,
+} from '../../domain/agents/sessions';
 import type { ChatSummary } from '../../domain/models/chat';
 import type { TaskArea } from '../../domain/workspaces/tasks';
 import { errorMessage } from '../../domain/errors';
-import { Dialog, Empty } from '../ui/primitives';
+import { CopyButton, Dialog, Empty } from '../ui/primitives';
 import { PathLabel } from '../ui/PathLabel';
 import { useWorkspace } from '../workspace/context';
 import { attachTaskReference } from '../tasks/state';
 import { activeWorkspace } from '../state/store';
-import { statusLabel } from '../ui/status-labels';
+import { ProjectSessions, HistoryControls } from './ProjectSessions';
 
 export function SessionsDialog({
   area,
@@ -24,20 +28,61 @@ export function SessionsDialog({
   const [chats, setChats] = useState<ChatSummary[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const checkout = area?.checkout.path ?? directory;
+  const [all, setAll] = useState(false);
+  const [connections, setConnections] = useState<HistoryConnection[]>();
+  const [selectedID, setSelectedID] = useState('');
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [progress, setProgress] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const checkout = area?.checkout.path ?? (all ? undefined : directory);
+  const change = async (kind: 'connect' | 'disconnect' | 'refresh', source: HistorySource) => {
+    setError('');
+    setProgress(kind === 'disconnect' ? 'Disconnecting…' : 'Reading local history…');
+    setSelectedID('');
+    try {
+      await window.viewer.agentSessions({ kind, source });
+      if (!area && kind === 'connect') setAll(true);
+      setRefresh((n) => n + 1);
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      setProgress('');
+    }
+  };
+  const details = async (session: AgentSessionSummary) => {
+    setError('');
+    if (session.directory) {
+      void open(session.id, true, session.title, session.directory);
+      return;
+    }
+    setBusy(true);
+    try {
+      const reply = await window.viewer.agentSessions({ kind: 'read', id: session.id });
+      if (reply.kind === 'session') setSelectedID(reply.session.externalID);
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  };
   const includesChats = !!area;
   useEffect(() => {
     let live = true;
+    let generation = 0;
     const read = async () => {
+      const current = ++generation;
       try {
         const result = await window.viewer.agentSessions({
           kind: 'list',
           directory: checkout,
         });
-        if (live && result.kind === 'list') setSessions(result.sessions);
+        if (live && current === generation && result.kind === 'list') {
+          setSessions(result.sessions);
+          setConnections(result.connections);
+        }
         if (includesChats) {
           const result = await window.viewer.chat({ kind: 'list' });
-          if (live && Array.isArray(result)) setChats(result);
+          if (live && current === generation && Array.isArray(result)) setChats(result);
         }
       } catch (error) {
         if (live) setError(errorMessage(error));
@@ -45,13 +90,19 @@ export function SessionsDialog({
     };
     void read();
     const stop = window.viewer.onEvent((event) => {
-      if (event.type === 'agent-session') void read();
+      if (event.type === 'agent-session') {
+        if (event.id === 'history') {
+          setSelectedID('');
+          setHistoryVersion((previous) => previous + 1);
+        }
+        void read();
+      }
     });
     return () => {
       live = false;
       stop();
     };
-  }, [checkout, includesChats]);
+  }, [checkout, includesChats, refresh]);
   const open = async (id: string, external: boolean, title: string, path: string) => {
     const owner = activeWorkspace().id;
     setBusy(true);
@@ -103,37 +154,49 @@ export function SessionsDialog({
             {error}
           </p>
         )}
-        <p className="muted">
-          An agent’s sessions appear here once it reports them. What they show is what the agent
-          reported.
-        </p>
-        {!sessions.length && !chats.length && (
+        {directory && !area && (
+          <label className="session-scope">
+            <input
+              type="checkbox"
+              checked={all}
+              onChange={(event) => setAll(event.currentTarget.checked)}
+            />
+            All projects
+          </label>
+        )}
+        {connections && !area && (
+          <HistoryControls connections={connections} busy={busy || !!progress} change={change} />
+        )}
+        {progress && <p role="status">{progress}</p>}
+        {selectedID && (
+          <div className="session-summary">
+            <strong>Antigravity conversation</strong>
+            <small>Open this ID in Antigravity for the messages and project.</small>
+            <code>{selectedID}</code>
+            <CopyButton copy={{ text: selectedID }} label="Copy Session ID" appearance="text" />
+          </div>
+        )}
+        {!sessions.length && !chats.length && !progress && (
           <Empty
-            title="No reported sessions"
-            detail="Connect an agent in Settings → Agents, or start a Viewer chat from the task."
+            title={checkout ? 'No sessions for this folder' : 'No sessions yet'}
+            detail={
+              area
+                ? 'Connect an agent in Settings → Agents, or start a Viewer chat from the task.'
+                : connections
+                  ? 'Connect Local History or let a named agent report a session.'
+                  : 'Connect an agent in Settings → Agents.'
+            }
           />
         )}
-        {!!sessions.length && <h3>Agent sessions</h3>}
-        {sessions.map((session) => (
-          <section className="task-tool-row" key={session.id}>
-            <div>
-              <strong>{session.title}</strong>
-              <small>
-                {session.clientName} · reported {statusLabel(session.status).toLowerCase()} ·{' '}
-                {new Date(session.updated).toLocaleString()}
-              </small>
-              <small>
-                <PathLabel path={session.directory} />
-              </small>
-            </div>
-            <button
-              disabled={busy}
-              onClick={() => void open(session.id, true, session.title, session.directory)}
-            >
-              {area ? 'Attach' : 'Open'}
-            </button>
-          </section>
-        ))}
+        {!!sessions.length && (
+          <ProjectSessions
+            key={(checkout ?? 'all') + ':' + historyVersion}
+            sessions={sessions}
+            attach={!!area}
+            busy={busy}
+            open={details}
+          />
+        )}
         {!!chats.length && <h3>Viewer conversations</h3>}
         {chats.map((chat) => (
           <section className="task-tool-row" key={chat.id}>

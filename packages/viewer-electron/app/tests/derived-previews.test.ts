@@ -253,3 +253,43 @@ describe('bounded derived preview leases', () => {
     await resources.close();
   });
 });
+
+it('separates TIFF pages in the cache and refuses unrelated or invalid page requests', async () => {
+  const file = path.join(root, 'scan.tif');
+  const other = path.join(root, 'photo.jpg');
+  await writeFile(file, 'scan');
+  await writeFile(other, 'photo');
+  const decode = vi.fn(
+    async (
+      _source: unknown,
+      _mode: string,
+      _signal: AbortSignal,
+      _size?: number,
+      variant?: string,
+    ) => ({
+      ...value(),
+      data: Buffer.from(variant ?? ''),
+      extension: 'png' as const,
+      kind: 'image' as const,
+      pages: 2,
+    }),
+  );
+  const images = cache(async () => {}, decode);
+  const resources = new Resources(async () => {}, undefined, 12000, undefined, images);
+  try {
+    const source = await resources.grant(file);
+    const page = (page: number, id = source.id) =>
+      resources.rendition(id, { requestID: 'page-' + page, mode: 'page', page });
+    for (const index of [1, 2, 1]) {
+      const result = await page(index);
+      expect(result.derivation?.pages).toBe(2);
+      resources.release(result.id);
+    }
+    expect(decode.mock.calls.map((call) => call[4])).toEqual(['page:1', 'page:2']);
+    for (const value of [-1, 0, 0.5, 10001, NaN]) await expect(page(value)).rejects.toThrow(/page/);
+    await expect(page(1, (await resources.grant(other)).id)).rejects.toThrow(/TIFF/);
+    expect(decode).toHaveBeenCalledTimes(2);
+  } finally {
+    await resources.close();
+  }
+});

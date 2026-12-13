@@ -1,0 +1,92 @@
+import { useState } from 'react';
+import { chatDraftLimit } from '../../domain/models/chat';
+import { errorMessage } from '../../domain/errors';
+import { CopyButton, Dialog } from '../ui/primitives';
+import { useWorkspace } from '../workspace/context';
+import { WorkDialog } from '../agents/WorkDialog';
+import './chat.css';
+
+export function BriefDialog({
+  initial,
+  directory,
+  onClose,
+}: {
+  initial: string;
+  directory?: string;
+  onClose(): void;
+}) {
+  const [delegating, setDelegating] = useState(false);
+  const workspace = useWorkspace();
+  const [text, setText] = useState(initial.slice(0, chatDraftLimit));
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const draft = async () => {
+    setBusy(true);
+    try {
+      await workspace.newChat([], text, false);
+      onClose();
+    } catch (e) {
+      setProblem(errorMessage(e));
+      setBusy(false);
+    }
+  };
+  if (delegating && directory)
+    return (
+      <WorkDialog
+        directory={directory}
+        evidence={[{ name: 'Conversation excerpt', text }]}
+        onClose={() => setDelegating(false)}
+      />
+    );
+  return (
+    <Dialog
+      wide
+      title="Prepare Handoff"
+      className="handoff-dialog"
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <div className="handoff">
+        <label htmlFor="handoff-brief">Handoff brief</label>
+        <textarea
+          data-autofocus
+          id="handoff-brief"
+          rows={10}
+          value={text}
+          onChange={(event) => setText(event.currentTarget.value)}
+          maxLength={chatDraftLimit}
+          disabled={busy}
+        />
+        <small>
+          Review this excerpt for private details. A chat draft saves this text locally without
+          attaching files or sending a message.
+        </small>
+        {problem && (
+          <p role="alert" className="chat-error">
+            {problem}
+          </p>
+        )}
+      </div>
+      <footer>
+        <CopyButton
+          copy={{ text }}
+          appearance="text"
+          label="Copy Brief"
+          disabled={busy || !text.trim()}
+        />
+        {directory && (
+          <button disabled={busy || !text.trim()} onClick={() => setDelegating(true)}>
+            Delegate…
+          </button>
+        )}
+        <button disabled={busy} onClick={onClose}>
+          Cancel
+        </button>
+        <button className="primary" disabled={busy || !text.trim()} onClick={() => void draft()}>
+          Open as Chat Draft
+        </button>
+      </footer>
+    </Dialog>
+  );
+}

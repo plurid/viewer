@@ -242,7 +242,11 @@ try {
   );
   assert.ok(info.width <= 1280 && info.height <= 720 && info.duration > 32 && info.duration < 34);
   await evaluate(
-    pageCall(() => document.querySelector<HTMLVideoElement>('.quick-preview video')!.play()),
+    pageCall(() => {
+      const video = document.querySelector<HTMLVideoElement>('.quick-preview video')!;
+      video.muted = true;
+      return video.play();
+    }),
   );
   const played = await until(
     () => evaluate(pageCall(playback)),

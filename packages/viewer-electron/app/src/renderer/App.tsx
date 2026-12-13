@@ -88,6 +88,7 @@ import { windowCommandInvoke } from './commands/invoke';
 import { CommandsContext, useCommands, useCommandSource } from './commands/context';
 import { CommandRegistry, type CommandContext } from './commands/registry';
 import { windowCommands } from './commands/window';
+import type { WatchSummary } from '../domain/agents/observation';
 import { CommandPalette } from './commands/CommandPalette';
 import type { PaletteMode } from './commands/palette-modes';
 import type { LineHost } from './command-line/host';
@@ -240,6 +241,8 @@ function AppWindow() {
   const paletteShortcut = shortcutGlyphs(resolvedShortcut(settings, 'palette'));
   const [overview, setOverview] = useState<SpatialOverviewHandle>();
   const bootstrap = useViewer((state) => state.bootstrap);
+  const [observation, setObservation] = useState<WatchSummary>();
+  const [activeRuns, setActiveRuns] = useState(0);
   const undoNotice = useViewer((state) => state.undoNotice);
   const notice = useViewer((state) => state.notice);
   const unavailableFolder = useViewer((state) => state.unavailableFolder);
@@ -342,6 +345,10 @@ function AppWindow() {
           {
             showServers: () => setWindowDialog({ type: 'servers' }),
             showNotes: () => setWindowDialog({ type: 'notes' }),
+            previewCompatibility: (target) =>
+              setWindowDialog({ type: 'preview-compatibility', target }),
+            observe: (directory) => setWindowDialog({ type: 'observation', directory }),
+            showWork: (directory, runs) => setWindowDialog({ type: 'agent-work', directory, runs }),
             showAgentSessions: (directory) =>
               setWindowDialog({ type: 'agent-sessions', directory }),
             showTasks: (target) => setWindowDialog({ type: 'tasks', target }),
@@ -560,7 +567,9 @@ function AppWindow() {
     // the session's :bind and :alias, as the main process holds them
     void window.viewer.sessionKeys?.().then(receiveSessionKeys).catch(report);
     const remove = window.viewer.onEvent((event) => {
-      if (event.type === 'service-error') report(event.message);
+      if (event.type === 'observation') setObservation(event.watch);
+      if (event.type === 'agent-work') setActiveRuns(event.active);
+      else if (event.type === 'service-error') report(event.message);
       else if (event.type === 'folder-size') receiveFolderSize(event.task);
       else if (event.type === 'folder-changed') invalidateFolderSizes(event.path);
       else if (event.type === 'file-access') {
@@ -937,6 +946,54 @@ function AppWindow() {
           )}
           <span className="toolbar-spacer" />
           <ActionHub />
+          {observation && (
+            <div className="watch-indicator">
+              <button
+                type="button"
+                className="icon-button"
+                title={observation.detail}
+                aria-label="View Window Watch"
+                onClick={() => void invoke('inspect-window').catch(report)}
+              >
+                <Icon name="eye" />
+                <span>
+                  {
+                    {
+                      watching: 'Watching',
+                      review: 'Review',
+                      finished: 'Finished',
+                      blocked: 'Stopped',
+                    }[observation.state]
+                  }
+                </span>
+              </button>
+              {(observation.state === 'watching' || observation.state === 'review') && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  title="Stop Watching"
+                  aria-label="Stop Watching"
+                  onClick={() => void window.viewer.observeRegion({ kind: 'stop' }).catch(report)}
+                >
+                  <Icon name="stop" />
+                </button>
+              )}
+            </div>
+          )}
+          {activeRuns > 0 && (
+            <button
+              type="button"
+              className="icon-button operations-button"
+              title="Agent Runs"
+              aria-label="Agent Runs"
+              onClick={() => void invoke('agent-runs').catch(report)}
+            >
+              <Icon name="tasks" />
+              <span className="count-badge" aria-hidden="true">
+                {activeRuns}
+              </span>
+            </button>
+          )}
           {windowUI.titlebar.operations && showOperations && (
             <button
               type="button"
@@ -1026,6 +1083,9 @@ function AppWindow() {
             mode={palette}
             onMode={setPalette}
             onClose={() => setPalette(null)}
+            onDelegate={(directory, goal) =>
+              setWindowDialog({ type: 'agent-work', directory, goal, runs: false })
+            }
             onManageDefinitions={() =>
               setWindowDialog({
                 type: 'workspace',

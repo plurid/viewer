@@ -2,13 +2,14 @@ import { errorMessage } from '../../../domain/errors';
 import { ReaderRefusal, readerProblemFields } from '../../../domain/previews/reader-problem';
 import type { ReaderProblemFields } from '../../../domain/previews/reader-problem';
 import { resourceStatusMessage } from '../../../domain/previews/resource-status';
+import { readCircuit } from '../../../domain/previews/drawings/circuits/read';
 import { parseDrawing } from '../../../domain/previews/drawings/dxf/geometry';
 import { DXF_MAX_BYTES, type Drawing } from '../../../domain/previews/drawings/dxf/math';
 import { decodeDXF } from '../../../domain/previews/drawings/dxf/decode';
 export type DrawingResult =
   | { kind: 'drawing'; drawing: Drawing }
   | ({ kind: 'failed'; message: string } & ReaderProblemFields);
-self.onmessage = async (event: MessageEvent<{ url: string }>) => {
+self.onmessage = async (event: MessageEvent<{ url: string; circuit?: string }>) => {
   try {
     const response = await fetch(event.data.url);
     if (!response.ok || !response.body)
@@ -39,7 +40,9 @@ self.onmessage = async (event: MessageEvent<{ url: string }>) => {
     }
     self.postMessage({
       kind: 'drawing',
-      drawing: parseDrawing(decodeDXF(buffer)),
+      drawing: event.data.circuit
+        ? readCircuit(new TextDecoder().decode(buffer), event.data.circuit)
+        : parseDrawing(decodeDXF(buffer)),
     } satisfies DrawingResult);
   } catch (error) {
     self.postMessage({

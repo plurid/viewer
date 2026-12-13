@@ -4,6 +4,8 @@
  * resource is removed, and the protocol's policy refuses what remains.
  */
 
+import { mailFormats } from './mail/formats';
+
 export interface SavedPagePart {
   /** The path the page refers to it by, from the page's root: `parts/1.png`. */
   path: string;
@@ -25,8 +27,8 @@ export const savedPageLimits = {
   parts: 2000,
 } as const;
 export const savedPageName = 'page.html';
-/** Formats whose page is served from the file's own parts: email, and Safari's web archive. */
-export const savedPageFormats: readonly string[] = ['eml', 'emlx', 'mbox', 'webarchive'];
+export const webArchiveFormats: readonly string[] = ['webarchive', 'mhtml', 'mht'];
+export const savedPageFormats: readonly string[] = [...mailFormats, ...webArchiveFormats];
 
 /** The parts a page may load, by the extension their served path takes. Scripts, frames and
  * documents are not among them. */

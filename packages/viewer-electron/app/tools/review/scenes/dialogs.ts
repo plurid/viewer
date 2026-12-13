@@ -51,7 +51,47 @@ interface DialogScene {
 
 const samples = sampleFolders.samples;
 
+async function prepareRegion(page: ReviewPage) {
+  await page.select(page.path(samples, sampleFiles.picture));
+  await page.palette('Open linked plane');
+  await page.waitFor('.preview-host .image-stage img');
+  await page.settle(700);
+}
 const dialogs: DialogScene[] = [
+  {
+    id: 'inspect-window',
+    title: 'Choose a single app window',
+    command: 'Inspect Window…',
+    dialog: 'ObservationDialog',
+    commandID: 'inspect-window',
+    selector: '.region-dialog[open]',
+  },
+  {
+    id: 'select-region',
+    title: 'Crop the visible preview',
+    command: 'Select Region…',
+    prepare: prepareRegion,
+    dialog: 'ObservationDialog',
+    commandID: 'preview.select-region',
+    selector: '.region-crop img[src]',
+  },
+  {
+    id: 'review-region',
+    title: 'Review the selected pixels',
+    command: 'Select Region…',
+    prepare: prepareRegion,
+    dialog: 'ObservationDialog',
+    selector: '.region-crop img[src]',
+  },
+  {
+    id: 'ask-selection',
+    title: 'Review a selected range',
+    command: 'Ask About Selection…',
+    prepare: prepareRegion,
+    dialog: 'WorkDialog',
+    commandID: 'preview.ask-selection',
+    selector: '.work-dialog #agent-goal',
+  },
   {
     id: 'capabilities',
     title: 'What can I do here?',
@@ -135,10 +175,110 @@ const dialogs: DialogScene[] = [
     dialog: 'ServersDialog',
   },
   {
+    id: 'compatibility-file',
+    title: 'Check the file behind a compatibility estimate',
+    command: 'Preview Compatibility…',
+    commandID: 'preview-compatibility',
+    dialog: 'PreviewCompatibility',
+    select: sampleFiles.pdf,
+    selector: '.compatibility-row',
+    rules: ['The first page and Back to Report are visible together.'],
+  },
+  {
+    id: 'preview-compatibility',
+    title: 'Preview Compatibility',
+    command: 'Preview Compatibility…',
+    commandID: 'preview-compatibility',
+    dialog: 'PreviewCompatibility',
+    selector: '.compatibility-row',
+  },
+  {
+    id: 'delegate-work',
+    title: 'Assign a reviewed batch',
+    command: 'Delegate Work…',
+    commandID: 'delegate-work',
+    dialog: 'WorkDialog',
+    selector: '#agent-goal',
+  },
+  {
+    id: 'continue-projects',
+    title: 'Choose named project conversations',
+    command: 'Delegate Work…',
+    dialog: 'WorkDialog',
+    setup: { folder: samples, reportedSessions: true },
+    selector: '#agent-goal',
+  },
+  {
+    id: 'agent-retry',
+    title: 'Retry an unfinished assignment',
+    command: 'Agent Runs…',
+    dialog: 'WorkDialog',
+    setup: { folder: samples, workReport: 'retry' },
+    selector: '.work-dialog .work-row',
+  },
+  {
+    id: 'agent-result',
+    title: 'Review a completed assignment',
+    command: 'Agent Runs…',
+    dialog: 'WorkDialog',
+    setup: { folder: samples, workReport: true },
+    selector: '.work-dialog .work-row',
+  },
+  {
+    id: 'agent-usage',
+    title: 'Review reported provider usage',
+    command: 'Agent Runs…',
+    setup: { folder: samples, workReport: true },
+    dialog: 'WorkDialog',
+    selector: '.work-dialog .work-list summary',
+  },
+  {
+    id: 'agent-runs',
+    setup: { folder: samples, workReport: true },
+    title: 'Review agent runs',
+    command: 'Agent Runs…',
+    commandID: 'agent-runs',
+    dialog: 'WorkDialog',
+    selector: '.work-dialog .work-scroll:not(.work-compose *)',
+  },
+  {
     id: 'agent-sessions',
     title: 'Agent Sessions',
     command: 'Agent Sessions…',
     dialog: 'SessionsDialog',
+    setup: { folder: samples, reportedSessions: true },
+    selector: '.session-project',
+  },
+  {
+    id: 'handoff',
+    title: 'Review a handoff',
+    command: 'Where Are We?',
+    dialog: 'BriefDialog',
+    setup: { folder: samples, reportedSessions: true },
+    selector: '.session-project',
+  },
+  {
+    id: 'project-selection',
+    title: 'Select conversations across projects',
+    command: 'Where Are We?',
+    setup: { folder: samples, reportedSessions: true },
+    selector: '.session-project',
+  },
+  {
+    id: 'project-brief',
+    title: 'Review a cross-project brief',
+    command: 'Where Are We?',
+    dialog: 'WorkDialog',
+    setup: { folder: samples, reportedSessions: true },
+    selector: '.session-project',
+  },
+  {
+    id: 'project-history',
+    title: 'All projects',
+    command: 'Where Are We?',
+    commandID: 'where-are-we',
+    setup: { folder: samples, reportedSessions: true },
+    selector: '.session-project',
   },
   { id: 'tasks', title: 'Tasks', command: 'Tasks…', dialog: 'TasksDialog' },
   {
@@ -340,6 +480,70 @@ const dialogScene = (item: DialogScene): Scene => ({
       throw new NewerBuildNeeded('The command “' + item.command + '”.');
     await page.palette(item.command);
     await page.waitFor(item.selector ?? 'dialog[open]');
+    if (item.id === 'select-region' || item.id === 'review-region') {
+      await page.evaluate(
+        pageCall(() => document.querySelector<HTMLButtonElement>('.region-crop')!.focus()),
+      );
+      for (let index = 0; index < 10; index++) await page.key('ArrowUp', 'ArrowUp', 8);
+      await page.waitFor('.region-line button:enabled');
+      await page.expectFullyVisible('.region-checks input', 'Recognize text');
+      await page.expectFullyVisible('.region-dialog footer .primary', 'Review Region');
+      if (item.id === 'review-region') {
+        await page.button('Review Region', '.region-dialog');
+        await page.waitFor('.region-dialog img[alt="Selected region"]');
+        await page.expectFullyVisible('.region-dialog footer .primary', 'Ask About Region');
+      }
+    }
+    if (item.id === 'compatibility-file') {
+      await page.clickFirst('.compatibility-row button');
+      await page.waitFor('.compatibility-preview .pdf-sheet canvas');
+      await page.expectFullyVisible('.compatibility-dialog footer button', 'Back to Report');
+    }
+    if (item.id === 'preview-compatibility')
+      await page.expectFullyVisible(
+        '.compatibility-dialog footer .primary',
+        'Report closing button',
+      );
+    if (item.id === 'continue-projects') {
+      await page.type(
+        '#agent-goal',
+        'Continue "Review samples" and Projects. Check both deliveries.',
+      );
+      await page.button('Find Project Conversations…', '.work-projects');
+      await page.waitFor('.work-project .choice-button');
+      await page.expectFullyVisible('.work-projects .work-actions button', 'Add excerpts');
+      await page.expectFullyVisible('.work-dialog footer .primary', 'Review assignments');
+    }
+    if (item.id === 'agent-usage') {
+      await page.clickFirst('.work-list summary');
+      await page.waitFor('.work-usage');
+      await page.expectFullyVisible('.work-list .work-usage', 'Provider usage');
+    }
+    if (item.id === 'agent-retry') {
+      await page.button('View', '.work-list');
+      await page.button('Retry Unfinished…', '.work-dialog > footer');
+      await page.waitFor('.work-compose .work-assignment');
+      await page.expectFullyVisible('.work-dialog footer .primary', 'Review retry');
+    }
+    if (item.id === 'agent-result') {
+      await page.button('View', '.work-list');
+      await page.waitFor('.work-answer');
+    }
+    if (item.id === 'handoff') {
+      await page.clickFirst('.session-project .task-tool-row button');
+      await page.waitFor('.chat-plane .chat-message');
+      await page.button('Prepare Handoff…', '.chat-toolbar');
+      await page.waitFor('#handoff-brief');
+    }
+    if (item.id === 'project-selection' || item.id === 'project-brief') {
+      await page.button('Catch Up…');
+      await page.waitFor('.session-selection');
+      if (item.id === 'project-brief') {
+        await page.button('Review Brief…');
+        await page.waitFor('.work-dialog .work-evidence');
+      }
+    }
+    if (item.id === 'project-history') await page.click('.session-connections summary');
     await page.settle(800);
   },
 });

@@ -4,6 +4,69 @@ Viewer should remain easy for everyday work while gaining depth in the tools peo
 **Now**, **Next** and **Later** give the working order. The sections after them are longer-term
 directions, not a release schedule.
 
+## Current scope and next work
+
+The status below describes the working tree for the direct Mac app. It does not establish a signed
+release or cross-platform support. Use [the format reference](../reference/formats.md) for
+individual readers and [agent runs](../reference/agent-runs.md) for permissions and limits.
+
+### Available now
+
+- **Everyday files.** Use **Preview Compatibility…** to survey a selection or folder. Open a file to
+  confirm its contents. Recent readers cover archive members, Outlook messages and stores, saved web
+  pages, unencrypted Kindle books, saved iWork previews, XPS pages, TIFF pages, PSD layers, JPEG XL,
+  animation frames and time-linked subtitles and lyrics.
+- **Professional inspection.** Find and isolate parts in IFC, STEP and IGES or section a 3D model.
+  Explore KiCad, Gerber and Excellon drawings, offline maps, columnar tables, bank and invoice
+  records, equations, scores, scientific arrays and reference-only scan slices. See
+  [current strengths and limits](formats.md#current-strengths-and-limits).
+- **Conversation continuity.** **Where Are We?** groups reports and connected local histories by
+  project. **Catch Up…** and **Find Project Conversations…** help prepare reviewed excerpts. Opening
+  old work never resumes a provider session.
+- **Delegation.** **Delegate Work…** prepares bounded assignments, dependencies, reviewers and
+  evidence recipients. **Agent Runs…** shows activity, usage, stopping controls and recovery of
+  incomplete assignments. Supported clients include Codex, Claude Code and Antigravity on the direct
+  Mac build. The managed workers receive approved evidence. They have no project file, terminal or
+  shell access.
+- **Visual context.** Use **Select Region…** on a preview, or **Inspect Window…** for a bounded
+  external watch. Local review, text recognition and approved sharing have separate controls.
+  Reopening a workspace never starts a watch or replays work.
+
+### Next work in order
+
+1. **Qualify the complete workflows.** Check each installed client with an explicitly approved,
+   low-cost live turn. Verify denied permissions, cancellation, quota exhaustion, dependent handoffs
+   and closing the app mid-run. Exercise real window capture with permission revoked, resized
+   windows and a document switch inside the same window. Offline handshakes and simulated answers
+   cannot cover these cases. Record evidence with the [testing protocol](../development/testing.md).
+2. **Measure everyday coverage.** Freeze a representative, permissioned corpus and frequency weights
+   for common viewing tasks. Include large, malformed, encrypted, linked and uncommon variants.
+   Repeat opens, check navigation and visually compare against a known-good view. Publish results by
+   platform and audience. Treat **99%** as the target until these results exist.
+3. **Connect professional tasks to their sources.** Use the priorities below. Keep basic preview
+   local, make deeper tools optional and preserve references back to the original selection.
+4. **Deepen the coordinator.** Add reusable team presets, duplicate-work prevention across projects,
+   more verified client adapters and clear provider capability differences. Test a request to
+   continue two projects, split review across providers and stop after the batch. A provider losing
+   access must pause affected work. Keep removal approval in the desktop service. A saved grant
+   cannot authorize removal, shell execution or terminal input.
+5. **Connect results across planes.** Start with a comparison that can refresh from changed sources
+   and flag stale conclusions without replacing reviewed edits. Then add reusable conversion
+   recipes, delivery checks, revision navigation and local evidence search across projects. Keep
+   remote reads behind their existing feature gate.
+
+### Professional acceptance cases
+
+| Area                                      | First unfinished task                                                               | What a passing result must show                                                                                                                                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounting                                | Reconcile a statement against a worksheet and trace saved formulas                  | Match dates, signs and currency explicitly. Keep duplicates and ambiguous entries for review. Point to original rows and cells.                                     |
+| Law and document review                   | Compare clauses and verify a redacted export                                        | Link changes to both page locations. Inspect extracted text, images and hidden content in the output. Flag anything unverifiable.                                   |
+| Medicine                                  | Review scan privacy before sharing                                                  | Treat metadata and identifiers visible in pixels separately. Preserve the reference-only warning. Never infer anonymization from hidden tags.                       |
+| Engineering, architecture and electronics | Compare assembly revisions, coordinate related board layers and preserve units      | Match parts by stable IDs where available, flag unmatched objects and distinguish measured geometry from declared values. Record unsupported binary drill variants. |
+| Mathematics, science and geography        | Link expressions, data slices and map objects to reproducible comparisons           | Preserve the expression, axes, units, coordinates and missing values. Flag unsupported definitions or projections.                                                  |
+| Creative work and education               | Extract audio, generate and correct a long transcript, and export reviewed captions | Retain timing and edits, disclose untranscribed spans and reopen the output against the source.                                                                     |
+| Software and data                         | Inspect manifests, API descriptions and build packages                              | Trace dependencies and inspect contents without launching code or contacting remote services.                                                                       |
+
 ## Now
 
 [Review findings](../development/findings.md) tracks remaining defects. Follow the
@@ -43,8 +106,9 @@ days:
    send one live request to each hosted provider and qualify native acceptance on an Intel Mac
    ([Platform status](../reference/platforms.md),
    [Usability protocol](../development/usability.md)).
-3. **Close the first-hour gaps.** Bundle offline Help inside the app, support more archive formats
-   and show Finder tags in folder views ([File-manager gaps](file-manager-gaps.md)).
+3. **Close the first-hour gaps.** Bundle offline Help inside the app, clarify encrypted and
+   multipart archive limits and show Finder tags in folder views
+   ([File-manager gaps](file-manager-gaps.md)).
 4. **Make the laser-job check confirm what it finds.** Verify each requirement from the drawing's
    own text at the place the model points to so grading stops depending on how the model words its
    quote, and reduce false-positive reviews
@@ -133,10 +197,10 @@ More speculative restoration and native adapters follow their own feasibility ga
 
 ## Expand file ecosystems
 
-The [format roadmap](formats.md) owns the audited baseline, projected scale, per-discipline matrix,
-directional conversion backlog and optimization contracts. Its proposed sequence covers everyday
-gaps, then CAD/BIM, point clouds, GIS, columnar/scientific data, robotics, PCB/toolpaths and deeper
-creative formats. Proprietary versions and licensed readers remain explicit investigations.
+The [format roadmap](formats.md) tracks current readers, projected scale, the per-discipline matrix,
+conversion backlog and optimization contracts. Extend existing inspection tools before adding point
+clouds, more interchange formats or deeper creative production features. Proprietary versions and
+licensed readers remain explicit investigations.
 
 Preview 3D video properly. Side-by-side and over-under films, Apple spatial video and 180° or 360°
 clips should open at their true shape, with a choice of one eye, both or anaglyph, and a look-around
@@ -144,7 +208,7 @@ view for the wide formats. The format roadmap's
 [stereoscopic and immersive video](formats.md#stereoscopic-and-immersive-video) section gives the
 first slice and what the bundled FFmpeg already allows.
 
-The 90% everyday preview and 80% common conversion/optimization goals require a representative task
+The 99% everyday preview and 80% common conversion/optimization goals require a representative task
 corpus with fixed denominators. Neither a decoder's presence nor a thumbnail proves semantic
 support. Report qualified operating systems and professional disciplines separately.
 

@@ -1,0 +1,17 @@
+.fixed-pages .pdf-scroll {
+  container-type: size;
+  padding: var(--gap-content);
+}
+
+.fixed-page {
+  display: block;
+  margin-inline: auto;
+  background: white;
+  box-shadow: 0 2px 12px var(--soft-shadow-color);
+}
+
+.fixed-page text {
+  user-select: text;
+  white-space: pre;
+  cursor: text;
+}

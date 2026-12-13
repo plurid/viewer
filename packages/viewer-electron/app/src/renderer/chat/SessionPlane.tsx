@@ -5,23 +5,31 @@ import { errorMessage } from '../../domain/errors';
 import { sourceVersion } from '../../domain/files/inspection';
 import { activeWorkspace } from '../state/store';
 import { useWorkspace } from '../workspace/context';
-import { Empty, Loading, PathField } from '../ui/primitives';
-import { statusLabel } from '../ui/status-labels';
+import { CopyButton, Empty, Loading, PathField } from '../ui/primitives';
+import { sessionState } from './session-state';
+import { WorkDialog } from '../agents/WorkDialog';
+import { BriefDialog } from './BriefDialog';
 import './chat.css';
+
+import { handoff } from './session-brief';
 
 export default function SessionPlane({ pane }: { pane: ChatPane }) {
   const workspace = useWorkspace();
+  const [review, setReview] = useState(false);
+  const [brief, setBrief] = useState('');
   const [session, setSession] = useState<AgentSession>();
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
+    let generation = 0;
     const read = async () => {
+      const current = ++generation;
       try {
         const reply = await window.viewer.agentSessions({
           kind: 'read',
           id: pane.externalSessionID!,
         });
-        if (live && reply.kind === 'session') {
+        if (live && current === generation && reply.kind === 'session') {
           setSession((previous) =>
             previous &&
             previous.id === reply.session.id &&
@@ -32,12 +40,24 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
           setError('');
         }
       } catch (error) {
-        if (live) setError(errorMessage(error));
+        if (live && current === generation) {
+          setError(errorMessage(error));
+          setSession(undefined);
+        }
       }
     };
     void read();
     const stop = window.viewer.onEvent((event) => {
-      if (event.type === 'agent-session' && event.id === pane.externalSessionID) void read();
+      if (
+        event.type === 'agent-session' &&
+        (event.id === pane.externalSessionID || event.id === 'history')
+      ) {
+        if (event.id === 'history') {
+          setBrief('');
+          setSession((previous) => (previous?.history ? undefined : previous));
+        }
+        void read();
+      }
     });
     return () => {
       live = false;
@@ -53,15 +73,41 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
   return (
     <section className="chat-plane" aria-label="Agent session">
       <header className="chat-toolbar">
-        <strong>{session.title}</strong>
+        <strong className="session-title" title={session.title}>
+          {session.title}
+        </strong>
         <span>{session.clientName}</span>
+        {session.work && <button onClick={() => setReview(true)}>View Run…</button>}
+        {session.history && (
+          <CopyButton copy={{ text: session.externalID }} label="Copy Session ID" />
+        )}
+        {!!session.entries.length && (
+          <button onClick={() => setBrief(handoff(session))}>Prepare Handoff…</button>
+        )}
       </header>
+      {review && session.work && (
+        <WorkDialog
+          directory={session.directory}
+          runID={session.id}
+          onClose={() => setReview(false)}
+        />
+      )}
+      {!!brief && (
+        <BriefDialog initial={brief} directory={session.directory} onClose={() => setBrief('')} />
+      )}
+
       <div className="chat-context">
         <PathField path={session.directory} />
       </div>
       <p className="session-reported-status" role="status">
-        Reported {statusLabel(session.status).toLowerCase()} ·{' '}
-        {new Date(session.updated).toLocaleString()} · report {session.sequence}
+        {sessionState(session)} · {new Date(session.updated).toLocaleString()}
+        {session.work
+          ? ''
+          : session.history
+            ? session.partial
+              ? ' · Latest messages only'
+              : ''
+            : ' · report ' + session.sequence}
       </p>
       {error && (
         <p className="chat-error" role="alert">
@@ -126,11 +172,24 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
           </article>
         ))}
         {!session.entries.length && (
-          <Empty title="No messages reported" detail="The agent reported its status only." />
+          <Empty
+            title={session.history ? 'No messages in this excerpt' : 'No messages reported'}
+            detail={
+              session.history
+                ? 'Open the original conversation for its full history.'
+                : 'The agent reported its status only.'
+            }
+          />
         )}
       </div>
       <footer className="session-retention">
-        Reports from the agent. Opening this never starts or resumes it.
+        {session.work
+          ? session.workSaved
+            ? 'Saved locally. View Run shows the approved brief and results.'
+            : 'In memory. Copy the results before quitting.'
+          : session.history
+            ? 'Local history. Refresh from Agent Sessions to see changes.'
+            : 'Reports from the agent. Opening this never starts or resumes it.'}
       </footer>
     </section>
   );

@@ -86,6 +86,15 @@ Dialogue: 0,0:00:04.00,0:00:06.00,Default,{\\i1}A few photographs.{\\i0}
 `,
 };
 
+const timedText = `<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xml:lang="en">
+  <body><div>
+    <p begin="00:00:00.100" end="00:00:01.000">A short walk.</p>
+    <p begin="00:00:01.000" end="00:00:01.900">A few <span>photographs.</span></p>
+  </div></body>
+</tt>
+`;
+
 /** Text files a module reads as a document: a notebook, calendar, contact cards and subtitles. */
 export function structuredTextSamples(): Sample[] {
   return [
@@ -131,6 +140,22 @@ export function structuredTextSamples(): Sample[] {
         'Contact cards',
         'Two fictional contacts.',
         contacts,
+      ),
+    ),
+    sample(
+      'previews/audio/Soft tone.lrc',
+      ['lrc'],
+      'Timed lyrics',
+      'Two lines synchronized to the tone.',
+      '[ti:Soft tone]\n[length:00:02.00]\n[00:00.00]A single note.\n[00:01.00]Listen as it fades.\n',
+    ),
+    ...['ttml', 'dfxp', 'itt'].map((format) =>
+      sample(
+        'previews/video/Motion study.' + format,
+        [format],
+        'Timed text',
+        'Two timed paragraphs.',
+        timedText,
       ),
     ),
     ...Object.entries(subtitles).map(([format, text]) =>

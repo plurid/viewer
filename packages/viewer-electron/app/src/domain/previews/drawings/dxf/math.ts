@@ -6,7 +6,17 @@ export interface Bounds {
   min: Point;
   max: Point;
 }
+export interface PlotStyle {
+  width?: number;
+  fill?: boolean;
+  clear?: boolean;
+  holes?: Point[][];
+  net?: string;
+  ref?: string;
+  description?: string;
+}
 export interface DrawingEntity {
+  plot?: PlotStyle;
   id: string;
   type: string;
   layer: string;
@@ -23,6 +33,8 @@ export interface DrawingEntity {
   text?: { value: string; height: number; rotation: number };
 }
 export interface Drawing {
+  format?: string;
+  negative?: boolean;
   entities: DrawingEntity[];
   layers: { name: string; visible: boolean; count: number }[];
   bounds: Bounds;

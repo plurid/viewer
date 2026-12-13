@@ -130,6 +130,87 @@ Actions an agent starts never use your approval on their own. To let them send t
 on **Allow agent-started actions to send the same data** under **Data access**; Viewer confirms in a
 system dialog.
 
+## Catch up on several projects
+
+1. Press **⌘K**, then choose **Where Are We?**. For one folder, use **Agent Sessions…**.
+2. Expand **Local History** and choose **Connect…** beside a source you want to see. Confirm the
+   local read. **Refresh** checks that source again. **Disconnect** drops its index from Viewer.
+3. Search for a project, conversation or provider. **Needs attention** shows reported requests for
+   input and failures. **Background runs** has its own list. A saved conversation can be old.
+4. Choose **Open** to read one conversation. **Prepare Handoff…** makes an editable excerpt. Use
+   **Copy Brief**, **Open as Chat Draft** or **Delegate…** after checking it for private text.
+5. For a combined review, choose **Catch Up…**. Check the conversations you want and choose **Run
+   in** when several projects are selected. This sets the folder for the run and its notes.
+6. Choose **Review Brief…**. Edit the goal and excerpts, or choose **Exclude** beside an item.
+   **Copy Brief** works without a model. Nothing goes to a provider until you approve a run.
+
+To continue named projects, type
+`Continue Viewer and Procad. Give the design to Claude and verification to Codex.` in **⌘K**. Choose
+**Review Assignments…**, then **Find Project Conversations…**. Viewer offers the latest conversation
+for each matching folder in connected history and reports. Choose a folder if more than one matches.
+**Add Excerpts** brings the selected conversations into the draft. Check the recipients and edit or
+exclude anything private before you send it.
+
+An Antigravity entry without a project has **Details** and **Copy Session ID**. Open the ID in
+Antigravity to see the conversation.
+
+## Delegate a batch
+
+1. In a project folder, press **⌘K** and choose **Delegate Work…**. Type or dictate a goal. You can
+   also type a command such as
+   `delegate Give a release summary to Claude and independent verification to Codex. Stop after this batch.`
+2. Check the suggested assignments. When available, **Use Named Agents** fills them from your goal.
+   You can choose a **Provider** for each assignment. Installed clients use their own accounts. A
+   Viewer model needs permission for agent requests and the data you send.
+3. Choose **Batch** for one pass. Use **Add Assignment** for parallel work, **Use results from** for
+   a dependent step or **Add Reviewer** for an independent check.
+4. Choose **Add Evidence** to supply the inputs. With several assignments, use **Send to** under
+   each excerpt to select its recipients. Each assignment receives the shared goal. A picture goes
+   to all assignments. Review the picture or choose **Exclude Picture**.
+5. Expand **Project Notes** to record decisions and questions on this Mac. **Add to Brief** copies
+   those notes into the reviewed evidence. **Limits and Defaults** sets the time, requests, parallel
+   work and retries. **Use for Project** saves the limits and mode for this folder.
+6. Choose **Review Run…**. Check the providers, evidence numbers, limits and local retention in the
+   system dialog. Choose **Send** to start.
+
+Use **Agent Runs…** to see progress, answers and citations. Search by project, goal, provider or
+status. Expand **Provider Usage** for the reports available for those runs. Use **Finish Batch** to
+let work in progress finish and prevent another batch. When several batches match, check the count
+on the button. **Stop All Runs** interrupts every active run, including any outside the filter.
+
+Choose **View** for a single run. **Open Source** follows a linked excerpt. **Stop Now** interrupts
+that run. After an interruption or failure, **Retry Unfinished…** lets you keep completed answers
+and choose a provider for each remaining assignment. Expand each reused result and **Original
+Evidence** to see what the next step can receive. Choose **Review Retry…** to check the new budget
+and recipients. Use **Continue…** for a new brief if a source changed or the run needs a decision.
+Attach a fresh picture if needed.
+
+These assignments produce drafts and analysis. To review a connected client's proposed file change,
+see [Connect an agent](#connect-an-agent). See
+[run modes, limits and privacy](../reference/agent-runs.md) for what each provider can receive.
+
+## Ask about a selection or watch a window
+
+1. In a file plane, select text, a range of cells or a point in a supported drawing or array. Choose
+   **Ask About Selection…** from the preview commands. For a picture of part of the plane, choose
+   **Select Region…**.
+2. To inspect another app on a Mac, press **⌘K**, choose **Inspect Window…**, then **Choose
+   Window…**. Review the system prompt and select one visible window.
+3. Drag over the part you need. **Recognize text** reads the crop locally. For another app,
+   **Include visible control labels** can add text from its accessibility controls.
+4. Choose **Review Region**. Check the picture and details. In a Viewer file, **Include preview
+   context** adds the listed file details, which may extend beyond the crop.
+5. Choose **Ask About Region…** to prepare a brief, or **Watch…** to keep checking the selected
+   window. Choose when to check and when to stop. **Keep on this Mac** is the default. **Pause for
+   review** lets you inspect each match. **Send to an agent** asks for a provider, a goal and
+   separate approval for the limited series.
+6. Choose **Start Watch…**. **Hide** leaves the watch active. Use the title bar to reopen it or
+   choose **Stop Watching**. Closing that Viewer window ends the watch.
+
+Check a crop for names, financial data, private messages and other details before sharing it. A
+different document can appear inside the same window and region. Use **Pause for review** if a
+future frame may be sensitive.
+
 ## Connect an agent
 
 A coding agent on your Mac can connect to Viewer, look around the folders you allow and propose

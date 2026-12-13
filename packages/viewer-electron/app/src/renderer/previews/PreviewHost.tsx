@@ -36,6 +36,7 @@ import type {
   PreviewModule,
   PreviewToolbarSet,
 } from './contracts';
+import { usePreviewSelection } from './PreviewSelection';
 import { previewState } from './state';
 import { choosePreview } from './registry';
 import { FolderAccessButton, needsFolderAccess } from '../ui/permissions/FolderAccessButton';
@@ -200,9 +201,28 @@ export const PreviewHost = memo(function PreviewHost({
     [detailResourceID],
   );
   const [previewCommands] = useState(() => new PreviewCommandList());
+  const {
+    host: selectionHost,
+    selections,
+    commands: selectionCommands,
+    dialog: selectionDialog,
+  } = usePreviewSelection(
+    resource,
+    signal,
+    !!paneID &&
+      active &&
+      interactive &&
+      !comparison &&
+      !supplied &&
+      typeof window.viewer?.observeRegion === 'function',
+  );
+  useEffect(
+    () => (selectionCommands.length ? previewCommands.add(selectionCommands) : undefined),
+    [previewCommands, selectionCommands],
+  );
   const frame = useMemo<PreviewFrame>(
-    () => ({ details: registerDetails, commands: previewCommands }),
-    [registerDetails, previewCommands],
+    () => ({ details: registerDetails, commands: previewCommands, selections }),
+    [registerDetails, previewCommands, selections],
   );
   const owner = useViewer((state) => state.saved.activeWorkspace);
   const scopedServices = useMemo(
@@ -393,14 +413,18 @@ export const PreviewHost = memo(function PreviewHost({
         clipboard: getState().clipboard,
       }),
       definitions: () =>
-        [...[...registered.current].flat(), ...hostCommands].map((command) => ({
-          ...command,
-          id: `preview.${command.id}`,
-          group: 'Preview',
-          icon: 'eye' as const,
-          when: (context) =>
-            ['window', 'preview'].includes(context.scope) && command.available !== false && active,
-        })),
+        [...[...registered.current].flat(), ...hostCommands, ...selectionCommands].map(
+          (command) => ({
+            ...command,
+            id: `preview.${command.id}`,
+            group: 'Preview',
+            icon: 'eye' as const,
+            when: (context) =>
+              ['window', 'preview'].includes(context.scope) &&
+              command.available !== false &&
+              active,
+          }),
+        ),
       valid: (invocation) =>
         !signal.aborted &&
         invocation.resourceID === resource.id &&
@@ -408,7 +432,7 @@ export const PreviewHost = memo(function PreviewHost({
           (pane) => pane.id === paneID && pane.path === resource.entry.path,
         ),
     });
-  }, [commandSource, paneID, resource, registry, signal, active, hostCommands]);
+  }, [commandSource, paneID, resource, registry, signal, active, hostCommands, selectionCommands]);
   // stable, so a message's commands are not registered again on every render
   const message = supplied || comparison ? undefined : resource?.entry;
   const saveMessageAttachments = useMemo(
@@ -497,7 +521,7 @@ export const PreviewHost = memo(function PreviewHost({
         />
       )}
       <PreviewFrameContext value={frame}>
-        <div className="preview-body">
+        <div className="preview-body" ref={selectionHost}>
           <ErrorBoundary key={`${resource.id}:${hexShown}`}>
             <Suspense fallback={<Loading label={loadingLabel(resource.entry)} />}>
               <Viewer
@@ -570,6 +594,7 @@ export const PreviewHost = memo(function PreviewHost({
           </ErrorBoundary>
         </div>
       </PreviewFrameContext>
+      {selectionDialog}
       {renderFooter ? (
         renderFooter(resource, hexShown ? hexModule : module, hex, facts)
       ) : (

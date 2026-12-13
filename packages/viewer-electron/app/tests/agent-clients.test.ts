@@ -202,12 +202,21 @@ describe('removing revoked clients (2026-10-30)', () => {
       changeAccess = vi.fn(),
       credential = vi.fn();
     const handlers = createAgentHandlers({
+      observation: { request: vi.fn() },
       sessions: { request: vi.fn() },
+      work: { request: vi.fn(), stopAll: vi.fn() },
       requests: { list: vi.fn(), review, listGrants: vi.fn(), grant },
       broker: { credential, start: vi.fn() } as never,
       isAgent: () => true,
       changeAccess,
     });
+    await expect(async () => handlers.observeRegion([{ kind: 'windows' }], 1)).rejects.toThrow(
+      /person/,
+    );
+    await expect(async () => handlers.agentWork([{ kind: 'status' }], 1)).rejects.toThrow(/person/);
+    await expect(async () => handlers.agentWork([{ kind: 'stop-all' }], 1)).rejects.toThrow(
+      /person/,
+    );
     await expect(async () => handlers.agentReview(['request', true], 1)).rejects.toThrow(/person/);
     await expect(async () => handlers.agentToken([], 1)).rejects.toThrow(/person/);
     expect(review).not.toHaveBeenCalled();
@@ -217,7 +226,9 @@ describe('removing revoked clients (2026-10-30)', () => {
     expect(agentTools.filter((tool) => /client/i.test(tool.name))).toEqual([]);
     const clientRequest = vi.fn(async () => []);
     const handlers = createAgentHandlers({
+      observation: { request: vi.fn() },
       sessions: { request: vi.fn() },
+      work: { request: vi.fn(), stopAll: vi.fn() },
       requests: { list: vi.fn(), review: vi.fn(), listGrants: vi.fn(), grant: vi.fn() },
       broker: { clientRequest } as never,
       isAgent: () => true,

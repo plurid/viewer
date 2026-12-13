@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, Suspense, lazy } from 'react';
 import type { ResourceRead } from '../../../domain/contracts';
 import type {
   Notebook,
@@ -14,6 +14,7 @@ import { HighlightedCode, MarkdownContent } from '../Markdown';
 import { usePreviewScroll } from '../scroll';
 import { Disclosure } from '../../ui/Disclosure';
 
+const SavedFormula = lazy(() => import('../math/Formula'));
 function readNotebook(read: ResourceRead): ParsedText<Notebook> {
   if (read.truncated)
     return {
@@ -50,6 +51,14 @@ function Output({ output, context }: { output: NotebookOutput; context: PreviewC
         <div className={`notebook-output is-${output.source}`}>
           <pre>{output.text}</pre>
           {output.truncated && <p className="notebook-note">{shortened}</p>}
+        </div>
+      );
+    case 'equation':
+      return (
+        <div className="notebook-output">
+          <Suspense fallback={<pre>{output.text}</pre>}>
+            <SavedFormula source={output.text} />
+          </Suspense>
         </div>
       );
     case 'markdown':

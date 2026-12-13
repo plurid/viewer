@@ -6,7 +6,7 @@ import { open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 
 import type { DocumentData } from '../../domain/services';
-import type { MailboxRow, MailboxSpan } from '../../domain/previews/mail/mailbox';
+import type { Mailbox, MailboxRow, MailboxSpan } from '../../domain/previews/mail/mailbox';
 import type { SavedPage } from '../../domain/previews/saved-page';
 import { fileCoordination } from '../files/file-coordination';
 import { documentBytes } from './formats';
@@ -23,6 +23,13 @@ import {
   mailboxMessage,
   mailboxRow,
 } from '../../domain/previews/mail/mailbox';
+import { outlookStoreFormats } from '../../domain/previews/mail/formats';
+import type { ParsedMail } from '../../domain/previews/mail/message';
+import { parseMime } from '../../domain/previews/mail/mime';
+import { outlookMessage } from '../../domain/previews/mail/outlook';
+
+export const parseMail = (bytes: Uint8Array, format: string) =>
+  format === 'msg' ? outlookMessage(bytes) : parseMime(bytes);
 
 const chunkBytes = 1024 * 1024;
 /** Where the messages of recently listed mailboxes lie, by file version: opening one reads only
@@ -124,7 +131,7 @@ async function mailboxBytes(
   }
 }
 
-/** The RFC 822 bytes of a message file, or of a mailbox's message. Caller must hold a read
+/** The bytes of a message file, or of a mailbox's message. Caller must hold a read
  * coordination claim for this file. */
 async function messageBytes(
   file: string,
@@ -141,7 +148,7 @@ async function messageBytes(
 }
 
 /**
- * The RFC 822 bytes of an open message file, or of one message of an open mailbox: what a saved
+ * The bytes of an open message file, or of one message of an open mailbox: what a saved
  * attachment is read from. The caller holds a read coordination claim for `file`, owns the handle,
  * and checks the file's version once it has what it needs.
  */
@@ -170,6 +177,52 @@ export async function openedMessageBytes(
   return format === 'emlx' ? emlxMessage(bytes) : bytes;
 }
 
+async function openStore(file: string, index: number | undefined, signal?: AbortSignal) {
+  const { readOutlookStore } = await import('./outlook-store');
+  const { handle, size, version } = await openMailbox(file);
+  try {
+    const data = await readOutlookStore(handle, size, version, index, signal);
+    signal?.throwIfAborted();
+    if (version !== mailboxVersion(file, await fileStat(handle)))
+      throw new Error('The Outlook mailbox changed. Open it again.');
+    return data;
+  } finally {
+    await handle.close();
+  }
+}
+
+async function mailboxList(file: string, format: string, signal?: AbortSignal): Promise<Mailbox> {
+  if (outlookStoreFormats.includes(format)) {
+    const result = await openStore(file, undefined, signal);
+    if (!('mailbox' in result)) throw new Error('No mailbox list.');
+    return result.mailbox;
+  }
+  const { handle, size, version } = await openMailbox(file);
+  try {
+    const listed = await scan(handle, size, signal);
+    if (scanned.size >= 4) scanned.delete(scanned.keys().next().value!);
+    scanned.set(version, listed.spans);
+    return { messages: listed.rows, truncated: listed.truncated };
+  } finally {
+    await handle.close();
+  }
+}
+
+async function mailSource(
+  file: string,
+  format: string,
+  index: number | undefined,
+  signal?: AbortSignal,
+): Promise<ParsedMail> {
+  if (outlookStoreFormats.includes(format)) {
+    if (index === undefined) throw new Error('Choose a message of this mailbox.');
+    const result = await openStore(file, index, signal);
+    if (!('source' in result)) throw new Error('No message.');
+    return result.source;
+  }
+  return parseMail(await messageBytes(file, format, index, signal), format);
+}
+
 /** A message's header, text and attachments, or a mailbox's list of messages. */
 export async function extractMail(
   file: string,
@@ -184,30 +237,28 @@ export async function extractMail(
     text: '',
     truncated: false,
   };
-  if (format === 'mbox' && message === undefined) {
-    const { handle, size, version } = await openMailbox(file);
-    try {
-      const listed = await scan(handle, size, signal);
-      if (scanned.size >= 4) scanned.delete(scanned.keys().next().value!);
-      scanned.set(version, listed.spans);
-      result.mailbox = { messages: listed.rows, truncated: listed.truncated };
-      result.truncated = listed.truncated;
-      result.metadata.messages = String(listed.rows.length);
-      for (const row of listed.rows.slice(0, 2000))
-        result.evidence.push({ source: 'message', text: [row.subject, row.from].join('\n') });
-    } finally {
-      await handle.close();
-    }
+  if ((format === 'mbox' || outlookStoreFormats.includes(format)) && message === undefined) {
+    const listed = await mailboxList(file, format, signal);
+    result.mailbox = listed;
+    result.truncated = listed.truncated;
+    result.metadata.messages = String(listed.messages.length);
+    for (const row of listed.messages.slice(0, 2000))
+      result.evidence.push({
+        source: 'message',
+        text: [row.subject, row.from, row.folder].filter(Boolean).join('\n'),
+      });
   } else {
-    const bytes = await messageBytes(file, format, message, signal);
-    const mail = readMessage(bytes);
+    const source = await mailSource(file, format, message, signal);
+    const mail = readMessage(source);
+    if (outlookStoreFormats.includes(format) && mail.attachments.length)
+      mail.attachmentDetailsOnly = true;
     result.mail = mail;
     result.truncated = mail.limited;
     for (const key of ['subject', 'from', 'to', 'date'] as const)
       if (mail[key]) result.metadata[key] = mail[key];
     result.evidence.push({
       source: 'message',
-      text: [mail.subject, mail.from, messageText(bytes)].join('\n').slice(0, 150_000),
+      text: [mail.subject, mail.from, messageText(source)].join('\n').slice(0, 150_000),
     });
   }
   result.text = result.evidence
@@ -224,5 +275,5 @@ export async function mailPage(
   message: number | undefined,
   signal?: AbortSignal,
 ): Promise<SavedPage> {
-  return messagePage(await messageBytes(file, format, message, signal));
+  return messagePage(await mailSource(file, format, message, signal));
 }

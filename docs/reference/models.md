@@ -1,7 +1,7 @@
 # Models and drawings
 
-This page lists the 3D model, CAD and DXF drawing formats Viewer previews, with their controls,
-units, measurement tools and limits.
+This page lists the 3D model, CAD, circuit and DXF drawing formats Viewer previews, with their
+controls, units, measurement tools and limits.
 
 ## 3D models
 
@@ -13,6 +13,7 @@ units, measurement tools and limits.
 | FBX        | `.fbx`                           | Geometry, materials and animations                                               |
 | PLY        | `.ply`                           | Geometry and vertex colors                                                       |
 | 3MF        | `.3mf`                           | Geometry in its declared unit, converted to millimeters                          |
+| IFC        | `.ifc`, `.ifczip`                | [Building models](#building-models) with solid geometry and element properties   |
 | STEP, IGES | `.step`, `.stp`, `.iges`, `.igs` | Converted locally to meshes in millimeters, up to 64 MB                          |
 | Collada    | `.dae`                           | From the file alone; see below                                                   |
 | 3DS        | `.3ds`                           | From the file alone; see below                                                   |
@@ -35,22 +36,23 @@ instructions are read.
 | View cube                               | Click a face, edge or corner to turn to that view; drag it to rotate; **Home view** turns to the starting view   |
 | **Measure**                             | Click two surface points to read their **Distance**; **Clear** removes it                                        |
 | **Wireframe**                           | Draws every triangle as lines, without surfaces; **Show wireframe** in **…** with Essential headers              |
+| **Inspect**                             | Section the model along one axis. In STEP, IGES or IFC, find and isolate an individual part.                     |
 | **Shading**                             | **Surface**: **Original materials**, **Clay** or **Normals**. **Lighting**: **Studio**, **Contrast** or **Soft** |
 |                                         | **Brightness** 40% to 160%, **Show edges**, **Shadows** and **Reset shading**                                    |
 | **Model animation**, **Play animation** | For a model with animations: choose one and play or pause it                                                     |
 | **Assumed model units**                 | For formats without physical units: **Model units**, **Millimeters**, **Centimeters**, **Meters** or **Inches**  |
 
 The footer shows the model's size along x, y and z, then its meshes, triangles and vertices. STEP,
-IGES and 3MF sizes are in millimeters. Other formats show model units until you choose an assumed
-unit, which labels the numbers without rescaling them. Collada's own unit is converted to meters.
-Measurement is for inspection; it does not replace the source CAD system.
+IGES, IFC and 3MF sizes are in millimeters. Other formats show model units until you choose an
+assumed unit, which labels the numbers without rescaling them. Collada's own unit is converted to
+meters. Measurement is for inspection; it does not replace the source CAD system.
 
 STEP, STP, IGES, IGS, STL, 3MF and 3DS start with **Free** rotation. glTF, OBJ, FBX, PLY, Collada,
-USDZ, X3D, VRML and OFF start with **Turntable**. Choose either mode with **Rotation** in the full
-preview toolbar. With Essential headers, use **Use Free Rotation** or **Use Turntable Rotation** in
-the plane's **…** menu or command palette. Switching keeps the camera where it is; a camera rolled
-in **Free** turns level in a third of a second for **Turntable**, which always turns around the
-model's top.
+USDZ, X3D, VRML, IFC and OFF start with **Turntable**. Choose either mode with **Rotation** in the
+full preview toolbar. With Essential headers, use **Use Free Rotation** or **Use Turntable
+Rotation** in the plane's **…** menu or command palette. Switching keeps the camera where it is; a
+camera rolled in **Free** turns level in a third of a second for **Turntable**, which always turns
+around the model's top.
 
 Drag to rotate and right-drag to pan. A two-finger scroll on a trackpad or Magic Mouse pans: the
 model moves with your fingers, as a page does. A mouse wheel zooms, a notch at a time, and so does a
@@ -91,8 +93,8 @@ The rotation mode and camera position, target and up vector are remembered per f
 wireframe, the assumed unit and shading. Measure stays with the current preview. When graphics
 memory runs out, the stage pauses with "The 3D view was paused to free graphics memory."
 
-Reopening a STEP, IGES, STL, PLY or OFF model restores its geometry and camera immediately. For OBJ,
-Viewer reuses the geometry and reads the material library again. Each window keeps the last 16
+Reopening a STEP, IGES, IFC, STL, PLY or OFF model restores its geometry and camera immediately. For
+OBJ, Viewer reuses the geometry and reads the material library again. Each window keeps the last 16
 models in memory, up to 512 MiB of geometry. Viewer reads the file again if its size, modification
 time or identity changes. Two previews of one local file opening together, such as a plane and Quick
 Preview, share a single read and conversion. Revoking access to a folder or ejecting its volume
@@ -133,17 +135,46 @@ What the file embeds still loads, such as the images inside a USDZ package or a 
 
 ### Model limits
 
-| Limit                    | Value                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| File size                | **3D file limit (MB)** in Settings, `settings.previews.maxModelMB`: 16 to 512; 256 at first |
-| STEP and IGES conversion | 64 MB                                                                                       |
-| Mesh parsing             | 128 MB; 64 MB for OBJ and OFF, which are read as text                                       |
-| Decoded geometry         | 128 MB                                                                                      |
-| Decoded textures         | 128 MB                                                                                      |
-| Models kept to reopen    | 16 per window, 512 MiB of geometry in all                                                   |
-| Geometry                 | 4,000,000 vertices and 2,000,000 triangles, in every format                                 |
-| Mesh parsing time        | 15 seconds for OBJ, STL, PLY and OFF                                                        |
-| STEP and IGES time       | 45 seconds a conversion                                                                     |
+| Limit                         | Value                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| File size                     | **3D file limit (MB)** in Settings, `settings.previews.maxModelMB`: 16 to 512; 256 at first |
+| STEP, IGES and IFC conversion | 64 MB                                                                                       |
+| Mesh parsing                  | 128 MB; 64 MB for OBJ and OFF, which are read as text                                       |
+| Decoded geometry              | 128 MB                                                                                      |
+| Decoded textures              | 128 MB                                                                                      |
+| Models kept to reopen         | 16 per window, 512 MiB of geometry in all                                                   |
+| Geometry                      | 4,000,000 vertices and 2,000,000 triangles, in every format                                 |
+| Mesh parsing time             | 15 seconds for OBJ, STL, PLY and OFF                                                        |
+| STEP, IGES and IFC time       | 45 seconds a conversion                                                                     |
+
+### Parts and sections
+
+**Inspect** shows **Section** for all models. Choose **X**, **Y** or **Z** and drag the slider to
+place the cutting plane as a percentage of the model's full extent. **Flip** keeps the opposite
+side. Choose the active axis again to remove the cut. Sections reveal existing surfaces. They do not
+add faces where the plane intersects a solid. Measurements pick visible triangles.
+
+In STEP, IGES and IFC, click a part with **Measure** off, or search for it in **Inspect**. The
+selected part is highlighted. **Isolate** hides other parts. **Show all** brings them back. **Reset
+view filters** clears the section and selection. Closing the inspector keeps the view. An evidence
+link can reopen the camera, selected part and cut on the same file version.
+
+### Building models
+
+Viewer reads IFC2x3, IFC4 and IFC4.3 ADD2 solid geometry locally. An IFCZIP may contain one IFC
+model and up to 2,048 entries. Both the package and the uncompressed model must fit the 64 MB limit.
+The preview uses a local origin with Y up. Geometry and measurements use millimeters. External
+linked models, wire-only annotations and georeferenced coordinates are outside this view.
+
+Use **Find parts** to search names, element classes, numeric IDs, global IDs, spatial paths and
+property values. An element can include its project, site, building, storey and assembly, named
+materials, simple properties, quantities and type properties. Values from property sets stay in
+their source units. Compound values and relationships outside this list can be absent. Check the
+original model before relying on totals.
+
+The preview accepts up to one million records and 10,000 meshes. Property inspection stops at
+bounded relationship, text and property counts. Viewer flags a partial property list when it reaches
+those limits.
 
 ## DXF drawings
 
@@ -191,12 +222,31 @@ of its size, or through its fit points when it has no control points. Its length
 measured along those chords. Source files are never changed. [Nesting for cutting](nesting.md) reads
 DXF parts with its own reader.
 
+## Circuit drawings
+
+**Show drawing details** lists the visible layers, units and limitations. **Find component or net**
+is available when objects carry references or net names. Selecting an entry highlights its geometry,
+shows the corresponding layers and fits the objects in the view. A net's displayed length sums the
+drawn track and arc paths. It excludes via depth and electrical effects. Label placement, stroke
+widths at small scales and curved segments are approximate. Use the original design application for
+fabrication output and design checks.
+
+| Source   | Extensions                                                                                                | Display                                                                                                                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| KiCad    | `.kicad_pcb`, `.kicad_mod`, `.kicad_sch`                                                                  | Board tracks, vias, pad and footprint geometry, labels and saved zone polygons. Schematics use embedded symbol definitions and show pins, buses and wires. Linked sheets and external libraries stay closed.                               |
+| Gerber   | `.gbr`, `.ger`, `.gerber`, `.gtl`, `.gbl`, `.gto`, `.gbo`, `.gts`, `.gbs`, `.gtp`, `.gbp`, `.gko`, `.gm1` | A single layer with absolute coordinates, standard apertures, lines, multi-quadrant arcs, flashed shapes, polarity and filled regions. Negative film uses the plotted bounds. Custom aperture macros are omitted.                          |
+| Excellon | `.drl`, `.exc`, `.xln`                                                                                    | Text files with a tool table, holes and straight slots in absolute coordinates. Missing fixed precision defaults to 2.4 in inches or 3.3 in millimetres and shows a warning. Binary encodings and incremental coordinates are unsupported. |
+
+The reader converts input to millimetres and limits each drawing to 32 MB, 100,000 objects,
+1,500,000 vertices and 200 layers. A component or net links back to up to 5,000 objects in selection
+evidence. Layer names, reference designators, labels and net names come from the file. The schematic
+preview does not infer a netlist.
+
 ## Specialist formats
 
-BIM/IFC, point clouds, native vendor CAD, robotics descriptions and scientific meshes are
-[proposed format families](../research/formats.md), not current preview support. See
-[the current inventory](formats.md) for routing and
-[preview development](../development/previews.md) to add a module.
+Point clouds, native vendor CAD, robotics descriptions and scientific meshes remain
+[proposed format families](../research/formats.md). See [the current inventory](formats.md) for
+routing and [preview development](../development/previews.md) to add a module.
 
 **Related:** [Read and inspect files](../guides/previews.md) · [Supported formats](formats.md) ·
 [Nesting for cutting](nesting.md) · [Configuration](configuration.md)

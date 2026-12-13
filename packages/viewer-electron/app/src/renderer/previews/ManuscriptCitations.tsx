@@ -298,7 +298,9 @@ function CitationReview<T extends { entry: Reference }>({
   const [requestedPage, setPage] = useState(0);
   // A refresh can return different records under the same key. Bind a choice to this group only.
   const [choices, setChoices] = useState(() => new Map<T[], T>());
-  useEffect(() => {
+  // Finish the reset before the new results accept a selection. A passive effect
+  // could otherwise clear the first choice made on the refreshed results.
+  useLayoutEffect(() => {
     setChoices((previous) => (previous.size ? new Map() : previous));
     setFilter((previous) => (previous === 'Resolved' ? 'Cited' : previous));
   }, [review]);

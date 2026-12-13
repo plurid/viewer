@@ -1,0 +1,12 @@
+import type { Resource } from '../../../domain/contracts';
+import type { GridInfo, GridSlice } from '../../../domain/previews/arrays/grid';
+import { previewSeries } from '../binary/series';
+
+export function openArrays(resource: Resource) {
+  return previewSeries<GridInfo[], GridSlice>(
+    resource,
+    () => new Worker(new URL('./grid.worker.ts', import.meta.url), { type: 'module' }),
+    'Array reader',
+  );
+}
+export type ArraySession = ReturnType<typeof openArrays>;

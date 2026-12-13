@@ -26,6 +26,7 @@ import { HiddenPaths } from '../files/hidden-paths';
 import { searchExclusions, searchExclusionRules } from './exclusions';
 import { containsPath } from '../files/containment';
 const maxIndexedCharacters = 150_000;
+const candidateLimit = 20_000;
 type IndexRoot = IndexStatus['roots'][number];
 /** SQLite substr counts Unicode code points. JavaScript string length counts UTF-16 units. */
 const sqlLength = (value: string) => Array.from(value).length;
@@ -474,21 +475,25 @@ export class FileIndex {
     // words in document text are SQL's alone: the query checks the rest
     const check = request.content ? withoutTopWords(parsed) : parsed;
     if (request.content && check.root) exact = false;
+    const tags = new Map<string, Set<string>>();
     const facts = {
-      tagged: (tag: string) => (request.tagged?.[tag] ? new Set(request.tagged[tag]) : undefined),
+      tagged: (tag: string) => {
+        if (!request.tagged || !Object.hasOwn(request.tagged, tag)) return;
+        const paths = request.tagged[tag];
+        if (!paths) return;
+        if (!tags.has(tag)) tags.set(tag, new Set(paths));
+        return tags.get(tag);
+      },
     };
     const limit = Math.max(1, Math.min(limitCap, request.limit ?? 150));
     const offset = Math.max(0, request.offset ?? 0);
-    const select = (count: number, from: number) =>
-      this.db
-        .prepare(
-          'SELECT files.path,files.data FROM files' +
-            join +
-            ' WHERE ' +
-            where.join(' AND ') +
-            ' ORDER BY files.name,files.path LIMIT ? OFFSET ?',
-        )
-        .all(...params, count, from) as { path: string; data: string }[];
+    const select = this.db.prepare(
+      'SELECT files.path,files.data FROM files' +
+        join +
+        ' WHERE ' +
+        where.join(' AND ') +
+        ' ORDER BY files.name,files.path LIMIT ? OFFSET ?',
+    );
     let entries: FileEntry[];
     let more: boolean;
     let scanLimited = false;
@@ -498,28 +503,30 @@ export class FileIndex {
       return item;
     };
     if (exact) {
-      const rows = select(limit + 1, offset);
+      const rows = select.all(...params, limit + 1, offset) as { path: string; data: string }[];
       entries = rows.slice(0, limit).map(decode);
       more = rows.length > limit;
     } else {
-      // the query decides each row: read pages until enough match, at most 20,000 rows
-      const wanted = offset + limit + 1;
-      const matched: FileEntry[] = [];
+      // Stream one ordered result. Only the extra row distinguishes a full scan
+      // from one that reached its budget. It is never matched or decoded.
+      entries = [];
+      more = false;
       let read = 0;
-      for (;;) {
-        const rows = select(500, read);
-        read += rows.length;
-        for (const row of rows) {
-          const item = decode(row);
-          if (matchesQuery(check, item, facts)) matched.push(item);
-        }
-        if (rows.length < 500 || matched.length >= wanted || read >= 20000) {
-          more = matched.length > offset + limit;
-          scanLimited = rows.length === 500 && read >= 20000 && matched.length < wanted;
+      let matched = 0;
+      for (const row of select.iterate(...params, candidateLimit + 1, 0)) {
+        if (read++ === candidateLimit) {
+          scanLimited = true;
           break;
         }
+        const item = decode(row as { path: string; data: string });
+        if (!matchesQuery(check, item, facts)) continue;
+        if (matched++ < offset) continue;
+        if (entries.length === limit) {
+          more = true;
+          break;
+        }
+        entries.push(item);
       }
-      entries = matched.slice(offset, offset + limit);
     }
     const evidence =
       request.content && includeEvidence

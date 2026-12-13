@@ -1,7 +1,8 @@
 import { bibliographyFormats } from '../previews/bibliography/formats';
-import { zipContainers } from './containers';
+import { compressedFormats, packedFormats, tarVariants, zipContainers } from './containers';
 import { sameIdentity, sameTemporalIdentity, temporalIdentity } from './item-identity';
 import type { FileEntry, SortKey } from '../contracts';
+import { circuitFormats } from '../previews/drawings/circuits/formats';
 import { modelFormats } from '../previews/models/formats';
 import { cameraRawFormats } from '../previews/images/rendered';
 import { mailFormats } from '../previews/mail/formats';
@@ -217,6 +218,7 @@ const kindNames: Readonly<Record<string, string>> = {
   swift: 'Swift source',
   png: 'PNG image',
   jpg: 'JPEG image',
+  jxl: 'JPEG XL image',
   jpeg: 'JPEG image',
   gif: 'GIF image',
   heic: 'HEIC image',
@@ -252,6 +254,9 @@ const kindNames: Readonly<Record<string, string>> = {
   numbers: 'Numbers spreadsheet',
   key: 'Keynote presentation',
   epub: 'EPUB book',
+  mobi: 'Mobipocket book',
+  azw3: 'Kindle book',
+  azw: 'Kindle book',
   bib: 'Bibliography',
   bibtex: 'BibTeX bibliography',
   biblatex: 'BibLaTeX bibliography',
@@ -268,6 +273,13 @@ const kindNames: Readonly<Record<string, string>> = {
   ttf: 'TrueType font',
   otf: 'OpenType font',
   eml: 'Email message',
+  emlx: 'Apple Mail message',
+  msg: 'Outlook message',
+  pst: 'Outlook mailbox',
+  ost: 'Offline Outlook mailbox',
+  webarchive: 'Safari web archive',
+  mht: 'Web archive',
+  mhtml: 'Web archive',
   mbox: 'Mailbox',
   ics: 'Calendar',
   vcf: 'Contact card',
@@ -306,9 +318,20 @@ export function listDate(time: number | Date, now: number | Date = Date.now()): 
 
 export function fileFamily(entry: Pick<FileEntry, 'extension' | 'directory' | 'mime'>): string {
   if (entry.directory) return 'folder';
-  if (entry.extension === 'dxf') return 'drawing';
+  if (entry.extension === 'dxf' || circuitFormats.includes(entry.extension)) return 'drawing';
   if (modelFormats.includes(entry.extension)) return 'model';
-  if (['zip', 'tar', 'gz', 'tgz', ...zipContainers].includes(entry.extension)) return 'archive';
+  if (
+    [
+      'zip',
+      'tar',
+      'tgz',
+      ...compressedFormats,
+      ...packedFormats,
+      ...tarVariants,
+      ...zipContainers,
+    ].includes(entry.extension)
+  )
+    return 'archive';
   if (entry.extension === 'pdf') return 'pdf';
   if (mailFormats.includes(entry.extension)) return 'mail';
   if (
@@ -331,7 +354,7 @@ export function fileFamily(entry: Pick<FileEntry, 'extension' | 'directory' | 'm
   )
     return 'code';
   // painted and designed images in a ZIP, which no system MIME table names
-  if (['kra', 'ora', 'sketch'].includes(entry.extension)) return 'image';
+  if (['kra', 'ora', 'sketch', 'jxl'].includes(entry.extension)) return 'image';
   if (cameraRawFormats.includes(entry.extension)) return 'image';
   // audio formats no system MIME table names (or that map to application/octet-stream)
   if (

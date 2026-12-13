@@ -39,6 +39,10 @@ feature with its key, its **⌘K** command and its menu. Something wrong?
 
 Everything has a key or a typed command, and every setting lives in one file you can edit.
 
+- [Check a folder for preview support](guides/previews.md#check-a-folder-for-preview-support) before
+  opening a large collection.
+- [Catch up on several projects](guides/automate.md#catch-up-on-several-projects), then
+  [delegate work or watch a window](reference/agent-runs.md).
 - [Keyboard shortcuts](reference/shortcuts.md): every default shortcut, prefix key and **⌘K**
   command lookup.
 - [Command language](reference/command-line.md): type `:` in **⌘K** to run commands, open places,

@@ -46,6 +46,7 @@ export interface NotebookOmittedOutput {
 }
 export type NotebookOutput =
   | NotebookTextOutput
+  | { kind: 'equation'; text: string }
   | NotebookMarkdownOutput
   | NotebookImageOutput
   | NotebookHTMLOutput
@@ -161,6 +162,8 @@ function displayOutput(data: JSONObject, limits: NotebookLimits): NotebookOutput
       ? { kind: 'image', type, url: image.url, alt: alt.slice(0, 500) }
       : { kind: 'omitted', reason: image.reason };
   }
+  const latex = multiline(data['text/latex']);
+  if (latex && latex.length <= 4096) return { kind: 'equation', text: latex };
   if ('text/markdown' in data)
     return { kind: 'markdown', ...bounded(multiline(data['text/markdown']), limits.text) };
   if ('text/plain' in data)

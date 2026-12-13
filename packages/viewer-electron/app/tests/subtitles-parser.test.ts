@@ -230,3 +230,87 @@ describe('WebVTT conversion', () => {
     ).toBe('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nOne\nTwo\n');
   });
 });
+
+describe('timed lyrics', () => {
+  it('orders repeated lines, strips word timing and applies the global offset before computing ends', () => {
+    const source = [
+      '[ti:Field recording]',
+      '[ar:Studio]',
+      '[length:00:12]',
+      '[00:04.520][00:01.5]Two <00:01.800>notes & <strings>',
+      '[00:04.520]Second voice',
+      '[00:07.00]',
+      '[00:09]Silence',
+      '[offset:+250]',
+      '[00:71]Bad time',
+    ].join('\n');
+    expect(subtitleFormat('LRC')).toBe('lrc');
+    const result = parseSubtitles(source, 'lrc');
+    expect(result).toMatchObject({ title: 'Field recording', skipped: 1, duration: 12000 });
+    expect(result.cues.map(({ start, end, text }) => [start, end, text])).toEqual([
+      [1250, 4270, 'Two notes & <strings>'],
+      [4270, 6750, 'Two notes & <strings>'],
+      [4270, 6750, 'Second voice'],
+      [8750, 12000, 'Silence'],
+    ]);
+    const track = subtitlesToVTT(source, 'lrc');
+    expect(track).toContain('00:00:01.250 --> 00:00:04.270');
+    expect(track).toContain('Two notes &amp; &lt;strings&gt;');
+  });
+
+  it('keeps hours of minutes, cuts off an untimed ending and bounds repeated text', () => {
+    const source = '[offset:-110]\n[120:01.23]Two hours';
+    expect(parseSubtitles(source, 'lrc').cues[0]).toMatchObject({ start: 7201340, end: 7206340 });
+    const repeated = '[00:05.00]'.repeat(5000) + 'a'.repeat(50000);
+    const parsed = parseSubtitles(repeated, 'lrc');
+    expect(parsed.truncated).toBe(true);
+    expect(parsed.cues.length * 50000).toBeLessThanOrEqual(4_000_000);
+    expect(parseSubtitles('[00:01][00:02]Pair', 'lrc', { cues: 1 })).toMatchObject({
+      truncated: true,
+      cues: [{ text: 'Pair' }],
+    });
+  });
+});
+
+describe('timed text XML', () => {
+  const xml = `<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter"
+    ttp:frameRate="25" ttp:tickRate="500">
+    <head><metadata><title>Field notes</title></metadata></head>
+    <body begin="1s" end="12s">
+      <div begin="500ms">
+        <p begin="00:00:00:12" dur="25f">A <span>quiet</span> &amp; clear<br/>morning.</p>
+        <p begin="00:02.30" end="2000t">Second.</p>
+        <p begin="9s" dur="10s">Clipped.</p>
+        <p begin="yesterday">Invalid.</p>
+      </div>
+    </body>
+  </tt>`;
+  it('uses inherited bounds, frame or tick units and plain text across spans', () => {
+    for (const ext of ['itt', 'ttml', 'dfxp']) expect(subtitleFormat(ext)).toBe('ttml');
+    const result = parseSubtitles(xml, 'ttml');
+    expect(result).toMatchObject({ title: 'Field notes', skipped: 1, duration: 12000 });
+    expect(result.cues.map(({ start, end, text }) => [start, end, text])).toEqual([
+      [1980, 2980, 'A quiet & clear\nmorning.'],
+      [3800, 5500, 'Second.'],
+      [10500, 12000, 'Clipped.'],
+    ]);
+    expect(subtitlesToVTT(xml, 'ttml')).toContain('A quiet &amp; clear');
+    expect(parseSubtitles(xml, 'ttml', { cues: 2 }).truncated).toBe(true);
+  });
+
+  it('reads sequential cue groups and refuses document types and wall-clock timing', () => {
+    const source =
+      '<tt><body><div timeContainer="seq"><p dur="1s">A</p><p dur="2s">B</p></div></body></tt>';
+    expect(parseSubtitles(source, 'ttml').cues.map((cue) => cue.end)).toEqual([1000, 3000]);
+    expect(parseSubtitles('<!DOCTYPE tt>' + source, 'ttml').cues).toEqual([]);
+    expect(
+      parseSubtitles(source.replace('<tt>', '<tt ttp:timeBase="clock">'), 'ttml').cues,
+    ).toEqual([]);
+    expect(
+      parseSubtitles(
+        '<tt><body><p begin="0s" dur="1s"><image src="unrelated"/></p></body></tt>',
+        'ttml',
+      ).cues,
+    ).toEqual([]);
+  });
+});

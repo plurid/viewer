@@ -1,0 +1,126 @@
+.music-viewer {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  container-type: inline-size;
+}
+.music-tools,
+.music-transport,
+.music-facts {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline);
+  padding: 6px var(--gap-content);
+  font-size: var(--text-compact);
+}
+.music-tools strong,
+.music-facts strong,
+.music-tools > span,
+.music-tools .choice-button {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-tools strong {
+  flex: 1 1 80px;
+  font-size: var(--text-body);
+}
+.music-tools .choice-button {
+  max-width: min(240px, 60%);
+}
+.music-facts {
+  padding-top: 0;
+  gap: var(--gap-content);
+  color: var(--muted);
+}
+.music-facts strong {
+  color: var(--ink);
+  flex: 1;
+  text-align: right;
+  font-weight: 500;
+  word-spacing: 3px;
+}
+.piano-roll {
+  display: flex;
+  flex: 1;
+  min-height: 150px;
+  padding-bottom: var(--gap-dialog);
+  border-block: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--field);
+}
+.piano-keyboard {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  width: 36px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+.piano-keyboard span {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  min-height: 0;
+  line-height: 1;
+}
+.piano-keyboard .black-key {
+  width: 62%;
+  background: var(--line);
+}
+.piano-notes {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  cursor: crosshair;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: 12.5% 100%;
+}
+.piano-notes svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.piano-playhead {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+  transform: translateX(-1px);
+}
+.piano-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--gap-dialog);
+  padding-inline: 4px;
+  font-size: var(--text-label);
+  border-top: 1px solid var(--line);
+}
+.music-transport input {
+  flex: 1 1 70px;
+  min-width: 40px;
+  accent-color: var(--accent);
+}
+.music-transport button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+}
+@container (width < 380px) {
+  .piano-scale > span:nth-child(even) {
+    display: none;
+  }
+  .music-transport > span {
+    margin-inline-start: auto;
+  }
+}

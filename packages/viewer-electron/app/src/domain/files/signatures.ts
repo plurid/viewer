@@ -269,7 +269,7 @@ const compoundMagic = '\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1';
 const compoundSectors: Readonly<Record<number, number>> = { 9: 512, 12: 4096 };
 /** The sector size an OLE compound file's 512-byte header gives, and where its first directory
  * sector starts: the header takes the place of sector -1. */
-function compoundHeader(header: Uint8Array) {
+export function compoundHeader(header: Uint8Array) {
   if (header.length < 512 || !has(header, compoundMagic)) return undefined;
   const sector = compoundSectors[number(header, 0x1e, 2, true)];
   if (!sector || number(header, 0x1c, 2, true) !== 0xfffe) return undefined;
@@ -288,7 +288,7 @@ interface CompoundEntry {
   child: number;
 }
 /** A 128-byte directory entry; undefined when its name overruns its 64 bytes. */
-function compoundEntry(directory: Uint8Array, at: number): CompoundEntry | undefined {
+export function compoundEntry(directory: Uint8Array, at: number): CompoundEntry | undefined {
   const length = number(directory, at + 0x40, 2, true);
   if (length > 64 || length % 2) return undefined;
   let name = '';
@@ -352,7 +352,12 @@ export function compoundKind(header: Uint8Array, directory: Uint8Array): FileIde
     );
     const office = officeStreams.find(([name]) => names.includes(name));
     if (office) return office[1];
-    if (names.some((name) => name.startsWith('__substg1.0_'))) return { label: 'Outlook message' };
+    if (
+      names.some(
+        (name) => name === '__properties_version1.0' || /^__substg1\.0_[a-f0-9]{8}$/i.test(name),
+      )
+    )
+      return { label: 'Outlook message', extension: 'msg' };
   }
   return undefined;
 }
@@ -423,12 +428,17 @@ const signatures: readonly Signature[] = [
   { magic: compoundMagic, identity: compound },
   { magic: 'bplist00', identity: propertyList },
   { magic: 'PAR1', identity: { label: 'Parquet data' } },
-  { magic: '\x89HDF\r\n\x1a\n', identity: { label: 'HDF5 data' } },
+  { magic: '\x89HDF\r\n\x1a\n', identity: { label: 'HDF5 data', extension: 'h5' } },
+  { magic: 'MATLAB 5.0 MAT-file', identity: { label: 'MATLAB data', extension: 'mat' } },
+  { magic: 'MATLAB 7.0 MAT-file', identity: { label: 'MATLAB data', extension: 'mat' } },
+  { magic: 'MATLAB 7.3 MAT-file', identity: { label: 'MATLAB data', extension: 'mat' } },
   { magic: 'ARROW1', identity: { label: 'Apache Arrow data' } },
   { magic: 'd', identity: torrent },
   // images
   { magic: '\x89PNG\r\n\x1a\n', identity: { label: 'PNG image', extension: 'png' } },
   { magic: '\xff\xd8\xff', identity: { label: 'JPEG image', extension: 'jpg' } },
+  { magic: [255, 10], identity: { label: 'JPEG XL image', extension: 'jxl' } },
+  { magic: '\0\0\0\x0cJXL \r\n\x87\n', identity: { label: 'JPEG XL image', extension: 'jxl' } },
   { magic: 'GIF87a', identity: { label: 'GIF image', extension: 'gif' } },
   { magic: 'GIF89a', identity: { label: 'GIF image', extension: 'gif' } },
   { magic: 'RIFF', identity: riff },
@@ -541,6 +551,7 @@ const confirmations: Readonly<Record<string, readonly string[]>> = {
   ai: ['ai'],
   epub: ['epub'],
   webarchive: ['webarchive'],
+  msg: ['msg'],
   docx: ['docx'],
   xlsx: ['xlsx'],
   pptx: ['pptx'],
@@ -554,6 +565,7 @@ const confirmations: Readonly<Record<string, readonly string[]>> = {
   doc: ['doc', 'dot'],
   xls: ['xls', 'xlt'],
   ppt: ['ppt', 'pps', 'pot'],
+  tiff: ['tiff', 'tif'],
   cr2: ['cr2'],
   cr3: ['cr3'],
   raf: ['raf'],

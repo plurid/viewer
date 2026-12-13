@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 import { PasswordResponses, PixelsPerInch, TextLayer, type PDFDocumentProxy } from 'pdfjs-dist';
 import { Research, type RenderedText } from '../pdf/Research';
 import { loadPDF } from '../pdf/paper-info';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
+import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
 import { usePreviewState } from '../state';
 import { usePreviewScroll } from '../scroll';
@@ -13,8 +13,7 @@ import type { PreviewContext } from '../contracts';
 import { Empty, IconButton, Loading } from '../../ui/primitives';
 import { PreviewFailure } from '../PreviewFailure';
 import { plural } from '../../../domain/plural';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { NumberField } from '../../ui/NumberField';
+import { pageControls } from '../page-controls';
 import { getState, report } from '../../state/store';
 import { PDFOutline, PDFThumbnails } from '../pdf/PDFSidebar';
 import { EvidenceOverlay } from '../EvidenceOverlay';
@@ -80,6 +79,16 @@ export default function PDFPreview(
   const text = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const [laidOut, setLaidOut] = useState('');
+  useSelectionReader(() =>
+    canvas.current
+      ? {
+          name: 'PDF page ' + page,
+          text: 'Page ' + page + ' · Zoom ' + zoom,
+          anchor: { kind: 'pdf', page, zoom, search: false },
+          target: canvas.current.getBoundingClientRect(),
+        }
+      : undefined,
+  );
   const section = `${page}:${zoom}`;
   usePreviewScroll(context.state, scroll, 'pdf', {
     ready: laidOut === section,
@@ -519,58 +528,7 @@ export default function PDFPreview(
             PDF Tools…
           </button>
         )}
-        <IconButton
-          {...headerItem('previous', 3, ['preview.pdf-previous'])}
-          icon="left"
-          label="Previous page"
-          disabled={page <= 1}
-          onClick={() => setPage(page - 1)}
-        />
-        {/* typing "15" waits for the 5: the page changes on Return or when the field is left */}
-        <NumberField
-          className="page-number"
-          aria-label="Page number"
-          min={1}
-          max={pdf.numPages}
-          value={page}
-          onCommit={setPage}
-        />
-        <span className="muted readout pdf-page-count">/ {pdf.numPages}</span>
-        <IconButton
-          {...headerItem('next', 3, ['preview.pdf-next'])}
-          icon="right"
-          label="Next page"
-          disabled={page >= pdf.numPages}
-          onClick={() => setPage(page + 1)}
-        />
-        <ChoiceButton
-          label="PDF zoom"
-          className="pdf-zoom-choice"
-          value={String(zoom)}
-          choices={[
-            { value: 'page', label: 'Fit Page' },
-            { value: 'width', label: 'Fit Width' },
-            ...[
-              ...new Set([
-                0.25,
-                0.5,
-                0.75,
-                1,
-                1.25,
-                1.5,
-                2,
-                3,
-                4,
-                ...(typeof zoom === 'number' ? [zoom] : []),
-              ]),
-            ]
-              .sort((a, b) => a - b)
-              .map((value) => ({ value: String(value), label: `${Math.round(value * 100)}%` })),
-          ]}
-          onChoose={(value) =>
-            setZoom(pdfZoom(value === 'page' || value === 'width' ? value : Number(value)))
-          }
-        />
+        {pageControls({ name: 'PDF', page, pages: pdf.numPages, setPage, zoom, setZoom })}
         <IconButton
           {...headerItem('search', 4, ['preview.pdf-search'])}
           icon="search"

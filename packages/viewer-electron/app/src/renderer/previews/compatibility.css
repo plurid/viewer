@@ -1,0 +1,65 @@
+.compatibility-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.compatibility-dialog > header,
+.compatibility-dialog > footer {
+  flex: none;
+}
+.compatibility-dialog > footer {
+  flex-wrap: wrap;
+}
+.compatibility-report {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--gap-panel);
+}
+.compatibility-controls,
+.compatibility-controls label {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  flex-wrap: wrap;
+}
+.compatibility-controls strong,
+.compatibility-controls input[type='search'] {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.compatibility-controls .choice-button {
+  max-width: 100%;
+}
+.compatibility-report p {
+  margin: var(--gap-content) 0;
+}
+.compatibility-report [role='status'],
+.compatibility-row small {
+  color: var(--muted);
+  font-size: var(--text-compact);
+}
+.compatibility-rows {
+  min-height: 110px;
+  overflow: auto;
+  max-height: 44vh;
+}
+.compatibility-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: var(--gap-content);
+  align-items: center;
+  padding: var(--gap-content) 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.compatibility-row small {
+  display: block;
+  margin-top: var(--gap-tight);
+}
+.compatibility-preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 64vh;
+}

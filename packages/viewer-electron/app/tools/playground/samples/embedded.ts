@@ -1,5 +1,5 @@
 import type { Sample } from '../types';
-import { sample, zip } from './documents';
+import { pdf, sample, zip } from './documents';
 
 /** The study images each container carries as the picture its app saved. */
 export interface EmbeddedImages {
@@ -84,10 +84,28 @@ type XPSFlavor = keyof typeof xpsNamespaces;
 function xps(flavor: XPSFlavor, pages: number, thumbnail?: Uint8Array): Uint8Array {
   const { markup, representation } = xpsNamespaces[flavor];
   const page = (index: number) => {
-    const top = 96 + index * 40;
-    const bottom = top + 64;
+    const [sky, light, water, far, near] = [
+      ['#BBDAD7', '#FFF1B6', '#70B2B7', '#739797', '#235358'],
+      ['#EBC6AA', '#FFE693', '#769FA4', '#B58063', '#334755'],
+      ['#545B7F', '#F6E8D0', '#384E69', '#776280', '#15293A'],
+    ][index]!;
+    const sun = 210 + index * 190;
+    const elevation = [260, 382, 202][index]!;
     return `<FixedPage xmlns="${markup}" Width="816" Height="1056" xml:lang="en-US">
-  <Path Data="M 96,${top} L 720,${top} 720,${bottom} 96,${bottom} Z" Fill="#FF81B7CF"/>
+  <Path Fill="#FCF8ED" Data="M0,0 H816 V1056 H0Z"/>
+  <Canvas Clip="M52,52 H764 V1004 H52Z">
+    <Path Fill="${sky}" Data="M0,0 H816 V578 H0Z"/>
+    <Path Fill="${light}" Data="M${sun - 94},${elevation} a94,94 0 1 1 188,0 a94,94 0 1 1 -188,0Z"/>
+    <Path Fill="${far}" Data="M0,482 L94,390 147,413 318,311 456,430 542,418 624,496 816,390 V615 H0Z"/>
+    <Path Fill="${water}" Data="M0,550 H816 V1056 H0Z"/>
+    <Path Fill="${near}" Data="M0,350 L164,460 241,493 298,554 467,593 H0Z M816,389 L633,479 548,545 482,558 H816Z"/>
+    <Path Stroke="${light}" StrokeThickness="4" Opacity="0.76" Data="M${sun - 35},620 h110 m-130,24 h75 m-2,39 h84 m-113,28 h65 m-28,32 h102"/>
+    <Canvas RenderTransform="1,0,0,1,${132 + index * 142},690">
+      <Path Fill="${near}" Data="M0,0 h171 l-32,26 h-118Z"/>
+      <Path Fill="#FCF8ED" Data="M12,-10 L101,-167 V-10Z M113,-112 L151,-10 H113Z"/>
+    </Canvas>
+    <Path Fill="${near}" Data="M0,821 L182,878 301,916 476,947 594,938 708,886 816,841 V1056 H0Z"/>
+  </Canvas>
 </FixedPage>
 `;
   };
@@ -133,7 +151,7 @@ ${contents}
 /**
  * Generated containers with the member layout each app writes and the picture it saves: iWork
  * files and a Pages package folder, Krita, OpenRaster, Sketch and XPS. The OpenRaster and XPS
- * files are complete; the iWork, Krita and Sketch files hold no document body their apps open.
+ * samples contain fixed drawings. The iWork, Krita and Sketch examples exercise their saved previews.
  */
 export function embeddedSamples(images: EmbeddedImages): Sample[] {
   const folder = 'previews/saved-previews';
@@ -141,9 +159,13 @@ export function embeddedSamples(images: EmbeddedImages): Sample[] {
     sample(
       `${folder}/Field notes.${extension}`,
       [extension],
-      'The saved preview image, labeled as one',
+      extension === 'key' ? 'Three slides from the saved PDF' : 'The saved cover image',
       `Generated ZIP with an iWork file's metadata and preview.jpg; it holds no document body, so ${application} does not open it.`,
-      zip({ 'Metadata/Properties.plist': properties, 'preview.jpg': images.jpeg }),
+      zip({
+        'Metadata/Properties.plist': properties,
+        'preview.jpg': images.jpeg,
+        ...(extension === 'key' ? { 'QuickLook/Preview.pdf': pdf() } : {}),
+      }),
     ),
   );
   // an iWork '09 package: a folder Finder shows as one document
@@ -211,15 +233,15 @@ export function embeddedSamples(images: EmbeddedImages): Sample[] {
     sample(
       `${folder}/Field notes.xps`,
       ['xps'],
-      'The saved thumbnail with three pages',
-      'Generated XPS document: three pages of filled bands and docProps/thumbnail.jpeg.',
+      'Turn through three coastal drawings',
+      'Three original vector pages with a separate saved thumbnail.',
       xps('xps', 3, images.jpeg),
     ),
     sample(
       `${folder}/Field notes.oxps`,
       ['oxps'],
-      'No preview image in this document, with two pages',
-      'Generated OpenXPS document: two pages of filled bands and no thumbnail.',
+      'Two coastal drawings, without a thumbnail',
+      'Two original OpenXPS vector pages.',
       xps('oxps', 2),
     ),
   );

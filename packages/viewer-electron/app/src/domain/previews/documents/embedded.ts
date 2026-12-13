@@ -1,13 +1,7 @@
 import type { ArchiveEntry, FileEntry } from '../../contracts';
 
-/**
- * EMBEDDED PREVIEWS: containers that carry a picture of themselves, saved by the app that wrote
- * them. Viewer shows that picture, said to be one, with a few facts read beside it; it lays out or
- * renders nothing. One reader serves every family: each names the members it may read, and the
- * desktop reads no other.
- */
-
-/** The apps whose documents Viewer shows by their saved picture. */
+/** Containers with a saved representation or a fixed page sequence. Each family
+ * lists the parts the desktop can open for its preview. */
 export type EmbeddedFamily = 'iwork' | 'krita' | 'openraster' | 'sketch' | 'xps';
 
 export const embeddedFormats = {
@@ -53,11 +47,20 @@ export const embeddedFactLimit = 1_000_000;
 /** The FixedDocuments counted in one XPS sequence. */
 const documentLimit = 16;
 
-export type EmbeddedMember = 'picture' | 'facts';
+export const fixedPageLimit = 4_000_000;
+export const iWorkPDF = 'QuickLook/Preview.pdf';
+export const embeddedPDFLimit = 32_000_000;
+export type EmbeddedMember = 'picture' | 'facts' | 'page' | 'pdf';
 /** What a format reads `name` for, or undefined for a member it never reads. */
 export function embeddedMember(format: EmbeddedFormat, name: string): EmbeddedMember | undefined {
   const { family } = embeddedFormats[format];
   if (pictures[family].includes(name)) return 'picture';
+  if (family === 'iwork' && name === iWorkPDF) return 'pdf';
+  if (family === 'xps') {
+    if (!safePart(name)) return undefined;
+    if (/\.(?:fpage|fixedpage)$/i.test(name)) return 'page';
+    if (/\.(?:png|jpe?g)$/i.test(name)) return 'picture';
+  }
   return factMembers[family](name) ? 'facts' : undefined;
 }
 /** The pictures a format may carry. */
@@ -96,6 +99,7 @@ export const previewsAsFile = (entry: Pick<FileEntry, 'directory' | 'extension'>
 
 export interface EmbeddedFacts {
   pages?: number;
+  fixed?: (string | undefined)[];
   canvas?: { width: number; height: number };
 }
 /** A member's text, or undefined when it is missing, over its limit or not text. */
@@ -132,22 +136,37 @@ export function sketchPages(json: string): number | undefined {
     return undefined;
   }
 }
-/** The FixedDocuments an XPS sequence references, as member names: a part name from the package
- * root, or a path from the sequence's own folder. */
+function safePart(name: string) {
+  return (
+    name.length <= 2048 &&
+    !/[\u0000-\u001f\\:?#]/.test(name) &&
+    name.split('/').every((piece) => piece && piece !== '.' && piece !== '..')
+  );
+}
+
+/** Resolve a part within this package. The caller also checks it against the ZIP index. */
+export function xpsPart(parent: string, source?: string): string | undefined {
+  if (!source || source.length > 2048) return;
+  let path: string;
+  try {
+    path = decodeURIComponent(source);
+  } catch {
+    return;
+  }
+  const names = path.startsWith('/') ? [] : parent.split('/').slice(0, -1);
+  for (const piece of path.replace(/^\//, '').split('/')) {
+    if (piece === '..') {
+      if (!names.pop()) return;
+    } else if (piece !== '.') names.push(piece);
+  }
+  const part = names.join('/');
+  return safePart(part) ? part : undefined;
+}
+
 export function xpsDocuments(sequence: string, xml: string): string[] {
-  const folder = sequence.includes('/') ? sequence.slice(0, sequence.lastIndexOf('/') + 1) : '';
   return Array.from(
     xml.matchAll(/<(?:[\w-]+:)?DocumentReference\b[^<>]*\sSource\s*=\s*["']([^"'<>]+)["']/g),
-    (match) => {
-      const source = match[1]!;
-      let name: string;
-      try {
-        name = decodeURIComponent(source);
-      } catch {
-        name = source;
-      }
-      return name.startsWith('/') ? name.slice(1) : folder + name;
-    },
+    (match) => xpsPart(sequence, match[1]) ?? '',
   );
 }
 /** The pages a FixedDocument lists, one `PageContent` each; `PageContent.LinkTargets` is a
@@ -155,10 +174,7 @@ export function xpsDocuments(sequence: string, xml: string): string[] {
 export function xpsPages(xml: string): number {
   return xml.match(/<(?:[\w-]+:)?PageContent(?=[\s/>])/g)?.length ?? 0;
 }
-async function xpsPageCount(
-  names: readonly string[],
-  text: EmbeddedText,
-): Promise<number | undefined> {
+async function xpsIndex(names: readonly string[], text: EmbeddedText): Promise<EmbeddedFacts> {
   const sequence = names.find((name) => /\.fdseq$/i.test(name));
   const listed = sequence ? await text(sequence) : undefined;
   // without a readable sequence, every FixedDocument the package holds
@@ -166,14 +182,23 @@ async function xpsPageCount(
     sequence && listed !== undefined
       ? xpsDocuments(sequence, listed)
       : names.filter((name) => /\.fdoc$/i.test(name));
-  if (!documents.length || documents.length > documentLimit) return undefined;
-  let pages = 0;
+  if (!documents.length || documents.length > documentLimit) return {};
+  const available = new Set(names);
+  const fixed: (string | undefined)[] = [];
   for (const document of documents) {
-    const xml = names.includes(document) ? await text(document) : undefined;
-    if (xml === undefined) return undefined;
-    pages += xpsPages(xml);
+    const xml =
+      available.has(document) && /\.fdoc$/i.test(document) ? await text(document) : undefined;
+    if (xml === undefined) return {};
+    for (const [tag] of xml.matchAll(/<(?:[\w-]+:)?PageContent(?=[\s/>])[^<>]*>/g)) {
+      if (fixed.length >= 10000) return {};
+      const source = /\sSource\s*=\s*["']([^"'<>]+)["']/.exec(tag)?.[1];
+      const page = xpsPart(document, source);
+      fixed.push(
+        page && available.has(page) && embeddedMember('xps', page) === 'page' ? page : undefined,
+      );
+    }
   }
-  return pages;
+  return { pages: fixed.length, ...(fixed.some(Boolean) ? { fixed } : {}) };
 }
 
 /** The facts a container's members give, when they are cheap to read: a canvas size or a page
@@ -197,7 +222,7 @@ export async function embeddedFacts(
     const json = await read('meta.json');
     return { pages: json ? sketchPages(json) : undefined };
   }
-  if (family === 'xps') return { pages: await xpsPageCount(names, text) };
+  if (family === 'xps') return xpsIndex(names, text);
   return {};
 }
 

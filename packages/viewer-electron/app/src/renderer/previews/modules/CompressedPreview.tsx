@@ -9,11 +9,21 @@ import { preloadPreviewModule } from '../module-loading';
 import { Empty, Failure, Loading } from '../../ui/primitives';
 import { NativeOpenActions } from '../../ui/navigation/NativeOpenActions';
 import { formatBytes } from '../../../domain/files/entries';
-import { gzipLimits, gzipMember } from '../../../domain/files/containers';
+import { gzipLimits, compressedMember, streamCompression } from '../../../domain/files/containers';
 
-/** The previews a gzip file is expanded for: text, code, data and logs, and documents written as
+/** Compressed files expand for text, code, data, logs and documents written as
  * text. Other kinds are described by name and size. */
-const textModules = ['text', 'subtitles', 'cards', 'notebook', 'bibliography'];
+const textModules = [
+  'circuit',
+  'math',
+  'text',
+  'records',
+  'map',
+  'subtitles',
+  'cards',
+  'notebook',
+  'bibliography',
+];
 
 type Expansion =
   | { state: 'reading' }
@@ -30,12 +40,16 @@ function memberEntry(file: FileEntry, member: string): FileEntry {
 }
 
 /**
- * A single gzip-compressed file, `notes.txt.gz`, shown read-only with the preview of the file it
+ * A single compressed file, `notes.txt.gz`, shown read-only with the preview of the file it
  * holds. The desktop expands at most 8 MB and stops a stream that grows past that.
  */
 export default function CompressedPreview(context: PreviewContext) {
   const { resource, services } = context;
-  const member = gzipMember(resource.entry.name) ?? resource.entry.name;
+  const member = compressedMember(resource.entry.name) ?? resource.entry.name;
+  const codec = { gz: 'gzip', xz: 'XZ', bz2: 'BZip2', zst: 'Zstandard' }[
+    streamCompression(resource.entry.name) ?? 'gz'
+  ];
+  const label = codec === 'gzip' ? 'Gzip' : codec;
   const inner = useMemo(() => memberEntry(resource.entry, member), [resource.entry, member]);
   const module = choosePreview(inner);
   const readable = textModules.includes(module.id);
@@ -44,7 +58,7 @@ export default function CompressedPreview(context: PreviewContext) {
   const detailID = useId();
   const expandedDetail =
     expansion.state === 'shown'
-      ? `Expanded from gzip · ${formatBytes(expansion.shown.entry.size)}`
+      ? `Expanded from ${codec} · ${formatBytes(expansion.shown.entry.size)}`
       : '';
   useEffect(
     () => details(detailID, expandedDetail ? [expandedDetail] : []),
@@ -98,8 +112,8 @@ export default function CompressedPreview(context: PreviewContext) {
     const size = formatBytes(expansion.member.size);
     const limit = formatBytes(gzipLimits.expanded);
     const detail = readable
-      ? `Gzip-compressed, ${size} expanded. Viewer expands up to ${limit} for a preview.`
-      : `Gzip-compressed, ${size} expanded. Viewer shows the text, code and data gzip holds.`;
+      ? `${label}-compressed, ${size} expanded. Viewer expands up to ${limit} for a preview.`
+      : `${label}-compressed, ${size} expanded. Viewer shows the text, code and data ${codec} holds.`;
     return (
       <Empty icon="archive" title={expansion.member.name} detail={detail}>
         <NativeOpenActions path={resource.entry.path} />

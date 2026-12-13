@@ -4,6 +4,7 @@
  * First viewport: Checkout identity, compact actions, durable tool rows and status.
  * FORM: Existing plane/dialog primitives; task-areas-v1, no new visual world.
  * FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance */
+import { sessionState } from '../chat/session-state';
 import { useEffect, useMemo, useState } from 'react';
 import type { Pane, TaskPane as Record } from '../../domain/contracts';
 import type { LocalServer } from '../../domain/previews/web';
@@ -308,7 +309,7 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
                       (session) => session.id === ref.externalSessionID,
                     );
                     return session
-                      ? `Reported ${statusLabel(session.status).toLowerCase()} · ${new Date(session.updated).toLocaleTimeString()}`
+                      ? `${sessionState(session)} · ${new Date(session.updated).toLocaleTimeString()}`
                       : 'Open to see its last report';
                   })()
                 : ref.kind === 'receipt'

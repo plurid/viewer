@@ -1,5 +1,5 @@
 import { previewProblem } from '../preview-problem';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
 import type { DocumentData } from '../../../domain/services';
@@ -18,6 +18,8 @@ import { PreviewFailure } from '../PreviewFailure';
 import { report } from '../../state/store';
 import './mail.css';
 import { FileName } from '../../ui/FileName';
+import { ChoiceButton } from '../../ui/ChoiceMenu';
+import { useMailFilter } from './mail-filter';
 
 type MailView = 'html' | 'text';
 
@@ -27,7 +29,7 @@ const shownDate = (date: string, time?: number) =>
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="card-field">
+    <div className={'card-field mail-field-' + label.toLowerCase()}>
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -82,14 +84,16 @@ function attachmentKind({ name, type }: MailAttachment): string {
 function Attachments({
   context,
   attachments,
+  detailsOnly,
   index,
 }: {
   context: PreviewContext;
   attachments: readonly MailAttachment[];
+  detailsOnly?: boolean;
   index?: number;
 }) {
   const [saving, setSaving] = useState(false);
-  const save = context.saveAttachments;
+  const save = detailsOnly ? undefined : context.saveAttachments;
   const run = (parts: readonly number[], destination: AttachmentDestination) => {
     if (!save) return;
     setSaving(true);
@@ -104,6 +108,7 @@ function Attachments({
   const all = attachments.map((_attachment, part) => part);
   return (
     <section className="mail-attachments" aria-label="Attachments">
+      {detailsOnly && <span className="muted">Attachment details only in Outlook mailboxes</span>}
       <ul>
         {attachments.map((attachment, part) => (
           <li key={part}>
@@ -186,6 +191,8 @@ function MessageView({
   mail: MailMessage;
   index?: number;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const fields = useId();
   const [view, setView] = usePreviewState<MailView>(context, 'mail.view', 'html');
   const evidence = context.evidence;
   const line =
@@ -197,7 +204,7 @@ function MessageView({
     if (line !== undefined) setView('text');
   }, [line, setView]);
   const html = mail.html && (view === 'html' || mail.text === undefined);
-  const save = context.saveAttachments;
+  const save = mail.attachmentDetailsOnly ? undefined : context.saveAttachments;
   usePreviewCommands(
     context,
     useMemo(
@@ -226,26 +233,45 @@ function MessageView({
   );
   return (
     <article className="mail-message" aria-label={mail.subject || 'Message'}>
-      <header className="mail-header">
-        <h2 className="mail-subject">{mail.subject || 'No subject'}</h2>
-        <dl className="card-fields">
+      <header className="mail-header" data-expanded={expanded}>
+        <div className="mail-heading">
+          <h2 className="mail-subject">{mail.subject || 'No subject'}</h2>
+          {(mail.to || mail.cc || mail.from || mail.date) && (
+            <button
+              type="button"
+              className="mail-details"
+              aria-label="Message details"
+              aria-controls={fields}
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? 'Less' : 'Details'}
+            </button>
+          )}
+          {mail.html && mail.text !== undefined && (
+            <div className="html-preview-tabs" role="group" aria-label="Message view">
+              <button type="button" aria-pressed={html} onClick={() => setView('html')}>
+                HTML
+              </button>
+              <button type="button" aria-pressed={!html} onClick={() => setView('text')}>
+                Plain text
+              </button>
+            </div>
+          )}
+        </div>
+        <dl className="card-fields" id={fields}>
           {mail.from && <Field label="From">{mail.from}</Field>}
           {mail.to && <Field label="To">{mail.to}</Field>}
           {mail.cc && <Field label="Cc">{mail.cc}</Field>}
           {mail.date && <Field label="Date">{shownDate(mail.date, mail.time)}</Field>}
         </dl>
         {mail.attachments.length > 0 && (
-          <Attachments context={context} attachments={mail.attachments} index={index} />
-        )}
-        {mail.html && mail.text !== undefined && (
-          <div className="html-preview-tabs" role="group" aria-label="Message view">
-            <button type="button" aria-pressed={html} onClick={() => setView('html')}>
-              HTML
-            </button>
-            <button type="button" aria-pressed={!html} onClick={() => setView('text')}>
-              Plain text
-            </button>
-          </div>
+          <Attachments
+            context={context}
+            attachments={mail.attachments}
+            detailsOnly={mail.attachmentDetailsOnly}
+            index={index}
+          />
         )}
       </header>
       {html ? (
@@ -258,7 +284,9 @@ function MessageView({
         </pre>
       )}
       {mail.limited && (
-        <p className="inline-warning">Parts of this message are past the reading limits.</p>
+        <p className="inline-warning">
+          {mail.warning || 'Parts of this message are past the reading limits.'}
+        </p>
       )}
     </article>
   );
@@ -292,15 +320,17 @@ function useMailboxMessage(context: PreviewContext, message: number | undefined)
 
 function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: Mailbox }) {
   const [chosen, setChosen] = usePreviewState(context, 'mail.message', 0);
-  const count = mailbox.messages.length;
-  const index = Math.max(0, Math.min(chosen, count - 1));
-  const message = useMailboxMessage(context, count ? index : undefined);
+  const filter = useMailFilter(mailbox, chosen);
+  const { positions, index, folders } = filter;
+  const count = positions.length;
+  const selected = positions[index];
+  const message = useMailboxMessage(context, selected);
   const list = useRef<HTMLDivElement>(null);
   const rows = count + (mailbox.truncated ? 1 : 0);
   const virtual = useVirtualizer({
     count: rows,
     getScrollElement: () => list.current,
-    estimateSize: () => 52,
+    estimateSize: () => (folders.length > 1 ? 70 : 52),
     overscan: 8,
     initialRect: { width: 260, height: 600 },
     // Keep initialRect until layout gives the list a real box (e.g., before first paint or in tests).
@@ -329,7 +359,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
     const position = Math.max(0, Math.min(next, count - 1));
     cancelAnimationFrame(focusFrame.current);
     focusFrame.current = 0;
-    setChosen(position);
+    setChosen(positions[position]!);
     virtual.scrollToIndex(position, { align: 'auto' });
     const focus = () => {
       const button = list.current?.querySelector<HTMLButtonElement>(
@@ -363,7 +393,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
           available: index < count - 1,
           run: () => {
             const next = Math.min(index + 1, count - 1);
-            setChosen(next);
+            setChosen(positions[next]!);
             virtual.scrollToIndex(next, { align: 'auto' });
           },
         },
@@ -373,15 +403,18 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
           available: index > 0,
           run: () => {
             const next = Math.max(index - 1, 0);
-            setChosen(next);
+            setChosen(positions[next]!);
             virtual.scrollToIndex(next, { align: 'auto' });
           },
         },
       ],
-      [index, count, setChosen, virtual],
+      [index, count, positions, setChosen, virtual],
     ),
   );
-  if (!count)
+  useEffect(() => {
+    if (count) virtual.scrollToIndex(index, { align: 'auto' });
+  }, [positions, count, index, virtual]);
+  if (!mailbox.messages.length)
     return (
       <Empty
         icon="mail"
@@ -393,66 +426,152 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
     <div className="mailbox">
       <PreviewToolbar context={context}>
         <span className="muted tabular">
-          {(index + 1).toLocaleString()} / {count.toLocaleString()}
+          {(count ? index + 1 : 0).toLocaleString()} / {count.toLocaleString()}
           {mailbox.truncated ? '+' : ''}
         </span>
       </PreviewToolbar>
-      <div className="mailbox-layout">
-        <div ref={list} className="mailbox-messages">
-          <ol
-            className="mailbox-list"
-            aria-label="Messages"
-            onKeyDown={keydown}
-            style={{ height: virtual.getTotalSize() }}
-          >
-            {virtual.getVirtualItems().map((item) => {
-              const row = mailbox.messages[item.index];
-              return row ? (
-                <li
-                  key={item.key}
-                  style={{ height: item.size, transform: `translateY(${item.start}px)` }}
-                >
-                  <button
-                    type="button"
-                    data-index={item.index}
-                    aria-current={item.index === index}
-                    tabIndex={item.index === index ? 0 : -1}
-                    onClick={() => choose(item.index)}
-                  >
-                    <span className="mailbox-from">{row.from || 'Unknown sender'}</span>
-                    <span className="muted tabular">{shownDate(row.date, row.time)}</span>
-                    <span className="mailbox-subject">{row.subject || 'No subject'}</span>
-                  </button>
-                </li>
-              ) : (
-                <li
-                  key="truncated"
-                  className="muted mail-notice"
-                  style={{ height: item.size, transform: `translateY(${item.start}px)` }}
-                >
-                  The first {mailboxLimits.messages.toLocaleString()} messages are listed.
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        <div className="mailbox-message">
-          {!message ? (
-            <Loading label="Reading message…" />
-          ) : message.error ? (
-            <Empty icon="warning" title="Can't read this message" detail={message.error} />
-          ) : message.data?.mail ? (
-            <MessageView key={index} context={context} mail={message.data.mail} index={index} />
-          ) : (
-            <Empty icon="warning" title="Can't read this message" />
-          )}
-        </div>
+      <div className="mailbox-filters">
+        {folders.length > 1 && (
+          <ChoiceButton
+            label="Mailbox folder"
+            choices={folders}
+            value={filter.folder}
+            onChoose={filter.setFolder}
+          />
+        )}
+        <input
+          type="search"
+          value={filter.query}
+          onChange={(event) => filter.setQuery(event.currentTarget.value)}
+          aria-label="Filter messages"
+          placeholder="Filter sender or subject"
+        />
+        {(filter.query || filter.folder) && (
+          <button type="button" onClick={filter.clear}>
+            Clear filters
+          </button>
+        )}
       </div>
+      {!count ? (
+        <Empty
+          icon="mail"
+          title="No matching messages"
+          detail="Try another sender, subject or folder."
+        />
+      ) : (
+        <div className="mailbox-layout">
+          <div ref={list} className="mailbox-messages">
+            <ol
+              className="mailbox-list"
+              aria-label="Messages"
+              onKeyDown={keydown}
+              style={{ height: virtual.getTotalSize() }}
+            >
+              {virtual.getVirtualItems().map((item) => {
+                const source = positions[item.index];
+                const row = source === undefined ? undefined : mailbox.messages[source];
+                return row ? (
+                  <li
+                    key={item.key}
+                    style={{ height: item.size, transform: `translateY(${item.start}px)` }}
+                  >
+                    <button
+                      type="button"
+                      data-index={item.index}
+                      aria-current={item.index === index}
+                      tabIndex={item.index === index ? 0 : -1}
+                      onClick={() => choose(item.index)}
+                    >
+                      <span className="mailbox-from">{row.from || 'Unknown sender'}</span>
+                      <span className="muted tabular">{shownDate(row.date, row.time)}</span>
+                      <span className="mailbox-subject">{row.subject || 'No subject'}</span>
+                      {row.folder && (
+                        <span className="mailbox-subject muted" title={row.folder}>
+                          {row.folder}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ) : (
+                  <li
+                    key="truncated"
+                    className="muted mail-notice"
+                    style={{ height: item.size, transform: `translateY(${item.start}px)` }}
+                  >
+                    {mailbox.warning ||
+                      'The first ' +
+                        mailboxLimits.messages.toLocaleString() +
+                        ' messages are listed.'}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          <div className="mailbox-message">
+            {!message ? (
+              <Loading label="Reading message…" />
+            ) : message.error ? (
+              <Empty icon="warning" title="Can't read this message" detail={message.error} />
+            ) : message.data?.mail ? (
+              <MessageView
+                key={selected}
+                context={context}
+                mail={message.data.mail}
+                index={selected}
+              />
+            ) : (
+              <Empty icon="warning" title="Can't read this message" />
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-/** An email message, Apple Mail's `.emlx`, or a mailbox's messages. */
+function SingleMessage({ context, mail }: { context: PreviewContext; mail: MailMessage }) {
+  const [selected, setSelected] = useState<number>();
+  const previous = useRef<number | undefined>(undefined);
+  const links = useRef<HTMLDivElement>(null);
+  const open = selected === undefined ? undefined : mail.attached?.[selected];
+  useLayoutEffect(() => {
+    const focus = selected === undefined ? previous.current : 0;
+    previous.current = selected;
+    if (focus !== undefined) links.current?.querySelectorAll('button')[focus]?.focus();
+  }, [selected]);
+  return (
+    <div className="mail-single">
+      {!!mail.attached?.length && (
+        <div className="mail-related" ref={links} role="group" aria-label="Attached messages">
+          {open ? (
+            <button type="button" onClick={() => setSelected(undefined)}>
+              Back to original message
+            </button>
+          ) : (
+            mail.attached.map((message, index) => {
+              const subject = message.subject || 'No subject';
+              return (
+                <button
+                  type="button"
+                  key={index}
+                  onClick={() => setSelected(index)}
+                  title={subject}
+                  aria-label={'Read attached message ' + subject}
+                >
+                  <span className="muted">Attached message</span>
+                  <span>{subject}</span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      )}
+      <MessageView key={selected ?? 'original'} context={context} mail={open ?? mail} />
+    </div>
+  );
+}
+
+/** Email and mailbox files. */
 export default function MailPreview(context: PreviewContext) {
   const { document, error, retry } = useOfficeDocument(context);
   if (error)
@@ -467,12 +586,7 @@ export default function MailPreview(context: PreviewContext) {
     );
   if (!document) return <Loading label="Reading email…" />;
   if (document.mailbox) return <MailboxView context={context} mailbox={document.mailbox} />;
-  if (document.mail)
-    return (
-      <div className="mail-single">
-        <MessageView context={context} mail={document.mail} />
-      </div>
-    );
+  if (document.mail) return <SingleMessage context={context} mail={document.mail} />;
   return (
     <PreviewFailure
       context={context}

@@ -237,7 +237,7 @@ ${worksheetTypes}
   return zip(entries);
 }
 
-function tar(entries: Record<string, string>): Uint8Array {
+export function tar(entries: Record<string, string>): Uint8Array {
   const parts: Buffer[] = [];
   for (const [name, text] of Object.entries(entries)) {
     const data = Buffer.from(text);

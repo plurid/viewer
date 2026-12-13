@@ -213,3 +213,56 @@ describe('a picture saved in an iWork package folder', () => {
       await expect(resources.archiveEntry(resource.id, member), member).rejects.toThrow();
   });
 });
+
+it('serves the named QuickLook PDF of a package or ZIP and rejects substitutes', async () => {
+  const name = 'QuickLook/Preview.pdf';
+  const content = '%PDF-1.6\n1 0 obj\n<< /Type /Pages >>\nendobj\n%%EOF';
+  const files = { [name]: content, 'Other/Preview.pdf': content };
+  const bundle = await resources.grant(await folder('Study.pages', files));
+  const zipped = await grant('Survey.numbers', zip(files));
+  for (const resource of [bundle, zipped]) {
+    const listing = await resources.archive(resource.id);
+    expect(listing.entries.map((entry) => entry.name)).toEqual([name]);
+    const pages = await resources.archiveEntry(resource.id, name);
+    expect(pages.entry.mime).toBe('application/pdf');
+    const response = await resources.response(new Request(pages.url));
+    expect(await response.text()).toBe(content);
+    await expect(resources.archiveEntry(resource.id, 'Other/Preview.pdf')).rejects.toThrow();
+  }
+  const bad = await grant('Damaged.key', zip({ [name]: '%PDF-in name only' }));
+  await expect(resources.archiveEntry(bad.id, name)).rejects.toThrow('PDF');
+  const outside = await folder('Elsewhere', { 'Preview.pdf': content });
+  const linked = await folder('Linked.key', { 'Metadata/Properties.plist': '<plist/>' });
+  await symlink(outside, path.join(linked, 'QuickLook'));
+  const protectedPackage = await resources.grant(linked);
+  expect((await resources.archive(protectedPackage.id)).entries).toEqual([]);
+  await expect(resources.archiveEntry(protectedPackage.id, name)).rejects.toThrow();
+});
+
+it('bounds XPS page reads and validates pictures beyond the thumbnail', async () => {
+  const page = 'Documents/1/Pages/First.fpage';
+  const image = 'Resources/Images/1.png';
+  const resource = await grant(
+    'Floor plan.oxps',
+    zip({
+      [page]: '<FixedPage Width="420" Height="640"/>',
+      [image]: png(24, 32),
+      'Resources/Images/fake.png': 'this is text',
+      'Resources/Fonts/family.odttf': 'unused',
+      'Oversized.fpage': ' '.repeat(4000001),
+    }),
+  );
+  expect((await resources.archiveEntry(resource.id, image)).dimensions).toEqual({
+    width: 24,
+    height: 32,
+  });
+  const drawing = await resources.archiveEntry(resource.id, page);
+  expect((await resources.read(drawing.id)).text).toContain('FixedPage');
+  await expect(
+    resources.archiveEntry(resource.id, 'Resources/Fonts/family.odttf'),
+  ).rejects.toThrow();
+  await expect(resources.archiveEntry(resource.id, 'Resources/Images/fake.png')).rejects.toThrow(
+    'not the PNG',
+  );
+  await expect(resources.archiveEntry(resource.id, 'Oversized.fpage')).rejects.toThrow('exceeds');
+});

@@ -9,6 +9,7 @@ import { imageDecoder } from '../src/desktop/native/quick-look-render';
 import { imageDimensions } from '../src/desktop/previews/image-dimensions';
 import { runProcessor } from '../src/desktop/transforms/process';
 import { previewSvg } from '../src/desktop/transforms/image';
+import { scanPages } from '../tools/playground/samples/scan-pages';
 import { temporaryRoot } from '../tools/temporary';
 
 const helper = path.resolve('assets/viewer-image-preview');
@@ -150,6 +151,32 @@ it.skipIf(!ready)(
       expect(result.extension).toBe('png');
     } finally {
       await good.close();
+    }
+  },
+);
+
+it.skipIf(!ready)(
+  'renders each TIFF page on its own and reports the verified page count',
+  async () => {
+    const root = await temporaryRoot('viewer-scan-pages-');
+    const file = path.join(root, 'scan.tif');
+    await writeFile(file, scanPages(), { flag: 'wx' });
+    const handle = await open(file, 'r');
+    try {
+      const source = { file, handle, info: await fileStat(handle) };
+      const decoder = imageDecoder(helper);
+      const read = (index: number) =>
+        decoder(source, 'image', new AbortController().signal, 512, 'page:' + index);
+      const first = await read(1);
+      expect(first.pages).toBe(2);
+      expect(imageDimensions(first.data)).toEqual({ width: 320, height: 420 });
+      const second = await read(2);
+      expect(second.pages).toBe(2);
+      expect(imageDimensions(second.data)).toEqual({ width: 420, height: 320 });
+      await expect(read(3)).rejects.toThrow();
+      await expect(read(0)).rejects.toThrow();
+    } finally {
+      await handle.close();
     }
   },
 );

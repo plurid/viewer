@@ -85,6 +85,7 @@ const config: ForgeConfig = {
             'assets/viewer-applications',
             'assets/viewer-macos-files.node',
             'assets/viewer-image-preview',
+            'assets/viewer-archive-preview',
           ]
         : []),
       // SSH connections are direct-build only: the Store sandbox cannot run /usr/bin/ssh.

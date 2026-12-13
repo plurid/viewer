@@ -1,0 +1,153 @@
+.math-reader {
+  container: math-reader / size;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.math-bar,
+.math-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.math-bar {
+  justify-content: space-between;
+  padding: 6px var(--gap-content);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-compact);
+}
+.math-bar > .choice-button {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.math-page {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  padding: 16px clamp(var(--gap-content), 4%, 3em);
+  overflow-wrap: anywhere;
+}
+.math-page .muted {
+  font-size: var(--text-compact);
+}
+.math-page h2 {
+  margin: 8px 0;
+  font-size: var(--text-section);
+}
+.math-page .formula {
+  font-size: var(--text-title);
+  padding: var(--gap-dialog) 0;
+}
+.formula {
+  font-size: var(--text-section);
+  padding: 12px 0;
+  overflow: auto;
+  user-select: text;
+}
+.formula > math {
+  display: block math;
+  min-width: max-content;
+  margin: auto;
+}
+.formula-plain pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.math-actions {
+  justify-content: center;
+  padding: 6px 0 16px;
+}
+.function-plot {
+  max-width: min(760px, max(300px, (100cqh - 340px) * 2.184));
+  margin: auto;
+  width: 100%;
+}
+.function-plot .math-bar {
+  padding-inline: 0;
+  border-bottom: none;
+}
+.function-plot .math-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-inline);
+}
+.function-plot .choice-button {
+  min-width: max-content;
+}
+.function-plot > svg {
+  width: 100%;
+  display: block;
+  cursor: crosshair;
+}
+.function-plot input {
+  width: 87.91%;
+  margin-left: 9.16%;
+}
+.function-plot text {
+  font-size: var(--text-label);
+  fill: var(--muted);
+}
+.math-grid line {
+  stroke: var(--line);
+}
+.math-axis {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.math-curve {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+}
+.function-plot circle {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+@container math-reader (height < 650px) {
+  .math-page:has(.function-plot) {
+    padding: 6px 12px;
+  }
+  .math-page:has(.function-plot) .formula {
+    padding-block: 12px;
+  }
+  .math-page:has(.function-plot) h2 {
+    font-size: var(--text-body);
+  }
+  .function-plot .math-bar {
+    padding-block: 4px;
+  }
+  .function-plot p {
+    margin-block: 4px;
+  }
+}
+@container math-reader (height < 650px) and (width >= 520px) {
+  .math-page:has(.function-plot) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    align-items: center;
+  }
+  .math-page:has(.function-plot) .math-expression {
+    text-align: center;
+    min-width: 0;
+  }
+  .function-plot {
+    max-width: min(700px, max(300px, (100cqh - 158px) * 2.184));
+  }
+}
+@container math-reader (height < 520px) and (width < 520px) {
+  .math-page:has(.function-plot) .math-expression > p,
+  .math-page:has(.function-plot) h2 {
+    display: none;
+  }
+  .math-page:has(.function-plot) .math-actions {
+    padding-block: 0;
+  }
+}

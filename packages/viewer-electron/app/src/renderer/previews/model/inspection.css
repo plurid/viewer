@@ -1,0 +1,105 @@
+.model-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  container: model-workspace / inline-size;
+}
+.model-workspace .model-stage {
+  min-width: 0;
+}
+.model-inspector {
+  width: min(292px, 40%);
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--line);
+  padding: var(--gap-inline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+}
+.model-inspector-actions,
+.model-part-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap-small);
+}
+.model-inspector-actions strong,
+.model-part-heading strong {
+  flex: 1;
+}
+.model-inspector-actions input {
+  min-width: 40px;
+  flex: 1;
+}
+.model-inspector-actions output {
+  font-variant-numeric: tabular-nums;
+}
+.model-inspector button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--selection);
+}
+.model-clear-inspection {
+  width: 100%;
+  margin-top: var(--gap-small);
+}
+.model-part-search,
+.model-part-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  padding: var(--gap-inline) 0;
+  gap: var(--gap-small);
+  margin-top: var(--gap-inline);
+}
+.model-part-search input {
+  min-width: 0;
+}
+.model-part-details {
+  user-select: text;
+}
+.model-part-details dl,
+.model-part-details dd {
+  margin: 0;
+}
+.model-part-details dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-small);
+}
+.model-part-details dt.muted {
+  margin-top: var(--gap-small);
+  grid-column: span 2;
+}
+.model-part-details dd {
+  text-align: right;
+}
+.model-part-list button {
+  display: grid;
+  width: 100%;
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--gap-small) var(--gap-inline);
+  gap: 0;
+  text-align: left;
+}
+.model-part-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-part-list span + span {
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+@container model-workspace (width < 560px) {
+  .model-inspector {
+    width: min(55%, 224px);
+  }
+  .model-inspector-actions {
+    gap: 0;
+  }
+}

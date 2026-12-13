@@ -239,12 +239,12 @@ paths. Indexing in another location does not make this search incomplete.
 | **Indexing in progress** | Results may change                                                                                       |
 | **Location not indexed** | The folder is outside **Indexed locations**                                                              |
 
-| Limit                                                                | Value                                                       |
-| -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Rows an indexed query reads when its filters cannot run in the index | 20,000; narrow the query to finish                          |
-| Live scan of an unindexed folder                                     | Stops at 20,000 matches or 500,000 entries                  |
-| Spotlight shortcut in a live scan                                    | First 2,000 hits by name; the walk still completes the list |
-| Finder tag lookup                                                    | Spotlight, in the direct macOS build only                   |
+| Limit                                                    | Value                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Candidates checked when a filter cannot run in the index | Up to 20,000. Viewer checks for another row before marking the scan incomplete. |
+| Live scan of an unindexed folder                         | Stops at 20,000 matches or 500,000 entries                                      |
+| Spotlight shortcut in a live scan                        | First 2,000 hits by name; the walk still completes the list                     |
+| Finder tag lookup                                        | Spotlight, in the direct macOS build only                                       |
 
 A live scan reports its checked entries, errors and limits; stopping it keeps the partial results.
 An empty search with partial coverage says **No matches in the folders searched so far**; a complete

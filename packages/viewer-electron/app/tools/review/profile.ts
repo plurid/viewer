@@ -161,6 +161,122 @@ export async function writeProfile(
       { flag: 'wx', mode: 0o600 },
     );
   }
+  if (setup.workReport) {
+    const retry = setup.workReport === 'retry';
+    const { WorkRecords } = await import('../../src/desktop/agents/work-records');
+    const { defaultPolicy } = await import('../../src/domain/agents/delegation');
+    const { randomUUID } = await import('node:crypto');
+    const goal = 'Compare quantities in the delivery and the purchase order';
+    const started = Date.UTC(2026, 10, 9, 10);
+    const records = new WorkRecords(directory);
+    await records.save({
+      id: randomUUID(),
+      directory: folder,
+      goal,
+      started,
+      updated: started + 20000,
+      state: retry ? 'failed' : 'question',
+      projectIdentity: 'fixture',
+      mode: 'batch',
+      calls: 1,
+      round: 1,
+      retained: true,
+      finishing: false,
+      picture: false,
+      detail: retry ? 'A provider is offline.' : 'A decision or more evidence is needed.',
+      plan: {
+        goal,
+        directory: folder,
+        policy: defaultPolicy,
+        assignments: [
+          {
+            id: 'step1',
+            role: 'work',
+            brief: 'Check the delivery quantities.',
+            provider: 'fixture',
+            after: [],
+          },
+          ...(retry
+            ? [
+                {
+                  id: 'step2',
+                  role: 'review' as const,
+                  brief: 'Check the discrepancy.',
+                  provider: 'reviewer',
+                  after: ['step1'],
+                },
+              ]
+            : []),
+        ],
+        evidence: [
+          { name: 'Order', text: 'Four cartons of hinges.' },
+          { name: 'Delivery', text: 'Three cartons of hinges.' },
+        ],
+      },
+      attempts: [
+        {
+          assignment: 'step1',
+          role: 'work',
+          provider: 'fixture',
+          name: 'Review',
+          providerKey: 'a'.repeat(64),
+          state: 'completed',
+          started,
+          ended: started + 20000,
+          round: 1,
+          answer: {
+            outcome: retry ? 'complete' : 'question',
+            text: retry
+              ? 'One carton of hinges is missing.'
+              : 'One carton of hinges is missing. Is another delivery due?',
+            citations: [1, 2],
+          },
+          usage: { inputTokens: 154, outputTokens: 24 },
+        },
+      ],
+    });
+  }
+  if (setup.reportedSessions) {
+    const { AgentSessions } = await import('../../src/desktop/agents/sessions');
+    const { realpath } = await import('node:fs/promises');
+    const sessions = new AgentSessions(directory, () => {});
+    for (const [status, title, name] of [
+      ['waiting', 'Check the units on the base plate', 'Assembly review'],
+      ['working', 'Compare the delivery sheets', 'Production'],
+      ['done', 'Find the source drawings', 'Production'],
+    ] as const) {
+      await sessions.report(
+        name,
+        name,
+        {
+          sessionID: status,
+          title,
+          directory: name === 'Production' ? path.join(home, sampleFolders.projects) : folder,
+          status,
+          sequence: 1,
+          entries: [
+            {
+              role: 'user',
+              text:
+                name === 'Production'
+                  ? 'Match the deliveries against the drawings.'
+                  : 'Check the assembly drawing against the parts list.',
+              id: 'start',
+            },
+            {
+              role: 'assistant',
+              id: 'review',
+              text:
+                name === 'Production'
+                  ? 'I located the source drawings.'
+                  : 'The base plate is labeled in millimeters, but the parts list has no unit. Which unit should I use for the comparison?',
+            },
+          ],
+        },
+        realpath,
+      );
+    }
+  }
   if (setup.commandReceipt) {
     const { CommandReceipts } = await import('../../src/desktop/actions/receipts');
     const history = new CommandReceipts(directory);

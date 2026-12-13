@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readBuilding } from '../src/renderer/previews/model/ifc-build';
+import { buildingSamples } from '../tools/playground/samples/buildings';
 import type * as ThreeModule from 'three';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,6 +41,10 @@ vi.mock('../src/renderer/previews/model/mesh', async () => {
       new THREE.Mesh(new THREE.BoxGeometry(2, 4, 6), new THREE.MeshStandardMaterial()),
   };
 });
+
+vi.mock('../src/renderer/previews/model/ifc', () => ({
+  importBuilding: () => readBuilding(buildingSamples()[0]!.bytes as Uint8Array, 'ifc'),
+}));
 
 beforeEach(() => {
   modelGeometryCache.clear();
@@ -185,6 +191,31 @@ async function preview(extension: string, values = new Map<string, unknown>(), e
     },
   };
 }
+
+it('finds a building part by material, isolates it, sections and resets the view', async () => {
+  const view = await preview('ifc', new Map(), true);
+  expect(view.container.querySelector('.model-dimensions')?.textContent).toContain('mm');
+  view.run('model-inspect');
+  const search = screen.getByRole('searchbox', { name: 'Find parts' });
+  fireEvent.change(search, { target: { value: 'cedar' } });
+  expect(screen.queryByRole('button', { name: /Canopy/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /North wall/ }));
+  expect(screen.getByText('Cedar')).toBeTruthy();
+  expect(screen.getByText(/Entry level/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Isolate' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Section Y' }));
+  fireEvent.change(screen.getByRole('slider', { name: 'Section position' }), {
+    target: { value: '65' },
+  });
+  expect(view.values.get('model.inspection')).toMatchObject({
+    part: 110,
+    isolated: true,
+    section: { axis: 'y', offset: 65 },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Reset view filters' }));
+  expect(view.values.get('model.inspection')).toEqual({});
+  expect(view.command('model-inspect')?.available).toBe(true);
+});
 
 describe.each(['stl', 'obj'])('%s model preview', (extension) => {
   it('picks two unmoved measure clicks while drags rotate, including a drag back to its start', async () => {

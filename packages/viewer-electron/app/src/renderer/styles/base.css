@@ -666,6 +666,27 @@ select {
   flex-shrink: 0;
   color: var(--muted);
 }
+.watch-indicator,
+.watch-indicator .icon-button {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-tight);
+  width: auto;
+  flex: none;
+}
+.watch-indicator .icon-button {
+  padding-inline: var(--gap-inline);
+  font-size: var(--text-compact);
+  color: var(--ink);
+}
+.watch-indicator .icon-button:last-child:not(:first-child) {
+  color: var(--danger);
+}
+@media (max-width: 640px) {
+  .watch-indicator span {
+    display: none;
+  }
+}
 .operations-button {
   position: relative;
 }

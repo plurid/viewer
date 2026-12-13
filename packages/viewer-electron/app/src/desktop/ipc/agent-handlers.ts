@@ -2,10 +2,14 @@ import type { AgentAccessRequest, AgentClient } from '../../domain/agents/client
 import type { ApiHandlers } from './schemas';
 import type { AgentBroker } from '../agents/agent-broker';
 import type { AgentRequests } from '../agents/agent-requests';
+import type { ObservationService } from '../agents/observation';
+import type { AgentCoordinator } from '../agents/coordinator';
 import type { AgentSessions } from '../agents/sessions';
 
 type AgentHandlers = Pick<
   ApiHandlers,
+  | 'observeRegion'
+  | 'agentWork'
   | 'agentSessions'
   | 'agentReviewList'
   | 'agentReview'
@@ -18,6 +22,8 @@ type AgentHandlers = Pick<
   | 'agentAccess'
 >;
 interface AgentPorts {
+  observation: Pick<ObservationService, 'request'>;
+  work: Pick<AgentCoordinator, 'request' | 'stopAll'>;
   sessions: Pick<AgentSessions, 'request'>;
   requests: Pick<AgentRequests, 'list' | 'review' | 'listGrants' | 'grant'>;
   broker: Pick<
@@ -50,10 +56,18 @@ export function createAgentHandlers(ports: AgentPorts): AgentHandlers {
       throw new Error('Only the person can review requests or change agent access.');
   };
   return {
+    observeRegion: ([request], owner) => {
+      requirePerson(owner);
+      return ports.observation.request(request, owner);
+    },
+    agentWork: ([request], owner) => {
+      requirePerson(owner);
+      return ports.work.request(request, owner);
+    },
     agentSessions: ([request], owner) => {
       if (ports.isAgent(owner))
         throw new Error('Saved agent transcripts are available only to the person.');
-      return ports.sessions.request(request);
+      return ports.sessions.request(request, owner);
     },
     agentReviewList: () => ports.requests.list(),
     agentReview: async ([id, approve], owner) => {

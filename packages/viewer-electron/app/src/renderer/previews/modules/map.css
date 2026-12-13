@@ -1,0 +1,183 @@
+.map-viewer {
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  container-type: inline-size;
+  overflow: auto;
+}
+.map-bar,
+.map-details > div {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  flex-wrap: wrap;
+}
+.map-bar {
+  padding: 6px var(--gap-content);
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.map-bar .choice-button {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.map-bar > span,
+.map-details,
+.map-scale,
+.map-north {
+  font-size: var(--text-compact);
+}
+.map-canvas {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 160px;
+  container-type: size;
+  background-color: var(--field);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: center;
+}
+.map-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.map-canvas svg:focus-visible {
+  outline-offset: -2px;
+}
+.map-canvas svg:active {
+  cursor: grabbing;
+}
+.map-canvas path[data-feature] {
+  stroke: var(--muted);
+  fill: none;
+  cursor: pointer;
+}
+.map-canvas .map-polygon {
+  fill: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+.map-canvas path.selected,
+.map-canvas path[data-feature]:hover {
+  stroke: var(--accent);
+}
+.map-canvas .map-polygon.selected {
+  fill: color-mix(in srgb, var(--accent) 21%, transparent);
+}
+.map-actions,
+.map-north,
+.map-scale {
+  position: absolute;
+  background: var(--field);
+}
+.map-actions {
+  inset: 10px auto auto 10px;
+  border: 1px solid var(--line);
+  display: flex;
+  border-radius: 5px;
+  gap: 0;
+  max-width: calc(100% - 20px);
+  flex-wrap: wrap;
+}
+.map-actions button {
+  min-width: 28px;
+  min-height: 26px;
+}
+.map-north {
+  top: 12px;
+  right: 12px;
+  padding: 4px;
+}
+.map-scale {
+  bottom: 10px;
+  left: 12px;
+  white-space: nowrap;
+  padding-bottom: 4px;
+}
+.map-scale::after {
+  display: block;
+  position: absolute;
+  content: '';
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 1px 1px;
+}
+.map-details {
+  border-top: 1px solid var(--line);
+  padding: var(--gap-inline) var(--gap-content);
+  overflow-wrap: anywhere;
+}
+.map-details > div {
+  justify-content: space-between;
+}
+.map-details strong {
+  font-size: var(--text-body);
+}
+.map-details details {
+  margin-top: 6px;
+}
+.map-details dl > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  margin: 6px 0;
+}
+.map-details dt {
+  color: var(--muted);
+}
+.map-details dd {
+  margin: 0;
+  user-select: text;
+}
+@container (max-width:290px) {
+  .map-north,
+  .map-bar > span {
+    display: none;
+  }
+}
+
+.map-coast,
+.map-locator,
+.map-credit {
+  pointer-events: none;
+}
+.map-canvas .map-coast path,
+.map-canvas .map-locator path {
+  stroke: color-mix(in srgb, var(--muted) 55%, transparent);
+  fill: color-mix(in srgb, var(--muted) 16%, var(--surface));
+  stroke-width: 0.65;
+}
+.map-canvas .map-locator {
+  position: absolute;
+  right: 12px;
+  bottom: 26px;
+  width: clamp(92px, 17%, 168px);
+  height: auto;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.map-locator circle {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.map-credit {
+  position: absolute;
+  bottom: 6px;
+  right: 12px;
+  background: var(--field);
+  padding-inline: 4px;
+  border-radius: 3px;
+  font-size: var(--text-label);
+}

@@ -440,9 +440,33 @@ export async function createKindSamples(home: string): Promise<KindSamples> {
     if (!sample.path.startsWith('previews/') || sample.path.split('/').length !== 3) continue;
     const name = path.basename(sample.path);
     const kind = previewKind(name);
-    if (chosen[kind]) continue;
+    if (
+      chosen[kind] &&
+      ![
+        'Courtyard.ifczip',
+        'CAD cube.step',
+        'Indicators.kicad_sch',
+        'Indicators.gbr',
+        'Indicators.drl',
+        'Daylight.psd',
+        'Image study.apng',
+        'Image study.heic',
+        'Motion study.mov',
+        'Motion study.en.srt',
+        'Soft tone.wav',
+        'Soft tone.lrc',
+        'Harbor survey.msg',
+        'Coastal study.mhtml',
+        'Field team.mbox',
+        'Field notes.xps',
+        'Field notes.key',
+      ].includes(name)
+    )
+      continue;
     await writeFile(path.join(folder, name), sample.bytes, { flag: 'wx' });
-    chosen[kind] = name;
+    chosen[kind] ??= name;
+    if (name === 'Motion study.mov')
+      await writeFile(path.join(folder, 'Image study.mov'), sample.bytes, { flag: 'wx' });
   }
   const font = await readFile(systemFont).catch(() => undefined);
   if (font && !chosen.font) {

@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { outlookSample } from '../tools/playground/samples/outlook';
 import { savedAttachmentName } from '../src/domain/previews/mail/attachments';
 import { messageAttachment, readMessage } from '../src/domain/previews/mail/message';
 import { transformDescription, validateTransform } from '../src/domain/operations/transforms';
@@ -212,6 +213,17 @@ describe('saving an attachment as a file operation', () => {
     };
     return settled(operations.start(request));
   }
+
+  it('saves the chosen file from an Outlook message through the same download checks', async () => {
+    const file = path.join(root, 'Survey.msg');
+    const original = outlookSample(Buffer.alloc(4350, 27));
+    await writeFile(file, original);
+    const job = await save(file, { part: 0 }, 'Notes.txt');
+    expect(job.status).toBe('completed');
+    expect(await readFile(path.join(root, 'Notes.txt'), 'utf8')).toBe('Bring a notebook.\r\n');
+    expect(await readFile(file)).toEqual(original);
+    expect(marked).toHaveLength(1);
+  });
 
   it('saves beside the message under a free name, marked as downloaded and not executable', async () => {
     const file = path.join(root, 'Trip.eml');

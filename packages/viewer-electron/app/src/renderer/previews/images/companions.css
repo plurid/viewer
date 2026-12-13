@@ -1,0 +1,17 @@
+.photo-companions {
+  display: flex;
+  gap: var(--gap-inline);
+  align-items: center;
+  flex-wrap: wrap;
+  max-height: 84px;
+  overflow: auto;
+  padding: var(--gap-inline) var(--gap-content);
+  font-size: var(--text-compact);
+  border-top: 1px solid var(--line);
+}
+.photo-companions button {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -268,6 +268,18 @@ export function describeAnchor(anchor: EvidenceAnchor): string {
       return (anchor.sheet ? `${anchor.sheet} ` : '') + columnName(anchor.column) + anchor.row;
     case 'image':
       return anchor.polygon ? 'the outlined region' : 'the marked region';
+    case 'array':
+      return (
+        'dataset ' +
+        (anchor.dataset + 1) +
+        ', slice ' +
+        (anchor.slice + 1) +
+        ' at (' +
+        anchor.x +
+        ', ' +
+        anchor.y +
+        ')'
+      );
     case 'media':
       return clock(anchor.seconds);
     case 'dxf': {

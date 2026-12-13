@@ -17,7 +17,7 @@ const triple = (value: unknown): value is [number, number, number] =>
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 /** The previews whose saved state says where they are; `anchorFromPreviewState` reads it. */
-const stateAnchoredModules = new Set(['pdf', 'image', 'dxf', 'model', 'media', 'epub']);
+const stateAnchoredModules = new Set(['pdf', 'image', 'dxf', 'circuit', 'model', 'media', 'epub']);
 /**
  * Whether a preview's saved state alone places a stop. For these, a preview showing its file whole
  * records no anchor, even when it was opened at evidence: the person moved away from it.
@@ -80,7 +80,7 @@ function previewAnchor(
     };
     return { kind: 'image', ...box };
   }
-  if (module === 'dxf') {
+  if (module === 'dxf' || module === 'circuit') {
     const view = values['dxf.view'] as
       { center?: { x?: unknown; y?: unknown }; scale?: unknown; fit?: unknown } | undefined;
     const size = measures.drawing;

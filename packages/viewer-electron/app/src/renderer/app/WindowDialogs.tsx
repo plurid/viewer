@@ -45,11 +45,20 @@ const CommitDialog = lazyComponent(() =>
 const WorktreesDialog = lazyComponent(() =>
   import('../git/worktrees/WorktreesDialog').then((module) => module.WorktreesDialog),
 );
+const PreviewCompatibility = lazyComponent(() =>
+  import('../previews/PreviewCompatibility').then((module) => module.PreviewCompatibility),
+);
+const WorkDialog = lazyComponent(() =>
+  import('../agents/WorkDialog').then((module) => module.WorkDialog),
+);
 const SessionsDialog = lazyComponent(() =>
   import('../chat/SessionsDialog').then((module) => module.SessionsDialog),
 );
 const ServersDialog = lazyComponent(() =>
   import('../local-servers/ServersDialog').then((module) => module.ServersDialog),
+);
+const ObservationDialog = lazyComponent(() =>
+  import('../agents/ObservationDialog').then((module) => module.ObservationDialog),
 );
 const RunCommandDialog = lazyComponent(() =>
   import('../terminals/RunCommandDialog').then((module) => module.RunCommandDialog),
@@ -89,7 +98,10 @@ export type WindowDialog =
   | { type: 'capabilities'; request: CommandRequest }
   | { type: 'tasks'; target?: CapturedTarget }
   | { type: 'notes' }
+  | { type: 'observation'; directory: string }
+  | { type: 'agent-work'; directory: string; runs: boolean; goal?: string }
   | { type: 'agent-sessions'; directory?: string }
+  | { type: 'preview-compatibility'; target: CapturedTarget }
   | { type: 'run-command'; target: CapturedTarget }
   | { type: 'servers' }
   | { type: 'browser'; paneID?: string }
@@ -160,6 +172,25 @@ export function WindowDialogs({
         )}
         {dialog?.type === 'capabilities' && (
           <CapabilitiesDialog request={dialog.request} onClose={onClose} />
+        )}
+        {dialog?.type === 'preview-compatibility' && (
+          <PreviewCompatibility
+            directory={dialog.target.directory}
+            selection={dialog.target.selection}
+            onClose={onClose}
+          />
+        )}
+        {dialog?.type === 'observation' && (
+          <ObservationDialog directory={dialog.directory} onClose={onClose} />
+        )}
+        {dialog?.type === 'agent-work' && (
+          <WorkDialog
+            directory={dialog.directory}
+            runs={dialog.runs}
+            goal={dialog.goal}
+            suggest={!!dialog.goal}
+            onClose={onClose}
+          />
         )}
         {dialog?.type === 'agent-sessions' && (
           <SessionsDialog directory={dialog.directory} onClose={onClose} />

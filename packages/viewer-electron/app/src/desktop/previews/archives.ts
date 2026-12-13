@@ -13,6 +13,7 @@ import { fileCoordination } from '../files/file-coordination';
 import { imageDimensions } from './image-dimensions';
 import { holdsPrivateKey, keyLimits } from '../../domain/previews/keys/certificates';
 import { readKeyFile } from './inspected';
+import { loadPacked, readPackedEntry } from './packed-archives';
 
 const ENTRY_LIMIT = 32_000_000;
 const INDEX_LIMIT = 20000;
@@ -51,10 +52,12 @@ interface IndexedEntry extends ArchiveEntry {
   compressed: number;
   method: number;
   checksum?: number;
+  ordinal?: number;
 }
 interface Index {
   entries: IndexedEntry[];
   data?: Buffer;
+  previewOnly?: boolean;
   file: string;
   truncated: boolean;
   unsafe: boolean;
@@ -356,6 +359,7 @@ export class Archives {
   }
   private async extractionEntriesCoordinated(file: string): Promise<ArchiveEntry[]> {
     const index = await this.index(file);
+    if (index.previewOnly) throw new Error('This archive supports preview only.');
     if (index.truncated) throw new Error('Extraction is limited to 20,000 archive entries.');
     if (index.unsafe)
       throw new Error(
@@ -379,6 +383,10 @@ export class Archives {
     if (index.data) return index.data.subarray(entry.offset, entry.offset + entry.size);
     const handle = await openArchive(file);
     try {
+      if (entry.ordinal !== undefined) {
+        const ordinal = entry.ordinal;
+        return await this.background(() => readPackedEntry(handle, ordinal, entry.size));
+      }
       if (entry.method === -1) {
         const data = Buffer.alloc(entry.size);
         await handle.read(data, 0, data.length, entry.offset);
@@ -410,6 +418,31 @@ export class Archives {
     const handle = await openArchive(file);
     try {
       const info = await fileStat(handle);
+      const packed = await this.background(() =>
+        loadPacked(handle, file, info.size, () => readWhole(handle, info.size)),
+      );
+      if (packed?.kind === 'directory') {
+        const entries = packed.entries.map((entry) => ({
+          ...entry,
+          compressed: 0,
+          method: -2,
+          offset: 0,
+        }));
+        return { file, entries, previewOnly: true, truncated: packed.truncated, unsafe: false };
+      }
+      if (packed?.kind === 'member') {
+        const { name, data } = packed;
+        const entry = {
+          name,
+          size: data.length,
+          compressed: info.size,
+          directory: false,
+          previewable: safeName(name),
+          method: -2,
+          offset: 0,
+        };
+        return { file, data, entries: [entry], previewOnly: true, unsafe: false, truncated: false };
+      }
       const signature = Buffer.alloc(4);
       await handle.read(signature, 0, 4, 0);
       if (signature.readUInt32LE(0) === 0x04034b50 || signature.readUInt32LE(0) === 0x06054b50) {
@@ -487,7 +520,7 @@ export class Archives {
           throw new Error('ZIP directory count is invalid.');
         return { file, entries, unsafe, truncated: count > scanned };
       }
-      let data: Buffer | undefined;
+      let data: Buffer | undefined = packed?.data;
       if (signature[0] === 0x1f && signature[1] === 0x8b) {
         if (info.size > 64_000_000) throw new Error('Compressed TAR preview is limited to 64 MB.');
         // Native zlib runs in the worker pool; one decompression at a time bounds memory.
@@ -569,6 +602,7 @@ export class Archives {
         entries,
         data,
         unsafe,
+        previewOnly: !!packed,
         truncated: scanned >= INDEX_LIMIT && cursor + 512 < total,
       };
     } finally {

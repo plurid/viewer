@@ -27,7 +27,17 @@ import {
 import { runProviderCheck, waitForProviderCheck, type ProviderCheckPhase } from './provider-checks';
 const secretSchema = z.record(z.string(), z.string().max(20000));
 const bindingSchema = z.record(z.string(), z.string().regex(/^[0-9a-f]{64}$/));
+const tokens = z.int().nonnegative().optional().catch(undefined);
 const responseSchema = z.object({
+  usage: z
+    .object({
+      input_tokens: tokens,
+      output_tokens: tokens,
+      prompt_tokens: tokens,
+      completion_tokens: tokens,
+    })
+    .optional()
+    .catch(undefined),
   status: z.string().optional(),
   stop_reason: z.string().nullish(),
   output: z
@@ -81,6 +91,8 @@ const finished = new Set(['stop', 'end_of_turn', 'end_of_message']);
 export const generateTimeout = 120_000;
 /** What a generation sends beside its instructions and input. */
 export interface GenerateOptions {
+  maxOutputTokens?: number;
+  usage?(value: { inputTokens?: number; outputTokens?: number }): void;
   /** Pictures, after the input, in the order the input names them; they need the `images` level. */
   images?: readonly ModelImage[];
   /** How long the model may take to answer, in milliseconds; `generateTimeout` unless given. */
@@ -422,6 +434,8 @@ export class Providers {
           options.timeout ?? generateTimeout,
           options.tool,
           options.steps,
+          options.maxOutputTokens,
+          options.usage,
         ),
       actor,
     );
@@ -499,9 +513,14 @@ export class Providers {
     timeout: number,
     tool?: GenerateOptions['tool'],
     steps: NonNullable<GenerateOptions['steps']> = [],
+    maxOutputTokens = 12000,
+    usage?: GenerateOptions['usage'],
   ): Promise<unknown> {
     const model = providerModelID(provider.kind, provider.model);
     if (!model) throw new Error('Select a model in Settings.');
+    if (!Number.isSafeInteger(maxOutputTokens) || maxOutputTokens < 1)
+      throw new Error('Choose a positive output limit.');
+    const outputLimit = Math.min(12000, maxOutputTokens);
     const preset = providerPresets[provider.kind];
     const nativeTool = provider.kind === 'meta' && tool;
     const url = this.endpoint(provider, preset.protocol);
@@ -528,13 +547,13 @@ export class Providers {
             instructions: policy,
             input: JSON.stringify(input),
             store: false,
-            max_output_tokens: 12000,
+            max_output_tokens: outputLimit,
             text: { format: { type: 'json_schema', name: 'file_action', strict: true, schema } },
           }
         : provider.kind === 'anthropic'
           ? {
               model,
-              max_tokens: 12000,
+              max_tokens: outputLimit,
               system: policy,
               messages: [{ role: 'user', content: JSON.stringify(input) }],
               tools: [
@@ -608,7 +627,7 @@ export class Providers {
               ...(provider.kind === 'openrouter' ? { provider: { require_parameters: true } } : {}),
               ...(effort ? { reasoning_effort: effort } : {}),
               // Meta reasoning models retain their default output allowance.
-              ...(provider.kind === 'meta' ? {} : { max_tokens: 12000, stream: false }),
+              ...(provider.kind === 'meta' ? {} : { max_tokens: outputLimit, stream: false }),
             };
     const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(timeout)]);
     const response = await requestProvider(this.request, url, {
@@ -624,6 +643,11 @@ export class Providers {
     if (!envelope.success) throw new Error('The provider returned an invalid response envelope.');
     const data = envelope.data;
     signal.throwIfAborted();
+    if (data.usage)
+      usage?.({
+        inputTokens: data.usage.input_tokens ?? data.usage.prompt_tokens,
+        outputTokens: data.usage.output_tokens ?? data.usage.completion_tokens,
+      });
     if (provider.kind === 'anthropic') {
       if (['max_tokens', 'refusal'].includes(data.stop_reason ?? ''))
         throw new Error('The model response was refused or incomplete. Retry or edit the recipe.');

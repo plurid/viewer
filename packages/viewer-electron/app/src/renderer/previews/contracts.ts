@@ -33,6 +33,7 @@ export interface PreviewCommand {
   /** The key it answers to, as Settings → Shortcuts has it: shown beside it in ⌘K and menus. */
   shortcut?: string;
   primary?: boolean;
+  humanOnly?: boolean;
   available?: boolean;
   run(): void | Promise<void>;
 }

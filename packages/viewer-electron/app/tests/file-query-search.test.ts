@@ -146,13 +146,16 @@ describe('the index', () => {
       await index.settled();
       const base = await entry(root);
       index.ingest(
-        Array.from({ length: 20001 }, (_, number) => ({
+        Array.from({ length: 20000 }, (_, number) => ({
           ...base,
           name: `Item ${number}`,
           path: path.join(root, `Item ${number}`),
         })),
         root,
       );
+      const complete = index.query({ query: '~^absent', root });
+      expect(complete).toMatchObject({ entries: [], scanLimited: false, more: false });
+      index.put({ ...base, name: 'Zebra', path: path.join(root, 'Zebra') }, root);
       const found = index.query({ query: '~^absent', root });
       expect(found.entries).toEqual([]);
       expect(found.scanLimited).toBe(true);

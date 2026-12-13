@@ -2,7 +2,7 @@ import { restoreReaderError } from '../../../domain/previews/reader-problem';
 import { previewProblem } from '../preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PreviewContext } from '../contracts';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
+import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
 import { usePreviewState } from '../state';
 import { IconButton, Loading } from '../../ui/primitives';
@@ -29,6 +29,8 @@ import {
   type Measurement,
   type Tool,
 } from '../../../domain/previews/drawings/dxf/units';
+import { circuitFormats } from '../../../domain/previews/drawings/circuits/formats';
+import { circuitIndex } from '../../../domain/previews/drawings/circuits/inspect';
 import type { DrawingResult } from '../dxf/dxf.worker.ts';
 
 type DrawingAnchor = Extract<EvidenceAnchor, { kind: 'dxf' }>;
@@ -49,6 +51,10 @@ function drawingFocus(anchor: DrawingAnchor): DrawingFocus {
 /** Extend the established preview header: the drawing leads, tools and evidence stay compact. */
 export default function DXFPreview(context: PreviewContext) {
   const { resource, signal, active, interactive, look } = context;
+  const circuit = circuitFormats.includes(resource.entry.extension.toLowerCase())
+    ? resource.entry.extension
+    : undefined;
+  const [target, setTarget] = useState('');
   const stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     session = useRef<DrawingCanvas | null>(null);
@@ -57,7 +63,7 @@ export default function DXFPreview(context: PreviewContext) {
   const [selected, setSelected] = useState<DrawingEntity>(),
     [draft, setDraft] = useState(0);
   const [tool, setTool] = usePreviewState<Tool>(context, 'dxf.tool', 'inspect');
-  const [grid, setGrid] = usePreviewState(context, 'dxf.grid', true),
+  const [grid, setGrid] = usePreviewState(context, 'dxf.grid', !circuit),
     [snap, setSnap] = usePreviewState(context, 'dxf.snap', true);
   const [panel, setPanel] = usePreviewState(context, 'dxf.panel', false);
   const [hidden, setHidden] = usePreviewState<string[] | null>(context, 'dxf.hidden', null);
@@ -87,10 +93,11 @@ export default function DXFPreview(context: PreviewContext) {
   callbacks.current = { setMeasurements, context };
   useEffect(() => {
     setDrawing(undefined);
+    setTarget('');
     setError('');
     setSelected(undefined);
     if (resource.entry.size > DXF_MAX_BYTES) {
-      setError('This drawing exceeds the DXF preview limit (32 MB).');
+      setError('This drawing exceeds the preview limit (32 MB).');
       return;
     }
     if (signal.aborted) return;
@@ -130,12 +137,12 @@ export default function DXFPreview(context: PreviewContext) {
       stop();
     };
     signal.addEventListener('abort', stop, { once: true });
-    worker.postMessage({ url: resource.url });
+    worker.postMessage({ url: resource.url, circuit });
     return () => {
       signal.removeEventListener('abort', stop);
       stop();
     };
-  }, [resource.id, resource.url, resource.entry.size, signal]);
+  }, [resource.id, resource.url, resource.entry.size, signal, circuit]);
   useEffect(() => {
     if (!drawing || !stage.current || !canvas.current) return;
     try {
@@ -166,7 +173,15 @@ export default function DXFPreview(context: PreviewContext) {
   // Evidence applies whenever it changes, not only when the drawing opens: a tour's next stop
   // in the same drawing highlights its own entities.
   const anchor = context.evidence?.anchor.kind === 'dxf' ? context.evidence.anchor : undefined;
-  const focus = useMemo(() => anchor && drawingFocus(anchor), [anchor]);
+  const groups = useMemo(() => (drawing?.format ? circuitIndex(drawing) : []), [drawing]);
+  const group = groups.find((item) => item.value === target);
+  const focus = useMemo(
+    () => (group ? { entities: group.ids } : anchor && drawingFocus(anchor)),
+    [anchor, group],
+  );
+  useEffect(() => {
+    setTarget('');
+  }, [anchor]);
   useEffect(() => {
     session.current?.focus(focus);
   }, [drawing, focus]);
@@ -205,7 +220,7 @@ export default function DXFPreview(context: PreviewContext) {
         {
           id: 'dxf-panel',
           label: panel ? 'Hide Drawing Details' : 'Show Drawing Details',
-          aliases: ['dxf layers', 'measurements'],
+          aliases: ['dxf layers', 'measurements', 'board layers', 'find component', 'find net'],
           available: ready,
           run: () => setPanel((value) => !value),
         },
@@ -241,9 +256,52 @@ export default function DXFPreview(context: PreviewContext) {
           ? 'Pick first point, vertex, then last point'
           : 'Pick boundary points · ↩ or double-click to finish · Esc cancels';
   const latest = measurements.at(-1);
+  useSelectionReader(() => {
+    if (!drawing || (!selected && !latest && !group)) return;
+    const value = latest && measurementValue(latest);
+    const lines = [
+      selected && 'Entity ' + selected.id + ' · ' + selected.type + ' · Layer ' + selected.layer,
+      drawing.format && 'Format ' + drawing.format,
+      group && group.label + ' · ' + group.description,
+      selected?.plot?.description,
+      selected?.plot?.ref && 'Component ' + selected.plot.ref,
+      selected?.plot?.net && 'Net ' + selected.plot.net,
+      selected?.plot?.width && 'Width ' + measure(selected.plot.width),
+      selected?.text?.value,
+      selected?.length !== undefined && 'Length ' + measure(selected.length),
+      selected?.radius !== undefined && 'Radius ' + measure(selected.radius),
+      selected?.area !== undefined && 'Area ' + measure(selected.area, true),
+      selected?.approximate && 'Dimensions are approximate.',
+      latest &&
+        value !== undefined &&
+        'Latest ' +
+          latest.tool +
+          ' · ' +
+          (latest.tool === 'angle'
+            ? value.toFixed(2) + '°'
+            : measure(value, latest.tool === 'area')),
+    ];
+    return {
+      name: (drawing.format ?? 'DXF') + ' selection',
+      text: lines.filter(Boolean).join('\n'),
+      anchor: {
+        kind: 'dxf',
+        entities: selected ? [selected.id] : (group?.ids.slice(0, 5000) ?? []),
+        measure: latest
+          ? [
+              {
+                tool: latest.tool,
+                points: latest.points.map((p) => [p.x, p.y] as [number, number]),
+              },
+            ]
+          : undefined,
+      },
+    };
+  });
   return (
     <div
       className="dxf-viewer"
+      data-drawing-format={drawing?.format}
       data-dxf-units={sourceUnit}
       data-dxf-entities={drawing?.entities.length}
     >
@@ -301,7 +359,10 @@ export default function DXFPreview(context: PreviewContext) {
           <canvas
             ref={canvas}
             tabIndex={0}
-            aria-label="DXF drawing. Click to select or measure, drag to pan, scroll to zoom. Home fits the drawing. Return finishes an area and Esc cancels."
+            aria-label={
+              (drawing?.format ?? 'DXF drawing') +
+              '. Click to select or measure, drag to pan, scroll to zoom. Home fits the drawing. Return finishes an area and Esc cancels.'
+            }
           />
           {!drawing && !error && (
             <div className="preview-overlay">
@@ -323,6 +384,9 @@ export default function DXFPreview(context: PreviewContext) {
               {selected && (
                 <span>
                   <strong>{selected.type}</strong> · {selected.layer}
+                  {selected.plot?.description && ' · ' + selected.plot.description}
+                  {selected.plot?.net && ' · Net ' + selected.plot.net}
+                  {!!selected.plot?.width && ' · Width ' + measure(selected.plot.width)}
                   {selected.length !== undefined
                     ? ` · ${selected.approximate ? '≈ ' : ''}${measure(selected.length)}`
                     : ''}
@@ -360,13 +424,33 @@ export default function DXFPreview(context: PreviewContext) {
         {panel && ready && (
           <aside className="dxf-details" aria-label="Drawing details">
             <header>
-              <strong>Drawing</strong>
+              <strong>{drawing.format ?? 'Drawing'}</strong>
               <IconButton
                 icon="close"
                 label="Close drawing details"
                 onClick={() => setPanel(false)}
               />
             </header>
+            {!!groups.length && (
+              <label className="drawing-find">
+                Find component or net
+                <ChoiceButton
+                  label="Find component or net"
+                  value={target}
+                  choices={[{ value: '', label: 'All geometry' }, ...groups]}
+                  onChoose={(value) => {
+                    const item = groups.find((g) => g.value === value);
+                    if (item)
+                      setHidden(
+                        options.hiddenLayers.filter((layer) => !item.layers.includes(layer)),
+                      );
+                    else session.current?.frame();
+                    setTarget(value);
+                  }}
+                />
+                {group && <span className="muted">{group.description}</span>}
+              </label>
+            )}
             <label>
               Measurement units
               <ChoiceButton
@@ -476,7 +560,10 @@ export default function DXFPreview(context: PreviewContext) {
       {ready && (
         <footer className="dxf-info">
           <div className="dxf-guidance">
-            <span title={instructions}>{instructions}</span>
+            <span title={instructions}>
+              {drawing.format ? (group?.label ?? drawing.format) + ' · ' : ''}
+              {instructions}
+            </span>
             <span className="dxf-units">
               {unitInfo(displayUnit).symbol}
               {displayUnit !== sourceUnit &&

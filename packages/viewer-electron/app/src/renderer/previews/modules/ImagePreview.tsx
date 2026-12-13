@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ImagePart } from '../../../domain/files/inspection';
+import { PhotoCompanions } from '../images/PhotoCompanions';
 import { usePreviewState } from '../state';
 import type { PreviewContext, QuarterTurn } from '../contracts';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
+import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { PreviewFailure } from '../PreviewFailure';
 import { usePreviewKeys } from '../keys';
 import {
@@ -33,7 +35,10 @@ const roomOf = (stage: HTMLElement) => ({
 /** Why Save Rotated Copy waits, said to a pointer, the keyboard and VoiceOver alike. */
 const copyWaits = 'Turn the picture first, then save it turned.';
 
-export default function ImagePreview(context: PreviewContext) {
+export default function ImagePreview(
+  context: PreviewContext & { imagePart?: ImagePart; partLabel?: string },
+) {
+  const { imagePart, partLabel } = context;
   const { resource, active, interactive } = context;
   const [zoom, setZoom] = usePreviewState(context, 'image.zoom', 1);
   const [pan, setPan] = usePreviewState(context, 'image.pan', { x: 0, y: 0 });
@@ -79,8 +84,45 @@ export default function ImagePreview(context: PreviewContext) {
   const [error, setError] = useState(false);
   const available = !error && !byteLimited && !thumbnailFailed && (!large || !!thumbnail);
   const stage = useRef<HTMLDivElement>(null);
+  useSelectionReader(() => {
+    const image = stage.current?.querySelector('img');
+    if (!image || !loaded.width) return;
+    return {
+      name: partLabel ?? 'Image',
+      text:
+        (partLabel ? partLabel + ' · ' : '') +
+        'Displayed source · ' +
+        loaded.width +
+        ' × ' +
+        loaded.height +
+        ' px · Zoom ' +
+        zoom +
+        ' · Rotation ' +
+        turn +
+        '°',
+      ...(!turn && !twist
+        ? {
+            anchor: {
+              kind: 'image' as const,
+              ...(imagePart ? { part: imagePart } : {}),
+              x: 0,
+              y: 0,
+              width: 1,
+              height: 1,
+            },
+            target: image.getBoundingClientRect(),
+          }
+        : {}),
+    };
+  });
   const [room, setRoom] = useState({ width: 0, height: 0 });
-  const region = context.evidence?.anchor.kind === 'image' ? context.evidence.anchor : undefined;
+  const source = context.evidence?.anchor;
+  const region =
+    source?.kind === 'image' &&
+    source.part?.kind === imagePart?.kind &&
+    source.part?.index === imagePart?.index
+      ? source
+      : undefined;
   useEffect(() => {
     const frame = stage.current;
     if (!frame) return;
@@ -440,6 +482,7 @@ export default function ImagePreview(context: PreviewContext) {
           </div>
         )}
       </div>
+      {!resource.derivation && <PhotoCompanions context={context} />}
     </div>
   );
 }

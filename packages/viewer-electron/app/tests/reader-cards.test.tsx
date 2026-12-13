@@ -37,6 +37,8 @@ import { UnknownFile } from '../src/renderer/previews/UnknownFile';
 import { DelimitedTable } from '../src/renderer/previews/DataTable';
 import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
 import FontPreview from '../src/renderer/previews/modules/FontPreview';
+import MusicPreview from '../src/renderer/previews/modules/MusicPreview';
+import ArrayPreview from '../src/renderer/previews/modules/ArrayPreview';
 import ArchivePreview from '../src/renderer/previews/modules/ArchivePreview';
 import CompressedPreview from '../src/renderer/previews/modules/CompressedPreview';
 import EmbeddedPreview from '../src/renderer/previews/modules/EmbeddedPreview';
@@ -268,7 +270,13 @@ it.each(cases)('renders the $card reader refusal "$sentence"', async ({ card, se
     receiveSettings(settings);
     vi.stubGlobal('fetch', async () => new Response(new Uint8Array([0, 1])));
   }
-  if (card === 'drawing' || card === 'djvu' || card === 'table') {
+  if (
+    card === 'drawing' ||
+    card === 'djvu' ||
+    card === 'arrays' ||
+    card === 'music' ||
+    card === 'table'
+  ) {
     vi.stubGlobal(
       'Worker',
       class {
@@ -318,6 +326,8 @@ it.each(cases)('renders the $card reader refusal "$sentence"', async ({ card, se
     provision: () => <ProvisionPreview {...context('mobileprovision', services)} />,
     torrent: () => <TorrentPreview {...context('torrent', services)} />,
     keys: () => <CertificatePreview {...context('pem', services)} />,
+    music: () => <MusicPreview {...context('mid', services)} />,
+    arrays: () => <ArrayPreview {...context('npy', services)} />,
     table: () => <DelimitedTable text="a,b" delimiter="," />,
     sqlite: () => <SQLitePreview {...context('sqlite', services)} />,
     font: () => <FontPreview {...context('ttf', services)} />,

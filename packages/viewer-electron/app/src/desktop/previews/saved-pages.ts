@@ -1,6 +1,6 @@
 import type { DocumentData } from '../../domain/services';
 import type { SavedPage } from '../../domain/previews/saved-page';
-import { savedPageFormats } from '../../domain/previews/saved-page';
+import { savedPageFormats, webArchiveFormats } from '../../domain/previews/saved-page';
 import {
   webArchiveLimits,
   webArchivePage,
@@ -12,8 +12,8 @@ import { mailPage } from './mail';
 
 /** A saved web page's address and title, and its text for search. Caller must hold a read
  * coordination claim for this file. */
-export async function extractWebArchive(file: string): Promise<DocumentData> {
-  const summary = webArchiveSummary(await documentBytes(file, webArchiveLimits.bytes));
+export async function extractWebArchive(file: string, format: string): Promise<DocumentData> {
+  const summary = webArchiveSummary(await documentBytes(file, webArchiveLimits.bytes), format);
   const { text, ...webArchive } = summary;
   const metadata: Record<string, string> = {};
   if (webArchive.title) metadata.title = webArchive.title;
@@ -42,10 +42,9 @@ export function readSavedPage(
     [{ path: file, mode: 'read' }],
     async () => {
       signal?.throwIfAborted();
-      const page =
-        format === 'webarchive'
-          ? webArchivePage(await documentBytes(file, webArchiveLimits.bytes))
-          : await mailPage(file, format, message, signal);
+      const page = webArchiveFormats.includes(format)
+        ? webArchivePage(await documentBytes(file, webArchiveLimits.bytes), format)
+        : await mailPage(file, format, message, signal);
       signal?.throwIfAborted();
       return page;
     },

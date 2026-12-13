@@ -21,6 +21,23 @@ type Package = {
   homepage?: string;
 };
 
+interface Notice {
+  file: string;
+  sha256: string;
+}
+
+/** pnpm reports h5wasm's SEE LICENSE IN LICENSE.txt declaration as Unknown. */
+export function reviewedLicense(name: string, notices: Notice[]) {
+  if (
+    name === 'h5wasm' &&
+    notices.length === 1 &&
+    notices[0]?.file === 'LICENSE.txt' &&
+    notices[0].sha256 === 'f3ba6b8afe2a0d6f482f29a46672f88668ae02b16dfc4a2e878fd50a4f34fa6a'
+  )
+    return 'LicenseRef-h5wasm-NIST-HDF5';
+  return 'Unknown';
+}
+
 export function noticesSource(version: string): string {
   const ref = `v${alphaVersionSchema.parse(version)}`;
   return `https://github.com/plurid/viewer/blob/${ref}/packages/viewer-electron/app/forge.config.ts`;
@@ -43,7 +60,7 @@ export async function licenseInventory() {
     versions: string[];
     license: string;
     homepage?: string;
-    notices: { file: string; sha256: string }[];
+    notices: Notice[];
   }[] = [];
   const text: string[] = [
     'Viewer third-party notices\n\nDeclared production packages, including optional packages. Bundling may eliminate unused code. Electron/Chromium and Open CASCADE notices are also supplied separately.\n\nnode-pty 1.1.0 is modified during packaging to apply macOS terminal settings to the owned PTY master for App Sandbox compatibility. Source and exact patch: ' +
@@ -51,6 +68,9 @@ export async function licenseInventory() {
       '\n',
   ];
   text.push(
+    '\nIFC previews use web-ifc 0.0.81 under MPL-2.0. The source is available at https://github.com/ThatOpen/engine_web-ifc/tree/43189a7d65cd6e471d3fb674939dd1844ee46ac6 and the license is included below.\n',
+    '\nHDF5, NetCDF-4 and MATLAB previews use h5wasm from the National Institute of Standards and Technology (NIST). The NIST and HDF5 notices are included below.\n',
+    '\nJPEG XL previews use the decoder from the JPEG XL Project through @jsquash/jxl. The decoder and supporting library notices are included below.\n',
     '\nOffice layout includes the unmodified Noto Sans CJK 2.004 and Noto Serif CJK 2.001 collections (SIL Open Font License 1.1), providing Japanese, Korean, Simplified/Traditional Chinese and Hong Kong serif/sans/monospace faces. The original copyrights and license are in noto-cjk-2.004.txt. The exact upstream commit, URLs and SHA-256 values are recorded in src/desktop/previews/office-font-manifest.ts; the fonts are bundled inside the Office virtual filesystem and never installed into the host OS.\n',
     '\nOffice number/date formatting uses vendored SheetJS SSF 0.11.2 (Apache 2.0). Its original license is supplied as ssf-0.11.2.txt. Source, published archive integrity, source/module SHA256 values and the sole ESM export adaptation are recorded in assets/vendor/ssf-0.11.2.json and tools/vendor-ssf.ts in the Viewer source.\n',
     '\nCamera RAW previews bundle LibRaw 0.22.2 as a separate replaceable shared library under LGPL 2.1 or later. Complete original source archive, LGPL/CDDL licenses, copyright, helper source, pinned source URL/checksum and build instructions are supplied in viewer-raw-v3-darwin-<arch>. No decoder is downloaded at runtime.\n',
@@ -61,7 +81,7 @@ export async function licenseInventory() {
   for (const item of Object.values(raw)
     .flat()
     .sort((a, b) => a.name.localeCompare(b.name))) {
-    const notices: { file: string; sha256: string }[] = [];
+    const notices: Notice[] = [];
     let license = item.license;
     // pnpm's license report may retain virtual-store paths from a prior
     // installation. Resolve the installed package when those paths are absent.
@@ -73,6 +93,10 @@ export async function licenseInventory() {
       if ((await stat(directory).catch(() => undefined))?.isDirectory())
         directories.push(directory);
     }
+    // The distributed README declares the MIT license and names the two authors.
+    if (item.name === '@hiraokahypertools/pst-extractor')
+      directories.push(path.join(root, 'assets/licenses/pst-extractor'));
+    if (item.name === '@jsquash/jxl') directories.push(path.join(root, 'assets/licenses/jpeg-xl'));
     if (item.name.startsWith('@napi-rs/canvas-')) {
       // Platform binaries share the canvas project's MIT license. Their npm
       // manifests declare MIT but omit its text; include the parent notice.
@@ -102,7 +126,7 @@ export async function licenseInventory() {
     entries.push({
       name: item.name,
       versions: item.versions,
-      license,
+      license: license === 'Unknown' ? reviewedLicense(item.name, notices) : license,
       homepage: item.homepage,
       notices,
     });

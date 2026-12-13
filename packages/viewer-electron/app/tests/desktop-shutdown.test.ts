@@ -22,6 +22,8 @@ function fixture() {
     'chats',
     'canvases',
     'reconstructions',
+    'agentWork',
+    'observation',
     'agentSessions',
     'gitActions',
     'gitReviews',

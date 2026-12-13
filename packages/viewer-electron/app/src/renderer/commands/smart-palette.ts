@@ -3,6 +3,7 @@
  * folder's contents, `=` calculates, `z` and a name jumps to a frecent folder (as zoxide does), and a
  * command takes its argument after its name: `new folder Drafts`, `rename notes.md`, `go ~/Downloads`.
  */
+import { namedProjects } from '../../domain/agents/named-projects';
 import { trashLocation } from '../../domain/files/trash';
 
 export type PaletteIntent =
@@ -11,10 +12,11 @@ export type PaletteIntent =
   | { kind: 'jump'; text: string }
   | {
       kind: 'argument';
-      command: 'new-folder' | 'new-file' | 'rename' | 'go-to';
+      command: 'new-folder' | 'new-file' | 'rename' | 'go-to' | 'delegate';
       text: string;
     };
 const verbs: readonly [RegExp, Extract<PaletteIntent, { kind: 'argument' }>['command']][] = [
+  [/^(?:delegate(?: work)?|ask agents)\s+/i, 'delegate'],
   [/^(?:new folder|mkdir)\s+/i, 'new-folder'],
   [/^(?:new file|touch)\s+/i, 'new-file'],
   [/^(?:rename|mv)\s+/i, 'rename'],
@@ -50,6 +52,8 @@ export function paletteIntent(query: string, home: string, current: string): Pal
     const cut = path.lastIndexOf('/');
     return { kind: 'path', directory: path.slice(0, cut) || '/', partial: path.slice(cut + 1) };
   }
+  if (namedProjects(text).length)
+    return { kind: 'argument', command: 'delegate', text: text.trim() };
   for (const [verb, command] of verbs) {
     const match = verb.exec(text);
     if (!match) continue;

@@ -9,7 +9,10 @@ import UniformTypeIdentifiers
 var cpu = rlimit(rlim_cur: 8, rlim_max: 10)
 guard setrlimit(RLIMIT_CPU, &cpu) == 0 else { exit(2) }
 let arguments = CommandLine.arguments
-guard arguments.count == 3, let size = Int(arguments[2]), (1...4096).contains(size) else { exit(2) }
+let paged = arguments.count == 4 && arguments[1] == "page"
+guard (arguments.count == 3 || paged), let size = Int(arguments[2]), (1...4096).contains(size) else { exit(2) }
+let page = paged ? Int(arguments[3]) ?? 0 : 1
+guard (1...10000).contains(page) else { exit(2) }
 
 func writePNG(_ image: CGImage) {
     let data = NSMutableData()
@@ -43,7 +46,7 @@ if arguments[1] == "icon" {
     exit(0)
 }
 
-guard arguments[1] == "image" else { exit(2) }
+guard arguments[1] == "image" || paged else { exit(2) }
 var info = stat()
 guard fstat(3, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
       info.st_size > 0, info.st_size <= 256 * 1024 * 1024 else { exit(2) }
@@ -59,7 +62,10 @@ do {
 guard let imageSource = CGImageSourceCreateWithData(bytes as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
       let typeName = CGImageSourceGetType(imageSource),
       let type = UTType(typeName as String), !type.conforms(to: .rawImage),
-      let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [CFString: Any],
+      !paged || type.conforms(to: .tiff) else { exit(3) }
+let count = paged ? CGImageSourceGetCount(imageSource) : 1
+guard count >= page, count <= 10000,
+      let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, page - 1, nil) as? [CFString: Any],
       let width = properties[kCGImagePropertyPixelWidth] as? NSNumber,
       let height = properties[kCGImagePropertyPixelHeight] as? NSNumber,
       width.doubleValue > 0, height.doubleValue > 0,
@@ -70,7 +76,11 @@ let options: [CFString: Any] = [
     kCGImageSourceThumbnailMaxPixelSize: size,
     kCGImageSourceShouldCacheImmediately: true,
 ]
-guard let image = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, options as CFDictionary),
+guard let image = CGImageSourceCreateThumbnailAtIndex(imageSource, page - 1, options as CFDictionary),
       image.width > 0, image.height > 0,
       image.width <= size, image.height <= size else { exit(3) }
+if paged {
+    var pages = UInt32(count).bigEndian
+    withUnsafeBytes(of: &pages) { FileHandle.standardOutput.write(Data($0)) }
+}
 writePNG(image)

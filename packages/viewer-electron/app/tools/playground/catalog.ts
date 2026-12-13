@@ -4,16 +4,28 @@ import { cameraRawSamples, moreCameraRawSamples } from './camera-raw';
 import { assetBytes } from './files';
 import { documentSamples, sample } from './samples/documents';
 import { officeSamples } from './samples/office';
+import { buildingSamples } from './samples/buildings';
 import { modelSamples } from './samples/models';
 import { packageSamples } from './samples/packages';
 import { projectSamples } from './samples/project';
 import { structuredTextSamples } from './samples/structured-text';
+import { packedSamples, containerSamples } from './samples/packed';
 import { compressedSamples } from './samples/compressed';
 import { nestingSamples } from './samples/nesting';
 import { fabricationSamples } from './samples/fabrication';
 import { embeddedSamples } from './samples/embedded';
 import { inspectionSamples } from './samples/inspection';
 import { messageSamples } from './samples/messages';
+import { hdfSamples } from './samples/hdf';
+import { arraySamples } from './samples/arrays';
+import { scanSamples } from './samples/scans';
+import { columnarSamples } from './samples/columnar';
+import { layeredPoster } from './samples/photoshop';
+import { scanPages } from './samples/scan-pages';
+import { circuitSamples } from './samples/circuits';
+import { musicSamples } from './samples/music';
+import { mathSamples } from './samples/math';
+import { recordSamples } from './samples/records';
 import { textSamples } from './samples/text';
 import { postscriptSamples } from './samples/postscript';
 import type { RemoteSample, Sample } from './types';
@@ -28,6 +40,30 @@ export const remoteSamples: RemoteSample[] = [
   ...officeDrawingSamples,
   ...fontSamples,
   ...audioReferenceSamples,
+  {
+    path: 'previews/messages/Test archive.pst',
+    formats: ['pst'],
+    preview: 'Open the saved message and review attachment details',
+    description: 'Pinned message store from the PST reader’s public test suite.',
+    source:
+      'https://github.com/HiraokaHyperTools/pst-extractor/tree/e45dec6cee7ba19d2325fe73b93a0fe4612d8c4d/src/__tests__/testdata',
+    license: 'MIT © epfromer and kenjiuno',
+    url: 'https://raw.githubusercontent.com/HiraokaHyperTools/pst-extractor/e45dec6cee7ba19d2325fe73b93a0fe4612d8c4d/src/__tests__/testdata/alpha-beta-gamma-delta.pst',
+    sha256: '5feddaa3c98875b9d128995071b3b299c2861b316543bb45e35c6a6385f8e15f',
+    size: 271360,
+  },
+  {
+    path: 'previews/messages/Test folders.ost',
+    formats: ['ost'],
+    preview: 'Filter stored messages by folder and open their local bodies',
+    description: 'Pinned message store from the PST reader’s public test suite.',
+    source:
+      'https://github.com/HiraokaHyperTools/pst-extractor/tree/e45dec6cee7ba19d2325fe73b93a0fe4612d8c4d/src/__tests__/testdata',
+    license: 'MIT © epfromer and kenjiuno',
+    url: 'https://raw.githubusercontent.com/HiraokaHyperTools/pst-extractor/e45dec6cee7ba19d2325fe73b93a0fe4612d8c4d/src/__tests__/testdata/pstextractortest@outlook.com.ost',
+    sha256: 'daacd8d441428634e103b7c1e37fe1e5909256cc917551667049b5e84dfcf5f0',
+    size: 16818176,
+  },
   {
     path: 'previews/video/Big Buck Bunny trailer.ogv',
     formats: ['ogv'],
@@ -71,14 +107,46 @@ function drawing(): string {
 
 export async function localSamples(): Promise<Sample[]> {
   const result: Sample[] = [
+    ...arraySamples(),
+    ...hdfSamples(),
+    ...scanSamples(),
+    sample(
+      'previews/images/Image study.jxl',
+      ['jxl'],
+      'JPEG XL study',
+      'Lossless JPEG XL transcode of the JPEG study.',
+      await assetBytes('study.jxl'),
+    ),
+    sample(
+      'previews/images/Report.tif',
+      ['tif'],
+      'Scanned report',
+      'A two-page scan with portrait and landscape pages.',
+      scanPages(),
+    ),
+    sample(
+      'previews/images/Daylight.psd',
+      ['psd'],
+      'Photoshop layers',
+      'A poster with three visible layers and a hidden grid.',
+      layeredPoster(),
+    ),
+    ...columnarSamples(),
+    ...circuitSamples(),
+    ...musicSamples(),
+    ...mathSamples(),
+    ...recordSamples(),
     ...textSamples(),
     ...postscriptSamples(),
     ...documentSamples(await assetBytes('study.jpg')),
     ...officeSamples(),
+    ...buildingSamples(),
     ...(await modelSamples()),
     ...projectSamples(),
     ...packageSamples(),
     ...structuredTextSamples(),
+    ...packedSamples(),
+    ...containerSamples(),
     ...compressedSamples(await assetBytes('study-small.png')),
     ...embeddedSamples({
       jpeg: await assetBytes('study.jpg'),
@@ -97,11 +165,9 @@ export async function localSamples(): Promise<Sample[]> {
     ['avif', 'avif'],
     ['bmp', 'bmp'],
     ['ico', 'ico'],
-    ['tif', 'tiff'],
     ['tiff', 'tiff'],
     ['heic', 'heic'],
     ['heif', 'heic'],
-    ['psd', 'psd'],
     ['jp2', 'jp2'],
     ['exr', 'exr'],
     ['tga', 'tga'],
@@ -117,7 +183,7 @@ export async function localSamples(): Promise<Sample[]> {
     ['astc', 'astc'],
   ];
   const systemImages = new Set([
-    ...['tif', 'tiff', 'heic', 'heif', 'psd', 'jp2', 'exr', 'tga', 'icns'],
+    ...['tiff', 'heic', 'heif', 'jp2', 'exr', 'tga', 'icns'],
     ...['pbm', 'pgm', 'ppm', 'pnm', 'ktx', 'astc'],
   ]);
   for (const [format, asset] of imageSpecs)
@@ -128,7 +194,7 @@ export async function localSamples(): Promise<Sample[]> {
         systemImages.has(format)
           ? 'System-rendered bitmap; OS decoder dependent'
           : 'Image zoom and controls',
-        'Synthetic geometric study. Aliases share the same genuine encoding; PSD contains a flattened RGB composite.',
+        'Synthetic geometric study. Aliases share the same encoding.',
         await assetBytes(`study.${asset}`),
       ),
     );

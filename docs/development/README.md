@@ -5,6 +5,9 @@ root. Domain rules, desktop authority and renderer presentation are separate lay
 existing feature owner before introducing another registry, cache, mutation path or persistence
 format.
 
+For current scope, release gaps and the next acceptance cases, start with
+[product priorities](../research/roadmap.md#current-scope-and-next-work).
+
 ## Build and structure
 
 - [Build and run](builds.md): install prerequisites, build native helpers, package locally and

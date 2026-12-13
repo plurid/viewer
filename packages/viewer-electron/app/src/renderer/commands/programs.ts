@@ -41,6 +41,9 @@ export interface ProgramTools {
   branchTask?(target: ReturnType<typeof captureTarget>): void;
   showNotes?(): void;
   showAgentSessions?(directory?: string): void;
+  observe?(directory: string): void;
+  showWork?(directory: string, runs: boolean): void;
+  previewCompatibility?(target: ReturnType<typeof captureTarget>): void;
   runCommand?(target: ReturnType<typeof captureTarget>): void;
   showServers?(): void;
   newBrowser?(paneID?: string): void;
@@ -99,7 +102,117 @@ export function programCommands(
   };
   return [
     {
+      id: 'preview-compatibility',
+      label: 'Preview Compatibility…',
+      group: 'Files',
+      icon: 'file',
+      humanOnly: true,
+      aliases: [
+        'supported extensions',
+        'format coverage',
+        'unsupported files',
+        'file types',
+        'what can i preview',
+      ],
+      detail: 'Check which previews are available for this folder or selection.',
+      when: (context) =>
+        !!tools.previewCompatibility &&
+        (context.scope === 'folder' ||
+          context.scope === 'files' ||
+          context.scope === 'preview' ||
+          context.scope === 'window') &&
+        folder(context),
+      run: (context) =>
+        tools.previewCompatibility?.(
+          captureTarget({ ...context, selection: toolFiles(context) }, workspace),
+        ),
+    },
+    {
+      id: 'inspect-window',
+      label: 'Inspect Window…',
+      group: 'Workspace',
+      icon: 'eye',
+      humanOnly: true,
+      aliases: [
+        'watch a window',
+        'select a region',
+        'observe an app',
+        'screenshot',
+        'window watch',
+        'watch for text',
+        'screen capture',
+      ],
+      detail: 'Choose a region of another app to inspect or watch.',
+      when: () => !!tools.observe && getState().bootstrap.platform === 'darwin',
+      run: (context) =>
+        tools.observe?.(
+          context.directory ||
+            context.folder?.path ||
+            context.subject?.parent ||
+            getState().bootstrap.home,
+        ),
+    },
+    {
+      id: 'delegate-work',
+      label: 'Delegate Work…',
+      group: 'Workspace',
+      icon: 'tasks',
+      humanOnly: true,
+      aliases: [
+        'ask agents',
+        'start a batch',
+        'assign a reviewer',
+        'agent coordinator',
+        'project notes',
+      ],
+      detail: 'Prepare a brief and choose who works on it.',
+      when: (context) => !!tools.showWork && folder(context),
+      run: (context) => tools.showWork?.(context.directory || context.folder?.path || '', false),
+    },
+    {
+      id: 'agent-runs',
+      label: 'Agent Runs…',
+      group: 'Workspace',
+      icon: 'tasks',
+      humanOnly: true,
+      aliases: [
+        'stop a batch',
+        'agent progress',
+        'running agents',
+        'finish this batch',
+        'finish this batch and stop',
+        'agent usage',
+        'quota remaining',
+        'retry unfinished',
+      ],
+      when: () => !!tools.showWork,
+      run: (context) => tools.showWork?.(context.directory || context.folder?.path || '', true),
+    },
+    {
+      id: 'where-are-we',
+      humanOnly: true,
+      label: 'Where Are We?',
+      group: 'Workspace',
+      icon: 'tasks',
+      aliases: [
+        'all projects',
+        'agent overview',
+        'where are we with everything',
+        'where are we with everything?',
+        'what needs my attention',
+        'status across projects',
+        'project history',
+        'Claude Code',
+        'Codex',
+        'Antigravity',
+        'agy',
+      ],
+      when: () => !!tools.showAgentSessions,
+      run: () => tools.showAgentSessions?.(),
+    },
+    {
       id: 'agent-sessions',
+      humanOnly: true,
       label: 'Agent Sessions…',
       group: 'Workspace',
       icon: 'command',

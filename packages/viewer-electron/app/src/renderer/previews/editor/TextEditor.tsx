@@ -23,6 +23,7 @@ import {
   indentOnInput,
   indentUnit,
   syntaxHighlighting,
+  syntaxTree,
 } from '@codemirror/language';
 import {
   findNext,
@@ -37,6 +38,7 @@ import type { Command } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import type { EditorHandle } from '../../editing/planes';
 import type { ApplicationSettings } from '../../../domain/services';
+import { useSelectionReader } from '../controls';
 import { editorLanguages } from './languages';
 import { editorFont } from '../../editing/font';
 import { findMarks, findOpen, showFind } from './find';
@@ -111,6 +113,29 @@ export default function TextEditor({
   finished.current = onFinal;
   // the initial text only: the owner remounts the editor to load another
   const initial = useRef(text);
+  useSelectionReader(() => {
+    const state = view.current?.state;
+    if (!state) return;
+    const { from, to } = state.selection.main;
+    if (from === to) return;
+    const line = state.doc.lineAt(from);
+    const name = syntaxTree(state).resolveInner(from, 1).name;
+    const saved = state.doc.toString() === initial.current.replace(/\r\n?/gu, '\n');
+    return {
+      name: [language || 'Text', 'Line ' + line.number, name, saved ? '' : 'Edited']
+        .filter(Boolean)
+        .join(' · '),
+      text: state.sliceDoc(from, Math.min(to, from + 32000)),
+      anchor: saved
+        ? {
+            kind: 'text',
+            line: line.number,
+            start: from - line.from,
+            end: Math.min(line.to, to) - line.from,
+          }
+        : undefined,
+    };
+  });
   // Viewer's find over the text (EditorFind), opened by ⌘F, ⌥⌘F or the handle
   const [editorView, setEditorView] = useState<EditorView | null>(null);
   const [find, setFind] = useState<FindRequest | null>(null);

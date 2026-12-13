@@ -3,7 +3,8 @@
 This page describes how a local agent connects to Viewer over MCP, every tool it can call and what
 each needs, what it can never do, its limits and errors, and the model settings agents depend on.
 
-Agents and models are optional. Browsing, previews and the built-in tools work without either.
+Agents and models are optional. Browsing, previews and the built-in tools work without either. For
+assignments you start in Viewer, see [Agent runs, history and window access](agent-runs.md).
 
 Agents can discover and switch only open workspaces. They cannot open a workspace definition or
 start its commands. Definition keys, catalog entries and command-plane references are not exposed by

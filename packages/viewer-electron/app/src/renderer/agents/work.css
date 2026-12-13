@@ -1,0 +1,199 @@
+.work-dialog[open],
+.work-compose:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.work-dialog[open] {
+  width: 660px;
+  max-height: calc(100vh - 60px);
+}
+.work-compose,
+.work-scroll,
+.work-dialog fieldset {
+  min-width: 0;
+  min-height: 0;
+}
+.work-dialog header,
+.work-dialog footer {
+  flex: none;
+}
+.work-dialog footer {
+  flex-wrap: wrap;
+}
+.work-dialog footer > button:first-child:not(:last-child) {
+  margin-right: auto;
+}
+.work-scroll {
+  overflow: auto;
+  padding: var(--gap-dialog);
+  overflow-wrap: anywhere;
+}
+.work-dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.work-scroll fieldset,
+.work-scroll label:not(.work-check),
+.work-assignment,
+.work-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-inline);
+}
+.work-dialog p,
+.work-dialog small,
+.work-actions > span,
+.work-directory,
+.work-state,
+.work-dialog summary span,
+.work-heading > span {
+  color: var(--muted);
+  font-size: var(--text-compact);
+  margin: 0;
+  line-height: 1.45;
+}
+.work-dialog summary {
+  cursor: pointer;
+  line-height: 1.7;
+}
+.work-dialog summary span {
+  margin-left: var(--gap-content);
+}
+.work-scroll details,
+.work-dialog article,
+.work-row {
+  border-top: 1px solid var(--line);
+  padding: var(--gap-content) 0;
+}
+.work-scroll details[open] > *:not(summary) {
+  margin-top: var(--gap-content);
+}
+.work-scroll textarea {
+  width: 100%;
+  min-height: 54px;
+  resize: vertical;
+  line-height: 1.45;
+  padding: var(--gap-inline);
+  font: inherit;
+  user-select: text;
+}
+.work-scroll .choice-button,
+.work-scroll input {
+  min-width: 0;
+  max-width: 100%;
+}
+.work-heading,
+.work-row,
+.work-check,
+.work-actions,
+.work-mode,
+.work-picture {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+}
+.work-heading,
+.work-row,
+.work-picture {
+  justify-content: space-between;
+}
+.work-actions,
+.work-mode {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.work-actions > label:not(.work-check),
+.work-mode p,
+.work-row > div {
+  flex: 1 1 175px;
+  min-width: 0;
+}
+.work-row > div {
+  display: grid;
+  gap: var(--gap-tight);
+}
+.work-mode,
+.work-actions {
+  padding: var(--gap-tight) 0;
+}
+.work-mode {
+  align-items: center;
+}
+.work-mode label {
+  min-width: 150px;
+}
+.work-check {
+  font: inherit;
+}
+.work-limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--gap-inline);
+}
+.work-limits input {
+  width: 100%;
+}
+.work-scroll .work-warning,
+.work-dialog .work-warning {
+  color: var(--danger);
+}
+.work-message {
+  padding: var(--gap-inline) var(--gap-dialog);
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+}
+.work-picture img {
+  max-height: 200px;
+  max-width: 65%;
+  object-fit: contain;
+}
+.work-text {
+  white-space: pre-wrap;
+  user-select: text;
+  line-height: 1.5;
+  margin: var(--gap-inline) 0;
+}
+.work-state {
+  margin-bottom: var(--gap-inline);
+}
+.work-state + p {
+  margin-bottom: var(--gap-content);
+}
+.work-answer .work-heading {
+  gap: var(--gap-content);
+}
+.work-projects,
+.work-project {
+  display: grid;
+  gap: var(--gap-inline);
+  min-width: 0;
+}
+.work-project {
+  grid-template-columns: minmax(0, 1fr);
+}
+.work-project small {
+  display: flex;
+  gap: var(--gap-tight);
+  align-items: center;
+  min-width: 0;
+}
+.work-run-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  margin-bottom: var(--gap-content);
+}
+.work-run-tools input {
+  flex: 1 1 220px;
+}
+.work-usage {
+  font-size: var(--text-compact);
+}
+.work-list .work-row:first-child {
+  border-top: 0;
+}
+.work-scroll h3 {
+  margin: var(--gap-content) 0;
+}

@@ -31,7 +31,8 @@ import { plural } from '../../domain/plural';
 import { copyText } from '../state/store';
 import type { PreviewContext } from './contracts';
 import { usePreviewScroll } from './scroll';
-import { PreviewToolbar, standaloneToolbar } from './controls';
+import { cellSelection } from './selection';
+import { PreviewToolbar, standaloneToolbar, useSelectionReader } from './controls';
 import { headerItem } from '../workspace/header-overflow';
 import { usePreviewState } from './state';
 import { errorMessage } from '../../domain/errors';
@@ -292,6 +293,9 @@ export function DataTable({
       focus: { row: activeRow, column: activeColumn },
     },
     merges,
+  );
+  useSelectionReader(() =>
+    current ? cellSelection(numbered ? label : undefined, range, rows) : undefined,
   );
   const persistSelection = useCallback(
     (destination: TableAddress, extend: boolean) => {

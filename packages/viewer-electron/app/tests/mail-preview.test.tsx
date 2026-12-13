@@ -89,6 +89,43 @@ describe('email preview', () => {
     expect(screen.getByRole('status').textContent).toBe('Remote images are blocked.');
   });
 
+  it('keeps recipient disclosure separate from the body view and the attachments', async () => {
+    const { context: preview } = context('eml', () => data({ mail: mail() }));
+    render(<MailPreview {...preview} saveAttachments={vi.fn()} />);
+    const details = await screen.findByRole('button', { name: 'Message details' });
+    expect(details.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(details);
+    expect(details.getAttribute('aria-expanded')).toBe('true');
+    const fields = document.getElementById(details.getAttribute('aria-controls')!);
+    expect(fields?.textContent).toContain('Ștefan Popa');
+    fireEvent.click(screen.getByRole('button', { name: 'Plain text' }));
+    expect(details.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(details);
+    expect(screen.getByRole('button', { name: 'Save Packing list.txt' })).toBeTruthy();
+    expect(screen.getByText(/We meet at 08:30/)).toBeTruthy();
+  });
+
+  it('reads an attached message and returns to the original without mixing up file attachments', async () => {
+    const forwarded = mail({
+      subject: 'Initial estimate',
+      text: 'Twenty field notes.',
+      html: false,
+      attachments: [],
+    });
+    const { context: preview } = context('msg', () =>
+      data({ mail: mail({ html: false, attached: [forwarded] }) }),
+    );
+    render(<MailPreview {...preview} saveAttachments={vi.fn()} />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Read attached message.+Initial estimate/ }),
+    );
+    expect(screen.getByText('Twenty field notes.')).toBeTruthy();
+    expect(screen.queryByLabelText('Attachments')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to original message' }));
+    expect(screen.getByRole('heading', { name: 'Field trip' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save Packing list.txt' })).toBeTruthy();
+  });
+
   it('switches to the plain text form and back', async () => {
     const { context: preview, services } = context('eml', () => data({ mail: mail() }));
     const { container } = render(<MailPreview {...preview} />);
@@ -206,6 +243,45 @@ describe('mailbox preview', () => {
     await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
     expect(services.htmlPreview).toHaveBeenCalledWith('resource', 1);
     expect(screen.getByText('The first 10,000 messages are listed.')).toBeTruthy();
+  });
+
+  it('filters by folder and sender without changing the mailbox position used to load a message', async () => {
+    const { context: preview, services } = context('ost', (request) =>
+      request && 'message' in request
+        ? data({
+            mail: mail({
+              subject: rows[request.message]!.subject,
+              html: false,
+              attachmentDetailsOnly: true,
+            }),
+          })
+        : data({
+            mailbox: {
+              messages: rows.map((row, id) => ({
+                ...row,
+                folder: id === 1 ? 'Inbox' : 'Projects',
+              })),
+              truncated: false,
+            },
+          }),
+    );
+    render(<MailPreview {...preview} saveAttachments={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Mailbox folder All folders/ }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Projects/ }));
+    const filter = screen.getByRole('searchbox', { name: 'Filter messages' });
+    fireEvent.change(filter, { target: { value: 'sender 3' } });
+    expect(await screen.findByRole('heading', { name: 'Third' })).toBeTruthy();
+    expect(services.document).toHaveBeenLastCalledWith(
+      'resource',
+      expect.objectContaining({ message: 2 }),
+    );
+    expect(screen.queryByRole('button', { name: /Save Packing/ })).toBeNull();
+    expect(screen.getByText('Attachment details only in Outlook mailboxes')).toBeTruthy();
+    fireEvent.change(filter, { target: { value: 'Second' } });
+    expect(screen.getByText('No matching messages')).toBeTruthy();
+    expect(screen.queryByText('Packing list.txt')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByText('Sender 2')).toBeTruthy();
   });
 
   it('moves between messages with the arrow keys', async () => {

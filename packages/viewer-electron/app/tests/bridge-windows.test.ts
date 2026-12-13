@@ -251,6 +251,8 @@ describe('Desktop window targeting and native dialog boundaries', () => {
       'declaredCommands',
       'externalTerminals',
       'executions',
+      'agentWork',
+      'observation',
       'agentSessions',
       'agentRequests',
       'agents',

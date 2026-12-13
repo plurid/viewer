@@ -71,6 +71,10 @@ export interface NativeRenameFailure extends NodeJS.ErrnoException {
   renameRecovery?: NativeRenameRecovery;
 }
 export interface MacFiles {
+  windowObservation?(
+    action: 'windows' | 'text' | 'controls' | 'capture',
+    input?: Buffer | string,
+  ): Promise<string | Buffer>;
   /** A secure sheet on the window whose content view is `handle`; null when cancelled. */
   remotePrompt?(
     id: string,

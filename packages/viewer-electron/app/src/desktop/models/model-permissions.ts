@@ -50,6 +50,7 @@ export class ModelPermissions {
   private writes: Promise<void> = Promise.resolve();
   private blocked = new Map<string, number>();
   private agentBlocked = new Map<string, number>();
+  private agentRevisions = new Map<string, number>();
   private levelRevisions = new Map<string, number>();
   private revision = 0;
   private closed = false;
@@ -90,6 +91,9 @@ export class ModelPermissions {
     for (const [controller, { provider }] of this.active)
       if (provider.id === id) controller.abort();
     return revision;
+  }
+  agentRevisionOf(providerID: string) {
+    return Math.max(this.agentRevisions.get(providerID) ?? 0, this.revisionOf(providerID));
   }
   revisionOf(providerID: string): number {
     return this.levelRevisions.get(providerID) ?? 0;
@@ -146,6 +150,7 @@ export class ModelPermissions {
     if (this.closed || !this.current(provider))
       return Promise.reject(new ModelPermissionRequired());
     const revision = ++this.revision;
+    this.agentRevisions.set(provider.id, revision);
     this.agentBlocked.set(provider.id, revision);
     if (!allow)
       for (const [controller, active] of this.active)

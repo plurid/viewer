@@ -177,7 +177,14 @@ it('nests a thickness as the Layout plane starts it, with the plan its Save nest
   // the plane, opened as Prepare cut sheets opens it, checks its 6 mm tab
   render(<NestingPanel files={job} quantities={{ [bracket.path]: 6 }} />);
   fireEvent.click(await screen.findByRole('button', { name: '6 mm, 3 files' }));
-  await waitFor(() => expect(screen.getByText(/^Checked: /)).toBeTruthy(), { timeout: 5000 });
+  // The handoff publishes in an effect after the checked layout renders.
+  await waitFor(
+    () => {
+      expect(screen.getByText(/^Checked: /)).toBeTruthy();
+      expect(preparedNestings()).toHaveLength(1);
+    },
+    { timeout: 5000 },
+  );
   const [plane] = preparedNestings();
   expect(plane!.title).toBe('Nesting of 3 parts, 6 mm');
   cleanup();

@@ -110,6 +110,63 @@ describe('reading email, books and saved pages in the preview worker', () => {
     });
   });
 
+  it.each(['mobi', 'azw3'])('opens %s chapters with image and evidence anchors', async (format) => {
+    const { files } = await samples();
+    const result = await extractDocument(files[format]!);
+    expect(result.metadata.title).toBe('The orchard');
+    expect(result.epub?.images[0]?.data).toContain('data:image/png;base64,');
+    expect(result.chapters?.[1]?.title).toBe('Spring');
+    expect(result.evidence.at(-1)).toMatchObject({
+      anchor: { kind: 'epub', chapter: 1 },
+      text: expect.stringContaining('first blossoms'),
+    });
+  });
+
+  it('reads an Outlook message and keeps its HTML inside the saved-page rules', async () => {
+    const { files } = await samples();
+    const document = await extractDocument(files.msg!);
+    expect(document.mail).toMatchObject({
+      subject: 'Harbor survey',
+      attached: [{ subject: 'Earlier schedule', from: 'Iris Walker' }],
+      from: 'Zoë Rivers <zoe@example.invalid>',
+      to: 'Field team',
+      time: Date.UTC(2026, 2, 14, 8, 30),
+      text: 'Meet at 09:30 by the west pier.',
+      html: true,
+      limited: false,
+      attachments: [
+        { name: 'Notes.txt', type: 'text/plain', size: 19 },
+        { name: 'Sketch.png', type: 'image/png', size: (await image).length },
+      ],
+    });
+    expect(document.text).toContain('west pier');
+    const page = await readSavedPage(files.msg!, 'msg', undefined);
+    expect(page.html).toContain('<b>09:30</b>');
+    expect(page.html).not.toMatch(/<script|remote\.invalid/);
+    expect(page.parts).toEqual([
+      { path: 'parts/1.png', type: 'image/png', data: new Uint8Array(await image) },
+    ]);
+    expect(page.blocked).toBe(1);
+  });
+
+  it.each(['mhtml', 'mht'])('opens a .%s page from its own MIME parts', async (format) => {
+    const { files } = await samples();
+    const file = files[format]!;
+    const document = await extractDocument(file);
+    expect(document.webArchive).toEqual({
+      url: 'https://field-notes.example.invalid/study/',
+      title: 'A coastal study',
+      resources: 2,
+      frames: 0,
+    });
+    expect(document.text).toContain('Route along the coast');
+    const page = await readSavedPage(file, format, undefined);
+    expect(page.blocked).toBe(0);
+    expect(page.parts.map((part) => part.type)).toEqual(['text/css', 'image/png']);
+    expect(page.parts[1]?.data).toEqual(new Uint8Array(await image));
+    expect(page.html).toContain('src="/parts/2.png"');
+  });
+
   it('summarizes a web archive and builds the pages each format shows', async () => {
     const { files } = await samples();
     const document = await extractDocument(files.webarchive!);

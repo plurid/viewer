@@ -1,0 +1,13 @@
+import type { PreviewContext } from '../contracts';
+import TextPreview from './TextPreview';
+import RecordBody from '../records/RecordBody';
+
+const events = { name: 'Table', Body: RecordBody };
+const accounts = { name: 'Transactions', Body: RecordBody };
+const invoice = { name: 'Invoice', Body: RecordBody };
+export default function RecordPreview(context: PreviewContext) {
+  const ext = context.resource.entry.extension;
+  const view =
+    ext === 'ubl' ? invoice : ['qif', 'ofx', 'qfx', 'qbo'].includes(ext) ? accounts : events;
+  return <TextPreview {...context} readingView={view} />;
+}

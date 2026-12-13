@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { modelInspectionSchema } from '../previews/models/parts';
 import { sameTemporalIdentity, temporalIdentity } from './item-identity';
 import type { TemporalIdentity } from './item-identity';
 import type { FileEntry } from '../contracts';
@@ -34,6 +35,15 @@ const drawingPoint = z.tuple([coordinate, coordinate]);
 const spacePoint = z.tuple([coordinate, coordinate, coordinate]);
 export const drawingMeasureTools = ['distance', 'angle', 'area'] as const;
 export type DrawingMeasureTool = (typeof drawingMeasureTools)[number];
+const imagePartSchema = z
+  .object({
+    kind: z.enum(['page', 'layer', 'frame']),
+    /** One-based in the order shown in the preview. */
+    index: z.number().int().min(1).max(10000),
+  })
+  .strict();
+export type ImagePart = z.infer<typeof imagePartSchema>;
+
 export const evidenceAnchorSchema = z.discriminatedUnion('kind', [
   z
     .object({
@@ -77,12 +87,22 @@ export const evidenceAnchorSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('image'),
+      part: imagePartSchema.optional(),
       x: z.number().min(0).max(1),
       y: z.number().min(0).max(1),
       width: z.number().min(0).max(1),
       height: z.number().min(0).max(1),
       /** An outline inside the box, such as a traced mask; the box stays its bounds. */
       polygon: evidenceRegionSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('array'),
+      dataset: z.number().int().min(0).max(1023),
+      slice: z.number().int().min(0).max(9999999),
+      x: z.number().int().min(0).max(16383),
+      y: z.number().int().min(0).max(16383),
     })
     .strict(),
   z.object({ kind: z.literal('media'), seconds: z.number().finite().min(0) }).strict(),
@@ -107,7 +127,14 @@ export const evidenceAnchorSchema = z.discriminatedUnion('kind', [
         .optional(),
     })
     .strict(),
-  z.object({ kind: z.literal('model'), position: spacePoint, target: spacePoint }).strict(),
+  z
+    .object({
+      kind: z.literal('model'),
+      position: spacePoint,
+      target: spacePoint,
+      inspection: modelInspectionSchema.optional(),
+    })
+    .strict(),
 ]);
 export type EvidenceAnchor = z.infer<typeof evidenceAnchorSchema>;
 export type EvidenceAnchorKind = EvidenceAnchor['kind'];

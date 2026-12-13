@@ -21,6 +21,17 @@ The footer also opens the file in its own app, offers **Edit** (**⌘E**) for a 
 the [Suggested](../reference/terms.md#suggestions) next step for the file, such as **Optimize…** for
 a large PDF.
 
+## Check a folder for preview support
+
+1. Open a folder, or select the files and folders you want to check. Press **⌘K** and choose
+   **Preview Compatibility…**. The report starts with file names, types and sizes.
+2. Choose **Include subfolders** to look deeper. Search by name or extension and choose a **Preview
+   type**. Start with **Check contents** or **Limited preview** to find uncertain cases.
+3. Choose **Preview** beside a file to see how it opens. **Back to Report** returns to the list. If
+   a file changed, refresh the report or select the file again.
+4. Choose **Copy Summary** for counts without file names. See
+   [compatibility estimates](../reference/formats.md#compatibility-estimates) for the limits.
+
 ## Preview files together
 
 1. Select two to four files. Right-click and choose **Preview Together**, or use **⌘K**. You can
@@ -57,7 +68,7 @@ keeping their extensions. Hover the filename for the full name and file details.
 | File                                      | What you can do                                                                                                                                                |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PDF                                       | Move through pages (click the plane to turn pages with arrow keys, **Page Up**, **Page Down** and **Space**), show thumbnails and the outline, search the text |
-| EPUB, FictionBook                         | Move through chapters, **Find in Book**, follow footnotes and go **Back**                                                                                      |
+| EPUB, FictionBook, Mobipocket and Kindle  | Move through chapters, **Find in Book**, follow footnotes and go **Back**                                                                                      |
 | Word, PowerPoint, OpenDocument, Publisher | Read the paginated **Layout**; Word also has a **Reading** view                                                                                                |
 | Excel and OpenDocument spreadsheets       | Switch sheets in **Print Layout**; XLSX also has a **Sheet** grid of saved values                                                                              |
 | JSON, YAML, XML, property lists, map data | Search the tree, **Expand All**, **Collapse All**, or switch to **Source**                                                                                     |
@@ -65,12 +76,15 @@ keeping their extensions. Hover the filename for the full name and file details.
 | Notebook                                  | Read cells and their saved outputs                                                                                                                             |
 | Calendar, contacts                        | Read events by date, or contact cards                                                                                                                          |
 | Email and mailboxes                       | Read a message, save its attachments; pick a message from a mailbox                                                                                            |
-| Safari web archive                        | Read the saved page; **Reload** it from the archive                                                                                                            |
+| Saved web pages                           | Read a page offline and **Reload** it from the archive                                                                                                         |
 | Subtitles                                 | Search the cues and see their times                                                                                                                            |
 | Font                                      | Type your own sample text, choose its size, read its details and characters                                                                                    |
 | 3D models and drawings                    | Orbit, zoom, show dimensions and measure                                                                                                                       |
-| Audio and video                           | Play, pause and seek; choose a subtitle file named like it, or **Subtitles off**                                                                               |
-| iWork, Krita, OpenRaster, Sketch, XPS     | Zoom the preview image the document saved                                                                                                                      |
+| Musical scores                            | Choose a part, step between notes and play a synthesized preview                                                                                               |
+| Audio and video                           | Play, pause and seek. Choose a matching subtitle or lyric file. Open **Transcript** to jump to a line.                                                         |
+| Pages, Numbers, Keynote                   | Read and search the saved PDF or zoom the saved picture                                                                                                        |
+| Krita, OpenRaster, Sketch                 | Zoom the picture the document saved                                                                                                                            |
+| XPS, OpenXPS                              | Turn pages, select text and zoom in on drawings                                                                                                                |
 | Certificates and keys                     | Read each certificate and its chain; a private key shows only its type and size                                                                                |
 | Internet shortcuts                        | See the address and its host; **Open in Browser** or **Open in Mail App**                                                                                      |
 | Torrent                                   | Read its files, trackers and info-hash                                                                                                                         |
@@ -82,11 +96,20 @@ Mac; the original is only read. A `.ts` or `.mts` file plays as video when it is
 recording, and opens as code when it is TypeScript. A compressed text file such as `notes.txt.gz`
 shows the text inside it.
 
-A Pages, Numbers or Keynote document, a Krita, OpenRaster or Sketch file and an XPS document show
-the picture they saved of themselves, not a live rendering. A Pages, Numbers or Keynote package is a
-folder on disk, but Viewer treats it as the document it is: select it and press **Space**, or choose
-**Open Linked Plane** to show it in a plane. Its footer shows the package's total size. Double-click
-opens the document in its own app, and **Show Package Contents** goes inside.
+For Pages, Numbers and Keynote, **Saved PDF preview** means you can turn pages and find text. If the
+document includes only a cover picture, you can zoom in on it. Select a package folder and press
+**Space** or choose **Open Linked Plane** to see it as one document. Its footer shows the package's
+total size. Double-click to open the document in its own app. Choose **Show Package Contents** to go
+inside.
+
+In an XPS or OpenXPS document, use the page number or the arrows to turn pages. The fonts can differ
+from the original. If Viewer flags missing objects, open the original in its own app to check the
+layout. You can still go to the next page when a page fails to open.
+
+To see inside a 3D model, choose **Inspect**, select a section axis and drag the slider. **Flip**
+reveals the other side. In STEP, IGES or IFC you can click a part or find it by name and choose
+**Isolate**. In a [building model](../reference/models.md#building-models), try a material or storey
+name. Choose **Reset view filters** to see the whole model again.
 
 A Collada, 3DS, USDZ, X3D, VRML or OFF model shows only what its file holds. Textures and other
 files it links to are listed below the model and not opened.
@@ -96,6 +119,73 @@ tracker and checks no signature. Double-click shows the preview; open the file i
 import, follow or download it.
 
 [Supported formats](../reference/formats.md) lists every format and what its preview shows.
+
+## Inspect a circuit
+
+Open a KiCad board, footprint, schematic, Gerber layer or text drill file. Use **Show drawing
+details** to check the file's units and limitations. When available, **Find component or net**
+highlights the matching shapes. Clear the selection with **All geometry**. Switch individual layers
+on or off to see what lies underneath.
+
+Click a pad, hole or track to see its details. Choose **Distance**, **Angle** or **Area** to measure
+the drawing. **Ask About Selection…** prepares the selected details in a reviewable brief. See
+[circuit drawings](../reference/models.md#circuit-drawings) for the formats and approximations.
+
+## Inspect an image
+
+- For a multipage TIFF, use **Previous page** and **Next page** to check each scan.
+- For a Photoshop document, open **Layer** and choose a layer by name. Viewer shows the saved pixels
+  in isolation. Blending, effects and adjustment layers can change how those pixels look in the
+  finished image. Use **Show Composite** to return to the saved result.
+- When **Inspect Frames** appears under an animation, choose it and drag the slider to a frame. Use
+  **Show Animation** to play the original again.
+- In a local folder, a still photo can have a matching RAW file or a short movie beside it. Choose a
+  suggested filename to open that file alongside the photo. Viewer matches names in the same folder,
+  so check that the files belong together.
+
+## Find a spoken line or lyric
+
+Keep the timed text beside the audio or video. For example, put `Interview.en.vtt` beside
+`Interview.mp4`, or `Song.lrc` beside `Song.mp3`. Open the media file and choose a track in
+**Subtitles**. Viewer starts with the closest name and remembers the choice, including **Subtitles
+off**.
+
+Open **Transcript** or use **Show Transcript** from **⌘K**. Search for text, a speaker or a time.
+Select a line to move playback there. A paused player stays paused. Choose **Follow** to return to
+the current line. To review a passage, use **Mark Range Start**, move to the end of the passage and
+choose **Ask About Selection…**. Check the lines and times before sharing.
+
+## Listen to a score
+
+Open a MIDI or MusicXML file to see its piano roll. Choose **All parts** or a single instrument.
+Select a point in the roll or use **Previous note** and **Next note** to inspect the pitches at that
+time. For a longer piece, **Full score** switches between the whole piece and a twelve-second
+window.
+
+Press **Play** to hear a synthesized preview. Leaving the plane stops playback. Use **Ask About
+Selection…** to review the sounding notes and their times before sharing them.
+
+## Inspect a dataset, map or equation
+
+- For a bank statement, open **Transactions**. Check the currency and total before filtering the
+  rows. For an invoice, open **Invoice**. Choose **Source** to check the original records.
+- In JSON Lines or a network recording, use **Table** to filter rows. In Parquet or Arrow, choose
+  **Schema** to inspect the field types, then return to **Data** to read the values.
+- In an array, choose **Dataset** when there are several. Choose **Next**, **Previous** or drag the
+  slider to change slices. Click a value and use the arrow keys to move. The scale shows the range
+  of this slice. Coordinates start at zero. For HDF5 and MATLAB, look for a real numeric dataset.
+  External links, complex arrays and structures can be absent from the list.
+- Medical scans are for reference only. A scan can contain personal details in the image.
+- In a map, choose a place or route from the menu. Use **+**, **−** and **Fit** to inspect the area.
+  **Copy Details** includes the selected feature's coordinates and properties. **Tree** and
+  **Source** show the original data.
+- In a TeX file, choose an expression in **Equations**. Choose its line number to go to the source.
+  When **Plot** is available, choose a domain and move the slider to sample the curve. **Copy
+  LaTeX** copies the expression.
+
+To keep the selected values with a question, use
+[Ask About Selection…](automate.md#ask-about-a-selection-or-watch-a-window). You can copy a brief
+without sending it to a model.
 
 ## Read a bibliography
 
@@ -299,18 +389,30 @@ colors.
 
 ## Read an email and save its attachments
 
-An email's HTML shows without scripts or remote images, and **Remote images are blocked.** says when
-it has any. Choose **Plain text** to read its other form, and **HTML** to go back. In a mailbox,
-choose a message, or press the arrow keys to move through the list.
+Open a message saved by Outlook (`.msg`), Apple Mail (`.emlx`) or another mail app (`.eml`). Viewer
+blocks scripts and remote images. A notice appears when an image was blocked. Choose **Plain text**
+to read its other form, and **HTML** to go back. In a mailbox, choose a message, or press the arrow
+keys to move through the list. In a short plane, choose **Details** to see all recipients and
+**Less** to leave more room for the message.
 
-Attachments are listed with their type and size, and never opened. To keep one:
+Use **Filter messages** to find a sender, subject or folder in a mailbox. Outlook stores (`.pst` and
+`.ost`) also have a **Mailbox folder** menu. **All folders** searches the items listed from the
+local file. **Clear filters** returns to the full list. An offline copy may contain only the header
+of a message. Attachments in these stores show details only.
+
+When an Outlook message includes another email, choose **Attached message** and its subject to read
+it. Choose **Back to original message** to return. You can save the listed files separately.
 
 1. Choose **Save** beside it to save it next to the message, or **Save To…** to pick a folder.
 2. With several attachments, **Save All** saves every one next to the message, and **Save All To…**
    asks for a folder.
 3. **⌘Z** undoes a save.
 
-A Safari web archive shows only what Safari saved: nothing loads from the network.
+## Read a saved web page
+
+Open a Safari web archive (`.webarchive`) or a browser archive (`.mhtml` or `.mht`) to see the page
+and its saved images and styles. Missing images stay blank. **Reload** reads the file again. The
+page stays offline.
 
 ## Read a file's bytes
 
@@ -329,7 +431,7 @@ by its bytes.
 
 ## Bookmark a place in a book
 
-1. In an EPUB or FictionBook, choose **Bookmarks**.
+1. In an EPUB, FictionBook or unprotected Mobipocket or Kindle book, choose **Bookmarks**.
 2. Type a name, or leave it empty to use the chapter title, and choose **Add Bookmark**.
 3. Choose the bookmark later to return to that place.
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { WorkState } from './delegation';
 
 const local = z
   .string()
@@ -47,14 +48,41 @@ export const agentSessionSchema = z
     entries: z.array(sessionEntrySchema).max(500),
   })
   .strict();
-export type AgentSession = z.infer<typeof agentSessionSchema>;
+export const historySourceSchema = z.enum(['codex', 'claude', 'agy']);
+export type HistorySource = z.infer<typeof historySourceSchema>;
+export const historyNames: Record<HistorySource, string> = {
+  codex: 'Codex',
+  claude: 'Claude Code',
+  agy: 'Antigravity',
+};
+export interface HistoryConnection {
+  source: HistorySource;
+  count: number;
+  skipped: number;
+  limited: boolean;
+  checked: number;
+  warning?: string;
+}
+export type AgentSession = Omit<z.infer<typeof agentSessionSchema>, 'status'> & {
+  status: SessionReport['status'] | 'historical' | 'unknown';
+  work?: boolean;
+  workState?: WorkState;
+  workSaved?: boolean;
+  history?: HistorySource;
+  partial?: boolean;
+  background?: boolean;
+};
 export type AgentSessionSummary = Omit<
   AgentSession,
   'entries' | 'reportHash' | 'identity' | 'externalID'
 >;
-export type SessionRequest = { kind: 'list'; directory?: string } | { kind: 'read'; id: string };
+export type SessionRequest =
+  | { kind: 'list'; directory?: string }
+  | { kind: 'read'; id: string }
+  | { kind: 'connect' | 'disconnect' | 'refresh'; source: HistorySource };
 export type SessionReply =
-  { kind: 'list'; sessions: AgentSessionSummary[] } | { kind: 'session'; session: AgentSession };
+  | { kind: 'list'; sessions: AgentSessionSummary[]; connections?: HistoryConnection[] }
+  | { kind: 'session'; session: AgentSession };
 export const sessionSummary = ({
   entries: _entries,
   reportHash: _hash,

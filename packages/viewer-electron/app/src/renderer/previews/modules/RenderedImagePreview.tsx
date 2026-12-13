@@ -1,18 +1,66 @@
 import { previewProblem } from '../preview-problem';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import type { Resource } from '../../../domain/contracts';
 import type { PreviewContext } from '../contracts';
 import { Loading } from '../../ui/primitives';
 import { PreviewFailure } from '../PreviewFailure';
 import ImagePreview from './ImagePreview';
-import { cameraRawFormats } from '../../../domain/previews/images/rendered';
-import { PreviewToolbar } from '../controls';
+import { PhotoCompanions } from '../images/PhotoCompanions';
+import { Photoshop } from '../images/Photoshop';
+import { pageNavigation } from '../page-controls';
+import { cameraRawFormats, isTIFF, maxImagePages } from '../../../domain/previews/images/rendered';
+import { PreviewToolbar, usePreviewCommands } from '../controls';
 import { usePreviewState } from '../state';
 
 /** Every rendered image uses a cancellable private decoder. */
 export default function RenderedImagePreview(context: PreviewContext) {
+  const image = <RenderedPicture key={context.resource.id} {...context} />;
+  return context.resource.entry.extension === 'psd' ? (
+    <Photoshop key={context.resource.id} context={context}>
+      {image}
+    </Photoshop>
+  ) : (
+    image
+  );
+}
+
+function RenderedPicture(context: PreviewContext) {
   const { resource, services } = context;
   const [rendered, setRendered] = useState<Resource>();
+  const paged = isTIFF(resource.entry.extension);
+  const [stored, setPage] = usePreviewState(context, 'image.page', 1);
+  const page =
+    paged && Number.isInteger(stored) && stored > 0 && stored <= maxImagePages ? stored : 1;
+  const [pages, setPages] = useState(0);
+  const part = context.evidence?.anchor.kind === 'image' ? context.evidence.anchor.part : undefined;
+  useEffect(() => {
+    if (paged && part?.kind === 'page') setPage(part.index);
+  }, [paged, part, setPage]);
+  usePreviewCommands(
+    context,
+    useMemo(
+      () =>
+        pages > 1
+          ? [
+              {
+                id: 'tiff-previous',
+                label: 'Previous TIFF Page',
+                aliases: ['pp'],
+                available: page > 1,
+                run: () => setPage(page - 1),
+              },
+              {
+                id: 'tiff-next',
+                label: 'Next TIFF Page',
+                aliases: ['np'],
+                available: page < pages,
+                run: () => setPage(page + 1),
+              },
+            ]
+          : [],
+      [pages, page, setPage],
+    ),
+  );
   const [error, setError] = useState('');
   const raw = cameraRawFormats.includes(resource.entry.extension);
   const [mode, setMode] = usePreviewState<'camera' | 'raw'>(context, 'raw.mode', 'camera');
@@ -23,7 +71,10 @@ export default function RenderedImagePreview(context: PreviewContext) {
     setError('');
     const requestID = crypto.randomUUID();
     void services
-      .rendition(resource.id, { requestID, mode: raw ? mode : 'camera' })
+      .rendition(
+        resource.id,
+        paged ? { requestID, mode: 'page', page } : { requestID, mode: raw ? mode : 'camera' },
+      )
       .then((value) => {
         if (!live) {
           void services.release(value.id);
@@ -31,6 +82,7 @@ export default function RenderedImagePreview(context: PreviewContext) {
         }
         owned = value;
         setRendered(value);
+        setPages(value.derivation?.pages ?? 1);
       })
       .catch((value: Error) => {
         if (live)
@@ -41,30 +93,20 @@ export default function RenderedImagePreview(context: PreviewContext) {
       void services.cancelDocument(resource.id, requestID);
       if (owned) void services.release(owned.id);
     };
-  }, [resource.id, services, raw, mode]);
-  if (error)
-    return (
-      <PreviewFailure context={context} icon="warning" title="Can't show this image" detail={error}>
-        {raw && mode === 'raw' && (
-          <button onClick={() => setMode('camera')}>Use Camera Preview</button>
-        )}
-      </PreviewFailure>
-    );
-  if (!rendered)
-    return (
-      <Loading
-        label={
-          raw
-            ? mode === 'camera'
-              ? 'Reading camera preview…'
-              : 'Rendering RAW…'
-            : 'Rendering preview…'
-        }
-      />
-    );
+  }, [resource.id, services, raw, mode, paged, page]);
+  const loadLabel = raw
+    ? mode === 'camera'
+      ? 'Reading camera preview…'
+      : 'Rendering RAW…'
+    : 'Rendering preview…';
   return (
     <div className="rendered-image-viewer">
-      {raw && (
+      {paged && pages > 1 && (
+        <PreviewToolbar context={context}>
+          {pageNavigation({ id: 'tiff', page, pages, setPage })}
+        </PreviewToolbar>
+      )}
+      {raw && rendered && (
         <PreviewToolbar context={context}>
           <span className="muted">
             {rendered.derivation?.kind === 'camera'
@@ -79,12 +121,32 @@ export default function RenderedImagePreview(context: PreviewContext) {
           </button>
         </PreviewToolbar>
       )}
-      <ImagePreview
-        {...context}
-        editImage={undefined}
-        optimize={undefined}
-        resource={{ ...rendered, entry: { ...rendered.entry, name: resource.entry.name } }}
-      />
+      {error ? (
+        <PreviewFailure
+          context={context}
+          icon="warning"
+          title="Can't show this image"
+          detail={error}
+        >
+          {raw && mode === 'raw' && (
+            <button onClick={() => setMode('camera')}>Use Camera Preview</button>
+          )}
+          {paged && page !== 1 && <button onClick={() => setPage(1)}>Show First Page</button>}
+        </PreviewFailure>
+      ) : !rendered ? (
+        <Loading label={loadLabel} />
+      ) : (
+        <ImagePreview
+          key={rendered.id}
+          {...context}
+          editImage={undefined}
+          optimize={undefined}
+          imagePart={paged && pages > 1 ? { kind: 'page', index: page } : undefined}
+          partLabel={paged && pages > 1 ? 'Page ' + page + ' of ' + pages : undefined}
+          resource={{ ...rendered, entry: { ...rendered.entry, name: resource.entry.name } }}
+        />
+      )}
+      <PhotoCompanions context={context} />
     </div>
   );
 }

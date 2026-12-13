@@ -41,7 +41,7 @@ export function PreviewTogether({ session }: { session: Session }) {
   }, [paths]);
   const families = files.map((file) => {
     const kind = choosePreview(file).id;
-    return kind === 'rendered-image' ? 'image' : kind;
+    return kind === 'rendered-image' || kind === 'jxl' ? 'image' : kind;
   });
   const compatible = families.filter(
     (kind, index) => ['pdf', 'model', 'image'].includes(kind) && families.indexOf(kind) !== index,

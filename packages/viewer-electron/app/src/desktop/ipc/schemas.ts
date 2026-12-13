@@ -12,6 +12,10 @@ import { definitionKeySchema, definitionLimits } from '../../domain/workspaces/d
 /** Argument schemas for every IPC method. The bridge validates each call against these
  * before it reaches a handler, and `ApiCall` carries the inferred argument types. */
 import { z } from 'zod';
+import { maxImagePages } from '../../domain/previews/images/rendered';
+import { observationSchema } from '../../domain/agents/observation';
+import { workRequestSchema } from '../../domain/agents/delegation';
+import { historySourceSchema } from '../../domain/agents/sessions';
 import { zoteroRequestSchema } from '../../domain/previews/bibliography/zotero';
 import { identifier } from '../../domain/previews/bibliography/identifiers';
 import { backupRequestSchema } from '../../domain/persistence/backup';
@@ -439,8 +443,13 @@ export const schemas = {
       z.object({ kind: z.literal('release'), reviewID: z.uuid() }).strict(),
     ]),
   ]),
+  observeRegion: z.tuple([observationSchema]),
+  agentWork: z.tuple([workRequestSchema]),
   agentSessions: z.tuple([
     z.discriminatedUnion('kind', [
+      z
+        .object({ kind: z.enum(['connect', 'disconnect', 'refresh']), source: historySourceSchema })
+        .strict(),
       z.object({ kind: z.literal('list'), directory: localPath.optional() }).strict(),
       z.object({ kind: z.literal('read'), id: z.uuid() }).strict(),
     ]),
@@ -948,8 +957,16 @@ export const schemas = {
   imageRendition: z.tuple([
     id,
     z
-      .object({ requestID: id, mode: z.enum(['camera', 'raw']) })
-      .strict()
+      .discriminatedUnion('mode', [
+        z.object({ requestID: id, mode: z.enum(['camera', 'raw']) }).strict(),
+        z
+          .object({
+            requestID: id,
+            mode: z.literal('page'),
+            page: z.number().int().min(1).max(maxImagePages),
+          })
+          .strict(),
+      ])
       .optional(),
   ]),
   videoRendition: z.tuple([id, id]),
@@ -1069,6 +1086,8 @@ export const methodWindows = {
   createTask: 'viewer',
   optimization: 'viewer',
   gitReview: 'viewer',
+  observeRegion: 'viewer',
+  agentWork: 'viewer',
   agentSessions: 'viewer',
   receipts: 'viewer',
   notes: 'viewer',

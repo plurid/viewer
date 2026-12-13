@@ -1,0 +1,43 @@
+.photoshop-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+.photoshop-view > .rendered-image-viewer,
+.photoshop-view > .image-viewer {
+  flex: 1;
+  height: auto;
+  min-height: 90px;
+}
+.layer-toolbar,
+.layer-description,
+.layer-message {
+  flex: none;
+  padding: var(--gap-inline) var(--gap-content);
+  font-size: var(--text-compact);
+}
+.layer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+  align-items: center;
+}
+.layer-toolbar .choice-button {
+  flex: 1 1 100px;
+  max-width: 100%;
+  min-width: 0;
+}
+.layer-description {
+  padding-top: 0;
+}
+.layer-message {
+  text-align: center;
+  margin: auto;
+}
+.photoshop-view > .image-viewer .image-stage img {
+  background-image: repeating-conic-gradient(var(--line) 0% 25%, var(--field) 0% 50%);
+  background-size: 16px 16px;
+}

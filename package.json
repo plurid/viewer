@@ -19,6 +19,7 @@
     "format:check": "pnpm --filter viewer-electron format:check",
     "test": "pnpm --filter viewer-electron test",
     "test:full": "pnpm --filter viewer-electron test:full",
+    "test:previews": "pnpm --filter viewer-electron test:previews",
     "test:samples": "pnpm --filter viewer-electron test:samples",
     "test:browser": "pnpm --filter viewer-electron test:browser",
     "test:desktop": "pnpm --filter viewer-electron test:desktop",
