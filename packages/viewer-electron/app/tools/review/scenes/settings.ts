@@ -4,7 +4,7 @@ import { pageCall } from '../../../tests/native/runtime/page-function';
 import { NewerBuildNeeded } from '../page';
 import { reviewActions, sampleFolders } from '../samples';
 import type { ReviewArea, Scene } from '../types';
-import { coverageVariants } from '../variants';
+import { coverageVariants, variant } from '../variants';
 
 /** The Shared Edge Rule and the owner's standards for a Settings page. */
 const settingsPage = [
@@ -32,7 +32,10 @@ const sectionRules: Record<string, readonly string[]> = {
     'The index size limit, its unit and the setting for unlimited indexing stay together.',
     'The exclusion editor shows home paths beginning with ~/ and keeps folder names as entered.',
   ],
-  Agents: ['A grant’s folder button shows the folder’s name, its path once below.'],
+  Agents: [
+    'A grant’s folder button shows the folder’s name, its path once below.',
+    'Notifications has its own heading below the clients and the shared connection.',
+  ],
 };
 
 const section = (category: string): Scene => ({
@@ -182,8 +185,56 @@ const license: Scene = {
   },
 };
 
+const agentNotifications: Scene = {
+  id: 'settings-agent-notifications',
+  title: 'Settings › Agents › Notifications',
+  mustBeTrue: [
+    'The two switches and the two watch switches keep their labels on one line and their controls at the shared edge.',
+    'With notifications off, each watch switch is unavailable, its detail ends with “Needs notifications on.” and Send Test Notification is unavailable.',
+    'With notifications on, each watch detail ends with “A system dialog asks you to confirm.” and Send Test Notification is available.',
+    'Send Test Notification stays on one line under the last watch switch.',
+  ],
+  setup: { folder: sampleFolders.samples, view: 'list' },
+  variants: [
+    variant('wide', 'dark', { notifications: 'off' }),
+    variant('narrow', 'light', { notifications: 'off' }),
+    variant('wide', 'light', { notifications: 'on' }),
+    variant('narrow', 'dark', { notifications: 'on' }),
+  ],
+  covers: { settings: ['Agents'] },
+  focus: ['main.settings-page'],
+  async steps(page, variant) {
+    await page.settings('Agents');
+    const setting = '[data-setting-path="settings.notifications.agents"]';
+    await page.needs(setting, 'Settings › Agents › Notifications.');
+    const watch = '[data-watch-source="claude"]';
+    await page.waitFor(watch);
+    if (variant.data.notifications === 'on') {
+      await page.click(setting + ' input[type="checkbox"]');
+      await page.waitFor(watch + ' input:not(:disabled)');
+    }
+    const test = '[data-notice-actions] button';
+    await page.scrollIntoView(test);
+    await page.expectFullyVisible(watch, 'The Claude Code watch switch shows');
+    await page.expectFullyVisible(test, 'Send Test Notification shows');
+    await page.expectAligned(
+      '[data-watch-source="codex"] input',
+      watch + ' input',
+      'right',
+      'The watch switches share one edge',
+    );
+  },
+};
+
 export const settings: ReviewArea = {
   id: 'settings',
   title: 'Settings',
-  scenes: [...categories.map(section), shellCommand, sequenceEditor, workflowEditor, license],
+  scenes: [
+    ...categories.map(section),
+    agentNotifications,
+    shellCommand,
+    sequenceEditor,
+    workflowEditor,
+    license,
+  ],
 };

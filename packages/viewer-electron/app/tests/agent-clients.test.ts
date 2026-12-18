@@ -204,6 +204,7 @@ describe('removing revoked clients (2026-10-30)', () => {
     const handlers = createAgentHandlers({
       observation: { request: vi.fn() },
       sessions: { request: vi.fn() },
+      notices: { request: vi.fn() },
       work: { request: vi.fn(), stopAll: vi.fn() },
       requests: { list: vi.fn(), review, listGrants: vi.fn(), grant },
       broker: { credential, start: vi.fn() } as never,
@@ -228,6 +229,7 @@ describe('removing revoked clients (2026-10-30)', () => {
     const handlers = createAgentHandlers({
       observation: { request: vi.fn() },
       sessions: { request: vi.fn() },
+      notices: { request: vi.fn() },
       work: { request: vi.fn(), stopAll: vi.fn() },
       requests: { list: vi.fn(), review: vi.fn(), listGrants: vi.fn(), grant: vi.fn() },
       broker: { clientRequest } as never,

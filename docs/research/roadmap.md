@@ -28,6 +28,9 @@ individual readers and [agent runs](../reference/agent-runs.md) for permissions 
   incomplete assignments. Supported clients include Codex, Claude Code and Antigravity on the direct
   Mac build. The managed workers receive approved evidence. They have no project file, terminal or
   shell access.
+- **Notifications.** **Settings → Agents → Notifications** tells you when a Viewer run, a reported
+  session or a watched Codex or Claude Code conversation finishes or needs you, and can say it
+  aloud. See [notifications](../reference/agent-runs.md#notifications).
 - **Visual context.** Use **Select Region…** on a preview, or **Inspect Window…** for a bounded
   external watch. Local review, text recognition and approved sharing have separate controls.
   Reopening a workspace never starts a watch or replays work.
@@ -38,18 +41,22 @@ individual readers and [agent runs](../reference/agent-runs.md) for permissions 
    low-cost live turn. Verify denied permissions, cancellation, quota exhaustion, dependent handoffs
    and closing the app mid-run. Exercise real window capture with permission revoked, resized
    windows and a document switch inside the same window. Offline handshakes and simulated answers
-   cannot cover these cases. Record evidence with the [testing protocol](../development/testing.md).
+   cannot cover these cases. In the packaged build, confirm one notification and one spoken line for
+   a real Codex turn and a real Claude Code turn, with notifications denied in macOS and with
+   dictation recording. Record evidence with the [testing protocol](../development/testing.md).
 2. **Measure everyday coverage.** Freeze a representative, permissioned corpus and frequency weights
    for common viewing tasks. Include large, malformed, encrypted, linked and uncommon variants.
    Repeat opens, check navigation and visually compare against a known-good view. Publish results by
    platform and audience. Treat **99%** as the target until these results exist.
 3. **Connect professional tasks to their sources.** Use the priorities below. Keep basic preview
    local, make deeper tools optional and preserve references back to the original selection.
-4. **Deepen the coordinator.** Add reusable team presets, duplicate-work prevention across projects,
-   more verified client adapters and clear provider capability differences. Test a request to
-   continue two projects, split review across providers and stop after the batch. A provider losing
-   access must pause affected work. Keep removal approval in the desktop service. A saved grant
-   cannot authorize removal, shell execution or terminal input.
+4. **Deepen the coordinator.** Mark what is new since you last looked in **Where Are We?**, and
+   report a client that waits for permission in the middle of a turn. Add reusable team presets,
+   duplicate-work prevention across projects, more verified client adapters and clear provider
+   capability differences. Test a request to continue two projects, split review across providers
+   and stop after the batch. A provider losing access must pause affected work. Keep removal
+   approval in the desktop service. A saved grant cannot authorize removal, shell execution or
+   terminal input.
 5. **Connect results across planes.** Start with a comparison that can refresh from changed sources
    and flag stale conclusions without replacing reviewed edits. Then add reusable conversion
    recipes, delivery checks, revision navigation and local evidence search across projects. Keep

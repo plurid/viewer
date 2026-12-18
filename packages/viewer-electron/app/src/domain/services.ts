@@ -161,6 +161,10 @@ export interface ApplicationSettings {
   quit: { warnShortcut: boolean };
   /** A quiet check for a newer direct download at launch, at most once a day. */
   updates: { checkAtLaunch: boolean };
+  /** Telling the person when an agent finishes or needs them: a system notification, and with
+   * `spoken` a line in the system voice. Watching another client's conversations is approved
+   * apart, in Settings: domain/agents/notices.ts. */
+  notifications: { agents: boolean; spoken: boolean };
   /** Colour themes: domain/preferences/themes.ts. */
   themes: Theme[];
   /** The theme for each appearance; empty is the built-in one. */
@@ -498,6 +502,7 @@ export function defaultSettings(home: string): ApplicationSettings {
     hotkey: { enabled: false, shortcut: 'Alt+Space' },
     quit: { warnShortcut: true },
     updates: { checkAtLaunch: true },
+    notifications: { agents: false, spoken: false },
     theme: { dark: '', light: '' },
     tour: { dwell: 3000, duration: 900, loop: true },
     search: {

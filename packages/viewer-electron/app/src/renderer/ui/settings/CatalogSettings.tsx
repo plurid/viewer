@@ -20,6 +20,7 @@ import { looks } from '../../workspace/look';
 import { errorMessage } from '../../../domain/errors';
 import { DarkPagesDetail } from './DarkPagesSettings';
 import { FoundWorkspacesDetail } from './FoundWorkspacesSettings';
+import { AgentNoticesDetail } from './AgentNoticesSettings';
 import { baseName } from '../../../domain/workspaces/planes';
 
 /** The start-folder menus' last row: it picks a folder, and is never a value of its own. */
@@ -247,6 +248,9 @@ export function CatalogSettings({
               <DarkPagesDetail editor={editor} />
             )}
             {definition.path === 'settings.browsing.findWorkspaces' && <FoundWorkspacesDetail />}
+            {definition.path === 'settings.notifications.spoken' && (
+              <AgentNoticesDetail editor={editor} />
+            )}
             {locationField && settings.browsing[locationField] === 'custom' && (
               <div className="settings-folder-choice">
                 <PathField path={customPath} onError={(error) => setError(errorMessage(error))} />

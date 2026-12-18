@@ -111,6 +111,7 @@ const api: ViewerAPI = {
     invoke('providerPermissionAgents', id, endpoint, allow),
   settingsCategory: (category) => invoke('settingsCategory', category),
   agentAccess: (request) => invoke('agentAccess', request),
+  agentNotices: (request) => invoke('agentNotices', request),
   project: (request) => invoke('project', request),
   tour: (request) => invoke('tour', request),
   fabrication: (request) => invoke('fabrication', request),

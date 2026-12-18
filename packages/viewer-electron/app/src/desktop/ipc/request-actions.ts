@@ -74,6 +74,7 @@ export const requestActions: Record<ApiMethod, string> = {
   configRestore: 'restore the configuration',
   settingsCategory: 'change the Settings category',
   agentAccess: 'update agent access',
+  agentNotices: 'change agent notifications',
   terminalApplication: 'manage the terminal application',
   terminalExternal: 'open the external terminal',
   terminalStart: 'start the terminal',

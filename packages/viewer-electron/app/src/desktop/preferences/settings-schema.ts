@@ -224,6 +224,10 @@ export const settingsSchema = z
       .object({ checkAtLaunch: z.boolean().default(true) })
       .strict()
       .default({ checkAtLaunch: true }),
+    notifications: z
+      .object({ agents: z.boolean().default(false), spoken: z.boolean().default(false) })
+      .strict()
+      .default({ agents: false, spoken: false }),
     themes: z
       .array(themeSchema)
       .max(30)

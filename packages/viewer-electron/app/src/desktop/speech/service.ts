@@ -326,6 +326,10 @@ export class Speech {
       this.ports.microphone() === 'granted'
     );
   }
+  /** A recording is open or being read: what the Mac says aloud now would end up in it. */
+  get recording(): boolean {
+    return !!this.session;
+  }
   stopRecording(owner: number): void {
     this.cancelSession(owner);
   }

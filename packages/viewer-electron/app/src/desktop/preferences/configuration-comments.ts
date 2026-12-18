@@ -52,6 +52,15 @@ const descriptions: Record<string, string[]> = {
     'true: at most once a day at launch, Viewer reads its signed update feed and shows a newer release.',
     'false: only Viewer > Check for Updates… checks. The App Store edition is updated by the App Store.',
   ],
+  'settings.notifications.agents': [
+    'true: a macOS notification when an agent finishes or needs you: a run you start in Viewer, a session',
+    'a connected client reports, and a conversation in a client you let Viewer watch in Settings > Agents.',
+    'This file cannot start that watch: it is approved in Settings, and kept apart from JSONC.',
+  ],
+  'settings.notifications.spoken': [
+    'true: the system voice also says who, what happened and the project folder, in Viewer’s own words.',
+    'An agent’s text and a conversation’s title are never read aloud. Direct build only.',
+  ],
   'settings.quit.warnShortcut': [
     'true: the first Cmd+Q shows "Press ⌘Q again to quit" and a second within 2.5 seconds quits.',
     'false: Cmd+Q quits at once. Viewer > Quit Viewer, the Dock and logging out always quit at once.',

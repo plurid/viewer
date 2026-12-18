@@ -743,6 +743,24 @@ export const settingCatalog: SettingDefinition[] = [
     };
   }),
   {
+    path: 'settings.notifications.agents',
+    category: 'Agents',
+    section: 'Notifications',
+    label: 'Notify when an agent finishes or needs you',
+    detail:
+      'A macOS notification for runs you start in Viewer, sessions a connected client reports and the conversations you let Viewer watch below.',
+    kind: 'boolean',
+  },
+  {
+    path: 'settings.notifications.spoken',
+    category: 'Agents',
+    section: 'Notifications',
+    label: 'Say it aloud',
+    detail:
+      'The system voice says who, what happened and the project folder’s name, such as “Codex finished in Website”. It never reads an agent’s words or a conversation’s title.',
+    kind: 'boolean',
+  },
+  {
     path: 'settings.search.indexLimitMB',
     category: 'Search',
     label: 'Index size limit (MB)',

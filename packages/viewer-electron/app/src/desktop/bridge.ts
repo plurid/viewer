@@ -155,6 +155,9 @@ import { AgentCoordinator } from './agents/coordinator';
 import { modelWorkers } from './agents/model-worker';
 import { harnessWorkers } from './agents/harness/worker';
 import { AgentSessions } from './agents/sessions';
+import { AgentNotices } from './agents/notices';
+import { notificationsSupported, showNotification } from './native/notifications';
+import { SpokenLines } from './native/spoken-lines';
 import { homedir } from 'node:os';
 import { ProjectHistory } from './agents/history';
 import { historyNames } from '../domain/agents/sessions';
@@ -257,6 +260,8 @@ export class Desktop {
   readonly observation: ObservationService;
   readonly agentWork: AgentCoordinator;
   readonly agentSessions: AgentSessions;
+  private readonly agentNotices: AgentNotices;
+  private readonly spokenLines = new SpokenLines();
   private shellCommand: ShellCommand;
   readonly speechModels: SpeechModels;
   readonly speech: Speech;
@@ -630,6 +635,7 @@ export class Desktop {
           this.gitResources.clear();
         }
         this.options.settingsChanged?.();
+        void this.agentNotices.configure().catch(() => {});
         // On the defaults, which stand in for an unreadable config.jsonc and its last valid copy,
         // or before config.jsonc is read, the providers are not the person's: reconciling deleted
         // every model-data approval. Approvals wait for a readable file.
@@ -1303,6 +1309,7 @@ export class Desktop {
         emit({ type: 'agent-work', id, active: this.agentWork.activeCount });
         if (id !== 'preferences') emit({ type: 'agent-session', id });
       },
+      progress: (run) => this.agentNotices.work(run),
       failure: () =>
         emit({
           type: 'service-error',
@@ -1361,6 +1368,67 @@ export class Desktop {
             return consent && !!valid();
           }),
       this.agentWork,
+      (session, previous) => this.agentNotices.reported(session, previous),
+    );
+    // An automated run keeps Settings as it ships, and shows, says and reads nothing. The App
+    // Store edition cannot read another client's conversations, and its spoken line is not
+    // qualified there.
+    const quiet = !!options.qaRuntime;
+    const notify = process.platform === 'darwin' && (quiet || notificationsSupported());
+    this.agentNotices = new AgentNotices(
+      dataPath,
+      {
+        settings: () => {
+          const snapshot = this.settings.snapshot();
+          return snapshot.config?.fallback === 'defaults'
+            ? undefined
+            : snapshot.settings.notifications;
+        },
+        person: (owner) => {
+          const record = this.windows.get(owner);
+          return (
+            !!record &&
+            record.role === 'settings' &&
+            !record.stopped &&
+            !record.window.isDestroyed() &&
+            !this.isAgentDriven(owner)
+          );
+        },
+        confirm: (owner, source) =>
+          confirmNatively(
+            this.requireWindow(owner),
+            'Watch ' + historyNames[source] + ' conversations for finished turns?',
+            (source === 'codex'
+              ? 'Viewer reads the end of each conversation under ~/.codex/sessions when it changes, and its title from ~/.codex/session_index.jsonl.'
+              : 'Viewer reads the end of each conversation under ~/.claude/projects when it changes.') +
+              '\n\nIt looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.',
+            'Watch',
+          ),
+        ...(notify ? { show: quiet ? () => {} : showNotification } : {}),
+        ...(notify && !process.mas
+          ? { speak: quiet ? () => {} : (line: string) => this.spokenLines.say(line) }
+          : {}),
+        recording: () => this.speech.recording,
+        open: (notice) => {
+          const target =
+            this.window && !this.window.isDestroyed() ? this.window : this.readyWindows()[0];
+          if (!target || target.isDestroyed()) return;
+          if (target.isMinimized()) target.restore();
+          target.show();
+          target.focus();
+          sendEvent(target.webContents, {
+            type: 'agent-notice-opened',
+            directory: notice.directory,
+            runs: !!notice.work,
+          });
+        },
+        changed: () => emit({ type: 'agent-notices' }),
+      },
+      process.mas
+        ? undefined
+        : quiet
+          ? { home: this.home, watch: () => ({ close() {} }) }
+          : { home: homedir() },
     );
     this.agents = new AgentBroker(
       dataPath,
@@ -2206,6 +2274,8 @@ export class Desktop {
       await settle(() => this.reconstructions.close());
       await settle(() => this.canvases.flush());
       await settle(() => this.agentSessions.flush());
+      await settle(() => this.agentNotices.close());
+      await settle(() => this.spokenLines.close());
       await settle(() => this.gitActions.close());
       await settle(() => this.gitReviews.close());
       await settle(() => this.git.close());
@@ -2905,6 +2975,7 @@ export class Desktop {
         observation: this.observation,
         work: this.agentWork,
         sessions: this.agentSessions,
+        notices: this.agentNotices,
         requests: this.agentRequests,
         broker: this.agents,
         isAgent,

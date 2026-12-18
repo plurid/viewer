@@ -16,6 +16,7 @@ import { maxImagePages } from '../../domain/previews/images/rendered';
 import { observationSchema } from '../../domain/agents/observation';
 import { workRequestSchema } from '../../domain/agents/delegation';
 import { historySourceSchema } from '../../domain/agents/sessions';
+import { noticeRequestSchema } from '../../domain/agents/notices';
 import { zoteroRequestSchema } from '../../domain/previews/bibliography/zotero';
 import { identifier } from '../../domain/previews/bibliography/identifiers';
 import { backupRequestSchema } from '../../domain/persistence/backup';
@@ -685,6 +686,7 @@ export const schemas = {
   backup: z.tuple([backupRequestSchema]),
   configRestore: z.tuple([]),
   settingsCategory: z.tuple([z.string().max(40)]),
+  agentNotices: z.tuple([noticeRequestSchema]),
   agentAccess: z.tuple([
     z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('state') }).strict(),
@@ -1066,6 +1068,7 @@ export const settingsEvents: readonly DesktopEvent['type'][] = [
   'license',
   'dialog',
   'speech-changed',
+  'agent-notices',
   'settings',
   'session-keys',
   'index',
@@ -1151,6 +1154,7 @@ export const methodWindows = {
   configRestore: 'settings',
   settingsCategory: 'settings',
   agentAccess: 'settings',
+  agentNotices: 'settings',
   terminalApplication: 'both',
   terminalExternal: 'viewer',
   terminalStart: 'viewer',

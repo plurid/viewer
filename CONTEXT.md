@@ -237,6 +237,14 @@ ordinary folder access and native confirmation, independently of agent grants. `
 the form; Ask Viewer and reviewed speech do not gain a second executor. Hosted speech catalog checks
 belong to `desktop/speech/provider-check`; results are session-only and separate from audio consent.
 
+An **agent notice** tells the person that an agent finished or needs them: a run of Viewer's own, a
+reported session or a turn in a watched conversation. `domain/agents/notices.ts` holds the rules and
+the wording; `desktop/agents/notices.ts` shows and speaks them and keeps the person's approval of
+each watch in private data. `desktop/agents/history-watch.ts` reads a changed conversation's end for
+the client's record that a turn ended (`history-turns.ts`). A notice starts nothing, and its spoken
+line holds no text an agent wrote. See
+[agent notices](docs/adr/0032-agent-notices-in-viewers-own-words.md).
+
 Native file permission, provider data permission and local agent authority have separate owners.
 Effective grants and credentials stay outside editable JSONC. Agent terminal read permission does
 not grant input or process containment. Every agent removal requires fresh exact-scope approval and

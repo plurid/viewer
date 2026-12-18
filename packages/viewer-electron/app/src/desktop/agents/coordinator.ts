@@ -13,6 +13,7 @@ import {
   type WorkReply,
   type WorkRequest,
   type WorkStatus,
+  type WorkSummary,
 } from '../../domain/agents/delegation';
 import { recoveryPlan } from '../../domain/agents/recovery';
 import { consent } from './work-consent';
@@ -34,6 +35,8 @@ interface Ports {
   adapters(): Promise<WorkAdapter[]>;
   confirm(owner: number, detail: string): Promise<boolean>;
   changed(id: string): void;
+  /** Every change of a run, for telling the person when it ends or needs them. */
+  progress?(run: WorkSummary): void;
   failure?(): void;
 }
 interface Managed {
@@ -102,6 +105,7 @@ export class AgentCoordinator {
     const summary = run.summary();
     if (summary.retained) void this.storage.save(run.read()).catch(() => this.ports.failure?.());
     this.ports.changed(summary.id);
+    this.ports.progress?.(summary);
   }
   private guard(owner: number) {
     if (this.closed || !this.ports.person(owner))

@@ -189,6 +189,22 @@ These assignments produce drafts and analysis. To review a connected client's pr
 see [Connect an agent](#connect-an-agent). See
 [run modes, limits and privacy](../reference/agent-runs.md) for what each provider can receive.
 
+## Know when an agent finishes
+
+1. Choose **Viewer → Settings…** (**⌘,**), then **Agents**.
+2. Under **Notifications**, turn on **Notify when an agent finishes or needs you**.
+3. To hear it too, turn on **Say it aloud**. Viewer says who, what happened and the project folder,
+   such as "Codex finished in Website".
+4. For conversations you run in a terminal or another app, turn on **Watch Codex conversations** or
+   **Watch Claude Code conversations**. Choose **Watch** in the system dialog.
+5. Choose **Send Test Notification** to check the banner and the voice. If nothing shows, allow
+   Viewer in **System Settings → Notifications**.
+
+Runs you start with **Delegate Work…** and sessions a connected client reports need no watch. Click
+a notification to open **Agent Runs…** or **Agent Sessions…** for that project. A notification never
+starts, resumes or approves anything. See
+[what each one tells you](../reference/agent-runs.md#notifications).
+
 ## Ask about a selection or watch a window
 
 1. In a file plane, select text, a range of cells or a point in a supported drawing or array. Choose

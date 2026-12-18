@@ -675,6 +675,15 @@ Turning `enabled` off or removing a root applies at once. Turning agents on or a
 the file still waits for your approval in **Settings → Agents**. Grants, client identities and
 terminal-read grants are private and cannot be written here.
 
+| Setting                         | Default | Values                                                                         | In Settings                                                    |
+| ------------------------------- | ------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `settings.notifications.agents` | `false` | Boolean; a macOS notification when an agent finishes or needs you              | **Notifications → Notify when an agent finishes or needs you** |
+| `settings.notifications.spoken` | `false` | Boolean; the system voice also says who, what happened and where; direct build | **Notifications → Say it aloud**                               |
+
+Both change only in Settings or the file. The watch on another client's conversations is your own
+approval in **Settings → Agents** and cannot be written here; see
+[notifications](agent-runs.md#notifications).
+
 ## Keys
 
 Shown in **Settings → Shortcuts** and **Settings → Navigation**. Default keys are in

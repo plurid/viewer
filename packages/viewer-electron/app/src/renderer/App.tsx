@@ -569,6 +569,12 @@ function AppWindow() {
     const remove = window.viewer.onEvent((event) => {
       if (event.type === 'observation') setObservation(event.watch);
       if (event.type === 'agent-work') setActiveRuns(event.active);
+      else if (event.type === 'agent-notice-opened')
+        setWindowDialog(
+          event.runs
+            ? { type: 'agent-work', directory: event.directory, runs: true }
+            : { type: 'agent-sessions', directory: event.directory },
+        );
       else if (event.type === 'service-error') report(event.message);
       else if (event.type === 'folder-size') receiveFolderSize(event.task);
       else if (event.type === 'folder-changed') invalidateFolderSizes(event.path);

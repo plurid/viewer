@@ -134,6 +134,7 @@ const api: ViewerAPI = {
     invoke('providerPermissionAgents', id, endpoint, allow),
   settingsCategory: (category) => invoke('settingsCategory', category),
   agentAccess: (request) => invoke('agentAccess', request),
+  agentNotices: (request) => invoke('agentNotices', request),
   terminalApplication: () => invoke('terminalApplication'),
   terminalExternal: (cwd, tmux) => invoke('terminalExternal', cwd, tmux),
   terminalStart: (request, reference) =>

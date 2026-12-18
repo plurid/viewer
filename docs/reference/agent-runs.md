@@ -1,8 +1,8 @@
 # Agent runs, history and window access
 
 Use [Automate](../guides/automate.md#catch-up-on-several-projects) for the steps. This page covers
-**Where Are We?**, **Delegate Work…**, **Agent Runs…** and **Inspect Window…**. For a client that
-calls Viewer tools, see [Models and agents](agents.md).
+**Where Are We?**, **Delegate Work…**, **Agent Runs…**, **Inspect Window…** and the notifications
+about them. For a client that calls Viewer tools, see [Models and agents](agents.md).
 
 ## Local history
 
@@ -155,5 +155,68 @@ sharing permits at most 10 matches with one provider and a goal of up to 8,000 c
 - A title, window identity or size change, lost access, **Stop Watching** or closing the Viewer
   window ends capture. Changing documents inside a window can leave all those attributes intact. Use
   review for changing or sensitive material.
+
+## Notifications
+
+**Notify when an agent finishes or needs you** in **Settings → Agents** shows a macOS notification.
+It is off until you turn it on. A notification never starts, resumes or approves anything.
+
+| Source                                      | Tells you when                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| A run you start in Viewer                   | It completes, finishes a batch and waits for evidence, needs a decision, fails or reaches a limit |
+| A session a connected client reports        | Its status becomes `waiting`, `done` or `failed`                                                  |
+| A watched Codex or Claude Code conversation | A turn ends. A Claude Code turn that ends in a usage limit or a provider error reads **failed**   |
+
+**Stop Now**, **Finish Batch** on a waiting run and closing the window show nothing: you did those
+yourself.
+
+The title names the client and what happened, such as **Codex finished** or **Viewer needs you**.
+Below it are the project folder's name and the run's goal or the conversation's title, up to 160
+characters. Each event shows once. Click the notification to open **Agent Runs…** for a run you
+started in Viewer, or **Agent Sessions…** for that project.
+
+**Say it aloud** adds one spoken line in the voice set in **System Settings → Accessibility → Spoken
+Content**. The notification then makes no sound of its own.
+
+- The line is Viewer's own sentence: the client, what happened and the folder's name, with letters
+  and digits only. A goal, a title and an agent's text are never read aloud.
+- Nothing is spoken while dictation records.
+- One line is spoken at a time and two more can wait. Later ones only show.
+- The spoken line is in the direct Mac build.
+
+**Send Test Notification** shows a sample and, with **Say it aloud** on, speaks it. If macOS shows
+nothing, allow Viewer in **System Settings → Notifications**.
+
+### Watched conversations
+
+**Watch Codex conversations** and **Watch Claude Code conversations** cover conversations you run
+outside Viewer. Each needs your approval in a system dialog. Viewer keeps the approval in its
+private data: `config.jsonc`, an imported configuration and an agent cannot give it. Turn the switch
+off to take it back.
+
+Viewer reads only while notifications are on. It follows changes under `~/.codex/sessions` or
+`~/.claude/projects`. Once a conversation has rested for 2 seconds, Viewer reads its last 256 KiB
+and looks for the client's own record that the turn ended:
+
+| Client      | A turn has ended when                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Codex       | The conversation ends with its `task_complete` event                                           |
+| Claude Code | Its last reply stopped for a reason other than a tool call, or a turn duration follows a reply |
+
+Viewer then reads the first 64 KiB for the project and the title. A Codex title can also come from
+the last 4 MiB of `~/.codex/session_index.jsonl`.
+
+- Only a turn that ends after the watch began is reported. Editing or reopening a conversation shows
+  nothing.
+- A turn you interrupt shows nothing.
+- A Codex background run and a helper's conversation show nothing: they report to the agent that
+  started them.
+- Viewer cannot tell that a client waits for your permission in the middle of a turn.
+- Links, another user's files and lines over 131,072 characters are skipped, as in
+  [local history](#local-history).
+- Nothing is indexed, kept or sent to a model. A watch does not connect **Local History**, and
+  **Connect…** does not start a watch.
+- Antigravity has no watch: Viewer does not read its conversations.
+- The App Store edition has no watch.
 
 [Reference](README.md)

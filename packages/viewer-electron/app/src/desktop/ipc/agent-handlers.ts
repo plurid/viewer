@@ -5,6 +5,7 @@ import type { AgentRequests } from '../agents/agent-requests';
 import type { ObservationService } from '../agents/observation';
 import type { AgentCoordinator } from '../agents/coordinator';
 import type { AgentSessions } from '../agents/sessions';
+import type { AgentNotices } from '../agents/notices';
 
 type AgentHandlers = Pick<
   ApiHandlers,
@@ -20,11 +21,13 @@ type AgentHandlers = Pick<
   | 'agentStop'
   | 'agentToken'
   | 'agentAccess'
+  | 'agentNotices'
 >;
 interface AgentPorts {
   observation: Pick<ObservationService, 'request'>;
   work: Pick<AgentCoordinator, 'request' | 'stopAll'>;
   sessions: Pick<AgentSessions, 'request'>;
+  notices: Pick<AgentNotices, 'request'>;
   requests: Pick<AgentRequests, 'list' | 'review' | 'listGrants' | 'grant'>;
   broker: Pick<
     AgentBroker,
@@ -104,6 +107,10 @@ export function createAgentHandlers(ports: AgentPorts): AgentHandlers {
       requirePerson(owner);
       await ports.changeAccess(request, owner);
       return ports.broker.access.state();
+    },
+    agentNotices: ([request], owner) => {
+      requirePerson(owner);
+      return ports.notices.request(request, owner);
     },
   };
 }

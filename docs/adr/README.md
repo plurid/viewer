@@ -34,3 +34,4 @@ These records explain decisions that still shape the application. Feature usage 
 - [Dictation in both editions](0029-dictation-in-both-editions.md)
 - [Shipped shortcuts yield to the person's own keys and new-item keys](0030-shipped-shortcuts-yield-and-new-item-keys.md)
 - [Review scenes and screen-by-screen inspection before handover](0031-review-scenes-and-screen-by-screen-inspection.md)
+- [Agent notices in Viewer's own words](0032-agent-notices-in-viewers-own-words.md)

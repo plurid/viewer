@@ -295,6 +295,8 @@ export function SettingsWindow() {
             ))}
           {!query && category === 'Permissions' && <FilePermissions error={setError} />}
           {!query && category === 'Privacy' && <PrivacyInformation showLicense={!!license} />}
+          {/* the access switch and the clients lead their page; its catalogued rows follow */}
+          {page === 'Agents' && <AgentSettings editor={editor} />}
           <CatalogSettings
             key={category}
             flushRef={flushColors}
@@ -327,7 +329,6 @@ export function SettingsWindow() {
             />
           )}
           {page === 'Actions' && <RecipeSettings editor={editor} />}
-          {page === 'Agents' && <AgentSettings editor={editor} />}
           {page === 'Shortcuts' && <ShortcutSettings editor={editor} />}
           {page === 'Themes' && <ThemeSettings editor={editor} />}
           {reset && (

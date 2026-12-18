@@ -33,6 +33,11 @@ export class AgentSessions {
     private changed: (id: string) => void,
     private history?: ProjectHistory,
     private work?: Pick<AgentCoordinator, 'sessions' | 'session'>,
+    /** An accepted report that changed a session, with the status it had before. */
+    private reported?: (
+      session: ReturnType<typeof sessionSummary>,
+      previous?: AgentSession['status'],
+    ) => void,
   ) {
     this.store = new DocumentStore(path.join(directory, 'agent-sessions-v1.json'), (value) =>
       schema.parse(value),
@@ -128,6 +133,7 @@ export class AgentSessions {
         );
         if (evicted) this.changed(evicted.id);
         this.changed(session.id);
+        this.reported?.(sessionSummary(session), existing?.status);
         return sessionSummary(session);
       });
     this.writing = work;

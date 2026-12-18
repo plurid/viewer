@@ -25,6 +25,8 @@ function fixture() {
     'agentWork',
     'observation',
     'agentSessions',
+    'agentNotices',
+    'spokenLines',
     'gitActions',
     'gitReviews',
     'git',

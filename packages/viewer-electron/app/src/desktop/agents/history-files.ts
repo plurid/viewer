@@ -229,6 +229,16 @@ async function conversation(
     },
   };
 }
+/** The complete lines in a conversation's last bytes, read as every history read is. */
+export const conversationTail = async (file: string, bytes: number) =>
+  (await sample(file, bytes, true)).lines;
+
+/** One conversation's project, title and kind, for a watch that saw its file change. */
+export async function describeConversation(home: string, file: string, source: 'codex' | 'claude') {
+  const names = source === 'codex' ? await codexTitles(home) : new Map<string, string>();
+  return (await conversation(file, source, names))?.summary;
+}
+
 export async function discoverHistory(
   home: string,
   source: HistorySource,

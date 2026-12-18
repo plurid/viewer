@@ -30,6 +30,9 @@ beforeEach(() => {
   snapshot = structuredClone(getState().settings);
   const stubs: Record<string, unknown> = {
     settingsGet: async () => snapshot,
+    // the Agents page lists its clients and grants before its settings
+    agentClients: async () => [],
+    agentGrants: async () => [],
     onEvent: (listener: Listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

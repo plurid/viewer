@@ -26,6 +26,7 @@ import type { ClipboardContent, ClipboardPaste } from './files/clipboard';
 import type { ReviewState, GitReviewRequest, GitReviewReply } from './comparison/review';
 import type { WorkRequest, WorkReply } from './agents/delegation';
 import type { SessionRequest, SessionReply } from './agents/sessions';
+import type { NoticeRequest, NoticeState } from './agents/notices';
 import type { FlushResult } from './persistence/flush';
 import type { BackupRequest, BackupReply } from './persistence/backup';
 import type { DiffSource } from './comparison/diff';
@@ -756,6 +757,11 @@ export type DesktopEvent =
   | { type: 'observation'; watch?: WatchSummary }
   | { type: 'agent-work'; id: string; active: number }
   | { type: 'agent-session'; id: string }
+  /** What Settings shows about notifications has changed: a watch stopped, or macOS refused one. */
+  | { type: 'agent-notices' }
+  /** The person clicked a notification about this project: Agent Runs… for one of Viewer's runs,
+   * else Agent Sessions…. Only the window brought forward gets it. */
+  | { type: 'agent-notice-opened'; directory: string; runs: boolean }
   | { type: 'launch'; request: LaunchRequest }
   | {
       type: 'workspaces';
@@ -910,6 +916,9 @@ export interface ViewerAPI {
   settingsCategory(category: string): Promise<void>;
   /** The shared agent connection's approved access; Settings only. */
   agentAccess(request: AgentAccessRequest): Promise<AgentAccessState>;
+  /** Which clients' conversations Viewer watches for a finished turn, and a test notification;
+   * Settings only. */
+  agentNotices(request: NoticeRequest): Promise<NoticeState>;
   terminalApplication(): Promise<{ name: string; path: string; running: boolean }>;
   terminalExternal(cwd: string, tmux: boolean): Promise<void>;
   terminalStart(
