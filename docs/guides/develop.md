@@ -84,6 +84,7 @@ an HTML preview.
 
 In the task's plane, choose **Attach Conversation…** to attach a Viewer conversation, or a session
 report from a connected agent. Its file and diff links open as linked planes. A reported status
-shows as **Reported** with its time. [Agents](../reference/agents.md) explains how an agent reports.
+shows as **Reported** with its time. [Agents](../reference/models-and-agents.md) explains how an
+agent reports.
 
 To run the same test or build steps every time, see [Make repeated work a command](automate.md).

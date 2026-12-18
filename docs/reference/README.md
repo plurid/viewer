@@ -31,7 +31,7 @@ Look up current behavior, exact syntax and limits. For a walkthrough, use the
 - [Speech input, privacy and limits](speech.md)
 - [Custom actions and sequences](actions.md)
 - [Workflows and watch rules](automation.md)
-- [Models, local agents and session reports](agents.md)
+- [Models, local agents and session reports](models-and-agents.md)
 - [Agent runs, history and window access](agent-runs.md)
 - [Canvases, quote branches and photo reconstruction](canvases.md)
 

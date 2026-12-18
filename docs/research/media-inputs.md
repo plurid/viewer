@@ -3,7 +3,7 @@
 Proposals for opening live audio and video inputs as controllable planes in Viewer and piping them
 into live transcription, translation, code scanning, visual OCR or file recording. None of these
 features is built yet. Current behavior is in the [speech reference](../reference/speech.md),
-[media reference](../reference/media.md) and [models and agents](../reference/agents.md).
+[media reference](../reference/media.md) and [models and agents](../reference/models-and-agents.md).
 
 ## Why
 

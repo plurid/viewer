@@ -265,12 +265,12 @@ is taught. Every command, key and menu is in [Features and where to find them](c
 - **Agent**: a program on your Mac, such as a coding assistant, that connects to Viewer with a token
   from **Settings → Agents**. It looks around, reads what it may and proposes changes; it cannot run
   programs or type into a terminal, and it removes nothing without your approval. _In Viewer:_
-  **Settings → Agents**, **Agent Sessions…**. _Learn:_ [Models and agents](agents.md)
+  **Settings → Agents**, **Agent Sessions…**. _Learn:_ [Models and agents](models-and-agents.md)
 - **Agent access and folders**: agents connect only after you turn on **Allow local agent clients**
   and confirm it. Each named client, and the shared connection, has its own folders and
   capabilities; a path outside them is refused, and narrowing them stops the work in progress. _In
   Viewer:_ **Authorize Folder…**, **What the connection may do**. _Learn:_
-  [Models and agents](agents.md)
+  [Models and agents](models-and-agents.md)
 - **Proposal and review**: a proposal is a change prepared for you by a recipe, a workflow, a model
   or an agent. You review it, untick what you do not want and apply the rest; Viewer checks the
   files again first and refuses to act on a selection that changed. _In Viewer:_ **Review** in the
@@ -293,4 +293,4 @@ Viewer asks for each on its own. None of them grants another.
   [Explore a folder](../guides/explore.md)
 - **Agent access**: what a connected agent may do, and in which folders. An agent still reads only
   folders Viewer itself can read, and reaches a model only with that model's agent permission. _In
-  Viewer:_ **Settings → Agents**. _Learn:_ [Models and agents](agents.md)
+  Viewer:_ **Settings → Agents**. _Learn:_ [Models and agents](models-and-agents.md)

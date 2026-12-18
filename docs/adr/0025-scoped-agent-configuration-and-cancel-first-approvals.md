@@ -35,4 +35,4 @@ folders, and pressing Return as an agent or model approval dialog appears declin
 of running it. Any new review dialog for agent or model work must keep Cancel, Reject or Discard as
 its initial focus.
 
-See [Agents reference](../reference/agents.md).
+See [Agents reference](../reference/models-and-agents.md).

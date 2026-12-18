@@ -625,7 +625,7 @@ characters, as any query is, and its `name` up to 100; omit `root` to search eve
 ## Models and recipes
 
 Shown in **Settings → Models** and **Settings → Actions**. Model use is described in
-[agents](agents.md#add-a-model).
+[agents](models-and-agents.md#add-a-model).
 
 | Setting                        | Default                   | Values                                                                             |
 | ------------------------------ | ------------------------- | ---------------------------------------------------------------------------------- |
@@ -640,10 +640,10 @@ HTTPS URL without a user name or password; `http` is accepted only for `localhos
 `[::1]`. `model` is the model ID. `allowContent` is a display preference: it never grants data
 access. `effort`, `minimal` or `low` for `meta`, sets how long the model reasons; left out, the API
 reasons as it does by default, and a kind that takes no effort is refused one
-([reasoning effort](agents.md#add-a-model)). `segmentation`, for `local` only, names the SAM model
-the server also answers on `/responses`, such as `sam-3.1`, and a laser-job check outlines features
-with it ([outlines](fabrication.md#outlines)); any other kind is refused one. Keys are saved in
-Settings, never in this file.
+([reasoning effort](models-and-agents.md#add-a-model)). `segmentation`, for `local` only, names the
+SAM model the server also answers on `/responses`, such as `sam-3.1`, and a laser-job check outlines
+features with it ([outlines](fabrication.md#outlines)); any other kind is refused one. Keys are
+saved in Settings, never in this file.
 
 A recipe is
 `{id, name, kind, formats, recursive, instructions, template, data, providerID?, shortcut?}`:
@@ -663,7 +663,7 @@ recipe's data level is what it requests; the person's own approval in Settings m
 
 ## Agents
 
-Shown in **Settings → Agents**; see [agents](agents.md#connect-an-agent).
+Shown in **Settings → Agents**; see [agents](models-and-agents.md#connect-an-agent).
 
 | Setting                       | Default | Values                                                               |
 | ----------------------------- | ------- | -------------------------------------------------------------------- |
@@ -940,4 +940,4 @@ exceed the backup size limit, export individual canvases separately.
 **Related:** [Keep your work together](../guides/workspaces.md) ·
 [Get back to your work](../guides/troubleshooting.md) · [Shortcuts](shortcuts.md) ·
 [Command language](command-line.md) · [Custom actions](actions.md) · [Search](search.md) ·
-[Agents](agents.md) · [Terms](terms.md)
+[Agents](models-and-agents.md) · [Terms](terms.md)

@@ -244,7 +244,7 @@ proposes names the requesting client, waits for your review (with keyboard focus
 **Reject** or **Discard**), and an item it removes goes to the Trash only after you approve it.
 **Permissions** changes a client later, **Stop Tasks** stops its work and **Revoke** disconnects it;
 **Remove** then clears a revoked client from the list. Read
-[agents and permissions](../reference/agents.md) before connecting one, and use
+[agents and permissions](../reference/models-and-agents.md) before connecting one, and use
 [Journal](../reference/journal.md) to see what it did.
 
 Folder access, agent access and model data access are

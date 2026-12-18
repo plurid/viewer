@@ -123,8 +123,8 @@ drawing.pdf changed since the check listed it. Check the job again." **Cancel** 
 any point, and nothing is graded.
 
 The model has 240 seconds to answer; other requests have 120. The provider's
-[reasoning effort](agents.md#add-a-model) goes with the request when one is set. While the check
-runs, the panel says what is being read and for how long, then what SAM outlines:
+[reasoning effort](models-and-agents.md#add-a-model) goes with the request when one is set. While
+the check runs, the panel says what is being read and for how long, then what SAM outlines:
 
 | Step     | The panel says                                                                                                                                                                           |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -137,10 +137,10 @@ The faster effort is suggested only for a provider that takes one and does not u
 The check sends pictures, so it needs **Text and pictures** in **Settings → Models**, which includes
 filenames, metadata, document text, photos and rendered drawing pages, and a provider that takes
 pictures: Meta, Gemini, OpenRouter or another Chat Completions model; see
-[models and agents](agents.md#add-a-model). Without it, nothing is read: "Meta may receive
-filenames, metadata and extracted document text. This check also sends pictures: allow …". The check
-asks the first Meta model first, then the model of Ask Viewer, then the first that takes pictures;
-**Model to check with** chooses another.
+[models and agents](models-and-agents.md#add-a-model). Without it, nothing is read: "Meta may
+receive filenames, metadata and extracted document text. This check also sends pictures: allow …".
+The check asks the first Meta model first, then the model of Ask Viewer, then the first that takes
+pictures; **Model to check with** chooses another.
 
 ## After the answer
 

@@ -41,4 +41,4 @@ and drawing annotations without mutating files or extracting archives. Stored SQ
 private keys and binary archive entries are refused, and returned text is explicitly marked as
 untrusted file data.
 
-See [Agents reference](../reference/agents.md).
+See [Agents reference](../reference/models-and-agents.md).

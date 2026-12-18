@@ -44,8 +44,8 @@ The Journal is diagnostic history. Operation receipts own changes and Undo; comm
 process output. An event cannot authorize, apply, undo or replay anything. No window can append to
 it, and agents have no route to read it. An event has no field for who asked, so it cannot tell an
 agent's approved change from your own. For a client's own calls, see
-[Watch and stop](agents.md#watch-and-stop). **Activity** on a client in **Settings → Agents** lists
-that client's calls.
+[Watch and stop](models-and-agents.md#watch-and-stop). **Activity** on a client in **Settings →
+Agents** lists that client's calls.
 
 ## Find an event
 

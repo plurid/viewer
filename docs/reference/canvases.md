@@ -248,6 +248,6 @@ forwarding the API key. The saved asset includes provenance; reconstruction jobs
 excluded from portable backups. Restoring a model restores its asset, not a paid request.
 
 **Related:** [Build a canvas with a conversation](../guides/canvases.md) ·
-[Models and data levels](agents.md#add-a-model) ·
+[Models and data levels](models-and-agents.md#add-a-model) ·
 [Personal backups](configuration.md#personal-backups) ·
 [Conversation canvases](../adr/0011-conversation-canvases.md)

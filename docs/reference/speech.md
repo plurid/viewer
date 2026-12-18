@@ -31,8 +31,8 @@ voice, and release it to transcribe. The microphone in the title bar, shown once
 **Settings → Shortcuts** changes the shortcut: reassigning **⌃⇧Space** to another command yields it
 to that binding, and the dictate shortcut is ignored while a modal dialog is open. A missing
 selected microphone never switches silently to another device, and capture failures report plain
-guidance. [Ask Viewer by voice](agents.md#ask-viewer-by-voice) gives exactly what a spoken request
-sends to a model and what it may run.
+guidance. [Ask Viewer by voice](models-and-agents.md#ask-viewer-by-voice) gives exactly what a
+spoken request sends to a model and what it may run.
 
 ## Local recognition
 
@@ -146,4 +146,5 @@ transcripts and translation are not implemented. There is no silent cloud fallba
 mishear names and punctuation, so the panel shows the words it heard.
 
 **Related:** [Dictate into Viewer](../guides/speech.md) · [Terminal CLI](cli.md) ·
-[Agents](agents.md) · [Keyboard shortcuts](shortcuts.md) · [Platform status](platforms.md)
+[Agents](models-and-agents.md) · [Keyboard shortcuts](shortcuts.md) ·
+[Platform status](platforms.md)

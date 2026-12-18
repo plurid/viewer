@@ -290,8 +290,9 @@ even after the shell changes folder. Output can contain secrets a program printe
 
 Agents never type into a terminal: terminal input could delete files permanently and bypass the
 Trash. Git action terminals are private to the person who ran them. See
-[what an agent cannot do](agents.md#what-an-agent-cannot-do).
+[what an agent cannot do](models-and-agents.md#what-an-agent-cannot-do).
 
 **Related:** [Work on a project](../guides/develop.md#run-commands) ·
 [Make repeated work a command](../guides/automate.md) · [Custom actions](actions.md) ·
-[Tasks and Git](tasks-and-git.md) · [Configuration](configuration.md) · [Agents](agents.md)
+[Tasks and Git](tasks-and-git.md) · [Configuration](configuration.md) ·
+[Agents](models-and-agents.md)

@@ -2,7 +2,7 @@
 
 Use [Automate](../guides/automate.md#catch-up-on-several-projects) for the steps. This page covers
 **Where Are We?**, **Delegate Work…**, **Agent Runs…**, **Inspect Window…** and the notifications
-about them. For a client that calls Viewer tools, see [Models and agents](agents.md).
+about them. For a client that calls Viewer tools, see [Models and agents](models-and-agents.md).
 
 ## Local history
 
@@ -86,12 +86,12 @@ Other activity or a reset can change the amount after the time shown.
 
 ## Providers and recipients
 
-A [model connection](agents.md) needs permission for agent requests and document text. A picture
-also needs image permission. The direct Mac build can use a signed Codex app server, Claude Code's
-structured client or Antigravity over the Agent Client Protocol. Viewer looks in `~/.local/bin`,
-`/opt/homebrew/bin` and `/usr/local/bin`. It also checks the native Codex binary in common npm
-installations and `/Applications/Codex.app`. A script, shell alias or arbitrary executable cannot be
-a managed client.
+A [model connection](models-and-agents.md) needs permission for agent requests and document text. A
+picture also needs image permission. The direct Mac build can use a signed Codex app server, Claude
+Code's structured client or Antigravity over the Agent Client Protocol. Viewer looks in
+`~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`. It also checks the native Codex binary in
+common npm installations and `/Applications/Codex.app`. A script, shell alias or arbitrary
+executable cannot be a managed client.
 
 Installed clients use their own sign-in and default model. Viewer checks the binary and publisher
 and starts each request in a private working folder with restricted access. A listed client can

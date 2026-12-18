@@ -317,4 +317,5 @@ All sizes use decimal units, as Finder shows them: 1 KB is 1,000 bytes.
 
 **Related:** [Browse and organize](../guides/files.md) ·
 [Get back to your work](../guides/troubleshooting.md) · [Search](search.md) ·
-[Configuration](configuration.md) · [Agents](agents.md#what-an-agent-cannot-do) · [Terms](terms.md)
+[Configuration](configuration.md) · [Agents](models-and-agents.md#what-an-agent-cannot-do) ·
+[Terms](terms.md)

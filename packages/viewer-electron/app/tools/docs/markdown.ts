@@ -37,6 +37,13 @@ export const documentationSections = [
   'media',
 ] as const;
 const sections = new Set<string>(documentationSections);
+/**
+ * The files agent clients load from a folder as their instructions. On a volume that ignores
+ * case, which a Mac's is by default, a page named `agents.md` is `AGENTS.md` to them: a client
+ * that reads a file beside it takes the whole page as the project's rules.
+ */
+const instructionFiles = ['AGENTS.md', 'CLAUDE.md', 'CLAUDE.local.md', 'GEMINI.md'];
+const instructionNames = new Set(instructionFiles.map((name) => name.toLowerCase()));
 const privatePath =
   /\/(?:Users|home)\/[^\s/<>]+|\/(?:private\/)?var\/folders\/|\/private\/tmp\/viewer-/;
 /** Pages people read to use Viewer, as opposed to decisions, research and development notes. */
@@ -123,6 +130,14 @@ export function checkDocuments(
   const facts = new Map([...documents].map(([file, text]) => [file, markdownFacts(text)]));
   const problems: DocumentationProblem[] = [];
   const report = (file: string, message: string) => problems.push({ file, message });
+  for (const file of files) {
+    const name = path.posix.basename(file);
+    if (instructionNames.has(name.toLowerCase()) && !instructionFiles.includes(name))
+      report(
+        file,
+        'Agent clients read this name as their instructions where case is ignored. Rename the file.',
+      );
+  }
   for (const [file, text] of documents) {
     if (file.startsWith('docs/') && file !== 'docs/README.md') {
       const [, section, page] = file.split('/');

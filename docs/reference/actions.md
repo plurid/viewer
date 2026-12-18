@@ -217,7 +217,7 @@ data**, and only with that provider's data permission.
 Agents can propose a custom command for your review when it runs a built-in command they may
 propose, a recipe, or a sequence of such command IDs without arguments and without `trash`. They
 cannot run executable, shell, terminal-profile or workflow commands, because a program can bypass
-Trash-only removal. See [what an agent cannot do](agents.md#what-an-agent-cannot-do).
+Trash-only removal. See [what an agent cannot do](models-and-agents.md#what-an-agent-cannot-do).
 
 **Related:** [Make repeated work a command](../guides/automate.md) ·
 [Command language](command-line.md) · [Workflows and watch rules](automation.md) ·

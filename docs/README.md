@@ -21,19 +21,19 @@ feature with its key, its **⌘K** command and its menu. Something wrong?
 
 ## Find what you want to do
 
-| I want to                                           | Follow the guide                                   | Exact details                                                                                                               |
-| --------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Browse, find, rename, copy and restore files        | [Browse and organize](guides/files.md)             | [Search syntax](reference/search.md) · [File operations](reference/file-operations.md)                                      |
-| Look inside a file                                  | [Read and inspect files](guides/previews.md)       | [Formats](reference/formats.md) · [Office](reference/office.md) · [3D and CAD](reference/models.md)                         |
-| Know what a folder holds and what to tidy           | [Explore a folder](guides/explore.md)              | [Lenses and folder maps](reference/lenses.md)                                                                               |
-| Convert, shrink, trim or rearrange files            | [Make a quick change](guides/create.md)            | [Media and Optimize](reference/media.md) · [PDF tools](reference/pdf.md)                                                    |
-| Make collages, booklets, cut sheets or check a job  | [Lay out photos and PDFs](guides/layout.md)        | [Layout output](reference/layout.md) · [Nesting](reference/nesting.md) · [Fabrication checks](reference/fabrication.md)     |
-| Keep a folder, documents and tools together         | [Keep your work together](guides/workspaces.md)    | [Journal](reference/journal.md)                                                                                             |
-| Edit, run and review a code project                 | [Work on a project](guides/develop.md)             | [Tasks and Git](reference/tasks-and-git.md) · [Terminals](reference/terminals.md) · [Browser and servers](reference/web.md) |
-| Build an interactive tool with a conversation       | [Build a canvas](guides/canvases.md)               | [Canvases and reconstruction](reference/canvases.md)                                                                        |
-| Automate repeated work, add a model or use an agent | [Make repeated work a command](guides/automate.md) | [Custom actions](reference/actions.md) · [Workflows](reference/automation.md) · [Models and agents](reference/agents.md)    |
-| Dictate requests, notes and captions                | [Dictate into Viewer](guides/speech.md)            | [Speech](reference/speech.md)                                                                                               |
-| Use the trial and enter an offline license key      | [Try Viewer and enter a key](guides/license.md)    | [License keys and trial state](reference/license.md)                                                                        |
+| I want to                                           | Follow the guide                                   | Exact details                                                                                                                       |
+| --------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Browse, find, rename, copy and restore files        | [Browse and organize](guides/files.md)             | [Search syntax](reference/search.md) · [File operations](reference/file-operations.md)                                              |
+| Look inside a file                                  | [Read and inspect files](guides/previews.md)       | [Formats](reference/formats.md) · [Office](reference/office.md) · [3D and CAD](reference/models.md)                                 |
+| Know what a folder holds and what to tidy           | [Explore a folder](guides/explore.md)              | [Lenses and folder maps](reference/lenses.md)                                                                                       |
+| Convert, shrink, trim or rearrange files            | [Make a quick change](guides/create.md)            | [Media and Optimize](reference/media.md) · [PDF tools](reference/pdf.md)                                                            |
+| Make collages, booklets, cut sheets or check a job  | [Lay out photos and PDFs](guides/layout.md)        | [Layout output](reference/layout.md) · [Nesting](reference/nesting.md) · [Fabrication checks](reference/fabrication.md)             |
+| Keep a folder, documents and tools together         | [Keep your work together](guides/workspaces.md)    | [Journal](reference/journal.md)                                                                                                     |
+| Edit, run and review a code project                 | [Work on a project](guides/develop.md)             | [Tasks and Git](reference/tasks-and-git.md) · [Terminals](reference/terminals.md) · [Browser and servers](reference/web.md)         |
+| Build an interactive tool with a conversation       | [Build a canvas](guides/canvases.md)               | [Canvases and reconstruction](reference/canvases.md)                                                                                |
+| Automate repeated work, add a model or use an agent | [Make repeated work a command](guides/automate.md) | [Custom actions](reference/actions.md) · [Workflows](reference/automation.md) · [Models and agents](reference/models-and-agents.md) |
+| Dictate requests, notes and captions                | [Dictate into Viewer](guides/speech.md)            | [Speech](reference/speech.md)                                                                                                       |
+| Use the trial and enter an offline license key      | [Try Viewer and enter a key](guides/license.md)    | [License keys and trial state](reference/license.md)                                                                                |
 
 ## For power users
 

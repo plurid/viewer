@@ -148,4 +148,4 @@ A successful generated test reports what that plugin tested; Viewer does not ind
 its domain conclusions.
 
 [Canvas contracts and limits](../reference/canvases.md) ·
-[Models and permissions](../reference/agents.md)
+[Models and permissions](../reference/models-and-agents.md)

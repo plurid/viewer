@@ -109,5 +109,5 @@ missing details in the form it opens. See
 - A canceled download stays unusable until you download or import the model again.
 
 [Speech reference](../reference/speech.md) covers requirements, limits and privacy;
-[Ask Viewer by voice](../reference/agents.md#ask-viewer-by-voice) covers exactly what a plan may
-run.
+[Ask Viewer by voice](../reference/models-and-agents.md#ask-viewer-by-voice) covers exactly what a
+plan may run.

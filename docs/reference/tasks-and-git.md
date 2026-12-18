@@ -23,7 +23,7 @@ task**) and when they were checked. Any folder can anchor a task, Git or not.
 | **Arrange Open Tools**       | Tiles the task's open planes, up to 30.                                                                                                            |
 | **Run Command…**             | Runs a shell line in the checkout; its receipt joins the task.                                                                                     |
 | **Attach Open Plane…**       | Adds an open plane: folder, preview, note, checklist, chat, terminal, Git changes, diff, browser, server or receipt.                               |
-| **Attach Conversation…**     | Adds a Viewer chat or an [agent session report](agents.md#report-a-session).                                                                       |
+| **Attach Conversation…**     | Adds a Viewer chat or an [agent session report](models-and-agents.md#report-a-session).                                                            |
 | **+ Folder** … **+ Browser** | Adds a new tool: **Folder**, **Note**, **Checklist**, **Terminal**, **Chat**, **Changes**, **Server** or **Browser** (asks for a **Web address**). |
 | **Show**, **Open**           | Shows a tool's open plane, or opens a closed one again.                                                                                            |
 
@@ -156,4 +156,4 @@ chats, browser and server planes stay out of it.
 
 **Related:** [Work on a project](../guides/develop.md) · [Terminals](terminals.md) ·
 [Browser planes and local servers](web.md) · [CLI](cli.md#create-a-task-from-a-branch) ·
-[Agents](agents.md#report-a-session) · [Terms](terms.md)
+[Agents](models-and-agents.md#report-a-session) · [Terms](terms.md)

@@ -303,7 +303,7 @@ characters.
 
 A refused line is not offered; the reason shows instead. Agents connected to Viewer cannot type
 command lines; they propose commands through their own tools. See
-[what an agent cannot do](agents.md#what-an-agent-cannot-do).
+[what an agent cannot do](models-and-agents.md#what-an-agent-cannot-do).
 
 **Related:** [Make repeated work a command](../guides/automate.md) · [Search](search.md) ·
 [Shortcuts](shortcuts.md) · [Custom actions](actions.md) · [Terminal CLI](cli.md) ·

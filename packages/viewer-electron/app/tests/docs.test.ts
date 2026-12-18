@@ -63,6 +63,25 @@ describe('documentation links', () => {
       messages('docs/guides/a.md', '# A\n\n`a \u2014 b`\n\n```\nuseful \u2014 output\n```\n'),
     ).toEqual([]);
   });
+  it('refuses a file an agent client would load as its instructions where case is ignored', () => {
+    const documents = new Map([
+      ['AGENTS.md', '# Rules'],
+      ['docs/reference/agents.md', '# Models and agents'],
+      ['docs/reference/agent-runs.md', '# Agent runs'],
+    ]);
+    const files = new Set([
+      ...documents.keys(),
+      'packages/app/Claude.md',
+      'packages/app/CLAUDE.md',
+    ]);
+    expect(checkDocuments(documents, files, new Set())).toEqual(
+      ['docs/reference/agents.md', 'packages/app/Claude.md'].map((file) => ({
+        file,
+        message:
+          'Agent clients read this name as their instructions where case is ignored. Rename the file.',
+      })),
+    );
+  });
   it('keeps the docs root clear and requires pages to use known sections', () => {
     const documents = new Map([
       ['docs/README.md', '# Documentation'],

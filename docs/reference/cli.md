@@ -89,10 +89,10 @@ with agent access off, it says to turn it on. A custom profile set with `VIEWER_
 
 A named client's navigation applies at once, except opening a `viewer.project.jsonc` or a
 `.viewer-tour.jsonc` tour, which waits for review. Every other change waits for review in Viewer.
-Native folder access and model data permission stay separate. [Agents](agents.md#connect-an-agent)
-covers access in full. `read`, `table`, `search --content`, `relations --content`, `git diff`,
-`speech import` and the `workflow` commands also need a named client: the shared connection's token
-is refused.
+Native folder access and model data permission stay separate.
+[Agents](models-and-agents.md#connect-an-agent) covers access in full. `read`, `table`,
+`search --content`, `relations --content`, `git diff`, `speech import` and the `workflow` commands
+also need a named client: the shared connection's token is refused.
 
 ## Commands
 
@@ -170,17 +170,17 @@ Configuration patches are `[{ "path": "…", "keys": […], "value": … }]`: up
 to 200 characters, `keys` optional (up to 10). The [configuration](configuration.md) reference lists
 the paths. `ask` sends only permitted names and the command context; its answer is a proposal and is
 never run. `ask` reaches the model only while **Allow agent-started actions to send the same data**
-is on for that model; see [Add a model](agents.md#add-a-model). Workflow bindings are a JSON object
-of folder names to absolute existing paths; shell expansion does not apply inside JSON. Workflow
-steps are described in [automation](automation.md). An export's `--plan` is the `plan` argument of
-`propose_transform`: `viewer tools list` prints its schema, and [Agents](agents.md#propose-changes)
-names the plan kinds.
+is on for that model; see [Add a model](models-and-agents.md#add-a-model). Workflow bindings are a
+JSON object of folder names to absolute existing paths; shell expansion does not apply inside JSON.
+Workflow steps are described in [automation](automation.md). An export's `--plan` is the `plan`
+argument of `propose_transform`: `viewer tools list` prints its schema, and
+[Agents](models-and-agents.md#propose-changes) names the plan kinds.
 
 Service tools without their own command, such as `get_context`, `inspect_file`,
 `read_drawing_geometry`, `read_fabrication_check`, `read_sqlite`, `list_archive`,
 `read_archive_entry`, `list_proposals`, `list_tasks`, `propose_selection`, `read_terminal` and
-`report_session`, are reachable with `tools call`. [Agents](agents.md#what-an-agent-can-do)
-describes each tool.
+`report_session`, are reachable with `tools call`.
+[Agents](models-and-agents.md#what-an-agent-can-do) describes each tool.
 
 ### Git reads
 
@@ -348,5 +348,5 @@ evidence.
 | `130` | Interrupted by Control-C or `SIGTERM`.                                          |
 
 **Related:** [Make repeated work a command](../guides/automate.md#open-viewer-from-your-terminal) ·
-[Agents](agents.md) · [Command language](command-line.md) · [Tasks and Git](tasks-and-git.md) ·
-[Search](search.md) · [Terms](terms.md)
+[Agents](models-and-agents.md) · [Command language](command-line.md) ·
+[Tasks and Git](tasks-and-git.md) · [Search](search.md) · [Terms](terms.md)

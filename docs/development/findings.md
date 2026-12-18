@@ -14,7 +14,7 @@ How to read an item:
 - Findings about security, an agent acting beyond its grant, or losing files are kept out of this
   page until they are fixed.
 
-Open here: 1 (S1 0, S2 0, S3 1); 0 confirmed.
+Open here: 0.
 
 ## Decisions the owner made
 
@@ -31,8 +31,3 @@ the public entry point and run the relevant checks. For interface changes, captu
 [review scenes](review.md) at the supported window sizes and inspect the results.
 
 See the [roadmap](../research/roadmap.md) for what comes next.
-
-## Documents and the pages that describe the code
-
-- **S3** docs/reference/agents.md is loaded as agent instructions (AGENTS.md) on a case-insensitive
-  volume. `docs/reference/agents.md:1`
