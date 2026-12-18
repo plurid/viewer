@@ -1,0 +1,218 @@
+[
+  {
+    "content": "HELLO WORLD",
+    "correction": "quartile",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 1,
+    "mask": 0,
+    "sha256": "98ee3af8dfb46e027fa18006e4cb5079826d9b1aeeec68886f356578867c468c"
+  },
+  {
+    "content": "https://example.com/",
+    "correction": "medium",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 2,
+    "mask": 6,
+    "sha256": "00ae46a47f1fbd93a97ffe838a1484821f53cd19ea3e6ea0e54eb799e3f5a3d4"
+  },
+  {
+    "content": "01234567",
+    "correction": "medium",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 1,
+    "mask": 0,
+    "sha256": "647568cc3975d44fd3cb46f4447f71b7633ed372fa43385e0b671677e8409aaa"
+  },
+  {
+    "content": "8675309",
+    "correction": "high",
+    "minVersion": 1,
+    "forcedMask": 2,
+    "version": 1,
+    "mask": 2,
+    "sha256": "d743d44c37ba02f9b31d7b025f9eda28e4bea42d5845db3c4eaa1d87df28b387"
+  },
+  {
+    "content": "AC-42",
+    "correction": "low",
+    "minVersion": 1,
+    "forcedMask": 7,
+    "version": 1,
+    "mask": 7,
+    "sha256": "f71deb65328582974ab80e16f43afbcde01744cfe3abb5f87e66e603ec283118"
+  },
+  {
+    "content": "Viewer makes this code offline.",
+    "correction": "low",
+    "minVersion": 1,
+    "forcedMask": 0,
+    "version": 2,
+    "mask": 0,
+    "sha256": "b21ce625460dae789fe2a3f7cac5ba69cbf09dcf1293ec74059ee50d6bcbd77c"
+  },
+  {
+    "content": "Viewer makes this code offline.",
+    "correction": "medium",
+    "minVersion": 1,
+    "forcedMask": 1,
+    "version": 3,
+    "mask": 1,
+    "sha256": "6ab688876104919e548d5193ad74f87a89bbffcd3ae6c36a58ec7e304c62f133"
+  },
+  {
+    "content": "Viewer makes this code offline.",
+    "correction": "quartile",
+    "minVersion": 1,
+    "forcedMask": 3,
+    "version": 3,
+    "mask": 3,
+    "sha256": "b6026435aa3d7839adcc8202f3cb341d3efbafe08b9f5989ea3066dcb62d3579"
+  },
+  {
+    "content": "Viewer makes this code offline.",
+    "correction": "high",
+    "minVersion": 1,
+    "forcedMask": 4,
+    "version": 4,
+    "mask": 4,
+    "sha256": "a496b9746fc099b4407d24b734bdbf827cecd356b9a5626ef6c0a7dea61a5a87"
+  },
+  {
+    "content": "Grüße aus Köln, 日本語のメモ",
+    "correction": "medium",
+    "minVersion": 1,
+    "forcedMask": 5,
+    "version": 3,
+    "mask": 5,
+    "sha256": "41ae820d6bc84688e4813f987a25eeef042ce3c362fec421d5b9b08be5f50c96"
+  },
+  {
+    "content": "WIFI:T:WPA;S:Field office;P:correct\\;horse;;",
+    "correction": "medium",
+    "minVersion": 1,
+    "forcedMask": 6,
+    "version": 4,
+    "mask": 6,
+    "sha256": "b0a2c409785ccfbfac377c9d56fbec6a9c3691bd8600d7d2d352fe4b8be74b9f"
+  },
+  {
+    "content": ["x", 300],
+    "correction": "low",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 11,
+    "mask": 0,
+    "sha256": "d0e99d48c1aa34f5c390f2c63a707bac6f4137ba3bfc2ecf73ea5631a1f3680b"
+  },
+  {
+    "content": ["x", 300],
+    "correction": "high",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 18,
+    "mask": 0,
+    "sha256": "6f382ac00f628529d1918e8832cc484d42f17ec95f9944c83f8de6958f7ce08f"
+  },
+  {
+    "content": ["7", 500],
+    "correction": "medium",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 10,
+    "mask": 2,
+    "sha256": "3b8060a2bea8e2f7d63689b33bc792045c4d61cc35d32e0dcf71e180ae62325a"
+  },
+  {
+    "content": ["ABC $%*+-./:", 40],
+    "correction": "quartile",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 17,
+    "mask": 0,
+    "sha256": "3173475b12e7b62fe444a65b86b5d74bf3d306d50ba0dd0db030d8ed0fe9965f"
+  },
+  {
+    "content": "version seven carries version information",
+    "correction": "high",
+    "minVersion": 7,
+    "forcedMask": null,
+    "version": 7,
+    "mask": 2,
+    "sha256": "819ed08b2561c80f3a7bd524b86e9611f52a387482687f876f70cd30e1216fc0"
+  },
+  {
+    "content": "a",
+    "correction": "low",
+    "minVersion": 14,
+    "forcedMask": null,
+    "version": 14,
+    "mask": 2,
+    "sha256": "9aff1cd611db7ec314b94863f133e4d6f75ec1b155cee17428351dd757ce20e0"
+  },
+  {
+    "content": "a",
+    "correction": "medium",
+    "minVersion": 21,
+    "forcedMask": 2,
+    "version": 21,
+    "mask": 2,
+    "sha256": "641c5f6dab8db6f64c9449c108521dc65f33d94279706c9401528ee67ca919e0"
+  },
+  {
+    "content": "a",
+    "correction": "quartile",
+    "minVersion": 32,
+    "forcedMask": null,
+    "version": 32,
+    "mask": 0,
+    "sha256": "24ae5a617953d0b4f2fc406827b61375d2cfda8cd51ff108e802f3a427da84df"
+  },
+  {
+    "content": "a",
+    "correction": "high",
+    "minVersion": 40,
+    "forcedMask": null,
+    "version": 40,
+    "mask": 4,
+    "sha256": "429e176ccab36cbe9aabf91e30617f807f2c53e674b5c92f977081378eb2e431"
+  },
+  {
+    "content": ["y", 2953],
+    "correction": "low",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 40,
+    "mask": 1,
+    "sha256": "96e2b7fcae06b67beed235a03d0eea14c32f7b94358f98cf3f56987e0d342d1f"
+  },
+  {
+    "content": ["z", 1273],
+    "correction": "high",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 40,
+    "mask": 1,
+    "sha256": "d0ff99422c36fdd4e886508d7e962af8be0bbced1f8111c9a30041ca401ab99f"
+  },
+  {
+    "content": ["9", 7089],
+    "correction": "low",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 40,
+    "mask": 3,
+    "sha256": "dc4e40c915e7f6ebb22253febf9bdbbdb01742da231ae736f028e2038d510452"
+  },
+  {
+    "content": ["A", 4296],
+    "correction": "low",
+    "minVersion": 1,
+    "forcedMask": null,
+    "version": 40,
+    "mask": 2,
+    "sha256": "cc135592b2a99eebb7e888cfe563f3f007bac34284be4649c7423b771d94f248"
+  }
+]

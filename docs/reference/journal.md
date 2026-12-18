@@ -19,13 +19,13 @@ The desktop records events from five sources. Each operation writes a `started` 
 event when a file operation waits for a name-collision decision, and one outcome; its events share a
 trace ID.
 
-| **Event source** | Actions                                                                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Files**        | Copy, Move, Transfer, Duplicate, Create alias, Rename, Create folder, Create file, Move to Trash, Compress, Extract, Convert, Save file |
-| **Git**          | Status, History, Stage selected, Stage all, Commit, Pull, Push                                                                          |
-| **Chat**         | Model request                                                                                                                           |
-| **Workspace**    | Save workspace                                                                                                                          |
-| **Server**       | Start server, Stop server, Restart server, Close server                                                                                 |
+| **Event source** | Actions                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Files**        | Copy, Move, Transfer, Duplicate, Create alias, Rename, Create folder, Create file, Move to Trash, Compress, Extract, Create disk image, Convert, Save file |
+| **Git**          | Status, History, Stage selected, Stage all, Commit, Pull, Push                                                                                             |
+| **Chat**         | Model request                                                                                                                                              |
+| **Workspace**    | Save workspace                                                                                                                                             |
+| **Server**       | Start server, Stop server, Restart server, Close server                                                                                                    |
 
 | Phase       | Shown as               | Level   |
 | ----------- | ---------------------- | ------- |

@@ -34,6 +34,7 @@ available when the button is hidden.
 | **Rename…**                                      | Return   | Renames one item; a case-only rename works on a case-blind volume           |
 | **Compress to ZIP**                              |          | Makes `Photos.zip` for one item named `Photos`; `Archive.zip` for several   |
 | **Extract Here**                                 |          | Extracts a ZIP or TAR archive into a new folder beside it                   |
+| **New Disk Image from Folder…**                  |          | Makes a `.dmg` of one folder, beside it (macOS, direct build)               |
 | **Move to Trash** (**Move to Trash…**)           | ⌘⌫       | Moves the selection to the system Trash                                     |
 | **Undo File Operation**, **Redo File Operation** | ⌘Z, ⇧⌘Z  | Reverses the latest job, or starts it again                                 |
 
@@ -214,13 +215,13 @@ Viewer never deletes an item in place of moving it to the Trash.
 
 ## Undo and Redo
 
-| Job                                                           | Undo                                                                   |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Move or rename on one volume                                  | Moves the item back                                                    |
-| Move to another volume                                        | None                                                                   |
-| Copy, duplicate, alias, new item, ZIP, extraction, conversion | Moves the output to the Trash                                          |
-| Text save                                                     | Moves the saved version to the Trash and puts back the one it replaced |
-| **Move to Trash**, **Replace**                                | Puts the item back from the Trash                                      |
+| Job                                                                       | Undo                                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Move or rename on one volume                                              | Moves the item back                                                    |
+| Move to another volume                                                    | None                                                                   |
+| Copy, duplicate, alias, new item, ZIP, extraction, disk image, conversion | Moves the output to the Trash                                          |
+| Text save                                                                 | Moves the saved version to the Trash and puts back the one it replaced |
+| **Move to Trash**, **Replace**                                            | Puts the item back from the Trash                                      |
 
 - Before anything moves, Undo checks every step: each item must have the identity it had after the
   job, a file its size and modification time, and an output or trashed folder the same contents.
@@ -254,6 +255,36 @@ existing name asks before replacing.
 
 Previewing an archive never runs its contents. **Calculate Size**, **Find Duplicates…** and
 **Compare Locations…** measure only when you choose them.
+
+## Disk images
+
+**New Disk Image from Folder…** makes a `.dmg` whose volume holds the contents of one selected
+folder. It is offered for one folder at a time, on macOS, in the direct build. The dialog asks for a
+name, the folder's own with `.dmg` at first, and a format. A name typed without `.dmg` gets it. What
+is typed stays when the format changes.
+
+| Format                               | Image              | Its files                                                            |
+| ------------------------------------ | ------------------ | -------------------------------------------------------------------- |
+| **Compressed, read-only** (at first) | `UDZO`, compressed | Cannot be changed; the smaller file, for sending                     |
+| **Writable**                         | `UDRW`             | Can be changed; the image has the room they take now and little more |
+
+- The image is written beside the folder, also for a folder chosen in search results. A taken name
+  gets a free one, `Photos copy.dmg`, then `Photos copy 2.dmg`. Nothing is replaced and no collision
+  prompt opens.
+- The volume is named after the image, without `.dmg`.
+- The folder is read and never changed. Links inside it stay links; what they point to is not
+  copied.
+- The job shows progress in **File Operations** and has **Cancel**. macOS's `hdiutil` writes the
+  image in a hidden `.viewer-disk-image-` folder beside the destination, and Viewer gives it its
+  name once it is complete, so a cancelled or failed job leaves no partial image. A failure shows
+  the tool's reason, such as "No space left on device".
+- **Undo File Operation** moves the new image to the Trash.
+- Only a person makes one: an agent's request is refused with "Only a person can make a disk image."
+- The Mac App Store build does not offer the command.
+
+Measured on macOS 15.1: the volume's file system is APFS, and the smallest image takes about 10 MB
+before compression. Encrypted images, other file systems and blank images of a chosen size stay with
+Disk Utility ([Disks](../research/disks.md)).
 
 ## Trash and Put Back
 

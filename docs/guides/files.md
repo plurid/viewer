@@ -194,6 +194,22 @@ point out what needs attention, and a model can add its own picks: see
 archive holds one folder with everything inside, that folder's contents are the result, so you never
 get a folder inside a folder of the same name.
 
+## Send a folder as a disk image
+
+A disk image is one `.dmg` file that opens on any Mac as a disk holding the folder's contents. This
+is in the direct build of Viewer on macOS, not the Mac App Store build.
+
+1. Select the folder, press **⌘K** and choose **New Disk Image from Folder…**, or right-click the
+   folder and find it under **More file actions**.
+2. Keep the folder's name or type another.
+3. Choose **Compressed, read-only** to send it, or **Writable** when its files should be changeable
+   after it is opened.
+4. Choose **Create**.
+
+The image appears beside the folder when it is complete. The folder itself is not changed. **File
+operations** shows the progress and can cancel it; **⌘Z** moves the new image to the Trash.
+[Disk images](../reference/file-operations.md#disk-images) has the formats and limits.
+
 ## Rename many files at once
 
 1. Select the files, press **⌘K** and choose **Batch rename…**.

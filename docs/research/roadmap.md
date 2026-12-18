@@ -140,11 +140,11 @@ Planned features and deferred improvements not yet started:
    `data-plurid-pinch` while its plane has the wheel. Viewer marks its maps, images, drawings and 3D
    models already. Pin 0.0.0-45 once it is published and run `tests/native/model-zoom.ts`
    ([Runtime dependencies](../development/dependencies.md)).
-3. **Disk images and erasing external disks.** First **New Disk Image from Folder…**, which deletes
-   nothing. Then, if it adds enough to Finder's own **Erase Disk…**, **Erase…** for an external disk
-   in **Volumes…**, chosen by what the disk is for, with a typed-name confirmation, refused for
-   internal and backup disks and never reachable by agents, the CLI or workflows
-   ([Disks](disks.md)).
+3. **Erasing external disks.** If it adds enough to Finder's own **Erase Disk…**, **Erase…** for an
+   external disk in **Volumes…**, chosen by what the disk is for, with a typed-name confirmation,
+   refused for internal and backup disks and never reachable by agents, the CLI or workflows
+   ([Disks](disks.md)). **New Disk Image from Folder…** is built in the direct build; its Store
+   sandbox check, encrypted images and a run on macOS 26 and 27 remain.
 4. **QR codes and barcodes.** Extract and outline QR and 1D/2D barcodes in images, PDFs and video
    frames through macOS `Vision`, parse links, Wi-Fi cards, vCards, events, payment slips and masked
    OTP secrets without network fetches, and generate round-trip-verified SVG, PDF and PNG codes

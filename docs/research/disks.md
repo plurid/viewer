@@ -1,11 +1,12 @@
 # Disks: disk images and erasing external disks
 
-Two proposals for work that people now take to Disk Utility: making a disk image from a folder, and
-erasing a USB stick, card or external drive. Neither is built. Today **Volumes…** lists the mounted
-disks and ejects a removable one, closing the files open from it first
-([capability reference](../reference/capabilities.md)).
+Two pieces of work that people take to Disk Utility: making a disk image from a folder, and erasing
+a USB stick, card or external drive. The first is built in the direct build
+([Disk images](../reference/file-operations.md#disk-images)). The second is a proposal. Today
+**Volumes…** lists the mounted disks and ejects a removable one, closing the files open from it
+first ([capability reference](../reference/capabilities.md)).
 
-Build the disk image first. It deletes nothing, so it needs no new safety rules.
+The disk image came first because it deletes nothing, so it needed no new safety rules.
 
 ## Why
 
@@ -26,25 +27,40 @@ Partitions, RAID, APFS volume management, First Aid and snapshots stay with Disk
 
 ## Make a disk image from a folder
 
-1. **New Disk Image from Folder…** on a selected folder, in its context menu and in ⌘K.
-2. The dialog asks for a name, the folder's own name by default, and a format: **Compressed,
-   read-only** for sending (the default) or **Writable**. A value typed in one field stays when
-   another changes.
+Built as **New Disk Image from Folder…**; [Disk images](../reference/file-operations.md#disk-images)
+is its reference. The design that was built:
+
+1. The command is offered on one selected folder, in its context menu and in ⌘K.
+2. The dialog asks for a name, the folder's own at first, and a format: **Compressed, read-only**
+   for sending or **Writable**. A value typed in one field stays when another changes.
 3. The image is written beside the folder under a free name, never over an existing file. It runs as
-   a job with progress and **Cancel**; it is written under a temporary name and renamed when
+   a job with progress and **Cancel**; it is written in a private folder and given its name when
    complete, so a cancelled or failed job leaves no partial image.
 4. Undo moves the new image to the Trash.
+5. Agents cannot make one.
 
-Questions to settle:
+What `/usr/bin/hdiutil create -srcfolder` did on macOS 15.1, which the job relies on:
 
-- `hdiutil create -srcfolder` is on every supported macOS. macOS 26 is reported to add the ASIF
-  sparse format and image commands to `diskutil`, not yet checked; decide which tool to call on
-  macOS 26 and 27.
-- Whether the Mac App Store sandbox lets `hdiutil` create an image. If it does not, the feature is
-  in the direct build only.
+- With `-puppetstrings` it prints `PERCENT:<n>` lines, `-1` while it cannot tell.
+- It adds `.dmg` to a target name without it, and fails with "File exists" on an existing target; it
+  replaces one only with `-ov`, which Viewer never passes.
+- The folder's contents become the root of the volume. Links stay links.
+- The volume is APFS unless asked otherwise, and the smallest image takes about 10 MB before
+  compression.
+- A volume name of 200 characters, one with a colon and one in non-Latin script were accepted.
+- On SIGTERM it prints "create canceled" and leaves no partial file, no helper process and no
+  attached image.
+
+Still to settle:
+
+- Whether the Mac App Store sandbox lets `hdiutil` create an image. Until that is checked, the
+  command is in the direct build only.
+- macOS 26 is reported to add the ASIF sparse format and image commands to `diskutil`, not yet
+  checked; the job has run on macOS 15.1 only.
 - An encrypted image can follow: the password goes to `hdiutil` on standard input and is never
   stored, logged or kept in history.
-- Agents do not get this in the first version.
+- A source folder that changes while the image is written is left to `hdiutil`; what the image then
+  holds is not measured.
 
 ## Erase an external disk
 
@@ -102,9 +118,8 @@ limits.
 
 ## Order and size
 
-1. **Disk image from a folder:** a day or two.
-2. **Erase an external disk:** a few days, most of it testing on real disks.
-
-Both come after the first public release.
+1. **Disk image from a folder:** built.
+2. **Erase an external disk:** a few days, most of it testing on real disks. It comes after the
+   first public release.
 
 **Related:** [Product priorities](roadmap.md) · [File-manager gaps](file-manager-gaps.md)
