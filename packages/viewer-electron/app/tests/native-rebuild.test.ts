@@ -32,7 +32,7 @@ describe('verified Electron headers for native rebuilds', () => {
     const rebuildRequire = createRequire(forgeRequire.resolve('@electron/rebuild'));
     const nodeGyp = rebuildRequire.resolve('node-gyp');
     const nodeGypRequire = createRequire(nodeGyp);
-    expect(nodeGypRequire('node-gyp/package.json').version).toBe('12.4.0');
+    expect(nodeGypRequire('node-gyp/package.json').version).toBe('13.2.0');
     for (const arch of ['arm64', 'x64']) {
       const result = await run(
         process.execPath,

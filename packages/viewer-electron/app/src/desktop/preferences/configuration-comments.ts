@@ -1,6 +1,6 @@
 import { applyEdits, parseTree, type Edit, type Node, type ParseError } from 'jsonc-parser';
 import { providerKinds } from '../../domain/models/providers';
-import { settingCatalog } from '../../domain/preferences/catalog';
+import { settingCatalog, settingStoredLabel } from '../../domain/preferences/catalog';
 
 const guide = '// Viewer configuration editing guide (v1).';
 const introduction = [
@@ -572,7 +572,7 @@ export function documentConfiguration(text: string, added?: ReadonlySet<string>)
     Object.entries(descriptions).map(([key, lines]) => [key, [...lines]]),
   );
   for (const field of settingCatalog) {
-    const lines = comments.get(field.path) || [field.detail || field.label + '.'];
+    const lines = comments.get(field.path) || [field.detail || settingStoredLabel(field) + '.'];
     if (field.kind === 'choice')
       lines.push('Settings choices: ' + field.choices!.map(([value]) => value).join(' | ') + '.');
     if (field.min !== undefined && field.max !== undefined)

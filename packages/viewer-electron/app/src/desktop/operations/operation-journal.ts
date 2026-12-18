@@ -15,6 +15,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { optimizationOutcomeSchema } from '../../domain/operations/optimization-target';
 import { transformPlanSchema } from '../../domain/operations/transforms';
+import { diskImageFormats } from '../../domain/operations/disk-images';
 import { correctionReportSchema } from '../../domain/fabrication/plan';
 import { DocumentStore } from '../persistence/document-store';
 import { discardOwnTemporaryFile, removePrivateData } from './removal';
@@ -39,6 +40,7 @@ const kind = z.enum([
   'compress',
   'extract',
   'convert',
+  'disk-image',
   'rewrite',
 ]);
 const count = z.number().nonnegative().finite();
@@ -137,6 +139,7 @@ const record = z
         destination: file.optional(),
         name: z.string().max(255).optional(),
         conversion: z.enum(imageConversions).optional(),
+        imageFormat: z.enum(diskImageFormats).optional(),
         transform: transformPlanSchema.optional(),
         reviewedDestination: z
           .object({ path: file, identity: z.string().max(300) })

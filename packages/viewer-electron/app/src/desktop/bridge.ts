@@ -18,7 +18,9 @@ import { FoundWorkspaces } from './workspaces/found-workspaces';
 import { withDefinitionOrigins } from '../domain/workspaces/catalog';
 import { foundRecentAge } from '../domain/workspaces/found/candidates';
 import { foundVolumeRoots } from '../domain/workspaces/found/roots';
+import { hdiutilDiskImages, unavailableDiskImages } from './operations/disk-images';
 import { DeclaredCommands } from './terminals/declared-commands';
+import { DeclaredStarts, declaredStartPane } from './terminals/declared-starts';
 import type { FolderHistoryChecks } from './windows/folder-history-checks';
 import { containsPath } from './files/containment';
 import { Reconstructions } from './canvases/reconstruction';
@@ -322,6 +324,7 @@ export class Desktop {
   readonly settings: SettingsService;
   readonly definitions: WorkspaceDefinitions;
   readonly definitionCommands: DefinitionCommands;
+  readonly declaredStarts: DeclaredStarts;
   readonly definedWorkspaces: DefinedWorkspaces;
   readonly foundWorkspaces: FoundWorkspaces;
   readonly files: FileServices;
@@ -680,6 +683,7 @@ export class Desktop {
           );
         void this.reconfigureIndex();
       },
+      !!process.mas,
     );
     this.definedWorkspaces = new DefinedWorkspaces(dataPath);
     this.foundWorkspaces = this.createFoundWorkspaces(dataPath);
@@ -708,23 +712,26 @@ export class Desktop {
       access,
       (profile) => confirmations.requireTerminal(profile),
     );
+    // The workspace a window shows, as the desktop's own saved state has it, for the two
+    // services that start a terminal with a command: a plane is found there, not in a request.
+    const savedWindow = (owner: number) => {
+      const record = this.windows.get(owner);
+      if (
+        !record ||
+        record.role !== 'viewer' ||
+        record.window.isDestroyed() ||
+        !record.workspaceID ||
+        this.workspaceSessions.owner(record.workspaceID) !== owner
+      )
+        return;
+      return {
+        workspaceID: record.workspaceID,
+        workspaces: this.workspaceSessions.snapshot()?.workspaces ?? [],
+      };
+    };
     this.definitionCommands = new DefinitionCommands({
       lookup: definitionCommandLookup({
-        window: (owner) => {
-          const record = this.windows.get(owner);
-          if (
-            !record ||
-            record.role !== 'viewer' ||
-            record.window.isDestroyed() ||
-            !record.workspaceID ||
-            this.workspaceSessions.owner(record.workspaceID) !== owner
-          )
-            return;
-          return {
-            workspaceID: record.workspaceID,
-            workspaces: this.workspaceSessions.snapshot()?.workspaces ?? [],
-          };
-        },
+        window: savedWindow,
         definition: (key) => this.definitions.entry(key),
         defaultProfile: () => this.settings.snapshot().settings.terminals.profileID,
       }),
@@ -741,6 +748,14 @@ export class Desktop {
           this.workspaceSessions.owner(workspaceID) === owner
         );
       },
+      window: (owner) => this.windows.get(owner)?.window,
+    });
+    this.declaredStarts = new DeclaredStarts({
+      declared: this.declaredCommands,
+      terminals: this.terminals,
+      confirmations,
+      isPerson: (owner) => this.windows.get(owner)?.role === 'viewer' && !this.isAgentDriven(owner),
+      pane: (owner, request) => declaredStartPane(savedWindow(owner), request),
       window: (owner) => this.windows.get(owner)?.window,
     });
     this.gitActions = new GitActions({
@@ -953,6 +968,9 @@ export class Desktop {
         },
       },
       this.optimizationReviews,
+      // The Mac App Store build makes none: whether its sandbox lets hdiutil write an image is
+      // unchecked (docs/research/disks.md).
+      process.platform === 'darwin' && !process.mas ? hdiutilDiskImages() : unavailableDiskImages,
     );
     if (remoteFeatureEnabled(process.env) && !process.mas)
       this.remote = new RemoteConnections({
@@ -2958,6 +2976,7 @@ export class Desktop {
         terminals: this.terminals,
         definitionCommands: this.definitionCommands,
         declaredCommands: this.declaredCommands,
+        declaredStarts: this.declaredStarts,
         external: this.externalTerminals,
         executions: this.executions,
         gitActions: this.gitActions,

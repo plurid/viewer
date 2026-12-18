@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 import { Fragment, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import type { SettingDefinition } from '../../../domain/preferences/catalog';
-import { planeToolbar, settingValue } from '../../../domain/preferences/catalog';
+import { planeToolbar, settingUnit, settingValue } from '../../../domain/preferences/catalog';
 import type { HeaderControl, HeaderPresetName } from '../../../domain/preferences/header';
 import {
   headerPreset,
@@ -44,6 +44,40 @@ const toolbarIcons: Record<HeaderControl, IconName> = {
 };
 const headerControlsPath = 'ui.space.headerControls';
 /** The generic rows for catalogued settings, in one category or across search results. */
+/**
+ * A number setting's field. It shows the unit beside the number, and a larger unit where the
+ * stored one reads badly: seconds for stored milliseconds, megapixels for stored pixels.
+ */
+function SettingNumber({
+  definition,
+  stored,
+  onCommit,
+}: {
+  definition: SettingDefinition;
+  stored: number;
+  onCommit(stored: number): void;
+}) {
+  const { unit, name, per, step } = settingUnit(definition);
+  const limit = (value: number | undefined) => (value === undefined ? undefined : value / per);
+  const field = (
+    <NumberField
+      aria-label={unit ? `${definition.label} in ${name}` : definition.label}
+      kind={per === 1 ? 'integer' : 'decimal'}
+      min={limit(definition.min)}
+      max={limit(definition.max)}
+      step={step}
+      value={stored / per}
+      onCommit={(value) => onCommit(Math.round(value * per))}
+    />
+  );
+  if (!unit) return field;
+  return (
+    <span className="unit-field">
+      {field}
+      <span aria-hidden="true">{unit}</span>
+    </span>
+  );
+}
 export function CatalogSettings({
   editor,
   definitions,
@@ -229,11 +263,9 @@ export function CatalogSettings({
                     onPick={(value) => patchColor(definition.path, value, true)}
                   />
                 ) : (
-                  <NumberField
-                    aria-label={definition.label}
-                    min={definition.min}
-                    max={definition.max}
-                    value={Number(settingValue(snapshot, definition.path))}
+                  <SettingNumber
+                    definition={definition}
+                    stored={Number(settingValue(snapshot, definition.path))}
                     onCommit={(value) => patch(definition.path, value)}
                   />
                 )

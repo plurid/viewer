@@ -32,6 +32,7 @@ instructions are read.
 | Control                                 | Does                                                                                                             |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **Frame model**                         | Fits the model and turns it to the starting view, front right and a little above; the **Home** key does the same |
+| **Zoom out**, **Zoom in**               | Moves the camera away or closer by two wheel notches; **⌘-** and **⌘+** do the same                              |
 | **Rotation**                            | **Free** tumbles in any direction without poles or stops; **Turntable** rotates around a fixed up axis           |
 | View cube                               | Click a face, edge or corner to turn to that view; drag it to rotate; **Home view** turns to the starting view   |
 | **Measure**                             | Click two surface points to read their **Distance**; **Clear** removes it                                        |
@@ -60,6 +61,10 @@ pinch. With a mouse, hold **Shift** while turning the wheel to pan sideways; hol
 zooms by notches. Viewer tells a mouse from a trackpad by the events of each scroll; if it guesses
 wrong, set **Settings → Previews → 3D scroll device** to **Mouse** or **Trackpad**
 (`settings.previews.modelScrollDevice`). Zoom runs at the same speed in **Free** and **Turntable**.
+
+In the space, click the model first. A plane that has not been clicked leaves the wheel and the
+pinch to the space, which they move and zoom. Click the background or press **Escape** to give them
+back. **Zoom in**, **Zoom out**, **⌘+** and **⌘-** zoom the model either way.
 
 With the model canvas focused, arrow keys pan, **Shift+arrows** rotate, and **+** or **-** zoom.
 **Frame model**, also found by searching **Reset view**, restores the format's initial orientation
@@ -135,17 +140,17 @@ What the file embeds still loads, such as the images inside a USDZ package or a 
 
 ### Model limits
 
-| Limit                         | Value                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------- |
-| File size                     | **3D file limit (MB)** in Settings, `settings.previews.maxModelMB`: 16 to 512; 256 at first |
-| STEP, IGES and IFC conversion | 64 MB                                                                                       |
-| Mesh parsing                  | 128 MB; 64 MB for OBJ and OFF, which are read as text                                       |
-| Decoded geometry              | 128 MB                                                                                      |
-| Decoded textures              | 128 MB                                                                                      |
-| Models kept to reopen         | 16 per window, 512 MiB of geometry in all                                                   |
-| Geometry                      | 4,000,000 vertices and 2,000,000 triangles, in every format                                 |
-| Mesh parsing time             | 15 seconds for OBJ, STL, PLY and OFF                                                        |
-| STEP, IGES and IFC time       | 45 seconds a conversion                                                                     |
+| Limit                         | Value                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| File size                     | **3D file limit** in Settings, `settings.previews.maxModelMB`: 16 to 512; 256 at first |
+| STEP, IGES and IFC conversion | 64 MB                                                                                  |
+| Mesh parsing                  | 128 MB; 64 MB for OBJ and OFF, which are read as text                                  |
+| Decoded geometry              | 128 MB                                                                                 |
+| Decoded textures              | 128 MB                                                                                 |
+| Models kept to reopen         | 16 per window, 512 MiB of geometry in all                                              |
+| Geometry                      | 4,000,000 vertices and 2,000,000 triangles, in every format                            |
+| Mesh parsing time             | 15 seconds for OBJ, STL, PLY and OFF                                                   |
+| STEP, IGES and IFC time       | 45 seconds a conversion                                                                |
 
 ### Parts and sections
 

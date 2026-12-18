@@ -70,13 +70,15 @@ export async function guardDestination(
   source: string,
   destination: string,
 ): Promise<void> {
-  if (source && destination.startsWith(source + path.sep))
+  if (source && destination.startsWith(source + path.sep) && request.kind !== 'disk-image')
     throw new Error('A folder cannot be placed inside itself.');
   if (
     request.kind === 'compress' &&
     request.sources.some((file) => destination === file || destination.startsWith(file + path.sep))
   )
     throw new Error('Save the archive outside the selected folders.');
+  if (request.kind === 'disk-image' && source && destination.startsWith(source + path.sep))
+    throw new Error('Save the disk image outside the folder it is made from.');
   if (!source || !(await lstat(source)).isDirectory()) return;
   // Resolve symlinks in the destination's ancestry as well.
   const realSource = await realpath(source);

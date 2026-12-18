@@ -43,7 +43,7 @@ To try a complete saved tool without configuring a model, follow
 [Try the demo project](demo-project.md).
 
 1. Choose **More → Open Canvas…** in Chat to import an exported plugin folder, or find an existing
-   tool in **Tool Library**.
+   tool in **Tool Library**. While a reply runs, **Open Canvas…** waits and says so.
 2. Choose **Duplicate** when you want a separate version for a new task.
 3. Open **Conversation** and describe what to change. Keep the working calculations and controls
    that already fit the task.

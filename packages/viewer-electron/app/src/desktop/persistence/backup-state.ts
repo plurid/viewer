@@ -330,6 +330,8 @@ export function restoreBackupState(
         return {
           ...base,
           definitionPlane: undefined,
+          // a backup carries no reference to a command of the folder it was made in
+          declared: undefined,
           startOnOpen: false,
           gitAction: undefined,
           taskSessionID: optionalID(base.taskSessionID),

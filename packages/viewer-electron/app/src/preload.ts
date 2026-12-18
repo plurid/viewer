@@ -135,6 +135,10 @@ const api: ViewerAPI = {
   customExecute: (...args) => invoke('customExecute', ...args),
   runCommand: (script, target) => invoke('runCommand', script, target),
   declaredCommands: (directory) => invoke('declaredCommands', directory),
+  terminalDeclaredCommand: (request, reference) =>
+    invoke('terminalDeclaredCommand', request, reference),
+  terminalDeclaredStart: (request, reference) =>
+    invoke('terminalDeclaredStart', request, reference),
   commandDraft: (request) => (request ? invoke('commandDraft', request) : invoke('commandDraft')),
   executionList: () => invoke('executionList'),
   executionCancel: (id) => invoke('executionCancel', id),

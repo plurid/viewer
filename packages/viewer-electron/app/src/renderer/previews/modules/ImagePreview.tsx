@@ -16,6 +16,7 @@ import {
   useRotateGesture,
 } from '../rotation';
 import { headerItem } from '../../workspace/header-overflow';
+import { pinchScale, pinchZooms } from '../../workspace/pinch';
 import { IconButton, Loading } from '../../ui/primitives';
 import { transformableImage } from '../../../domain/operations/image-conversions';
 import { optimizable } from '../../../domain/operations/optimization';
@@ -213,7 +214,9 @@ export default function ImagePreview(
       if (!active || !interactive) return;
       event.preventDefault();
       event.stopPropagation();
-      setZoom((value) => clampZoom(value * Math.exp(-event.deltaY * 0.003)));
+      // A pinch zooms by what the fingers did; a scroll by a third of a percent a pixel.
+      const scale = event.ctrlKey ? pinchScale(event) : Math.exp(-event.deltaY * 0.003);
+      setZoom((value) => clampZoom(value * scale));
     };
     element.addEventListener('wheel', wheel, { passive: false });
     return () => {
@@ -420,6 +423,7 @@ export default function ImagePreview(
       <div
         className="image-stage"
         ref={stage}
+        {...pinchZooms}
         data-turn={turn}
         onContextMenu={(event) => {
           if (active && interactive) event.stopPropagation();

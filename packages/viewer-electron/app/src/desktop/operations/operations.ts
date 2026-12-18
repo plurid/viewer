@@ -36,6 +36,9 @@ import {
 } from '../../domain/files/inspection';
 import { macFiles, type TrashReceipt, type ReceiptAccess } from '../native/macos-files';
 import { createArchive, extractArchive } from './archive-jobs';
+import type { DiskImageMaker } from './disk-images';
+import { unavailableDiskImages } from './disk-images';
+import { diskImageExtension, diskImageVolumeName } from '../../domain/operations/disk-images';
 import {
   OperationLog,
   outputProof,
@@ -198,6 +201,7 @@ const creatingKinds: readonly OperationKind[] = [
   'compress',
   'extract',
   'convert',
+  'disk-image',
 ];
 /** What a job says of the outputs Undo leaves, and what the person can do with them: each is a
  * new copy, its originals untouched. */
@@ -272,6 +276,7 @@ export class Operations {
     private protection = new ProtectedPaths(),
     private images: ImageConverter = unavailableConverter,
     private transforms?: TransformExecutor,
+    private diskImages: DiskImageMaker = unavailableDiskImages,
   ) {
     if (dataPath) {
       this.journal = new OperationLog(dataPath);
@@ -570,12 +575,24 @@ export class Operations {
     if (request.name && ['copy', 'move', 'transfer'].includes(request.kind) && roots.length !== 1)
       throw new Error('A destination name requires a single source.');
     if (
-      ['copy', 'move', 'transfer', 'mkdir', 'mkfile', 'compress', 'extract'].includes(
+      ['copy', 'move', 'transfer', 'mkdir', 'mkfile', 'compress', 'extract', 'disk-image'].includes(
         request.kind,
       ) &&
       !request.destination
     )
       throw new Error('Choose a destination folder.');
+    if (request.imageFormat !== undefined && request.kind !== 'disk-image')
+      throw new Error('Only a disk image has an image format.');
+    if (request.kind === 'disk-image') {
+      // Nothing an agent proposes makes one: it is the person's own command and dialog.
+      if (actor === 'agent' || agentOperation())
+        throw new Error('Only a person can make a disk image.');
+      if (process.platform !== 'darwin') throw new Error('Disk images are made on macOS.');
+      if (roots.length !== 1) throw new Error('Make a disk image from one folder at a time.');
+      if (!request.name || !request.name.toLowerCase().endsWith(diskImageExtension))
+        throw new Error('Enter a disk image name that ends in .dmg.');
+      if (!request.imageFormat) throw new Error('Choose a disk image format.');
+    }
     if (!['mkdir', 'mkfile'].includes(request.kind) && !roots.length)
       throw new Error('Select at least one file.');
     if (request.kind === 'rename' && (roots.length !== 1 || !request.name))
@@ -1535,6 +1552,8 @@ export class Operations {
     if (!existing) return { path: destination };
     if (task.request.imageBytes !== undefined) return { path: await numberedName(destination) };
     if (task.request.transform) return { path: await keepBothName(destination) };
+    // A disk image takes a free name beside what is there and is never offered Replace.
+    if (task.request.kind === 'disk-image') return { path: await keepBothName(destination) };
     // Creating something new never replaces what is already there.
     const agent = task.actor === 'agent';
     let replaceable = !agent && !['mkdir', 'mkfile'].includes(task.request.kind);
@@ -1937,6 +1956,8 @@ export class Operations {
       case 'compress':
       case 'extract':
         return this.buildArchive(task, source, destination, replaced);
+      case 'disk-image':
+        return this.buildDiskImage(task, source, destination);
       case 'convert':
         return this.convertItem(task, source, destination, replaced);
       default:
@@ -2031,6 +2052,39 @@ export class Operations {
       };
       if (request.kind === 'compress') await createArchive(request.sources, staging, work);
       else await extractArchive(source, staging, work);
+      return {};
+    });
+  }
+  /** A disk image of the folder `source`, written in a private stage and published under its
+   * name when complete: a cancelled or failed job leaves no partial image. */
+  private buildDiskImage(task: Task, source: string, destination: string): Promise<Produced> {
+    const { job, request } = task;
+    const staged = { prefix: '.viewer-disk-image-', extension: diskImageExtension };
+    return this.withStage(task, source, destination, staged, async (staging) => {
+      if (!(await lstat(source)).isDirectory())
+        throw new Error('A disk image is made from a folder.');
+      job.current = source;
+      job.detail = 'Reading the folder';
+      this.progress(task);
+      await this.diskImages.create(
+        source,
+        staging,
+        {
+          format: request.imageFormat!,
+          volumeName: diskImageVolumeName(path.basename(destination)),
+        },
+        {
+          signal: task.abort.signal,
+          access: this.access,
+          progress: (fraction) => {
+            job.progress = Math.max(job.progress || 0, Math.min(1, fraction));
+            job.detail = 'Writing the image';
+            this.progress(task);
+          },
+        },
+      );
+      await this.checkPins(task, source);
+      job.detail = undefined;
       return {};
     });
   }

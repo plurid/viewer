@@ -88,6 +88,34 @@ describe('a command for every setting', () => {
     }
     for (const path of own) expect(ids.has('setting.' + path)).toBe(false);
   });
+  it('offers no update check command in the App Store build', () => {
+    const updates = 'setting.settings.updates.checkAtLaunch';
+    expect(label(updates)).toBe('Turn Off: Check for updates when Viewer opens');
+    initialize({
+      home: '/fixtures',
+      platform: 'darwin',
+      state: null,
+      locations: [],
+      openPaths: [],
+      settings: { ...getState().settings, appStore: true },
+    });
+    expect(commands().some((command) => command.id === updates)).toBe(false);
+    // the rest of the settings keep their commands
+    expect(label('setting.ui.space.toolbar')).toBe('Show Space Toolbar');
+  });
+  it('shows a number with its unit, as its field in Settings does', () => {
+    const value = (path: string) => find('setting.' + path).setting;
+    expect(value('settings.tour.dwell')).toMatchObject({
+      name: 'Tour › Time at each view',
+      value: '3 s',
+    });
+    expect(value('settings.tour.duration')).toMatchObject({ value: '0.9 s' });
+    expect(value('ui.space.backdropOpacity')).toMatchObject({ value: '60%' });
+    expect(value('settings.previews.maxImagePixels')).toMatchObject({ value: '64 MP' });
+    expect(value('settings.previews.maxModelMB')).toMatchObject({ value: '256 MB' });
+    expect(value('settings.editor.tabSize')).toMatchObject({ value: '4' });
+    expect(label('setting.settings.tour.duration')).toBe('Change Tour › Flight Time…');
+  });
   it('toggles an on/off setting: the space toolbar, minimap and viewcube', async () => {
     // a first run is quiet: no space toolbar, the minimap automatic
     expect(label('setting.ui.space.toolbar')).toBe('Show Space Toolbar');
@@ -154,7 +182,7 @@ describe('a command for every setting', () => {
     expect(settingsPatch).toHaveBeenCalledTimes(1);
   });
   it('opens Settings at a number or a colour', async () => {
-    expect(label('setting.ui.space.backdropOpacity')).toBe('Change Space Background Opacity (%)…');
+    expect(label('setting.ui.space.backdropOpacity')).toBe('Change Space Background Opacity…');
     await act(async () => find('setting.ui.space.color').run(context));
     expect(openSettings).toHaveBeenLastCalledWith('ui.space.color');
   });

@@ -142,7 +142,7 @@ marks the column. A folder filter keeps its last valid query while you correct i
 | **Indexed locations**, **Add Location…** | Folders to index; the default is your Home folder; at most 100 |
 | **Contents** beside a location           | Also extracts document text there; off by default              |
 | **Rebuild Index**                        | Reads every location again                                     |
-| **Index size limit (MB)**                | Soft limit for the local index. Set to 0 for no limit          |
+| **Index size limit**                     | Soft limit for the local index. Set to 0 for no limit          |
 | **Pause background indexing**            | Stops indexing; results may be incomplete while paused         |
 | **Saved searches**                       | Lists saved searches; remove one here                          |
 | **Excluded names and paths**             | One name or absolute path per line; at most 200                |

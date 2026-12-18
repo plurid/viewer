@@ -297,6 +297,44 @@ describe('declared reader review regressions', () => {
     ]);
   });
 
+  it('finds the entry a terminal remembers as the file has it now, not as a list cached it', async () => {
+    const f = fixture({
+      '/site': { '.git': '', 'package.json': scripts({ dev: 'vite' }, 'pnpm@10.0.0') },
+    });
+    await f.service.list('/site');
+    f.files.set('/site', {
+      '.git': '',
+      'package.json': scripts({ dev: 'vite --host' }, 'pnpm@10.0.0'),
+    });
+    expect((await f.service.list('/site')).commands[0]).toMatchObject({ detail: 'vite' });
+    await expect(
+      f.service.find('/site', { source: 'package.json', name: 'dev' }),
+    ).resolves.toMatchObject({
+      root: '/site',
+      command: { source: 'package.json', name: 'dev', line: 'pnpm run dev', detail: 'vite --host' },
+    });
+    await expect(
+      f.service.find('/site', { source: 'package.json', name: 'build' }),
+    ).resolves.toBeUndefined();
+    await expect(
+      f.service.find('/site', { source: 'Makefile', name: 'dev' }),
+    ).resolves.toBeUndefined();
+  });
+
+  it('finds nothing in a folder the window may not read', async () => {
+    const f = fixture({ '/site': { '.git': '', Procfile: 'web: serve' } });
+    const service = new DeclaredCommands({
+      facts: f.facts,
+      roots: () => [],
+      dataPath,
+      access: () => undefined,
+    });
+    await expect(
+      service.find('/site', { source: 'Procfile', name: 'web' }),
+    ).resolves.toBeUndefined();
+    expect(f.probes).toEqual([]);
+  });
+
   it('uses only locks at or above the source file, while Corepack uses the nearest ancestor manager', async () => {
     const f = fixture({
       '/site/src': { 'yarn.lock': '' },

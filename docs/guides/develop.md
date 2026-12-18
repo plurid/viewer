@@ -36,6 +36,10 @@ refusal view).
   **Save as Action…**. [Make repeated work a command](automate.md) has the rest.
 - **⌘K** → **Open Terminal Plane** opens an interactive shell in the folder. **File → New Terminal
   Plane** opens one from the menu.
+- A terminal that a reopened workspace shows stopped lists the same declared commands under **Start
+  Terminal**. Pick one to start the shell with it; Viewer asks once for each line and folder. Next
+  time the terminal offers **Run** with that line, and **Shell only**
+  ([Start a terminal with a declared command](../reference/terminals.md#start-a-terminal-with-a-declared-command)).
 
 ## Review changes with Git
 

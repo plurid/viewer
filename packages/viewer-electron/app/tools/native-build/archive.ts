@@ -1,6 +1,6 @@
 import { createReadStream } from 'node:fs';
 import path from 'node:path';
-import { Parser, extract, type ReadEntry } from 'tar';
+import { entries as readEntries, extract, type ReadEntry } from 'tar';
 
 const maximumEntries = 20_000;
 const maximumEntryBytes = 16 * 1024 * 1024;
@@ -15,7 +15,6 @@ export async function inspectHeaderArchive(archive: string): Promise<Set<string>
   let entries = 0;
   let expanded = 0;
   let root: string | undefined;
-  const parser = new Parser({ strict: true, maxDecompressionRatio: 1000 });
   function inspect(entry: ReadEntry): void {
     const name = entry.path.replace(/\/$/, '');
     const parts = name.split('/');
@@ -63,24 +62,14 @@ export async function inspectHeaderArchive(archive: string): Promise<Set<string>
     )
       selected.add(entry.path);
   }
-  await new Promise<void>((resolve, reject) => {
-    const input = createReadStream(archive);
-    input.once('error', reject);
-    parser.once('error', (error) => {
-      input.destroy();
-      reject(error);
-    });
-    parser.once('end', resolve);
-    parser.on('entry', (entry: ReadEntry) => {
-      try {
-        inspect(entry);
-      } catch (error) {
-        parser.abort(error as Error);
-      }
-      entry.resume();
-    });
-    input.pipe(parser);
-  });
+  const input = createReadStream(archive);
+  try {
+    // The reader asks for input one entry at a time and stops at the first entry that is refused.
+    for await (const entry of readEntries(input, { strict: true, maxDecompressionRatio: 1000 }))
+      inspect(entry);
+  } finally {
+    input.destroy();
+  }
   if (selected.size === 0) throw new Error('Electron header archive contains no native headers.');
   return selected;
 }

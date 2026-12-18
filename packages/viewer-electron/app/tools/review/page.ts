@@ -429,6 +429,25 @@ export class ReviewPage {
     if (misses.length) this.measured(selector, box, what + ': ' + misses.join(', ') + '.');
   }
 
+  /**
+   * Records a finding when the space that ends `selector`'s text takes no room. A space at the
+   * end of a flex item collapses, which joins the words on its two sides: “Rename“name””.
+   */
+  async expectTrailingSpace(selector: string, what: string): Promise<void> {
+    const width = await this.evaluate(
+      pageCall((target: string) => {
+        const text = document.querySelector(target)?.firstChild;
+        if (!(text instanceof Text) || !/\s$/.test(text.data)) return null;
+        const range = document.createRange();
+        range.setStart(text, text.length - 1);
+        range.setEnd(text, text.length);
+        return range.getBoundingClientRect().width;
+      }, selector),
+    );
+    if (width !== null && width < 1)
+      this.measured(selector, emptyBox, what + ': the space takes no room.');
+  }
+
   /** Records a measurement finding unless `selector`'s width is between `minimum` and `maximum`. */
   async expectWidth(selector: string, minimum: number, maximum: number, what: string) {
     const box = await this.evaluate(visibilityCall(boxOf, selector, null));

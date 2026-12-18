@@ -69,6 +69,7 @@ export function ContextMenuResults({
   currentID,
   initialID = currentID,
   blankIcons = false,
+  waiting,
 }: {
   commands: readonly ResolvedCommand[];
   recent: readonly string[];
@@ -100,6 +101,12 @@ export function ContextMenuResults({
   initialID?: string;
   /** Rows without an icon keep its place blank, so a choice menu checks only the current one. */
   blankIcons?: boolean;
+  /**
+   * Rows that cannot run now, by command id, each with why. A row that waits stays in the menu,
+   * dimmed, the reason under its name. The arrows reach it, so VoiceOver reads why; Return, Space
+   * and a click do nothing, and the pointer does not light it up.
+   */
+  waiting?: ReadonlyMap<string, string>;
 }) {
   const searchable = !choiceList || commands.length > 8;
   const [query, setQuery] = useState('');
@@ -205,6 +212,7 @@ export function ContextMenuResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const select = (entry: MenuEntry, depth: number) => {
+    if (entry.kind === 'command' && waiting?.has(entry.command.id)) return;
     cancelHover();
     if (entry.kind === 'submenu') {
       if (opened[depth] === entry.id) {
@@ -326,6 +334,7 @@ export function ContextMenuResults({
           focusable={!searchable}
           searching={searching}
           blankIcons={blankIcons}
+          waiting={waiting}
           activeID={depth === 0 ? current?.id : opened[0]}
           openedID={opened[0]}
           buttons={buttons.current}
@@ -355,6 +364,7 @@ export function ContextMenuResults({
               id={`${id}-list-${popupDepth}`}
               label={branch?.kind === 'submenu' ? branch.label : 'Actions'}
               blankIcons={blankIcons}
+              waiting={waiting}
               anchor={buttons.current.get(rowID(index, opened[index] ?? ''))}
               activeID={depth === popupDepth ? current?.id : opened[popupDepth]}
               openedID={opened[popupDepth]}
@@ -385,6 +395,7 @@ function MenuList({
   listbox,
   focusable = false,
   blankIcons = false,
+  waiting,
   anchor,
   activeID,
   openedID,
@@ -407,6 +418,7 @@ function MenuList({
   listbox: boolean;
   focusable?: boolean;
   blankIcons?: boolean;
+  waiting?: ReadonlyMap<string, string>;
   anchor?: HTMLElement;
   activeID?: string;
   openedID?: string;
@@ -489,6 +501,7 @@ function MenuList({
             const name = command?.label ?? (entry.kind === 'submenu' ? entry.label : '');
             const elementID = rowID(depth, entry.id);
             const radio = !listbox && checkedID !== undefined;
+            const reason = command ? waiting?.get(command.id) : undefined;
             return (
               <button
                 type="button"
@@ -507,9 +520,12 @@ function MenuList({
                   entry.kind === 'submenu' ? (listbox ? 'listbox' : 'menu') : undefined
                 }
                 aria-expanded={entry.kind === 'submenu' ? openedID === entry.id : undefined}
+                aria-disabled={reason ? true : undefined}
                 data-active={activeID === entry.id}
-                className="command-result"
-                onPointerEnter={() => onHover(entry, depth)}
+                className={reason ? 'command-result is-unavailable' : 'command-result'}
+                onPointerEnter={() => {
+                  if (!reason) onHover(entry, depth);
+                }}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onSelect(entry, depth)}
               >
@@ -523,7 +539,9 @@ function MenuList({
                 )}
                 <span className="command-result-text">
                   <span>{name}</span>
-                  {searching ? (
+                  {reason ? (
+                    <small>{reason}</small>
+                  ) : searching ? (
                     <small>{command?.detail ?? command?.group}</small>
                   ) : (
                     entry.kind === 'command' && entry.note && <small>{entry.note}</small>

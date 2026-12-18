@@ -384,6 +384,30 @@ describe('Chat controls and state', () => {
     expect((field as HTMLTextAreaElement).value).toBe('My next question');
   });
 
+  it('keeps Open Canvas… in More while a reply runs, waiting and saying why', async () => {
+    document.status = 'running';
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }));
+    const row = screen.getByRole('menuitem', { name: /Open Canvas…/ });
+    expect(row.getAttribute('aria-disabled')).toBe('true');
+    expect(row.textContent).toBe('Open Canvas…Wait for the reply to finish.');
+    const requests = chat.mock.calls.length;
+    fireEvent.click(row);
+    expect(chat.mock.calls).toHaveLength(requests);
+    // the rows beside it still run
+    expect(
+      screen.getByRole('menuitem', { name: 'Export…' }).getAttribute('aria-disabled'),
+    ).toBeNull();
+    cleanup();
+
+    document.status = 'idle';
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }));
+    const ready = screen.getByRole('menuitem', { name: 'Open Canvas…' });
+    expect(ready.getAttribute('aria-disabled')).toBeNull();
+    expect(ready.textContent).toBe('Open Canvas…');
+  });
+
   it('keeps complete context paths available without adding every item to overlay protection', async () => {
     const path = '/fixtures/a-very-long-folder-name/another-folder/notes.txt';
     document.scopes = [

@@ -13,6 +13,9 @@ export interface Choice {
   detail?: string;
   /** Other words the search finds it by: an extension, an abbreviation. */
   aliases?: readonly string[];
+  /** Why it cannot be chosen now, such as “Wait for the reply to finish.” The row stays in the
+   * menu, dimmed, and says this under its name; choosing it does nothing. */
+  unavailable?: string;
 }
 
 /**
@@ -60,6 +63,11 @@ export function ChoiceMenu({
     source: 'choice',
     context: { scope: 'window', workspaceID: '', selection: [], jobs: [], clipboard: null },
   }));
+  const waiting = new Map(
+    choices.flatMap((choice): [string, string][] =>
+      choice.unavailable ? [['choice:' + choice.value, choice.unavailable]] : [],
+    ),
+  );
   return createPortal(
     <div
       ref={layer.ref}
@@ -89,6 +97,7 @@ export function ChoiceMenu({
         listLabel={label}
         empty="No matching choices"
         none="No choices"
+        waiting={waiting}
         // a list of actions, which has no current one, keeps plain menu items, not radio items
         currentID={choices.some((choice) => choice.value === value) ? 'choice:' + value : undefined}
         onClose={onClose}

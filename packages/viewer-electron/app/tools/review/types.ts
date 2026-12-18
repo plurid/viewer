@@ -76,6 +76,11 @@ export interface SceneSetup {
   otherWorkspace?: string;
   /** A defined workspace with a command whose working folder is missing. */
   missingTerminalFolder?: boolean;
+  /**
+   * A stopped terminal in the folder in place of its files plane: `ready` as a reopened workspace
+   * shows it, `remembered` after it started with the folder's `dev` script.
+   */
+  stoppedTerminal?: 'ready' | 'remembered';
   spatial?: 'fifty' | 'resume';
   cutSheetReview?: boolean;
   unfinishedSpeech?: boolean;

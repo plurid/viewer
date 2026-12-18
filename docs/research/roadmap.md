@@ -92,9 +92,6 @@ on the target platform.
    and a signed Mac App Store build with dictation (the Store entitlement and sandboxed helper are
    written and unit-tested, not yet run signed) ([Testing](../development/testing.md),
    [Release gates](../development/releases.md)).
-5. **Finish the interface audit.** Show units beside tour times, make megapixel choices readable,
-   hide the update row in Store builds, keep Tree and Source in one place in the structured tree
-   header and clarify disabled menu actions.
 
 ## Next
 
@@ -130,11 +127,7 @@ days:
 
 Planned features and deferred improvements not yet started:
 
-1. **Terminal starts for declared commands.** A stopped terminal plane lists the folder's declared
-   command lines; starting one is remembered and offered on reopen behind a one-time approval
-   ([Declared commands](../adr/0022-declared-commands-are-typed-lines.md),
-   [Terminals reference](../reference/terminals.md)).
-2. **Remote planes, packages 4 to 14.** Packages 1 to 3 (location model, SFTP v3 client and OpenSSH
+1. **Remote planes, packages 4 to 14.** Packages 1 to 3 (location model, SFTP v3 client and OpenSSH
    transport) are built behind `VIEWER_REMOTE=1` in the direct build, with rechecks of the SFTP
    client and SSH transport due before resuming. Packages 4 to 14 add desktop read routing (4),
    browsing UI (5), previews (6), server Trash and Undo (7), same-server operations (8), Mac and
@@ -142,24 +135,26 @@ Planned features and deferred improvements not yet started:
    (12), NetFS WebDAV (13) and real-`sshd` qualification with the gate removed (14)
    ([Remote planes](remote-planes.md),
    [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md)).
-3. **Fix mouse-wheel handling in Plurid.** The space's own wheel handler in `@plurid/plurid-react`
-   (`source/services/logic/input/wheel.ts`) reads a slow mouse wheel as a trackpad and needs to be
-   fixed in the Plurid package ([Runtime dependencies](../development/dependencies.md)).
-4. **Disk images and erasing external disks.** First **New Disk Image from Folder…**, which deletes
+2. **Adopt Plurid's wheel fixes.** `@plurid/plurid-react` 0.0.0-45 reads a mouse wheel on macOS by
+   its notches, where 0.0.0-44 pans the space 4 px a notch, and gives a pinch to content marked
+   `data-plurid-pinch` while its plane has the wheel. Viewer marks its maps, images, drawings and 3D
+   models already. Pin 0.0.0-45 once it is published and run `tests/native/model-zoom.ts`
+   ([Runtime dependencies](../development/dependencies.md)).
+3. **Disk images and erasing external disks.** First **New Disk Image from Folder…**, which deletes
    nothing. Then, if it adds enough to Finder's own **Erase Disk…**, **Erase…** for an external disk
    in **Volumes…**, chosen by what the disk is for, with a typed-name confirmation, refused for
    internal and backup disks and never reachable by agents, the CLI or workflows
    ([Disks](disks.md)).
-5. **QR codes and barcodes.** Extract and outline QR and 1D/2D barcodes in images, PDFs and video
+4. **QR codes and barcodes.** Extract and outline QR and 1D/2D barcodes in images, PDFs and video
    frames through macOS `Vision`, parse links, Wi-Fi cards, vCards, events, payment slips and masked
    OTP secrets without network fetches, and generate round-trip-verified SVG, PDF and PNG codes
    individually or from CSV tables into **Lay Out…** ([QR codes and barcodes](qr-codes.md)).
-6. **Live audio and video inputs and translation pipes.** Open microphones, app or system audio and
+5. **Live audio and video inputs and translation pipes.** Open microphones, app or system audio and
    cameras as controllable planes with explicit session indicators, never auto-started on restore,
    and pipe them through local `whisper.cpp` or permitted providers into live translation, rolling
    captions, folder recordings, camera QR scanning and OCR-first slide translation
    ([Audio and video inputs](media-inputs.md)).
-7. **Smaller deferred items.** Rotate an image file in place with Undo
+6. **Smaller deferred items.** Rotate an image file in place with Undo
    ([Media reference](../reference/media.md)), rotate PDF pages ([PDF tools](../reference/pdf.md))
    and add [review-sheet scenes](../development/review.md) for the dialogs and commands that still
    lack one.

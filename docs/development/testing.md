@@ -276,6 +276,12 @@ It verifies that entering a folder keeps the camera fixed, Option-double-click o
 folder, and double-clicking the backdrop still frames all planes. Set `VIEWER_TEST_BINARY` and both
 preservation variables above, then run it with `node --import tsx` from the app directory.
 
+`tests/native/model-zoom.ts` opens a STEP model in a plane. It checks that an unclicked plane leaves
+the wheel and the pinch to the space, and that a clicked model zooms by wheel notches, a pinch,
+**Zoom in**, **Zoom out** and the palette's **Zoom In** and **Zoom Out** while the space stays
+still. The pinch step needs `@plurid/plurid-react` 0.0.0-45 or later. Set `VIEWER_TEST_BINARY` and
+both preservation variables above, then run it with `node --import tsx` from the app directory.
+
 `tests/native/mounting-flow.ts` checks canvas DXF review and save, reopening in the drawing preview,
 the local supplier page in a real browser plane, a reply-backed deadline comparison, selected-quote
 Markdown saving and cold restart. Set `VIEWER_TEST_BINARY` and both preservation variables above. It

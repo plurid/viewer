@@ -229,6 +229,7 @@
 }
 @container (max-width: 540px) {
   .settings-page .settings-row:has(> .choice-button),
+  .settings-page .settings-row:has(> .unit-field),
   .settings-page .settings-row:has(> input:not([type='checkbox'])),
   .settings-page .settings-row:has(> div) {
     grid-template-columns: minmax(0, 1fr);
@@ -236,6 +237,7 @@
     gap: 8px;
   }
   .settings-page .settings-row > .choice-button,
+  .settings-page .settings-row > .unit-field,
   .settings-page .settings-row > input:not([type='checkbox']),
   .settings-page .settings-row > div {
     width: 100%;

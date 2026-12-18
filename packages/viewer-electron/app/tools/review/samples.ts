@@ -42,7 +42,19 @@ export const lensSample = {
   groupID: 'gnotes',
 } as const;
 export const gitSample = path.join(sampleFolders.projects, 'Git sample');
+/** A JSON file, which opens as a tree and as its source. */
+export const dataSample = {
+  folder: path.join(sampleFolders.projects, 'Data sample'),
+  name: 'Stations.json',
+} as const;
 export const branchSample = path.join(sampleFolders.projects, 'Branch sample');
+/** A folder of its own for the scene that makes a disk image, which adds a file beside it. */
+export const diskImageSample = {
+  folder: path.join(sampleFolders.projects, 'Disk image sample'),
+  name: 'Field survey',
+} as const;
+/** A folder that declares commands, for the terminal that starts with one. */
+export const serviceSample = path.join(sampleFolders.projects, 'Service sample');
 export const journalSample = path.join(sampleFolders.projects, 'Journal events');
 
 export function sampleProject(bindings: Record<string, string>) {
@@ -320,6 +332,26 @@ export async function createSamples(home: string, appRoot: string): Promise<void
   await fill(path.join(home, deepFolder), sources);
   const projects = path.join(home, sampleFolders.projects);
   await mkdir(projects);
+  const data = path.join(home, dataSample.folder);
+  await mkdir(data);
+  await writeFile(
+    path.join(data, dataSample.name),
+    JSON.stringify(
+      {
+        survey: 'River levels',
+        updated: '2026-03-14',
+        stations: [
+          { name: 'Upper weir', level: 1.42, flow: 18.6, online: true },
+          { name: 'Mill bridge', level: 0.97, flow: 21.3, online: true },
+          { name: 'Lower ford', level: 0.61, flow: null, online: false },
+        ],
+        units: { level: 'm', flow: 'm³/s' },
+      },
+      null,
+      2,
+    ) + '\n',
+    { flag: 'wx' },
+  );
   await copyFile(
     path.join(home, sampleFolders.samples, sampleFiles.text),
     path.join(projects, 'Brief.txt'),
@@ -388,6 +420,33 @@ export async function createSamples(home: string, appRoot: string): Promise<void
       { flag: 'wx' },
     );
   }
+  const survey = path.join(home, diskImageSample.folder, diskImageSample.name);
+  await mkdir(path.join(home, diskImageSample.folder));
+  await mkdir(survey);
+  await writeFile(path.join(survey, 'Levels.csv'), 'station,level\nNorth bank,2.4\n', {
+    flag: 'wx',
+  });
+  await writeFile(path.join(survey, sampleFiles.text), sources.text, { flag: 'wx' });
+  await mkdir(path.join(home, serviceSample));
+  await writeFile(
+    path.join(home, serviceSample, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'service-sample',
+        private: true,
+        packageManager: 'pnpm@10.0.0',
+        scripts: { dev: 'vite', test: 'vitest run', build: 'vite build' },
+      },
+      null,
+      2,
+    ) + '\n',
+    { flag: 'wx' },
+  );
+  await writeFile(
+    path.join(home, serviceSample, 'Makefile'),
+    '.PHONY: deploy\n# Upload the built site\ndeploy:\n\trsync -a dist/ sample.invalid:/srv/site/\n',
+    { flag: 'wx' },
+  );
   await mkdir(path.join(home, journalSample));
   await writeFile(path.join(home, journalSample, sampleFiles.text), sources.text, { flag: 'wx' });
   const copies = path.join(home, sampleFolders.copies);

@@ -1,4 +1,5 @@
 import { DefinitionTerminal } from '../terminals/DefinitionTerminal';
+import { StoppedTerminal } from '../terminals/StoppedTerminal';
 import { useTheme } from '../ui/theme';
 import { gitTerminalProfileID } from '../../domain/comparison/git-actions';
 import {
@@ -47,7 +48,6 @@ import { routeFileKeyboard } from '../explorer/selection';
 
 import { flattenTree, hostID } from './tree';
 import {
-  allowTerminalStart,
   terminalStartAllowed,
   terminalStartDeferred,
   useTerminalAuthority,
@@ -359,18 +359,7 @@ export function TerminalContent() {
     (pane.startOnOpen === false || terminalStartDeferred(pane.id)) &&
     !terminalStartAllowed(pane.id, scope)
   )
-    return (
-      <Empty icon="terminal" title="Terminal ready" detail={pane.path}>
-        <button
-          className="primary"
-          onClick={() => {
-            allowTerminalStart(pane.id, scope);
-          }}
-        >
-          Start Terminal
-        </button>
-      </Empty>
-    );
+    return <StoppedTerminal key={pane.id} pane={pane} scope={scope} />;
   return pane?.type === 'terminal' ? (
     <Suspense fallback={<Loading label="Opening terminal…" />}>
       <LazyTerminalPlane pane={pane} />

@@ -34,6 +34,7 @@ import {
   type MapTile,
 } from '../../../domain/files/lens-layout';
 import { measureLocalPoint, type Point } from '../../ui/projectedResize';
+import { pinchScale, pinchZooms } from '../../workspace/pinch';
 import { createLens, editLens } from '../../state/lenses';
 import { announce, getState, report, updateFolderPresentation } from '../../state/store';
 import { effectiveWindowSettings } from '../../state/effective-ui';
@@ -175,7 +176,7 @@ export const MapView = memo(function MapView({
       event.preventDefault();
       event.stopPropagation();
       const { zoom: current, zoomTo: to } = latest.current;
-      to(current * Math.exp(-event.deltaY * 0.01), { x: event.clientX, y: event.clientY });
+      to(current * pinchScale(event), { x: event.clientX, y: event.clientY });
     };
     element.addEventListener('wheel', wheel, { passive: false });
     return () => {
@@ -513,6 +514,7 @@ export const MapView = memo(function MapView({
       <div
         ref={scroll}
         className="file-scroll map-scroll"
+        {...pinchZooms}
         role="listbox"
         aria-label={`Map of ${lens.name}`}
         aria-multiselectable="true"

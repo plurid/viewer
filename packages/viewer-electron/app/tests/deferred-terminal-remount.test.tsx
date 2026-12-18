@@ -14,6 +14,16 @@ vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
 }));
 
 import { TerminalContent } from '../src/renderer/workspace/WorkspaceSurface';
+import type { WorkspaceController } from '../src/renderer/workspace/context';
+import { WorkspaceContext } from '../src/renderer/workspace/context';
+
+// the surface always renders its planes inside the workspace's context
+const controller = { rootID: (id: string) => id } as unknown as WorkspaceController;
+const content = () => (
+  <WorkspaceContext.Provider value={controller}>
+    <TerminalContent />
+  </WorkspaceContext.Provider>
+);
 
 function initStore() {
   initialize({ home: '/work', platform: 'darwin', state: null, locations: [], openPaths: [] });
@@ -39,19 +49,19 @@ afterEach(cleanup);
 
 describe('deferred terminal start authority', () => {
   it('after clicking Start Terminal, unmounting and remounting (culling/workspace switch) stays started', async () => {
-    const view = render(<TerminalContent />);
+    const view = render(content());
     fireEvent.click(screen.getByRole('button', { name: 'Start Terminal' }));
     expect(await screen.findByTestId('running-terminal')).toBeTruthy();
 
     // Simulate Plurid culling unmount or workspace switch remount
     view.unmount();
-    render(<TerminalContent />);
+    render(content());
     expect(screen.queryByRole('button', { name: 'Start Terminal' })).toBeNull();
     cleanup();
     const epoch = activeWorkspace().epoch ?? 0;
     initStore();
     activeWorkspace().epoch = epoch + 1;
-    render(<TerminalContent />);
+    render(content());
     expect(screen.getByRole('button', { name: 'Start Terminal' })).toBeTruthy();
   });
 });

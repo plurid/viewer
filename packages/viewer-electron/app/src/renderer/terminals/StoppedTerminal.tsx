@@ -1,0 +1,162 @@
+import { useEffect, useRef, useState } from 'react';
+import type { TerminalPane } from '../../domain/contracts';
+import type {
+  DeclaredStartPresentation,
+  DeclaredStartReference,
+} from '../../domain/terminals/declared-starts';
+import { errorMessage } from '../../domain/errors';
+import { activeWorkspace, useViewer } from '../state/core';
+import { updatePane } from '../state/panes';
+import { useWorkspace } from '../workspace/context';
+import { Button, Empty, PathField } from '../ui/primitives';
+import { DeclaredCommandList } from './DeclaredCommandList';
+import { startDeclaredTerminal } from './declared-start-session';
+import { allowTerminalStart, definitionRunReason, useTerminalAuthority } from './start-authority';
+import './definition-commands.css';
+import './stopped-terminal.css';
+
+type Remembered = DeclaredStartPresentation | { kind: 'checking' } | undefined;
+
+/** A long line keeps its start in the button; the whole line stands above it. */
+function buttonLine(line: string): string {
+  const characters = Array.from(line);
+  return characters.length > 80 ? characters.slice(0, 77).join('') + '…' : line;
+}
+
+/**
+ * A STOPPED TERMINAL: a plain terminal plane a workspace reopened, which starts nothing by itself.
+ * Start Terminal opens its shell. Under it stand the commands its folder declares; choosing one
+ * starts the shell with that line after a one-time approval, and the plane remembers which entry
+ * it was. A plane that remembers one offers it first, as Run, beside Shell only.
+ */
+export function StoppedTerminal({ pane, scope }: { pane: TerminalPane; scope: string }) {
+  const controller = useWorkspace();
+  const workspaceID = useViewer((state) => activeWorkspace(state).id);
+  useTerminalAuthority();
+  const reason = definitionRunReason([pane.id]);
+  const busy = useRef(false);
+  const [starting, setStarting] = useState(false);
+  const [failure, setFailure] = useState('');
+  const [remembered, setRemembered] = useState<Remembered>(
+    pane.declared ? { kind: 'checking' } : undefined,
+  );
+  const request = () => ({
+    id: pane.id,
+    workspaceID,
+    rootID: controller.rootID(pane.id) || pane.id,
+    cwd: pane.path,
+    profileID: pane.profileID,
+    cols: 80,
+    rows: 24,
+  });
+  const source = pane.declared?.source;
+  const name = pane.declared?.name;
+  useEffect(() => {
+    if (!source || !name || reason) {
+      setRemembered(undefined);
+      return;
+    }
+    let current = true;
+    setRemembered({ kind: 'checking' });
+    void (async () => {
+      // a plane opened a moment ago reaches the desktop's saved state before it is asked about
+      const { flushState } = await import('../state/persistence');
+      await flushState();
+      return window.viewer.terminalDeclaredCommand(request(), { source, name });
+    })().then(
+      (value) => {
+        if (current) setRemembered(value);
+      },
+      () => {
+        if (current) setRemembered({ kind: 'unavailable' });
+      },
+    );
+    return () => {
+      current = false;
+    };
+    // The entry is read again when the plane, its folder, its profile or its entry changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pane.id, pane.path, pane.profileID, workspaceID, source, name, reason]);
+
+  const shell = () => allowTerminalStart(pane.id, scope);
+  const run = async (reference: DeclaredStartReference) => {
+    if (busy.current) return;
+    busy.current = true;
+    setStarting(true);
+    setFailure('');
+    try {
+      const outcome = await startDeclaredTerminal(request(), reference);
+      if (outcome.kind === 'failed') setFailure(outcome.message);
+      else if (outcome.kind !== 'declined') {
+        updatePane(pane.id, { declared: reference });
+        allowTerminalStart(pane.id, scope);
+      }
+    } catch (error) {
+      setFailure(errorMessage(error));
+    } finally {
+      busy.current = false;
+      setStarting(false);
+    }
+  };
+
+  const offered = remembered?.kind === 'available' ? remembered : undefined;
+  return (
+    <section className="stopped-terminal" aria-label="Stopped terminal" aria-busy={starting}>
+      <Empty icon="terminal" title="Terminal ready">
+        <PathField path={pane.path} />
+        {offered ? (
+          <>
+            <code className="definition-command-line">{offered.line}</code>
+            <p className="muted">
+              Declared in {offered.file}
+              {offered.approved ? '' : '. Viewer asks before running it here.'}
+            </p>
+          </>
+        ) : null}
+        {remembered?.kind === 'checking' ? <p role="status">Reading its command…</p> : null}
+        {remembered?.kind === 'unavailable' ? (
+          <p role="status">The command this terminal ran is no longer declared in its folder.</p>
+        ) : null}
+        {reason && pane.declared ? (
+          <p role="status">Its declared command waits while an agent works in this window.</p>
+        ) : null}
+        {failure ? (
+          <p className="definition-command-error" role="alert">
+            {failure}
+          </p>
+        ) : null}
+        {remembered?.kind === 'checking' ? null : (
+          <div className="empty-actions">
+            {offered && pane.declared ? (
+              <>
+                <Button
+                  variant="primary"
+                  className="definition-run-command"
+                  disabled={starting}
+                  onClick={() => void run(pane.declared!)}
+                >
+                  <span>Run {buttonLine(offered.line)}</span>
+                </Button>
+                <Button variant="secondary" disabled={starting} onClick={shell}>
+                  Shell only
+                </Button>
+              </>
+            ) : (
+              <Button variant="primary" disabled={starting} onClick={shell}>
+                Start Terminal
+              </Button>
+            )}
+          </div>
+        )}
+        {/* the rows arrive after the button and under it, so their arrival moves nothing above */}
+        {!offered && !reason && remembered?.kind !== 'checking' ? (
+          <DeclaredCommandList
+            directory={pane.path}
+            disabled={starting}
+            onPick={(_line, command) => void run({ source: command.source, name: command.name })}
+          />
+        ) : null}
+      </Empty>
+    </section>
+  );
+}

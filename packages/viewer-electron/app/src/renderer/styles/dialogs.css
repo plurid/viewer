@@ -35,6 +35,8 @@
 }
 .dialog > header > strong > .dialog-title-text {
   flex: none;
+  /* each part is a flex item, where a closing space would collapse: “Rename“name”” */
+  white-space: pre;
 }
 .dialog > header > strong > .dialog-title-text:first-child {
   flex: 0 1 auto;
@@ -333,6 +335,20 @@
 }
 .field-label input {
   color: var(--ink);
+}
+.disk-image-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-content);
+}
+.disk-image-dialog .segmented-control {
+  align-self: flex-start;
+  color: var(--ink);
+}
+.disk-image-dialog .disk-image-note {
+  min-height: 2lh;
+  margin: 0;
+  padding: 0;
 }
 .wide-dialog {
   width: 1050px;

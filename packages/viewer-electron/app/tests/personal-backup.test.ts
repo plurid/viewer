@@ -257,6 +257,7 @@ it('round trips private work as independent copies, relinks paths, and preserves
       profileID: 'shell',
       taskSessionID: 'old-logical-session',
       startOnOpen: true,
+      declared: { source: 'package.json', name: 'dev' },
     },
   );
   state.previewStates = {
@@ -332,6 +333,10 @@ it('round trips private work as independent copies, relinks paths, and preserves
   });
   expect(space.panes.find((pane) => pane.type === 'terminal')).not.toMatchObject({
     taskSessionID: 'old-logical-session',
+  });
+  // a restored terminal names no command of the folder the backup was made in
+  expect(space.panes.find((pane) => pane.type === 'terminal')).not.toMatchObject({
+    declared: expect.anything(),
   });
   expect(space.panes.every((pane) => pane.path.startsWith(target))).toBe(true);
   expect(JSON.parse(space.arrangement.engine!)).toMatchObject({

@@ -1,5 +1,5 @@
 import { pageCall } from '../../../tests/native/runtime/page-function';
-import { branchSample, sampleFolders } from '../samples';
+import { branchSample, sampleFolders, serviceSample } from '../samples';
 import type { ReviewArea } from '../types';
 import { coverageVariants } from '../variants';
 
@@ -154,6 +154,45 @@ export const runtimeScenes: ReviewArea = {
           await page.gone('.browser-error[role="alert"]');
           await page.waitFor('.browser-status button:first-of-type:not(:disabled)');
         });
+      },
+    },
+    {
+      id: 'terminal-stopped',
+      title: 'A stopped terminal and its folder’s commands',
+      setup: { folder: serviceSample, stoppedTerminal: 'ready' },
+      variants: coverageVariants,
+      focus: ['.stopped-terminal'],
+      mustBeTrue: [
+        'Start Terminal is the main button. The folder’s declared commands stand under it by file, each with what it runs.',
+      ],
+      async steps(page) {
+        await page.waitFor('.stopped-terminal .declared-command-row', 4);
+        await page.expectText('pnpm run dev', 'The package script appears as the line it runs.');
+        await page.expectText('make deploy', 'The Makefile target appears.');
+        await page.expectInsideWindow(
+          '.stopped-terminal .empty-actions',
+          0,
+          'Start Terminal stays within the window.',
+        );
+      },
+    },
+    {
+      id: 'terminal-stopped-remembered',
+      title: 'A stopped terminal that ran a declared command',
+      setup: { folder: serviceSample, stoppedTerminal: 'remembered' },
+      variants: coverageVariants,
+      focus: ['.stopped-terminal'],
+      mustBeTrue: [
+        'Run names the line as package.json has it now and is the main button. Shell only stands beside it, and the panel says Viewer asks first.',
+      ],
+      async steps(page) {
+        await page.waitFor('.stopped-terminal .definition-run-command');
+        await page.expectText('Run pnpm run dev', 'Run names the remembered line.');
+        await page.expectText('Shell only', 'A shell without the command stays one click away.');
+        await page.expectNone(
+          '.stopped-terminal .declared-command-row',
+          'The remembered command is the one decision; the other rows are not listed.',
+        );
       },
     },
     {

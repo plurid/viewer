@@ -2,7 +2,11 @@ import type { ParseError } from 'jsonc-parser';
 import { pathMapper, type FileChange } from '../../domain/files/changes';
 import { preferencesSchema } from './preferences-schema';
 import { sequencesOnly } from '../../domain/automation/actions';
-import { settingCatalog, workspaceMayChange } from '../../domain/preferences/catalog';
+import {
+  settingCatalog,
+  settingStoredLabel,
+  workspaceMayChange,
+} from '../../domain/preferences/catalog';
 import path from 'node:path';
 import { z } from 'zod';
 import { profileDiagnostics } from '../../domain/preferences/presentation/resolver';
@@ -138,6 +142,8 @@ export class SettingsService {
     private home: string,
     private dark: () => boolean,
     private emit: (value: SettingsSnapshot) => void,
+    /** The App Store build: its snapshot says so, and Settings leaves out the direct build's own. */
+    private appStore = false,
   ) {
     this.store = new JsoncConfiguration(
       dataPath,
@@ -237,7 +243,7 @@ export class SettingsService {
         for (const key of field.path.split('.'))
           object =
             (object.properties as Record<string, Record<string, unknown>> | undefined)?.[key] || {};
-        object.title = field.label;
+        object.title = settingStoredLabel(field);
         if (field.detail) object.description = field.detail;
       }
       const settingsProperties = (
@@ -278,6 +284,7 @@ export class SettingsService {
       credentials,
       systemLook,
       home: this.home,
+      ...(this.appStore ? { appStore: true as const } : {}),
       config: {
         path: this.store.file,
         diagnostics: this.store.diagnostics,

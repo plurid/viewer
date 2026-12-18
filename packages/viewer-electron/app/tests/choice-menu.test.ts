@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import type { Choice } from '../src/renderer/ui/ChoiceMenu';
-import { ChoiceButton } from '../src/renderer/ui/ChoiceMenu';
+import { ChoiceButton, MenuButton } from '../src/renderer/ui/ChoiceMenu';
 import { FormField } from '../src/renderer/ui/FormField';
 import { Row } from '../src/renderer/ui/primitives';
 import { choiceLabel } from './support/choice-button';
@@ -684,4 +684,44 @@ it('gives the keyboard back to its button once chosen, inside a dialog too', asy
   await waitFor(() => expect(view.queryByRole('dialog', { name: 'Language' })).toBeNull());
   expect(onChoose).toHaveBeenCalledWith('python');
   expect(document.activeElement).toBe(opener);
+});
+
+it('keeps a row that waits in the menu, dimmed, with why, and does not run it', () => {
+  const onChoose = vi.fn();
+  const view = render(
+    createElement(MenuButton, {
+      label: 'More',
+      items: [
+        {
+          value: 'open-canvas',
+          label: 'Open Canvas…',
+          unavailable: 'Wait for the reply to finish.',
+        },
+        { value: 'export', label: 'Export…' },
+      ],
+      onChoose,
+    }),
+  );
+  fireEvent.click(view.getByRole('button', { name: 'More' }));
+  const waiting = view.getByRole('menuitem', { name: /Open Canvas…/ });
+  expect(waiting.getAttribute('aria-disabled')).toBe('true');
+  expect(waiting.classList.contains('is-unavailable')).toBe(true);
+  expect(waiting.textContent).toBe('Open Canvas…Wait for the reply to finish.');
+  expect(view.getByRole('menuitem', { name: 'Export…' }).getAttribute('aria-disabled')).toBeNull();
+  // a click does nothing, and the menu stays open for another row
+  fireEvent.click(waiting);
+  expect(onChoose).not.toHaveBeenCalled();
+  expect(view.getByRole('menu')).toBeTruthy();
+  // the keyboard reaches it, so VoiceOver reads why; Return does not run it
+  const menu = view.getByRole('menu');
+  expect(menu.getAttribute('aria-activedescendant')).toBe(waiting.id);
+  fireEvent.keyDown(menu, { key: 'Enter' });
+  expect(onChoose).not.toHaveBeenCalled();
+  expect(view.queryByRole('menu')).toBeTruthy();
+  // the pointer does not light it up as a row it could press
+  fireEvent.keyDown(menu, { key: 'ArrowDown' });
+  fireEvent.pointerEnter(waiting);
+  expect(waiting.dataset.active).toBe('false');
+  fireEvent.keyDown(menu, { key: 'Enter' });
+  expect(onChoose).toHaveBeenCalledExactlyOnceWith('export');
 });

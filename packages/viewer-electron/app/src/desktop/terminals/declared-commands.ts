@@ -119,6 +119,23 @@ export class DeclaredCommands {
     };
   }
 
+  /**
+   * The entry a terminal plane remembers, among what the folder declares now, with the real root
+   * that owns it. It reads the files again and never the ten-second cache: a terminal start runs
+   * what the file says at that moment.
+   */
+  async find(
+    directory: string,
+    entry: Pick<DeclaredCommandReference, 'source' | 'name'>,
+  ): Promise<{ command: DeclaredCommand; root: string } | undefined> {
+    if (this.ports.access && !this.ports.access(directory)) return undefined;
+    const value = await this.read(directory, true);
+    const command = this.visible(value, directory).find(
+      (item) => item.source === entry.source && item.name === entry.name,
+    );
+    return command && value.root ? { command, root: value.root } : undefined;
+  }
+
   async record(directory: string, line: string, revision = this.epoch): Promise<void> {
     if (revision !== this.epoch) return;
     if (this.ports.access && !this.ports.access(directory)) return;

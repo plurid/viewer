@@ -1,5 +1,6 @@
 import type { DefinitionCommands } from '../workspaces/definition-commands';
 import type { DeclaredCommands } from '../terminals/declared-commands';
+import type { DeclaredStarts } from '../terminals/declared-starts';
 import { randomUUID } from 'node:crypto';
 import type { CustomAction } from '../../domain/automation/actions';
 import type { ApiHandlers } from './schemas';
@@ -30,6 +31,8 @@ type TerminalHandlers = Pick<
   | 'customExecute'
   | 'runCommand'
   | 'declaredCommands'
+  | 'terminalDeclaredCommand'
+  | 'terminalDeclaredStart'
   | 'commandDraft'
   | 'executionList'
   | 'executionCancel'
@@ -37,6 +40,7 @@ type TerminalHandlers = Pick<
 interface TerminalPorts {
   home: string;
   declaredCommands: Pick<DeclaredCommands, 'list' | 'record' | 'revision'>;
+  declaredStarts: Pick<DeclaredStarts, 'start' | 'inspect'>;
   definitionCommands: Pick<DefinitionCommands, 'start' | 'startAll' | 'inspect' | 'pending'>;
   terminals: Pick<
     Terminals,
@@ -113,6 +117,14 @@ export function createTerminalHandlers(ports: TerminalPorts): TerminalHandlers {
       const value = await ports.declaredCommands.list(directory);
       requirePerson(owner);
       return value;
+    },
+    terminalDeclaredCommand: ([request, reference], owner) => {
+      requirePerson(owner);
+      return ports.declaredStarts.inspect(owner, request, reference);
+    },
+    terminalDeclaredStart: ([request, reference], owner) => {
+      requirePerson(owner);
+      return ports.declaredStarts.start(owner, request, reference);
     },
     commandDraft: async ([request], owner) => {
       if (request) {

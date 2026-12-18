@@ -50,6 +50,7 @@ import { ModelViewCube } from '../model/ModelViewCube';
 import type { ModelViewCubeHandle } from '../model/ModelViewCube';
 import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
+import { pinchZooms } from '../../workspace/pinch';
 import { usePreviewState } from '../state';
 import type { PreviewContext } from '../contracts';
 import { IconButton, Loading } from '../../ui/primitives';
@@ -57,6 +58,9 @@ import { PreviewFailure } from '../PreviewFailure';
 import { plural } from '../../../domain/plural';
 import { ChoiceButton } from '../../ui/ChoiceMenu';
 import type { Look } from '../../../domain/contracts';
+
+/** Wheel notches in one Zoom In or Zoom Out: 1.21 times, near an image's 1.25. */
+const zoomSteps = 2;
 
 interface ModelSession {
   camera(): { position: number[]; target: number[]; points: number[][] };
@@ -936,6 +940,21 @@ export default function ModelPreview(context: PreviewContext) {
           available: !loading && !error,
           run: () => session.current?.frame(),
         },
+        // The ids images and PDFs use, so ⌘+ and ⌘- reach a model as well.
+        {
+          id: 'zoom-in',
+          label: 'Zoom In',
+          aliases: ['closer', 'magnify', 'enlarge'],
+          available: !loading && !error,
+          run: () => session.current?.zoom(zoomSteps),
+        },
+        {
+          id: 'zoom-out',
+          label: 'Zoom Out',
+          aliases: ['farther', 'shrink'],
+          available: !loading && !error,
+          run: () => session.current?.zoom(-zoomSteps),
+        },
         {
           id: 'model-rotation',
           label: rotation === 'free' ? 'Use Turntable Rotation' : 'Use Free Rotation',
@@ -1004,6 +1023,20 @@ export default function ModelPreview(context: PreviewContext) {
           label="Frame model"
           disabled={loading || !!error}
           onClick={() => session.current?.frame()}
+        />
+        <IconButton
+          {...headerItem('zoom-out', 4, ['preview.zoom-out'])}
+          icon="zoom-out"
+          label="Zoom out"
+          disabled={loading || !!error}
+          onClick={() => session.current?.zoom(-zoomSteps)}
+        />
+        <IconButton
+          {...headerItem('zoom-in', 4, ['preview.zoom-in'])}
+          icon="zoom-in"
+          label="Zoom in"
+          disabled={loading || !!error}
+          onClick={() => session.current?.zoom(zoomSteps)}
         />
         <button
           {...headerItem('measure', 4, ['preview.model-measure'])}
@@ -1100,7 +1133,7 @@ export default function ModelPreview(context: PreviewContext) {
         </span>
       </PreviewToolbar>
       <div className="model-workspace">
-        <div className="model-stage" ref={stage}>
+        <div className="model-stage" ref={stage} {...pinchZooms}>
           <ModelViewCube
             ref={viewCube}
             extension={resource.entry.extension}

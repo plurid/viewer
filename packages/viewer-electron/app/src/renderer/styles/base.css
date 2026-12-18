@@ -236,6 +236,27 @@ input::placeholder {
 .number-field {
   font-variant-numeric: tabular-nums;
 }
+/* A number with its unit after it, as "3 s" reads. The pair takes a row's control width, and every
+   unit the same room, so a column of them keeps one edge. */
+.unit-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-small);
+  color: var(--muted);
+}
+.unit-field > input {
+  flex: 1;
+  min-width: 0;
+}
+.unit-field > span {
+  flex: none;
+  min-width: 2em;
+}
+:is(.row, .settings-row) > .unit-field {
+  width: var(--row-control);
+  max-width: 100%;
+  flex-shrink: 0;
+}
 .readout {
   display: inline-block;
   min-width: var(--readout-width, 5ch);
@@ -390,12 +411,12 @@ select {
   flex-shrink: 0;
 }
 @container (max-width: 540px) {
-  .row:has(> .choice-button, > input:not([type='checkbox'], [type='radio']), > div) {
+  .row:has(> .choice-button, > .unit-field, > input:not([type='checkbox'], [type='radio']), > div) {
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
     gap: var(--gap-inline);
   }
-  .row > :is(.choice-button, input:not([type='checkbox'], [type='radio']), div) {
+  .row > :is(.choice-button, .unit-field, input:not([type='checkbox'], [type='radio']), div) {
     width: 100%;
     max-width: none;
   }

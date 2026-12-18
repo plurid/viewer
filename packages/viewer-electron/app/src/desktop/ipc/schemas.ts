@@ -64,7 +64,8 @@ import { speechRequestSchema } from '../../domain/speech/recognition';
 import { taskWorkflowInputSchema } from '../../domain/agents/task-workflow';
 import { stateSchema } from '../persistence/storage';
 import { informationPatchSchema } from '../files/file-information';
-import { fileEntrySchema, localPath, id } from '../schemas';
+import { declaredStartReferenceSchema, fileEntrySchema, localPath, id } from '../schemas';
+import { diskImageFormats } from '../../domain/operations/disk-images';
 import { textBufferSchema } from '../editing/text-buffers';
 import { MAX_TEXT_BYTES, textVersionSchema } from '../../domain/editing/documents';
 import { executionCapabilities } from '../../domain/agents/requests';
@@ -763,6 +764,8 @@ export const schemas = {
   ]),
   executionList: z.tuple([]),
   declaredCommands: z.tuple([localPath]),
+  terminalDeclaredCommand: z.tuple([terminalStartSchema.strict(), declaredStartReferenceSchema]),
+  terminalDeclaredStart: z.tuple([terminalStartSchema.strict(), declaredStartReferenceSchema]),
   runCommand: z.tuple([
     z
       .string()
@@ -932,6 +935,7 @@ export const schemas = {
       destination: localPath.optional(),
       name: z.string().max(255).optional(),
       conversion: z.enum(imageConversions).optional(),
+      imageFormat: z.enum(diskImageFormats).optional(),
       transform: transformPlanSchema.optional(),
       expectedSources: z
         .array(z.object({ path: localPath, version: sourceVersionSchema }).strict())
@@ -1171,6 +1175,8 @@ export const methodWindows = {
   executionList: 'viewer',
   runCommand: 'viewer',
   declaredCommands: 'viewer',
+  terminalDeclaredCommand: 'viewer',
+  terminalDeclaredStart: 'viewer',
   commandDraft: 'both',
   executionCancel: 'viewer',
   openSettings: 'viewer',

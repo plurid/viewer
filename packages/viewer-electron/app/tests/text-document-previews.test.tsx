@@ -1567,6 +1567,31 @@ describe('preview toolbar and command availability', () => {
     expect(registered.find((item) => item.id === 'view-source')?.available).toBe(false);
   });
 
+  it('keeps Tree and Source in one place: last in the toolbar of either view', async () => {
+    // A plane header packs its toolbar against the plane's own buttons, so only what stands last
+    // keeps its place when the tools before it change with the view.
+    const view = show(TextPreview, 'stations.json', '{"stations":[{"name":"Upper weir"}]}');
+    await view.findByRole('button', { name: 'Expand All' });
+    // the two give way together, as one item of the toolbar; only the toolbar's own "…" follows
+    const last = () => {
+      const items = view.container.querySelectorAll('.preview-toolbar > [data-header-item]');
+      const group = items[items.length - 1]!;
+      expect(group.nextElementSibling?.getAttribute('data-header-menu') ?? 'spill').toBe('spill');
+      return [...group.querySelectorAll('button')].map(
+        (button) => `${button.textContent}:${button.getAttribute('aria-pressed')}`,
+      );
+    };
+    expect(view.container.querySelectorAll('.preview-toolbar')).toHaveLength(1);
+    expect(last()).toEqual(['Tree:true', 'Source:false']);
+    fireEvent.click(view.getByRole('button', { name: 'Source' }));
+    await waitFor(() => expect(view.getByRole('button', { name: 'Wrap' })).toBeTruthy());
+    expect(view.container.querySelectorAll('.preview-toolbar')).toHaveLength(1);
+    expect(last()).toEqual(['Tree:false', 'Source:true']);
+    fireEvent.click(view.getByRole('button', { name: 'Tree' }));
+    await view.findByRole('button', { name: 'Expand All' });
+    expect(last()).toEqual(['Tree:true', 'Source:false']);
+  });
+
   it('refuses binary plists larger than 8 MB before fetching bytes', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')

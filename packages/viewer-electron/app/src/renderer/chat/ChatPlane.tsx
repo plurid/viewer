@@ -124,14 +124,17 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
           label="More"
           disabled={busy}
           items={[
-            { value: 'open-canvas', label: 'Open Canvas…' },
+            {
+              value: 'open-canvas',
+              label: 'Open Canvas…',
+              unavailable: running ? 'Wait for the reply to finish.' : undefined,
+            },
             { value: 'tool-library', label: 'Tool Library' },
             { value: 'export', label: 'Export…' },
           ]}
           onChoose={(value) => {
-            if (value === 'open-canvas') {
-              if (!running) void actions.importCanvas();
-            } else if (value === 'tool-library') workspace.openToolLibrary(pane.id);
+            if (value === 'open-canvas') void actions.importCanvas();
+            else if (value === 'tool-library') workspace.openToolLibrary(pane.id);
             else void actions.exportTranscript();
           }}
         />

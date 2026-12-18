@@ -217,6 +217,9 @@ export interface SettingsSnapshot {
   credentials: string[];
   /** The home folder, which paths in Settings show as `~`: its window has no bootstrap. */
   home?: string;
+  /** The App Store build, which leaves out what only the direct build does, such as its own
+   * update checks. */
+  appStore?: true;
   config?: {
     path: string;
     diagnostics: string[];

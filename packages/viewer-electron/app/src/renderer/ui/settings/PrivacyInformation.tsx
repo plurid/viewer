@@ -1,6 +1,13 @@
 /** Settings → Privacy: what stays on this Mac, and each service that can receive what a person
  * chooses to send. A new route off this Mac gets its own sentence here. */
-export function PrivacyInformation({ showLicense = false }: { showLicense?: boolean }) {
+export function PrivacyInformation({
+  showLicense = false,
+  showUpdates = true,
+}: {
+  showLicense?: boolean;
+  /** The direct build checks for its own updates; the App Store updates its build. */
+  showUpdates?: boolean;
+}) {
   return (
     <div className="privacy-information">
       <p>
@@ -22,8 +29,9 @@ export function PrivacyInformation({ showLicense = false }: { showLicense?: bool
       <p>API keys are encrypted by macOS and kept out of config.jsonc.</p>
       <p>Agents connect only from this Mac, to the folders you allow in Agents.</p>
       <p>
-        Update checks send nothing about your files, and no report leaves this Mac unless you send
-        it to source@plurid.com.
+        {showUpdates
+          ? 'Update checks send nothing about your files, and no report leaves this Mac unless you send it to source@plurid.com.'
+          : 'No report leaves this Mac unless you send it to source@plurid.com.'}
       </p>
       {showLicense && (
         <p>Your license key holds your purchase email and is checked on this Mac, offline.</p>

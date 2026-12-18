@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PreviewContext } from '../contracts';
 import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
 import { headerItem } from '../../workspace/header-overflow';
+import { pinchZooms } from '../../workspace/pinch';
 import { usePreviewState } from '../state';
 import { IconButton, Loading } from '../../ui/primitives';
 import { PreviewFailure } from '../PreviewFailure';
@@ -355,7 +356,7 @@ export default function DXFPreview(context: PreviewContext) {
         />
       </PreviewToolbar>
       <div className="dxf-content">
-        <div className="dxf-stage" ref={stage}>
+        <div className="dxf-stage" ref={stage} {...pinchZooms}>
           <canvas
             ref={canvas}
             tabIndex={0}

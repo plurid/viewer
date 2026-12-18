@@ -94,6 +94,11 @@
   color: var(--muted);
   cursor: default;
 }
+/* a menu's row that waits is a button the arrows still reach: greyed out the same way, and no
+   fainter, so its reason stays readable */
+button.command-result.is-unavailable {
+  opacity: 1;
+}
 .command-result.is-unavailable .command-result-text small {
   white-space: normal;
 }

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { FileEntry, FileKind } from '../domain/contracts';
 import { remoteLocation } from '../domain/remote/location';
+import { validDeclaredStartReference } from '../domain/terminals/declared-starts';
 
 /** An absolute path on this platform, without NUL characters. */
 export const localPath = z
@@ -13,6 +14,11 @@ export const localPath = z
 export const desktopPlanePath = z.union([localPath, remoteLocation]);
 /** Identifiers of workspaces, panes, clients and the like. */
 export const id = z.string().min(1).max(200);
+/** The declared command a terminal names: a file relative to its owning root, and a name. */
+export const declaredStartReferenceSchema = z
+  .object({ source: z.string().min(1).max(4096), name: z.string().min(1).max(100) })
+  .strict()
+  .refine(validDeclaredStartReference);
 
 const fileKinds = ['directory', 'file', 'symlink', 'other'] as const satisfies readonly FileKind[];
 /** A file entry from a renderer or a saved plan: `FileEntry`'s shape, with bounds on its text. */

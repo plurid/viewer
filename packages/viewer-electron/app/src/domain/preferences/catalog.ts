@@ -44,6 +44,55 @@ export interface SettingDefinition {
   choices?: [string, string][];
   min?: number;
   max?: number;
+  /** Only the direct build does this: the App Store build shows no row and no command for it. */
+  direct?: true;
+  /** The unit a number is stored in: `px`, `MB`, `%`, `ms`. Its field shows it beside the number. */
+  unit?: string;
+  /** A larger unit the field shows instead, and how many stored units make one: seconds for
+   * stored milliseconds. `step` is what ↑ and ↓ add, in that unit. */
+  shown?: { unit: string; per: number; step?: number };
+}
+/** Whether this build offers the setting: the App Store build leaves out the direct build's own. */
+export const settingOffered = (
+  definition: SettingDefinition,
+  build: { appStore?: boolean },
+): boolean => !(definition.direct && build.appStore);
+/** A unit as it is said aloud, for a field's accessible name. */
+const unitNames: Record<string, string> = {
+  px: 'pixels',
+  MB: 'megabytes',
+  MP: 'megapixels',
+  '%': 'percent',
+  s: 'seconds',
+  ms: 'milliseconds',
+};
+/** How a number setting's field shows it: the unit beside it, the stored units in one of it, and
+ * what ↑ and ↓ add. A setting without a unit shows its stored number. */
+export function settingUnit(definition: SettingDefinition): {
+  unit: string;
+  name: string;
+  per: number;
+  step: number;
+} {
+  const unit = definition.shown?.unit ?? definition.unit ?? '';
+  return {
+    unit,
+    name: unitNames[unit] ?? unit,
+    per: definition.shown?.per ?? 1,
+    step: definition.shown?.step ?? 1,
+  };
+}
+/** A setting's name where its stored number is written, the settings file and its schema:
+ * "Flight time (ms)". */
+export const settingStoredLabel = (definition: SettingDefinition): string =>
+  definition.unit ? `${definition.label} (${definition.unit})` : definition.label;
+/** A number setting's value as a person reads it: "3 s" for 3,000 stored milliseconds. */
+export function settingNumberText(definition: SettingDefinition, stored: unknown): string {
+  if (typeof stored !== 'number') return String(stored ?? '');
+  const { unit, per } = settingUnit(definition);
+  const value = String(stored / per);
+  if (!unit) return value;
+  return unit === '%' ? value + '%' : `${value} ${unit}`;
 }
 /**
  * What the workspace window changes itself: its view and presentation. Programs, Trash
@@ -141,6 +190,7 @@ export const settingCatalog: SettingDefinition[] = [
     category: 'Browsing',
     label: 'Default browsing column width',
     kind: 'number',
+    unit: 'px',
     min: 160,
     max: 1600,
   },
@@ -291,9 +341,10 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'settings.updates.checkAtLaunch',
     category: 'Privacy',
     label: 'Check for updates when Viewer opens',
-    detail:
-      'Once a day at most. Sends nothing about your files. The App Store version updates through the App Store.',
+    detail: 'Once a day at most. Sends nothing about your files.',
     kind: 'boolean',
+    // the App Store updates its build
+    direct: true,
   },
   {
     path: 'settings.browsing.suggestions',
@@ -391,6 +442,7 @@ export const settingCatalog: SettingDefinition[] = [
     category: 'Previews',
     label: 'Text size',
     kind: 'number',
+    unit: 'px',
     min: 8,
     max: 32,
   },
@@ -399,6 +451,7 @@ export const settingCatalog: SettingDefinition[] = [
     category: 'Previews',
     label: 'Text line height',
     kind: 'number',
+    unit: 'px',
     min: 12,
     max: 64,
   },
@@ -428,13 +481,16 @@ export const settingCatalog: SettingDefinition[] = [
     label: 'Image pixel limit',
     detail: 'Bigger images show a smaller copy.',
     kind: 'number',
+    unit: 'pixels',
+    shown: { unit: 'MP', per: 1_000_000 },
     min: 1000000,
     max: 128000000,
   },
   {
     path: 'settings.previews.maxModelMB',
     category: 'Previews',
-    label: '3D file limit (MB)',
+    label: '3D file limit',
+    unit: 'MB',
     kind: 'number',
     min: 16,
     max: 512,
@@ -506,7 +562,8 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'settings.terminalFont.letterSpacing',
     category: 'Terminals',
     label: 'Letter spacing',
-    detail: 'Pixels between characters.',
+    detail: 'Between characters.',
+    unit: 'px',
     kind: 'number',
     min: 0,
     max: 8,
@@ -523,7 +580,7 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'settings.editor.lineHeight',
     category: 'Editor',
     label: 'Line height',
-    detail: 'In pixels.',
+    unit: 'px',
     kind: 'number',
     min: 10,
     max: 96,
@@ -605,7 +662,8 @@ export const settingCatalog: SettingDefinition[] = [
   {
     path: 'ui.space.backdropOpacity',
     category: 'Space',
-    label: 'Space background opacity (%)',
+    label: 'Space background opacity',
+    unit: '%',
     detail: 'How much of the space’s color covers what is behind, when it is blurred or clear.',
     kind: 'number',
     min: 0,
@@ -656,7 +714,9 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'settings.tour.dwell',
     category: 'Space',
     section: 'Tour',
-    label: 'Time at each view (ms)',
+    label: 'Time at each view',
+    unit: 'ms',
+    shown: { unit: 's', per: 1000, step: 0.1 },
     detail:
       'Each saved view shows this long. Stops with long captions stay longer. Esc stops a tour; a click pauses it.',
     kind: 'number',
@@ -667,7 +727,9 @@ export const settingCatalog: SettingDefinition[] = [
     path: 'settings.tour.duration',
     category: 'Space',
     section: 'Tour',
-    label: 'Flight time (ms)',
+    label: 'Flight time',
+    unit: 'ms',
+    shown: { unit: 's', per: 1000, step: 0.1 },
     kind: 'number',
     min: 100,
     max: 10000,
@@ -763,7 +825,8 @@ export const settingCatalog: SettingDefinition[] = [
   {
     path: 'settings.search.indexLimitMB',
     category: 'Search',
-    label: 'Index size limit (MB)',
+    label: 'Index size limit',
+    unit: 'MB',
     detail: 'Index names first. Stop adding files near this size. Enter 0 for no limit.',
     kind: 'number',
     min: 0,

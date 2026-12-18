@@ -1,7 +1,7 @@
 /** Previews: the Columns preview's toolbar and footer, Quick Preview and the main preview kinds. */
 import { planeInView } from '../checks';
 import type { ReviewPage } from '../page';
-import { longName, sampleFiles, sampleFolders } from '../samples';
+import { dataSample, longName, sampleFiles, sampleFolders } from '../samples';
 import type { ReviewArea, Scene } from '../types';
 import { across } from '../variants';
 
@@ -178,6 +178,29 @@ const text: Scene = {
   },
 };
 
+const dataTree: Scene = {
+  id: 'data-tree',
+  title: 'A JSON file as a tree and as its source',
+  mustBeTrue: [
+    ...previewRules,
+    'Tree and Source stand in the same place in both views, the one shown marked.',
+    'The tree shows its keys and values; the source shows the file’s text with line numbers.',
+  ],
+  setup: { folder: dataSample.folder, view: 'list' },
+  variants: across('view', ['tree', 'source']),
+  covers: { previews: ['text'] },
+  focus: [planeInView],
+  async steps(page, variant) {
+    await openPreviewPlane(page, page.path(dataSample.folder, dataSample.name));
+    await page.waitFor('.structured-viewer');
+    if (variant.data.view === 'source') {
+      await page.palette('Show Source');
+      await page.waitFor('.text-viewer:not(:has(.structured-viewer))');
+    }
+    await page.settle(400);
+  },
+};
+
 const model: Scene = {
   id: 'model-preview',
   title: 'An STL model with the view cube',
@@ -208,6 +231,7 @@ export const previews: ReviewArea = {
     picture,
     pdf,
     text,
+    dataTree,
     model,
   ],
 };

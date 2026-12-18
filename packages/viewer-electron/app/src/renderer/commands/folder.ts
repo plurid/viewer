@@ -41,6 +41,8 @@ export interface FolderActions {
   trash(context: CommandContext): void | Promise<void>;
   info(context: CommandContext): void;
   networkSharing?(context: CommandContext): Promise<void>;
+  /** Opens New Disk Image from Folder for the one selected folder. */
+  diskImage?(context: CommandContext): void;
   openWith(context: CommandContext): void;
   destination(kind: 'copy' | 'move', context: CommandContext): void;
   search(context: CommandContext): void;
@@ -168,6 +170,22 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
               : 'Archive.zip',
         });
       },
+    },
+    {
+      id: 'new-disk-image',
+      label: 'New Disk Image from Folder…',
+      group: 'Files',
+      icon: 'disk',
+      aliases: ['dmg', 'disk image', 'image from folder', 'hdiutil'],
+      // one folder, on a Mac, in the direct build: the Mac App Store build makes no images
+      when: (context) =>
+        selected(context) &&
+        context.selection.length === 1 &&
+        !!context.selection[0]?.directory &&
+        !!actions.diskImage &&
+        getState().bootstrap.platform === 'darwin' &&
+        !getState().settings.appStore,
+      run: (context) => actions.diskImage?.(context),
     },
     ...(
       [

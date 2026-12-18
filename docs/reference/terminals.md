@@ -167,6 +167,41 @@ plane ends its shell. After Viewer restarts, a saved terminal plane starts a fre
 replayed. Losing access to the folder stops its terminals. A working folder is not a sandbox: the
 shell can reach anything your account can.
 
+## Start a terminal with a declared command
+
+A terminal plane opens stopped when a defined or found workspace reopens, when a project file or a
+task area opens it, after a backup is restored and when an agent's navigation reveals it. It shows
+**Terminal ready** and its folder, and starts nothing until you choose.
+
+| Shown                                        | Does                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Start Terminal**                           | Starts the shell and types nothing.                                                         |
+| A [declared command](#declared-commands) row | Starts the shell and types that line. The plane remembers which entry it was.               |
+| **Run `pnpm run dev`**                       | On a plane that remembers an entry: starts the shell with the line as its file has it now.  |
+| **Shell only**                               | Beside **Run**: starts the shell without the line. The plane keeps its entry for next time. |
+
+The rows are the list **Run Command…** shows for the folder, at most eight, under **Start
+Terminal**. The plane remembers the declaring file and the entry's name, never the line, so an
+edited script shows its new line. If the folder no longer declares the entry, the plane says so and
+offers **Start Terminal** and the current rows.
+
+The first start of a line asks for native approval. The dialog shows the folder, the terminal
+profile, the line, the file that declares it and the body the row shows. Viewer asks again when the
+line, that body, the real folder, the owning root or the profile's executable, arguments or
+environment changes. Declining starts nothing. A plane that will ask says **Viewer asks before
+running it here.** Approvals are kept with the others in the private `confirmed-actions-v1.json`.
+While the dialog is open the file is read again, and a line that changed meanwhile is not run:
+choose it again to review it.
+
+Viewer types the line as it types [a workspace's command](#commands-a-workspace-starts), with the
+same waiting for the shell and the same held input. There is no Run all for these planes, and
+nothing starts on reopen without your choice.
+
+Only a person in a workspace window can start a terminal this way. Agents and agent-driven windows
+cannot; while an agent works in the window, a stopped terminal offers **Start Terminal** alone. The
+remembered entry stays out of backups and of what agents read. Terminals of a workspace definition
+use their own [Start panel](#commands-a-workspace-starts), and Git result planes run no shell.
+
 ## Commands a workspace starts
 
 A [defined workspace](../guides/workspaces.md#open-a-defined-workspace) can name a command for a

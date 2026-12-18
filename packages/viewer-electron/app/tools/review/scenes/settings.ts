@@ -56,7 +56,8 @@ const section = (category: string): Scene => ({
   covers: { commands: ['settings'], settings: [category] },
   async steps(page) {
     await page.settings(category);
-    if (category === 'Search') await page.waitFor('input[aria-label="Index size limit (MB)"]');
+    if (category === 'Search')
+      await page.waitFor('input[aria-label="Index size limit in megabytes"]');
     if (category === 'Actions') {
       const missingCommands = pageCall(
         (names: string[]) => {

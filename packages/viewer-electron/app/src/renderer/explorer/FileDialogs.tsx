@@ -9,6 +9,7 @@ import { NetworkSharingDialog } from './NetworkSharing';
 import { networkSharingEnabled } from './network-sharing-state';
 import { Dialog, NameDialog } from '../ui/primitives';
 import { GoToFolderDialog } from './GoToFolderDialog';
+import { DiskImageDialog } from './DiskImageDialog';
 import { getState, report, settledJob } from '../state/store';
 import { useWorkspace } from '../workspace/context';
 import { OpenWithDialog } from '../ui/navigation/OpenWithDialog';
@@ -129,7 +130,7 @@ function TrashConfirmation({ context, onClose }: { context: CommandContext; onCl
 export function useFileDialogs(): {
   actions: Pick<
     FolderActions,
-    'dialog' | 'destination' | 'info' | 'trash' | 'openWith' | 'networkSharing'
+    'dialog' | 'destination' | 'info' | 'trash' | 'openWith' | 'networkSharing' | 'diskImage'
   >;
   content: React.ReactNode;
 } {
@@ -150,9 +151,11 @@ export function useFileDialogs(): {
     [applications],
   );
   const [trash, setTrash] = useState<CommandContext>();
+  const [diskImage, setDiskImage] = useState<CommandContext>();
   return {
     actions: {
       dialog: (kind, context) => setName({ kind, context }),
+      diskImage: setDiskImage,
       destination: (kind, context) => setDestination({ kind, context }),
       info: setInfo,
       networkSharing: async (context) => {
@@ -244,6 +247,9 @@ export function useFileDialogs(): {
           <FileInformation entries={[...info.selection]} onClose={() => setInfo(undefined)} />
         )}
         {trash && <TrashConfirmation context={trash} onClose={() => setTrash(undefined)} />}
+        {diskImage && (
+          <DiskImageDialog context={diskImage} onClose={() => setDiskImage(undefined)} />
+        )}
       </>
     ),
   };

@@ -83,6 +83,7 @@ const operationLabels: Readonly<Record<OperationKind, string>> = {
   compress: 'Compress',
   extract: 'Extract',
   convert: 'Quick Action',
+  'disk-image': 'New Disk Image',
   rewrite: 'Save',
 };
 

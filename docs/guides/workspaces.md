@@ -46,7 +46,8 @@ then keep their size when the window changes; **⌘0** frames them all again.
 | Hide the window's chrome for a while | **⇧⌘F** (**Focus Mode**); press it again to leave |
 
 In the spatial view, click inside a plane to scroll it and type into it. Click the background or
-press **Escape** to move around the space again. Drag a plane by its header. **Shift**, **⌘** or
+press **Escape** to move around the space again. A pinch zooms the space, except over a clicked map,
+image, drawing or 3D model, which it zooms instead. Drag a plane by its header. **Shift**, **⌘** or
 **Ctrl**-click the header to toggle plane selection. Modified clicks and drags inside the content
 belong to the content, so selecting files or text keeps working.
 
@@ -190,7 +191,7 @@ definition at that passage.
 A stop never opens a tour or project file, so a tour cannot play another tour or install a project.
 When the tour moves on, the outline or highlight a stop drew in a file goes with it.
 
-Each stop shows for at least **Settings → Space → Tour → Time at each view (ms)**, longer when its
+Each stop shows for at least **Settings → Space → Tour → Time at each view**, longer when its
 caption needs more time to read. [Tour files](../reference/configuration.md#tour-files) gives the
 exact format.
 

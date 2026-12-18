@@ -32,6 +32,20 @@ function fixture() {
   return { queue, write, error };
 }
 
+it('says in its snapshot when it runs as the App Store build', async () => {
+  const dir = await temporaryRoot('viewer-settings-build-');
+  const build = (appStore?: boolean) =>
+    new SettingsService(
+      path.join(dir, appStore ? 'store' : 'direct'),
+      '/fixtures',
+      () => true,
+      () => {},
+      appStore,
+    ).snapshot();
+  expect(build(true).appStore).toBe(true);
+  expect('appStore' in build()).toBe(false);
+});
+
 describe('Settings persistence barrier', () => {
   it('rejects a failed flush and retries the failed intent before later edits', async () => {
     const { queue, write, error } = fixture();

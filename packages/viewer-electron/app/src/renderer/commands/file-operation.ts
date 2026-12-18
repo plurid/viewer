@@ -1,11 +1,13 @@
 import { sourceVersion } from '../../domain/files/inspection';
+import type { DiskImageFormat } from '../../domain/operations/disk-images';
 import { withAgentDispatch } from '../app/agent-dispatch';
 import type { CommandContext } from './registry';
 
 interface DialogOperation {
-  kind: 'rename' | 'copy' | 'move' | 'trash' | 'mkdir' | 'mkfile';
+  kind: 'rename' | 'copy' | 'move' | 'trash' | 'mkdir' | 'mkfile' | 'disk-image';
   name?: string;
   destination?: string;
+  imageFormat?: DiskImageFormat;
 }
 
 /** Carry the original selection and its versions through the dialog and any earlier job. */

@@ -93,7 +93,6 @@ export function StructuredTree({
       {/* the one toolbar every preview has: in a plane's header, or measured where it stands, its
           buttons giving way into "…" rather than hiding by width */}
       <PreviewToolbar context={context}>
-        {viewControls}
         <button {...headerItem('expand', 7, ['preview.tree-expand'])} onClick={() => expand(true)}>
           Expand All
         </button>
@@ -124,6 +123,8 @@ export function StructuredTree({
             else if (action === 'value') copyValue();
           }}
         />
+        {/* last, where the text view has them too, so switching views moves neither */}
+        {viewControls}
       </PreviewToolbar>
       {data.limited && (
         <p className="inline-warning">

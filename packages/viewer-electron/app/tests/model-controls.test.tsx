@@ -340,6 +340,43 @@ it('switches rotation from the toolbar and palette without reloading or moving t
   expect(screen.getByRole('button', { name: /^Rotation\b/ }).textContent).toContain('Free');
 });
 
+it('zooms in and out from the toolbar and from the commands images and PDFs use', async () => {
+  const view = await preview('stl');
+  /** How far the camera stands from what it looks at, as the preview remembers it. */
+  const distance = () => {
+    frames(3);
+    act(() => {
+      window.dispatchEvent(new Event('viewer-preview-flush'));
+    });
+    const { position, target } = view.values.get('model.camera') as ModelCamera;
+    return Math.hypot(...position.map((value, index) => value - target[index]!));
+  };
+  expect(view.command('zoom-in')?.label).toBe('Zoom In');
+  expect(view.command('zoom-out')?.label).toBe('Zoom Out');
+  view.run('zoom-in');
+  const near = distance();
+  // Two wheel notches a press: 1.1 times 1.1.
+  view.run('zoom-in');
+  expect(near / distance()).toBeCloseTo(1.21, 9);
+  view.run('zoom-out');
+  expect(distance()).toBeCloseTo(near, 9);
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+  expect(distance() / near).toBeCloseTo(1.21, 9);
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+  expect(distance()).toBeCloseTo(near, 9);
+  // The same commands reach a model whose plane does not have the wheel.
+  view.rerender(<ModelPreview {...view.context} interactive={false} />);
+  view.run('zoom-in');
+  expect(near / distance()).toBeCloseTo(1.21, 9);
+});
+
+it('marks the model area as content that takes a pinch in the space', async () => {
+  const view = await preview('stl');
+  const stage = view.container.querySelector('.model-stage')!;
+  expect(stage.hasAttribute('data-plurid-pinch')).toBe(true);
+  expect(stage.contains(view.canvas)).toBe(true);
+});
+
 it('keeps Essential headers quiet and the rotation command available', async () => {
   const view = await preview('obj', new Map(), true);
   expect(screen.queryByRole('button', { name: /^Rotation\b/ })).toBeNull();

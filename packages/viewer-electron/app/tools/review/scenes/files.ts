@@ -1,5 +1,7 @@
 /** File windows: the Trash and file information. */
-import { deepFolder, longName, sampleFiles, sampleFolders } from '../samples';
+import { pageCall } from '../../../tests/native/runtime/page-function';
+import { deepFolder, diskImageSample, longName, sampleFiles, sampleFolders } from '../samples';
+import { coverageVariants } from '../variants';
 import type { ReviewArea, Scene } from '../types';
 
 const trash: Scene = {
@@ -63,8 +65,41 @@ const shortInfo: Scene = {
   },
 };
 
+const diskImage: Scene = {
+  id: 'disk-image-created',
+  title: 'A disk image made from a folder',
+  mustBeTrue: [
+    'The new image stands beside its folder under the folder’s name, with .dmg.',
+    'The folder is still there, unchanged, and no temporary item shows in the list.',
+  ],
+  // The scene adds a file to the samples, so it has a folder of its own and runs once.
+  setup: { folder: diskImageSample.folder, view: 'list' },
+  variants: coverageVariants.slice(0, 1),
+  covers: { commands: ['new-disk-image'], dialogs: ['DiskImageDialog'] },
+  async steps(page) {
+    const folder = page.path(diskImageSample.folder, diskImageSample.name);
+    await page.select(folder);
+    await page.palette('New Disk Image from Folder…');
+    await page.waitFor('dialog[open].disk-image-dialog');
+    await page.button('Create', '.disk-image-dialog');
+    // the real job: macOS's own tool writes the image, and the list shows it when it is published
+    await page.waitFor(page.row(folder + '.dmg'), 1, 60000);
+    await page.expectPresent(page.row(folder), 'The folder the image was made from is listed.');
+    await page.expectNone('[data-file-path*=".viewer-disk-image-"]', 'No stage folder is listed.');
+    // The image is listed as soon as it is published, a moment before its job has recorded its
+    // Undo. A job still running at Quit would open a native question.
+    await page.until(
+      () => page.evaluate(pageCall(() => window.viewer.jobs())),
+      (jobs) => jobs.some(({ kind, status }) => kind === 'disk-image' && status === 'completed'),
+      'Disk image job completed',
+      60000,
+    );
+    await page.settle(800);
+  },
+};
+
 export const files: ReviewArea = {
   id: 'files',
-  title: 'Trash and information',
-  scenes: [trash, info, shortInfo],
+  title: 'Trash, information and disk images',
+  scenes: [trash, info, shortInfo, diskImage],
 };

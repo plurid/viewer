@@ -459,6 +459,9 @@ export default function TextPreview(context: TextPreviewProps) {
   const markdown = ['md', 'markdown', 'mdx'].includes(ext);
   const language = languageFor(resource.entry)?.prism;
   if (bibliography === null && !raw) return <Loading label="Reading references…" />;
+  // The view switch stands last in its toolbar, here and in the tree's. A plane header packs the
+  // toolbar against the plane's own buttons, so what stands last keeps its place when a view's
+  // own tools come and go before it: Tree and Source stay under the pointer.
   const viewControls = (
     <>
       {reading && (
@@ -557,7 +560,6 @@ export default function TextPreview(context: TextPreviewProps) {
     <div className="text-viewer">
       {!tree && (
         <PreviewToolbar context={context}>
-          {viewControls}
           <span className="toolbar-spacer" />
           {/* Essential leaves the text size to "…"; a CSV or TSV table has neither size nor wrap */}
           {context.toolbar !== 'essential' && textControls && (
@@ -596,6 +598,7 @@ export default function TextPreview(context: TextPreviewProps) {
               Wrap
             </button>
           )}
+          {viewControls}
         </PreviewToolbar>
       )}
       {data.truncated && (

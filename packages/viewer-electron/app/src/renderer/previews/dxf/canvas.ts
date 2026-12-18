@@ -1,4 +1,5 @@
 import { measureLocalPoint } from '../../ui/projectedResize';
+import { pinchScale } from '../../workspace/pinch';
 import {
   distance,
   type Bounds,
@@ -673,11 +674,11 @@ export function createDrawingCanvas(
     local = measureLocalPoint(stage);
     const p = point(event);
     if (!p) return;
+    const delta = Math.max(-200, Math.min(200, event.deltaY));
+    // A pinch zooms by what the fingers did; a scroll by a seventh of a percent a pixel.
+    const factor = event.ctrlKey ? pinchScale({ deltaY: delta }) : Math.exp(-delta * 0.0015);
     const anchor = world(p),
-      scale = Math.max(
-        1e-9,
-        Math.min(1e9, view.scale * Math.exp(-Math.max(-200, Math.min(200, event.deltaY)) * 0.0015)),
-      );
+      scale = Math.max(1e-9, Math.min(1e9, view.scale * factor));
     view = {
       fit: false,
       center: { x: anchor.x - (p.x - width / 2) / scale, y: anchor.y + (p.y - height / 2) / scale },

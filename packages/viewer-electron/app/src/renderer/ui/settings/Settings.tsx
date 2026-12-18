@@ -15,7 +15,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { SettingsSnapshot, SettingsPatch } from '../../../domain/services';
 import { pageReset } from './page-resets';
-import { categories, settingCatalog } from '../../../domain/preferences/catalog';
+import { categories, settingCatalog, settingOffered } from '../../../domain/preferences/catalog';
 import { Icon } from '../Icon';
 import { Loading } from '../primitives';
 import type { SettingsEditor } from './editor';
@@ -230,12 +230,14 @@ export function SettingsWindow() {
     failure,
   };
   const shownCategory = category === 'License' && !license ? 'Browsing' : category;
-  const definitions = settingCatalog.filter((item) =>
-    query
-      ? (item.label + ' ' + item.category + ' ' + item.detail + ' ' + item.section)
-          .toLowerCase()
-          .includes(query.toLowerCase())
-      : item.category === shownCategory,
+  const definitions = settingCatalog.filter(
+    (item) =>
+      settingOffered(item, snapshot) &&
+      (query
+        ? (item.label + ' ' + item.category + ' ' + item.detail + ' ' + item.section)
+            .toLowerCase()
+            .includes(query.toLowerCase())
+        : item.category === shownCategory),
   );
   const discover = settingsDiscovery(settings, query);
   // a failure that a catalog row on this page shows beside itself needs no banner
@@ -294,7 +296,9 @@ export function SettingsWindow() {
               </button>
             ))}
           {!query && category === 'Permissions' && <FilePermissions error={setError} />}
-          {!query && category === 'Privacy' && <PrivacyInformation showLicense={!!license} />}
+          {!query && category === 'Privacy' && (
+            <PrivacyInformation showLicense={!!license} showUpdates={!snapshot.appStore} />
+          )}
           {/* the access switch and the clients lead their page; its catalogued rows follow */}
           {page === 'Agents' && <AgentSettings editor={editor} />}
           <CatalogSettings

@@ -298,6 +298,36 @@ export async function writeProfile(
     const { savedCutSheetReview } = await import('./fabrication');
     await savedCutSheetReview(directory, folder);
   }
+  if (setup.stoppedTerminal) {
+    const workspace = workspaces[0]!;
+    workspace.roots = ['terminal'];
+    workspace.activePane = 'terminal';
+    workspace.panes = [
+      {
+        id: 'terminal',
+        type: 'terminal',
+        path: folder,
+        profileID: 'login',
+        startOnOpen: false,
+        ...(setup.stoppedTerminal === 'remembered'
+          ? { declared: { source: 'package.json', name: 'dev' } }
+          : {}),
+      },
+    ];
+    workspace.layout = {
+      active: 'terminal',
+      docked: 'terminal',
+      placements: [
+        {
+          id: 'terminal',
+          width: 1120,
+          height: 720,
+          show: true,
+          location: { translateX: 0, translateY: 0, translateZ: 0, rotateX: 0, rotateY: 0 },
+        },
+      ],
+    };
+  }
   if (setup.spatial === 'fifty') {
     const planes = Array.from({ length: 49 }, (_, index) => ({
       id: 'drawing-' + index,

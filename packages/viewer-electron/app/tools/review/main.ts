@@ -232,7 +232,12 @@ async function captureVariant(
     main = await app.connect();
     page = new ReviewPage(app, main, context.home, variant);
     await page.applyViewport();
-    await page.waitFor('[data-file-path]', 1, 30000);
+    // the window is ready once its first plane shows: the folder's files, or the stopped terminal
+    await page.waitFor(
+      scene.setup.stoppedTerminal ? '.stopped-terminal' : '[data-file-path]',
+      1,
+      30000,
+    );
     await page.settle(600);
     const lacking = await missing(page, context, scene.requires ?? []);
     if (lacking) throw new NewerBuildNeeded(lacking);

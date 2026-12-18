@@ -15,6 +15,12 @@ export interface DefinitionCommandConfirmation {
   profile: TerminalProfile;
   command: string;
   workspaceName: string;
+  /**
+   * A command the folder declares (`key` is then `declared:` and the owning root): the file as its
+   * row names it, and the part of its body the row shows. The approval covers that body too, so a
+   * script edited to do something else is reviewed again.
+   */
+  declared?: { file: string; body?: string };
 }
 
 export type DefinitionCommandApproval =
@@ -64,6 +70,8 @@ export function definitionCommandFingerprint(item: DefinitionCommandConfirmation
       cwd: item.cwd,
       profile: { executable, args, env },
       command: item.command,
+      // absent for a definition's command, whose approvals keep the fingerprint they had
+      ...(item.declared ? { body: item.declared.body ?? '' } : {}),
     },
   });
 }
@@ -139,6 +147,14 @@ function definitionReviews(items: readonly DefinitionCommandConfirmation[]): str
         ? wrappedReviewLine('Program', terminalProgram(profile), lineLimit)
         : []),
       `Command: ${item.command}`,
+      ...(item.declared
+        ? [
+            ...wrappedReviewLine('Declared in', reviewLine(item.declared.file), lineLimit),
+            ...(item.declared.body
+              ? wrappedReviewLine('Runs', reviewLine(item.declared.body), lineLimit)
+              : []),
+          ]
+        : []),
     ];
     const block = [header, ...lines].join('\n');
     if (page && page.length + block.length + 2 > budget) {
@@ -283,6 +299,15 @@ export class ExecutionConfirmations {
     queue.asking.set(batch, pending);
     queue.tail = pending;
     return pending;
+  }
+
+  /** Whether each of `items` was approved before, as it is now: asks and records nothing. */
+  async definitionCommandsApproved(
+    items: readonly DefinitionCommandConfirmation[],
+  ): Promise<boolean> {
+    const confirmed = await this.load();
+    const keys = await Promise.all(items.map((item) => definitionCommandConfirmation(item)));
+    return keys.every((key) => confirmed.has(key));
   }
 
   private definitionQueue(window?: BrowserWindow): DefinitionApprovalQueue {

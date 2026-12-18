@@ -6,7 +6,13 @@ import type { CheckedFolder } from './files/folder-checks';
 import type { PrivacySettingsPane } from './files/access';
 import type { RemoteRequest, RemoteReply, RemoteConnectionSnapshot } from './remote/contracts';
 import type { WorkspaceDefinitionSource } from './workspaces/definitions/schema';
+import type { DiskImageFormat } from './operations/disk-images';
 import type { DeclaredCommandsReply } from './terminals/declared-commands';
+import type {
+  DeclaredStartOutcome,
+  DeclaredStartPresentation,
+  DeclaredStartReference,
+} from './terminals/declared-starts';
 import type { ObservedIdentity } from './files/item-identity';
 import type { DiagnosticInput } from './diagnostics/failure';
 import type { FolderVisitReply, FolderVisitSave } from './files/folder-visit-changes';
@@ -264,6 +270,11 @@ export interface TerminalPane {
   taskSessionID?: string;
   startOnOpen?: boolean;
   definitionPlane?: number;
+  /**
+   * The declared command this terminal last started with, offered again while it is stopped:
+   * where the entry is, never its text. Kept out of backups and of what agents read.
+   */
+  declared?: DeclaredStartReference;
   /** Display metadata only. Git jobs are never replayed from saved state. */
   gitAction?: GitActionKind;
 }
@@ -582,6 +593,8 @@ export type OperationKind =
   | 'compress'
   | 'extract'
   | 'convert'
+  /** A disk image made from a folder, which is read and never changed. */
+  | 'disk-image'
   /** A text save over an existing file, its previous version moved to the Trash. */
   | 'rewrite';
 /** Quick actions. Each creates a new file; sources are never changed. `office-pdf` saves an Office
@@ -604,6 +617,8 @@ export interface OperationRequest {
   name?: string;
   /** Required for `convert`. */
   conversion?: ImageConversion;
+  /** Required for `disk-image`. */
+  imageFormat?: DiskImageFormat;
   transform?: TransformPlan;
   /** Desktop-owned candidate capabilities; ordinary operation IPC cannot supply these. */
   preparedTransforms?: { path: string; id: string }[];
@@ -635,12 +650,19 @@ export const rendererOperationKinds = [
   'compress',
   'extract',
   'convert',
+  'disk-image',
 ] as const satisfies readonly OperationKind[];
 export type RendererOperationKind = (typeof rendererOperationKinds)[number];
 /** What `operate` accepts from a renderer: the desktop supplies the reviewed and prepared fields. */
 export type RendererOperationRequest = Pick<
   OperationRequest,
-  'sources' | 'destination' | 'name' | 'conversion' | 'transform' | 'expectedSources'
+  | 'sources'
+  | 'destination'
+  | 'name'
+  | 'conversion'
+  | 'imageFormat'
+  | 'transform'
+  | 'expectedSources'
 > & { kind: RendererOperationKind };
 export type CollisionDecision = 'skip' | 'keep-both' | 'replace' | 'cancel';
 export interface Collision {
@@ -946,6 +968,16 @@ export interface ViewerAPI {
   ): Promise<string>;
   runCommand(script: string, target: CapturedTarget): Promise<string>;
   declaredCommands(directory: string): Promise<DeclaredCommandsReply>;
+  /** What a stopped terminal's remembered declared command would run now. */
+  terminalDeclaredCommand(
+    request: TerminalStart,
+    reference: DeclaredStartReference,
+  ): Promise<DeclaredStartPresentation>;
+  /** Starts a terminal with a command its folder declares, after a one-time native approval. */
+  terminalDeclaredStart(
+    request: TerminalStart,
+    reference: DeclaredStartReference,
+  ): Promise<DeclaredStartOutcome>;
   commandDraft(request?: { script: string; name: string }): Promise<CustomAction | undefined>;
   executionList(): Promise<ExecutionTask[]>;
   executionCancel(id: string): Promise<void>;

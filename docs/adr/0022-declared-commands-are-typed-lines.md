@@ -15,6 +15,8 @@ the literal file name, or relative path for a parent source, and show the line a
 comments add context; Procfile details name the entry. A pick fills and focuses the input; the
 person submits it through the existing manual command service. Run remains the one primary action.
 No terminal-plane start, automatic execution or new agent command is introduced.
+[ADR 0033](0033-a-stopped-terminal-starts-with-a-declared-command.md) later added a terminal-plane
+start, behind an approval of its own.
 
 Pure parsers validate names, complete command lines and bodies. They cap file bytes, entries and
 displayed detail. They never execute tools, evaluate syntax or follow includes. The desktop reads

@@ -214,6 +214,90 @@ describe('Settings pages', () => {
     expect(document.activeElement).not.toBe(search);
   });
 
+  it('shows a number beside its unit: tour times in seconds and the image limit in megapixels', async () => {
+    const save = vi.fn<typeof window.viewer.settingsPatch>().mockResolvedValue(snapshot);
+    window.viewer.settingsPatch = save;
+    const view = render(createElement(SettingsWindow));
+    const field = (name: string) => view.getByRole('textbox', { name }) as HTMLInputElement;
+    const saved = () => save.mock.calls.at(-1)![0];
+    const type = (input: HTMLInputElement, text: string) => {
+      fireEvent.change(input, { target: { value: text } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+    };
+
+    fireEvent.click(await view.findByRole('button', { name: 'Space' }));
+    const dwell = field('Time at each view in seconds');
+    expect(dwell.value).toBe('3');
+    expect(dwell.parentElement!.textContent).toBe('s');
+    expect(field('Flight time in seconds').value).toBe('0.9');
+    // seconds on the page, the stored milliseconds in the settings
+    type(dwell, '4.5');
+    await waitFor(() => expect(saved()).toEqual([{ path: 'settings.tour.dwell', value: 4500 }]));
+    // the limits are the stored ones: 60,000 ms at most, 100 ms at least
+    type(dwell, '90');
+    await waitFor(() => expect(saved()).toEqual([{ path: 'settings.tour.dwell', value: 60000 }]));
+    type(field('Flight time in seconds'), '0.01');
+    await waitFor(() => expect(saved()).toEqual([{ path: 'settings.tour.duration', value: 100 }]));
+    // ↑ adds a tenth of a second
+    fireEvent.keyDown(field('Flight time in seconds'), { key: 'ArrowUp' });
+    await waitFor(() => expect(saved()).toEqual([{ path: 'settings.tour.duration', value: 1000 }]));
+    const opacity = field('Space background opacity in percent');
+    expect(opacity.value).toBe('60');
+    expect(opacity.parentElement!.textContent).toBe('%');
+
+    fireEvent.click(view.getByRole('button', { name: 'Previews' }));
+    await waitFor(() =>
+      expect(view.getByRole('heading', { level: 1 }).textContent).toBe('Previews'),
+    );
+    const pixels = field('Image pixel limit in megapixels');
+    expect(pixels.value).toBe('64');
+    expect(pixels.parentElement!.textContent).toBe('MP');
+    type(pixels, '25');
+    await waitFor(() =>
+      expect(saved()).toEqual([{ path: 'settings.previews.maxImagePixels', value: 25_000_000 }]),
+    );
+    expect(field('3D file limit in megabytes').parentElement!.textContent).toBe('MB');
+    // every number on these pages that has a unit says it, and none says it in its label
+    for (const definition of settingCatalog.filter((entry) => entry.kind === 'number')) {
+      expect(definition.label, definition.path).not.toMatch(/\((ms|MB|%|px)\)$/);
+    }
+  });
+
+  it('leaves the update check out of the App Store build, which the App Store updates', async () => {
+    const updates = '[data-setting-path="settings.updates.checkAtLaunch"]';
+    const direct = render(createElement(SettingsWindow));
+    fireEvent.click(await direct.findByRole('button', { name: 'Privacy' }));
+    await waitFor(() => expect(direct.container.querySelector(updates)).toBeTruthy());
+    expect(direct.container.querySelector(updates)!.textContent).toBe(
+      'Check for updates when Viewer opensOnce a day at most. Sends nothing about your files.',
+    );
+    expect(direct.container.textContent).toContain('Update checks send nothing about your files');
+    const search = (view: typeof direct) => {
+      fireEvent.change(view.getByPlaceholderText('Search settings'), {
+        target: { value: 'check for updates' },
+      });
+      return waitFor(() => expect(view.container.querySelector('.privacy-information')).toBeNull());
+    };
+    await search(direct);
+    expect(direct.container.querySelector(updates)).toBeTruthy();
+    direct.unmount();
+
+    snapshot = { ...snapshot, appStore: true };
+    const store = render(createElement(SettingsWindow));
+    fireEvent.click(await store.findByRole('button', { name: 'Privacy' }));
+    await waitFor(() =>
+      expect(store.getByRole('heading', { level: 1 }).textContent).toBe('Privacy'),
+    );
+    expect(store.container.querySelector(updates)).toBeNull();
+    expect(store.container.textContent).not.toMatch(/update/i);
+    expect(store.container.textContent).toContain(
+      'No report leaves this Mac unless you send it to source@plurid.com.',
+    );
+    // and Settings search does not find it either
+    await search(store);
+    expect(store.container.querySelector(updates)).toBeNull();
+  });
+
   it('draw one switch for each on/off setting', async () => {
     const view = render(createElement(SettingsWindow));
     await waitFor(() => expect(view.getByRole('heading', { level: 1 })).toBeTruthy());

@@ -91,6 +91,8 @@ export const requestActions: Record<ApiMethod, string> = {
   executionList: 'list the command runs',
   runCommand: 'run the command',
   declaredCommands: 'read the available commands',
+  terminalDeclaredCommand: 'read the terminal’s declared command',
+  terminalDeclaredStart: 'start the terminal with its declared command',
   commandDraft: 'prepare the command',
   executionCancel: 'cancel the command',
   openSettings: 'open Settings',

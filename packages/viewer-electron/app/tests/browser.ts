@@ -146,6 +146,10 @@ const api: ViewerAPI = {
     invoke('terminalDefinitionCommand', request, reference),
   terminalCount: (workspaceID) => invoke('terminalCount', workspaceID),
   declaredCommands: (directory) => invoke('declaredCommands', directory),
+  terminalDeclaredCommand: (request, reference) =>
+    invoke('terminalDeclaredCommand', request, reference),
+  terminalDeclaredStart: (request, reference) =>
+    invoke('terminalDeclaredStart', request, reference),
   terminalWrite: (id, data) => invoke('terminalWrite', id, data),
   terminalResize: (id, cols, rows) => invoke('terminalResize', id, cols, rows),
   terminalAck: (id, bytes) => invoke('terminalAck', id, bytes),

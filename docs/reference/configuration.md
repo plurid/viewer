@@ -99,6 +99,10 @@ and reports the interruption.
 | Widths and fonts  | Pixels, except `terminalFont.lineHeight`, a multiple of the font's height |
 | Image pixel limit | Decoded pixels (width × height), not bytes                                |
 
+Settings shows a number beside its unit, and two of them in a larger one than the file holds: tour
+times in seconds and the image pixel limit in megapixels (MP), where the file has milliseconds and
+pixels.
+
 ## Browsing
 
 Shown in **Settings → Browsing** unless marked. Sort, order and grouping change from a folder's view
@@ -176,18 +180,18 @@ files open in planes.
 
 Shown in **Settings → Previews**.
 
-| Setting                               | Default     | Values                                                                                            | Settings label         |
-| ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- | ---------------------- |
-| `settings.previews.thumbnailSize`     | `256`       | 128 to 512 px; Settings offers 128, 256, 384 and 512                                              | **Thumbnail size**     |
-| `settings.previews.maxImagePixels`    | `64000000`  | 1,000,000 to 128,000,000                                                                          | **Image pixel limit**  |
-| `settings.previews.maxModelMB`        | `256`       | 16 to 512                                                                                         | **3D file limit (MB)** |
-| `settings.previews.modelScrollDevice` | `automatic` | `automatic` (**Automatic**), `mouse` (**Mouse**), `trackpad` (**Trackpad**)                       | **3D scroll device**   |
-| `settings.previews.textFontSize`      | `16`        | 8 to 32 px                                                                                        | **Text size**          |
-| `settings.previews.textLineHeight`    | `20`        | 12 to 64 px                                                                                       | **Text line height**   |
-| `settings.previews.textWordWrap`      | `false`     | Boolean                                                                                           | **Wrap preview text**  |
-| `settings.previews.darkPages`         | `off`       | `off` (**Off**), `on` (**On**), `night` (**At night**), `system` (**With macOS dark mode**)       | **Dark pages**         |
-| `settings.previews.darkPagesFrom`     | `20:00`     | 24-hour local time, `HH:MM` from `00:00` to `23:59`                                               | **Dark pages → From**  |
-| `settings.previews.darkPagesUntil`    | `07:00`     | The same; earlier than `darkPagesFrom`, the night passes midnight; equal to it, there is no night | **Dark pages → Until** |
+| Setting                               | Default     | Values                                                                                            | Settings label                       |
+| ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `settings.previews.thumbnailSize`     | `256`       | 128 to 512 px; Settings offers 128, 256, 384 and 512                                              | **Thumbnail size**                   |
+| `settings.previews.maxImagePixels`    | `64000000`  | 1,000,000 to 128,000,000                                                                          | **Image pixel limit**, in megapixels |
+| `settings.previews.maxModelMB`        | `256`       | 16 to 512                                                                                         | **3D file limit**                    |
+| `settings.previews.modelScrollDevice` | `automatic` | `automatic` (**Automatic**), `mouse` (**Mouse**), `trackpad` (**Trackpad**)                       | **3D scroll device**                 |
+| `settings.previews.textFontSize`      | `16`        | 8 to 32 px                                                                                        | **Text size**                        |
+| `settings.previews.textLineHeight`    | `20`        | 12 to 64 px                                                                                       | **Text line height**                 |
+| `settings.previews.textWordWrap`      | `false`     | Boolean                                                                                           | **Wrap preview text**                |
+| `settings.previews.darkPages`         | `off`       | `off` (**Off**), `on` (**On**), `night` (**At night**), `system` (**With macOS dark mode**)       | **Dark pages**                       |
+| `settings.previews.darkPagesFrom`     | `20:00`     | 24-hour local time, `HH:MM` from `00:00` to `23:59`                                               | **Dark pages → From**                |
+| `settings.previews.darkPagesUntil`    | `07:00`     | The same; earlier than `darkPagesFrom`, the night passes midnight; equal to it, there is no night | **Dark pages → Until**               |
 
 A bigger image shows a smaller copy. These limits never change source files.
 
@@ -249,8 +253,8 @@ Shown in **Settings → Space**.
 | ------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `settings.tiling.splitWith`     | `same`            | `same`, `folder`, `terminal`, `scratch`                                                                                                                                          | **Tiling → A split adds**                  |
 | `settings.tiling.defaultLayout` | `even-horizontal` | `even-horizontal` (**Side by side**), `even-vertical` (**Stacked**), `main-vertical` (**Main beside the rest**), `main-horizontal` (**Main above the rest**), `tiled` (**Grid**) | **Tiling → Tiling starts as**              |
-| `settings.tour.dwell`           | `3000`            | 500 to 60,000 ms                                                                                                                                                                 | **Tour → Time at each view (ms)**          |
-| `settings.tour.duration`        | `900`             | 100 to 10,000 ms                                                                                                                                                                 | **Tour → Flight time (ms)**                |
+| `settings.tour.dwell`           | `3000`            | 500 to 60,000 ms                                                                                                                                                                 | **Tour → Time at each view**, in seconds   |
+| `settings.tour.duration`        | `900`             | 100 to 10,000 ms                                                                                                                                                                 | **Tour → Flight time**, in seconds         |
 | `settings.tour.loop`            | `true`            | Boolean                                                                                                                                                                          | **Tour → Start again after the last view** |
 | `settings.layouts`              | `[]`              | Up to 50 templates                                                                                                                                                               | **Save Layout as Template…** command       |
 
@@ -609,7 +613,7 @@ Shown in **Settings → Search**. Query syntax is in [search](search.md).
 | `settings.search.roots`        | Your Home folder                | Up to 100 absolute folders, indexed with their subfolders  | **Indexed locations**         |
 | `settings.search.exclusions`   | `~/Library` and the names below | Up to 200 absolute paths or bare names                     | **Excluded names and paths**  |
 | `settings.search.contentRoots` | `[]`                            | Up to 100 absolute folders whose document text is indexed  | **Indexed locations**         |
-| `settings.search.indexLimitMB` | `2000` for new profiles         | 0 to 1,000,000 decimal MB. Zero or omitted means unlimited | **Index size limit (MB)**     |
+| `settings.search.indexLimitMB` | `2000` for new profiles         | 0 to 1,000,000 decimal MB. Zero or omitted means unlimited | **Index size limit**          |
 | `settings.search.paused`       | `false`                         | Boolean                                                    | **Pause background indexing** |
 | `settings.savedSearches`       | `[]`                            | Up to 100 `{id, name, query, root?, recursive?, content?}` | **Saved searches**            |
 
@@ -775,7 +779,7 @@ Space** and **Settings → Browsing → List columns** unless marked.
 | `ui.titlebar.commands`      | `true`                                                                                  | Boolean; **⌘K** works when hidden                                                                                                                                                                | **Title bar icons → Commands**                                            |
 | `ui.space.color`            | `""`                                                                                    | `#rrggbb`; `""` follows the appearance                                                                                                                                                           | **Space color**                                                           |
 | `ui.space.backdrop`         | `opaque`                                                                                | `opaque` (**Solid**), `blur`, `clear`; `clear` applies when the window next opens                                                                                                                | **Space background**                                                      |
-| `ui.space.backdropOpacity`  | `60`                                                                                    | 0 to 100 %                                                                                                                                                                                       | **Space background opacity (%)**                                          |
+| `ui.space.backdropOpacity`  | `60`                                                                                    | 0 to 100 %                                                                                                                                                                                       | **Space background opacity**                                              |
 | `ui.space.opening`          | `face-on`                                                                               | `face-on` (**Face the plane**), `pair` (**Show linked pair**), `dock` (**Dock the plane**)                                                                                                       | **When opening a plane**                                                  |
 | `ui.space.grid`             | `true`                                                                                  | Boolean                                                                                                                                                                                          | **Show background grid**                                                  |
 | `ui.space.toolbar`          | `false` on a first run; an earlier profile keeps its own                                | Boolean                                                                                                                                                                                          | **Show space toolbar**                                                    |

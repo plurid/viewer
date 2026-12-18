@@ -1,13 +1,15 @@
 import { titleCase } from '../../../domain/title-case';
 import { overridable } from '../../../domain/preferences/overrides';
 import { clearWorkspaceOverrides, setWorkspaceOverride } from '../../state/workspaces';
+import type { SettingDefinition } from '../../../domain/preferences/catalog';
 import {
   planeToolbar,
   settingCatalog,
   settingContext,
+  settingNumberText,
+  settingOffered,
   settingValue,
   workspaceMayChange,
-  type SettingDefinition,
 } from '../../../domain/preferences/catalog';
 import type { HeaderPresetName } from '../../../domain/preferences/header';
 import {
@@ -32,8 +34,10 @@ import {
 
 /** Settings whose command is their own: they keep its name and shortcut, with no second one. */
 const ownCommands = new Set(['ui.sidebar.visible', 'ui.titlebar.visible']);
-/** A number's or colour's value as its palette row shows it; an empty colour is the automatic one. */
-const shown = (value: unknown) => (value === '' ? 'Automatic' : String(value ?? ''));
+/** A number's or colour's value as its palette row shows it: a number with its unit, as its field
+ * in Settings does, and an empty colour as the automatic one. */
+const shown = (definition: SettingDefinition, value: unknown) =>
+  value === '' ? 'Automatic' : settingNumberText(definition, value);
 /** A setting's name away from its Settings page: "Plane toolbar › Back button". */
 const settingName = (definition: SettingDefinition) => {
   const context = settingContext(definition);
@@ -127,6 +131,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
     ...planeToolbarPresets,
     ...settingCatalog.flatMap((definition): CommandDefinition[] => {
       if (ownCommands.has(definition.path) || definition.path.startsWith('ui.list.')) return [];
+      if (!settingOffered(definition, getState().settings)) return [];
       const name = settingName(definition);
       const base = {
         group: 'Settings',
@@ -194,7 +199,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
           id: 'setting.' + path,
           label: `Change ${titleCase(name)}…`,
           icon: 'settings',
-          setting: { name, value: shown(current(path)) },
+          setting: { name, value: shown(definition, current(path)) },
           run: () => window.viewer.openSettings(path),
         },
       ];

@@ -35,3 +35,4 @@ These records explain decisions that still shape the application. Feature usage 
 - [Shipped shortcuts yield to the person's own keys and new-item keys](0030-shipped-shortcuts-yield-and-new-item-keys.md)
 - [Review scenes and screen-by-screen inspection before handover](0031-review-scenes-and-screen-by-screen-inspection.md)
 - [Agent notices in Viewer's own words](0032-agent-notices-in-viewers-own-words.md)
+- [A stopped terminal starts with a declared command](0033-a-stopped-terminal-starts-with-a-declared-command.md)

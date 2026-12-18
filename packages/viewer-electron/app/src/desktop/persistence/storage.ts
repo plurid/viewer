@@ -33,7 +33,7 @@ import {
   normalizePreferences,
 } from '../../domain/preferences/ui';
 import { discardOwnTemporaryFile } from '../operations/removal';
-import { localPath, id } from '../schemas';
+import { declaredStartReferenceSchema, localPath, id } from '../schemas';
 import { maxQueryLength } from '../../domain/search/query';
 import { searchNameLength } from '../../domain/search/saved';
 import { diffModes, diffSourceSchema } from '../../domain/comparison/diff';
@@ -207,6 +207,7 @@ const pane = z.discriminatedUnion('type', [
     taskSessionID: id.optional(),
     startOnOpen: z.boolean().optional(),
     definitionPlane: z.number().int().min(0).max(29).optional(),
+    declared: declaredStartReferenceSchema.optional(),
     gitAction: z.enum(gitActionKinds).optional(),
   }),
   z.object({

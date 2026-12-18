@@ -11,7 +11,8 @@ export function DeclaredCommandList({
 }: {
   directory: string;
   disabled?: boolean;
-  onPick(line: string): void;
+  /** The line a pick fills in, and the entry it came from for a caller that names it instead. */
+  onPick(line: string, command: DeclaredCommand): void;
 }) {
   const [commands, setCommands] = useState<DeclaredCommand[]>([]);
   useTerminalAuthority();
@@ -56,7 +57,7 @@ export function DeclaredCommandList({
               className="declared-command-row"
               key={item.source + ':' + item.name}
               disabled={disabled}
-              onClick={() => onPick(item.line)}
+              onClick={() => onPick(item.line, item)}
             >
               <span className="declared-command-line">
                 <code>{item.line}</code>

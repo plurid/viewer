@@ -340,6 +340,19 @@ const dialogs: DialogScene[] = [
     setup: { folder: samples, view: 'list', otherWorkspace: 'Projects' },
   },
   {
+    id: 'new-disk-image',
+    title: 'New Disk Image from a sample folder',
+    command: 'New Disk Image from Folder…',
+    dialog: 'DiskImageDialog',
+    select: 'Clients and partners',
+    selector: 'dialog[open].disk-image-dialog',
+    rules: [
+      'The name is the folder’s own with .dmg, selected up to the extension.',
+      'Both formats show side by side, the chosen one filled, with one line that says what it is for.',
+      'Cancel and Create stay in reach; Create is the default action.',
+    ],
+  },
+  {
     id: 'rename-long-name',
     title: 'Rename a file with a long name',
     command: 'Rename…',
@@ -480,6 +493,10 @@ const dialogScene = (item: DialogScene): Scene => ({
       throw new NewerBuildNeeded('The command “' + item.command + '”.');
     await page.palette(item.command);
     await page.waitFor(item.selector ?? 'dialog[open]');
+    await page.expectTrailingSpace(
+      'dialog[open] > header > .dialog-title-quoted > .dialog-title-text:first-child',
+      'The title keeps the space between its words and the quoted name',
+    );
     if (item.id === 'select-region' || item.id === 'review-region') {
       await page.evaluate(
         pageCall(() => document.querySelector<HTMLButtonElement>('.region-crop')!.focus()),

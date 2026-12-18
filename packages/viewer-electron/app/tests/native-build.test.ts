@@ -184,7 +184,7 @@ function archive(entries: ArchiveEntry[]): Buffer {
       linkpath: entry.linkpath,
     });
     header.encode();
-    blocks.push(header.block!, body, Buffer.alloc((512 - (body.length % 512)) % 512));
+    blocks.push(Buffer.from(header.block!), body, Buffer.alloc((512 - (body.length % 512)) % 512));
   }
   return gzipSync(Buffer.concat([...blocks, Buffer.alloc(1024)]));
 }
