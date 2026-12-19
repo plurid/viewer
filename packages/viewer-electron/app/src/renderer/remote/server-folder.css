@@ -1,0 +1,66 @@
+/* A folder on a server: the file list's own rows and bars, with the connection's state in place of
+   the list while the server can not be read. */
+.server-folder .server-crumb {
+  gap: var(--gap-tight);
+}
+.server-note {
+  margin: 0;
+  padding: var(--gap-inline) var(--gap-content);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-compact);
+}
+/* its own columns: this list has no column settings, and Kind fits “Markdown document” */
+.server-folder .file-head,
+.server-rows .file-row {
+  grid-template-columns: minmax(160px, 1fr) 160px 132px 76px;
+}
+.server-folder .file-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-tight);
+}
+.server-folder .file-head > :last-child {
+  justify-content: flex-end;
+}
+.server-folder .file-size {
+  text-align: right;
+}
+.server-rows {
+  position: relative;
+}
+.server-rows .file-row {
+  height: 36px;
+}
+.server-rows .file-row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-content);
+  height: 100%;
+  padding: var(--gap-dialog);
+  text-align: center;
+}
+.server-state-detail,
+.server-state-key,
+.server-state-problem {
+  margin: 0;
+  max-width: 460px;
+  color: var(--muted);
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+}
+.server-state-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  user-select: text;
+}
+.server-state-problem {
+  color: var(--danger);
+}

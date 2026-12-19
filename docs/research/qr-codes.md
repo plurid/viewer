@@ -1,9 +1,11 @@
 # QR codes and barcodes: extract, parse and generate
 
 Proposals for reading, understanding and creating QR codes and common 1D/2D barcodes inside Viewer,
-without sending files or links to a website. None of these features is built yet. Current behavior
-is in the [capability reference](../reference/capabilities.md),
-[media reference](../reference/media.md) and [layout reference](../reference/layout.md).
+without sending files or links to a website. Two parts are built and described in the
+[codes reference](../reference/codes.md): **Show Codes** in an image preview, with the payload
+parser, and **New QR Code…** for text, links and Wi-Fi cards, checked by a read-back before saving.
+[What is built and what remains](#what-is-built-and-what-remains) lists the rest. The decision
+behind both is [ADR 0034](../adr/0034-codes-are-for-a-person-and-read-back-before-saving.md).
 
 ## Why
 
@@ -184,6 +186,40 @@ candidate:
 - Agents may propose **Create QR Code…** through reviewed file operations and may call a read-only
   `read_codes` inspection tool on permitted folders (with `otpauth://` and `WIFI:` secrets
   redacted).
+
+## What is built and what remains
+
+Built, on macOS:
+
+- `domain/barcodes/`: the payload parser (`readCodeContent`), a QR encoder for versions 1 to 40 in
+  numeric, alphanumeric and byte mode (`encodeQR`), and SVG, PDF and PNG drawing. The encoder's
+  modules equal those of Project Nayuki's `qrcodegen` 1.8.0 for 24 reference cases, mask choice
+  included, and every version and level reads back through a reader written for the tests from the
+  standard's tables.
+- `tools/barcodes.swift` (`viewer-barcodes`): `VNDetectBarcodesRequest` on PNG bytes from standard
+  input, with CPU, size and reply limits. `desktop/barcodes/` owns its use.
+- **Show Codes** in the image preview and **New QR Code…**, as the reference describes.
+
+Measured with the helper on macOS 15.1:
+
+- Vision returned the exact text, version, error correction level and corners of generated QR codes
+  of every third version from 1 to 40, at a module size of 3 to 6 pixels.
+- `payloadStringValue` is set for UTF-8, Latin-1, digit and alphanumeric content and absent for
+  binary content. `payloadData` is the QR code's data codewords, mode and count bits included, so
+  content bytes are read from them by version.
+- An EAN-13 barcode and a QR code on one sheet were both found, each with its own corners.
+
+Not built:
+
+- Codes in a PDF page, a video frame or one frame of a multipage picture.
+- **Read Codes…** over selected files and folders, with its table and exports.
+- **Scan Code from Camera…**, which waits for [camera inputs](media-inputs.md).
+- Making contacts, events, 1D barcodes, Aztec, Data Matrix and PDF417 codes; colors and captions;
+  **Create QR Code…** from a `.webloc`, `.vcf` or `.ics` file.
+- **Generate Codes from Table…** and the **Lay Out…** handoff.
+- Saving a read contact or event as a `.vcf` or `.ics` copy, and exporting read fields.
+- An agent reader: no agent route reads or makes a code today.
+- A run in the Mac App Store sandbox, and on macOS 26 and 27.
 
 ## Questions to settle
 

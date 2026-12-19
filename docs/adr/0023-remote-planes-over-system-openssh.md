@@ -159,6 +159,30 @@ inside Operations, Resources, Terminals and Trash retain each owner's shared sta
 Trash and remote executors. Poll visible folders with backoff and refresh immediately after Viewer
 changes. Preview resources use SFTP range reads or a bounded private session-only cache.
 
+The first preview resources are neither: a file of up to 64 MB is read whole into memory, 128 MiB
+for all server files at once, and is served from there. That writes nothing on this Mac, so it needs
+no rule for removing cached files, and it is why such a preview can not hand its file to a reader
+that needs a path. Range reads and the session cache replace it for larger files and those readers.
+A server file is looked at before it is opened, read through the transfer lane, and refused when its
+size or date changed during the read, so a preview never shows two versions joined.
+
+### Commands and what agents are told
+
+A command is for files on this Mac unless its definition says it works on servers (`servers: true`
+in a `CommandDefinition`). The command registry asks one gate, `contextFor` in
+`src/renderer/commands/registry.ts`, when it lists, labels and runs a command. On a context that
+names a server location, a plane's command without the flag is not offered at all, and a command of
+the window gets the context with the location, selection and folder removed. A new command therefore
+never reaches a server by default; each server command is added on purpose, with its own tests.
+
+A plane showing a server folder is left out of what the window publishes to the desktop for agents
+and Chat (`useAgentCatalog`): its plane, its root, its owner entry and its commands. With such a
+plane active the window is published as with no plane, at the home folder. `agentCatalog` lists no
+plane command for a context on a server, and `resolveAgentOrigin` refuses a target that names such a
+plane. The desktop refuses a server location in the publication's schema, so a window that published
+one would lose its whole command list: the renderer rule is what keeps Git, Chat and custom commands
+working beside an open server plane.
+
 ### SFTP channel boundary
 
 `desktop/remote/sftp` accepts a Node duplex byte stream without owning SSH or authentication. Call

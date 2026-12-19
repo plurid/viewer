@@ -94,6 +94,11 @@ export interface SceneSetup {
   /** A project for the workspace: its folder and its outside folders by binding name, relative
    * to the sample home. */
   project?: { root: string; bindings: Readonly<Record<string, string>> };
+  /**
+   * The sample servers are saved, and the app starts as the build that connects to servers, with a
+   * stand-in for ssh that serves a sample folder and touches no network (samples.ts).
+   */
+  servers?: boolean;
 }
 
 /** What a scene shows, for the coverage list: ids as coverage.ts lists them. */

@@ -30,6 +30,8 @@ const paths = {
   mail: 'M3 5h18v14H3V5Zm0 0 9 8 9-8',
   list: 'M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01',
   grid: 'M3 3h7v7H3V3Zm11 0h7v7h-7V3ZM3 14h7v7H3v-7Zm11 0h7v7h-7v-7Z',
+  // a QR code: its three corner squares, and modules where the fourth would be
+  qr: 'M3 3h7v7H3V3Zm11 0h7v7h-7V3ZM3 14h7v7H3v-7Zm11 0h3v3h-3v-3Zm4 4h3v3h-3v-3ZM6.5 6.5h.01m10.99 0h.01M6.5 17.5h.01M20.5 14.5h.01M14.5 20.5h.01',
   columns: 'M3 4h18v16H3V4Zm6 0v16m6-16v16',
   'side-by-side': 'M3 4h18v16H3V4Zm9 0v16',
   stacked: 'M3 4h18v16H3V4Zm0 8h18',

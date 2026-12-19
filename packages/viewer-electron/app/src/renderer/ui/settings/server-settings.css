@@ -1,0 +1,13 @@
+/* Settings → Servers: a server a row, its details in the form the row opens. */
+.server-form {
+  display: flex;
+  flex-direction: column;
+}
+/* the field a save names as the one to fix */
+.server-form input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.server-settings-state {
+  color: var(--muted);
+  font-size: var(--text-compact);
+}

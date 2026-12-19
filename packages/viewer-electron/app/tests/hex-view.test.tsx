@@ -271,6 +271,37 @@ describe('Show as hex', () => {
     load: async () => ({ default: Probe }),
   });
 
+  it('keeps a preview’s own tools for bytes read from a server', async () => {
+    const location = 'viewer-sftp://server01/srv/site/report.custom';
+    probe.module = module();
+    Object.assign(window, { viewer });
+    changeWorkspace((space) => ({
+      ...space,
+      panes: [{ id: 'plane', type: 'preview', path: location }],
+    }));
+    const registry = new CommandRegistry();
+    const served: Resource = {
+      ...resource(),
+      entry: { ...resource().entry, path: location, parent: 'viewer-sftp://server01/srv/site' },
+    };
+    const view = render(
+      createElement(
+        CommandsContext.Provider,
+        { value: registry },
+        createElement(PreviewHost, { resource: served, paneID: 'plane' }),
+      ),
+    );
+    await view.findByText('Probe content');
+    // they work on the bytes the preview holds, so the gate for server locations lets them by
+    await waitFor(() =>
+      expect(registry.list({ sources: ['preview:plane'] }).map((command) => command.label)).toEqual(
+        ['Probe command', 'Show as Hex'],
+      ),
+    );
+    await act(() => registry.invoke('preview.hex', { sources: ['preview:plane'] }));
+    expect(await view.findByRole('grid', { name: 'File bytes' })).toBeTruthy();
+  });
+
   it('shows any file’s bytes in place of its preview, and offers the preview back', async () => {
     const { view, labels, toggle } = host(module());
     await view.findByText('Probe content');

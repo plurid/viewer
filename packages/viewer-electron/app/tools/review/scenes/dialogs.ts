@@ -353,6 +353,20 @@ const dialogs: DialogScene[] = [
     ],
   },
   {
+    id: 'new-qr-code',
+    title: 'New QR Code with a link typed',
+    command: 'New QR Code…',
+    dialog: 'CodeDialog',
+    commandID: 'new-qr-code',
+    selector: 'dialog[open].code-dialog',
+    rules: [
+      'The code is drawn dark on white in both appearances, whole, beside what it holds.',
+      'Choosing Wi-Fi network and back moves no field below the choice.',
+      'The line under the code says its size and how much of it is used.',
+      'Cancel and Create stay in reach in a short window, where the fields scroll.',
+    ],
+  },
+  {
     id: 'rename-long-name',
     title: 'Rename a file with a long name',
     command: 'Rename…',
@@ -510,6 +524,25 @@ const dialogScene = (item: DialogScene): Scene => ({
         await page.waitFor('.region-dialog img[alt="Selected region"]');
         await page.expectFullyVisible('.region-dialog footer .primary', 'Ask About Region');
       }
+    }
+    if (item.id === 'new-qr-code') {
+      const name = '.code-dialog-fields > .field-label > input';
+      await page.expectStill(
+        name,
+        () => page.button('Wi-Fi network', '.code-dialog'),
+        'The Name field stays where it is under the Wi-Fi fields',
+      );
+      await page.expectFullyVisible('.code-dialog-check', 'Hidden network');
+      await page.expectStill(
+        name,
+        () => page.button('Text or link', '.code-dialog'),
+        'The Name field stays where it is under the text',
+      );
+      await page.type('.code-dialog-text textarea', 'https://example.com/field-notes');
+      await page.waitFor('.code-dialog-drawing svg path');
+      await page.expectFullyVisible('.code-dialog-drawing svg', 'The code as it will be saved');
+      await page.expectFullyVisible('.code-dialog footer .primary', 'Create');
+      await page.expectText('29 × 29 modules, 31 of 42 bytes.', 'The size and use of the code');
     }
     if (item.id === 'compatibility-file') {
       await page.clickFirst('.compatibility-row button');

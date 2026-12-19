@@ -30,6 +30,7 @@ available when the button is hidden.
 | **Make Alias**                                   |          | Makes a Finder alias, such as `Report.pdf alias`, beside each item          |
 | **New Folder…**                                  | ⇧⌘N      | Creates an empty folder; it never replaces an existing item                 |
 | **New File…**                                    |          | Creates an empty file; it never replaces an existing item                   |
+| **New QR Code…**                                 |          | Makes a QR code file in the folder shown, checked first (macOS)             |
 | **New Folder with Selection…**                   | ⌃⌘N      | Asks for a name, then moves the selection into a new folder                 |
 | **Rename…**                                      | Return   | Renames one item; a case-only rename works on a case-blind volume           |
 | **Compress to ZIP**                              |          | Makes `Photos.zip` for one item named `Photos`; `Archive.zip` for several   |
@@ -48,6 +49,9 @@ Text alongside a picture does not prevent the PNG creation. Pictures waiting to 
 128 MiB memory budget; wait for a paste to finish or cancel one when it is full. Picture pastes are
 ordinary creation jobs with Undo; their image bytes are not kept in the journal, so they have no
 Redo. Agents cannot paste from the clipboard.
+
+**New QR Code…** makes its file the same way, under the name typed or the next free one, with Undo
+and no Redo. [QR codes and barcodes](codes.md) has its options and the check it passes first.
 
 ## Drag and drop
 

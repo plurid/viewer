@@ -1,0 +1,116 @@
+import { useState } from 'react';
+import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
+import { remoteScheme } from '../../domain/remote/location';
+import type { RemoteConnectionState } from '../../domain/remote/status';
+import { report, useViewer } from '../state/store';
+import { Icon } from '../ui/Icon';
+import { IconButton } from '../ui/primitives';
+import { useWorkspace } from '../workspace/context';
+import { openServerFolder } from './open';
+import {
+  serverAddress,
+  serverConnecting,
+  serverRequest,
+  serverStart,
+  serverUsable,
+  useServers,
+} from './servers';
+import './servers-group.css';
+
+/** A server's state in a word, for the row's tooltip and for a screen reader. */
+export const serverStateLabels: Record<RemoteConnectionState, string> = {
+  saved: 'Not connected',
+  disconnected: 'Not connected',
+  connecting: 'Connecting',
+  reconnecting: 'Reconnecting',
+  ready: 'Connected',
+  slow: 'Connected, answering slowly',
+  offline: 'Offline',
+  'needs-sign-in': 'Needs sign-in',
+  'host-key-changed': 'Host key changed',
+  unreachable: 'Can’t be reached',
+};
+
+const tone = (state: RemoteConnectionState): 'on' | 'busy' | 'problem' | 'off' =>
+  serverUsable(state)
+    ? 'on'
+    : serverConnecting(state)
+      ? 'busy'
+      : state === 'saved' || state === 'disconnected'
+        ? 'off'
+        : 'problem';
+
+/**
+ * The sidebar's Servers group: the saved servers, shown once there is one. A click opens the
+ * server's folder, connecting first when it must; that click is what lets a connection ask for a
+ * password.
+ */
+export function ServersGroup({ paneID, current }: { paneID?: string; current?: string }) {
+  const available = useViewer((state) => state.bootstrap.serversAvailable === true);
+  const servers = useServers(available);
+  const workspace = useWorkspace();
+  const [folded, setFolded] = useState(false);
+  // a copy of Viewer without servers asks for none, so it has none to list
+  if (!servers.connections.length) {
+    return null;
+  }
+  const open = async (snapshot: RemoteConnectionSnapshot) => {
+    let latest = snapshot;
+    if (!serverUsable(snapshot.state) && !serverConnecting(snapshot.state)) {
+      // a refused sign-in is the plane's to explain, with the way to try again
+      const reply = await serverRequest({ type: 'connect', id: snapshot.connection.id }).catch(
+        () => undefined,
+      );
+      latest =
+        reply?.connections.find((item) => item.connection.id === snapshot.connection.id) ??
+        snapshot;
+    }
+    await openServerFolder(serverStart(latest), workspace, paneID);
+  };
+  return (
+    <section aria-label="Servers" className="sidebar-group sidebar-servers">
+      <div className="sidebar-section-header">
+        <button
+          type="button"
+          className="sidebar-section-title"
+          aria-expanded={!folded}
+          onClick={() => setFolded(!folded)}
+        >
+          <Icon name={folded ? 'right' : 'down'} size={12} />
+          <span>Servers</span>
+        </button>
+      </div>
+      {!folded && (
+        <div>
+          {servers.connections.map((snapshot) => {
+            const { id, name } = snapshot.connection;
+            const state = serverStateLabels[snapshot.state];
+            const active = serverUsable(snapshot.state) || serverConnecting(snapshot.state);
+            return (
+              <div className="server-location" key={id}>
+                <button
+                  type="button"
+                  className={`location ${current?.startsWith(remoteScheme + id + '/') ? 'selected' : ''}`}
+                  title={`${serverAddress(snapshot)} · ${state}`}
+                  aria-label={`${name}, ${state}`}
+                  onClick={() => void open(snapshot).catch(report)}
+                >
+                  <Icon name="network" size={16} />
+                  <span>{name}</span>
+                  <span className="server-dot" data-tone={tone(snapshot.state)} aria-hidden />
+                </button>
+                {active && (
+                  <IconButton
+                    icon="eject"
+                    label={`Disconnect from ${name}`}
+                    onClick={() => void serverRequest({ type: 'disconnect', id }).catch(report)}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

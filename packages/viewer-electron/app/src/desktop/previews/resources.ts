@@ -18,7 +18,7 @@ import {
   transportStreamExtensions,
   transportStreamProbe,
 } from '../../domain/media/transport-stream';
-import type { Resource, ResourceRead } from '../../domain/contracts';
+import type { FileEntry, Resource, ResourceRead } from '../../domain/contracts';
 import { absolute, entry } from '../files/filesystem';
 import { imageDimensions, readImageDimensions } from './image-dimensions';
 import { epubImagePath, epubImageLimit } from '../../domain/previews/documents/epub';
@@ -62,6 +62,8 @@ import { readPostScript } from './postscript';
 import { needsFolderAccess } from '../../domain/files/access';
 import { hasFilePreview } from '../../domain/previews/formats';
 import { assertLocalPath } from '../files/local-path';
+import { remoteLimits } from '../../domain/remote/limits';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 
 interface Grant {
   dispose?(): void;
@@ -231,6 +233,53 @@ export class Resources {
       this.inFlight.delete(flight);
     }
   }
+  /**
+   * A file read whole from a server (ADR 0023): its bytes are the resource, held in memory with no
+   * file on this Mac, so it reads as a comparison's bytes do and nothing of it can be edited,
+   * printed from a file or opened in an app. `load` reads it; closing the preview stops the read.
+   */
+  async grantRemote(
+    load: (signal: AbortSignal) => Promise<{ entry: FileEntry; data: Buffer }>,
+    requestID?: string,
+    owner?: number,
+  ): Promise<Resource> {
+    if (requestID && this.pending.has(requestID))
+      throw new Error('This preview request is already running.');
+    const abort = new AbortController();
+    const flight = { owner, abort };
+    this.inFlight.add(flight);
+    if (requestID) this.pending.set(requestID, flight);
+    try {
+      if (this.grants.size >= 256)
+        throw new Error('Close some previews before opening more files.');
+      const { entry, data } = await load(abort.signal);
+      abort.signal.throwIfAborted();
+      if (this.grants.size >= 256)
+        throw new Error('Close some previews before opening more files.');
+      const held = [...this.grants.values()].reduce(
+        (size, grant) => size + (grant.data?.length ?? 0),
+        0,
+      );
+      if (data.length > remoteLimits.previewMemoryFileBytes)
+        throw new Error('This file is too large to preview from a server.');
+      if (held + data.length > remoteLimits.previewMemoryTotalBytes)
+        throw new Error(
+          'Too many files from servers are open. Close a preview before opening another.',
+        );
+      const id = randomUUID();
+      const resource: Resource = {
+        id,
+        url: `viewer-resource://${id}/asset/${encodeURIComponent(entry.name)}`,
+        dimensions: imageDimensions(data),
+        entry,
+      };
+      this.grants.set(id, { owner, resource, data, archiveChildren: new Set() });
+      return resource;
+    } finally {
+      this.inFlight.delete(flight);
+      if (requestID) this.pending.delete(requestID);
+    }
+  }
   private async grantFile(file: string, scope: PreviewScope, owner?: number): Promise<Resource> {
     assertLocalPath(file);
     scope.check();
@@ -398,13 +447,12 @@ export class Resources {
   }
   private paths(id: string): string[] {
     const grant = this.grants.get(id);
-    return grant
-      ? [
-          grant.resource.entry.path,
-          ...(grant.authority ? [grant.authority] : []),
-          ...(grant.assets ?? []),
-        ]
-      : [];
+    if (!grant) return [];
+    // a file read from a server is at no path on this Mac: nothing here coordinates or watches it
+    const own = hasRemoteLocationScheme(grant.resource.entry.path)
+      ? []
+      : [grant.resource.entry.path];
+    return [...own, ...(grant.authority ? [grant.authority] : []), ...(grant.assets ?? [])];
   }
   async affected(root: string): Promise<string[]> {
     const actual = await realpath(root).catch(() => root);

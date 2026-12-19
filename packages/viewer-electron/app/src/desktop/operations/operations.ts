@@ -522,20 +522,33 @@ export class Operations {
   }
 
   createImage(destination: string, png: Buffer, actor: OperationActor = 'person'): string {
-    checkClipboardImageSize(png.length);
+    return this.createFile(destination, 'Pasted image.png', png, actor);
+  }
+  /**
+   * A new file from bytes made in the desktop, such as a pasted picture or a generated code:
+   * written in a private stage and published under a free name, with Undo. The bytes are not kept
+   * in the journal, so the job has no Redo.
+   */
+  createFile(
+    destination: string,
+    name: string,
+    bytes: Buffer,
+    actor: OperationActor = 'person',
+  ): string {
+    checkClipboardImageSize(bytes.length);
     // Two maximum-size pictures bound queued memory while allowing a second paste behind work.
     const retained = [...this.tasks.values()].reduce(
-      (bytes, task) => bytes + (task.image?.length ?? 0),
+      (held, task) => held + (task.image?.length ?? 0),
       0,
     );
-    if (retained + png.length > 2 * MAX_CLIPBOARD_IMAGE_BYTES)
+    if (retained + bytes.length > 2 * MAX_CLIPBOARD_IMAGE_BYTES)
       throw new Error('Wait for a picture paste to finish or cancel one before pasting another.');
     return this.startOperation(
-      { kind: 'mkfile', sources: [], destination, name: 'Pasted image.png' },
+      { kind: 'mkfile', sources: [], destination, name },
       false,
       undefined,
       actor,
-      png,
+      bytes,
     );
   }
 

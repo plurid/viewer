@@ -27,6 +27,7 @@ import { changeSetting } from '../../commands/window-commands/settings';
 import { sendWindowEvent } from '../../app/window-events';
 import { SharedMark } from '../../explorer/NetworkSharing';
 import { clearRecentFolders } from '../../state/places';
+import { ServersGroup } from '../../remote/ServersGroup';
 
 const titles = { locations: 'Locations', favorites: 'Favorites', recents: 'Recent' };
 export const SIDEBAR_DRAG = 'application/x-viewer-sidebar';
@@ -389,6 +390,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
             )}
           </section>
         ))}
+        <ServersGroup paneID={paneID} current={current} />
       </div>
       <div
         className="sidebar-resizer"

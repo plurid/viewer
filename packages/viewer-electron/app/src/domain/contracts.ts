@@ -1,3 +1,4 @@
+import type { FoundCodes, NewCodeRequest } from './barcodes/found';
 import type { ObservationRequest, ObservationReply, WatchSummary } from './agents/observation';
 import type { ZoteroRequest, ZoteroReply } from './previews/bibliography/zotero';
 import type { Reference } from './previews/bibliography/reference';
@@ -174,6 +175,10 @@ export interface FolderListing {
   path: string;
   parent: string;
   entries: FileEntry[];
+  /** A server folder with more items than one listing holds: the rest are not in `entries`. */
+  truncated?: boolean;
+  /** Server items left out because their names are not text a location can carry. */
+  unreadable?: number;
 }
 export const viewModes = ['list', 'grid', 'columns', 'gallery', 'map'] as const;
 export type ViewMode = (typeof viewModes)[number];
@@ -568,6 +573,8 @@ export interface Bootstrap {
   folderHistoryRevision?: number;
   folderClearRevision?: number;
   networkSharingAvailable?: boolean;
+  /** This build connects to servers over SSH (ADR 0023): the direct download, for a person. */
+  serversAvailable?: boolean;
   license?: LicenseStatus;
   gitActionsAvailable?: boolean;
   launches?: LaunchRequest[];
@@ -1109,6 +1116,10 @@ export interface ViewerAPI {
   copyPaths(paths: string[]): Promise<void>;
   clipboardRead(): Promise<ClipboardContent | null>;
   clipboardPaste(destination: string): Promise<ClipboardPaste | null>;
+  /** The QR codes and barcodes in the picture a preview shows of a resource. */
+  imageCodes(id: string, requestID: string): Promise<FoundCodes>;
+  /** Starts the job that writes a new, checked QR code file. Resolves to the job's ID. */
+  createCode(request: NewCodeRequest): Promise<string>;
   fileDropPaths(files: File[]): Promise<string[]>;
   fileDragStart(paths: string[]): Promise<void>;
   volumesList(): Promise<Volume[]>;

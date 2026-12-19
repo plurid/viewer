@@ -85,6 +85,7 @@ const config: ForgeConfig = {
             'assets/viewer-applications',
             'assets/viewer-macos-files.node',
             'assets/viewer-image-preview',
+            'assets/viewer-barcodes',
             'assets/viewer-archive-preview',
           ]
         : []),

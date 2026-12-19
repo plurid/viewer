@@ -18,6 +18,7 @@ import { localSamples } from '../playground/catalog';
 import { nestingParts } from '../playground/samples/nesting';
 import { modelSamples } from '../playground/samples/models';
 import { encodePNG } from './png';
+import { encodeQR } from '../../src/domain/barcodes/qr';
 
 /** Relative to the sample home. */
 export const sampleFolders = {
@@ -36,6 +37,89 @@ export const sampleFolders = {
 } as const;
 
 export const workspaceName = 'Field work';
+
+/**
+ * The servers a scene with `servers` has saved. The stand-in for ssh answers by host name: it
+ * connects to `build-box`, refuses a connection to `unreachable-box` and presents a changed host
+ * key for `changed-box` (tests/support/fake-ssh.ts). None of them is on a network.
+ */
+export const sampleServers = [
+  {
+    id: 'reviewbuild1',
+    name: 'Build box',
+    host: 'build-box',
+    user: 'al',
+    startPath: '/srv/site',
+    autoConnect: false,
+    sshConfig: 'not-asked',
+  },
+  {
+    id: 'reviewarchiv',
+    name: 'Archive',
+    host: 'unreachable-box',
+    user: 'al',
+    port: 2222,
+    autoConnect: false,
+    sshConfig: 'not-asked',
+  },
+  {
+    id: 'reviewstagin',
+    name: 'Staging',
+    host: 'changed-box',
+    jump: ['bastion.example.com'],
+    autoConnect: false,
+    sshConfig: 'not-asked',
+  },
+] as const;
+
+const serverDay = (day: number, hour: number) => Date.UTC(2026, 10, day, hour, 15) / 1000;
+
+/** What the stand-in server holds: a deployed site, with a link that leads somewhere and one that
+ * does not. */
+/** The sample server's README, as a file opened from it shows. */
+const serverReadme = [
+  '# Site',
+  '',
+  'The static site this box serves. Each release is a folder under `releases/`, and `current` links to the one that is live.',
+  '',
+  '## Deploy',
+  '',
+  '1. Build on your Mac with `pnpm build`.',
+  '2. Copy the archive here, then run `./deploy.sh 2026-11-27`. It unpacks into `releases/` and moves `current`.',
+  '3. Open the site and check the footer shows the new date.',
+  '',
+  '## Logs',
+  '',
+  '`logs/` holds one file a day, kept for 30 days.',
+  '',
+].join('\n');
+export const serverTree = [
+  { path: '/srv', kind: 'directory', modified: serverDay(2, 8) },
+  { path: '/srv/site', kind: 'directory', modified: serverDay(28, 9) },
+  { path: '/srv/site/assets', kind: 'directory', modified: serverDay(21, 14) },
+  { path: '/srv/site/logs', kind: 'directory', modified: serverDay(28, 9) },
+  { path: '/srv/site/releases', kind: 'directory', modified: serverDay(27, 17) },
+  { path: '/srv/site/releases/2026-11-27', kind: 'directory', modified: serverDay(27, 17) },
+  { path: '/srv/site/.git', kind: 'directory', modified: serverDay(27, 16) },
+  {
+    path: '/srv/site/current',
+    kind: 'link',
+    target: '/srv/site/releases/2026-11-27',
+    modified: serverDay(27, 17),
+  },
+  { path: '/srv/site/shared', kind: 'link', target: '/mnt/shared', modified: serverDay(2, 8) },
+  { path: '/srv/site/index.html', kind: 'file', bytes: 4212, modified: serverDay(27, 17) },
+  { path: '/srv/site/robots.txt', kind: 'file', bytes: 96, modified: serverDay(3, 10) },
+  { path: '/srv/site/deploy.sh', kind: 'file', bytes: 1840, modified: serverDay(20, 11) },
+  { path: '/srv/site/README.md', kind: 'file', text: serverReadme, modified: serverDay(12, 15) },
+  {
+    path: '/srv/site/site-2026-11-27.tar.gz',
+    kind: 'file',
+    bytes: 2_412_544,
+    modified: serverDay(27, 17),
+  },
+  { path: '/srv/site/.env.example', kind: 'file', bytes: 310, modified: serverDay(3, 10) },
+] as const;
 export const lensSample = {
   folder: path.join(sampleFolders.projects, 'Lens sample'),
   name: 'Field notes by kind',
@@ -54,6 +138,19 @@ export const diskImageSample = {
   name: 'Field survey',
 } as const;
 /** A folder that declares commands, for the terminal that starts with one. */
+/** A folder for the scenes about codes: a picture of four labels, and room for a new code. */
+export const codeSample = {
+  folder: path.join(sampleFolders.projects, 'Code sample'),
+  picture: 'Shelf labels.png',
+  /** What the labels hold, in reading order. */
+  labels: [
+    'https://example.com/field-notes',
+    'WIFI:T:WPA;S:Field office;P:river-levels-2026;;',
+    'Shelf B4, bin 12',
+    'https://ana:secret@example.com/',
+  ],
+  made: 'QR code.svg',
+} as const;
 export const serviceSample = path.join(sampleFolders.projects, 'Service sample');
 export const journalSample = path.join(sampleFolders.projects, 'Journal events');
 
@@ -124,6 +221,25 @@ function gradient(width: number, height: number): Buffer {
       pixels[index + 2] = 160;
       pixels[index + 3] = 255;
     }
+  return encodePNG({ width, height, pixels });
+}
+
+/** Four labels on a white sheet, two to a row, each a QR code with room around it. */
+function codeLabels(): Buffer {
+  const width = 1200;
+  const height = 800;
+  const pixels = new Uint8Array(width * height * 4).fill(255);
+  codeSample.labels.forEach((text, index) => {
+    const code = encodeQR(text);
+    const scale = 7;
+    const left = 150 + (index % 2) * 600;
+    const top = 90 + Math.floor(index / 2) * 370;
+    for (let y = 0; y < code.size * scale; y++)
+      for (let x = 0; x < code.size * scale; x++) {
+        if (!code.modules[Math.floor(y / scale) * code.size + Math.floor(x / scale)]) continue;
+        pixels.fill(0, ((top + y) * width + left + x) * 4, ((top + y) * width + left + x) * 4 + 3);
+      }
+  });
   return encodePNG({ width, height, pixels });
 }
 
@@ -427,6 +543,10 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     flag: 'wx',
   });
   await writeFile(path.join(survey, sampleFiles.text), sources.text, { flag: 'wx' });
+  await mkdir(path.join(home, codeSample.folder));
+  await writeFile(path.join(home, codeSample.folder, codeSample.picture), codeLabels(), {
+    flag: 'wx',
+  });
   await mkdir(path.join(home, serviceSample));
   await writeFile(
     path.join(home, serviceSample, 'package.json'),

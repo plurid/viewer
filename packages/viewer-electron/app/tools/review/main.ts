@@ -10,6 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pageCall } from '../../tests/native/runtime/page-function';
+import { buildFakeSSH, fakeSSHExecutable } from '../../tests/support/remote-transport';
+import type { FakeSSHFixture } from '../../tests/support/remote-transport';
 import { screenshot } from '../docs/record';
 import { temporaryRoot } from '../temporary';
 import { applyAllowances } from './allowlist';
@@ -22,7 +24,7 @@ import { NewerBuildNeeded, ReviewPage } from './page';
 import { writeProfile } from './profile';
 import type { ProfileTemplate } from './profile';
 import { reviewSheet } from './report';
-import { createKindSamples, createSamples } from './samples';
+import { createKindSamples, createSamples, serverTree } from './samples';
 import { reviewAreas } from './scenes';
 import type {
   Capture,
@@ -185,6 +187,29 @@ interface RunContext {
   qaHooks: boolean;
   /** Every command the app listed during the run, by id. */
   commands: Map<string, string>;
+  /** The stand-in for ssh, built once for the scenes that show servers. */
+  ssh?: Promise<FakeSSHFixture>;
+}
+
+/**
+ * What a scene with servers starts the app with: the switch for the build that connects to
+ * servers, and a stand-in for ssh of this capture's own, serving the sample folder.
+ */
+async function serverEnvironment(
+  context: RunContext,
+  profile: string,
+): Promise<Record<string, string>> {
+  context.ssh ??= mkdir(path.join(context.root, 'ssh'), { recursive: true }).then(() =>
+    buildFakeSSH(path.join(context.root, 'ssh')),
+  );
+  const folder = path.join(profile, 'ssh');
+  await mkdir(folder, { recursive: true });
+  const log = path.join(folder, 'ssh.jsonl');
+  await writeFile(log + '.mode', JSON.stringify({ tree: serverTree }), { flag: 'wx' });
+  return {
+    VIEWER_REMOTE: '1',
+    VIEWER_TEST_SSH: await fakeSSHExecutable(await context.ssh, folder, log),
+  };
 }
 
 /** What a scene needs and this build lacks, or undefined when it has everything. */
@@ -225,7 +250,12 @@ async function captureVariant(
   const capture: Capture = { variant, findings: [], milliseconds: 0, commands: [], dialogs: [] };
   const profile = path.join(context.root, 'Profiles', scene.id, variant.id);
   await writeProfile(profile, context.home, scene.setup, variant, context.template);
-  const app = await launchHidden(context.binary, profile, context.home);
+  const app = await launchHidden(
+    context.binary,
+    profile,
+    context.home,
+    scene.setup.servers ? await serverEnvironment(context, profile) : {},
+  );
   let page: ReviewPage | undefined;
   let main: ReviewConnection | undefined;
   try {

@@ -10,6 +10,10 @@ import type { FileAccess } from '../files/file-access';
 import { ZoteroLibrary } from '../previews/zotero';
 import { MetadataLookups } from '../previews/metadata';
 import { macFiles } from '../native/macos-files';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { RemoteFiles } from '../remote/files';
+import { remoteRoute } from './remote-handlers';
+import type { RemoteRoutePorts } from './remote-handlers';
 
 type ResourceHandlers = Pick<
   ApiHandlers,
@@ -37,9 +41,12 @@ type ResourceHandlers = Pick<
   | 'officeImage'
 >;
 interface ResourcePorts {
+  /** Files on servers, in the build that connects to them: read for the person only. */
+  remote?: RemoteRoutePorts<Pick<RemoteFiles, 'read'>>;
   resources: Pick<
     Resources,
     | 'grant'
+    | 'grantRemote'
     | 'read'
     | 'release'
     | 'archive'
@@ -74,7 +81,29 @@ export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
   const metadata = new MetadataLookups();
   const zotero = new ZoteroLibrary();
   return {
-    resource: ([file, requestID], owner) => ports.resources.grant(file, requestID, owner),
+    resource: async ([file, requestID], owner) => {
+      if (!hasRemoteLocationScheme(file)) {
+        return ports.resources.grant(file, requestID, owner);
+      }
+      // a file on a server: for the person's window only, and what a window that stopped being
+      // the person's was granted meanwhile is taken back
+      let granted: Resource | undefined;
+      try {
+        return await remoteRoute(ports.remote, owner, async (files) => {
+          granted = await ports.resources.grantRemote(
+            (signal) => files.read(file, signal),
+            requestID,
+            owner,
+          );
+          return granted;
+        });
+      } catch (error) {
+        if (granted) {
+          ports.resources.release(granted.id, owner);
+        }
+        throw error;
+      }
+    },
     read: ([id, requested], owner) => ports.resources.read(id, requested, owner),
     release: async ([id], owner) => {
       if (ports.resources.release(id, owner) === false) return;

@@ -24,6 +24,7 @@ import type {
   PostScriptInspection,
 } from '../../domain/previews/documents/postscript';
 import type { ModelScrollDevice } from '../../domain/previews/models/scroll-device';
+import type { FoundCodes } from '../../domain/barcodes/found';
 
 /** Renderer-only capabilities: preview modules never import the workspace or explorer. */
 export interface PreviewCommand {
@@ -135,6 +136,9 @@ export interface PreviewContext {
     postscriptStatus?(): Promise<GhostscriptStatus>;
     renderPostscript?(id: string, requestID: string): Promise<Resource>;
     officeImage(id: string, part: string, requestID: string): Promise<Resource>;
+    /** The QR codes and barcodes in a picture. Present where the desktop can read them; canceled
+     * as a document read is, by its request. */
+    imageCodes?(id: string, requestID: string): Promise<FoundCodes>;
     /** Files beside the previewed one, such as a video's subtitles: each is listed and read
      * through its own authorized resource. Test hosts and galleries may omit them. */
     list?(folder: string): Promise<FolderListing>;

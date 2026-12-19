@@ -8,7 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sampleFolders, sampleProject, workspaceName } from './samples';
+import { sampleFolders, sampleProject, sampleServers, workspaceName } from './samples';
 import type { SceneSetup, Variant } from './types';
 
 type JSONObject = Record<string, unknown>;
@@ -158,6 +158,13 @@ export async function writeProfile(
           { id: randomUUID(), model: 'whisper-tiny', file, status: 'failed', received: 4096 },
         ],
       }),
+      { flag: 'wx', mode: 0o600 },
+    );
+  }
+  if (setup.servers) {
+    await writeFile(
+      path.join(directory, 'remote-connections-v1.json'),
+      JSON.stringify({ version: 1, connections: sampleServers }),
       { flag: 'wx', mode: 0o600 },
     );
   }

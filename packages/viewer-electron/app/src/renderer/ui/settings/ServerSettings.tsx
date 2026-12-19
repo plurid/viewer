@@ -1,0 +1,301 @@
+import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import { remoteConnection } from '../../../domain/remote/connections';
+import type { RemoteConnection } from '../../../domain/remote/connections';
+import type { RemoteConnectionSnapshot } from '../../../domain/remote/contracts';
+import { Disclosure } from '../Disclosure';
+import { serverStateLabels } from '../../remote/ServersGroup';
+import {
+  serverAddress,
+  serverConnecting,
+  serverRequest,
+  serverUsable,
+  useServers,
+} from '../../remote/servers';
+import { useConfirmation } from './ConfirmAction';
+import './server-settings.css';
+
+interface Draft {
+  name: string;
+  host: string;
+  user: string;
+  port: string;
+  identityFile: string;
+  jump: string;
+  startPath: string;
+}
+
+const emptyDraft: Draft = {
+  name: '',
+  host: '',
+  user: '',
+  port: '',
+  identityFile: '',
+  jump: '',
+  startPath: '',
+};
+
+const draftOf = (connection: RemoteConnection): Draft => ({
+  name: connection.name,
+  host: connection.host,
+  user: connection.user ?? '',
+  port: connection.port === undefined ? '' : String(connection.port),
+  identityFile: connection.identityFile ?? '',
+  jump: (connection.jump ?? []).join(', '),
+  startPath: connection.startPath ?? '',
+});
+
+/** What is wrong with a field, as the person would fix it. */
+const problems: Record<string, string> = {
+  name: 'Enter a name for the server, up to 200 characters.',
+  host: 'Enter the server’s host name or address, without spaces.',
+  user: 'A user name has letters, digits, dots, hyphens and underscores.',
+  port: 'A port is a number from 1 to 65535.',
+  identityFile: 'Give the key file with its full path, such as /Users/you/.ssh/id_ed25519.',
+  jump: 'Write each jump host as host, user@host or host:port, separated by commas. At most three.',
+  startPath: 'The start folder is a full path on the server, such as /srv/site.',
+};
+
+const newID = () => crypto.randomUUID().replaceAll('-', '').slice(0, 12);
+
+/** The record a draft makes, or the field that needs fixing. */
+export function serverRecord(
+  draft: Draft,
+  existing: RemoteConnection | undefined,
+  others: readonly RemoteConnection[],
+): { connection: RemoteConnection } | { field: keyof Draft; message: string } {
+  const text = (value: string) => value.trim();
+  const port = text(draft.port);
+  if (port && !/^\d{1,5}$/.test(port)) {
+    return { field: 'port', message: problems.port! };
+  }
+  const jump = draft.jump
+    .split(',')
+    .map(text)
+    .filter((item) => item);
+  const candidate = {
+    id: existing?.id ?? newID(),
+    name: text(draft.name),
+    host: text(draft.host),
+    ...(text(draft.user) ? { user: text(draft.user) } : {}),
+    ...(port ? { port: Number(port) } : {}),
+    ...(jump.length ? { jump } : {}),
+    ...(text(draft.identityFile) ? { identityFile: text(draft.identityFile) } : {}),
+    ...(text(draft.startPath) ? { startPath: text(draft.startPath) } : {}),
+    autoConnect: existing?.autoConnect ?? false,
+    sshConfig: existing?.sshConfig ?? 'not-asked',
+  };
+  const parsed = remoteConnection.safeParse(candidate);
+  if (!parsed.success) {
+    const field = String(parsed.error.issues[0]?.path[0] ?? 'host') as keyof Draft;
+    return { field, message: problems[field] ?? 'Check this server’s details.' };
+  }
+  if (others.some((item) => item.id !== parsed.data.id && item.name === parsed.data.name)) {
+    return { field: 'name', message: 'Another server already has this name.' };
+  }
+  return { connection: parsed.data };
+}
+
+function ServerForm({
+  existing,
+  others,
+  onSaved,
+  onCancel,
+}: {
+  existing?: RemoteConnection;
+  others: readonly RemoteConnection[];
+  onSaved(): void;
+  onCancel?(): void;
+}) {
+  const [draft, setDraft] = useState<Draft>(existing ? draftOf(existing) : emptyDraft);
+  const [problem, setProblem] = useState<{ field?: keyof Draft; message: string }>();
+  const [saving, setSaving] = useState(false);
+  const problemID = useId();
+  const changed = !existing || JSON.stringify(draft) !== JSON.stringify(draftOf(existing));
+  const field = (
+    key: keyof Draft,
+    label: string,
+    hint: string | undefined,
+    placeholder: string | undefined,
+  ) => (
+    <label className="settings-row">
+      <span>
+        {label}
+        {hint && <small>{hint}</small>}
+      </span>
+      <input
+        aria-label={label}
+        aria-invalid={problem?.field === key || undefined}
+        aria-describedby={problem?.field === key ? problemID : undefined}
+        value={draft[key]}
+        placeholder={placeholder}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        onChange={(event) => {
+          setDraft({ ...draft, [key]: event.target.value });
+          if (problem?.field === key) setProblem(undefined);
+        }}
+      />
+    </label>
+  );
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const record = serverRecord(draft, existing, others);
+    if ('field' in record) {
+      setProblem(record);
+      return;
+    }
+    setSaving(true);
+    setProblem(undefined);
+    serverRequest({ type: 'save', connection: record.connection })
+      .then(onSaved, (error: Error) => setProblem({ message: error.message }))
+      .finally(() => setSaving(false));
+  };
+  return (
+    <form
+      className="server-form"
+      aria-label={existing ? `${existing.name} details` : 'New server'}
+      onSubmit={submit}
+      noValidate
+    >
+      {field('name', 'Name', 'How Viewer lists the server.', 'Build box')}
+      {field('host', 'Host', 'A host name, an address, or a Host from ~/.ssh/config.', undefined)}
+      {field('user', 'User', 'Empty uses the name ssh would use in Terminal.', undefined)}
+      {field('port', 'Port', undefined, '22')}
+      {field('identityFile', 'Key file', 'Empty lets ssh choose a key, as in Terminal.', undefined)}
+      {field(
+        'jump',
+        'Jump hosts',
+        'Servers to connect through, in order, separated by commas.',
+        undefined,
+      )}
+      {field(
+        'startPath',
+        'Start folder',
+        'Empty starts in the folder the server opens.',
+        undefined,
+      )}
+      {problem && (
+        <p className="settings-error" role="alert" id={problemID}>
+          {problem.message}
+        </p>
+      )}
+      <div className="settings-actions">
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+        <button type="submit" className="primary" disabled={saving || !changed}>
+          {existing ? 'Save Changes' : 'Add Server'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function SavedServer({
+  snapshot,
+  others,
+  onRemove,
+}: {
+  snapshot: RemoteConnectionSnapshot;
+  others: readonly RemoteConnection[];
+  onRemove(): void;
+}) {
+  const [problem, setProblem] = useState('');
+  const { id } = snapshot.connection;
+  const active = serverUsable(snapshot.state) || serverConnecting(snapshot.state);
+  const ask = (type: 'connect' | 'disconnect') => {
+    setProblem('');
+    serverRequest({ type, id }).catch((error: Error) => setProblem(error.message));
+  };
+  return (
+    <Disclosure
+      variant="row"
+      className="settings-recipe"
+      summary={snapshot.connection.name}
+      meta={
+        <span className="server-settings-state">
+          {serverAddress(snapshot)} · {serverStateLabels[snapshot.state]}
+        </span>
+      }
+    >
+      <ServerForm existing={snapshot.connection} others={others} onSaved={() => {}} />
+      {problem && (
+        <p className="settings-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <div className="settings-actions">
+        <button type="button" onClick={() => ask(active ? 'disconnect' : 'connect')}>
+          {active ? 'Disconnect' : 'Connect'}
+        </button>
+        <button type="button" className="danger" onClick={onRemove}>
+          Remove Server…
+        </button>
+      </div>
+    </Disclosure>
+  );
+}
+
+/**
+ * Settings → Servers: the servers Viewer connects to over SSH. Only this window may save or remove
+ * one; a files window can connect to them and browse.
+ */
+export function ServerSettings({ error }: { error(message: string): void }) {
+  const servers = useServers();
+  const confirmation = useConfirmation();
+  const [adding, setAdding] = useState(false);
+  const records = servers.connections.map((item) => item.connection);
+  return (
+    <>
+      <p className="settings-note">
+        Viewer connects with the Mac’s own ssh, so the keys, agents and options in ~/.ssh work as
+        they do in Terminal. It keeps no passwords: it asks when it connects. A saved server shows
+        under Servers in the sidebar of a files plane.
+      </p>
+      {servers.loaded && !servers.connections.length && !adding && (
+        <p className="settings-note">No servers yet.</p>
+      )}
+      {servers.connections.map((snapshot) => (
+        <SavedServer
+          key={snapshot.connection.id}
+          snapshot={snapshot}
+          others={records}
+          onRemove={() =>
+            confirmation.ask({
+              title: `Remove “${snapshot.connection.name}”?`,
+              detail:
+                'Viewer forgets this server and disconnects from it. Nothing on the server changes.',
+              action: 'Remove',
+              run: () => {
+                serverRequest({ type: 'remove', id: snapshot.connection.id }).catch(
+                  (failure: Error) => error(failure.message),
+                );
+              },
+            })
+          }
+        />
+      ))}
+      {adding ? (
+        <>
+          <h2>New server</h2>
+          <ServerForm
+            others={records}
+            onSaved={() => setAdding(false)}
+            onCancel={() => setAdding(false)}
+          />
+        </>
+      ) : (
+        <div className="settings-actions">
+          <button type="button" onClick={() => setAdding(true)}>
+            Add Server…
+          </button>
+        </div>
+      )}
+      {confirmation.dialog}
+    </>
+  );
+}

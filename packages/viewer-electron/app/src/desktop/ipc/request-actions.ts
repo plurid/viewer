@@ -192,6 +192,8 @@ export const requestActions: Record<ApiMethod, string> = {
   copyPaths: 'copy the file paths',
   clipboardRead: 'read the clipboard',
   clipboardPaste: 'paste the files',
+  imageCodes: 'read the codes in the picture',
+  createCode: 'make the code',
   fileDropPaths: 'read the dropped file paths',
   fileDragStart: 'start dragging the files',
   volumesList: 'list the volumes',

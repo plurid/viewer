@@ -6,6 +6,9 @@ import { asAgent } from './operations/actor';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { realpath } from 'node:fs/promises';
 import { RemoteConnections, remoteConnectionRoot } from './remote/connections';
+import { RemoteFolders } from './remote/folders';
+import { RemoteFiles } from './remote/files';
+import { hasRemoteLocationScheme } from '../domain/remote/location';
 import { nativeRemotePrompt } from './remote/native-prompts';
 import { remoteFeatureEnabled } from '../domain/remote/feature';
 import { createRemoteHandlers } from './ipc/remote-handlers';
@@ -54,6 +57,9 @@ import { createMediaHandlers } from './ipc/media-handlers';
 import { createNoteHandlers } from './ipc/note-handlers';
 import { createOperationHandlers } from './ipc/operation-handlers';
 import { createPasteboardHandlers } from './ipc/pasteboard-handlers';
+import { createCodeHandlers } from './ipc/code-handlers';
+import { Codes } from './barcodes/codes';
+import { unavailableCodeDetector, visionCodeDetector } from './barcodes/detector';
 import { createResourceHandlers } from './ipc/resource-handlers';
 import { Ghostscript } from './previews/postscript-renderer';
 import { createSearchHandlers } from './ipc/search-handlers';
@@ -252,6 +258,11 @@ interface WindowRecord {
 
 /** Saved keys are encrypted with the operating system's keychain. */
 const encryptSecret = (value: string) => safeStorage.encryptStringAsync(value);
+/** News of a server or of a folder on one, which an agent-driven window never hears. */
+const serverEvent = (event: DesktopEvent): boolean =>
+  event.type === 'remote' ||
+  ((event.type === 'folder-changed' || event.type === 'watch-error') &&
+    hasRemoteLocationScheme(event.path));
 const decryptSecret = async (value: Buffer) => (await safeStorage.decryptStringAsync(value)).result;
 
 export class Desktop {
@@ -277,6 +288,7 @@ export class Desktop {
     macFiles().clipboardVersion(source === 'drag'),
   );
   private pasteboard: Pasteboard;
+  private codes: Codes;
   /** `:bind` and `:alias` of this session: in memory only, until quit. */
   private sessionKeys: SessionKeys = emptySessionKeys;
   readonly agentRequests: AgentRequests;
@@ -297,6 +309,9 @@ export class Desktop {
   readonly backups: PersonalBackups;
   readonly browsers = new BrowserPlanes((owner) => this.windows.get(owner)?.window);
   readonly remote?: RemoteConnections;
+  /** Server folders for the file views; present with `remote`. */
+  readonly remoteFolders?: RemoteFolders;
+  readonly remoteFiles?: RemoteFiles;
   readonly fileAccess: FileAccess;
   readonly information: FileInformationService;
   readonly projects: Projects;
@@ -452,6 +467,11 @@ export class Desktop {
       ocr: string;
       applications: string;
       fileBackend?: 'process' | 'thread';
+      /**
+       * A stand-in for `/usr/bin/ssh`, which only the hidden QA runtime may name: its review
+       * scenes show server folders without a server.
+       */
+      remoteSSH?: string;
       shellCommandHome?: string;
       /**
        * The hidden QA runtime (main.ts `backgroundTest`: VIEWER_RENDER_TEST=1,
@@ -602,6 +622,17 @@ export class Desktop {
       3,
     );
     this.thumbnails = new Thumbnails(derived, images);
+    this.codes = new Codes({
+      detect:
+        process.platform === 'darwin'
+          ? visionCodeDetector(assetPath('viewer-barcodes'))
+          : unavailableCodeDetector,
+      // the picture a preview shows, at most 4096 pixels on a side, behind its access check
+      picture: async (file, signal) => {
+        const lease = await images.read(file, 'image', signal, 4096);
+        return { data: lease.value.data, release: lease.release };
+      },
+    });
     const office = new DerivedPreviews(access, officeDecoder(assetPath(officeRuntimeName)));
     const ghostscript = new Ghostscript({
       store: () => !!process.mas,
@@ -972,20 +1003,30 @@ export class Desktop {
       // unchecked (docs/research/disks.md).
       process.platform === 'darwin' && !process.mas ? hdiutilDiskImages() : unavailableDiskImages,
     );
-    if (remoteFeatureEnabled(process.env) && !process.mas)
-      this.remote = new RemoteConnections({
+    if (remoteFeatureEnabled(process.env) && !process.mas) {
+      const remote = new RemoteConnections({
         dataPath,
         worker: path.join(path.dirname(options.worker), 'remote-worker.cjs'),
         helper: assetPath('viewer-askpass'),
         backend: options.fileBackend,
+        sshExecutable: options.qaRuntime ? options.remoteSSH : undefined,
         prompt: nativeRemotePrompt((owner) =>
           this.isAgentDriven(owner) || this.windows.get(owner)?.stopped
             ? undefined
             : this.windows.get(owner)?.window,
         ),
-        event: (connections) => emit({ type: 'remote', connections }),
+        event: (connections) => {
+          this.remoteFolders?.connectionsChanged(connections);
+          emit({ type: 'remote', connections });
+        },
         quiesce: (id) => this.operations.quiesce(remoteConnectionRoot(id)),
       });
+      const folders = new RemoteFolders({ remote, emit });
+      remote.addQuiescer(async (id) => folders.quiesce(id));
+      this.remote = remote;
+      this.remoteFolders = folders;
+      this.remoteFiles = new RemoteFiles({ remote });
+    }
     this.mediaDocuments = new MediaDocuments(
       dataPath,
       this.transforms,
@@ -1738,6 +1779,7 @@ export class Desktop {
     if (!record) return;
     record.stopped = true;
     this.remote?.ownerClosed(owner);
+    this.remoteFolders?.stopOwner(owner);
     this.observation?.ownerClosed?.(owner);
     this.agentWork?.ownerClosed(owner);
     if (stop === 'gone') record.ready = false;
@@ -2074,6 +2116,7 @@ export class Desktop {
       this.speech.stopOwner(sender);
       this.fabrication.stopOwner(sender);
       this.remote?.ownerClosed(sender);
+      this.remoteFolders?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
       this.taskRequests.stopOwner(sender);
@@ -2087,6 +2130,7 @@ export class Desktop {
     });
     window.on('closed', () => {
       this.remote?.ownerClosed(sender);
+      this.remoteFolders?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
       this.speech.stopOwner(sender);
@@ -2190,7 +2234,7 @@ export class Desktop {
       if (
         id !== except &&
         !window.isDestroyed() &&
-        (event.type !== 'remote' || !this.isAgentDriven(id)) &&
+        (!serverEvent(event) || !this.isAgentDriven(id)) &&
         (role === 'viewer' || settingsEvents.includes(event.type))
       )
         sendEvent(window.webContents, event);
@@ -2287,6 +2331,7 @@ export class Desktop {
     try {
       await settle(() => this.observation.close());
       await settle(() => this.agentWork.close());
+      await settle(() => this.remoteFolders?.close());
       await settle(() => this.remote?.close());
       await settle(() => this.chats.close());
       await settle(() => this.reconstructions.close());
@@ -2578,6 +2623,7 @@ export class Desktop {
       freshSession,
       gitActionsAvailable: !process.mas,
       networkSharingAvailable,
+      ...(this.remote ? { serversAvailable: true } : {}),
       license: await this.options.license?.status(),
       settings: this.settings.snapshot(this.credentials.ids()),
       platform: process.platform as DesktopPlatform,
@@ -2729,16 +2775,14 @@ export class Desktop {
     const isSettings = (owner: number) => this.windows.get(owner)?.role === 'settings';
     const isAgent = (owner: number) => this.isAgentDriven(owner);
     const emit = (event: DesktopEvent) => this.emit(event);
+    const remoteCaller = (owner: number) => {
+      const record = this.windows.get(owner);
+      return record && !record.stopped && !record.window.isDestroyed()
+        ? { owner, role: record.role, agentDriven: this.isAgentDriven(owner) }
+        : undefined;
+    };
     return {
-      ...createRemoteHandlers({
-        remote: this.remote,
-        caller: (owner) => {
-          const record = this.windows.get(owner);
-          return record && !record.stopped && !record.window.isDestroyed()
-            ? { owner, role: record.role, agentDriven: this.isAgentDriven(owner) }
-            : undefined;
-        },
-      }),
+      ...createRemoteHandlers({ remote: this.remote, caller: remoteCaller }),
       dialog: ([request], owner) => {
         const dialogs = windowDialogs(requireWindow(owner), false);
         if (!dialogs)
@@ -2810,6 +2854,7 @@ export class Desktop {
           const record = this.windows.get(owner);
           return !!record && !record.window.isDestroyed();
         },
+        remote: { service: this.remoteFolders, caller: remoteCaller },
       }),
       ...createNetworkSharingHandlers({
         available: networkSharingAvailable,
@@ -2826,6 +2871,12 @@ export class Desktop {
         icons: this.appIcons,
         fileAccess: this.fileAccess,
         requireWindow,
+      }),
+      ...createCodeHandlers({
+        codes: this.codes,
+        resources: this.resources,
+        operations: this.operations,
+        isAgent,
       }),
       ...createPasteboardHandlers({
         pasteboard: this.pasteboard,
@@ -2856,6 +2907,7 @@ export class Desktop {
       }),
       ...createResourceHandlers({
         isAgent,
+        remote: { service: this.remoteFiles, caller: remoteCaller },
         resources: this.resources,
         thumbnails: this.thumbnails,
         webPreviews: this.webPreviews,

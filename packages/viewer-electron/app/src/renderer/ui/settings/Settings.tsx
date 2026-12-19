@@ -35,12 +35,16 @@ import { SpeechSettings } from '../../speech/SpeechSettings';
 import { resolvedShortcut } from '../../../domain/preferences/shortcuts';
 import { errorMessage } from '../../../domain/errors';
 import { PathHome } from '../PathLabel';
+import { ServerSettings } from './ServerSettings';
+import { useServers } from '../../remote/servers';
 
 const noThemes = { themes: [], theme: { dark: '', light: '' } };
 export function SettingsWindow() {
   const [commandDraft, setCommandDraft] = useState<CustomAction>();
   const [snapshot, setSnapshot] = useState<SettingsSnapshot>();
   const [license, setLicense] = useState<LicenseStatus>();
+  // the Servers page is there in a build that connects to servers (ADR 0023)
+  const hasServers = useServers().available;
   const [category, setCategory] = useState('Browsing');
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
@@ -51,13 +55,15 @@ export function SettingsWindow() {
     const section =
       path === 'license'
         ? 'License'
-        : path === 'settings.providers'
-          ? 'Models'
-          : path === 'settings.speech'
-            ? 'Speech'
-            : path === 'settings.customActions'
-              ? 'Actions'
-              : undefined;
+        : path === 'servers'
+          ? 'Servers'
+          : path === 'settings.providers'
+            ? 'Models'
+            : path === 'settings.speech'
+              ? 'Speech'
+              : path === 'settings.customActions'
+                ? 'Actions'
+                : undefined;
     if (section) {
       setQuery('');
       setCategory(section);
@@ -113,7 +119,7 @@ export function SettingsWindow() {
         // the desktop passes the last category in, kept with the window's frame
         const saved = new URLSearchParams(window.location.search).get('category') ?? '';
         setCategory(
-          [...categories, 'License'].find(
+          [...categories, 'Servers', 'License'].find(
             (category) => category.toLowerCase() === saved.toLowerCase(),
           ) || 'Browsing',
         );
@@ -229,7 +235,15 @@ export function SettingsWindow() {
     error: setError,
     failure,
   };
-  const shownCategory = category === 'License' && !license ? 'Browsing' : category;
+  const shownCategory =
+    (category === 'License' && !license) || (category === 'Servers' && !hasServers)
+      ? 'Browsing'
+      : category;
+  const shownCategories = [
+    ...categories,
+    ...(hasServers ? ['Servers'] : []),
+    ...(license ? ['License'] : []),
+  ];
   const definitions = settingCatalog.filter(
     (item) =>
       settingOffered(item, snapshot) &&
@@ -259,7 +273,7 @@ export function SettingsWindow() {
             />
           </div>
           <nav aria-label="Settings categories">
-            {(license ? [...categories, 'License'] : categories).map((item) => (
+            {shownCategories.map((item) => (
               <button
                 key={item}
                 className={!query && shownCategory === item ? 'selected' : ''}
@@ -312,6 +326,7 @@ export function SettingsWindow() {
           {page === 'License' && license && (
             <LicenseSettings status={license} onChange={setLicense} />
           )}
+          {page === 'Servers' && <ServerSettings error={setError} />}
           {page === 'Search' && <SearchSettings editor={editor} />}
           {!query && category === 'Models' && (
             <ModelSettings snapshot={snapshot} save={enqueue} error={setError} />

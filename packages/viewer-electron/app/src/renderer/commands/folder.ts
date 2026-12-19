@@ -43,6 +43,8 @@ export interface FolderActions {
   networkSharing?(context: CommandContext): Promise<void>;
   /** Opens New Disk Image from Folder for the one selected folder. */
   diskImage?(context: CommandContext): void;
+  /** Opens the dialog that makes a QR code file in the folder shown. */
+  qrCode?(context: CommandContext): void;
   openWith(context: CommandContext): void;
   destination(kind: 'copy' | 'move', context: CommandContext): void;
   search(context: CommandContext): void;
@@ -544,6 +546,20 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       aliases: ['touch', 'create file', 'empty file'],
       when: folder,
       run: (context) => actions.dialog('mkfile', context),
+    },
+    {
+      id: 'new-qr-code',
+      label: 'New QR Code…',
+      group: 'Folder',
+      icon: 'qr',
+      aliases: ['qr', 'qrcode', 'barcode', 'wifi code', 'make code', 'generate code'],
+      // the code is read back by macOS before it is saved
+      when: (context) =>
+        folder(context) &&
+        !!context.directory &&
+        !!actions.qrCode &&
+        getState().bootstrap.platform === 'darwin',
+      run: (context) => actions.qrCode?.(context),
     },
     {
       id: 'new-folder-with-selection',

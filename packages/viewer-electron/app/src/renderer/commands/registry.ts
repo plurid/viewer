@@ -2,6 +2,7 @@ import type { FileEntry, FolderPane, OperationJob, SidebarSection } from '../../
 import type { ClipboardContent } from '../../domain/files/clipboard';
 import type { IconName } from '../ui/Icon';
 import { normalize, scoreLabel } from '../../domain/search/name-score';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { withAgentDispatch } from '../app/agent-dispatch';
 export { normalize } from '../../domain/search/name-score';
 
@@ -56,6 +57,11 @@ export interface CommandDefinition {
   setting?: CommandSetting;
   /** How a spoken request's plan says and runs it (command-line/spoken.ts). */
   spoken?: SpokenDefinition;
+  /**
+   * Works on a server location too. Every other command reads or changes files on this Mac, so
+   * a plane showing a server folder never offers it (`contextFor`).
+   */
+  servers?: boolean;
   when(context: CommandContext): boolean;
   unavailable?: string | ((context: CommandContext) => string);
   run(context: CommandContext): void | Promise<void>;
@@ -141,6 +147,48 @@ function commandLabel(
 }
 
 /** One action path for menus, shortcuts, toolbars and preview extensions. */
+const serverPath = (path: string | undefined): boolean => !!path && hasRemoteLocationScheme(path);
+
+/** Whether a context names a folder or an item on a server. */
+export function namesServer(context: CommandContext): boolean {
+  return (
+    serverPath(context.directory) ||
+    serverPath(context.path) ||
+    serverPath(context.folder?.path) ||
+    serverPath(context.subject?.path) ||
+    serverPath(context.sidebar?.path) ||
+    context.selection.some((entry) => serverPath(entry.path))
+  );
+}
+
+/**
+ * The context a command gets, if it is offered at all. On a server location a plane's own commands
+ * are those that say they work there; a command of the window is still offered, without the
+ * location it could not use.
+ */
+export function contextFor(
+  sourceID: string,
+  definition: CommandDefinition,
+  context: CommandContext,
+): CommandContext | undefined {
+  if (definition.servers || !namesServer(context)) {
+    return context;
+  }
+  if (sourceID !== 'window') {
+    return undefined;
+  }
+  return {
+    ...context,
+    selection: [],
+    subject: undefined,
+    folder: undefined,
+    directory: undefined,
+    path: undefined,
+    resourceID: undefined,
+    sidebar: serverPath(context.sidebar?.path) ? undefined : context.sidebar,
+  };
+}
+
 export class CommandRegistry {
   private sources = new Map<string, CommandSource>();
   private listeners = new Set<() => void>();
@@ -207,7 +255,8 @@ export class CommandRegistry {
     for (const [sourceID, source] of this.sources)
       for (const definition of this.catalog(sourceID, source))
         if (definition.id === id) {
-          if (definition.when(context)) return commandLabel(definition, context, true);
+          const offered = contextFor(sourceID, definition, context);
+          if (offered && definition.when(offered)) return commandLabel(definition, offered, true);
           fallback ??= commandLabel(definition, context, false);
         }
     return fallback;
@@ -236,7 +285,7 @@ export class CommandRegistry {
       // a source's context can hold its whole selection: read it once
       const live = source.context();
       if (!request.sources && id !== 'window' && live.paneID !== request.paneID) continue;
-      const context = {
+      const requested = {
         ...live,
         ...request.context,
         ...(request.scope ? { scope: request.scope } : {}),
@@ -245,6 +294,9 @@ export class CommandRegistry {
         if (wanted && !wanted.has(definition.id)) continue;
         const previous = indices.get(definition.id);
         if (previous !== undefined && commands[previous]?.available) continue;
+        // a command for files on this Mac is not listed, even greyed out, on a server folder
+        const context = contextFor(id, definition, requested);
+        if (!context) continue;
         const available = definition.when(context);
         if (!available && (previous !== undefined || !includeUnavailable)) continue;
         const reason = available
@@ -299,14 +351,16 @@ export class CommandRegistry {
     const live = source.context();
     if (source.valid && !source.valid(command.context, live)) return undefined;
     const definition = this.catalog(command.source, source).find((item) => item.id === command.id);
-    const context = {
+    if (!definition) return undefined;
+    // the plane may show a server folder by now: the gate is asked again with the live context
+    const context = contextFor(command.source, definition, {
       ...live,
       ...command.context,
       folder: live.folder,
       clipboard: live.clipboard,
       jobs: live.jobs,
-    };
-    return definition?.when(context) ? { definition, context } : undefined;
+    });
+    return context && definition.when(context) ? { definition, context } : undefined;
   }
   async run(command: ResolvedCommand, remember = true): Promise<boolean> {
     const runnable = this.runnable(command);

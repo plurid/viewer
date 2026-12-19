@@ -41,12 +41,17 @@ function runs(code: CodeMatrix): [number, number, number][] {
 
 const number = (value: number) => String(Math.round(value * 1000) / 1000);
 
+/** The dark modules as one SVG path, in module units, the quiet zone left around them. */
+export function codePath(code: CodeMatrix, quiet = qrQuietZone): string {
+  return runs(code)
+    .map(([x, y, length]) => `M${x + quiet} ${y + quiet}h${length}v1h-${length}z`)
+    .join('');
+}
+
 /** A vector drawing `width` millimetres on a side, quiet zone included. */
 export function codeSVG(code: CodeMatrix, width: number, quiet = qrQuietZone): string {
   const side = code.size + quiet * 2;
-  const path = runs(code)
-    .map(([x, y, length]) => `M${x + quiet} ${y + quiet}h${length}v1h-${length}z`)
-    .join('');
+  const path = codePath(code, quiet);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${number(width)}mm" height="${number(width)}mm" ` +
     `viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges">` +

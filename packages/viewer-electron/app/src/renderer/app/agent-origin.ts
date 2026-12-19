@@ -1,6 +1,7 @@
 import type { Pane, Workspace } from '../../domain/contracts';
 import type { CapturedTarget } from '../../domain/automation/actions';
 import { isEmptyAgentOrigin } from '../../domain/agents/origin';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { agentCatalog } from '../commands/agent-catalog';
 import type { CommandContext, CommandRegistry } from '../commands/registry';
 import type { WorkspaceController } from '../workspace/context';
@@ -22,6 +23,8 @@ export function resolveAgentOrigin(
   )
     return { empty: true };
   const pane = workspace.panes.find((pane) => pane.id === target.paneID);
+  // a plane showing a server folder is not one an agent acts in (ADR 0023)
+  if (pane && hasRemoteLocationScheme(pane.path)) return undefined;
   if (
     !pane ||
     (target.panePath !== undefined && pane.path !== target.panePath) ||

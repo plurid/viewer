@@ -7,6 +7,7 @@ import { pluridStateModules, type PluridApplicationHandle } from '@plurid/plurid
 import { PLURID_PUBSUB_TOPIC, type TreePlane, type TreePlaneLocation } from '@plurid/plurid-data';
 import type { FileEntry, PreviewPane } from '../../domain/contracts';
 import type { EvidenceNavigation } from '../../domain/files/inspection';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import {
   baseName,
   itemPlaneType,
@@ -773,8 +774,12 @@ export function useWorkspaceController({
           frame?: boolean;
         },
       ) {
+        // a file on a server is shown, never installed as a project or played as a tour
         const definition =
-          !entry.directory && !options?.edit && !(options && 'evidence' in options);
+          !entry.directory &&
+          !options?.edit &&
+          !(options && 'evidence' in options) &&
+          !hasRemoteLocationScheme(entry.path);
         if (definition && entry.name === 'viewer.project.jsonc') {
           const workspaceID = activeWorkspace().id;
           const opened = window.viewer

@@ -153,6 +153,23 @@ describe('opening a stop’s file', () => {
     controller.open(file(path), undefined, { evidence: undefined });
     expect(paneAt(path)?.evidence).toBeUndefined();
   });
+  it('shows a server’s project file or tour file as a file: it installs and plays neither', () => {
+    const { controller } = mount();
+    const project = 'viewer-sftp://server01/srv/site/viewer.project.jsonc';
+    const tour = 'viewer-sftp://server01/srv/site/Walk.viewer-tour.jsonc';
+    ipc.length = 0;
+    controller.open(file(project));
+    controller.open(file(tour));
+    expect(ipc).not.toContain('project');
+    expect(ipc).not.toContain('tour');
+    expect(paneAt(project)).toBeDefined();
+    expect(paneAt(tour)).toBeDefined();
+    // the same names on this Mac are still a project to install and a tour to play
+    ipc.length = 0;
+    void Promise.resolve(controller.open(file('/Jobs/viewer.project.jsonc'))).catch(() => {});
+    expect(ipc).toContain('project');
+    expect(paneAt('/Jobs/viewer.project.jsonc')).toBeUndefined();
+  });
   it('leaves the camera alone when asked, and shows a closed plane again where it is', () => {
     const { controller, open } = mount({ hidden: ['/Jobs/Hidden.pdf'] });
     controller.open(file('/Jobs/Plate.dxf'), undefined, { frame: false });

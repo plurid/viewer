@@ -116,6 +116,7 @@ const services: PreviewContext['services'] = {
   postscriptStatus: () => window.viewer.postscriptStatus(),
   renderPostscript: (id, requestID) => window.viewer.renderPostscript(id, requestID),
   officeImage: (id, part, requestID) => window.viewer.officeImage(id, part, requestID),
+  imageCodes: (id, requestID) => window.viewer.imageCodes(id, requestID),
 };
 export const PreviewHost = memo(function PreviewHost({
   path,
@@ -419,6 +420,8 @@ export const PreviewHost = memo(function PreviewHost({
             id: `preview.${command.id}`,
             group: 'Preview',
             icon: 'eye' as const,
+            // given its bytes, a preview's own tools work on those, wherever the file is
+            servers: !!supplied,
             when: (context) =>
               ['window', 'preview'].includes(context.scope) &&
               command.available !== false &&
@@ -432,7 +435,17 @@ export const PreviewHost = memo(function PreviewHost({
           (pane) => pane.id === paneID && pane.path === resource.entry.path,
         ),
     });
-  }, [commandSource, paneID, resource, registry, signal, active, hostCommands, selectionCommands]);
+  }, [
+    commandSource,
+    paneID,
+    resource,
+    registry,
+    signal,
+    active,
+    hostCommands,
+    selectionCommands,
+    supplied,
+  ]);
   // stable, so a message's commands are not registered again on every render
   const message = supplied || comparison ? undefined : resource?.entry;
   const saveMessageAttachments = useMemo(

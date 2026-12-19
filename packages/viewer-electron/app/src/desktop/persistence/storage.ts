@@ -33,7 +33,7 @@ import {
   normalizePreferences,
 } from '../../domain/preferences/ui';
 import { discardOwnTemporaryFile } from '../operations/removal';
-import { declaredStartReferenceSchema, localPath, id } from '../schemas';
+import { declaredStartReferenceSchema, desktopPlanePath, localPath, id } from '../schemas';
 import { maxQueryLength } from '../../domain/search/query';
 import { searchNameLength } from '../../domain/search/saved';
 import { diffModes, diffSourceSchema } from '../../domain/comparison/diff';
@@ -224,12 +224,13 @@ const pane = z.discriminatedUnion('type', [
   z.object({
     id,
     type: z.literal('folder'),
-    path: localPath,
+    // a folder on this Mac or on a server (ADR 0023)
+    path: desktopPlanePath,
     mode: z.enum(viewModes),
     sort: z.enum(['name', 'modified', 'created', 'size', 'kind', 'extension']),
     descending: z.boolean(),
     showHidden: z.boolean(),
-    history: z.array(localPath).max(200),
+    history: z.array(desktopPlanePath).max(200),
     historyIndex: z.number().int().min(0).max(199),
     sidebar: z.unknown().optional().transform(normalizePaneSidebar),
     exploded: id.optional(),
@@ -240,7 +241,7 @@ const pane = z.discriminatedUnion('type', [
   z.object({
     id,
     type: z.literal('preview'),
-    path: localPath,
+    path: desktopPlanePath,
     evidence: evidenceNavigationSchema.optional(),
     reference: z
       .object({ path: localPath, key: z.string().min(1).max(256) })

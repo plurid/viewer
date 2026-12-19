@@ -1,3 +1,6 @@
+import { codeFormats, codeScaleLimits, codeWidthLimits } from '../../domain/barcodes/drawing';
+import { newCodeTextLimit } from '../../domain/barcodes/found';
+import { qrCorrections } from '../../domain/barcodes/qr';
 import { customActionSchema } from '../actions/automation-schema';
 import { trashSelectionLimit } from '../../domain/files/trash';
 import { readItemIdentity } from '../../domain/files/item-identity';
@@ -64,7 +67,13 @@ import { speechRequestSchema } from '../../domain/speech/recognition';
 import { taskWorkflowInputSchema } from '../../domain/agents/task-workflow';
 import { stateSchema } from '../persistence/storage';
 import { informationPatchSchema } from '../files/file-information';
-import { declaredStartReferenceSchema, fileEntrySchema, localPath, id } from '../schemas';
+import {
+  declaredStartReferenceSchema,
+  desktopPlanePath,
+  fileEntrySchema,
+  localPath,
+  id,
+} from '../schemas';
 import { diskImageFormats } from '../../domain/operations/disk-images';
 import { textBufferSchema } from '../editing/text-buffers';
 import { MAX_TEXT_BYTES, textVersionSchema } from '../../domain/editing/documents';
@@ -885,8 +894,8 @@ export const schemas = {
   bootstrap: z.tuple([]),
   folderHistory: z.tuple([]),
   folderCheck: z.tuple([localPath]),
-  list: z.tuple([localPath]),
-  stat: z.tuple([localPath]),
+  list: z.tuple([desktopPlanePath]),
+  stat: z.tuple([desktopPlanePath]),
   fileInformation: z.tuple([localPath]),
   networkSharing: z.tuple([
     z.discriminatedUnion('kind', [
@@ -917,7 +926,7 @@ export const schemas = {
   folderSizeStart: z.tuple([z.array(localPath).min(1).max(10000)]),
   folderSizeGet: z.tuple([id]),
   folderSizeCancel: z.tuple([id]),
-  watch: z.tuple([localPath, id]),
+  watch: z.tuple([desktopPlanePath, id]),
   unwatch: z.tuple([id]),
   search: z.tuple([
     z.object({
@@ -954,7 +963,7 @@ export const schemas = {
   ]),
   undo: z.tuple([id]),
   redo: z.tuple([id]),
-  resource: z.tuple([localPath, id.optional()]),
+  resource: z.tuple([desktopPlanePath, id.optional()]),
   read: z.tuple([id, z.number().int().positive().optional()]),
   release: z.tuple([id]),
   archive: z.tuple([id]),
@@ -1021,6 +1030,20 @@ export const schemas = {
   copyPaths: z.tuple([z.array(localPath).min(1).max(10000)]),
   clipboardRead: z.tuple([]),
   clipboardPaste: z.tuple([localPath]),
+  imageCodes: z.tuple([id, id]),
+  createCode: z.tuple([
+    z
+      .object({
+        destination: localPath,
+        name: z.string().min(1).max(255),
+        text: z.string().min(1).max(newCodeTextLimit),
+        correction: z.enum(qrCorrections),
+        format: z.enum(codeFormats),
+        width: z.number().min(codeWidthLimits.minimum).max(codeWidthLimits.maximum),
+        scale: z.number().int().min(codeScaleLimits.minimum).max(codeScaleLimits.maximum),
+      })
+      .strict(),
+  ]),
   fileDropPaths: z.tuple([z.array(localPath).max(10000)]),
   fileDragStart: z.tuple([z.array(localPath).min(1).max(10000)]),
   volumesList: z.tuple([]),
@@ -1277,6 +1300,8 @@ export const methodWindows = {
   copyPaths: 'viewer',
   clipboardRead: 'viewer',
   clipboardPaste: 'viewer',
+  imageCodes: 'viewer',
+  createCode: 'viewer',
   fileDropPaths: 'viewer',
   fileDragStart: 'viewer',
   volumesList: 'viewer',

@@ -543,3 +543,60 @@ export function encodeQR(content: string | Uint8Array, options: QROptions = {}):
   drawFormat(grid, correction, mask);
   return { version, size: grid.size, correction, mode, mask, modules: grid.modules };
 }
+
+/**
+ * The content of a QR code from its data codewords, as a decoder hands them over with their mode
+ * and count bits still in place: digits and alphanumeric characters as ASCII, bytes as they are.
+ * Undefined for what is not read here (Kanji, structured append) or does not add up.
+ */
+export function qrContentBytes(codewords: Uint8Array, version: number): Uint8Array | undefined {
+  if (!Number.isInteger(version) || version < 1 || version > qrMaxVersion) return undefined;
+  const total = codewords.length * 8;
+  let position = 0;
+  const take = (width: number): number | undefined => {
+    if (position + width > total) return undefined;
+    let value = 0;
+    for (let bit = 0; bit < width; bit++, position++)
+      value = (value << 1) | ((codewords[position >>> 3]! >>> (7 - (position & 7))) & 1);
+    return value;
+  };
+  const content: number[] = [];
+  for (;;) {
+    // fewer than four bits left is the end, as a full terminator is
+    const indicator = take(4);
+    if (indicator === undefined || indicator === 0) return Uint8Array.from(content);
+    if (indicator === 7) {
+      // an extended channel interpretation: one, two or three bytes that name a character set
+      const first = take(8);
+      if (first === undefined) return undefined;
+      if (first & 0x80 && take(first & 0x40 ? 16 : 8) === undefined) return undefined;
+      continue;
+    }
+    const mode = qrModes.find((name) => modeIndicators[name] === indicator);
+    if (!mode) return undefined;
+    const count = take(countWidth(mode, version));
+    if (count === undefined) return undefined;
+    if (mode === 'bytes') {
+      for (let index = 0; index < count; index++) {
+        const byte = take(8);
+        if (byte === undefined) return undefined;
+        content.push(byte);
+      }
+      continue;
+    }
+    const group = mode === 'numeric' ? 3 : 2;
+    for (let left = count; left > 0; left -= group) {
+      const size = Math.min(group, left);
+      const value = take(mode === 'numeric' ? size * 3 + 1 : size === 2 ? 11 : 6);
+      if (value === undefined) return undefined;
+      if (mode === 'numeric') {
+        if (value >= 10 ** size) return undefined;
+        for (const digit of String(value).padStart(size, '0')) content.push(digit.charCodeAt(0));
+      } else {
+        if (value >= 45 ** size) return undefined;
+        if (size === 2) content.push(alphanumericSet.charCodeAt(Math.floor(value / 45)));
+        content.push(alphanumericSet.charCodeAt(value % 45));
+      }
+    }
+  }
+}

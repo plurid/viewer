@@ -21,13 +21,14 @@ export async function launchHidden(
   binary: string,
   profile: string,
   home: string,
+  environment: Readonly<Record<string, string>> = {},
 ): Promise<ReviewApp> {
   try {
     return await ownedApp(binary, profile, {
       mode: 'hidden',
       label: 'review',
       mockKeychain: true,
-      environment: { HOME: home },
+      environment: { ...environment, HOME: home },
     });
   } catch (error) {
     throw new RunStop('The app did not start: ' + (error as Error).message);

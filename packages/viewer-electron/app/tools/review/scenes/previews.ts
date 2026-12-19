@@ -1,7 +1,7 @@
 /** Previews: the Columns preview's toolbar and footer, Quick Preview and the main preview kinds. */
 import { planeInView } from '../checks';
 import type { ReviewPage } from '../page';
-import { dataSample, longName, sampleFiles, sampleFolders } from '../samples';
+import { codeSample, dataSample, longName, sampleFiles, sampleFolders } from '../samples';
 import type { ReviewArea, Scene } from '../types';
 import { across } from '../variants';
 
@@ -219,6 +219,35 @@ const model: Scene = {
   },
 };
 
+const pictureCodes: Scene = {
+  id: 'picture-codes',
+  title: 'The codes in a picture of four labels',
+  mustBeTrue: [
+    'Each label is outlined on the picture with its number at its first corner.',
+    'The list beside the picture has one entry a label, in reading order, under the same numbers.',
+    'The Wi-Fi password shows as dots until Show; nothing opened by being read.',
+    'The picture stays whole beside the list; the toolbar stays one line.',
+  ],
+  setup: { folder: codeSample.folder, view: 'list' },
+  covers: { previews: ['image'] },
+  focus: [planeInView],
+  async steps(page) {
+    await openPreviewPlane(page, page.path(codeSample.folder, codeSample.picture));
+    await page.waitFor('.preview-body .image-stage img');
+    await page.palette('Show Codes');
+    // the real reader: macOS Vision in its helper, on the picture the preview shows
+    await page.waitFor('.image-codes .image-code', codeSample.labels.length, 30000);
+    await page.waitFor('.image-codes-overlay polygon', codeSample.labels.length);
+    await page.expectText('Field office', 'The Wi-Fi network is named');
+    await page.expectText('••••••••', 'The Wi-Fi password is masked');
+    if (await page.shows('river-levels-2026'))
+      throw new Error('The Wi-Fi password is shown before Show was pressed.');
+    await page.expectFullyVisible('.image-stage img', 'The picture, whole beside the list');
+    await page.expectFullyVisible('.image-codes > header', 'The list’s heading');
+    await page.settle(600);
+  },
+};
+
 export const previews: ReviewArea = {
   id: 'previews',
   title: 'Previews',
@@ -229,6 +258,7 @@ export const previews: ReviewArea = {
     findBranch,
     resumeLayout,
     picture,
+    pictureCodes,
     pdf,
     text,
     dataTree,

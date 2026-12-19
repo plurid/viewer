@@ -12,6 +12,10 @@ interface Dataset {
   errorCode?: string;
   /** No listing to show: the folder could not be read, is gone or needs access. */
   unavailable: boolean;
+  /** A server folder with more items than one listing holds. */
+  truncated?: boolean;
+  /** Server items left out because their names are not text. */
+  unreadable?: number;
 }
 interface Subscription {
   state: Dataset;
@@ -74,6 +78,8 @@ function load(path: string): void {
         error: value.watchError?.message ?? '',
         errorCode: value.watchError?.code,
         unavailable: false,
+        ...(listing.truncated ? { truncated: true } : {}),
+        ...(listing.unreadable ? { unreadable: listing.unreadable } : {}),
       };
     })
     .catch((error) => {

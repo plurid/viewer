@@ -143,6 +143,19 @@ the drawing. **Ask About Selection…** prepares the selected details in a revie
   suggested filename to open that file alongside the photo. Viewer matches names in the same folder,
   so check that the files belong together.
 
+## Read the codes in a picture
+
+A screenshot of a ticket, a photo of a shelf label or a scan of an invoice can hold QR codes and
+barcodes. On macOS, open the picture, press **⌘K** and choose **Show Codes**.
+
+- Each code is outlined and numbered on the picture, and listed beside it with what it holds: an
+  address, a Wi-Fi network, a contact, a payment slip, a product number or plain text.
+- A Wi-Fi password or a two-factor secret stays as dots until you choose **Show**.
+- Nothing opens by being read. **Open in Browser** is there for a web address when you want it, and
+  the full address is shown first.
+
+[QR codes and barcodes](../reference/codes.md) lists the kinds of code and content Viewer reads.
+
 ## Find a spoken line or lyric
 
 Keep the timed text beside the audio or video. For example, put `Interview.en.vtt` beside

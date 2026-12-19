@@ -39,6 +39,12 @@ export const remoteLimits = Object.freeze({
   thumbnailsPerConnection: 2,
   previewCacheFileBytes: 256 * MiB,
   previewCacheTotalBytes: 1024 * MiB,
+  /**
+   * A file read whole into memory for its preview (64 MB as sizes are shown, in thousands), and
+   * all such files held at once.
+   */
+  previewMemoryFileBytes: 64_000_000,
+  previewMemoryTotalBytes: 128 * MiB,
   searchResults: 20_000,
   searchVisited: 100_000,
   searchTimeoutMs: 120 * second,

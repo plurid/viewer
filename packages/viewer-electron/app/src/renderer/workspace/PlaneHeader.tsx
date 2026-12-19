@@ -21,6 +21,8 @@ import { ContextMenu } from '../ui/ContextMenu';
 import { setPreviewControlsSlot } from '../previews/controls';
 import { useWorkspace } from './context';
 import { baseName, paneTitle } from '../../domain/workspaces/planes';
+import { displayLocation, hasRemoteLocationScheme } from '../../domain/remote/location';
+import { serverOf, useServers } from '../remote/servers';
 import { hostID } from './tree';
 import { buffersGeneration, heldBuffer, subscribeBuffers } from '../editing/buffers';
 import { GitBranch } from '../git/status';
@@ -97,6 +99,11 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
   );
   // a dot for text not saved: a file's edits, or a scratch plane's text
   useSyncExternalStore(subscribeBuffers, buffersGeneration);
+  // a folder on a server: its plane has no view modes, lenses, search or Git of its own
+  const onServer = pane?.type === 'folder' && hasRemoteLocationScheme(pane.path);
+  // a file read from a server: its title says where it is as the person would type it
+  const serverFile = pane?.type === 'preview' && hasRemoteLocationScheme(pane.path);
+  const server = serverOf(pane?.path ?? '', useServers(onServer || serverFile).connections);
   const unsaved =
     pane?.type === 'scratch'
       ? !!heldBuffer(pane.bufferID)?.text
@@ -269,25 +276,36 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           workspace.selectForDrag(id);
           setActivePane(id);
         }}
-        title={pane?.path}
+        title={
+          (onServer || serverFile) && pane
+            ? server
+              ? displayLocation(pane.path, server.connection)
+              : baseName(pane.path)
+            : pane?.path
+        }
         onDoubleClick={() => {
           if (pane?.type === 'folder') run('path');
         }}
       >
         <Icon
           name={
-            pane?.type === 'folder'
-              ? 'folder'
-              : pane?.type === 'terminal'
-                ? 'terminal'
-                : pane?.type === 'server'
-                  ? 'code'
-                  : 'file'
+            onServer
+              ? 'network'
+              : pane?.type === 'folder'
+                ? 'folder'
+                : pane?.type === 'terminal'
+                  ? 'terminal'
+                  : pane?.type === 'server'
+                    ? 'code'
+                    : 'file'
           }
           size={16}
         />
-        {(pane?.type === 'folder' || pane?.type === 'preview') &&
-        paneTitle(pane, collection?.name) === baseName(pane.path) ? (
+        {onServer && server && baseName(pane.path) === '/' ? (
+          // the server's top folder goes by the server's name
+          <span className="plane-title">{server.connection.name}</span>
+        ) : (pane?.type === 'folder' || pane?.type === 'preview') &&
+          paneTitle(pane, collection?.name) === baseName(pane.path) ? (
           // a file's or a folder's own name loses its middle and keeps its extension
           <FileName className="plane-title" name={baseName(pane.path)} />
         ) : (
@@ -312,7 +330,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           </span>
         )}
       </span>
-      {pane?.type === 'folder' ? (
+      {onServer ? null : pane?.type === 'folder' ? (
         <>
           <span className="plane-header-item" {...headerItem('git', 8, ['git-changes'])}>
             <GitBranch path={pane.path} paneID={pane.id} />

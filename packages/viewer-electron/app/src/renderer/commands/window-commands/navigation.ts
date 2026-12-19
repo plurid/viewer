@@ -260,6 +260,8 @@ export function navigationCommands({
       group: 'Plane',
       icon: 'sidebar',
       aliases: ['ps', 'sidebar', 'navigation'],
+      // the plane's own column: a server folder's plane has it too
+      servers: true,
       when: (context) => paneScope(context) && !!context.folder,
       run: async (context) => {
         const pane = activeWorkspace().panes.find((pane) => pane.id === context.paneID);

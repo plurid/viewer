@@ -60,6 +60,10 @@ export interface ReadQR {
   codewords: Uint8Array;
   /** The data codewords in order, padding included. */
   data: Uint8Array;
+  /** How many blocks the codewords are split into, as the codewords themselves show. */
+  blocks: number;
+  /** Correction codewords in each block. */
+  correctionPerBlock: number;
 }
 
 const masks: readonly ((x: number, y: number) => boolean)[] = [
@@ -289,5 +293,15 @@ export function readQR(modules: Uint8Array, size: number): ReadQR {
     const count = take([8, 16, 16][range]!);
     for (let index = 0; index < count; index++) out.push(take(8));
   } else throw new Error('Mode ' + indicator + ' is not read here.');
-  return { version, correction, mask, mode, bytes: Uint8Array.from(out), codewords, data };
+  return {
+    version,
+    correction,
+    mask,
+    mode,
+    bytes: Uint8Array.from(out),
+    codewords,
+    data,
+    blocks,
+    correctionPerBlock: each,
+  };
 }

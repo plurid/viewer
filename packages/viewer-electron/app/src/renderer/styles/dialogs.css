@@ -350,6 +350,115 @@
   margin: 0;
   padding: 0;
 }
+/* New QR Code: what it holds and how it is saved on the left, the code as it will be on the
+   right. */
+.code-dialog {
+  width: 720px;
+}
+/* In a short window the fields scroll and the buttons stay. */
+.code-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+}
+.code-dialog > header {
+  flex: none;
+}
+.code-dialog form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.code-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: var(--gap-dialog);
+  min-height: 0;
+  overflow: auto;
+}
+.code-dialog-fields,
+.code-dialog-pane,
+.code-dialog-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-content);
+  min-width: 0;
+}
+.code-dialog .segmented-control {
+  align-self: flex-start;
+  color: var(--ink);
+}
+.code-dialog-content {
+  display: grid;
+}
+.code-dialog-pane {
+  grid-area: 1 / 1;
+}
+.code-dialog-pane[inert] {
+  visibility: hidden;
+}
+.code-dialog-text {
+  flex: 1;
+}
+.code-dialog-text > textarea {
+  flex: 1;
+  min-height: 4lh;
+  resize: none;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: var(--gap-inline);
+  font: inherit;
+  caret-color: var(--accent);
+}
+.code-dialog-check {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+}
+.code-dialog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-content) var(--gap-dialog);
+}
+.code-dialog-row > .field-label:last-child {
+  flex: 1;
+  min-width: 100px;
+}
+/* dark on white whatever the theme: it is the file as a scanner will see it */
+.code-dialog-drawing {
+  display: flex;
+  flex: none;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  overflow: hidden;
+}
+.code-dialog-drawing > p {
+  margin: auto;
+  padding: var(--gap-content);
+  text-align: center;
+}
+.code-dialog-drawing > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+.code-dialog-drawing path {
+  fill: #000;
+}
+.code-dialog .code-dialog-note {
+  min-height: 1lh;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-compact);
+}
+.code-dialog .code-dialog-note:last-child {
+  min-height: 2lh;
+}
 .wide-dialog {
   width: 1050px;
   max-height: calc(100vh - 60px);

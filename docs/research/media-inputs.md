@@ -2,7 +2,8 @@
 
 Proposals for opening live audio and video inputs as controllable planes in Viewer and piping them
 into live transcription, translation, code scanning, visual OCR or file recording. None of these
-features is built yet. Current behavior is in the [speech reference](../reference/speech.md),
+features is in Viewer yet: [what exists](#what-exists) is two parts of the first step, with nothing
+calling them. Current behavior is in the [speech reference](../reference/speech.md),
 [media reference](../reference/media.md) and [models and agents](../reference/models-and-agents.md).
 
 ## Why
@@ -265,12 +266,33 @@ budgets in the desktop session owner:
   from paper and stopping the camera on lock, and translating changing slide text via local Vision
   OCR diffing.
 
+## What exists
+
+Two parts of step 1 are in `src/domain/live-input/`, tested and with no caller. No plane, capture,
+recognizer or permission changed.
+
+- `segmenter.ts` is the `vad-segmenter` stage: it cuts a PCM stream into utterances by level. Speech
+  starts when a 20 ms frame stands three times above the room's level and above a fixed floor, with
+  350 ms kept from before it. It ends after 600 ms of quiet, once the utterance is 1.5 s long. An
+  utterance still going at 8 s is cut at the quietest frame of its last 2 s, and one with under 120
+  ms of speech is dropped as a click. The room's level follows a quieter frame at once and a louder
+  one slowly, so a sound that never dips (a hum, a held note, music) becomes the room after a few
+  seconds and speech has to stand above it. That is the limit of segmenting by level: speech over
+  music needs a trained detector such as Silero.
+- `backlog.ts` is the bounded queue between the segmenter and a recognizer. Utterances that wait are
+  joined into one of at most 25 s, more than 10 s waiting counts as behind live audio, and past 90 s
+  the oldest are skipped and reported as a gap for the transcript to show.
+
+The frame, quiet, floor, ratio, click and behind values are first choices, checked on synthetic
+signals only. Tune them on recordings before the first qualification case.
+
 ## Order and size
 
 1. **Session-lived local Whisper + VAD live captions and microphone speech translator:** four to
-   five days (extends `viewer-speech-recognizer` with a framed stdin loop and `translate` flag, adds
-   the **Live Translation** plane and `Settings → Models` text-translation pipe; needs no new macOS
-   privacy prompt beyond existing Microphone).
+   five days, less the segmenter and the backlog that [exist](#what-exists) (extends
+   `viewer-speech-recognizer` with a framed stdin loop and `translate` flag, adds the **Live
+   Translation** plane and `Settings → Models` text-translation pipe; needs no new macOS privacy
+   prompt beyond existing Microphone).
 2. **App and system audio tap (`viewer-av-capture`):** three to four days (adds translating videos,
    lectures and calls playing on the Mac; re-enables `NSAudioCaptureUsageDescription` once wired).
 3. **Camera input plane, folder photo/clip capture, live QR scan and OCR slide translator:** four to

@@ -3,6 +3,7 @@
  * `requireWindow`/`requireRecord`, which report a closed window instead of crashing on it,
  * and parents a dialog to the window that asked rather than to whichever is selected.
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { EventEmitter } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -70,6 +71,34 @@ function stubWindow(id: number, onSend?: (event: DesktopEvent) => void) {
 }
 
 describe('Desktop window targeting and native dialog boundaries', () => {
+  it('keeps news of a server and of its folders from a window while an agent drives it', () => {
+    const desktop = Object.create(Desktop.prototype) as Desktop;
+    const dispatch = new AsyncLocalStorage<{ owner: number; dispatchID: string }>();
+    const windows = new Map();
+    Reflect.set(desktop, 'windows', windows);
+    Reflect.set(desktop, 'options', {});
+    Reflect.set(desktop, 'requestDispatch', dispatch);
+    const person = stubWindow(1);
+    const driven = stubWindow(2);
+    windows.set(1, { window: person.win, role: 'viewer' });
+    windows.set(2, { window: driven.win, role: 'viewer' });
+    const onServer = 'viewer-sftp://server01/srv';
+    const news: DesktopEvent[] = [
+      { type: 'folder-changed', path: onServer },
+      { type: 'watch-error', path: onServer, message: 'The server went away.' },
+      { type: 'remote', connections: [] },
+      { type: 'folder-changed', path: '/Users/al/Projects' },
+    ];
+    dispatch.run({ owner: 2, dispatchID: 'agent-request-1' }, () => {
+      for (const event of news) desktop.emit(event);
+    });
+    expect(person.sent).toEqual(news);
+    expect(driven.sent).toEqual([{ type: 'folder-changed', path: '/Users/al/Projects' }]);
+    // between an agent's requests the window is the person's
+    desktop.emit(news[0]!);
+    expect(driven.sent).toHaveLength(2);
+  });
+
   it('delivers menu commands only to the targeted workspace window, never to unfocused peers', () => {
     const desktop = Object.create(Desktop.prototype) as Desktop;
     Reflect.set(desktop, 'windows', new Map());

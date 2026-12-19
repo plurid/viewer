@@ -11,6 +11,7 @@ import {
   qrVersionFor,
 } from '../src/domain/barcodes/qr';
 import type { QRCorrection } from '../src/domain/barcodes/qr';
+import blocks from './fixtures/qr-blocks.json';
 import reference from './fixtures/qr-reference.json';
 import { readQR } from './support/qr-reader';
 
@@ -42,7 +43,9 @@ describe('a QR code', () => {
     }
   });
 
-  it('reads back whole at every version and level, through a reader built from the standard’s tables', () => {
+  // tests/fixtures/qr-blocks.json: blocks, correction codewords a block and data codewords for
+  // each version, as the tables of two other encoders (segno 1.6.6 and qrcodegen 1.8.0) agree
+  it('reads back whole at every version and level, in the blocks the standard gives it', () => {
     for (const correction of qrCorrections)
       for (let version = 1; version <= 40; version++) {
         // enough bytes to need this version: one more than the version before it holds
@@ -58,6 +61,13 @@ describe('a QR code', () => {
           'bytes',
         ]);
         expect(read.data.length).toBe(qrDataCodewords(version, correction));
+        expect([
+          version,
+          correction,
+          read.blocks,
+          read.correctionPerBlock,
+          read.data.length,
+        ]).toEqual([version, correction, ...blocks[correction][version - 1]!]);
         expect(Buffer.from(read.bytes).equals(Buffer.from(content))).toBe(true);
       }
   }, 60_000);

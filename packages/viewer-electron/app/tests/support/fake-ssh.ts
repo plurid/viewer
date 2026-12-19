@@ -27,7 +27,22 @@ const fail = (message: string) => {
   process.exitCode = 255;
 };
 
+/** An item the fake server holds besides its two own, for a run that shows a folder. */
+interface TreeItem {
+  path: string;
+  kind: 'directory' | 'file' | 'link';
+  /** A file's size: that many spaces. */
+  bytes?: number;
+  /** A file's text, in place of spaces. */
+  text?: string;
+  /** Where a link points. */
+  target?: string;
+  /** Seconds since 1970. */
+  modified?: number;
+}
+
 interface Mode {
+  tree?: TreeItem[];
   failure?: string;
   prompt?: boolean;
   hostKey?: boolean;
@@ -193,6 +208,20 @@ async function main(): Promise<void> {
   const server = new FakeSFTPServer(transport);
   server.directory('/home/user');
   server.file('/hello.txt', Buffer.from('hello from a fake server'));
+  for (const item of mode.tree ?? []) {
+    const node =
+      item.kind === 'directory'
+        ? server.directory(item.path)
+        : item.kind === 'link'
+          ? server.link(item.path, item.target ?? '/')
+          : server.file(
+              item.path,
+              item.text === undefined
+                ? Buffer.alloc(item.bytes ?? 0, 0x20)
+                : Buffer.from(item.text),
+            );
+    if (item.modified !== undefined) node.attrs.mtime = item.modified;
+  }
   if (mode.drop) setTimeout(() => process.exit(255), 80);
   process.on('exit', () => server.assertSafePackets());
 }

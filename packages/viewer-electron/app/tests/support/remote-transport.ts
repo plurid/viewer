@@ -17,8 +17,9 @@ async function buildPlugins(): Promise<Plugin[]> {
   return module ? [((await import(module)) as { default: Plugin }).default] : [];
 }
 
-export async function buildFakeSSH(): Promise<FakeSSHFixture> {
-  const root = await temporaryRoot('viewer-ssh-');
+/** Builds into `folder` when a run has its own generated place for it. */
+export async function buildFakeSSH(folder?: string): Promise<FakeSSHFixture> {
+  const root = folder ?? (await temporaryRoot('viewer-ssh-'));
   const plugins = await buildPlugins();
   const entries = [
     ['tests/support/fake-ssh.ts', 'fake-ssh.cjs'],

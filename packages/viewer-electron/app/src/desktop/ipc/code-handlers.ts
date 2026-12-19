@@ -1,0 +1,40 @@
+import type { Codes } from '../barcodes/codes';
+import { requireAbsoluteLocalPath } from '../files/local-path';
+import type { Operations } from '../operations/operations';
+import type { Resources } from '../previews/resources';
+import type { ApiHandlers } from './schemas';
+
+type CodeHandlers = Pick<ApiHandlers, 'imageCodes' | 'createCode'>;
+interface CodePorts {
+  codes: Pick<Codes, 'inFile' | 'make'>;
+  resources: Pick<Resources, 'documentRead'>;
+  operations: Pick<Operations, 'createFile'>;
+  isAgent(owner: number): boolean;
+}
+
+/**
+ * Codes are read from a picture the window already holds a preview of, and a new code is the
+ * person's own: what a code holds can be a password, and no agent route reads or makes one.
+ */
+export function createCodeHandlers(ports: CodePorts): CodeHandlers {
+  const person = (owner: number, what: string) => {
+    if (ports.isAgent(owner)) throw new Error(`Only a person can ${what}.`);
+  };
+  return {
+    imageCodes: async ([id, requestID], owner) => {
+      person(owner, 'read the codes in a picture');
+      return ports.resources.documentRead(
+        id,
+        requestID,
+        (file, signal) => ports.codes.inFile(file, signal),
+        owner,
+      );
+    },
+    createCode: async ([request], owner) => {
+      person(owner, 'make a code');
+      requireAbsoluteLocalPath(request.destination);
+      const bytes = await ports.codes.make(request, AbortSignal.timeout(30_000));
+      return ports.operations.createFile(request.destination, request.name, bytes, 'person');
+    },
+  };
+}

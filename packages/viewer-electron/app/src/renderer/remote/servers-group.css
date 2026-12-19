@@ -1,0 +1,48 @@
+/* The sidebar's Servers group: a row a server, its state as a dot, Disconnect beside it. */
+.server-location {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.server-location .location {
+  flex: 1;
+  min-width: 0;
+}
+.server-location .location > span:nth-of-type(1) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  box-sizing: border-box;
+}
+.server-dot[data-tone='on'] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.server-dot[data-tone='busy'] {
+  border-color: var(--accent);
+  border-top-color: transparent;
+  animation: server-dot-turn 900ms linear infinite;
+}
+.server-dot[data-tone='problem'] {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+@keyframes server-dot-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .server-dot[data-tone='busy'] {
+    animation: none;
+  }
+}

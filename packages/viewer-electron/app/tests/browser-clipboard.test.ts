@@ -241,6 +241,30 @@ describe('pasting clipboard pictures', () => {
     const tasks = Reflect.get(operations, 'tasks') as Map<string, { image?: Buffer }>;
     return tasks.get(id)?.image;
   };
+  it('writes a file made in the desktop under its own name, numbered when the name is taken, with Undo and no Redo', async () => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+    const settled = async (id: string) => {
+      await operations.drained();
+      return operations.all().find((job) => job.id === id)!;
+    };
+    const first = await settled(operations.createFile(destination, 'QR code.svg', svg));
+    expect(first).toMatchObject({ kind: 'mkfile', status: 'completed', undoable: true });
+    expect(first.completed[0]?.destination).toBe(path.join(destination, 'QR code.svg'));
+    expect(await readFile(path.join(destination, 'QR code.svg'))).toEqual(svg);
+    const second = await settled(operations.createFile(destination, 'QR code.svg', svg));
+    expect(second.completed[0]?.destination).toBe(path.join(destination, 'QR code 2.svg'));
+    expect(await readFile(path.join(destination, 'QR code.svg'))).toEqual(svg);
+    // the bytes are not in the journal, so there is nothing to make it from again
+    trash.mockClear();
+    await operations.undo(second.id);
+    expect(trash).toHaveBeenCalledWith(path.join(destination, 'QR code 2.svg'));
+    const undone = operations.all().find((job) => job.id === second.id)!;
+    expect([undone.undoable, !!undone.redoable]).toEqual([false, false]);
+    expect(() => operations.createFile(destination, 'a/b.svg', svg)).toThrow();
+    expect(() => operations.createFile('', 'QR code.svg', svg)).toThrow(
+      'Choose a destination folder.',
+    );
+  });
   it('keeps a partial write in its recorded private stage and leaves the final name free', async () => {
     const bytes = Buffer.alloc(8 * 1024 * 1024, 1);
     imageIO.write = async (file, data) => {

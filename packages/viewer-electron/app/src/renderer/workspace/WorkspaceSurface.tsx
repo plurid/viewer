@@ -30,6 +30,9 @@ import { activeWorkspace, report, setActivePane, storageAdapter, useViewer } fro
 import { SearchExplorer } from '../explorer/SearchExplorer';
 import { CollectionExplorer } from '../explorer/CollectionExplorer';
 import { FolderExplorer } from '../explorer/FolderExplorer';
+import { ServerFolder } from '../remote/ServerFolder';
+import { ServerPreview } from '../remote/ServerPreview';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { PreviewHost } from '../previews/PreviewHost';
 import { planeIsActive, PreviewActivity } from '../previews/activity';
 import { PreviewFrame } from './preview-frame';
@@ -56,10 +59,15 @@ import { surfaceRoutes } from './tree';
 export { frameWorkspace } from './framing';
 export { flattenTree, hostID } from './tree';
 const FolderScene = memo(function FolderScene({ id }: { id: string }) {
+  // a folder on a server has its own, read-only plane: nothing of it is read as a local folder
+  const onServer = useViewer((state) => {
+    const pane = activeWorkspace(state).panes.find((item) => item.id === id);
+    return !!pane && hasRemoteLocationScheme(pane.path);
+  });
   return (
     <div className="folder-plane">
       <Sidebar paneID={id} />
-      <FolderExplorer id={id} />
+      {onServer ? <ServerFolder id={id} /> : <FolderExplorer id={id} />}
     </div>
   );
 });
@@ -107,6 +115,17 @@ function PreviewContent() {
         <Suspense fallback={<Loading label="Opening scratch plane…" />}>
           <LazyScratchPlane pane={record} visible={planeIsActive(plane)} />
         </Suspense>
+      </PreviewFrame>
+    );
+  if (hasRemoteLocationScheme(record.path))
+    return (
+      <PreviewFrame activate={() => setActivePane(record.id)}>
+        <ServerPreview
+          path={record.path}
+          paneID={record.id}
+          active={planeIsActive(plane)}
+          interactive={interactive}
+        />
       </PreviewFrame>
     );
   return (

@@ -31,6 +31,7 @@ import { slugID } from '../../domain/ids';
 import { DefinitionDialog } from '../ui/workspace/DefinitionDialog';
 import type { DefinitionDialogKind } from '../ui/workspace/DefinitionDialog';
 import type { WorkspaceTab } from '../ui/workspace/WorkspacesDialog';
+import { connectToServer } from '../remote/connect';
 
 // each dialog's code loads the first time it opens
 const BackupDialog = lazyComponent(() =>
@@ -456,7 +457,7 @@ export function WindowDialogs({
             selection="end"
             action="Connect"
             onClose={() => onClose()}
-            onSubmit={(address) => window.viewer.connectServer(address.trim())}
+            onSubmit={(address) => connectToServer(address, controller)}
           />
         )}
         {tagging && (

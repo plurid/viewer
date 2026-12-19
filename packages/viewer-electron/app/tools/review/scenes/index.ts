@@ -9,6 +9,7 @@ import { navigation } from './navigation';
 import { kinds } from './kinds';
 import { previews } from './previews';
 import { settings } from './settings';
+import { servers } from './servers';
 
 import { runtimeScenes } from './wave4-runtimes';
 
@@ -22,6 +23,7 @@ export const reviewAreas: readonly ReviewArea[] = [
   wave4Explorer,
   files,
   settings,
+  servers,
   checklists,
   dialogScenes,
   runtimeScenes,

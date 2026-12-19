@@ -14,6 +14,7 @@ Look up current behavior, exact syntax and limits. For a walkthrough, use the
 - [Nesting DXF parts for cutting](nesting.md)
 - [Fabrication checks: part names, measurement, grading and correction](fabrication.md)
 - [Images, audio, video and export presets](media.md)
+- [QR codes and barcodes](codes.md)
 - [Models, CAD and drawings](models.md)
 
 ## Workspaces and projects

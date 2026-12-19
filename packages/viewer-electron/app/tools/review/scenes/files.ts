@@ -1,6 +1,13 @@
 /** File windows: the Trash and file information. */
 import { pageCall } from '../../../tests/native/runtime/page-function';
-import { deepFolder, diskImageSample, longName, sampleFiles, sampleFolders } from '../samples';
+import {
+  codeSample,
+  deepFolder,
+  diskImageSample,
+  longName,
+  sampleFiles,
+  sampleFolders,
+} from '../samples';
 import { coverageVariants } from '../variants';
 import type { ReviewArea, Scene } from '../types';
 
@@ -98,8 +105,45 @@ const diskImage: Scene = {
   },
 };
 
+const codeMade: Scene = {
+  id: 'qr-code-created',
+  title: 'A QR code file made in a folder',
+  mustBeTrue: [
+    'The new file stands in the folder under the name typed, with the format’s extension.',
+    'The picture already there is still listed, and no temporary item shows in the list.',
+  ],
+  // The scene adds a file to the samples, so it has a folder of its own and runs once.
+  setup: { folder: codeSample.folder, view: 'list' },
+  variants: coverageVariants.slice(0, 1),
+  covers: { commands: ['new-qr-code'], dialogs: ['CodeDialog'] },
+  async steps(page) {
+    await page.palette('New QR Code…');
+    await page.waitFor('dialog[open].code-dialog');
+    await page.type('.code-dialog-text textarea', codeSample.labels[0]);
+    await page.waitFor('.code-dialog-drawing svg path');
+    await page.button('Create', '.code-dialog');
+    // the real path: the desktop draws the code, macOS reads it back, and a job writes the file
+    const made = page.path(codeSample.folder, codeSample.made);
+    await page.waitFor(page.row(made), 1, 60000);
+    await page.gone('dialog[open].code-dialog');
+    await page.expectPresent(
+      page.row(page.path(codeSample.folder, codeSample.picture)),
+      'The picture that was there is listed.',
+    );
+    await page.expectNone('[data-file-path*=".viewer-image-"]', 'No stage folder is listed.');
+    // a job still running at Quit would open a native question
+    await page.until(
+      () => page.evaluate(pageCall(() => window.viewer.jobs())),
+      (jobs) => jobs.some(({ kind, status }) => kind === 'mkfile' && status === 'completed'),
+      'New file job completed',
+      60000,
+    );
+    await page.settle(800);
+  },
+};
+
 export const files: ReviewArea = {
   id: 'files',
-  title: 'Trash, information and disk images',
-  scenes: [trash, info, shortInfo, diskImage],
+  title: 'Trash, information, disk images and codes',
+  scenes: [trash, info, shortInfo, diskImage, codeMade],
 };

@@ -145,10 +145,10 @@ Planned features and deferred improvements not yet started:
    refused for internal and backup disks and never reachable by agents, the CLI or workflows
    ([Disks](disks.md)). **New Disk Image from Folder…** is built in the direct build; its Store
    sandbox check, encrypted images and a run on macOS 26 and 27 remain.
-4. **QR codes and barcodes.** Extract and outline QR and 1D/2D barcodes in images, PDFs and video
-   frames through macOS `Vision`, parse links, Wi-Fi cards, vCards, events, payment slips and masked
-   OTP secrets without network fetches, and generate round-trip-verified SVG, PDF and PNG codes
-   individually or from CSV tables into **Lay Out…** ([QR codes and barcodes](qr-codes.md)).
+4. **QR codes and barcodes, the rest.** **Show Codes** in an image preview and **New QR Code…** are
+   built ([reference](../reference/codes.md)). Remaining: codes in PDF pages and video frames,
+   **Read Codes…** over a selection as a table, codes from a CSV table into **Lay Out…**, other
+   symbologies to make, and a redacted reader for agents ([QR codes and barcodes](qr-codes.md)).
 5. **Live audio and video inputs and translation pipes.** Open microphones, app or system audio and
    cameras as controllable planes with explicit session indicators, never auto-started on restore,
    and pipe them through local `whisper.cpp` or permitted providers into live translation, rolling

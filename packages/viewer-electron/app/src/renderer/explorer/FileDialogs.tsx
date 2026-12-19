@@ -10,6 +10,7 @@ import { networkSharingEnabled } from './network-sharing-state';
 import { Dialog, NameDialog } from '../ui/primitives';
 import { GoToFolderDialog } from './GoToFolderDialog';
 import { DiskImageDialog } from './DiskImageDialog';
+import { CodeDialog } from './CodeDialog';
 import { getState, report, settledJob } from '../state/store';
 import { useWorkspace } from '../workspace/context';
 import { OpenWithDialog } from '../ui/navigation/OpenWithDialog';
@@ -130,7 +131,14 @@ function TrashConfirmation({ context, onClose }: { context: CommandContext; onCl
 export function useFileDialogs(): {
   actions: Pick<
     FolderActions,
-    'dialog' | 'destination' | 'info' | 'trash' | 'openWith' | 'networkSharing' | 'diskImage'
+    | 'dialog'
+    | 'destination'
+    | 'info'
+    | 'trash'
+    | 'openWith'
+    | 'networkSharing'
+    | 'diskImage'
+    | 'qrCode'
   >;
   content: React.ReactNode;
 } {
@@ -152,10 +160,12 @@ export function useFileDialogs(): {
   );
   const [trash, setTrash] = useState<CommandContext>();
   const [diskImage, setDiskImage] = useState<CommandContext>();
+  const [qrCode, setQRCode] = useState<CommandContext>();
   return {
     actions: {
       dialog: (kind, context) => setName({ kind, context }),
       diskImage: setDiskImage,
+      qrCode: setQRCode,
       destination: (kind, context) => setDestination({ kind, context }),
       info: setInfo,
       networkSharing: async (context) => {
@@ -247,6 +257,7 @@ export function useFileDialogs(): {
           <FileInformation entries={[...info.selection]} onClose={() => setInfo(undefined)} />
         )}
         {trash && <TrashConfirmation context={trash} onClose={() => setTrash(undefined)} />}
+        {qrCode && <CodeDialog context={qrCode} onClose={() => setQRCode(undefined)} />}
         {diskImage && (
           <DiskImageDialog context={diskImage} onClose={() => setDiskImage(undefined)} />
         )}

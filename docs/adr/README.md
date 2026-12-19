@@ -36,3 +36,4 @@ These records explain decisions that still shape the application. Feature usage 
 - [Review scenes and screen-by-screen inspection before handover](0031-review-scenes-and-screen-by-screen-inspection.md)
 - [Agent notices in Viewer's own words](0032-agent-notices-in-viewers-own-words.md)
 - [A stopped terminal starts with a declared command](0033-a-stopped-terminal-starts-with-a-declared-command.md)
+- [Codes are for a person, and a made code is read back before it is saved](0034-codes-are-for-a-person-and-read-back-before-saving.md)

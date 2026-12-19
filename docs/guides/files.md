@@ -210,6 +210,21 @@ The image appears beside the folder when it is complete. The folder itself is no
 operations** shows the progress and can cancel it; **⌘Z** moves the new image to the Trash.
 [Disk images](../reference/file-operations.md#disk-images) has the formats and limits.
 
+## Make a QR code
+
+A QR code file holds a link, a line of text or a Wi-Fi network's sign-in, for a poster, a label or a
+card on the guest room desk. This is on macOS.
+
+1. Open the folder the file should go in, press **⌘K** and choose **New QR Code…**.
+2. Type the text or link. For a network, choose **Wi-Fi network** and enter its name and password.
+3. Keep **SVG** for print and for other apps to place, or choose **PDF** or **PNG**.
+4. Choose **Create**.
+
+The code is drawn beside the fields as you type. Before the file is written, macOS reads the
+finished code back, so a code that would not scan is never saved. **⌘Z** moves the new file to the
+Trash. [QR codes and barcodes](../reference/codes.md#make-a-qr-code) has the sizes, formats and what
+a code can hold.
+
 ## Rename many files at once
 
 1. Select the files, press **⌘K** and choose **Batch rename…**.

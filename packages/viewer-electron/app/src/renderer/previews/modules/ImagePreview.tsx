@@ -23,6 +23,8 @@ import { optimizable } from '../../../domain/operations/optimization';
 import { boxRegion, fitRegion } from '../../../domain/files/regions';
 import { shortcutFor, shortcutGlyphs, withShortcut } from '../../../domain/preferences/shortcuts';
 import { EvidenceOverlay } from '../EvidenceOverlay';
+import { CodeList, CodeOutlines, useImageCodes } from '../images/ImageCodes';
+import { getState } from '../../state/store';
 
 /** The stage's margin around a fitted picture (previews.css, `.image-stage img`). */
 const stageMargin = 40;
@@ -117,6 +119,20 @@ export default function ImagePreview(
     };
   });
   const [room, setRoom] = useState({ width: 0, height: 0 });
+  // The codes in the picture are read when the person asks, and for the picture as a whole: a
+  // frame or layer of it is not what the desktop reads.
+  const readsCodes =
+    available &&
+    !imagePart &&
+    !!context.services.imageCodes &&
+    getState().bootstrap.platform === 'darwin';
+  const [codesShown, setCodesShown] = useState(false);
+  const [currentCode, setCurrentCode] = useState<number>();
+  useEffect(() => {
+    setCodesShown(false);
+    setCurrentCode(undefined);
+  }, [resource.id]);
+  const codes = useImageCodes(context, codesShown && readsCodes);
   const source = context.evidence?.anchor;
   const region =
     source?.kind === 'image' &&
@@ -301,8 +317,21 @@ export default function ImagePreview(
               },
             ]
           : []),
+        ...(readsCodes
+          ? [
+              {
+                id: 'image-codes',
+                label: codesShown ? 'Hide Codes' : 'Show Codes',
+                aliases: ['qr', 'qr code', 'barcode', 'read code', 'scan code'],
+                available: true,
+                run: () => setCodesShown((value) => !value),
+              },
+            ]
+          : []),
       ],
       [
+        readsCodes,
+        codesShown,
         available,
         zoom,
         scale,
@@ -410,6 +439,15 @@ export default function ImagePreview(
           title={withShortcut('Rotate right', shortcutGlyphs(right))}
           onClick={() => rotate(1)}
         />
+        {readsCodes && context.toolbar !== 'essential' && (
+          <IconButton
+            {...headerItem('codes', 7, ['preview.image-codes'])}
+            icon="qr"
+            label={codesShown ? 'Hide codes' : 'Show codes'}
+            aria-pressed={codesShown}
+            onClick={() => setCodesShown((value) => !value)}
+          />
+        )}
         <span className="toolbar-spacer" />
         <span className="muted" {...headerItem('size', 9, 'detail')}>
           {picture.width > 0 ? `${picture.width} × ${picture.height}` : ''}
@@ -420,70 +458,98 @@ export default function ImagePreview(
           {copyWaits}
         </span>
       )}
-      <div
-        className="image-stage"
-        ref={stage}
-        {...pinchZooms}
-        data-turn={turn}
-        onContextMenu={(event) => {
-          if (active && interactive) event.stopPropagation();
-        }}
-        onPointerDown={(event) => {
-          if (active && interactive) event.stopPropagation();
-          if (event.button !== 0 || !active || !interactive) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = { x: event.clientX, y: event.clientY, px: pan.x, py: pan.y };
-        }}
-        onPointerMove={(event) => {
-          if (drag.current && active && interactive)
-            setPan({
-              x: drag.current.px + event.clientX - drag.current.x,
-              y: drag.current.py + event.clientY - drag.current.y,
-            });
-        }}
-        onPointerUp={() => {
-          drag.current = null;
-        }}
-        onPointerCancel={() => {
-          drag.current = null;
-        }}
-        onDoubleClick={() => {
-          if (interactive) {
-            setZoom(1);
-            setPan({ x: 0, y: 0 });
-          }
-        }}
-      >
-        <img
-          src={large ? thumbnail || undefined : resource.url}
-          alt={resource.entry.name}
-          draggable={false}
-          onError={() => setError(true)}
-          onLoad={(event) => {
-            // the room and the picture's own size together, so its first frame is fitted
-            if (stage.current) setRoom(roomOf(stage.current));
-            setLoaded({
-              width: event.currentTarget.naturalWidth,
-              height: event.currentTarget.naturalHeight,
-            });
+      {/* the stage and, when asked for, the list of codes beside it */}
+      <div className="image-body">
+        <div
+          className="image-stage"
+          ref={stage}
+          {...pinchZooms}
+          data-turn={turn}
+          onContextMenu={(event) => {
+            if (active && interactive) event.stopPropagation();
           }}
-          style={{ transform, transition, visibility: waiting ? 'hidden' : undefined }}
-        />
-        {region && shown.width > 0 && (
-          <div
-            className="image-evidence-overlay"
-            style={{
-              width: shown.width,
-              height: shown.height,
-              transform: `translate(-50%, -50%) ${transform}`,
-              transition,
+          onPointerDown={(event) => {
+            if (active && interactive) event.stopPropagation();
+            if (event.button !== 0 || !active || !interactive) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = { x: event.clientX, y: event.clientY, px: pan.x, py: pan.y };
+          }}
+          onPointerMove={(event) => {
+            if (drag.current && active && interactive)
+              setPan({
+                x: drag.current.px + event.clientX - drag.current.x,
+                y: drag.current.py + event.clientY - drag.current.y,
+              });
+          }}
+          onPointerUp={() => {
+            drag.current = null;
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+          onDoubleClick={() => {
+            if (interactive) {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }
+          }}
+        >
+          <img
+            src={large ? thumbnail || undefined : resource.url}
+            alt={resource.entry.name}
+            draggable={false}
+            onError={() => setError(true)}
+            onLoad={(event) => {
+              // the room and the picture's own size together, so its first frame is fitted
+              if (stage.current) setRoom(roomOf(stage.current));
+              setLoaded({
+                width: event.currentTarget.naturalWidth,
+                height: event.currentTarget.naturalHeight,
+              });
             }}
-          >
-            <EvidenceOverlay
-              region={region.polygon ?? boxRegion(region)}
-              label={region.polygon ? 'Outlined image region' : 'Referenced image region'}
-            />
-          </div>
+            style={{ transform, transition, visibility: waiting ? 'hidden' : undefined }}
+          />
+          {region && shown.width > 0 && (
+            <div
+              className="image-evidence-overlay"
+              style={{
+                width: shown.width,
+                height: shown.height,
+                transform: `translate(-50%, -50%) ${transform}`,
+                transition,
+              }}
+            >
+              <EvidenceOverlay
+                region={region.polygon ?? boxRegion(region)}
+                label={region.polygon ? 'Outlined image region' : 'Referenced image region'}
+              />
+            </div>
+          )}
+          {codes?.status === 'ready' && shown.width > 0 && (
+            <div
+              className="image-codes-overlay"
+              style={{
+                width: shown.width,
+                height: shown.height,
+                transform: `translate(-50%, -50%) ${transform}`,
+                transition,
+              }}
+            >
+              <CodeOutlines
+                codes={codes.found.codes}
+                current={currentCode}
+                scale={zoom * fit}
+                angle={angle}
+              />
+            </div>
+          )}
+        </div>
+        {codes && (
+          <CodeList
+            reading={codes}
+            onCurrent={setCurrentCode}
+            onClose={() => setCodesShown(false)}
+          />
         )}
       </div>
       {!resource.derivation && <PhotoCompanions context={context} />}

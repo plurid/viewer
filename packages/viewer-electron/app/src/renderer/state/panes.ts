@@ -27,6 +27,7 @@ import type {
 import { normalizePreferences } from '../../domain/preferences/ui';
 import { trimSessions } from '../workspace/sessions';
 import { parentPath } from '../../domain/workspaces/planes';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { searchName } from '../../domain/search/saved';
 import { languageFor } from '../../domain/editing/languages';
 import {
@@ -100,7 +101,8 @@ export function updatePane(id: string, patch: Partial<Pane>): void {
   ) {
     patch = { ...patch, name: searchName(patch.query) || 'Search' };
   }
-  if (pane?.type === 'folder' && !('path' in patch)) {
+  // a server folder's view stays on its plane: folder settings name folders on this Mac only
+  if (pane?.type === 'folder' && !('path' in patch) && !hasRemoteLocationScheme(pane.path)) {
     const presentation = Object.fromEntries(
       Object.entries(patch).filter(([key]) =>
         ['mode', 'sort', 'descending', 'showHidden'].includes(key),
@@ -132,6 +134,9 @@ export function updatePane(id: string, patch: Partial<Pane>): void {
       : {}),
   }));
 }
+/** A folder on this Mac shows as its settings say; a server folder keeps its plane's view. */
+const serverOrLocalPresentation = (path: string) =>
+  hasRemoteLocationScheme(path) ? {} : panePresentation(folderPresentation(path));
 export function navigate(id: string, path: string, fromPair = false): void {
   const pane = activeWorkspace().panes.find((item) => item.id === id);
   if (!pane || pane.type !== 'folder' || pane.path === path) return;
@@ -141,7 +146,7 @@ export function navigate(id: string, path: string, fromPair = false): void {
     path,
     history,
     historyIndex: history.length - 1,
-    ...panePresentation(folderPresentation(path)),
+    ...serverOrLocalPresentation(path),
   });
   remember(path, { visit: !fromPair });
   if (!fromPair) followPair(id, previous, path);
@@ -187,6 +192,8 @@ function followPair(id: string, from: string, to: string): void {
   const pane = activeWorkspace().panes.find((item) => item.id === id);
   const partner = pairOf(id);
   if (pane?.type !== 'folder' || !pane.pairSync || !partner) return;
+  // a pair follows between folders on this Mac; a server folder moves alone
+  if ([from, to, partner.path].some(hasRemoteLocationScheme)) return;
   const base = from.replace(/\/$/, '');
   const target = to.startsWith(base + '/')
     ? partner.path.replace(/\/$/, '') + to.slice(base.length)
@@ -216,7 +223,7 @@ export function historyNavigate(id: string, delta: number): void {
     updatePane(id, {
       path: target,
       historyIndex: index,
-      ...panePresentation(folderPresentation(target)),
+      ...serverOrLocalPresentation(target),
     });
   }
 }

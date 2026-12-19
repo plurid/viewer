@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import type { CapturedTarget } from '../../domain/automation/actions';
 import type { AgentWorkspaceSnapshot, CommandDescriptor } from '../../domain/agents/requests';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { parentPath } from '../../domain/workspaces/planes';
 import { agentCatalog } from '../commands/agent-catalog';
 import { captureTarget } from '../commands/programs';
+import { namesServer } from '../commands/registry';
 import type { CommandContext, CommandRegistry } from '../commands/registry';
 import { activeWorkspace, getState, report, subscribe, type ViewerState } from '../state/core';
 import type { WorkspaceController } from '../workspace/context';
@@ -28,14 +30,22 @@ function commandsWanted(state: ViewerState): boolean {
   );
 }
 
-/** The workspaces as desktop checks see them: Git and agent targets are validated against this. */
+/** Whether a plane shows a folder on a server: such a plane is the person's alone (ADR 0023). */
+const onServer = (pane: { path: string }): boolean => hasRemoteLocationScheme(pane.path);
+
+/**
+ * The workspaces as desktop checks see them: Git and agent targets are validated against this. A
+ * plane showing a server folder is left out, so nothing an agent names can be that plane.
+ */
 function workspaceSnapshot(state: ViewerState): AgentWorkspaceSnapshot {
   return {
     activeWorkspace: state.saved.activeWorkspace,
     workspaces: state.saved.workspaces.map((space) => ({
       id: space.id,
       name: space.name,
-      roots: space.roots,
+      roots: space.roots.filter(
+        (id) => !space.panes.some((pane) => pane.id === id && onServer(pane)),
+      ),
       tasks: space.taskAreas?.map((area) => ({
         id: area.id,
         name: area.name,
@@ -43,13 +53,15 @@ function workspaceSnapshot(state: ViewerState): AgentWorkspaceSnapshot {
         branch: area.checkout.branch,
         commit: area.checkout.commit,
       })),
-      panes: space.panes.map((pane) => ({
-        id: pane.id,
-        type: pane.type,
-        path: pane.path,
-        ...(pane.type === 'folder' ? { mode: pane.mode } : {}),
-        ...(pane.type === 'search' ? { allLocations: pane.allLocations } : {}),
-      })),
+      panes: space.panes
+        .filter((pane) => !onServer(pane))
+        .map((pane) => ({
+          id: pane.id,
+          type: pane.type,
+          path: pane.path,
+          ...(pane.type === 'folder' ? { mode: pane.mode } : {}),
+          ...(pane.type === 'search' ? { allLocations: pane.allLocations } : {}),
+        })),
     })),
   };
 }
@@ -76,8 +88,25 @@ export function useAgentCatalog({
       const workspaces = workspaceSnapshot(state);
       shape = JSON.stringify(workspaces);
       planes = planeSet(workspaces);
-      const context = registry.context(state.activePane) ?? windowContext();
-      const pane = workspace.panes.find((pane) => pane.id === state.activePane);
+      const active = workspace.panes.find((pane) => pane.id === state.activePane);
+      const live = registry.context(state.activePane) ?? windowContext();
+      // on a server folder the window is published as with no plane: the home folder, no selection
+      const away = namesServer(live) || (!!active && onServer(active));
+      const context: CommandContext = away
+        ? {
+            ...windowContext(),
+            paneID: undefined,
+            rootID: undefined,
+            selection: [],
+            subject: undefined,
+            folder: undefined,
+            directory: undefined,
+            path: undefined,
+            resourceID: undefined,
+            sidebar: undefined,
+          }
+        : live;
+      const pane = away ? undefined : active;
       const hasDirectory = !!context.directory || !!context.folder;
       const target: CapturedTarget = hasDirectory
         ? captureTarget(context, controller)
@@ -113,6 +142,7 @@ export function useAgentCatalog({
       if (target.selection.length > selectionLimit) target.selection = [];
       const owners: [string, string][] = [];
       for (const pane of workspace.panes) {
+        if (onServer(pane)) continue;
         const root = workspace.roots.includes(pane.id) ? pane.id : controller.rootID(pane.id);
         if (root) owners.push([pane.id, root]);
       }

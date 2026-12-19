@@ -4,6 +4,10 @@ import type { FileAccess } from '../files/file-access';
 import type { FileServices } from '../files/file-services';
 import type { FileInformationService } from '../files/file-information';
 import type { Watchers } from '../files/watchers';
+import type { RemoteFolders } from '../remote/folders';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { remoteRoute } from './remote-handlers';
+import type { RemoteRoutePorts } from './remote-handlers';
 import { entry, list } from '../files/filesystem';
 import { macFiles } from '../native/macos-files';
 import { linkAddress } from '../../domain/previews/data/shortcuts';
@@ -35,16 +39,24 @@ interface FilePorts {
   information: Pick<FileInformationService, 'get' | 'update'>;
   watchers: Pick<Watchers, 'add' | 'remove'> & { ownerGeneration?(owner: number): number };
   ownerAlive?(owner: number): boolean;
+  /** Server folders, in a build that has them: listing, one item, and the polled watch. */
+  remote?: RemoteRoutePorts<Pick<RemoteFolders, 'list' | 'entry' | 'watch' | 'unwatch'>>;
 }
 
 /** Every path a window names is checked against the granted folders before it is used. */
 export function createFileHandlers(ports: FilePorts): FileHandlers {
   return {
-    list: async ([folder]) => {
+    list: async ([folder], owner) => {
+      if (hasRemoteLocationScheme(folder)) {
+        return remoteRoute(ports.remote, owner, (folders) => folders.list(folder));
+      }
       await ports.fileAccess.require([folder]);
       return list(folder);
     },
-    stat: async ([file]) => {
+    stat: async ([file], owner) => {
+      if (hasRemoteLocationScheme(file)) {
+        return remoteRoute(ports.remote, owner, (folders) => folders.entry(file));
+      }
       await ports.fileAccess.require([file]);
       return entry(file);
     },
@@ -83,6 +95,13 @@ export function createFileHandlers(ports: FilePorts): FileHandlers {
         ports.ownerAlive?.(owner) === false ||
         ports.watchers.ownerGeneration?.(owner) !== generation;
       if (stale()) return;
+      if (hasRemoteLocationScheme(folder)) {
+        await remoteRoute(ports.remote, owner, (folders) => {
+          folders.watch(folder, subscriber, owner);
+          if (stale()) folders.unwatch(subscriber, owner);
+        });
+        return;
+      }
       await ports.fileAccess.require([folder]);
       if (stale()) return;
       await ports.watchers.add(folder, subscriber, owner);
@@ -99,6 +118,9 @@ export function createFileHandlers(ports: FilePorts): FileHandlers {
       }
       if (stale()) await ports.watchers.remove(subscriber, owner);
     },
-    unwatch: ([subscriber], owner) => ports.watchers.remove(subscriber, owner),
+    unwatch: ([subscriber], owner) => {
+      ports.remote?.service?.unwatch(subscriber, owner);
+      return ports.watchers.remove(subscriber, owner);
+    },
   };
 }

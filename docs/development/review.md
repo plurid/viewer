@@ -136,8 +136,8 @@ A change to the interface adds or updates the scenes that show it.
    - `id`: lowercase words joined by hyphens, unique in the catalog.
    - `title` and `mustBeTrue`: what a person must see, in plain words, taken from
      [DESIGN.md](../../DESIGN.md) and the rules below.
-   - `setup`: the folder, view, sidebar, title bar, Recent folders, workspaces, project and custom
-     commands the profile starts with.
+   - `setup`: the folder, view, sidebar, title bar, Recent folders, workspaces, project, custom
+     commands and saved sample servers the profile starts with.
    - `steps(page, variant)`: the actions that reach the state. Run commands by their palette label
      with `page.palette`, select files with `page.select(page.path(...))`, press keys with
      `page.key`, and wait on what the page shows with `page.waitFor`. Reveal a field below the fold
@@ -206,7 +206,12 @@ runtime only:
 - Locations, the Copy to places and the folder chooser's places are the home folder's own folders,
   not the macOS ones (`src/desktop/bridge.ts`);
 - the window lists its registered commands to review runs for exact coverage, read only
-  (`src/renderer/App.tsx`).
+  (`src/renderer/App.tsx`);
+- `VIEWER_TEST_SSH`, an absolute path, names a stand-in for `/usr/bin/ssh` (`src/main.ts`,
+  `remoteSSH` in `src/desktop/bridge.ts`). A scene whose setup has `servers` starts the app with it
+  and with `VIEWER_REMOTE=1`: the stand-in is the tests' fake ssh, built once per run into the run's
+  folder, serving the sample tree in `tools/review/samples.ts`. No server is contacted and no
+  network is used. A normal launch ignores the variable.
 
 The same runtime never shows a window or a native question (`backgroundTest` in `src/main.ts`): a
 failed save or Quit step answers Keep Open, a main-process failure quits, error boxes go to the log
