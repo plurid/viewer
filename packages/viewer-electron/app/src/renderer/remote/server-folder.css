@@ -64,3 +64,46 @@
 .server-state-problem {
   color: var(--danger);
 }
+/* the move just made, with its Undo at the end of the line */
+.server-moved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-content);
+}
+.server-moved > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.server-trash-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 var(--gap-dialog);
+  max-height: 50vh;
+  overflow-y: auto;
+  list-style: none;
+}
+.server-trash-items > li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  padding: var(--gap-inline) 0;
+  border-bottom: 1px solid var(--line);
+}
+.server-trash-items > li > button {
+  flex: 0 0 auto;
+}
+.server-trash-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.server-trash-item > small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

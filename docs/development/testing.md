@@ -26,8 +26,9 @@ Use the [desktop task protocol](usability.md) to qualify complete flows with peo
 evidence and observed human sessions separate.
 
 Tooling types include both `.ts` and React `.tsx` test files. Lint requires top-level type imports
-throughout source, tests and tools. Source CI audits the full dependency graph, including Electron.
-A separate macOS job verifies cached samples, prepares the native helpers and runs `pnpm test:full`.
+throughout source, tests and tools, and runs with a 4 GB heap: its typed rules need more than the 2
+GB Node takes on a CI runner. Source CI audits the full dependency graph, including Electron. A
+separate macOS job verifies cached samples, prepares the native helpers and runs `pnpm test:full`.
 See [runtime dependencies](dependencies.md).
 
 ## Run every macOS source test
@@ -58,6 +59,8 @@ The ordinary `pnpm test` run uses available samples and probes real terminal sup
 SFTP and the native file checks opt-in. To run these groups independently, set `VIEWER_TEST_SSHD=1`,
 `VIEWER_TEST_SFTP_SERVER=1`, `VIEWER_TEST_MAC_BINDING` or `VIEWER_TEST_REVIEW_BINDING`. The last two
 take absolute paths to the production and recording bindings respectively.
+`VIEWER_TEST_SPEECH_MODEL` takes the absolute path of a Whisper model file and runs the recognizer
+helper's session tests with it.
 
 ## Kept test folders
 

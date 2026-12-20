@@ -13,7 +13,7 @@ interface CaptureOptions {
   limit(): void;
   failed(message: string): void;
 }
-function microphoneStartError(error: unknown, chosenMicrophone: string): Error {
+export function microphoneStartError(error: unknown, chosenMicrophone: string): Error {
   const name = error instanceof Error ? error.name : '';
   if (name === 'OverconstrainedError')
     return new Error(

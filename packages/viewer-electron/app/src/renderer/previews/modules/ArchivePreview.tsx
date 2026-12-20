@@ -1,7 +1,13 @@
 import { previewProblem } from '../preview-problem';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { ArchiveListing, Resource } from '../../../domain/contracts';
+import type { ArchiveEntry, ArchiveListing, Resource } from '../../../domain/contracts';
+import {
+  closedEntryDetails,
+  closedEntryLabels,
+  closedEntryMessage,
+  closedSummary,
+} from '../../../domain/files/archive-limits';
 import { formatBytes } from '../../../domain/files/entries';
 import type { PreviewContext } from '../contracts';
 import { PreviewHost } from '../PreviewHost';
@@ -22,6 +28,11 @@ function entryBase(name: string): string {
 function entryFolder(name: string): string {
   const trimmed = name.replace(/\/+$/, '');
   return trimmed.includes('/') ? trimmed.slice(0, trimmed.lastIndexOf('/')) : '';
+}
+/** Why a row does not open, for its tooltip: a folder, or the reason its archive gives. */
+function closedDetail(entry: ArchiveEntry): string {
+  if (entry.directory) return 'A folder doesn’t open here.';
+  return entry.closed ? closedEntryDetails[entry.closed] : closedEntryMessage;
 }
 export default function ArchivePreview(context: PreviewContext) {
   const { resource, services, signal, active } = context;
@@ -74,6 +85,7 @@ export default function ArchivePreview(context: PreviewContext) {
       />
     );
   if (!listing) return <Loading label="Reading archive index…" />;
+  const closed = closedSummary(listing.entries);
   if (child)
     return (
       <div className="archive-child">
@@ -108,6 +120,7 @@ export default function ArchivePreview(context: PreviewContext) {
         />
       </PreviewToolbar>
       {listing.truncated && <p className="inline-warning">Showing the first 20,000 entries.</p>}
+      {closed && <p className="inline-warning archive-closed">{closed}</p>}
       {/* over the list, so the rows stay under the pointer while an entry opens */}
       {opening && (
         <div className="archive-opening">
@@ -151,11 +164,7 @@ export default function ArchivePreview(context: PreviewContext) {
                     if (!signal.aborted) setOpening(false);
                   }
                 }}
-                title={
-                  entry.previewable
-                    ? entry.name
-                    : `${entry.name}: ${entry.directory ? "a folder doesn't open here" : "encrypted, or a kind Viewer can't show"}`
-                }
+                title={entry.previewable ? entry.name : `${entry.name}. ${closedDetail(entry)}`}
               >
                 <Icon name={entry.directory ? 'folder' : 'file'} />
                 {/* its own name first, losing its middle; the folder inside the archive after it */}
@@ -166,7 +175,11 @@ export default function ArchivePreview(context: PreviewContext) {
                   )}
                 </span>
                 <span className="muted tabular">
-                  {entry.directory ? 'Folder' : formatBytes(entry.size)}
+                  {entry.directory
+                    ? 'Folder'
+                    : entry.closed
+                      ? closedEntryLabels[entry.closed]
+                      : formatBytes(entry.size)}
                 </span>
               </button>
             );

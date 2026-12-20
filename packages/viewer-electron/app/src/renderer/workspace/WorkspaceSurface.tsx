@@ -158,6 +158,8 @@ const LazyMediaPlane = lazy(() => import('../media/MediaPlane'));
 const LazyLayoutPlane = lazy(() => import('../layout/LayoutPlane'));
 const LazyJournalPlane = lazy(() => import('../journal/JournalPlane'));
 const LazyOverviewPlane = lazy(() => import('../overview/OverviewPlane'));
+const LazyHelpPlane = lazy(() => import('../help/HelpPlane'));
+const LazyTranscriptPlane = lazy(() => import('../live-input/TranscriptPlane'));
 const LazyTaskPlane = lazy(() => import('../tasks/TaskPlane'));
 const LazyReceiptPlane = lazy(() => import('../tasks/ReceiptPlane'));
 const LazyCheckPlane = lazy(() => import('../fabrication/CheckPlane'));
@@ -223,6 +225,36 @@ function OverviewContent() {
     <PreviewFrame activate={() => setActivePane(pane.id)}>
       <Suspense fallback={<Loading label="Opening Overview…" />}>
         <LazyOverviewPlane pane={pane} />
+      </Suspense>
+    </PreviewFrame>
+  );
+}
+
+function TranscriptContent() {
+  const plane = usePluridPlane();
+  const pane = useViewer((state) =>
+    activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
+  );
+  if (pane?.type !== 'transcript') return <Empty title="This plane is closed" />;
+  return (
+    <PreviewFrame activate={() => setActivePane(pane.id)}>
+      <Suspense fallback={<Loading label="Opening the transcript…" />}>
+        <LazyTranscriptPlane pane={pane} />
+      </Suspense>
+    </PreviewFrame>
+  );
+}
+
+function HelpContent() {
+  const plane = usePluridPlane();
+  const pane = useViewer((state) =>
+    activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
+  );
+  if (pane?.type !== 'help') return <Empty title="This plane is closed" />;
+  return (
+    <PreviewFrame activate={() => setActivePane(pane.id)}>
+      <Suspense fallback={<Loading label="Opening Help…" />}>
+        <LazyHelpPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
   );
@@ -454,6 +486,8 @@ const planes: PluridPlane<React.ComponentType>[] = [
   { route: '/layouts/:id', component: marked(LayoutContent), pinnable: false },
   { route: '/journals/:id', component: marked(JournalContent), pinnable: false },
   { route: '/overviews/:id', component: marked(OverviewContent), pinnable: false },
+  { route: '/help/:id', component: marked(HelpContent), pinnable: false },
+  { route: '/transcripts/:id', component: marked(TranscriptContent), pinnable: false },
   { route: '/tools/:id', component: marked(ToolLibraryContent), pinnable: false },
   { route: '/canvases/:id', component: marked(CanvasContent), pinnable: false },
   { route: '/chats/:id', component: marked(ChatContent), pinnable: false },
@@ -540,7 +574,7 @@ export function WorkspaceSurface({
         path:
           pane.type === 'browser'
             ? pane.url
-            : ['tools', 'overview', 'journal'].includes(pane.type)
+            : ['tools', 'overview', 'journal', 'help', 'transcript'].includes(pane.type)
               ? undefined
               : pane.path,
       };

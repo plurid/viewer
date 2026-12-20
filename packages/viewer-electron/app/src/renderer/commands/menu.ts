@@ -254,6 +254,7 @@ export function contextMenuSections(
         .filter(
           (command) =>
             command.relatedOnly ||
+            !!command.swatch ||
             command.id.startsWith('workspace:') ||
             command.id.startsWith('defined:'),
         )

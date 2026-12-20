@@ -3,6 +3,7 @@ import type { ApiMethod } from '../../domain/contracts';
 /** The action named when an IPC request's arguments cannot be used. */
 export const requestActions: Record<ApiMethod, string> = {
   remote: 'complete the remote file request',
+  remoteTrash: 'use the server’s Trash',
   license: 'complete the license request',
   dialog: 'open the requested dialog',
   speech: 'complete this speech request',

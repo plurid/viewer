@@ -15,6 +15,8 @@ import type {
   ServerPane,
   JournalPane,
   OverviewPane,
+  HelpPane,
+  TranscriptPane,
   BrowserPane,
   MediaPane,
   LayoutPane,
@@ -271,6 +273,8 @@ export function addContentPane(
     | ToolLibraryPane
     | JournalPane
     | OverviewPane
+    | HelpPane
+    | TranscriptPane
     | ServerPane
     | BrowserPane
     | MediaPane

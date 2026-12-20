@@ -268,8 +268,40 @@ budgets in the desktop session owner:
 
 ## What exists
 
-Two parts of step 1 are in `src/domain/live-input/`, tested and with no caller. No plane, capture,
-recognizer or permission changed.
+Live captions from the microphone are built as a trial, off unless Viewer starts with
+`VIEWER_LIVE_INPUT=1`. Recognition is local. Translation, app and system audio, cameras and hosted
+providers are not built.
+
+**In the window.** **Transcribe Live Audio…** opens a Live Transcript plane, one per workspace.
+**Start** loads the model chosen in **Settings → Speech** and opens the microphone; the plane then
+says **Listening** with the microphone's level, and writes each utterance with the time it began. A
+stretch that was skipped is written as a line with its times. **Stop** lets go of the microphone at
+once and still writes what was heard; **Continue** goes on after it. **Copy** takes the text;
+**Save…** offers Markdown in the folder that was in front, and the plane's commands add SubRip and
+WebVTT. **Clear…** asks first. The transcript is the window's: closing the plane ends the session,
+and a plane restored with its workspace is empty and waits for **Start**. The commands are a
+person's; agents and custom actions have none of them.
+
+**On the desktop.** The rules for the microphone and the helper are in
+[ADR 0036](../adr/0036-a-live-transcript-holds-the-microphone-while-it-recognizes.md).
+
+- `viewer-speech-recognizer session` loads the model once and reads utterances as frames on standard
+  input (`tools/speech-recognizer.cpp`, `desktop/speech/recognizer-session.ts`). An utterance is 0.1
+  to 30 seconds; one that is quiet throughout is answered empty without asking the helper.
+- `desktop/speech/live-transcript.ts` joins the segmenter, the backlog and the recognizer, one
+  utterance at a time. It marks a line that goes on from an utterance cut at its longest length, and
+  ends itself at 6 hours, 20,000 entries or 2,000,000 characters.
+- The window sends audio in pieces of at most 2 seconds (`renderer/live-input/capture.ts`), and the
+  service takes them only from the window that began the session, while it listens.
+- `domain/live-input/transcript.ts` writes the transcript as text, Markdown, SubRip and WebVTT.
+
+**Not checked yet.** No run with real speech: this needs a Whisper model on the Mac. The tests use a
+stand-in for the helper, and the real helper with a model that hears nothing when
+`VIEWER_TEST_SPEECH_MODEL` names one. A review capture shows the plane before it listens and without
+a model; a capture has no microphone, so the listening plane is held by
+`tests/live-transcript-plane.test.tsx` and has not been looked at in the packaged app.
+
+The two stages under it are in `src/domain/live-input/`:
 
 - `segmenter.ts` is the `vad-segmenter` stage: it cuts a PCM stream into utterances by level. Speech
   starts when a 20 ms frame stands three times above the room's level and above a fixed floor, with
@@ -288,11 +320,11 @@ signals only. Tune them on recordings before the first qualification case.
 
 ## Order and size
 
-1. **Session-lived local Whisper + VAD live captions and microphone speech translator:** four to
-   five days, less the segmenter and the backlog that [exist](#what-exists) (extends
-   `viewer-speech-recognizer` with a framed stdin loop and `translate` flag, adds the **Live
-   Translation** plane and `Settings → Models` text-translation pipe; needs no new macOS privacy
-   prompt beyond existing Microphone).
+1. **Session-lived local Whisper + VAD live captions and microphone speech translator:** live
+   captions [exist as a trial](#what-exists). Left: a run with real speech and the first
+   qualification case, then the `translate` flag, the **Live Translation** plane and the
+   `Settings → Models` text-translation pipe, two to three days (needs no new macOS privacy prompt
+   beyond existing Microphone).
 2. **App and system audio tap (`viewer-av-capture`):** three to four days (adds translating videos,
    lectures and calls playing on the Mac; re-enables `NSAudioCaptureUsageDescription` once wired).
 3. **Camera input plane, folder photo/clip capture, live QR scan and OCR slide translator:** four to

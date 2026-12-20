@@ -61,8 +61,16 @@ export function visionCodeDetector(helper: string): CodeDetector {
       signal.throwIfAborted();
       throw new Error('The picture could not be read for codes.', { cause: error });
     }
-    const parsed = reply.safeParse(JSON.parse(output.toString('utf8')) as unknown);
-    if (!parsed.success) throw new Error('The code reader gave an answer Viewer does not know.');
+    const unknownAnswer = 'The code reader gave an answer Viewer does not know.';
+    let answer: unknown;
+    try {
+      answer = JSON.parse(output.toString('utf8'));
+    } catch {
+      // anything beside the one reply, such as text a framework printed, is not an answer
+      throw new Error(unknownAnswer);
+    }
+    const parsed = reply.safeParse(answer);
+    if (!parsed.success) throw new Error(unknownAnswer);
     return {
       width: parsed.data.width,
       height: parsed.data.height,

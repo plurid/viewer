@@ -20,6 +20,8 @@ import type {
   ServerPane,
   JournalPane,
   OverviewPane,
+  HelpPane,
+  TranscriptPane,
   BrowserPane,
   MediaPane,
   LayoutPane,
@@ -188,7 +190,9 @@ export function projectBindings(
       pane.type === 'task' ||
       pane.type === 'receipt' ||
       pane.type === 'journal' ||
-      pane.type === 'overview'
+      pane.type === 'overview' ||
+      pane.type === 'help' ||
+      pane.type === 'transcript'
     )
       continue;
     if (
@@ -267,6 +271,8 @@ function definition(project: ProjectAssociation, layout: ProjectLayout): Project
       | TaskPane
       | ReceiptPane
       | OverviewPane
+      | HelpPane
+      | TranscriptPane
     > =>
       pane.type !== 'scratch' &&
       pane.type !== 'note' &&
@@ -281,7 +287,9 @@ function definition(project: ProjectAssociation, layout: ProjectLayout): Project
       pane.type !== 'task' &&
       pane.type !== 'receipt' &&
       pane.type !== 'journal' &&
-      pane.type !== 'overview',
+      pane.type !== 'overview' &&
+      pane.type !== 'help' &&
+      pane.type !== 'transcript',
   );
   const source = (value: DiffSource): PortableDiffSource => {
     if (value.kind === 'empty') return value;

@@ -6,7 +6,7 @@ import { applicationUpdates } from '../src/desktop/updates/native';
 import { temporaryRoot } from '../tools/temporary';
 import { describe, expect, it, vi } from 'vitest';
 import { installAboutPanel, installedRelease } from '../src/desktop/windows/about';
-import { guide, installApplicationMenu } from '../src/desktop/windows/application-menu';
+import { installApplicationMenu } from '../src/desktop/windows/application-menu';
 
 const native = vi.hoisted(() => ({
   focused: vi.fn<() => BrowserWindow | null>(),
@@ -44,35 +44,34 @@ describe('About Viewer', () => {
   });
 });
 
-describe('Help guide links', () => {
-  it.each(['guides/getting-started.md', 'reference/shortcuts.md'])(
-    'opens %s at the alpha release tag, or master during development',
-    (page) => {
-      expect(guide(page, { version: '0.1.0-0', build: 584 })).toBe(
-        `https://github.com/plurid/viewer/blob/v0.1.0-0/docs/${page}`,
-      );
-      expect(guide(page, { version: '0.1.0-0', build: 600 })).toBe(
-        `https://github.com/plurid/viewer/blob/v0.1.0-0/docs/${page}`,
-      );
-      expect(guide(page, { version: '0.1.0-0' })).toBe(
-        `https://github.com/plurid/viewer/blob/master/docs/${page}`,
-      );
-    },
-  );
-
-  it('uses the installed release when a person opens a guide from Help', () => {
-    installApplicationMenu(undefined, () => () => {}, 'diagnostics.log', vi.fn());
-    const template = native.menu.mock.calls[0]![0];
+describe('the Help menu', () => {
+  it('opens the pages that ship with Viewer through their commands, not on the web', () => {
+    const chosen: string[] = [];
+    installApplicationMenu(
+      undefined,
+      (id) => () => {
+        chosen.push(id);
+      },
+      'diagnostics.log',
+      vi.fn(),
+    );
+    const template = native.menu.mock.calls.at(-1)![0];
     const help = template.find((item) => item.role === 'help')!
       .submenu as MenuItemConstructorOptions[];
-    for (const label of ['Getting Started', 'Keyboard Shortcuts']) {
+    expect(help.slice(0, 6).map((item) => item.label ?? item.type)).toEqual([
+      'Viewer Help',
+      'What Can I Do Here?',
+      'Commands…',
+      'separator',
+      'Getting Started',
+      'Keyboard Shortcuts',
+    ]);
+    for (const label of ['Viewer Help', 'Getting Started', 'Keyboard Shortcuts']) {
       const click = help.find((item) => item.label === label)!.click as () => void;
       click();
     }
-    expect(native.open.mock.calls).toEqual([
-      ['https://github.com/plurid/viewer/blob/master/docs/guides/getting-started.md'],
-      ['https://github.com/plurid/viewer/blob/master/docs/reference/shortcuts.md'],
-    ]);
+    expect(chosen).toEqual(['help', 'help-getting-started', 'help-keyboard-shortcuts']);
+    expect(native.open).not.toHaveBeenCalled();
   });
 });
 

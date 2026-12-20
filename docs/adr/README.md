@@ -37,3 +37,5 @@ These records explain decisions that still shape the application. Feature usage 
 - [Agent notices in Viewer's own words](0032-agent-notices-in-viewers-own-words.md)
 - [A stopped terminal starts with a declared command](0033-a-stopped-terminal-starts-with-a-declared-command.md)
 - [Codes are for a person, and a made code is read back before it is saved](0034-codes-are-for-a-person-and-read-back-before-saving.md)
+- [Help reads the pages that ship in the build](0035-help-reads-the-pages-that-ship-in-the-build.md)
+- [A live transcript holds the microphone while it recognizes](0036-a-live-transcript-holds-the-microphone-while-it-recognizes.md)

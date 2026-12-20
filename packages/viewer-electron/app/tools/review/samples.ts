@@ -5,6 +5,8 @@
  */
 import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
+import { strToU8, zipSync } from 'fflate';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chooseFilePreview, filePreviewModules } from '../../src/domain/previews/formats';
@@ -138,6 +140,72 @@ export const diskImageSample = {
   name: 'Field survey',
 } as const;
 /** A folder that declares commands, for the terminal that starts with one. */
+/** A folder whose items carry Finder tags, for the dots in folder views and the menu's colors. */
+export const tagSample = {
+  folder: path.join(sampleFolders.projects, 'Tag sample'),
+  /** One red tag: the file whose menu the color row is shown for. */
+  red: 'Survey plan.txt',
+  /** An untagged file in the tagged folder below: the scene that adds a tag changes only it. */
+  changed: path.join('Site photographs', 'Photo list.txt'),
+  /** Each item's tags as Finder stores them: a name, then a color number on a second line. */
+  items: {
+    'Survey plan.txt': ['Red\n6'],
+    'Site photographs': ['Green\n2'],
+    'Costs 2026.csv': ['Blue\n4', 'Orange\n7'],
+    'Field notes.md': ['Field work'],
+    'Final report.md': ['Purple\n3', 'Yellow\n5', 'Gray\n1', 'Reviewed'],
+    'Untagged draft.txt': [],
+  },
+} as const;
+/** An item's tags as the property list Finder keeps in the item's extended attribute. */
+function tagList(tags: readonly string[]): string {
+  const escape = (text: string) =>
+    text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<plist version="1.0"><array>',
+    ...tags.map((tag) => `<string>${escape(tag)}</string>`),
+    '</array></plist>',
+  ].join('');
+}
+/** A folder for the scenes about archives Viewer opens in part, or not at all. */
+export const archiveSample = {
+  folder: path.join(sampleFolders.projects, 'Archive sample'),
+  /** A ZIP holding two encrypted files, one over 32 MB and one in a compression Viewer skips. */
+  closed: 'Site backup.zip',
+  /** The second part of an archive cut by size. */
+  part: 'Site backup.7z.002',
+} as const;
+/**
+ * The ZIP of `archiveSample.closed`. Its directory marks two files encrypted, gives one a size
+ * over 32 MB and one the bzip2 method: the list is all the archive preview reads of them.
+ */
+function closedArchive(text: string): Buffer {
+  const data = Buffer.from(
+    zipSync({
+      'Site/index.html': strToU8('<h1>Field notes</h1>'),
+      'Site/notes.txt': strToU8(text),
+      'Site/private/accounts.csv': strToU8('name,amount\n'),
+      'Site/private/contacts.csv': strToU8('name,telephone\n'),
+      'Site/media/Morning walk.mov': strToU8('movie'),
+      'Site/media/Survey map.tiff': strToU8('map'),
+    }),
+  );
+  const encrypted = (record: Buffer) => record.writeUInt16LE(record.readUInt16LE(8) | 1, 8);
+  const changes: Record<string, (record: Buffer) => void> = {
+    'Site/private/accounts.csv': encrypted,
+    'Site/private/contacts.csv': encrypted,
+    'Site/media/Morning walk.mov': (record) => record.writeUInt32LE(48_000_000, 24),
+    'Site/media/Survey map.tiff': (record) => record.writeUInt16LE(12, 10),
+  };
+  const mark = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+  for (let at = data.indexOf(mark); at >= 0; at = data.indexOf(mark, at + 4)) {
+    const record = data.subarray(at);
+    const name = record.subarray(46, 46 + record.readUInt16LE(28)).toString('utf8');
+    changes[name]?.(record);
+  }
+  return data;
+}
 /** A folder for the scenes about codes: a picture of four labels, and room for a new code. */
 export const codeSample = {
   folder: path.join(sampleFolders.projects, 'Code sample'),
@@ -543,6 +611,34 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     flag: 'wx',
   });
   await writeFile(path.join(survey, sampleFiles.text), sources.text, { flag: 'wx' });
+  const tagged = path.join(home, tagSample.folder);
+  await mkdir(tagged);
+  for (const [name, tags] of Object.entries(tagSample.items)) {
+    const item = path.join(tagged, name);
+    if (name.includes('.')) await writeFile(item, sources.text, { flag: 'wx' });
+    else await mkdir(item);
+    // the attribute Finder writes: only a Mac keeps it, and only there are the scenes run
+    if (tags.length && process.platform === 'darwin')
+      execFileSync('/usr/bin/xattr', [
+        '-w',
+        'com.apple.metadata:_kMDItemUserTags',
+        tagList(tags),
+        item,
+      ]);
+  }
+  await writeFile(path.join(tagged, tagSample.changed), sources.text, { flag: 'wx' });
+  await mkdir(path.join(home, archiveSample.folder));
+  await writeFile(
+    path.join(home, archiveSample.folder, archiveSample.closed),
+    closedArchive(sources.text),
+    { flag: 'wx' },
+  );
+  await writeFile(
+    path.join(home, archiveSample.folder, archiveSample.part),
+    // packed data, as the middle of an archive is: no text and no signature
+    Buffer.from(Array.from({ length: 4096 }, (_, index) => (index * 73 + 41) & 0xff)),
+    { flag: 'wx' },
+  );
   await mkdir(path.join(home, codeSample.folder));
   await writeFile(path.join(home, codeSample.folder, codeSample.picture), codeLabels(), {
     flag: 'wx',

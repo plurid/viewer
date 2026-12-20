@@ -11,7 +11,8 @@ import { RemoteFiles } from './remote/files';
 import { hasRemoteLocationScheme } from '../domain/remote/location';
 import { nativeRemotePrompt } from './remote/native-prompts';
 import { remoteFeatureEnabled } from '../domain/remote/feature';
-import { createRemoteHandlers } from './ipc/remote-handlers';
+import { createRemoteHandlers, createRemoteTrashHandlers } from './ipc/remote-handlers';
+import { ServerTrash } from './remote/server-trash';
 import type { DiagnosticErrorFields } from '../domain/diagnostics/failure';
 import { diagnosticFailure } from '../domain/diagnostics/failure';
 import { BackgroundFolderHistory } from './files/folder-history';
@@ -98,6 +99,7 @@ import type { FileChange } from '../domain/files/changes';
 import { AgentRequests } from './agents/agent-requests';
 import { agentCommandID, humanDefinitionCommand } from '../domain/agents/safety';
 import type { CapturedTarget } from '../domain/automation/actions';
+import type { InstalledRelease } from '../domain/updates/feed';
 import type {
   AgentNavigation,
   AgentWorkspaceSnapshot,
@@ -222,6 +224,8 @@ import { AgentTaskWorkflows } from './agents/task-workflow';
 import { TaskRequests } from './workspaces/task-requests';
 import { taskWorkflowReviewDetail } from '../domain/agents/task-workflow';
 import { speechRuntimeName } from './speech/runtime-manifest';
+import { liveInputEnabled } from './speech/live-input-switch';
+import type { SpeechLiveEvent } from '../domain/speech/live';
 import { AgentServiceTools } from './agents/service-tools';
 import type { HotkeyStatus } from './windows/hotkey-window';
 import type { LaunchRequest } from '../domain/workspaces/launch';
@@ -312,6 +316,7 @@ export class Desktop {
   /** Server folders for the file views; present with `remote`. */
   readonly remoteFolders?: RemoteFolders;
   readonly remoteFiles?: RemoteFiles;
+  readonly remoteTrash?: ServerTrash;
   readonly fileAccess: FileAccess;
   readonly information: FileInformationService;
   readonly projects: Projects;
@@ -479,6 +484,8 @@ export class Desktop {
        * stay inside the generated home, and the renderer lists its commands for review runs.
        */
       qaRuntime?: boolean;
+      /** This copy's version and build, which each window is told as it opens. */
+      release?: InstalledRelease;
       settingsChanged?(): void;
       /** Remembers the Settings window's category with its frame. */
       settingsCategory?(category: string): void;
@@ -1026,6 +1033,7 @@ export class Desktop {
       this.remote = remote;
       this.remoteFolders = folders;
       this.remoteFiles = new RemoteFiles({ remote });
+      this.remoteTrash = new ServerTrash({ remote, dataPath });
     }
     this.mediaDocuments = new MediaDocuments(
       dataPath,
@@ -1188,6 +1196,16 @@ export class Desktop {
           if (window && !window.isDestroyed() && !window.webContents.isDestroyed())
             sendEvent(window.webContents, { type: 'speech', event });
         },
+        // without the port the service refuses a live transcript: the switch is the desktop's
+        ...(liveInputEnabled()
+          ? {
+              live: (owner: number, event: SpeechLiveEvent) => {
+                const window = this.windows.get(owner)?.window;
+                if (window && !window.isDestroyed() && !window.webContents.isDestroyed())
+                  sendEvent(window.webContents, { type: 'speech-live', event });
+              },
+            }
+          : {}),
         changed: speechChanged,
       },
       speechProviders,
@@ -2105,7 +2123,8 @@ export class Desktop {
       if (role === 'viewer') this.selectWindow(sender);
     });
     window.on('blur', () => {
-      if (this.speech.allowsMicrophone(sender)) this.speech.stopRecording(sender);
+      // a recording ends when its window is left; a live transcript listens on beside other apps
+      if (this.speech.dictating(sender)) this.speech.stopRecording(sender);
     });
     const releaseOwnerResources = () => {
       for (const id of this.resources?.stopOwner?.(sender) ?? []) this.gitResources?.delete(id);
@@ -2624,6 +2643,8 @@ export class Desktop {
       gitActionsAvailable: !process.mas,
       networkSharingAvailable,
       ...(this.remote ? { serversAvailable: true } : {}),
+      ...(liveInputEnabled() ? { liveInputAvailable: true } : {}),
+      ...(this.options.release ? { release: this.options.release } : {}),
       license: await this.options.license?.status(),
       settings: this.settings.snapshot(this.credentials.ids()),
       platform: process.platform as DesktopPlatform,
@@ -2783,6 +2804,11 @@ export class Desktop {
     };
     return {
       ...createRemoteHandlers({ remote: this.remote, caller: remoteCaller }),
+      ...createRemoteTrashHandlers({
+        trash: this.remoteTrash,
+        folders: this.remoteFolders,
+        caller: remoteCaller,
+      }),
       dialog: ([request], owner) => {
         const dialogs = windowDialogs(requireWindow(owner), false);
         if (!dialogs)

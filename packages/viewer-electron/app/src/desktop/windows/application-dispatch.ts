@@ -1,3 +1,5 @@
+import { helpPages } from '../../domain/help/pages';
+
 type EditingAction = 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'selectAll';
 
 interface MenuWindow {
@@ -13,6 +15,13 @@ const settingsEdits: Readonly<Record<string, EditingAction | undefined>> = {
   'select-all': 'selectAll',
 };
 
+/** The Help menu's commands, and the page each shows. */
+export const helpCommandPages: Readonly<Record<string, string | undefined>> = {
+  help: helpPages.home,
+  'help-getting-started': helpPages.gettingStarted,
+  'help-keyboard-shortcuts': helpPages.shortcuts,
+};
+
 export async function dispatchApplicationCommand<Window extends MenuWindow>(
   command: string,
   host: {
@@ -25,6 +34,8 @@ export async function dispatchApplicationCommand<Window extends MenuWindow>(
     reportWindow?(): Window | undefined;
     isWorkspaceWindow?(window: Window): boolean;
     workspaceCommand(command: string, target?: Window): void;
+    /** Shows a Help page when no workspace window is in front to show it. */
+    help(command: string, page: string): Promise<void>;
   },
 ): Promise<void> {
   // Application actions cannot depend on a renderer or a focused native window.
@@ -39,6 +50,9 @@ export async function dispatchApplicationCommand<Window extends MenuWindow>(
     (host.isWorkspaceWindow
       ? !host.isWorkspaceWindow(focused)
       : focused === host.settingsWindow() || focused === host.reportWindow?.());
+  // Help answers from Settings, from a report and with no window open: it is never dropped
+  const page = Object.hasOwn(helpCommandPages, command) ? helpCommandPages[command] : undefined;
+  if (page && (!focused || nonWorkspace)) return host.help(command, page);
   if (nonWorkspace) {
     const action = settingsEdits[command];
     if (action) focused.webContents[action]();

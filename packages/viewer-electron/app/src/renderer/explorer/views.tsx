@@ -58,6 +58,7 @@ import { useLensGrouping } from './folder-sections';
 import { GitBadge, GitColumn } from '../git/status';
 import { SharedMark } from './NetworkSharing';
 import { cachedThumbnail, thumbnail } from './thumbnail-cache';
+import { TagDots } from './TagDots';
 
 export interface FileViewProps {
   paneID?: string;
@@ -180,6 +181,7 @@ export const FileRow = memo(function FileRow({
         )}
         <FileIcon entry={entry} />
         <FileName name={entry.name} className="filename" fit={wrapName ? 'wrap' : 'line'} />
+        <TagDots tags={entry.tags} />
         <LinkedPlaneButton paneID={props.paneID} entry={entry} />
         {entry.error && <Icon name="warning" size={14} />}
       </span>
@@ -502,7 +504,10 @@ const FileTile = memo(function FileTile({
         <FileName name={entry.name} fit="two-lines" />
         <LinkedPlaneButton paneID={actions.paneID} entry={entry} />
       </span>
-      <small>{entry.directory ? kindLabel(entry) : formatBytes(entry.size)}</small>
+      <small>
+        <TagDots tags={entry.tags} />
+        {entry.directory ? kindLabel(entry) : formatBytes(entry.size)}
+      </small>
     </div>
   );
 });

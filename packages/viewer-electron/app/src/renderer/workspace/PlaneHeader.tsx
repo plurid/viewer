@@ -281,7 +281,9 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
             ? server
               ? displayLocation(pane.path, server.connection)
               : baseName(pane.path)
-            : pane?.path
+            : pane?.type === 'help' || pane?.type === 'transcript'
+              ? undefined
+              : pane?.path
         }
         onDoubleClick={() => {
           if (pane?.type === 'folder') run('path');
@@ -297,7 +299,11 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
                   ? 'terminal'
                   : pane?.type === 'server'
                     ? 'code'
-                    : 'file'
+                    : pane?.type === 'help'
+                      ? 'help'
+                      : pane?.type === 'transcript'
+                        ? 'microphone'
+                        : 'file'
           }
           size={16}
         />
@@ -417,11 +423,15 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
                     ? 'Journal actions'
                     : pane?.type === 'overview'
                       ? 'Overview actions'
-                      : pane?.type === 'layout'
-                        ? 'Layout actions'
-                        : pane?.type === 'server'
-                          ? 'Server actions'
-                          : 'Preview actions'
+                      : pane?.type === 'help'
+                        ? 'Help actions'
+                        : pane?.type === 'transcript'
+                          ? 'Transcript actions'
+                          : pane?.type === 'layout'
+                            ? 'Layout actions'
+                            : pane?.type === 'server'
+                              ? 'Server actions'
+                              : 'Preview actions'
           }
           aria-haspopup="dialog"
           aria-expanded={menu?.kind === 'actions'}

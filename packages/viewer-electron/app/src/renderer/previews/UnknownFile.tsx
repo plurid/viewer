@@ -12,6 +12,12 @@ import {
   identifyProbe,
 } from '../../domain/files/signatures';
 import { headerDetails } from '../../domain/files/binary-headers';
+import {
+  splitArchiveAdvice,
+  splitArchivePart,
+  splitArchivePartLabel,
+} from '../../domain/files/archive-limits';
+import type { SplitArchivePart } from '../../domain/files/archive-limits';
 import { previewProblem } from './preview-problem';
 import { titleCase } from '../../domain/title-case';
 import { ErrorBoundary } from '../ui/primitives';
@@ -119,6 +125,10 @@ export function UnknownFile(context: PreviewContext) {
   const { resource, signal } = context;
   const [identity, setIdentity] = useState<FileIdentity>();
   const [details, setDetails] = useState<readonly HeaderDetail[]>([]);
+  // a part of a split archive is named as that: no preview reads one, whatever its bytes look like
+  const [part, setPart] = useState<SplitArchivePart | undefined>(() =>
+    splitArchivePart(resource.entry.name),
+  );
   const [shown, setShown] = useState<{
     resource: Resource;
     Preview: ComponentType<PreviewContext>;
@@ -148,6 +158,7 @@ export function UnknownFile(context: PreviewContext) {
         const probe = directoryProbe(head, resource.entry.size);
         const directory = probe && (await read(probe.at, probe.length).catch(() => undefined));
         if (!live) return;
+        setPart(splitArchivePart(resource.entry.name, head));
         setIdentity(identifyBytes(head, resource.entry.name, directory));
         setDetails(headerDetails(head));
       })
@@ -211,20 +222,23 @@ export function UnknownFile(context: PreviewContext) {
       </ErrorBoundary>
     );
   }
-  const own = showAs(resource.entry, identity?.extension);
+  const own = part ? undefined : showAs(resource.entry, identity?.extension);
   const proposed =
-    guess.kind === 'answered' ? showAs(resource.entry, guess.guess.extension) : undefined;
-  const named =
-    identity?.extension && identity.extension !== resource.entry.extension && !own
+    guess.kind === 'answered' && !part ? showAs(resource.entry, guess.guess.extension) : undefined;
+  const named = part
+    ? splitArchiveAdvice
+    : identity?.extension && identity.extension !== resource.entry.extension && !own
       ? `Viewer previews it when its name ends in .${identity.extension}.`
       : undefined;
   return (
     <div className="unknown-file">
       <section className="unknown-file-summary" aria-label="What the file holds">
         <strong>
-          {identity
-            ? `Looks like ${withArticle(identity.label)}`
-            : 'No preview for this kind of file'}
+          {part
+            ? splitArchivePartLabel(part)
+            : identity
+              ? `Looks like ${withArticle(identity.label)}`
+              : 'No preview for this kind of file'}
         </strong>
         {named && <p>{named}</p>}
         {details.length > 0 && (

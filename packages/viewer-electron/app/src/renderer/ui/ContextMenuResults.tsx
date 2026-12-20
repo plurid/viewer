@@ -125,6 +125,8 @@ export function ContextMenuResults({
   const typed = useRef<TypeAhead>({ text: '', at: 0 });
   const id = useId();
   const searching = !!query.trim();
+  // Finder tag colors: one row above the list, each the command its search also finds
+  const swatches = focused ? [] : commands.filter((command) => !!command.swatch);
   const sections = useMemo(
     () =>
       contextMenuSections(
@@ -320,6 +322,28 @@ export function ContextMenuResults({
                 if (list) list.scrollTop = 0;
               }}
             />
+          </div>
+        )}
+        {!searching && swatches.length > 0 && (
+          <div className="context-menu-swatches" role="group" aria-label="Tags">
+            {swatches.map((command) => (
+              <button
+                key={command.id}
+                type="button"
+                // the keyboard stays in the list: a color is also a command its search finds
+                tabIndex={-1}
+                className="context-menu-swatch"
+                aria-label={command.label}
+                title={command.label}
+                aria-pressed={!!command.swatch?.on}
+                onClick={() => onSelect(command)}
+              >
+                <span
+                  className={'tag-dot tag-color-' + (command.swatch?.color ?? 0)}
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
           </div>
         )}
         <MenuList

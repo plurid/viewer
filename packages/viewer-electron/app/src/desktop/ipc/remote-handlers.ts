@@ -1,5 +1,10 @@
 import type { ApiHandlers } from './schemas';
 import type { RemoteConnections, RemoteCaller } from '../remote/connections';
+import type { RemoteFolders } from '../remote/folders';
+import type { ServerTrash } from '../remote/server-trash';
+import type { ServerTrashMove } from '../../domain/remote/contracts';
+import { remoteParent, remoteScheme } from '../../domain/remote/location';
+import type { ServerTrashReceipt } from '../../domain/remote/trash';
 
 /** What a route to a server service needs: the service, if this build has one, and who asks. */
 export interface RemoteRoutePorts<Service> {
@@ -64,5 +69,62 @@ export function createRemoteHandlers(ports: {
       }
       return reply;
     },
+  };
+}
+
+const shown = (receipt: ServerTrashReceipt): ServerTrashMove => ({
+  id: receipt.id,
+  name: receipt.name,
+  source: receipt.source,
+  trashed: receipt.trashed,
+});
+const folderOf = (connection: string, file: string) =>
+  remoteParent(`${remoteScheme}${connection}${file}`);
+
+/**
+ * A server's Trash answers the person's file windows only. After a move, an Undo or a Put Back,
+ * the folder the item left or returned to lists again at once.
+ */
+export function createRemoteTrashHandlers(ports: {
+  trash?: ServerTrash;
+  folders?: Pick<RemoteFolders, 'refresh'>;
+  caller(owner: number): RemoteCaller | undefined;
+}): Pick<ApiHandlers, 'remoteTrash'> {
+  return {
+    remoteTrash: ([request], owner) =>
+      remoteRoute({ service: ports.trash, caller: ports.caller }, owner, async (trash) => {
+        const undoable = async (connection: string) =>
+          (await trash.undoable(connection)).map(shown);
+        switch (request.type) {
+          case 'move': {
+            const receipt = await trash.trash(request.location);
+            ports.folders?.refresh([remoteParent(request.location)]);
+            return { moved: shown(receipt), undoable: await undoable(receipt.connection) };
+          }
+          case 'undo': {
+            // the receipt names its server and folder: read before the Undo forgets it
+            const receipt = await trash.receipt(request.id);
+            await trash.undo(request.id);
+            if (!receipt) return { undoable: [] };
+            ports.folders?.refresh([folderOf(receipt.connection, receipt.source)]);
+            return { undoable: await undoable(receipt.connection) };
+          }
+          case 'undoable':
+            return { undoable: await undoable(request.connection) };
+          case 'list':
+            return {
+              listing: await trash.list(request.connection),
+              undoable: await undoable(request.connection),
+            };
+          case 'restore': {
+            const original = await trash.restore(request.connection, request.root, request.name);
+            ports.folders?.refresh([folderOf(request.connection, original)]);
+            return {
+              listing: await trash.list(request.connection),
+              undoable: await undoable(request.connection),
+            };
+          }
+        }
+      }),
   };
 }

@@ -250,12 +250,10 @@ async function captureVariant(
   const capture: Capture = { variant, findings: [], milliseconds: 0, commands: [], dialogs: [] };
   const profile = path.join(context.root, 'Profiles', scene.id, variant.id);
   await writeProfile(profile, context.home, scene.setup, variant, context.template);
-  const app = await launchHidden(
-    context.binary,
-    profile,
-    context.home,
-    scene.setup.servers ? await serverEnvironment(context, profile) : {},
-  );
+  const app = await launchHidden(context.binary, profile, context.home, {
+    ...(scene.setup.servers ? await serverEnvironment(context, profile) : {}),
+    ...(scene.setup.liveInput ? { VIEWER_LIVE_INPUT: '1' } : {}),
+  });
   let page: ReviewPage | undefined;
   let main: ReviewConnection | undefined;
   try {

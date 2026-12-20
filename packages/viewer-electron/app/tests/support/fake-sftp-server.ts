@@ -182,10 +182,14 @@ export class FakeSFTPServer {
     }
   }
 
+  /** The server's clock in seconds, read when an item is made. A test or a stand-in sets it. */
+  clock = (): number => 1_700_000_000;
+
   private makeNode(kind: FakeNodeKind, permissions: number): FakeNode {
+    const now = this.clock();
     return {
       kind,
-      attrs: { uid: 1000, gid: 1000, permissions, atime: 1_700_000_000, mtime: 1_700_000_000 },
+      attrs: { uid: 1000, gid: 1000, permissions, atime: now, mtime: now },
       chunks: new Map(),
       size: 0,
     };

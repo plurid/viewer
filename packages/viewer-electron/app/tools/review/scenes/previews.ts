@@ -1,7 +1,14 @@
 /** Previews: the Columns preview's toolbar and footer, Quick Preview and the main preview kinds. */
 import { planeInView } from '../checks';
 import type { ReviewPage } from '../page';
-import { codeSample, dataSample, longName, sampleFiles, sampleFolders } from '../samples';
+import {
+  archiveSample,
+  codeSample,
+  dataSample,
+  longName,
+  sampleFiles,
+  sampleFolders,
+} from '../samples';
 import type { ReviewArea, Scene } from '../types';
 import { across } from '../variants';
 
@@ -248,6 +255,51 @@ const pictureCodes: Scene = {
   },
 };
 
+const archiveClosed: Scene = {
+  id: 'archive-closed',
+  title: 'An archive with encrypted, oversize and unreadable files',
+  mustBeTrue: [
+    ...previewRules,
+    'A line above the list says how many files are encrypted and that Viewer does not ask for a password.',
+    'Each closed row says why in place of its size: Encrypted, Over 32 MB, Unsupported compression.',
+    'The rows that open keep their size.',
+  ],
+  setup: { folder: archiveSample.folder, view: 'list' },
+  covers: { previews: ['archive'] },
+  focus: [planeInView],
+  async steps(page) {
+    await openPreviewPlane(page, page.path(archiveSample.folder, archiveSample.closed));
+    await page.waitFor('.archive-row', 6);
+    await page.expectText('2 of 6 files are encrypted', 'The line above the list');
+    await page.expectText('Encrypted', 'An encrypted row');
+    await page.expectText('Over 32 MB', 'The oversize row');
+    await page.expectText('Unsupported compression', 'The row in another compression');
+    await page.expectFullyVisible('.archive-closed', 'The line above the list');
+    await page.settle(600);
+  },
+};
+
+const archivePart: Scene = {
+  id: 'archive-split-part',
+  title: 'One part of a split archive',
+  mustBeTrue: [
+    'The file is named as a part of a split archive, with its number.',
+    'One sentence says Viewer can’t open a split archive and what opens it.',
+    'No Show as button is offered.',
+  ],
+  setup: { folder: archiveSample.folder, view: 'list' },
+  covers: { previews: ['text'] },
+  focus: [planeInView],
+  async steps(page) {
+    await openPreviewPlane(page, page.path(archiveSample.folder, archiveSample.part));
+    await page.waitFor('.unknown-file-summary');
+    await page.expectText('Part 2 of a split 7-Zip archive', 'What the file is');
+    await page.expectText('from its first part', 'What opens it');
+    if (await page.shows('Show as')) throw new Error('A part of a split archive offers Show as.');
+    await page.settle(600);
+  },
+};
+
 export const previews: ReviewArea = {
   id: 'previews',
   title: 'Previews',
@@ -259,6 +311,8 @@ export const previews: ReviewArea = {
     resumeLayout,
     picture,
     pictureCodes,
+    archiveClosed,
+    archivePart,
     pdf,
     text,
     dataTree,

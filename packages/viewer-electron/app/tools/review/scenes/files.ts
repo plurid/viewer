@@ -1,4 +1,5 @@
 /** File windows: the Trash and file information. */
+import path from 'node:path';
 import { pageCall } from '../../../tests/native/runtime/page-function';
 import {
   codeSample,
@@ -7,7 +8,9 @@ import {
   longName,
   sampleFiles,
   sampleFolders,
+  tagSample,
 } from '../samples';
+import type { ViewMode } from '../../../src/domain/contracts';
 import { coverageVariants } from '../variants';
 import type { ReviewArea, Scene } from '../types';
 
@@ -142,8 +145,137 @@ const codeMade: Scene = {
   },
 };
 
+const tagRules = [
+  'Each tagged item shows its Finder tags as dots: one a tag, in the tag’s color.',
+  'A tag without a color is a ring; an item with four tags shows three dots.',
+  'An item without tags shows none, and names keep their extension.',
+];
+const tagDots = (view: Extract<ViewMode, 'list' | 'grid' | 'columns'>): Scene => ({
+  id: 'folder-tags-' + view,
+  title: 'Finder tags in ' + { list: 'List', grid: 'Grid', columns: 'Columns' }[view],
+  mustBeTrue: [
+    ...tagRules,
+    view === 'grid'
+      ? 'The dots sit before the size or kind, under the name, centred with it.'
+      : 'The dots sit at the end of the name, before any other mark.',
+  ],
+  setup: { folder: tagSample.folder, view },
+  variants: coverageVariants,
+  async steps(page) {
+    await page.waitFor('.folder-explorer [data-file-path]', Object.keys(tagSample.items).length);
+    await page.waitFor('.folder-explorer .file-tags', 5);
+    const dots = await page.evaluate(
+      pageCall(() =>
+        [...document.querySelectorAll('.folder-explorer [data-file-path]')].map((row) => [
+          row.getAttribute('data-file-path')!.split('/').pop()!,
+          row.querySelectorAll('.file-tags .tag-dot').length,
+          row.querySelector('.file-tags')?.getAttribute('aria-label') ?? '',
+        ]),
+      ),
+    );
+    const shown = Object.fromEntries(dots.map(([name, count, label]) => [name, [count, label]]));
+    const expected: Record<string, [number, string]> = {
+      'Survey plan.txt': [1, 'Tag: Red'],
+      'Site photographs': [1, 'Tag: Green'],
+      'Costs 2026.csv': [2, 'Tags: Blue, Orange'],
+      'Field notes.md': [1, 'Tag: Field work'],
+      'Final report.md': [3, 'Tags: Purple, Yellow, Gray, Reviewed'],
+      'Untagged draft.txt': [0, ''],
+    };
+    for (const [name, value] of Object.entries(expected))
+      if (JSON.stringify(shown[name]) !== JSON.stringify(value))
+        throw new Error(
+          `${name} shows ${JSON.stringify(shown[name])}, not ${JSON.stringify(value)}.`,
+        );
+    await page.settle(600);
+  },
+});
+
+const tagMenu: Scene = {
+  id: 'file-menu-tags',
+  title: 'The colors in the menu of a file tagged Red',
+  mustBeTrue: [
+    'Seven colors sit in one row between the search field and the list, in Finder’s order.',
+    'Red is ringed: the file already has that tag. The other six are not.',
+    'The list below has no row for a color; Tags and Comments… stays in its group.',
+  ],
+  setup: { folder: tagSample.folder, view: 'list' },
+  variants: coverageVariants,
+  covers: { commands: ['tag-red'] },
+  focus: ['.context-menu'],
+  async steps(page) {
+    const file = page.path(tagSample.folder, tagSample.red);
+    await page.select(file);
+    await page.evaluate(
+      pageCall((target: string) => {
+        const row = [...document.querySelectorAll<HTMLElement>('[data-file-path]')].find(
+          (item) => item.dataset.filePath === target,
+        )!;
+        const { x, y } = row.getBoundingClientRect();
+        row.dispatchEvent(
+          new MouseEvent('contextmenu', { bubbles: true, clientX: x + 40, clientY: y + 8 }),
+        );
+      }, file),
+    );
+    await page.waitFor('.context-menu-swatches button', 7);
+    await page.waitFor('.context-menu-swatch[aria-pressed="true"]', 1);
+    await page.expectFullyVisible('.context-menu-swatches', 'The row of colors');
+    await page.settle(600);
+  },
+};
+
+const tagAdded: Scene = {
+  id: 'file-menu-tag-added',
+  title: 'A file after Blue is chosen in its menu',
+  mustBeTrue: [
+    'The menu has closed, and the file shows one blue dot at the end of its name.',
+    'The file is still selected.',
+  ],
+  // The scene tags a sample, so it has a file of its own and runs once.
+  setup: { folder: path.dirname(path.join(tagSample.folder, tagSample.changed)), view: 'list' },
+  variants: coverageVariants.slice(0, 1),
+  covers: { commands: ['tag-blue'] },
+  async steps(page) {
+    const file = page.path(tagSample.folder, tagSample.changed);
+    await page.select(file);
+    await page.expectNone('.folder-explorer .file-tags', 'The file starts without tags.');
+    await page.evaluate(
+      pageCall((target: string) => {
+        const row = [...document.querySelectorAll<HTMLElement>('[data-file-path]')].find(
+          (item) => item.dataset.filePath === target,
+        )!;
+        const { x, y } = row.getBoundingClientRect();
+        row.dispatchEvent(
+          new MouseEvent('contextmenu', { bubbles: true, clientX: x + 40, clientY: y + 8 }),
+        );
+      }, file),
+    );
+    await page.click('.context-menu-swatch[aria-label="Add Blue Tag"]');
+    // the folder is listed again once Finder's storage has the tag
+    await page.waitFor(page.row(file) + ' .file-tags[aria-label="Tag: Blue"]', 1);
+    await page.expectNone('.context-menu', 'The menu closed.');
+    const stored = await page.evaluate(
+      pageCall(async (target: string) => (await window.viewer.fileInformation(target)).tags, file),
+    );
+    if (JSON.stringify(stored) !== JSON.stringify([{ name: 'Blue', color: 4 }]))
+      throw new Error('The file’s stored tags are ' + JSON.stringify(stored) + '.');
+    await page.settle(600);
+  },
+};
+
 export const files: ReviewArea = {
   id: 'files',
   title: 'Trash, information, disk images and codes',
-  scenes: [trash, info, shortInfo, diskImage, codeMade],
+  scenes: [
+    trash,
+    info,
+    shortInfo,
+    diskImage,
+    codeMade,
+    tagDots('list'),
+    tagDots('grid'),
+    tagDots('columns'),
+    tagMenu,
+    tagAdded,
+  ],
 };

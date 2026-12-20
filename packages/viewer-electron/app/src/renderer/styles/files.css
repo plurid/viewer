@@ -162,6 +162,13 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* an item's Finder tags: after its name in a row, before its size on a tile */
+.file-tags {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--gap-tight);
+}
 .linked-plane-marker {
   display: inline-flex;
   align-items: center;
@@ -503,6 +510,9 @@ button.column-label {
   font-size: var(--text-compact);
 }
 .file-tile small {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-tight);
   color: var(--muted);
   font-size: var(--text-label);
 }

@@ -12,6 +12,8 @@ import {
   type SpeechStatus,
   type SpeechCaptureStart,
 } from '../../domain/speech/recognition';
+import type { SpeechLiveEvent, SpeechLiveStart } from '../../domain/speech/live';
+import { LiveTranscript } from './live-transcript';
 import type { SpeechModels } from './models';
 import type { SpeechRuntime } from './runtime';
 import { DocumentStore } from '../persistence/document-store';
@@ -30,6 +32,17 @@ interface Session {
     | { kind: 'hosted'; lease: SpeechProviderLease };
   timer: ReturnType<typeof setTimeout>;
 }
+/** A live transcript: the microphone stays open while its utterances are recognized. */
+interface Live {
+  id: string;
+  owner: number;
+  /** `stopping`: no more audio is taken, and what waits is still recognized. */
+  state: 'requesting' | 'listening' | 'stopping';
+  controller: AbortController;
+  transcript?: LiveTranscript;
+}
+const microphoneDenied =
+  'Microphone access is denied. Allow Viewer in System Settings → Privacy & Security → Microphone, then try again.';
 interface Ports {
   settings(owner: number): boolean;
   human(owner: number): boolean;
@@ -39,14 +52,20 @@ interface Ports {
   chooseModel(owner: number): Promise<string | undefined>;
   trashAttempt?(owner: number, id: string, forgetOnly: boolean): Promise<void>;
   event(owner: number, event: SpeechSessionEvent): void;
+  /** What a live transcript tells the window that owns it. */
+  live?(owner: number, event: SpeechLiveEvent): void;
   changed(): void;
 }
 
-/** One explicit capture/inference at a time. Audio and transcripts never enter persistence. */
+/**
+ * One explicit capture at a time: a recording that is transcribed when it ends, or a live
+ * transcript recognized while it listens. Audio and transcripts never enter persistence.
+ */
 export class Speech {
   private store: DocumentStore<SpeechPreferences>;
   private preferences?: Promise<SpeechPreferences>;
   private session?: Session;
+  private live?: Live;
   private setup = new Map<string, { owner: number; task: SpeechSetupTask; work: Promise<void> }>();
   private work?: Promise<SpeechReply>;
   private transcribing = false;
@@ -58,7 +77,8 @@ export class Speech {
       SpeechModels,
       'status' | 'describe' | 'request' | 'cancel' | 'selectedFile' | 'validateSelection'
     >,
-    private runtime: Pick<SpeechRuntime, 'status' | 'transcribe'>,
+    private runtime: Pick<SpeechRuntime, 'status' | 'transcribe'> &
+      Partial<Pick<SpeechRuntime, 'session'>>,
     private ports: Ports,
     private hosted?: SpeechProviders,
   ) {
@@ -186,6 +206,28 @@ export class Speech {
       return null;
     }
     if (request.kind === 'begin') return this.begin(owner, request.id);
+    if (request.kind === 'live-begin') return this.beginLive(owner, request.id);
+    if (request.kind === 'live-audio') {
+      const live = this.live;
+      if (!live || live.owner !== owner || live.id !== request.id || live.state !== 'listening')
+        throw new Error('This live transcript has ended or belongs to another window.');
+      live.transcript!.push(request.pcm);
+      return null;
+    }
+    if (request.kind === 'live-stop' || request.kind === 'live-cancel') {
+      const live = this.live;
+      // a session that already ended by itself has nothing left to stop
+      if (!live || live.id !== request.id) return null;
+      if (live.owner !== owner) throw new Error('This live transcript belongs to another window.');
+      if (request.kind === 'live-cancel' || !live.transcript) {
+        this.endLive(owner);
+        return null;
+      }
+      // the microphone is let go now; what was heard is still recognized
+      live.state = 'stopping';
+      await live.transcript.finish();
+      return null;
+    }
     if (request.kind !== 'transcribe') throw new Error('Unknown speech request.');
     const session = this.session;
     if (
@@ -238,9 +280,86 @@ export class Speech {
     })();
     return this.work;
   }
+  /**
+   * Starts a live transcript: the selected local model is loaded once into a helper that lives as
+   * long as the session, and the window may then capture the microphone until the session ends.
+   */
+  private async beginLive(owner: number, id: string): Promise<SpeechLiveStart> {
+    if (this.session || this.transcribing)
+      throw new Error('Finish or cancel the current recording first.');
+    if (this.live)
+      throw new Error(
+        this.live.owner === owner
+          ? 'A live transcript is already running in this window.'
+          : 'A live transcript is running in another window. Stop it first.',
+      );
+    if (!this.runtime.session || !this.ports.live)
+      throw new Error('This build of Viewer can’t transcribe live audio.');
+    const controller = new AbortController();
+    // Reserved before any asynchronous work, as a recording is.
+    const live: Live = { id, owner, state: 'requesting', controller };
+    this.live = live;
+    try {
+      const preferences = await this.prefs();
+      const status = await this.runtime.status();
+      controller.signal.throwIfAborted();
+      if (!status.recognitionAvailable) throw new Error(status.reason);
+      const selected = await this.models.selectedFile();
+      controller.signal.throwIfAborted();
+      if (this.closed || !this.ports.human(owner))
+        throw new Error('Speech capture is no longer available.');
+      const microphoneBefore = this.ports.microphone();
+      const granted = await this.ports.requestMicrophone(owner);
+      if (!this.closed && this.ports.microphone() !== microphoneBefore) this.ports.changed();
+      if (!granted) throw new Error(microphoneDenied);
+      controller.signal.throwIfAborted();
+      const recognizer = await this.runtime.session(
+        selected.file,
+        preferences.language,
+        controller.signal,
+      );
+      try {
+        await this.models.validateSelection(selected.recordID);
+        controller.signal.throwIfAborted();
+        if (this.closed || this.live !== live || !this.ports.human(owner))
+          throw new Error('The live transcript was canceled.');
+      } catch (error) {
+        recognizer.close();
+        throw error;
+      }
+      const transcript = new LiveTranscript(id, recognizer, (event) => {
+        if (event.kind === 'ended' && this.live === live) this.live = undefined;
+        this.ports.live?.(owner, event);
+      });
+      live.transcript = transcript;
+      // a helper that goes away by itself ends the session, with the reason
+      void recognizer.closed.then(() =>
+        transcript.end('Local transcription stopped. Start the live transcript again.'),
+      );
+      live.state = 'listening';
+      return {
+        id,
+        microphone: preferences.microphone,
+        language: preferences.language,
+        model: selected.model,
+      };
+    } catch (error) {
+      if (this.live === live) this.live = undefined;
+      throw error;
+    }
+  }
+  /** Ends a window's live transcript now. The session is told before its helper is stopped. */
+  private endLive(owner: number, reason?: string): void {
+    const live = this.live;
+    if (live?.owner !== owner) return;
+    if (live.transcript) live.transcript.end(reason);
+    else this.live = undefined;
+    live.controller.abort();
+  }
   private async begin(owner: number, id: string): Promise<SpeechCaptureStart> {
     if (this.session || this.transcribing)
       throw new Error('Finish or cancel the current recording first.');
+    if (this.live) throw new Error('Stop the live transcript first.');
     const controller = new AbortController();
     // Reserve before any asynchronous work so releasing a held key cannot start a late recording.
     const session: Session = {
@@ -276,10 +395,7 @@ export class Speech {
       const microphoneBefore = this.ports.microphone();
       const granted = await this.ports.requestMicrophone(owner);
       if (!this.closed && this.ports.microphone() !== microphoneBefore) this.ports.changed();
-      if (!granted)
-        throw new Error(
-          'Microphone access is denied. Allow Viewer in System Settings → Privacy & Security → Microphone, then try again.',
-        );
+      if (!granted) throw new Error(microphoneDenied);
       controller.signal.throwIfAborted();
       if (
         this.session !== session ||
@@ -310,13 +426,16 @@ export class Speech {
       throw error;
     }
   }
+  /** Whether a window may capture the microphone now: its recording or live transcript listens. */
   allowsMicrophone(owner: number): boolean {
-    return (
-      !!this.session &&
-      this.session.owner === owner &&
-      this.session.state === 'listening' &&
-      this.ports.human(owner)
-    );
+    return (this.dictating(owner) || this.listeningLive(owner)) && this.ports.human(owner);
+  }
+  /** A recording of this window is listening: one that ends when the window is left. */
+  dictating(owner: number): boolean {
+    return !!this.session && this.session.owner === owner && this.session.state === 'listening';
+  }
+  private listeningLive(owner: number): boolean {
+    return !!this.live && this.live.owner === owner && this.live.state === 'listening';
   }
   allowsMicrophoneEnumeration(owner: number): boolean {
     return (
@@ -326,9 +445,12 @@ export class Speech {
       this.ports.microphone() === 'granted'
     );
   }
-  /** A recording is open or being read: what the Mac says aloud now would end up in it. */
+  /**
+   * A recording is open or being read, or a live transcript runs: what the Mac says aloud now
+   * would end up in it.
+   */
   get recording(): boolean {
-    return !!this.session;
+    return !!this.session || !!this.live;
   }
   stopRecording(owner: number): void {
     this.cancelSession(owner);
@@ -349,6 +471,7 @@ export class Speech {
     this.providerChecks.get(owner)?.abort();
     this.providerChecks.delete(owner);
     this.cancelSession(owner);
+    this.endLive(owner);
     for (const { owner: initiator, task } of this.setup.values())
       if (owner === initiator && task.state === 'running') {
         task.state = 'cancelled';
@@ -359,6 +482,7 @@ export class Speech {
     this.closed = true;
     for (const owner of this.providerChecks.keys()) this.stopOwner(owner);
     if (this.session) this.stopOwner(this.session.owner);
+    if (this.live) this.endLive(this.live.owner);
     for (const { owner } of this.setup.values()) this.stopOwner(owner);
     await Promise.allSettled([...this.setup.values()].map((item) => item.work));
     await this.work?.catch(() => {});

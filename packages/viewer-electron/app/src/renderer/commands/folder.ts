@@ -9,6 +9,14 @@ import type { FileEntry, ViewMode } from '../../domain/contracts';
 import { parentPath, baseName } from '../../domain/workspaces/planes';
 import { convertibleImage, inConversionFormat } from '../../domain/operations/image-conversions';
 import {
+  allTagged,
+  colorTagID,
+  colorTags,
+  informationChanges,
+  tagsWith,
+} from '../../domain/files/information';
+import type { FileTag } from '../../domain/files/information';
+import {
   favorite,
   getState,
   historyNavigate,
@@ -53,6 +61,28 @@ export interface FolderActions {
   selectAll(): void;
   invertSelection(): void;
 }
+/** The most items one color changes at a time: each is read and saved on its own. */
+const colorTagLimit = 500;
+
+/**
+ * Adds a Finder tag to the selected items, or removes it when every one of them carries it. Each
+ * item's tags are read first and saved with the revision read, so a change made in Finder meanwhile
+ * is refused, not replaced.
+ */
+async function toggleColorTag(selection: readonly FileEntry[], tag: FileTag): Promise<void> {
+  if (selection.length > colorTagLimit)
+    throw new Error(`Select ${colorTagLimit} items or fewer to tag at once.`);
+  const present = !allTagged(selection, tag);
+  for (const entry of selection) {
+    const information = await window.viewer.fileInformation(entry.path);
+    if (!information.canEdit) throw new Error(`The tags of “${entry.name}” can’t be changed here.`);
+    const tags = tagsWith(information.tags, tag, present);
+    // already as asked, such as an item tagged in Finder since the folder was listed
+    if (!informationChanges(information, { tags }).tags) continue;
+    await window.viewer.fileInformationUpdate(entry.path, information.revision, { tags });
+  }
+}
+
 export function folderCommands(actions: FolderActions): CommandDefinition[] {
   const folder = (context: CommandContext) =>
     !!context.folder && ['window', 'folder', 'files'].includes(context.scope);
@@ -80,6 +110,20 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       when: (context) => selected(context) && getState().bootstrap.platform === 'darwin',
       run: actions.info,
     },
+    ...colorTags.map((tag): CommandDefinition => ({
+      id: colorTagID(tag),
+      label: (context) =>
+        allTagged(context.selection, tag) ? `Remove ${tag.name} Tag` : `Add ${tag.name} Tag`,
+      group: 'Files',
+      icon: 'tag',
+      aliases: ['tag', 'label', 'color', tag.name.toLowerCase()],
+      swatch: { color: tag.color, on: (context) => allTagged(context.selection, tag) },
+      // a color is the person's own choice for these items, as Tags and Comments is
+      humanOnly: true,
+      remember: false,
+      when: (context) => selected(context) && getState().bootstrap.platform === 'darwin',
+      run: (context) => toggleColorTag(context.selection, tag),
+    })),
     {
       id: 'make-alias',
       label: 'Make Alias',

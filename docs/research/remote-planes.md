@@ -8,11 +8,13 @@ operations, previews, remote terminals, bounded search and WebDAV mounts.
 Remote planes stay off in shipped builds (`VIEWER_REMOTE=1` required, direct macOS build only) until
 every package and its qualification finish.
 
-## What is built (packages 1 to 5, and the first part of 6)
+## What is built (packages 1 to 5, the first part of 6, and 7)
 
-Five packages and the first part of the sixth are in the codebase behind `VIEWER_REMOTE=1` in the
-direct build. A person can save a server, connect to it, browse its folders and open a file of up to
-64 MB in a preview plane, read only. Nothing on a server can be changed or searched yet.
+Six packages and the first part of a seventh are in the codebase behind `VIEWER_REMOTE=1` in the
+direct build. A person can save a server, connect to it, browse its folders, open a file of up to 64
+MB in a preview plane, move an item to the Trash of their account on the server, undo that and put
+an item of that Trash back. Nothing else on a server can be changed, and nothing can be searched
+yet.
 
 1. **Location model and fail-closed hardening (package 1).** Defines the internal
    `viewer-sftp://<connectionID><absolute-path>` location scheme, typed address parsing, saved
@@ -42,7 +44,8 @@ direct build. A person can save a server, connect to it, browse its folders and 
    listing took; the four most recently shown folders of a server are polled. A window hears
    `folder-changed` once per change, when its server comes back, and never while an agent drives it.
    Saved folder planes keep a server location without a saved-state version bump.
-   `refresh(locations)` is there for the operations of packages 7 to 9; nothing calls it yet.
+   `refresh(locations)` lists a folder again after Viewer changed it: the server Trash calls it, and
+   the operations of packages 8 and 9 will.
 5. **Renderer browsing (package 5).** A folder plane on a server location shows `ServerFolder`
    (`src/renderer/remote/`): the path from the server's name, one list with Name, Date Modified,
    Kind and Size, and the connection's state in place of the list when the server can not be read
@@ -67,6 +70,44 @@ direct build. A person can save a server, connect to it, browse its folders and 
    reads the file again; the plane does not follow the file by itself. A preview's own tools work,
    since they act on the bytes it holds; nothing offers to edit the file, or to open it in an app.
 
+7. **Server Trash and Undo (package 7).** `ServerTrash` in `src/desktop/remote/server-trash.ts`
+   moves one item of a server folder to the Trash of the account there, by rename and nothing else;
+   the rules it follows are in `src/domain/remote/trash.ts`.
+   - **Where.** `<home>/.local/share/Trash` when `<home>/.local/share` is there, otherwise
+     `<home>/.viewer-trash`, each with a `files` and an `info` folder. A missing folder is made with
+     mode 0700. A folder is used only when it is a real folder of the home's account that no group
+     or other account can write to, and the Trash's own folder is exactly 0700.
+   - **Refusals.** The item stays and the plane says why when it is a system folder, the home, a
+     Trash or a folder holding one; when no Trash folder is safe; when `statvfs` does not give the
+     same nonzero filesystem ID for the item's folder and the Trash's `files` folder; and when that
+     disk is read-only or full. The disks are compared before a Trash folder is made, so a refusal
+     leaves nothing behind.
+   - **The record.** `info/<name>.trashinfo` is made with exclusive creation and synced before the
+     rename, in freedesktop format: the original path, percent-encoded, and the time in UTC, since
+     SFTP does not give the server's time zone. A taken name gets `.2`, `.3` and so on, up to 1,000
+     tries. When the rename fails the record stays and the message gives its path.
+   - **Undo.** Every move is written to `server-trash-v1.jsonl` in Viewer's data folder (mode 0600,
+     synced, never rewritten) before the server is asked, so Undo is still offered after a restart
+     or while disconnected. Undo renames the item back only when it is still in the Trash, what it
+     holds matches what was moved (names, kinds, sizes, dates, permissions and link targets; the
+     first 10,000 items of a larger folder), its folder still resolves to the folder it was moved
+     from, and its name there is free. The record is kept.
+   - **The list.** **Server Trash…** lists the items of both Trash places that have a record, newest
+     first, and reads the records of the newest 200; the rest are counted. It makes nothing on the
+     server. Each item shows the folder it came from and when the server dated its record, on this
+     Mac's clock. **Put Back** returns an item to the folder its record names, as the server
+     resolves it, and nowhere else: not to the home, a system folder or a place inside a Trash.
+     There is no Empty Trash and no permanent delete.
+   - **In the window.** A server folder's plane has **Move to Server Trash…** (`server-trash`, ⌘⌫,
+     asking first unless **Confirm before moving to Trash** is off), **Undo Move of “name” to Server
+     Trash** (`server-trash-undo`) and **Server Trash…** (`server-trash-list`). After a move the
+     plane says where the item went, with **Undo**, until it shows another folder. The three
+     commands are a person's: the `remoteTrash` method answers only a file window of the person's, a
+     custom action cannot run them, and an agent is offered none of them.
+   - **New in the worker.** `statvfs`, `mkdir`, `rename` (the guarded one, which never replaces),
+     `readlink` and a synced write, validated in `src/desktop/remote/primitives.ts` before a channel
+     is opened. The client still encodes no removal.
+
 Two rules came with package 5 and are recorded in
 [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#commands-and-what-agents-are-told): a
 command is offered on a server location only when its definition says it works there, and a plane
@@ -84,7 +125,8 @@ in the packaged app; the other formats are untested on server files.
 
 ## Rechecks still due
 
-Packages 4 and 5 and the first part of 6 were built on the fake transport. Before package 14
+Packages 4, 5 and 7 and the first part of 6 were built on the fake transport; the server Trash is
+also tested against the system SFTP subsystem (`VIEWER_TEST_SFTP_SERVER=1`). Before package 14
 qualifies the flow:
 
 - Recheck the SSH transport (`src/desktop/remote/`) from package 3 against a loopback `sshd`
@@ -96,13 +138,18 @@ qualifies the flow:
   pipelining and reply ordering (S2); cross-window HTML5 custom drags (S3); NetFS WebDAV in direct
   and Store builds (S4); `statvfs` `fsid` behavior across filesystems (S5); and Swift helper startup
   time against Electron (S6).
+- Look at a folder's move and its Undo in the packaged app against a real server. The review scenes
+  show a file's: their stand-in `ssh` gives each lane its own copy of the sample tree, so the walk
+  that proves a folder does not see what the browse lane moved.
+- Decide what bounds the server Trash's move log, which only grows. Package 8 replaces it with the
+  `.rjsonl` receipts.
 
-## Remaining packages and order (packages 6 to 14)
+## Remaining packages and order (the rest of 6, and 8 to 14)
 
 | Package | Scope                                                                                                                                                                                                                                                                                                                                                                                                                                        | Order and milestone                                    |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | 6       | **Previews, the rest.** SFTP range reads, so a picture, video, sound or PDF over 64 MB shows without being read whole; the private session-only cache (256 MiB per file, 1 GiB total) for readers that need a file on this Mac; image thumbnails up to 16 MB; a preview that follows its file. The cache removes files, so its rule for doing that needs the maintainer's approval under the repository's removal policy before it is built. | The first part is built. **First usable browse slice** |
-| 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                                     | After 6                                                |
+| 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                                     | Built, ahead of the rest of 6                          |
 | 8       | **Same-server operations.** Rename, server-side copy-data or streaming copy, Replace moving old items to server Trash, `.rjsonl` remote receipts and concurrent-lane footprint tests amending [ADR 0007](../adr/0007-spatial-workbench-resources.md).                                                                                                                                                                                        | After 7                                                |
 | 9       | **Mac and server transfers.** Mac-to-server, server-to-Mac and server-to-server copies and moves; cross-source moves copy, verify and trash originals on their own side; downloads receive macOS quarantine; disjoint-footprint transfers run beside local jobs.                                                                                                                                                                             | After 8                                                |
 | 10      | **Clipboard and drag.** Copy, paste and drag between local and remote planes, including across windows.                                                                                                                                                                                                                                                                                                                                      | After 9, in parallel with 11 and 12                    |
@@ -115,7 +162,7 @@ qualifies the flow:
 
 - **Feature gate.** Everything stays behind `VIEWER_REMOTE=1` in the direct build until package 14
   qualifies the full flow. Without it no Servers group, Settings page or server plane shows, and no
-  preview, transfer, terminal, search or WebDAV UI exists yet.
+  transfer, terminal, search or WebDAV UI exists yet.
 - **No launch connections.** Saved servers never connect on startup. The plan lets a person enable
   **Connect when a plane needs it** for a server; until that is built, every connection starts from
   a click.

@@ -50,6 +50,12 @@ export interface CommandDefinition {
   remember?: boolean;
   relatedID?: string;
   relatedOnly?: boolean;
+  /**
+   * A Finder tag color, 1 to 7: a context menu shows the command as that color in one row above
+   * its list, not as a row of its own, marked when `on` says the selection already has it.
+   * Searching the menu and the palette list it by its label.
+   */
+  swatch?: { color: number; on(context: CommandContext): boolean };
   /** Custom actions cannot enter a flow reserved for a direct choice by the person. */
   humanOnly?: boolean;
   /** A setting's command: the palette lists it apart, by the setting's name, with its
@@ -122,6 +128,7 @@ export interface ResolvedCommand {
   detailPath?: string;
   relatedID?: string;
   relatedOnly?: boolean;
+  swatch?: { color: number; on: boolean };
   primary: boolean;
   setting?: CommandSetting;
   spoken?: SpokenDefinition;
@@ -322,6 +329,14 @@ export class CommandRegistry {
           group: definition.group,
           relatedID: definition.relatedID,
           relatedOnly: definition.relatedOnly,
+          ...(definition.swatch
+            ? {
+                swatch: {
+                  color: definition.swatch.color,
+                  on: available && definition.swatch.on(context),
+                },
+              }
+            : {}),
           paletteFolder: definition.paletteFolder,
           icon: definition.icon,
           badge: definition.badge,

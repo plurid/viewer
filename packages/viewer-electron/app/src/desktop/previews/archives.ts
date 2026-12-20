@@ -14,8 +14,23 @@ import { imageDimensions } from './image-dimensions';
 import { holdsPrivateKey, keyLimits } from '../../domain/previews/keys/certificates';
 import { readKeyFile } from './inspected';
 import { loadPacked, readPackedEntry } from './packed-archives';
+import {
+  archiveHeadState,
+  sevenZipHeader,
+  sevenZipHeaderEncrypted,
+} from '../../domain/files/archive-headers';
+import {
+  archiveEntryLimit,
+  closedEntryDetails,
+  closedEntryMessage,
+  encryptedArchiveMessage,
+  extractionRefusal,
+  splitArchiveMessage,
+  splitArchivePart,
+} from '../../domain/files/archive-limits';
+import type { ArchiveClosed } from '../../domain/files/archive-limits';
 
-const ENTRY_LIMIT = 32_000_000;
+const ENTRY_LIMIT = archiveEntryLimit;
 const INDEX_LIMIT = 20000;
 const unzip = promisify(inflateRaw),
   ungzip = promisify(gunzip);
@@ -71,6 +86,53 @@ function safeName(name: string): boolean {
   return (
     !/^(?:[\\/]|[a-z]:)/i.test(name) && !name.split(/[\\/]/).includes('..') && !name.includes('\0')
   );
+}
+type ArchiveHandle = Awaited<ReturnType<typeof openArchive>>;
+async function readAt(handle: ArchiveHandle, at: number, length: number): Promise<Buffer> {
+  const bytes = Buffer.alloc(length);
+  const { bytesRead } = await handle.read(bytes, 0, length, at);
+  return bytes.subarray(0, bytesRead);
+}
+/** An archive no reader can open says so before one tries: a part of a split archive, by its name
+ * or its first bytes, and an archive whose list of files is encrypted. */
+async function refuseClosedArchive(handle: ArchiveHandle, file: string, size: number) {
+  const head = await readAt(handle, 0, Math.min(64, size));
+  const state = archiveHeadState(head);
+  if (state === 'split' || splitArchivePart(baseName(file), head))
+    throw new Error(splitArchiveMessage);
+  if (state === 'encrypted') throw new Error(encryptedArchiveMessage);
+  const list = sevenZipHeader(head, size);
+  if (list && sevenZipHeaderEncrypted(await readAt(handle, list.at, Math.min(list.length, 4096))))
+    throw new Error(encryptedArchiveMessage);
+}
+const baseName = (file: string) => file.slice(file.lastIndexOf('/') + 1);
+/** Where a ZIP's end record starts in the last bytes of its file, or -1. */
+function zipEndRecord(tail: Buffer): number {
+  let end = tail.length - 22;
+  while (
+    end >= 0 &&
+    (tail.readUInt32LE(end) !== 0x06054b50 ||
+      end + 22 + tail.readUInt16LE(end + 20) !== tail.length)
+  )
+    end--;
+  return end;
+}
+async function zipTail(handle: ArchiveHandle, size: number): Promise<Buffer> {
+  const length = Math.min(size, 65557);
+  return readAt(handle, size - length, length);
+}
+/** A ZIP entry Viewer leaves closed: a password (classic, strong or AES), a compression other than
+ * stored and deflate, or more than a reader takes. */
+function zipClosed(
+  flags: number,
+  method: number,
+  size: number,
+  compressed: number,
+): ArchiveClosed | undefined {
+  if (flags & 0x41 || method === 99) return 'encrypted';
+  if (![0, 8].includes(method)) return 'compression';
+  if (size > ENTRY_LIMIT || compressed > ENTRY_LIMIT) return 'size';
+  return undefined;
 }
 /** Bytes 0x80–0xFF of CP437, the encoding of a ZIP name whose UTF-8 flag is clear. */
 const CP437 =
@@ -183,11 +245,12 @@ export class Archives {
   private async listCoordinated(file: string): Promise<ArchiveListing> {
     const index = await this.index(file);
     return {
-      entries: index.entries.map(({ name, size, directory, previewable }) => ({
+      entries: index.entries.map(({ name, size, directory, previewable, closed }) => ({
         name,
         size,
         directory,
         previewable,
+        ...(closed ? { closed } : {}),
       })),
       truncated: index.truncated,
     };
@@ -365,6 +428,8 @@ export class Archives {
       throw new Error(
         'This archive contains unsafe paths, links or special files. Nothing was extracted.',
       );
+    const refusal = extractionRefusal(index.entries);
+    if (refusal) throw new Error(refusal);
     if (index.entries.some((entry) => !entry.directory && !entry.previewable))
       throw new Error(
         'Extraction supports unencrypted ZIP and regular TAR files up to 32 MB per entry. Nothing was extracted.',
@@ -376,10 +441,8 @@ export class Archives {
   private async readIndexed(file: string, name: string): Promise<Buffer> {
     const index = await this.index(file);
     const entry = index.entries.find((item) => item.name === name);
-    if (!entry || !entry.previewable)
-      throw new Error(
-        'This archive entry cannot be previewed (unsupported compression, encryption, or size).',
-      );
+    if (entry?.closed) throw new Error(closedEntryDetails[entry.closed]);
+    if (!entry || !entry.previewable) throw new Error(closedEntryMessage);
     if (index.data) return index.data.subarray(entry.offset, entry.offset + entry.size);
     const handle = await openArchive(file);
     try {
@@ -418,6 +481,7 @@ export class Archives {
     const handle = await openArchive(file);
     try {
       const info = await fileStat(handle);
+      await refuseClosedArchive(handle, file, info.size);
       const packed = await this.background(() =>
         loadPacked(handle, file, info.size, () => readWhole(handle, info.size)),
       );
@@ -446,22 +510,14 @@ export class Archives {
       const signature = Buffer.alloc(4);
       await handle.read(signature, 0, 4, 0);
       if (signature.readUInt32LE(0) === 0x04034b50 || signature.readUInt32LE(0) === 0x06054b50) {
-        const tailSize = Math.min(info.size, 65557);
-        const tail = Buffer.alloc(tailSize);
-        await handle.read(tail, 0, tailSize, info.size - tailSize);
-        let end = tail.length - 22;
-        while (
-          end >= 0 &&
-          (tail.readUInt32LE(end) !== 0x06054b50 ||
-            end + 22 + tail.readUInt16LE(end + 20) !== tail.length)
-        )
-          end--;
+        const tail = await zipTail(handle, info.size);
+        const end = zipEndRecord(tail);
         if (end < 0) throw new Error('ZIP directory was not found.');
         const count = tail.readUInt16LE(end + 10),
           length = tail.readUInt32LE(end + 12),
           offset = tail.readUInt32LE(end + 16);
         if (tail.readUInt16LE(end + 4) || tail.readUInt16LE(end + 6))
-          throw new Error('Viewer can’t open a ZIP archive split into several files.');
+          throw new Error(splitArchiveMessage);
         if (count === 65535 || offset === 0xffffffff)
           throw new Error('Viewer can’t open ZIP64 archives.');
         if (length > 16 * 1024 * 1024 || offset + length > info.size)
@@ -497,22 +553,21 @@ export class Archives {
             unsafe = true;
           if (cursor + 46 + nameLength + extra + comment > directory.length)
             throw new Error('Truncated ZIP directory.');
-          if (safeName(name))
+          if (safeName(name)) {
+            const folder = name.endsWith('/');
+            const closed = folder ? undefined : zipClosed(flags, method, size, compressed);
             entries.push({
               name,
               size,
-              directory: name.endsWith('/'),
+              directory: folder,
               compressed,
               method,
               checksum: directory.readUInt32LE(cursor + 16),
               offset: directory.readUInt32LE(cursor + 42),
-              previewable:
-                !name.endsWith('/') &&
-                !(flags & 1) &&
-                [0, 8].includes(method) &&
-                size <= ENTRY_LIMIT &&
-                compressed <= ENTRY_LIMIT,
+              previewable: !folder && !closed,
+              ...(closed ? { closed } : {}),
             });
+          }
           cursor += 46 + nameLength + extra + comment;
           scanned++;
         }
@@ -521,7 +576,15 @@ export class Archives {
         return { file, entries, unsafe, truncated: count > scanned };
       }
       let data: Buffer | undefined = packed?.data;
-      if (signature[0] === 0x1f && signature[1] === 0x8b) {
+      const gzipped = signature[0] === 0x1f && signature[1] === 0x8b;
+      if (!packed && !gzipped) {
+        // the last part of a split ZIP: no entry at its start, and an end record that counts disks
+        const tail = await zipTail(handle, info.size);
+        const end = zipEndRecord(tail);
+        if (end >= 0 && (tail.readUInt16LE(end + 4) || tail.readUInt16LE(end + 6)))
+          throw new Error(splitArchiveMessage);
+      }
+      if (gzipped) {
         if (info.size > 64_000_000) throw new Error('Compressed TAR preview is limited to 64 MB.');
         // Native zlib runs in the worker pool; one decompression at a time bounds memory.
         data = await this.background(async () => {
@@ -581,16 +644,27 @@ export class Archives {
           localFields = {};
           if (!safeName(name) || name.includes('\\') || !['0', '', '5'].includes(type))
             unsafe = true;
-          if (safeName(name))
+          if (safeName(name)) {
+            const folder = type === '5' || name.endsWith('/');
+            const regular = ['0', ''].includes(type);
+            const closed: ArchiveClosed | undefined = folder
+              ? undefined
+              : !regular
+                ? 'special'
+                : size > ENTRY_LIMIT
+                  ? 'size'
+                  : undefined;
             entries.push({
               name,
               size,
-              directory: type === '5' || name.endsWith('/'),
+              directory: folder,
               offset: cursor + 512,
               compressed: size,
               method: -1,
-              previewable: ['0', ''].includes(type) && size <= ENTRY_LIMIT,
+              previewable: regular && size <= ENTRY_LIMIT,
+              ...(closed ? { closed } : {}),
             });
+          }
         }
         cursor += 512 + Math.ceil(size / 512) * 512;
         scanned++;

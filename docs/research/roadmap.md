@@ -13,9 +13,11 @@ individual readers and [agent runs](../reference/agent-runs.md) for permissions 
 ### Available now
 
 - **Everyday files.** Use **Preview Compatibility…** to survey a selection or folder. Open a file to
-  confirm its contents. Recent readers cover archive members, Outlook messages and stores, saved web
-  pages, unencrypted Kindle books, saved iWork previews, XPS pages, TIFF pages, PSD layers, JPEG XL,
-  animation frames and time-linked subtitles and lyrics.
+  confirm its contents. **Help** opens the guides inside the app without a network connection,
+  folder views show Finder tags, and an encrypted or split archive says what it cannot show. Recent
+  readers cover archive members, Outlook messages and stores, saved web pages, unencrypted Kindle
+  books, saved iWork previews, XPS pages, TIFF pages, PSD layers, JPEG XL, animation frames and
+  time-linked subtitles and lyrics.
 - **Professional inspection.** Find and isolate parts in IFC, STEP and IGES or section a 3D model.
   Explore KiCad, Gerber and Excellon drawings, offline maps, columnar tables, bank and invoice
   records, equations, scores, scientific arrays and reference-only scan slices. See
@@ -110,14 +112,11 @@ days:
    send one live request to each hosted provider and qualify native acceptance on an Intel Mac
    ([Platform status](../reference/platforms.md),
    [Usability protocol](../development/usability.md)).
-3. **Close the first-hour gaps.** Bundle offline Help inside the app, clarify encrypted and
-   multipart archive limits and show Finder tags in folder views
-   ([File-manager gaps](file-manager-gaps.md)).
-4. **Make the laser-job check confirm what it finds.** Verify each requirement from the drawing's
+3. **Make the laser-job check confirm what it finds.** Verify each requirement from the drawing's
    own text at the place the model points to so grading stops depending on how the model words its
    quote, and reduce false-positive reviews
    ([Answer and grading](../reference/fabrication.md#answer-and-grading)).
-5. **Finish everyday media tasks and earn trust.** Add direct one-step audio extraction, long-file
+4. **Finish everyday media tasks and earn trust.** Add direct one-step audio extraction, long-file
    transcription with reviewed subtitles, a first
    [3D video preview](formats.md#stereoscopic-and-immersive-video), published release measurements
    (startup time, memory and idle energy) and a Homebrew tap beside the disk image
@@ -127,12 +126,13 @@ days:
 
 Planned features and deferred improvements not yet started:
 
-1. **Remote planes, packages 4 to 14.** Packages 1 to 3 (location model, SFTP v3 client and OpenSSH
-   transport) are built behind `VIEWER_REMOTE=1` in the direct build, with rechecks of the SFTP
-   client and SSH transport due before resuming. Packages 4 to 14 add desktop read routing (4),
-   browsing UI (5), previews (6), server Trash and Undo (7), same-server operations (8), Mac and
-   server transfers (9), clipboard and drag (10), remote terminals (11), remote filename search
-   (12), NetFS WebDAV (13) and real-`sshd` qualification with the gate removed (14)
+1. **Remote planes, the rest of package 6 and packages 8 to 14.** Packages 1 to 5, the first part of
+   6 and 7 are built behind `VIEWER_REMOTE=1` in the direct build: a person can save a server,
+   browse it, open a file of up to 64 MB, and move an item to the server's Trash and back. A recheck
+   of the SSH transport against a real `sshd` is due. Still to build: the rest of previews (6, whose
+   cache needs a removal rule from the maintainer), same-server operations (8), Mac and server
+   transfers (9), clipboard and drag (10), remote terminals (11), remote filename search (12), NetFS
+   WebDAV (13) and real-`sshd` qualification with the gate removed (14)
    ([Remote planes](remote-planes.md),
    [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md)).
 2. **Adopt Plurid's wheel fixes.** `@plurid/plurid-react` 0.0.0-45 reads a mouse wheel on macOS by
@@ -153,7 +153,8 @@ Planned features and deferred improvements not yet started:
    cameras as controllable planes with explicit session indicators, never auto-started on restore,
    and pipe them through local `whisper.cpp` or permitted providers into live translation, rolling
    captions, folder recordings, camera QR scanning and OCR-first slide translation
-   ([Audio and video inputs](media-inputs.md)).
+   ([Audio and video inputs](media-inputs.md)). Live captions from the microphone exist as a trial
+   behind `VIEWER_LIVE_INPUT=1`, not yet run with real speech.
 6. **Smaller deferred items.** Rotate an image file in place with Undo
    ([Media reference](../reference/media.md)), rotate PDF pages ([PDF tools](../reference/pdf.md))
    and add [review-sheet scenes](../development/review.md) for the dialogs and commands that still

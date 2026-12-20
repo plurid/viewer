@@ -3,6 +3,8 @@ import type { ChatDocument } from '../../domain/models/chat';
 import { modelPermissionCovers } from '../../domain/models/permissions';
 import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
 import { browserAddress } from '../../domain/previews/browser';
+import { helpHome } from '../../domain/help/pages';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { activeWorkspace, getState, updatePane } from '../state/store';
 import { parentPath } from '../../domain/workspaces/planes';
 import { addContentPane } from '../state/panes';
@@ -17,6 +19,8 @@ type ContentPlaneActions = Pick<
   | 'openServer'
   | 'openJournal'
   | 'openOverview'
+  | 'openHelp'
+  | 'openTranscript'
   | 'newChat'
   | 'openAgentSession'
   | 'openChat'
@@ -196,6 +200,32 @@ export function contentPlaneActions({
       const existing = activeWorkspace().panes.find((pane) => pane.type === 'overview');
       const id = existing?.id ?? crypto.randomUUID();
       if (!existing) addContentPane({ id, type: 'overview', path: getState().bootstrap.home });
+      controller().focusPane(id, { activate: true });
+    },
+    openTranscript() {
+      const existing = activeWorkspace().panes.find((pane) => pane.type === 'transcript');
+      const id = existing?.id ?? crypto.randomUUID();
+      if (!existing) {
+        // a saved transcript is offered in the folder the person was looking at
+        const active = activeWorkspace().panes.find((pane) => pane.id === getState().activePane);
+        const folder =
+          active?.type === 'folder' && !hasRemoteLocationScheme(active.path) ? active.path : '';
+        addContentPane({ id, type: 'transcript', path: folder || getState().bootstrap.home });
+      }
+      controller().focusPane(id, { activate: true });
+    },
+    openHelp(page) {
+      const existing = activeWorkspace().panes.find((pane) => pane.type === 'help');
+      const id = existing?.id ?? crypto.randomUUID();
+      if (!existing)
+        addContentPane({
+          id,
+          type: 'help',
+          path: getState().bootstrap.home,
+          page: page ?? helpHome,
+        });
+      // a named page is shown in the plane already open; Help alone leaves its page as it is
+      else if (page && existing.page !== page) updatePane(id, { page });
       controller().focusPane(id, { activate: true });
     },
     async newChat(paths, draft, send) {

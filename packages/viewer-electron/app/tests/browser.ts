@@ -21,6 +21,7 @@ async function invoke<T>(method: ApiMethod, ...args: unknown[]): Promise<T> {
 }
 const api: ViewerAPI = {
   remote: async () => ({ connections: [] }),
+  remoteTrash: async () => ({ undoable: [] }),
   folderHistory: () => invoke('folderHistory'),
   folderCheck: (path) => invoke('folderCheck', path),
   networkSharing: (request) => invoke('networkSharing', request),

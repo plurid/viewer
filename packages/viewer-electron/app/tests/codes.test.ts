@@ -1,5 +1,6 @@
 import { deflateSync } from 'node:zlib';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { chmod, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { Codes } from '../src/desktop/barcodes/codes';
@@ -20,6 +21,7 @@ import { encodeQR, qrContentBytes, qrCorrections } from '../src/domain/barcodes/
 import { ean13Bars } from './support/ean13';
 import { pngModules } from './support/png-modules';
 import { readQR } from './support/qr-reader';
+import { temporaryRoot } from '../tools/temporary';
 
 const utf8 = (text: string) => new TextEncoder().encode(text);
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
@@ -348,6 +350,55 @@ describe('the code requests of a window', () => {
     expect(parse(request({ destination: 'relative/folder' }))).toBe(false);
     expect(parse(request({ scale: 3 }))).toBe(false);
     expect(schemas.imageCodes.safeParse(['resource-1']).success).toBe(false);
+  });
+});
+
+describe('the reply of a code reader', () => {
+  /** A stand-in for the helper that writes what it is given on standard output. */
+  async function standIn(output: string): Promise<CodeDetector> {
+    const root = await temporaryRoot('viewer-code-reader-');
+    const file = path.join(root, 'reader');
+    await writeFile(file, `#!/bin/sh\ncat > /dev/null\nprintf '%s' '${output}'\n`);
+    await chmod(file, 0o755);
+    return visionCodeDetector(file);
+  }
+  const picture = codePNG({ size: 21, modules: new Uint8Array(21 * 21) }, 8);
+  const empty = '{"width":168,"height":168,"codes":[]}';
+
+  it.runIf(process.platform !== 'win32')(
+    'is one answer and nothing else: text after it, or before it, is refused in words',
+    async () => {
+      expect(await (await standIn(empty))(picture, signal)).toEqual({
+        width: 168,
+        height: 168,
+        codes: [],
+      });
+      // what a framework printing on standard output did to the reply on macOS 26
+      for (const output of [
+        empty + 'Context leak detected',
+        'warning: no accelerator\n' + empty,
+        '',
+        '{"width":168',
+      ])
+        await expect((await standIn(output))(picture, signal), output).rejects.toThrow(
+          'The code reader gave an answer Viewer does not know.',
+        );
+      await expect(
+        (await standIn('{"width":168,"height":168,"codes":[],"more":1}'))(picture, signal),
+      ).rejects.toThrow('The code reader gave an answer Viewer does not know.');
+    },
+  );
+
+  it('leaves the helpers that use Vision through a copy of the pipe of its own', () => {
+    // a framework's own printing goes to standard error, never into the reply
+    for (const source of ['tools/barcodes.swift', 'tools/ocr.swift']) {
+      const text = readFileSync(path.resolve(source), 'utf8');
+      expect(text, source).toContain('let replyDescriptor = dup(STDOUT_FILENO)');
+      expect(text, source).toContain('dup2(STDERR_FILENO, STDOUT_FILENO) >= 0');
+      expect(text, source).toMatch(/\breply\.write\(/);
+      expect(text, source).not.toContain('FileHandle.standardOutput');
+      expect(text, source).not.toMatch(/\bprint\(/);
+    }
   });
 });
 

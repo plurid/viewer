@@ -148,9 +148,11 @@ If you contact source@plurid.com, support receives only the information you choo
 Screenshots, logs and exported configuration can contain personal paths or document names; redact
 information you do not want to share. Viewer does not automatically send these reports.
 
-Help → Getting Started, Keyboard Shortcuts and Report an Issue… open pages on github.com in your
-browser, and Help → Viewer Website opens plurid.com. Those sites receive ordinary browser connection
-information.
+Help → Viewer Help, Getting Started and Keyboard Shortcuts show pages that ship with Viewer, with no
+connection. A link on those pages to a web address, or to a page Viewer does not ship, opens in your
+browser when you choose it. With no Viewer window open, Getting Started and Keyboard Shortcuts open
+their page on github.com. Help → Report an Issue… opens github.com in your browser, and Help →
+Viewer Website opens plurid.com. Those sites receive ordinary browser connection information.
 
 Apple handles Mac App Store downloads, transactions and any diagnostics you choose to share with
 Apple under Apple's own terms. A direct download may be notarized by Apple as part of distribution;

@@ -36,6 +36,10 @@ export interface WorkspaceController {
   openJournal(filter: JournalFilter): void;
   /** The workspace's Overview plane, opened or brought forward. */
   openOverview(): void;
+  /** The workspace's Help plane, opened or brought forward, at a page when one is named. */
+  openHelp(page?: string): void;
+  /** The workspace's Live Transcript plane, opened or brought forward. It starts nothing. */
+  openTranscript(): void;
   /** With `send`, the draft goes to the model at once when its permission already allows it. */
   newChat(paths: string[], draft?: string, send?: boolean): Promise<void>;
   openChat(

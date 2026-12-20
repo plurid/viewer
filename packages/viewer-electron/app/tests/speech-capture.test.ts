@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { captureLive } from '../src/renderer/live-input/capture';
 import { captureAudio } from '../src/renderer/speech/capture';
 
 vi.mock('../src/renderer/speech/capture.worklet?worker&url', () => ({
@@ -16,6 +17,8 @@ let port: {
   postMessage: (value: unknown) => void;
   close: () => void;
 };
+/** What the last capture asked of its worklet. */
+let nodeOptions: unknown;
 beforeEach(() => {
   track.stop.mockClear();
   track.onended = null;
@@ -42,6 +45,9 @@ beforeEach(() => {
   vi.stubGlobal(
     'AudioWorkletNode',
     class {
+      constructor(_context: unknown, _name: string, made?: { processorOptions?: unknown }) {
+        nodeOptions = made?.processorOptions;
+      }
       port = (port = {
         onmessage: null,
         postMessage: () => {
@@ -159,6 +165,107 @@ it('caps worklet output even while the UI thread does not consume messages', asy
   expect(messages.length).toBe(count);
   processor.port.onmessage({ data: 'finish' });
   expect(messages.at(-1)).toBe('finished');
+});
+it('runs a live capture past a recording’s longest length', async () => {
+  const messages: unknown[] = [];
+  interface Processor {
+    process(inputs: Float32Array[][]): boolean;
+  }
+  let ProcessorClass!: new (options: { processorOptions: { live: boolean } }) => Processor;
+  vi.stubGlobal('sampleRate', 16000);
+  vi.stubGlobal(
+    'AudioWorkletProcessor',
+    class {
+      port = { onmessage: null, postMessage: (value: unknown) => messages.push(value) };
+    },
+  );
+  vi.stubGlobal('registerProcessor', (_name: string, processor: typeof ProcessorClass) => {
+    ProcessorClass = processor;
+  });
+  vi.resetModules();
+  await import('../src/renderer/speech/capture.worklet');
+  const processor = new ProcessorClass({ processorOptions: { live: true } }),
+    input = new Float32Array(128).fill(0.1);
+  // 80 seconds: a recording stops at 60
+  for (let i = 0; i < 10000; i++) processor.process([[input]]);
+  const chunks = messages.filter((value): value is Uint8Array => value instanceof Uint8Array);
+  expect(chunks.reduce((total, chunk) => total + chunk.length, 0)).toBe(2560000);
+  // each piece is a fifth of a second, well under what one request may carry
+  expect(Math.max(...chunks.map((chunk) => chunk.length))).toBeLessThanOrEqual(6400 + 256);
+});
+function liveOptions() {
+  return {
+    microphone: '',
+    signal: new AbortController().signal,
+    chunk: vi.fn(),
+    failed: vi.fn(),
+  };
+}
+it('hands on live audio as it comes and holds none of it', async () => {
+  const config = liveOptions();
+  const capture = await captureLive({ ...config, microphone: 'selected-device' });
+  expect(media).toHaveBeenCalledWith(
+    expect.objectContaining({
+      audio: expect.objectContaining({ deviceId: { exact: 'selected-device' } }),
+      video: false,
+    }),
+  );
+  expect(nodeOptions).toEqual({ live: true });
+  const first = new Uint8Array(6400).fill(12);
+  port.onmessage?.({ data: first });
+  port.onmessage?.({ data: new Uint8Array(0) });
+  port.onmessage?.({ data: 'finished' });
+  expect(config.chunk.mock.calls).toEqual([[first]]);
+  capture.stop();
+  expect(track.stop).toHaveBeenCalled();
+  expect(close).toHaveBeenCalledOnce();
+  expect(disconnect).toHaveBeenCalled();
+  // audio that was on its way when it stopped goes nowhere
+  port.onmessage?.({ data: new Uint8Array(6400) });
+  expect(config.chunk).toHaveBeenCalledOnce();
+  capture.stop();
+  expect(close).toHaveBeenCalledOnce();
+});
+it('stops a live capture when its session is cancelled or its microphone goes', async () => {
+  const controller = new AbortController();
+  await captureLive({ ...liveOptions(), signal: controller.signal });
+  controller.abort();
+  expect(track.stop).toHaveBeenCalled();
+  expect(close).toHaveBeenCalledOnce();
+  const config = liveOptions();
+  await captureLive(config);
+  track.onended?.();
+  expect(config.failed).toHaveBeenCalledWith(
+    'The microphone disconnected. Choose an available microphone and start again.',
+  );
+  expect(close).toHaveBeenCalledTimes(2);
+});
+it('opens no audio nodes for a live capture cancelled before the microphone answers', async () => {
+  let ready!: (value: typeof stream) => void;
+  media.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        ready = resolve;
+      }),
+  );
+  const controller = new AbortController();
+  const result = captureLive({ ...liveOptions(), signal: controller.signal }).catch(
+    (error: Error) => error,
+  );
+  controller.abort();
+  ready(stream);
+  expect(await result).toBeInstanceOf(Error);
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(module).not.toHaveBeenCalled();
+});
+it('lets go of the microphone when a live capture cannot be set up', async () => {
+  module.mockRejectedValueOnce(new Error('Worklet unavailable'));
+  await expect(captureLive(liveOptions())).rejects.toThrow('Worklet unavailable');
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(close).toHaveBeenCalledOnce();
+  const denied = Object.assign(new Error(''), { name: 'NotAllowedError' });
+  media.mockRejectedValueOnce(denied);
+  await expect(captureLive(liveOptions())).rejects.toThrow(/Microphone access is denied/i);
 });
 it('translates empty-message OverconstrainedError and NotFoundError from getUserMedia', async () => {
   const overconstrained = Object.assign(new Error(''), { name: 'OverconstrainedError' });

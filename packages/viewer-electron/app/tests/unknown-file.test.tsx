@@ -29,6 +29,7 @@ import { documentSamples, office } from '../tools/playground/samples/documents';
 import { temporaryRoot, trashTemporary } from '../tools/temporary';
 import { compoundFile, wordDirectory } from './support/compound-file';
 import { mockElementBox } from './support/layout';
+import { closedArchives } from './support/closed-archives';
 
 // jsdom's URL is not Node's: the path is built from the module's own
 const assets = path.join(
@@ -197,6 +198,45 @@ describe('a file no preview reads', () => {
       expect.objectContaining({ headers: { Range: `bytes=${11 * 512}-${12 * 512 - 1}` } }),
     );
     expect(view.getByRole('button', { name: 'Show as Word 97-2003 Document' })).toBeTruthy();
+  });
+
+  it('names a part of a split archive as that, and offers no preview of it', async () => {
+    // the first part of a 7-Zip archive cut by size: its bytes alone look like a whole archive
+    served = new Uint8Array(Buffer.from("7z\xbc\xaf'\x1c\0\x04" + '\0'.repeat(56), 'latin1'));
+    const { view } = preview('Survey.7z.001');
+    expect(await view.findByText('Part 1 of a split 7-Zip archive')).toBeTruthy();
+    expect(
+      view.getByText(
+        'Viewer can’t open a split archive. An archive app opens it from its first part, with all the parts in one folder.',
+      ),
+    ).toBeTruthy();
+    expect(view.queryByRole('button', { name: /^Show as/ })).toBeNull();
+    expect(view.queryByText(/its name ends in/)).toBeNull();
+    expect(view.getByRole('button', { name: 'Open in Default App' })).toBeTruthy();
+    cleanup();
+    // the first part of a ZIP cut by size opens like a whole ZIP, which Show as would offer
+    served = new Uint8Array(Buffer.from('PK\x03\x04' + '\0'.repeat(60), 'latin1'));
+    const first = preview('Survey.zip.001');
+    expect(await first.view.findByText('Part 1 of a split ZIP archive')).toBeTruthy();
+    expect(first.view.queryByRole('button', { name: /^Show as/ })).toBeNull();
+  });
+
+  it('names a later part by its name alone, and a RAR volume once its bytes say it is one', async () => {
+    served = new Uint8Array([0x13, 0x37, 0, 0, 0x42]);
+    const middle = preview('Survey.z02');
+    expect(await middle.view.findByText('Part 2 of a split ZIP archive')).toBeTruthy();
+    cleanup();
+    served = new Uint8Array(closedArchives.rarSecondVolume);
+    const volume = preview('Survey.r00');
+    expect(await volume.view.findByText('Part 2 of a split RAR archive')).toBeTruthy();
+    expect(volume.view.queryByRole('button', { name: /^Show as/ })).toBeNull();
+    cleanup();
+    // the same name over other bytes is no volume
+    served = new Uint8Array([0x13, 0x37, 0, 0, 0x42]);
+    const other = preview('Survey.r00');
+    await waitFor(() => expect(fetched).toHaveBeenCalled());
+    expect(other.view.getByText('No preview for this kind of file')).toBeTruthy();
+    expect(other.view.queryByText(/split/)).toBeNull();
   });
 
   it('says there is no preview for bytes it cannot name, and asks no model unless one is set up', async () => {

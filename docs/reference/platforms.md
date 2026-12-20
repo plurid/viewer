@@ -40,7 +40,7 @@ On another platform these report the message shown and the rest of Viewer stays 
 
 The image, video, audio and PDF processors are bundled per macOS architecture
 (`viewer-processors-darwin-<arch>`, `viewer-optimizers-darwin-<arch>`,
-`viewer-raw-v3-darwin-<arch>`, `viewer-speech-v1-darwin-<arch>`). A previewable extension on macOS
+`viewer-raw-v3-darwin-<arch>`, `viewer-speech-v2-darwin-<arch>`). A previewable extension on macOS
 is not a cross-platform codec promise. The bundled Office WebAssembly engine is packaged on every
 platform; its real-engine macOS smoke passes, and Windows and Linux runs are pending.
 

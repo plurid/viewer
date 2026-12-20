@@ -94,6 +94,8 @@ export interface MacFiles {
   trashConfirmation(review: string): void;
   datesAdded(files: string[]): Promise<NativeAddedDate[]>;
   hiddenEntries?(folder: string): Promise<string[]>;
+  /** Each tagged item of a folder on a local volume: its name, then its tags as Finder stores them. */
+  folderTags?(folder: string): Promise<string[][]>;
   fileHidden?(file: string): Promise<boolean>;
   guestACL?(folder: string): Promise<GuestACLState>;
   sharingMounts?(): NativeSharingMount[];

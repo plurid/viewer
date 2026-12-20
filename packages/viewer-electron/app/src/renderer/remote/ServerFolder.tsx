@@ -8,7 +8,7 @@ import {
   listDate,
   sortEntries,
 } from '../../domain/files/entries';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
+import type { RemoteConnectionSnapshot, ServerTrashMove } from '../../domain/remote/contracts';
 import {
   displayLocation,
   hasRemoteLocationScheme,
@@ -20,8 +20,10 @@ import {
 import type { CommandDefinition } from '../commands/registry';
 import { useCommandSource } from '../commands/context';
 import { useFolder } from '../explorer/useFolder';
+import { effectiveWindowSettings } from '../state/effective-ui';
 import {
   activeWorkspace,
+  getState,
   historyNavigate,
   navigate,
   report,
@@ -36,6 +38,8 @@ import type { IconName } from '../ui/Icon';
 import { Button, Empty, Failure, Loading, tryAgainLabel } from '../ui/primitives';
 import { useWorkspace } from '../workspace/context';
 import { openServerFile, opensAsServerFile } from './open';
+import { ServerTrashConfirmation, ServerTrashList } from './ServerTrashDialogs';
+import { moveToServerTrash, serverMoves, undoServerMove, useServerMoves } from './trash';
 import {
   serverAddress,
   serverConnecting,
@@ -192,10 +196,17 @@ export function ServerState({
   }
 }
 
+const confirmsTrash = () => effectiveWindowSettings(getState()).browsing.confirmTrash;
+
 function serverCommands(actions: {
   refresh(): void;
   open(entry: FileEntry): void;
   cursor(): FileEntry | undefined;
+  /** Whether a plane is the one these commands belong to: its cursor and moves are its own. */
+  owns(paneID: string | undefined): boolean;
+  trash(entry: FileEntry): void | Promise<void>;
+  undo(move: ServerTrashMove): Promise<void>;
+  showTrash(): void;
 }): CommandDefinition[] {
   // a key's label asks every command by its name about the plane in front: a plane that is not
   // a server folder's has no answer here
@@ -324,6 +335,56 @@ function serverCommands(actions: {
       },
     },
     {
+      // not `trash`: an agent may propose that for this Mac's files, and nothing on a server
+      id: 'server-trash',
+      label: () => (confirmsTrash() ? 'Move to Server Trash…' : 'Move to Server Trash'),
+      group: 'Files',
+      icon: 'trash',
+      aliases: ['trash', 'remove', 'delete'],
+      shortcut: '⌘⌫',
+      servers: true,
+      humanOnly: true,
+      remember: false,
+      when: (context) =>
+        actions.owns(context.paneID) &&
+        !!actions.cursor() &&
+        serverUsable(server(context.paneID)?.state),
+      run: () => {
+        const entry = actions.cursor();
+        if (entry) return actions.trash(entry);
+      },
+    },
+    {
+      id: 'server-trash-undo',
+      label: (context) => {
+        const move = serverMoves(server(context.paneID)?.connection.id)[0];
+        return move ? `Undo Move of “${move.name}” to Server Trash` : 'Undo Move to Server Trash';
+      },
+      group: 'Files',
+      icon: 'restore',
+      aliases: ['undo', 'put back', 'restore'],
+      servers: true,
+      humanOnly: true,
+      remember: false,
+      // offered while disconnected too: running it then says to connect first
+      when: (context) =>
+        actions.owns(context.paneID) &&
+        serverMoves(server(context.paneID)?.connection.id).length > 0,
+      run: (context) => actions.undo(serverMoves(server(context.paneID)?.connection.id)[0]!),
+    },
+    {
+      id: 'server-trash-list',
+      label: 'Server Trash…',
+      group: 'Server',
+      icon: 'trash',
+      aliases: ['put back', 'restore', 'deleted'],
+      servers: true,
+      humanOnly: true,
+      when: (context) =>
+        actions.owns(context.paneID) && serverUsable(server(context.paneID)?.state),
+      run: actions.showTrash,
+    },
+    {
       id: 'server-settings',
       label: 'Server Settings…',
       group: 'Server',
@@ -336,8 +397,8 @@ function serverCommands(actions: {
 }
 
 /**
- * A folder on a server, read only: its path, its items in a list, and the connection's state when
- * they can not be shown. It lists through the same watch as a folder on this Mac, which the desktop
+ * A folder on a server: its path, its items in a list, and the connection's state when they can
+ * not be shown. The one change it makes is moving an item to the Trash of the account there. It lists through the same watch as a folder on this Mac, which the desktop
  * answers by polling the server.
  */
 export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
@@ -390,6 +451,37 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     [id, workspace],
   );
   const refresh = listing.refresh;
+  const connectionID = snapshot?.connection.id;
+  const moves = useServerMoves(connectionID);
+  const [confirming, setConfirming] = useState<FileEntry>();
+  const [showingTrash, setShowingTrash] = useState(false);
+  // the move this plane just made, offered back until the folder changes
+  const [moved, setMoved] = useState<ServerTrashMove>();
+  useEffect(() => setMoved(undefined), [path]);
+  const moveToTrash = useCallback(async (entry: FileEntry) => {
+    try {
+      setMoved(await moveToServerTrash(entry.path));
+    } catch (error) {
+      report(error);
+    }
+  }, []);
+  const trash = useCallback(
+    (entry: FileEntry) => {
+      if (confirmsTrash()) setConfirming(entry);
+      else return moveToTrash(entry);
+    },
+    [moveToTrash],
+  );
+  const undo = useCallback(
+    async (item: ServerTrashMove) => {
+      if (!connectionID) return;
+      await undoServerMove(connectionID, item.id);
+      setMoved((current) => (current?.id === item.id ? undefined : current));
+    },
+    [connectionID],
+  );
+  const showTrash = useCallback(() => setShowingTrash(true), []);
+  const offered = moved && moves.find((item) => item.id === moved.id);
   useCommandSource(
     `folder:${id}`,
     {
@@ -405,11 +497,21 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
         clipboard: null,
         jobs: [],
       }),
-      definitions: () => serverCommands({ refresh, open, cursor: () => live.current.cursorEntry }),
+      definitions: () =>
+        serverCommands({
+          refresh,
+          open,
+          cursor: () => live.current.cursorEntry,
+          owns: (paneID) => paneID === id,
+          trash,
+          undo,
+          showTrash,
+        }),
     },
     [
       path,
       cursorEntry?.path,
+      moves[0]?.id,
       snapshot?.state,
       pane?.showHidden,
       pane?.historyIndex,
@@ -505,6 +607,31 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
         <p className="server-note" role="status">
           {name} is answering slowly.
         </p>
+      )}
+      {offered && (
+        <p className="server-note server-moved" role="status">
+          <span>
+            “{offered.name}” is in the Trash on {name}.
+          </span>
+          <Button variant="secondary" onClick={() => void undo(offered).catch(report)}>
+            Undo
+          </Button>
+        </p>
+      )}
+      {confirming && (
+        <ServerTrashConfirmation
+          entry={confirming}
+          server={name}
+          onConfirm={() => void moveToTrash(confirming)}
+          onClose={() => setConfirming(undefined)}
+        />
+      )}
+      {showingTrash && connectionID && (
+        <ServerTrashList
+          connection={connectionID}
+          server={name}
+          onClose={() => setShowingTrash(false)}
+        />
       )}
       {usable && listing.error && !listing.unavailable && (
         <div className="folder-error" role="alert">

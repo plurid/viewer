@@ -6,6 +6,14 @@ import Vision
 
 // One read-only, disposable decoder: a PNG arrives on standard input and the codes Vision finds
 // in it leave as JSON. It opens no file and no connection. The desktop owns the timeout.
+
+// The reply is the only thing the desktop may read. A framework that prints on standard output
+// (seen on macOS 26, after the reply) would otherwise end up inside it, so the reply keeps its
+// own copy of the pipe and everything else written to standard output goes to standard error.
+let replyDescriptor = dup(STDOUT_FILENO)
+guard replyDescriptor >= 0, dup2(STDERR_FILENO, STDOUT_FILENO) >= 0 else { exit(2) }
+let reply = FileHandle(fileDescriptor: replyDescriptor, closeOnDealloc: true)
+
 var cpu = rlimit(rlim_cur: 20, rlim_max: 24)
 guard setrlimit(RLIMIT_CPU, &cpu) == 0 else { exit(2) }
 guard CommandLine.arguments.count == 1 else { exit(2) }
@@ -58,4 +66,4 @@ for observation in (request.results ?? []).prefix(256) {
 }
 let result: [String: Any] = ["width": image.width, "height": image.height, "codes": codes]
 guard let output = try? JSONSerialization.data(withJSONObject: result) else { exit(4) }
-FileHandle.standardOutput.write(output)
+reply.write(output)

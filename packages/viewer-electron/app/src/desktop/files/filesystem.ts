@@ -6,8 +6,11 @@ import { lookup } from 'mime-types';
 import type { FileEntry, FolderListing } from '../../domain/contracts';
 
 import { errorMessage } from '../../domain/errors';
+import type { FileTag } from '../../domain/files/information';
 import type { FileVisibility } from './visibility';
 import { fileVisibility } from './visibility';
+import type { FolderTags } from './folder-tags';
+import { folderTags } from './folder-tags';
 import { assertLocalPath } from './local-path';
 export function absolute(input: string): string {
   assertLocalPath(input);
@@ -90,12 +93,17 @@ export async function entryWithVisibility(
 export async function list(
   folder: string,
   visibility: FileVisibility = fileVisibility,
+  tags: FolderTags = folderTags,
 ): Promise<FolderListing> {
   const normalized = absolute(folder);
   let hidden = new Set<string>();
+  let tagged: ReadonlyMap<string, FileTag[]> = new Map();
   const entries: FileEntry[] = [];
   // Native bulk attributes overlap the existing metadata work instead of delaying its start.
   await Promise.all([
+    tags.read(normalized).then((found) => {
+      tagged = found;
+    }),
     visibility
       .hiddenEntries(normalized)
       .then((names) => {
@@ -138,6 +146,10 @@ export async function list(
       );
     })(),
   ]);
-  for (const item of entries) item.hidden ||= hidden.has(item.name);
+  for (const item of entries) {
+    item.hidden ||= hidden.has(item.name);
+    const found = tagged.get(item.name);
+    if (found) item.tags = found;
+  }
   return { path: normalized, parent: path.dirname(normalized), entries };
 }

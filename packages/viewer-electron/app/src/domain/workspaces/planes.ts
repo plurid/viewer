@@ -46,6 +46,10 @@ export function paneTitle(pane: Pane, collectionName?: string): string {
       return 'Journal';
     case 'overview':
       return 'File Overview';
+    case 'help':
+      return 'Help';
+    case 'transcript':
+      return 'Live Transcript';
     case 'chat':
       return 'Chat';
     case 'server':

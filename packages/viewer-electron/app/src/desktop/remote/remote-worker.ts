@@ -4,7 +4,6 @@ import { Duplex } from 'node:stream';
 import { ZodError } from 'zod';
 import { remoteConnection } from '../../domain/remote/connections';
 import { remoteLimits } from '../../domain/remote/limits';
-import { remotePath } from '../../domain/remote/location';
 import { remoteFeatureEnabled } from '../../domain/remote/feature';
 import { sshArguments } from '../../domain/remote/ssh-arguments';
 import { classifySSHFailure, SSHConnectionError } from '../../domain/remote/ssh-errors';
@@ -13,12 +12,10 @@ import type { ClientMethods, WorkerRequest } from '../workers/utility-client';
 import { testSSHExecutable } from './control';
 import { remoteEnvironment } from './environment';
 import { SFTPClient } from './sftp/client';
-import { decodeListingName } from './sftp/codec';
-import type { SFTPListingName } from './sftp/codec';
 import { SFTPError } from './sftp/errors';
-import { pread, pwrite } from './sftp/streams';
 import { LaneScheduler } from './lane-scheduler';
 import { remoteLanes } from './lanes';
+import { remotePrimitive, RemoteRequestError } from './primitives';
 import type { RemoteLane } from './lanes';
 import type {
   RemoteMethods,
@@ -43,19 +40,6 @@ interface Session {
   opened: Set<Channel>;
   stopped: boolean;
 }
-
-/** A request the worker refuses before touching the server. */
-class RemoteRequestError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-const regularFile = (permissions: number | undefined) =>
-  permissions !== undefined && (permissions & 0xf000) === 0x8000;
 
 const sessions = new Map<string, Session>();
 const requests = new Map<string, { connectionID: string; controller: AbortController }>();
@@ -167,126 +151,17 @@ function channel(session: Session, lane: RemoteLane): Promise<Channel> {
   return pending;
 }
 
-function checkBounds(request: RemotePrimitive): void {
-  if (
-    request.type === 'read' &&
-    (!Number.isSafeInteger(request.length) ||
-      request.length < 0 ||
-      request.length > remoteLimits.readBytesPerStream ||
-      request.offset < 0n)
-  ) {
-    throw new RemoteRequestError('VIEWER_REMOTE_LIMIT', 'The server read exceeds its byte limit.');
-  }
-  if (request.type === 'write' && request.bytes.byteLength > remoteLimits.readBytesPerStream) {
-    throw new RemoteRequestError('VIEWER_REMOTE_LIMIT', 'The server write exceeds its byte limit.');
-  }
-}
-
-async function list(client: SFTPClient, file: Buffer, signal: AbortSignal) {
-  const handle = await client.opendir(file, { signal });
-  const entries: SFTPListingName[] = [];
-  let truncated = false;
-  try {
-    for (let names = await client.readdir(handle, { signal }); names;) {
-      for (const name of names) {
-        const entry = decodeListingName(name);
-        if (entry.kind === 'skip') {
-          continue;
-        }
-        if (entries.length >= remoteLimits.listingEntries) {
-          truncated = true;
-          break;
-        }
-        entries.push(entry);
-      }
-      names = truncated ? undefined : await client.readdir(handle, { signal });
-    }
-  } finally {
-    await client.close(handle).catch(() => {});
-  }
-  return { type: 'list' as const, entries, truncated };
-}
-
-async function read(
-  client: SFTPClient,
-  file: Buffer,
-  request: Extract<RemotePrimitive, { type: 'read' }>,
-  signal: AbortSignal,
-) {
-  // A FIFO would block the whole channel on OPEN, so only a regular file is opened.
-  if (!regularFile((await client.stat(file, { signal })).permissions)) {
-    throw new RemoteRequestError(
-      'VIEWER_REMOTE_NOT_FILE',
-      'Only regular server files can be read.',
-    );
-  }
-  const handle = await client.open(file, 'read', undefined, { signal });
-  try {
-    if (!regularFile((await client.fstat(handle, { signal })).permissions)) {
-      throw new RemoteRequestError(
-        'VIEWER_REMOTE_CHANGED',
-        'The server file changed before reading.',
-      );
-    }
-    const chunks: Buffer[] = [];
-    const range = { signal, offset: request.offset, length: BigInt(request.length) };
-    for await (const chunk of pread(client, handle, range)) {
-      chunks.push(chunk);
-    }
-    return { type: 'read' as const, bytes: Buffer.concat(chunks) };
-  } finally {
-    await client.close(handle).catch(() => {});
-  }
-}
-
-async function write(
-  client: SFTPClient,
-  file: Buffer,
-  request: Extract<RemotePrimitive, { type: 'write' }>,
-  signal: AbortSignal,
-) {
-  // Exclusive creation: an existing item is never replaced or truncated.
-  const attributes =
-    request.permissions === undefined ? undefined : { permissions: request.permissions };
-  const handle = await client.open(file, 'create', attributes, { signal });
-  try {
-    const bytes = await pwrite(client, handle, [Buffer.from(request.bytes)], { signal });
-    return { type: 'write' as const, bytes };
-  } finally {
-    await client.close(handle).catch(() => {});
-  }
-}
-
 async function perform(
   session: Session,
   lane: RemoteLane,
   request: RemotePrimitive,
   signal: AbortSignal,
 ): Promise<RemotePrimitiveReply> {
-  checkBounds(request);
-  const file = Buffer.from(request.type === 'home' ? '.' : remotePath.parse(request.path));
+  // refused here, before a channel is opened for it
+  const run = remotePrimitive(request);
   const { client } = await channel(session, lane);
   signal.throwIfAborted();
-  switch (request.type) {
-    case 'home':
-    case 'realpath': {
-      const resolved = await client.realpath(file, { signal });
-      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(resolved);
-      return { type: 'path', path: remotePath.parse(text) };
-    }
-    case 'stat': {
-      const attributes = request.follow
-        ? await client.stat(file, { signal })
-        : await client.lstat(file, { signal });
-      return { type: 'stat', attributes };
-    }
-    case 'list':
-      return list(client, file, signal);
-    case 'read':
-      return read(client, file, request, signal);
-    case 'write':
-      return write(client, file, request, signal);
-  }
+  return run(client, signal);
 }
 
 /** The next request on a lane opens a fresh channel through the same master. */

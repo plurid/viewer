@@ -125,18 +125,23 @@ stays at the end.
 
 ## Copy, move and rename
 
-| To                       | Do                                                                         |
-| ------------------------ | -------------------------------------------------------------------------- |
-| Copy and paste           | **⌘C**, then **⌘V** in the destination                                     |
-| Move                     | **⌘C**, then **⌥⌘V** (**Move Copied Items Here**) in the destination       |
-| Move by dragging         | Drag onto a folder: it moves on the same disk and copies to another        |
-| Choose copy or move      | Hold **Option** while you drop to copy, **⌘** to move                      |
-| Rename                   | Select, press **Return**, type, press **Return**                           |
-| Duplicate                | **⌘D**                                                                     |
-| Make a folder            | **⇧⌘N**; **⌃⌘N** (**New Folder with Selection…**) puts the selection in it |
-| Copy a file's full path  | **⌥⌘C** (**Copy Path**)                                                    |
-| Copy a path in a dialog  | Click the path to select all of it, or click the copy button beside it     |
-| See size, dates and tags | **⌘I** (**Get Info…**)                                                     |
+| To                       | Do                                                                          |
+| ------------------------ | --------------------------------------------------------------------------- |
+| Copy and paste           | **⌘C**, then **⌘V** in the destination                                      |
+| Move                     | **⌘C**, then **⌥⌘V** (**Move Copied Items Here**) in the destination        |
+| Move by dragging         | Drag onto a folder: it moves on the same disk and copies to another         |
+| Choose copy or move      | Hold **Option** while you drop to copy, **⌘** to move                       |
+| Rename                   | Select, press **Return**, type, press **Return**                            |
+| Duplicate                | **⌘D**                                                                      |
+| Make a folder            | **⇧⌘N**; **⌃⌘N** (**New Folder with Selection…**) puts the selection in it  |
+| Copy a file's full path  | **⌥⌘C** (**Copy Path**)                                                     |
+| Copy a path in a dialog  | Click the path to select all of it, or click the copy button beside it      |
+| See size, dates and tags | **⌘I** (**Get Info…**)                                                      |
+| Tag with a color         | Right-click, then click a color above the list; click it again to remove it |
+
+A file's Finder tags show as dots beside its name in List, Columns and Grid. The
+[reference](../reference/file-operations.md#finder-tags) lists where they show and what a color
+changes.
 
 With a picture and no copied files on the clipboard, **Paste Here** (**⌘V**) saves and selects
 `Pasted image.png`, using a unique name when needed. **Undo File Operation** moves it to the Trash.

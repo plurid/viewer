@@ -13,6 +13,7 @@
 #include <fcntl.h>
 #include <algorithm>
 #include <sys/attr.h>
+#include <sys/xattr.h>
 #include <dirent.h>
 #include <unistd.h>
 #include <sys/acl.h>
@@ -142,7 +143,7 @@ static napi_value clipboardWrite(napi_env env, napi_callback_info info) {
   }
 }
 
-enum class Kind { Metadata, LinkMetadata, Rename, Trash, Volumes, Eject, Alias, DatesAdded, Clone, HiddenFolder, HiddenFile, GuestACL };
+enum class Kind { Metadata, LinkMetadata, Rename, Trash, Volumes, Eject, Alias, DatesAdded, Clone, HiddenFolder, HiddenFile, GuestACL, FolderTags };
 struct Work {
   napi_async_work work; napi_deferred deferred; Kind kind;
   int source = -1, target = -1;
@@ -161,6 +162,7 @@ struct Work {
   viewer_rename::Result renameResult;
   NSArray<NSDictionary *> *volumes = nil;
   NSArray<NSString *> *files = nil;
+  NSArray<NSArray<NSString *> *> *tagged = nil;
   NSArray<NSDictionary *> *dates = nil;
   std::optional<ReviewedFileVersion> reviewed;
 };
@@ -240,6 +242,43 @@ static NSArray<NSString *> *hiddenNames(NSString *folder, int *failure) {
   } else close(descriptor);
   return *failure ? nil : names;
 }
+// The Finder tags of a folder's items, as Finder stores them ("Name\n6"): one array for each tagged
+// item, its name first. A volume on a server answers every attribute over the network, so only a
+// local volume is read, and a folder's first 200,000 items. Tags are read, never written, here.
+static NSArray<NSArray<NSString *> *> *folderTags(NSString *folder, int *failure) {
+  NSMutableArray<NSArray<NSString *> *> *tagged = [NSMutableArray array];
+  DIR *directory = opendir(folder.fileSystemRepresentation);
+  if (!directory) { *failure = errno; return nil; }
+  struct statfs volume{};
+  if (fstatfs(dirfd(directory), &volume) != 0) { *failure = errno; closedir(directory); return nil; }
+  if (!(volume.f_flags & MNT_LOCAL)) { closedir(directory); return tagged; }
+  std::string base(folder.fileSystemRepresentation);
+  if (base.empty() || base.back() != '/') base += '/';
+  char value[16 * 1024];
+  int scanned = 0;
+  for (;;) {
+    errno = 0;
+    struct dirent *item = readdir(directory);
+    if (!item) { if (errno) *failure = errno; break; }
+    if (!strcmp(item->d_name, ".") || !strcmp(item->d_name, "..")) continue;
+    if (++scanned > 200000 || tagged.count >= 20000) break;
+    // most items carry no tags: one call says so, and nothing more is read of them
+    ssize_t size = getxattr((base + item->d_name).c_str(), "com.apple.metadata:_kMDItemUserTags", value, sizeof(value), 0, XATTR_NOFOLLOW);
+    if (size <= 0) continue;
+    @autoreleasepool {
+      NSData *data = [NSData dataWithBytesNoCopy:value length:(NSUInteger)size freeWhenDone:NO];
+      id raw = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:nil error:nil];
+      if (![raw isKindOfClass:NSArray.class] || ![raw count] || [raw count] > 64) continue;
+      NSString *name = [NSFileManager.defaultManager stringWithFileSystemRepresentation:item->d_name length:strlen(item->d_name)];
+      if (!name) continue;
+      NSMutableArray<NSString *> *entry = [NSMutableArray arrayWithObject:name];
+      for (id tag in raw) if ([tag isKindOfClass:NSString.class] && [tag length] && [tag length] <= 512) [entry addObject:tag];
+      if (entry.count > 1) [tagged addObject:entry];
+    }
+  }
+  closedir(directory);
+  return *failure ? nil : tagged;
+}
 #include "guest-access.h"
 static void execute(napi_env, void *data) {
   Work *task = static_cast<Work *>(data);
@@ -250,6 +289,9 @@ static void execute(napi_env, void *data) {
     } else if (task->kind == Kind::HiddenFolder) {
       task->files = hiddenNames(task->file, &task->errorNumber);
       if (!task->files) task->error = @"Could not read hidden file flags.";
+    } else if (task->kind == Kind::FolderTags) {
+      task->tagged = folderTags(task->file, &task->errorNumber);
+      if (!task->tagged) task->error = @"Could not read the folder's Finder tags.";
     } else if (task->kind == Kind::HiddenFile) {
       struct stat info{};
       if (lstat(task->file.fileSystemRepresentation, &info) != 0) {
@@ -533,6 +575,14 @@ static void complete(napi_env env, napi_status status, void *data) {
       napi_create_array(env, &result); uint32_t index = 0;
       for (NSString *name in task->files) napi_set_element(env, result, index++, text(env, name));
     }
+    if (task->kind == Kind::FolderTags) {
+      napi_create_array(env, &result); uint32_t index = 0;
+      for (NSArray<NSString *> *entry in task->tagged) {
+        napi_value item; napi_create_array(env, &item); uint32_t part = 0;
+        for (NSString *value in entry) napi_set_element(env, item, part++, text(env, value));
+        napi_set_element(env, result, index++, item);
+      }
+    }
     napi_resolve_deferred(env, task->deferred, result);
   }
   napi_delete_async_work(env, task->work); delete task;
@@ -607,6 +657,7 @@ static napi_value alias(napi_env env, napi_callback_info info) { return pairWork
 static napi_value eject(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::Eject); }
 static napi_value hiddenEntries(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::HiddenFolder); }
 static napi_value fileHidden(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::HiddenFile); }
+static napi_value folderTagsWork(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::FolderTags); }
 static napi_value guestACL(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::GuestACL); }
 static napi_value datesAdded(napi_env env, napi_callback_info info) {
   @autoreleasepool {
@@ -684,6 +735,7 @@ static napi_value init(napi_env env, napi_value exports) {
     {"datesAdded", nullptr, datesAdded, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"hiddenEntries", nullptr, hiddenEntries, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"fileHidden", nullptr, fileHidden, nullptr, nullptr, nullptr, napi_default, nullptr},
+    {"folderTags", nullptr, folderTagsWork, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"guestACL", nullptr, guestACL, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"sharingMounts", nullptr, sharingMounts, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"eject", nullptr, eject, nullptr, nullptr, nullptr, napi_default, nullptr},

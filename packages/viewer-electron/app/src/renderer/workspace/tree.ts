@@ -30,6 +30,8 @@ const routeKinds: Record<Pane['type'], string> = {
   layout: 'layouts',
   journal: 'journals',
   overview: 'overviews',
+  help: 'help',
+  transcript: 'transcripts',
 };
 /** The engine route that renders a host pane; `hostID` maps a plane back to its pane. */
 export function paneRoute(type: Pane['type'], id: string): string {

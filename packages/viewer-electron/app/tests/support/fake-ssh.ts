@@ -206,6 +206,8 @@ async function main(): Promise<void> {
   });
   transport.on('error', () => {});
   const server = new FakeSFTPServer(transport);
+  // what a session makes is dated now, as on a real server; the sample tree keeps its own dates
+  server.clock = () => Math.floor(Date.now() / 1000);
   server.directory('/home/user');
   server.file('/hello.txt', Buffer.from('hello from a fake server'));
   for (const item of mode.tree ?? []) {

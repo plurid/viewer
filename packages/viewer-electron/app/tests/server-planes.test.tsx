@@ -138,6 +138,7 @@ const viewer = {
   clipboardWriteText: vi.fn(async () => {}),
   connectServer: vi.fn(async () => {}),
   settingsPatch: vi.fn(async () => ({})),
+  remoteTrash: vi.fn(async () => ({ undoable: [] })),
 };
 
 function servers(connections: RemoteConnectionSnapshot[]) {
@@ -675,6 +676,7 @@ describe('a server folder’s plane', () => {
       'refresh',
       'copy-server-path',
       'server-disconnect',
+      'server-trash-list',
       'server-settings',
     ]);
   });
@@ -693,10 +695,12 @@ describe('a server folder’s plane', () => {
       'refresh',
       'copy-server-path',
       'server-disconnect',
+      'server-trash-list',
       'server-settings',
     ]);
     fireEvent.click(screen.getByText('site').closest('.file-row')!);
     expect(ids()).toContain('open-selection');
+    expect(ids()).toContain('server-trash');
     const copy = registry
       .list({ paneID: id })
       .find((command) => command.id === 'copy-server-path')!;

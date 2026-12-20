@@ -12,6 +12,8 @@ import {
   type SpeechRuntimeStatus,
   type SpeechTranscript,
 } from '../../domain/speech/recognition';
+import { startRecognizerSession } from './recognizer-session';
+import type { RecognizerSession } from './recognizer-session';
 import { speechRuntimeArchive, speechRuntimeVersion } from './runtime-manifest';
 import { verifySpeechPackage } from './signed-resources';
 
@@ -84,6 +86,18 @@ export class SpeechRuntime {
           'The local speech engine is missing or could not be verified. Use a Viewer build that bundles local speech.',
       };
     }
+  }
+  /**
+   * The verified helper with one model loaded, for the utterances of a live session. It runs until
+   * the session closes it or the signal ends it.
+   */
+  async session(
+    file: string,
+    language: SpeechLanguage,
+    signal: AbortSignal,
+  ): Promise<RecognizerSession> {
+    signal.throwIfAborted();
+    return startRecognizerSession(await this.verify(), file, language, signal);
   }
   async transcribe(
     file: string,

@@ -86,19 +86,21 @@ static bool browse(archive *reader, int wanted) {
         if (i == indexLimit) return wanted < 0 && putchar(1) != EOF;
         if (wanted >= 0 && i != wanted) continue;
         auto type = archive_entry_filetype(entry);
+        bool encrypted = archive_entry_is_encrypted(entry);
         bool regular = type == S_IFREG && !archive_entry_hardlink(entry) &&
-                       !archive_entry_symlink(entry) && !archive_entry_is_encrypted(entry);
+                       !archive_entry_symlink(entry) && !encrypted;
         int64_t size = archive_entry_size_is_set(entry) ? archive_entry_size(entry) : -1;
         bool readable = regular && size >= 0 && size <= entryLimit;
         if (i == wanted) return readable && copyData(reader, size, true);
 
-        // A tag (2 = file, 3 = folder, 4 = unavailable), little-endian size and name length,
-        // followed by exactly that many UTF-8 bytes. Keep ordinals even for unnamed entries.
+        // A tag (2 = file, 3 = folder, 4 = unavailable, 5 = encrypted), little-endian size and
+        // name length, followed by exactly that many UTF-8 bytes. Keep ordinals even for unnamed
+        // entries.
         const char *name = archive_entry_pathname_utf8(entry);
         size_t length = name ? strnlen(name, 4097) : 0;
         if (length > 4096) length = 0;
         const uint16_t count = length;
-        if (putchar(readable ? 2 : type == S_IFDIR ? 3 : 4) == EOF ||
+        if (putchar(readable ? 2 : type == S_IFDIR ? 3 : encrypted ? 5 : 4) == EOF ||
             fwrite(&size, sizeof(size), 1, stdout) != 1 ||
             fwrite(&count, sizeof(count), 1, stdout) != 1 ||
             (count && fwrite(name, 1, count, stdout) != count)) return false;

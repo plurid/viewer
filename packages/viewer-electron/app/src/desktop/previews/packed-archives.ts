@@ -11,6 +11,9 @@ import {
   streamCompression,
 } from '../../domain/files/containers';
 import type { ArchiveEntry } from '../../domain/contracts';
+import { isRAR5, rarBlock, rarBlockTypes, rarFirstBlock } from '../../domain/files/archive-headers';
+import { archiveEntryLimit } from '../../domain/files/archive-limits';
+import type { ArchiveClosed } from '../../domain/files/archive-limits';
 
 const profile = [
   '(version 1)(deny default)(import "dyld-support.sb")',
@@ -22,7 +25,7 @@ const profile = [
 ].join('');
 const damaged = 'The archive is damaged or incomplete.';
 const expandZstd = promisify(zstdDecompress);
-const entryLimit = 32_000_000;
+const entryLimit = archiveEntryLimit;
 const maxIndexBytes = 16 * 1024 * 1024;
 const expandedTar = 128 * 1024 * 1024;
 
@@ -60,7 +63,7 @@ export function packedDirectory(bytes: Buffer) {
   while (offset < bytes.length) {
     const tag = bytes[offset++]!;
     if (tag <= 1 && offset === bytes.length) return { entries, truncated: tag === 1 };
-    if (tag < 2 || tag > 4 || offset + 10 > bytes.length || ordinal >= 20_000) break;
+    if (tag < 2 || tag > 5 || offset + 10 > bytes.length || ordinal >= 20_000) break;
     const size = Number(bytes.readBigInt64LE(offset));
     const length = bytes.readUInt16LE(offset + 8);
     offset += 10;
@@ -82,17 +85,49 @@ export function packedDirectory(bytes: Buffer) {
       continue;
     }
     const valid = Number.isSafeInteger(size) && size >= 0;
-    const item = {
+    // the reader marks a file it will not read: a password, or a link, device or oversize file
+    const closed: ArchiveClosed | undefined =
+      tag === 5
+        ? 'encrypted'
+        : tag === 4 && valid
+          ? size > entryLimit
+            ? 'size'
+            : 'special'
+          : undefined;
+    const item: PackedEntry = {
       ordinal: index,
       name,
       size: valid ? size : 0,
       directory: tag === 3,
       previewable: tag === 2 && valid && size <= entryLimit,
+      ...(closed ? { closed } : {}),
     };
     names.set(name, item);
     entries.push(item);
   }
   throw new Error(damaged);
+}
+
+/** The names of a RAR 5 archive's files that a password closes. The system reader of macOS 15 and
+ * earlier lists them like any other and then fails to read them, so Viewer reads the file headers
+ * itself: the record that says a file is encrypted, and nothing of its data. */
+async function rarEncryptedNames(handle: FileHandle, size: number): Promise<Set<string>> {
+  const names = new Set<string>();
+  const read = async (at: number, length: number) => {
+    const bytes = Buffer.alloc(Math.min(length, size - at));
+    const { bytesRead } = await handle.read(bytes, 0, bytes.length, at);
+    return bytes.subarray(0, bytesRead);
+  };
+  if (!isRAR5(await read(0, rarFirstBlock))) return names;
+  let at = rarFirstBlock;
+  for (let blocks = 0; blocks < 60_000 && at + 7 <= size; blocks++) {
+    let block = rarBlock(await read(at, 512));
+    if (block && 'needed' in block) block = rarBlock(await read(at, block.needed));
+    if (!block || 'needed' in block || block.type === rarBlockTypes.end) break;
+    if (block.file?.encrypted) names.add(block.file.name);
+    at += block.length;
+  }
+  return names;
 }
 
 export async function readPackedEntry(handle: FileHandle, ordinal: number, size: number) {
@@ -115,7 +150,14 @@ export async function loadPacked(
   const name = basename(file);
   if (packedArchive(name)) {
     const index = await decode(handle, 'browse', -1, maxIndexBytes);
-    return { kind: 'directory', ...packedDirectory(index) };
+    const directory = packedDirectory(index);
+    const encrypted = await rarEncryptedNames(handle, size);
+    for (const entry of directory.entries) {
+      if (entry.directory || !encrypted.has(entry.name)) continue;
+      entry.previewable = false;
+      entry.closed = 'encrypted';
+    }
+    return { kind: 'directory', ...directory };
   }
   const format = streamCompression(name);
   if (!format || format === 'gz') return;

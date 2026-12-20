@@ -234,9 +234,14 @@ describe('contextual commands', () => {
     expect(commandsIn([sections[0]])).toEqual(['rename', 'copy']);
     expect(sections[1].label).toBe('Pinned');
     expect(commandsIn([sections[1]])).toEqual(['custom.fixture']);
+    // every command has its row, but for the tag colors: the menu shows those as one row of dots
     expect(commandsIn(sections.slice(1)).sort()).toEqual(
-      commands.map((command) => command.id).sort(),
+      commands
+        .filter((command) => !command.swatch)
+        .map((command) => command.id)
+        .sort(),
     );
+    expect(commands.filter((command) => command.swatch)).toHaveLength(7);
     const rowIDs = (sections: MenuSection[]): string[] =>
       sections.flatMap((section) =>
         section.entries.flatMap((entry) => [

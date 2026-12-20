@@ -568,6 +568,8 @@ export function backupRoots(
           'collection',
           'journal',
           'overview',
+          'help',
+          'transcript',
           'layout',
           'tools',
         ].includes(pane.type)

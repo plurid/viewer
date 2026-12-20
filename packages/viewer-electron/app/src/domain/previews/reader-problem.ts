@@ -2,6 +2,12 @@ import { layoutFailures, officeLayoutRecovery } from './documents/layout';
 import { resourceStatusMessage, resourceStatusMessages } from './resource-status';
 import { errorMessage } from '../errors';
 import { needsFolderAccess } from '../files/access';
+import {
+  closedEntryDetails,
+  closedEntryMessage,
+  encryptedArchiveMessage,
+  splitArchiveMessage,
+} from '../files/archive-limits';
 
 export const fontLoadFailure = "This font may be damaged, or in a format Viewer can't show.";
 const fontTableProblems = [
@@ -137,9 +143,11 @@ export const readerProblems = {
     'Archive source must be a regular file.',
     'Nested archives are not supported yet.',
     'The archive changed while reading. Retry with the current file.',
-    'This archive entry cannot be previewed (unsupported compression, encryption, or size).',
+    ...Object.values(closedEntryDetails),
+    closedEntryMessage,
+    encryptedArchiveMessage,
+    splitArchiveMessage,
     'This is not a supported ZIP or TAR archive.',
-    'Viewer can’t open a ZIP archive split into several files.',
     'Viewer can’t open ZIP64 archives.',
     'Compressed TAR preview is limited to 64 MB.',
     'Compressed TAR changed or is truncated.',

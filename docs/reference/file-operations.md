@@ -250,12 +250,17 @@ sit in one top-level folder extracts that folder's contents, so `Photos.zip` hol
 `Photos/`, not `Photos/Photos/`. The `__MACOSX` folder of resource-fork copies is left out. An
 existing name asks before replacing.
 
-| Limit   | Extraction                                                                               | ZIP creation                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Formats | Unencrypted ZIP, TAR, `.tar.gz`, `.tgz`                                                  | ZIP                                                                                                    |
-| Entries | 20,000                                                                                   | 20,000                                                                                                 |
-| Size    | 32 MB per entry, 256 MB expanded in all; 64 MB for a compressed TAR                      | 2 GB of files                                                                                          |
-| Refused | Unsafe paths, links, special files, duplicate or conflicting names; nothing is extracted | Links and special files; names that collide; non-portable names (`:` or `\`, or longer than 255 chars) |
+| Limit   | Extraction                                                                                                                                                                       | ZIP creation                                                                                           |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Formats | Unencrypted ZIP, TAR, `.tar.gz`, `.tgz`                                                                                                                                          | ZIP                                                                                                    |
+| Entries | 20,000                                                                                                                                                                           | 20,000                                                                                                 |
+| Size    | 32 MB per entry, 256 MB expanded in all; 64 MB for a compressed TAR                                                                                                              | 2 GB of files                                                                                          |
+| Refused | Unsafe paths, links, special files, duplicate or conflicting names, encrypted files, a compression other than stored or deflate, a part of a split archive; nothing is extracted | Links and special files; names that collide; non-portable names (`:` or `\`, or longer than 255 chars) |
+
+A refusal names what it met: an encrypted file (Viewer does not ask for a password), a compression
+Viewer does not read, a file over 32 MB, or a part of a split archive.
+[Archives and compressed files](formats.md#archives-and-compressed-files) lists the same limits for
+previews.
 
 Previewing an archive never runs its contents. **Calculate Size**, **Find Duplicates…** and
 **Compare Locations…** measure only when you choose them.
@@ -289,6 +294,43 @@ is typed stays when the format changes.
 Measured on macOS 15.1: the volume's file system is APFS, and the smallest image takes about 10 MB
 before compression. Encrypted images, other file systems and blank images of a chosen size stay with
 Disk Utility ([Disks](../research/disks.md)).
+
+## Finder tags
+
+On macOS, a folder view shows each item's Finder tags as dots: at the end of its name in List and
+Columns, before its size or kind in Grid. The tags are Finder's own. Viewer reads and writes the
+attribute Finder uses, so a tag set in either app shows in both.
+
+| Rule                | Value                                                                     |
+| ------------------- | ------------------------------------------------------------------------- |
+| Dots on an item     | Up to three, in the item's tag order. The tooltip names every tag.        |
+| Tag without a color | A ring                                                                    |
+| Where               | Folders on this Mac's disks, in List, Grid and Columns                    |
+| No dots             | Server volumes, Gallery, search results, collections and the Trash        |
+| A link              | Its own tags, not its target's                                            |
+| Read limits         | The first 200,000 items of a folder, 20,000 tagged items, 64 tags an item |
+
+A file's right-click menu has one row of seven colors under its search field: Red, Orange, Yellow,
+Green, Blue, Purple and Gray, the tags Finder starts with. A color adds the tag of that name, in
+that color, to every selected item that lacks it. When every selected item has the tag, the color is
+ringed, and choosing it removes the tag. Other tags stay as they are, in their order, and the folder
+lists again with the new dots.
+
+Each color is also a command, **Add Red Tag** or **Remove Red Tag** (`tag-red`) through `tag-gray`,
+in **⌘K** and in the menu's search. The row takes clicks; the keyboard reaches a color through
+either search.
+
+- One choice changes up to 500 selected items.
+- An item's tags can be changed when the item is yours and its volume is writable. The change stops
+  at the first item that is not, and names it. Items before it keep the new tag.
+- A tag saved in Finder between Viewer's read and its save is not replaced: the command stops and
+  asks for a reload.
+- A tag change is not a file operation. **Undo File Operation** does not reverse it: choose the
+  color again.
+- A custom action cannot run these commands, and an agent cannot propose them.
+
+Tags with other names, a different color for a tag, and comments are edited in **Tags and
+Comments…**.
 
 ## Trash and Put Back
 

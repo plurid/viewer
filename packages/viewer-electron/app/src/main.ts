@@ -4,6 +4,7 @@ import {
   createIndependentWindow,
   dispatchApplicationCommand,
 } from './desktop/windows/application-dispatch';
+import { sourceAddress } from './domain/help/pages';
 import { backdropChange, backdropWindowOptions } from './desktop/windows/backdrop';
 import type { UIPreferences } from './domain/contracts';
 import {
@@ -459,6 +460,22 @@ function menu(): void {
       reportWindow: () => reports.window,
       isWorkspaceWindow: (candidate) => viewerWindows.has(candidate),
       workspaceCommand: (id, target) => desktop?.sendCommand(id, target),
+      help: async (id, page) => {
+        const target = window && !window.isDestroyed() ? window : undefined;
+        if (target) {
+          // the hidden QA runtime keeps its windows out of sight
+          if (!backgroundTest) {
+            if (target.isMinimized()) target.restore();
+            target.show();
+            target.focus();
+          }
+          desktop?.sendCommand(id, target);
+          return;
+        }
+        // no window to show the page in: the web copy of this release has it
+        if (!backgroundTest)
+          await shell.openExternal(sourceAddress(`docs/${page}`, installedRelease()));
+      },
     }).catch(reportApplicationCommandFailure);
   };
   installApplicationMenu(
@@ -888,6 +905,7 @@ app
       license,
       shellCommandHome,
       qaRuntime: backgroundTest,
+      release: installedRelease(),
       openSettings: openSettingsWindow,
       newWindow: async (workspaceID) => {
         await createWindow(workspaceID);

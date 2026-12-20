@@ -10,6 +10,8 @@ import { kinds } from './kinds';
 import { previews } from './previews';
 import { settings } from './settings';
 import { servers } from './servers';
+import { help } from './help';
+import { liveInput } from './live-input';
 
 import { runtimeScenes } from './wave4-runtimes';
 
@@ -24,6 +26,8 @@ export const reviewAreas: readonly ReviewArea[] = [
   files,
   settings,
   servers,
+  help,
+  liveInput,
   checklists,
   dialogScenes,
   runtimeScenes,

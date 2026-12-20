@@ -58,6 +58,8 @@ const paneKinds: Readonly<{ [Type in Pane['type']]: string }> = {
   server: 'Local server',
   journal: 'Journal',
   overview: 'Overview',
+  help: 'Help',
+  transcript: 'Live transcript',
   task: 'Task',
   receipt: 'Command receipt',
 };

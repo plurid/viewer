@@ -44,6 +44,7 @@ import { layoutLimits } from '../../domain/layout/plan';
 import { nestingLimits } from '../../domain/layout/nesting/plan';
 import { thicknessRange } from '../../domain/fabrication/names';
 import { layoutModes } from '../../domain/layout/modes';
+import { isHelpPage } from '../../domain/help/pages';
 
 const pane = z.discriminatedUnion('type', [
   z
@@ -75,6 +76,15 @@ const pane = z.discriminatedUnion('type', [
     })
     .strict(),
   z.object({ id, type: z.literal('overview'), path: localPath }).strict(),
+  z.object({ id, type: z.literal('transcript'), path: localPath }).strict(),
+  z
+    .object({
+      id,
+      type: z.literal('help'),
+      path: localPath,
+      page: z.string().refine(isHelpPage, 'Choose a guide or reference page.'),
+    })
+    .strict(),
   z
     .object({
       id,

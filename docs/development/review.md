@@ -213,6 +213,10 @@ runtime only:
   folder, serving the sample tree in `tools/review/samples.ts`. No server is contacted and no
   network is used. A normal launch ignores the variable.
 
+A scene whose setup has `liveInput` starts the app with `VIEWER_LIVE_INPUT=1`, the switch a person
+sets too. A capture has no microphone and no speech model: the scenes show the Live Transcript plane
+before it listens and what it says without a model.
+
 The same runtime never shows a window or a native question (`backgroundTest` in `src/main.ts`): a
 failed save or Quit step answers Keep Open, a main-process failure quits, error boxes go to the log
 and the launch update check does not run. A scene cannot capture those dialogs.

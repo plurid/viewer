@@ -3,6 +3,8 @@ import { comparisonCommands } from './window-commands/comparison';
 import { gitCommands } from '../git/commands';
 import { journalCommands } from '../journal/commands';
 import { overviewCommands } from '../overview/commands';
+import { helpWindowCommands } from '../help/commands';
+import { liveInputWindowCommands } from '../live-input/commands';
 import { actionCommands } from '../actions/commands';
 import type { CommandDefinition } from './registry';
 import { toolsCommands } from './window-commands/tools';
@@ -34,6 +36,8 @@ export function windowCommands(actions: WindowActions): CommandDefinition[] {
     ...journalCommands(scopes),
     ...overviewCommands(scopes),
     ...toolsCommands(scopes),
+    ...helpWindowCommands(scopes),
+    ...liveInputWindowCommands(scopes),
     ...navigationCommands(scopes),
     ...workspacesCommands(scopes),
     ...historyCommands(scopes),

@@ -8,14 +8,6 @@ import type { UIPreferences } from '../../domain/contracts';
 import { accelerator, resolvedShortcut, shortcutFor } from '../../domain/preferences/shortcuts';
 import { normalizePreferences } from '../../domain/preferences/ui';
 import { planeAlignments, planeSizePresets } from '../../domain/workspaces/plane-layout';
-import type { InstalledRelease } from '../../domain/updates/feed';
-import { installedRelease } from './about';
-
-/** Development runs have no release tag, so their guides follow the default branch. */
-export function guide(page: string, release: InstalledRelease = installedRelease()): string {
-  const ref = release.build === undefined ? 'master' : `v${release.version}`;
-  return `https://github.com/plurid/viewer/blob/${ref}/docs/${page}`;
-}
 
 /** The window chrome the View menu names by its state, as the focused window has it. */
 export interface MenuChrome {
@@ -383,17 +375,13 @@ export function installApplicationMenu(
       {
         role: 'help',
         submenu: [
+          { label: 'Viewer Help', click: command('help') },
           { label: 'What Can I Do Here?', click: command('capabilities') },
           { label: 'Commands…', click: command('palette') },
           { type: 'separator' },
-          {
-            label: 'Getting Started',
-            click: () => void shell.openExternal(guide('guides/getting-started.md')),
-          },
-          {
-            label: 'Keyboard Shortcuts',
-            click: () => void shell.openExternal(guide('reference/shortcuts.md')),
-          },
+          // the pages ship with Viewer and open in a Help plane: no network
+          { label: 'Getting Started', click: command('help-getting-started') },
+          { label: 'Keyboard Shortcuts', click: command('help-keyboard-shortcuts') },
           { type: 'separator' },
           { label: 'Copy Report…', click: copyReport },
           {

@@ -5,7 +5,8 @@ file, find files, keep a file open beside its folder and find any action. If Vie
 yet, follow [Install and update Viewer](install.md).
 
 **Find it:** **Help → Getting Started** opens this page; **Help → Keyboard Shortcuts** lists every
-key.
+key; **Help → Viewer Help** lists every guide. The pages ship with Viewer, so they open in a plane
+without a network.
 
 The first time Viewer opens, a card above the folder's files names three things to try: **Space**,
 **⌘K** and dragging a plane by its title. **Space** and **⌘K** each leave the card once used. With
@@ -72,6 +73,16 @@ list offers what fits the current folder and selection, with each shortcut besid
 Right-click a file for the same actions. **Suggested** at the top of that menu offers the next step
 for what you selected. **Help → What Can I Do Here?** lists everything available for the selection,
 and lets you pin the ones you use most to the plane's header.
+
+## Read the guides in Viewer
+
+1. Choose **Help → Viewer Help**. A Help plane opens at the list of guides.
+2. Choose a link to open its page in the same plane. A link to a heading scrolls to it.
+3. Go back and forward with the arrows in the plane's toolbar, or with **⌘[** and **⌘]**.
+   **Contents** returns to the list of guides.
+
+A workspace has one Help plane, and it reopens on the page you left. A link to a web address, or to
+a page that does not ship with Viewer, opens in your browser.
 
 ## Next
 

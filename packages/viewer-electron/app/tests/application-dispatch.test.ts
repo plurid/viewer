@@ -4,6 +4,7 @@ import {
   activateApplication,
   createIndependentWindow,
   dispatchApplicationCommand,
+  helpCommandPages,
 } from '../src/desktop/windows/application-dispatch';
 import { installApplicationMenu } from '../src/desktop/windows/application-menu';
 import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
@@ -37,6 +38,7 @@ function menuHost() {
     focusedWindow: vi.fn<() => ReturnType<typeof menuWindow> | null>(() => null),
     settingsWindow: vi.fn<() => ReturnType<typeof menuWindow> | null>(() => null),
     workspaceCommand: vi.fn(),
+    help: vi.fn(async (_command: string, _page: string) => {}),
   };
 }
 
@@ -311,6 +313,46 @@ describe('native application menu dispatch', () => {
     expect(page.webContents.copy).toHaveBeenCalledOnce();
     expect(page.webContents.undo).toHaveBeenCalledOnce();
     expect(host.workspaceCommand).not.toHaveBeenCalled();
+  });
+
+  it('shows Help from Settings, a report or no window at all, and in the workspace in front', async () => {
+    const workspace = menuWindow();
+    const settings = menuWindow();
+    const host = {
+      ...menuHost(),
+      isWorkspaceWindow: vi.fn(
+        (candidate: ReturnType<typeof menuWindow>) => candidate === workspace,
+      ),
+    };
+    host.settingsWindow.mockReturnValue(settings);
+    // no window in front
+    await dispatchApplicationCommand('help', host);
+    host.focusedWindow.mockReturnValue(settings);
+    await dispatchApplicationCommand('help-getting-started', host);
+    await dispatchApplicationCommand('help-keyboard-shortcuts', host);
+    expect(host.help.mock.calls).toEqual([
+      ['help', 'guides/README.md'],
+      ['help-getting-started', 'guides/getting-started.md'],
+      ['help-keyboard-shortcuts', 'reference/shortcuts.md'],
+    ]);
+    expect(host.workspaceCommand).not.toHaveBeenCalled();
+    // a workspace window in front shows the page itself
+    host.focusedWindow.mockReturnValue(workspace);
+    await dispatchApplicationCommand('help-getting-started', host);
+    expect(host.workspaceCommand).toHaveBeenCalledExactlyOnceWith(
+      'help-getting-started',
+      workspace,
+    );
+    expect(host.help).toHaveBeenCalledTimes(3);
+    // a command that only shares a name with something every object has is no Help command
+    host.focusedWindow.mockReturnValue(null);
+    await dispatchApplicationCommand('toString', host);
+    expect(host.help).toHaveBeenCalledTimes(3);
+    expect(helpCommandPages).toEqual({
+      help: 'guides/README.md',
+      'help-getting-started': 'guides/getting-started.md',
+      'help-keyboard-shortcuts': 'reference/shortcuts.md',
+    });
   });
 
   it('propagates application creation failure instead of falling back to a renderer command', async () => {

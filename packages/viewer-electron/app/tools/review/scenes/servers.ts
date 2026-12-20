@@ -3,6 +3,7 @@
  * run against a stand-in for ssh that serves a sample folder: no server and no network.
  */
 import { sampleFolders } from '../samples';
+import type { ReviewPage } from '../page';
 import type { ReviewArea, Scene, SceneSetup } from '../types';
 import { coverageVariants } from '../variants';
 
@@ -30,7 +31,7 @@ const serverFolder: Scene = {
     'Name, Date Modified, Kind and Size keep the columns a folder on this Mac has.',
     'Folders come first. A link shows its mark; a link that leads nowhere shows a warning.',
     'Hidden items are not listed.',
-    'No command for files on this Mac is offered: the plane is read only.',
+    'No command for files on this Mac is offered.',
   ],
   setup,
   focus: ['.server-folder', '.sidebar-servers'],
@@ -178,6 +179,83 @@ const settingsNew: Scene = {
   },
 };
 
+const trashed = 'robots.txt';
+/** Opens the sample server's folder and asks to move one of its files to the server's Trash. */
+async function askToTrash(page: ReviewPage): Promise<void> {
+  await page.click(serverRow('Build box'));
+  await page.waitFor('.server-folder .file-row', 5);
+  await page.click(`.server-folder .file-row [data-file-name="${trashed}"]`);
+  await page.palette('Move to Server Trash…');
+  await page.waitFor('dialog[open].trash-confirmation');
+}
+async function moveToTrash(page: ReviewPage): Promise<void> {
+  await askToTrash(page);
+  await page.button('Move to Trash', 'dialog[open].trash-confirmation');
+  await page.waitFor('.server-folder .server-moved');
+  await page.expectNone(
+    `.server-folder .file-row [data-file-name="${trashed}"]`,
+    'The moved file is no longer listed',
+  );
+}
+
+const trashConfirm: Scene = {
+  id: 'server-trash-confirm',
+  title: 'Asking before a server file goes to the server’s Trash',
+  mustBeTrue: [
+    'The title names the server. The first line names the file and whose Trash it goes to.',
+    'The second line says Viewer deletes nothing on a server and where to put items back.',
+    'Cancel and Move to Trash are the two buttons; Move to Trash is the marked one.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].trash-confirmation'],
+  async steps(page) {
+    await askToTrash(page);
+    await page.expectText(
+      `“${trashed}” will be moved to the Trash of your account on Build box.`,
+      'The dialog names the file and the server',
+    );
+  },
+};
+
+const trashMoved: Scene = {
+  id: 'server-trash-moved',
+  title: 'A server folder after one of its files went to the server’s Trash',
+  mustBeTrue: [
+    'A line under the path says the file is in the Trash on the server, with Undo at its end.',
+    'The file is gone from the list; the other items are as they were.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.server-folder'],
+  async steps(page) {
+    await moveToTrash(page);
+    await page.expectText(
+      `“${trashed}” is in the Trash on Build box.`,
+      'The plane says where the file went',
+    );
+  },
+};
+
+const trashList: Scene = {
+  id: 'server-trash-list',
+  title: 'What the server’s Trash holds',
+  mustBeTrue: [
+    'The title names the server. Each item shows its name, the folder it came from, when it was removed and its size.',
+    'Put Back is at the end of each item’s line.',
+    'The last line says items go back to their folder and that Viewer never empties a server’s Trash.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].server-trash-dialog'],
+  async steps(page) {
+    await moveToTrash(page);
+    await page.palette('Server Trash…');
+    await page.waitFor('dialog[open].server-trash-dialog .server-trash-items li', 1);
+    await page.expectText('From /srv/site', 'The item says where it came from');
+  },
+};
+
 export const servers: ReviewArea = {
   id: 'servers',
   title: 'Servers',
@@ -189,5 +267,8 @@ export const servers: ReviewArea = {
     hostKeyChanged,
     settingsPage,
     settingsNew,
+    trashConfirm,
+    trashMoved,
+    trashList,
   ],
 };

@@ -496,6 +496,7 @@ describe('report menu boundary', () => {
       settingsWindow: () => null,
       reportWindow: () => window,
       workspaceCommand,
+      help: vi.fn(),
     });
     expect(copy).toHaveBeenCalledOnce();
     expect(workspaceCommand).not.toHaveBeenCalled();

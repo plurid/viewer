@@ -2,6 +2,13 @@ import Foundation
 import PDFKit
 import Vision
 import AppKit
+// The reply is the only thing the desktop may read. A framework that prints on standard output
+// would otherwise end up inside it, so the reply keeps its own copy of the pipe and everything
+// else written to standard output goes to standard error.
+let replyDescriptor = dup(STDOUT_FILENO)
+guard replyDescriptor >= 0, dup2(STDERR_FILENO, STDOUT_FILENO) >= 0 else { exit(1) }
+let reply = FileHandle(fileDescriptor: replyDescriptor, closeOnDealloc: true)
+
 let arguments = CommandLine.arguments
 if arguments.count < 2 { exit(1) }
 // The Store channel passes document bytes from the process holding its native
@@ -36,4 +43,4 @@ for index in 0..<count {
     } catch { pages.append(["page": index + 1, "text": ""]) }
 }
 let data = try JSONSerialization.data(withJSONObject: pages)
-FileHandle.standardOutput.write(data)
+reply.write(data)

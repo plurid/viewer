@@ -1,5 +1,5 @@
 import type { RemoteConnection } from '../../domain/remote/connections';
-import type { SFTPAttributes, SFTPListingName } from './sftp/codec';
+import type { SFTPAttributes, SFTPListingName, SFTPStatVFS } from './sftp/codec';
 import { UtilityClient } from '../workers/utility-client';
 import type { WorkerBackend } from '../workers/utility-client';
 import type { RemoteLane } from './lanes';
@@ -12,14 +12,24 @@ export type RemotePrimitive =
   | { type: 'stat'; path: string; follow?: boolean }
   | { type: 'realpath'; path: string }
   | { type: 'read'; path: string; offset: bigint; length: number }
-  | { type: 'write'; path: string; bytes: Uint8Array; permissions?: number };
+  /** Exclusive creation. `sync` asks the server to flush the file before it is closed. */
+  | { type: 'write'; path: string; bytes: Uint8Array; permissions?: number; sync?: boolean }
+  | { type: 'statvfs'; path: string }
+  | { type: 'mkdir'; path: string; permissions: number }
+  /** A plain rename that replaces nothing: the only way an item changes place on a server. */
+  | { type: 'rename'; path: string; to: string }
+  | { type: 'readlink'; path: string };
 
 export type RemotePrimitiveReply =
   | { type: 'path'; path: string }
   | { type: 'list'; entries: SFTPListingName[]; truncated: boolean }
   | { type: 'stat'; attributes: SFTPAttributes }
   | { type: 'read'; bytes: Uint8Array }
-  | { type: 'write'; bytes: bigint };
+  | { type: 'write'; bytes: bigint }
+  | { type: 'statvfs'; filesystem: SFTPStatVFS }
+  | { type: 'done' }
+  /** Where a link points; absent when the server's bytes for it are not UTF-8 text. */
+  | { type: 'link'; target?: string };
 
 export interface RemoteSessionConfiguration {
   connection: RemoteConnection;

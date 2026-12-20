@@ -12,8 +12,13 @@ class CaptureProcessor extends AudioWorkletProcessor {
   private samples: number[] = [];
   private ended = false;
   private total = 0;
-  constructor() {
+  /** A live capture runs until it is stopped; a recording ends at its longest length. */
+  private limit: number;
+  constructor(options?: { processorOptions?: { live?: boolean } }) {
     super();
+    this.limit = options?.processorOptions?.live
+      ? Number.POSITIVE_INFINITY
+      : speechSampleRate * speechMaximumSeconds;
     this.port.onmessage = (event: MessageEvent<unknown>) => {
       if (event.data === 'finish') {
         this.ended = true;
@@ -36,12 +41,12 @@ class CaptureProcessor extends AudioWorkletProcessor {
       const input = inputs[0]?.[0];
       if (input) {
         for (const value of this.encoder.encode(input)) {
-          if (this.total >= speechSampleRate * speechMaximumSeconds) break;
+          if (this.total >= this.limit) break;
           this.samples.push(value);
           this.total++;
         }
         if (this.samples.length >= 3200) this.flush();
-        if (this.total >= speechSampleRate * speechMaximumSeconds) {
+        if (this.total >= this.limit) {
           this.ended = true;
           this.flush();
         }

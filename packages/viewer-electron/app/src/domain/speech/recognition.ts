@@ -3,6 +3,8 @@ import type { SpeechModelsSnapshot } from './models';
 import { speechProviderRequestSchema, type SpeechProvidersSnapshot } from './providers';
 
 import { speechMaximumBytes } from './audio-format';
+import { liveChunkBytes } from './live';
+import type { SpeechLiveStart } from './live';
 export { speechSampleRate, speechMaximumSeconds, speechMaximumBytes } from './audio-format';
 export const speechLanguages = [
   ['auto', 'Detect language'],
@@ -76,7 +78,7 @@ export interface SpeechCaptureStart {
   processing?: SpeechProcessing;
 }
 export type SpeechReply =
-  SpeechStatus | SpeechTranscript | SpeechCaptureStart | { id: string } | null;
+  SpeechStatus | SpeechTranscript | SpeechCaptureStart | SpeechLiveStart | { id: string } | null;
 export const speechRequestSchema = z.discriminatedUnion('kind', [
   ...speechProviderRequestSchema.options,
   z.object({ kind: z.literal('status') }).strict(),
@@ -108,6 +110,26 @@ export const speechRequestSchema = z.discriminatedUnion('kind', [
     })
     .strict(),
   z.object({ kind: z.literal('cancel'), id: z.uuid() }).strict(),
+  // a live transcript: begun once, fed while it listens, stopped (what waits is still recognized)
+  // or canceled (it ends at once)
+  z.object({ kind: z.literal('live-begin'), id: z.uuid() }).strict(),
+  z
+    .object({
+      kind: z.literal('live-audio'),
+      id: z.uuid(),
+      pcm: z
+        .instanceof(Uint8Array)
+        .refine(
+          (value) =>
+            value.byteLength >= 2 &&
+            value.byteLength <= liveChunkBytes &&
+            value.byteLength % 2 === 0,
+          'Send at most two seconds of mono audio at a time.',
+        ),
+    })
+    .strict(),
+  z.object({ kind: z.literal('live-stop'), id: z.uuid() }).strict(),
+  z.object({ kind: z.literal('live-cancel'), id: z.uuid() }).strict(),
 ]);
 
 export type SpeechRequest = z.infer<typeof speechRequestSchema>;

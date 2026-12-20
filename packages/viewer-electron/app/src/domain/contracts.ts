@@ -5,10 +5,18 @@ import type { Reference } from './previews/bibliography/reference';
 import type { ReaderProblemFields } from './previews/reader-problem';
 import type { CheckedFolder } from './files/folder-checks';
 import type { PrivacySettingsPane } from './files/access';
-import type { RemoteRequest, RemoteReply, RemoteConnectionSnapshot } from './remote/contracts';
+import type { ArchiveClosed } from './files/archive-limits';
+import type {
+  RemoteRequest,
+  RemoteReply,
+  RemoteConnectionSnapshot,
+  RemoteTrashReply,
+  RemoteTrashRequest,
+} from './remote/contracts';
 import type { WorkspaceDefinitionSource } from './workspaces/definitions/schema';
 import type { DiskImageFormat } from './operations/disk-images';
 import type { DeclaredCommandsReply } from './terminals/declared-commands';
+import type { InstalledRelease } from './updates/feed';
 import type {
   DeclaredStartOutcome,
   DeclaredStartPresentation,
@@ -85,6 +93,7 @@ import type { WorkspaceOverrides } from './preferences/overrides';
 import type { Tiling } from './workspaces/tiling';
 import type { TextBuffer, TextBufferSummary, TextOpening, TextVersion } from './editing/documents';
 import type { NoteRequest, NoteReply } from './editing/notes';
+import type { SpeechLiveEvent } from './speech/live';
 import type { SpeechRequest, SpeechReply, SpeechSessionEvent } from './speech/recognition';
 import type { ReceiptRequest, ReceiptReply } from './automation/receipts';
 import type { TaskArea } from './workspaces/tasks';
@@ -143,7 +152,7 @@ import type {
   AgentAudit,
 } from './agents/clients';
 import type { ModelDataPermission, ModelDataLevel } from './models/permissions';
-import type { FileInformation, FileInformationPatch } from './files/information';
+import type { FileInformation, FileInformationPatch, FileTag } from './files/information';
 import type { Volume } from './files/volumes';
 import type { TrashSnapshot, TrashRestoreResult } from './files/trash';
 import type {
@@ -170,6 +179,8 @@ export interface FileEntry {
   identity: ObservedIdentity;
   linkTarget?: string;
   error?: string;
+  /** The item's Finder tags, when a folder on this Mac lists it and it has any. */
+  tags?: FileTag[];
 }
 export interface FolderListing {
   path: string;
@@ -375,6 +386,24 @@ export interface OverviewPane {
   type: 'overview';
   path: string;
 }
+/** Viewer's guides and reference, as this copy of Viewer holds them: one per workspace. */
+export interface HelpPane {
+  id: string;
+  type: 'help';
+  path: string;
+  /** The page shown, by its place in the documentation: `guides/files.md`. */
+  page: string;
+}
+/**
+ * A live transcript: what the microphone hears, written as it is said. One per workspace. The
+ * transcript is the window's and is not saved with the plane: a restored one waits for Start.
+ */
+export interface TranscriptPane {
+  id: string;
+  type: 'transcript';
+  /** The folder a saved transcript is offered in. */
+  path: string;
+}
 export interface TaskPane {
   id: string;
   type: 'task';
@@ -409,7 +438,9 @@ export type Pane =
   | MediaPane
   | LayoutPane
   | JournalPane
-  | OverviewPane;
+  | OverviewPane
+  | HelpPane
+  | TranscriptPane;
 /** Runtime kind catalog stays exhaustive as new plane records are added. */
 export const paneTypes = {
   task: 'task',
@@ -433,6 +464,8 @@ export const paneTypes = {
   layout: 'layout',
   journal: 'journal',
   overview: 'overview',
+  help: 'help',
+  transcript: 'transcript',
 } as const satisfies { [Kind in Pane['type']]: Kind };
 export interface Workspace {
   id: string;
@@ -575,6 +608,10 @@ export interface Bootstrap {
   networkSharingAvailable?: boolean;
   /** This build connects to servers over SSH (ADR 0023): the direct download, for a person. */
   serversAvailable?: boolean;
+  /** Live transcripts are turned on in this run (`VIEWER_LIVE_INPUT=1`). */
+  liveInputAvailable?: boolean;
+  /** This copy's version and build: Help opens what it does not hold at that release on the web. */
+  release?: InstalledRelease;
   license?: LicenseStatus;
   gitActionsAvailable?: boolean;
   launches?: LaunchRequest[];
@@ -760,6 +797,8 @@ export interface ArchiveEntry {
   size: number;
   directory: boolean;
   previewable: boolean;
+  /** Why a file stays closed, when its archive says: encryption, its compression, its size. */
+  closed?: ArchiveClosed;
 }
 export interface ArchiveListing {
   entries: ArchiveEntry[];
@@ -773,6 +812,7 @@ export type DesktopEvent =
   | { type: 'dialog'; prompt: DialogPrompt | null }
   | { type: 'speech-changed' }
   | { type: 'speech'; event: SpeechSessionEvent }
+  | { type: 'speech-live'; event: SpeechLiveEvent }
   | { type: 'prepare-note-trash'; id: string; token: string }
   | { type: 'note-trash-finished'; id: string; trashed: boolean }
   | { type: 'note-changed'; id: string; revision: number }
@@ -850,6 +890,7 @@ export type DesktopEvent =
   | { type: 'flush-settings'; token: string };
 export interface ViewerAPI {
   remote(request: RemoteRequest): Promise<RemoteReply>;
+  remoteTrash(request: RemoteTrashRequest): Promise<RemoteTrashReply>;
   license(request: LicenseRequest): Promise<LicenseStatus | undefined>;
   dialog(request: DialogRequest): Promise<DialogReply>;
   speech(request: SpeechRequest): Promise<SpeechReply>;

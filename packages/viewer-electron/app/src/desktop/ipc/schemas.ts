@@ -4,7 +4,7 @@ import { qrCorrections } from '../../domain/barcodes/qr';
 import { customActionSchema } from '../actions/automation-schema';
 import { trashSelectionLimit } from '../../domain/files/trash';
 import { readItemIdentity } from '../../domain/files/item-identity';
-import { remoteRequest } from '../../domain/remote/contracts';
+import { remoteRequest, remoteTrashRequest } from '../../domain/remote/contracts';
 import { reconstructionRequestSchema } from '../../domain/canvases/reconstruction';
 import { licenseLimits } from '../../domain/license/license';
 import { dialogRequestSchema } from '../../domain/dialogs';
@@ -271,6 +271,7 @@ const gitActionRequestSchema = z.discriminatedUnion('kind', [
 ]);
 export const schemas = {
   remote: z.tuple([remoteRequest]),
+  remoteTrash: z.tuple([remoteTrashRequest]),
   license: z.tuple([
     z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('status'), hideReminder: z.boolean().optional() }).strict(),
@@ -1110,6 +1111,7 @@ export const settingsEvents: readonly DesktopEvent['type'][] = [
  */
 export const methodWindows = {
   remote: 'both',
+  remoteTrash: 'viewer',
   license: 'both',
   dialog: 'both',
   speech: 'both',
