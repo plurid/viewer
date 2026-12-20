@@ -295,11 +295,27 @@ person's; agents and custom actions have none of them.
   service takes them only from the window that began the session, while it listens.
 - `domain/live-input/transcript.ts` writes the transcript as text, Markdown, SubRip and WebVTT.
 
-**Not checked yet.** No run with real speech: this needs a Whisper model on the Mac. The tests use a
-stand-in for the helper, and the real helper with a model that hears nothing when
-`VIEWER_TEST_SPEECH_MODEL` names one. A review capture shows the plane before it listens and without
-a model; a capture has no microphone, so the listening plane is held by
-`tests/live-transcript-plane.test.tsx` and has not been looked at in the packaged app.
+**Checked with a spoken recording (2026-12-20).** Recordings made by the macOS `say` voices were fed
+at the pace of a microphone through the desktop side (segmenter, backlog, the bundled helper) with
+Whisper Base on an Apple Silicon Mac:
+
+- English, 30 seconds in five sentences: every sentence was written, each 0.2 to 0.9 seconds after
+  it was said, and recognition never fell behind. The model loaded in 19 seconds the first time and
+  in under a second after that.
+- A sentence of 12 seconds without a pause was cut at 8 seconds and lost the short word at the cut
+  ("replaced by half a file" was written as "replaced half a file"). Cutting by level alone does
+  that: a little audio shared by both parts, or a longer limit, is the next thing to try.
+- Romanian with Whisper Base is not usable: words are misheard in every sentence. A larger model has
+  not been tried.
+- With **Detect language**, the language is found again for each utterance: a two-second greeting in
+  Romanian was taken for Italian. Setting the language in **Settings → Speech** avoids it; keeping
+  the language found at the start of a session would too.
+
+**Not checked yet.** A person's voice through a microphone, the window's capture and the listening
+plane in the packaged app: a review capture has no microphone and no model, so it shows the plane
+before it listens and without a model, and `tests/live-transcript-plane.test.tsx` holds the rest.
+The tests use a stand-in for the helper, and the real helper when `VIEWER_TEST_SPEECH_MODEL` names a
+model file.
 
 The two stages under it are in `src/domain/live-input/`:
 

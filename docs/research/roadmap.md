@@ -154,7 +154,7 @@ Planned features and deferred improvements not yet started:
    and pipe them through local `whisper.cpp` or permitted providers into live translation, rolling
    captions, folder recordings, camera QR scanning and OCR-first slide translation
    ([Audio and video inputs](media-inputs.md)). Live captions from the microphone exist as a trial
-   behind `VIEWER_LIVE_INPUT=1`, not yet run with real speech.
+   behind `VIEWER_LIVE_INPUT=1`, run so far with spoken recordings and not yet with a microphone.
 6. **Smaller deferred items.** Rotate an image file in place with Undo
    ([Media reference](../reference/media.md)), rotate PDF pages ([PDF tools](../reference/pdf.md))
    and add [review-sheet scenes](../development/review.md) for the dialogs and commands that still
