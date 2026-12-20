@@ -40,12 +40,18 @@ individual readers and [agent runs](../reference/agent-runs.md) for permissions 
 ### Next work in order
 
 1. **Qualify the complete workflows.** Check each installed client with an explicitly approved,
-   low-cost live turn. Verify denied permissions, cancellation, quota exhaustion, dependent handoffs
-   and closing the app mid-run. Exercise real window capture with permission revoked, resized
-   windows and a document switch inside the same window. Offline handshakes and simulated answers
-   cannot cover these cases. In the packaged build, confirm one notification and one spoken line for
-   a real Codex turn and a real Claude Code turn, with notifications denied in macOS and with
-   dictation recording. Record evidence with the [testing protocol](../development/testing.md).
+   low-cost live turn. Codex completed one from the source on 2026-12-20, and its quota reserve
+   stopped another before any brief was sent. Claude Code and Antigravity cannot read their sign-in
+   inside the restricted client, so each needs a way to be handed one before its turn can be
+   checked: the maintainer decides how (Claude Code completed a turn with a key in its environment,
+   paid by that key, and at a limit of one cent it stopped another after a first request that cost
+   2.3 cents; Antigravity offers a Gemini API key beside its Google sign-in). Verify denied
+   permissions, cancellation, quota exhaustion, dependent handoffs and closing the app mid-run.
+   Exercise real window capture with permission revoked, resized windows and a document switch
+   inside the same window. Offline handshakes and simulated answers cannot cover these cases. In the
+   packaged build, confirm one notification and one spoken line for a real Codex turn and a real
+   Claude Code turn, with notifications denied in macOS and with dictation recording. Record
+   evidence with the [testing protocol](../development/testing.md).
 2. **Measure everyday coverage.** Freeze a representative, permissioned corpus and frequency weights
    for common viewing tasks. Include large, malformed, encrypted, linked and uncommon variants.
    Repeat opens, check navigation and visually compare against a known-good view. Publish results by
@@ -128,14 +134,16 @@ days:
 
 Planned features and deferred improvements not yet started:
 
-1. **Remote planes, the rest of package 6 and packages 8 to 14.** Packages 1 to 5, the first part of
-   6 and 7 are built behind `VIEWER_REMOTE=1` in the direct build: a person can save a server,
-   browse it, open a file of up to 64 MB, and move an item to the server's Trash and back. The SSH
-   transport, a folder's listing, a file read whole and the server Trash pass against a loopback
-   `sshd`. Still to build: the rest of previews (6, whose cache needs a removal rule from the
-   maintainer), same-server operations (8), Mac and server transfers (9), clipboard and drag (10),
-   remote terminals (11), remote filename search (12), NetFS WebDAV (13) and real-`sshd`
-   qualification with the gate removed (14) ([Remote planes](remote-planes.md),
+1. **Remote planes, the rest of packages 6 and 8 and packages 9 to 14.** Packages 1 to 5 and 7 and
+   the first parts of 6 and 8 are built behind `VIEWER_REMOTE=1` in the direct build: a person can
+   save a server, browse it, open a file of up to 64 MB, rename an item as a job with Undo, and move
+   an item to the server's Trash and back. The SSH transport, a folder's listing, a file read whole
+   and the server Trash pass against a loopback `sshd`; the rename has run against the fake
+   transport and in the packaged app against the review's stand-in. Still to build: the rest of
+   previews (6, whose cache needs a removal rule from the maintainer), the rest of same-server
+   operations (8: copies, Replace, the server Trash's moves as jobs), Mac and server transfers (9),
+   clipboard and drag (10), remote terminals (11), remote filename search (12), NetFS WebDAV (13)
+   and real-`sshd` qualification with the gate removed (14) ([Remote planes](remote-planes.md),
    [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md)).
 2. **Adopt Plurid's wheel fixes.** `@plurid/plurid-react` 0.0.0-45 reads a mouse wheel on macOS by
    its notches, where 0.0.0-44 pans the space 4 px a notch, and gives a pinch to content marked

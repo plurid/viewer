@@ -15,6 +15,8 @@ import {
   parseRemoteLocation,
   remoteAncestry,
   remoteBaseName,
+  remoteJoin,
+  remoteName,
   remoteParent,
 } from '../../domain/remote/location';
 import type { CommandDefinition } from '../commands/registry';
@@ -35,7 +37,7 @@ import {
 import { FileName } from '../ui/FileName';
 import { Icon } from '../ui/Icon';
 import type { IconName } from '../ui/Icon';
-import { Button, Empty, Failure, Loading, tryAgainLabel } from '../ui/primitives';
+import { Button, Empty, Failure, Loading, NameDialog, tryAgainLabel } from '../ui/primitives';
 import { useWorkspace } from '../workspace/context';
 import { openServerFile, opensAsServerFile } from './open';
 import { ServerTrashConfirmation, ServerTrashList } from './ServerTrashDialogs';
@@ -205,6 +207,7 @@ function serverCommands(actions: {
   /** Whether a plane is the one these commands belong to: its cursor and moves are its own. */
   owns(paneID: string | undefined): boolean;
   trash(entry: FileEntry): void | Promise<void>;
+  rename(entry: FileEntry): void;
   undo(move: ServerTrashMove): Promise<void>;
   showTrash(): void;
 }): CommandDefinition[] {
@@ -335,6 +338,25 @@ function serverCommands(actions: {
       },
     },
     {
+      // not `rename`: that one is for this Mac's files, and an agent may ask for it
+      id: 'server-rename',
+      label: 'Rename…',
+      group: 'Files',
+      icon: 'rename',
+      aliases: ['rn', 'rename'],
+      servers: true,
+      humanOnly: true,
+      remember: false,
+      when: (context) =>
+        actions.owns(context.paneID) &&
+        !!actions.cursor() &&
+        serverUsable(server(context.paneID)?.state),
+      run: () => {
+        const entry = actions.cursor();
+        if (entry) actions.rename(entry);
+      },
+    },
+    {
       // not `trash`: an agent may propose that for this Mac's files, and nothing on a server
       id: 'server-trash',
       label: () => (confirmsTrash() ? 'Move to Server Trash…' : 'Move to Server Trash'),
@@ -398,8 +420,9 @@ function serverCommands(actions: {
 
 /**
  * A folder on a server: its path, its items in a list, and the connection's state when they can
- * not be shown. The one change it makes is moving an item to the Trash of the account there. It lists through the same watch as a folder on this Mac, which the desktop
- * answers by polling the server.
+ * not be shown. It changes two things: an item's name, as a job among the file operations, and an
+ * item's place, by moving it to the Trash of the account there. It lists through the same watch as
+ * a folder on this Mac, which the desktop answers by polling the server.
  */
 export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const pane = useViewer((state) => activeWorkspace(state).panes.find((item) => item.id === id)) as
@@ -481,6 +504,24 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     [connectionID],
   );
   const showTrash = useCallback(() => setShowingTrash(true), []);
+  const [renaming, setRenaming] = useState<FileEntry>();
+  // the rename this plane started: the cursor goes with the item once the server has renamed it
+  const [renamed, setRenamed] = useState<{ job: string; to: string }>();
+  const renameEnded = useViewer(
+    (state) => state.jobs.find((job) => job.id === renamed?.job)?.status,
+  );
+  useEffect(() => {
+    if (!renamed || !renameEnded || ['queued', 'running'].includes(renameEnded)) return;
+    if (renameEnded === 'completed') setCursor(renamed.to);
+    setRenamed(undefined);
+  }, [renamed, renameEnded]);
+  const rename = useCallback(async (entry: FileEntry, name: string) => {
+    if (name === entry.name) return;
+    if (!remoteName.safeParse(name).success)
+      throw new Error('Enter a name the server can use: without “/”, and not “.” or “..”.');
+    const job = await window.viewer.remoteOperate({ type: 'rename', location: entry.path, name });
+    setRenamed({ job, to: remoteJoin(remoteParent(entry.path), name) });
+  }, []);
   const offered = moved && moves.find((item) => item.id === moved.id);
   useCommandSource(
     `folder:${id}`,
@@ -504,6 +545,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           cursor: () => live.current.cursorEntry,
           owns: (paneID) => paneID === id,
           trash,
+          rename: setRenaming,
           undo,
           showTrash,
         }),
@@ -624,6 +666,16 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           server={name}
           onConfirm={() => void moveToTrash(confirming)}
           onClose={() => setConfirming(undefined)}
+        />
+      )}
+      {renaming && (
+        <NameDialog
+          title={`Rename “${renaming.name}” on ${name}`}
+          initial={renaming.name}
+          selection="stem"
+          action="Rename"
+          onClose={() => setRenaming(undefined)}
+          onSubmit={(value) => rename(renaming, value)}
         />
       )}
       {showingTrash && connectionID && (

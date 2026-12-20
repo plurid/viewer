@@ -49,6 +49,12 @@ export const remoteTrashRequest = z.discriminatedUnion('type', [
 
 export type RemoteTrashRequest = z.infer<typeof remoteTrashRequest>;
 
+/** A file operation on a server, which joins the operations of this Mac as a job. */
+export const remoteOperationRequest = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('rename'), location: remoteLocation, name: remoteName }).strict(),
+]);
+export type RemoteOperationRequest = z.infer<typeof remoteOperationRequest>;
+
 /** One move to a server's Trash that can be undone, as a window shows it. */
 export interface ServerTrashMove {
   id: string;

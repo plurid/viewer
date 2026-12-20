@@ -11,8 +11,13 @@ import { RemoteFiles } from './remote/files';
 import { hasRemoteLocationScheme } from '../domain/remote/location';
 import { nativeRemotePrompt } from './remote/native-prompts';
 import { remoteFeatureEnabled } from '../domain/remote/feature';
-import { createRemoteHandlers, createRemoteTrashHandlers } from './ipc/remote-handlers';
+import {
+  createRemoteHandlers,
+  createRemoteOperationHandlers,
+  createRemoteTrashHandlers,
+} from './ipc/remote-handlers';
 import { ServerTrash } from './remote/server-trash';
+import { RemoteExecutor } from './operations/remote-executor';
 import type { DiagnosticErrorFields } from '../domain/diagnostics/failure';
 import { diagnosticFailure } from '../domain/diagnostics/failure';
 import { BackgroundFolderHistory } from './files/folder-history';
@@ -1034,6 +1039,9 @@ export class Desktop {
       this.remoteFolders = folders;
       this.remoteFiles = new RemoteFiles({ remote });
       this.remoteTrash = new ServerTrash({ remote, dataPath });
+      this.operations.useRemote(
+        new RemoteExecutor({ remote, changed: (changed) => folders.refresh(changed) }),
+      );
     }
     this.mediaDocuments = new MediaDocuments(
       dataPath,
@@ -2807,6 +2815,10 @@ export class Desktop {
       ...createRemoteTrashHandlers({
         trash: this.remoteTrash,
         folders: this.remoteFolders,
+        caller: remoteCaller,
+      }),
+      ...createRemoteOperationHandlers({
+        operations: this.remote ? this.operations : undefined,
         caller: remoteCaller,
       }),
       dialog: ([request], owner) => {

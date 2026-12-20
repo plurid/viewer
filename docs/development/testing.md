@@ -171,8 +171,17 @@ expected element name and examine a section visually in the packaged review.
 On a direct Mac development installation, run
 `pnpm --filter viewer-electron exec node --import tsx tools/qualification/harness-handshakes.ts`.
 The probe checks local signed binaries and protocol startup with isolated settings. It keeps the
-generated profiles. It sends no model prompt. Live sign-in, model requests, cost reports and
-interruption during a real turn require separate acceptance with an authorized account.
+generated profiles. It sends no model prompt. Its Codex folder holds what a used one does (rules,
+instructions, skills, a configuration), since Codex stops at a file it is forbidden to read and
+starts without one that is missing.
+
+Live sign-in, model requests, cost reports and interruption during a real turn need an authorized
+account. `tools/qualification/harness-turn.ts <codex|claude|agy>` runs one generated assignment on
+an installed client through the coordinator and the harness, as the app would: it prints the review,
+allows it, and reports the run's state, its explanation, the usage and the answer. It sends a real
+request on the client's signed-in account, so it can use quota or credits. `--cents <limit>` sets a
+spending limit for Claude Code; `--reserve <percent>` the quota Codex must keep. It keeps its
+folder.
 
 ## Look at every changed screen
 

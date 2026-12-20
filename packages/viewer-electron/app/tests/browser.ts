@@ -22,6 +22,9 @@ async function invoke<T>(method: ApiMethod, ...args: unknown[]): Promise<T> {
 const api: ViewerAPI = {
   remote: async () => ({ connections: [] }),
   remoteTrash: async () => ({ undoable: [] }),
+  remoteOperate: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
   folderHistory: () => invoke('folderHistory'),
   folderCheck: (path) => invoke('folderCheck', path),
   networkSharing: (request) => invoke('networkSharing', request),

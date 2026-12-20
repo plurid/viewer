@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HarnessProtocol } from '../src/desktop/agents/harness/protocol';
+import { WorkProblem } from '../src/desktop/agents/work-adapter';
 import type { WorkTurn } from '../src/desktop/agents/work-adapter';
 const answer = { text: 'Found four parts', outcome: 'complete', citations: [1] };
 const turn: WorkTurn = {
@@ -126,6 +127,130 @@ it('uses Claude stream input, refuses tool access and reports measured costs', (
     answer,
     usage: { cents: 2.3, inputTokens: 88, outputTokens: 42 },
   });
+});
+
+it('counts what Claude wrote to its cache and read from it as input the turn was sent', () => {
+  const { sent, protocol } = setup('claude');
+  protocol.receive({
+    type: 'control_response',
+    response: { request_id: sent[0]?.request_id, subtype: 'success', response: {} },
+  });
+  // the counts of a real turn
+  protocol.receive({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    structured_output: answer,
+    total_cost_usd: 0.014488000000000001,
+    usage: {
+      input_tokens: 2,
+      cache_creation_input_tokens: 388,
+      cache_read_input_tokens: 2112,
+      output_tokens: 99,
+    },
+  });
+  expect(protocol.result).toEqual({
+    answer,
+    usage: { cents: 1.4488, inputTokens: 2502, outputTokens: 99 },
+  });
+});
+
+it('leaves Claude’s input unknown when it reports none', () => {
+  const { sent, protocol } = setup('claude');
+  protocol.receive({
+    type: 'control_response',
+    response: { request_id: sent[0]?.request_id, subtype: 'success', response: {} },
+  });
+  protocol.receive({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    structured_output: answer,
+    usage: { output_tokens: 42 },
+  });
+  expect(protocol.result).toEqual({
+    answer,
+    usage: { inputTokens: undefined, outputTokens: 42 },
+  });
+});
+
+it('keeps what a turn used when Claude stops it at the spending limit', () => {
+  const { sent, protocol } = setup('claude');
+  protocol.receive({
+    type: 'control_response',
+    response: { request_id: sent[0]?.request_id, subtype: 'success', response: {} },
+  });
+  // the stop of a real turn with a limit of one cent: its own counts are zero, its model row is not
+  const stop = {
+    type: 'result',
+    subtype: 'error_max_budget_usd',
+    is_error: true,
+    errors: ['Reached maximum budget ($0.01)'],
+    total_cost_usd: 0.014472,
+    usage: {
+      input_tokens: 0,
+      cache_creation_input_tokens: 0,
+      cache_read_input_tokens: 0,
+      output_tokens: 0,
+    },
+    modelUsage: {
+      'claude-opus-5-5': {
+        inputTokens: 2,
+        outputTokens: 99,
+        cacheReadInputTokens: 2020,
+        cacheCreationInputTokens: 2416,
+        costUSD: 0.014472,
+      },
+    },
+  };
+  let problem: unknown;
+  try {
+    protocol.receive(stop);
+  } catch (error) {
+    problem = error;
+  }
+  expect(problem).toBeInstanceOf(WorkProblem);
+  expect(problem).toMatchObject({
+    message: 'Claude reached the approved spending limit.',
+    usage: { cents: 1.4472, inputTokens: 4438, outputTokens: 99 },
+  });
+  expect(protocol.result).toBeUndefined();
+
+  // a stop that names no model leaves the counts unknown, never zero
+  const bare = setup('claude');
+  bare.protocol.receive({
+    type: 'control_response',
+    response: { request_id: bare.sent[0]?.request_id, subtype: 'success', response: {} },
+  });
+  try {
+    bare.protocol.receive({ ...stop, modelUsage: undefined });
+  } catch (error) {
+    problem = error;
+  }
+  expect((problem as WorkProblem).usage).toEqual({
+    cents: 1.4472,
+    inputTokens: undefined,
+    outputTokens: undefined,
+  });
+});
+
+it('says to sign in when Claude answers that it is not signed in', () => {
+  const { sent, protocol } = setup('claude');
+  protocol.receive({
+    type: 'control_response',
+    response: { request_id: sent[0]?.request_id, subtype: 'success', response: {} },
+  });
+  protocol.receive({ type: 'system', subtype: 'init', session_id: 's' });
+  // what the client sends without a sign-in it can read
+  expect(() =>
+    protocol.receive({
+      type: 'assistant',
+      session_id: 's',
+      error: 'authentication_failed',
+      message: { content: [{ type: 'text', text: 'Not logged in · Please run /login' }] },
+    }),
+  ).toThrow('Sign in to this provider and try a new run.');
+  expect(protocol.result).toBeUndefined();
 });
 
 it.each(['agy', 'acp'] as const)(

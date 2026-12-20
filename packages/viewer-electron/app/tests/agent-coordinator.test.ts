@@ -6,7 +6,7 @@ import { expect, it, vi } from 'vitest';
 import { temporaryRoot } from '../tools/temporary';
 import { AgentCoordinator } from '../src/desktop/agents/coordinator';
 import { blankMemory, defaultPolicy, type WorkPlan } from '../src/domain/agents/delegation';
-import type { WorkAdapter } from '../src/desktop/agents/work-adapter';
+import { WorkProblem, type WorkAdapter } from '../src/desktop/agents/work-adapter';
 
 async function setup() {
   const data = await realpath(await temporaryRoot('viewer-work-'));
@@ -226,6 +226,53 @@ it('reports observed provider usage without exposing source text and excludes re
   ]);
   expect(latest.activity?.[0]?.key).not.toEqual(status.runs[1]?.activity?.[0]?.key);
   expect(JSON.stringify(status.runs)).not.toMatch(/Counted 12|Sensitive input|https:\/\/example/);
+  await service.close();
+});
+
+it('words the limits of a review for one request or minute and for several', async () => {
+  const { open, plan, confirm } = await setup();
+  const service = open();
+  confirm.mockResolvedValue(false);
+  await service.request({ kind: 'start', plan }, 1);
+  expect(confirm.mock.calls[0]?.[1]).toContain(
+    'Mode · batch · Up to 8 requests over 10 minutes · 2 at once',
+  );
+  await service.request(
+    {
+      kind: 'start',
+      plan: { ...plan, policy: { ...defaultPolicy, calls: 1, minutes: 1, concurrency: 1 } },
+    },
+    1,
+  );
+  expect(confirm.mock.calls[1]?.[1]).toContain(
+    'Mode · batch · Up to 1 request over 1 minute · 1 at once',
+  );
+  await service.close();
+});
+
+it('keeps what a failed request used beside its fixed explanation', async () => {
+  const { open, plan, execute } = await setup();
+  const explanation =
+    'The answer was cut off at this run’s output limit. Raise Output tokens and run it again.';
+  execute.mockRejectedValueOnce(
+    new WorkProblem(explanation, { inputTokens: 848, outputTokens: 256 }),
+  );
+  const service = open();
+  const started = await service.request({ kind: 'start', plan }, 1);
+  if (started.kind !== 'run') throw new Error('Expected run');
+  await vi.waitFor(() => expect(service.activeCount).toBe(0));
+  const read = await service.request({ kind: 'read', id: started.run.id }, 1);
+  if (read.kind !== 'run') throw new Error('Expected the record');
+  expect(read.run.state).toBe('failed');
+  expect(read.run.detail).toBe(explanation);
+  expect(read.run.attempts).toEqual([
+    expect.objectContaining({
+      state: 'failed',
+      detail: explanation,
+      usage: { inputTokens: 848, outputTokens: 256 },
+    }),
+  ]);
+  expect(execute).toHaveBeenCalledOnce();
   await service.close();
 });
 

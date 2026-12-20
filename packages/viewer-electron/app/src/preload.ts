@@ -28,6 +28,7 @@ async function invoke<T>(method: ApiMethod, ...args: unknown[]): Promise<T> {
 const api: ViewerAPI = {
   remote: (request) => invoke('remote', request),
   remoteTrash: (request) => invoke('remoteTrash', request),
+  remoteOperate: (request) => invoke('remoteOperate', request),
   license: (request) => invoke('license', request),
   dialog: (request) => invoke('dialog', request),
   speech: (request) => invoke('speech', request),

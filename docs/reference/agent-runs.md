@@ -94,8 +94,16 @@ common npm installations and `/Applications/Codex.app`. A script, shell alias or
 executable cannot be a managed client.
 
 Installed clients use their own sign-in and default model. Viewer checks the binary and publisher
-and starts each request in a private working folder with restricted access. A listed client can
-still fail to sign in or lack an available model. Use the provider's app to manage its account. A
+and starts each request in a private working folder with restricted access: the client gets a home
+folder of its own for that request, can start no other program and reaches only port 443.
+
+| Client      | Its sign-in for a request                                                                                                                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codex       | Reads `auth.json` and `installation_id` in `~/.codex`; everything else in that folder is missing for it, so no rules, instructions or configuration of the person's apply. It may use the system's certificate services to check its server. |
+| Claude Code | Keeps its sign-in where the restricted client cannot read it. A request ends with "Sign in to this provider and try a new run." until Viewer can hand the client a sign-in.                                                                  |
+| Antigravity | The same as Claude Code.                                                                                                                                                                                                                     |
+
+A listed client can also lack an available model. Use the provider's app to manage its account. A
 handoff sends reviewed context in a new request. It leaves the original conversation in its source
 app.
 
@@ -127,9 +135,16 @@ selected provider must support that limit. Retries count as requests. A Codex re
 when the available quota is unknown or at or below the reserve. Missing usage figures remain
 unknown. A time or request limit alone gives no spending guarantee.
 
-A model's reasoning counts toward its share of the output tokens, and an answer cut off at that
-share fails its assignment. Leave room: a short answer from a Claude model takes several hundred
-output tokens.
+The Claude Code client compares what a turn has cost with its share of the spending limit after each
+request it makes to its service. The request that passes the share is made and paid for; the
+assignment then fails with "Claude reached the approved spending limit." and the attempt keeps what
+the turn used.
+
+A model's reasoning counts toward its share of the output tokens. An answer cut off at that share
+fails its assignment with "The answer was cut off at this run’s output limit. Raise Output tokens
+and run it again.", and the attempt keeps the tokens the request used. Leave room: a short answer
+from a Claude model takes several hundred output tokens. Without an output limit, one request may
+use 12,000 output tokens.
 
 A goal holds 12,000 characters. Each assignment holds 4,000. A run accepts 16 text excerpts of up to
 32,000 characters each, 64,000 in total. Each answer holds up to 24,000 characters. The in-memory

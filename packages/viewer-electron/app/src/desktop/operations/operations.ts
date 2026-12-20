@@ -91,6 +91,10 @@ import { isActiveJob } from '../../domain/operations/jobs';
 import { errorMessage } from '../../domain/errors';
 import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '../../domain/files/clipboard';
 import { assertLocalPath } from '../files/local-path';
+import { parseRemoteLocation, remoteName } from '../../domain/remote/location';
+import type { RemoteOperationRequest } from '../../domain/remote/contracts';
+import type { RemoteExecutor } from './remote-executor';
+import type { RemoteUndoStep } from './operation-journal';
 
 function assertLocalDestinations(request: OperationRequest): void {
   if (request.destination) assertLocalPath(request.destination);
@@ -151,6 +155,8 @@ interface Task {
   decision?: (decision: CollisionDecision) => void;
   policy?: CollisionDecision;
   undo: UndoStep[];
+  /** Present on a job that involves a server: its steps there, which Undo renames back. */
+  remoteUndo?: RemoteUndoStep[];
   lastProgress: number;
   intent?: OperationReceipt['intent'];
   /** The request Redo would start, pinned to the versions Undo restored. */
@@ -261,6 +267,8 @@ export class Operations {
   private readonly eventHistory?: string;
   private origins: TrashOrigins;
   private loaded?: Promise<void>;
+  /** Runs the steps of a job on a server, in a build that has server connections. */
+  private remote?: RemoteExecutor;
   constructor(
     private trash: (
       file: string,
@@ -283,6 +291,10 @@ export class Operations {
       this.eventHistory = absolute(journalFile(journalFolder(dataPath)));
     }
     this.origins = new TrashOrigins(dataPath, (message) => this.notice(message));
+  }
+  /** Server connections exist in this build: jobs on a server run through `executor`. */
+  useRemote(executor: RemoteExecutor): void {
+    this.remote = executor;
   }
   load(): Promise<void> {
     // A transient read failure must not disable file operations until restart.
@@ -322,7 +334,7 @@ export class Operations {
         job.errorCount = job.errors.length;
         // An interrupted Undo may already have moved or removed its current
         // item. Never replay that ambiguous receipt automatically.
-        job.undoable = !interruptedUndo && !!receipt.undo.length;
+        job.undoable = !interruptedUndo && (!!receipt.undo.length || !!receipt.remoteUndo?.length);
       }
       // Redo is offered only within the session that performed the Undo.
       delete job.redoable;
@@ -333,6 +345,7 @@ export class Operations {
         job,
         request: receipt.request,
         undo: receipt.undo,
+        ...(receipt.remoteUndo ? { remoteUndo: receipt.remoteUndo } : {}),
         abort: new AbortController(),
         lastProgress: 0,
         // Once job.recovery holds an interrupted intent, clear it from the task so the next
@@ -346,9 +359,9 @@ export class Operations {
     }
   }
   /** Transient collision prompts never survive a restart, so omit them from journaled receipts. */
-  private receiptOf({ job, request, undo, intent }: Task): OperationReceipt {
+  private receiptOf({ job, request, undo, remoteUndo, intent }: Task): OperationReceipt {
     const { collision: _collision, ...persisted } = job;
-    return { job: persisted, request, undo, intent };
+    return { job: persisted, request, undo, ...(remoteUndo ? { remoteUndo } : {}), intent };
   }
   /** Records `task` and every job that changed since the last checkpoint, so a job is
    * journaled however many others are queued. Each appends only what changed. */
@@ -475,6 +488,32 @@ export class Operations {
       throw new Error('Agents need a separate Trash review for these paths.');
     }
     return this.startOperation(request, false, undefined, actor);
+  }
+
+  /**
+   * Starts a job on a server. Only the person's server folder window reaches this: `start` refuses
+   * every server location, so no plan, paste, automation or agent request can name one. The job
+   * joins the one queue and history, and its record is kept apart from local ones.
+   */
+  startRemote(request: RemoteOperationRequest): string {
+    if (agentOperation())
+      throw Object.assign(
+        new Error('Server folders are available only to the person using Viewer.'),
+        { code: 'VIEWER_REMOTE_AGENT_REFUSED' },
+      );
+    if (!this.remote)
+      throw Object.assign(new Error('Server connections are not available in this build.'), {
+        code: 'VIEWER_REMOTE_DISABLED',
+      });
+    if (this.stopped) throw new Error('The file operation queue has closed.');
+    parseRemoteLocation(request.location);
+    remoteName.parse(request.name);
+    this.endRedo();
+    const task = this.add({ kind: 'rename', sources: [request.location], name: request.name }, 1);
+    task.remoteUndo = [];
+    this.queue.push(task);
+    void this.run();
+    return task.job.id;
   }
 
   /** Only the desktop review service supplies the captured entries and folder proofs. */
@@ -1007,7 +1046,13 @@ export class Operations {
         .then(() =>
           this.exclusive(
             async () => this.undoTask(id),
-            () => (this.tasks.get(id)?.undo ?? []).flatMap((step) => [step.from, step.to]),
+            () => {
+              const task = this.tasks.get(id);
+              return [...(task?.undo ?? []), ...(task?.remoteUndo ?? [])].flatMap((step) => [
+                step.from,
+                step.to,
+              ]);
+            },
           ),
         )
         .finally(() => this.undoing.delete(id));
@@ -1018,6 +1063,7 @@ export class Operations {
   private async undoTask(id: string): Promise<void> {
     const task = this.tasks.get(id);
     if (!task?.job.undoable) throw new Error('This operation cannot be undone.');
+    if (task.remoteUndo) return this.undoRemoteTask(task);
     assertLocalOperation(task.request);
     task.undo.forEach((step) => {
       assertLocalPath(step.from);
@@ -1160,6 +1206,37 @@ export class Operations {
       };
       task.job.redoable = true;
     }
+    this.emit(task);
+    await this.checkpoint(task);
+    await this.compact(task);
+  }
+  /**
+   * Undo on a server. Every step is checked before any item is renamed back: the connection is
+   * ready, the item is still what the job left, its earlier name is free and its folder is still
+   * there. A refused Undo changes nothing and stays offered, as after a lost connection.
+   */
+  private async undoRemoteTask(task: Task): Promise<void> {
+    const remote = this.remote;
+    if (!remote) throw new Error('Server connections are not available in this build.');
+    const steps = task.remoteUndo ?? [];
+    for (const step of steps) await remote.checkUndo(step);
+    for (const step of [...steps].reverse()) {
+      task.intent = { source: step.from, destination: step.to };
+      try {
+        await this.checkpoint(task);
+        await remote.undo(step);
+      } catch (error) {
+        // a step whose answer was lost is checked again by the next Undo, which finds it done
+        task.intent = undefined;
+        if (!(error instanceof ReceiptFailure)) await this.checkpoint(task).catch(() => {});
+        throw error;
+      }
+      steps.splice(steps.indexOf(step), 1);
+      task.intent = undefined;
+      await this.checkpoint(task, false);
+    }
+    task.job.undoable = false;
+    delete task.job.historyOrder;
     this.emit(task);
     await this.checkpoint(task);
     await this.compact(task);
@@ -1798,6 +1875,7 @@ export class Operations {
    * starts; a cancelled job stops at its current item. */
   private async runTask(task: Task): Promise<void> {
     const { job, request } = task;
+    if (task.remoteUndo) return this.runRemoteTask(task);
     assertLocalOperation(request);
     job.status = 'running';
     this.emit(task);
@@ -1824,6 +1902,44 @@ export class Operations {
       }
       this.progress(task);
       await this.checkpoint(task, false);
+    }
+    await this.settleJob(task, failure);
+  }
+  /**
+   * One job on a server: its item, then its outcome, recorded as a local job's is. Where the item
+   * is going is on disk before the server is asked, so an interrupted job says what to look for.
+   * A job refused before that has changed nothing, and names no places to look at.
+   */
+  private async runRemoteTask(task: Task): Promise<void> {
+    const { job, request } = task;
+    const source = request.sources[0]!;
+    job.status = 'running';
+    this.emit(task);
+    let failure: Failure | undefined;
+    try {
+      this.check(task);
+      if (!this.remote) throw new Error('Server connections are not available in this build.');
+      job.current = source;
+      const renamed = await this.remote.rename(
+        source,
+        request.name ?? '',
+        task.abort.signal,
+        async (destination) => {
+          task.intent = { source, destination };
+          await this.checkpoint(task);
+        },
+      );
+      task.remoteUndo?.push(renamed.step);
+      job.completed.push({ source, destination: renamed.destination });
+      job.itemsDone++;
+      task.intent = undefined;
+    } catch (error) {
+      if (error instanceof ReceiptFailure) throw error;
+      if (!task.abort.signal.aborted) {
+        job.errors.push({ path: source, message: errorMessage(error).slice(0, 4000) });
+        job.itemsDone++;
+        failure = { intent: task.intent };
+      }
     }
     await this.settleJob(task, failure);
   }
@@ -2249,7 +2365,7 @@ export class Operations {
         : failure
           ? 'failed'
           : 'completed';
-    job.undoable = !!task.undo.length;
+    job.undoable = !!task.undo.length || !!task.remoteUndo?.length;
     if (task.unproven) job.detail = unprovenNote(task.unproven, job.undoable);
     job.current = undefined;
     const recovery = task.intent ?? failure?.intent;
@@ -2274,7 +2390,7 @@ export class Operations {
             errorMessage(error),
         });
         task.job.recovery = task.intent ?? task.job.recovery;
-        task.job.undoable = !!task.undo.length;
+        task.job.undoable = !!task.undo.length || !!task.remoteUndo?.length;
         this.emit(task);
       }
     this.queue.length = 0;

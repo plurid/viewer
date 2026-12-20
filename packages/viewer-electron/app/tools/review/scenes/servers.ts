@@ -256,6 +256,92 @@ const trashList: Scene = {
   },
 };
 
+const renamedFrom = 'robots.txt';
+const renamedTo = 'robots-old.txt';
+/** Opens the sample server's folder and asks to rename one of its files. */
+async function askToRename(page: ReviewPage): Promise<void> {
+  await page.click(serverRow('Build box'));
+  await page.waitFor('.server-folder .file-row', 5);
+  await page.click(`.server-folder .file-row [data-file-name="${renamedFrom}"]`);
+  await page.palette('Rename…');
+  await page.waitFor('dialog[open].name-dialog');
+}
+
+/** Renames the file through the dialog, then opens File Operations. */
+async function renameOnServer(page: ReviewPage): Promise<void> {
+  await askToRename(page);
+  await page.type('dialog[open].name-dialog input', renamedTo);
+  await page.button('Rename', 'dialog[open].name-dialog');
+  await page.gone('dialog[open].name-dialog');
+  await page.waitFor(`.server-folder .file-row.is-selected [data-file-name="${renamedTo}"]`);
+  await page.expectNone(
+    `.server-folder .file-row [data-file-name="${renamedFrom}"]`,
+    'The earlier name is no longer listed',
+  );
+  await page.palette('File Operations');
+  await page.waitFor('.operations-panel .operation');
+}
+
+const renameDialog: Scene = {
+  id: 'server-rename',
+  title: 'Renaming a file on a server',
+  mustBeTrue: [
+    'The title names the file and the server.',
+    'The field holds the file’s name with the part before its extension selected.',
+    'Cancel and Rename are the two buttons.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].name-dialog'],
+  async steps(page) {
+    await askToRename(page);
+    await page.expectPresent(
+      `dialog[open].name-dialog input[value="${renamedFrom}"]`,
+      'The field holds the file’s own name',
+    );
+  },
+};
+
+const renamed: Scene = {
+  id: 'server-renamed',
+  title: 'A server folder after one of its files was renamed',
+  mustBeTrue: [
+    'The file is listed under its new name, still selected; its earlier name is gone.',
+    'File Operations lists the rename with the server’s address in its path, and offers Undo Rename.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await renameOnServer(page);
+    await page.expectText('Undo Rename', 'File Operations offers the rename’s Undo');
+  },
+};
+
+const renameUndone: Scene = {
+  id: 'server-rename-undone',
+  title: 'A server folder after a rename was undone',
+  mustBeTrue: [
+    'The file is listed under its earlier name; the name it had been given is gone.',
+    'File Operations still lists the rename as done, and offers no Undo for it.',
+  ],
+  setup,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await renameOnServer(page);
+    await page.button('Undo Rename', '.operations-panel');
+    await page.waitFor(`.server-folder .file-row [data-file-name="${renamedFrom}"]`);
+    await page.expectNone(
+      `.server-folder .file-row [data-file-name="${renamedTo}"]`,
+      'The name the file had been given is no longer listed',
+    );
+    await page.expectNone(
+      '.operations-panel .operation button',
+      'The rename offers no second Undo',
+    );
+  },
+};
+
 export const servers: ReviewArea = {
   id: 'servers',
   title: 'Servers',
@@ -270,5 +356,8 @@ export const servers: ReviewArea = {
     trashConfirm,
     trashMoved,
     trashList,
+    renameDialog,
+    renamed,
+    renameUndone,
   ],
 };

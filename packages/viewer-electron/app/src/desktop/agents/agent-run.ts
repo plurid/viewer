@@ -348,7 +348,7 @@ export class AgentRun {
         signal.throwIfAborted();
         attempt.state = 'failed';
         attempt.ended = Date.now();
-        if (error instanceof RetryableRequest) attempt.usage = error.usage;
+        if (error instanceof WorkProblem) attempt.usage = error.usage;
         attempt.detail =
           error instanceof WorkProblem ? error.message : 'The provider did not return a result.';
         this.notify();

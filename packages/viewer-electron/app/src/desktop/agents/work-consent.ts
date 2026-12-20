@@ -59,9 +59,9 @@ export function consent(
       policy.mode +
       ' · Up to ' +
       policy.calls +
-      ' requests over ' +
+      (policy.calls === 1 ? ' request over ' : ' requests over ') +
       policy.minutes +
-      ' minutes · ' +
+      (policy.minutes === 1 ? ' minute · ' : ' minutes · ') +
       policy.concurrency +
       ' at once',
     (policy.outputTokens

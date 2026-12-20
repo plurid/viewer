@@ -31,15 +31,16 @@ export interface WorkAdapter {
   execute(turn: WorkTurn, signal: AbortSignal): Promise<{ answer: unknown; usage?: WorkUsage }>;
 }
 /** Only fixed local explanations may be shown. Provider errors can contain arbitrary input. */
-export class WorkProblem extends Error {}
-export class RetryableRequest extends WorkProblem {
+export class WorkProblem extends Error {
   constructor(
     message: string,
+    /** What the failed request used, when its provider said. */
     readonly usage?: WorkUsage,
   ) {
     super(message);
   }
 }
+export class RetryableRequest extends WorkProblem {}
 
 export function providerKey({ kind, endpoint, model }: WorkProvider) {
   return createHash('sha256')

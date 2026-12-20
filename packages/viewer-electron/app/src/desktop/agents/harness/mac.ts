@@ -16,15 +16,39 @@ const services = [
 ];
 function codexProfile(folder: string) {
   const name = (file: string) => literal(path.join(folder, file));
-  // The client opens its installation ID read-write even when it already holds a valid UUID.
   return [
+    // What the client is not given is missing for it, not forbidden: it stops at a rules folder or
+    // a configuration it may not read, and starts without one that is not there. A later rule wins.
+    '(deny file-read* file-test-existence (with errno ENOENT) (subpath ' + literal(folder) + '))',
     '(allow file-read* file-test-existence (literal ' + literal(folder) + '))',
-    '(allow file-read* (literal ' + name('auth.json') + ' ' + name('installation_id') + '))',
+    '(allow file-read* file-test-existence (literal ' +
+      name('auth.json') +
+      ' ' +
+      name('installation_id') +
+      '))',
+    // The client opens its installation ID read-write even when it already holds a valid UUID.
     '(allow file-write-data (literal ' + name('installation_id') + '))',
     '(allow user-preference-read (preference-domain "com.openai.codex"))',
-    '(deny file-read* file-test-existence (with errno ENOENT) (literal ' +
-      name('config.toml') +
-      '))',
+  ];
+}
+/** The account's certificate index sits beside the temporary folder macOS gives the account. */
+function accountCertificateIndex(root: string) {
+  const folders = /^(\/private\/var\/folders\/[^/]+\/[^/]+)\/T\//u.exec(root);
+  return folders ? folders[1] + '/C/mds' : undefined;
+}
+/**
+ * What Codex needs to check a server's certificate, which it does through the system's certificate
+ * services: the keychain service, the lookup of the account's groups, and the system's and the
+ * account's certificate index. No keychain file is readable, so no saved item is. With a scratch
+ * folder outside the account's temporary folder there is no index to name, and Codex reaches no
+ * server.
+ */
+function codexTrust(root: string) {
+  const index = accountCertificateIndex(root);
+  return [
+    '(allow mach-lookup (global-name "com.apple.SecurityServer" "com.apple.system.opendirectoryd.membership"))',
+    '(allow file-read* (subpath "/private/var/db/mds"))',
+    ...(index ? ['(allow file-read* file-write-data (subpath ' + literal(index) + '))'] : []),
   ];
 }
 function argumentsFor(kind: InstallationKind, root: string, cents?: number) {
@@ -112,6 +136,7 @@ export function launchProfile(
           '(allow network-outbound (remote ip "localhost:*"))',
         ]
       : []),
+    ...(online && kind === 'codex' ? codexTrust(root) : []),
     ...(online
       ? [
           '(allow network-outbound (remote tcp "*:443"))',

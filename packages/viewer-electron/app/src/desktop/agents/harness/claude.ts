@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { WorkProblem, RetryableRequest, type WorkTurn } from '../work-adapter';
 import {
+  amount,
   fail,
   fields,
   parseAnswer,
@@ -11,6 +12,42 @@ import {
   type Protocol,
   type Send,
 } from './wire';
+
+/**
+ * Claude Code counts the input it wrote to its cache and the input it read from it apart from the
+ * rest. What a turn was sent is the three together.
+ */
+function sentTokens(input: unknown) {
+  const row = fields(input);
+  const counts = [row.input_tokens, row.cache_creation_input_tokens, row.cache_read_input_tokens]
+    .map(amount)
+    .filter((count) => count !== undefined);
+  return counts.length ? counts.reduce((sum, count) => sum + count, 0) : undefined;
+}
+
+/**
+ * A turn stopped at its spending limit reports zero for every count of its own. What it used is in
+ * its rows for each model, added up here.
+ */
+function stoppedTokens(models: unknown) {
+  const rows = Object.values(fields(models)).map(fields);
+  const total = (counts: (number | undefined)[]) => {
+    const known = counts.filter((count) => count !== undefined);
+    return known.length ? known.reduce((sum, count) => sum + count, 0) : undefined;
+  };
+  return {
+    inputTokens: total(
+      rows.map((row) =>
+        sentTokens({
+          input_tokens: row.inputTokens,
+          cache_creation_input_tokens: row.cacheCreationInputTokens,
+          cache_read_input_tokens: row.cacheReadInputTokens,
+        }),
+      ),
+    ),
+    outputTokens: total(rows.map((row) => amount(row.outputTokens))),
+  };
+}
 
 export class ClaudeProtocol implements Protocol {
   private readonly init = randomUUID();
@@ -82,17 +119,26 @@ export class ClaudeProtocol implements Protocol {
       fields(message.rate_limit_info).status === 'rejected'
     )
       throw new RetryableRequest('Claude reached a rate limit.');
+    // a client that is not signed in says so in a reply, then ends with a result that names no cause
+    if (message.type === 'assistant' && message.error === 'authentication_failed')
+      fail({ code: 'authentication_failed' });
     if (message.type === 'result') {
-      if (message.subtype === 'error_max_budget_usd')
-        throw new WorkProblem('Claude reached the approved spending limit.');
-      if (message.subtype !== 'success' || message.is_error !== false) fail(message);
       const measured = usage(message.usage);
+      measured.inputTokens = sentTokens(message.usage);
       if (
         typeof message.total_cost_usd === 'number' &&
         Number.isFinite(message.total_cost_usd) &&
         message.total_cost_usd >= 0
       )
         measured.cents = Math.round(message.total_cost_usd * 1e8) / 1e6;
+      // the client looks at its limit after a request: the one that passed it was made and paid
+      // for, so the run counts it
+      if (message.subtype === 'error_max_budget_usd')
+        throw new WorkProblem('Claude reached the approved spending limit.', {
+          ...measured,
+          ...stoppedTokens(message.modelUsage),
+        });
+      if (message.subtype !== 'success' || message.is_error !== false) fail(message);
       this.result = {
         answer: parseAnswer(message.structured_output ?? message.result),
         usage: measured,

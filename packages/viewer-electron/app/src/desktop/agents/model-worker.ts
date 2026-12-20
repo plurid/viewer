@@ -8,7 +8,12 @@ import {
 } from '../../domain/models/providers';
 import { ModelPermissionRequired, type ModelPermissions } from '../models/model-permissions';
 import { ProviderHTTPError } from '../models/provider-errors';
-import { generateTimeout, type Providers } from '../models/providers';
+import {
+  generateOutputTokens,
+  generateTimeout,
+  ProviderOutputLimit,
+  type Providers,
+} from '../models/providers';
 import {
   answerShape,
   RetryableRequest,
@@ -81,6 +86,7 @@ export async function modelWorkers(
               turn.picture ? 'images' : 'full-text',
               'agent',
               {
+                task: 'assignment',
                 images: turn.picture ? [turn.picture] : [],
                 timeout: Math.min(generateTimeout, turn.timeout),
                 maxOutputTokens: turn.maxOutputTokens,
@@ -102,6 +108,13 @@ export async function modelWorkers(
               );
             if (error instanceof ModelPermissionRequired)
               throw new WorkProblem('Review data permissions in Settings → Models.');
+            if (error instanceof ProviderOutputLimit)
+              throw new WorkProblem(
+                turn.maxOutputTokens !== undefined && turn.maxOutputTokens < generateOutputTokens
+                  ? 'The answer was cut off at this run’s output limit. Raise Output tokens and run it again.'
+                  : `The answer was cut off at ${generateOutputTokens.toLocaleString('en-US')} output tokens, the most one request may use. Ask for a shorter answer or divide the assignment.`,
+                usage,
+              );
             throw new WorkProblem(
               'The model could not finish this assignment. Check the connection and permissions in Settings → Models.',
             );

@@ -16,7 +16,7 @@ export function requireID(value: unknown) {
   if (typeof value === 'string' && value.length > 0 && value.length <= 512) return value;
   throw new WorkProblem('The provider did not identify this session.');
 }
-function amount(value: unknown) {
+export function amount(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 }
 export function usage(input: unknown): WorkUsage {

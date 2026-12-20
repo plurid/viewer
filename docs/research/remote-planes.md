@@ -8,13 +8,13 @@ operations, previews, remote terminals, bounded search and WebDAV mounts.
 Remote planes stay off in shipped builds (`VIEWER_REMOTE=1` required, direct macOS build only) until
 every package and its qualification finish.
 
-## What is built (packages 1 to 5, the first part of 6, and 7)
+## What is built (packages 1 to 5 and 7, and the first parts of 6 and 8)
 
-Six packages and the first part of a seventh are in the codebase behind `VIEWER_REMOTE=1` in the
+Six packages and the first parts of two more are in the codebase behind `VIEWER_REMOTE=1` in the
 direct build. A person can save a server, connect to it, browse its folders, open a file of up to 64
-MB in a preview plane, move an item to the Trash of their account on the server, undo that and put
-an item of that Trash back. Nothing else on a server can be changed, and nothing can be searched
-yet.
+MB in a preview plane, rename an item and undo that, move an item to the Trash of their account on
+the server, undo that and put an item of that Trash back. Nothing else on a server can be changed,
+and nothing can be searched yet.
 
 1. **Location model and fail-closed hardening (package 1).** Defines the internal
    `viewer-sftp://<connectionID><absolute-path>` location scheme, typed address parsing, saved
@@ -108,6 +108,45 @@ yet.
      `readlink` and a synced write, validated in `src/desktop/remote/primitives.ts` before a channel
      is opened. The client still encodes no removal.
 
+8. **Rename on a server (the first part of package 8).** A rename in a server folder is a job of the
+   one operations service (`Operations` in `src/desktop/operations/operations.ts`), listed in **File
+   Operations** beside the jobs of this Mac and undone from there or with ⌘Z. `RemoteExecutor` in
+   `src/desktop/operations/remote-executor.ts` runs its steps on the server.
+   - **Who starts one.** `Operations.startRemote`, which only the `remoteOperate` method reaches,
+     and that method answers only a file window of the person's. `Operations.start` still refuses
+     every server location, so a plan, a paste, an automation and an agent's request cannot name
+     one. The request is a rename of one location to one name, with no other field.
+   - **The rename.** In the folder the server resolves the item's folder to, by the guarded rename
+     that never replaces. A link is renamed itself. The item keeps its name, and the job fails
+     saying why, when another item has the new name, when the item is the home, a system folder, a
+     Trash, an item of one or a folder holding one, when the new name would stand where a Trash
+     goes, and when the path would be longer than the server allows. A change of case alone is
+     refused on a server whose disk ignores case, since the name reads as taken.
+   - **The record.** `<job>.rjsonl` in `operation-journal-v2`, beside the `.jsonl` records of this
+     Mac's jobs, which a build without this package leaves unread. Where the item is going is synced
+     before the server is asked, so a rename that Viewer's exit interrupted comes back as a failed
+     job naming both places. A rename refused before the server was asked changed nothing and names
+     none. **File Operations** shows the places as a window shows a server's
+     (`al@build:/srv/site/notes.txt`), and **Copy Recovery Paths** copies them in that form. A
+     record's steps on a server are kept in `remoteUndo`, apart from its steps on this Mac; a
+     `.jsonl` record that names a server location is not read as one, and is kept aside like any
+     record that cannot be read.
+   - **Undo.** Every step is checked before any item is renamed back: the connection answers, the
+     item is still what the job left, its folder is still the folder the server resolved then, and
+     its earlier name is free. What a server says of an item is its type and permissions, its owner,
+     its size and the second it last changed, and that is what is compared; a folder's size and time
+     are left out, since they change as items come and go inside it. A refused Undo changes nothing
+     and stays offered, also while the server is disconnected. An Undo whose answer was lost with
+     the connection finds the item already back and ends. There is no Redo for a job on a server.
+   - **In the window.** A server folder's plane has **Rename…** (`server-rename`), which asks for
+     the name in the dialog a folder on this Mac uses, with the server named in its title. The
+     cursor stays on the item once it is renamed. The command is a person's: a custom action cannot
+     run it and an agent is offered none. Return still opens the item in a server folder, so the
+     command has no key.
+   - **Not in this part.** Copies on a server, Replace, the server Trash's moves as jobs with
+     `.rjsonl` records (they keep their own log), and jobs on a server running beside jobs of this
+     Mac: a job on a server takes its turn in the one queue.
+
 Two rules came with package 5 and are recorded in
 [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#commands-and-what-agents-are-told): a
 command is offered on a server location only when its definition says it works there, and a plane
@@ -125,11 +164,11 @@ in the packaged app; the other formats are untested on server files.
 
 ## Rechecks still due
 
-Packages 4, 5 and 7 and the first part of 6 were built on the fake transport. Two groups of tests
-use real servers, and `pnpm test:full` runs both:
+Packages 4, 5 and 7 and the first parts of 6 and 8 were built on the fake transport. Two groups of
+tests use real servers, and `pnpm test:full` runs both:
 
-- The SFTP client and the server Trash against the system SFTP subsystem
-  (`VIEWER_TEST_SFTP_SERVER=1`).
+- The SFTP client, the server Trash and a rename with its Undo against the system SFTP subsystem
+  (`VIEWER_TEST_SFTP_SERVER=1`). The rename's test was written on 2026-12-20 and has not run yet.
 - The SSH transport (`src/desktop/remote/`) from package 3 and the services of packages 4, 6 and 7
   against a loopback `sshd` (`VIEWER_TEST_SSHD=1`): one sign-in with a locked key and its master
   reused on every lane and after idle, no sign-in by a channel once the master is gone, a jump host,
@@ -137,7 +176,15 @@ use real servers, and `pnpm test:full` runs both:
   MB file read whole, and a file, a link and a folder moved to the account's Trash, listed and put
   back.
 
-Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1. Before package 14 qualifies the flow:
+Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1, before the rename's test was added. Before
+package 14 qualifies the flow:
+
+- Run a rename and its Undo against the system SFTP subsystem and against a loopback `sshd`. The
+  packaged app renamed a file and undid it against the review's stand-in `ssh` on 2026-12-20.
+- Decide whether a renamed folder needs more proof for its Undo than its type, owner and
+  permissions. A server gives a folder no identity, so another folder of the same owner and
+  permissions put under the new name would be renamed back in its place. Nothing is lost by that,
+  and comparing what the folder holds would refuse an Undo after any change inside it.
 
 - Complete the six S0 spikes listed in
   [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#spikes-to-run): master reuse with
@@ -151,13 +198,13 @@ Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1. Before package 14 qual
 - Decide what bounds the server Trash's move log, which only grows. Package 8 replaces it with the
   `.rjsonl` receipts.
 
-## Remaining packages and order (the rest of 6, and 8 to 14)
+## Remaining packages and order (the rest of 6 and of 8, and 9 to 14)
 
 | Package | Scope                                                                                                                                                                                                                                                                                                                                                                                                                                        | Order and milestone                                    |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | 6       | **Previews, the rest.** SFTP range reads, so a picture, video, sound or PDF over 64 MB shows without being read whole; the private session-only cache (256 MiB per file, 1 GiB total) for readers that need a file on this Mac; image thumbnails up to 16 MB; a preview that follows its file. The cache removes files, so its rule for doing that needs the maintainer's approval under the repository's removal policy before it is built. | The first part is built. **First usable browse slice** |
 | 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                                     | Built, ahead of the rest of 6                          |
-| 8       | **Same-server operations.** Rename, server-side copy-data or streaming copy, Replace moving old items to server Trash, `.rjsonl` remote receipts and concurrent-lane footprint tests amending [ADR 0007](../adr/0007-spatial-workbench-resources.md).                                                                                                                                                                                        | After 7                                                |
+| 8       | **Same-server operations, the rest.** Rename and the `.rjsonl` records are built. Still to build: server-side copy-data or streaming copy, Replace moving old items to server Trash, the server Trash's moves as jobs with `.rjsonl` records, and concurrent-lane footprint tests amending [ADR 0007](../adr/0007-spatial-workbench-resources.md).                                                                                           | After 7                                                |
 | 9       | **Mac and server transfers.** Mac-to-server, server-to-Mac and server-to-server copies and moves; cross-source moves copy, verify and trash originals on their own side; downloads receive macOS quarantine; disjoint-footprint transfers run beside local jobs.                                                                                                                                                                             | After 8                                                |
 | 10      | **Clipboard and drag.** Copy, paste and drag between local and remote planes, including across windows.                                                                                                                                                                                                                                                                                                                                      | After 9, in parallel with 11 and 12                    |
 | 11      | **Remote terminals.** `ssh -t` over the shared master opening a login shell in the plane's folder (quoted for bash, zsh, dash, ksh and fish); restored remote terminals return to a Start panel.                                                                                                                                                                                                                                             | After 9, in parallel with 10 and 12                    |

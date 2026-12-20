@@ -2,6 +2,7 @@ import type { ApiHandlers } from './schemas';
 import type { RemoteConnections, RemoteCaller } from '../remote/connections';
 import type { RemoteFolders } from '../remote/folders';
 import type { ServerTrash } from '../remote/server-trash';
+import type { Operations } from '../operations/operations';
 import type { ServerTrashMove } from '../../domain/remote/contracts';
 import { remoteParent, remoteScheme } from '../../domain/remote/location';
 import type { ServerTrashReceipt } from '../../domain/remote/trash';
@@ -69,6 +70,22 @@ export function createRemoteHandlers(ports: {
       }
       return reply;
     },
+  };
+}
+
+/**
+ * A file operation on a server starts here and nowhere else: from the person's file window, as a
+ * job of the one operations queue. `operations` is absent in a build without server connections.
+ */
+export function createRemoteOperationHandlers(ports: {
+  operations?: Pick<Operations, 'startRemote'>;
+  caller(owner: number): RemoteCaller | undefined;
+}): Pick<ApiHandlers, 'remoteOperate'> {
+  return {
+    remoteOperate: ([request], owner) =>
+      remoteRoute({ service: ports.operations, caller: ports.caller }, owner, (operations) =>
+        operations.startRemote(request),
+      ),
   };
 }
 

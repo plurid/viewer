@@ -4,6 +4,7 @@ import type { ApiMethod } from '../../domain/contracts';
 export const requestActions: Record<ApiMethod, string> = {
   remote: 'complete the remote file request',
   remoteTrash: 'use the server’s Trash',
+  remoteOperate: 'change this item on the server',
   license: 'complete the license request',
   dialog: 'open the requested dialog',
   speech: 'complete this speech request',

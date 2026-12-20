@@ -254,6 +254,11 @@ Keep one Operations owner, one journal and one job model. Remote executors share
 collision decisions, intent checkpoints, receipts, cancellation and validate-all-first Undo with
 local operations.
 
+A job on a server starts through the Operations owner's own entry for server jobs, which only a file
+window of the person's reaches. The ordinary start refuses every server location, so a plan, a
+paste, an automation or an agent's request cannot name one. A receipt that involves a server keeps
+its steps on the server apart from its steps on this Mac.
+
 This amends the single mutation queue in [ADR 0007](0007-spatial-workbench-resources.md). Transfers
 to or from a server may run beside local jobs only when their footprints are disjoint. Compare
 footprints per source, including source paths, destination paths and their parents; ancestor overlap
@@ -290,12 +295,14 @@ its path. Restoration also keeps the info file. Trash receipts retain source, de
 identity, size, mtime, permissions and a bounded proof.
 
 Undo validates every step before moving anything. It checks the ready connection, source version,
-proof, free original name and original parent. A disconnected connection leaves Undo offered with a
-request to connect. Remote outputs go to server Trash on Undo; same-filesystem moves rename back.
-Cross-source Undo restores originals from their Trash before trashing the copied output. Proofs
-cover at most 10,000 entries and include relative paths, types, sizes, mtimes, permissions and link
-targets. SFTP v3's one-second mtimes mean a same-second change that preserves size can go
-undetected. The restore list restores only to original locations in v1.
+proof, free original name and original parent. The source version of an item on a server is its type
+and permissions, its owner, its size and its modification second; a folder's size and time are not
+compared, since they change with what the folder holds. A disconnected connection leaves Undo
+offered with a request to connect. Remote outputs go to server Trash on Undo; same-filesystem moves
+rename back. Cross-source Undo restores originals from their Trash before trashing the copied
+output. Proofs cover at most 10,000 entries and include relative paths, types, sizes, mtimes,
+permissions and link targets. SFTP v3's one-second mtimes mean a same-second change that preserves
+size can go undetected. The restore list restores only to original locations in v1.
 
 ### Persistence and edition boundaries
 

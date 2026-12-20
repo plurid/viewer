@@ -10,6 +10,7 @@ import type {
   RemoteRequest,
   RemoteReply,
   RemoteConnectionSnapshot,
+  RemoteOperationRequest,
   RemoteTrashReply,
   RemoteTrashRequest,
 } from './remote/contracts';
@@ -891,6 +892,8 @@ export type DesktopEvent =
 export interface ViewerAPI {
   remote(request: RemoteRequest): Promise<RemoteReply>;
   remoteTrash(request: RemoteTrashRequest): Promise<RemoteTrashReply>;
+  /** Starts a file operation on a server. Answers with its job, which joins the others. */
+  remoteOperate(request: RemoteOperationRequest): Promise<string>;
   license(request: LicenseRequest): Promise<LicenseStatus | undefined>;
   dialog(request: DialogRequest): Promise<DialogReply>;
   speech(request: SpeechRequest): Promise<SpeechReply>;

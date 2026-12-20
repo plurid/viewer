@@ -30,7 +30,7 @@ import type {
   TrashProofEntry,
 } from '../../domain/remote/trash';
 import type { RemoteConnections } from './connections';
-import type { RemoteLane, RemotePrimitive, RemotePrimitiveReply } from './session';
+import { Server, codeOf, failure, join, nameOf, parentOf } from './server';
 import type { SFTPAttributes, SFTPStatVFS } from './sftp/codec';
 
 export interface ServerTrashOptions {
@@ -41,17 +41,11 @@ export interface ServerTrashOptions {
   id?: () => string;
 }
 
-const failure = (code: string, message: string) => Object.assign(new Error(message), { code });
-const codeOf = (error: unknown) => (error as { code?: unknown } | null)?.code;
 const reasonOf = (error: unknown) => {
   const text = error instanceof Error ? error.message.trim() : '';
   if (!text) return 'The server gave no reason.';
   return /[.!?]$/.test(text) ? text : text + '.';
 };
-
-const parentOf = (file: string) => file.slice(0, file.lastIndexOf('/')) || '/';
-const nameOf = (file: string) => file.slice(file.lastIndexOf('/') + 1);
-const join = (folder: string, name: string) => (folder === '/' ? '/' + name : `${folder}/${name}`);
 
 /** SFTP statvfs flag: the filesystem is mounted read-only. */
 const readOnlyFlag = 1n;
@@ -61,83 +55,6 @@ type LogRecord =
   | { type: 'receipt'; receipt: ServerTrashReceipt }
   | { type: 'failed'; id: string; reason: string; info?: string; at: number }
   | { type: 'restored'; id: string; at: number };
-
-/** One connection's server, by plain paths, for the steps below. */
-class Server {
-  constructor(
-    private remote: Pick<RemoteConnections, 'perform'>,
-    readonly connection: string,
-    private signal?: AbortSignal,
-  ) {}
-
-  private perform(request: RemotePrimitive, lane: RemoteLane = 'browse') {
-    return this.remote.perform(this.connection, lane, request, this.signal);
-  }
-
-  private expect<Type extends RemotePrimitiveReply['type']>(
-    reply: RemotePrimitiveReply,
-    type: Type,
-  ): Extract<RemotePrimitiveReply, { type: Type }> {
-    if (reply.type !== type) {
-      throw failure('VIEWER_REMOTE_PROTOCOL', 'The server answered with something else.');
-    }
-    return reply as Extract<RemotePrimitiveReply, { type: Type }>;
-  }
-
-  async home(): Promise<string> {
-    return this.expect(await this.perform({ type: 'home' }), 'path').path;
-  }
-
-  async realpath(file: string): Promise<string> {
-    return this.expect(await this.perform({ type: 'realpath', path: file }), 'path').path;
-  }
-
-  /** What the item itself is, a link included; nothing when no item has the name. */
-  async lstat(file: string, lane: RemoteLane = 'browse'): Promise<SFTPAttributes | undefined> {
-    try {
-      return this.expect(await this.perform({ type: 'stat', path: file }, lane), 'stat').attributes;
-    } catch (error) {
-      if (codeOf(error) === 'ENOENT') return undefined;
-      throw error;
-    }
-  }
-
-  async filesystem(file: string): Promise<SFTPStatVFS> {
-    return this.expect(await this.perform({ type: 'statvfs', path: file }), 'statvfs').filesystem;
-  }
-
-  async mkdir(file: string): Promise<void> {
-    await this.perform({ type: 'mkdir', path: file, permissions: serverTrashMode });
-  }
-
-  /** A new file only the account can read, flushed by the server before it is closed. */
-  async create(file: string, text: string): Promise<void> {
-    await this.perform({
-      type: 'write',
-      path: file,
-      bytes: new TextEncoder().encode(text),
-      permissions: 0o600,
-      sync: true,
-    });
-  }
-
-  async rename(from: string, to: string): Promise<void> {
-    await this.perform({ type: 'rename', path: from, to });
-  }
-
-  async list(folder: string, lane: RemoteLane = 'browse') {
-    return this.expect(await this.perform({ type: 'list', path: folder }, lane), 'list');
-  }
-
-  async target(file: string): Promise<string | undefined> {
-    return this.expect(await this.perform({ type: 'readlink', path: file }, 'walk'), 'link').target;
-  }
-
-  async text(file: string, bytes: number): Promise<string> {
-    const reply = await this.perform({ type: 'read', path: file, offset: 0n, length: bytes });
-    return new TextDecoder('utf-8').decode(this.expect(reply, 'read').bytes);
-  }
-}
 
 /**
  * Removal on a server: an item is renamed into the Trash of the person's account there, beside a
@@ -267,7 +184,7 @@ export class ServerTrash {
     let facts = await server.lstat(folder);
     if (!facts && make) {
       try {
-        await server.mkdir(folder);
+        await server.mkdir(folder, serverTrashMode);
       } catch (error) {
         // another program may have made it meanwhile: what is there now decides
         if (!(await server.lstat(folder))) throw error;

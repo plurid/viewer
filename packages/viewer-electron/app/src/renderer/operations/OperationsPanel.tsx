@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { ConflictPrompt } from './ConflictPrompt';
 import { baseName } from '../../domain/workspaces/planes';
 import { formatBytes } from '../../domain/files/entries';
-import { copyPaths, report, setOperationsOpen, useViewer } from '../state/store';
+import { copyPaths, copyText, report, setOperationsOpen, useViewer } from '../state/store';
 import { IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { Panel } from '../ui/Panel';
 import { PathLabel, useHome } from '../ui/PathLabel';
-import { homeText } from '../../domain/files/path-label';
+import { homeText, pathWholeText } from '../../domain/files/path-label';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { useRemoteLabels } from '../ui/remote-labels';
 import { dialogOpen } from '../ui/modal';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { plural } from '../../domain/plural';
@@ -23,6 +25,14 @@ export function OperationsPanel() {
   const finished = jobs.filter((job) => !job.dismissed && !isActiveJob(job));
   const [clearing, setClearing] = useState(false);
   const home = useHome();
+  // a job on a server names its places as the window shows them, never by Viewer's own form
+  const servers = useRemoteLabels(
+    visibleJobs.some((job) =>
+      [job.recovery?.source, job.recovery?.destination].some(
+        (file) => !!file && hasRemoteLocationScheme(file),
+      ),
+    ),
+  );
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -144,11 +154,15 @@ export function OperationsPanel() {
                 ))}
               <button
                 onClick={() => {
-                  void copyPaths(
-                    [job.recovery!.source, job.recovery!.destination, job.recovery!.staging].filter(
-                      (file): file is string => !!file,
-                    ),
-                  ).catch(report);
+                  const files = [
+                    job.recovery!.source,
+                    job.recovery!.destination,
+                    job.recovery!.staging,
+                  ].filter((file): file is string => !!file);
+                  const copied = files.some(hasRemoteLocationScheme)
+                    ? copyText(files.map((file) => pathWholeText(file, servers)).join('\n'))
+                    : copyPaths(files);
+                  void copied.catch(report);
                 }}
               >
                 Copy Recovery Paths

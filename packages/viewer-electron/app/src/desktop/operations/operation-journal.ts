@@ -21,12 +21,22 @@ import { DocumentStore } from '../persistence/document-store';
 import { discardOwnTemporaryFile, removePrivateData } from './removal';
 import { sourceVersionSchema } from '../../domain/files/inspection';
 import { jobStatuses } from '../../domain/operations/jobs';
+import { remoteLocation } from '../../domain/remote/location';
 
 const file = z
   .string()
   .min(1)
   .max(32768)
   .refine((value) => path.isAbsolute(value) && !value.includes('\0'));
+/** A place in a job that involves a server: on this Mac, or in a folder of the server. */
+const place = z
+  .string()
+  .min(1)
+  .max(32768)
+  .refine(
+    (value) =>
+      remoteLocation.safeParse(value).success || (path.isAbsolute(value) && !value.includes('\0')),
+  );
 const kind = z.enum([
   'copy',
   'move',
@@ -65,113 +75,149 @@ export const undoStepSchema = z
     directory: z.boolean().optional(),
   })
   .strict();
-const job = z
+/**
+ * What Undo checks of an item on a server before it renames it back: its type and permissions, its
+ * owner, its size and the second it last changed. SFTP gives an item no identity beyond these.
+ */
+export const remoteUndoStepSchema = z
   .object({
-    id: z.uuid(),
-    revision: count,
-    kind,
-    status: z.enum(jobStatuses),
-    sources: z.array(file).max(10000),
-    destination: file.optional(),
-    current: file.optional(),
-    bytesDone: count,
-    progress: z.number().finite().min(0).max(1).optional(),
-    detail: z.string().max(500).optional(),
-    bytesTotal: count,
-    itemsDone: count,
-    itemsTotal: count,
-    completed: z
-      .array(
-        z
-          .object({
-            source: z.string().max(32768),
-            destination: file.optional(),
-            inputBytes: count.optional(),
-            outputBytes: count.optional(),
-            optimized: z.boolean().optional(),
-            targetSize: optimizationOutcomeSchema.optional(),
-            correction: correctionReportSchema.optional(),
-          })
-          .strict(),
-      )
-      .max(10000),
-    errors: z
-      .array(z.object({ path: z.string().max(32768), message: z.string().max(4000) }).strict())
-      .max(10000),
-    errorCount: count,
-    collision: z
-      .object({
-        source: z.union([z.literal(''), file]),
-        destination: file,
-        replaceable: z.boolean().optional(),
-      })
-      .optional(),
-    undoable: z.boolean(),
-    historyOrder: z.number().int().nonnegative().optional(),
-    dismissed: z.boolean().optional(),
-    redoable: z.boolean().optional(),
-    recovery: z
-      .object({
-        source: z.string().max(32768),
-        destination: file.optional(),
-        staging: file.optional(),
-      })
-      .strict()
-      .optional(),
+    from: remoteLocation,
+    to: remoteLocation,
+    mode: count,
+    size: count,
+    modified: count,
+    owner: count.optional(),
+    group: count.optional(),
   })
   .strict();
-const intent = z
-  .object({
-    source: z.string().max(32768),
-    destination: file.optional(),
-    staging: file.optional(),
-  })
-  .strict();
-const completedItem = job.shape.completed.element;
-const errorItem = job.shape.errors.element;
+export type RemoteUndoStep = z.infer<typeof remoteUndoStepSchema>;
+/** A job, its intent and its request, over the places its record may name. */
+function shapes(file: z.ZodType<string>) {
+  const job = z
+    .object({
+      id: z.uuid(),
+      revision: count,
+      kind,
+      status: z.enum(jobStatuses),
+      sources: z.array(file).max(10000),
+      destination: file.optional(),
+      current: file.optional(),
+      bytesDone: count,
+      progress: z.number().finite().min(0).max(1).optional(),
+      detail: z.string().max(500).optional(),
+      bytesTotal: count,
+      itemsDone: count,
+      itemsTotal: count,
+      completed: z
+        .array(
+          z
+            .object({
+              source: z.string().max(32768),
+              destination: file.optional(),
+              inputBytes: count.optional(),
+              outputBytes: count.optional(),
+              optimized: z.boolean().optional(),
+              targetSize: optimizationOutcomeSchema.optional(),
+              correction: correctionReportSchema.optional(),
+            })
+            .strict(),
+        )
+        .max(10000),
+      errors: z
+        .array(z.object({ path: z.string().max(32768), message: z.string().max(4000) }).strict())
+        .max(10000),
+      errorCount: count,
+      collision: z
+        .object({
+          source: z.union([z.literal(''), file]),
+          destination: file,
+          replaceable: z.boolean().optional(),
+        })
+        .optional(),
+      undoable: z.boolean(),
+      historyOrder: z.number().int().nonnegative().optional(),
+      dismissed: z.boolean().optional(),
+      redoable: z.boolean().optional(),
+      recovery: z
+        .object({
+          source: z.string().max(32768),
+          destination: file.optional(),
+          staging: file.optional(),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict();
+  const intent = z
+    .object({
+      source: z.string().max(32768),
+      destination: file.optional(),
+      staging: file.optional(),
+    })
+    .strict();
+  const request = z
+    .object({
+      kind,
+      sources: z.array(file).max(10000),
+      destination: file.optional(),
+      name: z.string().max(255).optional(),
+      conversion: z.enum(imageConversions).optional(),
+      imageFormat: z.enum(diskImageFormats).optional(),
+      transform: transformPlanSchema.optional(),
+      reviewedDestination: z
+        .object({ path: file, identity: z.string().max(300) })
+        .strict()
+        .optional(),
+      preparedTransforms: z
+        .array(z.object({ path: file, id: z.string().uuid() }).strict())
+        .max(1000)
+        .optional(),
+      expectedSources: z
+        .array(z.object({ path: file, version: sourceVersionSchema }).strict())
+        .max(10000)
+        .optional(),
+      expectedContents: z
+        .array(z.object({ path: file, proof: z.string().length(64) }).strict())
+        .max(10000)
+        .optional(),
+      textSHA256: z
+        .string()
+        .regex(/^[0-9a-f]{64}$/)
+        .optional(),
+      textBytes: count.optional(),
+      imageBytes: count.optional(),
+    })
+    .strict();
+  return { job, intent, request };
+}
+type Shapes = ReturnType<typeof shapes>;
+const local = shapes(file);
+const mixed = shapes(place);
 const record = z
   .object({
-    job,
-    request: z
-      .object({
-        kind,
-        sources: z.array(file).max(10000),
-        destination: file.optional(),
-        name: z.string().max(255).optional(),
-        conversion: z.enum(imageConversions).optional(),
-        imageFormat: z.enum(diskImageFormats).optional(),
-        transform: transformPlanSchema.optional(),
-        reviewedDestination: z
-          .object({ path: file, identity: z.string().max(300) })
-          .strict()
-          .optional(),
-        preparedTransforms: z
-          .array(z.object({ path: file, id: z.string().uuid() }).strict())
-          .max(1000)
-          .optional(),
-        expectedSources: z
-          .array(z.object({ path: file, version: sourceVersionSchema }).strict())
-          .max(10000)
-          .optional(),
-        expectedContents: z
-          .array(z.object({ path: file, proof: z.string().length(64) }).strict())
-          .max(10000)
-          .optional(),
-        textSHA256: z
-          .string()
-          .regex(/^[0-9a-f]{64}$/)
-          .optional(),
-        textBytes: count.optional(),
-        imageBytes: count.optional(),
-      })
-      .strict(),
+    job: local.job,
+    request: local.request,
     // Replace adds a Trash step beside each item's own step.
     undo: z.array(undoStepSchema).max(30000),
-    intent: intent.optional(),
+    intent: local.intent.optional(),
+  })
+  .strict();
+/** The receipt of a job that involves a server. Its steps on the server are kept apart. */
+const remoteRecord = z
+  .object({
+    job: mixed.job,
+    request: mixed.request,
+    undo: z.array(undoStepSchema).max(30000),
+    remoteUndo: z.array(remoteUndoStepSchema).max(30000),
+    intent: mixed.intent.optional(),
   })
   .strict();
 const document = z.object({ version: z.literal(1), records: z.array(record).max(100) }).strict();
-export type OperationReceipt = z.infer<typeof record>;
+/** A job's receipt. One that involves a server carries `remoteUndo`, empty or not. */
+export type OperationReceipt = z.infer<typeof record> & { remoteUndo?: RemoteUndoStep[] };
+/** A local job's log, and the log of a job that involves a server: older builds read `.jsonl` only. */
+const localSuffix = '.jsonl';
+const remoteSuffix = '.rjsonl';
 export const operationJournal = (dataPath: string) =>
   new DocumentStore(path.join(dataPath, 'operation-journal-v1.json'), (value) =>
     document.parse(value),
@@ -282,30 +328,51 @@ export async function matchesOutputProof(
   };
 }
 
+/** The lines a job's log is made of, over one kind of receipt. */
+function lines<Receipt extends z.ZodType>(shape: Shapes, receipt: Receipt) {
+  return [
+    z.object({ t: z.literal('start'), sequence: count, receipt }).strict(),
+    // Sources and destination never change after the start line, so updates omit them.
+    z
+      .object({
+        t: z.literal('job'),
+        job: shape.job.omit({ completed: true, errors: true, sources: true, destination: true }),
+      })
+      .strict(),
+    z
+      .object({
+        t: z.literal('completed'),
+        items: z.array(shape.job.shape.completed.element).max(10000),
+      })
+      .strict(),
+    z
+      .object({ t: z.literal('errors'), items: z.array(shape.job.shape.errors.element).max(10000) })
+      .strict(),
+    z.object({ t: z.literal('undo'), steps: z.array(undoStepSchema).max(30000) }).strict(),
+    z.object({ t: z.literal('undo-keep'), count: z.number().int().min(0).max(30000) }).strict(),
+    z.object({ t: z.literal('undo-set'), undo: z.array(undoStepSchema).max(30000) }).strict(),
+    z.object({ t: z.literal('intent'), intent: shape.intent.nullable() }).strict(),
+  ] as const;
+}
 /** One append-only line in a job's log. Replaying them rebuilds the receipt. */
-const event = z.discriminatedUnion('t', [
-  z.object({ t: z.literal('start'), sequence: count, receipt: record }).strict(),
-  // Sources and destination never change after the start line, so updates omit them.
+const event = z.discriminatedUnion('t', [...lines(local, record)]);
+/** A line in the log of a job that involves a server: its steps there are written whole. */
+const remoteEvent = z.discriminatedUnion('t', [
+  ...lines(mixed, remoteRecord),
   z
-    .object({
-      t: z.literal('job'),
-      job: job.omit({ completed: true, errors: true, sources: true, destination: true }),
-    })
+    .object({ t: z.literal('remote-undo'), steps: z.array(remoteUndoStepSchema).max(30000) })
     .strict(),
-  z.object({ t: z.literal('completed'), items: z.array(completedItem).max(10000) }).strict(),
-  z.object({ t: z.literal('errors'), items: z.array(errorItem).max(10000) }).strict(),
-  z.object({ t: z.literal('undo'), steps: z.array(undoStepSchema).max(30000) }).strict(),
-  z.object({ t: z.literal('undo-keep'), count: z.number().int().min(0).max(30000) }).strict(),
-  z.object({ t: z.literal('undo-set'), undo: z.array(undoStepSchema).max(30000) }).strict(),
-  z.object({ t: z.literal('intent'), intent: intent.nullable() }).strict(),
 ]);
-type LogEvent = z.infer<typeof event>;
+type LogEvent = z.infer<typeof event> | z.infer<typeof remoteEvent>;
 interface Written {
   file: string;
+  /** Whether the log is of a job that involves a server. */
+  remote: boolean;
   sequence: number;
   completed: number;
   errors: number;
   undoSteps: OperationReceipt['undo'];
+  remoteUndo: string;
   meta: string;
   intent: string;
 }
@@ -363,7 +430,7 @@ export class OperationLog {
       await this.migrate(notices);
       const loaded: { sequence: number; receipt: OperationReceipt }[] = [];
       for (const name of await readdir(this.directory)) {
-        if (!name.endsWith('.jsonl')) continue;
+        if (!name.endsWith(localSuffix) && !name.endsWith(remoteSuffix)) continue;
         const file = path.join(this.directory, name);
         const entry = await this.read(file).catch(async (error: Error) => {
           const kept = `${file}.unreadable-${Date.now()}`;
@@ -390,6 +457,7 @@ export class OperationLog {
     } finally {
       await handle.close();
     }
+    const remote = file.endsWith(remoteSuffix);
     const lines = text.split('\n');
     // Only an unterminated final line can be a torn write.
     const complete = lines.slice(0, -1);
@@ -397,7 +465,7 @@ export class OperationLog {
     let receipt: OperationReceipt | undefined;
     for (const line of complete) {
       if (!line) continue;
-      const value = event.parse(JSON.parse(line));
+      const value: LogEvent = (remote ? remoteEvent : event).parse(JSON.parse(line));
       if (value.t === 'start') {
         start = value;
         receipt = structuredClone(value.receipt);
@@ -421,16 +489,18 @@ export class OperationLog {
           throw new Error('The undo record length is out of bounds.');
         receipt.undo.length = value.count;
       } else if (value.t === 'undo-set') receipt.undo = value.undo;
+      else if (value.t === 'remote-undo') receipt.remoteUndo = value.steps;
       else receipt.intent = value.intent ?? undefined;
     }
     if (!start || !receipt) throw new Error('The record is empty.');
-    const parsed = record.parse(receipt);
+    const parsed: OperationReceipt = (remote ? remoteRecord : record).parse(receipt);
     // A torn final line is skipped above, but the next append would follow its bytes and turn
     // them into a complete, unreadable line. The record is rewritten whole first; if that fails,
     // it still loads now.
     if (lines.at(-1)) await this.rewrite(file, start.sequence, parsed).catch(() => {});
     this.written.set(parsed.job.id, {
       file,
+      remote,
       sequence: start.sequence,
       ...this.counts(parsed),
     });
@@ -441,6 +511,7 @@ export class OperationLog {
       completed: receipt.job.completed.length,
       errors: receipt.job.errors.length,
       undoSteps: [...receipt.undo],
+      remoteUndo: JSON.stringify(receipt.remoteUndo ?? []),
       meta: JSON.stringify(metaOf(receipt)),
       intent: JSON.stringify(receipt.intent ?? null),
     };
@@ -475,8 +546,8 @@ export class OperationLog {
     }
     await rename(previous.file, `${previous.file}.migrated-${Date.now()}`);
   }
-  private fileFor(id: string): string {
-    return path.join(this.directory, `${id}.jsonl`);
+  private fileFor(id: string, remote = false): string {
+    return path.join(this.directory, id + (remote ? remoteSuffix : localSuffix));
   }
   /** Appends what changed since the job's last record, then syncs it. */
   /**
@@ -488,10 +559,11 @@ export class OperationLog {
       const written = this.written.get(receipt.job.id);
       if (!written) {
         await mkdir(this.directory, { recursive: true, mode: 0o700 });
-        const file = this.fileFor(receipt.job.id),
+        const remote = receipt.remoteUndo !== undefined;
+        const file = this.fileFor(receipt.job.id, remote),
           sequence = this.sequence++;
         await this.writeCompact(file, sequence, receipt, 'wx');
-        this.written.set(receipt.job.id, { file, sequence, ...this.counts(receipt) });
+        this.written.set(receipt.job.id, { file, remote, sequence, ...this.counts(receipt) });
         return;
       }
       const events: LogEvent[] = [];
@@ -517,11 +589,14 @@ export class OperationLog {
       } else {
         events.push({ t: 'undo-set', undo: receipt.undo });
       }
+      if (written.remote && JSON.stringify(receipt.remoteUndo ?? []) !== written.remoteUndo)
+        events.push({ t: 'remote-undo', steps: receipt.remoteUndo ?? [] });
       const intentText = JSON.stringify(receipt.intent ?? null);
       if (intentText !== written.intent)
         events.push({ t: 'intent', intent: receipt.intent ?? null });
       if (!events.length) return;
-      const text = events.map((item) => JSON.stringify(event.parse(item))).join('\n') + '\n';
+      const schema = written.remote ? remoteEvent : event;
+      const text = events.map((item) => JSON.stringify(schema.parse(item))).join('\n') + '\n';
       await this.append(written.file, text, durable);
       Object.assign(written, this.counts(receipt));
     });
@@ -571,7 +646,9 @@ export class OperationLog {
     receipt: OperationReceipt,
     flag: 'wx',
   ): Promise<void> {
-    const text = JSON.stringify(event.parse({ t: 'start', sequence, receipt })) + '\n';
+    // a receipt with steps on a server is written as one, whatever name its file is given first
+    const schema = receipt.remoteUndo === undefined ? event : remoteEvent;
+    const text = JSON.stringify(schema.parse({ t: 'start', sequence, receipt })) + '\n';
     const handle = await open(file, flag, 0o600);
     try {
       await handle.writeFile(text);

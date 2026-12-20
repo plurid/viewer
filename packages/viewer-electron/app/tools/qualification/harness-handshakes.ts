@@ -23,6 +23,14 @@ async function check(kind: InstallationKind) {
     await mkdir(folder, { mode: 0o700 });
     await writeFile(path.join(folder, 'installation_id'), randomUUID(), { mode: 0o644 });
     await writeFile(path.join(folder, 'config.toml'), '# isolated test', { mode: 0o600 });
+    // What a used Codex folder also holds. The client must start as if none of it were there: it
+    // stops at a rules folder it is forbidden to read, and starts without one that is missing.
+    await mkdir(path.join(folder, 'rules'), { mode: 0o700 });
+    await writeFile(path.join(folder, 'rules', 'default.rules'), '# isolated test', {
+      mode: 0o600,
+    });
+    await writeFile(path.join(folder, 'AGENTS.md'), '# isolated test', { mode: 0o600 });
+    await mkdir(path.join(folder, 'skills'), { mode: 0o700 });
   }
   const { profile, env, cwd, args } = launchProfile(kind, item.path, home, root, false);
   await authenticate(item, AbortSignal.timeout(12000));
