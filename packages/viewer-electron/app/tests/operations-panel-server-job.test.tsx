@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * A job on a server in File Operations (ADR 0023, package 8): its places read as the window shows
- * a server's, on the panel and on the clipboard.
+ * A job on a server in File Operations (ADR 0023, packages 7 and 8): its places read as the window
+ * shows a server's, on the panel and on the clipboard, and a move to a server's Trash says so.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -149,4 +149,48 @@ it('shows a refused server rename without recovery places, and a finished one wi
   );
   fireEvent.click(screen.getByRole('button', { name: 'Undo Rename' }));
   expect(undo).toHaveBeenCalledWith('22222222-2222-4333-8444-555555555555');
+});
+
+it('names a move to a server’s Trash apart from one to the Trash of this Mac', async () => {
+  const refusal =
+    'Viewer can’t move “notes.txt” to the server’s Trash. The server’s disk is full. Nothing was removed.';
+  await show(
+    job({ kind: 'trash', errors: [{ path: at('/srv/site/notes.txt'), message: refusal }] }),
+  );
+  expect(screen.getByText('Move to Server Trash')).toBeTruthy();
+  expect(screen.getByText('notes.txt: ' + refusal)).toBeTruthy();
+  expect(screen.queryByText('Recovery paths')).toBeNull();
+
+  act(() => {
+    receiveJob(
+      job({
+        id: '22222222-2222-4333-8444-555555555555',
+        kind: 'trash',
+        status: 'completed',
+        errors: [],
+        errorCount: 0,
+        completed: [
+          {
+            source: at('/srv/site/notes.txt'),
+            destination: at('/home/al/.viewer-trash/files/notes.txt'),
+          },
+        ],
+        undoable: true,
+      }),
+    );
+    receiveJob(
+      job({
+        id: '33333333-2222-4333-8444-555555555555',
+        kind: 'trash',
+        status: 'completed',
+        sources: ['/Users/al/notes.txt'],
+        errors: [],
+        errorCount: 0,
+        undoable: true,
+      }),
+    );
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Undo Move to Server Trash' }));
+  expect(undo).toHaveBeenCalledExactlyOnceWith('22222222-2222-4333-8444-555555555555');
+  expect(screen.getByRole('button', { name: 'Undo Move to Trash' })).toBeTruthy();
 });

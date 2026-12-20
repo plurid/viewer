@@ -181,7 +181,16 @@ an installed client through the coordinator and the harness, as the app would: i
 allows it, and reports the run's state, its explanation, the usage and the answer. It sends a real
 request on the client's signed-in account, so it can use quota or credits. `--cents <limit>` sets a
 spending limit for Claude Code; `--reserve <percent>` the quota Codex must keep. It keeps its
-folder.
+folder. Three more modes each check one thing a simulated answer cannot, and end with an error when
+it does not hold:
+
+- `--handoff` adds a second assignment that depends on the first, as a second request: the run
+  completes with both answers. A review takes another provider, so the second assignment is work.
+- `--stop-after <seconds>` stops the run that far in, as the person's **Stop** does: the run ends
+  stopped and the client's program ends.
+- `--close` closes the coordinator while the second request of a handoff is with the client, as Quit
+  does, then opens the kept run again and recovers it: the run is kept as interrupted, the client's
+  program ends, and the recovery reuses the first answer.
 
 ## Look at every changed screen
 

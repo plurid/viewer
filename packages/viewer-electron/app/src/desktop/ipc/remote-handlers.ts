@@ -3,9 +3,7 @@ import type { RemoteConnections, RemoteCaller } from '../remote/connections';
 import type { RemoteFolders } from '../remote/folders';
 import type { ServerTrash } from '../remote/server-trash';
 import type { Operations } from '../operations/operations';
-import type { ServerTrashMove } from '../../domain/remote/contracts';
 import { remoteParent, remoteScheme } from '../../domain/remote/location';
-import type { ServerTrashReceipt } from '../../domain/remote/trash';
 
 /** What a route to a server service needs: the service, if this build has one, and who asks. */
 export interface RemoteRoutePorts<Service> {
@@ -89,59 +87,31 @@ export function createRemoteOperationHandlers(ports: {
   };
 }
 
-const shown = (receipt: ServerTrashReceipt): ServerTrashMove => ({
-  id: receipt.id,
-  name: receipt.name,
-  source: receipt.source,
-  trashed: receipt.trashed,
-});
-const folderOf = (connection: string, file: string) =>
-  remoteParent(`${remoteScheme}${connection}${file}`);
+const at = (connection: string, file: string) => `${remoteScheme}${connection}${file}`;
 
 /**
- * A server's Trash answers the person's file windows only. After a move, an Undo or a Put Back,
- * the folder the item left or returned to lists again at once.
+ * A server's Trash answers the person's file windows only: what it holds, and one item put back.
+ * After a Put Back the folder the item returned to lists again at once, and the job that moved the
+ * item there offers no Undo any more.
  */
 export function createRemoteTrashHandlers(ports: {
-  trash?: ServerTrash;
+  trash?: Pick<ServerTrash, 'list' | 'restore'>;
   folders?: Pick<RemoteFolders, 'refresh'>;
+  operations?: Pick<Operations, 'remotePutBack'>;
   caller(owner: number): RemoteCaller | undefined;
 }): Pick<ApiHandlers, 'remoteTrash'> {
   return {
     remoteTrash: ([request], owner) =>
       remoteRoute({ service: ports.trash, caller: ports.caller }, owner, async (trash) => {
-        const undoable = async (connection: string) =>
-          (await trash.undoable(connection)).map(shown);
-        switch (request.type) {
-          case 'move': {
-            const receipt = await trash.trash(request.location);
-            ports.folders?.refresh([remoteParent(request.location)]);
-            return { moved: shown(receipt), undoable: await undoable(receipt.connection) };
-          }
-          case 'undo': {
-            // the receipt names its server and folder: read before the Undo forgets it
-            const receipt = await trash.receipt(request.id);
-            await trash.undo(request.id);
-            if (!receipt) return { undoable: [] };
-            ports.folders?.refresh([folderOf(receipt.connection, receipt.source)]);
-            return { undoable: await undoable(receipt.connection) };
-          }
-          case 'undoable':
-            return { undoable: await undoable(request.connection) };
-          case 'list':
-            return {
-              listing: await trash.list(request.connection),
-              undoable: await undoable(request.connection),
-            };
-          case 'restore': {
-            const original = await trash.restore(request.connection, request.root, request.name);
-            ports.folders?.refresh([folderOf(request.connection, original)]);
-            return {
-              listing: await trash.list(request.connection),
-              undoable: await undoable(request.connection),
-            };
-          }
+        if (request.type === 'restore') {
+          const { connection } = request;
+          const restored = await trash.restore(connection, request.root, request.name);
+          ports.folders?.refresh([remoteParent(at(connection, restored.to))]);
+          // The item is back whatever becomes of the job's record: an Undo that is still offered
+          // finds the item back and ends.
+          await ports.operations?.remotePutBack(at(connection, restored.from)).catch(() => {});
         }
+        return { listing: await trash.list(request.connection) };
       }),
   };
 }

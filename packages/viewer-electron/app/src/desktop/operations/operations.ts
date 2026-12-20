@@ -507,9 +507,14 @@ export class Operations {
       });
     if (this.stopped) throw new Error('The file operation queue has closed.');
     parseRemoteLocation(request.location);
-    remoteName.parse(request.name);
+    if (request.type === 'rename') remoteName.parse(request.name);
     this.endRedo();
-    const task = this.add({ kind: 'rename', sources: [request.location], name: request.name }, 1);
+    const task = this.add(
+      request.type === 'rename'
+        ? { kind: 'rename', sources: [request.location], name: request.name }
+        : { kind: 'trash', sources: [request.location] },
+      1,
+    );
     task.remoteUndo = [];
     this.queue.push(task);
     void this.run();
@@ -1241,6 +1246,32 @@ export class Operations {
     await this.checkpoint(task);
     await this.compact(task);
   }
+  /**
+   * An item was put back from a server's Trash by that Trash's own list: the job that moved it
+   * there has nothing left to undo.
+   */
+  remotePutBack(location: string): Promise<void> {
+    return this.load().then(() =>
+      this.exclusive(
+        async () => {
+          for (const task of this.tasks.values()) {
+            const steps = task.remoteUndo;
+            const kept = steps?.filter((step) => !('trash' in step && step.from === location));
+            if (!steps || !kept || kept.length === steps.length) continue;
+            task.remoteUndo = kept;
+            if (!task.undo.length && !kept.length) {
+              task.job.undoable = false;
+              delete task.job.historyOrder;
+            }
+            this.emit(task);
+            await this.checkpoint(task);
+            if (!task.job.undoable) await this.compact(task);
+          }
+        },
+        () => [location],
+      ),
+    );
+  }
   /** Starts an undone operation again as a new job, with every usual check. */
   redo(id: string): string {
     requirePersonForRemoval();
@@ -1920,17 +1951,17 @@ export class Operations {
       this.check(task);
       if (!this.remote) throw new Error('Server connections are not available in this build.');
       job.current = source;
-      const renamed = await this.remote.rename(
-        source,
-        request.name ?? '',
-        task.abort.signal,
-        async (destination) => {
-          task.intent = { source, destination };
-          await this.checkpoint(task);
-        },
-      );
-      task.remoteUndo?.push(renamed.step);
-      job.completed.push({ source, destination: renamed.destination });
+      const intent = async (destination: string) => {
+        task.intent = { source, destination };
+        await this.checkpoint(task);
+      };
+      const { signal } = task.abort;
+      const change =
+        request.kind === 'trash'
+          ? await this.remote.trash(source, signal, intent)
+          : await this.remote.rename(source, request.name ?? '', signal, intent);
+      task.remoteUndo?.push(change.step);
+      job.completed.push({ source, destination: change.destination });
       job.itemsDone++;
       task.intent = undefined;
     } catch (error) {

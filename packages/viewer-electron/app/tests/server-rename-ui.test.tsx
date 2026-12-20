@@ -17,7 +17,6 @@ import { CommandsContext } from '../src/renderer/commands/context';
 import { CommandRegistry } from '../src/renderer/commands/registry';
 import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
-import { forgetServerMoves } from '../src/renderer/remote/trash';
 import { receiveJob } from '../src/renderer/state/jobs';
 import { getState, initialize, navigate } from '../src/renderer/state/store';
 
@@ -71,7 +70,7 @@ const viewer = {
     return () => listeners.delete(listener);
   },
   remote: vi.fn(async () => ({ connections: saved })),
-  remoteTrash: vi.fn(async () => ({ undoable: [] })),
+  remoteTrash: vi.fn(async () => ({ listing: { items: [], more: 0 } })),
   remoteOperate,
   list: vi.fn(async (location: string): Promise<FolderListing> => ({
     path: location,
@@ -160,7 +159,6 @@ beforeEach(() => {
   entries = [item('index.html'), item('old', { kind: 'directory', directory: true, size: 0 })];
   refusal = undefined;
   saved = [];
-  forgetServerMoves();
   startServers();
 });
 afterEach(() => {

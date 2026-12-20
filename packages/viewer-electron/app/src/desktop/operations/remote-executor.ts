@@ -7,19 +7,23 @@ import {
 } from '../../domain/remote/location';
 import { isProtectedRemotePath } from '../../domain/remote/protected';
 import { holdsServerTrash, serverItemKind, serverTrashProblems } from '../../domain/remote/trash';
+import type { ServerTrashReceipt } from '../../domain/remote/trash';
 import type { RemoteConnections } from '../remote/connections';
 import { Server, codeOf, failure, join, nameOf, parentOf } from '../remote/server';
+import type { ServerTrash } from '../remote/server-trash';
 import type { SFTPAttributes } from '../remote/sftp/codec';
-import type { RemoteUndoStep } from './operation-journal';
+import type { RemoteRenameStep, RemoteTrashStep, RemoteUndoStep } from './operation-journal';
 
 export interface RemoteExecutorOptions {
   remote: Pick<RemoteConnections, 'perform'>;
+  /** The Trash of the account on each server: the one way a job takes an item away. */
+  trash: Pick<ServerTrash, 'trash' | 'checkUndo' | 'undo'>;
   /** Folders of a server that a job changed: their views list again at once. */
   changed(folders: readonly string[]): void;
 }
 
-/** What a rename on a server did, for the job's record and its Undo. */
-export interface RemoteRename {
+/** What one step on a server did, for the job's record and its Undo. */
+export interface RemoteChange {
   source: string;
   destination: string;
   step: RemoteUndoStep;
@@ -29,7 +33,7 @@ export interface RemoteRename {
  * All a server says of an item over SFTP: its type and permissions, its owner, its size and the
  * second it last changed. A server gives no identity that survives a rename.
  */
-type Version = Pick<RemoteUndoStep, 'mode' | 'size' | 'modified' | 'owner' | 'group'>;
+type Version = Pick<RemoteRenameStep, 'mode' | 'size' | 'modified' | 'owner' | 'group'>;
 
 function versionOf(attributes: SFTPAttributes): Version {
   return {
@@ -55,9 +59,29 @@ function sameVersion(expected: Version, attributes: SFTPAttributes): boolean {
 
 const changed = (message: string) => failure('VIEWER_REMOTE_CHANGED', message);
 
+const isTrashStep = (step: RemoteUndoStep): step is RemoteTrashStep => 'trash' in step;
+
+/** A Trash step as the server's Trash reads it: paths on its server, and the item's own name. */
+function receiptOf(step: RemoteTrashStep): ServerTrashReceipt {
+  const from = parseRemoteLocation(step.from);
+  const to = parseRemoteLocation(step.to);
+  if (from.connectionID !== to.connectionID)
+    throw failure('VIEWER_REMOTE_UNDO', 'This operation cannot be undone.');
+  return {
+    connection: from.connectionID,
+    name: nameOf(to.path),
+    source: to.path,
+    destination: from.path,
+    info: step.trash.info,
+    proof: step.trash.proof,
+    trashed: step.trash.trashed,
+  };
+}
+
 /**
  * The steps of a job on a server, for the one operations queue. Each change is a plain rename onto
- * a free name: nothing on a server is replaced or removed here.
+ * a free name, into the account's Trash when the item is taken away: nothing on a server is
+ * replaced or removed here.
  */
 export class RemoteExecutor {
   constructor(private options: RemoteExecutorOptions) {}
@@ -72,7 +96,7 @@ export class RemoteExecutor {
     name: string,
     signal: AbortSignal,
     intent: (destination: string) => Promise<void>,
-  ): Promise<RemoteRename> {
+  ): Promise<RemoteChange> {
     const parsed = parseRemoteLocation(location);
     const server = new Server(this.options.remote, parsed.connectionID, signal);
     const current = nameOf(parsed.path);
@@ -115,11 +139,38 @@ export class RemoteExecutor {
   }
 
   /**
+   * Moves one item of a server folder to the Trash of the account there. `intent` hears where the
+   * item is going before the server is asked to change anything, and answers once that is recorded.
+   */
+  async trash(
+    location: string,
+    signal: AbortSignal,
+    intent: (destination: string) => Promise<void>,
+  ): Promise<RemoteChange> {
+    const { connectionID } = parseRemoteLocation(location);
+    const at = (file: string) => remoteScheme + connectionID + file;
+    const receipt = await this.options.trash.trash(location, signal, (destination) =>
+      intent(at(destination)),
+    );
+    this.options.changed([at(parentOf(receipt.source)), remoteParent(location)]);
+    return {
+      source: at(receipt.source),
+      destination: at(receipt.destination),
+      step: {
+        from: at(receipt.destination),
+        to: at(receipt.source),
+        trash: { info: receipt.info, trashed: receipt.trashed, proof: receipt.proof },
+      },
+    };
+  }
+
+  /**
    * What an Undo step finds before it changes anything: `ready` to rename the item back, or `done`
    * when the item is already back under its earlier name, as after an Undo whose answer was lost
    * with the connection. Anything else stands in the way and is said.
    */
   async checkUndo(step: RemoteUndoStep, signal?: AbortSignal): Promise<'ready' | 'done'> {
+    if (isTrashStep(step)) return this.options.trash.checkUndo(receiptOf(step), signal);
     const from = parseRemoteLocation(step.from);
     const to = parseRemoteLocation(step.to);
     if (from.connectionID !== to.connectionID)
@@ -154,6 +205,11 @@ export class RemoteExecutor {
 
   /** Renames an item back, after the same checks again. */
   async undo(step: RemoteUndoStep, signal?: AbortSignal): Promise<void> {
+    if (isTrashStep(step)) {
+      await this.options.trash.undo(receiptOf(step), signal);
+      this.options.changed([remoteParent(step.to)]);
+      return;
+    }
     if ((await this.checkUndo(step, signal)) === 'done') return;
     const from = parseRemoteLocation(step.from);
     const server = new Server(this.options.remote, from.connectionID, signal);

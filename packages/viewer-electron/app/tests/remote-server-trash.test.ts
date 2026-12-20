@@ -1,7 +1,8 @@
 /**
  * Removal on a server (ADR 0023, package 7): an item is renamed into the Trash of the account
  * there with a record beside it, and renamed back by Undo or from the restore list. Nothing is
- * ever deleted: when no safe Trash on the item's disk can be used, the item stays.
+ * ever deleted: when no safe Trash on the item's disk can be used, the item stays. The move is a
+ * step of a file operation, whose record keeps the receipt: tests/remote-operations.test.ts.
  */
 import { existsSync } from 'node:fs';
 import { lstat, mkdir, readFile, readdir, readlink, symlink, writeFile } from 'node:fs/promises';
@@ -37,10 +38,6 @@ interface Fixture {
   server: FakeSFTPServer;
   trash: ServerTrash;
   performed: PerformedRequests;
-  dataPath: string;
-  /** Another instance over the same record of moves, as after Viewer starts again. */
-  again(): ServerTrash;
-  log(): Promise<{ type: string; [key: string]: unknown }[]>;
   names(folder: string): string[];
 }
 const servers: FakeSFTPServer[] = [];
@@ -54,26 +51,10 @@ async function fixture(options: FakeSFTPOptions = {}): Promise<Fixture> {
   servers.push(server);
   await client.connect();
   const performed = performOn(client);
-  const dataPath = await temporaryRoot('viewer-server-trash-');
-  let next = 0;
-  const make = () =>
-    new ServerTrash({
-      remote: performed,
-      dataPath,
-      now: () => when,
-      id: () => `move-${++next}`,
-    });
   return {
     server,
     performed,
-    dataPath,
-    trash: make(),
-    again: make,
-    log: async () =>
-      (await readFile(path.join(dataPath, 'server-trash-v1.jsonl'), 'utf8'))
-        .split('\n')
-        .filter(Boolean)
-        .map((line) => JSON.parse(line)),
+    trash: new ServerTrash({ remote: performed, now: () => when }),
     names: (folder) =>
       [...server.nodes.keys()]
         .filter((file) => path.dirname(file) === folder)
@@ -91,7 +72,6 @@ describe('moving an item to a server’s Trash', () => {
     const receipt = await trash.trash(at('/home/site/notes.txt'));
 
     expect(receipt).toMatchObject({
-      id: 'move-1',
       connection,
       name: 'notes.txt',
       source: '/home/site/notes.txt',
@@ -146,27 +126,29 @@ describe('moving an item to a server’s Trash', () => {
     expect(mode(server, homeTrash) & 0o777).toBe(0o700);
   });
 
-  it('writes its intent on this Mac before the record on the server, then the receipt', async () => {
-    const { server, trash, performed, log } = await fixture();
+  it('says where the item is going before it writes the record on the server', async () => {
+    const { server, trash, performed } = await fixture();
     server.file('/home/a.txt');
-    const seen: string[][] = [];
-    performed.before = async (request) => {
-      if (request.type === 'write' || request.type === 'rename')
-        seen.push((await log()).map((line) => line.type));
+    const order: string[] = [];
+    performed.before = (request) => {
+      if (request.type === 'write' || request.type === 'rename') order.push(request.type);
     };
-    await trash.trash(at('/home/a.txt'));
-    expect(seen).toEqual([['intent'], ['intent']]);
-    expect(await log()).toEqual([
-      {
-        type: 'intent',
-        id: 'move-1',
-        connection,
-        source: '/home/a.txt',
-        root: viewerTrash,
-        at: when.getTime(),
-      },
-      { type: 'receipt', receipt: expect.objectContaining({ id: 'move-1' }) },
-    ]);
+    await trash.trash(at('/home/a.txt'), undefined, async (destination) => {
+      order.push('intent ' + destination);
+    });
+    expect(order).toEqual([`intent ${viewerTrash}/files/a.txt`, 'write', 'rename']);
+  });
+
+  it('changes nothing on the server when the intent cannot be recorded', async () => {
+    const { server, trash } = await fixture();
+    server.file('/home/a.txt');
+    await expect(
+      trash.trash(at('/home/a.txt'), undefined, async () => {
+        throw new Error('The record could not be written.');
+      }),
+    ).rejects.toThrow('The record could not be written.');
+    expect(server.nodes.has('/home/a.txt')).toBe(true);
+    expect(server.nodes.has(`${viewerTrash}/info/a.txt.trashinfo`)).toBe(false);
   });
 
   it('moves a link itself and leaves what it points to', async () => {
@@ -245,7 +227,7 @@ describe('moving an item to a server’s Trash', () => {
     expect(receipt.proof.entries).toHaveLength(remoteLimits.proofEntries);
     expect(server.nodes.has(`${viewerTrash}/files/many/file-00000`)).toBe(true);
     // what it covers is checked again by Undo
-    await trash.undo(receipt.id);
+    await trash.undo(receipt);
     expect(server.nodes.has('/home/many/file-10004')).toBe(true);
   }, 60000);
 });
@@ -389,6 +371,7 @@ describe('an item that stays where it is', () => {
       },
     ],
     ['open to others', (server: FakeSFTPServer) => server.directory(viewerTrash, 0o40755)],
+    ['a file', (server: FakeSFTPServer) => server.file(viewerTrash)],
     [
       'holding a files folder others can write to',
       (server: FakeSFTPServer) => {
@@ -500,7 +483,7 @@ describe('an item that stays where it is', () => {
   });
 
   it('keeps the record it wrote when the server then refuses the move, and says where it is', async () => {
-    const { server, trash, performed, log } = await fixture();
+    const { server, trash, performed } = await fixture();
     server.file('/home/a.txt', Buffer.from('still here'));
     performed.before = (request) => {
       // another program takes the name between Viewer's look and its rename
@@ -514,11 +497,6 @@ describe('an item that stays where it is', () => {
     expect(server.bytes('/home/a.txt').toString()).toBe('still here');
     expect(server.bytes(`${viewerTrash}/files/a.txt`).toString()).toBe('theirs');
     expect(server.nodes.has(info)).toBe(true);
-    expect((await log()).map((line) => [line.type, line.info])).toEqual([
-      ['intent', undefined],
-      ['failed', info],
-    ]);
-    expect(await trash.undoable(connection)).toEqual([]);
   });
 
   it('says so when a thousand names are taken', async () => {
@@ -550,35 +528,28 @@ describe('undoing a move', () => {
   };
 
   it('puts the item back under its name and keeps its Trash record', async () => {
-    const { server, trash, receipt, names, log } = await moved();
-    expect((await trash.undoable(connection)).map((item) => item.id)).toEqual(['move-1']);
-    await trash.undo(receipt.id);
+    const { server, trash, receipt, names } = await moved();
+    expect(await trash.checkUndo(receipt)).toBe('ready');
+    await trash.undo(receipt);
     expect(server.bytes('/home/site/css/main.css').toString()).toBe('body{}');
     expect(names(`${viewerTrash}/files`)).toEqual([]);
     expect(names(`${viewerTrash}/info`)).toEqual(['site.trashinfo']);
-    expect(await trash.undoable(connection)).toEqual([]);
-    expect((await log()).at(-1)).toEqual({ type: 'restored', id: 'move-1', at: when.getTime() });
-    await expect(trash.undo(receipt.id)).rejects.toMatchObject({
-      code: 'VIEWER_REMOTE_TRASH_UNKNOWN',
-      message: 'This move can no longer be undone.',
+  });
+
+  it('finds the move undone when the item is already back as it was moved', async () => {
+    const { server, trash, receipt } = await moved();
+    await trash.undo(receipt);
+    // as after an Undo whose answer was lost with the connection: nothing is renamed again
+    expect(await trash.checkUndo(receipt)).toBe('done');
+    const before = [...server.nodes.keys()].sort();
+    await trash.undo(receipt);
+    expect([...server.nodes.keys()].sort()).toEqual(before);
+    // an item of that name which is not what was moved is not the item back
+    server.file('/home/site/index.html', Buffer.from('another page'));
+    await expect(trash.checkUndo(receipt)).rejects.toMatchObject({
+      code: 'VIEWER_REMOTE_TRASH_CHANGED',
+      message: '“site” is no longer in the server’s Trash.',
     });
-  });
-
-  it('is still offered after Viewer starts again, and not once it was undone', async () => {
-    const { server, receipt, again } = await moved();
-    const second = again();
-    expect((await second.undoable(connection)).map((item) => item.source)).toEqual(['/home/site']);
-    expect(await second.undoable('server02')).toEqual([]);
-    await second.undo(receipt.id);
-    expect(server.nodes.has('/home/site/index.html')).toBe(true);
-    expect(await again().undoable(connection)).toEqual([]);
-  });
-
-  it('survives a line of its record cut short by a crash', async () => {
-    const { dataPath, again } = await moved();
-    const file = path.join(dataPath, 'server-trash-v1.jsonl');
-    await writeFile(file, (await readFile(file, 'utf8')) + '{"type":"receipt","rece');
-    expect((await again().undoable(connection)).map((item) => item.id)).toEqual(['move-1']);
   });
 
   it.each([
@@ -610,13 +581,13 @@ describe('undoing a move', () => {
     const { server, trash, receipt } = await moved();
     change(server);
     const before = [...server.nodes.keys()].sort();
-    await expect(trash.undo(receipt.id)).rejects.toMatchObject({
+    await expect(trash.undo(receipt)).rejects.toMatchObject({
       code: 'VIEWER_REMOTE_TRASH_CHANGED',
       message,
     });
     expect([...server.nodes.keys()].sort()).toEqual(before);
-    // the move can still be undone once the person has dealt with it
-    expect((await trash.undoable(connection)).map((item) => item.id)).toEqual([receipt.id]);
+    // the check a job makes of every step before it renames anything says the same
+    await expect(trash.checkUndo(receipt)).rejects.toMatchObject({ message });
   });
 
   it('leaves the item in the Trash when its folder is gone or became a link', async () => {
@@ -625,12 +596,12 @@ describe('undoing a move', () => {
     made.server.file('/home/site/a.txt');
     const receipt = await made.trash.trash(at('/home/site/a.txt'));
     made.server.nodes.delete('/home/site');
-    await expect(made.trash.undo(receipt.id)).rejects.toMatchObject({
+    await expect(made.trash.undo(receipt)).rejects.toMatchObject({
       message: 'The folder “a.txt” was in is no longer on the server. It stays in the Trash.',
     });
     made.server.directory('/home/other');
     made.server.link('/home/site', 'other');
-    await expect(made.trash.undo(receipt.id)).rejects.toMatchObject({
+    await expect(made.trash.undo(receipt)).rejects.toMatchObject({
       code: 'VIEWER_REMOTE_TRASH_CHANGED',
     });
     expect(made.server.nodes.has('/home/other/a.txt')).toBe(false);
@@ -649,7 +620,7 @@ describe('undoing a move', () => {
     made.server.nodes.delete('/home/work/site');
     made.server.nodes.delete('/home/work');
     made.server.link('/home/work', 'elsewhere');
-    await expect(made.trash.undo(receipt.id)).rejects.toMatchObject({
+    await expect(made.trash.undo(receipt)).rejects.toMatchObject({
       code: 'VIEWER_REMOTE_TRASH_CHANGED',
       message: 'The folder “a.txt” was in is no longer on the server. It stays in the Trash.',
     });
@@ -665,12 +636,12 @@ describe('undoing a move', () => {
         code: 'VIEWER_REMOTE_DISCONNECTED',
       });
     };
-    await expect(trash.undo(receipt.id)).rejects.toMatchObject({
+    await expect(trash.undo(receipt)).rejects.toMatchObject({
       code: 'VIEWER_REMOTE_DISCONNECTED',
     });
     performed.perform = perform;
-    await trash.undo(receipt.id);
-    expect(await trash.undoable(connection)).toEqual([]);
+    await trash.undo(receipt);
+    expect(await trash.checkUndo(receipt)).toBe('done');
   });
 });
 
@@ -790,7 +761,10 @@ describe('the restore list', () => {
       `${viewerTrash}/info/x.trashinfo`,
       Buffer.from('[Trash Info]\nPath=/home/alias/x\n'),
     );
-    expect(await trash.restore(connection, viewerTrash, 'x')).toBe('/home/site/x');
+    expect(await trash.restore(connection, viewerTrash, 'x')).toEqual({
+      from: `${viewerTrash}/files/x`,
+      to: '/home/site/x',
+    });
     expect(server.bytes('/home/site/x').toString()).toBe('x');
   });
 
@@ -852,12 +826,13 @@ describe('the restore list', () => {
     expect((await trash.list(connection)).items.map((item) => item.name)).toEqual(['Old photos']);
   });
 
-  it('forgets the Undo of a move whose item was put back from the list', async () => {
+  it('says where an item it put back was in the Trash, for the move that took it there', async () => {
     const { trash, server } = await listed();
-    expect(await trash.undoable(connection)).toHaveLength(1);
-    await trash.restore(connection, viewerTrash, 'mine.txt');
+    expect(await trash.restore(connection, viewerTrash, 'mine.txt')).toEqual({
+      from: `${viewerTrash}/files/mine.txt`,
+      to: '/home/site/mine.txt',
+    });
     expect(server.bytes('/home/site/mine.txt').toString()).toBe('12345');
-    expect(await trash.undoable(connection)).toEqual([]);
   });
 
   it.each([
@@ -911,11 +886,7 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     await session.client.connect();
     const { root } = session;
     const performed = performOn(session.client, root);
-    const trash = new ServerTrash({
-      remote: performed,
-      dataPath: await temporaryRoot('viewer-server-trash-'),
-      now: () => when,
-    });
+    const trash = new ServerTrash({ remote: performed, now: () => when });
     await mkdir(path.join(root, 'site', 'css'), { recursive: true });
     await writeFile(path.join(root, 'site', 'css', 'main.css'), 'body{}');
     await writeFile(path.join(root, 'site', 'Raport ș 100%.txt'), 'raport');
@@ -962,12 +933,12 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     ]);
 
     // newest first is how a person undoes: the folder, then the link that was in it
-    await trash.undo(folder.id);
-    await trash.undo(link.id);
+    await trash.undo(folder);
+    await trash.undo(link);
     expect(await readFile(path.join(root, 'site', 'latest'), 'utf8')).toBe('body{}');
-    await trash.undo(second.id);
+    await trash.undo(second);
     expect(await readFile(path.join(root, 'notes.txt'), 'utf8')).toBe('again');
-    await expect(trash.undo(file.id)).rejects.toMatchObject({
+    await expect(trash.undo(file)).rejects.toMatchObject({
       message:
         'Another item is now named “notes.txt” in that folder. Rename it, then put “notes.txt” back.',
     });
@@ -1001,15 +972,12 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     sessions.push(session);
     await session.client.connect();
     const { root } = session;
-    const trash = new ServerTrash({
-      remote: performOn(session.client, root),
-      dataPath: await temporaryRoot('viewer-server-trash-'),
-    });
+    const trash = new ServerTrash({ remote: performOn(session.client, root) });
     await mkdir(path.join(root, 'site'));
     await writeFile(path.join(root, 'site', 'index.html'), '<html>');
     const receipt = await trash.trash(`viewer-sftp://${connection}${path.join(root, 'site')}`);
     await writeFile(path.join(receipt.destination, 'index.html'), '<html><body>');
-    await expect(trash.undo(receipt.id)).rejects.toMatchObject({
+    await expect(trash.undo(receipt)).rejects.toMatchObject({
       code: 'VIEWER_REMOTE_TRASH_CHANGED',
     });
     expect(existsSync(path.join(root, 'site'))).toBe(false);
@@ -1049,11 +1017,7 @@ describe('through ssh and the worker', () => {
       temporaryDirectory: sockets,
     });
     services.push(remote);
-    const trash = new ServerTrash({
-      remote,
-      dataPath: await temporaryRoot('viewer-server-trash-'),
-      now: () => when,
-    });
+    const trash = new ServerTrash({ remote, now: () => when });
     await remote.request({ type: 'save', connection: base }, caller);
     // nothing is asked of a server that is not connected
     await expect(trash.trash(at('/hello.txt'))).rejects.toMatchObject({
@@ -1089,7 +1053,7 @@ describe('through ssh and the worker', () => {
     ]);
     // dated by the server when the record was written, a moment ago
     expect(Math.abs(listed[0]!.removed! - started)).toBeLessThan(60_000);
-    await trash.undo(receipt.id);
+    await trash.undo(receipt);
     expect(await stat('/hello.txt')).toBe(true);
     expect(await stat(receipt.destination)).toBe(false);
     // the worker refuses a rename onto a taken name, and paths that are not absolute

@@ -8,7 +8,7 @@ import {
   listDate,
   sortEntries,
 } from '../../domain/files/entries';
-import type { RemoteConnectionSnapshot, ServerTrashMove } from '../../domain/remote/contracts';
+import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
 import {
   displayLocation,
   hasRemoteLocationScheme,
@@ -41,7 +41,8 @@ import { Button, Empty, Failure, Loading, NameDialog, tryAgainLabel } from '../u
 import { useWorkspace } from '../workspace/context';
 import { openServerFile, opensAsServerFile } from './open';
 import { ServerTrashConfirmation, ServerTrashList } from './ServerTrashDialogs';
-import { moveToServerTrash, serverMoves, undoServerMove, useServerMoves } from './trash';
+import { serverMoves } from './trash';
+import type { ServerTrashMove } from './trash';
 import {
   serverAddress,
   serverConnecting,
@@ -221,6 +222,8 @@ function serverCommands(actions: {
     const current = pane(id);
     return current && serverOf(current.path, serversSnapshot().connections);
   };
+  /** The moves to the Trash of the plane's server that the window's file operations can undo. */
+  const moves = (id: string | undefined) => serverMoves(getState().jobs, server(id)?.connection.id);
   return [
     {
       id: 'open-selection',
@@ -379,7 +382,7 @@ function serverCommands(actions: {
     {
       id: 'server-trash-undo',
       label: (context) => {
-        const move = serverMoves(server(context.paneID)?.connection.id)[0];
+        const move = moves(context.paneID)[0];
         return move ? `Undo Move of “${move.name}” to Server Trash` : 'Undo Move to Server Trash';
       },
       group: 'Files',
@@ -389,10 +392,8 @@ function serverCommands(actions: {
       humanOnly: true,
       remember: false,
       // offered while disconnected too: running it then says to connect first
-      when: (context) =>
-        actions.owns(context.paneID) &&
-        serverMoves(server(context.paneID)?.connection.id).length > 0,
-      run: (context) => actions.undo(serverMoves(server(context.paneID)?.connection.id)[0]!),
+      when: (context) => actions.owns(context.paneID) && moves(context.paneID).length > 0,
+      run: (context) => actions.undo(moves(context.paneID)[0]!),
     },
     {
       id: 'server-trash-list',
@@ -420,9 +421,9 @@ function serverCommands(actions: {
 
 /**
  * A folder on a server: its path, its items in a list, and the connection's state when they can
- * not be shown. It changes two things: an item's name, as a job among the file operations, and an
- * item's place, by moving it to the Trash of the account there. It lists through the same watch as
- * a folder on this Mac, which the desktop answers by polling the server.
+ * not be shown. It changes two things, each as a job among the file operations: an item's name, and
+ * an item's place, by moving it to the Trash of the account there. It lists through the same watch
+ * as a folder on this Mac, which the desktop answers by polling the server.
  */
 export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const pane = useViewer((state) => activeWorkspace(state).panes.find((item) => item.id === id)) as
@@ -475,15 +476,16 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   );
   const refresh = listing.refresh;
   const connectionID = snapshot?.connection.id;
-  const moves = useServerMoves(connectionID);
+  const jobs = useViewer((state) => state.jobs);
+  const moves = useMemo(() => serverMoves(jobs, connectionID), [jobs, connectionID]);
   const [confirming, setConfirming] = useState<FileEntry>();
   const [showingTrash, setShowingTrash] = useState(false);
-  // the move this plane just made, offered back until the folder changes
-  const [moved, setMoved] = useState<ServerTrashMove>();
+  // the move this plane just asked for, a file operation, offered back until the folder changes
+  const [moved, setMoved] = useState<string>();
   useEffect(() => setMoved(undefined), [path]);
   const moveToTrash = useCallback(async (entry: FileEntry) => {
     try {
-      setMoved(await moveToServerTrash(entry.path));
+      setMoved(await window.viewer.remoteOperate({ type: 'trash', location: entry.path }));
     } catch (error) {
       report(error);
     }
@@ -495,14 +497,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     },
     [moveToTrash],
   );
-  const undo = useCallback(
-    async (item: ServerTrashMove) => {
-      if (!connectionID) return;
-      await undoServerMove(connectionID, item.id);
-      setMoved((current) => (current?.id === item.id ? undefined : current));
-    },
-    [connectionID],
-  );
+  const undo = useCallback((item: ServerTrashMove) => window.viewer.undo(item.job), []);
   const showTrash = useCallback(() => setShowingTrash(true), []);
   const [renaming, setRenaming] = useState<FileEntry>();
   // the rename this plane started: the cursor goes with the item once the server has renamed it
@@ -522,7 +517,8 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     const job = await window.viewer.remoteOperate({ type: 'rename', location: entry.path, name });
     setRenamed({ job, to: remoteJoin(remoteParent(entry.path), name) });
   }, []);
-  const offered = moved && moves.find((item) => item.id === moved.id);
+  // there once the server has moved the item, and gone once the move is undone
+  const offered = moves.find((item) => item.job === moved);
   useCommandSource(
     `folder:${id}`,
     {
@@ -553,7 +549,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     [
       path,
       cursorEntry?.path,
-      moves[0]?.id,
+      moves[0]?.job,
       snapshot?.state,
       pane?.showHidden,
       pane?.historyIndex,

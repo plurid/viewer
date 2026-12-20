@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
 /**
  * Removal on a server plane (ADR 0023, package 7): Move to Server Trash for the item under the
- * cursor, its Undo, and the list of what the server's Trash holds with Put Back.
+ * cursor, a file operation whose Undo the plane offers, and the list of what the server's Trash
+ * holds with Put Back.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, FolderListing } from '../src/domain/contracts';
+import type { DesktopEvent, FileEntry, FolderListing, OperationJob } from '../src/domain/contracts';
 import type {
   RemoteConnectionSnapshot,
+  RemoteOperationRequest,
   RemoteTrashReply,
   RemoteTrashRequest,
-  ServerTrashMove,
 } from '../src/domain/remote/contracts';
 import { remoteConnection } from '../src/domain/remote/connections';
 import type { RemoteConnectionState } from '../src/domain/remote/status';
@@ -21,7 +22,7 @@ import { CommandRegistry } from '../src/renderer/commands/registry';
 import type { CommandContext } from '../src/renderer/commands/registry';
 import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
-import { forgetServerMoves } from '../src/renderer/remote/trash';
+import { needsOperationsAttention, receiveJob } from '../src/renderer/state/jobs';
 import { addPane } from '../src/renderer/state/panes';
 import {
   activeWorkspace,
@@ -66,41 +67,47 @@ const item = (name: string, changes: Partial<FileEntry> = {}): FileEntry => ({
   identity: 'sftp.server01:file:' + name,
   ...changes,
 });
-const moved = (name: string, id = 'move-1'): ServerTrashMove => ({
-  id,
-  name,
-  source: `/srv/site/${name}`,
-  trashed: 1,
+const jobID = (order: number) => `1111111${order}-2222-4333-8444-555555555555`;
+/** A move to the server's Trash as the desktop reports it: its `order` is its place in history. */
+const moveJob = (name: string, order = 1, changes: Partial<OperationJob> = {}): OperationJob => ({
+  id: jobID(order),
+  revision: 3,
+  kind: 'trash',
+  status: 'completed',
+  sources: [`${folder}/${name}`],
+  bytesDone: 0,
+  bytesTotal: 0,
+  itemsDone: 1,
+  itemsTotal: 1,
+  completed: [
+    { source: `${folder}/${name}`, destination: `${root}/home/al/.viewer-trash/files/${name}` },
+  ],
+  errors: [],
+  errorCount: 0,
+  undoable: true,
+  historyOrder: order,
+  ...changes,
 });
 
 const listeners = new Set<(event: DesktopEvent) => void>();
 let entries: FileEntry[] = [];
 let saved: RemoteConnectionSnapshot[] = [];
-/** What the desktop holds: the moves that can be undone and what the Trash lists. */
-let undoable: ServerTrashMove[] = [];
+/** What the server's Trash lists. */
 let held: ServerTrashListing = { items: [], more: 0 };
 let refusal: Error | undefined;
+let started = 0;
+const remoteOperate = vi.fn(async (_request: RemoteOperationRequest): Promise<string> => {
+  if (refusal) throw refusal;
+  return jobID(++started);
+});
+const undo = vi.fn(async (_job: string) => {
+  if (refusal) throw refusal;
+});
 const remoteTrash = vi.fn(async (request: RemoteTrashRequest): Promise<RemoteTrashReply> => {
   if (refusal) throw refusal;
-  switch (request.type) {
-    case 'move': {
-      const name = request.location.slice(request.location.lastIndexOf('/') + 1);
-      const move = moved(name, `move-${undoable.length + 1}`);
-      undoable = [move, ...undoable];
-      entries = entries.filter((entry) => entry.path !== request.location);
-      return { moved: move, undoable };
-    }
-    case 'undo':
-      undoable = undoable.filter((move) => move.id !== request.id);
-      return { undoable };
-    case 'undoable':
-      return { undoable };
-    case 'list':
-      return { listing: held, undoable };
-    case 'restore':
-      held = { ...held, items: held.items.filter((entry) => entry.name !== request.name) };
-      return { listing: held, undoable };
-  }
+  if (request.type === 'restore')
+    held = { ...held, items: held.items.filter((entry) => entry.name !== request.name) };
+  return { listing: held };
 });
 const viewer = {
   onEvent: (listener: (event: DesktopEvent) => void) => {
@@ -109,6 +116,8 @@ const viewer = {
   },
   remote: vi.fn(async () => ({ connections: saved })),
   remoteTrash,
+  remoteOperate,
+  undo,
   list: vi.fn(async (location: string): Promise<FolderListing> => ({
     path: location,
     parent: location,
@@ -148,9 +157,6 @@ async function mount(state: RemoteConnectionState = 'ready') {
   servers([snapshot(state)]);
   if (state === 'ready')
     await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(entries.length));
-  await waitFor(() =>
-    expect(remoteTrash).toHaveBeenCalledWith({ type: 'undoable', connection: 'server01' }),
-  );
   const commands = () => registry.list({ paneID: id });
   const command = (name: string) => commands().find((entry) => entry.id === name);
   const run = (name: string) => act(() => registry.run(command(name)!));
@@ -158,6 +164,14 @@ async function mount(state: RemoteConnectionState = 'ready') {
 }
 const pick = (name: string) => fireEvent.click(screen.getByText(name).closest('.file-row')!);
 const rows = () => screen.queryAllByRole('option').map((row) => row.textContent);
+/** The desktop's word of a job: the item has left its folder once the move is done. */
+const report = (job: OperationJob) =>
+  act(() => {
+    if (job.status === 'completed' && job.undoable)
+      entries = entries.filter((entry) => entry.path !== job.sources[0]);
+    receiveJob(job);
+  });
+const status = () => screen.queryByRole('status')?.textContent;
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -175,12 +189,13 @@ beforeEach(() => {
   };
   Object.assign(window, { viewer });
   remoteTrash.mockClear();
+  remoteOperate.mockClear();
+  undo.mockClear();
+  started = 0;
   entries = [item('index.html'), item('old', { kind: 'directory', directory: true, size: 0 })];
-  undoable = [];
   held = { items: [], more: 0 };
   refusal = undefined;
   saved = [];
-  forgetServerMoves();
   startServers();
 });
 afterEach(() => {
@@ -216,10 +231,10 @@ describe('Move to Server Trash', () => {
     expect(dialog.textContent).toContain('Viewer deletes nothing on a server.');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(remoteTrash).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'move' }));
+    expect(remoteOperate).not.toHaveBeenCalled();
   });
 
-  it('moves the item on confirm, then offers its Undo in the plane', async () => {
+  it('starts the move as a file operation on confirm, then offers its Undo in the plane', async () => {
     const { run, command } = await mount();
     pick('index.html');
     await run('server-trash');
@@ -228,17 +243,26 @@ describe('Move to Server Trash', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toBe(
-        '“index.html” is in the Trash on Build box.Undo',
-      ),
+      expect(remoteOperate).toHaveBeenCalledExactlyOnceWith({
+        type: 'trash',
+        location: `${folder}/index.html`,
+      }),
     );
-    expect(remoteTrash).toHaveBeenCalledWith({ type: 'move', location: `${folder}/index.html` });
     expect(screen.queryByRole('dialog')).toBeNull();
+    // nothing is said to be in the Trash before the server has moved it
+    report(moveJob('index.html', 1, { status: 'running', revision: 2, undoable: false }));
+    expect(status()).toBeUndefined();
+    expect(command('server-trash-undo')).toBeUndefined();
+    report(moveJob('index.html'));
+    expect(status()).toBe('“index.html” is in the Trash on Build box.Undo');
     expect(command('server-trash-undo')?.label).toBe('Undo Move of “index.html” to Server Trash');
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
-    expect(remoteTrash).toHaveBeenLastCalledWith({ type: 'undo', id: 'move-1' });
+    await waitFor(() => expect(undo).toHaveBeenCalledExactlyOnceWith(jobID(1)));
+    // the offer goes when the desktop says the move is undone, not before
+    expect(status()).toBe('“index.html” is in the Trash on Build box.Undo');
+    report(moveJob('index.html', 1, { revision: 4, undoable: false, historyOrder: undefined }));
+    expect(status()).toBeUndefined();
     expect(command('server-trash-undo')).toBeUndefined();
   });
 
@@ -249,8 +273,8 @@ describe('Move to Server Trash', () => {
     const dialog = screen.getByRole('dialog');
     fireEvent.keyDown(dialog, { key: 'Enter' });
     fireEvent.keyDown(dialog, { key: 'Enter' });
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
-    expect(remoteTrash.mock.calls.filter(([request]) => request.type === 'move')).toHaveLength(1);
+    await waitFor(() => expect(remoteOperate).toHaveBeenCalled());
+    expect(remoteOperate).toHaveBeenCalledTimes(1);
   });
 
   it('moves at once when the person turned the Trash question off', async () => {
@@ -270,21 +294,47 @@ describe('Move to Server Trash', () => {
     expect(command('server-trash')?.label).toBe('Move to Server Trash');
     await run('server-trash');
     expect(screen.queryByRole('dialog')).toBeNull();
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    expect(remoteOperate).toHaveBeenCalledExactlyOnceWith({
+      type: 'trash',
+      location: `${folder}/index.html`,
+    });
   });
 
-  it('says why an item stays, in the server’s Trash’s own words', async () => {
+  it('leaves an item that stays to File Operations, which says why in the Trash’s own words', async () => {
     const { run } = await mount();
-    refusal = new Error(
-      'Viewer can’t move “index.html” to the server’s Trash. The server’s disk is full. Nothing was removed.',
+    pick('index.html');
+    await run('server-trash');
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
+    await waitFor(() => expect(remoteOperate).toHaveBeenCalled());
+    report(
+      moveJob('index.html', 1, {
+        status: 'failed',
+        undoable: false,
+        completed: [],
+        errorCount: 1,
+        errors: [
+          {
+            path: `${folder}/index.html`,
+            message:
+              'Viewer can’t move “index.html” to the server’s Trash. The server’s disk is full. Nothing was removed.',
+          },
+        ],
+      }),
     );
+    expect(status()).toBeUndefined();
+    expect(needsOperationsAttention()).toBe(true);
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('says so when the move could not start', async () => {
+    const { run } = await mount();
+    refusal = new Error('The file operation queue has closed.');
     pick('index.html');
     await run('server-trash');
     fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
     await waitFor(() => expect(getState().notice).toBe(refusal!.message));
     expect(getState().noticeKind).toBe('error');
-    expect(screen.queryByRole('status')).toBeNull();
-    expect(rows()).toHaveLength(2);
+    expect(status()).toBeUndefined();
   });
 
   it('drops the offer of Undo from the plane when it shows another folder', async () => {
@@ -292,28 +342,51 @@ describe('Move to Server Trash', () => {
     pick('index.html');
     await run('server-trash');
     fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    await waitFor(() => expect(remoteOperate).toHaveBeenCalled());
+    report(moveJob('index.html'));
+    expect(status()).toBeTruthy();
     act(() => navigate(id, root + '/srv'));
-    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    await waitFor(() => expect(status()).toBeUndefined());
     // the command still undoes it
+    expect(command('server-trash-undo')).toBeTruthy();
+  });
+
+  it('offers no Undo in the plane for a move another window or plane made', async () => {
+    const { command } = await mount();
+    report(moveJob('index.html'));
+    expect(status()).toBeUndefined();
     expect(command('server-trash-undo')).toBeTruthy();
   });
 });
 
 describe('Undo Move to Server Trash', () => {
-  it('is offered for the newest move the desktop still holds, also while disconnected', async () => {
-    undoable = [moved('b.txt', 'move-2'), moved('a.txt', 'move-1')];
+  it('is offered for the newest move that can be undone, also while disconnected', async () => {
     const { command, run } = await mount('offline');
-    await waitFor(() =>
-      expect(command('server-trash-undo')?.label).toBe('Undo Move of “b.txt” to Server Trash'),
-    );
+    report(moveJob('a.txt', 1));
+    report(moveJob('b.txt', 2));
+    expect(command('server-trash-undo')?.label).toBe('Undo Move of “b.txt” to Server Trash');
     await run('server-trash-undo');
-    expect(remoteTrash).toHaveBeenLastCalledWith({ type: 'undo', id: 'move-2' });
+    expect(undo).toHaveBeenCalledExactlyOnceWith(jobID(2));
+    report(moveJob('b.txt', 2, { revision: 4, undoable: false, historyOrder: undefined }));
     expect(command('server-trash-undo')?.label).toBe('Undo Move of “a.txt” to Server Trash');
   });
 
-  it('is absent when nothing was moved', async () => {
+  it('says why a move stays as it is, and keeps the offer', async () => {
+    const { command, run } = await mount();
+    report(moveJob('a.txt'));
+    refusal = new Error('“a.txt” is no longer in the server’s Trash.');
+    await expect(run('server-trash-undo')).rejects.toThrow(refusal.message);
+    expect(command('server-trash-undo')).toBeTruthy();
+  });
+
+  it('is absent when nothing was moved, and for what is no move to this server’s Trash', async () => {
     const { command } = await mount();
+    expect(command('server-trash-undo')).toBeUndefined();
+    // a rename on this server, a move on another server, a move on this Mac, a move not done
+    report(moveJob('a.txt', 1, { kind: 'rename' }));
+    report(moveJob('b.txt', 2, { sources: ['viewer-sftp://server02/srv/site/b.txt'] }));
+    report(moveJob('c.txt', 3, { sources: ['/Users/al/c.txt'] }));
+    report(moveJob('d.txt', 4, { status: 'failed', undoable: false }));
     expect(command('server-trash-undo')).toBeUndefined();
   });
 });
@@ -417,8 +490,8 @@ describe('Server Trash…', () => {
 
 describe('the three commands', () => {
   it('answer for their own plane: another plane of the same server is not offered this one’s', async () => {
-    undoable = [moved('a.txt')];
     const { registry, id } = await mount();
+    report(moveJob('a.txt'));
     pick('index.html');
     const other = addPane(root + '/srv', 'folder', true);
     const about = (paneID: string): CommandContext => ({
@@ -441,8 +514,8 @@ describe('the three commands', () => {
   });
 
   it('are the person’s own: marked for servers, and closed to custom actions', async () => {
-    undoable = [moved('a.txt')];
     const { registry, id } = await mount();
+    report(moveJob('a.txt'));
     pick('index.html');
     for (const name of ['server-trash', 'server-trash-undo', 'server-trash-list']) {
       const found = registry.list({ paneID: id }).find((entry) => entry.id === name)!;
@@ -451,7 +524,8 @@ describe('the three commands', () => {
         registry.run({ ...found, context: { ...found.context, invocation: 'custom-action' } }),
       ).rejects.toThrow('This action cannot run from a custom action. Choose it directly.');
     }
-    expect(remoteTrash).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'move' }));
-    expect(remoteTrash).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'undo' }));
+    expect(remoteOperate).not.toHaveBeenCalled();
+    expect(undo).not.toHaveBeenCalled();
+    expect(remoteTrash).not.toHaveBeenCalled();
   });
 });

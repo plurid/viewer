@@ -7,6 +7,8 @@ import { lstat, mkdir, readFile, readdir, readlink, symlink, writeFile } from 'n
 import { connect, createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { Operations } from '../src/desktop/operations/operations';
+import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
 import { RemoteConnections } from '../src/desktop/remote/connections';
 import type { RemoteCaller } from '../src/desktop/remote/connections';
 import type { RemotePrompt } from '../src/desktop/remote/askpass';
@@ -475,7 +477,8 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
     }
   }, 120_000);
 
-  // Last: the Trash it makes stays in the account's folder, as every Trash does.
+  // After the tests that list the account's folder: the Trash it makes stays there, as every Trash
+  // does.
   it('moves a file, a link and a folder to the account’s Trash and puts each back', async () => {
     const { remote, close } = await session();
     try {
@@ -490,10 +493,7 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       await writeFile(path.join(home, 'notes.txt'), 'notes');
       const kept = async () => (await readdir(home, { recursive: true })).length;
       const before = await kept();
-      const trash = new ServerTrash({
-        remote,
-        dataPath: await temporaryRoot('viewer-server-trash-'),
-      });
+      const trash = new ServerTrash({ remote });
       const place = (file: string) => `viewer-sftp://${id}${path.join(home, file)}`;
 
       const file = await trash.trash(place('notes.txt'));
@@ -532,19 +532,21 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       ]);
 
       // newest first, as a person undoes: the folder, then the link that was in it
-      await trash.undo(folder.id);
-      await trash.undo(link.id);
+      await trash.undo(folder);
+      await trash.undo(link);
       expect(await readFile(path.join(site, 'latest'), 'utf8')).toBe('body{}');
       expect(await readFile(path.join(site, 'Raport ș 100%.txt'), 'utf8')).toBe('raport');
       // the file goes back from the restore list, which ends its Undo
-      expect(await trash.restore(id, made, 'notes.txt')).toBe(path.join(home, 'notes.txt'));
+      expect(await trash.restore(id, made, 'notes.txt')).toEqual({
+        from: path.join(made, 'files', 'notes.txt'),
+        to: path.join(home, 'notes.txt'),
+      });
       expect(await readFile(path.join(home, 'notes.txt'), 'utf8')).toBe('notes');
-      expect(await trash.undoable(id)).toEqual([]);
 
       // a folder changed in the Trash stays there
       const again = await trash.trash(place('site'));
       await writeFile(path.join(again.destination, 'css', 'main.css'), 'body{margin:0}');
-      await expect(trash.undo(again.id)).rejects.toMatchObject({
+      await expect(trash.undo(again)).rejects.toMatchObject({
         code: 'VIEWER_REMOTE_TRASH_CHANGED',
       });
       expect(existsSync(site)).toBe(false);
@@ -554,6 +556,239 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       // nothing was removed on the server: every item is there, with the Trash and its records
       expect(await kept()).toBe(before + 3 + 4);
     } finally {
+      await close();
+    }
+  }, 60_000);
+
+  it('renames a file, a link and a folder as jobs and undoes each, also after a restart', async () => {
+    const { remote, close } = await session();
+    const services: Operations[] = [];
+    try {
+      const id = await saved(remote, { identityFile: path.join(scratch.root, 'id_plain') });
+      await remote.request({ type: 'connect', id }, person);
+      const shop = path.join(scratch.home, 'shop');
+      await mkdir(path.join(shop, 'css'), { recursive: true });
+      await writeFile(path.join(shop, 'css', 'main.css'), 'body{}');
+      await writeFile(path.join(shop, 'Raport ș 100%.txt'), 'raport');
+      await writeFile(path.join(shop, 'taken.txt'), 'theirs');
+      await symlink('css/main.css', path.join(shop, 'latest'));
+      const dataPath = await temporaryRoot('viewer-sshd-operations-');
+      const refreshed: string[][] = [];
+      const service = () => {
+        const operations = new Operations(
+          async () => {
+            throw new Error('A job on a server moved something to the Trash of this Mac.');
+          },
+          () => {},
+          undefined,
+          undefined,
+          undefined,
+          dataPath,
+        );
+        operations.useRemote(
+          new RemoteExecutor({
+            remote,
+            trash: new ServerTrash({ remote }),
+            changed: (folders) => refreshed.push([...folders]),
+          }),
+        );
+        services.push(operations);
+        return operations;
+      };
+      const operations = service();
+      const place = (file: string) => `viewer-sftp://${id}${path.join(shop, file)}`;
+      const run = async (file: string, name: string) => {
+        const job = operations.startRemote({ type: 'rename', location: place(file), name });
+        await operations.drained();
+        return operations.all().find((item) => item.id === job)!;
+      };
+
+      const file = await run('Raport ș 100%.txt', 'Raport final ț.txt');
+      const link = await run('latest', 'newest');
+      const folder = await run('css', 'styles');
+      for (const job of [file, link, folder])
+        expect(job.status, job.errors[0]?.message).toBe('completed');
+      expect((await readdir(shop)).sort()).toEqual([
+        'Raport final ț.txt',
+        'newest',
+        'styles',
+        'taken.txt',
+      ]);
+      // the link kept its own target, which the folder's rename has left dangling
+      expect(await readlink(path.join(shop, 'newest'))).toBe('css/main.css');
+      expect(await readFile(path.join(shop, 'styles', 'main.css'), 'utf8')).toBe('body{}');
+      // the plane of the folder is told to list again after each rename
+      expect(refreshed.flat()).toContain(`viewer-sftp://${id}${shop}`);
+
+      const refused = await run('newest', 'taken.txt');
+      expect(refused.status).toBe('failed');
+      expect(refused.errors[0]!.message).toBe(
+        'Another item is already named “taken.txt” in this folder.',
+      );
+      expect(await readFile(path.join(shop, 'taken.txt'), 'utf8')).toBe('theirs');
+
+      // the folder goes back now
+      await operations.undo(folder.id);
+      expect(existsSync(path.join(shop, 'css', 'main.css'))).toBe(true);
+
+      // the link's Undo waits for the connection, and stays offered meanwhile
+      await remote.request({ type: 'disconnect', id }, person);
+      await expect(operations.undo(link.id)).rejects.toThrow('Connect to this server first.');
+      expect(operations.all().find((item) => item.id === link.id)!.undoable).toBe(true);
+      await remote.request({ type: 'connect', id }, person);
+      await operations.undo(link.id);
+      expect(await readFile(path.join(shop, 'latest'), 'utf8')).toBe('body{}');
+
+      // the file goes back after Viewer starts again, from its record
+      await operations.close();
+      const next = service();
+      await next.load();
+      expect(next.all().find((item) => item.id === file.id)).toMatchObject({
+        status: 'completed',
+        undoable: true,
+      });
+      await next.undo(file.id);
+      expect((await readdir(shop)).sort()).toEqual([
+        'Raport ș 100%.txt',
+        'css',
+        'latest',
+        'taken.txt',
+      ]);
+      expect(await readFile(path.join(shop, 'Raport ș 100%.txt'), 'utf8')).toBe('raport');
+      expect(next.all().some((item) => item.undoable)).toBe(false);
+    } finally {
+      for (const operations of services) await operations.close();
+      await close();
+    }
+  }, 60_000);
+
+  it('moves a file, a link and a folder to the Trash as jobs and undoes each, also after a restart', async () => {
+    const { remote, close } = await session();
+    const services: Operations[] = [];
+    try {
+      const id = await saved(remote, { identityFile: path.join(scratch.root, 'id_plain') });
+      await remote.request({ type: 'connect', id }, person);
+      const depot = path.join(scratch.home, 'depot');
+      await mkdir(path.join(depot, 'css'), { recursive: true });
+      await writeFile(path.join(depot, 'css', 'main.css'), 'body{}');
+      await writeFile(path.join(depot, 'Raport ș 100%.txt'), 'raport');
+      await writeFile(path.join(depot, 'notes.txt'), 'notes');
+      await writeFile(path.join(depot, 'draft.txt'), 'draft');
+      await symlink('css/main.css', path.join(depot, 'latest'));
+      const dataPath = await temporaryRoot('viewer-sshd-operations-');
+      const trash = new ServerTrash({ remote });
+      const refreshed: string[][] = [];
+      const service = () => {
+        const operations = new Operations(
+          async () => {
+            throw new Error('A job on a server moved something to the Trash of this Mac.');
+          },
+          () => {},
+          undefined,
+          undefined,
+          undefined,
+          dataPath,
+        );
+        operations.useRemote(
+          new RemoteExecutor({
+            remote,
+            trash,
+            changed: (folders) => refreshed.push([...folders]),
+          }),
+        );
+        services.push(operations);
+        return operations;
+      };
+      const operations = service();
+      const prefix = `viewer-sftp://${id}`;
+      const run = async (file: string) => {
+        const job = operations.startRemote({
+          type: 'trash',
+          location: prefix + path.join(depot, file),
+        });
+        await operations.drained();
+        return operations.all().find((item) => item.id === job)!;
+      };
+      /** Where a job put its item, as a path on the server. */
+      const trashed = (job: { completed: { destination?: string }[] }) =>
+        job.completed[0]!.destination!.slice(prefix.length);
+
+      const file = await run('Raport ș 100%.txt');
+      const note = await run('notes.txt');
+      const draft = await run('draft.txt');
+      const link = await run('latest');
+      const folder = await run('css');
+      for (const job of [file, note, draft, link, folder])
+        expect(job, job.errors[0]?.message).toMatchObject({
+          kind: 'trash',
+          status: 'completed',
+          undoable: true,
+        });
+      expect(await readdir(depot)).toEqual([]);
+      // each item is in the Trash as it was: the link is still a link, the folder holds its file
+      expect(await readFile(trashed(file), 'utf8')).toBe('raport');
+      expect(await readlink(trashed(link))).toBe('css/main.css');
+      expect(await readFile(path.join(trashed(folder), 'main.css'), 'utf8')).toBe('body{}');
+      const root = path.dirname(path.dirname(trashed(file)));
+      expect((await lstat(root)).mode & 0o777).toBe(0o700);
+      // the plane of the folder is told to list again after each move
+      expect(refreshed.flat()).toContain(prefix + depot);
+
+      // the folder goes back now
+      await operations.undo(folder.id);
+      expect(await readFile(path.join(depot, 'css', 'main.css'), 'utf8')).toBe('body{}');
+
+      // the link's Undo waits for the connection, and stays offered meanwhile
+      await remote.request({ type: 'disconnect', id }, person);
+      await expect(operations.undo(link.id)).rejects.toThrow('Connect to this server first.');
+      expect(operations.all().find((item) => item.id === link.id)!.undoable).toBe(true);
+      await remote.request({ type: 'connect', id }, person);
+      await operations.undo(link.id);
+      expect(await readFile(path.join(depot, 'latest'), 'utf8')).toBe('body{}');
+
+      // the note is put back from the Trash's own list, which ends its job's Undo
+      const restored = await trash.restore(id, root, path.basename(trashed(note)));
+      expect(restored).toEqual({ from: trashed(note), to: path.join(depot, 'notes.txt') });
+      await operations.remotePutBack(prefix + restored.from);
+      expect(operations.all().find((item) => item.id === note.id)!.undoable).toBe(false);
+      expect(await readFile(path.join(depot, 'notes.txt'), 'utf8')).toBe('notes');
+
+      // a file changed in the Trash stays there, and its Undo stays offered
+      await writeFile(trashed(draft), 'draft, edited in the Trash');
+      await expect(operations.undo(draft.id)).rejects.toThrow(
+        '“draft.txt” changed in the server’s Trash after it was moved there. It stays in the Trash.',
+      );
+      expect(existsSync(path.join(depot, 'draft.txt'))).toBe(false);
+      expect(operations.all().find((item) => item.id === draft.id)!.undoable).toBe(true);
+
+      // the file goes back after Viewer starts again, from its record
+      await operations.close();
+      const next = service();
+      await next.load();
+      expect(next.all().find((item) => item.id === file.id)).toMatchObject({
+        kind: 'trash',
+        status: 'completed',
+        undoable: true,
+      });
+      expect(next.all().find((item) => item.id === note.id)!.undoable).toBeFalsy();
+      await next.undo(file.id);
+      expect((await readdir(depot)).sort()).toEqual([
+        'Raport ș 100%.txt',
+        'css',
+        'latest',
+        'notes.txt',
+      ]);
+      expect(await readFile(path.join(depot, 'Raport ș 100%.txt'), 'utf8')).toBe('raport');
+      // what is left to undo is the move of the file that changed in the Trash, which is still there
+      expect(
+        next
+          .all()
+          .filter((item) => item.undoable)
+          .map((item) => item.id),
+      ).toEqual([draft.id]);
+      expect(await readFile(trashed(draft), 'utf8')).toBe('draft, edited in the Trash');
+    } finally {
+      for (const operations of services) await operations.close();
       await close();
     }
   }, 60_000);

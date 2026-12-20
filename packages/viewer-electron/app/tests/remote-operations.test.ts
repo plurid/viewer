@@ -1,7 +1,7 @@
 /**
- * Operations on a server (ADR 0023, package 8): a rename in a server folder is a job of the one
- * operations queue, kept in a record of its own kind, and undone only after every check. Nothing
- * on a server is replaced or removed.
+ * Operations on a server (ADR 0023, packages 7 and 8): a rename in a server folder, and a move to
+ * the Trash of the account there, is a job of the one operations queue, kept in a record of its own
+ * kind, and undone only after every check. Nothing on a server is replaced or deleted.
  */
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, readlink, symlink, writeFile } from 'node:fs/promises';
@@ -11,6 +11,7 @@ import type { OperationJob } from '../src/domain/contracts';
 import { asAgent } from '../src/desktop/operations/actor';
 import { Operations } from '../src/desktop/operations/operations';
 import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
+import { ServerTrash } from '../src/desktop/remote/server-trash';
 import { temporaryRoot } from '../tools/temporary';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
@@ -21,10 +22,14 @@ import type { PerformedRequests } from './support/sftp-perform';
 
 const connection = 'server01';
 const at = (file: string) => `viewer-sftp://${connection}${file}`;
+const when = new Date('2026-12-20T10:11:12Z');
+const viewerTrash = '/home/.viewer-trash';
 
 interface Fixture {
   server: FakeSFTPServer;
   operations: Operations;
+  /** The Trash of the account on the server, as its own list reaches it. */
+  trash: ServerTrash;
   performed: PerformedRequests;
   dataPath: string;
   /** The folders told to list again, in order. */
@@ -53,6 +58,7 @@ async function fixture(): Promise<Fixture> {
   const dataPath = await temporaryRoot('viewer-remote-operations-');
   const refreshed: string[][] = [];
   const notices: string[] = [];
+  const trash = new ServerTrash({ remote: performed, now: () => when });
   const make = () => {
     const operations = new Operations(
       async () => {
@@ -69,6 +75,7 @@ async function fixture(): Promise<Fixture> {
     operations.useRemote(
       new RemoteExecutor({
         remote: performed,
+        trash,
         changed: (folders) => refreshed.push([...folders]),
       }),
     );
@@ -80,6 +87,7 @@ async function fixture(): Promise<Fixture> {
   return {
     server,
     operations,
+    trash,
     performed,
     dataPath,
     refreshed,
@@ -99,6 +107,8 @@ async function fixture(): Promise<Fixture> {
 }
 const rename = (operations: Operations, file: string, name: string) =>
   operations.startRemote({ type: 'rename', location: at(file), name });
+const moveToTrash = (operations: Operations, file: string) =>
+  operations.startRemote({ type: 'trash', location: at(file) });
 
 describe('renaming an item of a server folder', () => {
   it('renames it as a job with an Undo, recorded apart from the jobs of this Mac', async () => {
@@ -336,6 +346,309 @@ describe('renaming an item of a server folder', () => {
     expect(job.status).toBe('cancelled');
     expect(job.undoable).toBe(false);
     expect(names('/home/site')).toEqual(['notes.txt']);
+  });
+});
+
+describe('moving an item of a server folder to the Trash there', () => {
+  const record = async (dataPath: string, id: string) =>
+    (await readFile(path.join(dataPath, 'operation-journal-v2', id + '.rjsonl'), 'utf8'))
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
+
+  it('moves it as a job with an Undo, whose record holds the proof of what was moved', async () => {
+    const { server, operations, ended, records, names, refreshed, dataPath } = await fixture();
+    server.file('/home/site/notes.txt', Buffer.from('twelve bytes'));
+    const id = moveToTrash(operations, '/home/site/notes.txt');
+    const job = await ended(id);
+
+    expect(job).toMatchObject({
+      kind: 'trash',
+      status: 'completed',
+      undoable: true,
+      sources: [at('/home/site/notes.txt')],
+      completed: [
+        { source: at('/home/site/notes.txt'), destination: at(`${viewerTrash}/files/notes.txt`) },
+      ],
+      errors: [],
+      itemsDone: 1,
+      itemsTotal: 1,
+    });
+    expect(job.recovery).toBeUndefined();
+    expect(names('/home/site')).toEqual([]);
+    expect(server.bytes(`${viewerTrash}/files/notes.txt`).toString()).toBe('twelve bytes');
+    expect(refreshed).toEqual([[at('/home/site'), at('/home/site')]]);
+    // one record, of the kind only a build that knows servers reads
+    expect(await records()).toEqual([id + '.rjsonl']);
+    const lines = await record(dataPath, id);
+    expect(lines).toHaveLength(1);
+    expect(lines[0].receipt.undo).toEqual([]);
+    expect(lines[0].receipt.intent).toBeUndefined();
+    expect(lines[0].receipt.remoteUndo).toEqual([
+      {
+        from: at(`${viewerTrash}/files/notes.txt`),
+        to: at('/home/site/notes.txt'),
+        trash: {
+          info: `${viewerTrash}/info/notes.txt.trashinfo`,
+          trashed: when.getTime(),
+          proof: {
+            complete: true,
+            entries: [expect.objectContaining({ kind: 'file', size: '12' })],
+          },
+        },
+      },
+    ]);
+  });
+
+  it('records where the item is going before it writes anything on the server', async () => {
+    const { server, operations, performed, ended, dataPath } = await fixture();
+    server.file('/home/site/notes.txt');
+    // the Trash is there already, so the first thing written is the item's Trash record
+    for (const folder of [viewerTrash, `${viewerTrash}/files`, `${viewerTrash}/info`])
+      server.directory(folder, 0o40700);
+    const recorded: string[][] = [];
+    performed.before = async (request) => {
+      if (request.type !== 'write' && request.type !== 'rename') return;
+      const [name] = await readdir(path.join(dataPath, 'operation-journal-v2'));
+      const text = await readFile(path.join(dataPath, 'operation-journal-v2', name!), 'utf8');
+      recorded.push([request.type, text]);
+    };
+    await ended(moveToTrash(operations, '/home/site/notes.txt'));
+    expect(recorded.map(([type]) => type)).toEqual(['write', 'rename']);
+    for (const [, text] of recorded) {
+      const lines = text!.split('\n').filter(Boolean);
+      expect(lines).toHaveLength(1);
+      const { receipt } = JSON.parse(lines[0]!);
+      expect(receipt.intent).toEqual({
+        source: at('/home/site/notes.txt'),
+        destination: at(`${viewerTrash}/files/notes.txt`),
+      });
+      expect(receipt.remoteUndo).toEqual([]);
+      expect(receipt.job.status).toBe('running');
+    }
+  });
+
+  it('moves a folder with what it holds, and a link without what it points to', async () => {
+    const { server, operations, ended, names } = await fixture();
+    server.directory('/home/site/drafts');
+    server.file('/home/site/drafts/one.txt', Buffer.from('1'));
+    server.file('/home/site/target.txt', Buffer.from('kept'));
+    server.link('/home/site/pointer', '/home/site/target.txt');
+    for (const file of ['/home/site/drafts', '/home/site/pointer'])
+      expect((await ended(moveToTrash(operations, file))).status).toBe('completed');
+    expect(names('/home/site')).toEqual(['target.txt']);
+    expect(server.bytes(`${viewerTrash}/files/drafts/one.txt`).toString()).toBe('1');
+    expect(server.nodes.get(`${viewerTrash}/files/pointer`)?.kind).toBe('symlink');
+    expect(server.bytes('/home/site/target.txt').toString()).toBe('kept');
+  });
+
+  it('fails without a change, and names no place to look at, when the item must stay', async () => {
+    const { server, operations, ended, names, records, dataPath } = await fixture();
+    server.file('/home/site/notes.txt');
+    // the one Trash this account could have is open to other accounts
+    server.directory(viewerTrash, 0o40755);
+    const before = [...server.nodes.keys()].sort();
+    const id = moveToTrash(operations, '/home/site/notes.txt');
+    const job = await ended(id);
+    expect(job).toMatchObject({ kind: 'trash', status: 'failed', errorCount: 1 });
+    expect(job.undoable).toBeFalsy();
+    expect(job.errors[0]!.message).toContain(
+      'Viewer can’t move “notes.txt” to the server’s Trash.',
+    );
+    expect(job.recovery).toBeUndefined();
+    expect([...server.nodes.keys()].sort()).toEqual(before);
+    expect(names('/home/site')).toEqual(['notes.txt']);
+    expect(await records()).toEqual([id + '.rjsonl']);
+    expect((await record(dataPath, id)).at(-1).receipt.remoteUndo).toEqual([]);
+  });
+
+  it('says where the Trash record is when the server then refuses the move', async () => {
+    const { server, operations, performed, ended } = await fixture();
+    server.file('/home/site/notes.txt', Buffer.from('still here'));
+    performed.before = (request) => {
+      // another program takes the name between Viewer's look and its rename
+      if (request.type === 'rename') server.file(request.to, Buffer.from('theirs'));
+    };
+    const job = await ended(moveToTrash(operations, '/home/site/notes.txt'));
+    expect(job.status).toBe('failed');
+    expect(job.undoable).toBeFalsy();
+    expect(job.errors[0]!.message).toContain(`${viewerTrash}/info/notes.txt.trashinfo`);
+    // the two places the item may be, for a person to look at
+    expect(job.recovery).toEqual({
+      source: at('/home/site/notes.txt'),
+      destination: at(`${viewerTrash}/files/notes.txt`),
+    });
+    expect(server.bytes('/home/site/notes.txt').toString()).toBe('still here');
+    expect(server.bytes(`${viewerTrash}/files/notes.txt`).toString()).toBe('theirs');
+  });
+
+  it('refuses an agent, at the start and at Undo', async () => {
+    const { server, operations, ended, names } = await fixture();
+    server.file('/home/site/notes.txt');
+    expect(() => asAgent(() => moveToTrash(operations, '/home/site/notes.txt'))).toThrow(
+      'Server folders are available only to the person using Viewer.',
+    );
+    expect(operations.all()).toEqual([]);
+    expect(names('/home/site')).toEqual(['notes.txt']);
+    const id = moveToTrash(operations, '/home/site/notes.txt');
+    await ended(id);
+    expect(() => asAgent(() => operations.undo(id))).toThrow(
+      'Agents need a separate Trash review for each removal.',
+    );
+    expect(names('/home/site')).toEqual([]);
+  });
+});
+
+describe('undoing a move to a server’s Trash', () => {
+  const moved = async () => {
+    const made = await fixture();
+    made.server.directory('/home/site/css');
+    made.server.file('/home/site/css/main.css', Buffer.from('body{}'));
+    const id = moveToTrash(made.operations, '/home/site/css');
+    await made.ended(id);
+    return { ...made, id };
+  };
+  const undoable = (operations: Operations, id: string) =>
+    !!operations.all().find((item) => item.id === id)!.undoable;
+
+  it('puts the item back, keeps its Trash record and offers no second Undo', async () => {
+    const { server, operations, id, names, refreshed, records, dataPath } = await moved();
+    await operations.undo(id);
+    expect(undoable(operations, id)).toBe(false);
+    expect(server.bytes('/home/site/css/main.css').toString()).toBe('body{}');
+    expect(names(`${viewerTrash}/files`)).toEqual([]);
+    expect(names(`${viewerTrash}/info`)).toEqual(['css.trashinfo']);
+    expect(refreshed.at(-1)).toEqual([at('/home/site')]);
+    await expect(operations.undo(id)).rejects.toThrow('This operation cannot be undone.');
+    // the finished record is one line again, with no step and no proof left
+    expect(await records()).toEqual([id + '.rjsonl']);
+    const text = await readFile(
+      path.join(dataPath, 'operation-journal-v2', id + '.rjsonl'),
+      'utf8',
+    );
+    expect(text.split('\n').filter(Boolean)).toHaveLength(1);
+    expect(JSON.parse(text).receipt.remoteUndo).toEqual([]);
+  });
+
+  it('is still offered after Viewer starts again', async () => {
+    const { server, operations, again, id } = await moved();
+    await operations.close();
+    const next = again();
+    await next.load();
+    expect(next.all().find((item) => item.id === id)).toMatchObject({
+      kind: 'trash',
+      status: 'completed',
+      undoable: true,
+    });
+    await next.undo(id);
+    expect(server.bytes('/home/site/css/main.css').toString()).toBe('body{}');
+    expect(undoable(next, id)).toBe(false);
+  });
+
+  it.each([
+    [
+      'a file in it changed',
+      (server: FakeSFTPServer) =>
+        server.file(`${viewerTrash}/files/css/main.css`, Buffer.from('x')),
+      '“css” changed in the server’s Trash after it was moved there. It stays in the Trash.',
+    ],
+    [
+      'it is no longer in the Trash',
+      (server: FakeSFTPServer) => {
+        for (const file of [...server.nodes.keys()])
+          if (file.startsWith(`${viewerTrash}/files/css`)) server.nodes.delete(file);
+      },
+      '“css” is no longer in the server’s Trash.',
+    ],
+    [
+      'its name was taken',
+      (server: FakeSFTPServer) => server.directory('/home/site/css'),
+      'Another item is now named “css” in that folder. Rename it, then put “css” back.',
+    ],
+  ])('changes nothing and stays offered when %s', async (_what, change, message) => {
+    const { server, operations, id } = await moved();
+    change(server);
+    const before = [...server.nodes.keys()].sort();
+    const renames = server.renameEvents.length;
+    await expect(operations.undo(id)).rejects.toThrow(message);
+    expect([...server.nodes.keys()].sort()).toEqual(before);
+    expect(server.renameEvents).toHaveLength(renames);
+    expect(undoable(operations, id)).toBe(true);
+  });
+
+  it('stays offered while the connection is closed, with the request to connect', async () => {
+    const { server, operations, performed, id } = await moved();
+    const perform = performed.perform;
+    performed.perform = async () => {
+      throw Object.assign(new Error('Connect to this server first.'), {
+        code: 'VIEWER_REMOTE_DISCONNECTED',
+      });
+    };
+    await expect(operations.undo(id)).rejects.toThrow('Connect to this server first.');
+    expect(undoable(operations, id)).toBe(true);
+    performed.perform = perform;
+    await operations.undo(id);
+    expect(server.nodes.has('/home/site/css/main.css')).toBe(true);
+  });
+
+  it('finds an Undo done when its answer was lost with the connection', async () => {
+    const { server, operations, performed, id } = await moved();
+    const perform = performed.perform;
+    performed.perform = async (...request) => {
+      const reply = await perform(...request);
+      // the server renamed the item, and the connection dropped before it said so
+      if (request[2].type === 'rename') throw new Error('The connection to the server was lost.');
+      return reply;
+    };
+    await expect(operations.undo(id)).rejects.toThrow('The connection to the server was lost.');
+    expect(server.nodes.has('/home/site/css/main.css')).toBe(true);
+    expect(undoable(operations, id)).toBe(true);
+
+    performed.perform = perform;
+    const renames = server.renameEvents.length;
+    await operations.undo(id);
+    expect(server.renameEvents).toHaveLength(renames);
+    expect(undoable(operations, id)).toBe(false);
+  });
+
+  it('is no longer offered once the item was put back from the Trash’s own list', async () => {
+    const { server, operations, trash, again, ended, id, records, dataPath } = await moved();
+    server.file('/home/site/notes.txt');
+    const other = moveToTrash(operations, '/home/site/notes.txt');
+    await ended(other);
+    const restored = await trash.restore(connection, viewerTrash, 'css');
+    expect(restored).toEqual({ from: `${viewerTrash}/files/css`, to: '/home/site/css' });
+    // only the job whose item it was hears of it
+    await operations.remotePutBack(at(restored.from));
+    expect(undoable(operations, id)).toBe(false);
+    expect(undoable(operations, other)).toBe(true);
+    await expect(operations.undo(id)).rejects.toThrow('This operation cannot be undone.');
+    expect(server.bytes('/home/site/css/main.css').toString()).toBe('body{}');
+    expect(await records()).toEqual([id + '.rjsonl', other + '.rjsonl'].sort());
+    const text = await readFile(
+      path.join(dataPath, 'operation-journal-v2', id + '.rjsonl'),
+      'utf8',
+    );
+    expect(JSON.parse(text.split('\n').filter(Boolean).at(-1)!).receipt.remoteUndo).toEqual([]);
+    // and it stays so after Viewer starts again
+    await operations.close();
+    const next = again();
+    await next.load();
+    expect(undoable(next, id)).toBe(false);
+    expect(undoable(next, other)).toBe(true);
+  });
+
+  it('leaves every job as it is when an item of another program was put back', async () => {
+    const { server, operations, ended, id } = await moved();
+    server.file('/home/site/notes.txt');
+    const renamed = rename(operations, '/home/site/notes.txt', 'ideas.txt');
+    await ended(renamed);
+    await operations.remotePutBack(at(`${viewerTrash}/files/another`));
+    await operations.remotePutBack(at('/home/site/css'));
+    expect(undoable(operations, id)).toBe(true);
+    // a rename is not a move to the Trash, whatever place is named
+    await operations.remotePutBack(at('/home/site/ideas.txt'));
+    expect(undoable(operations, renamed)).toBe(true);
   });
 });
 
@@ -651,8 +964,13 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
       await temporaryRoot('viewer-remote-operations-'),
     );
     services.push(operations);
+    const performed = performOn(session.client, root);
     operations.useRemote(
-      new RemoteExecutor({ remote: performOn(session.client, root), changed: () => {} }),
+      new RemoteExecutor({
+        remote: performed,
+        trash: new ServerTrash({ remote: performed }),
+        changed: () => {},
+      }),
     );
     await mkdir(path.join(root, 'site', 'css'), { recursive: true });
     await writeFile(path.join(root, 'site', 'css', 'main.css'), 'body{}');

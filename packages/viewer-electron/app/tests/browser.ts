@@ -21,7 +21,7 @@ async function invoke<T>(method: ApiMethod, ...args: unknown[]): Promise<T> {
 }
 const api: ViewerAPI = {
   remote: async () => ({ connections: [] }),
-  remoteTrash: async () => ({ undoable: [] }),
+  remoteTrash: async () => ({ listing: { items: [], more: 0 } }),
   remoteOperate: async () => {
     throw new Error('Server connections are not available in this build.');
   },

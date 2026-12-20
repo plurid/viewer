@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { OperationJob } from '../../domain/contracts';
 import { ConflictPrompt } from './ConflictPrompt';
 import { baseName } from '../../domain/workspaces/planes';
 import { formatBytes } from '../../domain/files/entries';
@@ -14,6 +15,12 @@ import { dialogOpen } from '../ui/modal';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { plural } from '../../domain/plural';
 import { operationLabel, statusLabel } from '../ui/status-labels';
+
+/** A job by its menu name: a move to a server's Trash is not one to the Trash of this Mac. */
+function jobLabel(job: OperationJob): string {
+  const onServer = job.kind === 'trash' && job.sources.some(hasRemoteLocationScheme);
+  return onServer ? 'Move to Server Trash' : operationLabel(job.kind);
+}
 
 export function OperationsPanel() {
   const jobs = useViewer((state) => state.jobs);
@@ -102,7 +109,7 @@ export function OperationsPanel() {
                         : 'copy'
               }
             />
-            <strong>{operationLabel(job.kind)}</strong>
+            <strong>{jobLabel(job)}</strong>
             <span className="muted">{statusLabel(job.status)}</span>
             {isActiveJob(job) && (
               <IconButton
@@ -175,7 +182,7 @@ export function OperationsPanel() {
                 void window.viewer.undo(job.id).catch(report);
               }}
             >
-              Undo {operationLabel(job.kind)}
+              Undo {jobLabel(job)}
             </button>
           )}
         </section>

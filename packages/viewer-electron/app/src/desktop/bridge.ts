@@ -1038,9 +1038,13 @@ export class Desktop {
       this.remote = remote;
       this.remoteFolders = folders;
       this.remoteFiles = new RemoteFiles({ remote });
-      this.remoteTrash = new ServerTrash({ remote, dataPath });
+      this.remoteTrash = new ServerTrash({ remote });
       this.operations.useRemote(
-        new RemoteExecutor({ remote, changed: (changed) => folders.refresh(changed) }),
+        new RemoteExecutor({
+          remote,
+          trash: this.remoteTrash,
+          changed: (changed) => folders.refresh(changed),
+        }),
       );
     }
     this.mediaDocuments = new MediaDocuments(
@@ -2815,6 +2819,7 @@ export class Desktop {
       ...createRemoteTrashHandlers({
         trash: this.remoteTrash,
         folders: this.remoteFolders,
+        operations: this.remote ? this.operations : undefined,
         caller: remoteCaller,
       }),
       ...createRemoteOperationHandlers({

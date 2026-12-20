@@ -271,7 +271,8 @@ Cross-source moves copy and verify first, then move originals to their own side'
 permanently unlink originals after a Mac-to-server or server-to-Mac transfer. Downloads receive the
 quarantine attribute. Server Replace stages the new content and preserves the previous item in
 server Trash; when server Trash is unavailable, a person's Replace keeps a previous-name copy.
-Failed partial transfers go to server Trash; if that fails, preserve and report their recovery path.
+Failed partial transfers, and the partial file of a failed copy on one server, go to server Trash;
+if that fails, preserve and report their recovery path.
 
 ### Server Trash and Undo
 

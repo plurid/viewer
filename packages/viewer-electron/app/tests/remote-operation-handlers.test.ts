@@ -1,6 +1,6 @@
 /**
  * The window's route to a file operation on a server: for the person's file windows only, and the
- * one way such a job starts (ADR 0023, package 8).
+ * one way such a job starts, a rename or a move to the server's Trash (ADR 0023, packages 7 and 8).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createRemoteOperationHandlers } from '../src/desktop/ipc/remote-handlers';
@@ -8,6 +8,7 @@ import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
 import { Operations } from '../src/desktop/operations/operations';
 import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
 import type { RemoteCaller } from '../src/desktop/remote/connections';
+import { ServerTrash } from '../src/desktop/remote/server-trash';
 import { agentCommandID } from '../src/domain/agents/safety';
 import { temporaryRoot } from '../tools/temporary';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
@@ -37,7 +38,13 @@ async function fixture(caller: () => RemoteCaller | undefined = () => person) {
     undefined,
     await temporaryRoot('viewer-remote-operations-'),
   );
-  operations.useRemote(new RemoteExecutor({ remote: performed, changed: () => {} }));
+  operations.useRemote(
+    new RemoteExecutor({
+      remote: performed,
+      trash: new ServerTrash({ remote: performed }),
+      changed: () => {},
+    }),
+  );
   services.push(operations);
   const handlers = createRemoteOperationHandlers({ operations, caller });
   server.directory('/home/site');
@@ -45,6 +52,7 @@ async function fixture(caller: () => RemoteCaller | undefined = () => person) {
   return { server, performed, handlers, operations };
 }
 const rename = { type: 'rename', location: at('/home/site/a.txt'), name: 'b.txt' } as const;
+const trash = { type: 'trash', location: at('/home/site/a.txt') } as const;
 
 describe('a request to change an item on a server', () => {
   it('starts a job for the person’s file window and answers with it', async () => {
@@ -56,6 +64,17 @@ describe('a request to change an item on a server', () => {
     expect(server.nodes.has('/home/site/a.txt')).toBe(false);
   });
 
+  it('starts a move to the server’s Trash as a job too', async () => {
+    const { handlers, operations, server } = await fixture();
+    const id = await handlers.remoteOperate([trash], 7);
+    await operations.drained();
+    expect(operations.all()).toMatchObject([
+      { id, kind: 'trash', status: 'completed', undoable: true },
+    ]);
+    expect(server.nodes.has('/home/site/a.txt')).toBe(false);
+    expect(server.bytes('/home/.viewer-trash/files/a.txt').toString()).toBe('a');
+  });
+
   it.each([
     ['an agent', { owner: 7, role: 'agent', agentDriven: false }],
     ['a window an agent drives', { owner: 7, role: 'viewer', agentDriven: true }],
@@ -63,9 +82,10 @@ describe('a request to change an item on a server', () => {
     ['a window that is gone', undefined],
   ] as const)('is refused for %s before a job or the server hears of it', async (_who, caller) => {
     const { handlers, operations, performed, server } = await fixture(() => caller);
-    await expect(handlers.remoteOperate([rename], 7)).rejects.toMatchObject({
-      code: 'VIEWER_REMOTE_AGENT_REFUSED',
-    });
+    for (const request of [rename, trash])
+      await expect(handlers.remoteOperate([request], 7)).rejects.toMatchObject({
+        code: 'VIEWER_REMOTE_AGENT_REFUSED',
+      });
     await operations.drained();
     expect(operations.all()).toEqual([]);
     expect(performed.requests).toEqual([]);
@@ -83,9 +103,15 @@ describe('a request to change an item on a server', () => {
 describe('what a window may ask', () => {
   const accepts = (request: unknown) => schemas.remoteOperate.safeParse([request]).success;
 
-  it('is a rename of one item to a name, and nothing else', () => {
+  it('is a rename of one item or its move to the Trash, and nothing else', () => {
     expect(accepts(rename)).toBe(true);
+    expect(accepts(trash)).toBe(true);
     for (const request of [
+      { type: 'trash', location: '/Users/al/a.txt' },
+      { type: 'trash', location: at('/home/site/a.txt'), permanent: true },
+      { type: 'trash', location: at('/home/site/a.txt'), name: 'b.txt' },
+      { type: 'trash' },
+      { type: 'empty', location: at('/home/site') },
       { type: 'rename', location: '/Users/al/a.txt', name: 'b.txt' },
       { type: 'rename', location: at('/home/site/a.txt'), name: 'sub/b.txt' },
       { type: 'rename', location: at('/home/site/a.txt'), name: '..' },
@@ -113,6 +139,7 @@ describe('what a window may ask', () => {
     expect(methodWindows.remoteOperate).toBe('viewer');
     // a command for this Mac's files is one, so the check itself is live
     expect(agentCommandID('duplicate', [])).toBe('duplicate');
-    expect(() => agentCommandID('server-rename', [])).toThrow();
+    for (const id of ['server-rename', 'server-trash', 'server-trash-undo'])
+      expect(() => agentCommandID(id, []), id).toThrow();
   });
 });

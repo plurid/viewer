@@ -21,7 +21,8 @@ import { DocumentStore } from '../persistence/document-store';
 import { discardOwnTemporaryFile, removePrivateData } from './removal';
 import { sourceVersionSchema } from '../../domain/files/inspection';
 import { jobStatuses } from '../../domain/operations/jobs';
-import { remoteLocation } from '../../domain/remote/location';
+import { remoteLocation, remotePath } from '../../domain/remote/location';
+import { trashProofSchema } from '../../domain/remote/trash';
 
 const file = z
   .string()
@@ -79,7 +80,7 @@ export const undoStepSchema = z
  * What Undo checks of an item on a server before it renames it back: its type and permissions, its
  * owner, its size and the second it last changed. SFTP gives an item no identity beyond these.
  */
-export const remoteUndoStepSchema = z
+const remoteRenameStepSchema = z
   .object({
     from: remoteLocation,
     to: remoteLocation,
@@ -90,7 +91,29 @@ export const remoteUndoStepSchema = z
     group: count.optional(),
   })
   .strict();
-export type RemoteUndoStep = z.infer<typeof remoteUndoStepSchema>;
+/**
+ * A move to the Trash of the account on a server: `from` is the item in the Trash and `to` where it
+ * was. Undo checks the proof of the item and everything in it, and leaves the Trash record there.
+ */
+const remoteTrashStepSchema = z
+  .object({
+    from: remoteLocation,
+    to: remoteLocation,
+    trash: z
+      .object({
+        /** The Trash record written beside the item. */
+        info: remotePath,
+        /** Milliseconds since 1970. */
+        trashed: count,
+        proof: trashProofSchema,
+      })
+      .strict(),
+  })
+  .strict();
+export const remoteUndoStepSchema = z.union([remoteRenameStepSchema, remoteTrashStepSchema]);
+export type RemoteRenameStep = z.infer<typeof remoteRenameStepSchema>;
+export type RemoteTrashStep = z.infer<typeof remoteTrashStepSchema>;
+export type RemoteUndoStep = RemoteRenameStep | RemoteTrashStep;
 /** A job, its intent and its request, over the places its record may name. */
 function shapes(file: z.ZodType<string>) {
   const job = z

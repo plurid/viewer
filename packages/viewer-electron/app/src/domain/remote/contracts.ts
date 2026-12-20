@@ -31,11 +31,11 @@ export const remoteRequest = z.discriminatedUnion('type', [
 
 export type RemoteRequest = z.infer<typeof remoteRequest>;
 
-/** What a person's window asks of a server's Trash. Removal on a server has no other request. */
+/**
+ * What a person's window asks of a server's Trash: what it holds, and one item of it put back where
+ * its record says it was. Moving an item there is a file operation.
+ */
 export const remoteTrashRequest = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('move'), location: remoteLocation }).strict(),
-  z.object({ type: z.literal('undo'), id: z.string().min(1).max(100) }).strict(),
-  z.object({ type: z.literal('undoable'), connection: connectionID }).strict(),
   z.object({ type: z.literal('list'), connection: connectionID }).strict(),
   z
     .object({
@@ -49,28 +49,18 @@ export const remoteTrashRequest = z.discriminatedUnion('type', [
 
 export type RemoteTrashRequest = z.infer<typeof remoteTrashRequest>;
 
-/** A file operation on a server, which joins the operations of this Mac as a job. */
+/**
+ * A file operation on a server, which joins the operations of this Mac as a job. `trash` moves the
+ * item to the Trash of the account there: removal on a server has no other request.
+ */
 export const remoteOperationRequest = z.discriminatedUnion('type', [
   z.object({ type: z.literal('rename'), location: remoteLocation, name: remoteName }).strict(),
+  z.object({ type: z.literal('trash'), location: remoteLocation }).strict(),
 ]);
 export type RemoteOperationRequest = z.infer<typeof remoteOperationRequest>;
 
-/** One move to a server's Trash that can be undone, as a window shows it. */
-export interface ServerTrashMove {
-  id: string;
-  name: string;
-  /** The server path the item was at. */
-  source: string;
-  /** Milliseconds since 1970. */
-  trashed: number;
-}
-
 export interface RemoteTrashReply {
-  /** The moves on the server that can still be undone, newest first. */
-  undoable: ServerTrashMove[];
-  /** The move just made. */
-  moved?: ServerTrashMove;
-  listing?: ServerTrashListing;
+  listing: ServerTrashListing;
 }
 
 export interface RemoteConnectionSnapshot {

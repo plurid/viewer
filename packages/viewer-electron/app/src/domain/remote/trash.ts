@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { remoteLimits } from './limits';
 import { remoteUTF8Bytes } from './location';
 
@@ -168,25 +169,35 @@ export function trashName(name: string, attempt: number): string {
   return attempt === 0 ? base : `${base}.${attempt + 1}`;
 }
 
+const trashProofEntry = z
+  .object({
+    /** The item's path below the moved item; empty for the moved item itself. */
+    path: z.string().max(32768),
+    kind: z.enum(['directory', 'file', 'link', 'other']),
+    /** A file's size in bytes, as decimal text. */
+    size: z
+      .string()
+      .regex(/^\d{1,20}$/)
+      .optional(),
+    /** Seconds since 1970. SFTP gives whole seconds. */
+    mtime: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+    permissions: z.number().int().min(0).max(0xffffffff).optional(),
+    /** Where a link points. */
+    target: z.string().max(32768).optional(),
+  })
+  .strict();
 /** One item of what was moved, as the server described it: the proof Undo checks. */
-export interface TrashProofEntry {
-  /** The item's path below the moved item; empty for the moved item itself. */
-  path: string;
-  kind: ServerItemKind;
-  /** A file's size in bytes, as decimal text. */
-  size?: string;
-  /** Seconds since 1970. SFTP gives whole seconds. */
-  mtime?: number;
-  permissions?: number;
-  /** Where a link points. */
-  target?: string;
-}
+export type TrashProofEntry = z.infer<typeof trashProofEntry>;
 
-export interface TrashProof {
-  entries: TrashProofEntry[];
-  /** False when the item holds more than the proof may list: the rest is not checked. */
-  complete: boolean;
-}
+/** A proof as a job's record keeps it. */
+export const trashProofSchema = z
+  .object({
+    entries: z.array(trashProofEntry).max(remoteLimits.proofEntries),
+    /** False when the item holds more than the proof may list: the rest is not checked. */
+    complete: z.boolean(),
+  })
+  .strict();
+export type TrashProof = z.infer<typeof trashProofSchema>;
 
 /**
  * Whether what is in the Trash is still what was moved there. A folder's own size is the server's
@@ -207,9 +218,8 @@ export function proofMatches(before: TrashProof, now: TrashProof): boolean {
   });
 }
 
-/** What Viewer keeps of one move to a server's Trash, to undo it. */
+/** What Viewer keeps of one move to a server's Trash, to undo it: the job's record holds it. */
 export interface ServerTrashReceipt {
-  id: string;
   /** The saved server's ID. */
   connection: string;
   /** The item's name, for what a person reads. */

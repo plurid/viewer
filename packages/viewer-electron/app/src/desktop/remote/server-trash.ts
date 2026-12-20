@@ -1,6 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, open, readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { remoteLimits } from '../../domain/remote/limits';
 import { parseRemoteLocation, remotePath } from '../../domain/remote/location';
 import { isProtectedRemotePath } from '../../domain/remote/protected';
@@ -35,10 +32,7 @@ import type { SFTPAttributes, SFTPStatVFS } from './sftp/codec';
 
 export interface ServerTrashOptions {
   remote: Pick<RemoteConnections, 'perform'>;
-  /** The folder of Viewer's own data that holds the record of moves. */
-  dataPath: string;
   now?: () => Date;
-  id?: () => string;
 }
 
 const reasonOf = (error: unknown) => {
@@ -50,67 +44,20 @@ const reasonOf = (error: unknown) => {
 /** SFTP statvfs flag: the filesystem is mounted read-only. */
 const readOnlyFlag = 1n;
 
-type LogRecord =
-  | { type: 'intent'; id: string; connection: string; source: string; root: string; at: number }
-  | { type: 'receipt'; receipt: ServerTrashReceipt }
-  | { type: 'failed'; id: string; reason: string; info?: string; at: number }
-  | { type: 'restored'; id: string; at: number };
-
 /**
  * Removal on a server: an item is renamed into the Trash of the person's account there, beside a
  * record of where it was, and can be renamed back. There is no other removal: when no Trash on the
  * item's own disk can be used safely, the item stays where it is and the person reads why.
+ *
+ * It keeps nothing itself. A move is a step of a file operation, whose record holds the receipt
+ * its Undo needs.
  */
 export class ServerTrash {
-  private file: string;
-  private receipts = new Map<string, ServerTrashReceipt>();
-  private loaded: Promise<void> | undefined;
   private turns = new Map<string, Promise<unknown>>();
   private now: () => Date;
-  private id: () => string;
 
   constructor(private options: ServerTrashOptions) {
-    this.file = path.join(options.dataPath, 'server-trash-v1.jsonl');
     this.now = options.now ?? (() => new Date());
-    this.id = options.id ?? randomUUID;
-  }
-
-  /** The record of earlier moves, read once: a move that was not put back can still be undone. */
-  private load(): Promise<void> {
-    return (this.loaded ??= (async () => {
-      let text = '';
-      try {
-        text = await readFile(this.file, 'utf8');
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-      }
-      for (const line of text.split('\n')) {
-        let record: LogRecord;
-        try {
-          record = JSON.parse(line) as LogRecord;
-        } catch {
-          // a line cut short by a crash says nothing
-          continue;
-        }
-        if (record?.type === 'receipt' && record.receipt?.id) {
-          this.receipts.set(record.receipt.id, record.receipt);
-        } else if (record?.type === 'restored') {
-          this.receipts.delete(record.id);
-        }
-      }
-    })());
-  }
-
-  /** Appends one line and has it on disk before the next step on the server. */
-  private async record(record: LogRecord): Promise<void> {
-    await mkdir(path.dirname(this.file), { recursive: true });
-    const handle = await open(this.file, 'a', 0o600);
-    try {
-      await handle.write(JSON.stringify(record) + '\n');
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
   }
 
   /** One change at a time on a server, so two moves never choose the same name in its Trash. */
@@ -249,13 +196,23 @@ export class ServerTrash {
       if (trash.availableBlocks === 0n) return serverTrashProblems.full;
       return undefined;
     };
+    // What is at a folder of a Trash place. Asked of a place under a file that is where a folder
+    // would be, a server answers with a failure: nothing is there.
+    const there = async (folder: string) => {
+      try {
+        return await server.lstat(folder);
+      } catch (error) {
+        if (codeOf(error) === 'VIEWER_REMOTE_DISCONNECTED') throw error;
+        return undefined;
+      }
+    };
     let first: string | undefined;
     for (const place of serverTrashPlaces(home)) {
       // judged where the Trash is, or where it would be made: no folder is made for a move
       // that cannot happen
       let where: string | undefined;
       for (const folder of [place.files, place.root, place.parent]) {
-        if (await server.lstat(folder)) {
+        if (await there(folder)) {
           where = folder;
           break;
         }
@@ -292,12 +249,16 @@ export class ServerTrash {
 
   /**
    * Moves one item of a server folder to the Trash of the account there. The item is named by its
-   * own place: a link is moved, not what it points to.
+   * own place: a link is moved, not what it points to. `intent` hears where the item is going
+   * before its Trash record is written, and answers once that is recorded.
    */
-  trash(location: string, signal?: AbortSignal): Promise<ServerTrashReceipt> {
+  trash(
+    location: string,
+    signal?: AbortSignal,
+    intent: (destination: string) => Promise<void> = async () => {},
+  ): Promise<ServerTrashReceipt> {
     const parsed = parseRemoteLocation(location);
     return this.turn(parsed.connectionID, async () => {
-      await this.load();
       const server = new Server(this.options.remote, parsed.connectionID, signal);
       const name = nameOf(parsed.path);
       const refuse = (reason: string) =>
@@ -313,16 +274,7 @@ export class ServerTrash {
       const account = (await server.lstat(home))?.uid;
       const place = await this.usable(server, home, account, folder, name);
       const proof = await this.proof(server, source, own);
-      const id = this.id();
       const at = this.now();
-      await this.record({
-        type: 'intent',
-        id,
-        connection: parsed.connectionID,
-        source,
-        root: place.root,
-        at: at.getTime(),
-      });
       let destination: string | undefined;
       let info: string | undefined;
       for (let attempt = 0; attempt < remoteLimits.trashInfoAttempts && !info; attempt++) {
@@ -330,36 +282,26 @@ export class ServerTrash {
         const candidate = join(place.files, taken);
         const record = join(place.info, taken + trashInfoSuffix);
         if (await server.lstat(candidate)) continue;
+        signal?.throwIfAborted();
+        await intent(candidate);
         try {
           // exclusive: the record's name is what reserves the item's name in the Trash
           await server.create(record, trashInfo(source, at));
         } catch (error) {
           if (await server.lstat(record)) continue;
-          const reason = `The server would not write the Trash record: ${reasonOf(error)}`;
-          await this.record({ type: 'failed', id, reason, at: this.now().getTime() });
-          throw refuse(reason);
+          throw refuse(`The server would not write the Trash record: ${reasonOf(error)}`);
         }
         destination = candidate;
         info = record;
       }
-      if (!destination || !info) {
-        await this.record({
-          type: 'failed',
-          id,
-          reason: serverTrashProblems.names,
-          at: this.now().getTime(),
-        });
-        throw refuse(serverTrashProblems.names);
-      }
+      if (!destination || !info) throw refuse(serverTrashProblems.names);
       try {
         await server.rename(source, destination);
       } catch (error) {
         const reason = `The server would not move it: ${reasonOf(error)}`;
-        await this.record({ type: 'failed', id, reason, info, at: this.now().getTime() });
         throw failure('VIEWER_REMOTE_TRASH_ORPHAN', serverTrashOrphan(name, reason, info));
       }
-      const receipt: ServerTrashReceipt = {
-        id,
+      return {
         connection: parsed.connectionID,
         name,
         source,
@@ -368,24 +310,7 @@ export class ServerTrash {
         proof,
         trashed: at.getTime(),
       };
-      await this.record({ type: 'receipt', receipt });
-      this.receipts.set(id, receipt);
-      return receipt;
     });
-  }
-
-  /** The moves on one server that can still be undone, newest first. */
-  async undoable(connection: string): Promise<ServerTrashReceipt[]> {
-    await this.load();
-    return [...this.receipts.values()]
-      .filter((receipt) => receipt.connection === connection)
-      .sort((a, b) => b.trashed - a.trashed);
-  }
-
-  /** One move that can still be undone. */
-  async receipt(id: string): Promise<ServerTrashReceipt | undefined> {
-    await this.load();
-    return this.receipts.get(id);
   }
 
   /**
@@ -393,13 +318,12 @@ export class ServerTrash {
    * The folder it goes back to is the one the server resolves the recorded folder to, so a link
    * put in that path since cannot send the item to a place Viewer leaves alone. An Undo is `exact`:
    * its folder was resolved when the item was moved, and must still be that folder. Answers with
-   * where the item now is.
+   * where the item would go, and renames nothing.
    */
-  private async back(
+  private async target(
     server: Server,
     home: string,
     name: string,
-    from: string,
     to: string,
     exact: boolean,
   ): Promise<string> {
@@ -430,8 +354,40 @@ export class ServerTrash {
         `Another item is now named “${nameOf(to)}” in that folder. Rename it, then put “${name}” back.`,
       );
     }
-    await server.rename(from, target);
     return target;
+  }
+
+  /**
+   * What an Undo finds before it changes anything: where the item goes back to, or nothing when it
+   * is already back as it was moved, as after an Undo whose answer was lost with the connection.
+   * Anything else stands in the way and is said.
+   */
+  private async undoTarget(
+    server: Server,
+    receipt: ServerTrashReceipt,
+  ): Promise<string | undefined> {
+    const changed = (message: string) => failure('VIEWER_REMOTE_TRASH_CHANGED', message);
+    const own = await server.lstat(receipt.destination);
+    if (!own) {
+      const back = await server.lstat(receipt.source);
+      if (back && proofMatches(receipt.proof, await this.proof(server, receipt.source, back)))
+        return undefined;
+      throw changed(`“${receipt.name}” is no longer in the server’s Trash.`);
+    }
+    if (!proofMatches(receipt.proof, await this.proof(server, receipt.destination, own))) {
+      throw changed(
+        `“${receipt.name}” changed in the server’s Trash after it was moved there. It stays in the Trash.`,
+      );
+    }
+    return this.target(server, await server.home(), receipt.name, receipt.source, true);
+  }
+
+  /** Whether one move can be undone now: `ready`, or `done` when the item is already back. */
+  checkUndo(receipt: ServerTrashReceipt, signal?: AbortSignal): Promise<'ready' | 'done'> {
+    return this.turn(receipt.connection, async () => {
+      const server = new Server(this.options.remote, receipt.connection, signal);
+      return (await this.undoTarget(server, receipt)) === undefined ? 'done' : 'ready';
+    });
   }
 
   /**
@@ -439,35 +395,11 @@ export class ServerTrash {
    * folder is still there and its name is free. Its Trash record stays, as the format expects of a
    * program that did not write the Trash itself.
    */
-  undo(id: string, signal?: AbortSignal): Promise<void> {
-    return this.load().then(() => {
-      const receipt = this.receipts.get(id);
-      if (!receipt) {
-        throw failure('VIEWER_REMOTE_TRASH_UNKNOWN', 'This move can no longer be undone.');
-      }
-      return this.turn(receipt.connection, async () => {
-        const server = new Server(this.options.remote, receipt.connection, signal);
-        const changed = (message: string) => failure('VIEWER_REMOTE_TRASH_CHANGED', message);
-        const own = await server.lstat(receipt.destination);
-        if (!own) {
-          throw changed(`“${receipt.name}” is no longer in the server’s Trash.`);
-        }
-        if (!proofMatches(receipt.proof, await this.proof(server, receipt.destination, own))) {
-          throw changed(
-            `“${receipt.name}” changed in the server’s Trash after it was moved there. It stays in the Trash.`,
-          );
-        }
-        await this.back(
-          server,
-          await server.home(),
-          receipt.name,
-          receipt.destination,
-          receipt.source,
-          true,
-        );
-        await this.record({ type: 'restored', id, at: this.now().getTime() });
-        this.receipts.delete(id);
-      });
+  undo(receipt: ServerTrashReceipt, signal?: AbortSignal): Promise<void> {
+    return this.turn(receipt.connection, async () => {
+      const server = new Server(this.options.remote, receipt.connection, signal);
+      const target = await this.undoTarget(server, receipt);
+      if (target !== undefined) await server.rename(receipt.destination, target);
     });
   }
 
@@ -540,11 +472,15 @@ export class ServerTrash {
 
   /**
    * Puts one item of the Trash back where its record says it was, and nowhere else. Answers with
-   * that place.
+   * where it was in the Trash and where it is now.
    */
-  restore(connection: string, root: string, name: string, signal?: AbortSignal): Promise<string> {
+  restore(
+    connection: string,
+    root: string,
+    name: string,
+    signal?: AbortSignal,
+  ): Promise<{ from: string; to: string }> {
     return this.turn(connection, async () => {
-      await this.load();
       const server = new Server(this.options.remote, connection, signal);
       const refuse = (message: string) => failure('VIEWER_REMOTE_TRASH_CHANGED', message);
       const home = await server.home();
@@ -569,14 +505,9 @@ export class ServerTrash {
       if (!record) {
         throw refuse(`The Trash record of “${name}” does not say where it was.`);
       }
-      const restored = await this.back(server, home, name, from, record.path, false);
-      for (const receipt of [...this.receipts.values()]) {
-        if (receipt.connection === connection && receipt.destination === from) {
-          await this.record({ type: 'restored', id: receipt.id, at: this.now().getTime() });
-          this.receipts.delete(receipt.id);
-        }
-      }
-      return restored;
+      const to = await this.target(server, home, name, record.path, false);
+      await server.rename(from, to);
+      return { from, to };
     });
   }
 }

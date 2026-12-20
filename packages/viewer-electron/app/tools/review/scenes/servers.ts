@@ -237,6 +237,49 @@ const trashMoved: Scene = {
   },
 };
 
+const trashOperation: Scene = {
+  id: 'server-trash-operation',
+  title: 'File Operations after a server file went to the server’s Trash',
+  mustBeTrue: [
+    'File Operations lists the move as Move to Server Trash, with the server’s address in its path.',
+    'Its button reads Undo Move to Server Trash.',
+    'The plane still says the file is in the Trash on the server.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await moveToTrash(page);
+    await page.palette('File Operations');
+    await page.waitFor('.operations-panel .operation');
+    await page.expectText(
+      'Undo Move to Server Trash',
+      'File Operations offers the Undo of the move',
+    );
+  },
+};
+
+const trashUndone: Scene = {
+  id: 'server-trash-undone',
+  title: 'A server folder after a move to the server’s Trash was undone',
+  mustBeTrue: [
+    'The file is listed again in its folder.',
+    'The line that said it was in the Trash is gone.',
+    'File Operations still lists the move as done, and offers no Undo for it.',
+  ],
+  setup,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await moveToTrash(page);
+    await page.button('Undo', '.server-folder .server-moved');
+    await page.waitFor(`.server-folder .file-row [data-file-name="${trashed}"]`);
+    await page.gone('.server-folder .server-moved');
+    await page.palette('File Operations');
+    await page.waitFor('.operations-panel .operation');
+    await page.expectNone('.operations-panel .operation button', 'The move offers no second Undo');
+  },
+};
+
 const trashList: Scene = {
   id: 'server-trash-list',
   title: 'What the server’s Trash holds',
@@ -355,6 +398,8 @@ export const servers: ReviewArea = {
     settingsNew,
     trashConfirm,
     trashMoved,
+    trashOperation,
+    trashUndone,
     trashList,
     renameDialog,
     renamed,
