@@ -18,6 +18,7 @@ import {
   utimes,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { copyEnding, splitName } from '../../domain/files/copy-name';
 import { suffixedName } from '../../domain/files/name-length';
 import { exists } from '../files/filesystem';
 import { macFiles } from '../native/macos-files';
@@ -182,16 +183,6 @@ export async function publish(
     throw error;
   }
 }
-/** Only a short tail without spaces after a leading name is an extension (DESIGN.md). */
-const extensionTail = /\.[A-Za-z0-9]{1,8}$/;
-/** Splits a path into stem and extension; folders and non-extension dotted names stay whole. */
-function splitName(destination: string, directory: boolean): { stem: string; ext: string } {
-  if (directory) return { stem: destination, ext: '' };
-  const base = path.basename(destination);
-  const tail = extensionTail.exec(base);
-  const ext = tail && tail.index > 0 ? tail[0] : '';
-  return { stem: destination.slice(0, destination.length - ext.length), ext };
-}
 async function freeName(
   destination: string,
   directory: boolean,
@@ -208,7 +199,7 @@ async function freeName(
 
 /** "Name copy.ext", then "Name copy 2.ext". */
 export function keepBothName(destination: string, directory = false): Promise<string> {
-  return freeName(destination, directory, (n) => (n === 1 ? ' copy' : ' copy ' + n));
+  return freeName(destination, directory, copyEnding);
 }
 
 export function numberedName(destination: string, directory = false): Promise<string> {

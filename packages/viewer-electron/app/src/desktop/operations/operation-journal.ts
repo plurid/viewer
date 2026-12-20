@@ -110,10 +110,35 @@ const remoteTrashStepSchema = z
       .strict(),
   })
   .strict();
-export const remoteUndoStepSchema = z.union([remoteRenameStepSchema, remoteTrashStepSchema]);
+/**
+ * An item a job made on a server, such as a copy. Undo moves it to the Trash of the account there,
+ * once it is seen to be what the job made. `undoing` is where an Undo set out to put it in that
+ * Trash: when its answer is lost, the next Undo finds the item there and has nothing left to do.
+ */
+const remoteMadeStepSchema = z
+  .object({
+    made: remoteLocation,
+    mode: count,
+    size: count,
+    modified: count,
+    owner: count.optional(),
+    group: count.optional(),
+    undoing: remoteLocation.optional(),
+  })
+  .strict();
+export const remoteUndoStepSchema = z.union([
+  remoteRenameStepSchema,
+  remoteTrashStepSchema,
+  remoteMadeStepSchema,
+]);
 export type RemoteRenameStep = z.infer<typeof remoteRenameStepSchema>;
 export type RemoteTrashStep = z.infer<typeof remoteTrashStepSchema>;
-export type RemoteUndoStep = RemoteRenameStep | RemoteTrashStep;
+export type RemoteMadeStep = z.infer<typeof remoteMadeStepSchema>;
+export type RemoteUndoStep = RemoteRenameStep | RemoteTrashStep | RemoteMadeStep;
+/** The places on a server that undoing a step may change. */
+export function remoteStepPlaces(step: RemoteUndoStep): string[] {
+  return 'made' in step ? [step.made] : [step.from, step.to];
+}
 /** A job, its intent and its request, over the places its record may name. */
 function shapes(file: z.ZodType<string>) {
   const job = z

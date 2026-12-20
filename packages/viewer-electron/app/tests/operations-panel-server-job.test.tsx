@@ -194,3 +194,67 @@ it('names a move to a server’s Trash apart from one to the Trash of this Mac',
   expect(undo).toHaveBeenCalledExactlyOnceWith('22222222-2222-4333-8444-555555555555');
   expect(screen.getByRole('button', { name: 'Undo Move to Trash' })).toBeTruthy();
 });
+
+it('names the part of a copy on a server that stayed, and says where a cancelled one’s part went', async () => {
+  const part = '.notes copy.txt.viewer-copy-0123456789ab';
+  const stays = `The server’s disk is full. The part already copied stays in the folder, named “${part}”. The server’s Trash is not usable.`;
+  await show(
+    job({
+      kind: 'duplicate',
+      errors: [{ path: at('/srv/site/notes.txt'), message: stays }],
+      recovery: {
+        source: at('/srv/site/notes.txt'),
+        destination: at('/srv/site/notes copy.txt'),
+        staging: at('/srv/site/' + part),
+      },
+    }),
+  );
+  expect(screen.getByText('Duplicate')).toBeTruthy();
+  expect(screen.getByText('notes.txt: ' + stays)).toBeTruthy();
+  await waitFor(() => expect(screen.getByText('Temporary copy:')).toBeTruthy());
+  expect(document.body.textContent).not.toContain('viewer-sftp');
+  fireEvent.click(screen.getByRole('button', { name: 'Copy Recovery Paths' }));
+  await waitFor(() => expect(clipboardWriteText).toHaveBeenCalledTimes(1));
+  expect(clipboardWriteText).toHaveBeenCalledWith(
+    [
+      'al@build.example.com:/srv/site/notes.txt',
+      'al@build.example.com:/srv/site/notes copy.txt',
+      'al@build.example.com:/srv/site/' + part,
+    ].join('\n'),
+  );
+
+  const inTrash = 'The part already copied is in the Trash of your account on the server.';
+  act(() => {
+    receiveJob(
+      job({
+        id: '22222222-2222-4333-8444-555555555555',
+        kind: 'duplicate',
+        status: 'cancelled',
+        itemsDone: 0,
+        errors: [],
+        errorCount: 0,
+        detail: inTrash,
+      }),
+    );
+    receiveJob(
+      job({
+        id: '33333333-2222-4333-8444-555555555555',
+        kind: 'duplicate',
+        status: 'completed',
+        errors: [],
+        errorCount: 0,
+        bytesDone: 1200,
+        bytesTotal: 1200,
+        completed: [
+          { source: at('/srv/site/notes.txt'), destination: at('/srv/site/notes copy.txt') },
+        ],
+        undoable: true,
+      }),
+    );
+  });
+  expect(screen.getByText(inTrash, { exact: false })).toBeTruthy();
+  // one job keeps places to look at: the one whose part is still in the folder
+  expect(screen.getAllByText('Recovery paths')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Undo Duplicate' }));
+  expect(undo).toHaveBeenCalledExactlyOnceWith('33333333-2222-4333-8444-555555555555');
+});

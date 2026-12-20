@@ -124,6 +124,10 @@ export class FakeSFTPServer {
   holdReplies = false;
   statusOverride: { status: number; message: string } | undefined;
   replyOverride: ((reply: SFTPReply, request: SFTPRequest) => SFTPReply) | undefined;
+  /** Runs before a request is carried out: a stand-in that shares one tree reads it here. */
+  beforeRequest: (() => void) | undefined;
+  /** Runs once a request was carried out or refused: a stand-in that shares one tree saves it. */
+  afterRequest: ((request: SFTPRequest) => void) | undefined;
 
   constructor(
     readonly transport: Duplex,
@@ -224,6 +228,11 @@ export class FakeSFTPServer {
 
   bytes(file: string): Buffer {
     const { node } = this.resolve(file);
+    return this.readBytes(node, 0, node.size);
+  }
+
+  /** All the bytes of one item, whatever path it has. */
+  contents(node: FakeNode): Buffer {
     return this.readBytes(node, 0, node.size);
   }
 
@@ -434,6 +443,7 @@ export class FakeSFTPServer {
       return;
     }
     let reply: SFTPReply;
+    this.beforeRequest?.();
     try {
       // OpenSSH frees a valid handle's slot even when its close fails.
       if (this.statusOverride && decoded.request.kind === 'close')
@@ -445,6 +455,7 @@ export class FakeSFTPServer {
       if (!(error instanceof FakeStatus)) throw error;
       reply = this.status(decoded.id, error.status);
     }
+    this.afterRequest?.(decoded.request);
     if (this.replyOverride) reply = this.replyOverride(reply, decoded.request);
     this.schedule(reply);
   }

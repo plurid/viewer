@@ -27,22 +27,13 @@ import type {
   TrashProofEntry,
 } from '../../domain/remote/trash';
 import type { RemoteConnections } from './connections';
-import { Server, codeOf, failure, join, nameOf, parentOf } from './server';
+import { Server, codeOf, failure, join, nameOf, parentOf, readOnlyFlag, reasonOf } from './server';
 import type { SFTPAttributes, SFTPStatVFS } from './sftp/codec';
 
 export interface ServerTrashOptions {
   remote: Pick<RemoteConnections, 'perform'>;
   now?: () => Date;
 }
-
-const reasonOf = (error: unknown) => {
-  const text = error instanceof Error ? error.message.trim() : '';
-  if (!text) return 'The server gave no reason.';
-  return /[.!?]$/.test(text) ? text : text + '.';
-};
-
-/** SFTP statvfs flag: the filesystem is mounted read-only. */
-const readOnlyFlag = 1n;
 
 /**
  * Removal on a server: an item is renamed into the Trash of the person's account there, beside a

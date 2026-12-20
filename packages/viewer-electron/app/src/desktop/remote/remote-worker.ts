@@ -7,6 +7,7 @@ import { remoteLimits } from '../../domain/remote/limits';
 import { remoteFeatureEnabled } from '../../domain/remote/feature';
 import { sshArguments } from '../../domain/remote/ssh-arguments';
 import { classifySSHFailure, SSHConnectionError } from '../../domain/remote/ssh-errors';
+import { callProgressEvent } from '../workers/call-progress';
 import { workerPort } from '../workers/worker-port';
 import type { ClientMethods, WorkerRequest } from '../workers/utility-client';
 import { testSSHExecutable } from './control';
@@ -21,6 +22,7 @@ import type {
   RemoteMethods,
   RemotePrimitive,
   RemotePrimitiveReply,
+  RemoteProgress,
   RemoteSessionConfiguration,
 } from './session';
 
@@ -156,12 +158,26 @@ async function perform(
   lane: RemoteLane,
   request: RemotePrimitive,
   signal: AbortSignal,
+  progress: RemoteProgress,
 ): Promise<RemotePrimitiveReply> {
   // refused here, before a channel is opened for it
   const run = remotePrimitive(request);
   const { client } = await channel(session, lane);
   signal.throwIfAborted();
-  return run(client, signal);
+  return run(client, signal, progress);
+}
+
+/** A request's progress for the main process: the bytes so far, a few times a second at most. */
+function progressOf(requestID: string): RemoteProgress {
+  let reported = 0;
+  return (bytes) => {
+    const now = Date.now();
+    if (now - reported < remoteLimits.transferProgressIntervalMs) {
+      return;
+    }
+    reported = now;
+    workerPort?.postMessage({ event: callProgressEvent, id: requestID, value: bytes });
+  };
 }
 
 /** The next request on a lane opens a fresh channel through the same master. */
@@ -231,7 +247,7 @@ async function request(
   }
   try {
     return await scheduler.run(controller.signal, !!thumbnail, () =>
-      perform(session, lane, primitive, controller.signal),
+      perform(session, lane, primitive, controller.signal, progressOf(requestID)),
     );
   } finally {
     requests.delete(requestID);

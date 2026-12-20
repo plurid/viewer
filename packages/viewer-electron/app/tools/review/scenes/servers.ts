@@ -385,6 +385,71 @@ const renameUndone: Scene = {
   },
 };
 
+const duplicatedFrom = 'robots.txt';
+const duplicatedTo = 'robots copy.txt';
+/** Duplicates one file of the sample server's folder, then opens File Operations. */
+async function duplicateOnServer(page: ReviewPage): Promise<void> {
+  await page.click(serverRow('Build box'));
+  await page.waitFor('.server-folder .file-row', 5);
+  await page.click(`.server-folder .file-row [data-file-name="${duplicatedFrom}"]`);
+  await page.palette('Duplicate');
+  await page.waitFor(`.server-folder .file-row.is-selected [data-file-name="${duplicatedTo}"]`);
+  await page.expectPresent(
+    `.server-folder .file-row [data-file-name="${duplicatedFrom}"]`,
+    'The original is still listed',
+  );
+  await page.palette('File Operations');
+  await page.waitFor('.operations-panel .operation');
+}
+
+const duplicated: Scene = {
+  id: 'server-duplicated',
+  title: 'A server folder after one of its files was duplicated',
+  mustBeTrue: [
+    'The copy is listed beside its original, named “robots copy.txt”, and is the selected item.',
+    'No other name appeared in the list: the copy was not listed while it was being written.',
+    'File Operations lists the copy as Duplicate, with the server’s address in its path, and offers Undo Duplicate.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await duplicateOnServer(page);
+    await page.expectText('Undo Duplicate', 'File Operations offers the copy’s Undo');
+    await page.expectNone(
+      '.server-folder .file-row [data-file-name*="viewer-copy"]',
+      'The hidden name the copy was written under is not listed',
+    );
+  },
+};
+
+const duplicateUndone: Scene = {
+  id: 'server-duplicate-undone',
+  title: 'A server folder after a copy was undone',
+  mustBeTrue: [
+    'The copy is gone from the list; its original is still there.',
+    'File Operations still lists the Duplicate as done, and offers no Undo for it.',
+  ],
+  setup,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await duplicateOnServer(page);
+    await page.button('Undo Duplicate', '.operations-panel');
+    await page.gone(`.server-folder .file-row [data-file-name="${duplicatedTo}"]`);
+    await page.expectPresent(
+      `.server-folder .file-row [data-file-name="${duplicatedFrom}"]`,
+      'The original is still listed',
+    );
+    await page.expectNone('.operations-panel .operation button', 'The copy offers no second Undo');
+    // where the copy went is checked, then closed: the picture is of the folder
+    await page.palette('Server Trash…');
+    await page.waitFor('dialog[open].server-trash-dialog .server-trash-items li', 1);
+    await page.expectText(duplicatedTo, 'The Trash on the server lists the copy');
+    await page.button('Done', 'dialog[open].server-trash-dialog');
+    await page.gone('dialog[open].server-trash-dialog');
+  },
+};
+
 export const servers: ReviewArea = {
   id: 'servers',
   title: 'Servers',
@@ -404,5 +469,7 @@ export const servers: ReviewArea = {
     renameDialog,
     renamed,
     renameUndone,
+    duplicated,
+    duplicateUndone,
   ],
 };

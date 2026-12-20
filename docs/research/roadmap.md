@@ -140,13 +140,14 @@ Planned features and deferred improvements not yet started:
 
 1. **Remote planes, the rest of packages 6 and 8 and packages 9 to 14.** Packages 1 to 5 and 7 and
    the first parts of 6 and 8 are built behind `VIEWER_REMOTE=1` in the direct build: a person can
-   save a server, browse it, open a file of up to 64 MB, and rename an item or move it to the
-   server's Trash as a job with Undo. The SSH transport, a folder's listing, a file read whole, the
-   server Trash and the rename with its Undo pass against a loopback `sshd`. Still to build: the
-   rest of previews (6, whose cache needs a removal rule from the maintainer), the rest of
-   same-server operations (8: copies and Replace), Mac and server transfers (9), clipboard and drag
-   (10), remote terminals (11), remote filename search (12), NetFS WebDAV (13) and real-`sshd`
-   qualification with the gate removed (14) ([Remote planes](remote-planes.md),
+   save a server, browse it, open a file of up to 64 MB, and rename an item, duplicate a file or a
+   link, or move an item to the server's Trash as a job with Undo. The SSH transport, a folder's
+   listing, a file read whole, the server Trash, the rename and the copy with their Undo pass
+   against a loopback `sshd`. Still to build: the rest of previews (6, whose cache needs a removal
+   rule from the maintainer), the rest of same-server operations (8: a folder's copy and Replace),
+   Mac and server transfers (9), clipboard and drag (10), remote terminals (11), remote filename
+   search (12), NetFS WebDAV (13) and real-`sshd` qualification with the gate removed (14)
+   ([Remote planes](remote-planes.md),
    [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md)).
 2. **Adopt Plurid's wheel fixes.** `@plurid/plurid-react` 0.0.0-45 reads a mouse wheel on macOS by
    its notches, where 0.0.0-44 pans the space 4 px a notch, and gives a pinch to content marked

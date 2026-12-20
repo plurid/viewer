@@ -18,7 +18,15 @@ export type RemotePrimitive =
   | { type: 'mkdir'; path: string; permissions: number }
   /** A plain rename that replaces nothing: the only way an item changes place on a server. */
   | { type: 'rename'; path: string; to: string }
-  | { type: 'readlink'; path: string };
+  | { type: 'readlink'; path: string }
+  /**
+   * The bytes of one regular file into a new file at `to`, made by exclusive creation: copied by
+   * the server itself where it offers that, otherwise read and written back over the channel. The
+   * new file is flushed and takes the permissions and times of the original before it is closed.
+   */
+  | { type: 'copy'; path: string; to: string }
+  /** A new link at `path`. A name that is taken stays as it is. */
+  | { type: 'symlink'; path: string; target: string };
 
 export type RemotePrimitiveReply =
   | { type: 'path'; path: string }
@@ -29,7 +37,12 @@ export type RemotePrimitiveReply =
   | { type: 'statvfs'; filesystem: SFTPStatVFS }
   | { type: 'done' }
   /** Where a link points; absent when the server's bytes for it are not UTF-8 text. */
-  | { type: 'link'; target?: string };
+  | { type: 'link'; target?: string }
+  /** `server` when the server copied the bytes itself and none crossed the connection. */
+  | { type: 'copy'; bytes: bigint; server: boolean };
+
+/** The bytes a transfer has moved so far, heard while its request is still running. */
+export type RemoteProgress = (bytes: number) => void;
 
 export interface RemoteSessionConfiguration {
   connection: RemoteConnection;
@@ -56,6 +69,7 @@ export interface RemoteSessionPort {
     request: RemotePrimitive,
     signal?: AbortSignal,
     thumbnail?: boolean,
+    progress?: RemoteProgress,
   ): Promise<RemotePrimitiveReply>;
   release(id: string): Promise<void>;
   disconnect(id: string): Promise<void>;
@@ -105,8 +119,15 @@ export class RemoteSessions implements RemoteSessionPort {
     request: RemotePrimitive,
     signal?: AbortSignal,
     thumbnail = false,
+    progress?: RemoteProgress,
   ): Promise<RemotePrimitiveReply> {
-    return this.client.call('request', [id, lane, request, thumbnail], signal);
+    // a transfer has no deadline of its own: it ends once it stops reporting bytes
+    const heard = progress
+      ? (value: unknown) => {
+          if (typeof value === 'number') progress(value);
+        }
+      : undefined;
+    return this.client.call('request', [id, lane, request, thumbnail], signal, heard);
   }
 
   async release(id: string): Promise<void> {

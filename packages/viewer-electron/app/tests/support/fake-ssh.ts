@@ -1,7 +1,8 @@
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { Duplex } from 'node:stream';
 import { FakeSFTPServer } from './fake-sftp-server';
+import type { FakeNode, FakeNodeKind } from './fake-sftp-server';
 import { changedKeyStderr } from './ssh-error-samples';
 
 // A stand-in for /usr/bin/ssh that never touches the network. It logs its argv and keeps the
@@ -43,6 +44,11 @@ interface TreeItem {
 
 interface Mode {
   tree?: TreeItem[];
+  /**
+   * One tree for every channel, kept beside the log, as the channels of a real server see one
+   * disk. Without it each channel has a tree of its own, and sees nothing another one made.
+   */
+  shared?: boolean;
   failure?: string;
   prompt?: boolean;
   hostKey?: boolean;
@@ -128,6 +134,105 @@ function direct(): boolean {
   }
   appendFileSync(log, JSON.stringify({ host, command: 'direct-sign-in' }) + '\n');
   return true;
+}
+
+/** An item of the shared tree as it is kept between channels. */
+interface SharedItem {
+  path: string;
+  kind: FakeNodeKind;
+  /** Owner, group, permissions and the two times: all a fake item holds, and all numbers. */
+  attrs: Pick<FakeNode['attrs'], 'uid' | 'gid' | 'permissions' | 'atime' | 'mtime'>;
+  target?: string;
+  /** A file's bytes, in base64. */
+  bytes?: string;
+}
+
+/** The requests that change the tree: a file opened to be read changes nothing. */
+const changing = new Set([
+  'write',
+  'setstat',
+  'fsetstat',
+  'mkdir',
+  'rename',
+  'symlink',
+  'copyData',
+]);
+
+/**
+ * Keeps one channel's tree the same as the others': read before each request when another channel
+ * saved it since, and saved after each request that changed it. An item this channel holds open
+ * stays as this channel has it. `sample` names the tree the run began with: a file left by a run
+ * with another one is not read.
+ */
+function shareTree(server: FakeSFTPServer, sample: string): void {
+  const file = log + '.tree';
+  let seen = '';
+  const stamp = (): string => {
+    try {
+      const { mtimeMs, size } = statSync(file);
+      return `${mtimeMs}:${size}`;
+    } catch {
+      return '';
+    }
+  };
+  const held = (node: FakeNode) =>
+    [...server.handles.values()].some((handle) => handle.node === node);
+  const save = (): void => {
+    const items: SharedItem[] = [...server.nodes].map(([path, node]) => ({
+      path,
+      kind: node.kind,
+      attrs: {
+        uid: node.attrs.uid,
+        gid: node.attrs.gid,
+        permissions: node.attrs.permissions,
+        atime: node.attrs.atime,
+        mtime: node.attrs.mtime,
+      },
+      target: node.target,
+      bytes: node.kind === 'file' ? server.contents(node).toString('base64') : undefined,
+    }));
+    const temporary = `${file}.${process.pid}`;
+    writeFileSync(temporary, JSON.stringify({ sample, items }), { mode: 0o600 });
+    renameSync(temporary, file);
+    seen = stamp();
+  };
+  const make = (item: SharedItem): FakeNode => {
+    switch (item.kind) {
+      case 'directory':
+        return server.directory(item.path);
+      case 'symlink':
+        return server.link(item.path, item.target ?? '/');
+      case 'file':
+        return server.file(item.path, Buffer.from(item.bytes ?? '', 'base64'));
+      default:
+        return server.special(item.path, item.kind);
+    }
+  };
+  const load = (): boolean => {
+    const now = stamp();
+    if (!now) return false;
+    if (now === seen) return true;
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as { sample: string; items: SharedItem[] };
+    if (saved.sample !== sample) return false;
+    const paths = new Set(saved.items.map((item) => item.path));
+    for (const [path, node] of server.nodes) {
+      if (!paths.has(path) && !held(node)) server.nodes.delete(path);
+    }
+    for (const item of saved.items) {
+      const own = server.nodes.get(item.path);
+      if (own && held(own)) continue;
+      make(item).attrs = { ...item.attrs };
+    }
+    seen = now;
+    return true;
+  };
+  if (!load()) save();
+  server.beforeRequest = load;
+  server.afterRequest = (request) => {
+    const changed =
+      request.kind === 'open' ? request.mode === 'create' : changing.has(request.kind);
+    if (changed) save();
+  };
 }
 
 async function main(): Promise<void> {
@@ -224,6 +329,7 @@ async function main(): Promise<void> {
             );
     if (item.modified !== undefined) node.attrs.mtime = item.modified;
   }
+  if (mode.shared) shareTree(server, JSON.stringify(mode.tree ?? []));
   if (mode.drop) setTimeout(() => process.exit(255), 80);
   process.on('exit', () => server.assertSafePackets());
 }

@@ -51,11 +51,13 @@ export type RemoteTrashRequest = z.infer<typeof remoteTrashRequest>;
 
 /**
  * A file operation on a server, which joins the operations of this Mac as a job. `trash` moves the
- * item to the Trash of the account there: removal on a server has no other request.
+ * item to the Trash of the account there: removal on a server has no other request. `duplicate`
+ * makes a copy of a file or a link beside it, under a name nothing in the folder has.
  */
 export const remoteOperationRequest = z.discriminatedUnion('type', [
   z.object({ type: z.literal('rename'), location: remoteLocation, name: remoteName }).strict(),
   z.object({ type: z.literal('trash'), location: remoteLocation }).strict(),
+  z.object({ type: z.literal('duplicate'), location: remoteLocation }).strict(),
 ]);
 export type RemoteOperationRequest = z.infer<typeof remoteOperationRequest>;
 

@@ -253,6 +253,27 @@ describe('Rename… on a server plane', () => {
     );
   });
 
+  it('leaves the cursor on the item the person moved it to before the rename ended', async () => {
+    const { run } = await mount();
+    pick('index.html');
+    await run();
+    fireEvent.change(field(), { target: { value: 'home.html' } });
+    await submit();
+    act(() => receiveJob({ ...ended('running', 'home.html'), revision: 2 }));
+    const other = entries[1]!;
+    pick(other.name);
+    entries = [item('home.html'), other];
+    act(() => {
+      receiveJob(ended('completed', 'home.html'));
+      for (const listener of listeners) listener({ type: 'folder-changed', path: folder });
+    });
+    await waitFor(() => expect(screen.getByText('home.html')).toBeTruthy());
+    const selected = (name: string) =>
+      screen.getByText(name).closest('.file-row')!.getAttribute('aria-selected');
+    expect(selected(other.name)).toBe('true');
+    expect(selected('home.html')).toBe('false');
+  });
+
   it('leaves the cursor where it is when the rename fails', async () => {
     const { run } = await mount();
     pick('index.html');

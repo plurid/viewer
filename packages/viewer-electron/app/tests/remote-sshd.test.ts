@@ -3,7 +3,17 @@ import { execFileSync, spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
-import { lstat, mkdir, readFile, readdir, readlink, symlink, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  lstat,
+  mkdir,
+  readFile,
+  readdir,
+  readlink,
+  symlink,
+  utimes,
+  writeFile,
+} from 'node:fs/promises';
 import { connect, createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -787,6 +797,139 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
           .map((item) => item.id),
       ).toEqual([draft.id]);
       expect(await readFile(trashed(draft), 'utf8')).toBe('draft, edited in the Trash');
+    } finally {
+      for (const operations of services) await operations.close();
+      await close();
+    }
+  }, 60_000);
+
+  it('duplicates a file and a link as jobs, puts a cancelled copy’s part in the Trash, and undoes each', async () => {
+    const { remote, close } = await session();
+    const services: Operations[] = [];
+    try {
+      const id = await saved(remote, { identityFile: path.join(scratch.root, 'id_plain') });
+      await remote.request({ type: 'connect', id }, person);
+      const press = path.join(scratch.home, 'press');
+      await mkdir(path.join(press, 'css'), { recursive: true });
+      // more than one block of a server-side copy, so a copy can be cancelled part of the way
+      const bytes = Buffer.alloc(20_000_000);
+      for (let index = 0; index < bytes.length; index++) bytes[index] = index % 251;
+      const original = path.join(press, 'Raport ș 100%.bin');
+      await writeFile(original, bytes);
+      await chmod(original, 0o640);
+      await utimes(original, 1_650_000_000, 1_650_000_000);
+      await symlink('Raport ș 100%.bin', path.join(press, 'latest'));
+      const dataPath = await temporaryRoot('viewer-sshd-operations-');
+      const trash = new ServerTrash({ remote });
+      /** Called with each report of a copy's bytes, as the worker posts them. */
+      let reported: ((bytes: number) => void) | undefined;
+      const heard: number[] = [];
+      const watched: Pick<RemoteConnections, 'perform'> = {
+        perform: (server, lane, request, signal, thumbnail, progress) =>
+          remote.perform(server, lane, request, signal, thumbnail, (done) => {
+            progress?.(done);
+            if (request.type !== 'copy') return;
+            heard.push(done);
+            reported?.(done);
+          }),
+      };
+      const service = () => {
+        const operations = new Operations(
+          async () => {
+            throw new Error('A job on a server moved something to the Trash of this Mac.');
+          },
+          () => {},
+          undefined,
+          undefined,
+          undefined,
+          dataPath,
+        );
+        operations.useRemote(new RemoteExecutor({ remote: watched, trash, changed: () => {} }));
+        services.push(operations);
+        return operations;
+      };
+      const operations = service();
+      const place = (file: string) => `viewer-sftp://${id}${path.join(press, file)}`;
+      const run = async (file: string) => {
+        const job = operations.startRemote({ type: 'duplicate', location: place(file) });
+        await operations.drained();
+        return operations.all().find((item) => item.id === job)!;
+      };
+
+      const file = await run('Raport ș 100%.bin');
+      const link = await run('latest');
+      for (const job of [file, link]) expect(job.status, job.errors[0]?.message).toBe('completed');
+      expect((await readdir(press)).sort()).toEqual([
+        'Raport ș 100% copy.bin',
+        'Raport ș 100%.bin',
+        'css',
+        'latest',
+        'latest copy',
+      ]);
+      const copy = path.join(press, 'Raport ș 100% copy.bin');
+      expect((await readFile(copy)).equals(bytes)).toBe(true);
+      // the permissions and the time of the original, not those of a new file
+      const facts = await lstat(copy);
+      expect(facts.mode & 0o777).toBe(0o640);
+      expect(Math.floor(facts.mtimeMs / 1000)).toBe(1_650_000_000);
+      expect(await readlink(path.join(press, 'latest copy'))).toBe('Raport ș 100%.bin');
+      // the worker said how far the copy was while its one request was still running
+      expect(heard.at(-1)).toBe(20_000_000);
+      expect(file).toMatchObject({ bytesDone: 20_000_000, bytesTotal: 20_000_000 });
+
+      const folder = await run('css');
+      expect(folder.status).toBe('failed');
+      expect(folder.errors[0]!.message).toBe(
+        '“css” was not duplicated. On a server, Viewer duplicates a file or a link, not a folder.',
+      );
+
+      // a second copy, cancelled once the server holds a part of it
+      let second = '';
+      reported = () => operations.cancel(second);
+      second = operations.startRemote({ type: 'duplicate', location: place('Raport ș 100%.bin') });
+      await operations.drained();
+      reported = undefined;
+      const cancelled = operations.all().find((item) => item.id === second)!;
+      expect(cancelled.status).toBe('cancelled');
+      expect(cancelled.detail).toBe(
+        'The part already copied is in the Trash of your account on the server.',
+      );
+      expect(cancelled.recovery).toBeUndefined();
+      // neither "copy 2" nor a hidden part of it is in the folder
+      expect((await readdir(press)).sort()).toEqual([
+        'Raport ș 100% copy.bin',
+        'Raport ș 100%.bin',
+        'css',
+        'latest',
+        'latest copy',
+      ]);
+      const parts = (await trash.list(id)).items.filter((item) =>
+        item.name.includes('.viewer-copy-'),
+      );
+      expect(parts).toHaveLength(1);
+      expect(parts[0]!.name).toMatch(/^\.Raport ș 100% copy 2\.bin\.viewer-copy-[0-9a-f]{12}$/);
+      expect(parts[0]!.original).toBe(path.join(press, parts[0]!.name));
+
+      // the link's copy goes to the Trash now
+      await operations.undo(link.id);
+      expect(existsSync(path.join(press, 'latest copy'))).toBe(false);
+
+      // the file's copy after Viewer starts again, from its record
+      await operations.close();
+      const next = service();
+      await next.load();
+      expect(next.all().find((item) => item.id === file.id)).toMatchObject({
+        kind: 'duplicate',
+        status: 'completed',
+        undoable: true,
+      });
+      await next.undo(file.id);
+      expect((await readdir(press)).sort()).toEqual(['Raport ș 100%.bin', 'css', 'latest']);
+      expect((await readFile(original)).equals(bytes)).toBe(true);
+      const names = (await trash.list(id)).items.map((item) => item.name);
+      expect(names).toContain('Raport ș 100% copy.bin');
+      expect(names).toContain('latest copy');
+      expect(next.all().some((item) => item.undoable)).toBe(false);
     } finally {
       for (const operations of services) await operations.close();
       await close();

@@ -32,6 +32,7 @@ import type {
   RemotePrimitive,
   RemotePrimitiveReply,
   RemoteLane,
+  RemoteProgress,
 } from './session';
 import { readSSHConfigHosts } from './ssh-config';
 
@@ -687,6 +688,7 @@ export class RemoteConnections {
     request: RemotePrimitive,
     signal?: AbortSignal,
     thumbnail = false,
+    progress?: RemoteProgress,
   ): Promise<RemotePrimitiveReply> {
     this.requireEnabled();
     const live = this.live.get(id);
@@ -708,7 +710,7 @@ export class RemoteConnections {
           }
         }, remoteLimits.metadataSlowMs).unref();
       }
-      return await this.sessions.request(id, lane, request, signal, thumbnail);
+      return await this.sessions.request(id, lane, request, signal, thumbnail, progress);
     } finally {
       clearTimeout(timer);
       release();

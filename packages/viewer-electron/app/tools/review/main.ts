@@ -205,7 +205,10 @@ async function serverEnvironment(
   const folder = path.join(profile, 'ssh');
   await mkdir(folder, { recursive: true });
   const log = path.join(folder, 'ssh.jsonl');
-  await writeFile(log + '.mode', JSON.stringify({ tree: serverTree }), { flag: 'wx' });
+  // one tree for all of a server's channels: a copy made on one shows in the list of another
+  await writeFile(log + '.mode', JSON.stringify({ tree: serverTree, shared: true }), {
+    flag: 'wx',
+  });
   return {
     VIEWER_REMOTE: '1',
     VIEWER_TEST_SSH: await fakeSSHExecutable(await context.ssh, folder, log),

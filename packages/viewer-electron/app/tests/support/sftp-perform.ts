@@ -18,11 +18,11 @@ export interface PerformedRequests {
 export function performOn(client: SFTPClient, home?: string): PerformedRequests {
   const performed: PerformedRequests = {
     requests: [],
-    perform: async (_id, _lane, request, signal) => {
+    perform: async (_id, _lane, request, signal, _thumbnail, progress) => {
       performed.requests.push(request);
       await performed.before?.(request);
       if (home && request.type === 'home') return { type: 'path', path: home };
-      return remotePrimitive(request)(client, signal ?? new AbortController().signal);
+      return remotePrimitive(request)(client, signal ?? new AbortController().signal, progress);
     },
   };
   return performed;

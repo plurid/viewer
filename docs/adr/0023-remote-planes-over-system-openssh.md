@@ -272,7 +272,11 @@ permanently unlink originals after a Mac-to-server or server-to-Mac transfer. Do
 quarantine attribute. Server Replace stages the new content and preserves the previous item in
 server Trash; when server Trash is unavailable, a person's Replace keeps a previous-name copy.
 Failed partial transfers, and the partial file of a failed copy on one server, go to server Trash;
-if that fails, preserve and report their recovery path.
+if that fails, preserve and report their recovery path. A copy on one server is written under a
+hidden name in its destination folder, made by exclusive creation with permissions 0600, and takes
+its name by the guarded rename only once every byte is there, so no name a person chose or was shown
+ever holds part of a file. The worker's copy is one request that reports its bytes; a report
+restarts that request's deadline and nothing else.
 
 ### Server Trash and Undo
 

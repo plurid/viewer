@@ -24,9 +24,11 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
-async function connected() {
+/** `shared`: the stand-in's channels see one tree, as the channels of a real server do. */
+async function connected(shared = false) {
   const root = await temporaryRoot('viewer-worker-safety-');
   const log = path.join(root, 'ssh.jsonl');
+  if (shared) await writeFile(log + '.mode', JSON.stringify({ shared: true }));
   // A master the fake ssh treats as running, as one Viewer started would be.
   await writeFile(log + '.masters', JSON.stringify({ [controlPath]: 'running' }));
   vi.stubEnv('VIEWER_REMOTE', '1');
@@ -107,6 +109,76 @@ it('passes SFTP error codes through, and refuses to replace an existing file', a
     length: 5,
   });
   expect(text.type === 'read' && Buffer.from(text.bytes).toString()).toBe('hello');
+});
+
+it('copies a file into a new one, and says how far the copy has come while it runs', async () => {
+  const { client } = await connected();
+  const heard: number[] = [];
+  const reply = await client.request(
+    'server01',
+    'transfer',
+    { type: 'copy', path: '/hello.txt', to: '/hello copy.txt' },
+    undefined,
+    false,
+    (bytes) => heard.push(bytes),
+  );
+  if (reply.type !== 'copy') throw new Error('The worker answered with something else.');
+  expect(reply.bytes).toBeGreaterThan(0n);
+  // the bytes so far reached the caller before the answer did
+  expect(heard).toEqual([Number(reply.bytes)]);
+  // on the lane of the copy: the stand-in ssh keeps a tree of its own for each channel
+  const read = (file: string) =>
+    client.request('server01', 'transfer', { type: 'read', path: file, offset: 0n, length: 4096 });
+  const [original, copy] = [await read('/hello.txt'), await read('/hello copy.txt')];
+  expect(copy).toEqual(original);
+  // a name that is taken is never written into
+  await expect(
+    client.request('server01', 'transfer', {
+      type: 'copy',
+      path: '/hello.txt',
+      to: '/hello copy.txt',
+    }),
+  ).rejects.toMatchObject({ code: expect.stringMatching(/^VIEWER_REMOTE_|^E/) });
+  await expect(
+    client.request('server01', 'transfer', { type: 'copy', path: '/hello.txt', to: 'relative' }),
+  ).rejects.toMatchObject({ code: 'VIEWER_REMOTE_INVALID_LOCATION' });
+});
+
+it('shows on one lane what another lane made, when the stand-in keeps one tree', async () => {
+  const { client } = await connected(true);
+  const stat = (lane: 'browse' | 'walk', file: string) =>
+    client.request('server01', lane, { type: 'stat', path: file });
+  // the browse lane has its channel, and its view of the tree, before the copy is made
+  await expect(stat('browse', '/hello copy.txt')).rejects.toMatchObject({ code: 'ENOENT' });
+  await client.request('server01', 'transfer', {
+    type: 'copy',
+    path: '/hello.txt',
+    to: '/hello copy.txt',
+  });
+  const read = await client.request('server01', 'browse', {
+    type: 'read',
+    path: '/hello copy.txt',
+    offset: 0n,
+    length: 4096,
+  });
+  expect(read.type === 'read' && Buffer.from(read.bytes).toString()).toBe(
+    'hello from a fake server',
+  );
+  // and a rename on the browse lane is what the others then see
+  await client.request('server01', 'browse', {
+    type: 'rename',
+    path: '/hello copy.txt',
+    to: '/hello again.txt',
+  });
+  await expect(stat('walk', '/hello copy.txt')).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(stat('walk', '/hello again.txt')).resolves.toMatchObject({ type: 'stat' });
+  await expect(
+    client.request('server01', 'transfer', {
+      type: 'copy',
+      path: '/hello again.txt',
+      to: '/hello.txt',
+    }),
+  ).rejects.toMatchObject({ code: expect.stringMatching(/^VIEWER_REMOTE_|^E/) });
 });
 
 it('disconnects a channel during stalled SFTP negotiation without waiting for its metadata timeout', async () => {

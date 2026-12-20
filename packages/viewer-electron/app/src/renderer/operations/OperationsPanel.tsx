@@ -35,7 +35,7 @@ export function OperationsPanel() {
   // a job on a server names its places as the window shows them, never by Viewer's own form
   const servers = useRemoteLabels(
     visibleJobs.some((job) =>
-      [job.recovery?.source, job.recovery?.destination].some(
+      [job.recovery?.source, job.recovery?.destination, job.recovery?.staging].some(
         (file) => !!file && hasRemoteLocationScheme(file),
       ),
     ),

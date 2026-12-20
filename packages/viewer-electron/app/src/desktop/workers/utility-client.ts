@@ -4,6 +4,7 @@ import { utilityProcess, type UtilityProcess } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 import { assetRootArguments } from '../native/assets';
+import { callProgressEvent } from './call-progress';
 
 /** Where a worker runs: a utility process, or a thread for tests that cannot spawn one. */
 export type WorkerBackend = 'process' | 'thread';
@@ -20,10 +21,12 @@ type MethodName<Methods extends WorkerMethods> = keyof Methods & string;
 export type WorkerRequest<Methods extends WorkerMethods> = {
   [M in MethodName<Methods>]: { id: string; method: M; args: Methods[M]['args'] };
 }[MethodName<Methods>];
+/** What a call hears while its worker is still at it, as the worker posts it. */
+export type CallProgress = (value: unknown) => void;
 /** A method without arguments may be called without them. */
 type CallArguments<Args extends unknown[]> = [] extends Args
-  ? [args?: Args, signal?: AbortSignal]
-  : [args: Args, signal?: AbortSignal];
+  ? [args?: Args, signal?: AbortSignal, progress?: CallProgress]
+  : [args: Args, signal?: AbortSignal, progress?: CallProgress];
 
 interface Reply extends ReaderProblemFields {
   id?: string;
@@ -122,6 +125,7 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
       reject(error: Error): void;
       timer: ReturnType<typeof setTimeout>;
       cleanup(): void;
+      progress?: CallProgress;
     }
   >();
   constructor(
@@ -153,6 +157,15 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
     const child = launchWorker(this.worker, this.options.name, this.options.backend);
     this.child = child;
     child.message((reply: Reply) => {
+      if (reply.event === callProgressEvent && reply.id) {
+        // a call that says it is moving gets its whole deadline again
+        const call = this.pending.get(reply.id);
+        if (call?.progress) {
+          call.timer.refresh();
+          call.progress(reply.value);
+        }
+        return;
+      }
       if (reply.event) {
         this.options.event?.(reply);
         return;
@@ -181,26 +194,32 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
       this.rejectPending('Background file services stopped. Retry the operation.');
     });
   }
+  /**
+   * A call ends with its reply or after the client's timeout. With `progress`, the timeout counts
+   * from the worker's last progress event for the call, so long work ends only once it stalls.
+   */
   async call<M extends MethodName<Methods>>(
     method: M,
-    ...[args, signal]: CallArguments<Methods[M]['args']>
+    ...[args, signal, progress]: CallArguments<Methods[M]['args']>
   ): Promise<Methods[M]['reply']> {
     await this.start();
-    return this.post(method, args ?? ([] as Methods[M]['args']), signal);
+    return this.post(method, args ?? ([] as Methods[M]['args']), signal, progress);
   }
   /** Sends without starting the worker: for its own initialization. */
   async post<M extends MethodName<Methods>>(
     method: M,
     args: Methods[M]['args'],
     signal?: AbortSignal,
+    progress?: CallProgress,
   ): Promise<Methods[M]['reply']> {
-    return (await this.send(method, args, signal)) as Methods[M]['reply'];
+    return (await this.send(method, args, signal, undefined, progress)) as Methods[M]['reply'];
   }
   private send(
     method: string,
     args: unknown[],
     signal?: AbortSignal,
     timeout = this.options.timeout ?? 120000,
+    progress?: CallProgress,
   ): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (this.closed && method !== 'close') {
@@ -231,7 +250,7 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
       const cancel = () => fail('The task was canceled.');
       const timer = setTimeout(() => fail('Background operation timed out.'), timeout);
       signal?.addEventListener('abort', cancel, { once: true });
-      this.pending.set(id, { resolve, reject, timer, cleanup });
+      this.pending.set(id, { resolve, reject, timer, cleanup, progress });
       try {
         this.child.postMessage({ id, method, args });
       } catch (error) {

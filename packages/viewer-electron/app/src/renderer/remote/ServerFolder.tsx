@@ -8,7 +8,9 @@ import {
   listDate,
   sortEntries,
 } from '../../domain/files/entries';
+import { isActiveJob } from '../../domain/operations/jobs';
 import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
+import { serverDuplicateProblems, serverDuplicateRefusal } from '../../domain/remote/duplicate';
 import {
   displayLocation,
   hasRemoteLocationScheme,
@@ -209,6 +211,7 @@ function serverCommands(actions: {
   owns(paneID: string | undefined): boolean;
   trash(entry: FileEntry): void | Promise<void>;
   rename(entry: FileEntry): void;
+  duplicate(entry: FileEntry): Promise<void>;
   undo(move: ServerTrashMove): Promise<void>;
   showTrash(): void;
 }): CommandDefinition[] {
@@ -360,6 +363,26 @@ function serverCommands(actions: {
       },
     },
     {
+      // not `duplicate`: that one is for this Mac's files, and an agent may ask for it
+      id: 'server-duplicate',
+      label: 'Duplicate',
+      group: 'Files',
+      icon: 'copy',
+      aliases: ['du', 'duplicate', 'copy'],
+      shortcut: '⌘D',
+      servers: true,
+      humanOnly: true,
+      remember: false,
+      when: (context) =>
+        actions.owns(context.paneID) &&
+        !!actions.cursor() &&
+        serverUsable(server(context.paneID)?.state),
+      run: () => {
+        const entry = actions.cursor();
+        if (entry) return actions.duplicate(entry);
+      },
+    },
+    {
       // not `trash`: an agent may propose that for this Mac's files, and nothing on a server
       id: 'server-trash',
       label: () => (confirmsTrash() ? 'Move to Server Trash…' : 'Move to Server Trash'),
@@ -421,9 +444,10 @@ function serverCommands(actions: {
 
 /**
  * A folder on a server: its path, its items in a list, and the connection's state when they can
- * not be shown. It changes two things, each as a job among the file operations: an item's name, and
- * an item's place, by moving it to the Trash of the account there. It lists through the same watch
- * as a folder on this Mac, which the desktop answers by polling the server.
+ * not be shown. What it changes is a job among the file operations: an item's name, an item's
+ * place, by moving it to the Trash of the account there, and a copy of a file or a link beside it.
+ * It lists through the same watch as a folder on this Mac, which the desktop answers by polling the
+ * server.
  */
 export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const pane = useViewer((state) => activeWorkspace(state).panes.find((item) => item.id === id)) as
@@ -500,14 +524,16 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const undo = useCallback((item: ServerTrashMove) => window.viewer.undo(item.job), []);
   const showTrash = useCallback(() => setShowingTrash(true), []);
   const [renaming, setRenaming] = useState<FileEntry>();
-  // the rename this plane started: the cursor goes with the item once the server has renamed it
-  const [renamed, setRenamed] = useState<{ job: string; to: string }>();
+  // the rename this plane started: the cursor goes with the item once the server has renamed it,
+  // unless the person has moved it to another item meanwhile
+  const [renamed, setRenamed] = useState<{ job: string; from: string; to: string }>();
   const renameEnded = useViewer(
     (state) => state.jobs.find((job) => job.id === renamed?.job)?.status,
   );
   useEffect(() => {
     if (!renamed || !renameEnded || ['queued', 'running'].includes(renameEnded)) return;
-    if (renameEnded === 'completed') setCursor(renamed.to);
+    if (renameEnded === 'completed')
+      setCursor((current) => (current === renamed.from ? renamed.to : current));
     setRenamed(undefined);
   }, [renamed, renameEnded]);
   const rename = useCallback(async (entry: FileEntry, name: string) => {
@@ -515,7 +541,35 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     if (!remoteName.safeParse(name).success)
       throw new Error('Enter a name the server can use: without “/”, and not “.” or “..”.');
     const job = await window.viewer.remoteOperate({ type: 'rename', location: entry.path, name });
-    setRenamed({ job, to: remoteJoin(remoteParent(entry.path), name) });
+    setRenamed({ job, from: entry.path, to: remoteJoin(remoteParent(entry.path), name) });
+  }, []);
+  // the copy this plane asked for: the cursor goes to it once the server has made it, when it is
+  // still on the original (a long copy leaves time to move on, also to another folder)
+  const [duplicated, setDuplicated] = useState<{ job: string; from: string }>();
+  const duplicateEnded = useViewer((state) => {
+    const job = state.jobs.find((item) => item.id === duplicated?.job);
+    return !!job && !isActiveJob(job);
+  });
+  useEffect(() => {
+    if (!duplicated || !duplicateEnded) return;
+    const job = getState().jobs.find((item) => item.id === duplicated.job);
+    const made = job?.status === 'completed' ? job.completed[0]?.destination : undefined;
+    if (made) {
+      const copy = remoteJoin(remoteParent(duplicated.from), remoteBaseName(made));
+      setCursor((current) => (current === duplicated.from ? copy : current));
+    }
+    setDuplicated(undefined);
+  }, [duplicated, duplicateEnded]);
+  const duplicate = useCallback(async (entry: FileEntry) => {
+    try {
+      // said at once: a job that can only be refused would be one more thing to dismiss
+      if (entry.kind === 'directory')
+        throw new Error(serverDuplicateRefusal(entry.name, serverDuplicateProblems.folder));
+      const job = await window.viewer.remoteOperate({ type: 'duplicate', location: entry.path });
+      setDuplicated({ job, from: entry.path });
+    } catch (error) {
+      report(error);
+    }
   }, []);
   // there once the server has moved the item, and gone once the move is undone
   const offered = moves.find((item) => item.job === moved);
@@ -542,6 +596,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           owns: (paneID) => paneID === id,
           trash,
           rename: setRenaming,
+          duplicate,
           undo,
           showTrash,
         }),

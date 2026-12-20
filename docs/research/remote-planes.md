@@ -116,22 +116,42 @@ and nothing can be searched yet.
      `readlink` and a synced write, validated in `src/desktop/remote/primitives.ts` before a channel
      is opened. The client still encodes no removal.
 
-8. **Jobs on a server (the first part of package 8).** A rename in a server folder, and a move to
-   the server's Trash (item 7), is a job of the one operations service (`Operations` in
-   `src/desktop/operations/operations.ts`), listed in **File Operations** beside the jobs of this
-   Mac and undone from there or with ⌘Z. `RemoteExecutor` in
+8. **Jobs on a server (package 8, as far as it is built).** A rename in a server folder, a copy of a
+   file or a link beside it, and a move to the server's Trash (item 7), is a job of the one
+   operations service (`Operations` in `src/desktop/operations/operations.ts`), listed in **File
+   Operations** beside the jobs of this Mac and undone from there or with ⌘Z. `RemoteExecutor` in
    `src/desktop/operations/remote-executor.ts` runs its steps on the server.
    - **Who starts one.** `Operations.startRemote`, which only the `remoteOperate` method reaches,
      and that method answers only a file window of the person's. `Operations.start` still refuses
      every server location, so a plan, a paste, an automation and an agent's request cannot name
-     one. The request is a rename of one location to one name, or a move of one location to the
-     server's Trash, with no other field.
+     one. The request is a rename of one location to one name, a copy of one location beside it, or
+     a move of one location to the server's Trash, with no other field.
    - **The rename.** In the folder the server resolves the item's folder to, by the guarded rename
      that never replaces. A link is renamed itself. The item keeps its name, and the job fails
      saying why, when another item has the new name, when the item is the home, a system folder, a
      Trash, an item of one or a folder holding one, when the new name would stand where a Trash
      goes, and when the path would be longer than the server allows. A change of case alone is
      refused on a server whose disk ignores case, since the name reads as taken.
+   - **The copy.** **Duplicate** copies a file or a link into the item's own folder, named as a copy
+     on this Mac is: `notes copy.txt`, then `notes copy 2.txt`. The server copies a file itself
+     where it offers `copy-data`; otherwise the bytes are read and written back through the
+     connection. Either way it is one request to the worker (`copy`) on the transfer lane, which
+     says how many bytes are there about ten times a second. Each report restarts the request's
+     deadline, so a long copy ends only when it stalls. The bytes go to a hidden name in the same
+     folder (`.notes copy.txt.viewer-copy-<12 hex digits>`), made by exclusive creation with
+     permissions 0600. Once they are all there the file is synced where the server offers that,
+     given the original's permissions and times, and renamed to its name by the guarded rename, so a
+     name in the folder never holds part of a file. A name taken in the meantime gives the copy the
+     next free one. A link is made again with the same target (`symlink`). The job fails saying why,
+     with nothing made, when the item is a folder, a pipe, a socket or a device, when it is an item
+     of a Trash, and when the server's disk is read-only or has less room than the file's size. A
+     file that changed while it was being copied fails the job too.
+   - **A copy that did not finish.** When a copy fails or is cancelled, the part already written is
+     moved to the server's Trash under its hidden name, and the job says so. When the Trash cannot
+     take it, the part stays in the folder: the job names it and keeps its place among the recovery
+     paths. Where the copy is written is synced into the job's record before the server makes
+     anything, so a copy that Viewer's exit interrupted comes back as a failed job naming that
+     place.
    - **The record.** `<job>.rjsonl` in `operation-journal-v2`, beside the `.jsonl` records of this
      Mac's jobs, which a build without this package leaves unread. Where the item is going is synced
      before the server is asked, so a rename that Viewer's exit interrupted comes back as a failed
@@ -147,14 +167,22 @@ and nothing can be searched yet.
      its size and the second it last changed, and that is what is compared; a folder's size and time
      are left out, since they change as items come and go inside it. A refused Undo changes nothing
      and stays offered, also while the server is disconnected. An Undo whose answer was lost with
-     the connection finds the item already back and ends. There is no Redo for a job on a server.
+     the connection finds the item already back and ends. A copy's Undo moves the copy to the
+     server's Trash, when it is still the item the job made by the same comparison, and **Server
+     Trash…** can put it back. Where it goes in the Trash is recorded before the server is asked, so
+     an Undo whose answer was lost finds the copy there and ends. There is no Redo for a job on a
+     server.
    - **In the window.** A server folder's plane has **Rename…** (`server-rename`), which asks for
      the name in the dialog a folder on this Mac uses, with the server named in its title. The
      cursor stays on the item once it is renamed. The command is a person's: a custom action cannot
      run it and an agent is offered none. Return still opens the item in a server folder, so the
-     command has no key.
-   - **Not in this part.** Copies on a server, Replace, and jobs on a server running beside jobs of
-     this Mac: a job on a server takes its turn in the one queue.
+     command has no key. **Duplicate** (`server-duplicate`, ⌘D) copies the item under the cursor and
+     asks nothing; the cursor goes to the copy once it has its name, when the person has not moved
+     it to another item meanwhile. A folder under the cursor is refused at once, with no job. Like
+     **Rename…**, it is a person's command.
+   - **Not in this part.** A folder's copy, which needs a walk with limits of its own; a copy into
+     another folder (paste and drag are package 10); Replace; and jobs on a server running beside
+     jobs of this Mac: a job on a server takes its turn in the one queue.
 
 Two rules came with package 5 and are recorded in
 [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#commands-and-what-agents-are-told): a
@@ -176,15 +204,17 @@ in the packaged app; the other formats are untested on server files.
 Packages 4, 5 and 7 and the first parts of 6 and 8 were built on the fake transport. Two groups of
 tests use real servers, and `pnpm test:full` runs both:
 
-- The SFTP client, the server Trash and a rename with its Undo against the system SFTP subsystem
-  (`VIEWER_TEST_SFTP_SERVER=1`).
+- The SFTP client, the server Trash, a rename with its Undo and a 20 MB file's and a link's copy
+  with their Undo against the system SFTP subsystem (`VIEWER_TEST_SFTP_SERVER=1`).
 - The SSH transport (`src/desktop/remote/`) from package 3 and the services of packages 4, 6, 7 and
   8 against a loopback `sshd` (`VIEWER_TEST_SSHD=1`): one sign-in with a locked key and its master
   reused on every lane and after idle, no sign-in by a channel once the master is gone, a jump host,
   a changed host key, Quit, a folder listed as the file views show it with its links followed, a 20
   MB file read whole, a file, a link and a folder moved to the account's Trash, listed and put back,
-  and a file, a link and a folder renamed as jobs and undone: at once, after the connection was
-  closed and opened again, and after a restart.
+  a file, a link and a folder renamed as jobs and undone (at once, after the connection was closed
+  and opened again, and after a restart), and a 20 MB file and a link duplicated with the original's
+  permissions and time, a copy cancelled part of the way whose part went to the account's Trash, and
+  both copies undone.
 
 Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1. Before package 14 qualifies the flow:
 
@@ -199,9 +229,10 @@ Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1. Before package 14 qual
   pipelining and reply ordering (S2); cross-window HTML5 custom drags (S3); NetFS WebDAV in direct
   and Store builds (S4); `statvfs` `fsid` behavior across filesystems (S5); and Swift helper startup
   time against Electron (S6).
-- Look at a folder's move and its Undo in the packaged app against a real server. The review scenes
-  show a file's: their stand-in `ssh` gives each lane its own copy of the sample tree, so the walk
-  that proves a folder does not see what the browse lane moved.
+- Look at a folder's move and its Undo in the packaged app against a real server: the review scenes
+  show a file's. In a review run the stand-in `ssh` keeps one tree for all of a server's lanes
+  (`shared` in its mode file), so a copy made on the transfer lane shows in the folder's list; in
+  the tests each lane has a tree of its own unless a test asks for the shared one.
 
 ## Remaining packages and order (the rest of 6 and of 8, and 9 to 14)
 
@@ -209,7 +240,7 @@ Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1. Before package 14 qual
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | 6       | **Previews, the rest.** SFTP range reads, so a picture, video, sound or PDF over 64 MB shows without being read whole; the private session-only cache (256 MiB per file, 1 GiB total) for readers that need a file on this Mac; image thumbnails up to 16 MB; a preview that follows its file. The cache removes files, so its rule for doing that needs the maintainer's approval under the repository's removal policy before it is built. | The first part is built. **First usable browse slice** |
 | 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                                     | Built, ahead of the rest of 6                          |
-| 8       | **Same-server operations, the rest.** Rename, the server Trash's moves as jobs and the `.rjsonl` records are built. Still to build: server-side copy-data or streaming copy, Replace moving old items to server Trash, and concurrent-lane footprint tests amending [ADR 0007](../adr/0007-spatial-workbench-resources.md).                                                                                                                  | After 7                                                |
+| 8       | **Same-server operations, the rest.** Rename, the server Trash's moves as jobs, a file's or a link's copy beside it (server-side copy-data or streaming) and the `.rjsonl` records are built. Still to build: a folder's copy, Replace moving old items to server Trash, and concurrent-lane footprint tests amending [ADR 0007](../adr/0007-spatial-workbench-resources.md).                                                                | After 7                                                |
 | 9       | **Mac and server transfers.** Mac-to-server, server-to-Mac and server-to-server copies and moves; cross-source moves copy, verify and trash originals on their own side; downloads receive macOS quarantine; disjoint-footprint transfers run beside local jobs.                                                                                                                                                                             | After 8                                                |
 | 10      | **Clipboard and drag.** Copy, paste and drag between local and remote planes, including across windows.                                                                                                                                                                                                                                                                                                                                      | After 9, in parallel with 11 and 12                    |
 | 11      | **Remote terminals.** `ssh -t` over the shared master opening a login shell in the plane's folder (quoted for bash, zsh, dash, ksh and fish); restored remote terminals return to a Start panel.                                                                                                                                                                                                                                             | After 9, in parallel with 10 and 12                    |

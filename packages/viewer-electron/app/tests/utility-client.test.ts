@@ -74,6 +74,81 @@ describe('background worker client', () => {
   });
 });
 
+// A worker whose calls take longer than the client waits, and say on the way that they are moving.
+const reporting = `
+const { parentPort } = require('node:worker_threads');
+parentPort.on('message', (request) => {
+  if (request.method === 'close') return parentPort.postMessage({ id: request.id });
+  const [reports] = request.args;
+  let sent = 0;
+  const timer = setInterval(() => {
+    if (sent < reports) {
+      sent += 1;
+      parentPort.postMessage({ event: 'progress', id: request.id, value: sent * 10 });
+    } else if (request.method === 'finish') {
+      clearInterval(timer);
+      parentPort.postMessage({ id: request.id, value: 'done' });
+    }
+  }, 60);
+});
+`;
+
+describe('a call that reports its progress', () => {
+  const started = async () => {
+    const file = path.join(root, 'reporting.cjs');
+    await writeFile(file, reporting);
+    const events: unknown[] = [];
+    const client = new UtilityClient(file, {
+      name: 'Viewer test worker',
+      backend: 'thread',
+      timeout: 200,
+      event: (event) => events.push(event),
+    });
+    return { client, events };
+  };
+
+  it('ends with its reply, however long, while the worker says it is moving', async () => {
+    const { client, events } = await started();
+    try {
+      const heard: unknown[] = [];
+      // eight reports 60 ms apart: more than twice the 200 ms the client waits for a call
+      const reply = await client.call('finish', [8], undefined, (value) => heard.push(value));
+      expect(reply).toBe('done');
+      expect(heard).toEqual([10, 20, 30, 40, 50, 60, 70, 80]);
+      // a call's progress is its caller's alone
+      expect(events).toEqual([]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('times out once the worker stops saying so', async () => {
+    const { client } = await started();
+    try {
+      const heard: unknown[] = [];
+      const began = performance.now();
+      await expect(
+        client.call('stall', [2], undefined, (value) => heard.push(value)),
+      ).rejects.toThrow('Background operation timed out.');
+      expect(heard).toEqual([10, 20]);
+      // the whole wait again after the last report, not after the call began
+      expect(performance.now() - began).toBeGreaterThanOrEqual(300);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('keeps its one deadline when the caller did not ask for progress', async () => {
+    const { client, events } = await started();
+    try {
+      await expect(client.call('finish', [8])).rejects.toThrow('Background operation timed out.');
+      expect(events).toEqual([]);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
 // A worker that answers with the arguments it was launched with.
 const echo = `
 const { parentPort } = require('node:worker_threads');

@@ -31,6 +31,10 @@ export const remoteLimits = Object.freeze({
   metadataTimeoutMs: 30 * second,
   metadataSlowMs: 4 * second,
   transferStallTimeoutMs: 60 * second,
+  /** The least time between two progress reports of one transfer. */
+  transferProgressIntervalMs: 100,
+  /** The names tried for a copy beside its original: "name copy", then "name copy 2". */
+  copyNameAttempts: 1000,
   sshConnectTimeoutSeconds: 15,
   sshServerAliveIntervalSeconds: 15,
   sshServerAliveCountMax: 3,

@@ -93,8 +93,22 @@ import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '../../domain
 import { assertLocalPath } from '../files/local-path';
 import { parseRemoteLocation, remoteName } from '../../domain/remote/location';
 import type { RemoteOperationRequest } from '../../domain/remote/contracts';
-import type { RemoteExecutor } from './remote-executor';
+import { RemoteCopyFailure } from './remote-executor';
+import type { RemoteChange, RemoteExecutor } from './remote-executor';
+import { remoteStepPlaces } from './operation-journal';
 import type { RemoteUndoStep } from './operation-journal';
+
+/** A request of a server folder's window as the job the queue runs for it. */
+function remoteJob(request: RemoteOperationRequest): OperationRequest {
+  switch (request.type) {
+    case 'rename':
+      return { kind: 'rename', sources: [request.location], name: request.name };
+    case 'trash':
+      return { kind: 'trash', sources: [request.location] };
+    case 'duplicate':
+      return { kind: 'duplicate', sources: [request.location] };
+  }
+}
 
 function assertLocalDestinations(request: OperationRequest): void {
   if (request.destination) assertLocalPath(request.destination);
@@ -509,12 +523,7 @@ export class Operations {
     parseRemoteLocation(request.location);
     if (request.type === 'rename') remoteName.parse(request.name);
     this.endRedo();
-    const task = this.add(
-      request.type === 'rename'
-        ? { kind: 'rename', sources: [request.location], name: request.name }
-        : { kind: 'trash', sources: [request.location] },
-      1,
-    );
+    const task = this.add(remoteJob(request), 1);
     task.remoteUndo = [];
     this.queue.push(task);
     void this.run();
@@ -1053,10 +1062,10 @@ export class Operations {
             async () => this.undoTask(id),
             () => {
               const task = this.tasks.get(id);
-              return [...(task?.undo ?? []), ...(task?.remoteUndo ?? [])].flatMap((step) => [
-                step.from,
-                step.to,
-              ]);
+              return [
+                ...(task?.undo ?? []).flatMap((step) => [step.from, step.to]),
+                ...(task?.remoteUndo ?? []).flatMap(remoteStepPlaces),
+              ];
             },
           ),
         )
@@ -1218,7 +1227,8 @@ export class Operations {
   /**
    * Undo on a server. Every step is checked before any item is renamed back: the connection is
    * ready, the item is still what the job left, its earlier name is free and its folder is still
-   * there. A refused Undo changes nothing and stays offered, as after a lost connection.
+   * there. An item the job made goes to the Trash of the account there. A refused Undo changes
+   * nothing and stays offered, as after a lost connection.
    */
   private async undoRemoteTask(task: Task): Promise<void> {
     const remote = this.remote;
@@ -1226,10 +1236,19 @@ export class Operations {
     const steps = task.remoteUndo ?? [];
     for (const step of steps) await remote.checkUndo(step);
     for (const step of [...steps].reverse()) {
-      task.intent = { source: step.from, destination: step.to };
       try {
-        await this.checkpoint(task);
-        await remote.undo(step);
+        if ('made' in step) {
+          // where the Trash holds the item is known once the Trash has chosen a name for it
+          await remote.undo(step, undefined, async (destination) => {
+            step.undoing = destination;
+            task.intent = { source: step.made, destination };
+            await this.checkpoint(task);
+          });
+        } else {
+          task.intent = { source: step.from, destination: step.to };
+          await this.checkpoint(task);
+          await remote.undo(step);
+        }
       } catch (error) {
         // a step whose answer was lost is checked again by the next Undo, which finds it done
         task.intent = undefined;
@@ -1936,10 +1955,35 @@ export class Operations {
     }
     await this.settleJob(task, failure);
   }
+  /** The one change of a job on a server, by its kind. */
+  private remoteChange(task: Task, remote: RemoteExecutor): Promise<RemoteChange> {
+    const { job, request } = task;
+    const source = request.sources[0]!;
+    const { signal } = task.abort;
+    const intent = async (destination: string, staging?: string) => {
+      task.intent = { source, destination, ...(staging ? { staging } : {}) };
+      await this.checkpoint(task);
+    };
+    switch (request.kind) {
+      case 'trash':
+        return remote.trash(source, signal, intent);
+      case 'duplicate':
+        return remote.duplicate(source, signal, intent, (bytes, total) => {
+          job.bytesDone = bytes;
+          job.bytesTotal = total;
+          job.progress = total > 0 ? Math.min(1, bytes / total) : 1;
+          this.progress(task);
+        });
+      default:
+        return remote.rename(source, request.name ?? '', signal, intent);
+    }
+  }
   /**
    * One job on a server: its item, then its outcome, recorded as a local job's is. Where the item
    * is going is on disk before the server is asked, so an interrupted job says what to look for.
-   * A job refused before that has changed nothing, and names no places to look at.
+   * A job refused before that has changed nothing, and names no places to look at. Nor does a copy
+   * that did not finish once the part of it the server held is in the Trash there; a part that
+   * stays in its folder is named, also when the person cancelled the copy.
    */
   private async runRemoteTask(task: Task): Promise<void> {
     const { job, request } = task;
@@ -1951,25 +1995,23 @@ export class Operations {
       this.check(task);
       if (!this.remote) throw new Error('Server connections are not available in this build.');
       job.current = source;
-      const intent = async (destination: string) => {
-        task.intent = { source, destination };
-        await this.checkpoint(task);
-      };
-      const { signal } = task.abort;
-      const change =
-        request.kind === 'trash'
-          ? await this.remote.trash(source, signal, intent)
-          : await this.remote.rename(source, request.name ?? '', signal, intent);
+      const change = await this.remoteChange(task, this.remote);
       task.remoteUndo?.push(change.step);
       job.completed.push({ source, destination: change.destination });
       job.itemsDone++;
       task.intent = undefined;
     } catch (error) {
       if (error instanceof ReceiptFailure) throw error;
+      const unfinished = error instanceof RemoteCopyFailure ? error : undefined;
+      if (unfinished && !unfinished.kept) task.intent = undefined;
       if (!task.abort.signal.aborted) {
         job.errors.push({ path: source, message: errorMessage(error).slice(0, 4000) });
         job.itemsDone++;
         failure = { intent: task.intent };
+      } else if (unfinished?.kept) {
+        job.errors.push({ path: source, message: unfinished.note!.slice(0, 4000) });
+      } else if (unfinished?.note) {
+        job.detail = unfinished.note;
       }
     }
     await this.settleJob(task, failure);
