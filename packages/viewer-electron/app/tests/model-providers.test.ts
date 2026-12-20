@@ -73,6 +73,95 @@ describe('model provider presets and adapters', () => {
     expect(original).toHaveProperty('properties.renames.maxItems', 100);
   });
 
+  it('leaves Claude the choice of its tool, which every Claude model accepts, and asks for it in words', async () => {
+    const provider = { ...newModelProvider('anthropic', 'fixture'), model: 'claude-fixture' };
+    await credentials.set('fixture', 'generated-test-key', providerBinding(provider));
+    const request = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        stop_reason: 'tool_use',
+        usage: { input_tokens: 557, output_tokens: 172 },
+        // a model that reasons first, and says a word before the call
+        content: [
+          { type: 'thinking', thinking: '', signature: 'generated' },
+          { type: 'text', text: 'Here is the proposal.' },
+          { type: 'tool_use', id: 'toolu_fixture', name: 'propose', input: { rows: [{ a: 1 }] } },
+        ],
+      }),
+    );
+    const usage = vi.fn();
+    const answer = await (
+      await approved(provider, request)
+    ).generate(
+      provider,
+      'Inspect only the given files.',
+      { files: ['a.txt'] },
+      schema,
+      new AbortController().signal,
+      'full-text',
+      'user',
+      { maxOutputTokens: 900, usage },
+    );
+    expect(answer).toEqual({ rows: [{ a: 1 }] });
+    expect(usage).toHaveBeenCalledWith({ inputTokens: 557, outputTokens: 172 });
+    const [url, sent] = request.mock.calls[0]!;
+    expect(url).toBe('https://api.anthropic.com/v1/messages');
+    const body = JSON.parse(String(sent!.body));
+    // a forced call (`tool` or `any`) is refused by the newer models with a 400
+    expect(body.tool_choice).toEqual({ type: 'auto', disable_parallel_tool_use: true });
+    expect(body.tools).toEqual([
+      { name: 'propose', description: 'Return the reviewable proposal.', input_schema: schema },
+    ]);
+    expect(body.system).toContain('Inspect only the given files.');
+    expect(body.system).toMatch(
+      /Answer only by calling the propose tool, once\. Write nothing else\.$/,
+    );
+    expect(body.messages).toEqual([{ role: 'user', content: '{"files":["a.txt"]}' }]);
+    expect(body).toMatchObject({ model: 'claude-fixture', max_tokens: 900 });
+  });
+
+  it.each([
+    [
+      'answered in words',
+      { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"rows":[]}' }] },
+      'The model did not return a structured proposal.',
+    ],
+    [
+      'called another tool',
+      {
+        stop_reason: 'tool_use',
+        content: [{ type: 'tool_use', name: 'search', input: { rows: [] } }],
+      },
+      'The model did not return a structured proposal.',
+    ],
+    [
+      'was cut off at the output limit',
+      {
+        stop_reason: 'max_tokens',
+        content: [{ type: 'tool_use', name: 'propose', input: { rows: [] } }],
+      },
+      'The model response was refused or incomplete. Retry or edit the recipe.',
+    ],
+    [
+      'declined',
+      { stop_reason: 'refusal', content: [] },
+      'The model response was refused or incomplete. Retry or edit the recipe.',
+    ],
+  ])('takes no proposal from a Claude reply that %s', async (_name, reply, message) => {
+    const provider = { ...newModelProvider('anthropic', 'fixture'), model: 'claude-fixture' };
+    await credentials.set('fixture', 'generated-test-key', providerBinding(provider));
+    const request = vi.fn<typeof fetch>(async () => Response.json(reply));
+    await expect(
+      (await approved(provider, request)).generate(
+        provider,
+        'Inspect only the given files.',
+        [],
+        schema,
+        new AbortController().signal,
+      ),
+    ).rejects.toThrow(message);
+    expect(request).toHaveBeenCalledOnce();
+  });
+
   it('normalizes Gemini model resource names for discovery and requests', async () => {
     const provider = {
       ...newModelProvider('gemini', 'fixture'),

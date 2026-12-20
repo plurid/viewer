@@ -85,6 +85,11 @@ const responseSchema = z.object({
     })
     .optional(),
 });
+/**
+ * How Claude is asked for its proposal. Its newer models refuse a request that forces a tool call,
+ * so the tool is left to the model's choice, asked for in words, and looked for in the reply.
+ */
+const proposalByTool = 'Answer only by calling the propose tool, once. Write nothing else.';
 /** A Llama-style reply that ended on its own, not cut off at its token limit. */
 const finished = new Set(['stop', 'end_of_turn', 'end_of_message']);
 /** How long a model may take to answer unless a request gives its own time, in milliseconds. */
@@ -554,7 +559,7 @@ export class Providers {
           ? {
               model,
               max_tokens: outputLimit,
-              system: policy,
+              system: policy + '\n' + proposalByTool,
               messages: [{ role: 'user', content: JSON.stringify(input) }],
               tools: [
                 {
@@ -563,7 +568,7 @@ export class Providers {
                   input_schema: schema,
                 },
               ],
-              tool_choice: { type: 'tool', name: 'propose' },
+              tool_choice: { type: 'auto', disable_parallel_tool_use: true },
             }
           : {
               model,

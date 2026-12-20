@@ -574,6 +574,14 @@ or `completion_message.content`. Its segmentation model, SAM 3.1, answers throug
 provider's `/responses` route, with the same key and under the same `images` approval, since it
 receives the same pictures.
 
+**Anthropic** uses `https://api.anthropic.com/v1` and the Messages API. The answer comes back as a
+call to one tool, `propose`, declared with the answer's schema as its input. The request leaves the
+call to the model (`"tool_choice": {"type": "auto", "disable_parallel_tool_use": true}`) and asks
+for it in the instructions, because Claude's newer models, among them Claude Opus 5.5, Claude Sonnet
+5.5 and Claude Fable 5.2, refuse a request that forces a tool call. A reply without that call is
+shown as "The model did not return a structured proposal."; one that was declined, or cut off at its
+output limit, as "The model response was refused or incomplete. Retry or edit the recipe."
+
 **Reasoning effort** is sent as Chat Completions' `reasoning_effort`, and only to a provider that
 takes it:
 

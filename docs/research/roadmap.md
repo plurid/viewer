@@ -111,7 +111,9 @@ days:
    VoiceOver and keyboard-only passes through the main flows, test dictation with a real microphone,
    send one live request to each hosted provider and qualify native acceptance on an Intel Mac
    ([Platform status](../reference/platforms.md),
-   [Usability protocol](../development/usability.md)).
+   [Usability protocol](../development/usability.md)). Anthropic answered its requests from the
+   source on 2026-12-20: a proposal and an agent assignment on eight Claude models, and one
+   assignment run by the coordinator. The packaged app and the other providers are still due.
 3. **Make the laser-job check confirm what it finds.** Verify each requirement from the drawing's
    own text at the place the model points to so grading stops depending on how the model words its
    quote, and reduce false-positive reviews

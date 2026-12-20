@@ -127,6 +127,10 @@ selected provider must support that limit. Retries count as requests. A Codex re
 when the available quota is unknown or at or below the reserve. Missing usage figures remain
 unknown. A time or request limit alone gives no spending guarantee.
 
+A model's reasoning counts toward its share of the output tokens, and an answer cut off at that
+share fails its assignment. Leave room: a short answer from a Claude model takes several hundred
+output tokens.
+
 A goal holds 12,000 characters. Each assignment holds 4,000. A run accepts 16 text excerpts of up to
 32,000 characters each, 64,000 in total. Each answer holds up to 24,000 characters. The in-memory
 list keeps up to 32 recent runs, preserving active work. **Save brief and results locally** retains
