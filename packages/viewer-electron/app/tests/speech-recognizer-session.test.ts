@@ -15,6 +15,8 @@ import { speechRuntimeName } from '../src/desktop/speech/runtime-manifest';
 import { temporaryRoot } from '../tools/temporary';
 import { fakeSpeechHelper } from './support/fake-speech-helper';
 import { room, stream, tone } from './support/live-signals';
+import { holds, placePinned } from './support/real-corpus';
+import { speechTestModel } from './support/speech-test-model';
 
 let program: { helper: string; library: string };
 beforeAll(async () => {
@@ -145,17 +147,29 @@ describe('a recognizer session', () => {
 });
 
 /**
- * The real helper, with a model of the person's choosing: `VIEWER_TEST_SPEECH_MODEL` names a
- * Whisper model file. whisper.cpp's `for-tests-ggml-tiny.bin` is enough: it loads and runs, and
- * hears nothing.
+ * The real helper, with the pinned test model that `pnpm test:samples` fetches: it loads and runs,
+ * and hears nothing. `VIEWER_TEST_SPEECH_MODEL` names another Whisper model file to run with.
  */
-const model = process.env.VIEWER_TEST_SPEECH_MODEL;
+const chosen = process.env.VIEWER_TEST_SPEECH_MODEL;
 const assets = path.join(import.meta.dirname, '..', 'assets', speechRuntimeName());
-const real = process.platform === 'darwin' && !!model && existsSync(model) && existsSync(assets);
+const real =
+  process.platform === 'darwin' &&
+  existsSync(assets) &&
+  (chosen ? existsSync(chosen) : holds(speechTestModel));
 describe.runIf(real)('the bundled recognizer helper', () => {
+  let model: string;
+  beforeAll(async () => {
+    if (chosen) {
+      model = chosen;
+      return;
+    }
+    model = path.join(await temporaryRoot('viewer-speech-model-'), 'for-tests-ggml-tiny.bin');
+    await placePinned(speechTestModel, model);
+  });
+
   it('loads a model once and answers each utterance of a session', async () => {
     const runtime = new SpeechRuntime(assets);
-    const session = await runtime.session(model!, 'auto', new AbortController().signal);
+    const session = await runtime.session(model, 'auto', new AbortController().signal);
     for (const seconds of [1, 2, 25]) {
       const heard = await session.recognize(stream(tone(seconds)));
       expect(heard).toEqual({
@@ -171,7 +185,7 @@ describe.runIf(real)('the bundled recognizer helper', () => {
   it('still answers one recording, as dictation asks', async () => {
     const runtime = new SpeechRuntime(assets);
     const heard = await runtime.transcribe(
-      model!,
+      model,
       'test',
       stream(tone(1)),
       'auto',

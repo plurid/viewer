@@ -11,6 +11,8 @@ const requirements: Record<string, string> = {
   'optimization-native': native,
   'postscript-resources': native,
   'speech-signing': native,
+  'speech-recognizer-session':
+    'Requires the speech helper from tools/build-helpers.ts and the pinned test model from pnpm test:samples.',
   'fabrication-handoff': native,
   'fabrication-inputs': native,
   'transforms-native': native,

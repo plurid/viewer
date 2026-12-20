@@ -38,8 +38,8 @@ See [runtime dependencies](dependencies.md).
    `/opt/homebrew/bin/gs`, `/usr/local/bin/gs` or `/opt/local/bin/gs`. The macOS CI job installs
    Ghostscript with Homebrew if it is missing. Prepare the native helpers with
    `pnpm --filter viewer-electron exec tsx tools/build-helpers.ts`.
-2. Run `pnpm test:samples` to verify the pinned camera RAW, Office and audio samples. The command
-   uses the sibling playground first. It downloads missing samples into
+2. Run `pnpm test:samples` to verify the pinned camera RAW, Office and audio samples and the speech
+   test model. The command uses the sibling playground first. It downloads missing samples into
    `packages/viewer-electron/app/out/test-samples` and checks their sizes and SHA-256 hashes. Allow
    about 435 MiB for an empty cache without a playground. It preserves modified samples and reports
    an error. If you already have a complete set, point `VIEWER_TEST_REAL_CORPUS` to its absolute
@@ -58,9 +58,9 @@ job summary. A static skip lists the test's prerequisites when known.
 The ordinary `pnpm test` run uses available samples and probes real terminal support. It leaves SSH,
 SFTP and the native file checks opt-in. To run these groups independently, set `VIEWER_TEST_SSHD=1`,
 `VIEWER_TEST_SFTP_SERVER=1`, `VIEWER_TEST_MAC_BINDING` or `VIEWER_TEST_REVIEW_BINDING`. The last two
-take absolute paths to the production and recording bindings respectively.
-`VIEWER_TEST_SPEECH_MODEL` takes the absolute path of a Whisper model file and runs the recognizer
-helper's session tests with it.
+take absolute paths to the production and recording bindings respectively. The recognizer helper's
+own tests run when the pinned speech test model is there; `VIEWER_TEST_SPEECH_MODEL` takes the
+absolute path of another Whisper model file to run them with.
 
 ## Kept test folders
 

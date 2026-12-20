@@ -7,6 +7,7 @@ import {
 import { openPlayground } from '../../tools/playground/files';
 import { officeLayoutSamples } from '../../tools/playground/office-layout';
 import { holds, pinned, sampleCache } from './real-corpus';
+import { speechTestModel } from './speech-test-model';
 
 if (process.env.VIEWER_TEST_REAL_CORPUS)
   throw new Error('Unset VIEWER_TEST_REAL_CORPUS to prepare the local test sample cache.');
@@ -16,6 +17,7 @@ const samples = [
   ...audioReferenceSamples,
   ...cameraRawSamples,
   ...moreCameraRawSamples,
+  speechTestModel,
 ];
 const cache = await openPlayground(sampleCache);
 for (const sample of samples) {

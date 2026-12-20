@@ -314,8 +314,8 @@ Whisper Base on an Apple Silicon Mac:
 **Not checked yet.** A person's voice through a microphone, the window's capture and the listening
 plane in the packaged app: a review capture has no microphone and no model, so it shows the plane
 before it listens and without a model, and `tests/live-transcript-plane.test.tsx` holds the rest.
-The tests use a stand-in for the helper, and the real helper when `VIEWER_TEST_SPEECH_MODEL` names a
-model file.
+The tests use a stand-in for the helper, and the real helper with the untrained test model of
+whisper.cpp, which hears nothing.
 
 The two stages under it are in `src/domain/live-input/`:
 
