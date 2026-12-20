@@ -873,8 +873,12 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       expect(facts.mode & 0o777).toBe(0o640);
       expect(Math.floor(facts.mtimeMs / 1000)).toBe(1_650_000_000);
       expect(await readlink(path.join(press, 'latest copy'))).toBe('Raport ș 100%.bin');
-      // the worker said how far the copy was while its one request was still running
-      expect(heard.at(-1)).toBe(20_000_000);
+      // the worker said how far the copy was while its one request was still running: at most
+      // one report every tenth of a second, so a fast copy's last report is short of the whole
+      expect(heard.length).toBeGreaterThan(0);
+      expect(heard.every((bytes) => bytes > 0 && bytes <= 20_000_000)).toBe(true);
+      expect([...heard].sort((one, other) => one - other)).toEqual(heard);
+      // the job counts every byte once the copy has its name
       expect(file).toMatchObject({ bytesDone: 20_000_000, bytesTotal: 20_000_000 });
 
       const folder = await run('css');
