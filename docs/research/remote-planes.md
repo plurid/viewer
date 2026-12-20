@@ -125,13 +125,20 @@ in the packaged app; the other formats are untested on server files.
 
 ## Rechecks still due
 
-Packages 4, 5 and 7 and the first part of 6 were built on the fake transport; the server Trash is
-also tested against the system SFTP subsystem (`VIEWER_TEST_SFTP_SERVER=1`). Before package 14
-qualifies the flow:
+Packages 4, 5 and 7 and the first part of 6 were built on the fake transport. Two groups of tests
+use real servers, and `pnpm test:full` runs both:
 
-- Recheck the SSH transport (`src/desktop/remote/`) from package 3 against a loopback `sshd`
-  (`VIEWER_TEST_SSHD=1`). The SFTP client's check against the system SFTP subsystem
-  (`VIEWER_TEST_SFTP_SERVER=1`) passes.
+- The SFTP client and the server Trash against the system SFTP subsystem
+  (`VIEWER_TEST_SFTP_SERVER=1`).
+- The SSH transport (`src/desktop/remote/`) from package 3 and the services of packages 4, 6 and 7
+  against a loopback `sshd` (`VIEWER_TEST_SSHD=1`): one sign-in with a locked key and its master
+  reused on every lane and after idle, no sign-in by a channel once the master is gone, a jump host,
+  a changed host key, Quit, a folder listed as the file views show it with its links followed, a 20
+  MB file read whole, and a file, a link and a folder moved to the account's Trash, listed and put
+  back.
+
+Both passed on 2026-12-20 with OpenSSH 9.8 on macOS 15.1. Before package 14 qualifies the flow:
+
 - Complete the six S0 spikes listed in
   [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#spikes-to-run): master reuse with
   `ControlPersist`, the askpass relay and macOS 15 Local Network attribution (S1); OpenSSH `READDIR`

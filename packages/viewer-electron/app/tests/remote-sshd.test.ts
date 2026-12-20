@@ -1,14 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { execFileSync, spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { closeSync, openSync, readFileSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
+import { lstat, mkdir, readFile, readdir, readlink, symlink, writeFile } from 'node:fs/promises';
 import { connect, createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { RemoteConnections } from '../src/desktop/remote/connections';
 import type { RemoteCaller } from '../src/desktop/remote/connections';
 import type { RemotePrompt } from '../src/desktop/remote/askpass';
+import { RemoteFiles } from '../src/desktop/remote/files';
+import { RemoteFolders } from '../src/desktop/remote/folders';
+import { ServerTrash } from '../src/desktop/remote/server-trash';
 import type { RemoteConnectionState } from '../src/domain/remote/status';
 import type { RemoteConnection } from '../src/domain/remote/connections';
 import { buildFakeSSH } from './support/remote-transport';
@@ -410,5 +414,147 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
     await close();
     expect(performance.now() - started).toBeLessThan(2000);
     await vi.waitFor(() => expect(sshProcesses()).toEqual([]), { timeout: 3000 });
+  }, 60_000);
+
+  it('lists a folder as the file views show it and reads a file whole for a preview', async () => {
+    const { remote, close } = await session();
+    const folders = new RemoteFolders({ remote, emit: () => {} });
+    try {
+      const id = await saved(remote, { identityFile: path.join(scratch.root, 'id_plain') });
+      await remote.request({ type: 'connect', id }, person);
+      const folder = path.join(scratch.home, 'sub');
+      // larger than one read of the transport, so the file comes in several
+      const film = randomBytes(20_000_000);
+      await writeFile(path.join(folder, 'film.bin'), film);
+      await writeFile(path.join(folder, 'Raport ș 100%.txt'), 'raport');
+      await mkdir(path.join(folder, 'css'));
+      await symlink('css', path.join(folder, 'styles'));
+      await symlink('Raport ș 100%.txt', path.join(folder, 'latest'));
+      await symlink('nowhere', path.join(folder, 'broken'));
+      const at = (name: string) => `viewer-sftp://${id}${path.join(folder, name)}`;
+
+      const listing = await folders.list(`viewer-sftp://${id}${folder}`);
+      expect(listing).toMatchObject({ path: `viewer-sftp://${id}${folder}` });
+      expect(listing.truncated).toBeUndefined();
+      expect(listing.unreadable).toBeUndefined();
+      expect(
+        listing.entries
+          .map((entry) => [entry.name, entry.kind, entry.directory, entry.error])
+          .sort(),
+      ).toEqual([
+        ['Raport ș 100%.txt', 'file', false, undefined],
+        ['broken', 'symlink', false, 'The item this link points to is not there.'],
+        ['css', 'directory', true, undefined],
+        ['film.bin', 'file', false, undefined],
+        ['latest', 'symlink', false, undefined],
+        ['styles', 'symlink', true, undefined],
+      ]);
+      const listed = listing.entries.find((entry) => entry.name === 'film.bin')!;
+      expect(listed).toMatchObject({ path: at('film.bin'), size: film.byteLength });
+      // the server's own clock wrote the date: this Mac's, a moment ago
+      expect(Math.abs(listed.modified - Date.now())).toBeLessThan(60_000);
+
+      const files = new RemoteFiles({ remote });
+      const read = await files.read(at('film.bin'));
+      expect(read.entry).toMatchObject({ name: 'film.bin', kind: 'file', size: film.byteLength });
+      expect(createHash('sha256').update(read.data).digest('hex')).toBe(
+        createHash('sha256').update(film).digest('hex'),
+      );
+      // a link reads as its file, a name outside ASCII as itself
+      expect((await files.read(at('latest'))).data.toString()).toBe('raport');
+      expect((await files.read(at('Raport ș 100%.txt'))).data.toString()).toBe('raport');
+      await expect(files.read(at('css'))).rejects.toMatchObject({
+        code: 'VIEWER_REMOTE_NOT_A_FILE',
+      });
+      await expect(files.read(at('broken'))).rejects.toMatchObject({ code: 'ENOENT' });
+      // folders went on listing while the file was read on its own lane
+      expect(await list(remote, id, 'browse')).toEqual(['hello.txt', 'sub']);
+    } finally {
+      folders.close();
+      await close();
+    }
+  }, 120_000);
+
+  // Last: the Trash it makes stays in the account's folder, as every Trash does.
+  it('moves a file, a link and a folder to the account’s Trash and puts each back', async () => {
+    const { remote, close } = await session();
+    try {
+      const id = await saved(remote, { identityFile: path.join(scratch.root, 'id_plain') });
+      await remote.request({ type: 'connect', id }, person);
+      const { home } = scratch;
+      const site = path.join(home, 'site');
+      await mkdir(path.join(site, 'css'), { recursive: true });
+      await writeFile(path.join(site, 'css', 'main.css'), 'body{}');
+      await writeFile(path.join(site, 'Raport ș 100%.txt'), 'raport');
+      await symlink('css/main.css', path.join(site, 'latest'));
+      await writeFile(path.join(home, 'notes.txt'), 'notes');
+      const kept = async () => (await readdir(home, { recursive: true })).length;
+      const before = await kept();
+      const trash = new ServerTrash({
+        remote,
+        dataPath: await temporaryRoot('viewer-server-trash-'),
+      });
+      const place = (file: string) => `viewer-sftp://${id}${path.join(home, file)}`;
+
+      const file = await trash.trash(place('notes.txt'));
+      const link = await trash.trash(place('site/latest'));
+      const folder = await trash.trash(place('site'));
+      // the account's folder is where the server starts a session, and the Trash is made in it
+      const made = path.join(home, '.viewer-trash');
+      expect(file).toMatchObject({
+        source: path.join(home, 'notes.txt'),
+        destination: path.join(made, 'files', 'notes.txt'),
+        info: path.join(made, 'info', 'notes.txt.trashinfo'),
+      });
+      for (const item of [made, path.join(made, 'files'), path.join(made, 'info')]) {
+        expect((await lstat(item)).mode & 0o777, item).toBe(0o700);
+      }
+      expect((await lstat(file.info)).mode & 0o777).toBe(0o600);
+      const record = (await readFile(file.info, 'utf8')).split('\n');
+      expect(record.slice(0, 2)).toEqual(['[Trash Info]', 'Path=' + path.join(home, 'notes.txt')]);
+      expect(record[2]).toMatch(/^DeletionDate=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/);
+      expect((await readdir(home)).sort()).toEqual(['.viewer-trash', 'hello.txt', 'sub']);
+      expect(await readlink(link.destination)).toBe('css/main.css');
+      expect(folder.proof).toMatchObject({ complete: true });
+      expect(folder.proof.entries.map((entry) => [entry.path, entry.kind, entry.size])).toEqual([
+        ['', 'directory', undefined],
+        ['Raport ș 100%.txt', 'file', '6'],
+        ['css', 'directory', undefined],
+        ['css/main.css', 'file', '6'],
+      ]);
+
+      const listing = await trash.list(id);
+      expect(listing.more).toBe(0);
+      expect(listing.items.map((item) => [item.name, item.kind, item.original]).sort()).toEqual([
+        ['latest', 'link', path.join(site, 'latest')],
+        ['notes.txt', 'file', path.join(home, 'notes.txt')],
+        ['site', 'directory', site],
+      ]);
+
+      // newest first, as a person undoes: the folder, then the link that was in it
+      await trash.undo(folder.id);
+      await trash.undo(link.id);
+      expect(await readFile(path.join(site, 'latest'), 'utf8')).toBe('body{}');
+      expect(await readFile(path.join(site, 'Raport ș 100%.txt'), 'utf8')).toBe('raport');
+      // the file goes back from the restore list, which ends its Undo
+      expect(await trash.restore(id, made, 'notes.txt')).toBe(path.join(home, 'notes.txt'));
+      expect(await readFile(path.join(home, 'notes.txt'), 'utf8')).toBe('notes');
+      expect(await trash.undoable(id)).toEqual([]);
+
+      // a folder changed in the Trash stays there
+      const again = await trash.trash(place('site'));
+      await writeFile(path.join(again.destination, 'css', 'main.css'), 'body{margin:0}');
+      await expect(trash.undo(again.id)).rejects.toMatchObject({
+        code: 'VIEWER_REMOTE_TRASH_CHANGED',
+      });
+      expect(existsSync(site)).toBe(false);
+      expect(await readFile(path.join(again.destination, 'css', 'main.css'), 'utf8')).toBe(
+        'body{margin:0}',
+      );
+      // nothing was removed on the server: every item is there, with the Trash and its records
+      expect(await kept()).toBe(before + 3 + 4);
+    } finally {
+      await close();
+    }
   }, 60_000);
 });

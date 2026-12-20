@@ -302,14 +302,37 @@ Whisper Base on an Apple Silicon Mac:
 - English, 30 seconds in five sentences: every sentence was written, each 0.2 to 0.9 seconds after
   it was said, and recognition never fell behind. The model loaded in 19 seconds the first time and
   in under a second after that.
-- A sentence of 12 seconds without a pause was cut at 8 seconds and lost the short word at the cut
-  ("replaced by half a file" was written as "replaced half a file"). Cutting by level alone does
-  that: a little audio shared by both parts, or a longer limit, is the next thing to try.
-- Romanian with Whisper Base is not usable: words are misheard in every sentence. A larger model has
-  not been tried.
-- With **Detect language**, the language is found again for each utterance: a two-second greeting in
-  Romanian was taken for Italian. Setting the language in **Settings → Speech** avoids it; keeping
-  the language found at the start of a session would too.
+- A sentence of 12 seconds without a pause was cut at 8 seconds, and Whisper Base lost the short
+  word the second part began with ("replaced by half a file" was written as "replaced half a file").
+- Romanian with Whisper Base is not usable: words are misheard in every sentence.
+- With **Detect language**, the language is found again for each utterance: Whisper Base took a
+  two-second greeting in Romanian for Italian. Setting the language in **Settings → Speech** avoids
+  it. Keeping the language found at the start of a session would not have: the greeting was the
+  first utterance.
+
+The same recordings with Whisper Small (488 MB):
+
+- English: every word of the five sentences was written apart from one ("was kept" for "is kept"),
+  the word at the cut included, 1 to 2 seconds after each sentence was said, and recognition never
+  fell behind.
+- Romanian can be followed and is not right yet: each of the three sentences has a wrong word
+  ("diminața", "fisierele", "recuperatorii când" for "recuperat oricând"). **Detect language** found
+  Romanian in every utterance.
+
+**Cuts read again (2026-12-20).** Six cuts in three recordings of long sentences without a pause
+were handed to the recognizer in other ways, to see what keeps the word at a cut:
+
+- As the segmenter cuts today, Whisper Base lost the first word after one of four English cuts and
+  Whisper Small after none. One of two Romanian cuts fell inside a word ("astfel"), which neither
+  part then had: the quietest frame of unbroken speech can be the closure of a consonant.
+- A fifth of a second of quiet before the second part brought back the word Whisper Base had lost,
+  and took the first sound off a word that had been right ("Scrie" became "Crie").
+- Starting the second part a fifth of a second before the cut also brought the word back. It
+  repeated a word at another cut and lost three words at a third.
+
+Neither change is better than the cut as it is, so the segmenter was left alone. A cut placed by the
+recognizer's own word times is the next thing to try, on a person's voice: a synthetic voice pauses
+less than a person does, so these recordings cut more often and in worse places.
 
 **Not checked yet.** A person's voice through a microphone, the window's capture and the listening
 plane in the packaged app: a review capture has no microphone and no model, so it shows the plane

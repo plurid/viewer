@@ -113,7 +113,8 @@ their state began. Fixtures substitute portable endpoints in OpenSSH 9.9
 [authentication messages](https://github.com/openssh/openssh-portable/blob/V_9_9_P2/sshconnect2.c)
 and [resolution messages](https://github.com/openssh/openssh-portable/blob/V_9_9_P2/ssh.c), with the
 CRLF line endings and unknown-key wording seen against a loopback sshd. `tests/remote-sshd.test.ts`
-runs the transport against a scratch loopback sshd when `VIEWER_TEST_SSHD=1`.
+runs the transport, folder listings, file reads and the server Trash against a scratch loopback sshd
+when `VIEWER_TEST_SSHD=1`.
 
 SSH host suggestions require an explicit yes, remembered with the saved record. The reader stays
 inside `~/.ssh`, caps Include depth at four and combined bytes at 1 MiB, and excludes wildcard and
