@@ -222,6 +222,7 @@ export function featurePage(page: FeaturePage, styles: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viewer features</title>
+<link rel="icon" type="image/png" href="../../assets/icon.png">
 <style>${styles}</style>
 </head>
 <body>

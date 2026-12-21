@@ -191,6 +191,13 @@ describe('the feature page', () => {
     expect(() => new Function(script)).not.toThrow();
   });
 
+  it('has Viewer’s icon in its tab', async () => {
+    const html = featurePage({ made: '', unnamed: [], areas: [] }, '');
+    const icon = /<link rel="icon"[^>]* href="([^"]+)"/.exec(html)![1]!;
+    const bytes = await readFile(path.resolve(appRoot, 'out/features', icon));
+    expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+  });
+
   it('gives each area an id of its own, apart from the search field’s', () => {
     const areas = ['Search', 'Count', 'Files and views'].map((title) => ({ title, rows: [] }));
     const html = featurePage({ made: '', unnamed: [], areas }, '');
