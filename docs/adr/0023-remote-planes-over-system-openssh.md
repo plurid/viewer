@@ -367,8 +367,9 @@ another app, nothing is held, so a paste never takes an older copy for the last 
 server items carries an opaque token its window makes and the server's saved ID, never a path. The
 main process keeps what the token stands for, one drag at a time, for two minutes and for ten
 seconds after its window says it ended, and a drop takes it: correctness never rests on a custom
-drag type's data reaching another window intact (spike S3). Neither what was copied nor a token is
-answered to an agent, a window an agent drives, Settings or a call made at an agent's request.
+drag type's data reaching another window intact, though it did when tried (spike S3). Neither what
+was copied nor a token is answered to an agent, a window an agent drives, Settings or a call made at
+an agent's request.
 
 ### Server Trash and Undo
 
@@ -520,9 +521,9 @@ the app reach, and the mounted volume is outside the app's container.
 
 ## Spikes to run
 
-S1, S2, S5 and S6 have results, summed up below the table and recorded with their method and numbers
-in [Remote planes spikes](../research/remote-spikes.md). S4's direct half has results too, in
-[Remote planes](../research/remote-planes.md); its Store half and S3 are pending.
+S1, S2, S3, S5 and S6 have results, summed up below the table and recorded with their method and
+numbers in [Remote planes spikes](../research/remote-spikes.md). S4's direct half has results too,
+in [Remote planes](../research/remote-planes.md); its Store half is pending.
 
 | Spike | Question to resolve                                                                                                        |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -551,6 +552,10 @@ costs four round trips per folder, so 1,000 small folders take about 12 s at 20 
 ms. Pipelined `READDIR` is worth building for big folders on such servers: 16 outstanding listed
 10,000 entries in 1.0 s instead of 11 s at 100 ms, and saved a fifth over pipes. Other servers,
 bandwidth and SSH's channel window are not measured.
+
+**S3.** On macOS 15.1 with Electron 45.1.0, a drag a person made from a server's folder in one
+window to a folder of this Mac in another carried its types and its token, and the file was copied.
+The rule above stays: nothing depends on it.
 
 **S4, the direct half.** The gated test `tests/remote-webdav-netfs.test.ts` (`VIEWER_TEST_WEBDAV=1`)
 mounts a throwaway Apache WebDAV server on loopback through NetFS and passed on macOS 15.1: the

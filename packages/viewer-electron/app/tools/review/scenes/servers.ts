@@ -1183,6 +1183,73 @@ const droppedWithinServer: Scene = {
   },
 };
 
+/**
+ * Starts a drag of each item and keeps what it shows under the pointer on the page: the app takes
+ * its label away as soon as the drag has its picture.
+ */
+async function keepDragLabels(page: ReviewPage, items: readonly string[]): Promise<void> {
+  await page.evaluate(
+    pageCall(
+      (items: string[]) => {
+        const kept = document.querySelectorAll('[data-kept-label]').length;
+        let top = 200 + kept * 56;
+        const original = DataTransfer.prototype.setDragImage;
+        DataTransfer.prototype.setDragImage = (label) => {
+          const copy = label.cloneNode(true) as HTMLElement;
+          Object.assign(copy.style, { top: top + 'px', left: '45%', zIndex: '1000' });
+          copy.dataset.keptLabel = '';
+          document.body.append(copy);
+          top += 56;
+        };
+        for (const item of items) {
+          const row = document.querySelector(item)!.closest('.file-row')!;
+          const dataTransfer = new DataTransfer();
+          for (const type of ['dragstart', 'dragend'])
+            row.dispatchEvent(
+              new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }),
+            );
+        }
+        DataTransfer.prototype.setDragImage = original;
+      },
+      [...items],
+    ),
+  );
+}
+
+const longServerName = 'Quarterly engineering review of the assembly for the final version.txt';
+const dragLabels: Scene = {
+  id: 'server-drag-label',
+  title: 'What a dragged server item shows under the pointer',
+  mustBeTrue: [
+    'Each label is the item’s icon and its name, never smaller than the names in the list and never too small to read.',
+    'The long name loses its middle and keeps its extension.',
+    'A real drag shows one label, beside the pointer; here three are kept on the page.',
+  ],
+  setup,
+  focus: ['.drag-label'],
+  async steps(page) {
+    await askToRename(page);
+    await page.type('dialog[open].name-dialog input', longServerName);
+    await page.button('Rename', 'dialog[open].name-dialog');
+    await page.gone('dialog[open].name-dialog');
+    await page.waitFor(serverItem(longServerName));
+    await keepDragLabels(page, [
+      serverItem('releases'),
+      serverItem('deploy.sh'),
+      serverItem(longServerName),
+    ]);
+    await page.waitFor('[data-kept-label]', 3);
+    await page.expectPresent(
+      '[data-kept-label] .file-name-label[title]',
+      'The long name is cut in the middle',
+    );
+    await page.expectNone(
+      '.drag-label:not([data-kept-label])',
+      'The app has taken its own labels off the page',
+    );
+  },
+};
+
 export const servers: ReviewArea = {
   id: 'servers',
   title: 'Servers',
@@ -1228,5 +1295,6 @@ export const servers: ReviewArea = {
     droppedOnMac,
     droppedOnServer,
     droppedWithinServer,
+    dragLabels,
   ],
 };

@@ -152,6 +152,7 @@ export const behindSwitches: readonly Feature[] = [
         'server-dropped-on-mac',
         'server-dropped-from-mac',
         'server-dropped-within',
+        'server-drag-label',
       ],
       checks: [67, 68, 70, 71, 72, 73, 74, 75, 76],
     },

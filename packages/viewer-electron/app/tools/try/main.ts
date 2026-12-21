@@ -476,7 +476,13 @@ async function open(
   const wanted = trial.kind === 'situation' ? trial.checks : [];
   const asked = checks.filter((check) => wanted.includes(check.number));
   // before Viewer opens: its windows can cover the terminal
-  if (!options.hidden) for (const check of asked) sayCheck(check);
+  if (!options.hidden)
+    for (const check of asked)
+      sayCheck(
+        situation?.watched && !situation.thenDo
+          ? { ...check, steps: `drag ${dragged} from the left window onto the right one.` }
+          : check,
+      );
   say('Preparing the sample files' + (setup.servers ? ' and a server…' : '…'));
   let startingServer: Promise<TryServer> | undefined;
   /** The short first launch that reads the settings Viewer starts with; it closes itself. */
@@ -587,31 +593,39 @@ async function open(
     say();
     if (situation && server) {
       sayServer(server, situation);
-      let watchedResult: Verdict | undefined;
+      const record = (result: Verdict['result'], note: string) =>
+        recordResult(appRoot, {
+          item: 'check:' + situation.checks[0],
+          result,
+          note,
+          build,
+          at: new Date().toISOString(),
+        });
+      let left = asked;
       if (situation.watched) {
         say(`Drag ${dragged} from the left window onto the right one. This watches the drop.`);
-        watchedResult = await watchDrag(stage, situation.watched);
-        if (watchedResult) {
-          say(`${watchedResult.result === 'pass' ? 'Pass' : 'Fail'}: ${watchedResult.detail}`);
-          await recordResult(appRoot, {
-            item: 'check:' + situation.checks[0],
-            result: watchedResult.result,
-            note: watchedResult.detail,
-            build,
-            at: new Date().toISOString(),
-          });
-        }
-        say('Try the rest of the steps, then quit Viewer.');
-        await app.exited;
-      } else
+        const verdict = await watchDrag(stage, situation.watched);
+        if (!verdict) return;
+        say(`${verdict.result === 'pass' ? 'Pass' : 'Fail'}: ${verdict.detail}`);
+        // a passed first drag is not yet the check when more of it is left
+        if (verdict.result === 'fail' || !situation.thenDo) {
+          await record(verdict.result, verdict.detail);
+          left = [];
+        } else for (const line of situation.thenDo) say(line);
+      }
+      if (left.length)
         await askResults(
           stage,
-          asked.map((check) => ({
+          left.map((check) => ({
             item: 'check:' + check.number,
             title: `${check.number}. ${plain(check.title)}`,
           })),
           build,
         );
+      else {
+        say('That is the whole check, and the result is saved. Quit Viewer when you are done.');
+        await app.exited;
+      }
     } else if (scene) {
       say(scene.title);
       for (const line of scene.mustBeTrue) say('  · ' + line);

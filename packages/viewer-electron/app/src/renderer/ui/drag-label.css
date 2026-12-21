@@ -1,0 +1,23 @@
+/* A DRAGGED ITEM under the pointer (ui/DragLabel.tsx): drawn above the window for the moment the
+   drag's picture is taken. */
+.drag-label {
+  position: fixed;
+  top: -200px;
+  left: 0;
+  padding-left: calc(var(--gap-content) + var(--gap-panel));
+  pointer-events: none;
+}
+.drag-label-card {
+  zoom: var(--drag-label-zoom);
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  max-width: 360px;
+  padding: var(--gap-small) var(--gap-content) var(--gap-small) var(--gap-inline);
+  font-size: var(--text-section);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}

@@ -21,8 +21,10 @@ export interface Situation {
   open: Opening;
   /** Moves items of this Mac to its real Trash, as the check asks: only sample files. */
   macTrash?: boolean;
-  /** The result is read from the windows and the folders, and only confirmed by the person. */
+  /** The drag's result is read from the windows and the folders, not asked. */
   watched?: 'copied-to-this-mac' | 'moved-on-the-server';
+  /** What the check asks for after the watched drag. Without it, that drag is the whole check. */
+  thenDo?: readonly string[];
 }
 
 const usual: TryServerOptions = { signIn: 'key', hostKey: 'known' };
@@ -43,6 +45,14 @@ export const situations: readonly Situation[] = [
     server: usual,
     open: 'window-of-the-server',
     watched: 'moved-on-the-server',
+    thenDo: [
+      'Two drags are left:',
+      '  1. Hold ⌥ and drag another file from the left window onto the right one. It must show in the',
+      '     right window and stay in the left one too.',
+      '  2. In the right window, click Staging in the sidebar. Without a key, drag a file from the left',
+      '     window onto its folder. It must be copied there, and stay in the left window.',
+      'Then type p if both did, or f and what you saw.',
+    ],
   },
   {
     id: 'clipboard-between-windows',

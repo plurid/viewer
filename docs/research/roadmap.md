@@ -149,10 +149,11 @@ Planned features and deferred improvements not yet started:
    on a server runs beside the jobs of this Mac. The SSH transport, a folder's listing, a file read
    whole, the server Trash, the rename, Replace and the copies with their Undo, a copy and a move
    each way with theirs, search, range reads, thumbnails and a terminal pass against a loopback
-   `sshd`; a WebDAV mount passes against a loopback server through NetFS. Four of the six spikes
-   have results ([Remote planes spikes](remote-spikes.md)). Left: the checks a person makes at the
-   screen ([Server checks](../development/server-checks.md)), among them drags with the pointer and
-   between windows (spike S3), and the gate's removal ([Remote planes](remote-planes.md),
+   `sshd`; a WebDAV mount passes against a loopback server through NetFS. Five of the six spikes
+   have results ([Remote planes spikes](remote-spikes.md)), a drag between two windows among them.
+   Left: the checks a person makes at the screen ([Server checks](../development/server-checks.md)),
+   among them the other drags with the pointer, and the gate's removal
+   ([Remote planes](remote-planes.md),
    [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md)).
 2. **Adopt Plurid's wheel fixes.** `@plurid/plurid-react` 0.0.0-45 reads a mouse wheel on macOS by
    its notches, where 0.0.0-44 pans the space 4 px a notch, and gives a pinch to content marked

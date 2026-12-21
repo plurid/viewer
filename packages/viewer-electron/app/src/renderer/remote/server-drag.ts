@@ -11,6 +11,7 @@ import {
 import { remoteLimits } from '../../domain/remote/limits';
 import { parseRemoteLocation } from '../../domain/remote/location';
 import { getState, report } from '../state/core';
+import { showDragLabel } from '../ui/DragLabel';
 
 // the drag types of this Mac's files, as `explorer/file-drop.ts` names them
 const fileDrag = 'application/x-viewer-files';
@@ -39,6 +40,7 @@ export function startServerDrag(event: DragEvent<HTMLElement>, entry: FileEntry)
   event.dataTransfer.setData(serverDragType, token);
   event.dataTransfer.setData(serverDragFromType(connectionID), '');
   event.dataTransfer.effectAllowed = 'copyMove';
+  showDragLabel(event, entry);
   dragging = token;
   void window.viewer.remoteDrag({ type: 'start', token, sources: [entry.path] }).catch(report);
 }

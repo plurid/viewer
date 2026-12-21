@@ -738,11 +738,12 @@ person can also mount an `https://` WebDAV folder through macOS and open it as a
       which replace the reviewing Mac's pasteboard) and drops each way and within a server
       (`server-dropped-on-mac`, `server-dropped-from-mac`, `server-dropped-within`) with the page's
       own drag events, as the review cannot drag with the pointer.
-    - **Not checked yet.** Spike S3 (ADR 0023) is not run: whether a drag's types reach another
-      window of Viewer, and its token can be read at the drop there. No drag has been made with the
-      pointer; the review sends the page's own events. Until S3 is run a drag between windows is
-      untested: one whose types are lost is not taken and starts nothing, and one whose token is
-      lost says the drag has ended.
+    - **Between windows.** A drag with the pointer from a server's folder in one window to a folder
+      of this Mac in another carries its types and its token, and the file is copied
+      ([spike S3](remote-spikes.md#s3--a-drag-between-two-windows), 2026-12-21). Were the types ever
+      lost, the drag would not be taken and would start nothing; were the token lost, the drop says
+      the drag has ended. The other drags with the pointer are checks 70 to 73 and 75 of
+      [Server checks](../development/server-checks.md); the review sends the page's own events.
     - **Not in this part.** Several items from a server plane at once, a drag out of Viewer to
       Finder or another app, and **Cut** on a server plane.
 
@@ -816,14 +817,14 @@ All four passed on 2026-12-21 with OpenSSH 9.8 on macOS 15.1. Before package 14 
 - Finish the S0 spikes of
   [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#spikes-to-run).
   [Remote planes spikes](remote-spikes.md) records what is done: OpenSSH `READDIR` pipelining and
-  reply ordering (S2), Swift helper startup time against Electron (S6) and the macOS part of
-  `statvfs` `fsid` (S5) were measured on 2026-12-21, and the loopback `sshd` tests show master reuse
-  with `ControlPersist` and the askpass relay (S1). Still due: macOS 15 Local Network attribution in
-  the packaged direct build (S1, a check at the screen whose steps that page gives); `statvfs`
-  `fsid` on ext4, xfs, btrfs subvolumes, zfs and NFS homes (S5, by running
-  `tools/remote-spikes/fsid.ts` against such servers); cross-window HTML5 custom drags (S3); the
-  rest of NetFS WebDAV (S4, below); and the two choices S2 leaves: pipelined `READDIR` for big
-  folders, and how many folders a search lists at once on a distant server.
+  reply ordering (S2), Swift helper startup time against Electron (S6), the macOS part of `statvfs`
+  `fsid` (S5) and a drag between two windows (S3) were measured on 2026-12-21, and the loopback
+  `sshd` tests show master reuse with `ControlPersist` and the askpass relay (S1). Still due: macOS
+  15 Local Network attribution in the packaged direct build (S1, a check at the screen whose steps
+  that page gives); `statvfs` `fsid` on ext4, xfs, btrfs subvolumes, zfs and NFS homes (S5, by
+  running `tools/remote-spikes/fsid.ts` against such servers); the rest of NetFS WebDAV (S4, below);
+  and the two choices S2 leaves: pipelined `READDIR` for big folders, and how many folders a search
+  lists at once on a distant server.
 - Search a large tree on a real server over a slow link. The search was tested against the fake
   server, through the worker and the stand-in `ssh`, against the system SFTP subsystem and against a
   loopback `sshd` (2026-12-21), which has no latency. How long 100,000 items take over a slow link
@@ -863,7 +864,7 @@ All four passed on 2026-12-21 with OpenSSH 9.8 on macOS 15.1. Before package 14 
 | 7       | **Server Trash and Undo.** Freedesktop `~/.local/share/Trash` (or `~/.viewer-trash`) verified on the same filesystem via `statvfs` `fsid`, exclusive `.trashinfo`, restore list and guarded Undo (up to 10,000 entries).                                                                                                                                                                                                          | Built, ahead of the rest of 6                                                                                                                                                           |
 | 8       | **Same-server operations, the rest.** Rename, the server Trash's moves as jobs, a file's, a link's or a folder's copy beside it (server-side copy-data or streaming), Replace through the server's Trash, the `.rjsonl` records, and server jobs running beside the jobs of this Mac in lanes per source (concurrency tests, [ADR 0007](../adr/0007-spatial-workbench-resources.md) amended) are built.                           | Built                                                                                                                                                                                   |
 | 9       | **Mac and server transfers.** Mac-to-server, server-to-Mac and server-to-server copies and moves (cross-source moves copy, verify and trash originals on their own side), quarantine on downloads, and transfers beside the jobs of this Mac by footprint are built (item 13).                                                                                                                                                    | After 8                                                                                                                                                                                 |
-| 10      | **Clipboard and drag.** ⌘C, ⌘V and ⌥⌘V on a server plane, a server item pasted in a folder of this Mac, and drag and drop between planes of this Mac and of servers, across windows through a token the main process holds (item 14).                                                                                                                                                                                             | Built, but for spike S3 at the screen                                                                                                                                                   |
+| 10      | **Clipboard and drag.** ⌘C, ⌘V and ⌥⌘V on a server plane, a server item pasted in a folder of this Mac, and drag and drop between planes of this Mac and of servers, across windows through a token the main process holds (item 14).                                                                                                                                                                                             | Built                                                                                                                                                                                   |
 | 11      | **Remote terminals.** `ssh -t` over the shared master opening the account's login shell in the plane's folder (quoted for bash, zsh, dash, ksh, fish and csh); restored remote terminals return to a Start panel.                                                                                                                                                                                                                 | Built, ahead of 9                                                                                                                                                                       |
 | 12      | **Remote search.** Bounded filename search by walking over SFTP.                                                                                                                                                                                                                                                                                                                                                                  | Built                                                                                                                                                                                   |
 | 13      | **WebDAV.** `https://` WebDAV mounts through macOS NetFS, using local-volume rules once mounted.                                                                                                                                                                                                                                                                                                                                  | Built in the direct build. Spike S4's direct half passed                                                                                                                                |

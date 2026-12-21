@@ -438,9 +438,10 @@ plane of server A side by side.
     - Steps: drag a file of A onto Finder, the Desktop, a TextEdit window, the sidebar, a terminal
       plane, and a plane of a server that is not connected.
     - Must see: nothing made, no text put in, no job.
-74. **Spike S3: a drag between windows.**
-    - Steps: in the second window's console run the two listeners below; drag a file of A from the
-      first window onto the second window's plane of this Mac, and drop it.
+74. **A drag between windows, to this Mac.**
+    - Steps: drag a file of A from the first window onto the second window's plane of this Mac, and
+      drop it. `pnpm try 74` watches the drag for you; without it, run the two listeners below in
+      the second window's console first.
     - Must see: the types `application/x-viewer-server-items` and
       `application/x-viewer-server-from-…` during the drag; a 36-character token at the drop; the
       row highlighted; one **Copy** job. If nothing highlights, the types were lost between the
@@ -484,9 +485,11 @@ plane of server A side by side.
 
 Record each session's results here, with checks not run marked **not observed**.
 
-| Check | Candidate | macOS | Server | Result       | Findings |
-| ----- | --------- | ----- | ------ | ------------ | -------- |
-| 1-55  |           |       |        | Not observed |          |
-| 56-66 |           |       |        | Not observed |          |
-| 67-76 |           |       |        | Not observed |          |
-| 77-78 |           |       |        | Not observed |          |
+| Check | Candidate  | macOS | Server                                                     | Result       | Findings                                                                         |
+| ----- | ---------- | ----- | ---------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------- |
+| 1-55  |            |       |                                                            | Not observed |                                                                                  |
+| 56-66 |            |       |                                                            | Not observed |                                                                                  |
+| 67-73 |            |       |                                                            | Not observed |                                                                                  |
+| 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own |
+| 75-76 |            |       |                                                            | Not observed |                                                                                  |
+| 77-78 |            |       |                                                            | Not observed |                                                                                  |

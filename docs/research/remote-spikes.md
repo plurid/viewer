@@ -3,8 +3,8 @@
 This page records the S0 spikes of
 [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md#spikes-to-run) that have results: each
 one's question, how it was measured, the numbers and what they decide. S1 is a status: what the
-tests already show and the check left for a person at the screen. S3 (drags between windows) and S4
-(NetFS WebDAV) are not recorded here.
+tests already show and the check left for a person at the screen. S3 is one check a person made. S4
+(NetFS WebDAV) is not recorded here.
 
 The scripts are in
 [`tools/remote-spikes/`](../../packages/viewer-electron/app/tools/remote-spikes/). They print plain
@@ -179,6 +179,26 @@ model by up to 2.4 %. The order observations were the same in all three runs.
 in another order or worse, which only a test against it shows. A real link: its bandwidth (at 10
 Mbit/s the 2.6 MB of a 20,000-entry listing take about 2 s by themselves), SSH's channel window and
 encryption. A folder the server has to read from its disk.
+
+## S3 · A drag between two windows
+
+**Question.** Does a drag that starts in one window of Viewer reach another one with its own types,
+and can the drop there read its token?
+
+**Method.** A person ran `pnpm try 74` ([Try a feature](../development/features.md)) on 2026-12-21:
+the packaged direct build of that day (Electron 45.1.0) on macOS 15.1, against its container (Debian
+13.8, OpenSSH 10.0p2). With the pointer, they dragged `robots.txt` from the server's folder in one
+window onto a folder of this Mac in another. Listeners in the second window recorded what the drag
+and the drop carried.
+
+**Result.** `application/x-viewer-server-items` and `application/x-viewer-server-from-…` were there
+during the drag, and the drop read the token of 36 characters. The file was copied to this Mac, and
+the server kept its own.
+
+**What it decides.** A drag between windows works as built. The rule of
+[ADR 0023](../adr/0023-remote-planes-over-system-openssh.md) stays: nothing depends on the types
+arriving, so a drag that lost them would do nothing. This was one drag on one macOS version; a later
+Electron or macOS is checked the same way.
 
 ## S5 · The filesystem ID from `statvfs` (macOS part)
 

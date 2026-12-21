@@ -189,8 +189,11 @@ function transfer(types: string[], data: Record<string, string> = {}) {
       values.set(type, value);
       types.push(type);
     }),
+    setDragImage: vi.fn((picture: Element) => pictures.push(picture.textContent)),
   };
 }
+/** The name each drag showed under the pointer. */
+let pictures: (string | null)[] = [];
 /** A drag event the way Chromium sends one, with the keys held. */
 function drag(
   element: Element,
@@ -230,6 +233,7 @@ beforeEach(() => {
   copied = null;
   refusal = undefined;
   saved = [];
+  pictures = [];
   forgetServerCopy();
   startServers();
 });
@@ -462,6 +466,10 @@ describe('a drag of a server row', () => {
     // nothing a text field or another app would take for the item
     expect(data.getData('text/plain')).toBe('');
     expect(data.effectAllowed).toBe('copyMove');
+    // its name under the pointer, taken off the page once the drag has its picture
+    expect(pictures).toEqual(['index.html']);
+    expect(document.querySelector('.drag-label')).not.toBeNull();
+    await waitFor(() => expect(document.querySelector('.drag-label')).toBeNull());
     expect(remoteDrag).toHaveBeenCalledExactlyOnceWith({
       type: 'start',
       token,
