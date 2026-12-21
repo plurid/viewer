@@ -220,6 +220,11 @@ summary:hover,
   text-align: right;
 }
 
+/* without facts beside it, a key ends at the row's edge */
+.key:has(+ .facts:empty) {
+  grid-column: 3 / -1;
+}
+
 .key strong {
   font-weight: 500;
 }

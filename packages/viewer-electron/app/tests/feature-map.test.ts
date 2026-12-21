@@ -191,6 +191,18 @@ describe('the feature page', () => {
     expect(() => new Function(script)).not.toThrow();
   });
 
+  it('gives each area an id of its own, apart from the search field’s', () => {
+    const areas = ['Search', 'Count', 'Files and views'].map((title) => ({ title, rows: [] }));
+    const html = featurePage({ made: '', unnamed: [], areas }, '');
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]!);
+    expect(ids).toContain('search');
+    expect(new Set(ids).size).toBe(ids.length);
+    const nav = /<nav[\s\S]*<\/nav>/.exec(html)![0];
+    const links = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]!);
+    expect(links).toHaveLength(areas.length);
+    expect(links.filter((link) => !ids.includes(link))).toEqual([]);
+  });
+
   it('says what is off, what failed and what is left to check', () => {
     const row = (extra: Partial<PageRow>): PageRow => ({
       name: 'A feature',

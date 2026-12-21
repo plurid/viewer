@@ -64,8 +64,10 @@ export function inline(markdown: string): string {
     });
 }
 
-const slug = (text: string) =>
-  text
+/** An area's id in the page, apart from the ids of the page's own controls. */
+const areaID = (title: string) =>
+  'area-' +
+  title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
@@ -146,7 +148,7 @@ function areaHTML(area: PageArea): string {
     group = row.group;
     return heading + rowHTML(row);
   });
-  return `<section id="${slug(area.title)}"><h2>${escaped(area.title)}</h2>${rows.join('')}</section>`;
+  return `<section id="${areaID(area.title)}"><h2>${escaped(area.title)}</h2>${rows.join('')}</section>`;
 }
 
 /** Runs in the page: the search, the filters and the copy buttons. */
@@ -235,7 +237,7 @@ export function featurePage(page: FeaturePage, styles: string): string {
 <nav aria-label="Areas">${page.areas
     .map(
       (area) =>
-        `<a href="#${slug(area.title)}">${escaped(area.title)} <span>${area.rows.length}</span></a>`,
+        `<a href="#${areaID(area.title)}">${escaped(area.title)} <span>${area.rows.length}</span></a>`,
     )
     .join('')}</nav>
 <main>${unnamed}${page.areas.map(areaHTML).join('')}</main>
