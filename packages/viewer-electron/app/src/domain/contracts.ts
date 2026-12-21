@@ -13,7 +13,17 @@ import type {
   RemoteOperationRequest,
   RemoteTrashReply,
   RemoteTrashRequest,
+  RemoteSearchRequest,
 } from './remote/contracts';
+import type { RemoteSearchBatch } from './remote/search';
+import type { RemoteTerminalRequest } from './remote/terminal';
+import type { WebDAVMountReply, WebDAVMountRequest } from './remote/webdav';
+import type {
+  RemoteClipboardReply,
+  RemoteClipboardRequest,
+  RemoteDragReply,
+  RemoteDragRequest,
+} from './remote/clipboard';
 import type { WorkspaceDefinitionSource } from './workspaces/definitions/schema';
 import type { DiskImageFormat } from './operations/disk-images';
 import type { DeclaredCommandsReply } from './terminals/declared-commands';
@@ -787,6 +797,8 @@ export interface Resource {
   id: string;
   url: string;
   entry: FileEntry;
+  /** A large file on a server, read only in the ranges its reader asks for at `url`. */
+  ranged?: boolean;
 }
 export interface ResourceRead {
   text: string;
@@ -807,6 +819,19 @@ export interface ArchiveListing {
 }
 export type DesktopEvent =
   | { type: 'remote'; connections: RemoteConnectionSnapshot[] }
+  /** A server file read in ranges can be read no more: it changed or went (`code` says which).
+   * Only the window of the person that holds it hears it. */
+  | { type: 'remote-preview-ended'; resource: string; code: string }
+  /** How far a server file's copy on this Mac has come: `resource` names what the plane holds (its
+   * request, then its resource), and releasing `cancel` stops the copy. No path is given. Only the
+   * window of the person that asked for it hears it. */
+  | {
+      type: 'remote-preview-progress';
+      resource: string;
+      cancel: string;
+      done: number;
+      total: number;
+    }
   | { type: 'terminal-authority'; agentDriven: boolean }
   | { type: 'workspace-definitions'; catalog: DefinitionCatalog }
   | { type: 'license'; status: LicenseStatus }
@@ -881,6 +906,8 @@ export type DesktopEvent =
   | { type: 'lens-changed'; folder: string }
   | { type: 'watch-error'; path: string; message: string; code?: string }
   | { type: 'search'; batch: SearchBatch }
+  /** A search on a server's report, sent only to the window that asked for it. */
+  | { type: 'remote-search'; batch: RemoteSearchBatch }
   | { type: 'job'; job: OperationJob }
   | { type: 'job-progress'; progress: OperationProgress }
   /** A running laser-job check's step, sent only to the window running it. */
@@ -894,6 +921,8 @@ export interface ViewerAPI {
   remoteTrash(request: RemoteTrashRequest): Promise<RemoteTrashReply>;
   /** Starts a file operation on a server. Answers with its job, which joins the others. */
   remoteOperate(request: RemoteOperationRequest): Promise<string>;
+  /** Starts or stops a search for names under a server folder; its reports come as events. */
+  remoteSearch(request: RemoteSearchRequest): Promise<void>;
   license(request: LicenseRequest): Promise<LicenseStatus | undefined>;
   dialog(request: DialogRequest): Promise<DialogReply>;
   speech(request: SpeechRequest): Promise<SpeechReply>;
@@ -1010,6 +1039,8 @@ export interface ViewerAPI {
   terminalResize(id: string, cols: number, rows: number): Promise<void>;
   terminalAck(id: string, bytes: number): Promise<void>;
   terminalClose(id: string): Promise<void>;
+  /** Starts a terminal plane's shell on a server; input, size and close are the terminal's own. */
+  remoteTerminal(request: RemoteTerminalRequest): Promise<void>;
   customExecute(
     actionID: string,
     target: CapturedTarget,
@@ -1071,7 +1102,8 @@ export interface ViewerAPI {
   actionExportSummary(id: string, destination: string): Promise<void>;
   agentToken(): Promise<string>;
   contextPublish(context: ActionContext): Promise<void>;
-  thumbnail(path: string, size: number): Promise<string>;
+  /** A picture's thumbnail as a data URL; a server's stops when `release(requestID)` is called. */
+  thumbnail(path: string, size: number, requestID?: string): Promise<string>;
   /** Finder's icon for an application bundle, as a data URL. */
   appIcon(path: string, size: 'small' | 'large'): Promise<string>;
   /** Records a renderer failure in the local diagnostic log; nothing is sent anywhere. */
@@ -1099,6 +1131,18 @@ export interface ViewerAPI {
   fileIdentity(path: string): Promise<FileIdentity | null>;
   /** Asks macOS to mount a network share; it shows its own sign-in. */
   connectServer(address: string): Promise<void>;
+  /**
+   * Mounts an https:// WebDAV address through macOS, which asks for the name and password, and
+   * says where the volume is; or cancels this window's mount in progress, answering nothing.
+   */
+  remoteMount(request: WebDAVMountRequest): Promise<WebDAVMountReply | undefined>;
+  /**
+   * Copies items on a server for a later paste, says what is copied there, or pastes what is
+   * copied, of a server or of this Mac, as one job of File Operations. The person's windows only.
+   */
+  remoteClipboard(request: RemoteClipboardRequest): Promise<RemoteClipboardReply>;
+  /** A drag of server items: held under its token while it goes on, and dropped as one job. */
+  remoteDrag(request: RemoteDragRequest): Promise<RemoteDragReply>;
   /** Files under `roots` carrying a Finder tag, found through Spotlight. */
   taggedFiles(tag: string, roots: string[]): Promise<FileEntry[]>;
   nativeFilePanel(kind: 'preview' | 'share', paths: string[]): Promise<void>;

@@ -18,6 +18,7 @@ import { activeWorkspace, changeWorkspace, getState, savePatch, update, uuid } f
 import { folderPane } from './panes';
 import { adapters, flushState } from './persistence';
 import { scopedPresentation } from './presentation';
+import { scopedPanePresentation } from './folder-presentation';
 
 export async function installProject(
   document: ProjectDocument,
@@ -172,13 +173,11 @@ export function closeProject(): void {
         pane.type === 'folder'
           ? {
               ...pane,
-              ...panePresentation(
-                scopedPresentation(
-                  pane.path,
-                  getState().settings.settings,
-                  getState().saved.ui,
-                  next,
-                ),
+              ...scopedPanePresentation(
+                pane,
+                getState().settings.settings,
+                getState().saved.ui,
+                next,
               ),
             }
           : pane,

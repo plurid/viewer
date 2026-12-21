@@ -212,7 +212,8 @@ const pane = z.discriminatedUnion('type', [
   z.object({
     id,
     type: z.literal('terminal'),
-    path: localPath,
+    // a shell in a folder on this Mac or on a server (ADR 0023)
+    path: desktopPlanePath,
     profileID: id,
     taskSessionID: id.optional(),
     startOnOpen: z.boolean().optional(),

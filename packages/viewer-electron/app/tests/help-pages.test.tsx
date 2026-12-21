@@ -216,6 +216,7 @@ describe('a page’s title', () => {
 
 describe('the pages that ship with Viewer', () => {
   const pages = helpPageList();
+
   /** One page as Help draws it: its headings' names, and every link and picture it holds. */
   const drawn = new Map(
     pages.map((page) => {
@@ -248,13 +249,17 @@ describe('the pages that ship with Viewer', () => {
     }),
   );
 
-  it('are every guide and reference page of the documentation', () => {
+  it('are every guide and reference page of the documentation, but for the guide to servers', () => {
+    // written, and held back until servers are on in every direct build (ADR 0023)
+    const heldBack = 'guides/servers.md';
     const files = ['guides', 'reference'].flatMap((folder) =>
       readdirSync(path.join(repository, 'docs', folder))
         .filter((name) => name.endsWith('.md'))
         .map((name) => `${folder}/${name}`),
     );
-    expect(pages).toEqual(files.sort());
+    expect(files).toContain(heldBack);
+    expect(pages).toEqual(files.filter((page) => page !== heldBack).sort());
+    expect(helpText(heldBack)).toBeUndefined();
     expect(pages.length).toBeGreaterThan(40);
     for (const page of Object.values(helpPages)) expect(pages, page).toContain(page);
     expect(helpText('guides/missing.md')).toBeUndefined();

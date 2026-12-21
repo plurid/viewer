@@ -6,6 +6,8 @@ import type { SFTPListingName } from './sftp/codec';
 import { SFTPError } from './sftp/errors';
 import { pread, pwrite } from './sftp/streams';
 import type { RemotePrimitive, RemotePrimitiveReply, RemoteProgress } from './session';
+import type { SFTPAttributes } from './sftp/codec';
+import type { RemoteFileVersion } from './session';
 
 // What one request does on a server, in SFTP's own steps. The worker runs these on a channel;
 // nothing here removes, replaces or truncates anything.
@@ -23,6 +25,10 @@ export class RemoteRequestError extends Error {
 const regularFile = (permissions: number | undefined) =>
   permissions !== undefined && (permissions & 0xf000) === 0x8000;
 
+/** Whether an open file is still the version a reader began with; any file is, with none given. */
+const sameVersion = (version: RemoteFileVersion | undefined, attributes: SFTPAttributes) =>
+  !version || (attributes.size === version.size && attributes.mtime === version.mtime);
+
 function checkBounds(request: RemotePrimitive): void {
   if (
     request.type === 'read' &&
@@ -32,6 +38,18 @@ function checkBounds(request: RemotePrimitive): void {
       request.offset < 0n)
   ) {
     throw new RemoteRequestError('VIEWER_REMOTE_LIMIT', 'The server read exceeds its byte limit.');
+  }
+  if (
+    request.type === 'read' &&
+    request.version !== undefined &&
+    (typeof request.version.size !== 'bigint' ||
+      request.version.size < 0n ||
+      (request.version.mtime !== undefined && !Number.isSafeInteger(request.version.mtime)))
+  ) {
+    throw new RemoteRequestError(
+      'VIEWER_REMOTE_INVALID_REQUEST',
+      'A versioned read needs the file’s size.',
+    );
   }
   if (request.type === 'write' && request.bytes.byteLength > remoteLimits.readBytesPerStream) {
     throw new RemoteRequestError('VIEWER_REMOTE_LIMIT', 'The server write exceeds its byte limit.');
@@ -46,6 +64,21 @@ function checkBounds(request: RemotePrimitive): void {
       'VIEWER_REMOTE_INVALID_REQUEST',
       'A link needs a place to point to that the server can name.',
     );
+  }
+  if (request.type === 'setstat') {
+    // SFTP v3 carries permissions and times as unsigned 32-bit numbers
+    const seconds = (value: number) => Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
+    if (
+      !Number.isInteger(request.permissions) ||
+      request.permissions < 0 ||
+      request.permissions > 0o7777 ||
+      (request.times && (!seconds(request.times.atime) || !seconds(request.times.mtime)))
+    ) {
+      throw new RemoteRequestError(
+        'VIEWER_REMOTE_INVALID_REQUEST',
+        'A folder’s permissions and times must be ones the server can keep.',
+      );
+    }
   }
 }
 
@@ -89,7 +122,8 @@ async function read(
   }
   const handle = await client.open(file, 'read', undefined, { signal });
   try {
-    if (!regularFile((await client.fstat(handle, { signal })).permissions)) {
+    const opened = await client.fstat(handle, { signal });
+    if (!regularFile(opened.permissions) || !sameVersion(request.version, opened)) {
       throw new RemoteRequestError(
         'VIEWER_REMOTE_CHANGED',
         'The server file changed before reading.',
@@ -99,6 +133,13 @@ async function read(
     const range = { signal, offset: request.offset, length: BigInt(request.length) };
     for await (const chunk of pread(client, handle, range)) {
       chunks.push(chunk);
+    }
+    // bytes written meanwhile may already be among those read: the version must not have moved
+    if (request.version && !sameVersion(request.version, await client.fstat(handle, { signal }))) {
+      throw new RemoteRequestError(
+        'VIEWER_REMOTE_CHANGED',
+        'The server file changed while it was read.',
+      );
     }
     return { type: 'read' as const, bytes: Buffer.concat(chunks) };
   } finally {
@@ -226,6 +267,25 @@ async function copy(
   }
 }
 
+async function setFolder(
+  client: SFTPClient,
+  file: Buffer,
+  request: Extract<RemotePrimitive, { type: 'setstat' }>,
+  signal: AbortSignal,
+) {
+  // SETSTAT follows a link, so only an item that is a folder itself is changed
+  const own = await client.lstat(file, { signal });
+  if (own.permissions === undefined || (own.permissions & 0xf000) !== 0x4000) {
+    throw new RemoteRequestError(
+      'VIEWER_REMOTE_NOT_FOLDER',
+      'Viewer sets the permissions and times of a server folder only.',
+    );
+  }
+  const { permissions, times } = request;
+  await client.setstat(file, times ? { permissions, times } : { permissions }, { signal });
+  return { type: 'done' as const };
+}
+
 /**
  * Checks a request and returns what runs it on a channel. A request with an unsafe path or over a
  * byte limit is refused here, before any channel is opened for it. `progress` hears the bytes a
@@ -290,6 +350,16 @@ export function remotePrimitive(
         // SYMLINK makes a new name or fails: an item already there is left alone
         await client.symlink(Buffer.from(request.target), file, { signal });
         return { type: 'done' };
+      case 'setstat':
+        return setFolder(client, file, request, signal);
+      case 'upload':
+      case 'download':
+      case 'relay':
+        // a transfer uses this Mac's files or a second channel: `transferPrimitive` runs it
+        throw new RemoteRequestError(
+          'VIEWER_REMOTE_INVALID_REQUEST',
+          'A transfer runs as a request of its own.',
+        );
     }
   };
 }

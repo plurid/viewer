@@ -63,6 +63,11 @@ export type ReviewWindow = 'main' | 'settings';
 export interface SceneSetup {
   /** The folder the plane shows, relative to the sample home. */
   folder: string;
+  /**
+   * The folder for one variant, in place of `folder`: for a scene that leaves an item in its
+   * folder, which a second capture there would meet.
+   */
+  folderFor?: (variant: Variant) => string;
   view?: ViewMode;
   /** Whether the plane's sidebar shows. */
   sidebar?: boolean;
@@ -99,6 +104,11 @@ export interface SceneSetup {
    * stand-in for ssh that serves a sample folder and touches no network (samples.ts).
    */
   servers?: boolean;
+  /**
+   * A terminal plane on the sample Build box server's site folder in place of the files plane, as a
+   * reopened workspace shows it: not started, and its server not connected.
+   */
+  serverTerminal?: boolean;
   /** The app starts with live transcripts turned on (`VIEWER_LIVE_INPUT=1`). */
   liveInput?: boolean;
 }

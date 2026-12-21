@@ -89,6 +89,10 @@ const viewer = {
   remote: vi.fn(async (): Promise<RemoteReply> => ({ connections: saved })),
   resource,
   release: vi.fn(async () => {}),
+  // the plane follows its file: it watches the file's folder and looks at the file on a change
+  watch: vi.fn(async () => {}),
+  unwatch: vi.fn(async () => {}),
+  stat: vi.fn(async (location: string) => entry(location)),
   clipboardWriteText: vi.fn(async () => {}),
   openSettings: vi.fn(async () => {}),
   diagnosticReport: vi.fn(async () => {}),

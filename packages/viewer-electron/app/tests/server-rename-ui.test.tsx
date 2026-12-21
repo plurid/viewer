@@ -274,6 +274,31 @@ describe('Rename… on a server plane', () => {
     expect(selected('home.html')).toBe('false');
   });
 
+  it('waits through the prompt of a name another item has, and goes to the name Keep Both gave', async () => {
+    const { run } = await mount();
+    pick('index.html');
+    await run();
+    fireEvent.change(field(), { target: { value: 'home.html' } });
+    await submit();
+    act(() =>
+      receiveJob({
+        ...ended('collision', 'home.html'),
+        revision: 2,
+        collision: { source: `${folder}/index.html`, destination: `${folder}/home.html` },
+      }),
+    );
+    entries = [item('home copy.html'), item('home.html'), entries[1]!];
+    act(() => {
+      receiveJob(ended('completed', 'home copy.html'));
+      for (const listener of listeners) listener({ type: 'folder-changed', path: folder });
+    });
+    await waitFor(() => expect(screen.getByText('home copy.html')).toBeTruthy());
+    const selected = (name: string) =>
+      screen.getByText(name).closest('.file-row')!.getAttribute('aria-selected');
+    expect(selected('home copy.html')).toBe('true');
+    expect(selected('home.html')).toBe('false');
+  });
+
   it('leaves the cursor where it is when the rename fails', async () => {
     const { run } = await mount();
     pick('index.html');

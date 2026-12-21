@@ -1,7 +1,7 @@
 import { shell, type BrowserWindow } from 'electron';
 import type { DesktopEvent } from '../../domain/contracts';
 import type { PrivacySettingsPane } from '../../domain/files/access';
-import { serverAddress } from '../../domain/files/volumes';
+import { serverAddress, unmountableVolumes } from '../../domain/files/volumes';
 import type { ApiHandlers } from './schemas';
 import type { FileAccess } from '../files/file-access';
 import type { FileServices } from '../files/file-services';
@@ -75,6 +75,12 @@ export async function openPrivacySettings(
   }
 }
 
+/** The mounted volumes; one on a server, a WebDAV folder included, can be ejected too. */
+async function listedVolumes() {
+  const native = macFiles();
+  return unmountableVolumes(await native.volumes(), native.sharingMounts?.());
+}
+
 /** Revoking a folder and ejecting its volume stop its services through one list, `quiesceRoot`. */
 export function createAccessHandlers(ports: AccessPorts): AccessHandlers {
   return {
@@ -101,9 +107,9 @@ export function createAccessHandlers(ports: AccessPorts): AccessHandlers {
       // Fixed System Settings link only; it never grants access or changes scopes.
       await openPrivacySettings(pane, ports.openURL);
     },
-    volumesList: () => (process.platform === 'darwin' ? macFiles().volumes() : []),
+    volumesList: () => (process.platform === 'darwin' ? listedVolumes() : []),
     volumeEject: async ([root]) => {
-      const volume = (await macFiles().volumes()).find((volume) => volume.path === root);
+      const volume = (await listedVolumes()).find((volume) => volume.path === root);
       if (!volume?.ejectable || root === '/') throw new Error('Choose an ejectable volume.');
       let resources: string[] = [];
       try {

@@ -383,20 +383,15 @@ describe('duplicating a file of a server folder', () => {
     expect(refreshed).toEqual([[at('/home/site'), at('/home/www')]]);
   });
 
-  it('refuses a folder, a pipe and an item of the Trash, and makes nothing', async () => {
+  it('refuses a pipe and an item of the Trash, and makes nothing', async () => {
     const { server, operations, ended, performed } = await fixture();
-    server.directory('/home/site/photos');
     server.special('/home/site/pipe', 'fifo');
     server.directory(viewerTrash, 0o40700);
     server.directory(`${viewerTrash}/files`, 0o40700);
     server.file(`${viewerTrash}/files/old.txt`, Buffer.from('old'));
     const before = [...server.nodes.keys()].sort();
     const refusals: [string, string][] = [
-      [
-        '/home/site/photos',
-        '“photos” was not duplicated. On a server, Viewer duplicates a file or a link, not a folder.',
-      ],
-      ['/home/site/pipe', '“pipe” was not duplicated. It is neither a file nor a link.'],
+      ['/home/site/pipe', '“pipe” was not duplicated. It is neither a file, a link nor a folder.'],
       [
         `${viewerTrash}/files/old.txt`,
         '“old.txt” was not duplicated. The server or your account there needs this folder.',
@@ -744,7 +739,7 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     for (const session of sessions.splice(0)) await session.stop();
   });
 
-  it('duplicates a file and a link, refuses a folder, and undoes each copy', async () => {
+  it('duplicates a file and a link, and undoes each copy', async () => {
     const session = await sftpInterop();
     sessions.push(session);
     await session.client.connect();
@@ -798,10 +793,6 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     expect(Math.floor(facts.mtimeMs / 1000)).toBe(1_650_000_000);
     expect(await readlink(path.join(site, 'latest copy'))).toBe('Raport ș 100%.bin');
     expect(file.bytesDone).toBe(20_000_000);
-
-    const folder = await run('site/css');
-    expect(folder.status).toBe('failed');
-    expect(folder.errors[0]!.message).toContain('not a folder');
 
     for (const job of [link, file]) await operations.undo(job.id);
     expect((await readdir(site)).sort()).toEqual(['Raport ș 100%.bin', 'css', 'latest']);

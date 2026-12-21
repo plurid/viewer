@@ -8,7 +8,11 @@ import {
   remoteOperationRequest,
   remoteRequest,
   remoteTrashRequest,
+  remoteSearchRequest,
 } from '../../domain/remote/contracts';
+import { remoteTerminalRequest } from '../../domain/remote/terminal';
+import { webdavMountRequest } from '../../domain/remote/webdav';
+import { remoteClipboardRequest, remoteDragRequest } from '../../domain/remote/clipboard';
 import { reconstructionRequestSchema } from '../../domain/canvases/reconstruction';
 import { licenseLimits } from '../../domain/license/license';
 import { dialogRequestSchema } from '../../domain/dialogs';
@@ -277,6 +281,7 @@ export const schemas = {
   remote: z.tuple([remoteRequest]),
   remoteTrash: z.tuple([remoteTrashRequest]),
   remoteOperate: z.tuple([remoteOperationRequest]),
+  remoteSearch: z.tuple([remoteSearchRequest]),
   license: z.tuple([
     z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('status'), hideReminder: z.boolean().optional() }).strict(),
@@ -755,6 +760,7 @@ export const schemas = {
       .max(2 * 1024 * 1024),
   ]),
   terminalClose: z.tuple([id]),
+  remoteTerminal: z.tuple([remoteTerminalRequest]),
   customExecute: z.tuple([
     id,
     z.object({
@@ -879,7 +885,7 @@ export const schemas = {
   actionExportSummary: z.tuple([id, localPath]),
   agentToken: z.tuple([]),
   contextPublish: z.tuple([contextSchema]),
-  thumbnail: z.tuple([localPath, z.number().int().min(128).max(2048)]),
+  thumbnail: z.tuple([desktopPlanePath, z.number().int().min(128).max(2048), id.optional()]),
   appIcon: z.tuple([localPath, z.enum(['small', 'large'])]),
   diagnosticReport: z.tuple([
     z.union([
@@ -922,6 +928,9 @@ export const schemas = {
   openAddress: z.tuple([z.string().min(1).max(8192)]),
   fileIdentity: z.tuple([localPath]),
   connectServer: z.tuple([z.string().min(3).max(2048)]),
+  remoteMount: z.tuple([webdavMountRequest]),
+  remoteClipboard: z.tuple([remoteClipboardRequest]),
+  remoteDrag: z.tuple([remoteDragRequest]),
   taggedFiles: z.tuple([z.string().trim().min(1).max(255), z.array(localPath).min(1).max(100)]),
   nativeFilePanel: z.tuple([z.enum(['preview', 'share']), z.array(localPath).min(1).max(100)]),
   applications: z.tuple([z.array(localPath).min(1).max(2000)]),
@@ -1118,6 +1127,7 @@ export const methodWindows = {
   remote: 'both',
   remoteTrash: 'viewer',
   remoteOperate: 'viewer',
+  remoteSearch: 'viewer',
   license: 'both',
   dialog: 'both',
   speech: 'both',
@@ -1202,6 +1212,7 @@ export const methodWindows = {
   terminalResize: 'viewer',
   terminalAck: 'viewer',
   terminalClose: 'viewer',
+  remoteTerminal: 'viewer',
   customExecute: 'viewer',
   executionList: 'viewer',
   runCommand: 'viewer',
@@ -1260,6 +1271,9 @@ export const methodWindows = {
   openAddress: 'viewer',
   fileIdentity: 'viewer',
   connectServer: 'viewer',
+  remoteMount: 'viewer',
+  remoteClipboard: 'viewer',
+  remoteDrag: 'viewer',
   taggedFiles: 'viewer',
   nativeFilePanel: 'viewer',
   applications: 'viewer',

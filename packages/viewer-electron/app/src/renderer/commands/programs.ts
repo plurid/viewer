@@ -14,6 +14,7 @@ import { requestParameters } from './ActionParameters';
 import { executeAction } from './execute-action';
 import { activeWorkspace, getState } from '../state/store';
 import { newPlaneFolder } from '../../domain/services';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import type { WorkspaceController } from '../workspace/context';
 import { requestAction } from '../actions/commands';
 import type { IconName } from '../ui/Icon';
@@ -438,6 +439,8 @@ export function programCommands(
           context.directory ||
           context.folder?.path ||
           (owner?.type === 'folder' || owner?.type === 'terminal' ? owner.path : undefined);
+        // a shell of this Mac: a server folder in front is no place for it (ADR 0023)
+        const local = current && !hasRemoteLocationScheme(current) ? current : undefined;
         workspace.newTerminal({
           workspaceID: context.workspaceID || space.id,
           rootID: '',
@@ -446,7 +449,7 @@ export function programCommands(
           directory: newPlaneFolder(
             effectiveWindowSettings(getState()).browsing,
             getState().bootstrap.home,
-            current,
+            local,
             space.panes.length === 0,
           ),
           selection: [],

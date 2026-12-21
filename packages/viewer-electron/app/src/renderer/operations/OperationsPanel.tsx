@@ -22,6 +22,16 @@ function jobLabel(job: OperationJob): string {
   return onServer ? 'Move to Server Trash' : operationLabel(job.kind);
 }
 
+/**
+ * A copy or a move with an end on a server: File Operations names the place each item comes from
+ * and the folder it goes to, as `al@build:/srv/site/notes.txt`.
+ */
+function transferPlaces(job: OperationJob): { from: string; to: string } | undefined {
+  if ((job.kind !== 'copy' && job.kind !== 'move') || !job.destination) return undefined;
+  if (![...job.sources, job.destination].some(hasRemoteLocationScheme)) return undefined;
+  return { from: job.current || job.sources[0] || '', to: job.destination };
+}
+
 export function OperationsPanel() {
   const jobs = useViewer((state) => state.jobs);
   const open = useViewer((state) => state.operationsOpen);
@@ -121,9 +131,17 @@ export function OperationsPanel() {
               />
             )}
           </div>
-          <p>
-            <PathLabel path={job.current || job.destination || job.sources[0] || ''} />
-          </p>
+          {transferPlaces(job) ? (
+            <p className="operation-places">
+              <PathLabel path={transferPlaces(job)!.from} />
+              <span className="muted"> to </span>
+              <PathLabel path={transferPlaces(job)!.to} />
+            </p>
+          ) : (
+            <p>
+              <PathLabel path={job.current || job.destination || job.sources[0] || ''} />
+            </p>
+          )}
           {['queued', 'running'].includes(job.status) && (
             <progress
               max={job.progress === undefined ? Math.max(job.itemsTotal, 1) : 1}
@@ -133,7 +151,10 @@ export function OperationsPanel() {
           <div className="operation-count muted">
             {job.detail && <span>{homeText(job.detail, home)} · </span>}
             {job.itemsDone.toLocaleString('en-US')} of {plural(job.itemsTotal, 'item')}{' '}
-            {job.bytesDone > 0 && `· ${formatBytes(job.bytesDone)} transferred`}
+            {job.bytesDone > 0 &&
+              (transferPlaces(job) && job.bytesTotal > 0
+                ? `· ${formatBytes(job.bytesDone)} of ${formatBytes(job.bytesTotal)} transferred`
+                : `· ${formatBytes(job.bytesDone)} transferred`)}
             {job.errorCount > 0 && ` · ${plural(job.errorCount, 'error')}`}
           </div>
           {job.collision && (

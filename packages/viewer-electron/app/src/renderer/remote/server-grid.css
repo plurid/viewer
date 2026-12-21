@@ -1,0 +1,10 @@
+/* A server folder's Grid: the tiles of a folder on this Mac, in rows made only while in view. */
+.server-tiles {
+  position: relative;
+}
+.server-grid .file-tile > small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

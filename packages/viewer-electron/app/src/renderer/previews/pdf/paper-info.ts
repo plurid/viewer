@@ -1,12 +1,22 @@
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import { paperInfo } from '../../../domain/previews/bibliography/papers';
+import { rangedPDF } from './ranged';
 
-export function loadPDF(url: string) {
+// each range costs a server round trip, so fewer, larger ones than pdf.js's 64 KB
+const rangedChunkBytes = 512 * 1024;
+
+/**
+ * Opens a PDF for reading. With `ranged`, it is read in the ranges its pages need, never whole:
+ * a large PDF on a server (`Resource.ranged`).
+ */
+export function loadPDF(url: string, ranged?: { size: number; failed(error: unknown): void }) {
   GlobalWorkerOptions.workerSrc = workerURL;
   const local = new URL('/pdfjs/', document.baseURI).href;
   return getDocument({
-    url,
+    ...(ranged
+      ? { range: rangedPDF(url, ranged.size, ranged.failed), rangeChunkSize: rangedChunkBytes }
+      : { url }),
     disableAutoFetch: true,
     disableStream: true,
     enableXfa: false,

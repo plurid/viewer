@@ -1,12 +1,17 @@
 import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
 import type { SFTPAddress } from '../../domain/remote/address';
 import { remoteScheme } from '../../domain/remote/location';
+import { webdavAddress } from '../../domain/remote/webdav';
+import type { WebDAVMountReply } from '../../domain/remote/webdav';
+import { getState } from '../state/store';
 import type { WorkspaceController } from '../workspace/context';
+import { openWorkspacePath } from '../workspace/open-path';
 import { openServerFolder } from './open';
 import {
   serverConnecting,
   serverRequest,
   serversAvailable,
+  serversSnapshot,
   serverStart,
   serverUsable,
 } from './servers';
@@ -26,13 +31,47 @@ export function savedServerFor(
 }
 
 /**
- * Connect to Server: a file-sharing address is the system's to mount; an SSH address or a saved
- * server's name opens that server's folder in a files plane, connecting first. Viewer saves a
- * server only in Settings, so an address it does not know says where to add it.
+ * Mounts an https:// WebDAV address through macOS, which asks for the name and password, then
+ * opens the volume as the Volumes list opens one; a folder mounted already is opened as it is.
+ * `signal`, the Connect dialog closing, ends the attempt and leaves the window as it was.
+ */
+async function mountWebDAV(
+  text: string,
+  workspace: Pick<WorkspaceController, 'open' | 'focusPane'>,
+  signal?: AbortSignal,
+): Promise<void> {
+  const address = webdavAddress(text);
+  if (signal?.aborted) {
+    return;
+  }
+  const cancel = () => void window.viewer.remoteMount({ type: 'cancel' }).catch(() => {});
+  signal?.addEventListener('abort', cancel, { once: true });
+  let mounted: WebDAVMountReply | undefined;
+  try {
+    mounted = await window.viewer.remoteMount({ type: 'mount', address: address.url });
+  } finally {
+    signal?.removeEventListener('abort', cancel);
+  }
+  if (!mounted || signal?.aborted) {
+    return;
+  }
+  await openWorkspacePath(
+    mounted.path,
+    { paneID: getState().activePane || undefined, directory: true },
+    workspace,
+  );
+}
+
+/**
+ * Connect to Server: a file-sharing address is the system's to mount; an https:// WebDAV address
+ * Viewer mounts through the system and opens; an SSH address or a saved server's name opens that
+ * server's folder in a files plane, connecting first. Viewer saves a server only in Settings, so
+ * an address it does not know says where to add it.
  */
 export async function connectToServer(
   input: string,
   workspace: Pick<WorkspaceController, 'open' | 'focusPane'>,
+  signal?: AbortSignal,
 ): Promise<void> {
   const text = input.trim();
   const ssh = /^(?:ssh|sftp):/i.test(text);
@@ -41,6 +80,13 @@ export async function connectToServer(
       throw new Error('Folders on SSH servers open in the direct download of Viewer.');
     }
     await window.viewer.connectServer(text);
+    return;
+  }
+  // read here, so a name or password typed into a WebDAV address never leaves this window; a
+  // saved server's exact name still comes first, as it does for every address
+  const named = serversSnapshot().connections.some((item) => item.connection.name === text);
+  if (!named && /^(?:https?|webdav|davs):/i.test(text)) {
+    await mountWebDAV(text, workspace, signal);
     return;
   }
   const reply = await serverRequest({ type: 'resolve-address', address: text });

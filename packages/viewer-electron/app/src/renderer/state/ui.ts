@@ -5,6 +5,7 @@ import { noteFirstRunStep } from './preferences';
 import type { ClipboardPaste } from '../../domain/files/clipboard';
 import type { FileEntry } from '../../domain/contracts';
 import { previewsAsFile } from '../../domain/previews/documents/embedded';
+import { forgetServerCopy, refreshServerCopy, serverCopyAvailable } from '../remote/clipboard';
 
 export function quickPreview(
   paths: string | string[] | null,
@@ -61,6 +62,8 @@ export function followQuickPreview(files: readonly FileEntry[], cursor?: string)
 /** Background discovery must not block navigation or retain stale copied items.
  * An actual Paste uses strict refresh and reports the native access failure. */
 export async function refreshClipboard(quiet = false): Promise<void> {
+  // what the person copied on a server, which the desktop holds for every window of theirs
+  if (serverCopyAvailable()) await refreshServerCopy();
   try {
     const clipboard = await window.viewer.clipboardRead();
     update({ ...getState(), clipboard });
@@ -71,6 +74,7 @@ export async function refreshClipboard(quiet = false): Promise<void> {
 }
 export async function writeFileClipboard(paths: string[], cut: boolean): Promise<void> {
   await window.viewer.clipboardWrite(paths, cut);
+  forgetServerCopy();
   update({ ...getState(), clipboard: { paths, cut } });
 }
 /** Paste rereads in the desktop so its files-first decision and image bytes stay together. */

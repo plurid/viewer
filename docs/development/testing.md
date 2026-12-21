@@ -60,7 +60,11 @@ SFTP and the native file checks opt-in. To run these groups independently, set `
 `VIEWER_TEST_SFTP_SERVER=1`, `VIEWER_TEST_MAC_BINDING` or `VIEWER_TEST_REVIEW_BINDING`. The last two
 take absolute paths to the production and recording bindings respectively. The recognizer helper's
 own tests run when the pinned speech test model is there; `VIEWER_TEST_SPEECH_MODEL` takes the
-absolute path of another Whisper model file to run them with.
+absolute path of another Whisper model file to run them with. Neither run includes spike S4
+(`tests/remote-webdav-netfs.test.ts`), which mounts a throwaway WebDAV server on loopback through
+NetFS. `vitest.config.ts` leaves that file out unless `VIEWER_TEST_WEBDAV=1` is set, so the full run
+does not count it as skipped; run it by itself with that variable, and the volume shows in Finder
+while it runs.
 
 ## Kept test folders
 

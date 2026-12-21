@@ -177,4 +177,20 @@ if (process.platform === 'darwin') {
     ],
     { stdio: 'inherit' },
   );
+  // WebDAV mounts through NetFS, for Connect to Server; packaged in the direct build only.
+  execFileSync(
+    'xcrun',
+    [
+      'swiftc',
+      '-target',
+      target,
+      '-module-cache-path',
+      cache,
+      '-O',
+      'tools/webdav-mount.swift',
+      '-o',
+      'assets/viewer-webdav-mount',
+    ],
+    { stdio: 'inherit' },
+  );
 }

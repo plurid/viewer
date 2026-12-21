@@ -12,6 +12,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { pageCall } from '../../tests/native/runtime/page-function';
 import { buildFakeSSH, fakeSSHExecutable } from '../../tests/support/remote-transport';
 import type { FakeSSHFixture } from '../../tests/support/remote-transport';
+import { answersByAddress, fakeWebDAVHelper } from '../../tests/support/fake-webdav-mount';
 import { screenshot } from '../docs/record';
 import { temporaryRoot } from '../temporary';
 import { applyAllowances } from './allowlist';
@@ -24,7 +25,7 @@ import { NewerBuildNeeded, ReviewPage } from './page';
 import { writeProfile } from './profile';
 import type { ProfileTemplate } from './profile';
 import { reviewSheet } from './report';
-import { createKindSamples, createSamples, serverTree } from './samples';
+import { createKindSamples, createSamples, sampleFolders, serverTree } from './samples';
 import { reviewAreas } from './scenes';
 import type {
   Capture,
@@ -193,7 +194,8 @@ interface RunContext {
 
 /**
  * What a scene with servers starts the app with: the switch for the build that connects to
- * servers, and a stand-in for ssh of this capture's own, serving the sample folder.
+ * servers, a stand-in for ssh of this capture's own, serving the sample folder, and one for the
+ * WebDAV mount helper.
  */
 async function serverEnvironment(
   context: RunContext,
@@ -209,9 +211,20 @@ async function serverEnvironment(
   await writeFile(log + '.mode', JSON.stringify({ tree: serverTree, shared: true }), {
     flag: 'wx',
   });
+  // WebDAV: a stand-in for the mount helper that mounts nothing and answers by address
+  const webdav = path.join(profile, 'webdav');
+  await mkdir(webdav, { recursive: true });
+  const helper = await fakeWebDAVHelper(
+    webdav,
+    answersByAddress(
+      [['files.example.com/team', { mounted: path.join(context.home, sampleFolders.projects) }]],
+      { failed: 61 },
+    ),
+  );
   return {
     VIEWER_REMOTE: '1',
     VIEWER_TEST_SSH: await fakeSSHExecutable(await context.ssh, folder, log),
+    VIEWER_TEST_WEBDAV_MOUNT: helper,
   };
 }
 
@@ -265,7 +278,9 @@ async function captureVariant(
     await page.applyViewport();
     // the window is ready once its first plane shows: the folder's files, or the stopped terminal
     await page.waitFor(
-      scene.setup.stoppedTerminal ? '.stopped-terminal' : '[data-file-path]',
+      scene.setup.stoppedTerminal || scene.setup.serverTerminal
+        ? '.stopped-terminal'
+        : '[data-file-path]',
       1,
       30000,
     );

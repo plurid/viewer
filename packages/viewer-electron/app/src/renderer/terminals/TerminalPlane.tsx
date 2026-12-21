@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import '@xterm/xterm/css/xterm.css';
 import type { TerminalPane as Pane } from '../../domain/contracts';
+import type { TerminalStart } from '../../domain/automation/actions';
 import { activeWorkspace, getState, report, setActivePane, useViewer } from '../state/store';
 import { useWorkspace } from '../workspace/context';
 import { terminalSession } from './sessions';
@@ -16,7 +17,14 @@ import { searchDecorations, terminalFontOptions, terminalTheme } from './theme';
 import { registerTerminalFind } from './find';
 import { gitTerminalProfileID } from '../../domain/comparison/git-actions';
 const quote = (value: string) => "'" + value.replace(/'/g, "'\\''") + "'";
-export function TerminalPlane({ pane }: { pane: Pane }) {
+export function TerminalPlane({
+  pane,
+  start,
+}: {
+  pane: Pane;
+  /** How this plane's shell starts when it is not this Mac's: a terminal on a server. */
+  start?(request: TerminalStart): Promise<void>;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const live = useRef<TerminalSession | undefined>(undefined);
   const [ready, setReady] = useState(false);
@@ -69,8 +77,12 @@ export function TerminalPlane({ pane }: { pane: Pane }) {
           session.terminal.writeln('This Git output is from a previous session.');
           session.terminal.writeln('Run a Git action from its folder to open a new result.');
         } else if (!git && !session.started && !session.exited) {
-          session.starting ??= window.viewer
-            .terminalStart({ ...request, cols: session.terminal.cols, rows: session.terminal.rows })
+          const size = { cols: session.terminal.cols, rows: session.terminal.rows };
+          session.starting ??= (
+            start
+              ? start({ ...request, ...size })
+              : window.viewer.terminalStart({ ...request, ...size })
+          )
             .then(async () => {
               if (session.disposed) {
                 await window.viewer.terminalClose(request.id);

@@ -13,4 +13,5 @@ SCRATCH.md
 packages/viewer-electron/app/assets/viewer-ocr
 packages/viewer-electron/app/assets/viewer-barcodes
 packages/viewer-electron/app/assets/viewer-askpass
+packages/viewer-electron/app/assets/viewer-webdav-mount
 packages/viewer-electron/app/assets/viewer-applications

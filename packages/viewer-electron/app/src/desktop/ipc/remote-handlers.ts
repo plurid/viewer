@@ -2,6 +2,8 @@ import type { ApiHandlers } from './schemas';
 import type { RemoteConnections, RemoteCaller } from '../remote/connections';
 import type { RemoteFolders } from '../remote/folders';
 import type { ServerTrash } from '../remote/server-trash';
+import type { RemoteSearch } from '../remote/search';
+import type { RemoteTerminals } from '../remote/terminals';
 import type { Operations } from '../operations/operations';
 import { remoteParent, remoteScheme } from '../../domain/remote/location';
 
@@ -113,5 +115,38 @@ export function createRemoteTrashHandlers(ports: {
         }
         return { listing: await trash.list(request.connection) };
       }),
+  };
+}
+
+/**
+ * A search for names under a server folder starts and stops here: from the person's file window,
+ * whose reports go to that window alone. `search` is absent in a build without server connections.
+ */
+export function createRemoteSearchHandlers(ports: {
+  search?: Pick<RemoteSearch, 'start' | 'stop'>;
+  caller(owner: number): RemoteCaller | undefined;
+}): Pick<ApiHandlers, 'remoteSearch'> {
+  return {
+    remoteSearch: ([request], owner) =>
+      remoteRoute({ service: ports.search, caller: ports.caller }, owner, (search) => {
+        if (request.type === 'start') search.start(owner, request);
+        else search.stop(owner, request.id);
+      }),
+  };
+}
+
+/**
+ * A terminal on a server starts here and nowhere else: from the person's file window, never from
+ * an agent or a window an agent drives. `terminals` is absent in a build without server connections.
+ */
+export function createRemoteTerminalHandlers(ports: {
+  terminals?: Pick<RemoteTerminals, 'start'>;
+  caller(owner: number): RemoteCaller | undefined;
+}): Pick<ApiHandlers, 'remoteTerminal'> {
+  return {
+    remoteTerminal: ([request], owner) =>
+      remoteRoute({ service: ports.terminals, caller: ports.caller }, owner, (terminals) =>
+        terminals.start(request, owner),
+      ),
   };
 }

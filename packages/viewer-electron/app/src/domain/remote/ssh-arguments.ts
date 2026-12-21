@@ -3,8 +3,11 @@ import type { RemoteConnection } from './connections';
 import { remoteLimits } from './limits';
 import { remoteUTF8Bytes } from './location';
 
-/** `master` signs in once; `sftp` channels, `check` and `exit` go through its control socket. */
-export type SSHCommandKind = 'master' | 'sftp' | 'check' | 'exit';
+/**
+ * `master` signs in once; `sftp` channels, `check`, `exit` and a `terminal`'s session go through its
+ * control socket.
+ */
+export type SSHCommandKind = 'master' | 'sftp' | 'check' | 'exit' | 'terminal';
 
 export interface SSHCommand {
   executable: '/usr/bin/ssh';
@@ -16,6 +19,8 @@ export interface SSHArgumentOptions {
   controlPath: string;
   /** Only a master started by a click may ask the person anything. */
   interactive?: boolean;
+  /** What a `terminal` runs on the server, as `serverTerminalCommand` builds it. */
+  command?: string;
 }
 
 /**
@@ -98,6 +103,12 @@ export function sshArguments(record: RemoteConnection, options: SSHArgumentOptio
   if (options.interactive && options.kind !== 'master') {
     throw new Error('Only a clicked connection may ask for sign-in.');
   }
+  if ((options.kind === 'terminal') !== (options.command !== undefined)) {
+    throw new Error('Only a terminal runs a command on the server.');
+  }
+  if (options.command !== undefined && (!options.command || options.command.includes('\0'))) {
+    throw new Error('The terminal command is invalid.');
+  }
   const args = [
     '-S',
     sshLiteralPath(options.controlPath),
@@ -121,8 +132,8 @@ export function sshArguments(record: RemoteConnection, options: SSHArgumentOptio
     'ForwardX11=no',
     '-o',
     'PermitLocalCommand=no',
-    '-o',
-    'RequestTTY=no',
+    // `-t` takes the place of RequestTTY: OpenSSH sets it directly, ahead of any configuration
+    ...(options.kind === 'terminal' ? ['-t'] : ['-o', 'RequestTTY=no']),
     '-o',
     'LogLevel=ERROR',
   ];
@@ -139,10 +150,18 @@ export function sshArguments(record: RemoteConnection, options: SSHArgumentOptio
     case 'exit':
       args.push('-O', options.kind);
       break;
+    case 'terminal':
+      // As a file channel: no endpoint, and a ProxyCommand that fails once the master is gone. No
+      // escape character either: every key the person types goes to the server's shell.
+      args.push('-o', channelProxyCommand, '-o', 'EscapeChar=none');
+      break;
   }
   args.push('--', sshHost(connection.host));
   if (options.kind === 'sftp') {
     args.push('sftp');
+  }
+  if (options.command !== undefined) {
+    args.push(options.command);
   }
   return { executable: '/usr/bin/ssh', args };
 }

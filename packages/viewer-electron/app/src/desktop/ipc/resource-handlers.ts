@@ -11,7 +11,8 @@ import { ZoteroLibrary } from '../previews/zotero';
 import { MetadataLookups } from '../previews/metadata';
 import { macFiles } from '../native/macos-files';
 import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import type { RemoteFiles } from '../remote/files';
+import type { RemoteFileRanges, RemoteFiles } from '../remote/files';
+import type { RemoteThumbnails } from '../remote/thumbnails';
 import { remoteRoute } from './remote-handlers';
 import type { RemoteRoutePorts } from './remote-handlers';
 
@@ -42,7 +43,19 @@ type ResourceHandlers = Pick<
 >;
 interface ResourcePorts {
   /** Files on servers, in the build that connects to them: read for the person only. */
-  remote?: RemoteRoutePorts<Pick<RemoteFiles, 'read'>>;
+  remote?: RemoteRoutePorts<Pick<RemoteFiles, 'open'>>;
+  /** Tells the window holding a server file read in ranges that no more of it can be read. */
+  remoteEnded?(owner: number, resource: string, code: string): void;
+  /**
+   * Tells the window a server file is copied for how far its copy has come: `resource` is what the
+   * plane holds (its request, then its resource), and releasing `cancel` stops the copy.
+   */
+  remoteProgress?(
+    owner: number,
+    progress: { resource: string; cancel: string; done: number; total: number },
+  ): void;
+  /** Thumbnails of server pictures, made for the person only. */
+  remoteThumbnails?: RemoteRoutePorts<Pick<RemoteThumbnails, 'get' | 'cancel'>>;
   resources: Pick<
     Resources,
     | 'grant'
@@ -65,6 +78,8 @@ interface ResourcePorts {
     | 'signal'
     | 'cancelDocument'
     | 'confirmFormat'
+    | 'cancelCopy'
+    | 'copiedFrom'
   >;
   thumbnails: Pick<Thumbnails, 'get'>;
   webPreviews: Pick<WebPreviews, 'releaseResource'>;
@@ -80,6 +95,51 @@ interface ResourcePorts {
 export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
   const metadata = new MetadataLookups();
   const zotero = new ZoteroLibrary();
+  const readDocument = async (
+    id: string,
+    request: Parameters<ApiHandlers['document']>[0][1],
+    owner: number,
+  ) => {
+    if (request && 'message' in request) {
+      const { message } = request;
+      return ports.resources.documentRead(
+        id,
+        request.requestID,
+        (file, signal, format) =>
+          ports.files.extract(file, signal, true, undefined, format, message),
+        owner,
+      );
+    }
+    if (request) {
+      if ('fromRow' in request) {
+        const { requestID, ...worksheet } = request;
+        return ports.resources.documentRead(
+          id,
+          requestID,
+          (file, signal, format) => ports.files.extract(file, signal, true, worksheet, format),
+          owner,
+        );
+      }
+      return ports.resources.documentRead(
+        id,
+        request.requestID,
+        (file, signal, format) => ports.files.extract(file, signal, true, undefined, format),
+        owner,
+      );
+    }
+    const file = ports.resources.documentSource(id, owner);
+    const format = await ports.resources.documentFormat(id, owner);
+    const document = await ports.files.extract(
+      file,
+      ports.resources.signal(id, owner),
+      true,
+      undefined,
+      format,
+    );
+    // the preview may have been released while it was read
+    ports.resources.documentSource(id, owner);
+    return document;
+  };
   return {
     resource: async ([file, requestID], owner) => {
       if (!hasRemoteLocationScheme(file)) {
@@ -88,10 +148,32 @@ export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
       // a file on a server: for the person's window only, and what a window that stopped being
       // the person's was granted meanwhile is taken back
       let granted: Resource | undefined;
+      let ranges: RemoteFileRanges['ranges'] | undefined;
       try {
-        return await remoteRoute(ports.remote, owner, async (files) => {
+        granted = await remoteRoute(ports.remote, owner, async (files) => {
+          // how far a copy came, for the plane that asked under `requestID`
+          const progress =
+            (report: { resource: string; cancel: string }) => (done: number, total: number) =>
+              ports.remoteProgress?.(owner, { ...report, done, total });
           granted = await ports.resources.grantRemote(
-            (signal) => files.read(file, signal),
+            async (signal) => {
+              const opened = requestID
+                ? await files.open(
+                    file,
+                    signal,
+                    progress({ resource: requestID, cancel: requestID }),
+                  )
+                : await files.open(file, signal);
+              if ('ranges' in opened) ranges = opened.ranges;
+              if ('copy' in opened) return opened;
+              const { copyLater: later, ...held } = opened;
+              if (!later) return held;
+              return {
+                ...held,
+                later: (signal: AbortSignal, report: { resource: string; cancel: string }) =>
+                  later(signal, progress(report)),
+              };
+            },
             requestID,
             owner,
           );
@@ -103,9 +185,17 @@ export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
         }
         throw error;
       }
+      // read in ranges, it may change or go while it is shown: its window hears that it ended
+      const id = granted.id;
+      ranges?.ended((code) => ports.remoteEnded?.(owner, id, code));
+      return granted;
     },
     read: ([id, requested], owner) => ports.resources.read(id, requested, owner),
     release: async ([id], owner) => {
+      // a server thumbnail asked for under this ID is no longer shown
+      if (ports.remoteThumbnails?.service?.cancel(id, owner)) return;
+      // a copy a reader asked for is stopped, and its preview stays
+      if (ports.resources.cancelCopy(id, owner)) return;
       if (ports.resources.release(id, owner) === false) return;
       ports.forgetGitResource(id);
       await ports.webPreviews.releaseResource(id);
@@ -142,52 +232,22 @@ export function createResourceHandlers(ports: ResourcePorts): ResourceHandlers {
       const file = await ports.resources.printableFile(id, owner);
       macFiles().printPDF(file, password);
     },
-    thumbnail: async ([file, size]) => {
+    thumbnail: async ([file, size, requestID], owner) => {
+      if (hasRemoteLocationScheme(file)) {
+        return remoteRoute(ports.remoteThumbnails, owner, (thumbnails) =>
+          thumbnails.get(file, size, owner, requestID),
+        );
+      }
       await ports.fileAccess.require([file]);
       const thumbnail = await ports.thumbnails.get(file, size);
       await ports.fileAccess.require([file]);
       return thumbnail;
     },
     document: async ([id, request], owner) => {
-      if (request && 'message' in request) {
-        const { message } = request;
-        return ports.resources.documentRead(
-          id,
-          request.requestID,
-          (file, signal, format) =>
-            ports.files.extract(file, signal, true, undefined, format, message),
-          owner,
-        );
-      }
-      if (request) {
-        if ('fromRow' in request) {
-          const { requestID, ...worksheet } = request;
-          return ports.resources.documentRead(
-            id,
-            requestID,
-            (file, signal, format) => ports.files.extract(file, signal, true, worksheet, format),
-            owner,
-          );
-        }
-        return ports.resources.documentRead(
-          id,
-          request.requestID,
-          (file, signal, format) => ports.files.extract(file, signal, true, undefined, format),
-          owner,
-        );
-      }
-      const file = ports.resources.documentSource(id, owner);
-      const format = await ports.resources.documentFormat(id, owner);
-      const document = await ports.files.extract(
-        file,
-        ports.resources.signal(id, owner),
-        true,
-        undefined,
-        format,
-      );
-      // the preview may have been released while it was read
-      ports.resources.documentSource(id, owner);
-      return document;
+      const document = await readDocument(id, request, owner);
+      // what was read from a copy names the server file, never the copy
+      const source = ports.resources.copiedFrom(id, owner);
+      return source === undefined ? document : { ...document, path: source };
     },
     cancelDocument: async ([id, requestID], owner) =>
       ports.resources.cancelDocument(id, requestID, owner),

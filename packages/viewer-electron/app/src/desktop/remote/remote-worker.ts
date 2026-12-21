@@ -17,6 +17,7 @@ import { SFTPError } from './sftp/errors';
 import { LaneScheduler } from './lane-scheduler';
 import { remoteLanes } from './lanes';
 import { remotePrimitive, RemoteRequestError } from './primitives';
+import { isTransferPrimitive, transferPrimitive } from './transfer-primitives';
 import type { RemoteLane } from './lanes';
 import type {
   RemoteMethods,
@@ -44,7 +45,10 @@ interface Session {
 }
 
 const sessions = new Map<string, Session>();
-const requests = new Map<string, { connectionID: string; controller: AbortController }>();
+const requests = new Map<
+  string,
+  { connectionID: string; controller: AbortController; also?: string }
+>();
 const schedulers = new Map<string, LaneScheduler>();
 
 /** `intentional` for idle and Disconnect; a channel that failed to open is still a loss. */
@@ -160,6 +164,20 @@ async function perform(
   signal: AbortSignal,
   progress: RemoteProgress,
 ): Promise<RemotePrimitiveReply> {
+  if (isTransferPrimitive(request)) {
+    const transfer = transferPrimitive(request);
+    // a relay reads on the same lane of the server it copies from
+    const from = request.type === 'relay' ? sessions.get(request.connection) : undefined;
+    if (request.type === 'relay' && !from) {
+      throw new RemoteRequestError('VIEWER_REMOTE_DISCONNECTED', 'Connect to both servers first.');
+    }
+    const [target, source] = await Promise.all([
+      channel(session, lane),
+      from ? channel(from, lane) : undefined,
+    ]);
+    signal.throwIfAborted();
+    return transfer(target.client, signal, progress, source?.client);
+  }
   // refused here, before a channel is opened for it
   const run = remotePrimitive(request);
   const { client } = await channel(session, lane);
@@ -197,7 +215,7 @@ function disconnect(id: string): void {
   sessions.delete(id);
   session.stopped = true;
   for (const request of requests.values()) {
-    if (request.connectionID === id) {
+    if (request.connectionID === id || request.also === id) {
       request.controller.abort();
     }
   }
@@ -238,7 +256,9 @@ async function request(
     throw new RemoteRequestError('VIEWER_REMOTE_DISCONNECTED', 'Connect to this server first.');
   }
   const controller = new AbortController();
-  requests.set(requestID, { connectionID: id, controller });
+  // a relay stops when either of its servers is disconnected
+  const also = primitive.type === 'relay' ? primitive.connection : undefined;
+  requests.set(requestID, { connectionID: id, controller, ...(also ? { also } : {}) });
   const key = id + ':' + lane;
   let scheduler = schedulers.get(key);
   if (!scheduler) {

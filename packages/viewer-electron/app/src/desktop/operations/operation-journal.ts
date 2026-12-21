@@ -114,6 +114,8 @@ const remoteTrashStepSchema = z
  * An item a job made on a server, such as a copy. Undo moves it to the Trash of the account there,
  * once it is seen to be what the job made. `undoing` is where an Undo set out to put it in that
  * Trash: when its answer is lost, the next Undo finds the item there and has nothing left to do.
+ * A folder's own facts change with what it holds, so a folder the job made also keeps `proof`, what
+ * it held as it was made, which Undo compares item by item.
  */
 const remoteMadeStepSchema = z
   .object({
@@ -124,6 +126,7 @@ const remoteMadeStepSchema = z
     owner: count.optional(),
     group: count.optional(),
     undoing: remoteLocation.optional(),
+    proof: trashProofSchema.optional(),
   })
   .strict();
 export const remoteUndoStepSchema = z.union([

@@ -82,6 +82,37 @@ interface Grant {
   /** A document package, such as an iWork folder: only its saved pictures are read, never the
    * folder as a file. */
   bundle?: boolean;
+  /** A file on a server read in the ranges its reader asks for, with none of it held. */
+  ranges?: RangeSource;
+  /**
+   * `file` is a private copy of a server file (ADR 0023): its readers read it, and nothing edits,
+   * prints, renders it as a page or names its path to a window.
+   */
+  copied?: boolean;
+  /** Makes such a copy for a server file held otherwise, when a reader asks for one. */
+  later?: CopyLoader;
+  /** The copy `later` is making, which every reader asking meanwhile waits for. */
+  copying?: Promise<void>;
+}
+/** A private copy of a server file on this Mac; `RemoteCache` makes it, and keeps it until released. */
+export interface FileCopy {
+  readonly file: string;
+  release(): void;
+}
+/**
+ * Makes a copy for a reader that asked for one. `cancel` is the ID under which the person stops it
+ * (`Resources.cancelCopy`), and `resource` the preview it is for.
+ */
+export type CopyLoader = (
+  signal: AbortSignal,
+  report: { resource: string; cancel: string },
+) => Promise<FileCopy>;
+/** A file read in ranges as its reader pulls them (ADR 0023): `RemoteRangeFile` for a server's. */
+export interface RangeSource {
+  readonly size: number;
+  /** Bytes `start` to `end`, both included, read only as the stream is pulled. */
+  stream(start: number, end: number, signal: AbortSignal): ReadableStream<Uint8Array>;
+  close(): void;
 }
 const MAX_READ = previewTextLimit;
 /** A folder granted as the document it is. */
@@ -127,6 +158,8 @@ export class Resources {
   private pending = new Map<string, { owner?: number; abort: AbortController }>();
   private inFlight = new Set<{ owner?: number; abort: AbortController }>();
   private documentRequests = new Map<string, { resource: string; abort: AbortController }>();
+  /** Copies readers asked for, by the ID that stops them. */
+  private copyStops = new Map<string, { resource: string; stop: AbortController }>();
   readonly archives = new Archives();
   constructor(
     private access: (files: readonly string[]) => Promise<void> = async () => {},
@@ -239,7 +272,12 @@ export class Resources {
    * printed from a file or opened in an app. `load` reads it; closing the preview stops the read.
    */
   async grantRemote(
-    load: (signal: AbortSignal) => Promise<{ entry: FileEntry; data: Buffer }>,
+    load: (signal: AbortSignal) => Promise<
+      | (({ entry: FileEntry; data: Buffer } | { entry: FileEntry; ranges: RangeSource }) & {
+          later?: CopyLoader;
+        })
+      | { entry: FileEntry; copy: FileCopy }
+    >,
     requestID?: string,
     owner?: number,
   ): Promise<Resource> {
@@ -252,7 +290,11 @@ export class Resources {
     try {
       if (this.grants.size >= 256)
         throw new Error('Close some previews before opening more files.');
-      const { entry, data } = await load(abort.signal);
+      const loaded = await load(abort.signal);
+      if ('copy' in loaded) return this.grantCopy(loaded.entry, loaded.copy, abort, owner);
+      if ('ranges' in loaded)
+        return this.grantRanges(loaded.entry, loaded.ranges, abort, owner, loaded.later);
+      const { entry, data, later } = loaded;
       abort.signal.throwIfAborted();
       if (this.grants.size >= 256)
         throw new Error('Close some previews before opening more files.');
@@ -273,12 +315,130 @@ export class Resources {
         dimensions: imageDimensions(data),
         entry,
       };
-      this.grants.set(id, { owner, resource, data, archiveChildren: new Set() });
+      this.grants.set(id, { owner, resource, data, archiveChildren: new Set(), later });
       return resource;
     } finally {
       this.inFlight.delete(flight);
       if (requestID) this.pending.delete(requestID);
     }
+  }
+  /**
+   * A server file copied for a reader that needs a file: the copy is the file its readers read,
+   * under the server file's entry, and it is let go with the preview.
+   */
+  private grantCopy(
+    entry: FileEntry,
+    copy: FileCopy,
+    abort: AbortController,
+    owner?: number,
+  ): Resource {
+    try {
+      abort.signal.throwIfAborted();
+      if (this.grants.size >= 256)
+        throw new Error('Close some previews before opening more files.');
+    } catch (error) {
+      copy.release();
+      throw error;
+    }
+    const id = randomUUID();
+    const resource: Resource = {
+      id,
+      url: `viewer-resource://${id}/asset/${encodeURIComponent(entry.name)}`,
+      entry,
+    };
+    this.grants.set(id, {
+      owner,
+      resource,
+      file: copy.file,
+      copied: true,
+      archiveChildren: new Set(),
+      dispose: () => copy.release(),
+    });
+    return resource;
+  }
+  /**
+   * The copy a reader of a server file held in memory or in ranges asks for, made once for the
+   * preview and kept until it is let go. Readers asking meanwhile wait for the same copy.
+   */
+  private async copyFor(id: string, owner?: number): Promise<void> {
+    const grant = this.get(id, owner);
+    if (grant.file || !grant.later) return;
+    if (!grant.copying) {
+      const later = grant.later;
+      const cancel = randomUUID();
+      const stop = new AbortController();
+      this.copyStops.set(cancel, { resource: id, stop });
+      const signal = AbortSignal.any([stop.signal, this.signal(id, owner)]);
+      const copying: Promise<void> = later(signal, { resource: id, cancel })
+        .then((copy) => {
+          if (this.grants.get(id) !== grant) {
+            copy.release();
+            throw new WebPreviewError(404, 'This preview resource has expired.');
+          }
+          grant.file = copy.file;
+          grant.copied = true;
+          const dispose = grant.dispose;
+          grant.dispose = () => {
+            dispose?.();
+            copy.release();
+          };
+        })
+        .finally(() => {
+          this.copyStops.delete(cancel);
+          if (grant.copying === copying) grant.copying = undefined;
+        });
+      grant.copying = copying;
+    }
+    await grant.copying;
+  }
+  /** Stops the copy a reader asked for, under the ID the person's window was told. */
+  cancelCopy(cancel: string, owner?: number): boolean {
+    const copy = this.copyStops.get(cancel);
+    if (!copy) return false;
+    if (owner !== undefined && this.grants.get(copy.resource)?.owner !== owner) return false;
+    copy.stop.abort(Object.assign(new Error('The copy was stopped.'), { code: 'ABORT_ERR' }));
+    return true;
+  }
+  /** The server file a preview's copy stands for, as a window may be told it; nothing for others. */
+  copiedFrom(id: string, owner?: number): string | undefined {
+    const grant = this.get(id, owner);
+    return grant.copied ? grant.resource.entry.path : undefined;
+  }
+  /**
+   * A larger server file that its reader reads in ranges: nothing of it is held here, so it counts
+   * toward no memory bound but the reads'. Releasing the preview stops its reads.
+   */
+  private grantRanges(
+    entry: FileEntry,
+    ranges: RangeSource,
+    abort: AbortController,
+    owner?: number,
+    later?: CopyLoader,
+  ): Resource {
+    try {
+      abort.signal.throwIfAborted();
+      if (this.grants.size >= 256)
+        throw new Error('Close some previews before opening more files.');
+    } catch (error) {
+      ranges.close();
+      throw error;
+    }
+    const id = randomUUID();
+    const resource: Resource = {
+      id,
+      url: `viewer-resource://${id}/asset/${encodeURIComponent(entry.name)}`,
+      entry,
+      ranged: true,
+    };
+    this.grants.set(id, {
+      owner,
+      resource,
+      ranges,
+      archiveChildren: new Set(),
+      dispose: () => ranges.close(),
+      later,
+    });
+    return resource;
   }
   private async grantFile(file: string, scope: PreviewScope, owner?: number): Promise<Resource> {
     assertLocalPath(file);
@@ -516,6 +676,8 @@ export class Resources {
     const grant = this.get(id, owner);
     if (!grant.file || grant.resource.entry.extension !== 'pdf')
       throw new Error('Only PDF files on disk can be printed.');
+    // the print sheet names its job after the file and reads it after this returns
+    if (grant.copied) throw new Error('A PDF on a server is not printed from Viewer.');
     await this.access([grant.file]);
     return grant.file;
   }
@@ -527,6 +689,7 @@ export class Resources {
         'This preview shows an entry inside an archive, which is not edited in place.',
       );
     if (grant.bundle) throw new Error('A document package is edited in its own app.');
+    if (grant.copied) throw new Error('A file on a server is not edited from its preview.');
     return grant.file;
   }
   /** Only a file on disk has a folder from which the page can load its local assets. */
@@ -539,6 +702,8 @@ export class Resources {
           : 'This HTML has no local page to render.',
       );
     if (grant.bundle) throw new Error('Viewer reads only the saved picture of a document package.');
+    // a page reads the files beside its own, and a copy's are other servers' files
+    if (grant.copied) throw new Error('This HTML has no local page to render.');
     return grant.file;
   }
   documentSource(id: string, owner?: number): string {
@@ -682,6 +847,8 @@ export class Resources {
     );
     let buffer: Buffer;
     let size: number;
+    // a large server file is read only in the ranges its own reader asks for
+    if (grant.ranges) throw new Error('Viewer reads this file only as its preview shows it.');
     if (grant.data) {
       buffer = grant.data.subarray(0, limit);
       size = grant.data.length;
@@ -803,7 +970,8 @@ export class Resources {
         throw new Error('This book illustration has unsupported or oversized dimensions.');
     }
     this.get(id, owner); // A parent closed while its entry was loading cannot leave an orphan grant.
-    return this.dataChild(id, path.basename(name), `${grant.file} → ${name}`, data, 'archive');
+    const label = `${grant.copied ? grant.resource.entry.path : grant.file} → ${name}`;
+    return this.dataChild(id, path.basename(name), label, data, 'archive');
   }
   /** A preview of a file Chromium cannot decode, produced by a private decoder. */
   async rendition(id: string, request?: ImageRenditionRequest, owner?: number): Promise<Resource> {
@@ -842,6 +1010,8 @@ export class Resources {
       return Promise.reject(
         new Error('Choose a supported audio or video file for a compatibility preview.'),
       );
+    // a server file held in memory or read in ranges is copied for its decoder first
+    if (!grant.file && grant.later) await this.copyFor(id, owner);
     return this.derivedRendition(id, 'video', requestID, undefined, owner);
   }
   async officeLayout(id: string, request: OfficeLayoutRequest, owner?: number): Promise<Resource> {
@@ -896,6 +1066,7 @@ export class Resources {
               const info = await fileStat(input);
               if (!info.isFile()) throw new Error('Choose a regular PostScript file.');
               const inspected = await readPostScript({ file, handle: input, info }, format, signal);
+              const shown = this.copiedFrom(id, owner) ?? file;
               if (
                 fileVersion(info) !== fileVersion(await fileStat(input)) ||
                 fileVersion(info) !== fileVersion(await lstat(file))
@@ -905,7 +1076,7 @@ export class Resources {
               signal.throwIfAborted();
               this.get(id, owner);
               if (inspected.bitmap) {
-                child = this.dataChild(id, 'embedded-preview.bmp', file, inspected.bitmap);
+                child = this.dataChild(id, 'embedded-preview.bmp', shown, inspected.bitmap);
               } else if (inspected.header?.tiff && this.images) {
                 try {
                   const lease = await this.images.read(
@@ -918,7 +1089,7 @@ export class Resources {
                   );
                   try {
                     signal.throwIfAborted();
-                    child = this.dataChild(id, 'embedded-preview.png', file, lease.value.data);
+                    child = this.dataChild(id, 'embedded-preview.png', shown, lease.value.data);
                     this.get(child.id).dispose = lease.release;
                   } catch (error) {
                     lease.release();
@@ -1129,6 +1300,7 @@ export class Resources {
         relative.includes('\\')
       )
         return resourceFailure(403);
+      if (grant.ranges) return this.rangeResponse(request, grant.ranges, relative, grant);
       let file = grant.file;
       if (grant.root) {
         const resolved = path.resolve(grant.root, relative);
@@ -1136,7 +1308,10 @@ export class Resources {
           return resourceFailure(403);
         file = await realpath(resolved);
         if (!file.startsWith(grant.root + path.sep)) return resourceFailure(403);
-      } else if (relative !== (grant.file ? path.basename(grant.file) : grant.resource.entry.name))
+      } else if (
+        relative !==
+        (grant.file && !grant.copied ? path.basename(grant.file) : grant.resource.entry.name)
+      )
         return resourceFailure(404);
       // The granted path must still be the same real file, not a substituted link.
       else if (file && !grant.data && (await realpath(file)) !== file) return resourceFailure(403);
@@ -1227,5 +1402,42 @@ export class Resources {
       await opened?.close();
       await claim?.release();
     }
+  }
+  /**
+   * A range of a file read as its reader pulls it: the head of a video and what is played, a PDF's
+   * pages as they are shown. Nothing is read ahead of the reader, and a reader that stops, or a
+   * preview that closes, stops the read under way.
+   */
+  private rangeResponse(
+    request: Request,
+    ranges: RangeSource,
+    relative: string,
+    grant: Grant,
+  ): Response {
+    if (relative !== grant.resource.entry.name) return resourceFailure(404);
+    const size = ranges.size;
+    let selected: ReturnType<typeof byteRange>;
+    try {
+      selected = byteRange(request.headers.get('range'), size);
+    } catch (error) {
+      if (!(error instanceof WebPreviewError)) throw error;
+      return resourceFailure(416, { 'Content-Range': `bytes */${size}` });
+    }
+    const { start, end, partial } = selected;
+    const headers: Record<string, string> = {
+      'Content-Type': lookup(relative) || 'application/octet-stream',
+      'Content-Length': String(Math.max(0, end - start + 1)),
+      'Accept-Ranges': 'bytes',
+      ...resourceHeaders,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+    };
+    if (partial) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+    if (request.method === 'HEAD' || !size)
+      return new Response(null, { status: partial ? 206 : 200, headers });
+    return new Response(ranges.stream(start, end, request.signal), {
+      status: partial ? 206 : 200,
+      headers,
+    });
   }
 }

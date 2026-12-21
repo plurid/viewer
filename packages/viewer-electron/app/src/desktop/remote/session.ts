@@ -11,7 +11,11 @@ export type RemotePrimitive =
   | { type: 'list'; path: string }
   | { type: 'stat'; path: string; follow?: boolean }
   | { type: 'realpath'; path: string }
-  | { type: 'read'; path: string; offset: bigint; length: number }
+  /**
+   * With `version`, the read is refused (`VIEWER_REMOTE_CHANGED`) when the open file's size or
+   * time differs from it, before or after its bytes are read: a reader never gets two versions.
+   */
+  | { type: 'read'; path: string; offset: bigint; length: number; version?: RemoteFileVersion }
   /** Exclusive creation. `sync` asks the server to flush the file before it is closed. */
   | { type: 'write'; path: string; bytes: Uint8Array; permissions?: number; sync?: boolean }
   | { type: 'statvfs'; path: string }
@@ -26,7 +30,46 @@ export type RemotePrimitive =
    */
   | { type: 'copy'; path: string; to: string }
   /** A new link at `path`. A name that is taken stays as it is. */
-  | { type: 'symlink'; path: string; target: string };
+  | { type: 'symlink'; path: string; target: string }
+  /**
+   * A folder's permissions and, when given, its times. Anything but a folder is refused: SETSTAT
+   * follows a link, and a file's are set on its handle as it is written.
+   */
+  | {
+      type: 'setstat';
+      path: string;
+      permissions: number;
+      times?: { atime: number; mtime: number };
+    }
+  /**
+   * The bytes of a regular file of this Mac, `from`, into a new file at `path`, made by exclusive
+   * creation with permissions 0600, flushed, and given the file's read, write and run permissions
+   * and its times before it is closed. `expect` is the file as the main process saw it: another
+   * file there now is refused unread, and a file that changes while it is sent fails the request.
+   */
+  | { type: 'upload'; from: string; path: string; expect: LocalFileVersion }
+  /**
+   * The bytes of one regular file of the server into a new file `to` on this Mac, made by exclusive
+   * creation with permissions 0600 in a folder only this Mac's account can open. `sync` flushes it
+   * to the disk before it is closed. A file that changes while it is read fails the request.
+   */
+  | { type: 'download'; path: string; to: string; sync: boolean }
+  /**
+   * The bytes of one regular file of another server, `connection`'s `path`, into a new file at `to`
+   * on this one, as `copy` writes it: read from one channel and written to the other through this
+   * Mac's memory, never its disk.
+   */
+  | { type: 'relay'; connection: string; path: string; to: string };
+
+/** A regular file of this Mac as the main process saw it before asking for its bytes to be sent. */
+export interface LocalFileVersion {
+  /** Its device and inode exactly (`itemIdentity`), as an inode number may not fit a number. */
+  identity: string;
+  size: number;
+  /** Milliseconds, as `lstat` gives them. */
+  modified: number;
+  changed: number;
+}
 
 export type RemotePrimitiveReply =
   | { type: 'path'; path: string }
@@ -39,7 +82,17 @@ export type RemotePrimitiveReply =
   /** Where a link points; absent when the server's bytes for it are not UTF-8 text. */
   | { type: 'link'; target?: string }
   /** `server` when the server copied the bytes itself and none crossed the connection. */
-  | { type: 'copy'; bytes: bigint; server: boolean };
+  | { type: 'copy'; bytes: bigint; server: boolean }
+  /** The bytes sent, and for a download what the server said of its file as it was read. */
+  | { type: 'upload'; bytes: bigint }
+  | { type: 'relay'; bytes: bigint }
+  | { type: 'download'; bytes: bigint; attributes: SFTPAttributes };
+
+/** What a server says of a file's version: its size, and the second it last changed. */
+export interface RemoteFileVersion {
+  size: bigint;
+  mtime?: number;
+}
 
 /** The bytes a transfer has moved so far, heard while its request is still running. */
 export type RemoteProgress = (bytes: number) => void;

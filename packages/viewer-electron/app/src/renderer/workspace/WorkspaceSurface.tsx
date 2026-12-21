@@ -32,6 +32,7 @@ import { CollectionExplorer } from '../explorer/CollectionExplorer';
 import { FolderExplorer } from '../explorer/FolderExplorer';
 import { ServerFolder } from '../remote/ServerFolder';
 import { ServerPreview } from '../remote/ServerPreview';
+import { ServerTerminal } from '../remote/ServerTerminal';
 import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { PreviewHost } from '../previews/PreviewHost';
 import { planeIsActive, PreviewActivity } from '../previews/activity';
@@ -403,6 +404,9 @@ export function TerminalContent() {
   ]);
   if (pane?.type === 'terminal' && pane.definitionPlane !== undefined && space.definition?.key)
     return <DefinitionTerminal pane={pane} />;
+  // a shell on a server starts from the person's choice in this window, never from a saved state
+  if (pane?.type === 'terminal' && hasRemoteLocationScheme(pane.path))
+    return <ServerTerminal key={pane.id} pane={pane} />;
   if (
     pane?.type === 'terminal' &&
     !pane.gitAction &&

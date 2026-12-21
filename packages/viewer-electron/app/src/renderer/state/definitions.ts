@@ -19,8 +19,7 @@ import {
 } from '../../domain/workspaces/catalog';
 import { scratchPaneRecord } from '../../domain/workspaces/pane-records';
 import { languageFor } from '../../domain/editing/languages';
-import { panePresentation } from '../../domain/preferences/folder-presentation';
-import { scopedPresentation } from './folder-presentation';
+import { scopedPanePresentation } from './folder-presentation';
 import {
   activeWorkspace,
   announce,
@@ -160,9 +159,7 @@ function freshWorkspace(definition: WorkspaceDefinition): Workspace {
     pane.type === 'folder'
       ? {
           ...pane,
-          ...panePresentation(
-            scopedPresentation(pane.path, before.settings.settings, before.saved.ui, workspace),
-          ),
+          ...scopedPanePresentation(pane, before.settings.settings, before.saved.ui, workspace),
         }
       : pane,
   );

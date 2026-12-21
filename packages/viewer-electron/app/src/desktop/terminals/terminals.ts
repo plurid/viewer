@@ -25,6 +25,7 @@ import { containsPath } from '../files/containment';
 import { TerminalCommands, type RunTerminalCommand } from './terminal-commands';
 import type { TerminalStatus } from '../../domain/terminals/status';
 import { assertLocalPath } from '../files/local-path';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 
 export interface TerminalStartOptions {
   initialInput?: string;
@@ -49,6 +50,26 @@ interface TerminalSession {
   cwd: string;
   git?: GitActionKind;
   initialInput?: string;
+  /** A person's shell on a server: none of it is kept, and an agent is told nothing of it. */
+  server?: ServerTerminalProgram;
+}
+
+/**
+ * A terminal on a server, as `RemoteTerminals` hands it over once it holds the connection: the one
+ * ssh command it runs, and what its end means. `request.cwd` is the server location.
+ */
+export interface ServerTerminalProgram {
+  request: TerminalStart;
+  connection: string;
+  executable: string;
+  args: string[];
+  env: Record<string, string>;
+  /**
+   * Called once when the session ends, whatever ended it: the hold on the connection goes. `stopped`
+   * when Viewer ended it (its plane closed, Disconnect, Quit). The answer is what the plane hears in
+   * place of a plain exit.
+   */
+  ended(event: TerminalEvent | undefined, stopped: boolean): Promise<TerminalEvent | undefined>;
 }
 
 export class Terminals {
@@ -66,6 +87,8 @@ export class Terminals {
   private failedCleanup = new Map<string, { cwd: string; error: Error }>();
   private pending = new Map<string, PendingTerminal>();
   private sessions = new Map<string, TerminalSession>();
+  /** Terminals on servers until they are reaped, stopping ones included. */
+  private servers = new Map<string, ServerTerminalProgram>();
   private stopping = new Map<
     string,
     {
@@ -431,7 +454,7 @@ export class Terminals {
       }
       const session = this.sessions.get(event.id);
       if (!session) return;
-      if (event.type === 'data')
+      if (event.type === 'data' && !session.server)
         session.output = (session.output + event.data).slice(-terminalReadCharacters);
       this.emit(session.owner, event);
       if (event.type === 'error') this.stop(event.id, session.owner);
@@ -457,16 +480,21 @@ export class Terminals {
   private reap(id: string, event?: TerminalEvent): void {
     const pid = this.groups.get(id),
       session = this.sessions.get(id),
-      stopping = this.stopping.get(id);
+      stopping = this.stopping.get(id),
+      server = this.servers.get(id);
     this.sessions.delete(id);
+    this.servers.delete(id);
     if (stopping) clearTimeout(stopping.timer);
     const work = (async () => {
       try {
+        // the connection is let go whether or not the group is confirmed stopped below
+        const ended = server ? server.ended(event, !!stopping).catch(() => event) : event;
         if (pid) await terminateTerminalGroup(pid);
         else if (!event)
           throw new Error('The terminal worker stopped before confirming its shell process.');
         this.gitMutations.delete(id);
-        if (event && session) this.emit(session.owner, event);
+        const shown = await ended;
+        if (shown && session) this.emit(session.owner, shown);
         stopping?.finish();
         if (this.stopping.get(id) === stopping) this.stopping.delete(id);
       } catch (error) {
@@ -529,7 +557,8 @@ export class Terminals {
   }
   async quiesce(root: string): Promise<void> {
     await this.commands.quiesce(root);
-    const related = (file: string) => containsPath(root, file);
+    // a server location is no folder of this Mac, whatever `path.relative` makes of it
+    const related = (file: string) => !hasRemoteLocationScheme(file) && containsPath(root, file);
     const work: Promise<void>[] = [];
     for (const pending of this.pending.values())
       if (related(pending.request.cwd)) {
@@ -555,7 +584,9 @@ export class Terminals {
   }
   agentRead(id: string): { cwd: string; output: string } {
     const session = this.sessions.get(id);
-    if (!session) throw new Error('Terminal is no longer available.');
+    // a terminal on a server answers as one that is not there
+    if (!session || session.server || this.servers.has(id))
+      throw new Error('Terminal is no longer available.');
     if (session.git !== undefined)
       throw new Error('Git terminals are private to the person who ran the action.');
     return { cwd: session.cwd, output: session.output };
@@ -583,5 +614,91 @@ export class Terminals {
       stopping.finish();
     }
     this.stopping.clear();
+    // a worker ended by force reports no exits: the server terminals' holds still go
+    for (const [id, server] of this.servers) {
+      this.servers.delete(id);
+      void server.ended(undefined, true).catch(() => {});
+    }
+  }
+
+  /** Whether a terminal of this ID runs a shell on a server, or is still stopping one. */
+  onServer(id: string): boolean {
+    return this.servers.has(id);
+  }
+
+  /**
+   * Called only by `RemoteTerminals`, which holds the connection and built the ssh command: a
+   * person's shell on a server. False when this plane's shell on that server is running already.
+   */
+  startServer(program: ServerTerminalProgram, owner: number): Promise<boolean> {
+    const { request } = program;
+    if (!hasRemoteLocationScheme(request.cwd))
+      return Promise.reject(new Error('A terminal on a server starts in a server folder.'));
+    if (this.closed) return Promise.reject(new Error('Terminals have closed.'));
+    if (this.commands.has(request.id))
+      return Promise.reject(new Error('This ID belongs to command output.'));
+    if (this.failedCleanup.has(request.id))
+      return Promise.reject(
+        new Error(
+          'Restart Viewer before reusing this terminal; its previous shell could not be confirmed stopped.',
+        ),
+      );
+    if (this.stopping.has(request.id))
+      return Promise.reject(new Error('This terminal is still stopping.'));
+    const existing = this.sessions.get(request.id) ?? this.pending.get(request.id);
+    if (existing) {
+      const same =
+        'server' in existing &&
+        existing.server?.connection === program.connection &&
+        existing.owner === owner &&
+        existing.request.cwd === request.cwd;
+      return same
+        ? Promise.resolve(false)
+        : Promise.reject(new Error('Terminal belongs to another plane.'));
+    }
+    if (this.sessions.size + this.pending.size + this.commands.size >= 100)
+      return Promise.reject(new Error('Close a terminal before opening another.'));
+    try {
+      const worker = this.ensureWorker();
+      this.sessions.set(request.id, {
+        owner,
+        request,
+        cwd: request.cwd,
+        output: '',
+        server: program,
+      });
+      this.servers.set(request.id, program);
+      // the PTY's own folder is this Mac's root: the server folder is the command's business
+      worker.postMessage({
+        kind: 'start',
+        ...request,
+        cwd: '/',
+        executable: program.executable,
+        args: program.args,
+        env: program.env,
+      } satisfies TerminalWorkerRequest);
+    } catch (error) {
+      this.sessions.delete(request.id);
+      this.servers.delete(request.id);
+      return Promise.reject(error);
+    }
+    return Promise.resolve(true);
+  }
+
+  /**
+   * Disconnect, a lost master and Quit: every terminal on that server ends, saying why in its
+   * plane, and this resolves once each has stopped.
+   */
+  async quiesceServer(connection: string, message: string): Promise<void> {
+    for (const [id, session] of this.sessions)
+      if (session.server?.connection === connection) {
+        this.emit(session.owner, { type: 'error', id, message });
+        this.stop(id, session.owner);
+      }
+    const work: Promise<void>[] = [];
+    for (const [id, stopping] of this.stopping)
+      if (this.servers.get(id)?.connection === connection)
+        work.push(stopping.promise.catch(() => {}));
+    await Promise.all(work);
   }
 }

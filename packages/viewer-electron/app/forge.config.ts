@@ -91,6 +91,10 @@ const config: ForgeConfig = {
         : []),
       // SSH connections are direct-build only: the Store sandbox cannot run /usr/bin/ssh.
       ...(process.platform === 'darwin' && channel === 'direct' ? ['assets/viewer-askpass'] : []),
+      // WebDAV mounts too, until spike S4 shows whether NetFS mounts from inside the sandbox.
+      ...(process.platform === 'darwin' && channel === 'direct'
+        ? ['assets/viewer-webdav-mount']
+        : []),
     ],
     appBundleId: channel === 'direct' ? 'com.plurid.viewer' : storeConfig.bundleID,
     extendInfo: {

@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Resource } from '../../domain/contracts';
+import { renamedTo } from '../../domain/remote/follow';
 import { displayLocation, remoteBaseName } from '../../domain/remote/location';
 import { useCommandSource } from '../commands/context';
 import type { CommandDefinition } from '../commands/registry';
 import { PreviewHost } from '../previews/PreviewHost';
 import { reportPreviewProblem } from '../previews/preview-problem';
-import { activeWorkspace } from '../state/store';
+import { activeWorkspace, getState } from '../state/store';
 import { Empty, Failure, Loading } from '../ui/primitives';
+import { finishedJobs, renamedEntry, serverFileGone, useServerFileFollow } from './follow';
+import { ServerCopy, useServerCopy } from './ServerCopy';
 import { ServerState } from './ServerFolder';
 import { serverOf, serverUsable, useServers } from './servers';
 
@@ -48,6 +51,18 @@ function problem(error: unknown): { title: string; detail: string } {
   }
   if (code === 'VIEWER_REMOTE_CHANGED') {
     return { title, detail: 'It changed on the server while Viewer read it.' };
+  }
+  if (code === 'VIEWER_REMOTE_DISCONNECTED') {
+    return { title, detail: 'The server went away while Viewer read it.' };
+  }
+  // the copy on this Mac could not be made: no room, or a folder Viewer will not use
+  if (
+    (code === 'VIEWER_REMOTE_CACHE_FULL' ||
+      code === 'VIEWER_REMOTE_NO_ROOM' ||
+      code === 'VIEWER_REMOTE_CACHE_FOLDER') &&
+    message
+  ) {
+    return { title, detail: message };
   }
   reportPreviewProblem(error);
   return {
@@ -92,8 +107,14 @@ export function serverFileCommands(actions: {
 
 /**
  * A file on a server, in a preview plane. It is read whole when the plane comes into view and held
- * in memory: nothing of it is written on this Mac, and nothing in the plane changes it. What was
- * read stays shown if the server goes away; **Refresh** reads it again.
+ * in memory, and nothing in the plane changes it. What was read stays shown if the server goes
+ * away; **Refresh** reads it again. A larger video, sound or PDF is read in the ranges its reader
+ * asks for instead: it is shown only while its server is there, and ends with a plain message when
+ * it changes on the server or goes. A file whose reader needs a file, such as an archive, is copied
+ * to a private folder of Viewer's on this Mac first, with its progress and **Cancel** in the plane,
+ * and the copy goes when the plane lets it go. The plane follows its file: a rename of Viewer's
+ * moves it to the new name, a change on the server is read again, and a file moved to the server's
+ * Trash or gone says so.
  */
 export function ServerPreview({
   path,
@@ -115,16 +136,65 @@ export function ServerPreview({
   useEffect(() => {
     if (active) setActivated(true);
   }, [active]);
-  const key = `${path}\n${attempt}`;
-  const [load, setLoad] = useState<Load>({ kind: 'reading', key });
+  const [load, setLoad] = useState<Load>({ kind: 'reading', key: '0\n0' });
+  // a rename of Viewer's moves the plane to the file's new name (state/server-follow.ts): what was
+  // read whole is still that file and stays shown, and what is read in ranges is read again there
+  const [file, setFile] = useState({ path, count: 0 });
+  let count = file.count;
+  if (file.path !== path) {
+    const kept =
+      load.kind === 'ready' &&
+      load.key === `${file.count}\n${attempt}` &&
+      !load.resource.ranged &&
+      renamedTo(getState().jobs, file.path, path);
+    count = kept ? file.count : file.count + 1;
+    setFile({ path, count });
+  }
+  const key = `${count}\n${attempt}`;
   const held = useRef<Held | undefined>(undefined);
+  // the jobs already over when the file was read, which moved nothing of what was read
+  const earlier = useRef<ReadonlySet<string>>(new Set());
+  const where = useRef(path);
   useEffect(() => {
+    where.current = path;
+  }, [path]);
+  // a file whose reader needs a file is copied to this Mac first, and a reader may ask for a copy
+  const [copy, setCopy] = useServerCopy(
+    (resource) =>
+      !!held.current &&
+      (resource === held.current.requestID || resource === held.current.resource?.id),
+  );
+  const stopCopy = () => {
+    const mine = held.current;
+    if (!copy) return;
+    void window.viewer.release(copy.cancel).catch(() => {});
+    setCopy(undefined);
+    // the preview waited for it: nothing is shown, and Try Again copies it again
+    if (mine && copy.cancel === mine.requestID) {
+      held.current = undefined;
+      setLoad({
+        kind: 'failed',
+        key: mine.key,
+        title: 'Can’t show this file',
+        detail: 'The copy was stopped.',
+      });
+    }
+  };
+  useEffect(() => {
+    // what is read in ranges needs its server: it is let go, and read again when it is back
+    if (!usable && held.current?.resource?.ranged) {
+      release(held.current);
+      held.current = undefined;
+      setLoad({ kind: 'reading', key });
+    }
     if (!activated || !usable || held.current?.key === key) {
       return;
     }
     release(held.current);
     const mine: Held = { key, requestID: crypto.randomUUID() };
     held.current = mine;
+    earlier.current = finishedJobs();
+    setCopy(undefined);
     setLoad({ kind: 'reading', key });
     void window.viewer.resource(path, mine.requestID).then(
       (resource) => {
@@ -134,6 +204,7 @@ export function ServerPreview({
         }
         mine.requestID = undefined;
         mine.resource = resource;
+        setCopy(undefined);
         setLoad({ kind: 'ready', key, resource });
       },
       (error: unknown) => {
@@ -142,17 +213,33 @@ export function ServerPreview({
         }
         // nothing is held: Try Again, or the server coming back, reads it once more
         held.current = undefined;
+        setCopy(undefined);
         setLoad({ kind: 'failed', key, ...problem(error) });
       },
     );
-  }, [activated, usable, key, path]);
+  }, [activated, usable, key, path, setCopy]);
   // the plane closed, shows another file, or its server was removed: what was read is let go
   useEffect(
     () => () => {
       release(held.current);
       held.current = undefined;
     },
-    [path, known],
+    [count, known],
+  );
+  // a file read in ranges that changed or went on the server can be read no more: it is let go
+  useEffect(
+    () =>
+      window.viewer.onEvent((event) => {
+        const mine = held.current;
+        if (event.type !== 'remote-preview-ended' || mine?.resource?.id !== event.resource) return;
+        release(mine);
+        held.current = undefined;
+        const said = problem({ code: event.code });
+        // gone because Viewer moved it to the server's Trash, the plane says so
+        const gone = event.code === 'ENOENT' && serverFileGone(where.current, earlier.current);
+        setLoad({ kind: 'failed', key: mine.key, ...said, ...(gone ? { detail: gone } : {}) });
+      }),
+    [],
   );
   const refresh = () => setAttempt((value) => value + 1);
   const location = snapshot ? displayLocation(path, snapshot.connection) : undefined;
@@ -174,15 +261,47 @@ export function ServerPreview({
     [paneID, path, usable, location],
   );
   const shown = load.key === key ? load : undefined;
-  if (shown?.kind === 'ready' && known) {
+  const ready = shown?.kind === 'ready' ? shown.resource : undefined;
+  // read under the name it had: shown under the one it has now
+  const resource = useMemo(
+    () =>
+      ready && ready.entry.path !== path
+        ? { ...ready, entry: renamedEntry(ready.entry, path) }
+        : ready,
+    [ready, path],
+  );
+  useServerFileFollow({
+    location: path,
+    entry: activated && known && usable ? resource?.entry : undefined,
+    earlier,
+    changed: refresh,
+    ended: (detail) => {
+      release(held.current);
+      held.current = undefined;
+      setLoad({ kind: 'failed', key, title: 'Can’t show this file', detail });
+    },
+  });
+  const name = remoteBaseName(path);
+  if (resource && known && (usable || !resource.ranged)) {
     // no path of its own: the host reads the bytes it is given, and asks nothing of this Mac
     return (
-      <PreviewHost
-        resource={shown.resource}
-        paneID={paneID}
-        active={active}
-        interactive={interactive}
-      />
+      <>
+        <PreviewHost
+          resource={resource}
+          paneID={paneID}
+          active={active}
+          interactive={interactive}
+        />
+        {copy && snapshot && (
+          <ServerCopy
+            name={name}
+            server={snapshot.connection.name}
+            copy={copy}
+            bar
+            stop={stopCopy}
+          />
+        )}
+      </>
     );
   }
   if (!usable) {
@@ -200,5 +319,10 @@ export function ServerPreview({
   if (shown?.kind === 'failed') {
     return <Failure title={shown.title} detail={shown.detail} onRetry={refresh} />;
   }
-  return <Loading label={`Reading ${remoteBaseName(path)} from ${snapshot!.connection.name}…`} />;
+  if (copy) {
+    return (
+      <ServerCopy name={name} server={snapshot!.connection.name} copy={copy} stop={stopCopy} />
+    );
+  }
+  return <Loading label={`Reading ${name} from ${snapshot!.connection.name}…`} />;
 }

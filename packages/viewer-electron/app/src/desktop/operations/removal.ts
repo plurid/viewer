@@ -1,7 +1,8 @@
 import { lstat } from '../files/stats';
 import { itemIdentity, nativeItemIdentity } from '../../domain/files/item-identity';
+import type { MomentIdentity } from '../../domain/files/item-identity';
 import { agentOperation, requirePersonForRemoval } from './actor';
-import { readdir, rm, rmdir, unlink } from 'node:fs/promises';
+import { lstat as itemStat, readdir, rm, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import type {
   NativeRenameContainer,
@@ -10,6 +11,7 @@ import type {
   TrashReceipt,
 } from '../native/macos-files';
 import { errorMessage } from '../../domain/errors';
+import { isCopyName } from '../../domain/remote/copies';
 
 type ReservationTrash = (file: string) => Promise<TrashReceipt>;
 
@@ -160,6 +162,45 @@ export async function removePrivateData(privateRoot: string, entry: string): Pro
  * launcher that never ran. A folder or a path outside that directory is refused. */
 export async function removePrivateFile(privateRoot: string, file: string): Promise<void> {
   assertPrivateData(privateRoot, file);
+  assertDirectRemovalAllowed(file);
+  await unlink(file);
+}
+
+/** Why a copy of a server file was left where it is. */
+const copyKept = (reason: string) =>
+  Object.assign(new Error(reason), { code: 'VIEWER_REMOTE_CACHE_KEPT' });
+
+/**
+ * A copy of a server file in Viewer's private preview cache (AGENTS.md, 2026-12-21), and nothing
+ * else: `RemoteCache` calls it through `unlinkCopy` in `src/desktop/remote/cache.ts` only. Before
+ * the one unlink it looks again, without following a link: `folder` is a real folder of this
+ * account's with mode 0700; `name` is a copy's name, directly in it; the item is a regular file,
+ * not a link, this account's, and, for a copy of this session, the very file the cache created
+ * (`recorded`, its device and inode). Anything else is left where it is. No folder, no link, no
+ * other name, no recursion, no shell.
+ */
+export async function unlinkCacheCopy(
+  folder: string,
+  name: string,
+  recorded?: MomentIdentity,
+): Promise<void> {
+  if (path.basename(name) !== name || !isCopyName(name)) throw copyKept('Not a copy’s name.');
+  const uid = BigInt(process.getuid?.() ?? -1);
+  const directory = await itemStat(folder, { bigint: true });
+  if (
+    directory.isSymbolicLink() ||
+    !directory.isDirectory() ||
+    directory.uid !== uid ||
+    (directory.mode & 0o777n) !== 0o700n
+  )
+    throw copyKept('Not the cache folder.');
+  const file = path.join(folder, name);
+  if (path.dirname(file) !== folder) throw copyKept('Not directly in the cache folder.');
+  const info = await itemStat(file, { bigint: true });
+  if (info.isSymbolicLink() || !info.isFile()) throw copyKept('Not a regular file.');
+  if (info.uid !== uid) throw copyKept('Another account’s file.');
+  if (recorded && itemIdentity(info) !== recorded)
+    throw copyKept('Not the file the cache created.');
   assertDirectRemovalAllowed(file);
   await unlink(file);
 }

@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
 import type { FileEntry } from '../../domain/contracts';
 import { report } from '../state/store';
 import { DragAutoScroll, SpringHover, type DragPoint } from './drag-navigation';
+import { dropServerItems, serverDragOver, serverDropEffect } from '../remote/server-drag';
 
 export const FILE_DRAG = 'application/x-viewer-files';
 const accepts = (event: DragEvent<HTMLElement>) =>
-  event.dataTransfer.types.includes(FILE_DRAG) || event.dataTransfer.types.includes('Files');
+  event.dataTransfer.types.includes(FILE_DRAG) ||
+  event.dataTransfer.types.includes('Files') ||
+  serverDragOver(event.dataTransfer.types);
 interface SpringFolders {
   open(path: string, valid: () => boolean): Promise<void>;
   finish(dropped?: boolean): void;
@@ -192,11 +195,14 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       // Live native drags send dragover repeatedly; lost activity expires safely.
       clearTimeout(activity.current);
       activity.current = setTimeout(() => clear(), 1200);
-      event.dataTransfer.dropEffect = event.altKey
-        ? 'copy'
-        : event.metaKey || event.dataTransfer.types.includes(FILE_DRAG)
-          ? 'move'
-          : (startedEffect(destination.path) ?? 'copy');
+      event.dataTransfer.dropEffect = serverDragOver(event.dataTransfer.types)
+        ? // items of a server are copied to this Mac unless ⌘ moves them
+          serverDropEffect(event.dataTransfer.types, 'mac', event)
+        : event.altKey
+          ? 'copy'
+          : event.metaKey || event.dataTransfer.types.includes(FILE_DRAG)
+            ? 'move'
+            : (startedEffect(destination.path) ?? 'copy');
       pointer.current = { x: event.clientX, y: event.clientY };
       paint(destination.element);
       hover.hover(navigation ? destination.folder : undefined);
@@ -228,6 +234,13 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
         return;
       }
       started = undefined;
+      if (serverDragOver(event.dataTransfer.types)) {
+        // a download from a server, a job of File Operations (server-drag.ts)
+        const move = serverDropEffect(event.dataTransfer.types, 'mac', event) === 'move';
+        clear(true);
+        await dropServerItems(event.dataTransfer, destination, move).catch(report);
+        return;
+      }
       const kind = event.altKey ? 'copy' : event.metaKey ? 'move' : 'transfer';
       try {
         const sources: unknown = event.dataTransfer.types.includes(FILE_DRAG)

@@ -159,7 +159,19 @@ export default function PDFPreview(
     );
   }, [context.evidence, anchor, laidOut, section, page, regionFitted]);
   useEffect(() => {
-    const task = loadPDF(resource.url);
+    // a large PDF on a server is read only in the ranges its pages need
+    const task = loadPDF(
+      resource.url,
+      resource.ranged
+        ? {
+            size: resource.entry.size,
+            failed: (error) => {
+              if (!signal.aborted)
+                setError(previewProblem(error, "Viewer couldn't read this PDF page."));
+            },
+          }
+        : undefined,
+    );
     password.current = '';
     setUnlock(undefined);
     task.onPassword = (update: (password: string) => void, reason: number) => {
@@ -179,7 +191,7 @@ export default function PDFPreview(
     return () => {
       void task.destroy();
     };
-  }, [resource.url, signal]);
+  }, [resource.url, resource.ranged, resource.entry.size, signal]);
   useEffect(() => {
     const element = scroll.current;
     if (!element) return;

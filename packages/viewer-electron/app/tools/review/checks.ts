@@ -91,8 +91,11 @@ export const checkSelectors = {
     '.code-scroll',
     '.markdown-preview',
   ],
-  // the Columns strip and the gallery strip scroll sideways by design
-  horizontalScrollers: ['.columns-view', '.gallery-strip'],
+  // the Columns strip, the gallery strip and a folder's path scroll sideways by design: a path
+  // longer than its plane is wide is reached by scrolling it (styles/files.css `.breadcrumbs`).
+  // So does the list of a folder of this Mac in a plane narrower than its columns, whose widths
+  // are the person's (`.file-table`, `overflow-x: auto` over `--file-minimum`): one of a pair is.
+  horizontalScrollers: ['.columns-view', '.gallery-strip', '.breadcrumbs', '.file-table'],
   layout: {
     containers: [
       '.app-titlebar',

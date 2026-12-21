@@ -195,16 +195,32 @@ describe('Duplicate on a server plane', () => {
     expect(remoteOperate).toHaveBeenCalledWith({ type: 'duplicate', location: `${folder}/latest` });
   });
 
-  it('says at once that a folder is not duplicated, and starts no job', async () => {
+  it('duplicates a folder as a job too, with all it holds', async () => {
     const { run } = await mount();
     pick('old');
     await run();
-    expect(remoteOperate).not.toHaveBeenCalled();
-    expect(getState()).toMatchObject({
-      notice:
-        '“old” was not duplicated. On a server, Viewer duplicates a file or a link, not a folder.',
-      noticeKind: 'error',
+    expect(remoteOperate).toHaveBeenCalledTimes(1);
+    expect(remoteOperate).toHaveBeenCalledWith({ type: 'duplicate', location: `${folder}/old` });
+    expect(getState().notice).toBeNull();
+  });
+
+  it('moves the cursor to a folder’s copy once the server has made it', async () => {
+    const { run } = await mount();
+    pick('old');
+    await run();
+    act(() => receiveJob({ ...ended('running'), sources: [`${folder}/old`], revision: 2 }));
+    entries = [item('old copy', { kind: 'directory', directory: true, size: 0 }), ...entries];
+    act(() => {
+      receiveJob({
+        ...ended('completed'),
+        sources: [`${folder}/old`],
+        completed: [{ source: `${folder}/old`, destination: `${folder}/old copy` }],
+      });
+      for (const listener of listeners) listener({ type: 'folder-changed', path: folder });
     });
+    await waitFor(() => expect(screen.getByText('old copy')).toBeTruthy());
+    expect(selected('old copy')).toBe('true');
+    expect(selected('old')).toBe('false');
   });
 
   it('says why when the copy cannot start', async () => {

@@ -44,7 +44,7 @@ interface TerminalPorts {
   definitionCommands: Pick<DefinitionCommands, 'start' | 'startAll' | 'inspect' | 'pending'>;
   terminals: Pick<
     Terminals,
-    'start' | 'write' | 'resize' | 'ack' | 'stop' | 'running' | 'count' | 'status'
+    'start' | 'write' | 'resize' | 'ack' | 'stop' | 'running' | 'count' | 'status' | 'onServer'
   >;
   external: Pick<ExternalTerminals, 'application' | 'open'>;
   executions: Pick<Executions, 'start' | 'startManual' | 'list' | 'cancel'>;
@@ -86,7 +86,12 @@ export function createTerminalHandlers(ports: TerminalPorts): TerminalHandlers {
     terminalDefinitionCommand: ([request, reference], owner) =>
       ports.definitionCommands.inspect(owner, request, reference),
     terminalCount: ([workspaceID], owner) => ports.terminals.count(workspaceID, owner),
-    terminalWrite: ([id, data], owner) => ports.terminals.write(id, data, owner),
+    terminalWrite: async ([id, data], owner) => {
+      // what reaches a shell on a server is typed by the person, never sent by an agent's command
+      if (ports.isAgent(owner) && ports.terminals.onServer(id))
+        throw new Error('Terminal is no longer available.');
+      return ports.terminals.write(id, data, owner);
+    },
     terminalResize: ([id, cols, rows], owner) => ports.terminals.resize(id, cols, rows, owner),
     terminalAck: ([id, bytes], owner) => ports.terminals.ack(id, bytes, owner),
     terminalClose: ([id], owner) => {

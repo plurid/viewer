@@ -161,11 +161,69 @@ Trash and remote executors. Poll visible folders with backoff and refresh immedi
 changes. Preview resources use SFTP range reads or a bounded private session-only cache.
 
 The first preview resources are neither: a file of up to 64 MB is read whole into memory, 128 MiB
-for all server files at once, and is served from there. That writes nothing on this Mac, so it needs
-no rule for removing cached files, and it is why such a preview can not hand its file to a reader
-that needs a path. Range reads and the session cache replace it for larger files and those readers.
-A server file is looked at before it is opened, read through the transfer lane, and refused when its
-size or date changed during the read, so a preview never shows two versions joined.
+for all server files at once, and is served from there. Such a preview writes nothing on this Mac,
+so it can not hand its file to a reader that needs a path. Range reads serve the larger videos,
+sounds and PDFs, and the session cache serves those readers, with the one rule for removing files
+that its copies need. A server file is looked at before it is opened, read through the transfer
+lane, and refused when its size or date changed during the read, so a preview never shows two
+versions joined.
+
+A video, sound or PDF over 64 MB is read in ranges, with no cache: the preview route answers each
+`Range` request of its reader by reading that range from the server as the reader pulls it, nothing
+ahead. One server read takes at most `previewRangeReadBytes` and all previews run at most
+`previewRangeReads` at once, so what the main process holds of them stays within their product. Each
+read carries the size and time the file had when its preview opened it, and the worker compares them
+with the open handle's attributes before and after reading; once they differ, or the file is gone,
+no more of it is read and only the person's window that holds it is told, so its preview ends rather
+than joining two versions. Closing the plane and disconnecting the server stop its reads. A picture
+over 64 MB stays refused, since its reader reads at most that much, and the readers that need a path
+read a copy from the session cache.
+
+The session cache, `RemoteCache` in `src/desktop/remote/cache.ts`, copies a server file for a reader
+that needs a file on this Mac: archives and compressed files, SQLite databases, Office documents up
+to the Office reader's 64 MB, the pictures this Mac renders from a file (HEIC, RAW, TIFF),
+PostScript, text over 64 MB, and a video's compatibility copy when its player can not play it. It
+keeps at most `previewCacheFileBytes` (256 MiB) a file and `previewCacheTotalBytes` (1 GiB) in all,
+for the session only, in one private folder of Viewer's data folder, `server-preview-copies`. The
+cache makes that folder with mode 0700 and checks it at every use, a folder and not a link, the
+user's, mode 0700; otherwise it copies nothing and says how to move the folder to the Trash, and it
+never repairs or removes the folder. A copy is created exclusively with mode 0600 under a random
+name, with an extension only from a fixed list that the archive reader goes by, never a part of the
+server's name, and is quarantined as a download is. It is read on the transfer lane with the size
+and time its preview opened, at most `previewCacheCopies` (2) at once, once the disk is seen to keep
+`previewCacheSpareBytes` (1 GiB) free besides it; a file that changes while it is copied ends with
+“It changed on the server while Viewer read it.” The plane shows the copy's progress with
+**Cancel**, and closing the plane, Disconnect and Quit stop it. To make room the cache evicts the
+least recently used copies no preview holds, never a held one, and says so when none is left to
+evict.
+
+Copies are unlinked one at a time by `unlinkCacheCopy` in `src/desktop/operations/removal.ts`, which
+`unlinkCopy` in `cache.ts` alone calls: it checks again with `lstat` that the file is directly in
+the checked folder, a regular file and not a link, the user's, and, for a copy of this session, the
+same device and inode it had when the cache made it, and it is closed to an agent's operation. A
+copy goes when its making ends unfinished, when a newer copy of its file replaces it, on eviction,
+at Disconnect of its server and at Quit, within `quitTimeoutMs`; at the next start the cache unlinks
+the copies an abrupt end left, files of its own name pattern only, and leaves everything else there.
+The rule is a standing exception to the removal policy in `AGENTS.md`. Only a person's own file
+window gets a copy, through the same `remoteRoute` check as a ranged resource; an agent or an
+agent-driven window gets none, and a copy's path never reaches the renderer, logs, saved state or
+diagnostics. A reader that would write beside its file, read the files around it or hand its path to
+another program gets no copy: editing a text file, an HTML page with its folder, printing a PDF. A
+file over the per-file limit, and a picture or font over its own reader's limit, keeps a message
+that names the limit.
+
+A server picture's thumbnail is made from its bytes, never from a file: a picture of up to
+`thumbnailImageBytes` is read whole as a thumbnail request on the browse lane, at most two pictures
+are held for all servers at once, and the thumbnails owner of this Mac's files has the image
+processor make it and keeps it with its own, under a key naming the picture's version. A request
+asked under an ID stops when its window lets go of that ID. A server folder's Grid is the view that
+shows them.
+
+A preview plane of a server file watches its file's folder as a folder plane does, under the same
+polling limits, and looks at the file once when that folder changes: another size or time reads it
+again, and no file there ends the preview. It follows a rename only when a job of Viewer's made it,
+since a server gives no identity that survives a rename; then every preview plane of the window that
+showed the file moves to its new place, and back when the rename is undone.
 
 ### Commands and what agents are told
 
@@ -265,18 +323,52 @@ footprints per source, including source paths, destination paths and their paren
 also serializes. Overlapping work retains execution and Undo order for that footprint. Global
 exclusive work, quiesce and cancellation must cover every lane. WP8 and WP9 must establish these
 invariants with concurrency tests before enabling parallel mutation. Separate lanes do not introduce
-another journal or executor authority.
+another journal or executor authority. WP8 established them for jobs on a server beside jobs of this
+Mac and of other servers, with one lane per source compared whole; the rule is recorded in ADR 0007.
+WP9 established them for copies and moves between this Mac and a server, which share this Mac's lane
+only by footprint (links followed, names compared blind to case and Unicode form), while the jobs of
+a server, transfers included, still compare whole; ADR 0007 records that too.
 
 Cross-source moves copy and verify first, then move originals to their own side's Trash. Never
 permanently unlink originals after a Mac-to-server or server-to-Mac transfer. Downloads receive the
 quarantine attribute. Server Replace stages the new content and preserves the previous item in
-server Trash; when server Trash is unavailable, a person's Replace keeps a previous-name copy.
-Failed partial transfers, and the partial file of a failed copy on one server, go to server Trash;
-if that fails, preserve and report their recovery path. A copy on one server is written under a
-hidden name in its destination folder, made by exclusive creation with permissions 0600, and takes
-its name by the guarded rename only once every byte is there, so no name a person chose or was shown
-ever holds part of a file. The worker's copy is one request that reports its bytes; a report
-restarts that request's deadline and nothing else.
+server Trash; when server Trash is unavailable, a person's Replace keeps a previous-name copy. The
+previous item, unchanged since the person chose, is set aside first and its step synced into the
+receipt; only then does the new item take the name by the guarded rename, and when it cannot, the
+previous item goes back while its name is free. Undo restores the new item's earlier place before
+the previous item. A name that differs from the item's own only in case or Unicode form is never
+offered for Replace. Failed partial transfers, and the partial file of a failed copy on one server,
+go to server Trash; if that fails, preserve and report their recovery path. A copy on one server is
+written under a hidden name in its destination folder, made by exclusive creation with permissions
+0600, and takes its name by the guarded rename only once every byte is there, so no name a person
+chose or was shown ever holds part of a file. The worker's copy is one request that reports its
+bytes; a report restarts that request's deadline and nothing else. A folder's copy on one server is
+walked first, within 10,000 items and 64 folders deep, following no link and refusing pipes, sockets
+and devices. It is made inside a hidden folder in its destination folder, made with permissions
+0700, where each item takes its final name; each folder gets its permissions and times after what it
+holds, and the hidden folder takes the copy's name by the guarded rename only once the copy is
+whole. Its Undo moves it to server Trash only while a proof of what it held then still matches.
+
+A transfer between this Mac and a server, or between servers, keeps those rules on the server side
+and the rules of a copy on this Mac on this Mac's side. When the original's own Trash refuses it, a
+move ends as a copy: both items stay, the job fails saying so, and the copy keeps its Undo. Between
+servers the bytes pass through this Mac's memory only, never its disk. Every downloaded file is
+marked before it is published, and a file that cannot be marked is not kept; a download's
+permissions never exceed what this Mac's umask gives a new file and never include setuid, setgid or
+sticky. A name either side cannot take, and two names that one disk of this Mac would give one item,
+are refused before anything is made. An upload whose item has Finder tags or a resource fork, which
+SFTP cannot carry, says so once the copy is there.
+
+A paste or a drop that names a server is one job of that same entry, started from a file window of
+the person's. What the person copies on a server is held by the main process for every file window
+of theirs; the system pasteboard gets only the items' addresses as text, never a file of this Mac or
+a file URL, and once its change count moves, because anything else was copied in Viewer or in
+another app, nothing is held, so a paste never takes an older copy for the last one. A drag of
+server items carries an opaque token its window makes and the server's saved ID, never a path. The
+main process keeps what the token stands for, one drag at a time, for two minutes and for ten
+seconds after its window says it ended, and a drop takes it: correctness never rests on a custom
+drag type's data reaching another window intact (spike S3). Neither what was copied nor a token is
+answered to an agent, a window an agent drives, Settings or a call made at an agent's request.
 
 ### Server Trash and Undo
 
@@ -300,14 +392,112 @@ its path. Restoration also keeps the info file. Trash receipts retain source, de
 identity, size, mtime, permissions and a bounded proof.
 
 Undo validates every step before moving anything. It checks the ready connection, source version,
-proof, free original name and original parent. The source version of an item on a server is its type
-and permissions, its owner, its size and its modification second; a folder's size and time are not
-compared, since they change with what the folder holds. A disconnected connection leaves Undo
-offered with a request to connect. Remote outputs go to server Trash on Undo; same-filesystem moves
-rename back. Cross-source Undo restores originals from their Trash before trashing the copied
-output. Proofs cover at most 10,000 entries and include relative paths, types, sizes, mtimes,
-permissions and link targets. SFTP v3's one-second mtimes mean a same-second change that preserves
-size can go undetected. The restore list restores only to original locations in v1.
+proof, free original name and original parent; a name that an earlier step of the same Undo frees
+counts as free. The source version of an item on a server is its type and permissions, its owner,
+its size and its modification second; a folder's size and time are not compared, since they change
+with what the folder holds. A disconnected connection leaves Undo offered with a request to connect.
+Remote outputs go to server Trash on Undo; same-filesystem moves rename back. Cross-source Undo
+restores originals from their Trash before trashing the copied output. Proofs cover at most 10,000
+entries and include relative paths, types, sizes, mtimes, permissions and link targets. SFTP v3's
+one-second mtimes mean a same-second change that preserves size can go undetected. The restore list
+restores only to original locations in v1.
+
+### Search on a server
+
+A search for names under a server folder walks it over SFTP on the walk lane, breadth first and at
+most eight folders at once, and keeps nothing: no index on the server or on this Mac. It matches
+names as a folder search on this Mac does (`src/domain/search/query.ts`); a query that names Finder
+tags is refused, since an item on a server has none. It reads what each folder's listing says of its
+items and asks nothing more but where a link the query could match leads, so that a link to a folder
+matches as a folder, as on this Mac. A link is a match like any item and is never walked into. A
+hidden item, and all that a hidden folder holds, is looked at only while the plane shows hidden
+items. A folder the server does not let the account read, or that is gone, is counted and left out;
+any other failure ends the search with the connection's own message. The Trash places of the account
+(`<home>/.local/share/Trash` and `<home>/.viewer-trash`, compared by the path the server resolves)
+are never entered, and a search started in one searches nothing. The names in the search exclusions
+leave items out; the paths there are places on this Mac and are not used.
+
+The walk stops at the first of four bounds in `limits.ts` and says which. 100,000 items looked at, a
+fifth of what a folder search on this Mac reads, since every name crosses the connection. 10,000
+folders listed, since each folder costs an open, two reads and a close: 40,000 requests for a tree
+of small folders, which the items bound alone would let grow to 400,000. 20,000 matches, as on this
+Mac. Two minutes, since the walk lane is shared with the server Trash's proofs. It also goes no
+deeper than 32 levels below the searched folder, deeper than trees people name their files in and
+short of where a looping mount makes a path too long for the server, and says when it left folders
+out.
+
+A search starts and stops only through its own route, which answers only a file window of the
+person's; its reports go to that window and no other. A plane's new search ends the one before, and
+leaving the folder, closing the window, Disconnect (through `quiesceConnection`) and Quit end it. A
+running search holds its connection as a request does. It lives in the server folder's plane, in
+memory, so nothing saved starts a search or a connection; the search plane's saved path stays a path
+on this Mac until a package needs it widened.
+
+### Terminals on a server
+
+A terminal plane on a server runs `/usr/bin/ssh` with the file channels' options, `-t` in place of
+`RequestTTY=no` (OpenSSH sets `-t` directly, ahead of any configuration file),
+`ProxyCommand=/usr/bin/false`, `EscapeChar=none`, `--`, the host and one command. It gets no
+endpoint and no `-M`, runs in BatchMode with `SSH_ASKPASS=/usr/bin/false`, and so ends rather than
+signing in when its master is gone. Its environment is the channels' allowlist without `LC_ALL=C`,
+with `TERM=xterm-256color`: Viewer adds no `SendEnv`, and no shell profile or other variable of this
+Mac goes with it. Agent forwarding stays off.
+
+sshd hands the command to the account's login shell as `-c` text, and that shell may be bash, zsh,
+dash, ksh, fish or csh. POSIX single quotes do not cover them all: fish reads `\\` and `\'` inside
+single quotes. The command is `exec /bin/sh -c '<script>' sh '<folder>' '<line>'`. `<folder>` and
+`<line>` are printf formats holding letters, `/`, `.` and `_`, and a three-digit octal escape for
+every other UTF-8 byte, digits and `%` included; `<script>` holds no quote, backslash, `!`, newline
+or character outside ASCII. Each of those shells reads the same five words. `/bin/sh` decodes the
+folder with printf, reading it with an `x` after it so that a final newline survives command
+substitution, enters it or prints the line and stays in the home folder, then runs
+`exec "${SHELL:-/bin/sh}" -l`. The folder is always absolute, so neither `cd` nor printf reads it as
+an option. Its tests run the command through each of these shells that the Mac has.
+
+`Terminals` runs that ssh as one of its PTY sessions, so input, size, scrollback and close are a
+local terminal's. Such a session keeps no output; `agentRead`, behind every agent route to a
+terminal, answers for it as for an absent one; a local root's quiesce never reaches it; and input
+sent from inside an agent's dispatch is refused. `RemoteTerminals` holds the connection
+(`RemoteConnections.hold`) while the session runs, and wakes an idle master with `-O check`, never
+with a sign-in. It is a quiescer of the connection: Disconnect, a lost master and Quit end a
+server's terminals, each saying “The connection to <server> ended.”, before its master closes,
+inside the two-second Quit budget. ssh's exit 255 makes Viewer ask the master, and only a master
+that is gone counts as a lost connection.
+
+Only the person starts one: **Open Terminal Plane** on a server folder (`server-terminal`,
+`humanOnly`, `servers`, offered while the server is connected) and the `remoteTerminal` method,
+which answers only the person's file window. Agent proposals and a model's command line refuse it. A
+plane that a workspace reopens shows a Start panel naming the server and the folder; its one button
+connects when it must, since a click is what lets a connection ask for a password. A saved terminal
+plane on a server keeps its location and the profile marker `@viewer-server`, and nothing the shell
+printed or the person typed.
+
+### WebDAV mounts
+
+An `https://` address in **Connect to Server…** is mounted by macOS, not by Viewer: a short-lived
+helper, `viewer-webdav-mount`, calls `NetFSMountURLAsync` with no name and no password and lets the
+system show its sign-in window, so the name and password go only to the system's WebDAV file system
+and, if the person chooses, the Keychain. Viewer takes `https://` only; over `http://` the password
+and the files would cross the network unencrypted, and Viewer says so. The window reads the address
+before sending it: a host, an optional port and a path, without a user name, a password, a query, a
+fragment or a control character. The address reaches the helper on standard input, never as an
+argument, and the helper's environment holds who the person is and nothing else. Viewer saves
+nothing about a mount, so nothing mounts at launch.
+
+One route mounts, and it answers only a file window of the person's: agents, the windows they drive
+and Settings are refused before the helper starts. Each window has one attempt at a time; Cancel, a
+new attempt, closing the window, Quit and a two-minute deadline end it, and the helper cancels its
+NetFS request. A folder this account has mounted already is opened, not mounted again. Each failure
+is one sentence naming the server at most; nothing the server said is shown.
+
+Once mounted, the volume is a volume of this Mac with the rules of every network volume: the system
+Trash, or a refusal where the volume has none; local jobs and their Undo; FSEvents watching, which
+does not see what others change on the server; a bounded walk for search. The WebDAV file system has
+no exclusive rename, so a job there publishes through Viewer's reservation, an empty file that takes
+the new name first. Viewer holds a reservation read-only on every volume: the WebDAV file system
+locks a file on its server while it is open for writing, and a rename onto a locked file fails.
+**Volumes** offers **Eject** for every volume on a server, since macOS calls a volume ejectable only
+when a drive holds it.
 
 ### Persistence and edition boundaries
 
@@ -323,12 +513,16 @@ favorites, recents, collections, baskets and agent roots.
 
 SSH planes are direct-build-only in v1. The Store edition hides Servers and explains that SSH is
 available in the direct download. Agents gain no remote browse, operation, terminal or connection
-authority. WebDAV is a separate NetFS mount path; after mounting it uses local-volume rules. Store
-WebDAV support depends on spike S4 and is not assumed by this decision.
+authority. WebDAV is a separate NetFS mount path; after mounting it uses local-volume rules. Its
+helper is packaged in the direct build only. Store WebDAV support depends on spike S4 and is not
+assumed by this decision: a mount is made by the system's agents, which the App Sandbox may not let
+the app reach, and the mounted volume is outside the app's container.
 
 ## Spikes to run
 
-The S0 spikes below are pending. This draft records no spike results or implementation evidence.
+S1, S2, S5 and S6 have results, summed up below the table and recorded with their method and numbers
+in [Remote planes spikes](../research/remote-spikes.md). S4's direct half has results too, in
+[Remote planes](../research/remote-planes.md); its Store half and S3 are pending.
 
 | Spike | Question to resolve                                                                                                        |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -338,6 +532,46 @@ The S0 spikes below are pending. This draft records no spike results or implemen
 | S4    | Exercise NetFS WebDAV in direct and Store builds.                                                                          |
 | S5    | Check statvfs fsid on ext4, xfs, btrfs subvolumes, zfs, NFS homes and macOS.                                               |
 | S6    | Compare Swift helper startup time with the Electron binary.                                                                |
+
+**S1, a status.** The loopback `sshd` tests show the master as Viewer starts it (`ssh -f -N` with
+`ControlMaster=yes` and `ControlPersist=600`; `-M` is never passed, as above), one sign-in with a
+locked key whose questions OpenSSH puts to the compiled `viewer-askpass` and the relay answers, that
+master reused by all three lanes and after the idle close, and no channel signing in once it is
+gone. Local Network attribution on macOS 15 cannot be shown on loopback. It stays a check at the
+screen with the packaged direct build, whose steps
+[the spike record](../research/remote-spikes.md#s1--master-reuse-the-askpass-relay-and-local-network-status)
+gives.
+
+**S2.** OpenSSH 9.8p1's `sftp-server` handles one request at a time and answers in the order the
+requests came; several `READDIR` outstanding on one handle get successive parts of the folder, at
+most 100 names each, every entry once, then END OF FILE. Its manual page promises none of this, and
+the client matches replies by ID anyway. Eight folders listed at once is a sound bound for a search:
+over pipes it gets nearly all of what 32 get, and over a distant link, modeled as delay only, a walk
+costs four round trips per folder, so 1,000 small folders take about 12 s at 20 ms and 52 s at 100
+ms. Pipelined `READDIR` is worth building for big folders on such servers: 16 outstanding listed
+10,000 entries in 1.0 s instead of 11 s at 100 ms, and saved a fifth over pipes. Other servers,
+bandwidth and SSH's channel window are not measured.
+
+**S4, the direct half.** The gated test `tests/remote-webdav-netfs.test.ts` (`VIEWER_TEST_WEBDAV=1`)
+mounts a throwaway Apache WebDAV server on loopback through NetFS and passed on macOS 15.1: the
+folder mounts in about 0.3 s as `webdav, nodev, noexec, nosuid`, a second mount of it answers that
+it is mounted already, a closed port answers 61 and a missing folder 19, FSEvents shows this Mac's
+own changes and not the server's, Spotlight does not index the volume, and Viewer's eject unmounts
+it. The volume has no exclusive rename, and a file open for writing is locked on the server, which
+is why a reservation is held read-only. The system's sign-in and certificate windows, Move to Trash
+on the volume and the Store half, which needs a signed, sandboxed build, are still to check.
+
+**S5, the macOS part.** `statvfs@openssh.com` gives each APFS volume its own fsid, two volumes of
+one container and the sealed system snapshot beside Data included, and a firmlinked path the volume
+it is on; the values stayed the same across four server starts. A Mac's home and its Trash therefore
+agree, and an item on another volume is refused, as the rule intends. ext4, xfs, btrfs subvolumes,
+zfs and NFS homes are still open: `tools/remote-spikes/fsid.ts <destination>` reads them on a
+person's own server.
+
+**S6.** Warm, the compiled helper relays a question in about 6.5 ms and Electron run as Node in
+about 54 ms; from a fresh copy, about 0.1 s against 1.6 s. The numbers keep the Swift helper, and
+the packaged app's `RunAsNode` fuse is off, so its Electron binary could not be the helper without
+turning that fuse on.
 
 ## Consequences
 

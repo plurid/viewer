@@ -1,18 +1,25 @@
 // Pure folder presentation: safe to use during bootstrap and configuration updates.
-import type { UIPreferences, Workspace, Look } from '../../domain/contracts';
+import type { FolderPane, UIPreferences, Workspace, Look } from '../../domain/contracts';
 import type { ApplicationSettings } from '../../domain/services';
 import {
+  panePresentation,
   resolveFolderPresentation,
   type FolderPresentation,
 } from '../../domain/preferences/folder-presentation';
 import { resolveWindowPreferences } from '../../domain/preferences/presentation/resolver';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+
+interface PresentationOptions {
+  profileID?: string;
+  systemLook?: Look;
+}
 
 export function scopedPresentation(
   path: string,
   settings: ApplicationSettings,
   ui: UIPreferences,
   space: Workspace,
-  options: { profileID?: string; systemLook?: Look } = {},
+  options: PresentationOptions = {},
 ): FolderPresentation {
   const effective = resolveWindowPreferences({
     settings,
@@ -53,4 +60,21 @@ export function scopedPresentation(
       : settings,
     ui,
   );
+}
+
+/**
+ * What the settings say of a folder plane's view. Nothing for a folder on a server: its view is its
+ * plane's own, since folder settings name folders on this Mac only.
+ */
+export function scopedPanePresentation(
+  pane: FolderPane,
+  settings: ApplicationSettings,
+  ui: UIPreferences,
+  space: Workspace,
+  options: PresentationOptions = {},
+): Partial<ReturnType<typeof panePresentation>> {
+  if (hasRemoteLocationScheme(pane.path)) {
+    return {};
+  }
+  return panePresentation(scopedPresentation(pane.path, settings, ui, space, options));
 }

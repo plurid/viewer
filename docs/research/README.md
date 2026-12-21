@@ -17,6 +17,7 @@ instructions or a list of shipped features. Current behavior is in the [guides](
 - [File-manager gaps: everyday features to add](file-manager-gaps.md)
 - [Disks: disk images from folders and erasing external disks](disks.md)
 - [Remote planes over OpenSSH and WebDAV](remote-planes.md)
+- [Remote planes spikes: what was measured](remote-spikes.md)
 - [Sharing and plurid.link](sharing.md)
 - [Task-built interfaces, robot showcase and implementation audit](workshop.md)
 - [Job 1042 fabrication audit and implementation plan](fabrication-workflow.md)

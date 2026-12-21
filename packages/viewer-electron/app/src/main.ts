@@ -156,6 +156,8 @@ const backgroundTest = isBackgroundTest({
 if (backgroundTest && process.platform === 'darwin') app.setActivationPolicy('accessory');
 /** The QA runtime's stand-in for ssh must be named by its full path, or it is not used. */
 const testSSH = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
+/** Its stand-in for the WebDAV mount helper, likewise. */
+const testWebDAV = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
 /** The workspace and Settings windows: Viewer's own pages, reaching main only through the preload. */
 const appWebPreferences = (): WebPreferences => ({
   ...isolatedContent,
@@ -947,6 +949,7 @@ app
       fileBackend:
         backgroundTest && process.env.VIEWER_TEST_FILE_THREADS === '1' ? 'thread' : undefined,
       remoteSSH: backgroundTest ? testSSH(process.env.VIEWER_TEST_SSH) : undefined,
+      remoteWebDAV: backgroundTest ? testWebDAV(process.env.VIEWER_TEST_WEBDAV_MOUNT) : undefined,
       terminalWorker: path.join(__dirname, 'terminal-worker.cjs'),
       ocr: assetPath('viewer-ocr'),
       applications: assetPath('viewer-applications'),

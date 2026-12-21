@@ -1,9 +1,15 @@
 import { helpPageTitle, isHelpPage } from '../../domain/help/pages';
 
 // The guides and the reference are part of this build, so Help needs no network. Their text and
-// pictures come from the same files the web copy is made from.
+// pictures come from the same files the web copy is made from. The guide to servers is left out
+// until servers are on in every direct build (the VIEWER_REMOTE gate, ADR 0023): Help would show a
+// page for what this copy of Viewer does not offer.
 const texts = import.meta.glob<string>(
-  ['../../../../../../docs/guides/*.md', '../../../../../../docs/reference/*.md'],
+  [
+    '../../../../../../docs/guides/*.md',
+    '../../../../../../docs/reference/*.md',
+    '!../../../../../../docs/guides/servers.md',
+  ],
   { query: '?raw', import: 'default', eager: true },
 );
 const addresses = import.meta.glob<string>('../../../../../../docs/media/*.{png,jpg}', {

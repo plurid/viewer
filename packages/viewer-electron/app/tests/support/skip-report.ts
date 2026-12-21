@@ -4,6 +4,7 @@ import type { Reporter, TestModule } from 'vitest/node';
 
 // Vitest reports a note for context.skip, but a static skipIf only exposes its mode.
 const native = 'Requires macOS and the native helpers built by tools/build-helpers.ts.';
+const loopbackSSHD = 'Requires macOS and VIEWER_TEST_SSHD=1.';
 const requirements: Record<string, string> = {
   'postscript-ghostscript': 'Requires an installed Ghostscript. See docs/development/testing.md.',
   'image-preview-native': native,
@@ -19,8 +20,14 @@ const requirements: Record<string, string> = {
   'transport-stream': native,
   'nesting-output': native,
   'quick-commands': 'Requires /bin/zsh.',
-  'remote-sshd': 'Requires macOS and VIEWER_TEST_SSHD=1.',
+  'remote-sshd': loopbackSSHD,
+  'remote-terminal-sshd': loopbackSSHD,
+  'remote-search-sshd': loopbackSSHD,
+  'remote-ranges-sshd': loopbackSSHD,
+  'remote-thumbnails-sshd': loopbackSSHD,
+  'remote-follow-sshd': loopbackSSHD,
   'remote-sftp-interop': 'Requires the system sftp-server and VIEWER_TEST_SFTP_SERVER=1.',
+  'remote-webdav-netfs': 'Requires macOS, /usr/sbin/httpd and VIEWER_TEST_WEBDAV=1.',
   'file-review-native': 'Requires macOS and VIEWER_TEST_REVIEW_BINDING.',
   'trash-restore-native': 'Requires macOS and VIEWER_TEST_MAC_BINDING.',
   'trash-metadata-native': 'Requires macOS and VIEWER_TEST_MAC_BINDING.',

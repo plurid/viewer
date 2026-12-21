@@ -4,7 +4,7 @@
  * names, spaces and non-Latin scripts.
  */
 import { createHash } from 'node:crypto';
-import { deflateSync } from 'node:zlib';
+import { crc32, deflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { strToU8, zipSync } from 'fflate';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -20,6 +20,7 @@ import { localSamples } from '../playground/catalog';
 import { nestingParts } from '../playground/samples/nesting';
 import { modelSamples } from '../playground/samples/models';
 import { encodePNG } from './png';
+import { standardVariants } from './variants';
 import { encodeQR } from '../../src/domain/barcodes/qr';
 
 /** Relative to the sample home. */
@@ -121,6 +122,53 @@ export const serverTree = [
     modified: serverDay(27, 17),
   },
   { path: '/srv/site/.env.example', kind: 'file', bytes: 310, modified: serverDay(3, 10) },
+  // a level below, for a search of the folder and its subfolders to find
+  { path: '/srv/site/assets/logo.svg', kind: 'file', bytes: 2_960, modified: serverDay(21, 14) },
+  {
+    path: '/srv/site/releases/2026-11-27/index.html',
+    kind: 'file',
+    bytes: 4212,
+    modified: serverDay(27, 17),
+  },
+  {
+    path: '/srv/site/logs/2026-11-28.log',
+    kind: 'file',
+    bytes: 88_120,
+    modified: serverDay(28, 9),
+  },
+  // pictures and a style sheet, for the folder's Grid with its pictures' thumbnails
+  ...(
+    [
+      ['hero.png', 640, 360],
+      ['portrait.png', 300, 420],
+      ['tile.png', 320, 320],
+    ] as const
+  ).map(([name, width, height]) => ({
+    path: '/srv/site/assets/' + name,
+    kind: 'file' as const,
+    base64: gradient(width, height).toString('base64'),
+    modified: serverDay(21, 14),
+  })),
+  {
+    path: '/srv/site/assets/site.css',
+    kind: 'file',
+    text: 'body { margin: 0; font: 16px/1.5 system-ui; }\n',
+    modified: serverDay(21, 14),
+  },
+  // two files over 64 MB that cost the stand-in nothing: a PDF its reader reads in ranges, and a
+  // release archive its reader reads from a copy on this Mac
+  {
+    path: '/srv/site/releases/release-notes.pdf',
+    kind: 'file',
+    parts: largePDF(80_000_000),
+    modified: serverDay(27, 17),
+  },
+  {
+    path: '/srv/site/releases/2026-11-27.zip',
+    kind: 'file',
+    parts: largeZip(90_000_000),
+    modified: serverDay(27, 17),
+  },
 ] as const;
 export const lensSample = {
   folder: path.join(sampleFolders.projects, 'Lens sample'),
@@ -138,6 +186,24 @@ export const branchSample = path.join(sampleFolders.projects, 'Branch sample');
 export const diskImageSample = {
   folder: path.join(sampleFolders.projects, 'Disk image sample'),
   name: 'Field survey',
+} as const;
+/**
+ * A folder of its own for each scene that copies between this Mac and a server, since a copy adds
+ * a file to it: each holds the sample text, and the one for a taken name a `robots.txt` too. The
+ * scene that brings a file to this Mac has one for each of its captures, by the variant's id: the
+ * file stays there, and a second capture into the same folder would be asked about its name.
+ */
+export const transferSamples = {
+  downloaded: (variant: string) =>
+    path.join(sampleFolders.projects, 'Downloads by capture', variant, 'Downloaded'),
+  uploaded: path.join(sampleFolders.projects, 'Uploaded'),
+  taken: path.join(sampleFolders.projects, 'Taken'),
+  /** Where a capture pastes what it copied on a server: a folder of its own each time. */
+  pasted: (variant: string) =>
+    path.join(sampleFolders.projects, 'Pasted by capture', variant, 'Pasted'),
+  /** Where a capture drops what it drags from a server: a folder of its own each time. */
+  dropped: (variant: string) =>
+    path.join(sampleFolders.projects, 'Dropped by capture', variant, 'Dropped'),
 } as const;
 /** A folder that declares commands, for the terminal that starts with one. */
 /** A folder whose items carry Finder tags, for the dots in folder views and the menu's colors. */
@@ -276,6 +342,125 @@ function previewKind(name: string): BuiltInPreviewKind {
     hidden: false,
   };
   return chooseFilePreview(entry, filePreviewModules).id;
+}
+
+/** A file as the stand-in server keeps a large one: bytes, and runs of zero bytes it never stores. */
+type FilePart = { base64: string } | { fill: number };
+
+/**
+ * A PDF of `size` bytes with one page of text, then an object no page uses, a stream of zeros that
+ * makes up the size, then its cross-reference table: its reader asks for its beginning and its end
+ * only. Zeros between objects would not do: a PDF reads them as space, and pdf.js looks for what
+ * follows an object through all of it.
+ */
+function largePDF(size: number): FilePart[] {
+  const text =
+    'BT /F1 28 Tf 72 700 Td (Release notes, 27 November 2026) Tj ' +
+    '/F1 16 Tf 0 -40 Td (The site moved to its new release folder.) Tj ET';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ' +
+      '/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+  ];
+  let head = '%PDF-1.4\n';
+  const offsets = objects.map((body, index) => {
+    const at = head.length;
+    head += `${index + 1} 0 obj\n${body}\nendobj\n`;
+    return at;
+  });
+  offsets.push(head.length);
+  const opening = (length: number) =>
+    `${offsets.length} 0 obj\n<< /Length ${String(length).padStart(10, '0')} >>\nstream\n`;
+  const closing = '\nendstream\nendobj\n';
+  const table = (at: number) =>
+    `xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n` +
+    offsets.map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n').join('') +
+    `trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${at}\n%%EOF\n`;
+  // the table's place has as many digits as the size, so its length is known before its place
+  const fill = size - head.length - opening(0).length - closing.length - table(size).length;
+  const end = head.length + opening(fill).length + fill + closing.length;
+  return [
+    { base64: Buffer.from(head + opening(fill)).toString('base64') },
+    { fill },
+    { base64: Buffer.from(closing + table(end)).toString('base64') },
+  ];
+}
+
+/**
+ * A stored ZIP of about `size` bytes: three small files, then a film of zeros that makes up the
+ * rest, which the stand-in never stores, then the archive's directory.
+ */
+function largeZip(size: number): FilePart[] {
+  const date = ((2026 - 1980) << 9) | (11 << 5) | 27;
+  const time = 17 << 11;
+  const header = (signature: number, length: number) => {
+    const bytes = Buffer.alloc(length);
+    bytes.writeUInt32LE(signature, 0);
+    return bytes;
+  };
+  const entry = (name: string, length: number, sum: number, at?: number) => {
+    const local = at === undefined;
+    const bytes = header(local ? 0x04034b50 : 0x02014b50, local ? 30 : 46);
+    let index = 4;
+    if (!local) bytes.writeUInt16LE(20, (index += 2) - 2);
+    bytes.writeUInt16LE(20, index);
+    bytes.writeUInt16LE(time, index + 6);
+    bytes.writeUInt16LE(date, index + 8);
+    bytes.writeUInt32LE(sum, index + 10);
+    bytes.writeUInt32LE(length, index + 14);
+    bytes.writeUInt32LE(length, index + 18);
+    bytes.writeUInt16LE(Buffer.byteLength(name), index + 22);
+    if (!local) bytes.writeUInt32LE(at, 42);
+    return Buffer.concat([bytes, Buffer.from(name)]);
+  };
+  const small: [string, string][] = [
+    ['README.txt', 'The site as released on 27 November 2026.\n'],
+    ['index.html', '<!doctype html>\n<title>Site</title>\n<p>Welcome.</p>\n'],
+    ['robots.txt', 'User-agent: *\nAllow: /\n'],
+  ];
+  const film = 'media/intro.mov';
+  const heads: Buffer[] = [];
+  const directory: Buffer[] = [];
+  let offset = 0;
+  for (const [name, text] of small) {
+    const data = Buffer.from(text);
+    const local = entry(name, data.length, crc32(data));
+    directory.push(entry(name, data.length, crc32(data), offset));
+    heads.push(local, data);
+    offset += local.length + data.length;
+  }
+  const filmAt = offset;
+  // what is left for the film once the headers and the directory have their room
+  const room =
+    size -
+    offset -
+    30 -
+    film.length -
+    directory.reduce((total, item) => total + item.length, 0) -
+    46 -
+    film.length -
+    22;
+  let sum = 0;
+  const zeros = Buffer.alloc(1024 * 1024);
+  for (let done = 0; done < room; done += zeros.length)
+    sum = crc32(zeros.subarray(0, Math.min(zeros.length, room - done)), sum);
+  const filmHead = entry(film, room, sum);
+  heads.push(filmHead);
+  directory.push(entry(film, room, sum, filmAt));
+  const listed = Buffer.concat(directory);
+  const end = header(0x06054b50, 22);
+  end.writeUInt16LE(directory.length, 8);
+  end.writeUInt16LE(directory.length, 10);
+  end.writeUInt32LE(listed.length, 12);
+  end.writeUInt32LE(filmAt + filmHead.length + room, 16);
+  return [
+    { base64: Buffer.concat(heads).toString('base64') },
+    { fill: room },
+    { base64: Buffer.concat([listed, end]).toString('base64') },
+  ];
 }
 
 /** A picture of the given size: a soft diagonal gradient, so scaling shows. */
@@ -611,6 +796,20 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     flag: 'wx',
   });
   await writeFile(path.join(survey, sampleFiles.text), sources.text, { flag: 'wx' });
+  const transferFolders = [
+    ...standardVariants.map((variant) => transferSamples.downloaded(variant.id)),
+    transferSamples.uploaded,
+    transferSamples.taken,
+    ...standardVariants.map((variant) => transferSamples.pasted(variant.id)),
+    ...standardVariants.map((variant) => transferSamples.dropped(variant.id)),
+  ];
+  for (const folder of transferFolders) {
+    await mkdir(path.join(home, folder), { recursive: true });
+    await writeFile(path.join(home, folder, sampleFiles.text), sources.text, { flag: 'wx' });
+  }
+  await writeFile(path.join(home, transferSamples.taken, 'robots.txt'), 'User-agent: *\n', {
+    flag: 'wx',
+  });
   const tagged = path.join(home, tagSample.folder);
   await mkdir(tagged);
   for (const [name, tags] of Object.entries(tagSample.items)) {

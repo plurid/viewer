@@ -20,6 +20,8 @@ const terminalCommands = new Set([
   'open-terminal-plane',
   'new-terminal-plane',
   'run-command',
+  // a shell on a server is the person's alone (ADR 0023)
+  'server-terminal',
 ]);
 /** Built-in commands an agent may propose. Each acts only on the captured folder and
  * selection, opens a dialog the person completes, or changes the view. Everything

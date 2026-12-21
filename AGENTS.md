@@ -29,6 +29,18 @@ not a link and is the user's and writable, directly in that folder, which is the
 and mode 0700 (`launcherScript` in `src/desktop/terminals/terminal-launch.ts`). At its next start
 Viewer unlinks launchers that never ran, one regular file at a time, and nothing else there.
 
+Standing exception (approved 2026-12-21): Viewer copies a server file into its private
+`server-preview-copies` data folder when the file's preview reader needs a file on this Mac. It
+unlinks only regular files it created itself in that folder, which is the user's, not a link and
+mode 0700, one at a time: never a folder or a link, and nothing outside it. Each copy has a random
+name of the cache's own pattern, and before each unlink Viewer checks again with `lstat` that it is
+directly in that folder, a regular file, not a link and the user's, and, for a copy of the running
+session, the same device and inode it had when Viewer created it (`unlinkCacheCopy` in
+`src/desktop/operations/removal.ts`, called only by `unlinkCopy` in `src/desktop/remote/cache.ts`).
+A copy is unlinked when its preview's copying ends unfinished, when a newer copy of the same file
+replaces it, when it is evicted to make room, at Disconnect of its server and at Quit; at its next
+start Viewer unlinks the copies a session that ended abruptly left, and nothing else there.
+
 Viewer must enforce agent removal approval in the desktop service. Editable JSONC, imported
 configuration, custom-action aliases and saved terminal/execution grants must not bypass it. Agent
 shell, executable and terminal-input routes must remain unavailable unless they can enforce the same

@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { lazyComponent } from '../ui/lazy';
 import type { CommandRequest } from '../commands/registry';
 import type { CapturedTarget, CustomAction } from '../../domain/automation/actions';
@@ -152,6 +152,8 @@ export function WindowDialogs({
   const shortcutDialog = dialog?.type === 'shortcut' ? dialog : undefined;
   const goTo = dialog?.type === 'go-to';
   const connecting = dialog?.type === 'connect';
+  // a WebDAV mount in progress ends when its Connect dialog closes
+  const connectAttempt = useRef<AbortController | undefined>(undefined);
   const tagging = dialog?.type === 'tag';
   return (
     <>
@@ -456,8 +458,15 @@ export function WindowDialogs({
             initial="smb://"
             selection="end"
             action="Connect"
-            onClose={() => onClose()}
-            onSubmit={(address) => connectToServer(address, controller)}
+            onClose={() => {
+              connectAttempt.current?.abort();
+              onClose();
+            }}
+            onSubmit={(address) => {
+              const attempt = new AbortController();
+              connectAttempt.current = attempt;
+              return connectToServer(address, controller, attempt.signal);
+            }}
           />
         )}
         {tagging && (

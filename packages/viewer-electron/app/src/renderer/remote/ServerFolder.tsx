@@ -10,7 +10,12 @@ import {
 } from '../../domain/files/entries';
 import { isActiveJob } from '../../domain/operations/jobs';
 import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { serverDuplicateProblems, serverDuplicateRefusal } from '../../domain/remote/duplicate';
+import {
+  remoteSearchFolder,
+  remoteSearchNotes,
+  remoteSearchState,
+} from '../../domain/remote/search';
+import { matchesQuery } from '../../domain/search/query';
 import {
   displayLocation,
   hasRemoteLocationScheme,
@@ -21,7 +26,7 @@ import {
   remoteName,
   remoteParent,
 } from '../../domain/remote/location';
-import type { CommandDefinition } from '../commands/registry';
+import type { CommandContext, CommandDefinition } from '../commands/registry';
 import { useCommandSource } from '../commands/context';
 import { useFolder } from '../explorer/useFolder';
 import { effectiveWindowSettings } from '../state/effective-ui';
@@ -39,11 +44,26 @@ import {
 import { FileName } from '../ui/FileName';
 import { Icon } from '../ui/Icon';
 import type { IconName } from '../ui/Icon';
-import { Button, Empty, Failure, Loading, NameDialog, tryAgainLabel } from '../ui/primitives';
+import {
+  Button,
+  Empty,
+  Failure,
+  IconButton,
+  Loading,
+  NameDialog,
+  tryAgainLabel,
+} from '../ui/primitives';
 import { useWorkspace } from '../workspace/context';
+import { useBrowseField } from '../workspace/sessions';
+import { SearchCoverage } from '../explorer/SearchCoverage';
 import { openServerFile, opensAsServerFile } from './open';
+import { ServerGrid } from './ServerGrid';
 import { ServerTrashConfirmation, ServerTrashList } from './ServerTrashDialogs';
 import { serverMoves } from './trash';
+import { openServerTerminal, serverTerminalCommand } from './server-terminals';
+import { serverToPairCommands } from './transfer-commands';
+import { serverClipboardCommands } from './clipboard';
+import { endServerDrag, startServerDrag, useServerDrop } from './server-drag';
 import type { ServerTrashMove } from './trash';
 import {
   serverAddress,
@@ -55,6 +75,7 @@ import {
   serverUsable,
   useServers,
 } from './servers';
+import { useServerQuery, useServerSearch } from './useServerSearch';
 import './server-folder.css';
 
 const rowHeight = 36;
@@ -214,6 +235,9 @@ function serverCommands(actions: {
   duplicate(entry: FileEntry): Promise<void>;
   undo(move: ServerTrashMove): Promise<void>;
   showTrash(): void;
+  /** Opens the plane's search row, or closes it and ends its search. */
+  search(): void;
+  terminal(context: CommandContext): void;
 }): CommandDefinition[] {
   // a key's label asks every command by its name about the plane in front: a plane that is not
   // a server folder's has no answer here
@@ -430,6 +454,7 @@ function serverCommands(actions: {
         actions.owns(context.paneID) && serverUsable(server(context.paneID)?.state),
       run: actions.showTrash,
     },
+    serverTerminalCommand({ owns: actions.owns, open: actions.terminal }),
     {
       id: 'server-settings',
       label: 'Server Settings…',
@@ -439,15 +464,51 @@ function serverCommands(actions: {
       when: (context) => !!pane(context.paneID),
       run: () => window.viewer.openSettings('servers'),
     },
+    {
+      // not `search`: an agent may ask for that one, and a server is the person's alone
+      id: 'server-search',
+      label: (context) => (context.searchOpen ? 'Close Folder Search' : 'Search This Folder…'),
+      group: 'Navigation',
+      icon: 'search',
+      aliases: ['sf', 'filter', 'search'],
+      servers: true,
+      humanOnly: true,
+      // while disconnected only to close the row: a search there waits for the connection
+      when: (context) =>
+        actions.owns(context.paneID) &&
+        (!!context.searchOpen || serverUsable(server(context.paneID)?.state)),
+      run: actions.search,
+    },
+    // the two views a server folder has: its list, and its tiles with the pictures' thumbnails
+    ...(['list', 'grid'] as const).map((mode): CommandDefinition => ({
+      id: `view-${mode}`,
+      label: mode === 'list' ? 'List View' : 'Grid View',
+      group: 'View',
+      icon: mode,
+      servers: true,
+      when: (context) => !!pane(context.paneID),
+      run: (context) => updatePane(context.paneID!, { mode }),
+    })),
+    ...serverToPairCommands({
+      owns: actions.owns,
+      cursor: actions.cursor,
+      usable: (paneID) => serverUsable(server(paneID)?.state),
+    }),
+    ...serverClipboardCommands({
+      owns: actions.owns,
+      cursor: actions.cursor,
+      usable: (paneID) => serverUsable(server(paneID)?.state),
+      folder: (paneID) => pane(paneID)?.path,
+    }),
   ];
 }
 
 /**
- * A folder on a server: its path, its items in a list, and the connection's state when they can
- * not be shown. What it changes is a job among the file operations: an item's name, an item's
- * place, by moving it to the Trash of the account there, and a copy of a file or a link beside it.
- * It lists through the same watch as a folder on this Mac, which the desktop answers by polling the
- * server.
+ * A folder on a server: its path, its items in a list or as tiles with their pictures' thumbnails
+ * (`ServerGrid`), and the connection's state when they can not be shown. What it changes is a job
+ * among the file operations: an item's name, an item's place, by moving it to the Trash of the
+ * account there, and a copy of an item beside it. It lists through the same watch as a folder on
+ * this Mac, which the desktop answers by polling the server.
  */
 export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const pane = useViewer((state) => activeWorkspace(state).panes.find((item) => item.id === id)) as
@@ -463,21 +524,62 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const [view, setView] = useState({ top: 0, height: 720 });
   const surface = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  // the tiles a row of the Grid holds
+  const across = useRef(1);
+  const pick = useCallback((entry: FileEntry) => {
+    setCursor(entry.path);
+    surface.current?.focus({ preventScroll: true });
+  }, []);
   const showHidden = pane?.showHidden ?? false;
   const sort = pane?.sort ?? 'name';
   const descending = pane?.descending ?? false;
+  // the search row, as a folder's on this Mac: kept while the plane is open, never saved
+  const [searchOpen, setSearchOpen] = useBrowseField(id, path, 'searchOpen');
+  const [query, setQuery] = useBrowseField(id, path, 'query');
+  const [subtree, setSubtree] = useBrowseField(id, path, 'subtree');
+  const input = useRef<HTMLInputElement>(null);
+  const [searchRun, setSearchRun] = useState(0);
+  const filter = useServerQuery(query);
+  // with Subfolders the rows are the matches of a search on the server, a walk of its folders
+  const results = searchOpen && subtree && !!query.trim() && !filter.problem;
+  const search = useServerSearch({
+    plane: id,
+    root: path,
+    query,
+    enabled: results && usable,
+    showHidden,
+    run: searchRun,
+  });
   const visible = useMemo(
     () =>
       sortEntries(
-        listing.entries.filter((entry) => showHidden || !entry.hidden),
+        (results ? search.entries : listing.entries).filter(
+          (entry) =>
+            (showHidden || !entry.hidden) &&
+            // `path:` looks at the path on the server, as the search there does
+            (results ||
+              matchesQuery(filter.query, {
+                ...entry,
+                path: parseRemoteLocation(entry.path).path,
+              })),
+        ),
         sort,
         descending,
         foldersFirst,
       ),
-    [listing.entries, showHidden, sort, descending, foldersFirst],
+    [
+      results,
+      search.entries,
+      listing.entries,
+      filter.query,
+      showHidden,
+      sort,
+      descending,
+      foldersFirst,
+    ],
   );
   // an item is under the cursor only while the list that holds it is shown
-  const listed = usable && !listing.loading && !listing.unavailable;
+  const listed = usable && !listing.unavailable && (results || !listing.loading);
   const cursorEntry = listed ? visible.find((entry) => entry.path === cursor) : undefined;
   const live = useRef({ cursorEntry, visible });
   live.current = { cursorEntry, visible };
@@ -498,7 +600,25 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     },
     [id, workspace],
   );
-  const refresh = listing.refresh;
+  const relist = listing.refresh;
+  const refresh = useCallback(() => {
+    relist();
+    if (results) setSearchRun((run) => run + 1);
+  }, [relist, results]);
+  useEffect(() => {
+    if (searchOpen) input.current?.focus();
+  }, [searchOpen]);
+  const stopSearch = search.stop;
+  const closeSearch = useCallback(() => {
+    stopSearch();
+    setQuery('');
+    setSearchOpen(false);
+    surface.current?.focus({ preventScroll: true });
+  }, [stopSearch, setQuery, setSearchOpen]);
+  const toggleSearch = useCallback(() => {
+    if (searchOpen) closeSearch();
+    else setSearchOpen(true);
+  }, [searchOpen, closeSearch, setSearchOpen]);
   const connectionID = snapshot?.connection.id;
   const jobs = useViewer((state) => state.jobs);
   const moves = useMemo(() => serverMoves(jobs, connectionID), [jobs, connectionID]);
@@ -525,15 +645,21 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const showTrash = useCallback(() => setShowingTrash(true), []);
   const [renaming, setRenaming] = useState<FileEntry>();
   // the rename this plane started: the cursor goes with the item once the server has renamed it,
-  // unless the person has moved it to another item meanwhile
-  const [renamed, setRenamed] = useState<{ job: string; from: string; to: string }>();
-  const renameEnded = useViewer(
-    (state) => state.jobs.find((job) => job.id === renamed?.job)?.status,
-  );
+  // unless the person has moved it to another item meanwhile. A name another item has stops the
+  // job at its prompt in File Operations; Keep Both there gives the item another name.
+  const [renamed, setRenamed] = useState<{ job: string; from: string }>();
+  const renameEnded = useViewer((state) => {
+    const job = state.jobs.find((item) => item.id === renamed?.job);
+    return !!job && !isActiveJob(job);
+  });
   useEffect(() => {
-    if (!renamed || !renameEnded || ['queued', 'running'].includes(renameEnded)) return;
-    if (renameEnded === 'completed')
-      setCursor((current) => (current === renamed.from ? renamed.to : current));
+    if (!renamed || !renameEnded) return;
+    const job = getState().jobs.find((item) => item.id === renamed.job);
+    const named = job?.status === 'completed' ? job.completed[0]?.destination : undefined;
+    if (named) {
+      const to = remoteJoin(remoteParent(renamed.from), remoteBaseName(named));
+      setCursor((current) => (current === renamed.from ? to : current));
+    }
     setRenamed(undefined);
   }, [renamed, renameEnded]);
   const rename = useCallback(async (entry: FileEntry, name: string) => {
@@ -541,7 +667,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     if (!remoteName.safeParse(name).success)
       throw new Error('Enter a name the server can use: without “/”, and not “.” or “..”.');
     const job = await window.viewer.remoteOperate({ type: 'rename', location: entry.path, name });
-    setRenamed({ job, from: entry.path, to: remoteJoin(remoteParent(entry.path), name) });
+    setRenamed({ job, from: entry.path });
   }, []);
   // the copy this plane asked for: the cursor goes to it once the server has made it, when it is
   // still on the original (a long copy leaves time to move on, also to another folder)
@@ -562,9 +688,6 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   }, [duplicated, duplicateEnded]);
   const duplicate = useCallback(async (entry: FileEntry) => {
     try {
-      // said at once: a job that can only be refused would be one more thing to dismiss
-      if (entry.kind === 'directory')
-        throw new Error(serverDuplicateRefusal(entry.name, serverDuplicateProblems.folder));
       const job = await window.viewer.remoteOperate({ type: 'duplicate', location: entry.path });
       setDuplicated({ job, from: entry.path });
     } catch (error) {
@@ -582,6 +705,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
         rootID: workspace.rootID(id),
         paneID: id,
         folder: pane,
+        searchOpen,
         directory: path,
         path,
         selection: live.current.cursorEntry ? [live.current.cursorEntry] : [],
@@ -599,10 +723,14 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           duplicate,
           undo,
           showTrash,
+          search: toggleSearch,
+          terminal: (context) => openServerTerminal(workspace, context),
         }),
     },
     [
       path,
+      searchOpen,
+      results,
       cursorEntry?.path,
       moves[0]?.job,
       snapshot?.state,
@@ -610,6 +738,10 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       pane?.historyIndex,
       pane?.history.length,
     ],
+  );
+  // what is dropped on the plane, while its server is connected (server-drag.ts)
+  const drop = useServerDrop(() =>
+    usable && connectionID ? { folder: path, server: connectionID } : undefined,
   );
   const reveal = (index: number) => {
     const element = scroller.current;
@@ -625,6 +757,9 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     setCursor(entry.path);
     reveal(visible.indexOf(entry));
   };
+  // in the Grid, up and down go a row of tiles, and left and right go one tile
+  const grid = pane?.mode === 'grid';
+  const step = grid ? across.current : 1;
   const key = (event: KeyboardEvent) => {
     if (event.target !== surface.current) return;
     const index = cursorEntry ? visible.indexOf(cursorEntry) : -1;
@@ -633,8 +768,11 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       if (remoteParent(path) !== path) navigate(id, remoteParent(path));
     } else if ((command && event.key === 'ArrowDown') || (!command && event.key === 'Enter')) {
       if (cursorEntry) open(cursorEntry);
-    } else if (event.key === 'ArrowDown' && !command) move(index + 1);
-    else if (event.key === 'ArrowUp' && !command) move(index < 0 ? visible.length - 1 : index - 1);
+    } else if (event.key === 'ArrowDown' && !command) move(index < 0 ? 0 : index + step);
+    else if (event.key === 'ArrowUp' && !command)
+      move(index < 0 ? visible.length - 1 : Math.max(0, index - step));
+    else if (grid && event.key === 'ArrowRight') move(index + 1);
+    else if (grid && event.key === 'ArrowLeft') move(Math.max(0, index - 1));
     else if (event.key === 'Home') move(0);
     else if (event.key === 'End') move(visible.length - 1);
     else if (event.key === 'PageDown') move(index + Math.floor(view.height / rowHeight));
@@ -696,6 +834,47 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           ))}
         </nav>
       </div>
+      {searchOpen && (
+        <div className="search-row">
+          <Icon name="search" size={16} />
+          <input
+            ref={input}
+            aria-label="Find files"
+            placeholder={
+              subtree
+                ? 'Search subfolders by name, or ext:pdf size>10mb…'
+                : 'Filter by name, or ext:pdf size>10mb…'
+            }
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <button
+            className={subtree ? 'selected' : ''}
+            aria-pressed={subtree}
+            onClick={() => setSubtree(!subtree)}
+            title="Include subfolders"
+          >
+            Subfolders
+          </button>
+          <IconButton icon="close" label="Close search" onClick={closeSearch} />
+          {search.running && <IconButton icon="stop" label="Cancel search" onClick={search.stop} />}
+        </div>
+      )}
+      {searchOpen && query && filter.problem && (
+        <p className="search-problem" role="status">
+          {filter.problem}
+        </p>
+      )}
+      {results && usable && (
+        <SearchCoverage
+          request={{ query, root: where, showHidden, recursive: true }}
+          cancelled={search.cancelled}
+          server={{
+            state: remoteSearchState(search.batch, search.cancelled),
+            notes: search.batch ? remoteSearchNotes(search.batch) : [],
+          }}
+        />
+      )}
       {usable && snapshot?.state === 'slow' && (
         <p className="server-note" role="status">
           {name} is answering slowly.
@@ -745,23 +924,28 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           </button>
         </div>
       )}
-      {usable && !listing.loading && !listing.unavailable && listing.truncated && (
+      {usable && !results && !listing.loading && !listing.unavailable && listing.truncated && (
         <p className="server-note" role="status">
           The first {listing.entries.length.toLocaleString()} items are shown. This folder holds
           more.
         </p>
       )}
-      {usable && !listing.loading && !listing.unavailable && !!listing.unreadable && (
+      {usable && !results && !listing.loading && !listing.unavailable && !!listing.unreadable && (
         <p className="server-note" role="status">
           {listing.unreadable === 1
             ? '1 item is not shown: its name is not text Viewer can read.'
             : `${listing.unreadable.toLocaleString()} items are not shown: their names are not text Viewer can read.`}
         </p>
       )}
-      <div className="folder-content">
+      <div
+        className="folder-content"
+        onDragOver={drop.onDragOver}
+        onDragLeave={drop.onDragLeave}
+        onDrop={drop.onDrop}
+      >
         {!usable ? (
           <ServerState snapshot={snapshot} loaded={servers.loaded} />
-        ) : listing.loading ? (
+        ) : listing.loading && !results ? (
           <Loading label="Reading folder…" />
         ) : listing.unavailable ? (
           <Failure
@@ -781,6 +965,15 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
               </button>
             )}
           </Failure>
+        ) : grid && visible.length ? (
+          <ServerGrid
+            key={path}
+            entries={visible}
+            cursor={cursor}
+            select={pick}
+            open={open}
+            across={across}
+          />
         ) : (
           <>
             <div className="file-head" role="row">
@@ -828,6 +1021,10 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
                           surface.current?.focus({ preventScroll: true });
                         }}
                         onDoubleClick={() => open(entry)}
+                        data-server-folder={entry.directory ? entry.path : undefined}
+                        draggable
+                        onDragStart={(event) => startServerDrag(event, entry)}
+                        onDragEnd={endServerDrag}
                       >
                         <span className="file-name">
                           <span className={`file-icon family-${fileFamily(entry)}`}>
@@ -841,6 +1038,12 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
                             )}
                           </span>
                           <FileName name={entry.name} className="filename" />
+                          {results && (
+                            // where a match is, below the folder searched
+                            <span className="server-result-where">
+                              {remoteSearchFolder(path, entry)}
+                            </span>
+                          )}
                         </span>
                         <span className="file-modified file-date">
                           {entry.modified ? listDate(entry.modified) : ''}
@@ -860,11 +1063,26 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
               </div>
             ) : (
               <Empty
-                title={hiddenCount ? 'Only hidden items here' : 'This folder is empty'}
+                icon={query.trim() ? 'search' : 'folder'}
+                title={
+                  query.trim()
+                    ? search.running
+                      ? 'Searching…'
+                      : results && search.partial
+                        ? 'No matches in the folders searched so far'
+                        : 'No matching files'
+                    : hiddenCount
+                      ? 'Only hidden items here'
+                      : 'This folder is empty'
+                }
                 detail={
-                  hiddenCount
-                    ? `${hiddenCount.toLocaleString()} hidden ${hiddenCount === 1 ? 'item' : 'items'}. Show Hidden Files lists them.`
-                    : undefined
+                  query.trim()
+                    ? subtree
+                      ? 'Try a different name.'
+                      : 'Try a different name, or turn on Subfolders.'
+                    : hiddenCount
+                      ? `${hiddenCount.toLocaleString()} hidden ${hiddenCount === 1 ? 'item' : 'items'}. Show Hidden Files lists them.`
+                      : undefined
                 }
               />
             )}

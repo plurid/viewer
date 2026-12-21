@@ -1,4 +1,6 @@
+import { hasRemoteLocationScheme } from '../../../domain/remote/location';
 import { baseName } from '../../../domain/workspaces/planes';
+import { macToServerCommands } from '../../remote/transfer-commands';
 import { startPlaneHints } from '../../keys/PlaneHints';
 import {
   activeWorkspace,
@@ -22,7 +24,11 @@ export function pairCommands({ actions, paneScope }: WindowScopes): CommandDefin
   const partner = (context: CommandContext) =>
     context.paneID && context.folder ? pairOf(context.paneID) : undefined;
   const paired = (context: CommandContext) => paneScope(context) && !!partner(context);
-  const chosen = (context: CommandContext) => paired(context) && context.selection.length > 0;
+  // to a server's plane the commands of `macToServerCommands` copy and move instead
+  const chosen = (context: CommandContext) =>
+    paired(context) &&
+    context.selection.length > 0 &&
+    !hasRemoteLocationScheme(partner(context)?.path ?? '');
   const transfer = (kind: 'copy' | 'move') => async (context: CommandContext) => {
     const other = partner(context);
     if (!other) return;
@@ -137,5 +143,6 @@ export function pairCommands({ actions, paneScope }: WindowScopes): CommandDefin
       when: (context) => paneScope(context) && !!context.folder,
       run: () => actions.palette('line', 'deselect '),
     }),
+    ...macToServerCommands(paneScope),
   ];
 }

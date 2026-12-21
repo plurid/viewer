@@ -63,6 +63,8 @@ it('cancels a timed-out Word document read by requestID without releasing the pr
         _requestID: string,
         fn: (file: string, signal: AbortSignal, format: string) => Promise<unknown>,
       ) => fn('/fixtures/Report.docx', new AbortController().signal, 'docx'),
+      // a file of this Mac: no server file it was copied from
+      copiedFrom: () => undefined,
     } as never,
     thumbnails: { get: vi.fn() },
     webPreviews: { releaseResource: vi.fn() },

@@ -1,7 +1,8 @@
 /**
- * The worker's two requests that make an item on a server (ADR 0023, package 8): a copy of a
- * regular file under a name nothing has, and a link. Neither replaces, truncates or removes
- * anything: the fake server fails the test that sends such a packet.
+ * The worker's requests that make an item on a server (ADR 0023, package 8): a copy of a regular
+ * file under a name nothing has, a link, and a folder's permissions and times once what it holds is
+ * made. None replaces, truncates or removes anything: the fake server fails the test that sends
+ * such a packet.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { remotePrimitive } from '../src/desktop/remote/primitives';
@@ -260,5 +261,55 @@ describe('making a link on a server', () => {
       run(client, { type: 'symlink', path: '/home/latest', target: '/home/other' }),
     ).rejects.toMatchObject({ code: 'ENOTSUP' });
     expect(server.nodes.has('/home/latest')).toBe(false);
+  });
+});
+
+describe('setting a folder’s permissions and times on a server', () => {
+  it('sets them on a folder, once what it holds is made', async () => {
+    const { client, server } = await connected();
+    server.directory('/home/photos', 0o40700);
+    const reply = await run(client, {
+      type: 'setstat',
+      path: '/home/photos',
+      permissions: 0o750,
+      times: { atime: 1_660_000_000, mtime: 1_650_000_000 },
+    });
+    expect(reply).toEqual({ type: 'done' });
+    expect(server.nodes.get('/home/photos')!.attrs).toMatchObject({
+      permissions: 0o40750,
+      atime: 1_660_000_000,
+      mtime: 1_650_000_000,
+    });
+  });
+
+  it('changes nothing but a folder: not a file, and not what a link points to', async () => {
+    const { client, server } = await connected();
+    server.directory('/home/photos', 0o40700);
+    server.link('/home/latest', '/home/photos');
+    server.file('/home/notes.txt', Buffer.from('notes'), 0o100600);
+    for (const path of ['/home/latest', '/home/notes.txt']) {
+      await expect(
+        run(client, { type: 'setstat', path, permissions: 0o777 }),
+      ).rejects.toMatchObject({ code: 'VIEWER_REMOTE_NOT_FOLDER' });
+    }
+    expect(server.nodes.get('/home/photos')!.attrs.permissions).toBe(0o40700);
+    expect(server.nodes.get('/home/notes.txt')!.attrs.permissions).toBe(0o100600);
+    expect(sent(server, 'setstat')).toBe(0);
+  });
+
+  it('refuses permissions or times no server keeps before the server is asked anything', async () => {
+    const { server } = await connected();
+    const packets = server.packets.length;
+    for (const request of [
+      { permissions: 0o10000 },
+      { permissions: -1 },
+      { permissions: 0.5 },
+      { permissions: 0o755, times: { atime: -1, mtime: 0 } },
+      { permissions: 0o755, times: { atime: 0, mtime: 2 ** 32 } },
+    ])
+      expect(() => remotePrimitive({ type: 'setstat', path: '/home/photos', ...request })).toThrow(
+        'A folder’s permissions and times must be ones the server can keep.',
+      );
+    expect(server.packets).toHaveLength(packets);
   });
 });

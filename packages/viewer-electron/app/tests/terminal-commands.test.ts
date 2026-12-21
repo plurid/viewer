@@ -58,3 +58,13 @@ it('keeps Open terminal plane linked to its folder', async () => {
 it("is no agent's to open: a terminal can bypass the Trash", () => {
   expect(() => agentCommandID('new-terminal-plane', [])).toThrow(/terminal/);
 });
+it('opens a shell of this Mac from a server folder, where new planes start without one', async () => {
+  // a server folder is no folder of this Mac: Open Terminal Plane is how a shell starts there
+  await find('new-terminal-plane').run({
+    ...folder(),
+    directory: 'viewer-sftp://server01/srv/site',
+  } as CommandContext);
+  expect(newTerminal).toHaveBeenLastCalledWith(
+    expect.objectContaining({ paneID: '', directory: '/fixtures' }),
+  );
+});

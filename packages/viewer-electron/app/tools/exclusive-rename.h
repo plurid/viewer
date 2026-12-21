@@ -127,7 +127,10 @@ static int reserve(int parent, const char* name, bool directory, Reservation& re
     reservation.created = true;
     reservation.descriptor.value = openat(parent, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
   } else {
-    reservation.descriptor.value = openat(parent, name, O_CREAT | O_EXCL | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0600);
+    // Read-only: the descriptor identifies the reservation and nothing is written through it. A
+    // file system that locks a file on its server while it is open for writing, as WebDAV does,
+    // refuses the rename onto it (EBUSY) and the move that recovery makes of it.
+    reservation.descriptor.value = openat(parent, name, O_CREAT | O_EXCL | O_RDONLY | O_NOFOLLOW | O_CLOEXEC, 0600);
     reservation.created = reservation.descriptor.value >= 0;
   }
   if (reservation.descriptor.value < 0) return errno;

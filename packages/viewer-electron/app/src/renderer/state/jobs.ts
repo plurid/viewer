@@ -3,6 +3,7 @@ import type { OperationJob, OperationProgress } from '../../domain/contracts';
 import { getState, subscribe, update, type ViewerState } from './core';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { requestRefresh } from './refresh';
+import { followServerRenames } from './server-follow';
 
 /** Resolves once the job reaches a final status, as reported to this window. */
 export function settledJob(id: string): Promise<OperationJob> {
@@ -122,6 +123,7 @@ export function receiveJob(job: OperationJob): void {
       ...(job.destination ? [job.destination] : []),
       ...job.completed.flatMap((item) => [item.source, item.destination ?? '']).filter(Boolean),
     ]);
+  followServerRenames(old, job);
 }
 /** False asks the caller for an authoritative snapshot after an unknown/missed revision. */
 export function receiveProgress(progress: OperationProgress): boolean {

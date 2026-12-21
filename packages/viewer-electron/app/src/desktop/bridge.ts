@@ -8,6 +8,8 @@ import { realpath } from 'node:fs/promises';
 import { RemoteConnections, remoteConnectionRoot } from './remote/connections';
 import { RemoteFolders } from './remote/folders';
 import { RemoteFiles } from './remote/files';
+import { RemoteCache, cacheFolderName } from './remote/cache';
+import { RemoteThumbnails, serverThumbnailPlan } from './remote/thumbnails';
 import { hasRemoteLocationScheme } from '../domain/remote/location';
 import { nativeRemotePrompt } from './remote/native-prompts';
 import { remoteFeatureEnabled } from '../domain/remote/feature';
@@ -15,8 +17,16 @@ import {
   createRemoteHandlers,
   createRemoteOperationHandlers,
   createRemoteTrashHandlers,
+  createRemoteSearchHandlers,
+  createRemoteTerminalHandlers,
 } from './ipc/remote-handlers';
 import { ServerTrash } from './remote/server-trash';
+import { RemoteSearch } from './remote/search';
+import { helperMounter, WebDAVMounts } from './remote/webdav';
+import { createRemoteMountHandlers } from './ipc/webdav-handlers';
+import { createRemoteClipboardHandlers } from './ipc/remote-clipboard-handlers';
+import { ServerClipboard } from './remote/server-clipboard';
+import { ServerDrags } from './remote/server-drags';
 import { RemoteExecutor } from './operations/remote-executor';
 import type { DiagnosticErrorFields } from '../domain/diagnostics/failure';
 import { diagnosticFailure } from '../domain/diagnostics/failure';
@@ -71,6 +81,7 @@ import { Ghostscript } from './previews/postscript-renderer';
 import { createSearchHandlers } from './ipc/search-handlers';
 import { createSettingHandlers } from './ipc/setting-handlers';
 import { createTerminalHandlers } from './ipc/terminal-handlers';
+import { RemoteTerminals } from './remote/terminals';
 import { requestActions } from './ipc/request-actions';
 import { createWindowHandlers } from './ipc/window-handlers';
 import { createDefinitionHandlers } from './ipc/definition-handlers';
@@ -119,6 +130,7 @@ import { Terminals } from './terminals/terminals';
 import { ExternalTerminals } from './terminals/terminal-launch';
 import {
   app,
+  clipboard,
   nativeTheme,
   safeStorage,
   ipcMain,
@@ -270,6 +282,8 @@ const encryptSecret = (value: string) => safeStorage.encryptStringAsync(value);
 /** News of a server or of a folder on one, which an agent-driven window never hears. */
 const serverEvent = (event: DesktopEvent): boolean =>
   event.type === 'remote' ||
+  event.type === 'remote-preview-ended' ||
+  event.type === 'remote-preview-progress' ||
   ((event.type === 'folder-changed' || event.type === 'watch-error') &&
     hasRemoteLocationScheme(event.path));
 const decryptSecret = async (value: Buffer) => (await safeStorage.decryptStringAsync(value)).result;
@@ -321,7 +335,21 @@ export class Desktop {
   /** Server folders for the file views; present with `remote`. */
   readonly remoteFolders?: RemoteFolders;
   readonly remoteFiles?: RemoteFiles;
+  /** Copies of server files on this Mac, for the readers that need a file. */
+  readonly remoteCache?: RemoteCache;
+  /** Thumbnails of server pictures; present with `remote`. */
+  readonly remoteThumbnails?: RemoteThumbnails;
   readonly remoteTrash?: ServerTrash;
+  /** Searches for names under server folders, for the person's windows; present with `remote`. */
+  readonly remoteSearch?: RemoteSearch;
+  /** Terminals on servers, which `terminals` runs; present with `remote`. */
+  readonly remoteTerminals?: RemoteTerminals;
+  /** WebDAV mounts for Connect to Server, for the person's windows; present with `remote`. */
+  readonly remoteMounts?: WebDAVMounts;
+  /** Items the person copied on a server, for a paste in any window of theirs; with `remote`. */
+  readonly remoteClipboard?: ServerClipboard;
+  /** The drag of server items going on, held under its token; present with `remote`. */
+  readonly remoteDrags?: ServerDrags;
   readonly fileAccess: FileAccess;
   readonly information: FileInformationService;
   readonly projects: Projects;
@@ -420,6 +448,12 @@ export class Desktop {
   }
   private diagnoseFailure(error: unknown): void {
     const failure = diagnosticFailure(error);
+    // a reader of a server file's copy failed: where the copy is stays out of the log
+    const cache = this.remoteCache;
+    if (cache) {
+      failure.detail = cache.withoutPaths(failure.detail);
+      if (failure.stack) failure.stack = cache.withoutPaths(failure.stack);
+    }
     this.options.diagnose?.(failure.detail, failure);
   }
   /** Native chrome uses the same canonical preferences and local overlay as its renderer. */
@@ -482,6 +516,11 @@ export class Desktop {
        * scenes show server folders without a server.
        */
       remoteSSH?: string;
+      /**
+       * A stand-in for `viewer-webdav-mount`, which only the hidden QA runtime may name: its review
+       * scenes show Connect to Server mounting and failing without a server or the network.
+       */
+      remoteWebDAV?: string;
       shellCommandHome?: string;
       /**
        * The hidden QA runtime (main.ts `backgroundTest`: VIEWER_RENDER_TEST=1,
@@ -633,7 +672,17 @@ export class Desktop {
       // thumbnails and small renditions: a few helper processes at once
       3,
     );
-    this.thumbnails = new Thumbnails(derived, images);
+    this.thumbnails = new Thumbnails(derived, images, (bytes, size, signal) =>
+      // a server's picture has no file on this Mac: it is made from its bytes
+      imageProcess(
+        path.join(path.dirname(options.worker), 'image-worker.cjs'),
+        assetPath(processorFolder),
+        bytes,
+        serverThumbnailPlan(size),
+        signal,
+        options.fileBackend,
+      ),
+    );
     this.codes = new Codes({
       detect:
         process.platform === 'darwin'
@@ -1037,8 +1086,59 @@ export class Desktop {
       remote.addQuiescer(async (id) => folders.quiesce(id));
       this.remote = remote;
       this.remoteFolders = folders;
-      this.remoteFiles = new RemoteFiles({ remote });
+      // copies of server files for the readers that need one, in a private folder of Viewer's
+      const cache = new RemoteCache({
+        folder: path.join(dataPath, cacheFolderName),
+        remote,
+        quarantine: (file) => {
+          if (process.platform === 'darwin') macFiles().quarantineAttachment(file);
+        },
+      });
+      this.remoteCache = cache;
+      void cache.sweep();
+      this.remoteFiles = new RemoteFiles({ remote, cache });
+      const files = this.remoteFiles;
+      remote.addQuiescer(async (id) => files.quiesce(id));
+      remote.addQuiescer((id) => cache.quiesce(id));
+      this.remoteThumbnails = new RemoteThumbnails({ remote, thumbnails: this.thumbnails });
       this.remoteTrash = new ServerTrash({ remote });
+      const search = new RemoteSearch({
+        remote,
+        // a search's reports go to the window that asked, while it is still the person's
+        send: (owner, batch) => {
+          const window = this.windows.get(owner)?.window;
+          if (window && !window.isDestroyed() && !window.webContents.isDestroyed())
+            sendEvent(window.webContents, { type: 'remote-search', batch });
+        },
+        allowed: (owner) => {
+          const record = this.windows.get(owner);
+          return (
+            !!record &&
+            record.role === 'viewer' &&
+            !record.stopped &&
+            !record.window.isDestroyed() &&
+            !this.isAgentDriven(owner)
+          );
+        },
+        exclusions: () => this.settings.snapshot().settings.search.exclusions,
+      });
+      remote.addQuiescer((id) => search.quiesce(id));
+      this.remoteSearch = search;
+      const serverTerminals = new RemoteTerminals({
+        remote,
+        terminals: this.terminals,
+        sshExecutable: options.qaRuntime ? options.remoteSSH : undefined,
+      });
+      // Disconnect and Quit end a server's terminals before its master
+      remote.addQuiescer((id) => serverTerminals.quiesce(id));
+      this.remoteTerminals = serverTerminals;
+      this.remoteMounts = new WebDAVMounts({
+        mounter: helperMounter(
+          options.qaRuntime && options.remoteWebDAV
+            ? options.remoteWebDAV
+            : assetPath('viewer-webdav-mount'),
+        ),
+      });
       this.operations.useRemote(
         new RemoteExecutor({
           remote,
@@ -1046,6 +1146,14 @@ export class Desktop {
           changed: (changed) => folders.refresh(changed),
         }),
       );
+      this.remoteClipboard = new ServerClipboard({
+        writeText: (text) => this.pasteboard.writeText(text),
+        version: () => (process.platform === 'darwin' ? macFiles().clipboardVersion() : undefined),
+        readText: async () => clipboard.readText(),
+        connection: (id) =>
+          remote.snapshot().find((snapshot) => snapshot.connection.id === id)?.connection,
+      });
+      this.remoteDrags = new ServerDrags();
     }
     this.mediaDocuments = new MediaDocuments(
       dataPath,
@@ -1758,7 +1866,7 @@ export class Desktop {
 
   private requestFailure(method: unknown, error: unknown, sender: number): string {
     if (!(error instanceof ZodError) && !(error instanceof InvalidConfigurationFile))
-      return errorMessage(error);
+      return this.remoteCache?.withoutPaths(errorMessage(error)) ?? errorMessage(error);
     const detail =
       error instanceof InvalidConfigurationFile
         ? (error.cause ?? error.message)
@@ -1810,6 +1918,8 @@ export class Desktop {
     record.stopped = true;
     this.remote?.ownerClosed(owner);
     this.remoteFolders?.stopOwner(owner);
+    this.remoteSearch?.stopOwner(owner);
+    this.remoteMounts?.stopOwner(owner);
     this.observation?.ownerClosed?.(owner);
     this.agentWork?.ownerClosed(owner);
     if (stop === 'gone') record.ready = false;
@@ -2148,6 +2258,8 @@ export class Desktop {
       this.fabrication.stopOwner(sender);
       this.remote?.ownerClosed(sender);
       this.remoteFolders?.stopOwner(sender);
+      this.remoteSearch?.stopOwner(sender);
+      this.remoteMounts?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
       this.taskRequests.stopOwner(sender);
@@ -2162,6 +2274,8 @@ export class Desktop {
     window.on('closed', () => {
       this.remote?.ownerClosed(sender);
       this.remoteFolders?.stopOwner(sender);
+      this.remoteSearch?.stopOwner(sender);
+      this.remoteMounts?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
       this.speech.stopOwner(sender);
@@ -2363,6 +2477,8 @@ export class Desktop {
       await settle(() => this.observation.close());
       await settle(() => this.agentWork.close());
       await settle(() => this.remoteFolders?.close());
+      await settle(() => this.remoteSearch?.close());
+      await settle(() => this.remoteMounts?.close());
       await settle(() => this.remote?.close());
       await settle(() => this.chats.close());
       await settle(() => this.reconstructions.close());
@@ -2385,6 +2501,8 @@ export class Desktop {
       await settle(() => this.foundWorkspaces?.close());
       await settle(() => this.definedWorkspaces.close());
       await settle(() => this.resources.clear());
+      // the previews let go of their copies: what is left is unlinked within the Quit budget
+      await settle(() => this.remoteCache?.close());
       await settle(() => this.comparisons.close());
       await settle(() => this.duplicates.close());
       await settle(() => this.watchRules.close());
@@ -2826,6 +2944,15 @@ export class Desktop {
         operations: this.remote ? this.operations : undefined,
         caller: remoteCaller,
       }),
+      ...createRemoteSearchHandlers({ search: this.remoteSearch, caller: remoteCaller }),
+      ...createRemoteMountHandlers({ mounts: this.remoteMounts, caller: remoteCaller }),
+      ...createRemoteClipboardHandlers({
+        clipboard: this.remoteClipboard,
+        drags: this.remoteDrags,
+        operations: this.remote ? this.operations : undefined,
+        pasteboard: this.pasteboard,
+        caller: remoteCaller,
+      }),
       dialog: ([request], owner) => {
         const dialogs = windowDialogs(requireWindow(owner), false);
         if (!dialogs)
@@ -2951,6 +3078,19 @@ export class Desktop {
       ...createResourceHandlers({
         isAgent,
         remote: { service: this.remoteFiles, caller: remoteCaller },
+        remoteThumbnails: { service: this.remoteThumbnails, caller: remoteCaller },
+        remoteEnded: (owner, resource, code) => {
+          const record = this.windows.get(owner);
+          if (record?.role !== 'viewer' || record.window.isDestroyed()) return;
+          if (this.isAgentDriven(owner)) return;
+          sendEvent(record.window.webContents, { type: 'remote-preview-ended', resource, code });
+        },
+        remoteProgress: (owner, progress) => {
+          const record = this.windows.get(owner);
+          if (record?.role !== 'viewer' || record.window.isDestroyed()) return;
+          if (this.isAgentDriven(owner)) return;
+          sendEvent(record.window.webContents, { type: 'remote-preview-progress', ...progress });
+        },
         resources: this.resources,
         thumbnails: this.thumbnails,
         webPreviews: this.webPreviews,
@@ -3066,6 +3206,7 @@ export class Desktop {
         fileAccess: this.fileAccess,
         requireWindow,
       }),
+      ...createRemoteTerminalHandlers({ terminals: this.remoteTerminals, caller: remoteCaller }),
       ...createTerminalHandlers({
         home: this.home,
         terminals: this.terminals,

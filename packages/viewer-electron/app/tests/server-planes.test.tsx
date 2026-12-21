@@ -51,7 +51,13 @@ import {
   setPairSync,
   updatePane,
 } from '../src/renderer/state/panes';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
+import {
+  activeWorkspace,
+  getState,
+  initialize,
+  navigate,
+  receiveSettings,
+} from '../src/renderer/state/store';
 import { ServerSettings, serverRecord } from '../src/renderer/ui/settings/ServerSettings';
 
 const open = vi.fn(async () => {});
@@ -677,7 +683,11 @@ describe('a server folder’s plane', () => {
       'copy-server-path',
       'server-disconnect',
       'server-trash-list',
+      'server-terminal',
       'server-settings',
+      'server-search',
+      'view-list',
+      'view-grid',
     ]);
   });
 
@@ -696,7 +706,11 @@ describe('a server folder’s plane', () => {
       'copy-server-path',
       'server-disconnect',
       'server-trash-list',
+      'server-terminal',
       'server-settings',
+      'server-search',
+      'view-list',
+      'view-grid',
     ]);
     fireEvent.click(screen.getByText('site').closest('.file-row')!);
     expect(ids()).toContain('open-selection');
@@ -714,6 +728,8 @@ describe('a server folder’s plane', () => {
       'copy-server-path',
       'server-connect',
       'server-settings',
+      'view-list',
+      'view-grid',
     ]);
   });
 });
@@ -731,6 +747,18 @@ describe('a server folder in the window’s state', () => {
     historyNavigate(id, -1);
     expect(pane(id)).toMatchObject({ path: root + '/srv', sort: 'modified', descending: false });
     expect(JSON.stringify(getState().settings.settings.folders)).not.toContain('viewer-sftp');
+  });
+
+  it('keeps the view its plane has when settings arrive', () => {
+    const id = start('/Users/al/Projects');
+    navigate(id, root + '/srv');
+    const view = { mode: 'grid', sort: 'size', descending: true, showHidden: true } as const;
+    updatePane(id, view);
+    // every saved preference comes back as settings: a command chosen in the palette is one
+    const incoming = structuredClone(getState().settings);
+    incoming.settings.browsing.newPlaneLocation = 'desktop';
+    receiveSettings(incoming);
+    expect(pane(id)).toMatchObject(view);
   });
 
   it('leaves a paired plane where it is', async () => {

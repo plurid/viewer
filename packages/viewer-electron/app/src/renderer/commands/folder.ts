@@ -37,6 +37,7 @@ import { isOfficeFormat } from '../../domain/previews/documents/layout';
 import { previewsAsFile } from '../../domain/previews/documents/embedded';
 import { networkSharingEnabled, sharedFolder } from '../explorer/network-sharing-state';
 import { withAgentDispatch } from '../app/agent-dispatch';
+import { pasteServerCopy, serverCopyOffered } from '../remote/clipboard';
 export { parentPath } from '../../domain/workspaces/planes';
 
 export interface FolderActions {
@@ -477,7 +478,9 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       aliases: ['ps'],
       shortcut: '⌘V',
       when: (context) =>
-        folder(context) && !!(context.clipboard?.paths.length || context.clipboard?.image),
+        folder(context) &&
+        (!!(context.clipboard?.paths.length || context.clipboard?.image) ||
+          serverCopyOffered(context)),
       run: async (context) => {
         const origin =
           context.paneID && context.folder
@@ -499,6 +502,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
             (pane.mode !== 'columns' || origin.columnDirectory === context.directory)
           );
         };
+        // an item copied on a server is downloaded: it is what the person copied last
+        if (await pasteServerCopy(context, context.directory!, false)) return;
         const pasted = await pasteClipboard(context.directory!);
         if (!pasted?.image || !origin) return;
         // A queued job must not hold the command open or replace a later selection.
@@ -526,8 +531,10 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       group: 'Files',
       icon: 'move',
       shortcut: '⌥⌘V',
-      when: (context) => folder(context) && !!context.clipboard?.paths.length,
+      when: (context) =>
+        folder(context) && (!!context.clipboard?.paths.length || serverCopyOffered(context)),
       run: async (context) => {
+        if (context.directory && (await pasteServerCopy(context, context.directory, true))) return;
         await refreshClipboard();
         const clipboard = getState().clipboard;
         if (clipboard?.paths.length)

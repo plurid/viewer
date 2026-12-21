@@ -3,7 +3,7 @@
  * A job on a server in File Operations (ADR 0023, packages 7 and 8): its places read as the window
  * shows a server's, on the panel and on the clipboard, and a move to a server's Trash says so.
  */
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DesktopEvent, OperationJob } from '../src/domain/contracts';
 import type { RemoteConnectionSnapshot } from '../src/domain/remote/contracts';
@@ -257,4 +257,55 @@ it('names the part of a copy on a server that stayed, and says where a cancelled
   expect(screen.getAllByText('Recovery paths')).toHaveLength(1);
   fireEvent.click(screen.getByRole('button', { name: 'Undo Duplicate' }));
   expect(undo).toHaveBeenCalledExactlyOnceWith('33333333-2222-4333-8444-555555555555');
+});
+
+it('asks about a name another item has on a server, and says where Replace puts that item', async () => {
+  const resolveCollision = vi.fn(async () => {});
+  Object.assign(window.viewer, { resolveCollision });
+  // jsdom has no modal dialogs: the confirmation opens as an ordinary one
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
+  const asking = job({
+    status: 'collision',
+    errors: [],
+    errorCount: 0,
+    itemsDone: 0,
+    collision: { source: at('/srv/site/notes.txt'), destination: at('/srv/site/taken.txt') },
+  });
+  await show(asking);
+  expect(screen.getByText('“taken.txt” already exists.')).toBeTruthy();
+  expect(
+    screen.getByText(
+      'Replace moves the existing item to the Trash of your account on the server first.',
+    ),
+  ).toBeTruthy();
+  for (const name of ['Skip', 'Keep Both', 'Replace'])
+    expect(screen.getByRole('button', { name })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
+  const confirm = screen.getByRole('dialog', { name: 'Replace existing item?' });
+  expect(confirm.textContent).toContain(
+    '“taken.txt” moves to the Trash of your account on the server, or stays beside its name under another one when that Trash can’t take it.',
+  );
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Replace' }));
+  await waitFor(() => expect(resolveCollision).toHaveBeenCalledTimes(1));
+  expect(resolveCollision).toHaveBeenCalledWith(asking.id, 'replace', false, asking.revision);
+});
+
+it('says where a server’s Replace kept the item that had the name, when its Trash could not take it', async () => {
+  const kept =
+    'Viewer can’t move “taken.txt” to the server’s Trash. The server’s disk is full. Nothing was removed. “taken.txt” was kept beside it as “taken (previous).txt”.';
+  await show(
+    job({
+      status: 'completed',
+      completed: [{ source: at('/srv/site/notes.txt'), destination: at('/srv/site/taken.txt') }],
+      errors: [{ path: at('/srv/site/taken (previous).txt'), message: kept }],
+      undoable: true,
+    }),
+  );
+  expect(screen.getByText(`taken (previous).txt: ${kept}`)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Undo Rename' })).toBeTruthy();
 });

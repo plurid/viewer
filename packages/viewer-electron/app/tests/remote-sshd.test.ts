@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { execFileSync, spawn } from 'node:child_process';
-import type { ChildProcess } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   chmod,
   lstat,
@@ -10,11 +9,11 @@ import {
   readFile,
   readdir,
   readlink,
+  rename,
   symlink,
   utimes,
   writeFile,
 } from 'node:fs/promises';
-import { connect, createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { Operations } from '../src/desktop/operations/operations';
@@ -28,13 +27,16 @@ import { ServerTrash } from '../src/desktop/remote/server-trash';
 import type { RemoteConnectionState } from '../src/domain/remote/status';
 import type { RemoteConnection } from '../src/domain/remote/connections';
 import { buildFakeSSH } from './support/remote-transport';
+import { startLoopbackSSHD } from './support/loopback-sshd';
+import type { LoopbackSSHD } from './support/loopback-sshd';
 import { temporaryRoot } from '../tools/temporary';
 
 // Qualification against a real OpenSSH server on loopback (design: tests/remote-sshd.test.ts).
 // Opt in with VIEWER_TEST_SSHD=1. Everything is scratch: host and user keys from ssh-keygen, a
 // client configuration passed with -F (never ~/.ssh), its own known_hosts, no agent
 // (`IdentityAgent none`, SSH_AUTH_SOCK removed), `IdentitiesOnly yes`, 127.0.0.1 only. The server
-// stops at the end. Folders come from tools/temporary.ts and are kept for review.
+// (tests/support/loopback-sshd.ts) stops at the end. Folders come from tools/temporary.ts and are
+// kept for review.
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() } }));
 
@@ -46,8 +48,6 @@ const settings: RemoteCaller = { owner: 2, role: 'settings', agentDriven: false 
 interface Scratch {
   root: string;
   port: number;
-  closedPort: number;
-  sshd: ChildProcess;
   sshdLog: string;
   config: string;
   wrapper: string;
@@ -58,39 +58,8 @@ interface Scratch {
 }
 
 let scratch: Scratch;
-
-const keygen = (...args: string[]) =>
-  execFileSync('/usr/bin/ssh-keygen', ['-q', ...args], { stdio: 'ignore' });
-
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      server.close(() => resolve(typeof address === 'object' && address ? address.port : 0));
-    });
-  });
-}
-
-async function listening(port: number): Promise<void> {
-  const deadline = Date.now() + 10_000;
-  while (Date.now() < deadline) {
-    const open = await new Promise<boolean>((resolve) => {
-      const socket = connect(port, '127.0.0.1');
-      socket.once('connect', () => {
-        socket.destroy();
-        resolve(true);
-      });
-      socket.once('error', () => resolve(false));
-    });
-    if (open) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error('The scratch sshd did not start; see ' + scratch.sshdLog);
-}
+/** The server, from the moment it runs: `afterAll` stops it even when the rest of setup failed. */
+let loopback: LoopbackSSHD | undefined;
 
 const signIns = () =>
   (readFileSync(scratch.sshdLog, 'utf8').match(/Accepted publickey/g) ?? []).length;
@@ -110,92 +79,17 @@ const fingerprint = (file: string) =>
   }).split(' ')[1]!;
 
 async function setUp(): Promise<Scratch> {
-  // Sockets need a short parent: macOS allows 104 bytes for a socket path.
-  const root = await temporaryRoot('viewer-sshd-', '/private/tmp');
-  const home = path.join(root, 'home');
+  // its key not yet known to the client; it takes a locked key and is its own jump host
+  loopback = await startLoopbackSSHD({
+    tty: false,
+    lockedKey: passphrase,
+    knownHost: false,
+    jumpHosts: true,
+    otherHostKey: true,
+  });
+  const { root, home } = loopback;
   await mkdir(path.join(home, 'sub'), { recursive: true });
   await writeFile(path.join(home, 'hello.txt'), 'hello from a real server\n');
-  keygen('-t', 'ed25519', '-N', '', '-C', 'viewer-test-host', '-f', path.join(root, 'host'));
-  keygen('-t', 'ed25519', '-N', '', '-C', 'viewer-test-other-host', '-f', path.join(root, 'other'));
-  keygen(
-    '-t',
-    'ed25519',
-    '-N',
-    passphrase,
-    '-C',
-    'viewer-test-locked',
-    '-f',
-    path.join(root, 'id_locked'),
-  );
-  keygen('-t', 'ed25519', '-N', '', '-C', 'viewer-test-plain', '-f', path.join(root, 'id_plain'));
-  await writeFile(
-    path.join(root, 'authorized_keys'),
-    readFileSync(path.join(root, 'id_locked.pub'), 'utf8') +
-      readFileSync(path.join(root, 'id_plain.pub'), 'utf8'),
-  );
-  const port = await freePort();
-  const closedPort = await freePort();
-  const user = os.userInfo().username;
-  const sshdLog = path.join(root, 'sshd.log');
-  await writeFile(
-    path.join(root, 'sshd_config'),
-    [
-      'ListenAddress 127.0.0.1',
-      'Port ' + port,
-      'HostKey ' + path.join(root, 'host'),
-      'PidFile ' + path.join(root, 'sshd.pid'),
-      'AuthorizedKeysFile ' + path.join(root, 'authorized_keys'),
-      'AllowUsers ' + user,
-      'UsePAM no',
-      'StrictModes no',
-      'PubkeyAuthentication yes',
-      'PasswordAuthentication no',
-      'KbdInteractiveAuthentication no',
-      'PermitUserRC no',
-      'PermitUserEnvironment no',
-      'PermitTTY no',
-      'AllowAgentForwarding no',
-      // The jump host is this same server.
-      'AllowTcpForwarding yes',
-      'X11Forwarding no',
-      'UseDNS no',
-      'LogLevel VERBOSE',
-      'Subsystem sftp internal-sftp -d ' + home,
-      '',
-    ].join('\n'),
-  );
-  const knownHosts = path.join(root, 'known_hosts');
-  await writeFile(knownHosts, '');
-  const config = path.join(root, 'ssh_config');
-  await writeFile(
-    config,
-    [
-      'Host jumpbox',
-      '  HostName 127.0.0.1',
-      '  Port ' + port,
-      '  IdentityFile ' + path.join(root, 'id_plain'),
-      'Host jumpclosed',
-      '  HostName 127.0.0.1',
-      '  Port ' + closedPort,
-      'Host *',
-      '  UserKnownHostsFile ' + knownHosts,
-      '  GlobalKnownHostsFile /dev/null',
-      '  IdentitiesOnly yes',
-      '  IdentityAgent none',
-      '  AddKeysToAgent no',
-      '  UseKeychain no',
-      '  UpdateHostKeys no',
-      '  HashKnownHosts no',
-      '  CheckHostIP no',
-      '',
-    ].join('\n'),
-  );
-  const wrapper = path.join(root, 'ssh');
-  await writeFile(
-    wrapper,
-    "#!/bin/sh\nexec /usr/bin/env -u SSH_AUTH_SOCK /usr/bin/ssh -F '" + config + '\' "$@"\n',
-    { mode: 0o700 },
-  );
   const helper = path.join(root, 'viewer-askpass');
   execFileSync(
     'xcrun',
@@ -211,27 +105,18 @@ async function setUp(): Promise<Scratch> {
     { stdio: 'ignore', timeout: 240_000 },
   );
   const { worker } = await buildFakeSSH();
-  const logFile = openSync(sshdLog, 'a');
-  const sshd = spawn('/usr/sbin/sshd', ['-D', '-e', '-f', path.join(root, 'sshd_config')], {
-    stdio: ['ignore', 'ignore', logFile],
-  });
-  closeSync(logFile);
-  const value = {
+  scratch = {
     root,
-    port,
-    closedPort,
-    sshd,
-    sshdLog,
-    config,
-    wrapper,
+    port: loopback.port,
+    sshdLog: loopback.log,
+    config: loopback.config,
+    wrapper: loopback.ssh,
     helper,
     worker,
-    knownHosts,
+    knownHosts: loopback.knownHosts,
     home,
   };
-  scratch = value;
-  await listening(port);
-  return value;
+  return scratch;
 }
 
 interface Session {
@@ -316,11 +201,8 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
 
   afterAll(async () => {
     vi.unstubAllEnvs();
-    if (scratch?.sshd.exitCode === null) {
-      const stopped = new Promise((resolve) => scratch.sshd.once('exit', resolve));
-      scratch.sshd.kill('SIGTERM');
-      await stopped;
-    }
+    // by its process, as SIGTERM: its folder stays
+    await loopback?.stop();
   });
 
   it('signs in once with a locked key, reuses the master on every lane and after idle, and ends it', async () => {
@@ -570,7 +452,7 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
     }
   }, 60_000);
 
-  it('renames a file, a link and a folder as jobs and undoes each, also after a restart', async () => {
+  it('renames a file, a link and a folder as jobs and undoes each, also after a restart, and replaces through the Trash', async () => {
     const { remote, close } = await session();
     const services: Operations[] = [];
     try {
@@ -612,6 +494,25 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
         await operations.drained();
         return operations.all().find((item) => item.id === job)!;
       };
+      /** Starts a rename onto a taken name and answers its prompt once the job stops there. */
+      const answered = async (
+        from: Operations,
+        file: string,
+        name: string,
+        decision: 'skip' | 'replace',
+      ) => {
+        const job = from.startRemote({ type: 'rename', location: place(file), name });
+        for (;;) {
+          const waiting = from.all().find((item) => item.id === job)!;
+          if (waiting.status === 'collision') {
+            from.resolve(job, decision, false, waiting.revision);
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        await from.drained();
+        return from.all().find((item) => item.id === job)!;
+      };
 
       const file = await run('Raport ș 100%.txt', 'Raport final ț.txt');
       const link = await run('latest', 'newest');
@@ -630,11 +531,9 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       // the plane of the folder is told to list again after each rename
       expect(refreshed.flat()).toContain(`viewer-sftp://${id}${shop}`);
 
-      const refused = await run('newest', 'taken.txt');
-      expect(refused.status).toBe('failed');
-      expect(refused.errors[0]!.message).toBe(
-        'Another item is already named “taken.txt” in this folder.',
-      );
+      // a taken name waits for the person, who skips it here: nothing changes
+      const skipped = await answered(operations, 'newest', 'taken.txt', 'skip');
+      expect(skipped).toMatchObject({ status: 'completed', completed: [], undoable: false });
       expect(await readFile(path.join(shop, 'taken.txt'), 'utf8')).toBe('theirs');
 
       // the folder goes back now
@@ -664,6 +563,17 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
         'latest',
         'taken.txt',
       ]);
+      expect(await readFile(path.join(shop, 'Raport ș 100%.txt'), 'utf8')).toBe('raport');
+      expect(next.all().some((item) => item.undoable)).toBe(false);
+
+      // Replace: the item that had the name goes to the account's Trash first, and Undo puts the
+      // renamed item back, then that one
+      const replaced = await answered(next, 'Raport ș 100%.txt', 'taken.txt', 'replace');
+      expect(replaced.status, replaced.errors[0]?.message).toBe('completed');
+      expect(await readFile(path.join(shop, 'taken.txt'), 'utf8')).toBe('raport');
+      expect(existsSync(path.join(shop, 'Raport ș 100%.txt'))).toBe(false);
+      await next.undo(replaced.id);
+      expect(await readFile(path.join(shop, 'taken.txt'), 'utf8')).toBe('theirs');
       expect(await readFile(path.join(shop, 'Raport ș 100%.txt'), 'utf8')).toBe('raport');
       expect(next.all().some((item) => item.undoable)).toBe(false);
     } finally {
@@ -803,7 +713,7 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
     }
   }, 60_000);
 
-  it('duplicates a file and a link as jobs, puts a cancelled copy’s part in the Trash, and undoes each', async () => {
+  it('duplicates a file, a link and a folder as jobs, puts a cancelled copy’s part in the Trash, and undoes each', async () => {
     const { remote, close } = await session();
     const services: Operations[] = [];
     try {
@@ -819,6 +729,11 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       await chmod(original, 0o640);
       await utimes(original, 1_650_000_000, 1_650_000_000);
       await symlink('Raport ș 100%.bin', path.join(press, 'latest'));
+      // a folder with a file and a link, its own permissions and a time set after what it holds
+      await writeFile(path.join(press, 'css', 'main.css'), 'body{margin:0}');
+      await symlink('main.css', path.join(press, 'css', 'latest.css'));
+      await chmod(path.join(press, 'css'), 0o750);
+      await utimes(path.join(press, 'css'), 1_640_000_000, 1_640_000_000);
       const dataPath = await temporaryRoot('viewer-sshd-operations-');
       const trash = new ServerTrash({ remote });
       /** Called with each report of a copy's bytes, as the worker posts them. */
@@ -881,11 +796,16 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       // the job counts every byte once the copy has its name
       expect(file).toMatchObject({ bytesDone: 20_000_000, bytesTotal: 20_000_000 });
 
+      // the folder with all it holds, made under a hidden name and named once whole
       const folder = await run('css');
-      expect(folder.status).toBe('failed');
-      expect(folder.errors[0]!.message).toBe(
-        '“css” was not duplicated. On a server, Viewer duplicates a file or a link, not a folder.',
-      );
+      expect(folder.status, folder.errors[0]?.message).toBe('completed');
+      const copied = path.join(press, 'css copy');
+      expect((await readdir(copied)).sort()).toEqual(['latest.css', 'main.css']);
+      expect(await readFile(path.join(copied, 'main.css'), 'utf8')).toBe('body{margin:0}');
+      expect(await readlink(path.join(copied, 'latest.css'))).toBe('main.css');
+      const folderFacts = await lstat(copied);
+      expect(folderFacts.mode & 0o777).toBe(0o750);
+      expect(Math.floor(folderFacts.mtimeMs / 1000)).toBe(1_640_000_000);
 
       // a second copy, cancelled once the server holds a part of it
       let second = '';
@@ -904,6 +824,7 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
         'Raport ș 100% copy.bin',
         'Raport ș 100%.bin',
         'css',
+        'css copy',
         'latest',
         'latest copy',
       ]);
@@ -914,9 +835,11 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       expect(parts[0]!.name).toMatch(/^\.Raport ș 100% copy 2\.bin\.viewer-copy-[0-9a-f]{12}$/);
       expect(parts[0]!.original).toBe(path.join(press, parts[0]!.name));
 
-      // the link's copy goes to the Trash now
+      // the link's copy goes to the Trash now, and the folder's with all it holds
       await operations.undo(link.id);
       expect(existsSync(path.join(press, 'latest copy'))).toBe(false);
+      await operations.undo(folder.id);
+      expect(existsSync(copied)).toBe(false);
 
       // the file's copy after Viewer starts again, from its record
       await operations.close();
@@ -933,10 +856,104 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       const names = (await trash.list(id)).items.map((item) => item.name);
       expect(names).toContain('Raport ș 100% copy.bin');
       expect(names).toContain('latest copy');
+      expect(names).toContain('css copy');
       expect(next.all().some((item) => item.undoable)).toBe(false);
     } finally {
       for (const operations of services) await operations.close();
       await close();
     }
   }, 60_000);
+
+  it('uploads and downloads 20 MB on the transfer lane, moves each way, and undoes each', async () => {
+    const { remote, close } = await session();
+    let operations: Operations | undefined;
+    try {
+      const id = await saved(remote, { identityFile: path.join(scratch.root, 'id_plain') });
+      await remote.request({ type: 'connect', id }, person);
+      const local = await temporaryRoot('viewer-sshd-transfers-');
+      const mac = path.join(local, 'mac');
+      const macTrash = path.join(local, 'Trash');
+      const site = path.join(scratch.home, 'transfers');
+      for (const folder of [mac, macTrash, site]) await mkdir(folder);
+      const bytes = Buffer.alloc(20_000_000);
+      for (let index = 0; index < bytes.length; index++) bytes[index] = (index * 7) % 251;
+      const original = path.join(mac, 'Raport ș 100%.bin');
+      await writeFile(original, bytes);
+      await chmod(original, 0o640);
+      await utimes(original, 1_650_000_000, 1_650_000_000);
+      const marked: string[] = [];
+      const trash = new ServerTrash({ remote });
+      operations = new Operations(
+        async (file) => {
+          const directory = (await lstat(file)).isDirectory();
+          const to = path.join(macTrash, path.basename(file));
+          await rename(file, to);
+          return { path: to, directory };
+        },
+        () => {},
+        undefined,
+        undefined,
+        undefined,
+        path.join(local, 'data'),
+      );
+      operations.useRemote(new RemoteExecutor({ remote, trash, changed: () => {} }), {
+        quarantine: (file) => marked.push(file),
+      });
+      const place = (file: string) => `viewer-sftp://${id}${path.join(site, file)}`;
+      const run = async (request: Parameters<Operations['startRemote']>[0]) => {
+        const job = operations!.startRemote(request);
+        await operations!.drained();
+        return operations!.all().find((item) => item.id === job)!;
+      };
+
+      // up, through the worker's transfer lane, and down again into another folder of this Mac
+      const up = await run({ type: 'copy', sources: [original], destination: place('') });
+      expect(up.status, up.errors[0]?.message).toBe('completed');
+      expect(up).toMatchObject({ bytesDone: 20_000_000, bytesTotal: 20_000_000 });
+      const sent = path.join(site, 'Raport ș 100%.bin');
+      expect((await readFile(sent)).equals(bytes)).toBe(true);
+      expect((await lstat(sent)).mode & 0o777).toBe(0o640);
+      expect(Math.floor((await lstat(sent)).mtimeMs / 1000)).toBe(1_650_000_000);
+      const downloads = path.join(mac, 'Downloads');
+      await mkdir(downloads);
+      const down = await run({
+        type: 'copy',
+        sources: [place('Raport ș 100%.bin')],
+        destination: downloads,
+      });
+      expect(down.status, down.errors[0]?.message).toBe('completed');
+      expect((await readFile(path.join(downloads, 'Raport ș 100%.bin'))).equals(bytes)).toBe(true);
+      expect(marked).toHaveLength(1);
+
+      // a move each way: the original goes to the Trash of its own side
+      const notes = path.join(mac, 'notes.txt');
+      await writeFile(notes, 'mine');
+      const moved = await run({ type: 'move', sources: [notes], destination: place('') });
+      expect(moved.status, moved.errors[0]?.message).toBe('completed');
+      expect(existsSync(notes)).toBe(false);
+      expect(await readdir(macTrash)).toEqual(['notes.txt']);
+      const back = await run({
+        type: 'move',
+        sources: [place('notes.txt')],
+        destination: downloads,
+      });
+      expect(back.status, back.errors[0]?.message).toBe('completed');
+      expect(existsSync(path.join(site, 'notes.txt'))).toBe(false);
+      // by where it was: in a Trash that holds a “notes.txt” already, its name there is numbered
+      const trashed = (await trash.list(id)).items.map((item) => item.original ?? '');
+      expect(trashed.some((original) => original.endsWith('/transfers/notes.txt'))).toBe(true);
+
+      // each Undo, the last first
+      await operations.undo(back.id);
+      expect(await readFile(path.join(site, 'notes.txt'), 'utf8')).toBe('mine');
+      await operations.undo(down.id);
+      expect(existsSync(path.join(downloads, 'Raport ș 100%.bin'))).toBe(false);
+      await operations.undo(up.id);
+      expect(existsSync(sent)).toBe(false);
+      expect((await readFile(original)).equals(bytes)).toBe(true);
+    } finally {
+      await operations?.close();
+      await close();
+    }
+  }, 120_000);
 });

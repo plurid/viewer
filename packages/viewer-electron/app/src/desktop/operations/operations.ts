@@ -91,15 +91,25 @@ import { isActiveJob } from '../../domain/operations/jobs';
 import { errorMessage } from '../../domain/errors';
 import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '../../domain/files/clipboard';
 import { assertLocalPath } from '../files/local-path';
-import { parseRemoteLocation, remoteName } from '../../domain/remote/location';
-import type { RemoteOperationRequest } from '../../domain/remote/contracts';
+import {
+  hasRemoteLocationScheme,
+  parseRemoteLocation,
+  remoteName,
+} from '../../domain/remote/location';
+import type { RemoteOperationRequest, RemoteTransferRequest } from '../../domain/remote/contracts';
+import { lostOnServer, transferRequestProblems, transferSide } from '../../domain/remote/transfer';
 import { RemoteCopyFailure } from './remote-executor';
+import { RemoteTransfers } from './remote-transfer';
+import type { RemoteTransfersOptions, TransferHooks } from './remote-transfer';
 import type { RemoteChange, RemoteExecutor } from './remote-executor';
+import type { RemoteDecision, RemoteSteps } from './remote-replace';
 import { remoteStepPlaces } from './operation-journal';
 import type { RemoteUndoStep } from './operation-journal';
 
 /** A request of a server folder's window as the job the queue runs for it. */
-function remoteJob(request: RemoteOperationRequest): OperationRequest {
+function remoteJob(
+  request: Exclude<RemoteOperationRequest, RemoteTransferRequest>,
+): OperationRequest {
   switch (request.type) {
     case 'rename':
       return { kind: 'rename', sources: [request.location], name: request.name };
@@ -179,6 +189,13 @@ interface Task {
   exclusive?: boolean;
   /** Outputs too large for Undo to prove unchanged, so Undo leaves them. */
   unproven?: string[];
+  /** Stopped because a record of another lane's job could not be saved: it fails, not cancels. */
+  halted?: boolean;
+  /**
+   * What the job reads or changes on this Mac, with links followed (`macFootprint`): what decides
+   * whether a copy or a move with a server runs beside the jobs of this Mac.
+   */
+  onMac?: string[];
 }
 /** How an item ended without failing: done, skipped at its collision prompt, or kept as it was
  * because an optimized candidate came out no smaller. */
@@ -259,18 +276,57 @@ export function operationRoots(sources: readonly string[], paths = path): string
     return true;
   });
 }
+/** A copy or a move between this Mac and a server, or between two servers. */
+function crossesToServer({ request }: { request: OperationRequest }): boolean {
+  return (
+    (request.kind === 'copy' || request.kind === 'move') &&
+    [...request.sources, request.destination ?? ''].some(hasRemoteLocationScheme)
+  );
+}
+/** A path of this Mac with its links followed, as far as it is there yet. */
+async function followed(file: string): Promise<string> {
+  try {
+    return await realpath(file);
+  } catch {
+    const parent = path.dirname(file);
+    return parent === file ? file : path.join(await followed(parent), path.basename(file));
+  }
+}
+/**
+ * What a job reads or changes on this Mac: its items, the folders they are in, and the folder it
+ * writes into, with links followed. Two spellings of one name are one, since this Mac's disk is
+ * usually blind to case and to Unicode normalization: telling them apart could only let two jobs
+ * run together that must not.
+ */
+async function macFootprint(request: OperationRequest): Promise<string[]> {
+  const files = [
+    ...request.sources.flatMap((file) => [file, path.dirname(file)]),
+    request.destination ?? '',
+  ].filter((file) => !!file && !hasRemoteLocationScheme(file));
+  const keys = await Promise.all(files.map(followed));
+  return [
+    ...new Set(
+      keys.map((file) => file.normalize('NFC').toLocaleLowerCase('en-US').replace(/\/+$/, '')),
+    ),
+  ];
+}
 export class Operations {
   private tasks = new Map<string, Task>();
   private historyOrder = 0;
   /** Jobs whose state changed since their last durable record. */
   private dirty = new Set<Task>();
   private queue: Task[] = [];
+  /** Whether the loop that starts queued jobs is running. */
   private running = false;
   private exclusiveQueue: Promise<void> = Promise.resolve();
   private stopped = false;
   private idle: (() => void)[] = [];
-  /** The queued job in progress and exclusive work in progress, which quiesce waits for. */
-  private active?: Task;
+  /**
+   * The queued jobs in progress, which quiesce waits for: at most one in each lane, this Mac's and
+   * each server's. A job runs beside the jobs of other lanes (ADR 0007, as ADR 0023 amends it).
+   */
+  private actives = new Set<Task>();
+  /** Exclusive work in progress, which quiesce waits for too. */
   private exclusiveActive = false;
   /** Exclusive work asked for and not finished: an Undo, a plan apply, a Trash restore. */
   private exclusivePending = 0;
@@ -283,6 +339,8 @@ export class Operations {
   private loaded?: Promise<void>;
   /** Runs the steps of a job on a server, in a build that has server connections. */
   private remote?: RemoteExecutor;
+  /** Copies and moves between this Mac and a server, and between servers. */
+  private transfers?: RemoteTransfers;
   constructor(
     private trash: (
       file: string,
@@ -307,8 +365,12 @@ export class Operations {
     this.origins = new TrashOrigins(dataPath, (message) => this.notice(message));
   }
   /** Server connections exist in this build: jobs on a server run through `executor`. */
-  useRemote(executor: RemoteExecutor): void {
+  useRemote(executor: RemoteExecutor, transfers: Partial<RemoteTransfersOptions> = {}): void {
     this.remote = executor;
+    this.transfers = new RemoteTransfers(executor, {
+      access: (files) => this.access(files),
+      ...transfers,
+    });
   }
   load(): Promise<void> {
     // A transient read failure must not disable file operations until restart.
@@ -520,10 +582,44 @@ export class Operations {
         code: 'VIEWER_REMOTE_DISABLED',
       });
     if (this.stopped) throw new Error('The file operation queue has closed.');
+    if (request.type === 'copy' || request.type === 'move') return this.startTransfer(request);
     parseRemoteLocation(request.location);
     if (request.type === 'rename') remoteName.parse(request.name);
     this.endRedo();
     const task = this.add(remoteJob(request), 1);
+    task.remoteUndo = [];
+    this.queue.push(task);
+    void this.run();
+    return task.job.id;
+  }
+
+  /**
+   * A copy or a move between this Mac and a server, or between servers or folders of one. Its items
+   * are on one side, and at least one side is a server; a selected item inside another selected
+   * one goes with it. Like every job on a server, it is the person's own.
+   */
+  private startTransfer(request: RemoteTransferRequest): string {
+    const refuse = (message: string) =>
+      Object.assign(new Error(message), { code: 'VIEWER_REMOTE_TRANSFER_REFUSED' });
+    const from = new Set(request.sources.map(transferSide));
+    if (from.size !== 1) throw refuse(transferRequestProblems.sides);
+    const mac = from.has('mac');
+    if (mac && transferSide(request.destination) === 'mac')
+      throw refuse(transferRequestProblems.local);
+    const place = (file: string) => {
+      if (!hasRemoteLocationScheme(file)) return absolute(file);
+      parseRemoteLocation(file);
+      return file;
+    };
+    const sources = operationRoots(
+      [...new Set(request.sources.map(place))],
+      mac ? path : path.posix,
+    );
+    this.endRedo();
+    const task = this.add(
+      { kind: request.type, sources, destination: place(request.destination) },
+      sources.length,
+    );
     task.remoteUndo = [];
     this.queue.push(task);
     void this.run();
@@ -958,17 +1054,24 @@ export class Operations {
     // an unrelated job keeps to its own paths, even while its collision prompt is open: only a
     // related job in progress, and exclusive work, are waited for. Waiting for the whole queue
     // held an Eject or a revoke behind any unanswered prompt.
-    while (this.exclusiveActive || (this.active && involves(this.active)))
+    while (this.exclusiveActive || [...this.actives].some(involves))
       await new Promise<void>((resolve) => this.settled.push(resolve));
   }
   /** Wakes quiesce whenever the work in progress changes. */
   private settle(): void {
     for (const resolve of this.settled.splice(0)) resolve();
   }
-  /** Whether exclusive work over `footprint` may run while the current job waits at its prompt. */
+  /**
+   * Whether exclusive work over `footprint` may run while the jobs in progress wait at their
+   * prompts: every one of them, in every lane, since a job at work in any lane keeps it waiting.
+   */
   private besidePrompt(footprint: string[]): boolean {
-    const active = this.active;
-    if (this.exclusiveActive || !active?.decision || active.job.status !== 'collision')
+    const actives = [...this.actives];
+    if (
+      this.exclusiveActive ||
+      !actives.length ||
+      actives.some((task) => !task.decision || task.job.status !== 'collision')
+    )
       return false;
     // Waiting is always safe, so other case and Unicode spellings match too, as in quiesce.
     const key = (file: string) =>
@@ -984,7 +1087,66 @@ export class Operations {
           mine === other || mine.startsWith(other + path.sep) || other.startsWith(mine + path.sep),
       );
     };
-    return ![active, ...this.queue].some((task) => this.footprint(task).some(related));
+    return ![...actives, ...this.queue].some((task) => this.footprint(task).some(related));
+  }
+  /** Whether a lane has a job in progress, or the loop that starts them is running. */
+  private busy(): boolean {
+    return this.running || this.actives.size > 0;
+  }
+  /**
+   * The lanes a job runs in: this Mac's for its paths here, and one for each server it names. Two
+   * jobs that share no lane share no source, so neither reads or changes what the other does.
+   */
+  private lanesOf({ request }: Task): string[] {
+    const lanes = new Set<string>();
+    for (const file of [...request.sources, request.destination ?? ''])
+      if (file)
+        lanes.add(
+          hasRemoteLocationScheme(file)
+            ? 'server:' + parseRemoteLocation(file).connectionID
+            : 'mac',
+        );
+    return lanes.size ? [...lanes] : ['mac'];
+  }
+  /**
+   * The first queued job that may start now: it is in the way of no job in progress, nor of a job
+   * queued before it (`inTheWay`), so jobs that share what they change keep the order they were
+   * asked in.
+   */
+  private startable(): Task | undefined {
+    const before = [...this.actives];
+    for (const task of this.queue) {
+      if (!before.some((other) => this.inTheWay(task, other))) return task;
+      before.push(task);
+    }
+    return undefined;
+  }
+  /**
+   * Whether two jobs must run one after the other. The jobs of a server keep one order, and so do
+   * the jobs of this Mac. A copy or a move between this Mac and a server shares this Mac's lane only
+   * by what it reads and changes here (`onMac`): when nothing of one job's is, holds or sits inside
+   * anything of the other's, the two run side by side. Not yet known counts as shared.
+   */
+  private inTheWay(one: Task, other: Task): boolean {
+    const lanes = this.lanesOf(other);
+    const shared = this.lanesOf(one).filter((lane) => lanes.includes(lane));
+    if (!shared.length) return false;
+    if (shared.some((lane) => lane !== 'mac')) return true;
+    if (!crossesToServer(one) && !crossesToServer(other)) return true;
+    const mine = one.onMac;
+    const theirs = other.onMac;
+    if (!mine || !theirs) return true;
+    return mine.some((file) =>
+      theirs.some(
+        (their) => file === their || file.startsWith(their + '/') || their.startsWith(file + '/'),
+      ),
+    );
+  }
+  /** Learns what each job in progress or queued reads or changes on this Mac, once per job. */
+  private async learnFootprints(): Promise<void> {
+    for (const task of [...this.actives, ...this.queue])
+      if (!task.onMac && this.lanesOf(task).includes('mac'))
+        task.onMac = await macFootprint(task.request);
   }
   /** What a job reads or changes: its sources and destination, the folder a rename, duplicate,
    * alias or conversion writes into, and the paths its prompt asks about. */
@@ -1046,7 +1208,7 @@ export class Operations {
     this.stopped = true;
     for (const task of this.tasks.values()) this.cancel(task.job.id);
     // a loop: a wake-up from finished exclusive work can come while the queue runs on
-    while (this.running || this.exclusiveActive)
+    while (this.busy() || this.exclusiveActive)
       await new Promise<void>((resolve) => this.idle.push(resolve));
     await this.journal?.flush();
     await this.origins.close();
@@ -1079,6 +1241,38 @@ export class Operations {
     if (!task?.job.undoable) throw new Error('This operation cannot be undone.');
     if (task.remoteUndo) return this.undoRemoteTask(task);
     assertLocalOperation(task.request);
+    await this.checkLocalUndo(task);
+    await this.undoLocalSteps(task);
+    task.job.undoable = false;
+    delete task.job.historyOrder;
+    // Redo may only act on the very items Undo put back.
+    const expectedSources: NonNullable<OperationRequest['expectedSources']> = [];
+    for (const file of task.request.sources)
+      try {
+        expectedSources.push({ path: file, version: sourceVersion(await entry(file)) });
+      } catch {
+        // A source that is absent after Undo (a created output) needs no pin.
+      }
+    // An agent approval's contents pins are not carried over: Redo is the person's own, pinned to
+    // what Undo put back. A save kept no text to write again.
+    if (task.request.textSHA256 === undefined && task.request.imageBytes === undefined) {
+      task.redo = {
+        ...task.request,
+        expectedSources,
+        expectedContents: undefined,
+        preparedTransforms: undefined,
+      };
+      task.job.redoable = true;
+    }
+    this.emit(task);
+    await this.checkpoint(task);
+    await this.compact(task);
+  }
+  /**
+   * Checks every step of a job's Undo on this Mac before any is taken, so a known conflict never
+   * produces a partial Undo.
+   */
+  private async checkLocalUndo(task: Task): Promise<void> {
     task.undo.forEach((step) => {
       assertLocalPath(step.from);
       assertLocalPath(step.to);
@@ -1088,7 +1282,6 @@ export class Operations {
         step.trash ? [step.to] : step.remove ? [step.from] : [step.from, step.to],
       ),
     );
-    // Validate the entire undo first, so a known conflict never produces a partial undo.
     for (const step of task.undo) {
       if (!readTemporalIdentity(step.identity)) throw new Error(olderIdentityMessage);
       if (missingTemporalEvidence(step.identity)) throw new Error(olderCreationMessage);
@@ -1126,6 +1319,9 @@ export class Operations {
         }
       });
     }
+  }
+  /** Takes a job's Undo steps on this Mac, the last first, each recorded as it is taken. */
+  private async undoLocalSteps(task: Task): Promise<void> {
     for (const step of [...task.undo].reverse()) {
       task.intent = { source: step.from, destination: step.remove ? undefined : step.to };
       try {
@@ -1199,42 +1395,23 @@ export class Operations {
       task.intent = undefined;
       await this.checkpoint(task, false);
     }
-    task.job.undoable = false;
-    delete task.job.historyOrder;
-    // Redo may only act on the very items Undo put back.
-    const expectedSources: NonNullable<OperationRequest['expectedSources']> = [];
-    for (const file of task.request.sources)
-      try {
-        expectedSources.push({ path: file, version: sourceVersion(await entry(file)) });
-      } catch {
-        // A source that is absent after Undo (a created output) needs no pin.
-      }
-    // An agent approval's contents pins are not carried over: Redo is the person's own, pinned to
-    // what Undo put back. A save kept no text to write again.
-    if (task.request.textSHA256 === undefined && task.request.imageBytes === undefined) {
-      task.redo = {
-        ...task.request,
-        expectedSources,
-        expectedContents: undefined,
-        preparedTransforms: undefined,
-      };
-      task.job.redoable = true;
-    }
-    this.emit(task);
-    await this.checkpoint(task);
-    await this.compact(task);
   }
   /**
    * Undo on a server. Every step is checked before any item is renamed back: the connection is
    * ready, the item is still what the job left, its earlier name is free and its folder is still
    * there. An item the job made goes to the Trash of the account there. A refused Undo changes
-   * nothing and stays offered, as after a lost connection.
+   * nothing and stays offered, as after a lost connection. A copy or move between this Mac and a
+   * server has steps on both: all are checked first, then the side its originals came from is put
+   * back before the copies on the other go to the Trash, so no item is ever in neither place.
    */
   private async undoRemoteTask(task: Task): Promise<void> {
     const remote = this.remote;
     if (!remote) throw new Error('Server connections are not available in this build.');
     const steps = task.remoteUndo ?? [];
-    for (const step of steps) await remote.checkUndo(step);
+    if (task.undo.length) await this.checkLocalUndo(task);
+    await remote.checkAll(steps);
+    const macFirst = !!task.undo.length && !hasRemoteLocationScheme(task.request.sources[0] ?? '');
+    if (macFirst) await this.undoLocalSteps(task);
     for (const step of [...steps].reverse()) {
       try {
         if ('made' in step) {
@@ -1259,6 +1436,7 @@ export class Operations {
       task.intent = undefined;
       await this.checkpoint(task, false);
     }
+    if (task.undo.length) await this.undoLocalSteps(task);
     task.job.undoable = false;
     delete task.job.historyOrder;
     this.emit(task);
@@ -1548,19 +1726,18 @@ export class Operations {
     const task = this.exclusiveQueue
       .catch(() => {})
       .then(async () => {
-        while (this.running && !(footprint && this.besidePrompt(footprint())))
+        // every lane waits: exclusive work starts once no job is in progress anywhere, or beside
+        // prompts that every job in progress waits at
+        while (this.busy() && !(footprint && this.besidePrompt(footprint())))
           await new Promise<void>((resolve) => this.settled.push(resolve));
         if (this.stopped) throw new Error('The operation service is closed.');
-        // beside a prompt, `running` stays the queue's
-        const beside = this.running;
-        this.running = true;
+        // no lane starts a job until it ends (`run`)
         this.exclusiveActive = true;
         try {
           return await work((source, destination, guard, signal) =>
             publish(source, destination, this.access, undefined, guard, signal),
           );
         } finally {
-          if (!beside) this.running = false;
           this.exclusiveActive = false;
           this.settle();
           for (const resolve of this.idle.splice(0)) resolve();
@@ -1684,7 +1861,13 @@ export class Operations {
         'Agents cannot use the Trash as a destination. Request a separate Trash review.',
       );
   }
-  private async target(task: Task, source: string, destination: string): Promise<Target | null> {
+  /** `directory` says what the source is when it is on a server, which this Mac cannot look at. */
+  private async target(
+    task: Task,
+    source: string,
+    destination: string,
+    directory?: boolean,
+  ): Promise<Target | null> {
     const existing = await lstat(destination).catch((error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') return null;
       throw error;
@@ -1697,7 +1880,7 @@ export class Operations {
     // Creating something new never replaces what is already there.
     const agent = task.actor === 'agent';
     let replaceable = !agent && !['mkdir', 'mkfile'].includes(task.request.kind);
-    if (source) {
+    if (source && !hasRemoteLocationScheme(source)) {
       // Another spelling of the source itself must never be offered for Replace. A copy, or a
       // conversion to the source's own format, keeps both.
       if (sameItem(await lstat(source), existing)) {
@@ -1736,10 +1919,11 @@ export class Operations {
     }
     if (decision === 'skip') return null;
     if (decision === 'keep-both') {
-      const directory =
-        ['mkdir', 'extract'].includes(task.request.kind) ||
-        (!!source && (await lstat(source)).isDirectory());
-      return { path: await keepBothName(destination, directory) };
+      const folder =
+        directory ??
+        (['mkdir', 'extract'].includes(task.request.kind) ||
+          (!!source && (await lstat(source)).isDirectory()));
+      return { path: await keepBothName(destination, folder) };
     }
     if (agent) throw new Error('Agents need a separate Trash review before replacing an item.');
     if (!replaceable)
@@ -1886,39 +2070,54 @@ export class Operations {
           },
     );
   }
-  /** Runs queued jobs one at a time until the queue is empty or a receipt cannot be saved. */
+  /**
+   * Starts queued jobs, each in its lanes (`lanesOf`) as soon as none of them has a job in progress
+   * and no job queued before it shares one: the jobs of this Mac keep one order, and so do the jobs
+   * of each server, while a job on a server runs beside them. Ends once no job can start; a job
+   * that ends, and exclusive work that ends, start it again.
+   */
   private async run(): Promise<void> {
     if (this.running) return;
     this.running = true;
-    let current: Task | undefined;
     try {
       await this.load();
-      while (this.queue.length) {
-        // nor does a job start while one runs beside a prompt
+      for (;;) {
+        // nor does a job start while exclusive work runs, beside prompts or not
         while (this.exclusiveActive)
           await new Promise<void>((resolve) => this.settled.push(resolve));
-        const task = this.queue.shift();
+        // only while a copy or a move with a server is among them does a job's place matter
+        if ([...this.actives, ...this.queue].some(crossesToServer)) await this.learnFootprints();
+        // exclusive work may have begun while they were learned
+        while (this.exclusiveActive)
+          await new Promise<void>((resolve) => this.settled.push(resolve));
+        const task = this.startable();
         if (!task) break;
-        current = task;
-        this.active = task;
+        this.queue.splice(this.queue.indexOf(task), 1);
+        this.actives.add(task);
         this.settle();
-        try {
-          await runQueuedOperation(task.actor ?? 'person', () => this.runTask(task));
-        } finally {
-          task.image = undefined;
-          task.reviews = undefined;
-        }
-        current = undefined;
-        this.active = undefined;
-        this.settle();
+        void this.runLane(task);
       }
     } catch (error) {
-      this.stopAfterReceiptFailure(error, current);
+      this.stopAfterReceiptFailure(error);
     } finally {
       this.running = false;
-      this.active = undefined;
       this.settle();
       for (const resolve of this.idle.splice(0)) resolve();
+    }
+  }
+  /** One job in its lane; once it ends, the jobs that may start next. */
+  private async runLane(task: Task): Promise<void> {
+    try {
+      await runQueuedOperation(task.actor ?? 'person', () => this.runTask(task));
+    } catch (error) {
+      this.stopAfterReceiptFailure(error, task);
+    } finally {
+      task.image = undefined;
+      task.reviews = undefined;
+      this.actives.delete(task);
+      this.settle();
+      for (const resolve of this.idle.splice(0)) resolve();
+      void this.run();
     }
   }
   /** One job: each item in turn, then its outcome. A failed item is reported and the next one
@@ -1955,27 +2154,93 @@ export class Operations {
     }
     await this.settleJob(task, failure);
   }
-  /** The one change of a job on a server, by its kind. */
-  private remoteChange(task: Task, remote: RemoteExecutor): Promise<RemoteChange> {
+  /**
+   * What the person chose for a name another item has on a server, asked as a job of this Mac asks
+   * it: at the job's prompt in File Operations, where Skip, Keep Both and Replace are offered and
+   * Cancel ends the job. Exclusive work over other paths, an Undo among it, may run meanwhile.
+   */
+  private async remoteCollision(
+    task: Task,
+    destination: string,
+    replaceable: boolean,
+    /** The item that would take the name, when it is not the job's first. */
+    source = task.request.sources[0]!,
+  ): Promise<RemoteDecision> {
+    // only the person is ever asked, and only the person can answer (`resolve`)
+    if (task.actor === 'agent' || agentOperation())
+      throw new Error('Agents need a separate Trash review before replacing an item.');
+    let decision = task.policy;
+    if (!decision) {
+      task.job.status = 'collision';
+      task.job.collision = {
+        source,
+        destination,
+        ...(replaceable ? {} : { replaceable }),
+      };
+      const pending = new Promise<CollisionDecision>((resolve) => {
+        task.decision = resolve;
+      });
+      this.emit(task);
+      this.settle();
+      decision = await pending;
+      task.decision = undefined;
+      task.job.collision = undefined;
+      task.job.status = 'running';
+      this.emit(task);
+      while (this.exclusiveActive) await new Promise<void>((resolve) => this.settled.push(resolve));
+    }
+    this.check(task);
+    if (decision === 'cancel') {
+      task.abort.abort();
+      this.check(task);
+    }
+    if (decision === 'replace' && !replaceable)
+      throw new Error('The existing item has to stay where it is. Choose Keep Both or Skip.');
+    return decision as RemoteDecision;
+  }
+  /** A step taken before the job ends, as a Replace's first, is in its record at once. */
+  private remoteSteps(task: Task): RemoteSteps {
+    return {
+      add: async (step) => {
+        task.remoteUndo?.push(step);
+        await this.checkpoint(task);
+      },
+      drop: async (step) => {
+        const index = task.remoteUndo?.indexOf(step) ?? -1;
+        if (index >= 0) task.remoteUndo!.splice(index, 1);
+        await this.checkpoint(task);
+      },
+    };
+  }
+  /** The one change of a job on a server, by its kind; none when the person skipped the item. */
+  private remoteChange(task: Task, remote: RemoteExecutor): Promise<RemoteChange | undefined> {
     const { job, request } = task;
     const source = request.sources[0]!;
     const { signal } = task.abort;
-    const intent = async (destination: string, staging?: string) => {
-      task.intent = { source, destination, ...(staging ? { staging } : {}) };
+    const intent = async (destination: string, staging?: string, from?: string) => {
+      task.intent = { source: from ?? source, destination, ...(staging ? { staging } : {}) };
       await this.checkpoint(task);
     };
+    const steps = this.remoteSteps(task);
     switch (request.kind) {
       case 'trash':
         return remote.trash(source, signal, intent);
       case 'duplicate':
-        return remote.duplicate(source, signal, intent, (bytes, total) => {
+        return remote.duplicate(source, signal, intent, (bytes, total, fraction) => {
           job.bytesDone = bytes;
           job.bytesTotal = total;
-          job.progress = total > 0 ? Math.min(1, bytes / total) : 1;
+          job.progress = Math.min(1, fraction ?? (total > 0 ? bytes / total : 1));
           this.progress(task);
         });
       default:
-        return remote.rename(source, request.name ?? '', signal, intent);
+        return remote.rename(
+          source,
+          request.name ?? '',
+          signal,
+          intent,
+          (destination, replaceable) => this.remoteCollision(task, destination, replaceable),
+          steps,
+        );
     }
   }
   /**
@@ -1987,6 +2252,7 @@ export class Operations {
    */
   private async runRemoteTask(task: Task): Promise<void> {
     const { job, request } = task;
+    if (request.kind === 'copy' || request.kind === 'move') return this.runTransferTask(task);
     const source = request.sources[0]!;
     job.status = 'running';
     this.emit(task);
@@ -1996,8 +2262,12 @@ export class Operations {
       if (!this.remote) throw new Error('Server connections are not available in this build.');
       job.current = source;
       const change = await this.remoteChange(task, this.remote);
-      task.remoteUndo?.push(change.step);
-      job.completed.push({ source, destination: change.destination });
+      if (change) {
+        task.remoteUndo?.push(change.step);
+        job.completed.push({ source, destination: change.destination });
+        // a Replace whose Trash could not take the item that had the name says where it stays
+        if (change.kept) job.errors.push(change.kept);
+      }
       job.itemsDone++;
       task.intent = undefined;
     } catch (error) {
@@ -2015,6 +2285,253 @@ export class Operations {
       }
     }
     await this.settleJob(task, failure);
+  }
+  /**
+   * A copy or a move between this Mac and a server, or between servers (ADR 0023): each item in
+   * turn, as a job of this Mac runs them. Every copy is made under a hidden or private name, checked,
+   * and only then given its own; a move then puts its original in the Trash of its own side, and
+   * never deletes it. An item refused before anything was made names no places to look at; the part
+   * of a copy that did not finish is in a Trash, or named where it stays.
+   */
+  private async runTransferTask(task: Task): Promise<void> {
+    const { job, request } = task;
+    job.status = 'running';
+    this.emit(task);
+    let failure: Failure | undefined;
+    for (const source of request.sources) {
+      const priorErrors = job.errors.length;
+      try {
+        this.check(task);
+        const transfers = this.transfers;
+        if (!transfers) throw new Error('Server connections are not available in this build.');
+        job.current = source;
+        this.progress(task);
+        const destination = await this.transferItem(task, transfers, source);
+        if (destination) job.completed.push({ source, destination });
+        job.itemsDone++;
+        task.intent = undefined;
+      } catch (error) {
+        if (error instanceof ReceiptFailure) throw error;
+        const unfinished = error instanceof RemoteCopyFailure ? error : undefined;
+        // the part of the copy the server held is in the Trash there: nothing is left to look for
+        if (unfinished && !unfinished.kept) task.intent = undefined;
+        if (task.abort.signal.aborted) {
+          if (unfinished?.kept && unfinished.note)
+            job.errors.push({ path: source, message: unfinished.note.slice(0, 4000) });
+          else if (unfinished?.note) job.detail = unfinished.note;
+          else this.reportRenameRecovery(task, error, source);
+          break;
+        }
+        // cleanup may have named a part it kept: this item's own failure comes first
+        job.errors.splice(priorErrors, 0, {
+          path: source,
+          message: errorMessage(error).slice(0, 4000),
+        });
+        job.itemsDone++;
+        failure = { intent: task.intent ?? failure?.intent };
+      }
+      this.progress(task);
+      await this.checkpoint(task, false);
+    }
+    await this.settleJob(task, failure);
+  }
+  /** One item of a transfer: where its copy went, or nothing when the person skipped it. */
+  private transferItem(
+    task: Task,
+    transfers: RemoteTransfers,
+    source: string,
+  ): Promise<string | undefined> {
+    const { job, request } = task;
+    const destination = request.destination!;
+    const move = request.kind === 'move';
+    const before = job.bytesDone;
+    let size = 0;
+    const hooks: TransferHooks = {
+      signal: task.abort.signal,
+      intent: async (place, staging, from) => {
+        task.intent = {
+          source: from ?? source,
+          destination: place,
+          ...(staging ? { staging } : {}),
+        };
+        await this.checkpoint(task);
+      },
+      collide: (place, replaceable) => this.remoteCollision(task, place, replaceable, source),
+      steps: this.remoteSteps(task),
+      sized: (bytes) => {
+        size += bytes;
+        job.bytesTotal += bytes;
+        this.progress(task);
+      },
+      copied: (bytes) => {
+        job.bytesDone = before + bytes;
+        this.progress(task);
+      },
+    };
+    /**
+     * An item that is copied counts all its bytes. The worker reports a transfer's bytes a few
+     * times a second at most, so the last report of a file is seldom its last byte (2026-12-21: a
+     * finished 20 MB upload to a real `sshd` said 13.5 MB).
+     */
+    const whole = (placed: string | undefined) => {
+      if (placed) {
+        job.bytesDone = before + size;
+        this.progress(task);
+      }
+      return placed;
+    };
+    if (!hasRemoteLocationScheme(source))
+      return this.uploadItem(task, transfers, source, destination, move, hooks).then(whole);
+    if (!hasRemoteLocationScheme(destination))
+      return this.downloadItem(task, transfers, source, destination, move, hooks).then(whole);
+    return this.serverItem(task, transfers, source, destination, move, hooks).then(whole);
+  }
+  /**
+   * A move whose original could not go to its Trash ends as a copy: both items stay, and the job
+   * says so. The copy keeps its Undo.
+   */
+  private movedAsCopy(error: unknown): Error {
+    return new Error(
+      `${errorMessage(error).replace(/\.?$/, '.')} The copy is in place, and the original stays where it was.`,
+    );
+  }
+  /** An item of this Mac to a folder of a server; for a move, then the original to the Trash. */
+  private async uploadItem(
+    task: Task,
+    transfers: RemoteTransfers,
+    source: string,
+    folder: string,
+    move: boolean,
+    hooks: TransferHooks,
+  ): Promise<string | undefined> {
+    assertLocalPath(source);
+    await this.access([source]);
+    if (move) await this.protection.check(source, 'moved or renamed');
+    const mac = await transfers.readMac(source, move);
+    hooks.sized(mac.walk.bytes);
+    const change = await transfers.upload(mac, folder, move, hooks);
+    if (!change) return undefined;
+    task.remoteUndo!.push(change.step);
+    if (change.kept) task.job.errors.push(change.kept);
+    // said once the copy is there: what of the original the server does not keep
+    if (mac.lost)
+      task.job.errors.push({
+        path: change.destination,
+        message: lostOnServer(mac.name, mac.lost, mac.directory),
+      });
+    await this.checkpoint(task);
+    if (move) {
+      try {
+        await transfers.checkMac(mac);
+        task.intent = { source };
+        await this.checkpoint(task);
+        await this.trashItem(task, source);
+      } catch (error) {
+        if (error instanceof ReceiptFailure || task.abort.signal.aborted) throw error;
+        throw this.movedAsCopy(error);
+      }
+    }
+    return change.destination;
+  }
+  /**
+   * An item of a server to a folder of this Mac: refused first when this Mac's disk could not hold
+   * it as it is, then asked about at the job's prompt when the name is taken, as a copy on this Mac
+   * is. It is made in a private folder beside its destination and published there; a move then puts
+   * the original in the Trash of the account on the server.
+   */
+  private async downloadItem(
+    task: Task,
+    transfers: RemoteTransfers,
+    source: string,
+    folder: string,
+    move: boolean,
+    hooks: TransferHooks,
+  ): Promise<string | undefined> {
+    assertLocalPath(folder);
+    await this.access([folder]);
+    const server = await transfers.readServer(source, move, task.abort.signal);
+    const named = path.join(folder, server.name);
+    await transfers.checkMacNames(server, named, move);
+    hooks.sized(Number(server.bytes));
+    const resolved = await this.target(task, source, named, server.kind === 'directory');
+    if (!resolved) return undefined;
+    const destination = resolved.path;
+    this.check(task);
+    await this.access([destination]);
+    const stage = await privateStage(folder, '.viewer-transfer-', this.trash);
+    const staging = stage.file;
+    task.intent = { source, destination, staging };
+    try {
+      await this.checkpoint(task);
+      // a move removes nothing, but its copy is on permanent storage before the original goes
+      await transfers.download(server, staging, move, hooks);
+      this.check(task);
+      await this.publishReplacing(task, staging, destination, resolved.replaces);
+    } finally {
+      await this.disposeStage(task, stage);
+    }
+    await transfers.finishFolder(server, destination).catch((error: unknown) => {
+      task.job.errors.push({
+        path: destination,
+        message: `Its folder keeps the permissions only you have: ${errorMessage(error)}`.slice(
+          0,
+          4000,
+        ),
+      });
+    });
+    await this.recordMade(task, destination);
+    await this.checkpoint(task);
+    if (move) {
+      try {
+        task.remoteUndo!.push((await transfers.trashOriginal(server, hooks)).step);
+      } catch (error) {
+        if (error instanceof ReceiptFailure || task.abort.signal.aborted) throw error;
+        throw this.movedAsCopy(error);
+      }
+    }
+    return destination;
+  }
+  /**
+   * An item of a server to a folder of another server, or of the same one. A move on one disk of a
+   * server is a rename; otherwise the item is copied, through this Mac's memory between servers,
+   * and a move then puts the original in the Trash of the account on its server.
+   */
+  private async serverItem(
+    task: Task,
+    transfers: RemoteTransfers,
+    source: string,
+    folder: string,
+    move: boolean,
+    hooks: TransferHooks,
+  ): Promise<string | undefined> {
+    const same = transferSide(source) === transferSide(folder);
+    if (same && move) {
+      const moved = await transfers.moveWithin(source, folder, hooks);
+      if (moved !== 'copy') {
+        if (!moved) return undefined;
+        task.remoteUndo!.push(moved.step);
+        if (moved.kept) task.job.errors.push(moved.kept);
+        return moved.destination;
+      }
+    }
+    const server = await transfers.readServer(source, move, task.abort.signal);
+    hooks.sized(Number(server.bytes));
+    const change = same
+      ? await transfers.copyWithin(server, folder, move, hooks)
+      : await transfers.relay(server, folder, move, hooks);
+    if (!change) return undefined;
+    task.remoteUndo!.push(change.step);
+    if (change.kept) task.job.errors.push(change.kept);
+    await this.checkpoint(task);
+    if (move) {
+      try {
+        task.remoteUndo!.push((await transfers.trashOriginal(server, hooks)).step);
+      } catch (error) {
+        if (error instanceof ReceiptFailure || task.abort.signal.aborted) throw error;
+        throw this.movedAsCopy(error);
+      }
+    }
+    return change.destination;
   }
   /** One source, or the one output of a single-output job. */
   private async runItem(task: Task, source: string): Promise<ItemOutcome> {
@@ -2402,25 +2919,28 @@ export class Operations {
         caseOnly: !!made.caseOnly,
       });
     }
-    if (!move && creatingKinds.includes(task.request.kind)) {
-      const { proof, proofVersion, proofSynthetic, proofBirthtime } =
-        await outputEvidence(destination);
-      if (!proof) (task.unproven ??= []).push(destination);
-      if (proof) {
-        const info = await lstat(destination);
-        task.undo.push({
-          from: destination,
-          to: '',
-          remove: true,
-          proof,
-          ...(proofVersion === 2 ? { proofVersion } : {}),
-          ...(proofSynthetic ? { proofSynthetic } : {}),
-          ...(proofBirthtime ? { proofBirthtime } : {}),
-          identity: versionIdentity(info),
-          modified: info.mtimeMs,
-          size: info.size,
-        });
-      }
+    if (!move && creatingKinds.includes(task.request.kind))
+      await this.recordMade(task, destination);
+  }
+  /** The Undo of an item a job made: to the Trash, once it is proven unchanged. */
+  private async recordMade(task: Task, destination: string): Promise<void> {
+    const { proof, proofVersion, proofSynthetic, proofBirthtime } =
+      await outputEvidence(destination);
+    if (!proof) (task.unproven ??= []).push(destination);
+    if (proof) {
+      const info = await lstat(destination);
+      task.undo.push({
+        from: destination,
+        to: '',
+        remove: true,
+        proof,
+        ...(proofVersion === 2 ? { proofVersion } : {}),
+        ...(proofSynthetic ? { proofSynthetic } : {}),
+        ...(proofBirthtime ? { proofBirthtime } : {}),
+        identity: versionIdentity(info),
+        modified: info.mtimeMs,
+        size: info.size,
+      });
     }
   }
   /**
@@ -2432,8 +2952,9 @@ export class Operations {
   private async settleJob(task: Task, failure?: Failure): Promise<void> {
     const { job } = task;
     task.image = undefined;
-    job.status =
-      task.abort.signal.aborted && !task.imagePublished
+    job.status = task.halted
+      ? 'failed'
+      : task.abort.signal.aborted && !task.imagePublished
         ? 'cancelled'
         : failure
           ? 'failed'
@@ -2450,12 +2971,18 @@ export class Operations {
   }
   /** Without its receipts, no further file change is safe: the job in progress and every pending
    * one fail, keeping their intents for recovery, and the queue empties. A journal that cannot be
-   * read stops the queue the same way. */
+   * read stops the queue the same way. A job in progress in another lane stops at its next step,
+   * and fails too. */
   private stopAfterReceiptFailure(error: unknown, current?: Task): void {
     for (const task of this.tasks.values())
       if (task === current || isActiveJob(task.job)) {
+        // stopped already, when another lane's record failed
+        if (task.halted) continue;
+        // a job in progress in another lane fails as its lane ends it, so it is still counted
+        // as pending until then
+        const elsewhere = task !== current && this.actives.has(task);
         task.image = undefined;
-        task.job.status = 'failed';
+        if (!elsewhere) task.job.status = 'failed';
         task.job.errors.push({
           path: task.job.current || task.job.destination || task.job.sources[0] || '',
           message:
@@ -2465,6 +2992,10 @@ export class Operations {
         task.job.recovery = task.intent ?? task.job.recovery;
         task.job.undoable = !!task.undo.length || !!task.remoteUndo?.length;
         this.emit(task);
+        if (elsewhere) {
+          task.halted = true;
+          task.abort.abort();
+        }
       }
     this.queue.length = 0;
   }

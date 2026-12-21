@@ -78,6 +78,13 @@ export interface RemoteCaller {
   agentDriven: boolean;
 }
 
+/** What a terminal on a server holds while it runs (`RemoteConnections.hold`). */
+export interface RemoteHold {
+  record: RemoteConnection;
+  controlPath: string;
+  release(): void;
+}
+
 export interface RemoteConnectionsOptions {
   dataPath: string;
   worker: string;
@@ -682,6 +689,44 @@ export class RemoteConnections {
     return live && usable.includes(live.state) ? this.control.controlPath(id) : undefined;
   }
 
+  /**
+   * A terminal's hold on a ready connection: the record and control socket its ssh reuses, and the
+   * release to call once it has ended. An idle connection's master is asked first, never signed in
+   * again: a master found gone leaves the connection not connected.
+   */
+  async hold(id: string): Promise<RemoteHold> {
+    this.requireEnabled();
+    const live = this.live.get(id);
+    if (!live || !usable.includes(live.state)) {
+      throw disconnectedError();
+    }
+    const release = this.retain(id);
+    try {
+      if (live.released) {
+        await this.wake(id, live);
+      }
+      const controlPath = this.controlPath(id);
+      if (!controlPath) {
+        throw disconnectedError();
+      }
+      return { record: this.record(id), controlPath, release };
+    } catch (error) {
+      release();
+      throw error;
+    }
+  }
+
+  /**
+   * A terminal's ssh ended as it does when its master goes away: the master is asked, as for a lost
+   * channel. True when the connection is no longer usable.
+   */
+  async sessionLost(id: string): Promise<boolean> {
+    this.channelLost(id);
+    await this.live.get(id)?.checking;
+    const live = this.live.get(id);
+    return !live || !usable.includes(live.state);
+  }
+
   async perform(
     id: string,
     lane: RemoteLane,
@@ -695,12 +740,22 @@ export class RemoteConnections {
     if (!live || !usable.includes(live.state)) {
       throw disconnectedError();
     }
+    // a relay reads from a second server, which must be as ready and is held as long
+    const other = request.type === 'relay' ? request.connection : undefined;
+    const source = other === undefined ? undefined : this.live.get(other);
+    if (other !== undefined && (!source || !usable.includes(source.state))) {
+      throw disconnectedError();
+    }
+    const releaseSource = other === undefined ? undefined : this.retain(other);
     const release = this.retain(id);
     const token = Symbol();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (live.released) {
         await this.wake(id, live);
+      }
+      if (other !== undefined && source?.released) {
+        await this.wake(other, source);
       }
       if (lane === 'browse' && !thumbnail) {
         timer = setTimeout(() => {
@@ -714,6 +769,7 @@ export class RemoteConnections {
     } finally {
       clearTimeout(timer);
       release();
+      releaseSource?.();
       live.slowRequests?.delete(token);
       if (live.state === 'slow' && !live.slowRequests?.size) {
         this.state(id, 'ready');

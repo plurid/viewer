@@ -236,6 +236,11 @@ export class FakeSFTPServer {
     return this.readBytes(node, 0, node.size);
   }
 
+  /** Writes `data` at `offset` of a file, as a write request does: for a file made of parts. */
+  writeAt(node: FakeNode, offset: number, data: Buffer): void {
+    this.writeBytes(node, offset, data);
+  }
+
   private attributes(node: FakeNode): SFTPAttributes {
     return { ...node.attrs, size: BigInt(node.size) };
   }

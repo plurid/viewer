@@ -206,12 +206,8 @@ describe('renaming an item of a server folder', () => {
     expect(refreshed.at(-1)).toEqual([at('/srv/real'), at('/home/site/shared')]);
   });
 
+  // a name another item has stops at a prompt instead (tests/remote-replace.test.ts)
   it.each([
-    [
-      'a name another item has',
-      'taken.txt',
-      'Another item is already named “taken.txt” in this folder.',
-    ],
     [
       'a name with a slash',
       'a/b',
@@ -950,7 +946,7 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     for (const session of sessions.splice(0)) await session.stop();
   });
 
-  it('renames a file, a link and a folder, refuses a taken name, and undoes each', async () => {
+  it('renames a file, a link and a folder, asks about a taken name, and undoes each', async () => {
     const session = await sftpInterop();
     sessions.push(session);
     await session.client.connect();
@@ -999,11 +995,28 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     expect(await readlink(path.join(root, 'site', 'newest'))).toBe('css/main.css');
     expect(await readFile(path.join(root, 'site', 'styles', 'main.css'), 'utf8')).toBe('body{}');
 
-    const refused = await run('site/newest', 'taken.txt');
-    expect(refused.status).toBe('failed');
-    expect(refused.errors[0]!.message).toBe(
-      'Another item is already named “taken.txt” in this folder.',
-    );
+    // a taken name waits for the person, who skips it here: nothing changes
+    const asking = operations.startRemote({
+      type: 'rename',
+      location: place('site/newest'),
+      name: 'taken.txt',
+    });
+    const prompt = async () => {
+      for (;;) {
+        const job = operations.all().find((item) => item.id === asking)!;
+        if (job.status === 'collision') return job;
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    };
+    const waiting = await prompt();
+    expect(waiting.collision).toEqual({
+      source: place('site/newest'),
+      destination: place('site/taken.txt'),
+    });
+    operations.resolve(asking, 'skip', false, waiting.revision);
+    await operations.drained();
+    const skipped = operations.all().find((job) => job.id === asking)!;
+    expect(skipped).toMatchObject({ status: 'completed', completed: [], undoable: false });
     expect(await readFile(path.join(root, 'site', 'taken.txt'), 'utf8')).toBe('theirs');
 
     // newest first, as a person undoes

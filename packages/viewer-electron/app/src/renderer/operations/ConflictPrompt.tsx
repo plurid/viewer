@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Collision, CollisionDecision, OperationJob } from '../../domain/contracts';
 import { isActiveJob } from '../../domain/operations/jobs';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { baseName } from '../../domain/workspaces/planes';
 import { report, useViewer } from '../state/store';
 import { PathLabel } from '../ui/PathLabel';
@@ -34,6 +35,8 @@ export function ConflictPrompt({ job, collision }: { job: OperationJob; collisio
   const [confirm, setConfirm] = useState(false);
   const [sending, setSending] = useState(false);
   const name = baseName(collision.destination);
+  // on a server the item goes to the Trash of the account there, or stays beside its name
+  const server = hasRemoteLocationScheme(collision.destination);
   const answer = (decision: CollisionDecision) => {
     if (sending) return;
     setSending(true);
@@ -58,7 +61,9 @@ export function ConflictPrompt({ job, collision }: { job: OperationJob; collisio
             ? job.kind === 'mkdir' || job.kind === 'mkfile'
               ? 'A new item can’t replace an existing one.'
               : 'The existing item holds what you’re moving, so it can’t be replaced.'
-            : 'Replace moves the existing item to the Trash once its replacement is ready.'}
+            : server
+              ? 'Replace moves the existing item to the Trash of your account on the server first.'
+              : 'Replace moves the existing item to the Trash once its replacement is ready.'}
       </p>
       <label>
         <input
@@ -103,10 +108,18 @@ export function ConflictPrompt({ job, collision }: { job: OperationJob; collisio
       {confirm && (
         <Dialog title="Replace existing item?" onClose={() => setConfirm(false)}>
           <div className="dialog-copy">
-            <p>
-              “{name}” moves to the Trash once its replacement is ready. If the replacement fails,
-              Viewer puts it back when it can.
-            </p>
+            {server ? (
+              <p>
+                “{name}” moves to the Trash of your account on the server, or stays beside its name
+                under another one when that Trash can’t take it. If the other item can’t take the
+                name, Viewer puts “{name}” back when it can.
+              </p>
+            ) : (
+              <p>
+                “{name}” moves to the Trash once its replacement is ready. If the replacement fails,
+                Viewer puts it back when it can.
+              </p>
+            )}
             {applyAll && <p>This applies to the remaining conflicts in this operation.</p>}
           </div>
           <footer>

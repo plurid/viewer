@@ -309,7 +309,8 @@ export class ServerTrash {
    * The folder it goes back to is the one the server resolves the recorded folder to, so a link
    * put in that path since cannot send the item to a place Viewer leaves alone. An Undo is `exact`:
    * its folder was resolved when the item was moved, and must still be that folder. Answers with
-   * where the item would go, and renames nothing.
+   * where the item would go, and renames nothing. A name `vacated` is one an earlier step of the
+   * same Undo frees first, as after a Replace.
    */
   private async target(
     server: Server,
@@ -317,6 +318,7 @@ export class ServerTrash {
     name: string,
     to: string,
     exact: boolean,
+    vacated = false,
   ): Promise<string> {
     const changed = (message: string) => failure('VIEWER_REMOTE_TRASH_CHANGED', message);
     let folder: string | undefined;
@@ -340,7 +342,7 @@ export class ServerTrash {
     if (isProtectedRemotePath(target, home)) {
       throw changed(`“${name}” was in a place Viewer does not put items back to.`);
     }
-    if (await server.lstat(target)) {
+    if (!vacated && (await server.lstat(target))) {
       throw changed(
         `Another item is now named “${nameOf(to)}” in that folder. Rename it, then put “${name}” back.`,
       );
@@ -356,6 +358,7 @@ export class ServerTrash {
   private async undoTarget(
     server: Server,
     receipt: ServerTrashReceipt,
+    vacated = false,
   ): Promise<string | undefined> {
     const changed = (message: string) => failure('VIEWER_REMOTE_TRASH_CHANGED', message);
     const own = await server.lstat(receipt.destination);
@@ -370,14 +373,21 @@ export class ServerTrash {
         `“${receipt.name}” changed in the server’s Trash after it was moved there. It stays in the Trash.`,
       );
     }
-    return this.target(server, await server.home(), receipt.name, receipt.source, true);
+    return this.target(server, await server.home(), receipt.name, receipt.source, true, vacated);
   }
 
-  /** Whether one move can be undone now: `ready`, or `done` when the item is already back. */
-  checkUndo(receipt: ServerTrashReceipt, signal?: AbortSignal): Promise<'ready' | 'done'> {
+  /**
+   * Whether one move can be undone now: `ready`, or `done` when the item is already back. `vacated`
+   * when an earlier step of the same Undo frees the item's name first.
+   */
+  checkUndo(
+    receipt: ServerTrashReceipt,
+    signal?: AbortSignal,
+    vacated = false,
+  ): Promise<'ready' | 'done'> {
     return this.turn(receipt.connection, async () => {
       const server = new Server(this.options.remote, receipt.connection, signal);
-      return (await this.undoTarget(server, receipt)) === undefined ? 'done' : 'ready';
+      return (await this.undoTarget(server, receipt, vacated)) === undefined ? 'done' : 'ready';
     });
   }
 

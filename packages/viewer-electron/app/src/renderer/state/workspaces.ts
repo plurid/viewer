@@ -56,7 +56,7 @@ import {
   resetSharedLists,
 } from './persistence';
 import { resetPreferences } from './preferences';
-import { scopedPresentation } from './folder-presentation';
+import { scopedPanePresentation } from './folder-presentation';
 import { stopTour } from '../workspace/tour';
 
 export function initialize(bootstrap: Bootstrap): void {
@@ -101,9 +101,7 @@ export function initialize(bootstrap: Bootstrap): void {
         pane.type === 'folder'
           ? {
               ...pane,
-              ...panePresentation(
-                scopedPresentation(pane.path, settings.settings, settings.ui, space),
-              ),
+              ...scopedPanePresentation(pane, settings.settings, settings.ui, space),
             }
           : pane,
       ),

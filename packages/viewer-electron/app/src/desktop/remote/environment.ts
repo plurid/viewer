@@ -25,7 +25,8 @@ const allowed = [
 
 /**
  * The environment of masters and file channels. Without a clicked attempt `/usr/bin/false`
- * answers every question. Remote shells build their own: `LC_ALL=C` would reach their locale.
+ * answers every question. Remote shells have their own (`remoteShellEnvironment`): `LC_ALL=C`
+ * would reach their locale.
  */
 export function remoteEnvironment(attempt?: AskpassEnvironment): Record<string, string> {
   const environment: Record<string, string> = {};
@@ -43,5 +44,18 @@ export function remoteEnvironment(attempt?: AskpassEnvironment): Record<string, 
     environment.VIEWER_ASKPASS_SOCKET = attempt.socket;
     environment.VIEWER_ASKPASS_TOKEN = attempt.token;
   }
+  return environment;
+}
+
+/**
+ * The environment of a terminal's ssh on a server: the channels' own, without `LC_ALL=C`, with the
+ * terminal type its PTY request carries. Nothing of a shell profile of this Mac goes with it, so
+ * only what this list holds could reach the server, and only where the person's ssh configuration
+ * sends it and the server accepts it.
+ */
+export function remoteShellEnvironment(): Record<string, string> {
+  const environment = remoteEnvironment();
+  delete environment.LC_ALL;
+  environment.TERM = 'xterm-256color';
   return environment;
 }

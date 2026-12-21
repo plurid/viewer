@@ -20,7 +20,47 @@ export class Thumbnails {
   constructor(
     private derived?: Pick<DerivedPreviews, 'read'>,
     private images?: Pick<DerivedPreviews, 'read'>,
+    /** Makes a PNG of at most `size` pixels a side from a picture's bytes, in a utility process. */
+    private decodeBytes?: (bytes: Buffer, size: number, signal: AbortSignal) => Promise<Buffer>,
   ) {}
+  /** A thumbnail made before under `key`, by `fromBytes`; nothing when there is none. */
+  cached(key: string): string | undefined {
+    const existing = this.cache.get(key);
+    if (existing === undefined) return undefined;
+    // most recently used last, so eviction takes the oldest
+    this.cache.delete(key);
+    this.cache.set(key, existing);
+    return existing.value;
+  }
+  /**
+   * A thumbnail of a picture held as bytes, not as a file on this Mac: a server's (ADR 0023).
+   * It takes a decoder's turn as a file's does, and is kept under `key`, which names the picture's
+   * version, with the others. Nothing of it is written to disk.
+   */
+  async fromBytes(
+    key: string,
+    source: string,
+    bytes: Buffer,
+    size: number,
+    signal: AbortSignal,
+  ): Promise<string> {
+    const existing = this.cached(key);
+    if (existing !== undefined) return existing;
+    const decode = this.decodeBytes;
+    if (!decode || this.closed) return '';
+    return this.slots
+      .run(async () => {
+        if (this.closed) return '';
+        signal.throwIfAborted();
+        const png = await decode(bytes, size, signal);
+        signal.throwIfAborted();
+        const value = 'data:image/png;base64,' + png.toString('base64');
+        if (this.closed || value.length > 1000000) return '';
+        this.remember(key, { file: source, source, value });
+        return value;
+      })
+      .catch(() => '');
+  }
   get(file: string, size: number): Promise<string> {
     assertLocalPath(file);
     if (this.closed) return Promise.resolve('');

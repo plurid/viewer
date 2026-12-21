@@ -427,7 +427,7 @@ describe('the resource route', () => {
     const handlers = createResourceHandlers({
       resources,
       remote: {
-        service: withService ? { read } : undefined,
+        service: withService ? { open: read } : undefined,
         caller: (owner: number) => callers[owner],
       },
       thumbnails: { get: vi.fn() },
@@ -511,7 +511,7 @@ describe('the resource route', () => {
     expect(schemas.resource.safeParse([server + '/srv/notes.txt']).success).toBe(true);
     expect(schemas.resource.safeParse([server + '/srv/../notes.txt']).success).toBe(false);
     expect(schemas.resource.safeParse(['viewer-sftp://Server01/notes.txt']).success).toBe(false);
-    for (const method of ['fileInformation', 'reveal', 'openExternal', 'thumbnail'] as const) {
+    for (const method of ['fileInformation', 'reveal', 'openExternal'] as const) {
       expect(schemas[method].safeParse([server + '/srv/notes.txt']).success, method).toBe(false);
     }
     const workspace = sampleWorkspace();

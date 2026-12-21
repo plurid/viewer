@@ -23,6 +23,7 @@ import { useWorkspace } from './context';
 import { baseName, paneTitle } from '../../domain/workspaces/planes';
 import { displayLocation, hasRemoteLocationScheme } from '../../domain/remote/location';
 import { serverOf, useServers } from '../remote/servers';
+import { serverTerminalTitle } from '../../domain/remote/terminal';
 import { hostID } from './tree';
 import { buffersGeneration, heldBuffer, subscribeBuffers } from '../editing/buffers';
 import { GitBranch } from '../git/status';
@@ -99,11 +100,17 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
   );
   // a dot for text not saved: a file's edits, or a scratch plane's text
   useSyncExternalStore(subscribeBuffers, buffersGeneration);
-  // a folder on a server: its plane has no view modes, lenses, search or Git of its own
+  // a folder on a server: its plane has no view modes, lenses or Git of its own, and its search
+  // is a walk on the server (server-search)
   const onServer = pane?.type === 'folder' && hasRemoteLocationScheme(pane.path);
   // a file read from a server: its title says where it is as the person would type it
   const serverFile = pane?.type === 'preview' && hasRemoteLocationScheme(pane.path);
-  const server = serverOf(pane?.path ?? '', useServers(onServer || serverFile).connections);
+  // a terminal on a server: its title names the server, as the place it runs
+  const serverTerminal = pane?.type === 'terminal' && hasRemoteLocationScheme(pane.path);
+  const server = serverOf(
+    pane?.path ?? '',
+    useServers(onServer || serverFile || serverTerminal).connections,
+  );
   const unsaved =
     pane?.type === 'scratch'
       ? !!heldBuffer(pane.bufferID)?.text
@@ -164,6 +171,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
         if (
           ![
             'search',
+            'server-search',
             'close-plane',
             'parent-plane',
             'edit-file',
@@ -205,6 +213,21 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
       },
     });
   };
+  // a server folder has its views too, List and Grid, and none of a folder's other controls here
+  const serverView = onServer && pane?.type === 'folder' && controls.view && (
+    <button
+      {...headerItem('view', 4, viewModeIDs)}
+      className="plane-view-button"
+      aria-label="View mode"
+      title={`View as ${pane.mode === 'grid' ? 'grid' : 'list'}`}
+      aria-haspopup="dialog"
+      aria-expanded={menu?.kind === 'view'}
+      onClick={(event) => openMenu(event, viewModeIDs)}
+    >
+      <Icon name={pane.mode === 'grid' ? 'grid' : 'list'} size={17} />
+      <Icon name="down" size={10} />
+    </button>
+  );
   return (
     <div
       ref={header}
@@ -277,7 +300,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           setActivePane(id);
         }}
         title={
-          (onServer || serverFile) && pane
+          (onServer || serverFile || serverTerminal) && pane
             ? server
               ? displayLocation(pane.path, server.connection)
               : baseName(pane.path)
@@ -310,6 +333,10 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
         {onServer && server && baseName(pane.path) === '/' ? (
           // the server's top folder goes by the server's name
           <span className="plane-title">{server.connection.name}</span>
+        ) : serverTerminal && pane ? (
+          <span className="plane-title">
+            {serverTerminalTitle(server?.connection.name ?? 'Server', pane.path)}
+          </span>
         ) : (pane?.type === 'folder' || pane?.type === 'preview') &&
           paneTitle(pane, collection?.name) === baseName(pane.path) ? (
           // a file's or a folder's own name loses its middle and keeps its extension
@@ -336,7 +363,21 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           </span>
         )}
       </span>
-      {onServer ? null : pane?.type === 'folder' ? (
+      {onServer ? (
+        <>
+          {serverView}
+          {controls.search && (
+            <IconButton
+              {...headerItem('search', 4, ['server-search'])}
+              icon="search"
+              className="plane-search-button"
+              label={registry.context(id)?.searchOpen ? 'Close search' : 'Search this folder'}
+              aria-pressed={!!registry.context(id)?.searchOpen}
+              onClick={() => run('server-search')}
+            />
+          )}
+        </>
+      ) : pane?.type === 'folder' ? (
         <>
           <span className="plane-header-item" {...headerItem('git', 8, ['git-changes'])}>
             <GitBranch path={pane.path} paneID={pane.id} />

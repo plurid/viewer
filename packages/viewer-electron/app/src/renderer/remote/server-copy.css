@@ -1,0 +1,40 @@
+/* A server file copied to this Mac for its preview: the whole plane while the preview waits, or a
+   bar under it while a reader of the preview waits. */
+.server-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-inline);
+  padding: var(--gap-content);
+  color: var(--muted);
+  text-align: center;
+}
+.server-copy p {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.server-copy progress {
+  width: min(320px, 100%);
+}
+.server-copy-bar {
+  flex: none;
+  flex-direction: row;
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  padding: var(--gap-inline) var(--gap-content);
+  font-size: var(--text-compact);
+  text-align: left;
+}
+.server-copy-bar p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-copy-bar progress {
+  width: 120px;
+}

@@ -25,6 +25,9 @@ const api: ViewerAPI = {
   remoteOperate: async () => {
     throw new Error('Server connections are not available in this build.');
   },
+  remoteSearch: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
   folderHistory: () => invoke('folderHistory'),
   folderCheck: (path) => invoke('folderCheck', path),
   networkSharing: (request) => invoke('networkSharing', request),
@@ -158,6 +161,9 @@ const api: ViewerAPI = {
   terminalResize: (id, cols, rows) => invoke('terminalResize', id, cols, rows),
   terminalAck: (id, bytes) => invoke('terminalAck', id, bytes),
   terminalClose: (id) => invoke('terminalClose', id),
+  remoteTerminal: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
   customExecute: (...args) => invoke('customExecute', ...args),
   executionList: () => invoke('executionList'),
   executionCancel: (id) => invoke('executionCancel', id),
@@ -221,6 +227,15 @@ const api: ViewerAPI = {
   openAddress: (address) => invoke('openAddress', address),
   fileIdentity: (path) => invoke('fileIdentity', path),
   connectServer: (address) => invoke('connectServer', address),
+  remoteMount: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
+  remoteClipboard: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
+  remoteDrag: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
   taggedFiles: (tag, roots) => invoke('taggedFiles', tag, roots),
   nativeFilePanel: (kind, files) => invoke('nativeFilePanel', kind, files),
   applications: (paths) => invoke('applications', paths),

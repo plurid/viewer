@@ -2,9 +2,8 @@
 import type { FileEntry, UIPreferences, Look } from '../../domain/contracts';
 import type { SettingsSnapshot } from '../../domain/services';
 import { recentCommandLimit } from '../../domain/preferences/ui';
-import { panePresentation } from '../../domain/preferences/folder-presentation';
 import { getState, report, savePatch, update } from './core';
-import { scopedPresentation } from './folder-presentation';
+import { scopedPanePresentation } from './folder-presentation';
 import { sameJSON } from '../../domain/json';
 import { rememberSuggestion, selectionKind } from '../../domain/suggestions/rules';
 import { rememberDismissal } from '../../domain/suggestions/insights';
@@ -322,15 +321,11 @@ export function receiveSettings(snapshot: SettingsSnapshot): void {
     let changed = false;
     const panes = space.panes.map((pane) => {
       if (pane.type !== 'folder') return pane;
-      const value = panePresentation(
-        scopedPresentation(pane.path, settings, ui, space, {
-          profileID:
-            space.id === getState().saved.activeWorkspace
-              ? getState().saved.profile?.id
-              : undefined,
-          systemLook: snapshot.systemLook ?? snapshot.look,
-        }),
-      );
+      const value = scopedPanePresentation(pane, settings, ui, space, {
+        profileID:
+          space.id === getState().saved.activeWorkspace ? getState().saved.profile?.id : undefined,
+        systemLook: snapshot.systemLook ?? snapshot.look,
+      });
       if (Object.entries(value).every(([key, value]) => pane[key as keyof typeof pane] === value))
         return pane;
       changed = true;

@@ -31,6 +31,8 @@ For current scope, release gaps and the next acceptance cases, start with
   manual runs and recordings.
 - [Qualify complete desktop tasks](usability.md): end-to-end human usability protocol covering
   keyboard, pointer and accessibility flows.
+- [Qualify server planes at the screen](server-checks.md): the checks a person runs on a packaged
+  direct build against real SSH and WebDAV servers before the remote planes gate comes off.
 - [Performance and resource audits](performance.md): measure startup, warm reopen, memory, idle
   energy and long-session resource behavior.
 

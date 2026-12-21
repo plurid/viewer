@@ -1,7 +1,11 @@
 import type { SFTPClient } from '../../src/desktop/remote/sftp/client';
 import type { RemoteConnections } from '../../src/desktop/remote/connections';
 import type { RemotePrimitive } from '../../src/desktop/remote/session';
-import { remotePrimitive } from '../../src/desktop/remote/primitives';
+import { remotePrimitive, RemoteRequestError } from '../../src/desktop/remote/primitives';
+import {
+  isTransferPrimitive,
+  transferPrimitive,
+} from '../../src/desktop/remote/transfer-primitives';
 
 export interface PerformedRequests {
   perform: RemoteConnections['perform'];
@@ -22,7 +26,50 @@ export function performOn(client: SFTPClient, home?: string): PerformedRequests 
       performed.requests.push(request);
       await performed.before?.(request);
       if (home && request.type === 'home') return { type: 'path', path: home };
+      if (isTransferPrimitive(request))
+        return transferPrimitive(request)(
+          client,
+          signal ?? new AbortController().signal,
+          progress ?? (() => {}),
+        );
       return remotePrimitive(request)(client, signal ?? new AbortController().signal, progress);
+    },
+  };
+  return performed;
+}
+
+/**
+ * The connections of several servers by their ids, each over its own SFTP client: a copy from one
+ * server to another reads on one client and writes on the other, as the worker does.
+ */
+export function performOnServers(
+  servers: ReadonlyMap<string, { client: SFTPClient; home?: string }>,
+): PerformedRequests {
+  const performed: PerformedRequests = {
+    requests: [],
+    perform: async (id, _lane, request, signal, _thumbnail, progress) => {
+      performed.requests.push(request);
+      await performed.before?.(request);
+      const server = servers.get(id);
+      if (!server)
+        throw new RemoteRequestError('VIEWER_REMOTE_DISCONNECTED', 'Connect to this server first.');
+      if (server.home && request.type === 'home') return { type: 'path', path: server.home };
+      const aborted = signal ?? new AbortController().signal;
+      if (isTransferPrimitive(request)) {
+        const source = request.type === 'relay' ? servers.get(request.connection) : undefined;
+        if (request.type === 'relay' && !source)
+          throw new RemoteRequestError(
+            'VIEWER_REMOTE_DISCONNECTED',
+            'Connect to both servers first.',
+          );
+        return transferPrimitive(request)(
+          server.client,
+          aborted,
+          progress ?? (() => {}),
+          source?.client,
+        );
+      }
+      return remotePrimitive(request)(server.client, aborted, progress);
     },
   };
   return performed;

@@ -79,7 +79,7 @@ export async function writeProfile(
   template: ProfileTemplate,
 ): Promise<void> {
   await mkdir(directory, { recursive: true });
-  const folder = path.join(home, setup.folder);
+  const folder = path.join(home, setup.folderFor?.(variant) ?? setup.folder);
   const view = setup.view ?? 'list';
   const settings = structuredClone(template.settings);
   setKnown(settings, ['appearance'], variant.look);
@@ -305,21 +305,28 @@ export async function writeProfile(
     const { savedCutSheetReview } = await import('./fabrication');
     await savedCutSheetReview(directory, folder);
   }
-  if (setup.stoppedTerminal) {
+  if (setup.stoppedTerminal || setup.serverTerminal) {
     const workspace = workspaces[0]!;
     workspace.roots = ['terminal'];
     workspace.activePane = 'terminal';
     workspace.panes = [
-      {
-        id: 'terminal',
-        type: 'terminal',
-        path: folder,
-        profileID: 'login',
-        startOnOpen: false,
-        ...(setup.stoppedTerminal === 'remembered'
-          ? { declared: { source: 'package.json', name: 'dev' } }
-          : {}),
-      },
+      setup.serverTerminal
+        ? {
+            id: 'terminal',
+            type: 'terminal',
+            path: `viewer-sftp://${sampleServers[0]!.id}${sampleServers[0]!.startPath}`,
+            profileID: '@viewer-server',
+          }
+        : {
+            id: 'terminal',
+            type: 'terminal',
+            path: folder,
+            profileID: 'login',
+            startOnOpen: false,
+            ...(setup.stoppedTerminal === 'remembered'
+              ? { declared: { source: 'package.json', name: 'dev' } }
+              : {}),
+          },
     ];
     workspace.layout = {
       active: 'terminal',

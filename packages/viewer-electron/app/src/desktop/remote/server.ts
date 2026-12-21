@@ -1,5 +1,6 @@
 import type { RemoteConnections } from './connections';
 import type { RemoteLane, RemotePrimitive, RemotePrimitiveReply, RemoteProgress } from './session';
+import type { LocalFileVersion } from './session';
 import type { SFTPAttributes, SFTPStatVFS } from './sftp/codec';
 
 export const failure = (code: string, message: string) =>
@@ -68,8 +69,8 @@ export class Server {
     return this.expect(await this.perform({ type: 'statvfs', path: file }), 'statvfs').filesystem;
   }
 
-  async mkdir(file: string, permissions: number): Promise<void> {
-    await this.perform({ type: 'mkdir', path: file, permissions });
+  async mkdir(file: string, permissions: number, lane: RemoteLane = 'browse'): Promise<void> {
+    await this.perform({ type: 'mkdir', path: file, permissions }, lane);
   }
 
   /** A new file only the account can read, flushed by the server before it is closed. */
@@ -105,8 +106,69 @@ export class Server {
   }
 
   /** A new link that points where `target` says. */
-  async link(file: string, target: string): Promise<void> {
-    await this.perform({ type: 'symlink', path: file, target });
+  async link(file: string, target: string, lane: RemoteLane = 'browse'): Promise<void> {
+    await this.perform({ type: 'symlink', path: file, target }, lane);
+  }
+
+  /** A folder's permissions and times: what it holds is made first, since that changes them. */
+  async setFolder(
+    file: string,
+    permissions: number,
+    times?: { atime: number; mtime: number },
+    lane: RemoteLane = 'browse',
+  ): Promise<void> {
+    await this.perform(
+      { type: 'setstat', path: file, permissions, ...(times ? { times } : {}) },
+      lane,
+    );
+  }
+
+  /**
+   * A regular file of this Mac into a new file at `to`, with the file's permissions and times, on
+   * the transfer lane. `expect` is the file as it was seen. Answers the bytes sent.
+   */
+  async upload(
+    from: string,
+    to: string,
+    expect: LocalFileVersion,
+    progress?: RemoteProgress,
+  ): Promise<bigint> {
+    const reply = await this.perform(
+      { type: 'upload', from, path: to, expect },
+      'transfer',
+      progress,
+    );
+    return this.expect(reply, 'upload').bytes;
+  }
+
+  /** A regular file of the server into the new file `to` of this Mac, on the transfer lane. */
+  async download(
+    from: string,
+    to: string,
+    sync: boolean,
+    progress?: RemoteProgress,
+  ): Promise<{ bytes: bigint; attributes: SFTPAttributes }> {
+    const reply = await this.perform(
+      { type: 'download', path: from, to, sync },
+      'transfer',
+      progress,
+    );
+    const { bytes, attributes } = this.expect(reply, 'download');
+    return { bytes, attributes };
+  }
+
+  /**
+   * A regular file of another server, `connection`'s `from`, into a new file at `to` here, read and
+   * written through this Mac's memory on the transfer lanes of both. Answers the bytes copied.
+   */
+  async relay(
+    connection: string,
+    from: string,
+    to: string,
+    progress?: RemoteProgress,
+  ): Promise<bigint> {
+    const request = { type: 'relay' as const, connection, path: from, to };
+    return this.expect(await this.perform(request, 'transfer', progress), 'relay').bytes;
   }
 
   async text(file: string, bytes: number): Promise<string> {
