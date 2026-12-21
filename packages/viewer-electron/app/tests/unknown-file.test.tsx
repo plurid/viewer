@@ -5,7 +5,15 @@
  * the person asks.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +38,9 @@ import { temporaryRoot, trashTemporary } from '../tools/temporary';
 import { compoundFile, wordDirectory } from './support/compound-file';
 import { mockElementBox } from './support/layout';
 import { closedArchives } from './support/closed-archives';
+
+// These read real files through the desktop's own readers: over a second on a busy Mac.
+configure({ asyncUtilTimeout: 4000 });
 
 // jsdom's URL is not Node's: the path is built from the module's own
 const assets = path.join(
