@@ -30,8 +30,19 @@ keeps no passwords: it asks when it connects."
 3. Choose **Add Server**. The server shows under **Servers** in the sidebar of every files plane.
 
 To change a server, open its row in **Settings → Servers**, edit the fields and choose **Save
-Changes**. **Remove Server…** asks "Remove “Build box”?" and says "Viewer forgets this server and
-disconnects from it. Nothing on the server changes."
+Changes**.
+
+### Remove a server
+
+Use any of these; each opens the server's row in **Settings → Servers** at the question "Remove
+“Build box”?":
+
+- Right-click the server under **Servers** in the sidebar and choose **Remove Build box…**.
+- Press **⌘K** in a plane of the server and type `remove server`.
+- Choose **Remove Server…** in the server's row.
+
+The question says "Viewer forgets this server and disconnects from it. Nothing on the server
+changes." In any other plane, **⌘K** offers **Server Settings…**, which lists every saved server.
 
 ## Connect and sign in
 
@@ -63,13 +74,13 @@ Viewer saves servers only there."
 
 The server's plane says what went wrong and offers one thing to do:
 
-| The plane says                              | Do this                                                                                                                          |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Not connected to Build box**              | Choose **Connect**.                                                                                                              |
-| **Build box needs you to sign in**          | Choose **Sign In…**: "Viewer asks for the password or the key’s passphrase on this window."                                      |
-| **Build box is offline**                    | Choose **Try Again** once the server is back.                                                                                    |
-| **Can’t reach Build box**                   | Check the address, your network, and that the server accepts SSH connections, then choose **Try Again**.                         |
-| **Build box presents a different host key** | Viewer will not connect. If the server was reinstalled, remove its old key from `~/.ssh/known_hosts`, then choose **Try Again**. |
+| The plane says                              | Do this                                                                                                                                                                                |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Not connected to Build box**              | Choose **Connect**.                                                                                                                                                                    |
+| **Build box needs you to sign in**          | Choose **Sign In…**: "Viewer asks for the password or the key’s passphrase on this window."                                                                                            |
+| **Build box is offline**                    | Choose **Try Again** once the server is back.                                                                                                                                          |
+| **Can’t reach Build box**                   | Check the address, your network, and that the server accepts SSH connections, then choose **Try Again**. **Server Settings…** opens the address to change it, or to remove the server. |
+| **Build box presents a different host key** | Viewer will not connect. If the server was reinstalled, remove its old key from `~/.ssh/known_hosts`, then choose **Try Again**.                                                       |
 
 ## Browse a server's folders
 
@@ -205,6 +216,12 @@ The keys of a folder of this Mac work in a server's folder too:
 A drag within one server moves. A drag between this Mac and a server, or between two servers,
 copies. Hold **⌥** to copy or **⌘** to move.
 
+The card under the pointer names one item. For several files of this Mac it gives their number and
+size, "at least" that size while a folder among them is not measured. Over a folder that takes them,
+a line beside the pointer says what a drop does, such as "Copy 12 items to releases on Build box",
+and changes as you press **⌥** or **⌘**. Below it is the size and, once a copy has gone the same way
+since the window opened, about how long this one takes: "1.4 GB · about 25 seconds".
+
 In another app, an item copied on a server pastes as its address, such as
 `al@build.example.com:/srv/site/notes.txt`. Items don't drag from a server to Finder or to another
 app: copy them to a folder of this Mac first.
@@ -213,8 +230,10 @@ app: copy them to a folder of this Mac first.
 
 **File Operations** lists the job as **Copy** or **Move**, with the item and the folder it goes to.
 A server's places read as `al@build.example.com:/srv/site`. The line below says how far the job has
-come, such as "1 of 3 items · 40 MB of 120 MB transferred". An item that fails says why there, and
-the next one goes on.
+come, how fast it goes and about how long is left, such as "40 MB of 120 MB · 8 MB/s · about 10
+seconds left". A job of several items gives the time left when its whole size was known as it was
+dropped. The **File operations** button in the title bar shows the same progress as a ring, and the
+new items glow once where they arrive. An item that fails says why there, and the next one goes on.
 
 ### When the name is taken
 

@@ -6,6 +6,7 @@ import { overviewCommands } from '../overview/commands';
 import { helpWindowCommands } from '../help/commands';
 import { liveInputWindowCommands } from '../live-input/commands';
 import { actionCommands } from '../actions/commands';
+import { serverWindowCommands } from '../remote/saved-server-commands';
 import type { CommandDefinition } from './registry';
 import { toolsCommands } from './window-commands/tools';
 import { navigationCommands } from './window-commands/navigation';
@@ -46,6 +47,7 @@ export function windowCommands(actions: WindowActions): CommandDefinition[] {
     ...previewsCommands(scopes),
     ...textCommands(scopes),
     ...sidebarCommands(scopes),
+    ...serverWindowCommands(),
     ...catalogCommands(scopes),
     ...keysCommands(scopes),
     ...viewsCommands(scopes),

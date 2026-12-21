@@ -43,6 +43,7 @@ import { useWorkspace } from '../workspace/context';
 import { IconButton, Empty, Failure, Loading, tryAgainLabel } from '../ui/primitives';
 import { plural } from '../../domain/plural';
 import { Icon } from '../ui/Icon';
+import { dragPicture, showDragLabel } from '../ui/DragLabel';
 import { FolderAccessButton, needsFolderAccess } from '../ui/permissions/FolderAccessButton';
 import {
   ColumnsView,
@@ -538,14 +539,18 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     },
     drag: (entry, event) => {
       const files = selectionSet.has(entry.path) ? selection : [entry.path];
+      const dragged = files.flatMap(
+        (path) => selectionCache.get(path) || sourceIndex.paths.get(path) || [],
+      );
+      rememberDrag(dragged);
       if (event.isTrusted) {
         event.preventDefault();
-        rememberDrag(
-          files.flatMap((path) => selectionCache.get(path) || sourceIndex.paths.get(path) || []),
-        );
-        void window.viewer.fileDragStart(files).catch(report);
+        void window.viewer
+          .fileDragStart(files, dragPicture(event.currentTarget, dragged))
+          .catch(report);
         return;
       }
+      showDragLabel(event, dragged);
       event.dataTransfer.setData(FILE_DRAG, JSON.stringify(files));
       event.dataTransfer.effectAllowed = 'copyMove';
       const shortcuts = files.flatMap((path) => {

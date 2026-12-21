@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import type { MouseEvent } from 'react';
 import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
 import { remoteScheme } from '../../domain/remote/location';
 import type { RemoteConnectionState } from '../../domain/remote/status';
@@ -45,11 +46,21 @@ const tone = (state: RemoteConnectionState): 'on' | 'busy' | 'problem' | 'off' =
  * server's folder, connecting first when it must; that click is what lets a connection ask for a
  * password.
  */
-export function ServersGroup({ paneID, current }: { paneID?: string; current?: string }) {
+export function ServersGroup({
+  paneID,
+  current,
+  onMenu,
+}: {
+  paneID?: string;
+  current?: string;
+  /** A right-click on a server's row, for the sidebar's menu. */
+  onMenu?(event: MouseEvent, serverID: string): void;
+}) {
   const available = useViewer((state) => state.bootstrap.serversAvailable === true);
   const servers = useServers(available);
   const workspace = useWorkspace();
   const [folded, setFolded] = useState(false);
+  const listID = useId();
   // a copy of Viewer without servers asks for none, so it has none to list
   if (!servers.connections.length) {
     return null;
@@ -74,6 +85,7 @@ export function ServersGroup({ paneID, current }: { paneID?: string; current?: s
           type="button"
           className="sidebar-section-title"
           aria-expanded={!folded}
+          aria-controls={folded ? undefined : listID}
           onClick={() => setFolded(!folded)}
         >
           <Icon name={folded ? 'right' : 'down'} size={12} />
@@ -81,13 +93,17 @@ export function ServersGroup({ paneID, current }: { paneID?: string; current?: s
         </button>
       </div>
       {!folded && (
-        <div>
+        <div id={listID}>
           {servers.connections.map((snapshot) => {
             const { id, name } = snapshot.connection;
             const state = serverStateLabels[snapshot.state];
             const active = serverUsable(snapshot.state) || serverConnecting(snapshot.state);
             return (
-              <div className="server-location" key={id}>
+              <div
+                className="server-location"
+                key={id}
+                onContextMenu={(event) => onMenu?.(event, id)}
+              >
                 <button
                   type="button"
                   className={`location ${current?.startsWith(remoteScheme + id + '/') ? 'selected' : ''}`}

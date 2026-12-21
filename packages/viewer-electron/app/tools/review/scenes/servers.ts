@@ -104,7 +104,7 @@ const unreachable: Scene = {
   title: 'A server that can’t be reached',
   mustBeTrue: [
     ...serverState,
-    'The detail names the address to check; Try Again is the one button.',
+    'The detail names the address to check; Try Again leads, and Server Settings… opens it to edit.',
   ],
   setup,
   variants: coverageVariants,
@@ -116,6 +116,44 @@ const unreachable: Scene = {
       () => page.shows('Can’t reach Archive'),
       Boolean,
       'The plane says the server can’t be reached',
+    );
+  },
+};
+
+const serverMenu: Scene = {
+  id: 'server-menu',
+  title: 'A right-click on a server in the sidebar',
+  mustBeTrue: [
+    'The menu names the server: Connect to Archive, Remove Archive…, and Server Settings….',
+    'It opens at the pointer, whole, over the plane.',
+  ],
+  setup,
+  focus: ['.context-menu', '.sidebar-servers'],
+  async steps(page) {
+    await page.menu(serverRow('Archive'));
+    await page.expectText('Remove Archive…', 'The menu can remove the server');
+    await page.expectInsideWindow('.context-menu', 8, 'The menu is whole');
+  },
+};
+
+const settingsRemove: Scene = {
+  id: 'settings-server-remove',
+  title: 'Settings › Servers › removing the server a menu named',
+  mustBeTrue: [
+    'Settings opened at Servers with the row of “Archive” open.',
+    'The question names the server and says nothing on the server changes; Cancel has the keyboard.',
+  ],
+  setup,
+  variants: coverageVariants,
+  async steps(page) {
+    await page.menu(serverRow('Archive'));
+    await page.button('Remove Archive…', '.context-menu');
+    await page.settingsWindow();
+    await page.waitFor('dialog[open].confirm-dialog');
+    await page.expectText('Viewer forgets this server', 'Settings asks before it removes it');
+    await page.expectPresent(
+      'dialog[open] [title="Remove “Archive”?"]',
+      'The question names the server',
     );
   },
 };
@@ -1090,10 +1128,18 @@ async function dropOnto(
     pageCall(
       async (target: string, server: string | null, files: string[] | null) => {
         const data = new DataTransfer();
-        const send = (element: Element, type: string) =>
+        const send = (element: Element, type: string) => {
+          const { left, top, height } = element.getBoundingClientRect();
           element.dispatchEvent(
-            new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }),
+            new DragEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              dataTransfer: data,
+              clientX: left + 60,
+              clientY: top + Math.min(height / 2, 120),
+            }),
           );
+        };
         const source = server
           ? document.querySelector(server)!.closest('.file-row, .file-tile')
           : null;
@@ -1195,7 +1241,10 @@ async function keepDragLabels(page: ReviewPage, items: readonly string[]): Promi
         let top = 200 + kept * 56;
         const original = DataTransfer.prototype.setDragImage;
         DataTransfer.prototype.setDragImage = (label) => {
-          const copy = label.cloneNode(true) as HTMLElement;
+          // a clone of a canvas is empty: its picture is drawn again
+          const copy = label.cloneNode(true) as HTMLCanvasElement;
+          copy.getContext('2d')!.drawImage(label as HTMLCanvasElement, 0, 0);
+          copy.textContent = label.textContent;
           Object.assign(copy.style, { top: top + 'px', left: '45%', zIndex: '1000' });
           copy.dataset.keptLabel = '';
           document.body.append(copy);
@@ -1221,9 +1270,9 @@ const dragLabels: Scene = {
   id: 'server-drag-label',
   title: 'What a dragged server item shows under the pointer',
   mustBeTrue: [
-    'Each label is the item’s icon and its name, never smaller than the names in the list and never too small to read.',
+    'Each card is the item’s icon and its name, never smaller than the names in the list and never too small to read.',
     'The long name loses its middle and keeps its extension.',
-    'A real drag shows one label, beside the pointer; here three are kept on the page.',
+    'A real drag shows one card, beside the pointer; here three are kept on the page.',
   ],
   setup,
   focus: ['.drag-label'],
@@ -1239,14 +1288,158 @@ const dragLabels: Scene = {
       serverItem(longServerName),
     ]);
     await page.waitFor('[data-kept-label]', 3);
-    await page.expectPresent(
-      '[data-kept-label] .file-name-label[title]',
-      'The long name is cut in the middle',
-    );
     await page.expectNone(
       '.drag-label:not([data-kept-label])',
       'The app has taken its own labels off the page',
     );
+  },
+};
+
+/**
+ * Holds a drag of the selected files of this Mac over a folder on the server, as the pointer
+ * would: their card beside the pointer, and what the window says of a drop. The page's own drag
+ * stands in for the system's, which would take the pointer of whoever sits at this Mac. With
+ * `landing` it is dropped, and the window's answer is held that many ms into its motion.
+ */
+async function holdOver(page: ReviewPage, target: string, landing?: number): Promise<void> {
+  await page.evaluate(
+    pageCall(
+      async (target: string, landing: number | null) => {
+        const row = document.querySelector('.folder-explorer:not(.server-folder) .is-selected')!;
+        const folder = document.querySelector(target)!.closest('.file-row')!;
+        const box = folder.getBoundingClientRect();
+        const pointer = { x: box.left + 90, y: box.top + box.height / 2 };
+        const original = DataTransfer.prototype.setDragImage;
+        DataTransfer.prototype.setDragImage = (label, x, y) => {
+          // a clone of a canvas is empty: its picture is drawn again
+          const copy = label.cloneNode(true) as HTMLCanvasElement;
+          copy.getContext('2d')!.drawImage(label as HTMLCanvasElement, 0, 0);
+          const place = { left: pointer.x - x + 'px', top: pointer.y - y + 'px', zIndex: '1000' };
+          Object.assign(copy.style, place);
+          copy.dataset.keptLabel = '';
+          document.body.append(copy);
+        };
+        const dataTransfer = new DataTransfer();
+        const send = (element: Element, type: string) =>
+          element.dispatchEvent(
+            new DragEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              dataTransfer,
+              clientX: pointer.x,
+              clientY: pointer.y,
+            }),
+          );
+        send(row, 'dragstart');
+        DataTransfer.prototype.setDragImage = original;
+        send(folder, 'dragenter');
+        send(folder, 'dragover');
+        if (landing === null) {
+          // a held drag says so again and again: without that the window takes it for gone
+          setInterval(() => send(folder, 'dragover'), 300);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        send(folder, 'drop');
+        document.querySelector('[data-kept-label]')?.remove();
+        for (const animation of document.getAnimations()) {
+          const target = (animation.effect as KeyframeEffect | null)?.target;
+          if (target !== folder && !target?.classList.contains('is-landing')) continue;
+          animation.pause();
+          animation.currentTime = target === folder ? landing + 160 : landing;
+        }
+      },
+      target,
+      landing ?? null,
+    ),
+  );
+  await page.waitFor('.drop-hint');
+  await page.settle();
+}
+
+/** Selects four files of this Mac beside the server, once one has gone there before. */
+async function fourFilesBesideServer(page: ReviewPage): Promise<void> {
+  await pairWithServer(page, sampleFolders.samples);
+  const inSamples = (name: string) => page.path(sampleFolders.samples, name);
+  // one copy the same way, for the time the next would take
+  await dropOnto(page, serverItem('logs'), { files: [inSamples(sampleFiles.picture)] });
+  await page.palette('File Operations');
+  await page.waitFor('.operations-panel .operation-completed');
+  await page.click('[aria-label="Close operations"]');
+  await page.select(inSamples(sampleFiles.picture));
+  for (const name of [sampleFiles.pdf, sampleFiles.text, sampleFiles.model])
+    await page.addToSelection(inSamples(name));
+}
+
+const dropHintScene: Scene = {
+  id: 'server-drop-hint',
+  title: 'Several files held over a folder on a server',
+  mustBeTrue: [
+    'Under the pointer is one card, a pile of sheets: how many items and their size, then the first one’s name and how many more.',
+    'Just below it the window says what a drop does: Copy, how many items, to which folder, on which server.',
+    'Its second line gives the size and about how long it takes, as a copy went the same way before.',
+    'The folder that would take them is marked.',
+  ],
+  setup,
+  focus: ['.drop-hint', '[data-kept-label]', '.server-folder'],
+  async steps(page) {
+    await fourFilesBesideServer(page);
+    await holdOver(page, serverItem('releases'));
+    await page.expectText(
+      'Copy 4 items to releases on Build box',
+      'The hint says what a drop does',
+    );
+    await page.expectText('115 KB · ', 'Its second line gives the size and the time');
+    await page.expectPresent(
+      '.server-folder .file-row.is-drop-target',
+      'The folder that would take them is marked',
+    );
+  },
+};
+
+const dropLanding: Scene = {
+  id: 'server-drop-landing',
+  title: 'The moment several files are dropped on a folder on a server',
+  mustBeTrue: [
+    'The line that said what the drop does is on its way into the folder, smaller and fading.',
+    'The folder that took the files has an outline, which fades too.',
+    'A real drop takes a third of a second; here it is held midway.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.drop-hint', '.server-folder'],
+  async steps(page) {
+    await fourFilesBesideServer(page);
+    await holdOver(page, serverItem('releases'), 110);
+    await page.waitFor('.drop-hint.is-landing');
+  },
+};
+
+const copyUnderWay: Scene = {
+  id: 'server-copy-under-way',
+  title: 'A large file on its way from a server',
+  mustBeTrue: [
+    'File Operations shows a bar as far along as the bytes are, not at 0 of 1 item.',
+    'The line below gives the bytes so far of the whole, the speed and about how long is left.',
+    'The File operations button in the title bar has a ring as far along as the bar.',
+  ],
+  setup: { ...setup, serverLatency: 300 },
+  focus: ['.operations-panel', '.operations-button'],
+  async steps(page) {
+    await pairWithServer(page, sampleFolders.samples);
+    await page.click(serverItem('releases'));
+    await page.key('Enter', 'Enter');
+    await page.waitFor(serverItem('2026-11-27.zip'));
+    await dropOnto(page, macPlane, { server: serverItem('2026-11-27.zip') });
+    await page.palette('File Operations');
+    await page.waitFor('.operations-panel .operation-running progress');
+    // a running copy makes Quit ask what to do with it: it ends once the picture is taken
+    page.afterCapture.push(async () => {
+      await page.click('.operations-panel [aria-label="Cancel operation"]');
+      await page.gone('.operations-panel .operation-running');
+    });
+    await page.until(() => page.shows(' left'), Boolean, 'The line says about how long is left');
+    await page.expectPresent('.operations-ring-done', 'The title bar’s button shows how far it is');
   },
 };
 
@@ -1259,8 +1452,10 @@ export const servers: ReviewArea = {
     notConnected,
     unreachable,
     hostKeyChanged,
+    serverMenu,
     settingsPage,
     settingsNew,
+    settingsRemove,
     trashConfirm,
     trashMoved,
     trashOperation,
@@ -1296,5 +1491,8 @@ export const servers: ReviewArea = {
     droppedOnServer,
     droppedWithinServer,
     dragLabels,
+    dropHintScene,
+    dropLanding,
+    copyUnderWay,
   ],
 };

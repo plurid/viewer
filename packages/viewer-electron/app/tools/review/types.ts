@@ -104,6 +104,8 @@ export interface SceneSetup {
    * stand-in for ssh that serves a sample folder and touches no network (samples.ts).
    */
   servers?: boolean;
+  /** How long the stand-in server takes over each reply, in ms: a copy to catch under way. */
+  serverLatency?: number;
   /**
    * A terminal plane on the sample Build box server's site folder in place of the files plane, as a
    * reopened workspace shows it: not started, and its server not connected.

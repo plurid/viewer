@@ -742,8 +742,10 @@ person can also mount an `https://` WebDAV folder through macOS and open it as a
       of this Mac in another carries its types and its token, and the file is copied
       ([spike S3](remote-spikes.md#s3--a-drag-between-two-windows), 2026-12-21). Were the types ever
       lost, the drag would not be taken and would start nothing; were the token lost, the drop says
-      the drag has ended. The other drags with the pointer are checks 70 to 73 and 75 of
-      [Server checks](../development/server-checks.md); the review sends the page's own events.
+      the drag has ended. Between two windows, a drag to a folder of the same server moves, with ⌥
+      copies, and to another server copies (check 75, 2026-12-21). The other drags with the pointer
+      are checks 70 to 73 of [Server checks](../development/server-checks.md); the review sends the
+      page's own events.
     - **Not in this part.** Several items from a server plane at once, a drag out of Viewer to
       Finder or another app, and **Cut** on a server plane.
 

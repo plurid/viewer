@@ -27,13 +27,19 @@ import { remoteConnection } from '../src/domain/remote/connections';
 import type { RemoteConnection } from '../src/domain/remote/connections';
 import type { RemoteConnectionState } from '../src/domain/remote/status';
 import type * as WorkspaceModule from '../src/renderer/workspace/context';
+import { readServerSettingsFocus, serverSettingsFocus } from '../src/domain/remote/settings-focus';
 import { resolveAgentOrigin } from '../src/renderer/app/agent-origin';
 import { useAgentCatalog } from '../src/renderer/app/useAgentCatalog';
 import { agentCatalog } from '../src/renderer/commands/agent-catalog';
 import { CommandsContext } from '../src/renderer/commands/context';
 import type { FolderActions } from '../src/renderer/commands/folder';
 import { folderCommands } from '../src/renderer/commands/folder';
-import { CommandRegistry, contextFor, namesServer } from '../src/renderer/commands/registry';
+import {
+  CommandRegistry,
+  contextFor,
+  namesServer,
+  rankCommands,
+} from '../src/renderer/commands/registry';
 import { navigationCommands } from '../src/renderer/commands/window-commands/navigation';
 import { windowScopes } from '../src/renderer/commands/window-commands/scope';
 import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
@@ -41,6 +47,10 @@ import type { CommandContext, CommandDefinition } from '../src/renderer/commands
 import { connectToServer, savedServerFor } from '../src/renderer/remote/connect';
 import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { ServersGroup } from '../src/renderer/remote/ServersGroup';
+import {
+  serverRowCommandIDs,
+  serverWindowCommands,
+} from '../src/renderer/remote/saved-server-commands';
 import { startServers } from '../src/renderer/remote/servers';
 import { update } from '../src/renderer/state/core';
 import {
@@ -567,6 +577,8 @@ describe('a server folder’s plane', () => {
     expect(buttons()).toEqual(['Build box', 'srv', 'Try Again']);
     servers([snapshot('unreachable')]);
     expect(screen.getByText('Can’t reach Build box')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Server Settings…' }));
+    expect(viewer.openSettings).toHaveBeenLastCalledWith('servers.server01');
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(remote).toHaveBeenLastCalledWith({ type: 'connect', id: 'server01' });
   });
@@ -682,9 +694,9 @@ describe('a server folder’s plane', () => {
       'refresh',
       'copy-server-path',
       'server-disconnect',
+      'server-remove',
       'server-trash-list',
       'server-terminal',
-      'server-settings',
       'server-search',
       'view-list',
       'view-grid',
@@ -705,9 +717,9 @@ describe('a server folder’s plane', () => {
       'refresh',
       'copy-server-path',
       'server-disconnect',
+      'server-remove',
       'server-trash-list',
       'server-terminal',
-      'server-settings',
       'server-search',
       'view-list',
       'view-grid',
@@ -727,7 +739,7 @@ describe('a server folder’s plane', () => {
       'hidden',
       'copy-server-path',
       'server-connect',
-      'server-settings',
+      'server-remove',
       'view-list',
       'view-grid',
     ]);
@@ -1017,6 +1029,97 @@ describe('the sidebar’s Servers group', () => {
   });
 });
 
+describe('the commands of a saved server', () => {
+  const windowRegistry = () => {
+    const registry = new CommandRegistry();
+    registry.register('window', {
+      context: () => ({
+        scope: 'window',
+        workspaceID: activeWorkspace().id,
+        paneID: getState().activePane,
+        folder: pane(getState().activePane),
+        path: pane(getState().activePane).path,
+        selection: [],
+        clipboard: null,
+        jobs: [],
+      }),
+      definitions: () => serverWindowCommands(),
+    });
+    return registry;
+  };
+  const rowMenu = (registry: CommandRegistry, server: string) =>
+    registry.list({
+      sources: ['window'],
+      scope: 'sidebar',
+      ids: serverRowCommandIDs,
+      context: { server, sidebar: undefined, selection: [] },
+    });
+
+  it('asks the sidebar for a row’s menu, by the server’s ID', () => {
+    start('/Users/al/Projects');
+    const onMenu = vi.fn();
+    render(<ServersGroup onMenu={onMenu} />);
+    servers([snapshot('unreachable')]);
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Build box, Can’t be reached' }));
+    expect(onMenu).toHaveBeenCalledExactlyOnceWith(expect.anything(), 'server01');
+  });
+
+  it('offers a row’s own server, on a plane of this Mac, and removes it in Settings', async () => {
+    start('/Users/al/Projects');
+    const registry = windowRegistry();
+    servers([
+      snapshot('ready'),
+      snapshot('unreachable', { connection: record({ id: 'server02', name: 'Archive' }) }),
+    ]);
+    const labels = (server: string) => rowMenu(registry, server).map((command) => command.label);
+    expect(labels('server01')).toEqual([
+      'Disconnect from Build box',
+      'Server Settings…',
+      'Remove Build box…',
+    ]);
+    expect(labels('server02')).toEqual([
+      'Connect to Archive',
+      'Server Settings…',
+      'Remove Archive…',
+    ]);
+    const command = (name: string) =>
+      rowMenu(registry, 'server02').find((entry) => entry.id === name)!;
+    await registry.run(command('server-settings'));
+    expect(viewer.openSettings).toHaveBeenLastCalledWith('servers.server02');
+    await registry.run(command('server-remove'));
+    expect(viewer.openSettings).toHaveBeenLastCalledWith('servers.server02.remove');
+    // the window only opens Settings: it asks the desktop to remove nothing
+    expect(remote.mock.calls.filter(([request]) => request.type === 'remove')).toEqual([]);
+  });
+
+  it('finds Server Settings by what a person would type, on any plane', async () => {
+    const id = start('/Users/al/Projects');
+    const registry = windowRegistry();
+    servers([snapshot('ready')]);
+    const palette = () => registry.list({ paneID: id });
+    // the palette names no server on a plane of this Mac: only Server Settings… is there
+    expect(palette().map((command) => command.label)).toEqual(['Server Settings…']);
+    for (const typed of ['remove server', 'add server', 'server settings'])
+      expect(rankCommands(palette(), typed, [], 'palette')[0]?.id, typed).toBe('server-settings');
+    await registry.run(palette()[0]!);
+    expect(viewer.openSettings).toHaveBeenLastCalledWith('servers');
+    navigate(id, root + '/srv');
+    await registry.run(palette()[0]!);
+    expect(viewer.openSettings).toHaveBeenLastCalledWith('servers.server01');
+    // a copy of Viewer without servers has none to set up
+    const without = start('/Users/al/Projects', false);
+    expect(registry.list({ paneID: without })).toEqual([]);
+  });
+
+  it('names no server to an agent', () => {
+    const id = start(root + '/srv');
+    const registry = windowRegistry();
+    servers([snapshot('ready')]);
+    const offered = agentCatalog(registry, registry.context(id)!);
+    expect(offered.map((command) => command.label)).toEqual(['Server Settings…']);
+  });
+});
+
 describe('the saved servers a window knows', () => {
   it('counts a refusal, or an answer with no list, as a copy of Viewer without servers', async () => {
     for (const answerWith of [
@@ -1193,6 +1296,39 @@ describe('Settings → Servers', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove Server…' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(remote).toHaveBeenLastCalledWith({ type: 'remove', id: 'server01' });
+  });
+
+  it('opens at the server a command named, and asks before it removes it', () => {
+    const onShown = vi.fn();
+    const both = [
+      snapshot('ready'),
+      snapshot('unreachable', { connection: record({ id: 'server02', name: 'Archive' }) }),
+    ];
+    const target = readServerSettingsFocus('servers.server02.remove')?.target;
+    const view = render(<ServerSettings error={vi.fn()} target={target} onShown={onShown} />);
+    servers(both);
+    const open = () =>
+      [...document.querySelectorAll('details')].map((row) => (row as HTMLDetailsElement).open);
+    expect(open()).toEqual([false, true]);
+    expect(screen.getByRole('dialog').querySelector('strong')?.title).toBe('Remove “Archive”?');
+    expect(onShown).toHaveBeenCalledTimes(1);
+    expect(remote.mock.calls.filter(([request]) => request.type === 'remove')).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    // the request was followed once: a new state of the server does not ask again
+    view.rerender(<ServerSettings error={vi.fn()} onShown={onShown} />);
+    servers([...both]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(open()).toEqual([false, true]);
+  });
+
+  it('reads the page and the server from what Settings is opened with', () => {
+    expect(readServerSettingsFocus('settings.search')).toBeUndefined();
+    expect(readServerSettingsFocus('servers')).toEqual({});
+    expect(readServerSettingsFocus('servers.not-an-id')).toEqual({});
+    expect(readServerSettingsFocus('servers.server02')).toEqual({
+      target: { id: 'server02', remove: false },
+    });
+    expect(serverSettingsFocus({ id: 'server02', remove: true })).toBe('servers.server02.remove');
   });
 
   it('connects and disconnects a saved server from its row', () => {

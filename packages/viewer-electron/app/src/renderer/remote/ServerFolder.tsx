@@ -26,6 +26,7 @@ import {
   remoteName,
   remoteParent,
 } from '../../domain/remote/location';
+import { serverSettingsFocus } from '../../domain/remote/settings-focus';
 import type { CommandContext, CommandDefinition } from '../commands/registry';
 import { useCommandSource } from '../commands/context';
 import { useFolder } from '../explorer/useFolder';
@@ -59,6 +60,7 @@ import { SearchCoverage } from '../explorer/SearchCoverage';
 import { openServerFile, opensAsServerFile } from './open';
 import { ServerGrid } from './ServerGrid';
 import { ServerTrashConfirmation, ServerTrashList } from './ServerTrashDialogs';
+import { savedServerCommands } from './saved-server-commands';
 import { serverMoves } from './trash';
 import { openServerTerminal, serverTerminalCommand } from './server-terminals';
 import { serverToPairCommands } from './transfer-commands';
@@ -196,7 +198,15 @@ export function ServerState({
       return panel(
         `Can’t reach ${name}`,
         `Check the address (${address}), your network, and that the server accepts SSH connections.`,
-        again,
+        <>
+          {again}
+          <Button
+            variant="quiet"
+            onClick={() => void window.viewer.openSettings(serverSettingsFocus({ id }))}
+          >
+            Server Settings…
+          </Button>
+        </>,
       );
     case 'host-key-changed':
       // no way past it here: the saved key is cleared outside Viewer, by the person
@@ -339,34 +349,7 @@ function serverCommands(actions: {
         await window.viewer.clipboardWriteText(displayLocation(item, snapshot.connection));
       },
     },
-    {
-      id: 'server-connect',
-      label: (context) => `Connect to ${server(context.paneID)?.connection.name ?? 'Server'}`,
-      group: 'Server',
-      icon: 'network',
-      servers: true,
-      when: (context) => {
-        const state = server(context.paneID)?.state;
-        return !!state && !serverUsable(state) && !serverConnecting(state);
-      },
-      run: async (context) => {
-        await serverRequest({ type: 'connect', id: server(context.paneID)!.connection.id });
-      },
-    },
-    {
-      id: 'server-disconnect',
-      label: (context) => `Disconnect from ${server(context.paneID)?.connection.name ?? 'Server'}`,
-      group: 'Server',
-      icon: 'network',
-      servers: true,
-      when: (context) => {
-        const state = server(context.paneID)?.state;
-        return serverUsable(state) || serverConnecting(state);
-      },
-      run: async (context) => {
-        await serverRequest({ type: 'disconnect', id: server(context.paneID)!.connection.id });
-      },
-    },
+    ...savedServerCommands((context) => server(context.paneID)),
     {
       // not `rename`: that one is for this Mac's files, and an agent may ask for it
       id: 'server-rename',
@@ -455,15 +438,6 @@ function serverCommands(actions: {
       run: actions.showTrash,
     },
     serverTerminalCommand({ owns: actions.owns, open: actions.terminal }),
-    {
-      id: 'server-settings',
-      label: 'Server Settings…',
-      group: 'Server',
-      icon: 'settings',
-      servers: true,
-      when: (context) => !!pane(context.paneID),
-      run: () => window.viewer.openSettings('servers'),
-    },
     {
       // not `search`: an agent may ask for that one, and a server is the person's alone
       id: 'server-search',
@@ -1021,6 +995,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
                           surface.current?.focus({ preventScroll: true });
                         }}
                         onDoubleClick={() => open(entry)}
+                        data-server-item={entry.path}
                         data-server-folder={entry.directory ? entry.path : undefined}
                         draggable
                         onDragStart={(event) => startServerDrag(event, entry)}

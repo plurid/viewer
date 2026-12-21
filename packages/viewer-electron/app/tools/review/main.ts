@@ -200,6 +200,7 @@ interface RunContext {
 async function serverEnvironment(
   context: RunContext,
   profile: string,
+  latencyMs?: number,
 ): Promise<Record<string, string>> {
   context.ssh ??= mkdir(path.join(context.root, 'ssh'), { recursive: true }).then(() =>
     buildFakeSSH(path.join(context.root, 'ssh')),
@@ -208,7 +209,7 @@ async function serverEnvironment(
   await mkdir(folder, { recursive: true });
   const log = path.join(folder, 'ssh.jsonl');
   // one tree for all of a server's channels: a copy made on one shows in the list of another
-  await writeFile(log + '.mode', JSON.stringify({ tree: serverTree, shared: true }), {
+  await writeFile(log + '.mode', JSON.stringify({ tree: serverTree, shared: true, latencyMs }), {
     flag: 'wx',
   });
   // WebDAV: a stand-in for the mount helper that mounts nothing and answers by address
@@ -267,7 +268,9 @@ async function captureVariant(
   const profile = path.join(context.root, 'Profiles', scene.id, variant.id);
   await writeProfile(profile, context.home, scene.setup, variant, context.template);
   const app = await launchHidden(context.binary, profile, context.home, {
-    ...(scene.setup.servers ? await serverEnvironment(context, profile) : {}),
+    ...(scene.setup.servers
+      ? await serverEnvironment(context, profile, scene.setup.serverLatency)
+      : {}),
     ...(scene.setup.liveInput ? { VIEWER_LIVE_INPUT: '1' } : {}),
   });
   let page: ReviewPage | undefined;

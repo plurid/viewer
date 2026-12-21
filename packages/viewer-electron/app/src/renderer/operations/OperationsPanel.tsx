@@ -15,6 +15,8 @@ import { dialogOpen } from '../ui/modal';
 import { isActiveJob } from '../../domain/operations/jobs';
 import { plural } from '../../domain/plural';
 import { operationLabel, statusLabel } from '../ui/status-labels';
+import { aboutDuration } from '../../domain/operations/transfer-pace';
+import { jobPace, wholeSize } from '../state/transfer-pace';
 
 /** A job by its menu name: a move to a server's Trash is not one to the Trash of this Mac. */
 function jobLabel(job: OperationJob): string {
@@ -30,6 +32,35 @@ function transferPlaces(job: OperationJob): { from: string; to: string } | undef
   if ((job.kind !== 'copy' && job.kind !== 'move') || !job.destination) return undefined;
   if (![...job.sources, job.destination].some(hasRemoteLocationScheme)) return undefined;
   return { from: job.current || job.sources[0] || '', to: job.destination };
+}
+
+/** How far a job is: of its whole size once that is known, or by its items. */
+export function jobFraction(job: OperationJob): number {
+  const whole = wholeSize(job);
+  const fraction =
+    job.progress ?? (whole ? job.bytesDone / whole : job.itemsDone / Math.max(job.itemsTotal, 1));
+  return Math.min(1, Math.max(0, fraction));
+}
+
+/**
+ * The line below a job's bar: its items, and a copy's bytes. A running copy adds its speed and
+ * the time left, “1.2 GB of 3 GB · 48 MB/s · about 40 seconds left”, and one item is not counted.
+ */
+export function progressLine(job: OperationJob): string {
+  const items = `${job.itemsDone.toLocaleString('en-US')} of ${plural(job.itemsTotal, 'item')}`;
+  if (job.bytesDone <= 0) return items;
+  const bytes = formatBytes(job.bytesDone);
+  if (job.status === 'completed') return `${items} · ${bytes} transferred`;
+  const whole = wholeSize(job) ?? (transferPlaces(job) ? job.bytesTotal : 0);
+  const done = whole > 0 ? `${bytes} of ${formatBytes(whole)}` : bytes;
+  const pace = jobPace(job);
+  if (!pace) return `${items} · ${done} transferred`;
+  return [
+    ...(job.itemsTotal === 1 ? [] : [items]),
+    done,
+    `${formatBytes(Math.round(pace.speed))}/s`,
+    ...(pace.secondsLeft === undefined ? [] : [`${aboutDuration(pace.secondsLeft)} left`]),
+  ].join(' · ');
 }
 
 export function OperationsPanel() {
@@ -143,18 +174,11 @@ export function OperationsPanel() {
             </p>
           )}
           {['queued', 'running'].includes(job.status) && (
-            <progress
-              max={job.progress === undefined ? Math.max(job.itemsTotal, 1) : 1}
-              value={job.progress ?? job.itemsDone}
-            />
+            <progress max={1} value={jobFraction(job)} />
           )}
           <div className="operation-count muted">
             {job.detail && <span>{homeText(job.detail, home)} · </span>}
-            {job.itemsDone.toLocaleString('en-US')} of {plural(job.itemsTotal, 'item')}{' '}
-            {job.bytesDone > 0 &&
-              (transferPlaces(job) && job.bytesTotal > 0
-                ? `· ${formatBytes(job.bytesDone)} of ${formatBytes(job.bytesTotal)} transferred`
-                : `· ${formatBytes(job.bytesDone)} transferred`)}
+            {progressLine(job)}
             {job.errorCount > 0 && ` · ${plural(job.errorCount, 'error')}`}
           </div>
           {job.collision && (

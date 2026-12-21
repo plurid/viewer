@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useId, useRef, useState, type DragEvent } from 'react';
 import type { SidebarSection } from '../../../domain/contracts';
 import { trashLocation } from '../../../domain/files/trash';
 import { reorder } from '../../../domain/preferences/ui';
@@ -28,6 +28,7 @@ import { sendWindowEvent } from '../../app/window-events';
 import { SharedMark } from '../../explorer/NetworkSharing';
 import { clearRecentFolders } from '../../state/places';
 import { ServersGroup } from '../../remote/ServersGroup';
+import { serverRowCommandIDs } from '../../remote/saved-server-commands';
 
 const titles = { locations: 'Locations', favorites: 'Favorites', recents: 'Recent' };
 export const SIDEBAR_DRAG = 'application/x-viewer-sidebar';
@@ -78,6 +79,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
     : sidebar;
   const [menu, setMenu] = useState<{ x: number; y: number; request: CommandRequest } | null>(null);
   const [drop, setDrop] = useState<SidebarDrop | null>(null);
+  const listID = useId();
   const element = useRef<HTMLElement>(null);
   const resizing = useRef<{
     x: number;
@@ -120,6 +122,20 @@ export function Sidebar({ paneID }: { paneID?: string }) {
         sources: ['window'],
         scope: 'sidebar',
         context: { ...target, sidebar: { section, ...item }, selection: [] },
+      },
+    });
+  }
+  function serverMenu(event: React.MouseEvent, server: string) {
+    event.preventDefault();
+    event.stopPropagation();
+    setMenu({
+      x: event.clientX,
+      y: event.clientY,
+      request: {
+        sources: ['window'],
+        scope: 'sidebar',
+        ids: serverRowCommandIDs,
+        context: { ...target, server, sidebar: undefined, selection: [] },
       },
     });
   }
@@ -282,6 +298,9 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                 draggable
                 onDragStart={(event) => drag(event, section)}
                 aria-expanded={!sidebar.collapsed.includes(section)}
+                aria-controls={
+                  sidebar.collapsed.includes(section) ? undefined : `${listID}-${section}`
+                }
                 onContextMenu={(event) => context(section, event)}
                 onClick={() =>
                   changePreferences((ui) => ({
@@ -321,7 +340,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                 )}
             </div>
             {!sidebar.collapsed.includes(section) && (
-              <div>
+              <div id={`${listID}-${section}`}>
                 {groups[section].map((item, _index, all) => (
                   <button
                     key={item.path}
@@ -390,7 +409,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
             )}
           </section>
         ))}
-        <ServersGroup paneID={paneID} current={current} />
+        <ServersGroup paneID={paneID} current={current} onMenu={serverMenu} />
       </div>
       <div
         className="sidebar-resizer"
@@ -455,6 +474,8 @@ export function Sidebar({ paneID }: { paneID?: string }) {
           position={menu}
           request={menu.request}
           label="Sidebar actions"
+          // a server's row has a handful of commands: no field to search them
+          choiceList={!!menu.request.ids}
           onClose={() => setMenu(null)}
         />
       )}

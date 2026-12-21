@@ -91,6 +91,8 @@ interface Mode {
   checkDrop?: boolean;
   /** `ssh -f` exits 0 but never created the socket. */
   noSocket?: boolean;
+  /** How long the server takes over each reply, for a run that shows a copy under way. */
+  latencyMs?: number;
 }
 
 let mode: Mode = {};
@@ -445,7 +447,7 @@ async function main(): Promise<void> {
     server.stop();
   });
   transport.on('error', () => {});
-  const server = new FakeSFTPServer(transport);
+  const server = new FakeSFTPServer(transport, { latencyMs: mode.latencyMs });
   // The sample tree is dated by the server's fixed clock, or by its items' own dates. Every channel
   // is a process of its own that builds the tree again, so a date read from this Mac's clock would
   // differ between two channels started a second apart, and a file opened on one and read on

@@ -1210,7 +1210,8 @@ export interface ViewerAPI {
   /** Starts the job that writes a new, checked QR code file. Resolves to the job's ID. */
   createCode(request: NewCodeRequest): Promise<string>;
   fileDropPaths(files: File[]): Promise<string[]>;
-  fileDragStart(paths: string[]): Promise<void>;
+  /** Starts the system's own drag of files, under a picture of them (`ui/DragLabel.tsx`). */
+  fileDragStart(paths: string[], picture?: string): Promise<void>;
   volumesList(): Promise<Volume[]>;
   trashList(folderID?: string): Promise<TrashSnapshot>;
   /** Presents native confirmation only. There is no empty/approve endpoint. */

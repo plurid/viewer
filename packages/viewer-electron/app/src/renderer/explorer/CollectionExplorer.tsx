@@ -18,6 +18,8 @@ import { blankFileSpace, useFileSelection, useFileKeyboard } from './selection';
 import { ListView, fileRowID, type FileViewProps } from './views';
 import { FileTable } from './FileTable';
 import { ContextMenu } from '../ui/ContextMenu';
+import { dragPicture } from '../ui/DragLabel';
+import { rememberDrag } from './file-drop';
 import type { CommandRequest } from '../commands/registry';
 import { Loading, Empty } from '../ui/primitives';
 import { sortEntries } from '../../domain/files/entries';
@@ -207,8 +209,13 @@ export function CollectionExplorer({ id }: { id: string }) {
     },
     drag: (entry, event) => {
       event.preventDefault();
+      const dragged = set.has(entry.path) ? selected : [entry];
+      rememberDrag(dragged);
       void window.viewer
-        .fileDragStart(set.has(entry.path) ? selection : [entry.path])
+        .fileDragStart(
+          set.has(entry.path) ? selection : [entry.path],
+          dragPicture(event.currentTarget, dragged),
+        )
         .catch(report);
     },
   };

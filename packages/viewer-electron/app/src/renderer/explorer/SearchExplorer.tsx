@@ -18,12 +18,13 @@ import { indexedCoverage } from '../../domain/search/coverage';
 import { ListView, fileRowID, type FileViewProps } from './views';
 import { PathLabel } from '../ui/PathLabel';
 import { ContextMenu } from '../ui/ContextMenu';
+import { dragPicture } from '../ui/DragLabel';
 import { Empty, Loading } from '../ui/primitives';
 import { useCommandSource } from '../commands/context';
 import { folderCommands } from '../commands/folder';
 import { useFileDialogs } from './FileDialogs';
 import { FileTable } from './FileTable';
-import { FILE_DRAG, useFileDrop } from './file-drop';
+import { FILE_DRAG, rememberDrag, useFileDrop } from './file-drop';
 import { revealFile } from './anchors';
 import { SelectionSize } from './sizes';
 import { blankFileSpace, useFileKeyboard, useFileSelection } from './selection';
@@ -208,7 +209,11 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
       const files = set.has(entry.path) ? selection : [entry.path];
       if (event.isTrusted) {
         event.preventDefault();
-        void window.viewer.fileDragStart(files).catch(report);
+        const dragged = set.has(entry.path) ? selected : [entry];
+        rememberDrag(dragged);
+        void window.viewer
+          .fileDragStart(files, dragPicture(event.currentTarget, dragged))
+          .catch(report);
         return;
       }
       event.dataTransfer.setData(FILE_DRAG, JSON.stringify(files));

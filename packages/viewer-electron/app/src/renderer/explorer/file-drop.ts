@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
 import type { FileEntry } from '../../domain/contracts';
 import { report } from '../state/store';
 import { DragAutoScroll, SpringHover, type DragPoint } from './drag-navigation';
+import { serverDragFrom } from '../../domain/remote/clipboard';
 import { dropServerItems, serverDragOver, serverDropEffect } from '../remote/server-drag';
+import { expectBytes } from '../state/transfer-pace';
+import { droppedBytes, hideDropHint, landDrop, showDropHint } from './drop-hint';
+import { endDragged, startDragged } from './dragged';
 
 export const FILE_DRAG = 'application/x-viewer-files';
 const accepts = (event: DragEvent<HTMLElement>) =>
@@ -24,6 +28,7 @@ let started: { devices: ReadonlySet<string>; seen: number } | undefined;
 const devices = new Map<string, string>();
 const device = (identity: string) => identity.slice(0, identity.indexOf(':'));
 export function rememberDrag(entries: readonly FileEntry[]): void {
+  startDragged(entries);
   devices.clear();
   started = entries.length
     ? { devices: new Set(entries.map((entry) => device(entry.identity))), seen: performance.now() }
@@ -134,6 +139,8 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       hover.cancel();
       scrolling.stop();
       paint(null);
+      // a drop already sent its hint into the folder; a drag that left takes it away
+      hideDropHint(root);
       pointer.current = undefined;
       root.current = null;
       live.current.navigation?.finish(dropped);
@@ -144,6 +151,7 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
     const cancel = () => clear();
     const ended = () => {
       started = undefined;
+      endDragged();
       cancel();
     };
     const escape = (event: KeyboardEvent) => {
@@ -205,6 +213,12 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
             : (startedEffect(destination.path) ?? 'copy');
       pointer.current = { x: event.clientX, y: event.clientY };
       paint(destination.element);
+      showDropHint(event, {
+        plane: root,
+        effect: event.dataTransfer.dropEffect === 'move' ? 'move' : 'copy',
+        folder: destination.path,
+        from: serverDragFrom(event.dataTransfer.types),
+      });
       hover.hover(navigation ? destination.folder : undefined);
       scrolling.move(pointer.current);
     },
@@ -222,7 +236,11 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       event.preventDefault();
       event.stopPropagation();
       root.current = event.currentTarget;
-      const destination = target(event.target instanceof Element ? event.target : null).path;
+      const { path: destination, element: taker } = target(
+        event.target instanceof Element ? event.target : null,
+      );
+      // read before the drag is forgotten: its size tells the job's time left
+      const bytes = droppedBytes(event.dataTransfer);
       clearTimeout(activity.current);
       activity.current = undefined;
       // Inspect native file objects only after an explicit drop, never on hover.
@@ -234,11 +252,13 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
         return;
       }
       started = undefined;
+      landDrop(event, taker);
+      endDragged();
       if (serverDragOver(event.dataTransfer.types)) {
         // a download from a server, a job of File Operations (server-drag.ts)
         const move = serverDropEffect(event.dataTransfer.types, 'mac', event) === 'move';
         clear(true);
-        await dropServerItems(event.dataTransfer, destination, move).catch(report);
+        await dropServerItems(event.dataTransfer, destination, move, bytes).catch(report);
         return;
       }
       const kind = event.altKey ? 'copy' : event.metaKey ? 'move' : 'transfer';
@@ -266,7 +286,10 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
           return;
         }
         clear(true);
-        void window.viewer.operate({ kind, sources, destination }).catch(report);
+        void window.viewer
+          .operate({ kind, sources, destination })
+          .then((job) => expectBytes(job, bytes))
+          .catch(report);
       } catch (error) {
         clear();
         report(error);

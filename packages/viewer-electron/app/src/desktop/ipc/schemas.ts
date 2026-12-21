@@ -12,6 +12,7 @@ import {
 } from '../../domain/remote/contracts';
 import { remoteTerminalRequest } from '../../domain/remote/terminal';
 import { webdavMountRequest } from '../../domain/remote/webdav';
+import { dragPicture } from '../../domain/files/drag-picture';
 import { remoteClipboardRequest, remoteDragRequest } from '../../domain/remote/clipboard';
 import { reconstructionRequestSchema } from '../../domain/canvases/reconstruction';
 import { licenseLimits } from '../../domain/license/license';
@@ -1060,7 +1061,7 @@ export const schemas = {
       .strict(),
   ]),
   fileDropPaths: z.tuple([z.array(localPath).max(10000)]),
-  fileDragStart: z.tuple([z.array(localPath).min(1).max(10000)]),
+  fileDragStart: z.tuple([z.array(localPath).min(1).max(10000), dragPicture.optional()]),
   volumesList: z.tuple([]),
   trashList: z.tuple([
     z

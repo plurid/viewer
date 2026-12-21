@@ -255,7 +255,8 @@ const api: ViewerAPI = {
   createCode: (request) => invoke('createCode', request),
   fileDropPaths: (files) =>
     invoke('fileDropPaths', files.map((file) => webUtils.getPathForFile(file)).filter(Boolean)),
-  fileDragStart: (paths) => invoke('fileDragStart', paths),
+  fileDragStart: (paths, picture) =>
+    picture ? invoke('fileDragStart', paths, picture) : invoke('fileDragStart', paths),
   volumesList: () => invoke('volumesList'),
   trashList: (folderID) => invoke('trashList', folderID),
   trashConfirmation: (revision) => invoke('trashConfirmation', revision),

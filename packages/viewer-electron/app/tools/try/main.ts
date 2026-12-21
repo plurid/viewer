@@ -343,6 +343,7 @@ function sayCheck(check: ManualCheck): void {
 function sayServer(server: TryServer, situation: Situation): void {
   say('Server A is Build box. Server B is Staging, behind a jump host. Both are one container on');
   say(`this Mac. A shell there: ${server.terminal}`);
+  say('Archive has no server behind it: it shows what an unreachable one looks like.');
   if (situation.server.signIn === 'password') say('Password: ' + server.password);
   if (situation.server.signIn === 'passphrase') say('Passphrase: ' + server.passphrase);
   if (situation.macTrash) say('A move from this Mac puts the sample file in your Mac’s own Trash.');

@@ -122,6 +122,13 @@ export function cancelFolderSize(paths: readonly string[]): Promise<void> {
   const task = measurements.get(key)?.task;
   return task?.status === 'running' ? window.viewer.folderSizeCancel(task.id) : Promise.resolve();
 }
+/** What a folder held when it was last measured, unless it has changed since. */
+export function measuredBytes(path: string): number | undefined {
+  const measurement = measurements.get(keyFor([path]));
+  if (!measurement || measurement.stale || measurement.task.status !== 'completed')
+    return undefined;
+  return measurement.task.bytes;
+}
 export function useFolderSize(paths: readonly string[]) {
   const key = keyFor(paths);
   // stable, so React subscribes once per folder rather than once per render

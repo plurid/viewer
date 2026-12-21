@@ -33,10 +33,13 @@ export const behindSwitches: readonly Feature[] = [
   ...server('Connect', [
     {
       name: 'Save, change and remove a server',
-      commands: [{ id: 'server-settings', label: 'Server Settings…' }],
-      menu: '**Settings → Servers**',
+      commands: [
+        { id: 'server-settings', label: 'Server Settings…' },
+        { id: 'server-remove', label: 'Remove Build box…' },
+      ],
+      menu: '**Settings → Servers**; right-click the server in the sidebar',
       learn: guide('save-a-server'),
-      scenes: ['settings-servers', 'settings-servers-new'],
+      scenes: ['server-menu', 'settings-server-remove', 'settings-servers', 'settings-servers-new'],
       checks: [1, 49, 51],
     },
     {
@@ -153,6 +156,9 @@ export const behindSwitches: readonly Feature[] = [
         'server-dropped-from-mac',
         'server-dropped-within',
         'server-drag-label',
+        'server-drop-hint',
+        'server-drop-landing',
+        'server-copy-under-way',
       ],
       checks: [67, 68, 70, 71, 72, 73, 74, 75, 76],
     },

@@ -569,6 +569,32 @@ export class ReviewPage {
     return this.evaluate(visibilityCall(showsText, text));
   }
 
+  /** Opens the menu of the first element `selector` matches, as a right-click does. */
+  async menu(selector: string): Promise<void> {
+    await this.waitFor(selector);
+    const point = await this.evaluate(pageCall(centreOf, selector));
+    if (!point) throw new Error('The pointer cannot reach ' + selector);
+    await this.evaluate(
+      pageCall(
+        (selector: string, x: number, y: number) =>
+          document.querySelector(selector)!.dispatchEvent(
+            new MouseEvent('contextmenu', {
+              bubbles: true,
+              cancelable: true,
+              button: 2,
+              clientX: x,
+              clientY: y,
+            }),
+          ),
+        selector,
+        point.x,
+        point.y,
+      ),
+    );
+    await this.waitFor('.context-menu');
+    await this.settle();
+  }
+
   /** Puts the pointer over the first element `selector` matches. */
   async hover(selector: string): Promise<void> {
     await this.waitFor(selector);
@@ -637,6 +663,13 @@ export class ReviewPage {
           '.',
         box: outline(after),
       });
+  }
+
+  /** Captures the Settings window from now on, which the page has just opened. */
+  async settingsWindow(): Promise<void> {
+    this.connection = await this.app.connect(true);
+    await this.applyViewport();
+    await this.waitFor('nav[aria-label="Settings categories"]');
   }
 
   /** Opens Settings at `category` and captures its window from now on. */

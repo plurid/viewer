@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { remoteConnection } from '../../../domain/remote/connections';
 import type { RemoteConnection } from '../../../domain/remote/connections';
 import type { RemoteConnectionSnapshot } from '../../../domain/remote/contracts';
+import type { ServerSettingsTarget } from '../../../domain/remote/settings-focus';
 import { Disclosure } from '../Disclosure';
 import { serverStateLabels } from '../../remote/ServersGroup';
 import {
@@ -198,13 +199,30 @@ function ServerForm({
 function SavedServer({
   snapshot,
   others,
+  target,
+  onShown,
   onRemove,
 }: {
   snapshot: RemoteConnectionSnapshot;
   others: readonly RemoteConnection[];
+  /** Settings was opened at this server: its row opens, in view. */
+  target?: ServerSettingsTarget;
+  /** The target was followed: it is not followed again when the page is left and shown again. */
+  onShown?(): void;
   onRemove(): void;
 }) {
   const [problem, setProblem] = useState('');
+  const [open, setOpen] = useState(false);
+  const row = useId();
+  const live = useRef({ onRemove, onShown });
+  live.current = { onRemove, onShown };
+  useEffect(() => {
+    if (!target) return;
+    setOpen(true);
+    document.getElementById(row)?.scrollIntoView?.({ block: 'nearest' });
+    if (target.remove) live.current.onRemove();
+    live.current.onShown?.();
+  }, [target, row]);
   const { id } = snapshot.connection;
   const active = serverUsable(snapshot.state) || serverConnecting(snapshot.state);
   const ask = (type: 'connect' | 'disconnect') => {
@@ -215,6 +233,9 @@ function SavedServer({
     <Disclosure
       variant="row"
       className="settings-recipe"
+      id={row}
+      open={open}
+      onOpenChange={setOpen}
       summary={snapshot.connection.name}
       meta={
         <span className="server-settings-state">
@@ -244,7 +265,16 @@ function SavedServer({
  * Settings → Servers: the servers Viewer connects to over SSH. Only this window may save or remove
  * one; a files window can connect to them and browse.
  */
-export function ServerSettings({ error }: { error(message: string): void }) {
+export function ServerSettings({
+  error,
+  target,
+  onShown,
+}: {
+  error(message: string): void;
+  /** The server a command opened Settings at, until its row has been shown. */
+  target?: ServerSettingsTarget;
+  onShown?(): void;
+}) {
   const servers = useServers();
   const confirmation = useConfirmation();
   const [adding, setAdding] = useState(false);
@@ -264,6 +294,8 @@ export function ServerSettings({ error }: { error(message: string): void }) {
           key={snapshot.connection.id}
           snapshot={snapshot}
           others={records}
+          target={target?.id === snapshot.connection.id ? target : undefined}
+          onShown={onShown}
           onRemove={() =>
             confirmation.ask({
               title: `Remove “${snapshot.connection.name}”?`,

@@ -14,7 +14,13 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, FolderListing, FolderPane } from '../src/domain/contracts';
+import type {
+  DesktopEvent,
+  FileEntry,
+  FolderListing,
+  FolderPane,
+  OperationJob,
+} from '../src/domain/contracts';
 import type { ClipboardContent } from '../src/domain/files/clipboard';
 import type {
   RemoteClipboardReply,
@@ -35,12 +41,16 @@ import type { FolderActions } from '../src/renderer/commands/folder';
 import { windowCommandInvoke } from '../src/renderer/commands/invoke';
 import type { CommandContext } from '../src/renderer/commands/registry';
 import { CommandRegistry } from '../src/renderer/commands/registry';
-import { useFileDrop } from '../src/renderer/explorer/file-drop';
+import { endDragged } from '../src/renderer/explorer/dragged';
+import { DropHint } from '../src/renderer/explorer/DropHint';
+import { rememberDrag, useFileDrop } from '../src/renderer/explorer/file-drop';
 import { forgetServerCopy, serverCopy } from '../src/renderer/remote/clipboard';
 import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
 import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
+import { followPace, jobPace } from '../src/renderer/state/transfer-pace';
 import { refreshClipboard } from '../src/renderer/state/ui';
+import { dragCard } from '../src/renderer/ui/DragLabel';
 
 vi.mock('../src/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
@@ -517,6 +527,138 @@ describe('a drag of a server row', () => {
         destination: folder,
         move: false,
       }),
+    );
+  });
+});
+
+describe('what a drag says at the pointer', () => {
+  const hint = () => {
+    const element = document.querySelector<HTMLElement>('.drop-hint');
+    return element && [element.dataset.effect, element.textContent];
+  };
+  /** Files as the system's own drag shows them to a page: how many, and nothing of them. */
+  const files = (count: number) => {
+    const data = transfer(['Files']);
+    return Object.assign(data, { items: Array.from({ length: count }, () => ({ kind: 'file' })) });
+  };
+  const local = (name: string, changes: Partial<FileEntry> = {}) =>
+    ({ ...item(name), path: '/Users/al/' + name, parent: '/Users/al', ...changes }) as FileEntry;
+  afterEach(() => endDragged());
+
+  it('names the folder and what the keys make of the drop', async () => {
+    await mount();
+    render(<DropHint />);
+    drag(row('index.html'), 'dragstart', transfer([]));
+    const target = row('www');
+    drag(target, 'dragover', serverItems('token-5'));
+    expect(hint()).toEqual(['move', 'Move to www']);
+    drag(target, 'dragover', serverItems('token-5'), { altKey: true });
+    expect(hint()).toEqual(['copy', 'Copy to www']);
+    const plane = document.querySelector('.server-folder .folder-content')!;
+    // back in its own folder: nothing happens without ⌥, and with it the item is duplicated
+    drag(plane, 'dragover', serverItems('token-5'));
+    expect(hint()).toBeNull();
+    drag(plane, 'dragover', serverItems('token-5'), { altKey: true });
+    expect(hint()).toEqual(['copy', 'Duplicate in site']);
+    drag(target, 'dragover', serverItems('token-5'));
+    drag(target, 'drop', serverItems('token-5'));
+    expect(hint()).toBeNull();
+    // a folder cannot go into itself
+    drag(target, 'dragstart', transfer([]));
+    drag(target, 'dragover', serverItems('token-5'), { altKey: true });
+    expect(hint()).toBeNull();
+  });
+
+  it('sinks into the folder that took the items, with another plane open beside it', async () => {
+    const animate = vi.fn(() => ({ finished: new Promise(() => {}) }));
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    Element.prototype.animate = animate as unknown as Element['animate'];
+    try {
+      await mount();
+      render(<DropHint />);
+      // the other plane hears of every drop in the window before the one that takes it
+      renderHook(() => useFileDrop(() => '/Users/al/Projects'));
+      drag(row('www'), 'dragover', serverItems('token-7'));
+      drag(row('www'), 'drop', serverItems('token-7'));
+      const landing = document.querySelector('.drop-hint.is-landing');
+      expect(landing?.textContent).toBe('Move to www');
+      expect(animate.mock.contexts).toEqual([landing, row('www')]);
+      landing?.remove();
+    } finally {
+      delete (Element.prototype as Partial<Element>).animate;
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('says which server, for items from somewhere else', async () => {
+    await mount();
+    render(<DropHint />);
+    drag(row('www'), 'dragover', serverItems('token-6', 'server02'));
+    expect(hint()).toEqual(['copy', 'Copy to www on Build box']);
+  });
+
+  it('counts and sizes several files, and trusts no size of another drag', async () => {
+    await mount();
+    render(<DropHint />);
+    rememberDrag([local('a.mov', { size: 900_000_000 }), local('b.mov', { size: 500_000_000 })]);
+    drag(row('www'), 'dragover', files(2));
+    expect(hint()).toEqual(['copy', 'Copy 2 items to www on Build box1.4 GB']);
+    // three files are not the two this window dragged
+    drag(row('www'), 'dragover', files(3));
+    expect(hint()).toEqual(['copy', 'Copy 3 items to www on Build box']);
+    // the drag ended outside Viewer: the pointer moves here again with no button held
+    act(() => {
+      window.dispatchEvent(new MouseEvent('pointermove', { buttons: 1 }));
+    });
+    drag(row('www'), 'dragover', files(2));
+    expect(hint()?.[1]).toContain('1.4 GB');
+    act(() => {
+      window.dispatchEvent(new MouseEvent('pointermove'));
+    });
+    drag(row('www'), 'dragover', files(2));
+    expect(hint()).toEqual(['copy', 'Copy 2 items to www on Build box']);
+  });
+
+  it('adds the time once a job has gone the same way', async () => {
+    await mount();
+    render(<DropHint />);
+    const upload = (changes: Partial<OperationJob>) =>
+      ({
+        id: 'upload',
+        kind: 'copy',
+        status: 'running',
+        sources: ['/Users/al/a.mov'],
+        destination: folder,
+        itemsDone: 0,
+        itemsTotal: 1,
+        bytesDone: 0,
+        bytesTotal: 100_000_000,
+        ...changes,
+      }) as OperationJob;
+    followPace(upload({}), 0);
+    followPace(upload({ bytesDone: 50_000_000 }), 5_000);
+    expect(jobPace(upload({ bytesDone: 50_000_000 }), 5_000)).toEqual({
+      speed: 10_000_000,
+      secondsLeft: 5,
+    });
+    followPace(upload({ status: 'completed', bytesDone: 100_000_000, itemsDone: 1 }), 10_000);
+    rememberDrag([local('a.mov', { size: 900_000_000 }), local('b.mov', { size: 500_000_000 })]);
+    drag(row('www'), 'dragover', files(2));
+    expect(hint()?.[1]).toBe('Copy 2 items to www on Build box1.4 GB · about 2 minutes');
+  });
+
+  it('shows a name for one item and a pile for several', () => {
+    const one = local('a.mov', { size: 900 });
+    expect(dragCard([one])).toMatchObject({ title: 'a.mov', detail: undefined, pile: false });
+    expect(dragCard([one, local('b.mov', { size: 500_000 }), local('c.txt')])).toMatchObject({
+      family: 'file',
+      detail: 'a.mov and 2 more',
+      pile: true,
+    });
+    const shoot = local('Shoot', { directory: true, kind: 'directory', size: 0 });
+    // nobody measured the folder: the size is the least it can be
+    expect(dragCard([local('b.mov', { size: 500_000 }), shoot]).title).toBe(
+      '2 items · at least 500 KB',
     );
   });
 });

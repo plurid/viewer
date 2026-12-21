@@ -75,7 +75,10 @@ import { WorkflowControls } from './ui/automation/Workflows';
 import { RelationshipControls } from './ui/relationships/Relationships';
 import { ActionHub } from './actions/ActionHub';
 import { OperationsPanel } from './operations/OperationsPanel';
+import { OperationsRing } from './operations/OperationsRing';
+import { useArrivals } from './operations/useArrivals';
 import { useOperationsIndicator } from './operations/useOperationsIndicator';
+import { DropHint } from './explorer/DropHint';
 import { QuickPreview } from './previews/QuickPreview';
 import { previewDocuments } from './previews/document-cache';
 import { useTitlebar } from './ui/titlebar';
@@ -259,11 +262,16 @@ function AppWindow() {
   const quick = useViewer((state) => state.quickPreview);
   const density = settings.browsing.density;
   // Progress replaces `jobs` many times a second; this window shows only what Undo can reach
-  // and how many are in progress, so it subscribes to those.
+  // and how many are in progress, so it subscribes to those. The ring around the button says that
+  // one runs: a count is for several, or for one that waits for an answer.
   const jobsSignature = useViewer(undoSignature);
-  const inProgress = useViewer((state) => state.jobs.filter(isActiveJob).length);
+  const inProgress = useViewer((state) => {
+    const active = state.jobs.filter(isActiveJob);
+    return active.length > 1 || active[0]?.status === 'collision' ? active.length : 0;
+  });
   const operationsOpen = useViewer((state) => state.operationsOpen);
   const showOperations = useOperationsIndicator();
+  useArrivals();
   const deleted = useViewer((state) => state.deletedWorkspace);
   useEffect(() => {
     setShowWorkspaceUndo(!!deleted);
@@ -1010,6 +1018,7 @@ function AppWindow() {
               onClick={() => setOperationsOpen(!operationsOpen, true)}
             >
               <Icon name="operations" />
+              <OperationsRing />
               {/* over the icon's corner, so a count moves nothing beside it */}
               {inProgress > 0 && (
                 <span className="count-badge" aria-hidden="true">
@@ -1066,6 +1075,7 @@ function AppWindow() {
           </main>
         </div>
         <OperationsPanel />
+        <DropHint />
         {openWithPaths && (
           <OpenWithDialog paths={openWithPaths} onClose={() => setOpenWithPaths(undefined)} />
         )}

@@ -34,6 +34,8 @@ import { settingsDiscovery } from './discovery';
 import { SpeechSettings } from '../../speech/SpeechSettings';
 import { resolvedShortcut } from '../../../domain/preferences/shortcuts';
 import { errorMessage } from '../../../domain/errors';
+import { readServerSettingsFocus } from '../../../domain/remote/settings-focus';
+import type { ServerSettingsTarget } from '../../../domain/remote/settings-focus';
 import { PathHome } from '../PathLabel';
 import { ServerSettings } from './ServerSettings';
 import { useServers } from '../../remote/servers';
@@ -51,11 +53,15 @@ export function SettingsWindow() {
   const [searchFocusRequest, setSearchFocusRequest] = useState(0);
   // a setting's command opened Settings at it: its category, the row shown and marked
   const [focused, setFocused] = useState<{ path: string; at: number } | null>(null);
+  // a server's command opened Settings at its row, and may have asked to remove it
+  const [serverTarget, setServerTarget] = useState<ServerSettingsTarget>();
   const show = (path: string) => {
+    const server = readServerSettingsFocus(path);
+    setServerTarget(server?.target);
     const section =
       path === 'license'
         ? 'License'
-        : path === 'servers'
+        : server
           ? 'Servers'
           : path === 'settings.providers'
             ? 'Models'
@@ -326,7 +332,13 @@ export function SettingsWindow() {
           {page === 'License' && license && (
             <LicenseSettings status={license} onChange={setLicense} />
           )}
-          {page === 'Servers' && <ServerSettings error={setError} />}
+          {page === 'Servers' && (
+            <ServerSettings
+              error={setError}
+              target={serverTarget}
+              onShown={() => setServerTarget(undefined)}
+            />
+          )}
           {page === 'Search' && <SearchSettings editor={editor} />}
           {!query && category === 'Models' && (
             <ModelSettings snapshot={snapshot} save={enqueue} error={setError} />

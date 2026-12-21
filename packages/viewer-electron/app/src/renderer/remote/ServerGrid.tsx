@@ -80,6 +80,7 @@ const ServerTile = memo(function ServerTile({
       onClick={() => select(entry)}
       onDoubleClick={() => open(entry)}
       // a folder's tile takes a drop, and every tile drags its item (server-drag.ts)
+      data-server-item={entry.path}
       data-server-folder={entry.directory ? entry.path : undefined}
       draggable
       onDragStart={(event) => startServerDrag(event, entry)}

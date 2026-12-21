@@ -10,7 +10,10 @@ import {
 } from '../../domain/remote/clipboard';
 import { remoteLimits } from '../../domain/remote/limits';
 import { parseRemoteLocation } from '../../domain/remote/location';
+import { droppedBytes, hideDropHint, landDrop, showDropHint } from '../explorer/drop-hint';
+import { endDragged, startDragged } from '../explorer/dragged';
 import { getState, report } from '../state/core';
+import { expectBytes } from '../state/transfer-pace';
 import { showDragLabel } from '../ui/DragLabel';
 
 // the drag types of this Mac's files, as `explorer/file-drop.ts` names them
@@ -40,7 +43,8 @@ export function startServerDrag(event: DragEvent<HTMLElement>, entry: FileEntry)
   event.dataTransfer.setData(serverDragType, token);
   event.dataTransfer.setData(serverDragFromType(connectionID), '');
   event.dataTransfer.effectAllowed = 'copyMove';
-  showDragLabel(event, entry);
+  showDragLabel(event, [entry]);
+  startDragged([entry]);
   dragging = token;
   void window.viewer.remoteDrag({ type: 'start', token, sources: [entry.path] }).catch(report);
 }
@@ -49,6 +53,7 @@ export function startServerDrag(event: DragEvent<HTMLElement>, entry: FileEntry)
 export function endServerDrag(): void {
   const token = dragging;
   dragging = undefined;
+  endDragged();
   if (token) void window.viewer.remoteDrag({ type: 'end', token }).catch(() => {});
 }
 
@@ -71,15 +76,20 @@ export const serverDropEffect = (
     keys,
   );
 
-/** Drops the server items a drag holds into a folder, of this Mac or of a server, as one job. */
+/**
+ * Drops the server items a drag holds into a folder, of this Mac or of a server, as one job.
+ * `bytes` is what the drag said it carries, for the time the job has left.
+ */
 export async function dropServerItems(
   data: DataTransfer,
   destination: string,
   move: boolean,
+  bytes?: number,
 ): Promise<void> {
   const token = data.getData(serverDragType);
   if (!token) throw new Error(serverClipboardProblems.dragEnded);
-  await window.viewer.remoteDrag({ type: 'drop', token, destination, move });
+  const { job } = await window.viewer.remoteDrag({ type: 'drop', token, destination, move });
+  expectBytes(job, bytes);
 }
 
 /** The files of this Mac a drop brings: Viewer's own drag of them, or Finder's. */
@@ -118,6 +128,7 @@ export function useServerDrop(place: () => { folder: string; server: string } | 
     clearTimeout(activity.current);
     activity.current = undefined;
     paint(null);
+    hideDropHint(highlighted);
   }, [paint]);
   useEffect(() => {
     window.addEventListener('dragend', clear);
@@ -153,12 +164,15 @@ export function useServerDrop(place: () => { folder: string; server: string } | 
       // a drag from another app can end without a dragend in this window
       clearTimeout(activity.current);
       activity.current = setTimeout(clear, 1200);
-      event.dataTransfer.dropEffect = serverDropEffect(
-        event.dataTransfer.types,
-        here.server,
-        event,
-      );
+      const effect = serverDropEffect(event.dataTransfer.types, here.server, event);
+      event.dataTransfer.dropEffect = effect;
       paint(element);
+      showDropHint(event, {
+        plane: highlighted,
+        effect,
+        folder,
+        from: serverDragFrom(event.dataTransfer.types),
+      });
     },
     onDragLeave(event: DragEvent<HTMLElement>) {
       const related = event.relatedTarget;
@@ -170,22 +184,26 @@ export function useServerDrop(place: () => { folder: string; server: string } | 
       if (!here || !accepts(event.dataTransfer.types)) return;
       event.preventDefault();
       event.stopPropagation();
-      const { folder } = target(event);
+      const { element, folder } = target(event);
+      const bytes = droppedBytes(event.dataTransfer);
+      if (folder) landDrop(event, element);
       clear();
+      endDragged();
       if (!folder) return;
       const data = event.dataTransfer;
       const move = serverDropEffect(data.types, here.server, event) === 'move';
       try {
         if (data.types.includes(serverDragType)) {
-          await dropServerItems(data, folder, move);
+          await dropServerItems(data, folder, move, bytes);
           return;
         }
         const sources = await droppedFiles(data);
-        await window.viewer.remoteOperate({
+        const job = await window.viewer.remoteOperate({
           type: move ? 'move' : 'copy',
           sources,
           destination: folder,
         });
+        expectBytes(job, bytes);
       } catch (error) {
         report(error);
       }

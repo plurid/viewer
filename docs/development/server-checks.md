@@ -426,9 +426,12 @@ plane of server A side by side.
       **⌘** no **+** and a **Move** job.
 71. **Drag to a server, from Viewer and from Finder.**
     - Steps: drag a file of this Mac's plane onto A's plane, then onto a folder's row there; drag a
-      file from a Finder window onto A's plane; drag one with **⌘**.
+      file from a Finder window onto A's plane; drag one with **⌘**; select several files of this
+      Mac's plane and drag them onto a folder's row there, twice.
     - Must see: an upload each time, as a **Copy**; with **⌘** a **Move**, the original in this
-      Mac's Trash.
+      Mac's Trash. For several files, one card under the pointer with their number and size; beside
+      it, "Copy … items to … on …" with the size, and the second time about how long it takes; at
+      the drop, that line sinks into the folder; the new rows glow once where they are listed.
 72. **Drag within a server.**
     - Steps: drag a file of A onto a folder's row in the same plane; again with **⌥**; drag a file
       onto its own folder; drag a folder onto itself. Repeat the first in **Grid View**.
@@ -485,11 +488,12 @@ plane of server A side by side.
 
 Record each session's results here, with checks not run marked **not observed**.
 
-| Check | Candidate  | macOS | Server                                                     | Result       | Findings                                                                         |
-| ----- | ---------- | ----- | ---------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------- |
-| 1-55  |            |       |                                                            | Not observed |                                                                                  |
-| 56-66 |            |       |                                                            | Not observed |                                                                                  |
-| 67-73 |            |       |                                                            | Not observed |                                                                                  |
-| 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own |
-| 75-76 |            |       |                                                            | Not observed |                                                                                  |
-| 77-78 |            |       |                                                            | Not observed |                                                                                  |
+| Check | Candidate  | macOS | Server                                                     | Result       | Findings                                                                                                   |
+| ----- | ---------- | ----- | ---------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
+| 1-55  |            |       |                                                            | Not observed |                                                                                                            |
+| 56-66 |            |       |                                                            | Not observed |                                                                                                            |
+| 67-73 |            |       |                                                            | Not observed |                                                                                                            |
+| 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own                           |
+| 75    | `853051d1` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy within server A, and a copy to server B with no key held; the copies kept their dates |
+| 76    |            |       |                                                            | Not observed |                                                                                                            |
+| 77-78 |            |       |                                                            | Not observed |                                                                                                            |

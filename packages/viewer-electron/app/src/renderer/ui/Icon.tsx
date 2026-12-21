@@ -105,6 +105,8 @@ const paths = {
     'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3Z',
 };
 export type IconName = keyof typeof paths;
+/** An icon's strokes in its 24-unit square, for a canvas. */
+export const iconPath = (name: IconName): string => paths[name];
 export function Icon({
   name,
   size = 18,

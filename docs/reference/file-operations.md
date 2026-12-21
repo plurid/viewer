@@ -8,6 +8,12 @@ active jobs and up to 100 recent finished jobs. Jobs run one at a time, in order
 current path, item count, progress and any errors or recovery paths. Select **Cancel operation** to
 stop a pending job or use its **Undo** button when available.
 
+A running copy or move gives the bytes so far and its speed over the last five seconds. It gives the
+time left when its whole size is known: for one item to or from a server, and for a drop whose items
+were all measured as they were dragged. The bar then follows the bytes; otherwise it follows the
+items. Times are rounded and start with "about". Before a drop, a time shows only when a copy has
+gone the same way, between the same two places, since the window opened.
+
 **Clear Finished** hides the finished rows. Their undo steps remain available through **Undo File
 Operation**. When the panel opens automatically, it can show just active jobs and failures. Reopen
 it from the title bar or **⌘K** to see all undismissed jobs.

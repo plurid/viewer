@@ -31,6 +31,8 @@ export interface CommandContext {
   clipboard: ClipboardContent | null;
   jobs: readonly OperationJob[];
   sidebar?: { section: SidebarSection; path?: string; name?: string };
+  /** The saved server of a row in the sidebar's Servers group: its ID. */
+  server?: string;
   /** A lens group heading's menu: the group, or null for Unsorted. */
   lensGroup?: { id: string | null; label: string };
 }
@@ -164,6 +166,7 @@ export function namesServer(context: CommandContext): boolean {
     serverPath(context.folder?.path) ||
     serverPath(context.subject?.path) ||
     serverPath(context.sidebar?.path) ||
+    !!context.server ||
     context.selection.some((entry) => serverPath(entry.path))
   );
 }
@@ -193,6 +196,7 @@ export function contextFor(
     path: undefined,
     resourceID: undefined,
     sidebar: serverPath(context.sidebar?.path) ? undefined : context.sidebar,
+    server: undefined,
   };
 }
 

@@ -1,0 +1,65 @@
+/* WHAT A DROP WOULD DO (explorer/DropHint.tsx), beside the pointer. Its place is a transform, set
+   as the pointer moves; the card inside fades in once. */
+.drop-hint {
+  position: fixed;
+  z-index: 1200;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  max-width: 360px;
+  padding: var(--gap-small) var(--gap-content) var(--gap-small) var(--gap-inline);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  pointer-events: none;
+  animation: drop-hint-appears 140ms ease-out;
+}
+.drop-hint.is-landing {
+  transform-origin: 0 0;
+  animation: none;
+}
+.drop-hint-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--space);
+  background: var(--accent);
+  border-radius: 50%;
+}
+.drop-hint[data-effect='move'] .drop-hint-mark {
+  color: var(--ink);
+  background: var(--selection);
+}
+.drop-hint-text {
+  display: grid;
+  min-width: 0;
+}
+.drop-hint-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drop-hint-text strong {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.drop-hint-text span {
+  font-size: var(--text-compact);
+  color: var(--muted);
+}
+@keyframes drop-hint-appears {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-hint {
+    animation: none;
+  }
+}
