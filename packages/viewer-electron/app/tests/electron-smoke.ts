@@ -5637,6 +5637,15 @@ async function verifyResourceBoundaries(source: string): Promise<void> {
   assert.equal(validation, true);
 }
 
+/** The arrow keys go on from the selection, with no click in the folder first. */
+async function folderKeepsKeys(after: string): Promise<void> {
+  await until(
+    () => evaluate(pageCall(() => !!document.activeElement?.closest('.folder-explorer'))),
+    Boolean,
+    `the folder has the keyboard after ${after}`,
+    3000,
+  );
+}
 async function verifyCapturedMenus(): Promise<void> {
   const readme = path.join(fixture.files, 'README.md');
   await contextMenu(fileSelector(readme));
@@ -5658,6 +5667,7 @@ async function verifyCapturedMenus(): Promise<void> {
     'clicked target captured for rename',
   );
   await click('dialog [aria-label="Close"]');
+  await folderKeepsKeys('a dialog a context menu opened closes');
   await contextMenu(fileSelector(path.join(fixture.files, 'Models')));
   assert.match(await evaluate(textOf('.context-menu .command-result')), /^Rename/);
   // Recent is an extra shortcut; the action also keeps its ordinary menu position.
@@ -5681,6 +5691,7 @@ async function verifyCapturedMenus(): Promise<void> {
     Boolean,
     'context menu closed before header action',
   );
+  await folderKeepsKeys('Escape closes a context menu');
   // Frame can place a spatial header beneath the minimap's interactive dots.
   // Docking gives the captured-command check an unobstructed header.
   await paletteCommand('Dock Plane');

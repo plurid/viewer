@@ -323,6 +323,9 @@ export function useAnchoredLayer({
       window.removeEventListener('resize', leave);
       stopMoved?.();
       cancelAnimationFrame(frame);
+      // Still on the page here, with what keeps the keys in it while it is open: a menu's search
+      // field took them straight back, then went with the layer, and nothing had them.
+      layer?.setAttribute('inert', '');
       const home = restore?.isConnected ? restore : focusHome(ancestry);
       if (home && (home.closest('dialog[open]') || !dialogOpen()))
         home.focus({ preventScroll: true });

@@ -274,3 +274,30 @@ it('opens the workspace menu under its switcher in a short window, and a second 
   expect(view.queryByRole('dialog', { name: 'Actions' })).toBeNull();
   expect(document.activeElement).toBe(trigger);
 });
+
+it.each([
+  { way: 'Escape', close: (search: HTMLElement) => fireEvent.keyDown(search, { key: 'Escape' }) },
+  { way: 'a press outside', close: () => fireEvent.pointerDown(document.body) },
+  { way: 'a choice', close: (search: HTMLElement) => fireEvent.keyDown(search, { key: 'Enter' }) },
+])('gives the keyboard back to the plane it opened in after $way', ({ close }) => {
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  const view = render(
+    <div data-plurid-entity="PluridPlane">
+      <div data-plurid-entity="PluridPlaneContent">
+        <div className="folder-explorer" tabIndex={-1} />
+        <Opener inDialog={false} point={{ x: 400, y: 160 }} />
+      </div>
+    </div>,
+  );
+  const files = view.container.querySelector<HTMLElement>('.folder-explorer')!;
+  act(() => files.focus());
+  fireEvent.click(view.getByRole('button', { name: 'Actions' }));
+  const search = view.getByRole('combobox', { name: 'Search actions' });
+  expect(document.activeElement).toBe(search);
+  // while it is open, the menu keeps the keys from a plane that settles and focuses its content
+  act(() => files.focus());
+  expect(document.activeElement).toBe(search);
+  close(search);
+  expect(view.queryByRole('dialog', { name: 'Actions' })).toBeNull();
+  expect(document.activeElement).toBe(files);
+});

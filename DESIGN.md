@@ -359,10 +359,12 @@ them. Over Quick Preview the footer names the file; a preview's command, a setti
 the preview open, and anything else closes it first, then runs on that file.
 
 Preserve the established keyboard feedback: selected/active fills and input carets, without adding
-focus halos. Dialog and Settings controls use visible surface/text feedback for keyboard focus;
-dialog icon buttons use the selected fill. Icon buttons need accessible action labels. Use normal
-document flow for warnings and recovery; they must not cover toolbars, lists or dialog actions.
-Modeless Settings keeps stable dimensions across sections and flushes changes on close.
+focus halos. A menu or dialog that closes gives the keyboard back to the plane it was opened from,
+so the arrow keys go on without a click. Dialog and Settings controls use visible surface/text
+feedback for keyboard focus; dialog icon buttons use the selected fill. Icon buttons need accessible
+action labels. Use normal document flow for warnings and recovery; they must not cover toolbars,
+lists or dialog actions. Modeless Settings keeps stable dimensions across sections and flushes
+changes on close.
 
 Respect the system-following and always-visible scrollbar choices. Reserve stable scrollbar space
 only where a list's rows must align with its column headers. Headerless lists use the full width

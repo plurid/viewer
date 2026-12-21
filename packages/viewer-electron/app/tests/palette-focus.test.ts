@@ -156,6 +156,27 @@ describe('focus after a palette command', () => {
     expect(document.activeElement).toBe(field);
   });
 
+  it('returns to the active plane once a dialog the command opened closes', async () => {
+    const { button, explorer } = layout();
+    const dialog = document.createElement('dialog');
+    const done = document.createElement('button');
+    dialog.append(done);
+    await choose(() => {
+      document.body.append(dialog);
+      dialog.showModal();
+      done.focus();
+    });
+    await waitFor(() => expect(document.activeElement).toBe(done));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(document.activeElement).toBe(done);
+    // as the shared dialog closes: gone from the page, its opener focused
+    dialog.remove();
+    dialog.close();
+    dialog.dispatchEvent(new Event('close'));
+    button.focus();
+    await waitFor(() => expect(document.activeElement).toBe(explorer));
+  });
+
   it('follows a plane the command activates a frame after it returns', async () => {
     // Open in another plane activates its plane once the file is revealed, a frame after the
     // command returns. Focus went to the plane active before, whose explorer took the active

@@ -182,11 +182,13 @@ export function ContextMenuResults({
   };
   useEffect(() => {
     // A delayed docking effect may focus plane content after this overlay mounts.
-    // Keep keyboard ownership here until dismissal; native window focus is unchanged.
+    // Keep keyboard ownership here until dismissal, when the layer goes inert; native window focus
+    // is unchanged.
     const keepMenuFocus = (event: FocusEvent) => {
       const field = keyboardTarget(content.current);
       if (
         field &&
+        !field.closest('[inert]') &&
         document.hasFocus() &&
         event.target instanceof Element &&
         event.target.closest(

@@ -75,11 +75,14 @@ import { useWorkspaceOffer } from '../workspace/workspace-offer';
  * Both are read a frame after the command returns. A command can activate its plane then: Open in
  * another plane reveals the file before it opens the plane. Focusing the plane that was active
  * before made it active again, because a plane's explorer takes the active plane when focused.
- * A field that takes the keys after that, as Search does, keeps them too.
+ * A field that takes the keys after that, as Search does, keeps them too. A dialog the command
+ * opened has them until it closes: only then do they return.
  */
 function returnToWorkspace(): void {
   requestAnimationFrame(() => {
     if (getState().quickPreview) return;
+    const dialog = [...document.querySelectorAll('dialog[open]')].at(-1);
+    if (dialog) return dialog.addEventListener('close', returnToWorkspace, { once: true });
     const active = document.activeElement;
     if (active && active !== document.body && !active.closest('.app-titlebar')) return;
     const pane = getState().activePane;
