@@ -4,7 +4,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -34,6 +33,7 @@ import { useFileReveal } from './anchors';
 import type { ColumnNavigation } from './column-navigation';
 import { keepPreviewKeys, type FileModifiers } from './selection';
 import { PreviewColumn } from './PreviewColumn';
+import { useColumnStrip } from './column-strip';
 
 import type { FolderPresentation } from '../../domain/preferences/folder-presentation';
 import { BrowserColumn } from './BrowserColumn';
@@ -802,7 +802,6 @@ export function ColumnsView({
   navigation,
   ...props
 }: FileViewProps & { path: string; navigation: ColumnNavigation }) {
-  const scroll = useRef<HTMLDivElement>(null);
   const activity = useContext(PreviewActivity);
   const selected = useViewPreview(
     props.paneID,
@@ -812,36 +811,15 @@ export function ColumnsView({
           .find((entry) => entry.path === props.selection[0] && previewsAsFile(entry))
       : undefined,
   );
-  const directory = navigation.directory();
-  const hasPreview = !!selected;
-  // The current column stays in view, with as much of the preview as fits beside it, when the
-  // trail changes, a preview appears or the plane resizes. Another file in the same column
-  // changes neither, so the strip never moves under the pointer.
-  useLayoutEffect(() => {
-    const strip = scroll.current;
-    if (!strip) return;
-    const columns = [...strip.querySelectorAll<HTMLElement>(':scope > .file-column')];
-    const last = columns.find((column) => column.dataset.folderPath === directory);
-    if (!last) return;
-    const preview = strip.querySelector<HTMLElement>(':scope > .column-preview');
-    const reveal = () => {
-      const spare = Math.max(0, strip.clientWidth - last.offsetWidth);
-      const right = last.offsetLeft + last.offsetWidth + Math.min(preview?.offsetWidth ?? 0, spare);
-      if (right > strip.scrollLeft + strip.clientWidth)
-        strip.scrollLeft = Math.max(0, right - strip.clientWidth);
-      else if (last.offsetLeft < strip.scrollLeft) strip.scrollLeft = last.offsetLeft;
-    };
-    reveal();
-    // test documents may lack ResizeObserver; Chromium always has it
-    if (typeof ResizeObserver === 'undefined') return;
-    const resized = new ResizeObserver(reveal);
-    resized.observe(strip);
-    for (const column of columns) resized.observe(column);
-    if (preview) resized.observe(preview);
-    return () => resized.disconnect();
-  }, [navigation.trail, hasPreview, directory]);
+  const strip = useColumnStrip({
+    path,
+    trail: navigation.trail,
+    directory: navigation.directory(),
+    scope: navigation.activeDirectory(),
+    hasPreview: !!selected,
+  });
   return (
-    <div className="columns-view" ref={scroll}>
+    <div className="columns-view" ref={strip}>
       {navigation.trail.map((folder, index) =>
         folder === path ? (
           <BrowserColumn
@@ -857,12 +835,10 @@ export function ColumnsView({
           <Column key={folder} path={folder} props={props} navigation={navigation} />
         ),
       )}
-      {selected && (
-        // the width is the plane's, whichever folder the file is in
-        <PreviewColumn paneID={props.paneID} path={selected.path}>
-          <HeldPreview path={selected.path} within={props.paneID} {...activity} />
-        </PreviewColumn>
-      )}
+      {/* the width is the plane's, whichever folder the file is in */}
+      <PreviewColumn paneID={props.paneID} path={selected?.path}>
+        {selected && <HeldPreview path={selected.path} within={props.paneID} {...activity} />}
+      </PreviewColumn>
     </div>
   );
 }

@@ -399,8 +399,10 @@ middle and retain its extension; it keeps 96 px before details give way. Dimensi
 kind, then size; the complete filename and details remain in its tooltip and accessible name. Where
 a dialog's title names the file, the footer shows only the details. Selecting a file never resizes
 the frame or scrolls its column strip, and a press on another column moves nothing before its click
-lands. List columns retain their widths; the resizable preview fills the rest, at least the width
-its plane keeps for it in every folder.
+lands. The strip always ends in the preview's room, empty while no file is selected; when columns
+go, that room takes their place, so the clicked row stays under the pointer for a second click. List
+columns retain their widths; the resizable preview fills the rest, at least the width its plane
+keeps for it in every folder.
 
 **The Picture Turn Rule.** Rotate left and Rotate right turn a picture's view, never its file, and
 the view remembers the turn, fitted from its first frame. Their keys, ⌘L and ⌘R in Settings →

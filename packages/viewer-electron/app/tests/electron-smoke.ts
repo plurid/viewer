@@ -590,6 +590,7 @@ function collectFolderSizes() {
 }
 const columnPreviewPath = () =>
   document.querySelector<HTMLElement>('.column-preview')?.dataset.previewPath || '';
+const columnStripPlace = () => document.querySelector('.columns-view')!.scrollLeft;
 /** The Quick Preview image's size beside its stage's. */
 function quickPreviewImageFit() {
   const image = document
@@ -781,11 +782,17 @@ async function verifyDailyFileWork(): Promise<void> {
   const children = await evaluate(pageCall((folder: string) => window.viewer.list(folder), models));
   const child = children.entries.find((file) => !file.directory && file.path.endsWith('.obj'))!;
   await until(() => evaluate(exists(fileSelector(child.path))), Boolean, 'child column');
+  const place = await evaluate(pageCall(columnStripPlace));
   await click(fileSelector(child.path));
   await until(
     () => evaluate(pageCall(columnPreviewPath)),
     (value) => value === child.path,
     'nested-column inline preview',
+  );
+  assert.equal(
+    await evaluate(pageCall(columnStripPlace)),
+    place,
+    'A preview that opens leaves the strip where it was, so a second click finds the same row',
   );
   await until(() => evaluate(exists('.column-preview canvas')), Boolean, 'nested 3D model preview');
   await snapshot('desktop-native-column-model.png');
@@ -4640,6 +4647,7 @@ async function verifyDrawingsAndWorkspaces(): Promise<void> {
   await setLook('light');
   await snapshot('desktop-native-dxf-light.png');
   await setLook('dark');
+  await settleCamera();
   const camera = await evaluate(pageCall(cameraJSON));
   await click('.dxf-stage canvas');
   await key('ArrowRight', 'ArrowRight', 8);

@@ -524,12 +524,20 @@ button.column-label {
   overflow-y: hidden;
   overflow-anchor: none;
 }
+/* The strip always ends in the preview's room, so a preview that opens moves nothing. The held width
+   is the place of columns that went (explorer/column-strip.ts). */
+.column-preview,
+.column-preview-room {
+  flex: 1 0 var(--preview-width, 360px);
+  min-width: max(320px, var(--column-room-held, 0px));
+}
+.column-preview-room {
+  pointer-events: none;
+}
 .column-preview {
   position: relative;
   display: flex;
   flex-direction: column;
-  flex: 1 0 var(--preview-width, 360px);
-  min-width: 320px;
   min-height: 0;
   border-inline-end: 1px solid var(--line);
 }

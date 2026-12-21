@@ -4,6 +4,7 @@ import type { Point } from '../ui/projectedResize';
 import { measureLocalX } from '../ui/projectedResize';
 import { activeWorkspace, updatePane, useViewer } from '../state/store';
 import { keepPreviewKeys } from './selection';
+import { releaseColumnRoom } from './column-strip';
 
 export const previewMinimum = 320;
 export const previewMaximum = 1600;
@@ -16,7 +17,8 @@ const previewWidth = (width: number) =>
  * the person gave it. The width is its plane's own, saved with the workspace, never a folder's or
  * a project's: a plane keeps it in every folder it goes to, as a Finder window does, and two
  * planes on one folder each keep theirs. Its divider resizes it by pointer or keys; the strip
- * scrolls when it is wider than the plane.
+ * scrolls when it is wider than the plane. With no file to show it is that room, left empty, so a
+ * preview opens where the strip already has space for it (column-strip.ts).
  */
 export function PreviewColumn({
   paneID,
@@ -25,7 +27,8 @@ export function PreviewColumn({
 }: {
   /** The files plane it stands in; a Columns view outside one keeps its width while it shows. */
   paneID?: string;
-  path: string;
+  /** The file it shows; none leaves its room empty. */
+  path?: string;
   children: ReactNode;
 }) {
   const saved = useViewer((state) => {
@@ -34,6 +37,7 @@ export function PreviewColumn({
   });
   const [own, setOwn] = useState<number>();
   const width = saved ?? own ?? previewDefault;
+  const empty = path === undefined;
   const column = useRef<HTMLDivElement>(null);
   // what a reader hears: the width shown, which can be more than the width it was given
   const [shown, setShown] = useState(width);
@@ -46,7 +50,7 @@ export function PreviewColumn({
       typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
     observer?.observe(element);
     return () => observer?.disconnect();
-  }, [width]);
+  }, [width, empty]);
   const attach = useCallback((element: HTMLDivElement | null) => {
     column.current = element;
     return keepPreviewKeys(element);
@@ -61,9 +65,12 @@ export function PreviewColumn({
   const save = (value: number) => {
     const next = previewWidth(value);
     if (next === width) return;
+    releaseColumnRoom(column.current);
     if (paneID) updatePane(paneID, { previewWidth: next });
     else setOwn(next);
   };
+  const style = { '--preview-width': `${width}px` } as CSSProperties;
+  if (empty) return <div className="column-preview-room" aria-hidden="true" style={style} />;
   return (
     <div
       className="column-preview"
@@ -71,7 +78,7 @@ export function PreviewColumn({
       role="region"
       aria-label="File preview"
       data-preview-path={path}
-      style={{ '--preview-width': `${width}px` } as CSSProperties}
+      style={style}
     >
       {children}
       <button
@@ -117,6 +124,7 @@ export function PreviewColumn({
           const x = current.localX({ x: event.clientX, y: event.clientY });
           if (x === undefined) return;
           current.latest = previewWidth(current.width + x - current.start);
+          releaseColumnRoom(column.current);
           column.current?.style.setProperty('--preview-width', `${current.latest}px`);
           event.currentTarget.setAttribute('aria-valuenow', String(current.latest));
         }}

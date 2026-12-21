@@ -127,6 +127,11 @@
   margin: 0;
   padding: 18px;
 }
+/* One item's details are read after the window opens: it has their height from the start, so Close
+   and Done never move. */
+.file-information:has(> section:only-child > .information-editor) {
+  height: min(550px, calc(100vh - 200px));
+}
 .file-information > section + section {
   border-top: 1px solid var(--line);
   padding-top: 16px;
