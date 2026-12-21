@@ -191,6 +191,7 @@ const quickBars: Scene = {
 const columnWidths: Scene = {
   id: 'columns-widths',
   title: 'Columns at 600, 900 and 1400 px',
+  shows: ['view-columns'],
   mustBeTrue: [
     'List columns are 250 to 280 px; the preview runs edge to edge with a visible divider.',
     'Selecting another file in the same column scrolls nothing and changes no width.',
@@ -270,6 +271,7 @@ const viewMenuEdge: Scene = {
 const longSwitcher: Scene = {
   id: 'switcher-many-workspaces',
   title: 'Workspace switcher with many workspaces, 540 px tall',
+  shows: ['change-workspace'],
   mustBeTrue: [
     'The menu opens under the switcher, scrolls, and ends 8 px above the window’s bottom.',
   ],

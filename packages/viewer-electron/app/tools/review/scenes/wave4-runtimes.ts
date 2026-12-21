@@ -159,6 +159,7 @@ export const runtimeScenes: ReviewArea = {
     {
       id: 'terminal-stopped',
       title: 'A stopped terminal and its folder’s commands',
+      shows: ['new-terminal-plane'],
       setup: { folder: serviceSample, stoppedTerminal: 'ready' },
       variants: coverageVariants,
       focus: ['.stopped-terminal'],
@@ -179,6 +180,7 @@ export const runtimeScenes: ReviewArea = {
     {
       id: 'terminal-stopped-remembered',
       title: 'A stopped terminal that ran a declared command',
+      shows: ['new-terminal-plane'],
       setup: { folder: serviceSample, stoppedTerminal: 'remembered' },
       variants: coverageVariants,
       focus: ['.stopped-terminal'],

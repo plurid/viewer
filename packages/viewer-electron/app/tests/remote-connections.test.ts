@@ -27,6 +27,8 @@ const base = remoteConnection.parse({ id: 'server01', name: 'Build box', host: '
 let fixture: FakeSSHFixture;
 /** Each service makes its own private folders in here; macOS allows 104 bytes for a socket path. */
 let sockets: string;
+/** For a question from the fake ssh: two real processes start first, slowly on a busy Mac. */
+const processLimit = { timeout: 10_000 };
 const services: RemoteConnections[] = [];
 
 beforeAll(async () => {
@@ -312,7 +314,7 @@ describe('fake ssh and SFTP connection lifecycle', () => {
     const { remote } = await service({ prompt });
     await save(remote, { host: 'prompt-box' });
     const connecting = remote.connect(base.id, caller.owner);
-    await vi.waitFor(() => expect(prompt).toHaveBeenCalled());
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalled(), processLimit);
     await remote.disconnect(base.id);
     await connecting;
     expect(prompt.mock.calls[0]![0].signal.aborted).toBe(true);
@@ -337,7 +339,7 @@ describe('fake ssh and SFTP connection lifecycle', () => {
     const { remote } = await service({ runner, sessions: stubSessions(), prompt });
     await save(remote);
     const connecting = remote.connect(base.id, caller.owner).catch(() => {});
-    await vi.waitFor(() => expect(prompt).toHaveBeenCalled());
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalled(), processLimit);
     const disconnecting = remote.disconnect(base.id);
     await vi.waitFor(() => expect(prompt.mock.calls[0]![0].signal.aborted).toBe(true));
     finish();
@@ -350,7 +352,7 @@ describe('fake ssh and SFTP connection lifecycle', () => {
     const { remote } = await service({ prompt });
     await save(remote, { host: 'prompt-box' });
     const connecting = remote.connect(base.id, caller.owner);
-    await vi.waitFor(() => expect(prompt).toHaveBeenCalled());
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalled(), processLimit);
     remote.ownerClosed(caller.owner + 1);
     expect(prompt.mock.calls[0]![0].signal.aborted).toBe(false);
     remote.ownerClosed(caller.owner);
@@ -484,7 +486,7 @@ describe('clicked sign-in', () => {
     await save(remote, { host: 'prompt-box' });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const connection = remote.connect(base.id, caller.owner);
-    await vi.waitFor(() => expect(prompt).toHaveBeenCalled(), { timeout: 3000 });
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalled(), processLimit);
     await vi.advanceTimersByTimeAsync(remoteLimits.promptTimeoutMs);
     vi.useRealTimers();
     await connection;

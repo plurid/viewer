@@ -151,6 +151,8 @@ A change to the interface adds or updates the scenes that show it.
      scene's own choice, read from `variant.data`.
    - `covers`: the command ids, dialog components, Settings sections and preview kinds it shows, for
      the coverage list.
+   - `shows`: the command ids of features it shows that its steps do not run, for the page
+     `pnpm features` makes.
    - `nameCells`: selectors of file name cells the extension check should read, beyond the shared
      ones.
    - `focus`: the scene's subject, such as `dialog[open]`; `planeInView` stands for the plane the

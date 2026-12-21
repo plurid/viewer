@@ -134,6 +134,9 @@ export interface Scene {
   /** The variants to capture; the four standard ones when absent. */
   variants?: readonly Variant[];
   covers?: SceneCoverage;
+  /** Features it shows though its steps run another command: command ids, as `pnpm features` and
+   * docs/reference/capabilities.md name them. */
+  shows?: readonly string[];
   /** File name cells whose text must keep the extension, beyond the shared ones. */
   nameCells?: readonly string[];
   /** The scene's subject, such as `dialog[open]`: findings elsewhere in the window, which other

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { behindSwitches } from '../tools/features/behind';
 import { commandsIn, readChecks, readFeatures } from '../tools/features/catalog';
 import { scenesOf } from '../tools/features/evidence';
@@ -18,16 +18,21 @@ const documents = path.resolve(appRoot, '../../../docs');
 const page = (file: string) => readFile(path.join(documents, file), 'utf8');
 
 describe('the feature map', () => {
+  // reading the registry parses the whole source: once is enough
+  let commands: Awaited<ReturnType<typeof readCatalog>>['commands'];
+  beforeAll(async () => {
+    ({ commands } = await readCatalog(appRoot));
+  }, 60_000);
+
   it('names every command Viewer has', async () => {
-    const unnamed = await unnamedCommands(appRoot, documents);
+    const unnamed = unnamedCommands(commands, await page('reference/capabilities.md'));
     expect(
       unnamed,
       'Add each to docs/reference/capabilities.md, or to tools/features/behind.ts while a switch keeps it off.',
     ).toEqual([]);
   });
 
-  it('names no command behind a switch that Viewer does not have', async () => {
-    const { commands } = await readCatalog(appRoot);
+  it('names no command behind a switch that Viewer does not have', () => {
     const known = new Set(commands.map((command) => command.id));
     const named = behindSwitches.flatMap((item) => item.commands.map((command) => command.id));
     expect(named.filter((id) => !known.has(id))).toEqual([]);
@@ -43,6 +48,17 @@ describe('the feature map', () => {
       .filter((item) => item.area === 'Servers')
       .flatMap((item) => item.scenes ?? []);
     expect(shown.toSorted()).toEqual(servers.scenes.map((scene) => scene.id).toSorted());
+  });
+
+  it('has every feature a scene says it shows', async () => {
+    const features = [
+      ...readFeatures(await page('reference/capabilities.md')),
+      ...behindSwitches,
+    ].flatMap((item) => item.commands.map((command) => command.id));
+    const named = new Set(features);
+    const shown = reviewAreas.flatMap((area) => area.scenes.flatMap((scene) => scene.shows ?? []));
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.filter((id) => !named.has(id))).toEqual([]);
   });
 
   it('links each switched-off feature to a heading its guide has', async () => {
@@ -133,19 +149,29 @@ describe('reading the pages', () => {
   });
 
   it('finds a command’s scenes by what they declare, then by what their steps ran', () => {
-    const scene = (id: string, commands?: string[]) =>
-      ({ id, title: id, covers: { commands } }) as unknown as Scene;
+    const scene = (id: string, commands?: string[], more: Partial<Scene> = {}) =>
+      ({ id, title: id, setup: {}, covers: { commands }, ...more }) as unknown as Scene;
     const evidence: Evidence = {
       pictures: new Map(),
       scenesByLabel: new Map([['lay out…', new Set(['ran-it', 'gone'])]]),
     };
+    // a command nearly every scene passes through is not what they show
+    const passing = Array.from({ length: 11 }, (_, index) => scene('page-' + index, ['settings']));
+    const naming = scene('names-it', [], { shows: ['settings'] });
+    expect(scenesOf({ id: 'settings' }, [...passing, naming], evidence)).toEqual(['names-it']);
     expect(
       scenesOf(
         { id: 'lay-out', label: 'Lay Out…' },
         [scene('ran-it'), scene('declares-it', ['lay-out']), scene('other')],
         evidence,
       ),
-    ).toEqual(['declares-it', 'ran-it']);
+    ).toEqual(['ran-it', 'declares-it']);
+    // the same label on a server is another command
+    const onServer = scene('ran-it', [], { setup: { servers: true } as Scene['setup'] });
+    expect(scenesOf({ id: 'lay-out', label: 'Lay Out…' }, [onServer], evidence)).toEqual([]);
+    expect(scenesOf({ id: 'server-lay-out', label: 'Lay Out…' }, [onServer], evidence)).toEqual([
+      'ran-it',
+    ]);
   });
 });
 

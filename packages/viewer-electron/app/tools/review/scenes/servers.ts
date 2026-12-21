@@ -195,10 +195,8 @@ async function moveToTrash(page: ReviewPage): Promise<void> {
   await askToTrash(page);
   await page.button('Move to Trash', 'dialog[open].trash-confirmation');
   await page.waitFor('.server-folder .server-moved');
-  await page.expectNone(
-    `.server-folder .file-row [data-file-name="${trashed}"]`,
-    'The moved file is no longer listed',
-  );
+  // the new listing comes a round trip after the line that says where the file went
+  await page.gone(`.server-folder .file-row [data-file-name="${trashed}"]`);
 }
 
 const trashConfirm: Scene = {

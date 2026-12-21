@@ -152,6 +152,7 @@ const tagRules = [
 ];
 const tagDots = (view: Extract<ViewMode, 'list' | 'grid' | 'columns'>): Scene => ({
   id: 'folder-tags-' + view,
+  shows: ['tags'],
   title: 'Finder tags in ' + { list: 'List', grid: 'Grid', columns: 'Columns' }[view],
   mustBeTrue: [
     ...tagRules,

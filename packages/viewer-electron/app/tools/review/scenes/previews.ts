@@ -35,6 +35,7 @@ async function openPreviewPlane(page: ReviewPage, file: string): Promise<void> {
 const columnsPreview: Scene = {
   id: 'columns-preview-bar',
   title: 'Columns preview toolbar and footer, short and long names',
+  shows: ['view-columns'],
   mustBeTrue: [
     ...previewRules,
     'Selecting the file does not move the column strip or resize the preview column.',

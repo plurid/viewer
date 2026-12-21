@@ -325,6 +325,7 @@ const dialogs: DialogScene[] = [
     title: 'Network Sharing for a sample folder',
     command: 'Share on the Network…',
     dialog: 'NetworkSharingDialog',
+    commandID: 'network-sharing',
     select: 'Clients and partners',
     selector: 'dialog[open].network-sharing-dialog',
     rules: [
@@ -398,6 +399,7 @@ const dialogs: DialogScene[] = [
     title: 'Volumes',
     command: 'Volumes…',
     dialog: 'Volumes',
+    commandID: 'volumes',
     blocked: 'It lists the disks mounted on this Mac, which are not the run’s.',
   },
   {
@@ -645,6 +647,7 @@ const chooser: Scene = {
 const saveQuestion: Scene = {
   id: 'dialog-save-changes',
   title: 'Save changes question',
+  shows: ['save-file'],
   mustBeTrue: [
     'The question sizes to its text and shows once; Save is the one accent action, Don’t Save in the danger ink.',
     'Don’t Save sits apart at the far left; Cancel, then Save at the far right, as on a Mac.',
@@ -842,6 +845,7 @@ const forgetPlanes: Scene = {
 const lensRules: Scene = {
   id: 'dialog-lens-rules',
   title: 'Edit the rules of a sample lens group',
+  shows: ['lens.edit-rules'],
   mustBeTrue: [
     ...dialogRules,
     'The title names the group. Its current rule appears with a labeled value field.',
@@ -945,6 +949,7 @@ const trashPreview: Scene = {
 const confirmSettings: Scene = {
   id: 'dialog-settings-confirmation',
   title: 'Remove a custom command question',
+  shows: ['custom.<id>'],
   mustBeTrue: [
     ...dialogRules,
     'The question names the command and says where it will be removed.',

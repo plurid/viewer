@@ -39,6 +39,7 @@ export const wave4Explorer: ReviewArea = {
     ...views.map((view): Scene => ({
       id: 'explorer-cursor-' + view,
       title: 'Selected file in ' + view + ' view',
+      shows: ['view-' + view],
       setup: { ...samples, view },
       mustBeTrue: ['The selected file is visible and its option identifies the active cursor.'],
       async steps(page) {

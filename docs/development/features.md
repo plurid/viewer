@@ -84,8 +84,9 @@ its label and id: **Lay Out…** `lay-out`. While a switch keeps the feature off
 `tools/features/behind.ts` instead, with its scenes and checks. `tests/feature-map.test.ts` fails
 while a command is in neither.
 
-A scene that shows a command says so in `covers.commands`; see [Add a scene](review.md#add-a-scene).
-A new numbered check becomes something to try through `tools/try/situations.ts`.
+A scene is matched to a feature by the commands its steps run. When it shows a feature another way,
+it names the command in `shows`; see [Add a scene](review.md#add-a-scene). A new numbered check
+becomes something to try through `tools/try/situations.ts`.
 
 ## Kept files
 

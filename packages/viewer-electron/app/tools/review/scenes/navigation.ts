@@ -38,6 +38,7 @@ const paletteDeep: Scene = {
 const switcher: Scene = {
   id: 'workspace-switcher',
   title: 'Workspace switcher menu',
+  shows: ['change-workspace'],
   mustBeTrue: [
     ...anchored,
     'The current workspace is marked; a long workspace name is shortened, never wrapped.',

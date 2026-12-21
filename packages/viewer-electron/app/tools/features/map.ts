@@ -19,24 +19,24 @@ export async function allFeatures(documents: string): Promise<Feature[]> {
 
 /** The commands with an id of their own that neither the page, in a row or its text, nor a switch's
  * features name. */
-export async function unnamedCommands(
-  appRoot: string,
-  documents: string,
-): Promise<{ id: string; label: string }[]> {
-  const page = await readFile(path.join(documents, 'reference/capabilities.md'), 'utf8');
+export function unnamedCommands(
+  commands: readonly { id: string; label: string }[],
+  page: string,
+): { id: string; label: string }[] {
   const off = new Set(behindSwitches.flatMap((item) => item.commands.map((command) => command.id)));
-  const { commands } = await readCatalog(appRoot);
   return commands
     .filter(({ id }) => !id.includes('*') && !off.has(id) && !page.includes('`' + id + '`'))
     .map(({ id, label }) => ({ id, label }));
 }
 
 export async function featureMap(appRoot: string, documents: string): Promise<FeaturePage> {
-  const [features, checkPage, evidence, results] = await Promise.all([
+  const [features, page, checkPage, evidence, results, catalog] = await Promise.all([
     allFeatures(documents),
+    readFile(path.join(documents, 'reference/capabilities.md'), 'utf8'),
     readFile(path.join(documents, 'development/server-checks.md'), 'utf8'),
     readEvidence(path.join(appRoot, 'out/review')),
     lastResults(appRoot),
+    readCatalog(appRoot),
   ]);
   const scenes = reviewAreas.flatMap((area) => area.scenes);
   const titles = new Map(scenes.map((scene) => [scene.id, scene.title]));
@@ -98,6 +98,6 @@ export async function featureMap(appRoot: string, documents: string): Promise<Fe
   return {
     areas: pageAreas,
     made: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
-    unnamed: await unnamedCommands(appRoot, documents),
+    unnamed: unnamedCommands(catalog.commands, page),
   };
 }

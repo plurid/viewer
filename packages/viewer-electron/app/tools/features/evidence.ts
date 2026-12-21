@@ -57,22 +57,26 @@ export async function readEvidence(reviewRoot: string): Promise<Evidence> {
   return { pictures, scenesByLabel };
 }
 
-/** Commands nearly every scene passes through: a scene that runs one does not show it. */
-const passing = new Set(['view-side-by-side', 'file-operations', 'settings']);
+/** A command more scenes than this cover or run is their way to something else, as Settings… is. */
+const mostShowing = 10;
 
-/** The scenes that show a command: those that say so, then those whose steps ran it. */
+/**
+ * The scenes that show a command: those that name it in `shows`, then those that cover it or ran
+ * it. Commands for this Mac and for servers share labels, so each keeps to scenes of its own side.
+ */
 export function scenesOf(
   command: { id: string; label?: string },
   scenes: readonly Scene[],
   evidence: Evidence,
 ): string[] {
-  const declared = scenes
-    .filter((scene) => scene.covers?.commands?.includes(command.id))
-    .map((scene) => scene.id);
-  const ran =
-    command.label && !passing.has(command.id)
-      ? [...(evidence.scenesByLabel.get(command.label.toLowerCase()) ?? [])]
-      : [];
-  const known = new Set(scenes.map((scene) => scene.id));
-  return [...new Set([...declared, ...ran])].filter((id) => known.has(id));
+  const named = scenes.filter((scene) => scene.shows?.includes(command.id));
+  const ran = evidence.scenesByLabel.get(command.label?.toLowerCase() ?? '');
+  const forServers = command.id.split('-').includes('server');
+  const reached = scenes.filter(
+    (scene) =>
+      scene.covers?.commands?.includes(command.id) ||
+      (ran?.has(scene.id) && !!scene.setup.servers === forServers),
+  );
+  const shown = reached.length > mostShowing ? named : [...named, ...reached];
+  return [...new Set(shown.map((scene) => scene.id))];
 }

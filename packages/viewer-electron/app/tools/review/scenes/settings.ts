@@ -91,6 +91,7 @@ const section = (category: string): Scene => ({
 const shellCommand: Scene = {
   id: 'settings-shell-command',
   title: 'Settings › Actions › Shell command editor',
+  shows: ['custom.<id>'],
   mustBeTrue: [
     'Name, Execution and Executable use the shared Settings control edge, stacking below their labels in narrow space.',
     'Shell script fills its available width and the help names the arguments the script receives.',
@@ -112,6 +113,7 @@ const shellCommand: Scene = {
 const sequenceEditor: Scene = {
   id: 'settings-command-sequence',
   title: 'Settings › Actions › Command sequence',
+  shows: ['custom.<id>'],
   mustBeTrue: [
     'The optional name is visible with its command line example.',
     'Each command has its own line. The first and last lines are readable.',
@@ -134,6 +136,7 @@ const sequenceEditor: Scene = {
 const workflowEditor: Scene = {
   id: 'settings-workflow-editor',
   title: 'Settings › Actions › Workflow editor',
+  shows: ['custom.<id>'],
   mustBeTrue: [
     'The two steps show in order, with a full-width built-in line and a program choice.',
     'Step actions stay on one line. The first step cannot move up and the last cannot move down.',
@@ -162,6 +165,7 @@ const workflowEditor: Scene = {
 const license: Scene = {
   id: 'settings-license',
   title: 'Settings › License',
+  shows: ['license-key'],
   mustBeTrue: [
     ...settingsPage,
     'License shows the trial time or the saved license status. The key entry and its label are together.',
@@ -189,6 +193,7 @@ const license: Scene = {
 const agentNotifications: Scene = {
   id: 'settings-agent-notifications',
   title: 'Settings › Agents › Notifications',
+  shows: ['setting.settings.notifications.agents'],
   mustBeTrue: [
     'The two switches and the two watch switches keep their labels on one line and their controls at the shared edge.',
     'With notifications off, each watch switch is unavailable, its detail ends with “Needs notifications on.” and Send Test Notification is unavailable.',

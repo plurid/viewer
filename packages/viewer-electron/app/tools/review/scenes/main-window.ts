@@ -20,6 +20,7 @@ const browsing = [
 const listView: Scene = {
   id: 'list-view',
   title: 'List view, selecting a long name',
+  shows: ['view-list'],
   mustBeTrue: [
     ...browsing,
     'Selecting a file moves no toolbar, footer or column heading.',
@@ -36,6 +37,7 @@ const listView: Scene = {
 const columnsView: Scene = {
   id: 'columns-view',
   title: 'Columns view with the preview column',
+  shows: ['view-columns'],
   mustBeTrue: [
     ...browsing,
     'Selecting a picture opens its preview in the last column without moving the other columns.',
@@ -54,6 +56,7 @@ const columnsView: Scene = {
 const gridView: Scene = {
   id: 'grid-view',
   title: 'Grid view',
+  shows: ['view-grid'],
   mustBeTrue: [
     ...browsing,
     'A long tile name breaks after a whole word when one fits. Its second line keeps the extension and leaves no space beside the ellipsis.',
@@ -69,6 +72,7 @@ const gridView: Scene = {
 const galleryView: Scene = {
   id: 'gallery-view',
   title: 'Gallery view',
+  shows: ['view-gallery'],
   mustBeTrue: [
     ...browsing,
     'The selected picture fills the stage; the strip below keeps one row.',
@@ -85,6 +89,7 @@ const galleryView: Scene = {
 const recentUnfolded: Scene = {
   id: 'sidebar-recent',
   title: 'Sidebar with Recent unfolded',
+  shows: ['clear-recent-folders'],
   mustBeTrue: [
     'Each Recent folder shows its own name on one line.',
     'A long folder name keeps its start and is shortened, never wrapped.',
@@ -119,6 +124,7 @@ const recentFolded: Scene = {
 const titlebarHidden: Scene = {
   id: 'titlebar-hidden',
   title: 'Title bar hidden',
+  shows: ['toggle-titlebar'],
   mustBeTrue: [
     'The plane starts at the window’s top edge; no empty band is left.',
     'The plane toolbar keeps its height and stays on one line.',
@@ -130,6 +136,7 @@ const titlebarHidden: Scene = {
 const insights: Scene = {
   id: 'folder-insights',
   title: 'A folder insight card naming long files',
+  shows: ['show-hidden-insights'],
   mustBeTrue: [
     'The card is one compact row above the list: its title, the names, its action and Dismiss.',
     'Names in the card keep their extension and never stack one word per line.',
@@ -146,6 +153,7 @@ const insights: Scene = {
 const sortHeaders: Scene = {
   id: 'list-sort-headers',
   title: 'List view sorted by each column in turn',
+  shows: ['sort.name', 'sort.modified', 'sort.size', 'sort.kind'],
   mustBeTrue: [
     ...browsing,
     'Sorting keeps each heading in place. Size stays aligned with its values on the right.',
