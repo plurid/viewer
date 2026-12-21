@@ -346,7 +346,9 @@ rendering/culling. Blank space clears selection; its context menu targets the fo
 follows its plane's selection: with several selected, Left and Right step through them; otherwise
 every arrow moves the selection as the plane's own view would, from the file shown, unless a focused
 preview scrolls or moves with it. Once the plane has closed, the arrows step through what Quick
-Preview shows.
+Preview shows. A folder has a card in place of a file's preview: size, item count, path, dates and
+contents, the same for this Mac and a server. Its name is in the title bar only, and its icon and
+facts keep their place while the arrows step from one folder to the next.
 
 The palette keeps search in place above a scrolling list. Make results keyboard accessible, mark the
 active result and explain an empty list. Use concise names, omit tooltips that repeat visible menu

@@ -11,6 +11,7 @@ export function quickPreview(
   paths: string | string[] | null,
   origin?: { paneID?: string; workspaceID: string },
   together = false,
+  folders?: readonly FileEntry[],
 ): void {
   const old = getState().quickPreview;
   update({
@@ -20,6 +21,7 @@ export function quickPreview(
           paths: typeof paths === 'string' ? [paths] : paths,
           index: 0,
           ...(together ? { together: true } : {}),
+          ...(folders?.length ? { folders } : {}),
           paneID: origin?.paneID ?? getState().activePane,
           workspaceID: origin?.workspaceID ?? getState().saved.activeWorkspace,
         }
@@ -27,6 +29,20 @@ export function quickPreview(
   });
   if (!paths && old?.paneID) focusFiles(old.paneID);
   if (paths) noteFirstRunStep('quick-preview');
+}
+/** The folders among `files`, which Quick Preview shows as cards: a document package is a file. */
+const foldersOf = (files: readonly FileEntry[]) => files.filter((file) => !previewsAsFile(file));
+/** Quick Preview over what is selected, files and folders alike, as Space opens it. */
+export function previewSelection(
+  files: readonly FileEntry[],
+  origin: { paneID?: string; workspaceID: string },
+): void {
+  quickPreview(
+    files.map((file) => file.path),
+    origin,
+    false,
+    foldersOf(files),
+  );
 }
 export function stepQuickPreview(delta: number): void {
   const quick = getState().quickPreview;
@@ -41,7 +57,7 @@ export function stepQuickPreview(delta: number): void {
 }
 /**
  * Quick Preview shows what its plane now selects, as Finder's Quick Look follows the selection:
- * the item at the plane's cursor among them. A folder is named, as it has no preview of its own.
+ * the item at the plane's cursor among them, a folder as its card.
  */
 export function followQuickPreview(files: readonly FileEntry[], cursor?: string): void {
   const quick = getState().quickPreview;
@@ -55,7 +71,7 @@ export function followQuickPreview(files: readonly FileEntry[], cursor?: string)
       ...quick,
       paths,
       index,
-      folders: files.filter((file) => !previewsAsFile(file)),
+      folders: foldersOf(files),
     },
   });
 }

@@ -483,11 +483,13 @@ describe('contextual commands', () => {
     expect(getState().saved.ui.recentCommands).toEqual(['rename']);
     expect(JSON.stringify(getState().saved.ui.recentCommands)).not.toContain('/fixtures');
   });
-  it('omits unavailable and background file actions; directory quick preview is absent', () => {
-    context = { ...context, selection: [file('folder', true)] };
-    expect(
-      registry.list({ paneID: context.paneID }).some((item) => item.id === 'quick-preview'),
-    ).toBe(false);
+  it('omits unavailable and background file actions; Quick Preview takes files and folders', () => {
+    for (const selection of [[file('folder', true)], [file('one.txt')]]) {
+      context = { ...context, selection };
+      expect(
+        registry.list({ paneID: context.paneID }).some((item) => item.id === 'quick-preview'),
+      ).toBe(true);
+    }
     const background = registry.list({
       paneID: context.paneID,
       scope: 'folder',

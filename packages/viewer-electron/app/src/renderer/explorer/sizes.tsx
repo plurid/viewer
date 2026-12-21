@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { FileEntry } from '../../domain/contracts';
 import type { FolderSizeTask } from '../../domain/files/metadata';
 import { formatBytes } from '../../domain/files/entries';
@@ -9,7 +9,12 @@ import { errorMessage } from '../../domain/errors';
 import { pathContains } from '../../domain/files/paths';
 import { plural } from '../../domain/plural';
 
-type Measurement = { task: FolderSizeTask; stale: boolean };
+interface Measurement {
+  task: FolderSizeTask;
+  stale: boolean;
+  /** The latest calculation that finished, while another runs: what a view goes on showing. */
+  last?: FolderSizeTask;
+}
 const measurements = new Map<string, Measurement>();
 const listeners = new Map<string, Set<() => void>>();
 const revisions = new Map<string, number>();
@@ -17,7 +22,9 @@ type SizeRequest = { cancelled: boolean; promise: Promise<void> };
 const requests = new Map<string, SizeRequest>();
 const keyFor = (paths: readonly string[]) => JSON.stringify([...new Set(paths)].sort());
 function publish(key: string, measurement: Measurement) {
-  measurements.set(key, measurement);
+  const last =
+    measurement.task.status === 'completed' ? measurement.task : measurements.get(key)?.last;
+  measurements.set(key, { ...measurement, last });
   revisions.set(key, (revisions.get(key) || 0) + 1);
   listeners.get(key)?.forEach((listener) => listener());
 }
@@ -135,7 +142,53 @@ export function useFolderSize(paths: readonly string[]) {
   const subscribeKey = useCallback((listener: () => void) => subscribe(key, listener), [key]);
   return useSyncExternalStore(subscribeKey, () => measurements.get(key));
 }
-function measuredSize(measurement: Measurement) {
+/** How long a folder is shown before it is measured: one stepped past is not. */
+const measureAfter = 200;
+/** How long after a change in it a shown folder is measured again: some change all the time. */
+const measureAgainAfter = 2000;
+/**
+ * A folder's size for a view that shows the folder itself: measured once it has been shown a
+ * moment, unless its size is known, measured again when something in it changes, and no longer
+ * measured once the view goes. `wanted` is false for a folder that is measured only when the
+ * person asks.
+ */
+export function useShownFolderSize(entry: FileEntry, wanted: boolean): Measurement | undefined {
+  const { path } = entry;
+  const measurement = useFolderSize([path]);
+  const status = measurement?.task.status;
+  const stale = !!measurement?.stale;
+  // whether this view measured it: a calculation that fails or is canceled is not tried again
+  const [tried, setTried] = useState(false);
+  useEffect(() => {
+    if (!wanted || status === 'running') return;
+    if (!stale && (status === 'completed' || (status && tried))) return;
+    const timer = setTimeout(
+      () => {
+        setTried(true);
+        void calculateSize([entry]).catch(() => {});
+      },
+      tried ? measureAgainAfter : measureAfter,
+    );
+    return () => clearTimeout(timer);
+    // the folder's path is what is measured: a listing read again gives the same one a new object
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, wanted, status, stale, tried]);
+  useEffect(
+    () => () => {
+      // one the person asked for goes on, whatever this view does
+      if (tried && measurements.get(keyFor([path]))?.task.status === 'running')
+        void cancelFolderSize([path]).catch(() => {});
+    },
+    [path, tried],
+  );
+  // one that ended without a size before this view came is about to be made again
+  const ended = status === 'cancelled' || status === 'failed';
+  return wanted && !tried && ended ? undefined : measurement;
+}
+/** What was counted, and whether the folder holds more than the calculation's limit let it count. */
+export const measuredTotal = (task: FolderSizeTask) =>
+  (task.more ? 'More than ' : '') + formatBytes(task.bytes);
+export function measuredSize(measurement: Measurement) {
   const task = measurement.task;
   const label =
     task.status === 'running'
@@ -145,7 +198,7 @@ function measuredSize(measurement: Measurement) {
         : task.status === 'completed'
           ? task.skipped && !task.bytes
             ? "Size unknown: its items can't be read"
-            : `${formatBytes(task.bytes)}${task.skipped ? ` · ${plural(task.skipped, 'item')} not readable` : ''}`
+            : `${measuredTotal(task)}${task.skipped ? ` · ${plural(task.skipped, 'item')} not readable` : ''}`
           : task.status === 'cancelled'
             ? 'Size calculation canceled'
             : "Couldn't calculate the size";
@@ -214,6 +267,7 @@ export function selectionSize(entries: readonly FileEntry[], fallback = '') {
         roots.filter((entry) => !entry.directory).length,
       ),
       folders: parts.reduce((sum, task) => sum + task.folders, 0),
+      ...(parts.some((task) => task.more) ? { more: true as const } : {}),
       measuredAt: Math.min(...parts.map((task) => task.measuredAt || Date.now())),
     },
   });
@@ -224,7 +278,7 @@ export function FolderSizeValue({ path }: { path: string }) {
   const fresh = task?.status === 'completed' && !measurement?.stale;
   const shown =
     fresh && (!task.skipped || task.bytes)
-      ? `${formatBytes(task.bytes)}${task.skipped ? ' (partial)' : ''}`
+      ? `${measuredTotal(task)}${task.skipped ? ' (partial)' : ''}`
       : task?.status === 'running'
         ? '…'
         : '';

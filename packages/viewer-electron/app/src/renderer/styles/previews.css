@@ -253,21 +253,10 @@
 .image-stage:active {
   cursor: grabbing;
 }
-/* Quick Preview on a folder the selection moved to: its icon and name, as Gallery shows one */
 .quick-preview-folder-view {
   display: flex;
   flex-direction: column;
   height: 100%;
-}
-.quick-preview-folder {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-content);
-  color: var(--ink);
 }
 .image-stage img {
   max-width: calc(100% - 40px);

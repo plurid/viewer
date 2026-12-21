@@ -941,7 +941,7 @@ export const schemas = {
   windowButtons: z.tuple([z.boolean()]),
   chooseApplication: z.tuple([]),
   openWith: z.tuple([z.array(localPath).min(1).max(2000), id]),
-  folderSizeStart: z.tuple([z.array(localPath).min(1).max(10000)]),
+  folderSizeStart: z.tuple([z.array(desktopPlanePath).min(1).max(10000)]),
   folderSizeGet: z.tuple([id]),
   folderSizeCancel: z.tuple([id]),
   watch: z.tuple([desktopPlanePath, id]),

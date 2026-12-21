@@ -1690,6 +1690,29 @@ const serverQuickPreview: Scene = {
   },
 };
 
+const serverQuickPreviewFolder: Scene = {
+  id: 'server-quick-preview-folder',
+  title: 'Space on a server’s folder',
+  mustBeTrue: [
+    'The card is the one a folder of this Mac has: size, items, path, date and what is inside.',
+    'The path names the server, with a button that copies it.',
+    'It offers Open and Open Linked Plane.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].quick-preview-dialog'],
+  async steps(page) {
+    await page.click(serverRow('Build box'));
+    await page.waitFor('.server-folder .file-row', 5);
+    await page.click(serverItem('releases'));
+    await page.key(' ', 'Space');
+    await page.waitFor('dialog[open] .folder-card-contents');
+    await page.settle(900);
+    await page.expectText(' in all', 'The files of the folders inside are counted');
+    await page.expectNone('.folder-card-size button', 'The size is calculated without asking');
+  },
+};
+
 export const servers: ReviewArea = {
   id: 'servers',
   title: 'Servers',
@@ -1751,5 +1774,6 @@ export const servers: ReviewArea = {
     serverFolderMade,
     serverInfo,
     serverQuickPreview,
+    serverQuickPreviewFolder,
   ],
 };

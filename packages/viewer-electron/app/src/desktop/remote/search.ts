@@ -14,7 +14,7 @@ import { matchesQuery, QueryError } from '../../domain/search/query';
 import type { FileQuery, QueryEntry } from '../../domain/search/query';
 import type { RemoteConnections } from './connections';
 import { remoteEntry } from './folders';
-import { codeOf, failure, join } from './server';
+import { codeOf, failure, join, replyOf, unreadable as skippable } from './server';
 import type { RemotePrimitive, RemotePrimitiveReply } from './session';
 import type { SFTPAttributes } from './sftp/codec';
 
@@ -82,28 +82,8 @@ interface Folder {
   hidden: boolean;
 }
 
-/** A folder that can not be read, or an item that is gone: the walk leaves it out and goes on. */
-const skippable = (error: unknown) =>
-  [
-    'ENOENT',
-    'ENOTSUP',
-    'VIEWER_REMOTE_DENIED',
-    'VIEWER_REMOTE_FAILURE',
-    'VIEWER_REMOTE_INVALID_LOCATION',
-  ].includes(String(codeOf(error)));
-
 const unavailable = () =>
   failure('VIEWER_REMOTE_DISABLED', 'Server connections are not available in this build.');
-
-function answer<Type extends RemotePrimitiveReply['type']>(
-  reply: RemotePrimitiveReply,
-  type: Type,
-): Extract<RemotePrimitiveReply, { type: Type }> {
-  if (reply.type !== type) {
-    throw failure('VIEWER_REMOTE_PROTOCOL', 'The server answered with something else.');
-  }
-  return reply as Extract<RemotePrimitiveReply, { type: Type }>;
-}
 
 /** What a query looks at in a listed name, as `remoteEntry` would make it, without its identity. */
 function queryEntry(
@@ -294,7 +274,7 @@ export class RemoteSearch {
      */
     const lead = async (file: string): Promise<{ directory: boolean; error?: string }> => {
       try {
-        const reply = answer(await perform({ type: 'stat', path: file, follow: true }), 'stat');
+        const reply = replyOf(await perform({ type: 'stat', path: file, follow: true }), 'stat');
         const { permissions } = reply.attributes;
         return {
           directory: permissions !== undefined && identityKind(permissions) === 'directory',
@@ -316,7 +296,7 @@ export class RemoteSearch {
     const visit = async (folder: Folder) => {
       let listing: Extract<RemotePrimitiveReply, { type: 'list' }>;
       try {
-        listing = answer(await perform({ type: 'list', path: folder.path }), 'list');
+        listing = replyOf(await perform({ type: 'list', path: folder.path }), 'list');
       } catch (caught) {
         if (signal.aborted) return;
         if (!skippable(caught)) throw caught;
@@ -397,11 +377,11 @@ export class RemoteSearch {
     let fatal: unknown;
     const running = new Set<Promise<void>>();
     try {
-      const home = answer(await perform({ type: 'home' }), 'path').path;
+      const home = replyOf(await perform({ type: 'home' }), 'path').path;
       trashRoots = new Set(serverTrashPlaces(home).map((place) => place.root));
       let resolved: string | undefined;
       try {
-        resolved = answer(await perform({ type: 'realpath', path: root }), 'path').path;
+        resolved = replyOf(await perform({ type: 'realpath', path: root }), 'path').path;
       } catch (caught) {
         if (signal.aborted || !skippable(caught)) throw caught;
         folders++;

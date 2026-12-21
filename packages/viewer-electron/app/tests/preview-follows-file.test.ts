@@ -79,6 +79,11 @@ const host = () =>
       createElement(PreviewHost, { path: '/fixtures/notes.md', paneID: 'plane', editable: true }),
     ),
   );
+/** The preview is drawn and has noted the version it shows, which it does once it is drawn. */
+const opened = async (view: ReturnType<typeof host>) => {
+  await waitFor(() => expect(view.container.querySelector('.preview-host')).not.toBeNull());
+  await act(async () => {});
+};
 
 it('watches its folder while shown, and stops when it closes', async () => {
   const view = host();
@@ -88,7 +93,7 @@ it('watches its folder while shown, and stops when it closes', async () => {
 });
 it('opens the new version when the file changed, and only then', async () => {
   const view = host();
-  await waitFor(() => expect(view.container.querySelector('.preview-host')).not.toBeNull());
+  await opened(view);
   await changed();
   expect(viewer.resource).toHaveBeenCalledTimes(1);
   await changed('/elsewhere');
@@ -100,7 +105,7 @@ it('opens the new version when the file changed, and only then', async () => {
 });
 it('tells an editing plane instead, which keeps unsaved edits', async () => {
   const view = host();
-  await waitFor(() => expect(view.container.querySelector('.preview-host')).not.toBeNull());
+  await opened(view);
   const changedOnDisk = vi.fn();
   const off = registerEditingPlane('plane', { dirty: () => true, changedOnDisk });
   onDisk = entry(2, 2048);

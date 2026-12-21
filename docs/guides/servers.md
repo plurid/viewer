@@ -122,6 +122,16 @@ Select an item and choose **Get Info…** (**⌘I**). It gives the item's addres
 modified, its permissions, such as `rw-r--r-- (644)`, and where a link points. A server names the
 owner and the group by number only. Nothing there changes the item.
 
+### See what a folder holds
+
+Select a folder and press **Space**. Its card gives its size, how many items it holds, its address
+with a button that copies it, the date it was changed and what is inside, as for a folder of this
+Mac. **Calculate Size** in **⌘K** measures the selected folders and shows the sizes in the list.
+
+Viewer adds the size up by listing every folder inside, over the connection you have. It stops after
+100,000 items, 10,000 folders or a minute, and then says "More than 3.2 GB". It also stops when you
+close the card. The server's top folder is measured only when you choose **Calculate Size**.
+
 ### What a plane lists
 
 A server sends no news of changes, so Viewer looks at a folder in view again every few seconds, and
@@ -134,7 +144,7 @@ folder holds more." when there are more.
 
 Open a file to read it in a preview plane beside the folder. The plane says "Reading notes.txt from
 Build box…" while it reads. **Space** shows the selected file in **Quick Preview** over the folder;
-the arrow keys there go to the next file, and **Space** closes it.
+the arrow keys there go to the next item, and **Space** closes it.
 
 - A file of up to 64 MB is read whole.
 - A larger video, sound or PDF is read in parts, as you play or scroll it.

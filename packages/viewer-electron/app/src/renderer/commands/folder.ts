@@ -21,6 +21,7 @@ import {
   getState,
   historyNavigate,
   navigate,
+  previewSelection,
   quickPreview,
   refreshClipboard,
   pasteClipboard,
@@ -34,7 +35,6 @@ import {
 import type { CommandContext, CommandDefinition } from './registry';
 import { choosePreview } from '../previews/registry';
 import { isOfficeFormat } from '../../domain/previews/documents/layout';
-import { previewsAsFile } from '../../domain/previews/documents/embedded';
 import { networkSharingEnabled, sharedFolder } from '../explorer/network-sharing-state';
 import { withAgentDispatch } from '../app/agent-dispatch';
 import { pasteServerCopy, serverCopyOffered } from '../remote/clipboard';
@@ -392,12 +392,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       aliases: ['qp', 'preview'],
       shortcut: 'Space',
       primary: true,
-      when: (context) => selected(context) && context.selection.some(previewsAsFile),
-      run: (context) =>
-        quickPreview(
-          context.selection.filter(previewsAsFile).map((file) => file.path),
-          context,
-        ),
+      when: selected,
+      run: (context) => previewSelection(context.selection, context),
     },
     {
       id: 'preview-together',

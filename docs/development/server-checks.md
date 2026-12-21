@@ -519,6 +519,15 @@ plane of server A side by side.
       Preview**; a file's preview at the end of the columns; the picture over its strip; headings by
       kind; the plane's view kept after the restart; the folders of this Mac with their own view as
       before.
+83. **Space on a folder.**
+    - Steps: in a folder of A, press **Space** on a folder that has folders inside; press **↓** a
+      few times; choose the button beside the path and paste it in a text field; choose **Open**.
+      Press **Space** on a folder of this Mac. Press **Space** on a server folder with many
+      thousands of files and close the card before its size is there.
+    - Must see: the size, the items, the address, the date and what is inside; the next items in
+      their turn, each folder with its own card; `user@host:/path`; the folder opened in the same
+      plane; the same card for this Mac, with **Created** too; the list still quick after the card
+      closed.
 
 ## Results
 
@@ -536,4 +545,7 @@ Record each session's results here, with checks not run marked **not observed**.
 | 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own                                                                                                               |
 | 75    | `853051d1` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy within server A, and a copy to server B with no key held; the copies kept their dates                                                                                     |
 | 76    | `3c506729` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | `robots.txt` copied from the server’s window and pasted into a folder of this Mac                                                                                                              |
-| 77-82 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 77-80 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 81    | `70e17f18` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                                                                                                        |
+| 82    | `70e17f18` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | **Space** on a folder did nothing, on a server and on this Mac alike; it shows the folder’s card since, which is check 83                                                                      |
+| 83    |            |       |                                                            | Not observed |                                                                                                                                                                                                |

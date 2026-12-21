@@ -4,6 +4,8 @@ import { remapSessions } from '../workspace/sessions';
 import { pathMapper, type FileChange } from '../../domain/files/changes';
 import { getState, replaceState, update } from './core';
 import { remapPendingPreferences } from './preferences';
+import type { FileEntry } from '../../domain/contracts';
+import { baseName, parentPath } from '../../domain/workspaces/planes';
 import type { DiffSource } from '../../domain/comparison/diff';
 import { requestRefresh } from './refresh';
 import { remapFolderVisits } from '../../domain/files/folder-visits';
@@ -23,6 +25,12 @@ export function receiveFileChanges(changes: FileChange[], historyRevision?: numb
       return repository === source.repository ? source : { ...source, repository };
     }
     return source;
+  };
+  const mapEntry = (entry: FileEntry): FileEntry => {
+    const path = map(entry.path);
+    return path === entry.path
+      ? entry
+      : { ...entry, path, name: baseName(path), parent: parentPath(path) };
   };
   const saved = getState().saved;
   const quick = getState().quickPreview;
@@ -89,7 +97,13 @@ export function receiveFileChanges(changes: FileChange[], historyRevision?: numb
           },
         },
       },
-      quickPreview: quick ? { ...quick, paths: quick.paths.map(map) } : null,
+      quickPreview: quick
+        ? {
+            ...quick,
+            paths: quick.paths.map(map),
+            ...(quick.folders ? { folders: quick.folders.map(mapEntry) } : {}),
+          }
+        : null,
     },
     true,
   );

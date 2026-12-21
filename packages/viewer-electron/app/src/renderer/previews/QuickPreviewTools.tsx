@@ -10,6 +10,8 @@ import { setPreviewControlsSlot } from './controls';
 
 /** What "…" offers for the file itself, beside its preview's own commands, where they apply. */
 const fileTools = ['extract', 'optimize-files', 'image-tools', 'pdf-tools', 'edit-media', 'info'];
+/** What it offers for a folder. */
+const folderTools = ['open-selection', 'calculate-size', 'compress', 'optimize-files', 'info'];
 
 /**
  * QUICK PREVIEW'S TOOLS, at the end of its title bar: the format's main ones, and "…" with every
@@ -38,9 +40,13 @@ function Tools({ registry }: { registry: CommandRegistry }) {
       return;
     }
     const own = registry.list(request).filter(isPreviewCommand);
+    const folder = !!request.context?.selection?.[0]?.directory;
     setMenu({
       anchor,
-      request: { ...request, ids: [...own.map((command) => command.id), ...fileTools] },
+      request: {
+        ...request,
+        ids: [...own.map((command) => command.id), ...(folder ? folderTools : fileTools)],
+      },
     });
   };
   return (

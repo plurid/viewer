@@ -13,6 +13,27 @@ export const reasonOf = (error: unknown) => {
   return /[.!?]$/.test(text) ? text : text + '.';
 };
 
+/** A folder that can not be read, or an item that is gone: a walk leaves it out and goes on. */
+export const unreadable = (error: unknown) =>
+  [
+    'ENOENT',
+    'ENOTSUP',
+    'VIEWER_REMOTE_DENIED',
+    'VIEWER_REMOTE_FAILURE',
+    'VIEWER_REMOTE_INVALID_LOCATION',
+  ].includes(String(codeOf(error)));
+
+/** The reply a request of this type gets; a server that answers with something else is refused. */
+export function replyOf<Type extends RemotePrimitiveReply['type']>(
+  reply: RemotePrimitiveReply,
+  type: Type,
+): Extract<RemotePrimitiveReply, { type: Type }> {
+  if (reply.type !== type) {
+    throw failure('VIEWER_REMOTE_PROTOCOL', 'The server answered with something else.');
+  }
+  return reply as Extract<RemotePrimitiveReply, { type: Type }>;
+}
+
 /** SFTP statvfs flag: the filesystem is mounted read-only. */
 export const readOnlyFlag = 1n;
 
@@ -37,28 +58,18 @@ export class Server {
     return this.remote.perform(this.connection, lane, request, this.signal, false, progress);
   }
 
-  private expect<Type extends RemotePrimitiveReply['type']>(
-    reply: RemotePrimitiveReply,
-    type: Type,
-  ): Extract<RemotePrimitiveReply, { type: Type }> {
-    if (reply.type !== type) {
-      throw failure('VIEWER_REMOTE_PROTOCOL', 'The server answered with something else.');
-    }
-    return reply as Extract<RemotePrimitiveReply, { type: Type }>;
-  }
-
   async home(): Promise<string> {
-    return this.expect(await this.perform({ type: 'home' }), 'path').path;
+    return replyOf(await this.perform({ type: 'home' }), 'path').path;
   }
 
   async realpath(file: string): Promise<string> {
-    return this.expect(await this.perform({ type: 'realpath', path: file }), 'path').path;
+    return replyOf(await this.perform({ type: 'realpath', path: file }), 'path').path;
   }
 
   /** What the item itself is, a link included; nothing when no item has the name. */
   async lstat(file: string, lane: RemoteLane = 'browse'): Promise<SFTPAttributes | undefined> {
     try {
-      return this.expect(await this.perform({ type: 'stat', path: file }, lane), 'stat').attributes;
+      return replyOf(await this.perform({ type: 'stat', path: file }, lane), 'stat').attributes;
     } catch (error) {
       if (codeOf(error) === 'ENOENT') return undefined;
       throw error;
@@ -66,7 +77,7 @@ export class Server {
   }
 
   async filesystem(file: string): Promise<SFTPStatVFS> {
-    return this.expect(await this.perform({ type: 'statvfs', path: file }), 'statvfs').filesystem;
+    return replyOf(await this.perform({ type: 'statvfs', path: file }), 'statvfs').filesystem;
   }
 
   async mkdir(file: string, permissions: number, lane: RemoteLane = 'browse'): Promise<void> {
@@ -89,11 +100,11 @@ export class Server {
   }
 
   async list(folder: string, lane: RemoteLane = 'browse') {
-    return this.expect(await this.perform({ type: 'list', path: folder }, lane), 'list');
+    return replyOf(await this.perform({ type: 'list', path: folder }, lane), 'list');
   }
 
   async target(file: string): Promise<string | undefined> {
-    return this.expect(await this.perform({ type: 'readlink', path: file }, 'walk'), 'link').target;
+    return replyOf(await this.perform({ type: 'readlink', path: file }, 'walk'), 'link').target;
   }
 
   /**
@@ -102,7 +113,7 @@ export class Server {
    */
   async copy(from: string, to: string, progress?: RemoteProgress): Promise<bigint> {
     const reply = await this.perform({ type: 'copy', path: from, to }, 'transfer', progress);
-    return this.expect(reply, 'copy').bytes;
+    return replyOf(reply, 'copy').bytes;
   }
 
   /** A new link that points where `target` says. */
@@ -138,7 +149,7 @@ export class Server {
       'transfer',
       progress,
     );
-    return this.expect(reply, 'upload').bytes;
+    return replyOf(reply, 'upload').bytes;
   }
 
   /** A regular file of the server into the new file `to` of this Mac, on the transfer lane. */
@@ -153,7 +164,7 @@ export class Server {
       'transfer',
       progress,
     );
-    const { bytes, attributes } = this.expect(reply, 'download');
+    const { bytes, attributes } = replyOf(reply, 'download');
     return { bytes, attributes };
   }
 
@@ -168,11 +179,11 @@ export class Server {
     progress?: RemoteProgress,
   ): Promise<bigint> {
     const request = { type: 'relay' as const, connection, path: from, to };
-    return this.expect(await this.perform(request, 'transfer', progress), 'relay').bytes;
+    return replyOf(await this.perform(request, 'transfer', progress), 'relay').bytes;
   }
 
   async text(file: string, bytes: number): Promise<string> {
     const reply = await this.perform({ type: 'read', path: file, offset: 0n, length: bytes });
-    return new TextDecoder('utf-8').decode(this.expect(reply, 'read').bytes);
+    return new TextDecoder('utf-8').decode(replyOf(reply, 'read').bytes);
   }
 }

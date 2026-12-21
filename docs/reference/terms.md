@@ -118,12 +118,13 @@ is taught. Every command, key and menu is in [Features and where to find them](c
 
 ## Looking at files
 
-- **Quick Preview**: a look inside the selected files over the folder, opened with **Space**. With
-  several selected, **←** and **→** step through them; otherwise the arrows move the folder's
-  selection and Quick Preview follows. **Space** or **Escape** closes it. **⌘K** and **…** in its
-  title bar hold what you can do with the file; its footer opens it elsewhere and offers **Edit**
-  for text. In a picture, **⌘L** and **⌘R** turn it. _In Viewer:_ **Space**, **File → Quick
-  Preview**, **Quick Preview** in **⌘K**. _Learn:_ [Read and inspect files](../guides/previews.md)
+- **Quick Preview**: a look inside the selected files over the folder, opened with **Space**; for a
+  folder, a card with its size, path, dates and contents. With several selected, **←** and **→**
+  step through them; otherwise the arrows move the folder's selection and Quick Preview follows.
+  **Space** or **Escape** closes it. **⌘K** and **…** in its title bar hold what you can do with the
+  file; its footer opens it elsewhere and offers **Edit** for text. In a picture, **⌘L** and **⌘R**
+  turn it. _In Viewer:_ **Space**, **File → Quick Preview**, **Quick Preview** in **⌘K**. _Learn:_
+  [Read and inspect files](../guides/previews.md)
 - **Linked plane from a preview**: **Open Linked Plane** in Quick Preview, or
   **Option**-double-click on a file, keeps the file open in a plane of its own, linked to the folder
   it came from. _In Viewer:_ **Open Linked Plane**. _Learn:_

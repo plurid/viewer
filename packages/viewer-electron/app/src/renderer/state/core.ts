@@ -34,8 +34,7 @@ export interface ViewerState {
     index: number;
     paneID?: string;
     workspaceID: string;
-    /** The folders among `paths`, which have no preview of their own: once it follows the plane's
-     * selection, Quick Preview names them. */
+    /** The folders among `paths`, which Quick Preview shows as cards. */
     folders?: readonly FileEntry[];
   } | null;
   notice: string | null;

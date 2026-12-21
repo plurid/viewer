@@ -43,7 +43,7 @@ import {
   flushState,
   getState,
   newWorkspace,
-  quickPreview,
+  previewSelection,
   receiveJob,
   receiveSettings,
   receiveFileChanges,
@@ -123,7 +123,6 @@ import { dialogOpen, overlayOpen } from './ui/modal';
 import { savedDefinitionsKey } from './state/saved-keys';
 import { isActiveJob } from '../domain/operations/jobs';
 import { invalidateThumbnails } from './explorer/thumbnail-cache';
-import { previewsAsFile } from '../domain/previews/documents/embedded';
 import { SpaceOverlay } from './workspace/tours/TourBar';
 import { CheckPanel } from './fabrication/CheckPanel';
 import { subscribeJobContents } from './fabrication/contents';
@@ -839,13 +838,13 @@ function AppWindow() {
         !overlayOpen()
       ) {
         const context = registry.context(getState().activePane) || windowContext();
-        if (context.selection.some(previewsAsFile)) {
+        if (context.selection.length) {
           event.preventDefault();
           event.stopPropagation();
-          quickPreview(
-            context.selection.filter(previewsAsFile).map((file) => file.path),
-            { paneID: context.paneID, workspaceID: context.workspaceID },
-          );
+          previewSelection(context.selection, {
+            paneID: context.paneID,
+            workspaceID: context.workspaceID,
+          });
           return;
         }
       }

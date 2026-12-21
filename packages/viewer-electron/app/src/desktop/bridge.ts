@@ -22,6 +22,7 @@ import {
   createRemoteTerminalHandlers,
 } from './ipc/remote-handlers';
 import { ServerTrash } from './remote/server-trash';
+import { RemoteFolderSizes } from './remote/folder-sizes';
 import { RemoteSearch } from './remote/search';
 import { helperMounter, WebDAVMounts } from './remote/webdav';
 import { createRemoteMountHandlers } from './ipc/webdav-handlers';
@@ -343,6 +344,7 @@ export class Desktop {
   readonly remoteTrash?: ServerTrash;
   /** Searches for names under server folders, for the person's windows; present with `remote`. */
   readonly remoteSearch?: RemoteSearch;
+  readonly remoteFolderSizes?: RemoteFolderSizes;
   /** Terminals on servers, which `terminals` runs; present with `remote`. */
   readonly remoteTerminals?: RemoteTerminals;
   /** WebDAV mounts for Connect to Server, for the person's windows; present with `remote`. */
@@ -1113,28 +1115,38 @@ export class Desktop {
       remote.addQuiescer((id) => cache.quiesce(id));
       this.remoteThumbnails = new RemoteThumbnails({ remote, thumbnails: this.thumbnails });
       this.remoteTrash = new ServerTrash({ remote });
+      // what a window asked of a server goes to that window alone, while it is still the person's
+      const allowed = (owner: number) => {
+        const record = this.windows.get(owner);
+        return (
+          !!record &&
+          record.role === 'viewer' &&
+          !record.stopped &&
+          !record.window.isDestroyed() &&
+          !this.isAgentDriven(owner)
+        );
+      };
+      const send = (owner: number, event: DesktopEvent) => {
+        const window = this.windows.get(owner)?.window;
+        if (window && !window.isDestroyed() && !window.webContents.isDestroyed())
+          sendEvent(window.webContents, event);
+      };
       const search = new RemoteSearch({
         remote,
-        // a search's reports go to the window that asked, while it is still the person's
-        send: (owner, batch) => {
-          const window = this.windows.get(owner)?.window;
-          if (window && !window.isDestroyed() && !window.webContents.isDestroyed())
-            sendEvent(window.webContents, { type: 'remote-search', batch });
-        },
-        allowed: (owner) => {
-          const record = this.windows.get(owner);
-          return (
-            !!record &&
-            record.role === 'viewer' &&
-            !record.stopped &&
-            !record.window.isDestroyed() &&
-            !this.isAgentDriven(owner)
-          );
-        },
+        send: (owner, batch) => send(owner, { type: 'remote-search', batch }),
+        allowed,
         exclusions: () => this.settings.snapshot().settings.search.exclusions,
       });
       remote.addQuiescer((id) => search.quiesce(id));
       this.remoteSearch = search;
+      const sizes = new RemoteFolderSizes({
+        remote,
+        send: (owner, task) => {
+          if (allowed(owner)) send(owner, { type: 'folder-size', task });
+        },
+      });
+      remote.addQuiescer((id) => sizes.quiesce(id));
+      this.remoteFolderSizes = sizes;
       const serverTerminals = new RemoteTerminals({
         remote,
         terminals: this.terminals,
@@ -1930,6 +1942,7 @@ export class Desktop {
     this.remote?.ownerClosed(owner);
     this.remoteFolders?.stopOwner(owner);
     this.remoteSearch?.stopOwner(owner);
+    this.remoteFolderSizes?.stopOwner(owner);
     this.remoteMounts?.stopOwner(owner);
     this.observation?.ownerClosed?.(owner);
     this.agentWork?.ownerClosed(owner);
@@ -2270,6 +2283,7 @@ export class Desktop {
       this.remote?.ownerClosed(sender);
       this.remoteFolders?.stopOwner(sender);
       this.remoteSearch?.stopOwner(sender);
+      this.remoteFolderSizes?.stopOwner(sender);
       this.remoteMounts?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
@@ -2286,6 +2300,7 @@ export class Desktop {
       this.remote?.ownerClosed(sender);
       this.remoteFolders?.stopOwner(sender);
       this.remoteSearch?.stopOwner(sender);
+      this.remoteFolderSizes?.stopOwner(sender);
       this.remoteMounts?.stopOwner(sender);
       this.observation?.ownerClosed?.(sender);
       this.agentWork?.ownerClosed(sender);
@@ -2489,6 +2504,7 @@ export class Desktop {
       await settle(() => this.agentWork.close());
       await settle(() => this.remoteFolders?.close());
       await settle(() => this.remoteSearch?.close());
+      await settle(() => this.remoteFolderSizes?.close());
       await settle(() => this.remoteMounts?.close());
       await settle(() => this.remote?.close());
       await settle(() => this.chats.close());
@@ -3037,6 +3053,7 @@ export class Desktop {
           return !!record && !record.window.isDestroyed();
         },
         remote: { service: this.remoteFolders, caller: remoteCaller },
+        remoteSizes: { service: this.remoteFolderSizes, caller: remoteCaller },
       }),
       ...createNetworkSharingHandlers({
         available: networkSharingAvailable,

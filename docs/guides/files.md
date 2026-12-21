@@ -267,8 +267,9 @@ filter and how to save a search.
 
 ## See what takes space
 
-- Choose **Calculate Size** on a folder to measure it. Folders are not measured until you ask, so a
-  large disk stays fast to browse.
+- Press **Space** on a folder for its size, how many items it holds and what is inside.
+- Choose **Calculate Size** to measure folders and keep the list in view. Folders are not measured
+  until you ask, so a large disk stays fast to browse.
 - **Find Duplicates…** lists identical files in the selected folders.
 - **Compare Locations…** shows what differs between two folders.
 

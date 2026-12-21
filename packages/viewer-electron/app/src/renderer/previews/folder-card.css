@@ -1,0 +1,108 @@
+/* Quick Preview of a folder. From the top down, so the icon and facts stay where they are while the
+   arrows step from folder to folder; the list of what is inside takes the height that is left. */
+.folder-card {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: calc(var(--gap-panel) * 2);
+  row-gap: var(--gap-panel);
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: calc(var(--gap-panel) * 2) var(--gap-panel) 0;
+  color: var(--ink);
+}
+.folder-card-icon {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  color: var(--accent);
+}
+.folder-card-icon > svg {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  stroke-width: 1;
+}
+.folder-card-facts {
+  min-width: 0;
+  min-height: 128px;
+}
+.folder-card-facts > p {
+  margin: 0;
+}
+.folder-card-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gap-tight) var(--gap-panel);
+}
+.folder-card-size > strong {
+  font-size: var(--text-title);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.folder-card-count {
+  color: var(--muted);
+}
+/* the line is there before the folder is read, so nothing below it moves */
+.folder-card-count {
+  min-height: 1.5em;
+}
+.folder-card-facts > dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--gap-small) var(--gap-content);
+  margin: var(--gap-content) 0 0;
+}
+.folder-card-facts dt {
+  color: var(--muted);
+}
+.folder-card-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+/* the button that copies a path stands at its end, not at the card's */
+.folder-card-facts .path-text {
+  flex: 0 1 auto;
+}
+.folder-card-facts > .folder-card-problem {
+  margin-top: var(--gap-content);
+  color: var(--danger);
+}
+.folder-card-contents {
+  grid-column: 1 / -1;
+  min-height: 0;
+  margin: 0;
+  padding: var(--gap-small) 0;
+  overflow: auto;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.folder-card-contents > li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-content);
+  height: 26px;
+  padding: 0 var(--gap-tight);
+}
+.folder-card-contents > li > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.folder-card-contents > li > :last-child:not(:first-child) {
+  color: var(--muted);
+  font-size: var(--text-compact);
+  font-variant-numeric: tabular-nums;
+}
+.folder-card-contents > .folder-card-more {
+  color: var(--muted);
+}
+@media (max-width: 620px) {
+  .folder-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    padding-top: var(--gap-panel);
+  }
+}

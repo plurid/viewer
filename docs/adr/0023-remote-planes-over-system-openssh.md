@@ -452,6 +452,23 @@ running search holds its connection as a request does. It lives in the server fo
 memory, so nothing saved starts a search or a connection; the search plane's saved path stays a path
 on this Mac until a package needs it widened.
 
+### The size of a folder on a server
+
+SFTP gives no total for a folder, so `src/desktop/remote/folder-sizes.ts` adds up what the listings
+say, in a walk like a search's: on the walk lane, four folders at once, no link followed, no file
+opened and nothing kept. It answers through the same three calls as a folder of this Mac, with the
+same `FolderSizeTask`, so the size column, Calculate Size and the card of Quick Preview read both
+alike. The route answers only a file window of the person's, and progress goes to that window alone.
+
+It has a search's bounds of 100,000 items, 10,000 folders and 32 levels, and one minute; a
+connection runs two at once. One that meets a bound keeps what it counted and sets `more`, and the
+size then reads "More than 3.2 GB". A measurement ends with the card or window that asked for it, at
+Disconnect and at Quit.
+
+It starts when the person asks: **Calculate Size**, or **Space** on a folder, whose card is a
+question about that folder. The top folder of a server waits for the button. A drag still measures
+nothing on a server, since the person asked for no size.
+
 ### Terminals on a server
 
 A terminal plane on a server runs `/usr/bin/ssh` with the file channels' options, `-t` in place of

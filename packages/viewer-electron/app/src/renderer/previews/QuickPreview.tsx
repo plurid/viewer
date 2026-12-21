@@ -8,17 +8,18 @@ import {
   report,
   stepQuickPreview,
 } from '../state/store';
+import { CommandsContext } from '../commands/context';
 import { editable } from '../commands/editing';
+import { openPreviewed } from '../commands/quick-preview';
 import { useWorkspace } from '../workspace/context';
 import { selectedFiles, selectionCursor, setSelectionCursor } from '../workspace/sessions';
 import { hasFileKeyboard, routeFileKeyboard } from '../explorer/selection';
 import { useShortcutGlyphs } from '../keys/hints';
 import { withShortcut } from '../../domain/preferences/shortcuts';
-import { AppIcon, hasBundleIcon } from '../explorer/app-icon';
 import { Dialog, IconButton } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
 import { OpenDefaultButton } from '../ui/navigation/OpenDefaultButton';
 import { PreviewTogether } from './PreviewTogether';
+import { FolderCard } from './FolderCard';
 import { HeldPreview } from './HeldPreview';
 import { HeldPreviewHiddenContext } from './held-context';
 import { QuickPreviewTools } from './QuickPreviewTools';
@@ -140,6 +141,7 @@ function OnePreview({
   session: NonNullable<ReturnType<typeof getState>['quickPreview']>;
 }) {
   const workspace = useWorkspace();
+  const registry = useContext(CommandsContext);
   // Quick Look opens with at least one path, and stepping wraps within them.
   const path = session.paths[session.index] ?? session.paths[0] ?? '';
   useEffect(() => {
@@ -246,7 +248,7 @@ function OnePreview({
       ),
     [count, session],
   );
-  // a folder the plane's selection moved to has no preview of its own: Quick Preview names it
+  // a folder has a card of its own in place of a file's preview
   const folder = session.folders?.find((entry) => entry.path === path);
   const footer = useCallback(
     (resource: Resource, module: PreviewModule, hex?: HexToggle, details?: readonly string[]) => (
@@ -273,24 +275,18 @@ function OnePreview({
       title={baseName(path)}
       wide
       className="quick-preview-dialog"
-      tools={!folder && <QuickPreviewTools />}
+      tools={<QuickPreviewTools />}
       onClose={() => quickPreview(null)}
     >
       <div className="quick-preview">
         {folder ? (
           <div className="quick-preview-folder-view">
-            <div className="quick-preview-folder">
-              {hasBundleIcon(folder) ? (
-                <AppIcon entry={folder} size={128} fallback={<Icon name="folder" size={96} />} />
-              ) : (
-                <Icon name="folder" size={96} />
-              )}
-              <strong>{folder.name}</strong>
-            </div>
+            <FolderCard key={folder.path} entry={folder} paneID={session.paneID} />
             <footer className="quick-preview-footer">
               <PreviewFacts kind={kindLabel(folder)} size="" />
               <div className="quick-preview-actions">
                 {navigation}
+                {registry && <button onClick={() => openPreviewed(registry)}>Open</button>}
                 <button className="primary" onClick={() => open(folder.path, false)}>
                   Open Linked Plane
                 </button>

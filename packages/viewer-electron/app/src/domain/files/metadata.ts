@@ -7,6 +7,8 @@ export interface FolderSizeTask {
   folders: number;
   skipped: number;
   measuredAt?: number;
+  /** The calculation met its limit, on a server: the folder holds more than was counted. */
+  more?: true;
   error?: string;
   /** Independently measured top-level items. Overlapping descendants are excluded from the total. */
   items?: { path: string; bytes: number; files: number; folders: number; skipped: number }[];

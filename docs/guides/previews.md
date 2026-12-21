@@ -3,17 +3,17 @@
 Use this guide to look inside a file without leaving its folder: each kind of file's controls,
 saving email attachments, reading any file's bytes, and picking up where you left off.
 
-**Find it:** select a file and press **Space**, or choose **File → Quick Preview** · **Open Linked
-Plane** keeps it open · **⌘K** → **Show as Hex** for its bytes
+**Find it:** select a file or folder and press **Space**, or choose **File → Quick Preview** ·
+**Open Linked Plane** keeps it open · **⌘K** → **Show as Hex** for its bytes
 
 ## Look, then keep it open
 
 1. Select a file and press **Space**. [Quick Preview](../reference/terms.md#looking-at-files) opens
    over the folder.
 2. Press an arrow key to move the folder's selection as its view does, **↑** and **↓** to the next
-   or previous item; Quick Preview shows it, and names a folder. With several files selected, **←**
-   and **→** step through them. A text, drawing or model you clicked keeps its arrow keys. **Space**
-   or **Escape** closes the preview.
+   or previous item; Quick Preview shows it. With several items selected, **←** and **→** step
+   through them. A text, drawing or model you clicked keeps its arrow keys. **Space** or **Escape**
+   closes the preview.
 3. To keep the file open beside its folder, choose **Open Linked Plane**. It becomes a
    [linked plane](../reference/terms.md#planes-and-the-space) you can read while you go on browsing.
 
@@ -24,6 +24,21 @@ footer opens the file in its own app and offers **Edit** (**⌘E**) for a text f
 **⌘K** works on the file you are looking at. Its own commands come first, under **This preview**:
 type "rotate" to turn a picture, "fit" or "zoom" to size it. The preview stays open. A command that
 opens something else, such as **Optimize…** or **Rename…**, closes it first.
+
+## See what a folder holds
+
+Select a folder and press **Space**. Its card gives:
+
+- its size, everything inside included, and how many items it holds;
+- where it is, with a button that copies the path;
+- when it was changed and created;
+- what is inside: up to 100 names, folders first, with the size of each file.
+
+**Open** goes into the folder in the same plane, and **Open Linked Plane** opens it beside. The size
+is calculated as the card opens, again when something in the folder changes, and no longer once you
+close it. For a whole disk, your home folder and its Library, choose **Calculate Size** on the card:
+they can take minutes. An application or another package shows its size, not the files it is made
+of.
 
 ## Check a folder for preview support
 

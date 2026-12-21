@@ -74,6 +74,30 @@ const quickPreview: Scene = {
   },
 };
 
+const quickPreviewFolder: Scene = {
+  id: 'quick-preview-folder',
+  title: 'Space on a folder',
+  mustBeTrue: [
+    'The card says the folder’s size, how many items it holds, where it is, and when it was changed and made.',
+    'The path has a button that copies it, beside its end.',
+    'Under a line is what is inside: icons, names and sizes in three straight columns.',
+    'The folder’s name is in the title bar and nowhere else; the footer offers Open and Open Linked Plane.',
+  ],
+  // the sample home, whose folders these are
+  setup: { folder: '.', view: 'list' },
+  variants: across('folder', [sampleFolders.projects, sampleFolders.kinds]),
+  covers: { commands: ['quick-preview'] },
+  focus: ['.quick-preview-dialog'],
+  async steps(page, variant) {
+    await page.select(page.path(String(variant.data.folder)));
+    await page.key(' ', 'Space');
+    await page.waitFor('.quick-preview-dialog[open] .folder-card-contents');
+    await page.settle(900);
+    await page.expectPresent('.folder-card [aria-label="Copy path"]', 'The path can be copied');
+    await page.expectNone('.folder-card-size button', 'The size is calculated without asking');
+  },
+};
+
 /** Opens Quick Preview on the sample picture. */
 async function quickPicture(page: ReviewPage): Promise<void> {
   await page.select(page.path(samples, sampleFiles.picture));
@@ -360,6 +384,7 @@ export const previews: ReviewArea = {
   scenes: [
     columnsPreview,
     quickPreview,
+    quickPreviewFolder,
     quickPreviewPalette,
     quickPreviewMenu,
     previewTogether,

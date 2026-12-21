@@ -10,6 +10,7 @@ const alike: ReadonlySet<string> = new Set([
   'another-plane',
   'quick-preview',
   'info',
+  'calculate-size',
   'select-all',
   'invert-selection',
   'back',

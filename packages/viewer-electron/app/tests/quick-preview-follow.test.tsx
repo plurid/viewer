@@ -2,7 +2,7 @@
 /**
  * QUICK PREVIEW FOLLOWS THE SELECTION, as Finder's Quick Look does: the arrows move the plane's
  * selection as its own view would, from the file shown, and it shows what is selected now, a
- * folder by name. With several selected, Left and Right step through them. A focused preview that
+ * folder as its card. With several selected, Left and Right step through them. A focused preview that
  * scrolls with the arrows keeps them; with the plane closed, they step through what it shows.
  */
 import { useMemo } from 'react';
@@ -179,7 +179,7 @@ it('moves the plane’s selection with Up and Down and shows what it selects', (
   expect(selected()).toEqual(['b.png']);
 });
 
-it('names a folder the selection reaches, with its own Open Linked Plane', () => {
+it('shows the card of a folder the selection reaches, with its own Open Linked Plane', () => {
   open('b.png');
   press('ArrowDown');
   expect(selected()).toEqual(['Photos']);

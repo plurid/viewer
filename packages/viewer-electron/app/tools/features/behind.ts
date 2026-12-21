@@ -97,6 +97,12 @@ export const behindSwitches: readonly Feature[] = [
       checks: [15, 16, 17, 18, 19, 20, 21, 22, 77, 78],
     },
     {
+      name: 'What a folder on a server holds: its size, items and path',
+      learn: guide('see-what-a-folder-holds'),
+      scenes: ['server-quick-preview-folder'],
+      checks: [83],
+    },
+    {
       name: 'What a server says of an item: its size, dates, permissions and owner',
       learn: guide('see-an-items-details'),
       scenes: ['server-info'],

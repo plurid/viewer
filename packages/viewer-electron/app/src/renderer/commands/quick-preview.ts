@@ -27,9 +27,11 @@ export function quickPreviewRequest(registry: CommandRegistry): CommandRequest |
   };
 }
 
-/** Commands that leave nothing to see behind it: a setting, or a copy to the clipboard. */
+/** Commands that leave nothing to see behind it: a setting, a copy to the clipboard, or a folder's
+ * size, which its card shows. */
 const quiet = (command: ResolvedCommand) =>
-  !!command.setting || ['copy', 'copy-path'].includes(command.id);
+  !!command.setting ||
+  ['copy', 'copy-path', 'copy-server-path', 'calculate-size'].includes(command.id);
 
 /**
  * Runs a command chosen over Quick Preview. Its own leave it open, and so do quiet ones; any other
@@ -42,4 +44,11 @@ export function runOverQuickPreview(registry: CommandRegistry, command: Resolved
   }
   quickPreview(null);
   requestAnimationFrame(() => void registry.run(command).catch(report));
+}
+
+/** Opens what Quick Preview shows in the plane it came from, as a double-click there does. */
+export function openPreviewed(registry: CommandRegistry): void {
+  const request = quickPreviewRequest(registry);
+  const [command] = request ? registry.list({ ...request, ids: ['open-selection'] }) : [];
+  if (command) runOverQuickPreview(registry, command);
 }

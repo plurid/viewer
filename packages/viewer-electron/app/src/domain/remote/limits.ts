@@ -90,6 +90,15 @@ export const remoteLimits = Object.freeze({
   searchFoldersAtOnce: 8,
   /** A running search reports to its window once a folder is read and this long has passed. */
   searchReportMs: 200,
+  /**
+   * How long a folder's size on a server is added up before it answers what it counted. Its items,
+   * folders and depth are bound as a search's are.
+   */
+  sizeTimeoutMs: 60 * second,
+  /** Folders one measurement lists at once: half of a search's, which it may run beside. */
+  sizeFoldersAtOnce: 4,
+  /** Measurements running at once on one connection, as on this Mac. */
+  sizesPerConnection: 2,
   reconnectDelayMs: Object.freeze([2, 5, 15, 30, 60].map((value) => value * second)),
   reconnectAttempts: 10,
   idleBrowseMs: 5 * minute,

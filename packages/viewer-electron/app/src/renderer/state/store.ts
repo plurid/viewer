@@ -60,6 +60,7 @@ export {
   copyPaths,
   copyText,
   followQuickPreview,
+  previewSelection,
   quickPreview,
   refreshClipboard,
   pasteClipboard,

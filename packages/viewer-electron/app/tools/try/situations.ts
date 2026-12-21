@@ -122,7 +122,7 @@ export const situations: readonly Situation[] = [
   {
     id: 'server-browsing',
     title: 'Browse and preview',
-    checks: [12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 80, 82],
+    checks: [12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 80, 82, 83],
     server: usual,
     open: 'connected',
   },

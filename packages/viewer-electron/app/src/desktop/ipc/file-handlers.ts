@@ -5,6 +5,7 @@ import type { FileServices } from '../files/file-services';
 import type { FileInformationService } from '../files/file-information';
 import type { Watchers } from '../files/watchers';
 import type { RemoteFolders } from '../remote/folders';
+import type { RemoteFolderSizes } from '../remote/folder-sizes';
 import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { remoteRoute } from './remote-handlers';
 import type { RemoteRoutePorts } from './remote-handlers';
@@ -41,6 +42,8 @@ interface FilePorts {
   ownerAlive?(owner: number): boolean;
   /** Server folders, in a build that has them: listing, one item, and the polled watch. */
   remote?: RemoteRoutePorts<Pick<RemoteFolders, 'list' | 'entry' | 'watch' | 'unwatch'>>;
+  /** What folders on a server hold, added up for the person only. */
+  remoteSizes?: RemoteRoutePorts<Pick<RemoteFolderSizes, 'owns' | 'start' | 'get' | 'cancel'>>;
 }
 
 /** Every path a window names is checked against the granted folders before it is used. */
@@ -86,9 +89,22 @@ export function createFileHandlers(ports: FilePorts): FileHandlers {
       await ports.fileAccess.require(files);
       macFiles().filePanel(kind, files);
     },
-    folderSizeStart: ([paths]) => ports.files.sizeStart(paths),
-    folderSizeGet: ([id]) => ports.files.sizeGet(id),
-    folderSizeCancel: ([id]) => ports.files.sizeCancel(id),
+    folderSizeStart: async ([paths], owner) => {
+      const remote = paths.filter(hasRemoteLocationScheme);
+      if (!remote.length) return ports.files.sizeStart(paths);
+      if (remote.length < paths.length)
+        throw new Error('Calculate the size on this Mac and on a server one at a time.');
+      return remoteRoute(ports.remoteSizes, owner, (sizes) => sizes.start(owner, paths));
+    },
+    folderSizeGet: async ([id], owner) =>
+      ports.remoteSizes?.service?.owns(owner, id)
+        ? remoteRoute(ports.remoteSizes, owner, (sizes) => sizes.get(owner, id))
+        : ports.files.sizeGet(id),
+    folderSizeCancel: async ([id], owner) => {
+      // a window may always stop its own
+      if (ports.remoteSizes?.service?.owns(owner, id)) ports.remoteSizes.service.cancel(owner, id);
+      else await ports.files.sizeCancel(id);
+    },
     watch: async ([folder, subscriber], owner) => {
       const generation = ports.watchers.ownerGeneration?.(owner);
       const stale = () =>

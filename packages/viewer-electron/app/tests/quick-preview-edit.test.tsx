@@ -115,6 +115,16 @@ function setupViewer(options: { slowSecond?: boolean } = {}) {
       watch: vi.fn(async () => {}),
       unwatch: vi.fn(async () => {}),
       stat: vi.fn(async () => notes.entry),
+      list: vi.fn(async (path: string) => ({ path, parent: '', entries: [] })),
+      folderSizeStart: vi.fn(async (paths: string[]) => ({
+        id: 'size',
+        paths,
+        status: 'completed',
+        bytes: 0,
+        files: 0,
+        folders: 1,
+        skipped: 0,
+      })),
       onEvent: vi.fn(() => () => {}),
       openExternal: vi.fn(async () => {}),
       applications: vi.fn(async () => []),
@@ -167,7 +177,7 @@ describe('QuickPreview Cmd+E routing', () => {
         </WorkspaceContext.Provider>
       </CommandsContext.Provider>,
     );
-    await waitFor(() => expect(document.querySelector('.quick-preview-folder')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('.folder-card')).toBeTruthy());
     expect(quickPreviewEdit()).toBe(false);
     expect(openPath).not.toHaveBeenCalled();
   });
