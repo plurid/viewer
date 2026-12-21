@@ -105,10 +105,12 @@ evidence folder outside the repository, without personal file contents.
 
 12. **List and Grid.**
     - Steps: open `viewer-checks`; choose **Grid View**; scroll; move with the arrow keys; choose
-      **List View**.
+      **List View**; click empty space below the files; type the first letter of a name that others
+      share, and type it again.
     - Must see: **Name**, **Date Modified**, **Kind** and **Size** in the list; thumbnails for the
       pictures as their tiles come into view, the icon for the picture over 16 MB and every other
-      item; the arrows move a tile, and a row up and down.
+      item; the arrows move a tile, and a row up and down; the click clears the selection, the
+      letter selects the first name that starts with it and then the next.
 13. **Hidden items, Refresh and Copy Server Path.**
     - Steps: **⇧⌘.**; **Refresh**; select a file, **Copy Server Path**, paste in a text field.
     - Must see: the hidden folder shown and hidden again; `user@host:/path` pasted.
@@ -499,8 +501,8 @@ Record each session's results here, with checks not run marked **not observed**.
 | 67-70 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
 | 71    | `1de18ee3` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                                                                                                        |
 | 72    | `20ef9456` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy arrived. The refusal showed only at the bottom of the window, and stayed there through the moves after it; since changed, so the two refused drops are worth another look |
-| 73    |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 73    | `3c506729` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                                                                                                        |
 | 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own                                                                                                               |
 | 75    | `853051d1` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy within server A, and a copy to server B with no key held; the copies kept their dates                                                                                     |
-| 76    |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 76    | `3c506729` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | `robots.txt` copied from the server’s window and pasted into a folder of this Mac                                                                                                              |
 | 77-78 |            |       |                                                            | Not observed |                                                                                                                                                                                                |

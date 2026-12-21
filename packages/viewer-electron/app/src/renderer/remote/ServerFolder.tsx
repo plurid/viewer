@@ -29,6 +29,8 @@ import {
 import { serverSettingsFocus } from '../../domain/remote/settings-focus';
 import type { CommandContext, CommandDefinition } from '../commands/registry';
 import { useCommandSource } from '../commands/context';
+import { editable } from '../commands/editing';
+import { TypedName, blankFileSpace, fileControlOwnsKey } from '../explorer/selection';
 import { useFolder } from '../explorer/useFolder';
 import { effectiveWindowSettings } from '../state/effective-ui';
 import {
@@ -45,6 +47,7 @@ import {
 import { FileName } from '../ui/FileName';
 import { Icon } from '../ui/Icon';
 import type { IconName } from '../ui/Icon';
+import { overlayOpen } from '../ui/modal';
 import {
   Button,
   Empty,
@@ -498,6 +501,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const [view, setView] = useState({ top: 0, height: 720 });
   const surface = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const typed = useRef<TypedName>(undefined);
   // the tiles a row of the Grid holds
   const across = useRef(1);
   const pick = useCallback((entry: FileEntry) => {
@@ -558,6 +562,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const live = useRef({ cursorEntry, visible });
   live.current = { cursorEntry, visible };
   useEffect(() => {
+    typed.current = new TypedName();
     setCursor(undefined);
     setView((current) => ({ ...current, top: 0 }));
     if (scroller.current) {
@@ -734,8 +739,17 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   // in the Grid, up and down go a row of tiles, and left and right go one tile
   const grid = pane?.mode === 'grid';
   const step = grid ? across.current : 1;
-  const key = (event: KeyboardEvent) => {
-    if (event.target !== surface.current) return;
+  const key = (event: KeyboardEvent<HTMLElement>) => {
+    // the keys are the files' anywhere on the plane, but for a field's, a button's and a dialog's
+    if (
+      event.defaultPrevented ||
+      !event.currentTarget.contains(event.target as Node) ||
+      editable(event.target) ||
+      fileControlOwnsKey(event) ||
+      overlayOpen()
+    )
+      return;
+    const plain = !event.metaKey && !event.ctrlKey && !event.altKey;
     const index = cursorEntry ? visible.indexOf(cursorEntry) : -1;
     const command = event.metaKey && !event.altKey && !event.ctrlKey;
     if (command && event.key === 'ArrowUp') {
@@ -751,7 +765,17 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     else if (event.key === 'End') move(visible.length - 1);
     else if (event.key === 'PageDown') move(index + Math.floor(view.height / rowHeight));
     else if (event.key === 'PageUp') move(Math.max(0, index - Math.floor(view.height / rowHeight)));
-    else return;
+    else if (event.key === 'Escape' && cursorEntry) setCursor(undefined);
+    else if (
+      listed &&
+      plain &&
+      !event.nativeEvent.isComposing &&
+      Array.from(event.key).length === 1 &&
+      event.key !== ' '
+    ) {
+      const entry = typed.current?.find(visible, cursorEntry?.path, event.key);
+      if (entry) move(visible.indexOf(entry));
+    } else return;
     event.preventDefault();
     event.stopPropagation();
   };
@@ -779,6 +803,12 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       onPointerDown={() => setActivePane(id)}
       onDoubleClick={(event) => event.stopPropagation()}
       onKeyDown={key}
+      onClick={(event) => {
+        const extending = event.metaKey || event.ctrlKey || event.shiftKey;
+        if (event.button !== 0 || extending || !blankFileSpace(event.target)) return;
+        setCursor(undefined);
+        surface.current?.focus({ preventScroll: true });
+      }}
     >
       <div className="breadcrumb-row">
         <nav className="breadcrumbs" aria-label="Server folder path">

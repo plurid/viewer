@@ -88,6 +88,8 @@ A server's folder works as a folder of this Mac does in a files plane, with thes
 
 - **Return** or **⌘↓** opens the selected folder or file; **⌘↑** goes to the **Parent Folder**.
   **Back** and **Forward** are in **⌘K**.
+- Type the first letters of a name to jump to it, or one letter again and again to go through the
+  names that start with it. Click empty space, or press **Escape**, to clear the selection.
 - **Show Hidden Files** (**⇧⌘.**) lists names that start with a dot.
 - **Refresh** lists the folder again. **Copy Server Path** copies the selected item's place on the
   server, such as `al@build.example.com:/srv/site/notes.txt`.

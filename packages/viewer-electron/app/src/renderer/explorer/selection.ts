@@ -94,9 +94,37 @@ function standing(scope: readonly FileEntry[], entry: FileEntry): number | undef
   }
 }
 
-export class FileSelection {
+const foldName = (value: string) =>
+  value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+/**
+ * The letters typed over a view's files. Typed together they are the start of a name; the same
+ * letter again goes to the next name that starts with it, and round to the first.
+ */
+export class TypedName {
   private prefix = '';
-  private typedAt = 0;
+  private at = 0;
+  find(
+    scope: readonly FileEntry[],
+    cursor: string | undefined,
+    text: string,
+    now = performance.now(),
+  ): FileEntry | undefined {
+    const character = foldName(text);
+    if (now - this.at > 900) this.prefix = '';
+    const cycle = this.prefix === character;
+    this.prefix = cycle ? character : this.prefix + character;
+    this.at = now;
+    const current = scope.findIndex((entry) => entry.path === cursor);
+    const ordered =
+      cycle || this.prefix.length === character.length
+        ? [...scope.slice(current + 1), ...scope.slice(0, current + 1)]
+        : scope;
+    return ordered.find((entry) => foldName(entry.name).startsWith(this.prefix));
+  }
+}
+
+export class FileSelection {
+  private typed = new TypedName();
   constructor(
     private session: Pick<BrowseSession, 'selection' | 'anchor' | 'cursor' | 'cache'>,
     private commit: (paths: string[]) => void,
@@ -161,20 +189,8 @@ export class FileSelection {
       session.anchor = (scope[current] ?? target).path;
     this.click(target, { shiftKey: shift, metaKey: false, ctrlKey: false }, scope);
   }
-  type(scope: readonly FileEntry[], text: string, now = performance.now()): FileEntry | undefined {
-    const fold = (value: string) =>
-      value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase();
-    const character = fold(text);
-    if (now - this.typedAt > 900) this.prefix = '';
-    const cycle = this.prefix === character;
-    this.prefix = cycle ? character : this.prefix + character;
-    this.typedAt = now;
-    const current = scope.findIndex((entry) => entry.path === this.session.cursor);
-    const ordered =
-      cycle || this.prefix.length === character.length
-        ? [...scope.slice(current + 1), ...scope.slice(0, current + 1)]
-        : [...scope];
-    const entry = ordered.find((entry) => fold(entry.name).startsWith(this.prefix));
+  type(scope: readonly FileEntry[], text: string, now?: number): FileEntry | undefined {
+    const entry = this.typed.find(scope, this.session.cursor, text, now);
     if (entry) this.click(entry, { shiftKey: false, metaKey: false, ctrlKey: false }, scope);
     return entry;
   }
@@ -235,7 +251,7 @@ export function blankFileSpace(target: EventTarget | null): boolean {
       '.folder-content, .file-scroll, .gallery-strip, .gallery-preview, .search-explorer > .empty-state',
     ) &&
     !target.closest(
-      '[data-file-path], button, input, select, textarea, a, [role=separator], .preview-host',
+      '[data-file-path], [data-server-item], button, input, select, textarea, a, [role=separator], .preview-host',
     )
   );
 }

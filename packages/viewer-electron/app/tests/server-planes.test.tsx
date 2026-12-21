@@ -445,6 +445,73 @@ describe('a server folder’s plane', () => {
     expect(Object.keys(getState().saved.visits ?? {})).toEqual([]);
   });
 
+  it('goes to a name by its letters, and lets the item go on a click on empty space', async () => {
+    const id = start(root + '/srv');
+    listing(root + '/srv', [
+      directory(root + '/srv/logs'),
+      directory(root + '/srv/releases'),
+      item(root + '/srv/README.md'),
+      item(root + '/srv/robots.txt'),
+      item(root + '/srv/Émile.txt'),
+    ]);
+    mount(id);
+    servers([snapshot('ready')]);
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    const surface = document.querySelector<HTMLElement>('.server-folder')!;
+    const held = () =>
+      screen.queryByRole('option', { selected: true })?.querySelector('.filename')?.textContent;
+    const type = (key: string, on: Element = surface) => fireEvent.keyDown(on, { key });
+    fireEvent.click(screen.getByText('robots.txt'));
+    expect(held()).toBe('robots.txt');
+    fireEvent.click(document.querySelector('.server-folder .file-scroll')!);
+    expect(held()).toBeUndefined();
+    expect(document.activeElement).toBe(surface);
+    // the same letter again goes on to the next name, and round to the first
+    const visited = ['r', 'R', 'r', 'r'].map((letter) => {
+      type(letter);
+      return held();
+    });
+    expect(visited).toEqual(['releases', 'README.md', 'robots.txt', 'releases']);
+    type('Escape');
+    expect(held()).toBeUndefined();
+    // a pause begins another name, whose letters are typed together
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+    type('r');
+    type('o');
+    expect(held()).toBe('robots.txt');
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+    type('e');
+    expect(held()).toBe('Émile.txt');
+    type('z');
+    expect(held()).toBe('Émile.txt');
+    // a letter with ⌘ is a command's
+    fireEvent.keyDown(surface, { key: 'l', metaKey: true });
+    expect(held()).toBe('Émile.txt');
+  });
+
+  it('keeps its keys after a click on a heading, and leaves a field and a button theirs', async () => {
+    const id = start(root + '/srv');
+    listing(root + '/srv', [directory(root + '/srv/logs'), item(root + '/srv/robots.txt')]);
+    const { registry } = mount(id);
+    servers([snapshot('ready')]);
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    const held = () =>
+      screen.queryByRole('option', { selected: true })?.querySelector('.filename')?.textContent;
+    const heading = screen.getByRole('button', { name: 'Name' });
+    fireEvent.keyDown(heading, { key: 'ArrowDown' });
+    expect(held()).toBe('logs');
+    fireEvent.keyDown(heading, { key: 'r' });
+    expect(held()).toBe('robots.txt');
+    // Return presses the button it is on: it opens nothing
+    fireEvent.keyDown(heading, { key: 'ArrowUp' });
+    fireEvent.keyDown(heading, { key: 'Enter' });
+    expect(pane(id).path).toBe(root + '/srv');
+    const search = registry.list({ paneID: id }).find((command) => command.id === 'server-search')!;
+    await act(() => registry.run(search));
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Find files' }), { key: 'r' });
+    expect(held()).toBe('logs');
+  });
+
   it('sorts by a clicked heading and keeps the order on the plane', async () => {
     const id = start(root + '/srv');
     listing(root + '/srv', [

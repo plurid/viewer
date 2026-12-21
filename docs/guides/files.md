@@ -119,7 +119,8 @@ stays at the end.
 
 - Click to select. **Shift**-click selects a range; **⌘**-click adds or removes one item.
 - **⌘A** selects everything. Click empty space, or press **Escape**, to clear the selection.
-- Type the first letters of a name to jump to it.
+- Type the first letters of a name to jump to it, or one letter again and again to go through the
+  names that start with it.
 - **⌃⌘=** (**Select by Pattern…**) selects names such as `*.jpg`; **⌃⌘-** (**Deselect by Pattern…**)
   deselects them.
 
