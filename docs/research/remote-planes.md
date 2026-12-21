@@ -430,8 +430,8 @@ person can also mount an `https://` WebDAV folder through macOS and open it as a
       `view-grid` and `view-list` marked as working on servers, and the plane's View button), as a
       folder on this Mac shows its pictures: tiles, a picture of up to `thumbnailImageBytes` (16 MB)
       in a format the image processor reads from bytes alone (JPEG, PNG, WebP, AVIF, GIF, TIFF) with
-      its thumbnail, any other item with its icon. `ServerGrid` in
-      `src/renderer/remote/ServerGrid.tsx` makes only the rows in view, so only their pictures are
+      its thumbnail, any other item with its icon. `GridView` in `src/renderer/explorer/views.tsx`,
+      the Grid of a folder on this Mac, makes only the rows in view, so only their pictures are
       asked for, and asks under an ID; a tile that scrolls away or whose folder changes lets go of
       that ID, and the request stops (`release`). `RemoteThumbnails` in
       `src/desktop/remote/thumbnails.ts` looks at the item (following a link), reads the picture
