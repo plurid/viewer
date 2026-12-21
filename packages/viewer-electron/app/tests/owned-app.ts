@@ -226,6 +226,11 @@ export async function ownedApp(
     port,
     connect,
     close,
+    /** Settles once the app has quit, however it did. */
+    exited: new Promise<void>((resolve) => {
+      if (child.exitCode !== null || child.signalCode !== null) resolve();
+      else child.once('exit', () => resolve());
+    }),
     /** The app's recent stdout and stderr, for diagnostics such as VIEWER_PERF reports. */
     output: () => launched.output(),
     evidenceDirectory: owned.evidenceDirectory,

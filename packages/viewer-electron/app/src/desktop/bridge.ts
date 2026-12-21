@@ -495,6 +495,10 @@ export class Desktop {
   private initialFolder(): string {
     return newPlaneFolder(this.settings.snapshot().settings.browsing, this.home, undefined, true);
   }
+  /** Whether this app runs on a generated home: the hidden QA runtime, or `pnpm try`. */
+  private get sampleHome(): boolean {
+    return this.options.qaRuntime === true || this.options.visibleTest === true;
+  }
   constructor(
     private dataPath: string,
     private allowedURL: (url: string) => boolean,
@@ -512,13 +516,13 @@ export class Desktop {
       applications: string;
       fileBackend?: 'process' | 'thread';
       /**
-       * A stand-in for `/usr/bin/ssh`, which only the hidden QA runtime may name: its review
-       * scenes show server folders without a server.
+       * A stand-in for `/usr/bin/ssh`, which only the hidden QA runtime and `visibleTest` may name:
+       * review scenes show server folders without a server, and `pnpm try` keeps to its own.
        */
       remoteSSH?: string;
       /**
-       * A stand-in for `viewer-webdav-mount`, which only the hidden QA runtime may name: its review
-       * scenes show Connect to Server mounting and failing without a server or the network.
+       * A stand-in for `viewer-webdav-mount`, which only those two may name: their scenes show
+       * Connect to Server mounting and failing without a server or the network.
        */
       remoteWebDAV?: string;
       shellCommandHome?: string;
@@ -528,6 +532,11 @@ export class Desktop {
        * stay inside the generated home, and the renderer lists its commands for review runs.
        */
       qaRuntime?: boolean;
+      /**
+       * A shown window `pnpm try` started (main.ts `visibleTest`), on an isolated profile. As the
+       * hidden runtime's, its Trash and places stay inside the generated home.
+       */
+      visibleTest?: boolean;
       /** This copy's version and build, which each window is told as it opens. */
       release?: InstalledRelease;
       settingsChanged?(): void;
@@ -539,6 +548,7 @@ export class Desktop {
       serviceError?(service: string, message: string): void;
     },
   ) {
+    const sampleHome = this.sampleHome;
     this.journal = new JournalStore(journalFolder(dataPath), () =>
       this.emit({ type: 'journal-changed' }),
     );
@@ -603,7 +613,7 @@ export class Desktop {
     );
     this.pasteboard = new Pasteboard(this.fileAccess, this.nativeSelections);
     this.trash = new Trash(this.home, this.fileAccess, {
-      homeOnly: options.qaRuntime === true,
+      homeOnly: sampleHome,
       origins: () => this.operations.trashOrigins(),
       preview: (file, owner) => this.resources.grant(file, undefined, owner),
       release: (id) => this.resources.release(id),
@@ -1070,7 +1080,7 @@ export class Desktop {
         worker: path.join(path.dirname(options.worker), 'remote-worker.cjs'),
         helper: assetPath('viewer-askpass'),
         backend: options.fileBackend,
-        sshExecutable: options.qaRuntime ? options.remoteSSH : undefined,
+        sshExecutable: sampleHome ? options.remoteSSH : undefined,
         prompt: nativeRemotePrompt((owner) =>
           this.isAgentDriven(owner) || this.windows.get(owner)?.stopped
             ? undefined
@@ -1127,14 +1137,14 @@ export class Desktop {
       const serverTerminals = new RemoteTerminals({
         remote,
         terminals: this.terminals,
-        sshExecutable: options.qaRuntime ? options.remoteSSH : undefined,
+        sshExecutable: sampleHome ? options.remoteSSH : undefined,
       });
       // Disconnect and Quit end a server's terminals before its master
       remote.addQuiescer((id) => serverTerminals.quiesce(id));
       this.remoteTerminals = serverTerminals;
       this.remoteMounts = new WebDAVMounts({
         mounter: helperMounter(
-          options.qaRuntime && options.remoteWebDAV
+          sampleHome && options.remoteWebDAV
             ? options.remoteWebDAV
             : assetPath('viewer-webdav-mount'),
         ),
@@ -1492,7 +1502,7 @@ export class Desktop {
           this.modelPermissions,
           this.providers,
         )),
-        ...(options.qaRuntime ? [] : await harnessWorkers()),
+        ...(sampleHome ? [] : await harnessWorkers()),
       ],
       person: personWindow,
       confirm: (owner, detail) =>
@@ -2210,8 +2220,8 @@ export class Desktop {
           const locations = defaultSidebarLocations(
             process.platform as DesktopPlatform,
             this.home,
-            // the QA runtime's places are its generated home's folders
-            process.mas || this.options.qaRuntime ? undefined : (folder) => app.getPath(folder),
+            // a test runtime's places are its generated home's folders
+            process.mas || this.sampleHome ? undefined : (folder) => app.getPath(folder),
             process.env.ProgramFiles,
           );
           const places: DialogPlace[] = [
@@ -2778,11 +2788,11 @@ export class Desktop {
       license: await this.options.license?.status(),
       settings: this.settings.snapshot(this.credentials.ids()),
       platform: process.platform as DesktopPlatform,
-      ...(this.options.qaRuntime ? { qaRuntime: true } : {}),
+      ...(this.sampleHome ? { qaRuntime: true } : {}),
       locations: defaultSidebarLocations(
         process.platform as DesktopPlatform,
         home,
-        process.mas || this.options.qaRuntime ? undefined : (folder) => app.getPath(folder),
+        process.mas || this.sampleHome ? undefined : (folder) => app.getPath(folder),
         process.env.ProgramFiles,
       ),
       openPaths: paths,

@@ -221,6 +221,13 @@ The same runtime never shows a window or a native question (`backgroundTest` in 
 failed save or Quit step answers Keep Open, a main-process failure quits, error boxes go to the log
 and the launch update check does not run. A scene cannot capture those dialogs.
 
+`pnpm try` ([Try a feature](features.md)) shows its window, so it cannot use this runtime. It starts
+the app with `VIEWER_RENDER_TEST=1`, `VIEWER_VISIBLE_TEST=1` and an isolated profile
+(`isVisibleTest` in `src/desktop/windows/test-integration.ts`). Of the above, that gives a shown
+window the sample home's Trash and places, the command list and the ssh stand-in, and nothing else:
+native questions, notifications and Quit work as they do for a person. Without an isolated profile
+the switch does nothing.
+
 In every runtime, the app marks the plane in view (`data-plane-in-view` on its pane marker) and
 every file name with `data-file-name`; the checks read both. Builds without these hooks still run:
 the Trash scene and the scenes that need them report **Needs a newer build**, the checks read the

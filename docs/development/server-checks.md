@@ -14,6 +14,12 @@ moves items only within it and to the Trash of the account there.
 
 ## Before you start
 
+`pnpm try <number>` prepares most of these checks: it opens the packaged app with sample files where
+the check starts, prints its steps and records your answer. Server A and server B are then one
+OpenSSH container on this Mac; see [Try a feature](features.md#try-one). The rest of this section is
+for the checks it does not prepare, and for a run against servers of your own: a container on this
+Mac says nothing about a slow or distant link.
+
 - Build with `pnpm package`. While the gate exists, start the build from the repository root with it
   on:
 

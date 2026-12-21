@@ -60,7 +60,11 @@ import type { QuitChoice, QuitRetryStep } from './desktop/windows/quit-sequence'
 import { QuitShortcut } from './desktop/windows/quit-shortcut';
 import { sendEvent } from './desktop/ipc/events';
 import { WindowCreationRequests } from './desktop/windows/creation-requests';
-import { isBackgroundTest, isolatedShellHome } from './desktop/windows/test-integration';
+import {
+  isBackgroundTest,
+  isolatedShellHome,
+  isVisibleTest,
+} from './desktop/windows/test-integration';
 import { isCLIInvocation } from './domain/cli/catalog';
 import { runCLI } from './desktop/cli/run';
 import { speechMediaAllowed, speechMediaCheckAllowed } from './desktop/speech/media-policy';
@@ -154,7 +158,15 @@ const backgroundTest = isBackgroundTest({
   defaultDataDirectory: defaultUserData,
 });
 if (backgroundTest && process.platform === 'darwin') app.setActivationPolicy('accessory');
-/** The QA runtime's stand-in for ssh must be named by its full path, or it is not used. */
+/** `pnpm try`: a shown window on an isolated profile, which may name a stand-in for ssh too. */
+const visibleTest = isVisibleTest({
+  renderTest,
+  visibleTest: process.env.VIEWER_VISIBLE_TEST === '1',
+  backgroundTest: process.env.VIEWER_BACKGROUND_TEST === '1',
+  dataDirectory: process.env.VIEWER_DATA_DIRECTORY,
+  defaultDataDirectory: defaultUserData,
+});
+/** A test's stand-in for ssh must be named by its full path, or it is not used. */
 const testSSH = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
 /** Its stand-in for the WebDAV mount helper, likewise. */
 const testWebDAV = (file: string | undefined) => (file && path.isAbsolute(file) ? file : undefined);
@@ -907,6 +919,7 @@ app
       license,
       shellCommandHome,
       qaRuntime: backgroundTest,
+      visibleTest,
       release: installedRelease(),
       openSettings: openSettingsWindow,
       newWindow: async (workspaceID) => {
@@ -948,8 +961,11 @@ app
       worker: path.join(__dirname, 'worker.cjs'),
       fileBackend:
         backgroundTest && process.env.VIEWER_TEST_FILE_THREADS === '1' ? 'thread' : undefined,
-      remoteSSH: backgroundTest ? testSSH(process.env.VIEWER_TEST_SSH) : undefined,
-      remoteWebDAV: backgroundTest ? testWebDAV(process.env.VIEWER_TEST_WEBDAV_MOUNT) : undefined,
+      remoteSSH: backgroundTest || visibleTest ? testSSH(process.env.VIEWER_TEST_SSH) : undefined,
+      remoteWebDAV:
+        backgroundTest || visibleTest
+          ? testWebDAV(process.env.VIEWER_TEST_WEBDAV_MOUNT)
+          : undefined,
       terminalWorker: path.join(__dirname, 'terminal-worker.cjs'),
       ocr: assetPath('viewer-ocr'),
       applications: assetPath('viewer-applications'),

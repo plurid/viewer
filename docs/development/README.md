@@ -25,6 +25,9 @@ For current scope, release gaps and the next acceptance cases, start with
   scenarios, canvas evaluation and saved-response replay.
 - [Review every screen](review.md): run `pnpm review` to capture review sheets across appearances
   and sizes, and add new scenes.
+- [Try a feature, and see them all](features.md): `pnpm try` opens the packaged app where one
+  feature is, with sample files and a throwaway server; `pnpm features` makes a page of every
+  feature with its commands, pictures and checks.
 - [Review findings](findings.md): open problems found by the whole-repository review, grouped by
   area and severity.
 - [Sample playground](playground.md): generate and inspect the isolated sample workspace used for

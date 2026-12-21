@@ -14,7 +14,7 @@ const escaped = (text: string) =>
 
 /** A function's source as a script that runs it; tsx names functions through an `__name` helper
  * the page lacks, so the script defines it. */
-const runScript = (fn: () => void) =>
+export const runScript = (fn: () => void) =>
   `(() => {\n  const __name = (target) => target;\n  (${fn.toString()})();\n})();`;
 
 export async function reviewSheet(results: RunResults, hasBaseline: boolean): Promise<string> {

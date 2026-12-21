@@ -27,6 +27,26 @@ describe('native integration fixtures', () => {
       expect(() => integration.isolatedShellHome({ ...options, ...change })).toThrow();
   });
 
+  it('lets a shown window be a test only on an isolated profile, and never beside the hidden one', () => {
+    const shown = {
+      renderTest: true,
+      visibleTest: true,
+      backgroundTest: false,
+      dataDirectory: '/fixtures/profile',
+      defaultDataDirectory: '/Users/person/Library/Application Support/Viewer',
+    };
+    expect(integration.isVisibleTest(shown)).toBe(true);
+    for (const change of [
+      { renderTest: false },
+      { visibleTest: false },
+      { backgroundTest: true },
+      { dataDirectory: undefined },
+      { dataDirectory: 'relative/path' },
+      { defaultDataDirectory: shown.dataDirectory },
+    ])
+      expect(integration.isVisibleTest({ ...shown, ...change })).toBe(false);
+  });
+
   it('requires an isolated non-default profile for backgroundTest and qaRuntime, even across symlinks', async () => {
     const root = await temporaryRoot('viewer-isolated-profile-');
     const defaultProfile = path.join(root, 'default-profile');

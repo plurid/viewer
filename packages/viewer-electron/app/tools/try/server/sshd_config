@@ -1,0 +1,15 @@
+Port 22
+HostKey /etc/ssh/try_host
+AllowUsers al
+PermitRootLogin no
+UsePAM no
+PubkeyAuthentication yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+# the jump-host check goes through this same server
+AllowTcpForwarding yes
+AllowAgentForwarding no
+X11Forwarding no
+PrintMotd no
+UseDNS no
+Subsystem sftp internal-sftp

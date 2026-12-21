@@ -36,6 +36,26 @@ export function isBackgroundTest(options: {
   );
 }
 
+/**
+ * A window a person tries on an isolated profile, as `pnpm try` starts it: shown, unlike the hidden
+ * QA runtime's. It takes that runtime's stand-ins for ssh and the WebDAV helper, so a throwaway
+ * server's key never reaches the person's own `~/.ssh`, and its Trash and places in a sample home.
+ */
+export function isVisibleTest(options: {
+  renderTest: boolean;
+  visibleTest: boolean;
+  backgroundTest: boolean;
+  dataDirectory?: string;
+  defaultDataDirectory: string;
+}): boolean {
+  return (
+    options.renderTest &&
+    options.visibleTest &&
+    !options.backgroundTest &&
+    isIsolatedDataDirectory(options.dataDirectory, options.defaultDataDirectory)
+  );
+}
+
 /** Native acceptance may install its shell script only inside its isolated profile. */
 export function isolatedShellHome(options: {
   requested?: string;

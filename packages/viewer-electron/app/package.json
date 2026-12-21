@@ -62,7 +62,9 @@
     "mas:package": "tsx tools/mas.ts distribution",
     "docs:check": "node --import tsx tools/docs/check.ts",
     "docs:media": "node --import tsx tools/docs/capture.ts",
-    "review": "node --import tsx tools/review/main.ts"
+    "review": "node --import tsx tools/review/main.ts",
+    "try": "node --import tsx tools/try/main.ts",
+    "features": "node --import tsx tools/features/main.ts"
   },
   "devDependencies": {
     "@electron-forge/cli": "8.0.1",

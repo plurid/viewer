@@ -42,6 +42,8 @@
     "mas:package": "pnpm --filter viewer-electron mas:package",
     "docs:check": "pnpm --filter viewer-electron docs:check",
     "docs:media": "pnpm --filter viewer-electron docs:media",
-    "review": "pnpm --filter viewer-electron review"
+    "review": "pnpm --filter viewer-electron review",
+    "try": "pnpm --filter viewer-electron try",
+    "features": "pnpm --filter viewer-electron features"
   }
 }

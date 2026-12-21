@@ -609,7 +609,8 @@ export interface UIPreferences {
 }
 export type TextEditCommand = 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'selectAll';
 export interface Bootstrap {
-  /** The hidden QA runtime (desktop/bridge.ts `qaRuntime`): review runs read its command list. */
+  /** The hidden QA runtime or `pnpm try` (desktop/bridge.ts `sampleHome`): both read the command
+   * list. */
   qaRuntime?: boolean;
   definitions?: DefinitionCatalog;
   agentDriven?: boolean;
