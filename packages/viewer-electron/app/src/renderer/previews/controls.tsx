@@ -15,13 +15,13 @@ import type { ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { SelectionReader } from './selection';
 import type { PreviewCommand, PreviewContext } from './contracts';
-import type { HeaderLead, HeaderRank } from '../workspace/header-overflow';
+import type { HeaderRank } from '../workspace/header-overflow';
 import type { Choice } from '../ui/ChoiceMenu';
 import type { IconName } from '../ui/Icon';
 import { ChoiceMenu } from '../ui/ChoiceMenu';
 import { Icon } from '../ui/Icon';
 import { layerContainer } from '../ui/Popover';
-import { headerItem, spillMenu, useHeaderOverflow } from '../workspace/header-overflow';
+import { headerItem, headerMenu, spillMenu, useHeaderOverflow } from '../workspace/header-overflow';
 import { report } from '../state/store';
 
 /**
@@ -30,7 +30,8 @@ import { report } from '../state/store';
  * labelled action shows as its icon before anything gives way; then items give way by rank into
  * "…", measured by `header-overflow.ts`. Controls that act as one, such as a zoom and its level,
  * give way together. A read-only fact, such as an image's dimensions, is no toolbar item: it goes
- * to the footer's details.
+ * to the footer's details. Where the toolbar stands by itself, its "…" also holds every command of
+ * the preview that has no control in it, so a format shows only its main ones.
  */
 
 /** The commands a preview's modules registered, which its own "…" names and runs. */
@@ -59,11 +60,19 @@ export class PreviewCommandList {
   }
 }
 
+/** A command of the previewed file's own, such as Optimize…, which "…" offers with the preview's. */
+export interface PreviewFileTool {
+  id: string;
+  label: string;
+  run(): void;
+}
+
 /** What a preview host offers the toolbars inside it. */
 export interface PreviewFrame {
   /** Shows a toolbar's facts in the footer; what it returns takes them away. */
   details(id: string, values: readonly string[]): () => void;
   commands?: PreviewCommandList;
+  fileTools?: readonly PreviewFileTool[];
   selections?: Set<SelectionReader>;
 }
 export function useSelectionReader(read: SelectionReader) {
@@ -215,15 +224,38 @@ function controlFor(toolbar: HTMLElement, id: string): HTMLButtonElement | undef
     : (owner.querySelector<HTMLButtonElement>('button') ?? undefined);
 }
 
-/** What gave way, as choices: the module's own commands, else a press of the control for each. */
+/** The id the window's registry knows a preview's command by. */
+const registeredID = (command: PreviewCommand) => `preview.${command.id}`;
+
+/** The commands a toolbar shows no control for, in the order the preview gave them. */
+function withoutControl(
+  items: readonly Tool[],
+  registered: readonly PreviewCommand[],
+  fileTools: readonly PreviewFileTool[],
+): string[] {
+  const shown = new Set(items.flatMap((tool) => commandsOf(tool).split(' ')));
+  return [
+    ...registered.filter((command) => command.available !== false).map(registeredID),
+    ...fileTools.map((tool) => tool.id),
+  ].filter((id) => !shown.has(id));
+}
+
+/** What gave way and what has no control, as choices: the command itself, else a press of the
+ * control for it. */
 function overflowChoices(
   toolbar: HTMLElement,
-  lead: HeaderLead,
+  ids: readonly string[],
   registered: readonly PreviewCommand[],
+  fileTools: readonly PreviewFileTool[],
 ): { choices: Choice[]; run(id: string): void } {
   const runs = new Map<string, () => void>();
-  const choices = [...new Set(lead.flat())].flatMap((id): Choice[] => {
-    const definition = registered.find((command) => `preview.${command.id}` === id);
+  const choices = [...new Set(ids)].flatMap((id): Choice[] => {
+    const fileTool = fileTools.find((tool) => tool.id === id);
+    if (fileTool) {
+      runs.set(id, fileTool.run);
+      return [{ value: id, label: fileTool.label }];
+    }
+    const definition = registered.find((command) => registeredID(command) === id);
     const control = controlFor(toolbar, id);
     // a control that opens a menu of its own cannot open it from a hidden place; one that waits
     // does nothing yet
@@ -245,7 +277,7 @@ function overflowChoices(
       control?.getAttribute('aria-label') ??
       control?.textContent?.trim() ??
       id;
-    return [{ value: id, label, aliases: definition?.aliases }];
+    return [{ value: id, label, aliases: definition?.aliases, shortcut: definition?.shortcut }];
   });
   return { choices, run: (id) => runs.get(id)?.() };
 }
@@ -254,17 +286,19 @@ function overflowChoices(
 function PreviewOverflow({
   anchor,
   toolbar,
-  lead,
+  ids,
   registered,
+  fileTools,
   close,
 }: {
   anchor: HTMLElement;
   toolbar: HTMLElement;
-  lead: HeaderLead;
+  ids: readonly string[];
   registered: readonly PreviewCommand[];
+  fileTools: readonly PreviewFileTool[];
   close(): void;
 }) {
-  const { choices, run } = overflowChoices(toolbar, lead, registered);
+  const { choices, run } = overflowChoices(toolbar, ids, registered, fileTools);
   return (
     <ChoiceMenu
       label="More preview actions"
@@ -282,6 +316,7 @@ function PreviewOverflow({
 const slots = new Map<string, HTMLElement>();
 const listeners = new Set<() => void>();
 const noCommands: readonly PreviewCommand[] = [];
+const noFileTools: readonly PreviewFileTool[] = [];
 const unsubscribed = () => () => {};
 const none = () => noCommands;
 
@@ -336,23 +371,27 @@ export function PreviewToolbar({
     frame.commands?.subscribe ?? unsubscribed,
     frame.commands?.snapshot ?? none,
   );
-  const spilled = inline && lead.length > 0;
-  // nothing gave way: a menu left open would come back by itself the next time something does
+  const fileTools = frame.fileTools ?? noFileTools;
+  // a table's own toolbar offers only what gave way in it: the rest is the format's
+  const rest =
+    inline && context !== standaloneToolbar ? withoutControl(items, registered, fileTools) : [];
+  const more = inline && (lead.length > 0 || rest.length > 0);
+  // nothing left to offer: a menu left open would come back by itself the next time there is
   useEffect(() => {
-    if (!spilled) setOpen(false);
-  }, [spilled]);
+    if (!more) setOpen(false);
+  }, [more]);
   const content = (
     <div className="preview-toolbar" ref={toolbar}>
       {arrange(
         items.filter((tool) => !isFact(tool)),
         inline,
       )}
-      {spilled && (
+      {more && (
         <button
           ref={menu}
           type="button"
           className="icon-button"
-          {...spillMenu}
+          {...(rest.length ? headerMenu : spillMenu)}
           title="More preview actions"
           aria-label="More preview actions"
           aria-haspopup="dialog"
@@ -362,12 +401,13 @@ export function PreviewToolbar({
           <Icon name="more" />
         </button>
       )}
-      {spilled && open && menu.current && toolbar.current && (
+      {more && open && menu.current && toolbar.current && (
         <PreviewOverflow
           anchor={menu.current}
           toolbar={toolbar.current}
-          lead={lead}
+          ids={[...lead.flat(), ...rest]}
           registered={registered}
+          fileTools={fileTools}
           close={() => setOpen(false)}
         />
       )}

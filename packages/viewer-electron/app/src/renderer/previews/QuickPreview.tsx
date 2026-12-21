@@ -1,6 +1,6 @@
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import type { FileEntry, Resource } from '../../domain/contracts';
+import type { Resource } from '../../domain/contracts';
 import {
   followQuickPreview,
   getState,
@@ -19,15 +19,14 @@ import { Dialog, IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { OpenDefaultButton } from '../ui/navigation/OpenDefaultButton';
 import { PreviewTogether } from './PreviewTogether';
-import { HeldPreview, HeldPreviewHiddenContext } from './HeldPreview';
+import { HeldPreview } from './HeldPreview';
+import { HeldPreviewHiddenContext } from './held-context';
+import { QuickPreviewTools } from './QuickPreviewTools';
 import { PreviewFacts, PreviewFileInfo } from './PreviewFileInfo';
 import type { PreviewModule } from './contracts';
 import type { HexToggle } from './PreviewHost';
 import { baseName } from '../../domain/workspaces/planes';
 import { MAX_TEXT_BYTES } from '../../domain/editing/documents';
-import { CommandsContext } from '../commands/context';
-import { suggestionsFor } from '../commands/suggestions';
-import { transformableImage } from '../../domain/operations/image-conversions';
 import { kindLabel } from '../../domain/files/entries';
 
 const arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
@@ -58,54 +57,6 @@ export function quickPreviewEdit(): boolean {
   return true;
 }
 
-/** The one action that fits the file best, such as Extract here for an archive; Edit has its own
- * button. Run from the plane the preview came from, as its menu would. */
-function SuggestedAction({
-  entry,
-  paneID,
-  workspaceID,
-  excluded,
-}: {
-  entry: FileEntry;
-  paneID?: string;
-  workspaceID: string;
-  excluded: readonly string[];
-}) {
-  // a preview shown outside a window's commands, as in a test, has none to suggest
-  const registry = useContext(CommandsContext);
-  const applicable =
-    registry?.list({
-      paneID,
-      scope: 'files',
-      context: {
-        scope: 'files',
-        workspaceID,
-        paneID,
-        directory: entry.parent,
-        selection: [entry],
-        jobs: getState().jobs,
-        clipboard: getState().clipboard,
-      },
-    }) ?? [];
-  const [suggestion] = suggestionsFor(
-    applicable.filter((command) => !excluded.includes(command.id)),
-    [entry],
-    1,
-  );
-  if (!registry || !suggestion) return null;
-  return (
-    <button
-      title={suggestion.reason}
-      onClick={() => {
-        quickPreview(null);
-        requestAnimationFrame(() => void registry.run(suggestion.command).catch(report));
-      }}
-    >
-      {suggestion.command.label}
-    </button>
-  );
-}
-
 function QuickPreviewFooter({
   resource,
   module,
@@ -113,8 +64,6 @@ function QuickPreviewFooter({
   details,
   navigation,
   editKey,
-  paneID,
-  workspaceID,
   open,
 }: {
   resource: Resource;
@@ -123,8 +72,6 @@ function QuickPreviewFooter({
   details?: readonly string[];
   navigation: ReactNode;
   editKey: string;
-  paneID?: string;
-  workspaceID: string;
   open(file: string, edit: boolean): void;
 }) {
   const hidden = useContext(HeldPreviewHiddenContext);
@@ -153,24 +100,13 @@ function QuickPreviewFooter({
       />
       <div className="quick-preview-actions">
         {navigation}
-        {hex && (
-          <button type="button" aria-pressed={hex.shown} onClick={hex.toggle}>
-            {hex.shown ? 'Show Preview' : 'Show as Hex'}
+        {/* Show as Hex is in "…"; its bytes shown, the way back is here */}
+        {hex?.shown && (
+          <button type="button" onClick={hex.toggle}>
+            Show Preview
           </button>
         )}
         <OpenDefaultButton path={resource.entry.path} />
-        <SuggestedAction
-          excluded={[
-            'edit-selected',
-            ...(['image', 'rendered-image'].includes(module.id) &&
-            transformableImage(resource.entry)
-              ? ['image-tools']
-              : []),
-          ]}
-          entry={resource.entry}
-          paneID={paneID}
-          workspaceID={workspaceID}
-        />
         {canEdit && (
           <button title={withShortcut('Edit Text', editKey)} onClick={() => open(path, true)}>
             Edit
@@ -316,12 +252,10 @@ function OnePreview({
         details={details}
         navigation={navigation}
         editKey={editKey}
-        paneID={session.paneID}
-        workspaceID={session.workspaceID}
         open={open}
       />
     ),
-    [open, navigation, editKey, session.paneID, session.workspaceID],
+    [open, navigation, editKey],
   );
   useEffect(
     () => () => {
@@ -334,6 +268,7 @@ function OnePreview({
       title={baseName(path)}
       wide
       className="quick-preview-dialog"
+      tools={!folder && <QuickPreviewTools />}
       onClose={() => quickPreview(null)}
     >
       <div className="quick-preview">
@@ -358,7 +293,7 @@ function OnePreview({
             </footer>
           </div>
         ) : (
-          <HeldPreview path={path} renderFooter={footer} />
+          <HeldPreview path={path} quick renderFooter={footer} />
         )}
       </div>
     </Dialog>

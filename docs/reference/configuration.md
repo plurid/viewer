@@ -202,9 +202,10 @@ two-finger scroll pans, and `automatic` tells them apart. See [models](models.md
 pages sidebar. Photographs keep their colors; a scanned page or a drawing on white turns dark with
 the page. `night` is dark from `darkPagesFrom` until `darkPagesUntil` and switches as either time
 passes. `system` follows the macOS appearance, which **Auto** in **System Settings → Appearance**
-switches at sunset. The **Dark pages** button in a page preview sets `on` or `off`, and replaces
-`night` or `system` with that choice. Printing, **Optimize…**, **PDF Tools…**, exports and saved
-copies keep the document's own colors. A configuration without these fields uses the defaults.
+switches at sunset. **Dark Pages** and **Light Pages** in a page preview's **…** or **⌘K** set `on`
+or `off`, and replaces `night` or `system` with that choice. Printing, **Optimize…**, **PDF
+Tools…**, exports and saved copies keep the document's own colors. A configuration without these
+fields uses the defaults.
 
 ## Editor
 
@@ -808,8 +809,8 @@ hides the minimap. Closing Overview restores the configured visibility.
 A workspace can set its own space color with the **Workspace Look…** command.
 
 A hidden plane toolbar button keeps its command in the plane's **…** menu and **⌘K**. With
-`formatTools` off, a preview plane shows its format's main tools, such as a PDF's page, zoom and
-search controls; the rest are its commands in **…**. Quick Preview shows every tool.
+`formatTools` off, every preview, Quick Preview included, shows its format's main tools, such as a
+PDF's page, zoom and search controls; the rest are its commands in **…** and **⌘K**.
 
 ## Suggested actions
 

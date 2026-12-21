@@ -68,6 +68,24 @@ it('does not accept a candidate or continue encoding after cancellation', async 
   expect(encode).toHaveBeenCalledTimes(1);
 });
 
+it.each([
+  { preset: 'balanced', minimumQuality: 60, quality: 85 },
+  { preset: 'small', minimumQuality: 60, quality: 65 },
+  { preset: 'small', minimumQuality: 80, quality: 80 },
+] as const)(
+  'starts a size limit at the quality of $preset, never under a lowest quality of $minimumQuality',
+  ({ preset, minimumQuality, quality }) => {
+    for (const extension of ['pdf', 'jpg']) {
+      const file = { kind: 'file', extension } as const;
+      const limited = optimizationPlan(file, {
+        preset,
+        targetSize: { bytes: 500_000, minimumQuality },
+      });
+      expect(validateTransform(limited, 1)).toMatchObject({ quality });
+    }
+  },
+);
+
 it('validates target budgets centrally for images and PDFs', () => {
   for (const extension of ['pdf', 'jpg', 'png', 'webp', 'avif']) {
     const plan = optimizationPlan(
@@ -81,7 +99,7 @@ it('validates target budgets centrally for images and PDFs', () => {
       },
     );
     expect(validateTransform(plan, 1)).toMatchObject({
-      quality: 95,
+      quality: 85,
       targetSize: { bytes: 500_000, minimumQuality: 60 },
     });
   }
@@ -97,15 +115,19 @@ it('validates target budgets centrally for images and PDFs', () => {
   ).toThrow('Minimum quality');
 });
 
-it('uses the same decimal byte units for thresholds and candidate measurements', () => {
-  expect(formatOptimizationSize(300_000)).toBe('300 KB');
-  expect(formatOptimizationSize(300_001)).toBe(
+it('is exact beside a size limit only where rounding would hide which side of it a copy is on', () => {
+  expect(formatOptimizationSize(300_001)).toBe('300 KB');
+  expect(formatOptimizationSize(300_000, 300_000)).toBe('300 KB');
+  expect(formatOptimizationSize(412_345, 300_000)).toBe(
+    (412.3).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' KB',
+  );
+  expect(formatOptimizationSize(300_001, 300_000)).toBe(
     (300.001).toLocaleString(undefined, { maximumFractionDigits: 3 }) + ' KB',
   );
-  expect(formatOptimizationSize(299_999)).toBe(
+  expect(formatOptimizationSize(299_999, 300_000)).toBe(
     (299.999).toLocaleString(undefined, { maximumFractionDigits: 3 }) + ' KB',
   );
-  expect(formatOptimizationSize(2_000_001)).toBe(
+  expect(formatOptimizationSize(2_000_001, 2_000_000)).toBe(
     (2.000001).toLocaleString(undefined, { maximumFractionDigits: 6 }) + ' MB',
   );
 });

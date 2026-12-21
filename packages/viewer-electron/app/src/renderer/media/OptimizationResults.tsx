@@ -2,137 +2,182 @@ import { useState } from 'react';
 import type { OperationJob } from '../../domain/contracts';
 import type { OptimizationOptions } from '../../domain/operations/optimization';
 import { formatOptimizationSize } from '../../domain/operations/optimization';
-import type { OptimizationSession } from './useOptimizationSession';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { tryAgainLabel } from '../ui/primitives';
-import { statusLabel } from '../ui/status-labels';
 import { homeText } from '../../domain/files/path-label';
+import { baseName } from '../../domain/workspaces/planes';
+import { FileName } from '../ui/FileName';
 import { useHome } from '../ui/PathLabel';
+import { tryAgainLabel } from '../ui/primitives';
+import { outcomeOf, savesSpace } from './optimization-outcome';
+import type { Outcome } from './optimization-outcome';
+import type { OptimizationRow, OptimizationSession } from './useOptimizationSession';
 
-/** Paginated results keep the full batch available without retaining a thousand table rows. */
-export function OptimizationResults({
-  session,
-  jobs,
-  options,
-  sourceRoot,
-  working,
-  onOpen,
-}: {
+const pageSize = 50;
+
+interface ResultsProps {
   session: OptimizationSession;
   jobs: OperationJob[];
+  /** The options as they apply; none while one of them is out of range. */
   options?: OptimizationOptions;
-  sourceRoot?: string;
-  working: boolean;
+  /** A copy is being saved. */
+  saving: boolean;
   onOpen(file: string): void;
-}) {
-  const [resultPage, setResultPage] = useState(0);
+}
+
+/** What can be done with a file's outcome: look at both, make it again, or open what was saved. */
+function OutcomeActions({
+  row,
+  outcome,
+  session,
+  options,
+  saving,
+  onOpen,
+}: Omit<ResultsProps, 'jobs'> & { row: OptimizationRow; outcome: Outcome }) {
+  const { candidate, file } = row;
+  const { saved } = outcome;
+  return (
+    <span className="optimize-actions">
+      {candidate && outcome.kind === 'smaller' && (
+        <button
+          type="button"
+          disabled={saving || !!session.reviewing}
+          onClick={() => void session.review(candidate)}
+        >
+          Compare
+        </button>
+      )}
+      {['failed', 'stopped'].includes(outcome.kind) && (
+        <button
+          type="button"
+          disabled={saving || session.preparing || !options}
+          onClick={() => void session.prepare(options!, [file.path])}
+        >
+          {tryAgainLabel}
+        </button>
+      )}
+      {saved && (
+        <button type="button" onClick={() => onOpen(saved)}>
+          Open
+        </button>
+      )}
+    </span>
+  );
+}
+
+const limitClass = (limit: NonNullable<Outcome['limit']>) =>
+  limit.met ? 'optimize-limit-met' : 'optimize-limit-missed';
+
+/** One file's outcome: its size now and after, on a line of its own under the options. */
+export function OneOptimizationResult(props: ResultsProps) {
   const home = useHome();
+  const row = props.session.rows[0]!;
+  const outcome = outcomeOf(row, props.jobs);
+  const { candidate, file } = row;
+  const { kind, text, limit, saved } = outcome;
+  const before = formatOptimizationSize(candidate?.inputBytes ?? file.size);
+  const after =
+    kind === 'smaller' && candidate
+      ? formatOptimizationSize(candidate.outputBytes, candidate.targetSize?.bytes)
+      : undefined;
+  return (
+    <div className="optimize-result" role="status" aria-label="Result" data-outcome={kind}>
+      <div className="optimize-result-text">
+        <strong className="optimize-sizes">
+          {before}
+          {after && (
+            <>
+              {' '}
+              <span aria-label="becomes">→</span> {after}
+            </>
+          )}
+        </strong>
+        <span className={kind === 'failed' ? 'error' : `optimize-outcome is-${kind}`}>
+          {kind === 'working' && <span className="spinner" />}
+          {saved ? `Saved as ${baseName(saved)}` : homeText(text, home)}
+          {limit && <span className={limitClass(limit)}> · {limit.text}</span>}
+        </span>
+      </div>
+      <OutcomeActions {...props} row={row} outcome={outcome} />
+    </div>
+  );
+}
+
+/** Several files' outcomes, a page of rows at a time, so a thousand files keep few rows alive. */
+export function OptimizationResults({
+  sourceRoot,
+  ...props
+}: ResultsProps & {
+  /** The folder the names are relative to, when the copies keep its folders. */
+  sourceRoot?: string;
+}) {
+  const { session, jobs, saving } = props;
+  const [page, setPage] = useState(0);
+  const home = useHome();
+  const total = session.rows.length;
+  const first = page * pageSize;
   return (
     <>
       <div className="optimize-results">
         <table>
           <thead>
             <tr>
-              <th>
-                <span className="visually-hidden">Select</span>
+              <th scope="col">
+                <span className="visually-hidden">Save</span>
               </th>
-              <th>File</th>
-              <th>Original</th>
-              <th>Candidate</th>
-              <th>Result</th>
-              <th>Actions</th>
+              <th scope="col">File</th>
+              <th scope="col" className="optimize-size">
+                Now
+              </th>
+              <th scope="col" className="optimize-size">
+                After
+              </th>
+              <th scope="col">Result</th>
+              <th scope="col">
+                <span className="visually-hidden">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {session.rows.slice(resultPage * 50, resultPage * 50 + 50).map((row) => {
-              const candidate = row.candidate;
-              const job = row.exported
-                ? [...jobs].reverse().find((value) => value.sources.includes(row.file.path))
-                : undefined;
-              const item = job?.completed.find((value) => value.source === row.file.path);
-              // A job fails when any of its files fails; one it saved still reads as saved.
-              const failure =
-                row.error ||
-                job?.errors.find((value) => value.path === row.file.path)?.message ||
-                (job?.status === 'failed' && !item
-                  ? job.errors[0]?.message || 'Export failed. Try again.'
-                  : undefined);
-              const smaller = !!candidate && candidate.outputBytes < candidate.inputBytes;
+            {session.rows.slice(first, first + pageSize).map((row) => {
+              const { candidate, file } = row;
+              const outcome = outcomeOf(row, jobs);
+              const name = sourceRoot ? file.path.slice(sourceRoot.length + 1) : file.name;
               return (
-                <tr key={row.file.path} data-optimization-file={row.file.name}>
+                <tr key={file.path} data-optimization-file={file.name} data-outcome={outcome.kind}>
                   <td>
                     <input
                       type="checkbox"
-                      aria-label={`Save ${row.file.name}`}
+                      aria-label={`Save ${file.name}`}
                       checked={row.selected}
-                      disabled={working || !smaller || row.exported}
-                      onChange={(event) => session.select(row.file.path, event.target.checked)}
+                      disabled={saving || !savesSpace(candidate) || row.exported}
+                      onChange={(event) => session.select(file.path, event.target.checked)}
                     />
                   </td>
-                  <td>{sourceRoot ? row.file.path.slice(sourceRoot.length + 1) : row.file.name}</td>
-                  <td>{formatOptimizationSize(candidate?.inputBytes ?? row.file.size)}</td>
-                  <td>{candidate ? formatOptimizationSize(candidate.outputBytes) : ''}</td>
                   <td>
-                    {failure ? (
-                      <span className="error">{homeText(failure, home)}</span>
-                    ) : row.preparing ? (
-                      'Preparing…'
-                    ) : job && isActiveJob(job) ? (
-                      `${job.status === 'running' ? 'Saving' : statusLabel(job.status)}…`
-                    ) : item?.optimized ? (
-                      'Saved'
-                    ) : job?.status === 'cancelled' ? (
-                      'Export canceled'
-                    ) : candidate ? (
-                      <>
-                        {smaller ? (
-                          <span className="optimize-savings">
-                            {Math.round((1 - candidate.outputBytes / candidate.inputBytes) * 100)}%
-                            smaller
-                          </span>
-                        ) : (
-                          'Already compact · original kept'
-                        )}
-                        {candidate.targetSize && (
-                          <span
-                            className={
-                              candidate.targetSize.met ? 'muted' : 'optimization-target-missed'
-                            }
-                          >
-                            {candidate.targetSize.met ? 'Target met' : 'Target not met'} ·{' '}
-                            {formatOptimizationSize(candidate.targetSize.bytes)}
-                            {candidate.targetSize.quality !== undefined
-                              ? ` · quality ${candidate.targetSize.quality}`
-                              : ''}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      'Ready'
+                    <FileName name={name} />
+                  </td>
+                  <td className="optimize-size">
+                    {formatOptimizationSize(candidate?.inputBytes ?? file.size)}
+                  </td>
+                  <td className="optimize-size">
+                    {candidate && savesSpace(candidate)
+                      ? formatOptimizationSize(candidate.outputBytes, candidate.targetSize?.bytes)
+                      : ''}
+                  </td>
+                  <td>
+                    <span
+                      title={outcome.kind === 'failed' ? homeText(outcome.text, home) : undefined}
+                      className={
+                        outcome.kind === 'failed' ? 'error' : `optimize-outcome is-${outcome.kind}`
+                      }
+                    >
+                      {homeText(outcome.text, home)}
+                    </span>
+                    {outcome.limit && (
+                      <small className={limitClass(outcome.limit)}>{outcome.limit.text}</small>
                     )}
                   </td>
                   <td>
-                    <div className="optimization-row-actions">
-                      {candidate && (
-                        <button
-                          disabled={working || !!session.reviewing}
-                          onClick={() => void session.review(candidate)}
-                        >
-                          Review
-                        </button>
-                      )}
-                      {(failure || candidate || job?.status === 'cancelled') && (
-                        <button
-                          disabled={working || !options}
-                          onClick={() => void session.prepare(options!, row.file.path)}
-                        >
-                          {tryAgainLabel}
-                        </button>
-                      )}
-                      {item?.destination && (
-                        <button onClick={() => onOpen(item.destination!)}>Open</button>
-                      )}
-                    </div>
+                    <OutcomeActions {...props} row={row} outcome={outcome} />
                   </td>
                 </tr>
               );
@@ -140,19 +185,15 @@ export function OptimizationResults({
           </tbody>
         </table>
       </div>
-      {session.rows.length > 50 && (
-        <div className="optimization-pagination">
-          <button disabled={resultPage === 0} onClick={() => setResultPage((value) => value - 1)}>
+      {total > pageSize && (
+        <div className="optimize-pages">
+          <button disabled={page === 0} onClick={() => setPage(page - 1)}>
             Previous Files
           </button>
           <span>
-            {resultPage * 50 + 1}–{Math.min(session.rows.length, resultPage * 50 + 50)} of{' '}
-            {session.rows.length}
+            {first + 1}–{Math.min(total, first + pageSize)} of {total}
           </span>
-          <button
-            disabled={(resultPage + 1) * 50 >= session.rows.length}
-            onClick={() => setResultPage((value) => value + 1)}
-          >
+          <button disabled={first + pageSize >= total} onClick={() => setPage(page + 1)}>
             Next Files
           </button>
         </div>

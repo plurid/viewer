@@ -649,25 +649,32 @@ async function verifyDailyFileWork(): Promise<void> {
   );
   await key('Escape', 'Escape');
 
+  const trashConfirmation = '.trash-confirmation[open]';
   const trashJobs = () => evaluate(pageCall(viewerJobs));
   const trashNote = async (confirm: boolean) => {
     const prior = new Set((await trashJobs()).map((job) => job.id));
     await click(fileSelector(note));
     await key('Backspace', 'Backspace', 4);
     if (confirm) {
-      await until(() => evaluate(exists('.trash-dialog[open]')), Boolean, 'Trash confirmation');
+      await until(() => evaluate(exists(trashConfirmation)), Boolean, 'Trash confirmation');
       assert.deepEqual(
         await evaluate(
           pageCall(() =>
-            Array.from(document.querySelectorAll('.trash-dialog kbd'), (key) => key.textContent),
+            Array.from(document.querySelectorAll('.trash-confirmation footer button'), (button) =>
+              button.getAttribute('aria-keyshortcuts'),
+            ),
           ),
         ),
-        ['Esc', 'Enter'],
+        ['Escape', 'Enter'],
       );
-      assert.equal(await evaluate(pageCall(activeLabel)), 'Move to Trash');
+      assert.equal(await evaluate(exists('.trash-confirmation kbd')), false, 'No keycaps shown');
+      assert.equal(
+        await evaluate(pageCall(() => document.activeElement?.textContent)),
+        'Move to Trash',
+      );
       await snapshot('desktop-native-trash-keyboard.png');
       await key('Enter', 'Enter');
-    } else assert.equal(await evaluate(exists('.trash-dialog')), false);
+    } else assert.equal(await evaluate(exists(trashConfirmation)), false);
     const job = await until(
       trashJobs,
       (jobs) =>
@@ -703,7 +710,7 @@ async function verifyDailyFileWork(): Promise<void> {
   };
   await click(fileSelector(note));
   await key('Backspace', 'Backspace', 4);
-  await until(() => evaluate(exists('.trash-dialog[open]')), Boolean, 'cancelable Trash dialog');
+  await until(() => evaluate(exists(trashConfirmation)), Boolean, 'cancelable Trash dialog');
   await key('Escape', 'Escape');
   assert.ok((await readFile(note)).equals(content), 'Escape preserves the file');
   await trashNote(true);
@@ -787,7 +794,7 @@ async function verifyDailyFileWork(): Promise<void> {
   await settleCamera();
   const docked = await evaluate(pageCall(dockedPlane));
   await click(
-    `.location-sidebar button[title=${JSON.stringify(path.join(fixture.files, 'Documents'))}]`,
+    `.location-sidebar [data-location-path=${JSON.stringify(path.join(fixture.files, 'Documents'))}]`,
   );
   await until(
     () =>
@@ -816,6 +823,7 @@ async function verifyDailyFileWork(): Promise<void> {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  await settleCamera();
   const wideImage = path.join(fixture.files, 'Images', 'Wide.png');
   await click(fileSelector(path.join(fixture.files, 'Images')));
   await until(
@@ -1115,7 +1123,7 @@ async function verifyFoundations(): Promise<void> {
     (count) => count > 0,
     'Finder columns shortcut',
   );
-  const edge = '.browser-column-resizer';
+  const edge = '.is-active-column .browser-column-resizer';
   await click(edge);
   await key('ArrowRight', 'ArrowRight', 8);
   await until(
@@ -1132,17 +1140,17 @@ async function verifyFoundations(): Promise<void> {
     (width) => width === 330,
     'keyboard browser column resize persisted',
   );
-  await click(fileSelector(path.join(fixture.files, 'Transfers')));
+  await click(fileSelector(path.join(fixture.files, 'Documents')));
   await key('ArrowRight', 'ArrowRight');
   await until(
-    () => evaluate(countOf('.file-column')),
-    (count) => count === 2,
+    () => evaluate(pageCall(filePaths, '.is-active-column [aria-selected=true]')),
+    (paths) => path.dirname(paths[0] ?? '') === path.join(fixture.files, 'Documents'),
     'Finder Right enters the selected folder',
   );
   await key('ArrowLeft', 'ArrowLeft');
   assert.deepEqual(
-    await evaluate(pageCall(filePaths, '.file-column [aria-selected=true]')),
-    [path.join(fixture.files, 'Transfers')],
+    await evaluate(pageCall(filePaths, '.is-active-column [aria-selected=true]')),
+    [path.join(fixture.files, 'Documents')],
     'Finder Left returns selection to the parent folder',
   );
   // As in Finder, List view opens the folder Columns has open: with a file selected, its own.
@@ -1551,6 +1559,7 @@ async function verifyConfiguredChrome(): Promise<void> {
       (row: string) => {
         const text = document.querySelector(row)!.querySelector<HTMLElement>('.filename')!;
         return {
+          text: text.textContent,
           title: text.title,
           wraps: text.offsetHeight > parseFloat(getComputedStyle(text).lineHeight) * 1.5,
         };
@@ -1558,7 +1567,8 @@ async function verifyConfiguredChrome(): Promise<void> {
       fileSelector(path.join(fixture.files, longFilename)),
     ),
   );
-  assert.equal(fullName.title, longFilename);
+  assert.equal(fullName.text, longFilename, 'A wrapped name shows every character');
+  assert.equal(fullName.title, '', 'A name shown whole needs no tooltip');
   assert.equal(fullName.wraps, true);
   await snapshot('desktop-native-list-wrap.png');
   await tab('Browsing');
@@ -1647,7 +1657,7 @@ async function verifyColumnWorkflows(): Promise<void> {
   const selected = await evaluate(pageCall(selectedFilePath));
   assert.equal(path.basename(selected), 'Documents');
   await until(
-    () => evaluate(textOf('.file-column:nth-child(2) .column-title')),
+    () => evaluate(textOf('.is-active-column + .file-column .column-title')),
     (title) => title === 'Documents',
     'arrow selection reveals the selected folder column',
     3000,
@@ -1758,7 +1768,12 @@ async function verifyColumnWorkflows(): Promise<void> {
     (paths) => !paths.includes(source),
     'removal closes the obsolete column branch',
   );
-  assert.equal(await evaluate(countOf('.file-row.is-selected')), 0);
+  await until(
+    () => evaluate(countOf('.file-row.is-selected')),
+    (count) => count === 0,
+    'the moved folder leaves the selection',
+    3000,
+  );
   assert.equal((await text()).includes("Can't open this folder"), false);
   assert.equal(
     await readFile(path.join(target, 'Source', 'Note.txt'), 'utf8'),
@@ -2339,6 +2354,8 @@ async function verifyGroupedMenuAndModels(): Promise<void> {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  // A menu closes when the window changes size: the new size settles first.
+  await settleCamera();
   // The list is docked: use a blank-space invocation near the lower-right viewport edge.
   await evaluate(
     pageCall(() =>
@@ -2555,7 +2572,7 @@ async function verifyModelLighting(): Promise<void> {
     [];
   for (const look of ['dark', 'light'] as const) {
     await appearance(look);
-    await preview(path.join(fixture.files, 'Models', 'Lighting.step'), 'Wireframe');
+    await preview(path.join(fixture.files, 'Models', 'Lighting.step'), '1 mesh');
     const dimensions = await until(
       () => evaluate(requiredText('.model-dimensions')),
       (value) => /mm$/.test(value),
@@ -2773,25 +2790,18 @@ async function verifyRefinements(): Promise<void> {
   await evaluate(focus('.file-heading[data-column=name] .column-label'));
   await snapshot('desktop-native-header-gutter.png');
 
-  await preview(path.join(fixture.files, 'Cube.step'), 'Wireframe');
+  await preview(path.join(fixture.files, 'Cube.step'), '1 mesh');
   await until(
     () => evaluate(textOf('.model-dimensions')),
     (value) => value === '300 × 300 × 300 mm',
     'Packaged STEP worker renders physical dimensions',
     60000,
   );
-  await click('.model-viewer button[aria-pressed=false]');
+  const measure = '.quick-preview-dialog [data-header-item="measure"]';
+  await click(measure);
   await until(
-    () =>
-      evaluate(
-        pageCall(() =>
-          Array.from(document.querySelectorAll('.model-viewer button')).some(
-            (button) =>
-              button.textContent === 'Measure' && button.getAttribute('aria-pressed') === 'true',
-          ),
-        ),
-      ),
-    Boolean,
+    () => evaluate(requiredAttribute(measure, 'aria-pressed')),
+    (pressed) => pressed === 'true',
     'enabled surface measurement',
   );
   const center = await evaluate(pageCall(centreOf, '.model-stage canvas'));
@@ -2819,7 +2829,7 @@ async function verifyRefinements(): Promise<void> {
   );
   await snapshot('desktop-native-step-measure.png');
   await closePreview();
-  await preview(path.join(fixture.files, 'Printed.3mf'), 'Wireframe');
+  await preview(path.join(fixture.files, 'Printed.3mf'), '1 mesh');
   await until(
     () => evaluate(textOf('.model-dimensions')),
     (value) => value === '25.4 × 25.4 × 25.4 mm',
@@ -2827,7 +2837,7 @@ async function verifyRefinements(): Promise<void> {
   );
   await snapshot('desktop-native-printing-3mf.png');
   await closePreview();
-  await preview(path.join(fixture.files, 'Triangle.ply'), 'Wireframe');
+  await preview(path.join(fixture.files, 'Triangle.ply'), '1 mesh');
   await until(
     () => evaluate(textOf('.model-dimensions')),
     (value) => value === '1 × 1 × 0 units',
@@ -2843,7 +2853,7 @@ async function verifyRefinements(): Promise<void> {
         fileSelector(path.join(fixture.files, 'User panel.step')),
       ),
     );
-    await preview(path.join(fixture.files, 'User panel.step'), 'Wireframe');
+    await preview(path.join(fixture.files, 'User panel.step'), ' mesh');
     await until(
       () => evaluate(textOf('.model-dimensions')),
       (value) => /mm$/.test(value),
@@ -2972,7 +2982,16 @@ async function verifyRefinements(): Promise<void> {
             'Agent folder choice fits its placeholder',
           );
         if (category === 'Space') {
-          assert.equal(await settingsEvaluate(countOf('.settings-toolbar-preview')), 10);
+          const buttons = await settingsEvaluate(
+            pageCall(() =>
+              Array.from(
+                document.querySelectorAll('[data-setting-path^="ui.space.headerControls."]'),
+                (row) => !!row.querySelector('.settings-toolbar-preview'),
+              ),
+            ),
+          );
+          assert.ok(buttons.length >= 10, 'Space lists the plane toolbar’s buttons');
+          assert.ok(buttons.every(Boolean), 'Each toolbar button shows its picture');
           await settingsEvaluate(pageCall(showToolbarPreview));
           await snapshot(`desktop-native-settings-toolbar-${width}-${look}.png`);
         }
@@ -3034,10 +3053,13 @@ async function verifyRefinements(): Promise<void> {
   assert.equal(requestedAccess.pending.roots.length, 1);
   await snapshot('desktop-native-settings-long-path.png');
   await tab('Space');
+  const buttonsOff = () =>
+    settingsEvaluate(countOf('.settings-toolbar-preview[data-enabled=false]'));
+  const offBefore = await buttonsOff();
   await setting('Navigation');
   await setting('Back');
   await settingsEvaluate(pageCall(showToolbarPreview));
-  assert.equal(await settingsEvaluate(countOf('.settings-toolbar-preview[data-enabled=false]')), 2);
+  assert.equal(await buttonsOff(), offBefore + 2, 'The two buttons turned off look off');
   await snapshot('desktop-native-settings-toolbar-states.png');
   await setting('Navigation');
   await setting('Back');
@@ -3229,10 +3251,17 @@ async function verifyFileQueries(): Promise<void> {
       ),
     );
   const notice = () => evaluate(textOf('.notice'));
+  const activePane = () =>
+    readFile(stateFile, 'utf8').then(
+      (raw) => (JSON.parse(raw) as SavedState).workspaces[0]!.activePane,
+    );
+  const first = await activePane();
   await line('focus-pair');
+  const second = await until(activePane, (id) => id !== first, ':focus-pair to the other plane');
   await line('cd Documents');
   await until(titles, (names) => names.includes('Documents'), ':cd Documents in the other plane');
   await line('focus-pair');
+  await until(activePane, (id) => id !== second, ':focus-pair back');
   await line('select README.md');
   await until(notice, (text) => text.includes('1 selected'), ':select README.md');
   await key('c', 'KeyC', 6);
@@ -3318,7 +3347,7 @@ async function verifyCommandLine(): Promise<void> {
   await command('Input.insertText', { text: '>sort by year' });
   await until(
     () => evaluate(textOf('.prompt-finder .command-result')),
-    (text) => /Add a model|receive file names/.test(text),
+    (text) => /Add a Model|receive file names/.test(text),
     'the > mode offering a model',
   );
   await snapshot('prompt-mode.png');
@@ -3518,7 +3547,7 @@ async function verifyLook(): Promise<void> {
     'Focus mode left',
   );
   // this workspace's own: no minimap here, the general setting as it was
-  await paletteCommand('This workspace: Hide minimap');
+  await paletteCommand('This workspace: Hide Minimap');
   await until(chrome, (now) => !now.minimap, 'the minimap hidden in this workspace');
   assert.equal(
     await evaluate(
@@ -3925,7 +3954,8 @@ async function verifyTextEditing(): Promise<void> {
       state.workspaces[0]!.panes.some((pane) => pane.type === 'preview' && pane.path === note),
     'note preview plane',
   );
-  const edit = 'button[title="Edit Text (⌘E)"]';
+  // the header's pencil stands in for the preview's own Edit
+  const edit = 'button[data-header-commands~="edit-file"]:not([data-pinned-twin])';
   await until(() => evaluate(exists(edit)), Boolean, 'Edit offered');
   await click(edit);
   await until(
@@ -4302,6 +4332,7 @@ async function appearance(look: 'dark' | 'light'): Promise<void> {
   await click('dialog [aria-label="Close"]');
 }
 async function preview(file: string, expected: string): Promise<void> {
+  await until(() => evaluate(exists(fileSelector(file))), Boolean, `listed ${path.basename(file)}`);
   await click(fileSelector(file));
   await until(
     () =>
@@ -4380,7 +4411,7 @@ function draftControlsFit() {
     actions.top >= row.top &&
     actions.bottom <= row.bottom &&
     units.right <= actions.left &&
-    instructions.title.includes('Enter') &&
+    instructions.title.includes('↩') &&
     document.querySelector<HTMLElement>('.dxf-info')!.offsetHeight === 34
   );
 }
@@ -4448,7 +4479,7 @@ async function verifyDrawingsAndWorkspaces(): Promise<void> {
       'Drawing controls align vertically',
     );
   };
-  await checkDrawingToolbar('.quick-preview .preview-toolbar > button', 30, 5);
+  await checkDrawingToolbar('.quick-preview-tools .preview-toolbar > button', 28, 4);
   assert.equal(
     await evaluate(pageCall(() => document.querySelector<HTMLElement>('.dxf-info')!.offsetHeight)),
     34,
@@ -4669,9 +4700,12 @@ async function verifyDrawingsAndWorkspaces(): Promise<void> {
         Array.from(document.querySelectorAll('.command-result'), (row) => row.textContent.trim()),
       ),
     ).then((value) =>
-      value.map((row) =>
-        row.includes('Engineering') ? 'Engineering' : row.includes('Studio') ? 'Studio' : row,
-      ),
+      value
+        // offered only where VS Code’s Project Manager keeps a list on this Mac
+        .filter((row) => !row.startsWith('Use VS Code Project Manager'))
+        .map((row) =>
+          row.includes('Engineering') ? 'Engineering' : row.includes('Studio') ? 'Studio' : row,
+        ),
     ),
     ['Studio', 'Engineering'],
   );
@@ -6750,7 +6784,11 @@ async function verifyNavigation(untouched: string[]): Promise<void> {
   await verifySpatialTools();
 
   await click('.plane-controls [aria-label="Search this folder"]');
-  assert.equal(await evaluate(pageCall(activeLabel)), 'Find files');
+  await until(
+    () => evaluate(pageCall(activeLabel)),
+    (label) => label === 'Find files',
+    'Search focuses its field',
+  );
   assert.equal(await evaluate(pageCall(focusOutline)), 'none');
   await command('Input.insertText', { text: 'README' });
   await click('.plane-controls [aria-label="Close search"]');
@@ -7126,8 +7164,23 @@ async function verifyNavigation(untouched: string[]): Promise<void> {
   await click(fileSelector(path.join(fixture.files, 'Images')), 2);
   await until(text, (value) => value.includes('Color.png'), 'images');
   await preview(path.join(fixture.files, 'Images', 'Color.png'), '64 × 64');
-  await click('[aria-label="Zoom in"]');
-  assert.match(await text(), /125%/);
+  await click('.quick-preview-dialog > header [aria-label="More actions"]');
+  await until(
+    () => evaluate(exists('[data-menu-id="preview.zoom-in"]')),
+    (present) => present,
+    'the picture’s zoom in “…”',
+  );
+  await click('[data-menu-id="preview.zoom-in"]');
+  await until(
+    () =>
+      evaluate(
+        pageCall(
+          () => document.querySelector<HTMLElement>('dialog .image-stage img')!.style.transform,
+        ),
+      ),
+    (transform) => transform.includes('scale(1.25)'),
+    'the picture a quarter larger',
+  );
   await closePreview();
   await preview(path.join(fixture.files, 'Images', 'Reference.svg'), '800 × 600');
   await closePreview();

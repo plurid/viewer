@@ -144,13 +144,13 @@ function pictureShown(label?: string, prior?: string): boolean {
     img.complete &&
     img.naturalWidth > 0 &&
     (!prior || img.src !== prior) &&
-    (!label || document.querySelector('.quick-preview')!.textContent.includes(label))
+    (!label || document.querySelector('.quick-preview-dialog')!.textContent.includes(label))
   );
 }
 
 const cameraRecoveryOffered = () =>
   !!document.querySelector('.quick-preview .empty-state') &&
-  [...document.querySelectorAll('.quick-preview button')].some(
+  [...document.querySelectorAll('.quick-preview-dialog button')].some(
     (button) => button.textContent.trim() === 'Use Camera Preview',
   );
 
@@ -205,7 +205,7 @@ try {
         () => document.querySelector<HTMLImageElement>('.quick-preview .image-stage img')!.src,
       ),
     );
-    await evaluate(pressButton('Render RAW', '.quick-preview'));
+    await evaluate(pressButton('Render RAW', '.quick-preview-dialog'));
     await until(
       () => evaluate(pageCall(pictureShown, 'RAW rendition', prior)),
       Boolean,
@@ -246,14 +246,14 @@ try {
   await evaluate(pageCall(selectRow, `[data-file-path="${cameraOnlyFile}"]`));
   await key(' ', 'Space', 32);
   await until(() => evaluate(pageCall(pictureShown)), Boolean, 'camera-only image');
-  await evaluate(pressButton('Render RAW', '.quick-preview'));
+  await evaluate(pressButton('Render RAW', '.quick-preview-dialog'));
   await until(
     () => evaluate(pageCall(cameraRecoveryOffered)),
     Boolean,
     'RAW failure offers camera recovery',
   );
   await capture('raw-camera-recovery');
-  await evaluate(pressButton('Use Camera Preview', '.quick-preview'));
+  await evaluate(pressButton('Use Camera Preview', '.quick-preview-dialog'));
   await until(() => evaluate(pageCall(pictureShown)), Boolean, 'camera image recovered');
   await key('Escape', 'Escape', 27);
   await until(

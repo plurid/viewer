@@ -4,8 +4,8 @@
   "source": "Big Buck Bunny © 2008 Blender Foundation · CC BY 3.0",
   "captures": {
     "files": {
-      "frames": 41,
-      "seconds": 6.553940416
+      "frames": 39,
+      "seconds": 6.566003834
     },
     "create": {
       "frames": 70,
@@ -18,12 +18,12 @@
   },
   "assets": {
     "hero.png": {
-      "bytes": 111849,
-      "sha256": "4283a5510c3efb0b4340fbb2fd056cfb674716be4916825f4c1bf8b50eb67c33"
+      "bytes": 108205,
+      "sha256": "52bd50bf2e0b00f7bb31e8c27f2fed8c194f8815e3d1a063c8d4e4315c933435"
     },
     "files.png": {
-      "bytes": 167041,
-      "sha256": "de3442f5ac88cb58efdc17c08aaa656e701096087a6f671a16bf1175036d51d5"
+      "bytes": 181463,
+      "sha256": "344d6e84c8d926a873bcee768aa93dc8c865e4be1e50a38f4602ca235f5614af"
     },
     "create.png": {
       "bytes": 521650,
@@ -34,16 +34,16 @@
       "sha256": "95937ad5a725c358e25d9f81f9bdbe8b476cc3205f237e5168765d1614330871"
     },
     "columns.png": {
-      "bytes": 203659,
-      "sha256": "682333908a58d5832cb50ec804a3a140143ef5491c2c76e40a5822d7fc1c8542"
+      "bytes": 173423,
+      "sha256": "981b20ce9d915f897aa38ec39302574f650205a70b0907de850c00f5a419fa84"
     },
     "palette.png": {
       "bytes": 253156,
       "sha256": "6fb828f8b0d6d7b20d3fa72e54123ff628b82102fadf1f12b7d9b8c2aaf3ae1e"
     },
     "optimize.png": {
-      "bytes": 86432,
-      "sha256": "6969c876770bbd13615e8328664f20e671927a109e4761e66d4b19d5f1dfb974"
+      "bytes": 101605,
+      "sha256": "0f2de90d30185a240b6a4894b6cd68897294fce3cee9bb5f3862cbea6367aec7"
     },
     "suggested.png": {
       "bytes": 85216,
@@ -74,12 +74,12 @@
       "sha256": "5f496dabe35a1537cb908c8b841bdde521361959a64468641b026ab51cb8f0af"
     },
     "files.mp4": {
-      "bytes": 560630,
-      "sha256": "e2faacd4bf3e1abe1ab2524d410dee2a6ff83f66c9a501abc957067d7f4693cf"
+      "bytes": 461659,
+      "sha256": "2cc1d1a2809c1b7b22af3644d1107d965a0aa163b5a656dcc131e3e79e8f12bb"
     },
     "files.gif": {
-      "bytes": 664556,
-      "sha256": "56d9f8cb734ae57b329a38c7b78777ce62b822c5d9f251550f0d289affc9d35e"
+      "bytes": 577317,
+      "sha256": "cf752f183351dbc51da44c40f92e412009b64869afc72d22a2bb2e312d8090b3"
     },
     "create.mp4": {
       "bytes": 1238820,

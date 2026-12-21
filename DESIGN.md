@@ -352,6 +352,12 @@ The palette keeps search in place above a scrolling list. Make results keyboard 
 active result and explain an empty list. Use concise names, omit tooltips that repeat visible menu
 labels and keep recent-history clearing discoverable.
 
+**The File In View Rule.** The palette serves what the person is looking at. Over Quick Preview, in
+a preview plane and beside a Columns or Gallery preview, that preview's own commands come first,
+under This preview, and win a tie with any other match. Every control a preview shows is one of
+them. Over Quick Preview the footer names the file; a preview's command, a setting or a copy leaves
+the preview open, and anything else closes it first, then runs on that file.
+
 Preserve the established keyboard feedback: selected/active fills and input carets, without adding
 focus halos. Dialog and Settings controls use visible surface/text feedback for keyboard focus;
 dialog icon buttons use the selected fill. Icon buttons need accessible action labels. Use normal
@@ -363,9 +369,11 @@ only where a list's rows must align with its column headers. Headerless lists us
 until their content scrolls.
 
 **The Essential Header Rule.** A plane header starts Essential: navigation, View, search, Frame,
-Dock, pinned tools, **…** and ×, and a format's main tools only, such as a PDF's pages, zoom and
-search. Layout, What can I do here? and a format's rarer tools are rows of **…**. Full shows every
-control, one choice away in Settings. A hidden button never hides its command.
+Dock, pinned tools, **…** and ×, and a format's main tools only: a PDF's pages, zoom and search, a
+picture's two turns. Layout, What can I do here? and a format's rarer tools are rows of **…**. Every
+preview keeps to this, Quick Preview, Columns and Gallery too. Full shows every control, one choice
+away in Settings. A hidden button never hides its command. Quick Preview has one bar, its title's:
+the name, the main tools, **…** and ×; its footer holds facts and where else the file opens.
 
 **The Header Spill Rule.** Measure a narrow plane header, never hide its items by breakpoint. The
 header takes its plane's width and never widens the plane. Items give way strictly in rank order
@@ -390,8 +398,9 @@ where it floats.
 middle and retain its extension; it keeps 96 px before details give way. Dimensions give way before
 kind, then size; the complete filename and details remain in its tooltip and accessible name. Where
 a dialog's title names the file, the footer shows only the details. Selecting a file never resizes
-the frame or scrolls its column strip. List columns retain their widths; the resizable preview fills
-the rest, at least the width its plane keeps for it in every folder.
+the frame or scrolls its column strip, and a press on another column moves nothing before its click
+lands. List columns retain their widths; the resizable preview fills the rest, at least the width
+its plane keeps for it in every folder.
 
 **The Picture Turn Rule.** Rotate left and Rotate right turn a picture's view, never its file, and
 the view remembers the turn, fitted from its first frame. Their keys, ⌘L and ⌘R in Settings →
@@ -479,20 +488,23 @@ hidden. Reject control characters. Count the series number and extension in the 
 export's dimensions and format there. Explain a skipped enlargement only when it applies. Help text
 states facts the person needs at that field.
 
-Optimize follows Prepare candidates → Review/select → Save smaller copies. Keep the optional target
-size per file beside the preset; quality/dimensions and saved recipes use disclosures. Show relative
-paths when preserving folders. Recipes remember settings and folder layout; file locations belong to
-the current batch.
+**The Seen Outcome Rule.** Optimize shows what it will save before it is asked to: it makes the
+copies as it opens and again after a change, so there is no step between choosing and seeing. Each
+option is one row, a plain label and one sentence on what the current choice does, its one control
+at the shared edge, and an option that does not apply is not there. A common value is a choice; a
+number appears only under Other…. Recipes are a menu in the footer: they remember options and folder
+layout, never file locations.
 
-Keep each prepared candidate selectable, with Review and Retry beside it and Open beside a saved
-result. Mark missed targets explicitly and leave them initially unselected. Use decimal kB/MB for
-targets, original/candidate sizes, comparison captions and savings, retaining enough precision to
-distinguish a near-boundary miss.
+One file's outcome is a line, its size now and after; several are a table with sizes at their right
+edge, relative paths when folders are kept and a second line only for a size limit. Compare stands
+beside a copy that saves space, Try Again beside a failure and Open beside a saved copy. Say when a
+copy is still over its size limit and leave it unticked in a batch. Sizes are decimal and rounded,
+exact only where rounding would hide which side of the limit a copy is on.
 
-Before/after review keeps Original and Optimized together. PDF panes share page controls; images
-share fit/actual-size mode and synchronized pan. Keep the Optimize header and footer fixed while the
-work area scrolls. Paginate large batches and let narrow result tables scroll horizontally so action
-names stay whole. Comparison controls and Save remain reachable at the minimum window width.
+The comparison keeps Original and Optimized together. PDF panes share page controls; images share
+fit/actual-size mode and synchronized pan. The Optimize header and footer stay while the rest
+scrolls as one. Paginate large batches. Comparison controls and Save remain reachable at the minimum
+window width.
 
 File proposals expose exact scope, per-row inclusion, evidence and conflicts before Apply. Removal
 review names every selected path and folder contents; Reject/Cancel and the affirmative action

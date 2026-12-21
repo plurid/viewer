@@ -9,7 +9,7 @@ import { localSamples } from '../../tools/playground/catalog';
 import { optimizationPDF } from '../optimization-fixtures';
 import { temporaryRoot } from '../../tools/temporary';
 import { ownedApp, until } from '../owned-app';
-import { buttonState, click, countOf, exists, pressButton, textOf, valueOf } from './runtime/page';
+import { buttonState, click, countOf, exists, pressButton, textOf } from './runtime/page';
 import { pageCall } from './runtime/page-function';
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
@@ -89,10 +89,6 @@ function fieldValues(labels: string[]) {
   return labels.map(
     (label) => document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!.value,
   );
-}
-
-function isChecked(selector: string) {
-  return document.querySelector<HTMLInputElement>(selector)!.checked;
 }
 
 const app = await ownedApp(binary, profile);
@@ -176,23 +172,23 @@ try {
   await choose('Manual.pdf');
   await run('PDF for email');
   await until(() => evaluate(exists('.optimize-dialog')), Boolean, 'email review');
-  assert.equal(await evaluate(valueOf('[aria-label="PDF maximum image edge"]')), '1600');
-  assert.equal(
-    await evaluate(pageCall(isChecked, '[aria-label="Recompress scanned images"]')),
-    true,
-  );
-  assert.ok((await evaluate(textOf('[aria-label="Optimization preset"]'))).includes('Smaller'));
+  assert.ok((await evaluate(textOf('[aria-label="Scanned pages"]'))).includes('1,600 px'));
+  assert.ok((await evaluate(textOf('[aria-label="Compression"]'))).includes('Smaller'));
   await capture('pdf-for-email-dark');
-  await press('Prepare candidates', '.optimize-dialog');
   await until(
-    () => evaluate(buttonState('Save 1 smaller copy', '.optimize-dialog')),
+    () => evaluate(buttonState('Save Smaller Copy', '.optimize-dialog')),
     (state) => state === 'enabled',
     'email optimization candidate',
     60000,
   );
-  await press('Save 1 smaller copy', '.optimize-dialog');
+  await press('Save Smaller Copy', '.optimize-dialog');
   await completed(3);
-  await press('Close', '.optimize-dialog');
+  await until(
+    () => evaluate(buttonState('Done', '.optimize-dialog')),
+    (state) => state === 'enabled',
+    'the email copy saved',
+  );
+  await press('Done', '.optimize-dialog');
   await choose('Recording.wav');
   await run('Extract audio');
   await until(() => evaluate(exists('.media-export-options')), Boolean, 'audio review');

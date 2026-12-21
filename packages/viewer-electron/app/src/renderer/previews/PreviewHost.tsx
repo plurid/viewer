@@ -27,8 +27,10 @@ import {
   updatePane,
 } from '../state/store';
 import { useCommands } from '../commands/context';
+import { quickPreviewSource, shownPreviewSource } from '../commands/registry';
 import { PreviewCommandList, PreviewFrameContext, usePreviewControlsSlot } from './controls';
-import type { PreviewFrame } from './controls';
+import type { PreviewFileTool, PreviewFrame } from './controls';
+import { HeldPreviewHiddenContext } from './held-context';
 import type {
   AttachmentSave,
   PreviewCommand,
@@ -54,7 +56,8 @@ import { PreviewRecovery } from './PreviewRecovery';
 import { documentServices } from './document-cache';
 import { PreviewFileInfo } from './PreviewFileInfo';
 import { rotatedCopyRequest } from './rotation';
-import { rotatableImage } from '../../domain/operations/image-conversions';
+import { rotatableImage, transformableImage } from '../../domain/operations/image-conversions';
+import { optimizable } from '../../domain/operations/optimization';
 import { editableMedia } from '../../domain/operations/transforms';
 import { kindLabel } from '../../domain/files/entries';
 import { pictureShortcuts } from '../../domain/preferences/shortcuts';
@@ -94,7 +97,8 @@ const hexModule: PreviewModule = {
   detect: () => 0,
   load: () => import('./modules/HexPreview'),
 };
-/** Show as Hex, which a footer of the caller's own may offer, as Quick Preview's does. */
+/** Show as Hex, which a footer of the caller's own may offer, as Quick Preview's offers the way
+ * back. */
 export interface HexToggle {
   shown: boolean;
   toggle(): void;
@@ -126,6 +130,8 @@ export const PreviewHost = memo(function PreviewHost({
   interactive = true,
   resource: supplied,
   paneID,
+  quick = false,
+  within,
   editable = false,
   renderFooter,
   comparison,
@@ -137,7 +143,12 @@ export const PreviewHost = memo(function PreviewHost({
   active?: boolean;
   interactive?: boolean;
   resource?: Resource;
+  /** The preview plane it fills. */
   paneID?: string;
+  /** Quick Preview, whose title bar holds the format's tools. */
+  quick?: boolean;
+  /** The folder plane it stands in, as its Columns or Gallery preview. */
+  within?: string;
   /** A workspace preview plane, whose text may be edited where it is. */
   editable?: boolean;
   /** A footer of the caller's own. `details` are the facts the preview's toolbar gave it, such as
@@ -160,7 +171,11 @@ export const PreviewHost = memo(function PreviewHost({
   } = useResource(path, supplied, activated, retry);
   const [subscriber] = useState(() => `preview:${paneID || crypto.randomUUID()}`);
   const registry = useCommands();
-  const header = usePreviewControlsSlot(paneID);
+  // Quick Preview's next file loads out of sight: its tools and commands wait with it
+  const waiting = useContext(HeldPreviewHiddenContext);
+  const slot = usePreviewControlsSlot(quick ? quickPreviewSource : paneID);
+  const [offstage] = useState(() => document.createElement('div'));
+  const header = quick && (waiting || !slot) ? offstage : slot;
   const workspace = useContext(WorkspaceContext);
   const openRelated = useMemo(
     () =>
@@ -221,9 +236,42 @@ export const PreviewHost = memo(function PreviewHost({
     () => (selectionCommands.length ? previewCommands.add(selectionCommands) : undefined),
     [previewCommands, selectionCommands],
   );
+  /** Runs a file command on the previewed file alone, in the plane it is seen from. */
+  const invokeFile = useCallback(
+    (id: string) => {
+      if (!entry) return;
+      const owner = paneID || within || getState().quickPreview?.paneID || getState().activePane;
+      const invocation = {
+        paneID: owner,
+        context: {
+          scope: 'preview' as const,
+          workspaceID: activeWorkspace().id,
+          paneID: owner,
+          path: entry.path,
+          selection: [entry],
+          jobs: getState().jobs,
+          clipboard: getState().clipboard,
+        },
+      };
+      quickPreview(null);
+      void registry.invoke(id, invocation).catch(report);
+    },
+    [entry, paneID, within, registry],
+  );
+  const ownFile = !comparison && !supplied;
+  // what the file's own tools are, for the "…" of a toolbar that shows none of them
+  const fileTools = useMemo<readonly PreviewFileTool[]>(() => {
+    if (!entry || !ownFile) return [];
+    const tool = (id: string, label: string) => ({ id, label, run: () => invokeFile(id) });
+    return [
+      ...(optimizable(entry) ? [tool('optimize-files', 'Optimize…')] : []),
+      ...(transformableImage(entry) ? [tool('image-tools', 'Image Tools…')] : []),
+      ...(entry.extension.toLowerCase() === 'pdf' ? [tool('pdf-tools', 'PDF Tools…')] : []),
+    ];
+  }, [entry, ownFile, invokeFile]);
   const frame = useMemo<PreviewFrame>(
-    () => ({ details: registerDetails, commands: previewCommands, selections }),
-    [registerDetails, previewCommands, selections],
+    () => ({ details: registerDetails, commands: previewCommands, fileTools, selections }),
+    [registerDetails, previewCommands, fileTools, selections],
   );
   const owner = useViewer((state) => state.saved.activeWorkspace);
   const scopedServices = useMemo(
@@ -314,12 +362,11 @@ export const PreviewHost = memo(function PreviewHost({
   );
   const look = useViewer(effectiveWindowLook);
   const pages = useDarkPages();
-  // a workspace plane's header shows a format's main tools, unless the person wants every one
+  // every preview shows a format's main tools, unless the person wants every one
   const formatTools = useViewer(
     (state) => effectiveWindowUI(state).space.headerControls.formatTools,
   );
-  const toolbar: PreviewToolbarSet | undefined =
-    paneID && !supplied ? (formatTools ? 'all' : 'essential') : undefined;
+  const toolbar: PreviewToolbarSet = formatTools ? 'all' : 'essential';
   useEffect(
     () =>
       window.viewer.onEvent((event) => {
@@ -380,7 +427,17 @@ export const PreviewHost = memo(function PreviewHost({
         : [],
     [offersHex, hexShown, toggleHex],
   );
-  const commandSource = paneID ? `preview:${paneID}` : undefined;
+  useEffect(
+    () => (hostCommands.length ? previewCommands.add(hostCommands) : undefined),
+    [previewCommands, hostCommands],
+  );
+  const commandSource = quick
+    ? quickPreviewSource
+    : paneID
+      ? `preview:${paneID}`
+      : within
+        ? shownPreviewSource(within)
+        : undefined;
   const commands = useMemo<PreviewContext['commands']>(
     () =>
       !commandSource || !resource
@@ -389,22 +446,31 @@ export const PreviewHost = memo(function PreviewHost({
             header,
             register: (definitions) => {
               registered.current.add(definitions);
-              registry.touch(commandSource);
+              if (!waiting) registry.touch(commandSource);
               return () => {
                 registered.current.delete(definitions);
-                registry.touch(commandSource);
+                if (!waiting) registry.touch(commandSource);
               };
             },
           },
-    [commandSource, resource, header, registry],
+    [commandSource, resource, header, registry, waiting],
   );
   useEffect(() => {
-    if (!commandSource || !paneID || !resource) return;
+    if (!commandSource || !resource || waiting) return;
+    const file = resource.entry.path;
+    /** Whether the person still sees this file where the command was offered. */
+    const inView = () => {
+      const quickNow = getState().quickPreview;
+      if (quick) return quickNow?.paths[quickNow.index] === file;
+      return activeWorkspace().panes.some((pane) =>
+        paneID ? pane.id === paneID && pane.path === file : pane.id === within,
+      );
+    };
     return registry.register(commandSource, {
       context: () => ({
         scope: 'preview',
         workspaceID: activeWorkspace().id,
-        paneID,
+        paneID: paneID ?? within ?? getState().quickPreview?.paneID,
         path: resource.entry.path,
         resourceID: resource.id,
         selection: [],
@@ -419,7 +485,7 @@ export const PreviewHost = memo(function PreviewHost({
             ...command,
             id: `preview.${command.id}`,
             group: 'Preview',
-            icon: 'eye' as const,
+            icon: command.icon ?? 'eye',
             // given its bytes, a preview's own tools work on those, wherever the file is
             servers: !!supplied,
             when: (context) =>
@@ -428,16 +494,14 @@ export const PreviewHost = memo(function PreviewHost({
               active,
           }),
         ),
-      valid: (invocation) =>
-        !signal.aborted &&
-        invocation.resourceID === resource.id &&
-        activeWorkspace().panes.some(
-          (pane) => pane.id === paneID && pane.path === resource.entry.path,
-        ),
+      valid: (invocation) => !signal.aborted && invocation.resourceID === resource.id && inView(),
     });
   }, [
     commandSource,
     paneID,
+    quick,
+    within,
+    waiting,
     resource,
     registry,
     signal,
@@ -502,23 +566,6 @@ export const PreviewHost = memo(function PreviewHost({
       />
     );
   const module = choosePreview(resource.entry);
-  const invokeFile = (id: string) => () => {
-    const owner = paneID || getState().quickPreview?.paneID || getState().activePane;
-    const invocation = {
-      paneID: owner,
-      context: {
-        scope: 'preview' as const,
-        workspaceID: activeWorkspace().id,
-        paneID: owner,
-        path: resource.entry.path,
-        selection: [resource.entry],
-        jobs: getState().jobs,
-        clipboard: getState().clipboard,
-      },
-    };
-    quickPreview(null);
-    void registry.invoke(id, invocation).catch(report);
-  };
   const Viewer = componentFor(hexShown ? hexModule : module);
   const hex = offersHex ? { shown: hexShown, toggle: toggleHex } : undefined;
   const facts = details.resourceID === resource.id ? Object.values(details.values).flat() : [];
@@ -552,6 +599,7 @@ export const PreviewHost = memo(function PreviewHost({
                 look={look}
                 pages={pages}
                 toolbar={toolbar}
+                turnsPages={!!paneID && !supplied}
                 commands={commands}
                 state={viewState}
                 limits={limits}
@@ -570,9 +618,9 @@ export const PreviewHost = memo(function PreviewHost({
                     : undefined
                 }
                 editing={editing}
-                optimize={!comparison && !supplied ? invokeFile('optimize-files') : undefined}
-                editPDF={!comparison && !supplied ? invokeFile('pdf-tools') : undefined}
-                editImage={!comparison && !supplied ? invokeFile('image-tools') : undefined}
+                optimize={ownFile ? () => invokeFile('optimize-files') : undefined}
+                editPDF={ownFile ? () => invokeFile('pdf-tools') : undefined}
+                editImage={ownFile ? () => invokeFile('image-tools') : undefined}
                 rotatedCopy={
                   !comparison && !supplied && rotatableImage(resource.entry)
                     ? (turn) =>

@@ -39,6 +39,26 @@ describe('diagnostic log', () => {
     expect(JSON.parse(lines.at(-1)!).detail).toBe('failure 399');
     expect(await readdir(path.dirname(log.file))).toEqual(['diagnostics.log']);
   });
+  it('writes a burst whole and in order, each entry on disk once its record is done', async () => {
+    const log = new DiagnosticLog(path.join(root, 'burst.log'), 1024 * 1024);
+    const details = async () =>
+      (await readFile(log.file, 'utf8'))
+        .trimEnd()
+        .split('\n')
+        .map((line) => (JSON.parse(line) as { detail: string }).detail);
+    const names = Array.from({ length: 300 }, (_, index) => `entry ${index}`);
+
+    const writes = names.map((name) => log.record('main-error', name));
+    await writes[0];
+    expect((await details())[0]).toBe('entry 0');
+    // recorded while the burst is written
+    const later = log.record('main-error', 'entry later');
+    await Promise.all(writes);
+    expect((await details()).slice(0, names.length)).toEqual(names);
+    await later;
+    expect(await details()).toEqual([...names, 'entry later']);
+  });
+
   it('keeps the newest entry even when it alone exceeds the limit', async () => {
     const log = new DiagnosticLog(path.join(root, 'small.log'), 1000);
     await log.record('renderer-error', 'first');

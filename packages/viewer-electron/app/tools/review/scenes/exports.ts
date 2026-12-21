@@ -38,11 +38,12 @@ const imageTools: Scene = {
 
 const optimize: Scene = {
   id: 'optimize',
-  title: 'Optimize with a long name and a deep folder',
+  title: 'Optimize one picture with a long name in a deep folder',
   mustBeTrue: [
-    ...outputForm,
-    'The header and the footer stay fixed while the work area scrolls.',
-    'The target size sits beside the preset.',
+    'Every option is one row: what it is and one line about it at the left, one control at the right; the controls share both edges.',
+    'Under the options one line says the size now, the size after and how much smaller, with Compare at its end.',
+    'The footer is one line: Recipes at the left, Cancel and one filled button at the right.',
+    'Save in names the folder (3D) in its control, its path from ~ under the label.',
   ],
   setup: { folder: deepFolder, view: 'list' },
   covers: { commands: ['optimize-files'], dialogs: ['OptimizeDialog'] },
@@ -51,18 +52,41 @@ const optimize: Scene = {
     await page.select(page.path(...deep(longName('jpg'))));
     await page.palette('Optimize…');
     await page.waitFor('dialog[open][aria-label^="optimize" i]');
-    await page.clickFirst('.optimization-advanced summary');
-    await page.clickFirst('.optimization-recipes summary');
-    await page.expectNone('.optimization-advanced[open]', 'Only one options section is open.');
-    await page.key('Escape', 'Escape');
-    await page.expectNone('.optimization-recipes[open]', 'Escape closes the options section.');
-    await page.button('Prepare candidates');
-    await page.waitFor('.optimization-row-actions button');
+    await page.waitFor('.optimize-result:is([data-outcome="smaller"], [data-outcome="compact"])');
+    await page.expectFullyVisible('.optimize-result', 'The result shows without scrolling.');
     await page.expectFullyVisible(
-      '.optimize-dialog[open] [data-optimization-file]',
-      'The long file name remains in the results.',
+      '.optimize-dialog footer button.primary',
+      'Save Smaller Copy is in reach.',
     );
-    await page.settle(800);
+    await page.settle(400);
+  },
+};
+
+const optimizeSeveral: Scene = {
+  id: 'optimize-several',
+  title: 'Optimize a picture and a PDF under a size limit',
+  mustBeTrue: [
+    'The options keep one row each and one control edge, with Lowest quality under Size limit.',
+    'The table lines up: names from the left, Now and After at their right edge, the result, then its button.',
+    'The footer says how much smaller the copies are in all; the filled button counts the ticked files.',
+  ],
+  setup: { folder: sampleFolders.samples, view: 'list' },
+  covers: { commands: ['optimize-files'], dialogs: ['OptimizeDialog'] },
+  focus: ['dialog[open]'],
+  async steps(page) {
+    await page.select(page.path(sampleFolders.samples, longName('jpg')));
+    for (const name of [sampleFiles.picture, sampleFiles.pdf])
+      await page.addToSelection(page.path(sampleFolders.samples, name));
+    await page.palette('Optimize…');
+    await page.waitFor('dialog[open][aria-label^="optimize" i]');
+    await page.click('.optimize-dialog [aria-label="Size limit"]');
+    await page.waitFor('[data-menu-id="choice:200000"]');
+    await page.click('[data-menu-id="choice:200000"]');
+    await page.waitFor(
+      '.optimize-results tr:is([data-outcome="smaller"], [data-outcome="compact"])',
+      3,
+    );
+    await page.settle(400);
   },
 };
 
@@ -257,6 +281,7 @@ export const exports: ReviewArea = {
   scenes: [
     imageTools,
     optimize,
+    optimizeSeveral,
     mediaExport,
     pdfTools,
     layout,

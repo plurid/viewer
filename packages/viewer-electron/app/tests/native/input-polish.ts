@@ -161,7 +161,11 @@ try {
       const home = rows.find((row) => row.textContent === 'Home')!;
       const row = rows.find((row) => row.textContent === 'Documents')!;
       const box = row.getBoundingClientRect();
-      return { home: home.title, x: box.left + box.width / 2, y: box.top + box.height / 4 };
+      return {
+        home: home.dataset.locationPath!,
+        x: box.left + box.width / 2,
+        y: box.top + box.height / 4,
+      };
     }),
   );
   const data = {
@@ -202,12 +206,12 @@ try {
   );
   const tools = await evaluate(
     pageCall(() =>
-      [...document.querySelectorAll('.quick-preview-dialog button')]
-        .map((button) => button.textContent?.trim())
-        .filter((label) => label === 'Image tools…' || label === 'Convert images…'),
+      [...document.querySelectorAll('.quick-preview-dialog > header button')].map((button) =>
+        button.getAttribute('aria-label'),
+      ),
     ),
   );
-  assert.deepEqual(tools, ['Image tools…']);
+  assert.deepEqual(tools, ['Rotate left', 'Rotate right', 'More actions', 'Close']);
   await actions.capture(path.join(app.evidenceDirectory, 'image-tools.png'));
   await actions.key('Escape', 'Escape');
 
@@ -292,7 +296,7 @@ try {
       evaluate(
         pageCall(() => document.querySelector('.quick-command-output [role=status]')?.textContent),
       ),
-    (value) => value?.startsWith('cancelled'),
+    (value) => value === 'Stopped',
     'Quick command cancellation',
   );
   await writeFile(

@@ -57,8 +57,8 @@ const quickPreview: Scene = {
   title: 'Quick Preview of a picture',
   mustBeTrue: [
     'The window shows the picture whole, with the file name in its title.',
-    'The title keeps the extension; Close is reachable.',
-    ...previewRules.slice(0, 2),
+    'The title bar is one line: the name, which keeps its extension, Rotate left, Rotate right, “…” and Close.',
+    'Under the picture are its facts, Open in Preview and Open Linked Plane, and nothing else.',
   ],
   setup: { folder: samples, view: 'list' },
   variants: across('name', ['short', 'long']),
@@ -71,6 +71,59 @@ const quickPreview: Scene = {
     const dialog = 'dialog[open][aria-label=' + JSON.stringify(name) + ']';
     await page.waitFor(dialog + ' img, ' + dialog + ' canvas');
     await page.settle(600);
+  },
+};
+
+/** Opens Quick Preview on the sample picture. */
+async function quickPicture(page: ReviewPage): Promise<void> {
+  await page.select(page.path(samples, sampleFiles.picture));
+  await page.key(' ', 'Space');
+  await page.waitFor('.quick-preview-dialog[open] img');
+  await page.settle(600);
+}
+
+const quickPreviewPalette: Scene = {
+  id: 'quick-preview-palette',
+  title: '⌘K over Quick Preview',
+  mustBeTrue: [
+    'With nothing typed, the first rows are the picture’s own, under “This preview”: Rotate Left, Rotate Right, Fit Image and the zoom.',
+    '“rotate” finds Rotate Left and Rotate Right before the commands that save a turned copy.',
+    'The line at the bottom names the picture, not the folder behind it.',
+  ],
+  setup: { folder: samples, view: 'list' },
+  variants: across('query', ['', 'rotate']),
+  covers: { commands: ['palette'], dialogs: ['CommandPalette'] },
+  focus: ['dialog[open]:has([aria-label="Search commands"])'],
+  async steps(page, variant) {
+    await quickPicture(page);
+    await page.key('k', 'KeyK', 4);
+    await page.waitFor('[aria-label="Search commands"]');
+    if (variant.data.query)
+      await page.type('[aria-label="Search commands"]', String(variant.data.query));
+    await page.settle(400);
+    await page.expectText('Rotate Left', 'The picture’s own commands are listed');
+  },
+};
+
+const quickPreviewMenu: Scene = {
+  id: 'quick-preview-more',
+  title: 'The “…” of Quick Preview, after a turn',
+  mustBeTrue: [
+    'The picture stands turned to the right, whole, with its margin.',
+    'The menu hangs from “…”, inside the window, and lists the picture’s commands with their keys, then the tools for the file.',
+  ],
+  setup: { folder: samples, view: 'list' },
+  covers: { commands: ['quick-preview'] },
+  focus: ['.quick-preview-dialog'],
+  async steps(page) {
+    await quickPicture(page);
+    await page.click('.quick-preview-dialog [aria-label="Rotate right"]');
+    await page.settle(300);
+    await page.click('.quick-preview-dialog > header [aria-label="More actions"]');
+    await page.waitFor('[role="dialog"][aria-label="Preview actions"]');
+    await page.settle(300);
+    // the file's own tools are listed too, further down in a small window
+    await page.waitFor('[role="dialog"] [data-menu-id="optimize-files"]');
   },
 };
 
@@ -307,6 +360,8 @@ export const previews: ReviewArea = {
   scenes: [
     columnsPreview,
     quickPreview,
+    quickPreviewPalette,
+    quickPreviewMenu,
     previewTogether,
     findBranch,
     resumeLayout,

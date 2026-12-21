@@ -59,9 +59,9 @@ function countedFiles(data: DataTransfer): number | undefined {
 }
 
 /**
- * Says at the pointer what a drop here would do: a copy or a move, of how many items, to which
- * folder, how large and how long. `from` is the drag's own end when its types tell it, a server's
- * saved connection or this Mac. `plane` stands for the plane that says it, and alone takes it back.
+ * Says at the pointer what a drop here would do: a copy or a move, to which folder, and how long
+ * when that is a wait. `from` is the drag's own end when its types tell it, a server's saved
+ * connection or this Mac. `plane` stands for the plane that says it, and alone takes it back.
  */
 export function showDropHint(
   event: Point & { dataTransfer: DataTransfer },
@@ -73,11 +73,7 @@ export function showDropHint(
   }: { plane: object; effect: 'copy' | 'move'; folder: string; from?: string },
 ): void {
   shownBy = plane;
-  const load = draggedLoad(countedFiles(event.dataTransfer)) ?? {
-    items: 1,
-    bytes: 0,
-    unmeasured: 1,
-  };
+  const load = draggedLoad(countedFiles(event.dataTransfer));
   const same = draggedFrom(folder);
   // back where it came from without ⌥, or into itself, nothing happens: nothing is said
   if ((same && effect === 'move') || draggedHolds(folder)) {
@@ -88,11 +84,10 @@ export function showDropHint(
   // a move within one server, or one disk of this Mac, only renames: it has no time to tell
   const renames = effect === 'move' && from === to;
   const plan: DropPlan = {
-    ...load,
     effect,
     same,
     folder: placeName(folder),
-    seconds: renames || load.unmeasured ? undefined : transferSeconds(from, to, load),
+    seconds: renames || !load || load.unmeasured ? undefined : transferSeconds(from, to, load),
     server:
       hasRemoteLocationScheme(folder) && from !== to
         ? serverOf(folder, serversSnapshot().connections)?.connection.name

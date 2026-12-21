@@ -539,8 +539,22 @@
     grid-auto-rows: minmax(220px, 1fr);
   }
 }
+/* the name, then the format's tools and "…", in one bar measured as a plane's header is */
 .quick-preview-dialog > header {
   flex-shrink: 0;
+  gap: var(--gap-tight);
+  padding: var(--gap-inline) var(--gap-content) var(--gap-inline) var(--gap-panel);
+}
+/* a long name gives way before the first tool does */
+.quick-preview-dialog > header > strong {
+  flex: 1 1000 auto;
+  min-width: 96px;
+}
+.quick-preview-tools {
+  flex: 0 1 auto;
+}
+.quick-preview-tools:empty {
+  display: none;
 }
 .quick-preview-dialog .quick-preview {
   flex: 1;

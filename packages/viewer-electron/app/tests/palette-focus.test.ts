@@ -145,6 +145,17 @@ describe('focus after a palette command', () => {
     expect(document.activeElement).toBe(field);
   });
 
+  it('leaves the keys in a field that takes them while focus is on its way back', async () => {
+    // Search clicked right after a command: its field had the keys for a frame, then the files did.
+    const { field } = layout();
+    await choose(() => {
+      setTimeout(() => requestAnimationFrame(() => field.focus()));
+    });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(document.activeElement).toBe(field);
+  });
+
   it('follows a plane the command activates a frame after it returns', async () => {
     // Open in another plane activates its plane once the file is revealed, a frame after the
     // command returns. Focus went to the plane active before, whose explorer took the active

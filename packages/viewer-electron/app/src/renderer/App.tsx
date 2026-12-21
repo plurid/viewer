@@ -93,6 +93,7 @@ import { CommandRegistry, type CommandContext } from './commands/registry';
 import { windowCommands } from './commands/window';
 import type { WatchSummary } from '../domain/agents/observation';
 import { CommandPalette } from './commands/CommandPalette';
+import { quickPreviewRequest } from './commands/quick-preview';
 import type { PaletteMode } from './commands/palette-modes';
 import type { LineHost } from './command-line/host';
 import { runLine } from './command-line/run';
@@ -441,8 +442,13 @@ function AppWindow() {
   useEffect(() => {
     trimTerminals(new Set(terminalPanes ? terminalPanes.split(' ') : []));
   }, [terminalPanes]);
-  /** The first of `ids` the active plane's preview offers now: its own find or zoom. */
+  /** The first of `ids` the preview in view offers now, Quick Preview's or the active plane's: its
+   * own find or zoom. */
   const previewCommand = (ids: readonly string[]) => {
+    if (getState().quickPreview) {
+      const over = quickPreviewRequest(registry);
+      return over && registry.list({ ...over, ids: [...ids] })[0];
+    }
     const context = registry.context(getState().activePane);
     if (context?.scope !== 'preview') return undefined;
     return registry.list({ ids: [...ids], scope: 'window', paneID: context.paneID, context })[0];

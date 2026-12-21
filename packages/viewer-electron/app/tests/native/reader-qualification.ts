@@ -318,10 +318,10 @@ try {
           'Return from published footnote',
         );
       }
-      await evaluate(pressButton('Find in Book', '.quick-preview'));
+      await evaluate(pressButton('Find in Book', '.quick-preview-dialog'));
       const query = sample.search;
       await ui.fill('[aria-label="Find text"]', query);
-      await until(ui.text, (text) => /\d+\+? matches/.test(text), 'Published book search', 20000);
+      await until(ui.text, (text) => /\d+\+? match/.test(text), 'Published book search', 20000);
       const matches = await evaluate(countOf('.epub-search li'));
       assert.ok(matches > 0 && matches <= 200);
       await ui.click('.epub-search li:last-child button');
@@ -345,7 +345,7 @@ try {
         (text) => text.includes('0 matches'),
         'Rapid search owns its last query',
       );
-      await evaluate(pressButton('Find in Book', '.quick-preview'));
+      await evaluate(pressButton('Find in Book', '.quick-preview-dialog'));
       const rememberedChapter = main >= 0 ? main : Math.min(1, data.chapters.length - 1);
       await ui.chapter(rememberedChapter);
       const rememberedScroll = await evaluate(pageCall(rememberScroll));

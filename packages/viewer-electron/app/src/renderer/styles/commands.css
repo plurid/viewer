@@ -238,11 +238,12 @@ button.command-result.is-unavailable {
   flex: 1 0 100%;
   min-width: 0;
 }
-.palette-path > span:first-child:not(.path-field) {
+.palette-path > span:first-child:not(.path-field, .palette-previewed) {
   flex-shrink: 0;
 }
-.palette-path > .path-field {
-  flex: 1;
+.palette-path > :is(.path-field, .palette-previewed) {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .palette-context:has(.palette-hint) > .palette-path {
   flex: 1 1 0;

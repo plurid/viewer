@@ -12,7 +12,9 @@ import { useFileQuery } from '../explorer/useFileQuery';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { CommandResults } from './CommandResults';
 import { useCommands, useCommandRevision, useCommandSource } from './context';
+import { quickPreviewRequest, runOverQuickPreview } from './quick-preview';
 import {
+  isPreviewCommand,
   rankFiles,
   type CommandContext,
   type CommandDefinition,
@@ -29,6 +31,7 @@ import {
 } from '../state/store';
 import { Dialog, IconButton, NameDialog, PathField } from '../ui/primitives';
 import { ChoiceButton } from '../ui/ChoiceMenu';
+import { FileName } from '../ui/FileName';
 import { useFolder } from '../explorer/useFolder';
 import { useSearch } from '../explorer/useSearch';
 import { useIndexedSearch } from '../explorer/useIndexedSearch';
@@ -52,6 +55,7 @@ import {
   paletteSuggestions,
   settingRows,
   unavailableRows,
+  withPreview,
   withSuggested,
   withFrequentFolders,
 } from './palette-sections';
@@ -71,13 +75,15 @@ import { useWorkspaceOffer } from '../workspace/workspace-offer';
  * Both are read a frame after the command returns. A command can activate its plane then: Open in
  * another plane reveals the file before it opens the plane. Focusing the plane that was active
  * before made it active again, because a plane's explorer takes the active plane when focused.
+ * A field that takes the keys after that, as Search does, keeps them too.
  */
 function returnToWorkspace(): void {
   requestAnimationFrame(() => {
+    if (getState().quickPreview) return;
     const active = document.activeElement;
     if (active && active !== document.body && !active.closest('.app-titlebar')) return;
     const pane = getState().activePane;
-    if (pane) focusPlane(pane);
+    if (pane) focusPlane(pane, true);
   });
 }
 
@@ -112,8 +118,11 @@ export function CommandPalette({
     onMode(next);
   };
   useCommandRevision();
-  const active = useViewer((state) => state.activePane);
-  const context = registry.context(active)!;
+  const activePane = useViewer((state) => state.activePane);
+  // over Quick Preview, the palette is for the file it shows, in the plane it came from
+  const over = quickPreviewRequest(registry);
+  const active = over?.paneID ?? activePane;
+  const context = { ...registry.context(active)!, ...over?.context };
   const directory =
     context.directory || (context.path ? parentPath(context.path) : getState().bootstrap.home);
   return (
@@ -179,6 +188,7 @@ export function CommandPalette({
           key={mode}
           context={context}
           active={active}
+          previewed={over && context.selection[0]}
           directory={directory}
           onClose={onClose}
           mode={mode === 'line' || mode === 'prompt' ? 'commands' : mode}
@@ -195,6 +205,7 @@ export function CommandPalette({
 function CommandFinder({
   context,
   active,
+  previewed,
   directory,
   onClose,
   mode,
@@ -205,6 +216,8 @@ function CommandFinder({
 }: {
   context: CommandContext;
   active: string;
+  /** The file Quick Preview shows, when the palette opened over it. */
+  previewed?: FileEntry;
   directory: string;
   onClose(): void;
   mode: Exclude<PaletteMode, 'files'>;
@@ -258,15 +271,18 @@ function CommandFinder({
   // Listing evaluates every command. The window's and this plane's commands change with their
   // revision; the palette's own rows, re-registered on every keystroke, do not count.
   const scoped = useSyncExternalStore(registry.subscribe, () => registry.scopedSnapshot(active));
+  const quick = !!previewed;
   const commands = useMemo(
     () =>
       registry
-        .list({ paneID: active, scope: 'window', context })
+        .list({ paneID: active, scope: 'window', context, quick })
         // the smart rows' own source shares the plane: listed once, above
-        .filter((command) => !command.id.startsWith('smart:')),
+        .filter((command) => !command.id.startsWith('smart:'))
+        // it is open already
+        .filter((command) => !quick || command.id !== 'quick-preview'),
     // `context` is a new object each render, read afresh whenever the revision changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [registry, active, scoped],
+    [registry, active, scoped, quick],
   );
   const workspaceChoices = useMemo(
     () => rankWorkspaceChoices(openWorkspaces, definitions?.definitions ?? [], query, visits),
@@ -288,9 +304,13 @@ function CommandFinder({
     : settings
       ? settingRows(commands, query)
       : !query.trim()
-        ? withSuggested(
-            paletteRows(commands, query, recent, workspaceChoices),
-            paletteSuggested(commands, toolFiles(context), offer),
+        ? withPreview(
+            withSuggested(
+              paletteRows(commands, query, recent, workspaceChoices),
+              paletteSuggested(commands, toolFiles(context), offer),
+              recent,
+            ),
+            commands,
             recent,
           )
         : paletteRows(commands, query, recent, workspaceChoices);
@@ -333,12 +353,12 @@ function CommandFinder({
     () =>
       typed
         ? registry
-            .discover({ paneID: active, scope: 'window', context })
+            .discover({ paneID: active, scope: 'window', context, quick })
             .filter((command) => !command.id.startsWith('smart:'))
         : [],
     // `context` is a new object each render, read afresh whenever the revision changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [registry, active, scoped, typed],
+    [registry, active, scoped, typed, quick],
   );
   const unavailable = typed ? unavailableRows(discovered, query, rows) : [];
   const back = () => {
@@ -402,7 +422,11 @@ function CommandFinder({
           ) : undefined
         }
         recent={
-          settings ? [] : recent.filter((id) => rows.some((row) => row.id === id)).slice(0, 2)
+          settings
+            ? []
+            : recent
+                .filter((id) => rows.some((row) => row.id === id && !isPreviewCommand(row)))
+                .slice(0, 2)
         }
         onClearRecent={!settings && recent.length ? clearRecentCommands : undefined}
         clearRecentLabel="Clear recent commands"
@@ -441,7 +465,8 @@ function CommandFinder({
           }
           onClose();
           requestAnimationFrame(() => {
-            void registry.run(command).then(returnToWorkspace, report);
+            if (previewed) runOverQuickPreview(registry, command);
+            else void registry.run(command).then(returnToWorkspace, report);
           });
         }}
       />
@@ -452,7 +477,13 @@ function CommandFinder({
           <span>{settingsKey ? `${settingsKey} opens Settings` : ''}</span>
         ) : (
           <>
-            <PalettePath directory={directory} selected={context.selection.length} />
+            {previewed ? (
+              <div className="palette-path">
+                <FileName className="palette-previewed" name={previewed.name} />
+              </div>
+            ) : (
+              <PalettePath directory={directory} selected={context.selection.length} />
+            )}
             <span className="palette-hint">
               <kbd>{palettePrefixes.shell}</kbd> shell · <kbd>{palettePrefixes.settings}</kbd>{' '}
               settings

@@ -203,8 +203,11 @@ export function Dialog({
   className = '',
   onKeyDown,
   closeOnBackdrop = false,
+  tools,
 }: {
   title: string;
+  /** Controls at the end of the title bar, before Close. */
+  tools?: ReactNode;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
@@ -278,6 +281,7 @@ export function Dialog({
     >
       <header>
         <DialogTitle title={title} />
+        {tools}
         <IconButton icon="close" label="Close" onClick={onClose} />
       </header>
       {children}

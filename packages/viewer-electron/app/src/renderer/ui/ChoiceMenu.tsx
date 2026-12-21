@@ -13,6 +13,8 @@ export interface Choice {
   detail?: string;
   /** Other words the search finds it by: an extension, an abbreviation. */
   aliases?: readonly string[];
+  /** The key that does the same, shown at the row's end. */
+  shortcut?: string;
   /** Why it cannot be chosen now, such as “Wait for the reply to finish.” The row stays in the
    * menu, dimmed, and says this under its name; choosing it does nothing. */
   unavailable?: string;
@@ -59,6 +61,7 @@ export function ChoiceMenu({
     group: '',
     icon: choice.value === value ? 'check' : undefined,
     aliases: [choice.value, ...(choice.aliases ?? [])],
+    shortcut: choice.shortcut,
     primary: false,
     source: 'choice',
     context: { scope: 'window', workspaceID: '', selection: [], jobs: [], clipboard: null },

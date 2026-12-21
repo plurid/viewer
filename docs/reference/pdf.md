@@ -2,8 +2,8 @@
 
 This page lists what **PDF Tools…** and **Optimize…** do to PDFs, their controls and their limits.
 
-Select up to 16 PDFs and choose **PDF Tools…** in **⌘K**, or press **PDF Tools…** in a PDF preview.
-The page list is the output plan; the preview shows the selected source page.
+Select up to 16 PDFs and choose **PDF Tools…** in **⌘K**, or in the **…** of a PDF preview. The page
+list is the output plan; the preview shows the selected source page.
 
 ## Assemble pages
 
@@ -37,25 +37,24 @@ The page list is the output plan; the preview shows the selected source page.
 ## Optimize
 
 Choose **Optimize…** for smaller copies. The originals stay as they were; each copy is named
-`Name optimized.pdf`. [Media](media.md#optimize) describes the shared dialog, review and target
-sizes.
+`Name optimized.pdf`. [Media](media.md#optimize) describes the shared window, comparison and size
+limits.
 
-| Preset                             | Effect on a PDF                                            |
-| ---------------------------------- | ---------------------------------------------------------- |
-| **Lossless · keep image pixels**   | Compresses the structure and streams; images are unchanged |
-| **Balanced · high quality**        | Also re-encodes eligible images as JPEG at quality 85      |
-| **Smaller · stronger compression** | Also re-encodes eligible images as JPEG at quality 65      |
+| Compression  | Effect on a PDF                                            |
+| ------------ | ---------------------------------------------------------- |
+| **Lossless** | Compresses the structure and streams; images are unchanged |
+| **Balanced** | Also re-encodes eligible images as JPEG at quality 85      |
+| **Smaller**  | Also re-encodes eligible images as JPEG at quality 65      |
 
-**Recompress scanned images** (Balanced and Smaller only) re-encodes compatible 8-bit RGB and
-grayscale JPEG images, existing JPEG scans included, at the preset's quality and at most the
-**Longest edge (px)** beside it: 256 to 8,192 px, 2,400 by default. Both are under **Quality and
-dimensions**. Unusual color spaces, masks and other encodings stay as they are. Text and vectors are
-kept; pages are never flattened to pictures.
+**Scanned pages** (Balanced and Smaller only) re-encodes compatible 8-bit RGB and grayscale JPEG
+images, existing JPEG scans included, at the compression's quality and at most this many pixels on
+their longest side: 3,200, 2,400, 1,600, or **Other…**, from 256 to 8,192. Unusual color spaces,
+masks and other encodings stay as they are. Text and vectors are kept; pages are never flattened to
+pictures.
 
-- A copy is saved only when it is smaller; otherwise the row says **Already compact · original
-  kept**.
+- A copy is saved only when it is smaller; otherwise the file says **Already as small as it gets**.
 - Signed and encrypted PDFs are refused.
-- There is no OCR, and no target size is guaranteed.
+- There is no OCR, and no size limit is guaranteed.
 
 | Limit                   | Value             |
 | ----------------------- | ----------------- |

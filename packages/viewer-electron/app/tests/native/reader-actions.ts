@@ -94,6 +94,7 @@ type Connection = Awaited<ReturnType<App['connect']>>;
 
 interface ReaderWindow {
   __readerCopied?: string;
+  __readerCaptures?: boolean;
 }
 
 /** Presses a Quick Preview button by accessible name or text, enabled or not. */
@@ -107,7 +108,7 @@ function pressDialogButton(label: string): void {
 
 /** Types into a Quick Preview field found by accessible name or label text. */
 function fillPreviewInput(label: string, value: string): void {
-  const input = [...document.querySelectorAll('.quick-preview input')].find(
+  const input = [...document.querySelectorAll('.quick-preview-dialog input')].find(
     (input) =>
       input.getAttribute('aria-label') === label ||
       input.closest('label')?.textContent.trim() === label,
@@ -126,19 +127,27 @@ const readerReady = (selector: string) =>
   !!document.querySelector('.quick-preview ' + selector) &&
   !document.querySelector('.quick-preview .loading');
 
-/** Records clipboard writes on the page instead of changing the system clipboard. */
+/**
+ * Records copied text on the page instead of changing the system clipboard. The page freezes its
+ * desktop calls as it starts, so this runs before any of its scripts and replaces the one call.
+ */
 function captureClipboard(): void {
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: {
-      writeText: async (value: string) => {
-        (window as unknown as ReaderWindow).__readerCopied = value;
-      },
-    },
-  });
+  const define = Object.defineProperty;
+  const page = window as unknown as ReaderWindow;
+  Object.defineProperty = <T>(target: T, key: PropertyKey, descriptor: PropertyDescriptor): T => {
+    if ((target as unknown) !== window || key !== 'viewer') return define(target, key, descriptor);
+    page.__readerCaptures = true;
+    const clipboardWriteText = async (value: string) => {
+      page.__readerCopied = value;
+    };
+    return define(target, key, {
+      value: Object.freeze({ ...(descriptor.value as object), clipboardWriteText }),
+    });
+  };
 }
 
 const readerCopied = () => (window as unknown as ReaderWindow).__readerCopied;
+const readerCaptures = () => (window as unknown as ReaderWindow).__readerCaptures === true;
 
 function cellCentre(row: number, column: number) {
   const cell = document.querySelector(`.quick-preview [id$="-${row}-${column}"]`)!;
@@ -203,10 +212,15 @@ const checks: string[] = [];
 try {
   app = await ownedApp(binary, profile);
   connection = await app.connect();
+  // Capture what is copied without replacing the person's operating-system clipboard.
+  await connection.command('Page.enable');
+  await connection.command('Page.addScriptToEvaluateOnNewDocument', {
+    source: pageCall(captureClipboard),
+  });
+  await connection.command('Page.reload');
+  await until(() => connection!.evaluate(pageCall(readerCaptures)), Boolean, 'Copies are captured');
   let d = driver(connection);
   await d.open('Selection.xlsx', '[role="grid"]');
-  // Capture the requested payload without replacing the person's operating-system clipboard.
-  await connection.evaluate(pageCall(captureClipboard));
   const rect = (row: number, column: number) =>
     connection!.evaluate(pageCall(cellCentre, row, column));
   const a = await rect(1, 1),

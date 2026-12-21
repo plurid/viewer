@@ -1376,8 +1376,8 @@ const dropHintScene: Scene = {
   title: 'Several files held over a folder on a server',
   mustBeTrue: [
     'Under the pointer is one card, a pile of sheets: how many items and their size, then the first one’s name and how many more.',
-    'Just below it the window says what a drop does: Copy, how many items, to which folder, on which server.',
-    'Its second line gives the size and about how long it takes, as a copy went the same way before.',
+    'Just below it one smaller line says what a drop does: Copy, to which folder, on which server.',
+    'The number of items and their size are on the card alone.',
     'The folder that would take them is marked.',
   ],
   setup,
@@ -1385,11 +1385,7 @@ const dropHintScene: Scene = {
   async steps(page) {
     await fourFilesBesideServer(page);
     await holdOver(page, serverItem('releases'));
-    await page.expectText(
-      'Copy 4 items to releases on Build box',
-      'The hint says what a drop does',
-    );
-    await page.expectText('115 KB · ', 'Its second line gives the size and the time');
+    await page.expectText('Copy to releases on Build box', 'The hint says what a drop does');
     await page.expectPresent(
       '.server-folder .file-row.is-drop-target',
       'The folder that would take them is marked',

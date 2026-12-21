@@ -7,7 +7,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { zipSync, strToU8 } from 'fflate';
 import { createFixtures } from './fixtures';
 import { ownedApp, until } from './owned-app';
-import { attributeOf, exists, textOf } from './native/runtime/page';
+import { attributeOf, exists } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
 import { defaultSettings } from '../src/domain/services';
 import { normalizePreferences } from '../src/domain/preferences/ui';
@@ -117,7 +117,7 @@ try {
     'Generated oversized drawing.dxf',
     33 * 1024 * 1024,
     '0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n',
-    'Viewer shows drawings up to 32 MB.',
+    'This drawing exceeds the preview limit (32 MB).',
   );
   await sparse(
     'Generated oversized CAD.step',
@@ -132,7 +132,12 @@ try {
     'model exceeds the file limit in Settings',
   );
   const image = await readFile(path.join(fixture.files, 'Images', 'Color.png'));
-  await sparse('Generated oversized image.png', 64000001, image, 'Image preview unavailable');
+  await sparse(
+    'Generated oversized image.png',
+    64000001,
+    image,
+    'It’s larger than 64 MB, the most a picture preview reads.',
+  );
   const stride = 2048 * 4 + 1,
     pixels = Buffer.alloc(stride * 1024),
     row = Buffer.alloc(stride - 1);
@@ -151,7 +156,7 @@ try {
     name: linked,
     size: (await readFile(path.join(corpus, target))).length,
     kind: 'limit',
-    expected: 'A bounded preview could not be created',
+    expected: 'Viewer couldn’t make a smaller copy of this image to show.',
     symlinkTarget: target,
   });
   const text = Buffer.alloc(8 * 1024 * 1024, 0x61);
@@ -248,12 +253,15 @@ try {
           () =>
             evaluate(
               pageCall(() =>
-                parseInt(
-                  document.querySelector('dialog .preview-toolbar .tabular')?.textContent || '0',
+                Number(
+                  /scale\((.+?)\)/.exec(
+                    document.querySelector<HTMLElement>('dialog .image-stage img')?.style
+                      .transform ?? '',
+                  )?.[1] ?? 0,
                 ),
               ),
             ),
-          (value) => value > 100,
+          (value) => value > 1,
           'Image wheel zoom works after decode',
           2500,
         );
@@ -278,15 +286,31 @@ try {
           (value) => value.includes('translate(32px, 18px)'),
           'Image drag works after decode',
         );
-        await click('dialog .preview-toolbar [aria-label="Fit image"]');
+        await click('.quick-preview-dialog > header [aria-label="More actions"]');
         await until(
-          () => evaluate(textOf('dialog .preview-toolbar .tabular')),
-          (value) => value === '100%',
+          () => evaluate(exists('[data-menu-id="preview.image-fit"]')),
+          Boolean,
+          'Fit Image in “…”',
+        );
+        await click('[data-menu-id="preview.image-fit"]');
+        await until(
+          () =>
+            evaluate(
+              pageCall(
+                () =>
+                  document.querySelector<HTMLElement>('dialog .image-stage img')?.style.transform ||
+                  '',
+              ),
+            ),
+          (value) => !value.includes('translate(32px, 18px)'),
           'Image resets to fit after input',
         );
         if (item.kind === 'bounded') {
           assert.ok(decoded && decoded.width <= 512 && decoded.height <= 512);
-          assert.match(await evaluate(pageCall(dialogText)), /Large image/);
+          assert.match(
+            await evaluate(pageCall(dialogText)),
+            /Showing a smaller copy of this large image/,
+          );
         }
       } else if (item.kind === 'text')
         await until(

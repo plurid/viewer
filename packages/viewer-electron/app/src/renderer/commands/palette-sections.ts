@@ -1,6 +1,12 @@
 import { categories } from '../../domain/preferences/catalog';
 import type { DiscoverableCommand } from './registry';
-import { commandScore, normalize, rankCommands, type ResolvedCommand } from './registry';
+import {
+  commandScore,
+  isPreviewCommand,
+  normalize,
+  rankCommands,
+  type ResolvedCommand,
+} from './registry';
 import type { Suggestion } from './suggestions';
 import type { WorkspaceChoice } from '../../domain/workspaces/definitions/query';
 import type { WorkspaceDefinition } from '../../domain/workspaces/definitions/schema';
@@ -214,6 +220,32 @@ export function withSuggested(
     ],
     headings,
   };
+}
+/** The most of a preview's own commands listed before anything is typed. */
+const previewLimit = 6;
+/**
+ * With nothing typed, what the preview in view can do comes first, under its own heading: a
+ * picture turns, a document turns its page. These rows leave their usual place, Recent's included.
+ */
+export function withPreview(
+  view: PaletteView,
+  commands: readonly ResolvedCommand[],
+  recent: readonly string[],
+): PaletteView {
+  const own = commands.filter(isPreviewCommand);
+  const rows = [
+    ...own.filter((command) => command.primary),
+    ...own.filter((command) => !command.primary),
+  ].slice(0, previewLimit);
+  if (!rows.length) return view;
+  const moved = new Set(rows.map((row) => row.id));
+  const rest = view.rows.filter((row) => !moved.has(row.id));
+  const headings = new Map([...view.headings].filter(([id]) => !moved.has(id)));
+  headings.set(rows[0]!.id, 'This preview');
+  // Recent names itself
+  if (rest[0] && !headings.has(rest[0].id) && !recent.includes(rest[0].id))
+    headings.set(rest[0].id, 'Commands');
+  return { rows: [...rows, ...rest], headings };
 }
 /** The row that searches every matching setting. */
 export const moreSettingsID = 'palette:more-settings';

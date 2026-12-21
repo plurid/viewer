@@ -8,8 +8,8 @@
   display: flex;
   align-items: center;
   gap: var(--gap-inline);
-  max-width: 360px;
-  padding: var(--gap-small) var(--gap-content) var(--gap-small) var(--gap-inline);
+  max-width: 320px;
+  padding: var(--gap-tight) var(--gap-inline) var(--gap-tight) var(--gap-small);
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
@@ -26,8 +26,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   color: var(--space);
   background: var(--accent);
   border-radius: 50%;
@@ -46,11 +46,11 @@
   white-space: nowrap;
 }
 .drop-hint-text strong {
-  font-size: var(--text-body);
-  font-weight: 600;
+  font-size: var(--text-compact);
+  font-weight: 500;
 }
 .drop-hint-text span {
-  font-size: var(--text-compact);
+  font-size: var(--text-label);
   color: var(--muted);
 }
 @keyframes drop-hint-appears {

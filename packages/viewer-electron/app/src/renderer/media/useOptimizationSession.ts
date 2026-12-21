@@ -7,12 +7,15 @@ import type {
   OptimizationCandidate,
   OptimizationComparison,
 } from '../../domain/operations/optimization-review';
+import { savesSpace } from './optimization-outcome';
 import { report } from '../state/store';
 
 export interface OptimizationRow {
   file: FileEntry;
   candidate?: OptimizationCandidate;
   preparing?: boolean;
+  /** Left without a copy when the person stopped the batch. */
+  stopped?: boolean;
   selected: boolean;
   exported?: boolean;
   error?: string;
@@ -23,7 +26,8 @@ export function useOptimizationSession(files: FileEntry[]) {
   const [rows, setRows] = useState<OptimizationRow[]>(() =>
     files.map((file) => ({ file, selected: false })),
   );
-  const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [jobs, setJobs] = useState<string[]>([]);
   const [comparison, setComparison] = useState<OptimizationComparison>();
   const [reviewing, setReviewing] = useState('');
@@ -65,7 +69,8 @@ export function useOptimizationSession(files: FileEntry[]) {
     clearReview();
     setRows(files.map((file) => ({ file, selected: false })));
     setJobs([]);
-    setBusy(false);
+    setPreparing(false);
+    setSaving(false);
     setError('');
   };
   useEffect(() => {
@@ -84,26 +89,29 @@ export function useOptimizationSession(files: FileEntry[]) {
     };
     // This hook belongs to one selection for the lifetime of its dialog.
   }, []);
-  const prepare = async (options: OptimizationOptions, retry?: string) => {
+  /** Makes the copies that are missing; or those of `again`, from the files as they are now. */
+  const prepare = async (options: OptimizationOptions, again?: readonly string[]) => {
     const active = state.current;
     const generation = ++active.generation;
-    setBusy(true);
+    setPreparing(true);
     setError('');
     clearReview();
     try {
-      for (const row of rows.filter((row) => (retry ? row.file.path === retry : !row.candidate))) {
+      const wanted = (row: OptimizationRow) =>
+        again ? again.includes(row.file.path) : !row.candidate;
+      for (const row of rows.filter(wanted)) {
         if (!active.live || active.generation !== generation) break;
         if (row.candidate) release([row.candidate.id]);
         update(row.file.path, {
           preparing: true,
+          stopped: false,
           error: undefined,
           candidate: undefined,
           selected: false,
           exported: false,
         });
         try {
-          // Retry is an explicit request to inspect the file's current version.
-          const file = retry ? await window.viewer.stat(row.file.path) : row.file;
+          const file = again ? await window.viewer.stat(row.file.path) : row.file;
           if (!active.live || active.generation !== generation) break;
           const requestID = crypto.randomUUID();
           active.request = requestID;
@@ -125,7 +133,8 @@ export function useOptimizationSession(files: FileEntry[]) {
             file: value.source,
             candidate: value,
             preparing: false,
-            selected: value.outputBytes < value.inputBytes && value.targetSize?.met !== false,
+            // in a batch, a copy still over its size limit waits for the person to choose it
+            selected: savesSpace(value) && (files.length === 1 || value.targetSize?.met !== false),
           });
         } catch (reason) {
           if (active.live && active.generation === generation)
@@ -135,7 +144,7 @@ export function useOptimizationSession(files: FileEntry[]) {
         }
       }
     } finally {
-      if (active.live && active.generation === generation) setBusy(false);
+      if (active.live && active.generation === generation) setPreparing(false);
     }
   };
   const review = async (candidate: OptimizationCandidate) => {
@@ -161,7 +170,7 @@ export function useOptimizationSession(files: FileEntry[]) {
   };
   const save = async (destination: string, sourceRoot?: string) => {
     const generation = state.current.exportGeneration;
-    setBusy(true);
+    setSaving(true);
     setError('');
     try {
       const value = await window.viewer.optimization({
@@ -187,7 +196,7 @@ export function useOptimizationSession(files: FileEntry[]) {
     } catch (reason) {
       if (state.current.live) setError(errorMessage(reason));
     } finally {
-      if (state.current.live) setBusy(false);
+      if (state.current.live) setSaving(false);
     }
   };
   const cancel = async () => {
@@ -200,16 +209,18 @@ export function useOptimizationSession(files: FileEntry[]) {
     active.request = '';
     setRows((values) =>
       values.map((row) =>
-        row.preparing
-          ? { ...row, preparing: false, error: 'Preparation canceled. Try again when ready.' }
-          : row,
+        row.candidate || row.exported || row.error
+          ? row
+          : { ...row, preparing: false, stopped: true },
       ),
     );
-    setBusy(false);
+    setPreparing(false);
+    setSaving(false);
   };
   return {
     rows,
-    busy,
+    preparing,
+    saving,
     jobs,
     comparison,
     reviewing,

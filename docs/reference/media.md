@@ -113,50 +113,51 @@ the plan stays in memory for another try, and a stale reload never replaces a ne
 **Optimize…** takes up to 1,000 PDF, JPEG, PNG, WebP and AVIF files, mixed in one batch. Each copy
 is named `Name optimized.ext`.
 
-| Preset                             | Images                                     |
-| ---------------------------------- | ------------------------------------------ |
-| **Balanced · high quality**        | Quality 85                                 |
-| **Smaller · stronger compression** | Quality 65                                 |
-| **Lossless · keep image pixels**   | Same pixels; a JPEG keeps its coefficients |
+| Compression  | Images                                     |
+| ------------ | ------------------------------------------ |
+| **Balanced** | Quality 85                                 |
+| **Smaller**  | Quality 65                                 |
+| **Lossless** | Same pixels; a JPEG keeps its coefficients |
 
-**Limit image dimensions**, under **Quality and dimensions**, caps the longest edge at 64 to 32,768
-px, 2,048 at first. The limit never enlarges a picture. **Lossless** keeps the original size. For
-JPEGs, all three presets keep the capture date, offset and fractional seconds when present.
-[PDF tools](pdf.md#optimize) describes what each preset does to a PDF.
+**Longest side** scales a larger picture down: 4,096, 2,048, 1,600 or 1,080 px, or **Other…**, from
+64 to 32,768 px. It never enlarges a picture. **Lossless** keeps the original size, so the choice is
+not there. For JPEGs, all three keep the capture date, offset and fractional seconds when present.
+[PDF tools](pdf.md#optimize) describes what each does to a PDF.
 
-1. **Prepare candidates** makes each copy privately and shows the original and candidate sizes.
-2. **Review** compares a candidate with its original side by side, with an actual-size option and
-   linked panning; PDFs share a page selector.
-3. **Save** _n_ **smaller copies** writes the exact bytes you reviewed into the folder chosen under
-   **Save smaller copies in**.
+- The copies are made privately as the window opens, and again after a change. For one file, a line
+  gives its size now and after; for several, a table does. Choosing an option while they are made
+  starts over; **Stop** ends a batch and **Continue** makes the rest.
+- **Compare** shows a copy and its original side by side, with an actual-size option and linked
+  panning; PDFs share a page selector.
+- **Save Smaller Copy**, or **Save** _n_ **Smaller Copies**, writes the exact bytes you compared
+  into the folder beside **Save in**.
+- A copy no smaller than its original is not saved: the file says **Already as small as it gets**.
+  If the Trash cannot take the unused copy, **File Operations** says where it was kept.
+- **Try Again** makes a copy from the file as it is now. A file changed since its copy was made must
+  be tried again before it is saved.
+- **Keep the folders**, there when the files are in several, keeps their folders inside the output
+  folder. A name in use gets a new name; existing files are never replaced.
+- **Recipes** keep a named set of these options across restarts. A recipe holds no file locations or
+  access.
+- Closing the window releases its previews; saves already started finish in **File Operations**.
 
-- A candidate no smaller than its original says **Already compact · original kept**. If the Trash
-  cannot take the unused copy, **File Operations** says where it was kept.
-- **Retry** prepares one row again from its current version. A file changed after preparation must
-  be retried before it is saved.
-- **Keep folders relative to** _folder_ keeps the source folders inside the output folder. A name in
-  use gets a new name; existing files are never replaced.
-- **Saved batch recipes** keep a named set of compression, target and folder choices across
-  restarts. A recipe holds no file locations or access.
-- Closing the dialog releases its previews; saves already started finish in **File Operations**.
+**Size limit** sets the most a copy may take, from 200 KB to 10 MB, or **Other…**.
 
-**Target size per file** sets a budget such as 500 KB or 2 MB.
+| Size limit rule    | Value                                                                |
+| ------------------ | -------------------------------------------------------------------- |
+| **Other…**         | 1 KB to 256 MB, decimal units                                        |
+| **Lowest quality** | 20 to 95; 60 by default                                              |
+| Attempts           | At most 8 quality settings per file, from the compression’s own down |
+| Missed             | **Still over** the limit; in a batch, not selected for saving        |
+| Lossless           | Never lowers quality to meet a limit                                 |
 
-| Target rule     | Value                                                             |
-| --------------- | ----------------------------------------------------------------- |
-| Budget          | 1 KB to 256 MB, decimal units                                     |
-| Minimum quality | 20 to 95; 60 by default                                           |
-| Attempts        | At most 8 quality settings per file, starting at 95               |
-| Missed          | **Target not met**, with the target size; not selected for saving |
-| Lossless        | Never lowers quality to meet a budget                             |
-
-You can still select a candidate that missed its target. A size target does not promise a visual
-quality; compare before saving.
+You can still save a copy that missed its limit. A size limit does not promise a visual quality;
+compare before saving.
 
 | Optimize limit      | Value         |
 | ------------------- | ------------- |
 | Files in a batch    | 1,000         |
-| Prepared candidates | 512 MB in all |
+| Copies held at once | 512 MB in all |
 | One image source    | 256 MB        |
 
 ## Quick presets

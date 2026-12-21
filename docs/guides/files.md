@@ -152,9 +152,9 @@ Copying an item into its own folder keeps both; a plain or move drag dropped bac
 folder does nothing, while holding **Option** copies it there.
 
 As you drag files, the card under the pointer names one, or gives the number and size of several.
-Over a folder that takes them, a line beside the pointer says what a drop does, such as "Move 12
-items to Archive", with their size. Hold **Option** to copy or **Command** to move: the line changes
-at once. The new items glow once where they arrive.
+Over a folder that takes them, a line beside the pointer says what a drop does, such as "Move to
+Archive". Hold **Option** to copy or **Command** to move: the line changes at once. The new items
+glow once where they arrive.
 
 When a name already exists at the destination, Viewer asks whether to **Skip**, **Keep Both** or
 **Replace**. The **File operations** button in the title bar shows each operation as a

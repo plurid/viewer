@@ -11,7 +11,7 @@ import {
 } from '../../domain/preferences/shortcuts';
 import { editable } from '../commands/editing';
 import { fileControlOwnsKey, type FileKey } from './selection';
-import { overlayOpen } from '../ui/modal';
+import { overlayOpen, overlayOverPreview } from '../ui/modal';
 import { previewOwnsKey } from '../previews/keys';
 type RoutedKey = FileKey &
   Partial<Pick<KeyboardEvent, 'isComposing' | 'repeat' | 'defaultPrevented'>>;
@@ -106,7 +106,7 @@ export function windowKeyCommand(
     !event.altKey &&
     ['+', '=', '-'].includes(event.key) &&
     !editable(event.target) &&
-    !overlayOpen() &&
+    !overlayOverPreview() &&
     !hasShortcutForEvent(settings, event)
   ) {
     const zoom = event.key === '-' ? 'preview.zoom-out' : 'preview.zoom-in';

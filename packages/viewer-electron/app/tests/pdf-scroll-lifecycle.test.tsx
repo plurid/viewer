@@ -254,6 +254,7 @@ it('turns pages with arrows, Page Down/Up and Space after clicking a PDF plane',
   });
   const context = {
     toolbar: 'essential',
+    turnsPages: true,
     active: true,
     interactive: true,
     look: 'dark',

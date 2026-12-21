@@ -10,8 +10,8 @@ for its tools
 
 ## Convert, crop or resize images
 
-1. Select one or more images, press **⌘K** and choose **Image Tools…**, also available in an image's
-   preview toolbar.
+1. Select one or more images, press **⌘K** and choose **Image Tools…**, also in **…** in an image's
+   preview.
 2. Pick the **Format** (WebP, AVIF, JPEG or PNG) and the **Quality**.
 3. Set **Width** and **Height** to resize. The line under them shows the size and format the export
    makes. Under **Resize**, **Fit · keep aspect ratio** keeps the proportions; **Fill and crop** and
@@ -35,18 +35,21 @@ JPEG** makes a JPEG copy of a HEIC photo.
 
 ## Make files smaller
 
-1. Select PDFs or images and choose **Optimize…**.
-2. Pick **Balanced · high quality**, **Smaller · stronger compression** or **Lossless · keep image
-   pixels**, then choose **Prepare candidates**.
-3. Read the results: each file shows its original size, its new size and the saving. **Review** on a
-   row shows the original and the copy side by side.
-4. Untick any file you want to leave alone and check the folder under **Save smaller copies in**.
-   Then choose **Save 2 smaller copies**; the button counts the files you kept.
+1. Select PDFs or images and choose **Optimize…**. Viewer works out the smaller copies at once and
+   shows each size now and after. Nothing is saved yet.
+2. Change what you need: **Compression**, the **Longest side** of pictures, **Scanned pages** in
+   PDFs, or a **Size limit** such as 2 MB. The sizes follow each change.
+3. Choose **Compare** to see the original and the copy side by side.
+4. Check the folder beside **Save in**, untick any file you want to leave alone and choose **Save 2
+   Smaller Copies**; the button counts the files you kept. For one file it says **Save Smaller
+   Copy**.
+
+To use the same options again, choose **Recipes → Save These Options as a Recipe…**.
 
 ![Optimize results comparing original and new sizes](../media/optimize.png)
 
-A file marked **Already compact · original kept** could not get smaller, so Viewer keeps the
-original. **PDF for email…** makes smaller copies of scanned PDFs for attaching to a message.
+A file marked **Already as small as it gets** has no smaller copy to save. **PDF for email…** makes
+smaller copies of scanned PDFs for attaching to a message.
 
 ## Trim or join audio and video
 
@@ -71,8 +74,8 @@ the keyframe before the start, which is quicker; the clip can start a few second
 
 ## Rearrange a PDF
 
-1. Select one or more PDFs and choose **PDF Tools…**. In a PDF's preview, **PDF Tools…** opens it
-   too, and **Add PDFs…** brings in more.
+1. Select one or more PDFs and choose **PDF Tools…**. In a PDF's preview, **PDF Tools…** in **…**
+   opens it too, and **Add PDFs…** brings in more.
 2. Under **Output order**, drag a page to its new position. You can also select it and choose **Move
    page up**, **Move page down** or **Rotate page clockwise**.
 3. Untick the pages you do not need, or type **Pages to include**, such as `1-3, 8`, for the PDF

@@ -41,7 +41,7 @@ import type { FolderActions } from '../src/renderer/commands/folder';
 import { windowCommandInvoke } from '../src/renderer/commands/invoke';
 import type { CommandContext } from '../src/renderer/commands/registry';
 import { CommandRegistry } from '../src/renderer/commands/registry';
-import { endDragged } from '../src/renderer/explorer/dragged';
+import { draggedLoad, endDragged } from '../src/renderer/explorer/dragged';
 import { DropHint } from '../src/renderer/explorer/DropHint';
 import { rememberDrag, useFileDrop } from '../src/renderer/explorer/file-drop';
 import { forgetServerCopy, serverCopy } from '../src/renderer/remote/clipboard';
@@ -597,26 +597,20 @@ describe('what a drag says at the pointer', () => {
     expect(hint()).toEqual(['copy', 'Copy to www on Build box']);
   });
 
-  it('counts and sizes several files, and trusts no size of another drag', async () => {
+  it('leaves the count and the size to the card, and trusts no size of another drag', async () => {
     await mount();
     render(<DropHint />);
     rememberDrag([local('a.mov', { size: 900_000_000 }), local('b.mov', { size: 500_000_000 })]);
     drag(row('www'), 'dragover', files(2));
-    expect(hint()).toEqual(['copy', 'Copy 2 items to www on Build box1.4 GB']);
+    expect(hint()).toEqual(['copy', 'Copy to www on Build box']);
+    expect(draggedLoad(2)).toMatchObject({ items: 2, bytes: 1_400_000_000 });
     // three files are not the two this window dragged
-    drag(row('www'), 'dragover', files(3));
-    expect(hint()).toEqual(['copy', 'Copy 3 items to www on Build box']);
+    expect(draggedLoad(3)).toEqual({ items: 3, bytes: 0, unmeasured: 3 });
     // the drag ended outside Viewer: the pointer moves here again with no button held
-    act(() => {
-      window.dispatchEvent(new MouseEvent('pointermove', { buttons: 1 }));
-    });
-    drag(row('www'), 'dragover', files(2));
-    expect(hint()?.[1]).toContain('1.4 GB');
-    act(() => {
-      window.dispatchEvent(new MouseEvent('pointermove'));
-    });
-    drag(row('www'), 'dragover', files(2));
-    expect(hint()).toEqual(['copy', 'Copy 2 items to www on Build box']);
+    window.dispatchEvent(new MouseEvent('pointermove', { buttons: 1 }));
+    expect(draggedLoad(2)?.bytes).toBe(1_400_000_000);
+    window.dispatchEvent(new MouseEvent('pointermove'));
+    expect(draggedLoad(2)?.bytes).toBe(0);
   });
 
   it('adds the time once a job has gone the same way', async () => {
@@ -644,7 +638,7 @@ describe('what a drag says at the pointer', () => {
     followPace(upload({ status: 'completed', bytesDone: 100_000_000, itemsDone: 1 }), 10_000);
     rememberDrag([local('a.mov', { size: 900_000_000 }), local('b.mov', { size: 500_000_000 })]);
     drag(row('www'), 'dragover', files(2));
-    expect(hint()?.[1]).toBe('Copy 2 items to www on Build box1.4 GB · about 2 minutes');
+    expect(hint()?.[1]).toBe('Copy to www on Build boxAbout 2 minutes');
   });
 
   it('shows a name for one item and a pile for several', () => {

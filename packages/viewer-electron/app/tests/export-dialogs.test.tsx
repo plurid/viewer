@@ -694,7 +694,6 @@ it.each(surfaces)(
         break;
       case 'optimize':
         view = render(<OptimizeDialog files={[file]} onClose={vi.fn()} />);
-        fireEvent.click(screen.getByText('Quality and dimensions'));
         break;
       case 'media':
         view = render(
@@ -786,7 +785,8 @@ it.each(surfaces)(
         expect(screen.queryByText('Trash')).toBeNull();
         break;
     }
-    assertStackedFields(view.container);
+    // Optimize's options are rows with one control edge, not fields under their labels
+    if (surface !== 'optimize') assertStackedFields(view.container);
     for (const sentence of removedSentences)
       expect(document.body.textContent).not.toMatch(sentence);
     if (surface === 'parameters') {

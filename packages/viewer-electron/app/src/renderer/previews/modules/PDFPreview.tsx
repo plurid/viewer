@@ -412,12 +412,14 @@ export default function PDFPreview(
         },
         {
           id: 'zoom-in',
+          icon: 'zoom-in',
           label: 'Zoom In',
           available: !!pdf && scale < 4,
           run: () => setZoom(Math.min(4, Math.max(0.1, Math.round(scale * 1.25 * 100) / 100))),
         },
         {
           id: 'zoom-out',
+          icon: 'zoom-out',
           label: 'Zoom Out',
           available: !!pdf && scale > 0.1,
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),
@@ -443,7 +445,7 @@ export default function PDFPreview(
   // does; Quick Look keeps those keys for its own files and for closing. PreviewFrame holds focus
   // on the ancestor `.preview-plane`, so listen on that plane rather than only inside `.pdf-viewer`.
   const onPageKey = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (!pdf || !context.toolbar || event.defaultPrevented || event.metaKey || event.ctrlKey)
+    if (!pdf || !context.turnsPages || event.defaultPrevented || event.metaKey || event.ctrlKey)
       return;
     if (
       event.target instanceof HTMLElement &&
@@ -515,12 +517,12 @@ export default function PDFPreview(
       </form>
     );
   if (!pdf) return <Loading label="Opening PDF…" />;
-  // Essential leaves Optimize, the sidebars and Print to "…", where each is a command
+  // Essential turns pages, zooms and finds; the rest are commands, in "…" and ⌘K
   const every = context.toolbar !== 'essential';
   return (
     <div className="pdf-viewer" ref={viewer}>
       <PreviewToolbar context={context}>
-        {research && (
+        {every && research && (
           <button
             {...headerItem('research', 5, ['preview.pdf-research'])}
             aria-pressed={sidebar === 'research'}
@@ -535,7 +537,7 @@ export default function PDFPreview(
             Optimize…
           </button>
         )}
-        {context.editPDF && (
+        {every && context.editPDF && (
           <button {...headerItem('pdf-tools', 5, ['pdf-tools'])} onClick={context.editPDF}>
             PDF Tools…
           </button>
@@ -565,7 +567,7 @@ export default function PDFPreview(
             onClick={() => setSidebar(sidebar === 'outline' ? 'none' : 'outline')}
           />
         )}
-        {pages && (
+        {every && pages && (
           <IconButton
             {...headerItem('dark-pages', 6, ['preview.dark-pages'])}
             icon="moon"

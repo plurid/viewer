@@ -58,7 +58,7 @@ export function OptimizationComparison({
     });
   };
   return (
-    <section ref={section} className="optimization-comparison" aria-label="Before and after review">
+    <section ref={section} className="optimization-comparison" aria-label="Before and after">
       <div className="optimization-review-toolbar">
         <strong>{candidate.source.name}</strong>
         <span className="toolbar-spacer" />
@@ -91,7 +91,7 @@ export function OptimizationComparison({
             {actual ? 'Fit Images' : 'Actual Size'}
           </button>
         )}
-        <button onClick={onClose}>Close Review</button>
+        <button onClick={onClose}>Close Comparison</button>
       </div>
       {error && (
         <p className="dialog-error" role="alert">
@@ -122,7 +122,7 @@ export function OptimizationComparison({
                   alt={`${index === 0 ? 'Original' : 'Optimized'} ${candidate.source.name}`}
                   onError={() =>
                     setError(
-                      'An image could not be displayed. Close this review and retry the file.',
+                      'One of the pictures can’t be shown. Close the comparison and try again.',
                     )
                   }
                 />

@@ -1,76 +1,207 @@
+/* OPTIMIZE (OptimizeDialog.tsx): options in rows with one control edge, then what they come to.
+   One file is a narrow window with one line of result; several bring a table; a comparison takes
+   the width two pictures need. */
 .optimize-dialog {
-  width: min(980px, calc(100vw - 40px));
+  width: min(760px, calc(100vw - 40px));
   max-height: calc(100vh - 40px);
+}
+.optimize-dialog.is-one {
+  width: min(600px, calc(100vw - 40px));
+}
+.optimize-dialog.is-comparing {
+  width: min(1040px, calc(100vw - 40px));
 }
 .optimize-dialog[open] {
   display: flex;
   flex-direction: column;
 }
-.optimize-dialog > header,
-.optimize-dialog > footer {
+.optimize-dialog > :is(header, footer) {
   flex-shrink: 0;
 }
-.optimization-content {
+.optimize-dialog > footer {
+  gap: var(--gap-inline);
+  flex-wrap: wrap;
+}
+.optimize-content {
+  container-type: inline-size;
   min-height: 0;
   overflow: auto;
 }
-.optimize-dialog .optimize-options {
-  max-height: none;
-  overflow: visible;
+.optimize-options {
+  display: grid;
+  padding: var(--gap-inline) var(--gap-dialog);
 }
-.optimization-main-options,
-.optimization-target,
-.optimization-review-toolbar,
-.optimization-pagination,
-.optimization-recipe-fields,
-.optimization-row-actions {
+.optimize-options > .row {
+  padding-block: var(--gap-inline);
+}
+.optimize-options > .row + .row {
+  border-block-start: 1px solid var(--line);
+}
+.optimize-options > .dialog-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-dialog);
+  margin: 0;
+  padding-block: var(--gap-inline);
+}
+/* a typed number is as tall as the choices above and below it */
+.optimize-options input:not([type='checkbox']) {
+  height: calc(1.3em + 12px * var(--density-scale, 1) + 2px);
+  padding-block: 0;
+}
+.optimize-limit {
+  display: grid;
+  gap: var(--gap-small);
+  width: var(--row-control);
+}
+.optimize-limit > * {
+  width: 100%;
+}
+.optimize-recipes {
+  min-width: 0;
+  max-width: 180px;
+}
+
+/* one file: its size now and after, then what that means, and the button to compare */
+.optimize-result {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-dialog);
+  padding: var(--gap-content) var(--gap-dialog);
+  border-block: 1px solid var(--line);
+  background: var(--raised);
+}
+.optimize-result-text {
+  display: grid;
+  flex: 1;
+  gap: var(--gap-tight);
+  min-width: 0;
+  font-size: var(--text-compact);
+  overflow-wrap: anywhere;
+}
+.optimize-sizes {
+  font-size: var(--text-section);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.optimize-outcome {
+  color: var(--muted);
+}
+.optimize-outcome > .spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: var(--gap-small);
+  vertical-align: -1px;
+}
+.optimize-outcome.is-smaller {
+  color: var(--accent);
+}
+.optimize-limit-met {
+  color: var(--muted);
+}
+.optimize-limit-missed {
+  color: var(--ink);
+}
+.optimize-actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: var(--gap-small);
+}
+.optimize-actions > button {
+  white-space: nowrap;
+}
+/* beside one result, the button reads as the controls above it do */
+.optimize-result .optimize-actions > button {
+  min-width: 90px;
+  border-color: var(--line);
+  background: var(--field);
+}
+
+/* several files: a name takes what room is left, everything after it keeps one line, sizes line up
+   at their right edge. The window scrolls as one, the column headings staying in view. */
+.optimize-results {
+  border-block: 1px solid var(--line);
+}
+.optimize-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-compact);
+}
+.optimize-results :is(th, td) {
+  height: calc(38px * var(--density-scale, 1));
+  padding: var(--gap-tight) var(--gap-inline);
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+.optimize-results tbody > tr:last-child > td {
+  border-block-end: 0;
+}
+.optimize-results th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: calc(28px * var(--density-scale, 1));
+  background: var(--raised);
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+.optimize-results :is(th, td):first-child {
+  width: 1%;
+  padding-inline-start: var(--gap-dialog);
+}
+.optimize-results :is(th, td):last-child {
+  width: 1%;
+  padding-inline-end: var(--gap-dialog);
+}
+.optimize-results input[type='checkbox'] {
+  display: block;
+  margin: 0;
+}
+.optimize-results td:nth-child(2) {
+  width: 100%;
+  max-width: 0;
+}
+.optimize-results .optimize-size {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.optimize-results td > .error {
+  display: -webkit-box;
+  width: 220px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.optimize-results small {
+  display: block;
+  font-size: var(--text-label);
+}
+.optimize-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-inline);
+  padding: var(--gap-inline) var(--gap-dialog);
+  font-size: var(--text-compact);
+  font-variant-numeric: tabular-nums;
+}
+
+/* both, side by side, at one page or one scale */
+.optimization-comparison {
+  min-width: 0;
+}
+.optimization-review-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--gap-inline);
-}
-.optimization-advanced,
-.optimization-recipes {
-  font-size: var(--text-compact);
-}
-.optimization-advanced summary,
-.optimization-recipes summary {
-  cursor: pointer;
-  padding-block: var(--gap-tight);
-}
-.optimization-advanced-fields {
-  display: grid;
-  gap: var(--gap-content);
-  margin-block-start: var(--gap-content);
-}
-.optimization-recipe-fields {
-  margin-block-start: var(--gap-content);
-}
-.optimization-recipe-fields > p {
-  flex-basis: 100%;
-}
-.optimization-target-missed {
-  display: block;
-  color: var(--ink);
-}
-.optimize-results td > .muted {
-  display: block;
-}
-.optimization-row-actions button {
-  white-space: nowrap;
-}
-.optimization-pagination {
-  justify-content: center;
-  padding: var(--gap-inline) var(--gap-panel);
-  font-size: var(--text-compact);
-  font-variant-numeric: tabular-nums;
-}
-.optimization-comparison {
-  min-width: 0;
-  border-block-end: 1px solid var(--line);
-}
-.optimization-review-toolbar {
-  padding: 10px var(--gap-panel);
+  padding: var(--gap-inline) var(--gap-dialog);
   font-size: var(--text-compact);
 }
 .optimization-review-toolbar > strong {
@@ -99,7 +230,7 @@
 .optimization-review-panes figcaption {
   display: flex;
   justify-content: space-between;
-  padding: var(--gap-inline) var(--gap-panel);
+  padding: var(--gap-inline) var(--gap-dialog);
   background: var(--raised);
   font-size: var(--text-compact);
   font-variant-numeric: tabular-nums;
@@ -134,7 +265,8 @@
   height: auto;
 }
 @media (max-width: 640px) {
-  .optimize-dialog {
+  .optimize-dialog,
+  .optimize-dialog:is(.is-one, .is-comparing) {
     width: calc(100vw - 16px);
   }
   .optimization-review-panes {
@@ -147,91 +279,12 @@
   .optimization-review-scroll {
     height: 30vh;
   }
-  .optimization-main-options {
-    align-items: start;
-  }
 }
 @media (max-height: 640px) {
-  .optimize-dialog .optimize-options {
-    padding-block: var(--gap-inline);
-    gap: var(--gap-inline);
+  .optimize-options > .row {
+    padding-block: var(--gap-tight);
   }
   .optimize-dialog > footer {
     padding-block: var(--gap-content);
   }
-}
-.optimize-options p {
-  margin: 0;
-  line-height: 1.5;
-}
-.optimize-scan-options {
-  display: grid;
-  gap: var(--gap-inline);
-}
-.optimize-scan-options label {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--gap-inline);
-}
-.optimize-scan-options input[type='number'] {
-  width: 90px;
-}
-.optimize-results {
-  overflow: auto;
-  max-height: 36vh;
-  border-block: 1px solid var(--line);
-}
-.optimize-results table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: var(--text-compact);
-}
-.optimize-results th {
-  text-align: start;
-  font-weight: 500;
-  color: var(--muted);
-  position: sticky;
-  top: 0;
-  background: var(--raised);
-}
-.optimize-results th,
-.optimize-results td {
-  padding: 9px var(--gap-panel);
-  border-bottom: 1px solid var(--line);
-}
-.optimize-results th:first-child,
-.optimize-results td:first-child {
-  width: 1%;
-  padding-inline-end: 0;
-}
-.optimize-results td:nth-child(2),
-.optimize-results td:nth-child(5) {
-  overflow-wrap: anywhere;
-}
-.optimize-results td:nth-child(3),
-.optimize-results td:nth-child(4) {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.optimize-results th:last-child,
-.optimize-results td:last-child {
-  width: 1%;
-}
-@media (max-width: 860px) {
-  .optimize-results th,
-  .optimize-results td {
-    padding-inline: var(--gap-inline);
-  }
-}
-.optimize-savings {
-  color: var(--accent);
-}
-.optimize-limit {
-  margin: 10px var(--gap-panel);
-  font-size: var(--text-compact);
-}
-.optimize-dialog > footer {
-  gap: var(--gap-inline);
-  flex-wrap: wrap;
 }

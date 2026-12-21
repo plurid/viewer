@@ -1576,7 +1576,8 @@ describe('preview toolbar and command availability', () => {
     const last = () => {
       const items = view.container.querySelectorAll('.preview-toolbar > [data-header-item]');
       const group = items[items.length - 1]!;
-      expect(group.nextElementSibling?.getAttribute('data-header-menu') ?? 'spill').toBe('spill');
+      const after = group.nextElementSibling;
+      expect(!after || after.hasAttribute('data-header-menu')).toBe(true);
       return [...group.querySelectorAll('button')].map(
         (button) => `${button.textContent}:${button.getAttribute('aria-pressed')}`,
       );

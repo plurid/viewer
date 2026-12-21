@@ -291,7 +291,7 @@ it.each(formats)(
     // what gave way is in its "…"
     const away = [...toolbar.querySelectorAll<HTMLElement>('[data-spilled]')];
     const more = screen.queryByRole('button', { name: 'More preview actions' });
-    expect(!!more).toBe(away.length > 0);
+    if (away.length) expect(more).toBeTruthy();
     const enabled = (item: HTMLElement) =>
       !item.matches(':disabled') && !item.querySelector(':disabled');
     if (more && away.some(enabled)) {

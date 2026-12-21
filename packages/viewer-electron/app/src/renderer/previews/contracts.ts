@@ -25,6 +25,7 @@ import type {
 } from '../../domain/previews/documents/postscript';
 import type { ModelScrollDevice } from '../../domain/previews/models/scroll-device';
 import type { FoundCodes } from '../../domain/barcodes/found';
+import type { IconName } from '../ui/Icon';
 
 /** Renderer-only capabilities: preview modules never import the workspace or explorer. */
 export interface PreviewCommand {
@@ -36,6 +37,9 @@ export interface PreviewCommand {
   primary?: boolean;
   humanOnly?: boolean;
   available?: boolean;
+  icon?: IconName;
+  /** Why it waits while `available` is false, for ⌘K to say. */
+  unavailable?: string;
   run(): void | Promise<void>;
 }
 
@@ -57,15 +61,17 @@ export interface AttachmentSave {
   destination: AttachmentDestination;
 }
 
-/** Which of its controls a module shows in the plane header: `essential`, its main ones, each
- * other one also a command, in the plane's "…" menu; `all`, every one. */
+/** Which of its controls a module shows: `essential`, its main ones, each other one a command, in
+ * "…" and in ⌘K; `all`, every one. */
 export type PreviewToolbarSet = 'essential' | 'all';
 /** A picture's view turned clockwise, in degrees. */
 export type QuarterTurn = 90 | 180 | 270;
 export interface PreviewContext {
   evidence?: EvidenceNavigation;
-  /** Undefined shows every control: Quick Preview, galleries and tests. */
+  /** Undefined shows every control, as tests do. */
   toolbar?: PreviewToolbarSet;
+  /** ← and → turn its pages, as in a plane of its own. Elsewhere they step through files. */
+  turnsPages?: boolean;
   resource: Resource;
   state?: {
     get(key: string): unknown;

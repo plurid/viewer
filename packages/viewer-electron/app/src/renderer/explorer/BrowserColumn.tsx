@@ -40,13 +40,15 @@ export function BrowserColumn({
       aria-label={`${baseName(path)}${active ? ', current column' : ', ancestor column'}`}
       data-folder-path={path}
       style={{ width: preferences.columnWidth }}
-      onPointerDown={onActivate}
+      // On the click, never the press: another current column can take the preview away, and the
+      // strip would move under the pointer before the click landed. A row's click chooses its column.
+      onClick={(event) => {
+        if (!(event.target as Element).closest('[data-file-path]')) onActivate();
+      }}
+      // A menu acts on the column it opens in.
+      onContextMenuCapture={onActivate}
     >
-      <button
-        className="column-title"
-        onClick={onActivate}
-        aria-current={active ? 'location' : undefined}
-      >
+      <button className="column-title" aria-current={active ? 'location' : undefined}>
         <FileName name={baseName(path)} />
       </button>
       {children}

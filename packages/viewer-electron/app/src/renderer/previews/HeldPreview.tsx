@@ -1,9 +1,7 @@
-import { createContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { PreviewHost } from './PreviewHost';
-
-/** True inside the offscreen waiting layer while HeldPreview keeps the current preview visible. */
-export const HeldPreviewHiddenContext = createContext(false);
+import { HeldPreviewHiddenContext } from './held-context';
 
 type HostProps = Omit<ComponentProps<typeof PreviewHost>, 'path' | 'resource'>;
 

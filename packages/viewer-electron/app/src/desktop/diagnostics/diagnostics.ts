@@ -29,6 +29,8 @@ export type DiagnosticKind =
  */
 export class DiagnosticLog {
   private queue: Promise<void> = Promise.resolve();
+  /** Entries waiting for the write before theirs; the next write takes them all. */
+  private waiting: string[] = [];
   constructor(
     readonly file: string,
     private limit = 1024 * 1024,
@@ -63,12 +65,16 @@ export class DiagnosticLog {
         code: knownErrorCode(failure.code, errno),
         stack: failure.stack ? boundedText(redactSecrets(failure.stack)) : undefined,
       }) + '\n';
-    this.queue = this.queue.then(() => this.append(line)).catch(() => {});
+    this.waiting.push(line);
+    this.queue = this.queue.then(() => this.append()).catch(() => {});
     return this.queue;
   }
-  private async append(line: string): Promise<void> {
+  /** Writes what waits in one go: a burst of output is one append, not one for each line. */
+  private async append(): Promise<void> {
+    if (!this.waiting.length) return;
+    const lines = this.waiting.splice(0).join('');
     await mkdir(path.dirname(this.file), { recursive: true, mode: 0o700 });
-    await appendFile(this.file, line, { mode: 0o600 });
+    await appendFile(this.file, lines, { mode: 0o600 });
     if ((await stat(this.file)).size <= this.limit) return;
     const bytes = await readFile(this.file);
     const boundary = bytes.indexOf(10, bytes.length - Math.floor(this.limit / 2) - 1);

@@ -96,6 +96,9 @@
   white-space: nowrap;
   font-size: var(--text-body);
 }
+.destination-choice > .destination-name {
+  flex: 1;
+}
 /* The path is a path label (ui/PathLabel.tsx): it fits itself to this line. */
 .destination-path {
   color: var(--muted);
@@ -134,18 +137,6 @@
 .pdf-tools-range:has(.dialog-field) {
   align-items: end;
 }
-.optimization-main-options > .dialog-field {
-  flex: 1 1 220px;
-}
-.optimization-recipe-fields > .dialog-field {
-  flex: 1 1 180px;
-}
-.optimization-dimension-limit {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--gap-inline);
-}
 .image-size-controls {
   display: grid;
   gap: var(--gap-small);
@@ -153,12 +144,6 @@
 }
 .image-tools-dimensions > .dialog-field {
   flex: 1;
-}
-.optimization-target > .dialog-field {
-  flex: 0 1 110px;
-}
-.optimization-dimension-limit > .dialog-field {
-  width: auto;
 }
 .image-tools-dialog > header > strong {
   min-width: 0;

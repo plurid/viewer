@@ -15,8 +15,10 @@ export function ContextMenu({
   position,
   request,
   onClose,
+  onRun,
   label = 'Actions',
   anchor,
+  align,
   lead,
   workspaceSwitcher = false,
   choiceList = false,
@@ -25,8 +27,12 @@ export function ContextMenu({
   position: { x: number; y: number };
   request: CommandRequest;
   onClose(): void;
+  /** Runs what was chosen in place of the registry, as over Quick Preview. */
+  onRun?(command: ResolvedCommand): void;
   label?: string;
   anchor?: HTMLElement;
+  /** Which of the menu's ends lines up with the anchor's: its start, unless told otherwise. */
+  align?: 'start' | 'end';
   /** The commands of what the plane header could not show: first, in the header's order. */
   lead?: HeaderLead;
   workspaceSwitcher?: boolean;
@@ -52,6 +58,7 @@ export function ContextMenu({
   // The workspace menu has room for recent workspaces and the full action groups.
   const menu = useAnchoredLayer({
     anchor,
+    align,
     point: position,
     fit: workspaceSwitcher ? 760 : 540,
     select: (root) => root.querySelector<HTMLElement>('.context-menu'),
@@ -62,7 +69,8 @@ export function ContextMenu({
     onClose();
     // Commit closure/focus restoration before a handler opens a protected dialog.
     requestAnimationFrame(() => {
-      void registry.run(command).catch(report);
+      if (onRun) onRun(command);
+      else void registry.run(command).catch(report);
     });
   };
   const available = registry.list(request);

@@ -47,15 +47,7 @@ import { temporaryRoot } from '../../tools/temporary';
 import { jobAnswer, refOf, samReply } from '../fabrication-fixtures';
 import { ownedApp, until } from '../owned-app';
 import { NativeInteractions } from './runtime/interactions';
-import {
-  animationFrames,
-  attributeOf,
-  buttonState,
-  click,
-  countOf,
-  exists,
-  pressButton,
-} from './runtime/page';
+import { animationFrames, buttonState, click, countOf, exists, pressButton } from './runtime/page';
 import { pageCall } from './runtime/page-function';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1', 'Run with VIEWER_TEST_PRESERVE=1.');
@@ -1530,24 +1522,21 @@ try {
     );
     assert.equal((await panel()).open, false, 'The check stays with the Laser jobs workspace');
     const canvas = '.pdf-viewer .pdf-sheet canvas';
-    const button = '[data-plurid-plane] button[aria-label="Dark pages"]';
     const light = await wait(
       () => page.evaluate(pageCall(canvasTone, canvas)),
       (tone) => tone.mean > 200 && tone.dark > 0.005,
       'the drawing’s page in light',
     );
-    assert.equal(await page.evaluate(attributeOf(button, 'aria-pressed')), 'false');
     await capture('dark-pages-off');
-    await actions.click(button);
+    await command('Dark Pages');
     const dark = await wait(
       () => page.evaluate(pageCall(canvasTone, canvas)),
       (tone) => tone.mean < 128 && tone.light > 0.005,
       'the page drawn dark, its lines light',
     );
     assert.ok(await page.evaluate(exists('.pdf-sheet[data-pages="dark"]')), 'The sheet is dark');
-    assert.equal(await page.evaluate(attributeOf(button, 'aria-pressed')), 'true');
     await capture('dark-pages-on');
-    await actions.click(button);
+    await command('Light Pages');
     const back = await wait(
       () => page.evaluate(pageCall(canvasTone, canvas)),
       (tone) => tone.mean > 200 && tone.dark > 0.005,

@@ -124,6 +124,11 @@ function selectField(selector: string) {
   field.select();
 }
 
+/** Leaves a field, so that what was typed applies. */
+function leaveField(selector: string) {
+  document.querySelector<HTMLInputElement>(selector)!.blur();
+}
+
 /** Clicks each match in turn, in one task, so no render runs between them. */
 function clickEach(selectors: string[]) {
   for (const selector of selectors) document.querySelector<HTMLElement>(selector)!.click();
@@ -294,30 +299,42 @@ try {
   await evaluate(click(`[data-file-path="${second}"]`));
   await run('Optimize');
   await until(() => evaluate(exists('.optimize-dialog')), Boolean, 'scan optimization');
-  await evaluate(click('.optimization-advanced summary'));
-  await evaluate(click('[aria-label="Recompress scanned images"]'));
-  await evaluate(pageCall(selectField, '[aria-label="PDF maximum image edge"]'));
+  const scans = '[aria-label="Longest side of a scan in pixels"]';
+  await evaluate(click('[aria-label="Scanned pages"]'));
+  await until(
+    () => evaluate(exists('[data-menu-id="choice:other"]')),
+    Boolean,
+    'a typed size for scans',
+  );
+  await evaluate(click('[data-menu-id="choice:other"]'));
+  await until(() => evaluate(exists(scans)), Boolean, 'the number for scans');
+  await evaluate(pageCall(selectField, scans));
   let digits = '';
   for (const digit of '1600') {
     digits += digit;
     await command('Input.insertText', { text: digit });
-    assert.equal(await evaluate(valueOf('[aria-label="PDF maximum image edge"]')), digits);
+    assert.equal(await evaluate(valueOf(scans)), digits);
   }
+  await evaluate(pageCall(leaveField, scans));
+  await until(
+    () => evaluate(textOf('.optimize-dialog')),
+    (text) => text.includes('Making a smaller copy…'),
+    'the copy made again at 1600 px',
+  );
   await capture('pdf-scan-light');
-  await press('Prepare candidates', '.optimize-dialog');
   await until(
     async () => {
       const problem = await evaluate(
         textOf('.optimize-dialog .error, .optimize-dialog [role=alert]'),
       );
       assert.ok(!problem, problem);
-      return evaluate(buttonState('Save 1 smaller copy', '.optimize-dialog'));
+      return evaluate(buttonState('Save Smaller Copy', '.optimize-dialog'));
     },
     (state) => state === 'enabled',
     'reviewed scan candidate',
     60000,
   );
-  await press('Save 1 smaller copy', '.optimize-dialog');
+  await press('Save Smaller Copy', '.optimize-dialog');
   jobs = await until(
     () => evaluate(pageCall(() => window.viewer.jobs())),
     (jobs) => jobs.length === 6 && jobs.every((job) => job.status === 'completed'),

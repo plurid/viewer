@@ -261,6 +261,11 @@ function labelledButton(label: string, scope: string | null, press: boolean): bo
   return !!button && !button.disabled;
 }
 
+/** Leaves the field in focus, so that the number typed there applies. */
+function leaveField(): void {
+  (document.activeElement as HTMLElement | null)?.blur();
+}
+
 function selectRow(selector: string): void {
   const row = document.querySelector<HTMLElement>(selector)!;
   row.click();
@@ -384,7 +389,7 @@ try {
     await screenshot(connection, path.join(output, 'files.png'));
     await delay(1600);
   });
-  await button(current.connection, 'Open linked plane');
+  await button(current.connection, 'Open Linked Plane');
   await delay(1500);
   await current.connection.evaluate(pageCall(dismiss, '[aria-label="Close search"]'));
   await palette(current.connection, 'Frame all');
@@ -418,7 +423,7 @@ try {
       );
       await delay(1300);
       await screenshot(connection, path.join(output, 'create.png'));
-      await button(connection, 'Export image', '.image-tools-dialog');
+      await button(connection, 'Export Image', '.image-tools-dialog');
       await until(
         () => connection.evaluate(pageCall(() => window.viewer.jobs())),
         (jobs) => jobs.some((job) => job.status === 'completed'),
@@ -426,7 +431,7 @@ try {
         30000,
       );
       await delay(1200);
-      await button(connection, 'Open result', '.image-tools-dialog');
+      await button(connection, 'Open Result', '.image-tools-dialog');
       await delay(2000);
     },
   );
@@ -459,7 +464,7 @@ try {
       await field(connection, 'New branch name', 'feature/homepage');
       await field(connection, 'Worktree destination', path.join(root, 'Homepage'));
       await delay(1800);
-      await button(connection, 'Create task', 'dialog');
+      await button(connection, 'Create Task', 'dialog');
       await until(
         async () =>
           JSON.parse(await readFile(path.join(current.directory, 'viewer-state-v1.json'), 'utf8'))
@@ -541,10 +546,11 @@ try {
   await delay(600);
   await palette(connection, 'Optimize');
   await until(() => connection.evaluate(exists('.optimize-dialog')), Boolean, 'Optimize dialog');
-  await button(connection, 'Prepare candidates', '.optimize-dialog');
   await until(
     () =>
-      connection.evaluate(countOf('.optimize-results .optimize-savings, .optimize-results .error')),
+      connection.evaluate(
+        countOf('.optimize-results tr:is([data-outcome="smaller"], [data-outcome="compact"])'),
+      ),
     (count) => count >= 2,
     'Optimize results',
     60000,
@@ -770,6 +776,7 @@ try {
   await delay(600);
   await palette(connection, 'Nest for cutting');
   await field(connection, 'Quantity of Bracket with holes', '6');
+  await connection.evaluate(pageCall(leaveField));
   await until(
     () => connection.evaluate(textOf('.nesting-panel')),
     (text) => text.includes('Checked:') && text.includes('of 9 parts'),

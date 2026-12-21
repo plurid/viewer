@@ -86,39 +86,22 @@ describe('what a drop would do', () => {
   const plan = (changes: Partial<DropPlan> = {}): DropPlan => ({
     effect: 'copy',
     folder: 'releases',
-    items: 1,
-    bytes: 4212,
-    unmeasured: 0,
     ...changes,
   });
 
-  it('needs one line for one small file, whose name is under the pointer', () => {
+  it('says what and where in one line: the card under the pointer says the rest', () => {
     expect(dropHint(plan())).toEqual({ title: 'Copy to releases' });
     expect(dropHint(plan({ effect: 'move', seconds: 1 }))).toEqual({ title: 'Move to releases' });
     expect(dropHint(plan({ server: 'Staging' }))).toEqual({ title: 'Copy to releases on Staging' });
     expect(dropHint(plan({ same: true }))).toEqual({ title: 'Duplicate in releases' });
-    // a folder nobody measured is not said to be empty
-    expect(dropHint(plan({ bytes: 0, unmeasured: 1 }))).toEqual({ title: 'Copy to releases' });
   });
 
-  it('says how much and how long for several items, or a large one', () => {
-    expect(dropHint(plan({ items: 12, bytes: 1_400_000_000, seconds: 24 }))).toEqual({
-      title: 'Copy 12 items to releases',
-      detail: '1.4 GB · about 25 seconds',
+  it('adds how long only when it is a wait', () => {
+    expect(dropHint(plan({ seconds: 24 }))).toEqual({
+      title: 'Copy to releases',
+      detail: 'About 25 seconds',
     });
-    expect(dropHint(plan({ items: 12, bytes: 1_400_000_000 })).detail).toBe('1.4 GB');
-    expect(dropHint(plan({ items: 3, bytes: 90_000, seconds: 1 })).detail).toBe(
-      '90 KB · a few seconds',
-    );
-    expect(dropHint(plan({ bytes: 700_000_000, seconds: 130 })).detail).toBe(
-      '700 MB · about 2 minutes',
-    );
-  });
-
-  it('gives a size as the least it can be while a folder is not measured', () => {
-    expect(dropHint(plan({ items: 3, bytes: 90_000, unmeasured: 1 })).detail).toBe(
-      'At least 90 KB',
-    );
-    expect(dropHint(plan({ items: 3, bytes: 0, unmeasured: 3 })).detail).toBeUndefined();
+    expect(dropHint(plan({ seconds: 130 })).detail).toBe('About 2 minutes');
+    expect(dropHint(plan({ seconds: 4 })).detail).toBeUndefined();
   });
 });

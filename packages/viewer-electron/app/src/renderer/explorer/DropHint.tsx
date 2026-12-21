@@ -32,7 +32,7 @@ export function DropHint() {
   return (
     <div className="drop-hint" ref={root} role="status" data-effect={hint.effect}>
       <span className="drop-hint-mark">
-        <Icon name={hint.effect === 'copy' ? 'plus' : 'right'} size={14} />
+        <Icon name={hint.effect === 'copy' ? 'plus' : 'right'} size={12} />
       </span>
       <span className="drop-hint-text">
         <strong>{hint.title}</strong>

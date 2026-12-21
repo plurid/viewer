@@ -308,6 +308,34 @@ it('keeps one width for the plane, whichever folder the file is in, written only
   expect(saved()).toBe(360);
 });
 
+it('makes a column current on the click, not the press, so the strip stays under the pointer', () => {
+  const activate = vi.fn();
+  const view = render(
+    <ColumnsView
+      {...props(0)}
+      path="/fixtures"
+      navigation={{ ...navigation, activate } as ColumnNavigation}
+    />,
+  );
+  const row = view.container.querySelector('[data-file-path="/fixtures/a.png"]')!;
+  const list = screen.getByRole('listbox', { name: 'Column files' });
+  for (const target of [row, list]) {
+    fireEvent.pointerDown(target, { button: 0 });
+    fireEvent.pointerUp(target, { button: 0 });
+  }
+  expect(activate).not.toHaveBeenCalled();
+  // a row's own click chooses its column, and the folder the row opens
+  fireEvent.click(row);
+  expect(activate).not.toHaveBeenCalled();
+  fireEvent.click(list);
+  expect(activate).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'fixtures' }));
+  expect(activate).toHaveBeenCalledTimes(2);
+  // a menu over the column's empty space acts on this column
+  fireEvent.contextMenu(list);
+  expect(activate).toHaveBeenCalledTimes(3);
+});
+
 it('writes nothing for a press on the divider of a preview wider than its width', () => {
   // 720 shown in a 1000 px plane, its width the default 360
   planeWidth = 1000;

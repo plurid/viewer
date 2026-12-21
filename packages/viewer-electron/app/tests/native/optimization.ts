@@ -105,7 +105,7 @@ function openReview(name: string) {
     (row) => row.dataset.optimizationFile === name,
   )!;
   [...row.querySelectorAll('button')]
-    .find((button) => button.textContent.trim() === 'Review')!
+    .find((button) => button.textContent.trim() === 'Compare')!
     .click();
 }
 
@@ -184,16 +184,15 @@ try {
   );
   await evaluate(click('.command-result[aria-selected=true]'));
   await until(() => evaluate(exists('.optimize-dialog')), Boolean, 'Optimize dialog');
-  await evaluate(click('[aria-label="Optimization preset"]'));
+  await evaluate(click('[aria-label="Compression"]'));
   await until(
     () => evaluate(exists('[data-menu-id="choice:lossless"]')),
     Boolean,
     'Lossless preset',
   );
   await evaluate(click('[data-menu-id="choice:lossless"]'));
-  await evaluate(pressButton('Prepare candidates', '.optimize-dialog'));
   await until(
-    () => evaluate(buttonState('Save 2 smaller copies', '.optimize-dialog')),
+    () => evaluate(buttonState('Save 2 Smaller Copies', '.optimize-dialog')),
     (state) => state === 'enabled',
     'measured candidates',
     60000,
@@ -218,7 +217,7 @@ try {
   await review('Searchable plan.pdf');
   await evaluate(pageCall(scrollComparison, 'center'));
   await capture('review-pdf-dark');
-  await evaluate(pressButton('Save 2 smaller copies', '.optimize-dialog'));
+  await evaluate(pressButton('Save 2 Smaller Copies', '.optimize-dialog'));
   const jobs = await until(
     () => evaluate(pageCall(() => window.viewer.jobs())),
     (jobs) =>
@@ -233,9 +232,9 @@ try {
     results.every((result) => result.optimized && result.outputBytes! < result.inputBytes!),
   );
   await until(
-    () => evaluate(textOf('.optimize-dialog')),
-    (text) => text.includes('2 of 2 prepared') && text.includes('saved'),
-    'size results',
+    () => evaluate(countOf('.optimize-results [data-outcome="saved"]')),
+    (count) => count === 2,
+    'both rows saved',
   );
   await capture('optimize-dark');
   await evaluate(patchSettings({ path: 'settings.appearance', value: 'light' }));

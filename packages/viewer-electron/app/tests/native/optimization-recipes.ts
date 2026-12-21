@@ -27,9 +27,8 @@ const binary = process.env.VIEWER_TEST_BINARY;
 assert.ok(binary);
 const root = await temporaryRoot('viewer-native-optimization-recipes-');
 const files = path.join(root, 'Files'),
-  output = path.join(root, 'Exports'),
   profile = path.join(root, 'Profile');
-await Promise.all([mkdir(files), mkdir(output), mkdir(profile)]);
+await Promise.all([mkdir(files), mkdir(profile)]);
 await Promise.all(['Left', 'Right'].map((name) => mkdir(path.join(files, name))));
 const sources = [
   path.join(files, 'Left/Photo.jpg'),
@@ -92,8 +91,6 @@ await writeFile(path.join(profile, 'viewer-state-v1.json'), JSON.stringify(state
 const hash = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 const observations: unknown[] = [];
 
-type RowMatch = 'file' | 'text';
-
 function selectRow(selector: string) {
   const row = document.querySelector<HTMLElement>(selector)!;
   row.click();
@@ -112,6 +109,10 @@ function selectField(selector: string) {
   field.select();
 }
 
+function blurField(selector: string) {
+  document.querySelector<HTMLInputElement>(selector)!.blur();
+}
+
 function isChecked(selector: string) {
   return document.querySelector<HTMLInputElement>(selector)!.checked;
 }
@@ -126,17 +127,17 @@ function chooseSavedRecipe(name: string) {
 
 function unmetTargets() {
   return [...document.querySelectorAll('[data-optimization-file]')].filter((row) =>
-    row.textContent.includes('Target not met'),
+    row.textContent.includes('Still over'),
   ).length;
 }
 
-/** Retries the row for one file name, or the first row whose text includes `value`. */
-function retryRow(match: RowMatch, value: string) {
-  const row = [...document.querySelectorAll<HTMLElement>('[data-optimization-file]')].find((row) =>
-    match === 'file' ? row.dataset.optimizationFile === value : row.textContent.includes(value),
+/** Tries again the row for one file name. */
+function retryRow(name: string) {
+  const row = [...document.querySelectorAll<HTMLElement>('[data-optimization-file]')].find(
+    (row) => row.dataset.optimizationFile === name,
   )!;
   [...row.querySelectorAll('button')]
-    .find((button) => button.textContent.trim() === 'Retry')!
+    .find((button) => button.textContent.trim() === 'Try Again')!
     .click();
 }
 
@@ -152,6 +153,10 @@ async function session(restart: boolean) {
     const input = async (label: string, value: string) => {
       await evaluate(pageCall(selectField, `[aria-label="${label}"]`));
       await command('Input.insertText', { text: value });
+    };
+    /** Leaves a field, so that what was typed applies. */
+    const leave = async (label: string) => {
+      await evaluate(pageCall(blurField, `[aria-label="${label}"]`));
     };
     const capture = async (name: string) => {
       await evaluate(animationFrames(2));
@@ -181,20 +186,23 @@ async function session(restart: boolean) {
     );
     await evaluate(click('.command-result[aria-selected=true]'));
     await until(() => evaluate(exists('.optimize-dialog')), Boolean, 'batch dialog');
-    await evaluate(click('.optimization-recipes summary'));
+    const limit = 'Size limit in megabytes';
+    const recipes = async () => {
+      await evaluate(click('.optimize-dialog [aria-label="Recipe"]'));
+      await until(() => evaluate(exists('[data-menu-id^="choice:"]')), Boolean, 'the recipes');
+    };
     if (restart) {
-      await evaluate(click('[aria-label="Saved optimization recipe"]'));
+      await recipes();
+      await evaluate(pageCall(chooseSavedRecipe, 'Images under 300 KB'));
       await until(
-        () => evaluate(exists('[data-menu-id^="choice:"]')),
+        () => evaluate(exists(`[aria-label="${limit}"]`)),
         Boolean,
-        'saved recipe choice',
+        'the recipe’s size limit',
       );
-      await evaluate(pageCall(chooseSavedRecipe, 'Images under 300 kB'));
-      assert.equal(await evaluate(valueOf('[aria-label="Target size"]')), '300');
-      assert.equal(await evaluate(pageCall(isChecked, '.optimization-preserve input')), true);
-      assert.equal(await evaluate(valueOf('[aria-label="Optimization output folder"]')), files);
-      await input('Target size', '1.024');
-      await press('Prepare candidates');
+      assert.equal(await evaluate(valueOf(`[aria-label="${limit}"]`)), '0.3');
+      assert.equal(await evaluate(pageCall(isChecked, '.optimize-preserve input')), true);
+      await input(limit, '0.001');
+      await leave(limit);
       await until(
         () => evaluate(pageCall(unmetTargets)),
         (count) => count === 3,
@@ -211,27 +219,41 @@ async function session(restart: boolean) {
       });
       return;
     }
-    await evaluate(click('.optimization-target-toggle input'));
-    await input('Target size', '300');
-    await input('Optimization recipe name', 'Images under 300 kB');
-    await press('Save Recipe');
+    await evaluate(click('.optimize-dialog [aria-label="Size limit"]'));
     await until(
-      () => evaluate(textOf('.optimization-recipes summary')),
-      (text) => text.includes('Images under 300 kB'),
+      () => evaluate(exists('[data-menu-id="choice:other"]')),
+      Boolean,
+      'a typed size limit',
+    );
+    await evaluate(click('[data-menu-id="choice:other"]'));
+    await until(
+      () => evaluate(exists(`[aria-label="${limit}"]`)),
+      Boolean,
+      'the size limit’s number',
+    );
+    await input(limit, '0.3');
+    await leave(limit);
+    await recipes();
+    await evaluate(click('[data-menu-id="choice:action:save"]'));
+    await until(() => evaluate(exists('.name-dialog input')), Boolean, 'the recipe’s name');
+    await evaluate(pageCall(selectField, '.name-dialog input'));
+    await command('Input.insertText', { text: 'Images under 300 KB' });
+    await evaluate(pressButton('Save', '.name-dialog'));
+    await until(
+      () => evaluate(textOf('.optimize-dialog [aria-label="Recipe"]')),
+      (text) => text.includes('Images under 300 KB'),
       'saved recipe',
     );
-    await input('Optimization output folder', output);
-    assert.equal(await evaluate(pageCall(isChecked, '.optimization-preserve input')), true);
-    await press('Prepare candidates');
+    assert.equal(await evaluate(pageCall(isChecked, '.optimize-preserve input')), true);
     await until(
       () => evaluate(textOf('.optimize-results')),
-      (text) => text.includes('Target met') && !text.includes('Preparing'),
+      (text) => text.includes('Within') && !/Waiting|Making/.test(text),
       'mixed success and failure',
       60000,
     );
     assert.equal(await evaluate(countOf('.optimize-results input:checked')), 2);
     await writeFile(sources[2]!, jpeg);
-    await evaluate(pageCall(retryRow, 'file', 'Retry.jpg'));
+    await evaluate(pageCall(retryRow, 'Retry.jpg'));
     await until(
       () => evaluate(countOf('.optimize-results input:checked')),
       (count) => count === 3,
@@ -239,21 +261,21 @@ async function session(restart: boolean) {
       60000,
     );
     await writeFile(sources[0]!, jpeg);
-    await press('Save 3 smaller copies');
+    await press('Save 3 Smaller Copies');
     await until(
       () => evaluate(textOf('.dialog-error')),
       (text) => text.includes('source changed'),
       'stale source rejected',
     );
-    await evaluate(pageCall(retryRow, 'text', 'Left/Photo.jpg'));
+    await evaluate(pressButton('Try Again', '.optimize-dialog .dialog-error'));
     await until(
-      () => evaluate(buttonState('Save 3 smaller copies', '.optimize-dialog')),
+      () => evaluate(buttonState('Save 3 Smaller Copies', '.optimize-dialog')),
       (state) => state === 'enabled',
       'refreshed source candidate',
       60000,
     );
     await capture('recipe-batch-dark');
-    await press('Save 3 smaller copies');
+    await press('Save 3 Smaller Copies');
     const jobs = await until(
       () => evaluate(pageCall(() => window.viewer.jobs())),
       (jobs) => jobs.length === 2 && jobs.every((job) => job.status === 'completed'),
@@ -264,10 +286,7 @@ async function session(restart: boolean) {
     assert.equal(completed.length, 3);
     for (const item of completed) {
       const relative = path.relative(files, path.dirname(item.source));
-      assert.equal(
-        path.relative(await realpath(output), path.dirname(item.destination!)),
-        relative,
-      );
+      assert.equal(path.relative(await realpath(files), path.dirname(item.destination!)), relative);
       assert.ok(item.targetSize?.met);
       assert.ok(item.outputBytes! <= 300_000);
       assert.equal(hash(await readFile(item.source)), hash(jpeg));

@@ -430,8 +430,9 @@ plane of server A side by side.
       Mac's plane and drag them onto a folder's row there, twice.
     - Must see: an upload each time, as a **Copy**; with **⌘** a **Move**, the original in this
       Mac's Trash. For several files, one card under the pointer with their number and size; beside
-      it, "Copy … items to … on …" with the size, and the second time about how long it takes; at
-      the drop, that line sinks into the folder; the new rows glow once where they are listed.
+      it, "Copy to … on …", and the second time, for a copy of more than a few seconds, about how
+      long it takes; at the drop, that line sinks into the folder; the new rows glow once where they
+      are listed.
 72. **Drag within a server.**
     - Steps: drag a file of A onto a folder's row in the same plane; again with **⌥**; drag a file
       onto its own folder; drag a folder onto itself. Repeat the first in **Grid View**.

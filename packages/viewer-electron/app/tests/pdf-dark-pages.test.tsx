@@ -375,18 +375,16 @@ describe('what dark pages leave alone', () => {
     expect(context.optimize).toHaveBeenCalledTimes(1);
     expect(context.editPDF).toHaveBeenCalledTimes(1);
   });
-  it('keep Dark pages in the Essential header, and leave the rest to the plane’s commands', async () => {
+  it('leave the Essential header its pages, zoom and find, and are a command with the rest', async () => {
     const { view } = open({ pages: { toggle() {} }, toolbar: 'essential' });
     await waitFor(() => expect(renders).toHaveLength(1));
-    // fabrication's native check presses this one
-    expect(view.getByRole('button', { name: 'Dark pages' })).toBeTruthy();
     for (const name of ['Find', 'Previous page', 'Next page'])
       expect(view.getByRole('button', { name })).toBeTruthy();
-    expect(view.getByText('PDF Tools…')).toBeTruthy();
-    for (const name of ['Show pages', 'Show outline', 'Print…'])
+    expect(view.queryByText('PDF Tools…')).toBeNull();
+    for (const name of ['Dark pages', 'Show pages', 'Show outline', 'Print…'])
       expect(view.queryByRole('button', { name })).toBeNull();
     expect(view.queryByText('Optimize…')).toBeNull();
-    for (const id of ['pdf-pages', 'pdf-outline', 'pdf-print'])
+    for (const id of ['dark-pages', 'pdf-pages', 'pdf-outline', 'pdf-print'])
       expect(command(id)?.available, id).toBe(true);
   });
   it('hides Print PDF for archive PDFs without openInApp and for misnamed Show-as PDFs', async () => {

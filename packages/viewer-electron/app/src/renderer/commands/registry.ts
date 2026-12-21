@@ -6,6 +6,15 @@ import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { withAgentDispatch } from '../app/agent-dispatch';
 export { normalize } from '../../domain/search/name-score';
 
+/** The source of Quick Preview's own commands. It stands over every plane, so its commands are
+ * listed only for a request made from it (`CommandRequest.quick`). */
+export const quickPreviewSource = 'quick-preview';
+/** The source of the commands of a preview inside a folder's plane: its Columns or Gallery one. */
+export const shownPreviewSource = (paneID: string) => `shown:${paneID}`;
+/** Whether a command is a preview's own, for the file it shows. */
+export const isPreviewCommand = (command: Pick<ResolvedCommand, 'id'>) =>
+  command.id.startsWith('preview.');
+
 export type CommandScope = 'window' | 'folder' | 'files' | 'preview' | 'sidebar' | 'workspace';
 export type CommandInvocation = 'person' | 'custom-action';
 export interface CommandContext {
@@ -111,6 +120,8 @@ export interface CommandRequest {
   context?: Partial<CommandContext>;
   sources?: readonly string[];
   global?: boolean;
+  /** Asked from Quick Preview: its own commands, and those of no preview behind it. */
+  quick?: boolean;
   ids?: readonly string[];
   /** False for a command the person did not choose, such as an agent's: it stays out of Recent
    * commands, where it ranked first in the palette. */
@@ -232,6 +243,8 @@ export class CommandRegistry {
     (this.revisions.get('window') || 0) +
     (this.revisions.get(`folder:${paneID}`) || 0) +
     (this.revisions.get(`preview:${paneID}`) || 0) +
+    (this.revisions.get(shownPreviewSource(paneID)) || 0) +
+    (this.revisions.get(quickPreviewSource) || 0) +
     (this.revisions.get(`collection:${paneID}`) || 0);
   private publish() {
     this.revision++;
@@ -259,6 +272,24 @@ export class CommandRegistry {
       this.sources.get(`collection:${paneID}`)?.context() ??
       this.sources.get('window')?.context()
     );
+  }
+  /** The file Quick Preview shows, once it is shown. */
+  quickSubject(): FileEntry | undefined {
+    return this.sources.get(quickPreviewSource)?.context().subject;
+  }
+  /** The sources in the order their commands are listed: over Quick Preview, its own first. */
+  private ordered(request: CommandRequest): [string, CommandSource][] {
+    const sources = [...this.sources];
+    if (!request.quick) return sources;
+    const own = ([id]: [string, CommandSource]) => (id === quickPreviewSource ? 0 : 1);
+    return sources.sort((a, b) => own(a) - own(b));
+  }
+  /** Whether a request hears a source at all; each source's plane is checked after. */
+  private asked(id: string, request: CommandRequest): boolean {
+    if (request.sources) return request.sources.includes(id);
+    if (id === quickPreviewSource) return !!request.quick;
+    if (id === 'window') return request.global !== false;
+    return !request.quick || !/^(?:preview|shown):/.test(id);
   }
   /** A command's label in a context, available there or not: which-key names every binding. */
   label(id: string, context: CommandContext): string | undefined {
@@ -290,12 +321,12 @@ export class CommandRegistry {
     const commands: DiscoverableCommand[] = [];
     const indices = new Map<string, number>();
     const wanted = request.ids && new Set(request.ids);
-    for (const [id, source] of this.sources) {
-      if (request.sources && !request.sources.includes(id)) continue;
-      if (id === 'window' && request.global === false) continue;
+    for (const [id, source] of this.ordered(request)) {
+      if (!this.asked(id, request)) continue;
       // a source's context can hold its whole selection: read it once
       const live = source.context();
-      if (!request.sources && id !== 'window' && live.paneID !== request.paneID) continue;
+      const everywhere = id === 'window' || id === quickPreviewSource;
+      if (!request.sources && !everywhere && live.paneID !== request.paneID) continue;
       const requested = {
         ...live,
         ...request.context,
@@ -452,9 +483,28 @@ export function rankFiles(entries: readonly FileEntry[], query: string, limit = 
     .slice(0, limit)
     .map((item) => item.entry);
 }
+const wordsOf = (text: string) => normalize(text).split(/[^\p{L}\p{N}%]+/u);
+/**
+ * Several words typed in any order, each starting a word of the command: of its label, or with
+ * those of its aliases and group, as "image rotate" and "left rotate" name Rotate Left.
+ */
+function wordsScore(command: ResolvedCommand, needle: string): number {
+  const typed = needle.split(/\s+/);
+  if (typed.length < 2) return 0;
+  const starts = (words: readonly string[]) =>
+    typed.every((term) => words.some((word) => word.startsWith(term)));
+  const label = wordsOf(command.label);
+  if (starts(label)) return 880;
+  return starts([...label, ...command.aliases.flatMap(wordsOf), ...wordsOf(command.group)])
+    ? 700
+    : 0;
+}
 /** How well a command matches a normalized query: its label, aliases or group. */
 export function commandScore(command: ResolvedCommand, needle: string): number {
-  const label = scoreLabel(normalize(command.label), needle);
+  const name = normalize(command.label);
+  // its own name in full comes before another command that also goes by it
+  if (name === needle) return 1200;
+  const label = scoreLabel(name, needle);
   const alias = Math.max(
     0,
     ...command.aliases.map((alias) => {
@@ -467,7 +517,12 @@ export function commandScore(command: ResolvedCommand, needle: string): number {
     }),
   );
   const group = normalize(command.group);
-  return Math.max(label, alias, group.startsWith(needle) ? 500 : group.includes(needle) ? 400 : 0);
+  return Math.max(
+    label,
+    alias,
+    wordsScore(command, needle),
+    group.startsWith(needle) ? 500 : group.includes(needle) ? 400 : 0,
+  );
 }
 export function rankCommands(
   commands: readonly ResolvedCommand[],
@@ -480,6 +535,9 @@ export function rankCommands(
     const index = recent.indexOf(id);
     return index < 0 ? 1000 : index;
   };
+  // of two that match alike, the one for the file in view comes first: Rotate Left before a
+  // rotated copy, however recent that was
+  const behind = (command: ResolvedCommand) => (isPreviewCommand(command) ? 0 : 1);
   if (!needle) {
     const recentRows = recent
       .flatMap((id) => commands.find((item) => item.id === id) ?? [])
@@ -500,7 +558,10 @@ export function rankCommands(
     .filter((item) => !contained || item.score >= 100)
     .sort(
       (a, b) =>
-        b.score - a.score || recency(a.command.id) - recency(b.command.id) || a.index - b.index,
+        b.score - a.score ||
+        behind(a.command) - behind(b.command) ||
+        recency(a.command.id) - recency(b.command.id) ||
+        a.index - b.index,
     )
     .map((item) => item.command);
 }

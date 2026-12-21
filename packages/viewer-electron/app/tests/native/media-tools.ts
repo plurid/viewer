@@ -220,11 +220,11 @@ try {
   };
   await preview(video);
   await until(
-    () => evaluate(buttonState('Edit Media…', '.quick-preview')),
+    () => evaluate(buttonState('Edit Media…', '.quick-preview-dialog')),
     (state) => state !== 'missing',
     'media edit action',
   );
-  await clickText('.quick-preview', 'Edit Media…');
+  await clickText('.quick-preview-dialog', 'Edit Media…');
   await until(() => evaluate(exists('.media-editor video')), Boolean, 'linked media editor', 15000);
   await until(
     () => evaluate(countOf('.media-filmstrip img')),
@@ -331,11 +331,17 @@ try {
   );
   await preview(image);
   await until(
-    () => evaluate(buttonState('Image Tools…', '.quick-preview')),
-    (state) => state !== 'missing',
+    () => evaluate(exists('.quick-preview-dialog [aria-label="More actions"]:not(:disabled)')),
+    Boolean,
+    'the picture’s “…”',
+  );
+  await evaluate(click('.quick-preview-dialog [aria-label="More actions"]'));
+  await until(
+    () => evaluate(exists('[data-menu-id="image-tools"]')),
+    Boolean,
     'image tools action',
   );
-  await clickText('.quick-preview', 'Image Tools…');
+  await evaluate(click('[data-menu-id="image-tools"]'));
   await until(
     () => evaluate(pageCall(canvasWidth)),
     (value) => value > 0,

@@ -26,10 +26,12 @@ export const optimizationRecipeSchema = z
   })
   .strict();
 export type OptimizationRecipe = z.infer<typeof optimizationRecipeSchema>;
-/** Keeps byte precision so rounding cannot make a missed target appear smaller than the threshold
- * the person entered. */
-export function formatOptimizationSize(bytes: number): string {
-  return formatBytes(bytes, 'exact');
+/** A size as it reads everywhere, "312.4 KB". Beside a size limit it is exact where rounding would
+ * make a copy that is just over the limit read as the limit itself. */
+export function formatOptimizationSize(bytes: number, limit?: number): string {
+  const rounded = formatBytes(bytes);
+  const hidden = limit !== undefined && bytes !== limit && rounded === formatBytes(limit);
+  return hidden ? formatBytes(bytes, 'exact') : rounded;
 }
 export function optimizable(file: Pick<FileEntry, 'kind' | 'extension'>): boolean {
   return (
@@ -37,11 +39,17 @@ export function optimizable(file: Pick<FileEntry, 'kind' | 'extension'>): boolea
     ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'avif'].includes(file.extension.toLowerCase())
   );
 }
+/** The quality a copy is made at. A size limit starts there too and only lowers it, so setting one
+ * never makes a copy larger; a lowest quality above it wins. */
+function startingQuality({ preset, targetSize }: OptimizationOptions): number {
+  return Math.max(preset === 'small' ? 65 : 85, targetSize?.minimumQuality ?? 0);
+}
 export function optimizationPlan(
   file: Pick<FileEntry, 'kind' | 'extension'>,
   options: OptimizationOptions,
 ): ImageTransform | PDFTransform {
-  const { preset, maximum, pdfImages, targetSize } = optimizationOptionsSchema.parse(options);
+  const parsed = optimizationOptionsSchema.parse(options);
+  const { preset, maximum, pdfImages, targetSize } = parsed;
   if (!optimizable(file))
     throw new Error('Optimize supports PDFs, JPEGs, PNGs, WebP and AVIF images.');
   if (file.extension.toLowerCase() === 'pdf')
@@ -49,7 +57,7 @@ export function optimizationPlan(
       kind: 'pdf',
       format: 'pdf',
       preset,
-      ...(targetSize ? { targetSize, quality: 95 } : {}),
+      ...(targetSize ? { targetSize, quality: startingQuality(parsed) } : {}),
       ...(pdfImages && preset !== 'lossless'
         ? { recompressImages: true, maxImageEdge: pdfImages.maximum }
         : {}),
@@ -62,7 +70,7 @@ export function optimizationPlan(
     format,
     optimize: true,
     lossless: preset === 'lossless',
-    quality: targetSize ? 95 : preset === 'small' ? 65 : 85,
+    quality: startingQuality(parsed),
     ...(targetSize ? { targetSize } : {}),
     ...(maximum && preset !== 'lossless' ? { width: maximum, height: maximum } : {}),
   });

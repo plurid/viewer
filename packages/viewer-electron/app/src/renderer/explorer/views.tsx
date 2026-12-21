@@ -860,7 +860,7 @@ export function ColumnsView({
       {selected && (
         // the width is the plane's, whichever folder the file is in
         <PreviewColumn paneID={props.paneID} path={selected.path}>
-          <HeldPreview path={selected.path} {...activity} />
+          <HeldPreview path={selected.path} within={props.paneID} {...activity} />
         </PreviewColumn>
       )}
     </div>
@@ -949,7 +949,7 @@ export function GalleryView(props: FileViewProps) {
     <div className="gallery-view">
       <div className="gallery-preview" ref={keepPreviewKeys}>
         {selected && previewsAsFile(selected) ? (
-          <HeldPreview path={selected.path} {...activity} />
+          <HeldPreview path={selected.path} within={props.paneID} {...activity} />
         ) : selected && hasBundleIcon(selected) ? (
           // an application or bundle shows its own icon, as Finder's preview does
           <div className="gallery-bundle">

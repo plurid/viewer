@@ -107,7 +107,8 @@ VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 pnpm test:desktop
 For a focused run, set `VIEWER_TEST_SCENARIO=navigation` on the same command. It exercises folder
 views and sidebar navigation, previews, file conflicts, Undo, and restoring a workspace through a
 native quit. Leave the variable unset to include the preceding checks for alignment, selection,
-Settings, services and plane ownership.
+Settings, services and plane ownership. The scenarios `file-workflows` and `refinements` use the
+Mac's own clipboard: the first leaves a generated folder on it, the second puts back what was there.
 
 Routine native tests use hidden offscreen windows, isolated profiles and generated files. Hidden
 macOS tests use Chromium’s temporary key store by default so they can start without a login keychain
@@ -399,9 +400,9 @@ a save could time out, and that Quit succeeds after each.
 rejects altered loose resources and tampered sealed files. Every fixture remains retained.
 
 `tests/native/optimization.ts` checks loaded image/PDF comparisons, exact-byte export, source
-preservation and normal/minimum-window layouts. `tests/native/optimization-recipes.ts` checks target
-misses, individual retry, changed-source rejection, relative-folder outputs and recipe restoration
-after restart. Both use generated isolated profiles and retain their evidence.
+preservation and normal/minimum-window layouts. `tests/native/optimization-recipes.ts` checks missed
+size limits, individual retry, changed-source rejection, relative-folder outputs and recipe
+restoration after restart. Both use generated isolated profiles and retain their evidence.
 
 `tests/native/document-navigation.ts` measures cold and warm EPUB/XLSX opening through fresh
 resource leases, alternating with another file for 30 cycles. It checks chapter/worksheet
@@ -479,8 +480,9 @@ VIEWER_TEST_PRESERVE=1 VIEWER_TEST_NO_REMOVAL=1 pnpm test:fabrication-native
   drawn with its text and feature outlined, the panel down while it plays. The correction is saved
   beside the unchanged original. **Nest and Export Handoff** nests each thickness and writes the
   folder, its tour pointed at the `Evidence/` copies. The kept check opens again. The Layout plane
-  takes millimeters and inches, picks a part and has no sheet format without failing. **Dark pages**
-  turns the PDF page dark and back. The panel stays with its workspace and returns as it was left.
+  takes millimeters and inches, picks a part and has no sheet format without failing. **Dark Pages**
+  and **Light Pages** in **⌘K** turn the PDF page dark and back. The panel stays with its workspace
+  and returns as it was left.
 - **Beside it.** A second instance runs in another generated profile.
 - **Evidence.** Each step's screenshot, the app's logs and `result.json` go to its folder under
   `out/native-evidence/`. Every wait is bounded and names its step when it fails.

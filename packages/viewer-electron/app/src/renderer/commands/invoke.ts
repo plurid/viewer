@@ -14,7 +14,7 @@ import type {
 import type { LineDispatch } from '../command-line/host';
 import { editable, textEditFor } from './editing';
 import { routeToEditor } from '../editing/planes';
-import { overlayOpen } from '../ui/modal';
+import { overlayOpen, overlayOverPreview } from '../ui/modal';
 
 const previewFindIDs = ['preview.pdf-search', 'preview.djvu-search', 'preview.epub-find'] as const;
 
@@ -61,7 +61,7 @@ export function windowCommandInvoke(
       if (terminal?.dataset.terminalId && openTerminalFind(terminal.dataset.terminalId))
         return true;
       // and in a document's preview it finds in the document, as Preview's ⌘F does
-      const find = !overlayOpen() && previewCommand(previewFindIDs);
+      const find = !overlayOverPreview() && previewCommand(previewFindIDs);
       if (find) {
         await registry.run({ ...find, context: withAgent(find.context) }, false);
         return true;

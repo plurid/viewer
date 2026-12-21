@@ -223,12 +223,14 @@ export default function DjVuPreview(context: PreviewContext) {
         },
         {
           id: 'zoom-in',
+          icon: 'zoom-in',
           label: 'Zoom In',
           available: pages > 0 && scale < 4,
           run: () => setZoom(Math.min(4, Math.max(0.1, Math.round(scale * 1.25 * 100) / 100))),
         },
         {
           id: 'zoom-out',
+          icon: 'zoom-out',
           label: 'Zoom Out',
           available: pages > 0 && scale > 0.1,
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),

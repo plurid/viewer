@@ -31,8 +31,9 @@ Viewer, whether a folder, a file, a note or a terminal, is a plane.
 2. With several files selected, press **←** and **→** to step through them.
 3. Press **Space** or **Escape** to close the preview.
 
-This look is [Quick Preview](../reference/terms.md#looking-at-files). Its footer opens the file in
-its own app, edits a text file with **Edit** (**⌘E**) and offers the next step that fits it.
+This look is [Quick Preview](../reference/terms.md#looking-at-files). Press **⌘K** in it for what
+you can do with that file, such as **Rotate Right** for a photograph. Its footer opens the file in
+its own app and edits a text file with **Edit** (**⌘E**).
 
 In Columns view, the selected file's preview sits beside the folder trail, so you can browse and
 read at the same time.

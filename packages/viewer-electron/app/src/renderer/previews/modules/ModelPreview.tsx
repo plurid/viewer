@@ -943,6 +943,7 @@ export default function ModelPreview(context: PreviewContext) {
         // The ids images and PDFs use, so ⌘+ and ⌘- reach a model as well.
         {
           id: 'zoom-in',
+          icon: 'zoom-in',
           label: 'Zoom In',
           aliases: ['closer', 'magnify', 'enlarge'],
           available: !loading && !error,
@@ -950,6 +951,7 @@ export default function ModelPreview(context: PreviewContext) {
         },
         {
           id: 'zoom-out',
+          icon: 'zoom-out',
           label: 'Zoom Out',
           aliases: ['farther', 'shrink'],
           available: !loading && !error,

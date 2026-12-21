@@ -24,15 +24,15 @@ interface DragCard {
 const card = {
   /** Clear of the pointer, and of the + macOS puts beside it. */
   fromPointer: 28,
-  textWidth: 300,
-  padding: 10,
-  icon: 20,
-  gap: 8,
-  radius: 8,
+  textWidth: 260,
+  padding: 9,
+  icon: 17,
+  gap: 7,
+  radius: 7,
   /** How far each sheet of a pile shows from under the one above. */
   sheet: 4,
 };
-const largestZoom = 1.5;
+const largestZoom = 1.25;
 
 /** One item by its name, and a folder's size once measured; several by their count and size. */
 export function dragCard(entries: readonly FileEntry[]): DragCard {
@@ -79,8 +79,8 @@ function readTheme(family: IconName) {
     surface: color('raised'),
     under: color('surface'),
     line: color('line'),
-    title: size('text-section'),
-    detail: size('text-compact'),
+    title: size('text-compact'),
+    detail: size('text-label'),
     family: getComputedStyle(probe).fontFamily,
   };
   probe.remove();

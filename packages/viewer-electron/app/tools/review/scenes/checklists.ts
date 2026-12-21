@@ -119,8 +119,7 @@ const pictureWidths: Scene = {
   id: 'picture-plane-widths',
   title: 'A 2400 × 900 picture in planes 320 to 1200 px wide',
   mustBeTrue: [
-    'The header is one line; the title keeps 96 px; Image Tools… becomes an icon before anything spills.',
-    'The zoom trio and the rotate pair stay whole.',
+    'The header is one line; the title keeps 96 px; the rotate pair stays whole.',
     'The footer is 31 px and one line; dimensions, kind and size give way in that order.',
   ],
   setup: { folder: 'Pictures', view: 'list' },
@@ -161,9 +160,10 @@ const rotatePair: Scene = {
 
 const quickBars: Scene = {
   id: 'quick-preview-bars',
-  title: 'Quick Preview toolbar and footer at three widths',
+  title: 'Quick Preview’s title bar and footer at three widths',
   mustBeTrue: [
-    'The toolbar is 44 px, the footer 56 px; the footer shows no file name.',
+    'The tools stand in the title bar, so there is no second bar over the picture.',
+    'The footer is 56 px and shows no file name.',
     'The dialog does not resize between files.',
   ],
   setup: { folder: 'Pictures', view: 'list' },
@@ -175,10 +175,13 @@ const quickBars: Scene = {
     await page.key(' ', 'Space');
     await page.waitFor('.quick-preview-dialog[open]');
     await page.settle(800);
-    await page.expectBox(
-      '.quick-preview-dialog .preview-toolbar',
-      { height: 44 },
-      'The Quick Preview toolbar is 44 px',
+    await page.expectFullyVisible(
+      '.quick-preview-dialog > header [aria-label="Rotate right"]',
+      'The tools stand in the title bar',
+    );
+    await page.expectNone(
+      '.quick-preview-dialog .preview-host .preview-toolbar',
+      'There is no second bar over the picture',
     );
     await page.expectBox('.quick-preview-footer', { height: 56 }, 'The footer is 56 px');
     await page.expectNone(

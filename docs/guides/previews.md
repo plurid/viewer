@@ -17,9 +17,13 @@ Plane** keeps it open · **⌘K** → **Show as Hex** for its bytes
 3. To keep the file open beside its folder, choose **Open Linked Plane**. It becomes a
    [linked plane](../reference/terms.md#planes-and-the-space) you can read while you go on browsing.
 
-The footer also opens the file in its own app, offers **Edit** (**⌘E**) for a text file, and shows
-the [Suggested](../reference/terms.md#suggestions) next step for the file, such as **Optimize…** for
-a large PDF.
+The title bar has the format's main tools, such as **Rotate left** and **Rotate right** for a
+picture, and **…** with the rest of them and the tools for the file, such as **Optimize…**. The
+footer opens the file in its own app and offers **Edit** (**⌘E**) for a text file.
+
+**⌘K** works on the file you are looking at. Its own commands come first, under **This preview**:
+type "rotate" to turn a picture, "fit" or "zoom" to size it. The preview stays open. A command that
+opens something else, such as **Optimize…** or **Rename…**, closes it first.
 
 ## Check a folder for preview support
 
@@ -47,19 +51,19 @@ To inspect differences between two files, choose **Compare Files**.
 
 ## Each kind of file has its own controls
 
-A file's plane shows its main controls in the header. The rest are in the plane's **…** menu and
-**⌘K**:
+A preview shows its main controls: in a plane's header, in Quick Preview's title bar, or above the
+file in Columns and Gallery. The rest are in **…** beside them and in **⌘K**:
 
-- A PDF shows **PDF Tools…**, the page buttons, zoom, find and **Dark pages**. **Show PDF Pages**,
-  **Show PDF Outline** and **Print PDF…** are in **…**. **Optimize…** is under **Suggested** for a
-  large PDF, otherwise under **More file actions**.
-- An image shows **Image Tools…**, **Fit image**, zoom, **Rotate left** and **Rotate right**. Its
-  zoom says how large it shows against its own pixels; **Actual Size** in **⌘K** shows one pixel a
-  point. Its dimensions are in the footer. **Save Rotated Copy**, once it is turned, and
-  **Optimize…** are in **…**.
+- A PDF shows the page buttons, zoom and find. **Dark Pages**, **Show PDF Pages**, **Show PDF
+  Outline** and **Print PDF…** are in **…**, with **PDF Tools…** and **Optimize…**.
+- An image shows **Rotate left** and **Rotate right**. Scroll, pinch, or press **⌘+** and **⌘-** to
+  zoom. **Fit Image**, **Actual Size**, which shows one pixel a point, **Image Tools…**,
+  **Optimize…** and, once the picture is turned, **Save Rotated Copy** are in **…**. Its dimensions
+  are in the footer.
 
-To show every control in the header, open **Settings → Space → Plane toolbar** and turn on **Every
-format tool**, or choose **Buttons → Full**. Quick Preview always shows every control.
+To show every control, open **Settings → Space → Plane toolbar** and turn on **Every format tool**,
+or choose **Buttons → Full**. An image then also shows its zoom, how large it is against its own
+pixels.
 
 At narrow widths, labeled tools can become icons, then move into **…** as space runs out. Hover an
 icon for its action name. The footer keeps one line, shortening long filenames in the middle while
@@ -384,21 +388,20 @@ place.
 
 ## Read PDFs and Office documents at night
 
-1. In a PDF, or an Office document's **Layout**, choose **Dark pages** (the moon) in its toolbar, or
-   press **⌘K** and choose **Dark Pages**. Pages turn dark with light text, the thumbnails too, and
-   photographs keep their colors.
-2. Choose it again, or **Light Pages** in **⌘K**, to go back. The choice holds for every PDF and
-   Office page from then on.
+1. In a PDF, or an Office document's **Layout**, choose **Dark Pages** in **…** or in **⌘K**. Pages
+   turn dark with light text, the thumbnails too, and photographs keep their colors.
+2. Choose **Light Pages** there to go back. The choice holds for every PDF and Office page from then
+   on.
 3. To have pages switch by themselves, open **Settings → Previews** and choose **Dark pages**:
    - **At night** turns pages dark from 20:00 until 07:00. Change **From** and **Until** beneath it;
      the line under them says whether pages are dark now.
    - **With macOS dark mode** follows macOS. With **Auto** in **System Settings → Appearance**,
      macOS turns dark at sunset.
 
-Pressing **Dark pages** while **At night** or **With macOS dark mode** is chosen keeps the pages as
-you set them, and a note says how to choose the automatic mode again. A scanned page turns dark with
-the rest. Printing, **Optimize…**, **PDF Tools…** and **Save PDF Copy** keep the document's own
-colors.
+Choosing **Dark Pages** or **Light Pages** while **At night** or **With macOS dark mode** is on
+keeps the pages as you set them, and a note says how to choose the automatic mode again. A scanned
+page turns dark with the rest. Printing, **Optimize…**, **PDF Tools…** and **Save PDF Copy** keep
+the document's own colors.
 
 ## Read an email and save its attachments
 
@@ -430,8 +433,7 @@ page stays offline.
 ## Read a file's bytes
 
 A file no preview reads shows its bytes, under what its first bytes say it is. To see any other
-file's bytes, choose **Show as Hex** in Quick Preview, in the plane's **…** menu or in **⌘K**.
-Choose **Show Preview** to go back.
+file's bytes, choose **Show as Hex** in **…** or in **⌘K**. Choose **Show Preview** to go back.
 
 - Click a byte, or use the arrow keys, **Page Up** and **Page Down**, **Home** and **End**, to move.
   **⌘↑** and **⌘↓** go to the first and last byte.
