@@ -271,15 +271,18 @@ try {
   await evaluate(focus('.folder-explorer'));
   await key('3', 'Digit3', 4);
   await until(() => evaluate(exists(column(browse))), Boolean, 'Columns view selected');
+  // a column for each folder from the disk's root to this one
+  const trail = await evaluate(countOf('.file-column'));
   await over(row(nested), true);
   await until(() => evaluate(exists(column(nested))), Boolean, 'Spring loading appends a column');
   assert.equal(await inFolder(browse), true);
   await cancel();
   await until(
     () => evaluate(countOf('.file-column')),
-    (value) => value === 1,
+    (value) => value === trail,
     'Cancelled columns drag restores the trail',
   );
+  assert.equal(await evaluate(exists(column(nested))), false);
   await over(row(nested), true);
   await until(() => evaluate(exists(row(child))), Boolean, 'Nested column loaded again');
   await over(row(child));

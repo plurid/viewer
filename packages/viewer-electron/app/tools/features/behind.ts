@@ -157,6 +157,7 @@ export const behindSwitches: readonly Feature[] = [
         'server-dropped-within',
         'server-drag-label',
         'server-drop-hint',
+        'server-drop-refused',
         'server-drop-landing',
         'server-copy-under-way',
       ],

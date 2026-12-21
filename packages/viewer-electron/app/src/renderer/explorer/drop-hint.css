@@ -36,6 +36,10 @@
   color: var(--ink);
   background: var(--selection);
 }
+.drop-hint[data-effect='none'] .drop-hint-mark {
+  color: var(--muted);
+  background: var(--field);
+}
 .drop-hint-text {
   display: grid;
   min-width: 0;

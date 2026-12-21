@@ -47,7 +47,13 @@ import { rememberDrag, useFileDrop } from '../src/renderer/explorer/file-drop';
 import { forgetServerCopy, serverCopy } from '../src/renderer/remote/clipboard';
 import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
+import {
+  activeWorkspace,
+  getState,
+  initialize,
+  navigate,
+  report,
+} from '../src/renderer/state/store';
 import { followPace, jobPace } from '../src/renderer/state/transfer-pace';
 import { refreshClipboard } from '../src/renderer/state/ui';
 import { dragCard } from '../src/renderer/ui/DragLabel';
@@ -555,18 +561,57 @@ describe('what a drag says at the pointer', () => {
     drag(target, 'dragover', serverItems('token-5'), { altKey: true });
     expect(hint()).toEqual(['copy', 'Copy to www']);
     const plane = document.querySelector('.server-folder .folder-content')!;
-    // back in its own folder: nothing happens without ⌥, and with it the item is duplicated
-    drag(plane, 'dragover', serverItems('token-5'));
-    expect(hint()).toBeNull();
     drag(plane, 'dragover', serverItems('token-5'), { altKey: true });
     expect(hint()).toEqual(['copy', 'Duplicate in site']);
     drag(target, 'dragover', serverItems('token-5'));
     drag(target, 'drop', serverItems('token-5'));
     expect(hint()).toBeNull();
-    // a folder cannot go into itself
-    drag(target, 'dragstart', transfer([]));
-    drag(target, 'dragover', serverItems('token-5'), { altKey: true });
+  });
+
+  it('says why a folder does not take what is dragged, once it has been elsewhere', async () => {
+    await mount();
+    render(<DropHint />);
+    const plane = document.querySelector('.server-folder .folder-content')!;
+    const target = row('www');
+    const file = row('index.html');
+    const over = (element: Element, keys = {}) => {
+      const data = serverItems('token-8');
+      drag(element, 'dragover', data, keys);
+      return [hint(), data.dropEffect, element.classList.contains('is-drop-target')];
+    };
+    // picked up in its folder: not worth a word yet
+    drag(file, 'dragstart', transfer([]));
+    expect(over(plane)).toEqual([null, 'none', false]);
+    expect(over(target)).toEqual([['move', 'Move to www'], 'move', true]);
+    expect(over(plane)).toEqual([['none', 'Already in site'], 'none', false]);
+    expect(over(plane, { altKey: true })[0]).toEqual(['copy', 'Duplicate in site']);
+    // into another plane that shows the same folder: it left this one on the way
+    drag(file, 'dragstart', transfer([]));
+    over(plane);
+    drag(plane, 'dragleave', serverItems('token-8'));
     expect(hint()).toBeNull();
+    expect(over(plane)[0]).toEqual(['none', 'Already in site']);
+    // a folder begins over itself, and goes into itself by no key
+    drag(target, 'dragstart', transfer([]));
+    expect(over(target)).toEqual([null, 'none', false]);
+    over(plane);
+    const refused = [['none', 'A folder cannot go inside itself'], 'none', false];
+    expect(over(target)).toEqual(refused);
+    expect(over(target, { altKey: true })).toEqual(refused);
+  });
+
+  it('takes what the last drop could not do off the window at the next one', async () => {
+    await mount();
+    const refusal = new Error('A folder cannot go inside itself.');
+    remoteDrag.mockRejectedValueOnce(refusal);
+    drag(row('www'), 'drop', serverItems('token-9'));
+    await waitFor(() => expect(getState().notice).toBe(refusal.message));
+    drag(row('www'), 'drop', serverItems('token-10'));
+    expect(getState().notice).toBeNull();
+    // what something else said stays
+    act(() => report(new Error('The server closed the connection.')));
+    drag(row('www'), 'drop', serverItems('token-11'));
+    expect(getState().notice).toBe('The server closed the connection.');
   });
 
   it('sinks into the folder that took the items, with another plane open beside it', async () => {
@@ -740,6 +785,31 @@ describe('a drop of server items on a plane of this Mac', () => {
     });
     expect(viewer.operate).not.toHaveBeenCalled();
     expect(fileDropPaths).not.toHaveBeenCalled();
+  });
+
+  it('is not taken by its own folder, when the drag is surely the one Viewer started', () => {
+    start();
+    render(<DropHint />);
+    const { result, event } = macDrop();
+    const over = (types: string[]) => {
+      const moved = event(transfer(types));
+      act(() => result.current.onDragOver(moved as never));
+      return [document.querySelector('.drop-hint')?.textContent, moved.dataTransfer.dropEffect];
+    };
+    const mine = {
+      ...item('a.txt'),
+      path: '/Users/al/Projects/a.txt',
+      parent: '/Users/al/Projects',
+    };
+    rememberDrag([mine as FileEntry]);
+    expect(over(['Files'])).toEqual([undefined, 'none']);
+    act(() => result.current.onDragLeave({ target: document.body } as never));
+    expect(over(['Files'])).toEqual(['Already in Projects', 'none']);
+    // long unseen, it may be another app's drag by now: the folder takes that
+    const now = vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+    expect(over(['Files'])[1]).toBe('copy');
+    now.mockRestore();
+    endDragged();
   });
 
   it('is not taken in a build without servers', async () => {

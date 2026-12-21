@@ -219,8 +219,9 @@ copies. Hold **⌥** to copy or **⌘** to move.
 The card under the pointer names one item. For several files of this Mac it gives their number and
 size, "at least" that size while a folder among them is not measured. Over a folder that takes them,
 a line beside the pointer says what a drop does, such as "Copy to releases on Build box", and
-changes as you press **⌥** or **⌘**. Once a copy has gone the same way since the window opened, it
-adds how long a longer one takes: "About 25 seconds".
+changes as you press **⌥** or **⌘**. Over a folder that does not take them it says why, such as
+"Already in site". Once a copy has gone the same way since the window opened, it adds how long a
+longer one takes: "About 25 seconds".
 
 In another app, an item copied on a server pastes as its address, such as
 `al@build.example.com:/srv/site/notes.txt`. Items don't drag from a server to Finder or to another

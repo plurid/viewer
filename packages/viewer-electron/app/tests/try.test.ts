@@ -1,10 +1,12 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readChecks } from '../tools/features/catalog';
 import type { Feature } from '../tools/features/catalog';
 import { reviewAreas } from '../tools/review/scenes';
 import type { Scene } from '../tools/review/types';
 import { findTrial } from '../tools/try/find';
+import { fillHome, homeFiles } from '../tools/try/home';
 import { lastResults, recordResult } from '../tools/try/results';
 import { clientConfiguration } from '../tools/try/server';
 import { dragVerdict, situations } from '../tools/try/situations';
@@ -69,6 +71,20 @@ describe('what to try', () => {
     const asked = situations.flatMap((item) => item.checks);
     expect(asked.filter((number) => !known.has(number))).toEqual([]);
     expect(new Set(asked).size).toBe(asked.length);
+  });
+});
+
+describe('the home a person tries things in', () => {
+  it('has files in the folders the sidebar leads to, and does without a missing sample', async () => {
+    const home = await temporaryRoot('viewer-try-home-');
+    const [missing, ...present] = homeFiles;
+    for (const folder of new Set(homeFiles.flatMap(([to, from]) => [to, from])))
+      await mkdir(path.join(home, folder));
+    for (const [, from, file] of present) await writeFile(path.join(home, from, file), file);
+    await fillHome(home);
+    for (const [folder, , file] of present)
+      expect(await readFile(path.join(home, folder, file), 'utf8')).toBe(file);
+    expect(await readdir(path.join(home, 'Desktop'))).not.toContain(missing![2]);
   });
 });
 

@@ -1295,17 +1295,26 @@ const dragLabels: Scene = {
   },
 };
 
+/** The first selected file of this Mac's plane. */
+const selectedHere = '.folder-explorer:not(.server-folder) .is-selected';
+
 /**
  * Holds a drag of the selected files of this Mac over a folder on the server, as the pointer
  * would: their card beside the pointer, and what the window says of a drop. The page's own drag
  * stands in for the system's, which would take the pointer of whoever sits at this Mac. With
  * `landing` it is dropped, and the window's answer is held that many ms into its motion.
  */
-async function holdOver(page: ReviewPage, target: string, landing?: number): Promise<void> {
+async function holdOver(
+  page: ReviewPage,
+  target: string,
+  { landing, from = selectedHere }: { landing?: number; from?: string } = {},
+): Promise<void> {
+  // the pointer's place is read once: the camera has to be still
+  await page.settle(600);
   await page.evaluate(
     pageCall(
-      async (target: string, landing: number | null) => {
-        const row = document.querySelector('.folder-explorer:not(.server-folder) .is-selected')!;
+      async (target: string, from: string, landing: number | null) => {
+        const row = document.querySelector(from)!.closest('.file-row')!;
         const folder = document.querySelector(target)!.closest('.file-row')!;
         const box = folder.getBoundingClientRect();
         const pointer = { x: box.left + 90, y: box.top + box.height / 2 };
@@ -1332,6 +1341,8 @@ async function holdOver(page: ReviewPage, target: string, landing?: number): Pro
           );
         send(row, 'dragstart');
         DataTransfer.prototype.setDragImage = original;
+        // it was over another row first, as a drag that came back would be
+        if (row === folder) send(folder.parentElement!.lastElementChild!, 'dragover');
         send(folder, 'dragenter');
         send(folder, 'dragover');
         if (landing === null) {
@@ -1350,6 +1361,7 @@ async function holdOver(page: ReviewPage, target: string, landing?: number): Pro
         }
       },
       target,
+      from,
       landing ?? null,
     ),
   );
@@ -1393,6 +1405,25 @@ const dropHintScene: Scene = {
   },
 };
 
+const dropRefused: Scene = {
+  id: 'server-drop-refused',
+  title: 'A folder on a server held over itself',
+  mustBeTrue: [
+    'The line at the pointer says why nothing would happen: A folder cannot go inside itself.',
+    'Its mark is a quiet cross, not the arrow of a move or the plus of a copy.',
+    'No row is marked as taking the folder.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.drop-hint', '[data-kept-label]', '.server-folder'],
+  async steps(page) {
+    await pairWithServer(page, sampleFolders.samples);
+    await holdOver(page, serverItem('assets'), { from: serverItem('assets') });
+    await page.expectText('A folder cannot go inside itself', 'The hint says why not');
+    await page.expectNone('.is-drop-target', 'Nothing is marked as taking the folder');
+  },
+};
+
 const dropLanding: Scene = {
   id: 'server-drop-landing',
   title: 'The moment several files are dropped on a folder on a server',
@@ -1406,7 +1437,7 @@ const dropLanding: Scene = {
   focus: ['.drop-hint', '.server-folder'],
   async steps(page) {
     await fourFilesBesideServer(page);
-    await holdOver(page, serverItem('releases'), 110);
+    await holdOver(page, serverItem('releases'), { landing: 110 });
     await page.waitFor('.drop-hint.is-landing');
   },
 };
@@ -1488,6 +1519,7 @@ export const servers: ReviewArea = {
     droppedWithinServer,
     dragLabels,
     dropHintScene,
+    dropRefused,
     dropLanding,
     copyUnderWay,
   ],

@@ -1,13 +1,15 @@
 import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { dropHint } from '../../domain/operations/drop-hint';
-import type { DropPlan } from '../../domain/operations/drop-hint';
+import { dropHint, refusedHint } from '../../domain/operations/drop-hint';
+import type { DropPlan, DropRefusal } from '../../domain/operations/drop-hint';
 import { placeName } from '../remote/transfer-commands';
 import { serverOf, serversSnapshot } from '../remote/servers';
 import { transferEnd, transferSeconds } from '../state/transfer-pace';
-import { draggedFrom, draggedHolds, draggedLoad } from './dragged';
+import { dismissNotice, getState, report } from '../state/core';
+import { draggedFrom, draggedHolds, draggedLoad, draggedOver } from './dragged';
 
 export interface DropHintState {
-  effect: 'copy' | 'move';
+  /** `none` when the folder does not take the items: the hint says why. */
+  effect: 'copy' | 'move' | 'none';
   title: string;
   detail?: string;
 }
@@ -40,6 +42,10 @@ export function followDropHint(place: (x: number, y: number) => void): () => voi
     placers.delete(place);
   };
 }
+function place(event: Point): void {
+  point = { x: event.clientX, y: event.clientY };
+  for (const follow of placers) follow(point.x, point.y);
+}
 function show(next: DropHintState | undefined): void {
   if (
     shown?.title === next?.title &&
@@ -59,9 +65,19 @@ function countedFiles(data: DataTransfer): number | undefined {
 }
 
 /**
+ * Why a drop of this window's drag would change nothing in a folder, or undefined when it does
+ * something. The folder then does not take it: macOS carries the card back to where it came from.
+ */
+export function dropRefusal(folder: string, effect: 'copy' | 'move'): DropRefusal | undefined {
+  if (draggedHolds(folder)) return 'into';
+  return effect === 'move' && draggedFrom(folder) ? 'here' : undefined;
+}
+
+/**
  * Says at the pointer what a drop here would do: a copy or a move, to which folder, and how long
- * when that is a wait. `from` is the drag's own end when its types tell it, a server's saved
- * connection or this Mac. `plane` stands for the plane that says it, and alone takes it back.
+ * when that is a wait, or why the folder does not take it. `from` is the drag's own end when its
+ * types tell it, a server's saved connection or this Mac. `plane` stands for the plane that says
+ * it, and alone takes it back.
  */
 export function showDropHint(
   event: Point & { dataTransfer: DataTransfer },
@@ -70,16 +86,31 @@ export function showDropHint(
     effect,
     folder,
     from = 'mac',
-  }: { plane: object; effect: 'copy' | 'move'; folder: string; from?: string },
+    refused,
+  }: {
+    plane: object;
+    effect: 'copy' | 'move';
+    folder: string;
+    from?: string;
+    refused?: DropRefusal;
+  },
 ): void {
   shownBy = plane;
-  const load = draggedLoad(countedFiles(event.dataTransfer));
-  const same = draggedFrom(folder);
-  // back where it came from without ⌥, or into itself, nothing happens: nothing is said
-  if ((same && effect === 'move') || draggedHolds(folder)) {
-    hideDropHint(plane);
+  const away = draggedOver(folder);
+  if (refused) {
+    if (away) {
+      place(event);
+      show({ effect: 'none', title: refusedHint(refused, placeName(folder)) });
+    } else show(undefined);
     return;
   }
+  // a drag that may be another by now, as the system's own are: it says nothing it cannot know
+  if (dropRefusal(folder, effect)) {
+    show(undefined);
+    return;
+  }
+  const load = draggedLoad(countedFiles(event.dataTransfer));
+  const same = draggedFrom(folder);
   const to = transferEnd(folder);
   // a move within one server, or one disk of this Mac, only renames: it has no time to tell
   const renames = effect === 'move' && from === to;
@@ -93,13 +124,27 @@ export function showDropHint(
         ? serverOf(folder, serversSnapshot().connections)?.connection.name
         : undefined,
   };
-  point = { x: event.clientX, y: event.clientY };
-  for (const place of placers) place(point.x, point.y);
+  place(event);
   show({ effect, ...dropHint(plan) });
 }
 
+/** Takes the hint back as the drag leaves the plane that says it, or ends. */
 export function hideDropHint(plane: object): void {
-  if (plane === shownBy) show(undefined);
+  if (plane !== shownBy) return;
+  draggedOver(undefined);
+  show(undefined);
+}
+
+let reported: string | null | undefined;
+/** Says why a drop did not happen. */
+export function reportDrop(error: unknown): void {
+  report(error);
+  reported = getState().notice;
+}
+/** The next drop is on its way: what the last one could not do no longer stands under it. */
+export function forgetReportedDrop(): void {
+  if (reported && getState().notice === reported) dismissNotice();
+  reported = undefined;
 }
 
 /** The bytes a drop brings in all, when each of its items is measured. */

@@ -13,8 +13,15 @@ export interface DropPlan {
   seconds?: number;
 }
 
+/** Why a drop would change nothing: a folder into itself, or items into the folder they are in. */
+export type DropRefusal = 'into' | 'here';
+
 /** From here on, how long it takes is worth a line. */
 const longSeconds = 5;
+
+/** What the hint says of a folder that does not take the items. */
+export const refusedHint = (refused: DropRefusal, folder: string): string =>
+  refused === 'into' ? 'A folder cannot go inside itself' : `Already in ${folder}`;
 
 /**
  * A drop's hint: what it does and where, and how long when that is a wait. What is dragged, how

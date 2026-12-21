@@ -406,6 +406,12 @@ go, that room takes their place, so the clicked row stays under the pointer for 
 columns retain their widths; the resizable preview fills the rest, at least the width its plane
 keeps for it in every folder.
 
+**The Drop Answer Rule.** A drag says its answer at the pointer, before the drop: what it does and
+where, or why the folder does not take it. A folder that does not take it is not marked, and the
+card goes back where it came from. While the drag is still where it was picked up, nothing is said.
+What a drop could not do goes from the window at the next drop, so it never stands under one that
+worked.
+
 **The Picture Turn Rule.** Rotate left and Rotate right turn a picture's view, never its file, and
 the view remembers the turn, fitted from its first frame. Their keys, ⌘L and ⌘R in Settings →
 Shortcuts, act on the picture that has the keyboard: its plane with its own header, never a pinned

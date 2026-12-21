@@ -15,6 +15,10 @@ export interface DraggedLoad {
 interface OwnDrag {
   entries: readonly FileEntry[];
   at: number;
+  /** The first folder it was over: the one it was picked up in, or itself for a folder. */
+  from?: string;
+  /** Whether it has been anywhere else since. */
+  away?: boolean;
 }
 
 /** Longer than any drag a person makes: a load told by a window that then closed goes stale. */
@@ -108,6 +112,18 @@ export function draggedLoad(count?: number): DraggedLoad | undefined {
   const load = own ? loadOf(own.entries) : told?.load;
   if (load && (count === undefined || count === load.items)) return load;
   return count === undefined ? undefined : { items: count, bytes: 0, unmeasured: count };
+}
+
+/**
+ * Notes the folder this window's drag is over, or none once it left the plane, and says whether it
+ * has left the place it was picked up from. Every drag begins there: until it has been somewhere
+ * else, that it would change nothing is not worth saying.
+ */
+export function draggedOver(folder: string | undefined): boolean {
+  if (!own) return true;
+  own.from ??= folder;
+  own.away ||= folder !== own.from;
+  return own.away;
 }
 
 /** Whether every item of this window's drag is already in a folder. */

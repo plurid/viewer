@@ -10,7 +10,15 @@ import {
 } from '../../domain/remote/clipboard';
 import { remoteLimits } from '../../domain/remote/limits';
 import { parseRemoteLocation } from '../../domain/remote/location';
-import { droppedBytes, hideDropHint, landDrop, showDropHint } from '../explorer/drop-hint';
+import {
+  dropRefusal,
+  droppedBytes,
+  forgetReportedDrop,
+  hideDropHint,
+  landDrop,
+  reportDrop,
+  showDropHint,
+} from '../explorer/drop-hint';
 import { endDragged, startDragged } from '../explorer/dragged';
 import { getState, report } from '../state/core';
 import { expectBytes } from '../state/transfer-pace';
@@ -165,13 +173,18 @@ export function useServerDrop(place: () => { folder: string; server: string } | 
       clearTimeout(activity.current);
       activity.current = setTimeout(clear, 1200);
       const effect = serverDropEffect(event.dataTransfer.types, here.server, event);
-      event.dataTransfer.dropEffect = effect;
-      paint(element);
+      // the desktop refuses these too: here the person sees it before letting go
+      const refused = serverDragOver(event.dataTransfer.types)
+        ? dropRefusal(folder, effect)
+        : undefined;
+      event.dataTransfer.dropEffect = refused ? 'none' : effect;
+      paint(refused ? null : element);
       showDropHint(event, {
         plane: highlighted,
         effect,
         folder,
         from: serverDragFrom(event.dataTransfer.types),
+        refused,
       });
     },
     onDragLeave(event: DragEvent<HTMLElement>) {
@@ -190,6 +203,7 @@ export function useServerDrop(place: () => { folder: string; server: string } | 
       clear();
       endDragged();
       if (!folder) return;
+      forgetReportedDrop();
       const data = event.dataTransfer;
       const move = serverDropEffect(data.types, here.server, event) === 'move';
       try {
@@ -205,7 +219,7 @@ export function useServerDrop(place: () => { folder: string; server: string } | 
         });
         expectBytes(job, bytes);
       } catch (error) {
-        report(error);
+        reportDrop(error);
       }
     },
   };

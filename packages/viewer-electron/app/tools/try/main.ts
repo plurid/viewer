@@ -27,6 +27,7 @@ import type { SceneSetup, Variant } from '../review/types';
 import { variant } from '../review/variants';
 import { temporaryRoot } from '../temporary';
 import { findTrial } from './find';
+import { fillHome } from './home';
 import type { Trial } from './find';
 import { recordResult } from './results';
 import { dockerProblem, startTryServer } from './server';
@@ -484,6 +485,9 @@ async function open(
           ? { ...check, steps: `drag ${dragged} from the left window onto the right one.` }
           : check,
       );
+  say(
+    'Viewer opens a sample home, not yours: its Desktop, Documents and the rest hold sample files.',
+  );
   say('Preparing the sample files' + (setup.servers ? ' and a server…' : '…'));
   let startingServer: Promise<TryServer> | undefined;
   /** The short first launch that reads the settings Viewer starts with; it closes itself. */
@@ -516,7 +520,10 @@ async function open(
       );
     const [server] = await Promise.all([
       startingServer,
-      createSamples(home, appRoot).then(() => createKindSamples(home)),
+      createSamples(home, appRoot)
+        .then(() => createKindSamples(home))
+        // a scene opens the home its captures show
+        .then(() => (scene ? undefined : fillHome(home))),
     ]);
     if (ending) return;
     firstLaunch = readTemplate(root, home, options.binary);

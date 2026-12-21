@@ -434,10 +434,13 @@ plane of server A side by side.
       long it takes; at the drop, that line sinks into the folder; the new rows glow once where they
       are listed.
 72. **Drag within a server.**
-    - Steps: drag a file of A onto a folder's row in the same plane; again with **⌥**; drag a file
-      onto its own folder; drag a folder onto itself. Repeat the first in **Grid View**.
-    - Must see: a **Move**; with **⌥** a **Copy**; nothing for its own folder; "A folder cannot go
-      inside itself."; tiles that highlight as rows do.
+    - Steps: all in A's plane. Drag a file onto a folder's row; again holding **⌥**. Drag a file
+      over a folder's row, then onto the empty space below the rows, and let go. Drag a folder over
+      another folder's row, then back onto its own, and let go. Repeat the first in **Grid View**.
+    - Must see: a **Move**; with **⌥** a **Copy**; "Already in …" beside the pointer over the empty
+      space; "A folder cannot go inside itself" over its own row. In these two nothing is marked,
+      the card goes back where it came from and there is no job. In **Grid View**, tiles highlight
+      as rows do.
 73. **Where a server's item can't go.**
     - Steps: drag a file of A onto Finder, the Desktop, a TextEdit window, the sidebar, a terminal
       plane, and a plane of a server that is not connected.
@@ -489,14 +492,15 @@ plane of server A side by side.
 
 Record each session's results here, with checks not run marked **not observed**.
 
-| Check | Candidate  | macOS | Server                                                     | Result       | Findings                                                                                                   |
-| ----- | ---------- | ----- | ---------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
-| 1-55  |            |       |                                                            | Not observed |                                                                                                            |
-| 56-66 |            |       |                                                            | Not observed |                                                                                                            |
-| 67-70 |            |       |                                                            | Not observed |                                                                                                            |
-| 71    | `1de18ee3` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                    |
-| 72-73 |            |       |                                                            | Not observed |                                                                                                            |
-| 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own                           |
-| 75    | `853051d1` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy within server A, and a copy to server B with no key held; the copies kept their dates |
-| 76    |            |       |                                                            | Not observed |                                                                                                            |
-| 77-78 |            |       |                                                            | Not observed |                                                                                                            |
+| Check | Candidate  | macOS | Server                                                     | Result       | Findings                                                                                                                                                                                       |
+| ----- | ---------- | ----- | ---------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-55  |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 56-66 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 67-70 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 71    | `1de18ee3` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                                                                                                        |
+| 72    | `20ef9456` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy arrived. The refusal showed only at the bottom of the window, and stayed there through the moves after it; since changed, so the two refused drops are worth another look |
+| 73    |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own                                                                                                               |
+| 75    | `853051d1` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy within server A, and a copy to server B with no key held; the copies kept their dates                                                                                     |
+| 76    |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 77-78 |            |       |                                                            | Not observed |                                                                                                                                                                                                |

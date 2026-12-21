@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
 import type { FileEntry } from '../../domain/contracts';
-import { report } from '../state/store';
 import { DragAutoScroll, SpringHover, type DragPoint } from './drag-navigation';
 import { serverDragFrom } from '../../domain/remote/clipboard';
 import { dropServerItems, serverDragOver, serverDropEffect } from '../remote/server-drag';
 import { expectBytes } from '../state/transfer-pace';
-import { droppedBytes, hideDropHint, landDrop, showDropHint } from './drop-hint';
-import { endDragged, startDragged } from './dragged';
+import {
+  dropRefusal,
+  droppedBytes,
+  forgetReportedDrop,
+  hideDropHint,
+  landDrop,
+  reportDrop,
+  showDropHint,
+} from './drop-hint';
+import { draggedFrom, endDragged, startDragged } from './dragged';
 
 export const FILE_DRAG = 'application/x-viewer-files';
 const accepts = (event: DragEvent<HTMLElement>) =>
@@ -34,10 +41,17 @@ export function rememberDrag(entries: readonly FileEntry[]): void {
     ? { devices: new Set(entries.map((entry) => device(entry.identity))), seen: performance.now() }
     : undefined;
 }
+/** Whether the native drag over a plane is the one Viewer started, as far as that can be known. */
+function startedHere(): boolean {
+  if (!started || performance.now() - started.seen > 1500) return false;
+  started.seen = performance.now();
+  return true;
+}
 /** What a plain drop of Viewer's own drag on `folder` does, once that folder's device is known. */
 function startedEffect(folder: string): 'move' | 'copy' | undefined {
-  if (!started || performance.now() - started.seen > 1500) return undefined;
-  started.seen = performance.now();
+  if (!started || !startedHere()) return undefined;
+  // its own folder is on its own device
+  if (draggedFrom(folder)) return 'move';
   if (!devices.has(folder)) {
     devices.set(folder, '');
     void window.viewer.stat(folder).then(
@@ -203,23 +217,31 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       // Live native drags send dragover repeatedly; lost activity expires safely.
       clearTimeout(activity.current);
       activity.current = setTimeout(() => clear(), 1200);
-      event.dataTransfer.dropEffect = serverDragOver(event.dataTransfer.types)
+      const { types } = event.dataTransfer;
+      const effect = serverDragOver(types)
         ? // items of a server are copied to this Mac unless ⌘ moves them
-          serverDropEffect(event.dataTransfer.types, 'mac', event)
+          serverDropEffect(types, 'mac', event)
         : event.altKey
           ? 'copy'
-          : event.metaKey || event.dataTransfer.types.includes(FILE_DRAG)
+          : event.metaKey || types.includes(FILE_DRAG)
             ? 'move'
             : (startedEffect(destination.path) ?? 'copy');
+      const refused =
+        types.includes(FILE_DRAG) || startedHere()
+          ? dropRefusal(destination.path, effect)
+          : undefined;
+      event.dataTransfer.dropEffect = refused ? 'none' : effect;
       pointer.current = { x: event.clientX, y: event.clientY };
-      paint(destination.element);
+      paint(refused ? null : destination.element);
       showDropHint(event, {
         plane: root,
-        effect: event.dataTransfer.dropEffect === 'move' ? 'move' : 'copy',
+        effect,
         folder: destination.path,
-        from: serverDragFrom(event.dataTransfer.types),
+        from: serverDragFrom(types),
+        refused,
       });
-      hover.hover(navigation ? destination.folder : undefined);
+      // a folder that is being dragged does not open under itself
+      hover.hover(navigation && refused !== 'into' ? destination.folder : undefined);
       scrolling.move(pointer.current);
     },
     onDragLeave(event: DragEvent<HTMLElement>) {
@@ -254,11 +276,12 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       started = undefined;
       landDrop(event, taker);
       endDragged();
+      forgetReportedDrop();
       if (serverDragOver(event.dataTransfer.types)) {
         // a download from a server, a job of File Operations (server-drag.ts)
         const move = serverDropEffect(event.dataTransfer.types, 'mac', event) === 'move';
         clear(true);
-        await dropServerItems(event.dataTransfer, destination, move, bytes).catch(report);
+        await dropServerItems(event.dataTransfer, destination, move, bytes).catch(reportDrop);
         return;
       }
       const kind = event.altKey ? 'copy' : event.metaKey ? 'move' : 'transfer';
@@ -289,10 +312,10 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
         void window.viewer
           .operate({ kind, sources, destination })
           .then((job) => expectBytes(job, bytes))
-          .catch(report);
+          .catch(reportDrop);
       } catch (error) {
         clear();
-        report(error);
+        reportDrop(error);
       }
     },
   };

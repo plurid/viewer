@@ -25,6 +25,9 @@ to your own Trash. The terminal says so first. What you give decides where it op
 - **A check** of [Qualify server planes at the screen](server-checks.md) opens where the check
   starts. The terminal prints its steps and what you must see.
 
+The window shows a sample home folder, never yours. For a check or a command, its Desktop,
+Documents, Downloads, Movies, Music and Pictures hold a few sample files.
+
 After a check or a scene, the terminal asks for the result: **p** for pass, **f** and what you saw
 for fail, **s** to skip. For checks 74 and 75, drag the file as the steps say: `pnpm try` watches
 both windows and both folders and reads the result itself. Answers are kept in
