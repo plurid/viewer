@@ -5,25 +5,31 @@ import type { ServerTrashItem, ServerTrashListing } from '../../domain/remote/tr
 import { FileName } from '../ui/FileName';
 import { Icon } from '../ui/Icon';
 import { Button, Dialog, Loading } from '../ui/primitives';
-import { listServerTrash, putBackFromServerTrash } from './trash';
+import { listServerTrash, movedItems, putBackFromServerTrash } from './trash';
 
 const messageOf = (error: unknown) =>
   error instanceof Error && error.message ? error.message : 'The server did not answer.';
 
-/** Asks before an item leaves its folder for the Trash of the account on the server. */
+/** Asks before items leave their folder for the Trash of the account on the server. */
 export function ServerTrashConfirmation({
-  entry,
+  entries,
   server,
   onConfirm,
   onClose,
 }: {
-  entry: FileEntry;
+  entries: readonly FileEntry[];
   /** The server's name, as the plane shows it. */
   server: string;
   onConfirm(): void;
   onClose(): void;
 }) {
   const submitted = useRef(false);
+  const folders = entries.filter((entry) => entry.directory).length;
+  const contents = !folders
+    ? ''
+    : entries.length === 1
+      ? ', with everything in it'
+      : ', with everything in the folders';
   const confirm = () => {
     if (submitted.current) return;
     submitted.current = true;
@@ -53,8 +59,9 @@ export function ServerTrashConfirmation({
     >
       <div className="trash-confirmation-copy">
         <p className="dialog-copy">
-          “{entry.name}” will be moved to the Trash of your account on {server}
-          {entry.directory ? ', with everything in it' : ''}.
+          {movedItems({ name: entries[0]?.name ?? '', count: entries.length })} will be moved to the
+          Trash of your account on {server}
+          {contents}.
         </p>
         <p className="dialog-copy muted">
           Viewer deletes nothing on a server. Server Trash… lists what can be put back.

@@ -83,7 +83,7 @@ const ServerTile = memo(function ServerTile({
       data-server-item={entry.path}
       data-server-folder={entry.directory ? entry.path : undefined}
       draggable
-      onDragStart={(event) => startServerDrag(event, entry)}
+      onDragStart={(event) => startServerDrag(event, [entry])}
       onDragEnd={endServerDrag}
     >
       <div className="tile-preview">

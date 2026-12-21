@@ -5,21 +5,28 @@ import { browserColumnWidth } from '../../domain/preferences/folder-presentation
 import { updateFolderPresentation, useFolderPresentation } from '../state/store';
 import { measureLocalX, type Point } from '../ui/projectedResize';
 import { baseName } from '../../domain/workspaces/planes';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { placeName } from '../remote/transfer-commands';
 /** The geometry adapter is shared with list/sidebar resizing; movement never writes React state. */
 export function BrowserColumn({
   path,
+  paneID,
   entries,
   active = false,
   onActivate,
   children,
 }: {
   path: string;
+  /** The files plane it stands in, whose own width a server's column has. */
+  paneID?: string;
   entries: FileEntry[];
   active?: boolean;
   onActivate(): void;
   children: ReactNode;
 }) {
-  const preferences = useFolderPresentation(path);
+  const preferences = useFolderPresentation(path, paneID);
+  // a server's top folder goes by the server's name
+  const name = hasRemoteLocationScheme(path) ? placeName(path) : baseName(path);
   const element = useRef<HTMLDivElement>(null);
   const drag = useRef<{
     x: number;
@@ -31,13 +38,13 @@ export function BrowserColumn({
   } | null>(null);
   const commit = (targets: HTMLElement[], width: number) => {
     for (const target of targets)
-      updateFolderPresentation(target.dataset.folderPath!, { columnWidth: width });
+      updateFolderPresentation(target.dataset.folderPath!, { columnWidth: width }, paneID);
   };
   return (
     <div
       ref={element}
       className={`file-column ${active ? 'is-active-column' : 'is-ancestor-column'}`}
-      aria-label={`${baseName(path)}${active ? ', current column' : ', ancestor column'}`}
+      aria-label={`${name}${active ? ', current column' : ', ancestor column'}`}
       data-folder-path={path}
       style={{ width: preferences.columnWidth }}
       // On the click, never the press: another current column can take the preview away, and the
@@ -49,13 +56,13 @@ export function BrowserColumn({
       onContextMenuCapture={onActivate}
     >
       <button className="column-title" aria-current={active ? 'location' : undefined}>
-        <FileName name={baseName(path)} />
+        <FileName name={name} />
       </button>
       {children}
       <button
         className="browser-column-resizer"
         role="separator"
-        aria-label={`Resize ${baseName(path)} browsing column`}
+        aria-label={`Resize ${name} browsing column`}
         aria-orientation="vertical"
         aria-valuemin={160}
         aria-valuemax={1600}

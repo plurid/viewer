@@ -57,6 +57,7 @@ import {
 import { followPace, jobPace } from '../src/renderer/state/transfer-pace';
 import { refreshClipboard } from '../src/renderer/state/ui';
 import { dragCard } from '../src/renderer/ui/DragLabel';
+import { stubListLayout } from './support/list-layout';
 
 vi.mock('../src/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
@@ -228,13 +229,7 @@ const serverItems = (token: string, connection = 'server01') =>
   transfer([serverDragType, serverDragFromType(connection)], { [serverDragType]: token });
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };
@@ -407,7 +402,7 @@ describe('the keys and File menu items of a folder of this Mac, on a server plan
     await act(async () => void (await invoke('duplicate')));
     expect(remoteOperate).toHaveBeenCalledExactlyOnceWith({
       type: 'duplicate',
-      location: `${folder}/index.html`,
+      locations: [`${folder}/index.html`],
     });
     await act(async () => void (await invoke('trash')));
     expect(screen.getByRole('dialog').textContent).toContain('Move to the Trash on Build box?');

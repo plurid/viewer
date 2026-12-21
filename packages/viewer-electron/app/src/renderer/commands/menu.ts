@@ -24,7 +24,7 @@ const direct = [
     'open-with',
     'extract',
   ],
-  // an item on a server has commands of its own for some of these (remote/ServerFolder.tsx)
+  // an item on a server has commands of its own for some of these (remote/folder-commands.ts)
   [
     'rename',
     'server-rename',
@@ -33,6 +33,7 @@ const direct = [
     'copy-server-path',
     'paste',
     'new-folder',
+    'server-new-folder',
     'select-all',
   ],
   ['network-sharing', 'info', 'trash', 'server-trash'],

@@ -108,7 +108,7 @@ async function fixture(): Promise<Fixture> {
 const rename = (operations: Operations, file: string, name: string) =>
   operations.startRemote({ type: 'rename', location: at(file), name });
 const moveToTrash = (operations: Operations, file: string) =>
-  operations.startRemote({ type: 'trash', location: at(file) });
+  operations.startRemote({ type: 'trash', locations: [at(file)] });
 
 describe('renaming an item of a server folder', () => {
   it('renames it as a job with an Undo, recorded apart from the jobs of this Mac', async () => {
@@ -1036,5 +1036,160 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
       ),
     ).toEqual([]);
     expect(asked.has('rename')).toBe(true);
+  });
+});
+
+describe('several items of a server folder at once', () => {
+  it('moves them to the server’s Trash as one job, and one Undo puts them all back', async () => {
+    const { server, operations, ended, names, records } = await fixture();
+    server.file('/home/site/a.txt', Buffer.from('a'));
+    server.file('/home/site/b.txt', Buffer.from('b'));
+    server.directory('/home/site/css');
+    server.file('/home/site/css/main.css', Buffer.from('body{}'));
+    server.file('/home/site/kept.txt');
+    const locations = ['a.txt', 'b.txt', 'css'].map((name) => at('/home/site/' + name));
+    const id = operations.startRemote({ type: 'trash', locations });
+    const job = await ended(id);
+
+    expect(job).toMatchObject({
+      kind: 'trash',
+      status: 'completed',
+      sources: locations,
+      itemsDone: 3,
+      itemsTotal: 3,
+      undoable: true,
+      errors: [],
+    });
+    expect(job.completed.map((done) => done.source)).toEqual(locations);
+    expect(names('/home/site')).toEqual(['kept.txt']);
+    expect(await records()).toEqual([id + '.rjsonl']);
+
+    await operations.undo(id);
+    expect(names('/home/site')).toEqual(['a.txt', 'b.txt', 'css', 'kept.txt']);
+    expect(server.bytes('/home/site/css/main.css').toString()).toBe('body{}');
+    expect(names(`${viewerTrash}/files`)).toEqual([]);
+  });
+
+  it('puts them all back after Viewer starts again', async () => {
+    const { server, operations, again, ended, names } = await fixture();
+    server.file('/home/site/a.txt', Buffer.from('a'));
+    server.file('/home/site/b.txt', Buffer.from('b'));
+    const locations = [at('/home/site/a.txt'), at('/home/site/b.txt')];
+    const id = operations.startRemote({ type: 'trash', locations });
+    await ended(id);
+    await operations.close();
+    const next = again();
+    await next.load();
+    await next.undo(id);
+    expect(names('/home/site')).toEqual(['a.txt', 'b.txt']);
+  });
+
+  it('goes on past an item that stays, says which, and can undo the rest', async () => {
+    const { server, operations, ended, names } = await fixture();
+    server.file('/home/site/a.txt', Buffer.from('a'));
+    server.file('/home/site/c.txt', Buffer.from('c'));
+    const locations = ['a.txt', 'gone.txt', 'c.txt'].map((name) => at('/home/site/' + name));
+    const id = operations.startRemote({ type: 'trash', locations });
+    const job = await ended(id);
+    expect(job.errors.map((error) => error.path)).toEqual([at('/home/site/gone.txt')]);
+    expect(job.completed.map((done) => done.source)).toEqual([locations[0], locations[2]]);
+    expect(job).toMatchObject({ itemsDone: 3, itemsTotal: 3, undoable: true });
+    expect(names('/home/site')).toEqual([]);
+    await operations.undo(id);
+    expect(names('/home/site')).toEqual(['a.txt', 'c.txt']);
+  });
+
+  it('copies each beside itself, and one Undo takes the copies away', async () => {
+    const { server, operations, ended, names } = await fixture();
+    server.file('/home/site/a.txt', Buffer.from('a'));
+    server.directory('/home/site/css');
+    server.file('/home/site/css/main.css', Buffer.from('body{}'));
+    const locations = [at('/home/site/a.txt'), at('/home/site/css')];
+    const id = operations.startRemote({ type: 'duplicate', locations });
+    const job = await ended(id);
+    expect(job).toMatchObject({ status: 'completed', itemsDone: 2, itemsTotal: 2, undoable: true });
+    expect(names('/home/site')).toEqual(['a copy.txt', 'a.txt', 'css', 'css copy']);
+    expect(server.bytes('/home/site/css copy/main.css').toString()).toBe('body{}');
+    await operations.undo(id);
+    expect(names('/home/site')).toEqual(['a.txt', 'css']);
+  });
+
+  it('takes an item once, and one inside a chosen folder with that folder', async () => {
+    const { server, operations, ended, names } = await fixture();
+    server.directory('/home/site/css');
+    server.file('/home/site/css/main.css', Buffer.from('body{}'));
+    const id = operations.startRemote({
+      type: 'trash',
+      locations: ['css/main.css', 'css', 'css'].map((name) => at('/home/site/' + name)),
+    });
+    const job = await ended(id);
+    expect(job).toMatchObject({
+      status: 'completed',
+      sources: [at('/home/site/css')],
+      itemsTotal: 1,
+    });
+    await operations.undo(id);
+    expect(names('/home/site/css')).toEqual(['main.css']);
+  });
+});
+
+describe('making a folder on a server', () => {
+  const make = (operations: Operations, folder: string, name: string) =>
+    operations.startRemote({ type: 'create-folder', location: at(folder), name });
+
+  it('makes it as a job whose Undo moves the empty folder to the server’s Trash', async () => {
+    const { server, operations, ended, names, refreshed } = await fixture();
+    const id = make(operations, '/home/site', 'Drafts');
+    const job = await ended(id);
+    const made = at('/home/site/Drafts');
+    expect(job).toMatchObject({
+      kind: 'mkdir',
+      status: 'completed',
+      sources: [],
+      destination: at('/home/site'),
+      completed: [{ source: made, destination: made }],
+      itemsDone: 1,
+      itemsTotal: 1,
+      undoable: true,
+    });
+    expect(names('/home/site')).toEqual(['Drafts']);
+    expect(refreshed.at(-1)).toContain(at('/home/site'));
+    await operations.undo(id);
+    expect(names('/home/site')).toEqual([]);
+    expect(names(`${viewerTrash}/files`)).toEqual(['Drafts']);
+    expect(server.nodes.has(`${viewerTrash}/files/Drafts`)).toBe(true);
+  });
+
+  it('keeps what was put into it since: Undo then says so and moves nothing', async () => {
+    const { server, operations, ended, names } = await fixture();
+    const id = make(operations, '/home/site', 'Drafts');
+    await ended(id);
+    server.file('/home/site/Drafts/mine.txt', Buffer.from('mine'));
+    await expect(operations.undo(id)).rejects.toThrow();
+    expect(names('/home/site')).toEqual(['Drafts']);
+    expect(server.bytes('/home/site/Drafts/mine.txt').toString()).toBe('mine');
+  });
+
+  it('asks about a taken name, offers no Replace, and Keep Both gives it another', async () => {
+    const { server, operations, names } = await fixture();
+    server.directory('/home/site/Drafts');
+    const id = make(operations, '/home/site', 'Drafts');
+    await expect.poll(() => operations.all()[0]?.status).toBe('collision');
+    const { collision, revision } = operations.all()[0]!;
+    expect(collision).toMatchObject({
+      destination: at('/home/site/Drafts'),
+      replaceable: false,
+    });
+    operations.resolve(id, 'keep-both', false, revision);
+    await operations.drained();
+    expect(names('/home/site')).toEqual(['Drafts', 'Drafts copy']);
+  });
+
+  it('refuses the places the account there needs, and a name no server takes', async () => {
+    const { operations, ended, server } = await fixture();
+    const job = await ended(make(operations, '/home', '.viewer-trash'));
+    expect(job).toMatchObject({ status: 'failed', undoable: false });
+    expect(server.nodes.has('/home/.viewer-trash')).toBe(false);
+    expect(() => make(operations, '/home/site', 'a/b')).toThrow();
   });
 });

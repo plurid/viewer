@@ -95,6 +95,7 @@ function fakeRemote(states: RemoteConnectionSnapshot[] = [snapshot('server01', '
         }
         return { type: 'stat', attributes };
       }
+      if (request.type === 'readlink') return { type: 'link', target: '/srv/releases/2026' };
       throw failure('VIEWER_REMOTE_REQUEST_FAILED');
     },
   );
@@ -129,7 +130,43 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('what Get Info says of an item', () => {
+  it('gives its permissions, and the numbers of its account and group', async () => {
+    const { folders, targets } = watched();
+    targets.set(server + '/srv/deploy.sh', { ...file(1840), permissions: 0o100754 });
+    expect(await folders.information(server + '/srv/deploy.sh')).toEqual({
+      entry: expect.objectContaining({ name: 'deploy.sh', kind: 'file', size: 1840 }),
+      permissions: 0o754,
+      owner: 501,
+      group: 20,
+    });
+  });
+
+  it('says where a link points, and whether that is a folder', async () => {
+    const { folders, targets } = watched();
+    targets.set(server + '/srv/current', link);
+    targets.set(server + '/srv/current>', folder);
+    expect(await folders.information(server + '/srv/current')).toMatchObject({
+      entry: { kind: 'symlink', directory: true },
+      target: '/srv/releases/2026',
+    });
+  });
+
+  it('fails as the server does for an item that is gone', async () => {
+    await expect(watched().folders.information(server + '/srv/gone')).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+  });
+});
+
 describe('server items as file entries', () => {
+  it('has no bundles on a server: a folder named as one has no extension', () => {
+    expect(remoteEntry(server + '/srv/Tool.app', folder)).toMatchObject({
+      directory: true,
+      extension: '',
+    });
+  });
+
   it('reads kind, size, time and name from the attributes, with no creation time', () => {
     expect(remoteEntry(server + '/srv/Report.PDF', file(1234))).toEqual({
       path: server + '/srv/Report.PDF',

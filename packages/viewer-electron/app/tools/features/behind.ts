@@ -71,11 +71,18 @@ export const behindSwitches: readonly Feature[] = [
   ]),
   ...server('Browse', [
     {
-      name: 'A folder on a server as a list or a grid with thumbnails',
+      name: 'A folder on a server in List, Grid, Columns and Gallery, grouped and sorted',
       commands: [{ id: 'copy-server-path', label: 'Copy Server Path' }],
       learn: guide('browse-a-servers-folders'),
-      scenes: ['server-folder', 'server-file-menu', 'server-grid-thumbnails'],
-      checks: [12, 13, 14],
+      scenes: [
+        'server-folder',
+        'server-file-menu',
+        'server-grid-thumbnails',
+        'server-columns',
+        'server-gallery',
+        'server-grouped',
+      ],
+      checks: [12, 13, 14, 82],
     },
     {
       name: 'Preview a server file whole, in ranges, or from a private copy',
@@ -85,8 +92,15 @@ export const behindSwitches: readonly Feature[] = [
         'server-pdf-ranges',
         'server-archive-copied',
         'server-preview-renamed',
+        'server-quick-preview',
       ],
       checks: [15, 16, 17, 18, 19, 20, 21, 22, 77, 78],
+    },
+    {
+      name: 'What a server says of an item: its size, dates, permissions and owner',
+      learn: guide('see-an-items-details'),
+      scenes: ['server-info'],
+      checks: [80],
     },
     {
       name: 'Search a server folder and its subfolders for names',
@@ -105,6 +119,20 @@ export const behindSwitches: readonly Feature[] = [
   ]),
   ...server('Change', [
     {
+      name: 'Make a folder',
+      key: '**⇧⌘N**',
+      commands: [{ id: 'server-new-folder', label: 'New Folder…' }],
+      learn: guide('make-a-folder'),
+      scenes: ['server-new-folder', 'server-folder-made'],
+      checks: [79],
+    },
+    {
+      name: 'Act on several items at once, with one Undo',
+      learn: guide('make-folders-rename-duplicate-and-move-to-the-trash'),
+      scenes: ['server-several-selected'],
+      checks: [81],
+    },
+    {
       name: 'Rename, and replace a taken name through the server’s Trash',
       commands: [{ id: 'server-rename', label: 'Rename…' }],
       learn: guide('rename-an-item'),
@@ -121,7 +149,7 @@ export const behindSwitches: readonly Feature[] = [
       name: 'Duplicate a file, a link or a folder',
       key: '**⌘D**',
       commands: [{ id: 'server-duplicate' }],
-      learn: guide('duplicate-an-item'),
+      learn: guide('duplicate-items'),
       scenes: ['server-duplicated', 'server-duplicate-undone', 'server-folder-duplicated'],
       checks: [25, 69],
     },
@@ -129,7 +157,7 @@ export const behindSwitches: readonly Feature[] = [
       name: 'Move to the Trash on the server, undo, and put back',
       key: '**⌘⌫**',
       commands: [{ id: 'server-trash' }, { id: 'server-trash-list' }, { id: 'server-trash-undo' }],
-      learn: guide('move-an-item-to-the-servers-trash'),
+      learn: guide('move-items-to-the-servers-trash'),
       scenes: [
         'server-trash-confirm',
         'server-trash-moved',

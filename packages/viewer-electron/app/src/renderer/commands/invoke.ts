@@ -5,6 +5,7 @@ import { refreshClipboard, getState } from '../state/store';
 import { quickPreviewEdit } from '../previews/QuickPreview';
 import { openTerminalFind } from '../terminals/find';
 import { namesServer } from './registry';
+import { serverCommandID } from './on-server';
 import type {
   CommandContext,
   CommandInvocation,
@@ -17,15 +18,6 @@ import { routeToEditor } from '../editing/planes';
 import { overlayOpen, overlayOverPreview } from '../ui/modal';
 
 const previewFindIDs = ['preview.pdf-search', 'preview.djvu-search', 'preview.epub-find'] as const;
-
-/**
- * The keys and File menu items that name a command of this Mac's folders, and the command a server
- * folder has in its place: ⌘D and ⌘⌫ show beside those too.
- */
-const onServer: Readonly<Record<string, string>> = {
-  duplicate: 'server-duplicate',
-  trash: 'server-trash',
-};
 
 export function windowCommandInvoke(
   registry: CommandRegistry,
@@ -87,7 +79,7 @@ export function windowCommandInvoke(
     }
     // for the person only: an agent's or a custom action's request never becomes a server's command
     const person = !agent && !invocation;
-    const command = person && namesServer(context) ? (onServer[id] ?? id) : id;
+    const command = person && namesServer(context) ? serverCommandID(id) : id;
     return registry.invoke(command, {
       paneID: context.paneID,
       scope: 'window',

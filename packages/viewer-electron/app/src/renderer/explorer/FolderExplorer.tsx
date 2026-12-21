@@ -12,27 +12,19 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
+  type DragEvent,
   type MouseEvent,
 } from 'react';
 import type { FileEntry, FolderPane } from '../../domain/contracts';
-import {
-  groupEntries,
-  indexEntries,
-  reconcileSelection,
-  sortEntries,
-} from '../../domain/files/entries';
+import { groupEntries, sortEntries } from '../../domain/files/entries';
 import {
   activeWorkspace,
   getState,
-  historyNavigate,
   navigate,
   report,
-  refreshClipboard,
   setActivePane,
   updatePane,
   useViewer,
@@ -41,47 +33,49 @@ import {
 import { browseSession, updateBrowseSession, useBrowseField } from '../workspace/sessions';
 import { useWorkspace } from '../workspace/context';
 import { IconButton, Empty, Failure, Loading, tryAgainLabel } from '../ui/primitives';
-import { plural } from '../../domain/plural';
 import { Icon } from '../ui/Icon';
 import { dragPicture, showDragLabel } from '../ui/DragLabel';
 import { FolderAccessButton, needsFolderAccess } from '../ui/permissions/FolderAccessButton';
-import {
-  ColumnsView,
-  GalleryView,
-  GridView,
-  ListView,
-  fileRowID,
-  type FileViewProps,
-} from './views';
+import { FileBrowserView, FolderStatus, useFileBrowser, useFileMenu } from './file-browser';
 import { refreshFolder, useFolder } from './useFolder';
 import { folderCommandPath } from '../commands/folder-target';
-import { recordScroll, useScrollRestore } from './scroll-restore';
-import { mouseHistoryDirection, mouseHistoryTarget } from './mouse-navigation';
 import { useSearch } from './useSearch';
-import { ContextMenu } from '../ui/ContextMenu';
 import { useCommands, useCommandSource } from '../commands/context';
 import { folderCommands } from '../commands/folder';
-import { editable } from '../commands/editing';
-import { useListNavigation } from './ListNavigation';
-import { routeExplorerInput } from './input';
-import type { CommandRequest } from '../commands/registry';
 import { revealFile } from './anchors';
-import { SelectionSize } from './sizes';
 import { useFileDialogs } from './FileDialogs';
 import { FileTable } from './FileTable';
-import { useColumnNavigation } from './column-navigation';
-import { FILE_DRAG, rememberDrag, useFileDrop } from './file-drop';
-import { folderDragNavigation } from './folder-drag';
-import { blankFileSpace, useFileKeyboard, useFileSelection, type FileModifiers } from './selection';
+import { FILE_DRAG, rememberDrag } from './file-drop';
 import { useContextPublish } from './context-publish';
 import { useLensGrouping } from './folder-sections';
-import { fixedSections, gridRows, gridStep, type ViewSection } from './sections';
+import type { ViewSection } from './sections';
 import { lensCommands, lensGroupMenuIDs } from '../commands/lenses';
 import { useLensDialogs } from './LensDialogs';
 import { MapView, type MapControls } from './map/MapView';
 import { activeLens } from '../state/lenses';
 import { resolveLens } from '../../domain/files/lenses';
-import { preloadPreviewFor, preloadPreviewModulesWhenIdle } from '../previews/module-loading';
+import { preloadPreviewModulesWhenIdle } from '../previews/module-loading';
+
+/** Drags files of this Mac: the system's own drag, so other apps take them too. */
+function dragFiles(entries: FileEntry[], event: DragEvent): void {
+  const files = entries.map((entry) => entry.path);
+  rememberDrag(entries);
+  if (event.isTrusted) {
+    event.preventDefault();
+    void window.viewer
+      .fileDragStart(files, dragPicture(event.currentTarget, entries))
+      .catch(report);
+    return;
+  }
+  showDragLabel(event, entries);
+  event.dataTransfer.setData(FILE_DRAG, JSON.stringify(files));
+  event.dataTransfer.effectAllowed = 'copyMove';
+  const shortcuts = entries.flatMap((entry) => (entry.directory ? [{ path: entry.path }] : []));
+  if (shortcuts.length)
+    event.dataTransfer.setData('application/x-viewer-shortcuts', JSON.stringify(shortcuts));
+  event.dataTransfer.setData('text/plain', files.join('\n'));
+  event.dataTransfer.effectAllowed = shortcuts.length ? 'all' : 'copyMove';
+}
 
 export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string }) {
   const storedPane = useViewer((state) =>
@@ -99,26 +93,18 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
   const foldersFirst = presentation.foldersFirst;
   const listing = useFolder(pane?.path || getState().bootstrap.home);
   const path = pane?.path || '';
-  const session = browseSession(id, path);
-  const [selection, setSelection] = useBrowseField(id, path, 'selection');
-  const selecting = useFileSelection(session, setSelection);
   const [query, setQuery] = useBrowseField(id, path, 'query');
   const [subtree, setSubtree] = useBrowseField(id, path, 'subtree');
   const input = useRef<HTMLInputElement>(null);
   const surface = useRef<HTMLDivElement>(null);
-  // the rows' DOM ids, so the focused plane names its cursor row to VoiceOver
-  const rowPrefix = useId();
   // a deep path shows its end, where the folder in view is, as the path bar scrolls
   const crumbBar = useRef<HTMLElement>(null);
-  const selectionCache = session.cache;
   const fileDialogs = useFileDialogs();
   const [searchOpen, setSearchOpen] = useBrowseField(id, path, 'searchOpen');
   const [pathOpen, setPathOpen] = useBrowseField(id, path, 'pathOpen');
-  const [menu, setMenu] = useState<{ x: number; y: number; request: CommandRequest } | null>(null);
+  const menu = useFileMenu();
   const search = useSearch(path, query, subtree, pane?.showHidden || false);
   const sources = subtree && query.trim() ? search.entries : listing.entries;
-  const sourceIndex = useMemo(() => indexEntries(sources), [sources]);
-  const listingIndex = useMemo(() => indexEntries(listing.entries), [listing.entries]);
   const showHidden = pane?.showHidden;
   const sort = pane?.sort;
   const descending = pane?.descending;
@@ -150,25 +136,22 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
   const groupBy =
     presentation.group === 'lens' && subtree && query.trim() ? 'none' : presentation.group;
   const lensDialogs = useLensDialogs();
+  const openMenu = menu.open;
   const sectionContext = useCallback(
     (section: Pick<ViewSection, 'group' | 'label'>, event: MouseEvent) => {
       setActivePane(id);
-      setMenu({
-        x: event.clientX,
-        y: event.clientY,
-        request: {
-          paneID: id,
-          scope: 'folder',
-          ids: lensGroupMenuIDs,
-          context: {
-            selection: [],
-            directory: path,
-            lensGroup: { id: section.group ?? null, label: section.label },
-          },
+      openMenu(event, {
+        paneID: id,
+        scope: 'folder',
+        ids: lensGroupMenuIDs,
+        context: {
+          selection: [],
+          directory: path,
+          lensGroup: { id: section.group ?? null, label: section.label },
         },
       });
     },
-    [id, path],
+    [id, path, openMenu],
   );
   const lensGrouping = useLensGrouping(
     path,
@@ -202,56 +185,6 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     [commandLens, lensGrouping.document, lensGrouping.resolved, listing.entries],
   );
   const mapControls = useRef<MapControls | null>(null);
-  const tree = useListNavigation(
-    id,
-    path,
-    baseEntries,
-    pane?.mode === 'list' && !query && !listing.loading && !listing.unavailable,
-  );
-  const entries = pane?.mode === 'list' ? tree.entries : baseEntries;
-  const sections = useMemo(
-    () =>
-      groupBy === 'lens'
-        ? lensGrouping.sections
-        : pane?.mode === 'map'
-          ? undefined
-          : fixedSections(entries, groupBy, tree.depths),
-    [groupBy, lensGrouping.sections, pane?.mode, entries, tree.depths],
-  );
-  const selected = useMemo(
-    () =>
-      selection
-        .map((path) => sourceIndex.paths.get(path) || selectionCache.get(path))
-        .filter((entry): entry is FileEntry => !!entry),
-    [sourceIndex, selection, selectionCache],
-  );
-  const selectionSet = useMemo(() => new Set(selection), [selection]);
-  // the selected file's preview code loads now, so Space or a Columns preview never waits for it
-  const single = selected.length === 1 ? selected[0] : undefined;
-  useEffect(() => preloadPreviewFor(single), [single]);
-  const columns = useColumnNavigation(
-    id,
-    path,
-    entries,
-    pane?.mode === 'columns' && !listing.loading && !listing.unavailable,
-    selecting,
-  );
-  const chooseColumn = columns.choose;
-  const dragNavigation = useMemo(() => folderDragNavigation(id), [id]);
-  const drops = useFileDrop(
-    () => (pane?.mode === 'columns' ? columns.directory() : path),
-    dragNavigation,
-  );
-  useEffect(() => {
-    if (listing.loading || listing.unavailable) return;
-    setSelection((value) => {
-      const next = reconcileSelection(value, selectionCache, path, listingIndex);
-      return next.length === value.length && next.every((file, index) => file === value[index])
-        ? value
-        : next;
-    });
-  }, [listingIndex, listing.loading, listing.unavailable, path, selectionCache, setSelection]);
-  useScrollRestore(surface, session, pane?.mode, !listing.loading && !listing.unavailable);
   const opening = useViewer((state) => state.settings.settings.fileOpening);
   const open = useCallback(
     (entry: FileEntry, linked = false, another = false, edit = false) => {
@@ -282,15 +215,24 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     },
     [workspace, id, path, opening],
   );
-  const select = useCallback(
-    (entry: FileEntry, event: FileModifiers, scope = entries) => {
-      setActivePane(id);
-      surface.current?.focus({ preventScroll: true });
-      if (pane?.mode === 'columns') chooseColumn(entry, event, scope);
-      else selecting.click(entry, event, scope);
-    },
-    [entries, id, selecting, pane?.mode, chooseColumn],
-  );
+  const browser = useFileBrowser({
+    id,
+    path,
+    pane,
+    presentation,
+    surface,
+    menu,
+    listing,
+    sources,
+    items: baseEntries,
+    expands: !query,
+    group: groupBy,
+    lensSections: lensGrouping.sections,
+    open,
+    drag: dragFiles,
+    map: mapControls,
+  });
+  const { entries, selected, selecting, columns } = browser;
   const modelSuggestions = useViewer((state) => state.settings.settings.browsing.modelSuggestions);
   useEffect(() => {
     if (!modelSuggestions || listing.loading || listing.unavailable || !listing.entries.length)
@@ -331,7 +273,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
         paneID: id,
         folder: pane,
         searchOpen,
-        directory: pane?.mode === 'columns' ? columns.directory() : path,
+        directory: browser.directory(),
         path,
         selection: selected,
         clipboard: getState().clipboard,
@@ -366,11 +308,9 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
           },
           refresh: (context) => refreshFolder(folderCommandPath(context) || path),
           selectAll: () => {
-            const scope = pane?.mode === 'columns' ? columns.scope() : entries;
-            selecting.all(scope);
+            selecting.all(browser.scope());
           },
-          invertSelection: () =>
-            selecting.invert(pane?.mode === 'columns' ? columns.scope() : entries),
+          invertSelection: () => selecting.invert(browser.scope()),
         }),
         ...lensCommands({
           folder: () => path,
@@ -416,153 +356,11 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     [id],
   );
   useContextPublish(id, activeID === id, selected, path);
-  const command = (name: string) => {
-    setMenu(null);
-    void (async () => {
-      if (name === 'paste' || name === 'paste-move') await refreshClipboard();
-      await registry.invoke(name, { paneID: id });
-    })().catch(report);
-  };
-  const handleKey = useFileKeyboard(id, (event) => {
-    if (!pane) return;
-    // On the Map, Option-arrows nudge the selection; Command-[ and ] still go back and forward.
-    const direction = (
-      { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } as const
-    )[event.key as 'ArrowLeft'];
-    if (
-      pane.mode === 'map' &&
-      direction &&
-      event.altKey &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      selection.length &&
-      !editable(event.target)
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      mapControls.current?.nudge(direction, event.shiftKey ? 64 : 8);
-      return;
-    }
-    routeExplorerInput(event, {
-      settings: getState().settings.settings,
-      command,
-      clear: () => selecting.clear(),
-      type: (text) => {
-        const entry = selecting.type(pane.mode === 'columns' ? columns.scope() : entries, text);
-        if (entry && pane.mode === 'columns') columns.reveal(entry);
-      },
-      horizontal:
-        pane.mode === 'columns'
-          ? (direction) => {
-              if (direction === 'right') columns.right();
-              else if (!columns.left()) command('parent');
-            }
-          : pane.mode === 'list'
-            ? (direction) =>
-                tree.horizontal(direction, (entry) =>
-                  selecting.click(
-                    entry,
-                    { shiftKey: false, metaKey: false, ctrlKey: false },
-                    entries,
-                  ),
-                )
-            : undefined,
-      move: (key, range) => {
-        const page = Math.max(
-          1,
-          Math.floor(
-            (surface.current?.querySelector('.file-scroll')?.clientHeight || 360) /
-              (surface.current?.querySelector('[data-file-path]')?.getBoundingClientRect().height ||
-                36),
-          ),
-        );
-        if (pane.mode === 'map') mapControls.current?.move(key, range);
-        else if (pane.mode === 'columns') columns.move(key, range);
-        else if (
-          pane.mode === 'grid' &&
-          ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(key)
-        ) {
-          // By row and column, as the grid lays its groups out; a page is the rows that fit.
-          const current = entries.findIndex((entry) => entry.path === session.cursor);
-          const rowsAway =
-            (['ArrowUp', 'PageUp'].includes(key) ? -1 : 1) * (key.startsWith('Page') ? page : 1);
-          const columnCount =
-            Number(surface.current?.querySelector<HTMLElement>('.grid-scroll')?.dataset.columns) ||
-            1;
-          const target = gridStep(gridRows(entries, sections, columnCount), current, rowsAway);
-          const distance = target === undefined ? 1 : Math.abs(target - current);
-          if (target === current) return;
-          selecting.move(entries, key, range, distance, distance);
-        } else selecting.move(entries, key, range, 1, page);
-      },
-    });
-  });
   useLayoutEffect(() => {
     const bar = crumbBar.current;
     if (bar) bar.scrollLeft = bar.scrollWidth;
   }, [path, pathOpen]);
   if (!pane) return <Empty title="This files plane is no longer open" />;
-  const viewProps: FileViewProps = {
-    paneID: id,
-    idPrefix: rowPrefix,
-    entries,
-    presentation,
-    depths: tree.depths,
-    expanded: tree.expanded,
-    toggle: tree.toggle,
-    selection,
-    cursor: session.cursor,
-    selectionSet,
-    select,
-    region: (found, base) => selecting.region(found, base),
-    open,
-    showHidden: pane.showHidden,
-    sections,
-    context: (entry, event) => {
-      event.preventDefault();
-      selecting.target(entry);
-      if (pane.mode === 'columns') columns.reveal(entry);
-      setActivePane(id);
-      void refreshClipboard(true);
-      setMenu({
-        x: event.clientX,
-        y: event.clientY,
-        request: {
-          paneID: id,
-          scope: 'files',
-          context: {
-            selection: selectionSet.has(entry.path) ? selected : [entry],
-            directory: pane.mode === 'columns' ? columns.directory() : path,
-          },
-        },
-      });
-    },
-    drag: (entry, event) => {
-      const files = selectionSet.has(entry.path) ? selection : [entry.path];
-      const dragged = files.flatMap(
-        (path) => selectionCache.get(path) || sourceIndex.paths.get(path) || [],
-      );
-      rememberDrag(dragged);
-      if (event.isTrusted) {
-        event.preventDefault();
-        void window.viewer
-          .fileDragStart(files, dragPicture(event.currentTarget, dragged))
-          .catch(report);
-        return;
-      }
-      showDragLabel(event, dragged);
-      event.dataTransfer.setData(FILE_DRAG, JSON.stringify(files));
-      event.dataTransfer.effectAllowed = 'copyMove';
-      const shortcuts = files.flatMap((path) => {
-        const item = selectionCache.get(path) || sourceIndex.paths.get(path);
-        return item?.directory ? [{ path: item.path }] : [];
-      });
-      if (shortcuts.length)
-        event.dataTransfer.setData('application/x-viewer-shortcuts', JSON.stringify(shortcuts));
-      event.dataTransfer.setData('text/plain', files.join('\n'));
-      event.dataTransfer.effectAllowed = shortcuts.length ? 'all' : 'copyMove';
-    },
-  };
   // an unreadable folder says why in its empty state, with the way back; the bar above is for an
   // error over a listing that stays
   const unreadable = listing.unavailable && !query;
@@ -572,85 +370,8 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     <div
       className="folder-explorer"
       ref={surface}
-      data-file-owner={id}
-      onScrollCapture={(event) => {
-        if (pane) recordScroll(session, pane.mode, event.target as HTMLElement);
-      }}
-      tabIndex={0}
-      role="group"
       aria-label={`Folder ${path}`}
-      aria-activedescendant={session.cursor ? fileRowID(rowPrefix, session.cursor) : undefined}
-      onFocus={() => setActivePane(id)}
-      onPointerDown={() => setActivePane(id)}
-      // Opening a folder can detach the clicked row before the space handles the event.
-      // Keep content activation here so that detached row is not treated as the backdrop.
-      onDoubleClick={(event) => event.stopPropagation()}
-      // The mouse's side buttons go back and forward, as in Finder.
-      onMouseDown={(event) => {
-        if (mouseHistoryDirection(event.button)) event.preventDefault();
-      }}
-      onMouseUp={(event) => {
-        const direction = mouseHistoryDirection(event.button);
-        if (!direction) return;
-        event.preventDefault();
-        event.stopPropagation();
-        setActivePane(id);
-        const current = activeWorkspace().panes.find((item) => item.id === id);
-        const target = current?.type === 'folder' && mouseHistoryTarget(current, direction);
-        if (!target) return;
-        if ('history' in target) historyNavigate(id, target.history);
-        else navigate(id, target.parent);
-      }}
-      onKeyDownCapture={handleKey}
-      onClick={(event) => {
-        if (
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          blankFileSpace(event.target)
-        ) {
-          selecting.clear();
-          surface.current?.focus({ preventScroll: true });
-        }
-      }}
-      onContextMenu={(event) => {
-        if (!blankFileSpace(event.target)) return;
-        event.preventDefault();
-        setActivePane(id);
-        void refreshClipboard(true);
-        setMenu({
-          x: event.clientX,
-          y: event.clientY,
-          request: {
-            paneID: id,
-            scope: 'folder',
-            context: {
-              selection: [],
-              directory: pane.mode === 'columns' ? columns.directory() : path,
-            },
-          },
-        });
-      }}
-      onCopy={(event) => {
-        if (!editable(event.target) && selection.length) {
-          event.preventDefault();
-          command('copy');
-        }
-      }}
-      onCut={(event) => {
-        if (!editable(event.target) && selection.length) {
-          event.preventDefault();
-          command('cut');
-        }
-      }}
-      onPaste={(event) => {
-        if (!editable(event.target)) {
-          event.preventDefault();
-          command('paste');
-        }
-      }}
-      {...drops}
+      {...browser.surfaceProps}
     >
       {pathOpen && (
         <div className="breadcrumb-row">
@@ -775,7 +496,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
               />
             )
           ) : pane.mode === 'columns' ? (
-            <ColumnsView path={path} navigation={columns} {...viewProps} />
+            <FileBrowserView browser={browser} path={path} mode={pane.mode} />
           ) : !entries.length ? (
             <Empty
               icon={query ? 'search' : 'folder'}
@@ -796,13 +517,9 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
                   : 'Create a folder or drop files here.'
               }
             />
-          ) : pane.mode === 'grid' ? (
-            <GridView {...viewProps} />
-          ) : pane.mode === 'gallery' ? (
-            <GalleryView {...viewProps} />
           ) : pane.mode === 'map' ? (
             <MapView
-              {...viewProps}
+              {...browser.viewProps}
               path={path}
               document={mapDocument}
               listing={listing.entries}
@@ -813,31 +530,15 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
               }
             />
           ) : (
-            <>
-              <ListView {...viewProps} />
-              {tree.monitors}
-            </>
+            <FileBrowserView browser={browser} path={path} mode={pane.mode} />
           )}
         </FileTable>
       </div>
-      <footer className="folder-status">
-        <span>
-          {plural(entries.length, 'item')}
-          {selection.length ? ` · ${selection.length.toLocaleString('en-US')} selected` : ''}
-        </span>
-        <SelectionSize
-          entries={selected}
-          fallback={search.summary || (pane.showHidden ? 'Hidden files shown' : '')}
-        />
-      </footer>
-      {menu && (
-        <ContextMenu
-          position={menu}
-          request={menu.request}
-          label="File actions"
-          onClose={() => setMenu(null)}
-        />
-      )}
+      <FolderStatus
+        browser={browser}
+        fallback={search.summary || (pane.showHidden ? 'Hidden files shown' : '')}
+      />
+      {menu.content}
       {fileDialogs.content}
       {lensDialogs.content}
     </div>

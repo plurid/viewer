@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { ServerItemPreview } from '../remote/ServerItemPreview';
 import { PreviewHost } from './PreviewHost';
 import { HeldPreviewHiddenContext } from './held-context';
 
@@ -22,6 +24,7 @@ const holdLimit = 1000;
 interface Layer {
   id: number;
   path: string;
+  bytes?: number;
 }
 
 /**
@@ -29,8 +32,16 @@ interface Layer {
  * the preview never goes blank between files. The next one loads out of sight, each with its own
  * file access; the earlier one is closed when the next is revealed.
  */
-export function HeldPreview({ path, ...props }: HostProps & { path: string }) {
-  const [layers, setLayers] = useState<Layer[]>(() => [{ id: 0, path }]);
+export function HeldPreview({
+  path,
+  bytes,
+  ...props
+}: HostProps & {
+  path: string;
+  /** The file's size, which decides whether a server's is read before it is asked for. */
+  bytes?: number;
+}) {
+  const [layers, setLayers] = useState<Layer[]>(() => [{ id: 0, path, bytes }]);
   const counter = useRef(1);
   // before paint, so the change of path never shows a frame without the held preview
   useLayoutEffect(() => {
@@ -38,8 +49,10 @@ export function HeldPreview({ path, ...props }: HostProps & { path: string }) {
       current.at(-1)!.path === path
         ? current
         : // the shown preview stays; a file passed over on the way is dropped
-          [current[0]!, { id: counter.current++, path }],
+          [current[0]!, { id: counter.current++, path, bytes }],
     );
+    // the size a file was selected with
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
   const waiting = layers.length > 1 ? layers.at(-1) : undefined;
   const incoming = useRef<HTMLDivElement>(null);
@@ -70,7 +83,19 @@ export function HeldPreview({ path, ...props }: HostProps & { path: string }) {
             aria-hidden={hidden || undefined}
           >
             <HeldPreviewHiddenContext value={hidden}>
-              <PreviewHost path={layer.path} {...props} />
+              {hasRemoteLocationScheme(layer.path) ? (
+                <ServerItemPreview
+                  path={layer.path}
+                  bytes={layer.bytes}
+                  active={props.active ?? true}
+                  interactive={props.interactive ?? true}
+                  quick={props.quick}
+                  within={props.within}
+                  renderFooter={props.renderFooter}
+                />
+              ) : (
+                <PreviewHost path={layer.path} {...props} />
+              )}
             </HeldPreviewHiddenContext>
           </div>
         );

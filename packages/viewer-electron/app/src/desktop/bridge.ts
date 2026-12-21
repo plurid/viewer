@@ -16,6 +16,7 @@ import { remoteFeatureEnabled } from '../domain/remote/feature';
 import {
   createRemoteHandlers,
   createRemoteOperationHandlers,
+  createRemoteInformationHandlers,
   createRemoteTrashHandlers,
   createRemoteSearchHandlers,
   createRemoteTerminalHandlers,
@@ -2954,6 +2955,7 @@ export class Desktop {
         operations: this.remote ? this.operations : undefined,
         caller: remoteCaller,
       }),
+      ...createRemoteInformationHandlers({ folders: this.remoteFolders, caller: remoteCaller }),
       ...createRemoteSearchHandlers({ search: this.remoteSearch, caller: remoteCaller }),
       ...createRemoteMountHandlers({ mounts: this.remoteMounts, caller: remoteCaller }),
       ...createRemoteClipboardHandlers({

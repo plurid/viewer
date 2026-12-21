@@ -1,4 +1,5 @@
 import type { FoundCodes, NewCodeRequest } from './barcodes/found';
+import type { PlaneFolderView } from './preferences/folder-presentation';
 import type { ObservationRequest, ObservationReply, WatchSummary } from './agents/observation';
 import type { ZoteroRequest, ZoteroReply } from './previews/bibliography/zotero';
 import type { Reference } from './previews/bibliography/reference';
@@ -13,6 +14,8 @@ import type {
   RemoteOperationRequest,
   RemoteTrashReply,
   RemoteTrashRequest,
+  RemoteInformation,
+  RemoteInformationRequest,
   RemoteSearchRequest,
 } from './remote/contracts';
 import type { RemoteSearchBatch } from './remote/search';
@@ -227,6 +230,8 @@ export interface FolderPane {
   /** The Columns preview's width the person gave this plane, saved with the workspace: it keeps
    * it in every folder it goes to, as a Finder window does. */
   previewWidth?: number;
+  /** A server folder's list columns, grouping and widths, kept by the plane (`planePresentation`). */
+  view?: PlaneFolderView;
 }
 export interface PaneSidebar {
   visible: boolean;
@@ -922,6 +927,8 @@ export interface ViewerAPI {
   remoteTrash(request: RemoteTrashRequest): Promise<RemoteTrashReply>;
   /** Starts a file operation on a server. Answers with its job, which joins the others. */
   remoteOperate(request: RemoteOperationRequest): Promise<string>;
+  /** What a server says of one item, for Get Info. */
+  remoteInformation(request: RemoteInformationRequest): Promise<RemoteInformation>;
   /** Starts or stops a search for names under a server folder; its reports come as events. */
   remoteSearch(request: RemoteSearchRequest): Promise<void>;
   license(request: LicenseRequest): Promise<LicenseStatus | undefined>;

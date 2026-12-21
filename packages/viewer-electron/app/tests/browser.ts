@@ -28,6 +28,9 @@ const api: ViewerAPI = {
   remoteSearch: async () => {
     throw new Error('Server connections are not available in this build.');
   },
+  remoteInformation: async () => {
+    throw new Error('Server connections are not available in this build.');
+  },
   folderHistory: () => invoke('folderHistory'),
   folderCheck: (path) => invoke('folderCheck', path),
   networkSharing: (request) => invoke('networkSharing', request),

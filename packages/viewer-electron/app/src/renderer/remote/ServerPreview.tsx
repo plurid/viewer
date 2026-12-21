@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { Resource } from '../../domain/contracts';
 import { renamedTo } from '../../domain/remote/follow';
 import { displayLocation, remoteBaseName } from '../../domain/remote/location';
@@ -11,7 +11,7 @@ import { activeWorkspace, getState } from '../state/store';
 import { Empty, Failure, Loading } from '../ui/primitives';
 import { finishedJobs, renamedEntry, serverFileGone, useServerFileFollow } from './follow';
 import { ServerCopy, useServerCopy } from './ServerCopy';
-import { ServerState } from './ServerFolder';
+import { ServerState } from './ServerState';
 import { serverOf, serverUsable, useServers } from './servers';
 
 type Load =
@@ -105,6 +105,51 @@ export function serverFileCommands(actions: {
   ];
 }
 
+/** Offers a preview plane's server file by name, whatever the plane shows in its place. */
+function ServerFileCommands({
+  paneID,
+  path,
+  usable,
+  location,
+  refresh,
+}: {
+  paneID: string;
+  path: string;
+  usable: boolean;
+  location: string | undefined;
+  refresh(): void;
+}): null {
+  useCommandSource(
+    `server-file:${paneID}`,
+    {
+      context: () => ({
+        scope: 'preview',
+        workspaceID: activeWorkspace().id,
+        paneID,
+        path,
+        selection: [],
+        clipboard: null,
+        jobs: [],
+      }),
+      definitions: () =>
+        serverFileCommands({ paneID, usable: () => usable, location: () => location, refresh }),
+    },
+    [paneID, path, usable, location],
+  );
+  return null;
+}
+
+export interface ServerPreviewProps extends Pick<
+  ComponentProps<typeof PreviewHost>,
+  'quick' | 'within' | 'renderFooter'
+> {
+  path: string;
+  /** The preview plane it fills; none where it shows a files plane's selection. */
+  paneID?: string;
+  active: boolean;
+  interactive: boolean;
+}
+
 /**
  * A file on a server, in a preview plane. It is read whole when the plane comes into view and held
  * in memory, and nothing in the plane changes it. What was read stays shown if the server goes
@@ -121,12 +166,8 @@ export function ServerPreview({
   paneID,
   active,
   interactive,
-}: {
-  path: string;
-  paneID: string;
-  active: boolean;
-  interactive: boolean;
-}): ReactNode {
+  ...host
+}: ServerPreviewProps): ReactNode {
   const servers = useServers();
   const snapshot = serverOf(path, servers.connections);
   const known = !!snapshot;
@@ -243,23 +284,6 @@ export function ServerPreview({
   );
   const refresh = () => setAttempt((value) => value + 1);
   const location = snapshot ? displayLocation(path, snapshot.connection) : undefined;
-  useCommandSource(
-    `server-file:${paneID}`,
-    {
-      context: () => ({
-        scope: 'preview',
-        workspaceID: activeWorkspace().id,
-        paneID,
-        path,
-        selection: [],
-        clipboard: null,
-        jobs: [],
-      }),
-      definitions: () =>
-        serverFileCommands({ paneID, usable: () => usable, location: () => location, refresh }),
-    },
-    [paneID, path, usable, location],
-  );
   const shown = load.key === key ? load : undefined;
   const ready = shown?.kind === 'ready' ? shown.resource : undefined;
   // read under the name it had: shown under the one it has now
@@ -282,15 +306,33 @@ export function ServerPreview({
     },
   });
   const name = remoteBaseName(path);
+  // a files plane showing its selection has commands of its own
+  const commands = paneID && (
+    <ServerFileCommands
+      paneID={paneID}
+      path={path}
+      usable={usable}
+      location={location}
+      refresh={refresh}
+    />
+  );
+  const instead = (panel: ReactNode) => (
+    <>
+      {commands}
+      {panel}
+    </>
+  );
   if (resource && known && (usable || !resource.ranged)) {
     // no path of its own: the host reads the bytes it is given, and asks nothing of this Mac
     return (
       <>
+        {commands}
         <PreviewHost
           resource={resource}
           paneID={paneID}
           active={active}
           interactive={interactive}
+          {...host}
         />
         {copy && snapshot && (
           <ServerCopy
@@ -305,24 +347,24 @@ export function ServerPreview({
     );
   }
   if (!usable) {
-    return <ServerState snapshot={snapshot} loaded={servers.loaded} />;
+    return instead(<ServerState snapshot={snapshot} loaded={servers.loaded} />);
   }
   if (!activated) {
-    return (
+    return instead(
       <Empty
         icon="eye"
         title="Preview paused"
         detail="Bring this plane into view to read the file from the server."
-      />
+      />,
     );
   }
   if (shown?.kind === 'failed') {
-    return <Failure title={shown.title} detail={shown.detail} onRetry={refresh} />;
+    return instead(<Failure title={shown.title} detail={shown.detail} onRetry={refresh} />);
   }
   if (copy) {
-    return (
-      <ServerCopy name={name} server={snapshot!.connection.name} copy={copy} stop={stopCopy} />
+    return instead(
+      <ServerCopy name={name} server={snapshot!.connection.name} copy={copy} stop={stopCopy} />,
     );
   }
-  return <Loading label={`Reading ${name} from ${snapshot!.connection.name}…`} />;
+  return instead(<Loading label={`Reading ${name} from ${snapshot!.connection.name}…`} />);
 }

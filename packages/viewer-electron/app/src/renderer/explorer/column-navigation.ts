@@ -4,6 +4,7 @@ import { browsable } from '../../domain/files/entries';
 import { browseSession, useBrowseField } from '../workspace/sessions';
 import type { FileModifiers, FileSelection } from './selection';
 import { pathContains } from '../../domain/files/paths';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 
 const plain = { shiftKey: false, metaKey: false, ctrlKey: false };
 /** The active column owns selection, traversal and operation destinations together. */
@@ -54,12 +55,21 @@ export function useColumnNavigation(
     [selecting, reveal, pending],
   );
   const register = useCallback(
-    (directory: string, scope: FileEntry[], listing = scope) => {
+    // `partial`: the listing is cut short, so a folder it does not name may still be there
+    (directory: string, scope: FileEntry[], listing = scope, partial = false) => {
       const depth = session.columnTrail.indexOf(directory);
       if (depth < 0) return;
       scopes.set(directory, scope);
       const child = session.columnTrail[depth + 1];
-      if (child && !listing.some((entry) => entry.directory && entry.path === child)) {
+      // a server can leave out of a listing a folder it opens, such as one mounted on demand; when
+      // the folder this plane shows is gone, its own listing says so
+      const shown = !!child && hasRemoteLocationScheme(path) && pathContains(child, path);
+      if (
+        child &&
+        !partial &&
+        !shown &&
+        !listing.some((entry) => entry.directory && entry.path === child)
+      ) {
         selecting.removeBranch(child);
         setTrail((value) => value.slice(0, depth + 1));
         if (!scopes.has(session.columnScope) || pathContains(child, session.columnScope))
@@ -79,7 +89,7 @@ export function useColumnNavigation(
         if (scope[0]) choose(scope[0], plain, scope);
       }
     },
-    [session, selecting, setTrail, visitDirectory, choose, scopes, pending],
+    [path, session, selecting, setTrail, visitDirectory, choose, scopes, pending],
   );
   useEffect(() => {
     if (ready) register(path, entries);

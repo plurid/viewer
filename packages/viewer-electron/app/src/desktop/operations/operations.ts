@@ -114,9 +114,14 @@ function remoteJob(
     case 'rename':
       return { kind: 'rename', sources: [request.location], name: request.name };
     case 'trash':
-      return { kind: 'trash', sources: [request.location] };
     case 'duplicate':
-      return { kind: 'duplicate', sources: [request.location] };
+      // an item inside a folder that is also chosen goes with that folder
+      return {
+        kind: request.type,
+        sources: operationRoots([...new Set(request.locations)], path.posix),
+      };
+    case 'create-folder':
+      return { kind: 'mkdir', sources: [], destination: request.location, name: request.name };
   }
 }
 
@@ -583,10 +588,14 @@ export class Operations {
       });
     if (this.stopped) throw new Error('The file operation queue has closed.');
     if (request.type === 'copy' || request.type === 'move') return this.startTransfer(request);
-    parseRemoteLocation(request.location);
-    if (request.type === 'rename') remoteName.parse(request.name);
+    if ('locations' in request) request.locations.forEach(parseRemoteLocation);
+    else {
+      parseRemoteLocation(request.location);
+      remoteName.parse(request.name);
+    }
     this.endRedo();
-    const task = this.add(remoteJob(request), 1);
+    const job = remoteJob(request);
+    const task = this.add(job, job.sources.length || 1);
     task.remoteUndo = [];
     this.queue.push(task);
     void this.run();
@@ -2163,8 +2172,8 @@ export class Operations {
     task: Task,
     destination: string,
     replaceable: boolean,
-    /** The item that would take the name, when it is not the job's first. */
-    source = task.request.sources[0]!,
+    /** The item that would take the name, when it is not the job's first; a new folder has none. */
+    source = task.request.sources[0] ?? destination,
   ): Promise<RemoteDecision> {
     // only the person is ever asked, and only the person can answer (`resolve`)
     if (task.actor === 'agent' || agentOperation())
@@ -2212,24 +2221,38 @@ export class Operations {
       },
     };
   }
-  /** The one change of a job on a server, by its kind; none when the person skipped the item. */
-  private remoteChange(task: Task, remote: RemoteExecutor): Promise<RemoteChange | undefined> {
+  /** One item's change on a server, by the job's kind; none when the person skipped the item. */
+  private remoteChange(
+    task: Task,
+    remote: RemoteExecutor,
+    source: string,
+  ): Promise<RemoteChange | undefined> {
     const { job, request } = task;
-    const source = request.sources[0]!;
     const { signal } = task.abort;
     const intent = async (destination: string, staging?: string, from?: string) => {
       task.intent = { source: from ?? source, destination, ...(staging ? { staging } : {}) };
       await this.checkpoint(task);
     };
     const steps = this.remoteSteps(task);
+    // the copies made before this one: the job's bytes and progress count them too
+    const { bytesDone, itemsDone, itemsTotal } = job;
     switch (request.kind) {
       case 'trash':
         return remote.trash(source, signal, intent);
+      case 'mkdir':
+        return remote.createFolder(
+          source,
+          request.name ?? '',
+          signal,
+          intent,
+          (destination, replaceable) => this.remoteCollision(task, destination, replaceable),
+        );
       case 'duplicate':
         return remote.duplicate(source, signal, intent, (bytes, total, fraction) => {
-          job.bytesDone = bytes;
-          job.bytesTotal = total;
-          job.progress = Math.min(1, fraction ?? (total > 0 ? bytes / total : 1));
+          const made = Math.min(1, fraction ?? (total > 0 ? bytes / total : 1));
+          job.bytesDone = bytesDone + bytes;
+          job.bytesTotal = bytesDone + total;
+          job.progress = Math.min(1, (itemsDone + made) / itemsTotal);
           this.progress(task);
         });
       default:
@@ -2244,8 +2267,8 @@ export class Operations {
     }
   }
   /**
-   * One job on a server: its item, then its outcome, recorded as a local job's is. Where the item
-   * is going is on disk before the server is asked, so an interrupted job says what to look for.
+   * One job on a server: its items in turn, then its outcome, recorded as a local job's is. Where an
+   * item is going is on disk before the server is asked, so an interrupted job says what to look for.
    * A job refused before that has changed nothing, and names no places to look at. Nor does a copy
    * that did not finish once the part of it the server held is in the Trash there; a part that
    * stays in its folder is named, also when the person cancelled the copy.
@@ -2253,36 +2276,43 @@ export class Operations {
   private async runRemoteTask(task: Task): Promise<void> {
     const { job, request } = task;
     if (request.kind === 'copy' || request.kind === 'move') return this.runTransferTask(task);
-    const source = request.sources[0]!;
     job.status = 'running';
     this.emit(task);
     let failure: Failure | undefined;
-    try {
-      this.check(task);
-      if (!this.remote) throw new Error('Server connections are not available in this build.');
-      job.current = source;
-      const change = await this.remoteChange(task, this.remote);
-      if (change) {
-        task.remoteUndo?.push(change.step);
-        job.completed.push({ source, destination: change.destination });
-        // a Replace whose Trash could not take the item that had the name says where it stays
-        if (change.kept) job.errors.push(change.kept);
-      }
-      job.itemsDone++;
-      task.intent = undefined;
-    } catch (error) {
-      if (error instanceof ReceiptFailure) throw error;
-      const unfinished = error instanceof RemoteCopyFailure ? error : undefined;
-      if (unfinished && !unfinished.kept) task.intent = undefined;
-      if (!task.abort.signal.aborted) {
+    // a new folder has no source: the folder it is made in stands for it
+    for (const source of request.sources.length ? request.sources : [request.destination!]) {
+      try {
+        this.check(task);
+        if (!this.remote) throw new Error('Server connections are not available in this build.');
+        job.current = source;
+        this.progress(task);
+        const change = await this.remoteChange(task, this.remote, source);
+        if (change) {
+          task.remoteUndo?.push(change.step);
+          // a new folder is its own source, as nothing became it
+          const from = request.sources.length ? source : change.source;
+          job.completed.push({ source: from, destination: change.destination });
+          // a Replace whose Trash could not take the item that had the name says where it stays
+          if (change.kept) job.errors.push(change.kept);
+        }
+        job.itemsDone++;
+        task.intent = undefined;
+      } catch (error) {
+        if (error instanceof ReceiptFailure) throw error;
+        const unfinished = error instanceof RemoteCopyFailure ? error : undefined;
+        if (unfinished && !unfinished.kept) task.intent = undefined;
+        if (task.abort.signal.aborted) {
+          if (unfinished?.kept)
+            job.errors.push({ path: source, message: unfinished.note!.slice(0, 4000) });
+          else if (unfinished?.note) job.detail = unfinished.note;
+          break;
+        }
         job.errors.push({ path: source, message: errorMessage(error).slice(0, 4000) });
         job.itemsDone++;
-        failure = { intent: task.intent };
-      } else if (unfinished?.kept) {
-        job.errors.push({ path: source, message: unfinished.note!.slice(0, 4000) });
-      } else if (unfinished?.note) {
-        job.detail = unfinished.note;
+        failure = { intent: task.intent ?? failure?.intent };
       }
+      this.progress(task);
+      if (request.sources.length > 1) await this.checkpoint(task, false);
     }
     await this.settleJob(task, failure);
   }

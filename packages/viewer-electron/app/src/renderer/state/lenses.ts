@@ -12,6 +12,7 @@ import {
   type LensOp,
 } from '../../domain/files/lenses';
 import type { FolderPresentation } from '../../domain/preferences/folder-presentation';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { report } from './core';
 
 export interface LensView {
@@ -87,6 +88,8 @@ function load(folder: string): void {
 export function useLenses(folder: string): LensView {
   const subscribe = useCallback(
     (listener: () => void) => {
+      // lenses are saved beside their folder on this Mac: a server's folder has none to ask for
+      if (hasRemoteLocationScheme(folder)) return () => {};
       const value = subscription(folder);
       value.listeners.add(listener);
       if (!value.stop) {

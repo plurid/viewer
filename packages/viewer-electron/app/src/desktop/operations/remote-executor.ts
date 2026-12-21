@@ -433,6 +433,48 @@ export class RemoteExecutor {
   }
 
   /**
+   * Makes an empty folder in the server folder at `location`, with the permissions the server gives
+   * a new folder. When an item has the name, `collide` asks the person, who can skip it or keep both;
+   * nothing is replaced by an empty folder. Its Undo moves it to the Trash while it is still empty.
+   */
+  async createFolder(
+    location: string,
+    name: string,
+    signal: AbortSignal,
+    intent: RemoteIntent,
+    collide: RemoteCollision,
+  ): Promise<RemoteChange | undefined> {
+    const parsed = parseRemoteLocation(location);
+    const server = new Server(this.options.remote, parsed.connectionID, signal);
+    const refuse = (reason: string) =>
+      failure('VIEWER_REMOTE_FOLDER_REFUSED', `“${name}” was not made. ${reason}`);
+    const home = await server.home();
+    const folder = await server.realpath(parsed.path);
+    const at = (file: string) => remoteScheme + parsed.connectionID + file;
+    const tooLong = 'Its name makes its path longer than the server allows.';
+    let target = join(folder, remoteName.parse(name));
+    if (!remoteLocation.safeParse(at(target)).success) throw refuse(tooLong);
+    if (isProtectedRemotePath(target, home) || holdsServerTrash(target, home))
+      throw refuse(serverTrashProblems.protected);
+    if (await server.lstat(target)) {
+      if ((await collide(at(target), false)) === 'skip') return undefined;
+      target = await this.beside(server, folder, name, true, home, at, refuse, tooLong);
+    }
+    signal.throwIfAborted();
+    await intent(at(target));
+    await server.mkdir(target, 0o777);
+    const made = await server.lstat(target);
+    if (!made) throw failure('ENOENT', `The server did not keep the folder “${nameOf(target)}”.`);
+    const proof = walkProof(await walkMade(server, target, made));
+    this.options.changed([at(folder), location]);
+    return {
+      source: at(target),
+      destination: at(target),
+      step: { made: at(target), ...versionOf(made), proof },
+    };
+  }
+
+  /**
    * Makes a copy of one item of a server folder beside it, named as a copy on this Mac is: "name
    * copy", then "name copy 2". A file's bytes, or a folder and all it holds, are written under a
    * hidden name, which becomes the copy's name once the copy is whole and flushed, so no name in

@@ -139,21 +139,21 @@ days:
 Planned features and deferred improvements not yet started:
 
 1. **Remote planes, package 14.** Packages 1 to 13 are built behind `VIEWER_REMOTE=1` in the direct
-   build: a person can save a server, browse it as a list or as tiles with thumbnails, open a file
-   of up to 64 MB, a larger video, sound or PDF read in ranges, and a file whose reader needs one on
-   this Mac from a private copy, rename an item (with Replace through the server's Trash), duplicate
-   a file, a link or a folder, or move an item to the server's Trash as a job with Undo, search a
-   folder and its subfolders for names, open a terminal on the server in a folder, copy or move
-   items between this Mac and a server, between two servers and between the folders of one, by
-   command, by copy and paste or by drag, and mount an `https://` WebDAV folder through macOS. A job
-   on a server runs beside the jobs of this Mac. The SSH transport, a folder's listing, a file read
-   whole, the server Trash, the rename, Replace and the copies with their Undo, a copy and a move
-   each way with theirs, search, range reads, thumbnails and a terminal pass against a loopback
-   `sshd`; a WebDAV mount passes against a loopback server through NetFS. Five of the six spikes
-   have results ([Remote planes spikes](remote-spikes.md)), a drag between two windows among them.
-   Left: the checks a person makes at the screen ([Server checks](../development/server-checks.md)),
-   among them the other drags with the pointer, and the gate's removal
-   ([Remote planes](remote-planes.md),
+   build: a person can save a server, browse it in the files plane a folder of this Mac has (List,
+   Grid, Columns, Gallery, its selection and its keys), open a file of up to 64 MB, a larger video,
+   sound or PDF read in ranges, and a file whose reader needs one on this Mac from a private copy,
+   make a folder, rename an item (with Replace through the server's Trash), duplicate items or move
+   them to the server's Trash as one job with one Undo, search a folder and its subfolders for
+   names, open a terminal on the server in a folder, copy or move items between this Mac and a
+   server, between two servers and between the folders of one, by command, by copy and paste or by
+   drag, and mount an `https://` WebDAV folder through macOS. A job on a server runs beside the jobs
+   of this Mac. The SSH transport, a folder's listing, a file read whole, the server Trash, the
+   rename, Replace and the copies with their Undo, a copy and a move each way with theirs, search,
+   range reads, thumbnails and a terminal pass against a loopback `sshd`; a WebDAV mount passes
+   against a loopback server through NetFS. Five of the six spikes have results
+   ([Remote planes spikes](remote-spikes.md)), a drag between two windows among them. Left: the
+   checks a person makes at the screen ([Server checks](../development/server-checks.md)), among
+   them the other drags with the pointer, and the gate's removal ([Remote planes](remote-planes.md),
    [ADR 0023](../adr/0023-remote-planes-over-system-openssh.md)).
 2. **Adopt Plurid's wheel fixes.** `@plurid/plurid-react` 0.0.0-45 reads a mouse wheel on macOS by
    its notches, where 0.0.0-44 pans the space 4 px a notch, and gives a pinch to content marked

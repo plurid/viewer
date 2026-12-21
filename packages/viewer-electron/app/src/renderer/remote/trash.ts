@@ -1,4 +1,5 @@
 import type { OperationJob } from '../../domain/contracts';
+import { plural } from '../../domain/plural';
 import {
   hasRemoteLocationScheme,
   parseRemoteLocation,
@@ -10,8 +11,15 @@ import type { ServerTrashListing } from '../../domain/remote/trash';
 export interface ServerTrashMove {
   /** The job that moved the item, which its Undo names. */
   job: string;
+  /** The first item's name. */
   name: string;
+  /** How many items it moved. */
+  count: number;
 }
+
+/** What a move holds, as a line says it: “notes.txt”, or how many items. */
+export const movedItems = (move: Pick<ServerTrashMove, 'name' | 'count'>): string =>
+  move.count === 1 ? `“${move.name}”` : plural(move.count, 'item');
 
 function onServer(job: OperationJob, connection: string): boolean {
   const source = job.sources[0];
@@ -32,7 +40,11 @@ export function serverMoves(
   return jobs
     .filter((job) => job.kind === 'trash' && job.undoable && onServer(job, connection))
     .toSorted((a, b) => (b.historyOrder ?? 0) - (a.historyOrder ?? 0))
-    .map((job) => ({ job: job.id, name: remoteBaseName(job.sources[0]!) }));
+    .map((job) => ({
+      job: job.id,
+      name: remoteBaseName(job.completed?.[0]?.source || job.sources[0]!),
+      count: job.completed?.length || job.sources.length,
+    }));
 }
 
 export async function listServerTrash(connection: string): Promise<ServerTrashListing> {

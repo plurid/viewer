@@ -216,8 +216,19 @@ A server picture's thumbnail is made from its bytes, never from a file: a pictur
 `thumbnailImageBytes` is read whole as a thumbnail request on the browse lane, at most two pictures
 are held for all servers at once, and the thumbnails owner of this Mac's files has the image
 processor make it and keeps it with its own, under a key naming the picture's version. A request
-asked under an ID stops when its window lets go of that ID. A server folder's Grid is the view that
-shows them.
+asked under an ID stops when its window lets go of that ID. A server folder's Grid and Gallery show
+them.
+
+A files plane is one plane for both sides. The list, tiles, columns, gallery, selection, keys, menus
+and drops of a folder belong to `useFileBrowser` and `FileBrowserView` in
+`src/renderer/explorer/file-browser.tsx`, which a folder of this Mac (`FolderExplorer`) and a folder
+on a server (`ServerFolder`) both use. A change to how a folder is browsed is made there, for both.
+What stays apart is what differs: `ServerFolder` holds the connection, the commands that act on a
+server and their dialogs, and `FolderExplorer` holds access grants, lenses, Map, insights and what
+agents are told. A server's folder has no entry in the folder settings, which are kept by path on
+this Mac: its view is the plane's own (`FolderPane.view`), saved with the plane and carried from
+folder to folder. Preview columns read a server's file only once the selection rests on it, and ask
+before one over `askedPreviewBytes`.
 
 A preview plane of a server file watches its file's folder as a folder plane does, under the same
 polling limits, and looks at the file once when that folder changes: another size or time reads it
@@ -232,7 +243,12 @@ in a `CommandDefinition`). The command registry asks one gate, `contextFor` in
 `src/renderer/commands/registry.ts`, when it lists, labels and runs a command. On a context that
 names a server location, a plane's command without the flag is not offered at all, and a command of
 the window gets the context with the location, selection and folder removed. A new command therefore
-never reaches a server by default; each server command is added on purpose, with its own tests.
+never reaches a server by default; each server command is added on purpose, with its own tests. The
+folder commands that read and arrange, such as Open, Select All, views and Group by, are the same
+definitions on a server (`onServer` in `src/renderer/commands/on-server.ts`). A command that changes
+items on a server, or reads what they hold for the person, has an ID of its own or is `humanOnly`:
+an agent may ask for `rename`, `duplicate`, `trash` or `new-folder` on this Mac, and nothing on a
+server answers to those.
 
 A plane showing a server folder is left out of what the window publishes to the desktop for agents
 and Chat (`useAgentCatalog`): its plane, its root, its owner entry and its commands. With such a
@@ -315,7 +331,9 @@ local operations.
 A job on a server starts through the Operations owner's own entry for server jobs, which only a file
 window of the person's reaches. The ordinary start refuses every server location, so a plan, a
 paste, an automation or an agent's request cannot name one. A receipt that involves a server keeps
-its steps on the server apart from its steps on this Mac.
+its steps on the server apart from its steps on this Mac. One request may name up to 1,000 items of
+one server; it is one job with one receipt and one Undo. An item that fails is reported by name and
+the rest go on, and an item inside another chosen folder goes with that folder.
 
 This amends the single mutation queue in [ADR 0007](0007-spatial-workbench-resources.md). Transfers
 to or from a server may run beside local jobs only when their footprints are disjoint. Compare

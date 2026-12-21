@@ -31,6 +31,7 @@ import {
   navigate,
   receiveSettings,
 } from '../src/renderer/state/store';
+import { stubListLayout } from './support/list-layout';
 
 vi.mock('../src/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
@@ -174,13 +175,7 @@ const report = (job: OperationJob) =>
 const status = () => screen.queryByRole('status')?.textContent;
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };
@@ -245,7 +240,7 @@ describe('Move to Server Trash', () => {
     await waitFor(() =>
       expect(remoteOperate).toHaveBeenCalledExactlyOnceWith({
         type: 'trash',
-        location: `${folder}/index.html`,
+        locations: [`${folder}/index.html`],
       }),
     );
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -296,7 +291,7 @@ describe('Move to Server Trash', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(remoteOperate).toHaveBeenCalledExactlyOnceWith({
       type: 'trash',
-      location: `${folder}/index.html`,
+      locations: [`${folder}/index.html`],
     });
   });
 
@@ -494,19 +489,19 @@ describe('the three commands', () => {
     report(moveJob('a.txt'));
     pick('index.html');
     const other = addPane(root + '/srv', 'folder', true);
-    const about = (paneID: string): CommandContext => ({
+    const about = (paneID: string, selection: FileEntry[]): CommandContext => ({
       scope: 'folder',
       workspaceID: activeWorkspace().id,
       paneID,
       directory: root + '/srv',
       path: root + '/srv',
-      selection: [],
+      selection,
       clipboard: null,
       jobs: [],
     });
     const offered = (paneID: string) =>
       registry
-        .list({ sources: ['folder:' + id], context: about(paneID) })
+        .list({ sources: ['folder:' + id], context: about(paneID, [item('index.html')]) })
         .map((command) => command.id)
         .filter((name) => name.startsWith('server-trash'));
     expect(offered(id)).toEqual(['server-trash', 'server-trash-undo', 'server-trash-list']);

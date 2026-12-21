@@ -790,3 +790,19 @@ button.column-label {
 ) {
   user-select: none;
 }
+/* a match's folder below the one searched, after its name and muted: the name is cut last */
+.file-where {
+  flex: 0 1 auto;
+  max-width: 50%;
+  min-width: 0;
+  /* kept clear of the next column, which starts where the name's cell ends */
+  padding-inline-end: var(--gap-content);
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-compact);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-where:empty {
+  display: none;
+}

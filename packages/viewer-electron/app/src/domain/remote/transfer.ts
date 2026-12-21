@@ -5,9 +5,23 @@ import { hasRemoteLocationScheme, parseRemoteLocation } from './location';
 
 const count = (value: number) => value.toLocaleString('en-US');
 
+/** Said to the person when more is selected than one operation with a server takes. */
+export const tooManyItems = `One operation with a server takes at most ${count(remoteLimits.transferSources)} items. Select fewer.`;
+
+/** The items one operation with a server names. More than it takes is refused in words. */
+export const operationItems = <Item extends z.ZodType>(item: Item) =>
+  z
+    .array(z.unknown())
+    .min(1)
+    .refine((items) => items.length <= remoteLimits.transferSources, {
+      message: tooManyItems,
+      params: { userFacing: true },
+    })
+    .pipe(z.array(item));
+
 /** What a copy or a move names: items on this Mac or on a server, and the folder they go to. */
 const transfer = {
-  sources: z.array(planePath).min(1).max(remoteLimits.transferSources),
+  sources: operationItems(planePath),
   destination: planePath,
 };
 

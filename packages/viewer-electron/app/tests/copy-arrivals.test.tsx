@@ -76,7 +76,7 @@ describe('where a copy put its items', () => {
     act(() => vi.advanceTimersByTime(300));
     expect(glowed()).toEqual(['a.txt']);
     // the server's folder is read a little later
-    row('data-server-item', 'viewer-sftp://server01/srv/b.txt');
+    row('data-file-path', 'viewer-sftp://server01/srv/b.txt');
     act(() => vi.advanceTimersByTime(3000));
     expect(glowed()).toEqual(['a.txt', 'b.txt']);
   });

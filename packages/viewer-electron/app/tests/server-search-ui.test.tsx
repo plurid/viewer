@@ -18,6 +18,7 @@ import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
 import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
 import { clearSessions } from '../src/renderer/workspace/sessions';
+import { stubListLayout } from './support/list-layout';
 
 const workspaceOpen = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('../src/renderer/workspace/context', async (original) => ({
@@ -141,7 +142,7 @@ const report = (batch: Partial<RemoteSearchBatch>) =>
 const rows = () =>
   screen.queryAllByRole('option').map((row) => ({
     name: row.querySelector('.filename')?.textContent,
-    where: row.querySelector('.server-result-where')?.textContent,
+    where: row.querySelector('.file-where')?.textContent,
   }));
 const coverage = () => document.querySelector('.search-coverage summary')?.textContent ?? '';
 
@@ -155,13 +156,7 @@ async function searchSubfolders(text = 'index') {
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   Object.assign(window, { viewer });
   remoteSearch.mockClear();
   remote.mockClear();
@@ -304,9 +299,12 @@ describe('search on a server plane', () => {
     });
     await waitFor(() => expect(rows()).toHaveLength(2));
     fireEvent.doubleClick(screen.getAllByRole('option')[1]!);
-    expect(workspaceOpen).toHaveBeenCalledWith(
-      expect.objectContaining({ path: `${folder}/releases/2026/index.html` }),
-      id,
+    await waitFor(() =>
+      expect(workspaceOpen).toHaveBeenCalledWith(
+        expect.objectContaining({ path: `${folder}/releases/2026/index.html` }),
+        id,
+        expect.objectContaining({ another: false }),
+      ),
     );
     fireEvent.doubleClick(screen.getByText('2026').closest('.file-row')!);
     const pane = activeWorkspace().panes.find((item) => item.id === id) as FolderPane;

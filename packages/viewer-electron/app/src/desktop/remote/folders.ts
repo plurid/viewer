@@ -5,7 +5,7 @@ import type { DesktopEvent, FileEntry, FolderListing } from '../../domain/contra
 import { identityKind } from '../../domain/files/item-identity';
 import type { IdentityKind } from '../../domain/files/item-identity';
 import type { Digest } from '../../domain/previews/digest';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
+import type { RemoteConnectionSnapshot, RemoteInformation } from '../../domain/remote/contracts';
 import { remoteIdentity, remoteTimestamps } from '../../domain/remote/identity';
 import { remoteLimits } from '../../domain/remote/limits';
 import {
@@ -37,13 +37,15 @@ export function remoteEntry(location: string, attributes: SFTPAttributes): FileE
   const kind: IdentityKind =
     attributes.permissions === undefined ? 'other' : identityKind(attributes.permissions);
   const size = attributes.size ?? 0n;
+  const directory = kind === 'directory';
   return {
     path: location,
     name,
     parent: remoteParent(location),
-    extension: path.posix.extname(name).slice(1).toLowerCase(),
+    // a folder there is a folder whatever its name ends in: a server has no bundles
+    extension: directory ? '' : path.posix.extname(name).slice(1).toLowerCase(),
     kind,
-    directory: kind === 'directory',
+    directory,
     size: size > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(size),
     modified: attributes.mtime === undefined ? 0 : remoteTimestamps(attributes.mtime).modified,
     created: 0,
@@ -174,6 +176,40 @@ export class RemoteFolders {
     return entry;
   }
 
+  /** What Get Info says of one item: more than a listing needs, so it is asked for by itself. */
+  async information(location: string, signal?: AbortSignal): Promise<RemoteInformation> {
+    const { connectionID, path: file } = parseRemoteLocation(location);
+    const reply = await this.options.remote.perform(
+      connectionID,
+      'browse',
+      { type: 'stat', path: file },
+      signal,
+    );
+    if (reply.type !== 'stat') {
+      throw unexpectedReply();
+    }
+    const { permissions, uid, gid } = reply.attributes;
+    const entry = remoteEntry(location, reply.attributes);
+    let target: string | undefined;
+    if (entry.kind === 'symlink') {
+      await this.resolveLinks(connectionID, [entry], signal);
+      const link = await this.options.remote.perform(
+        connectionID,
+        'browse',
+        { type: 'readlink', path: file },
+        signal,
+      );
+      target = link.type === 'link' ? link.target : undefined;
+    }
+    return {
+      entry,
+      ...(permissions === undefined ? {} : { permissions: permissions & 0o7777 }),
+      ...(uid === undefined ? {} : { owner: uid }),
+      ...(gid === undefined ? {} : { group: gid }),
+      ...(target === undefined ? {} : { target }),
+    };
+  }
+
   private async read(location: string, signal?: AbortSignal) {
     const { connectionID, path: folder } = parseRemoteLocation(location);
     const reply = await this.options.remote.perform(
@@ -207,6 +243,7 @@ export class RemoteFolders {
           );
           if (reply.type === 'stat' && reply.attributes.permissions !== undefined) {
             link.directory = identityKind(reply.attributes.permissions) === 'directory';
+            if (link.directory) link.extension = '';
           }
         } catch (error) {
           const code = (error as { code?: string }).code;

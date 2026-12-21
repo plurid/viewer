@@ -216,7 +216,7 @@ describe.runIf(enabled)('a server file’s preview follows its file, against a l
     await files.read(at(draft));
     const earlier = finishedJobs();
     const plane = addPane(at(draft), 'preview', true);
-    const job = await run({ type: 'trash', location: at(draft) });
+    const job = await run({ type: 'trash', locations: [at(draft)] });
     expect(existsSync(draft)).toBe(false);
     expect(planeAt(plane.id)).toBe(at(draft));
     await expect(folders.entry(at(draft))).rejects.toMatchObject({ code: 'ENOENT' });

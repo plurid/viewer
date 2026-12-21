@@ -19,6 +19,7 @@ import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
 import { receiveJob } from '../src/renderer/state/jobs';
 import { getState, initialize, navigate } from '../src/renderer/state/store';
+import { stubListLayout } from './support/list-layout';
 
 vi.mock('../src/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
@@ -141,13 +142,7 @@ const ended = (status: OperationJob['status'], to: string): OperationJob => ({
 });
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };

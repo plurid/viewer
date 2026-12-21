@@ -64,7 +64,7 @@ describe('removal in the server code', () => {
       // a search of a folder's subfolders is `recursive: true` as well: the request's own word
       if (file === 'src/renderer/remote/ServerFolder.tsx') {
         expect(text.match(/\brecursive\s*:\s*true/g)).toHaveLength(1);
-        expect(text).toContain('request={{ query, root: where, showHidden, recursive: true }}');
+        expect(text).toContain('request={{ query, root: address, showHidden, recursive: true }}');
         text = text.replace('showHidden, recursive: true', 'showHidden');
       }
       for (const pattern of removals)

@@ -196,7 +196,7 @@ async function openSituation(stage: Stage, situation: Situation): Promise<void> 
   else {
     await openServer(second);
     await second.click(serverItem('releases'));
-    await second.key('Enter', 'Enter');
+    await second.key('ArrowDown', 'ArrowDown', 4);
     await second.waitFor(serverItem('release-notes.pdf'));
   }
   if (!stage.options.hidden) {

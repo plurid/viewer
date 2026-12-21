@@ -26,6 +26,7 @@ import { PreviewFacts, PreviewFileInfo } from './PreviewFileInfo';
 import type { PreviewModule } from './contracts';
 import type { HexToggle } from './PreviewHost';
 import { baseName } from '../../domain/workspaces/planes';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { MAX_TEXT_BYTES } from '../../domain/editing/documents';
 import { kindLabel } from '../../domain/files/entries';
 
@@ -75,8 +76,10 @@ function QuickPreviewFooter({
   open(file: string, edit: boolean): void;
 }) {
   const hidden = useContext(HeldPreviewHiddenContext);
-  const canEdit = module.editing === 'text' && resource.entry.size <= MAX_TEXT_BYTES;
   const path = resource.entry.path;
+  // a server's file is read only here, and no app of this Mac can open it by its place
+  const onServer = hasRemoteLocationScheme(path);
+  const canEdit = !onServer && module.editing === 'text' && resource.entry.size <= MAX_TEXT_BYTES;
   useLayoutEffect(() => {
     if (hidden) return;
     if (!canEdit) {
@@ -106,7 +109,7 @@ function QuickPreviewFooter({
             Show Preview
           </button>
         )}
-        <OpenDefaultButton path={resource.entry.path} />
+        {!onServer && <OpenDefaultButton path={path} />}
         {canEdit && (
           <button title={withShortcut('Edit Text', editKey)} onClick={() => open(path, true)}>
             Edit
@@ -228,11 +231,13 @@ function OnePreview({
       count > 1 && (
         <div className="quick-preview-navigation">
           <IconButton icon="left" label="Previous file" onClick={() => stepQuickPreview(-1)} />
-          {count <= 4 && !session.folders?.length && (
-            <button onClick={() => quickPreview(session.paths, session, true)}>
-              Preview Together
-            </button>
-          )}
+          {count <= 4 &&
+            !session.folders?.length &&
+            !session.paths.some(hasRemoteLocationScheme) && (
+              <button onClick={() => quickPreview(session.paths, session, true)}>
+                Preview Together
+              </button>
+            )}
           <span className="readout quick-preview-count">
             {session.index + 1} / {count}
           </span>

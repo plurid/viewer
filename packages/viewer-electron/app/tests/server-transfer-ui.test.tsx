@@ -171,29 +171,31 @@ describe('Copy and Move from this Mac to a server’s plane', () => {
 });
 
 describe('Copy and Move from a server’s plane to the other of its pair', () => {
-  const commands = (cursor: FileEntry | undefined, owner: string) =>
-    serverToPairCommands({
-      owns: (paneID) => paneID === owner,
-      cursor: () => cursor,
-      usable: () => true,
-    });
-  const serverContext = (id: string) => ({ scope: 'folder', paneID: id }) as CommandContext;
+  const commands = (owner: string) =>
+    serverToPairCommands({ owns: (paneID) => paneID === owner, usable: () => true });
+  const serverContext = (id: string, ...names: string[]) =>
+    ({
+      scope: 'folder',
+      paneID: id,
+      selection: names.map((name) => entry(at('/srv/site/' + name))),
+    }) as unknown as CommandContext;
 
-  it('copies the item under the cursor to a folder of this Mac', async () => {
+  it('copies the selected items to a folder of this Mac', async () => {
     const { mac, partner } = pair(at('/srv/site'));
     servers([snapshot('server01', 'Build box')]);
-    const [copy, move] = commands(entry(at('/srv/site/notes.txt')), partner);
+    const [copy, move] = commands(partner);
+    const chosen = serverContext(partner, 'notes.txt', 'logs');
 
-    expect(copy!.when(serverContext(partner))).toBe(true);
-    expect(label(copy!, serverContext(partner))).toBe('Copy to Projects');
+    expect(copy!.when(chosen)).toBe(true);
+    expect(label(copy!, chosen)).toBe('Copy to Projects');
     expect(copy).toMatchObject({ servers: true, humanOnly: true, remember: false });
-    await copy!.run(serverContext(partner));
+    await copy!.run(chosen);
     expect(remoteOperate).toHaveBeenCalledWith({
       type: 'copy',
-      sources: [at('/srv/site/notes.txt')],
+      sources: [at('/srv/site/notes.txt'), at('/srv/site/logs')],
       destination: pane(mac)!.path,
     });
-    await move!.run(serverContext(partner));
+    await move!.run(chosen);
     expect(remoteOperate).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'move' }));
   });
 
@@ -201,11 +203,12 @@ describe('Copy and Move from a server’s plane to the other of its pair', () =>
     const { mac, partner } = pair(at('/srv/site'));
     navigate(mac, at('/home/al', 'server02'));
     servers([snapshot('server01', 'Build box'), snapshot('server02', 'Mirror', 'disconnected')]);
-    const [copy] = commands(entry(at('/srv/site/notes.txt')), partner);
-    expect(copy!.when(serverContext(partner))).toBe(false);
+    const [copy] = commands(partner);
+    const chosen = serverContext(partner, 'notes.txt');
+    expect(copy!.when(chosen)).toBe(false);
     servers([snapshot('server01', 'Build box'), snapshot('server02', 'Mirror')]);
-    expect(copy!.when(serverContext(partner))).toBe(true);
-    await copy!.run(serverContext(partner));
+    expect(copy!.when(chosen)).toBe(true);
+    await copy!.run(chosen);
     expect(remoteOperate).toHaveBeenCalledWith({
       type: 'copy',
       sources: [at('/srv/site/notes.txt')],
@@ -213,12 +216,12 @@ describe('Copy and Move from a server’s plane to the other of its pair', () =>
     });
   });
 
-  it('is not offered without an item under the cursor, or without a pair', () => {
+  it('is not offered with nothing selected, or without a pair', () => {
     const { partner } = pair(at('/srv/site'));
     servers([snapshot('server01', 'Build box')]);
-    expect(commands(undefined, partner)[0]!.when(serverContext(partner))).toBe(false);
+    expect(commands(partner)[0]!.when(serverContext(partner))).toBe(false);
     const alone = addPane(at('/srv'), 'folder', true);
-    expect(commands(entry(at('/srv/x')), alone.id)[0]!.when(serverContext(alone.id))).toBe(false);
+    expect(commands(alone.id)[0]!.when(serverContext(alone.id, 'x'))).toBe(false);
   });
 });
 

@@ -38,10 +38,8 @@ export function useArrivals(): void {
           timers.delete(timer);
           if (!awaited.size) return;
           const found = new Set<string>();
-          for (const row of document.querySelectorAll<HTMLElement>(
-            '[data-file-path], [data-server-item]',
-          )) {
-            const path = row.dataset.filePath ?? row.dataset.serverItem;
+          for (const row of document.querySelectorAll<HTMLElement>('[data-file-path]')) {
+            const path = row.dataset.filePath;
             if (!path || !awaited.has(path)) continue;
             glow(row);
             found.add(path);

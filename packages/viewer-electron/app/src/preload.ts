@@ -29,6 +29,7 @@ const api: ViewerAPI = {
   remote: (request) => invoke('remote', request),
   remoteTrash: (request) => invoke('remoteTrash', request),
   remoteOperate: (request) => invoke('remoteOperate', request),
+  remoteInformation: (request) => invoke('remoteInformation', request),
   remoteSearch: (request) => invoke('remoteSearch', request),
   license: (request) => invoke('license', request),
   dialog: (request) => invoke('dialog', request),

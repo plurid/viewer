@@ -1,12 +1,10 @@
 import { z } from 'zod';
 import { planePath } from '../schemas';
-import { remoteLimits } from './limits';
 import { connectionID, remoteLocation } from './location';
-
-const count = (value: number) => value.toLocaleString('en-US');
+import { operationItems, tooManyItems } from './transfer';
 
 /** Items of one server, as Copy holds them or a drag carries them: at most what a transfer names. */
-const serverItems = z.array(remoteLocation).min(1).max(remoteLimits.transferSources);
+const serverItems = operationItems(remoteLocation);
 
 /**
  * What a person's file window asks of the items copied on a server: `copy` holds them for a later
@@ -97,7 +95,7 @@ export const serverClipboardProblems = {
   nothing: 'There is nothing to paste. Copy an item first.',
   picture:
     'A copied picture can’t be pasted on a server. Paste it into a folder of this Mac, then copy that file.',
-  many: `Viewer copies or moves at most ${count(remoteLimits.transferSources)} items to or from a server at once.`,
+  many: tooManyItems,
   servers: 'Copy items of one server at a time.',
   unsaved: 'This server is no longer saved.',
   changed: 'The clipboard changed while Viewer copied. Copy the item again.',

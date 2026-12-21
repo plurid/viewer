@@ -215,7 +215,7 @@ function tree(server: FakeSFTPServer, root: string) {
 }
 
 const duplicate = (operations: Operations, file: string) =>
-  operations.startRemote({ type: 'duplicate', location: at(file) });
+  operations.startRemote({ type: 'duplicate', locations: [at(file)] });
 const undoable = (operations: Operations, id: string) =>
   !!operations.all().find((item) => item.id === id)!.undoable;
 
@@ -830,7 +830,7 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
 
     const id = operations.startRemote({
       type: 'duplicate',
-      location: place('site/Fotografii ș 100%'),
+      locations: [place('site/Fotografii ș 100%')],
     });
     await operations.drained();
     const job = operations.all().find((item) => item.id === id)!;

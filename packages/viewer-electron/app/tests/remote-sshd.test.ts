@@ -624,7 +624,7 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       const run = async (file: string) => {
         const job = operations.startRemote({
           type: 'trash',
-          location: prefix + path.join(depot, file),
+          locations: [prefix + path.join(depot, file)],
         });
         await operations.drained();
         return operations.all().find((item) => item.id === job)!;
@@ -766,7 +766,7 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       const operations = service();
       const place = (file: string) => `viewer-sftp://${id}${path.join(press, file)}`;
       const run = async (file: string) => {
-        const job = operations.startRemote({ type: 'duplicate', location: place(file) });
+        const job = operations.startRemote({ type: 'duplicate', locations: [place(file)] });
         await operations.drained();
         return operations.all().find((item) => item.id === job)!;
       };
@@ -810,7 +810,10 @@ describe.runIf(enabled)('remote planes against a loopback sshd', () => {
       // a second copy, cancelled once the server holds a part of it
       let second = '';
       reported = () => operations.cancel(second);
-      second = operations.startRemote({ type: 'duplicate', location: place('Raport ș 100%.bin') });
+      second = operations.startRemote({
+        type: 'duplicate',
+        locations: [place('Raport ș 100%.bin')],
+      });
       await operations.drained();
       reported = undefined;
       const cancelled = operations.all().find((item) => item.id === second)!;

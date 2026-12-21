@@ -18,7 +18,7 @@ import { useAgentCatalog } from '../src/renderer/app/useAgentCatalog';
 import { CommandsContext } from '../src/renderer/commands/context';
 import { CommandRegistry } from '../src/renderer/commands/registry';
 import type { CommandContext } from '../src/renderer/commands/registry';
-import { openServerFile, opensAsServerFile } from '../src/renderer/remote/open';
+import { opensAsServerFile } from '../src/renderer/remote/open';
 import { ServerPreview } from '../src/renderer/remote/ServerPreview';
 import { startServers } from '../src/renderer/remote/servers';
 import { update } from '../src/renderer/state/core';
@@ -350,12 +350,6 @@ describe('opening a server file', () => {
     expect(opensAsServerFile(entry(file, { kind: 'symlink', directory: true }))).toBe(false);
     expect(opensAsServerFile(entry(file, { kind: 'directory', directory: true }))).toBe(false);
     expect(opensAsServerFile(entry(file, { kind: 'other' }))).toBe(false);
-  });
-
-  it('opens it in a plane beside the folder it came from', async () => {
-    const open = vi.fn(async () => {});
-    await openServerFile(entry(file), { open } as never, 'folder-1');
-    expect(open).toHaveBeenCalledExactlyOnceWith(entry(file), 'folder-1');
   });
 
   it('offers no app on this Mac for a file that is not on it', () => {

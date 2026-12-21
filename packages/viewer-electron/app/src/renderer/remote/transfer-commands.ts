@@ -1,4 +1,3 @@
-import type { FileEntry } from '../../domain/contracts';
 import { hasRemoteLocationScheme, remoteBaseName } from '../../domain/remote/location';
 import { baseName } from '../../domain/workspaces/planes';
 import type { CommandContext, CommandDefinition } from '../commands/registry';
@@ -96,11 +95,10 @@ export function macToServerCommands(
 
 /**
  * Copy and Move to the other plane of a pair, from a server folder: to a folder of this Mac, of
- * another server, or of the same one. A server plane has one item at its cursor.
+ * another server, or of the same one.
  */
 export function serverToPairCommands(actions: {
   owns(paneID: string | undefined): boolean;
-  cursor(): FileEntry | undefined;
   usable(paneID: string | undefined): boolean;
 }): CommandDefinition[] {
   const partner = (paneID: string | undefined) => (paneID ? pairOf(paneID) : undefined);
@@ -108,7 +106,7 @@ export function serverToPairCommands(actions: {
     const other = partner(context.paneID);
     return (
       actions.owns(context.paneID) &&
-      !!actions.cursor() &&
+      context.selection.length > 0 &&
       actions.usable(context.paneID) &&
       !!other &&
       reachable(other.path)
@@ -128,9 +126,12 @@ export function serverToPairCommands(actions: {
     when: offered,
     run: async (context) => {
       const other = partner(context.paneID);
-      const entry = actions.cursor();
-      if (!other || !entry || !offered(context)) return;
-      await startTransfer(kind, [entry.path], other.path);
+      if (!other || !offered(context)) return;
+      await startTransfer(
+        kind,
+        context.selection.map((entry) => entry.path),
+        other.path,
+      );
     },
   }));
 }

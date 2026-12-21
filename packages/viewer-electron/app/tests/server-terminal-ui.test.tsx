@@ -28,6 +28,7 @@ import { addTerminalPane } from '../src/renderer/state/panes';
 import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
 import { PlaneHeader } from '../src/renderer/workspace/PlaneHeader';
 import { TerminalContent } from '../src/renderer/workspace/WorkspaceSurface';
+import { stubListLayout } from './support/list-layout';
 
 const plane = vi.hoisted(() => ({ id: 'terminal' }));
 vi.mock('@plurid/plurid-react', () => ({
@@ -145,13 +146,7 @@ function servers(connections: RemoteConnectionSnapshot[]) {
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   Object.assign(window, { viewer });
   remote.mockClear();
   remoteTerminal.mockClear();

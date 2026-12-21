@@ -25,18 +25,22 @@ const serverState = [
   'The sidebar lists the saved servers under Servers, each with a dot for its state.',
 ];
 
+const serverItem = (name: string) => `.server-folder .file-row [data-file-name="${name}"]`;
+/** Opens the selected item as **⌘↓** does. */
+const openSelected = (page: ReviewPage) => page.key('ArrowDown', 'ArrowDown', 4);
+
 const serverFolder: Scene = {
   id: 'server-folder',
   title: 'A folder on a server',
   mustBeTrue: [
     'The sidebar lists the saved servers under Servers; the connected one has a filled dot and a Disconnect button.',
     'The path bar starts at the server’s name and ends at this folder.',
-    'Name, Date Modified, Kind and Size keep the columns a folder on this Mac has.',
+    'The rows, the headings and the line below that counts the items are those of a folder on this Mac.',
     'Folders come first. A link shows its mark; a link that leads nowhere shows a warning.',
     'Hidden items are not listed.',
-    'No command for files on this Mac is offered.',
   ],
   setup,
+  variants: coverageVariants,
   focus: ['.server-folder', '.sidebar-servers'],
   async steps(page) {
     await page.click(serverRow('Build box'));
@@ -69,7 +73,7 @@ const serverFile: Scene = {
     await page.click(serverRow('Build box'));
     await page.waitFor('.server-folder .file-row', 5);
     await page.click('.server-folder .file-row [data-file-name="README.md"]');
-    await page.key('Enter', 'Enter');
+    await openSelected(page);
     await page.waitFor('.preview-host');
     await page.expectText('The static site this box serves.', 'The file’s text is shown');
     await page.expectPresent('.server-folder .file-row', 'The folder is still listed');
@@ -141,7 +145,7 @@ const serverFileMenu: Scene = {
   title: 'A right-click on a file in a server’s folder',
   mustBeTrue: [
     'The file under the pointer is selected, and the menu opens beside it, whole.',
-    'It reads as a file’s menu on this Mac: Open, then Rename…, Copy, Copy Server Path, then Move to Server Trash….',
+    'It reads as a file’s menu on this Mac: Open, Quick Preview, then Rename…, Copy, Copy Server Path, New Folder…, then Get Info… and Move to Server Trash….',
     'The rest is in named submenus, the server’s own under Server. Nothing is there for files on this Mac only.',
   ],
   setup,
@@ -149,7 +153,7 @@ const serverFileMenu: Scene = {
   focus: ['.context-menu', '.server-folder'],
   async steps(page) {
     await page.click(serverRow('Build box'));
-    await page.menu('.server-folder [data-server-item$="deploy.sh"]');
+    await page.menu(serverItem('deploy.sh'));
     await page.waitFor('.server-folder .file-row.is-selected', 1);
     await page.expectText('Move to Server Trash…', 'The menu has the file’s own commands');
     await page.expectInsideWindow('.context-menu', 8, 'The menu is whole');
@@ -759,7 +763,7 @@ const pictures: Scene = {
     await page.click(serverRow('Build box'));
     await page.waitFor('.server-folder .file-row', 5);
     await page.click('.server-folder .file-row [data-file-name="assets"]');
-    await page.key('Enter', 'Enter');
+    await openSelected(page);
     await page.waitFor('.server-folder .file-row [data-file-name="hero.png"]');
     await page.palette('Grid View');
     await page.waitFor('.server-folder .file-tile .tile-preview img', 3);
@@ -790,7 +794,7 @@ const previewRenamed: Scene = {
     await page.click(serverRow('Build box'));
     await page.waitFor('.server-folder .file-row', 5);
     await page.click('.server-folder .file-row [data-file-name="README.md"]');
-    await page.key('Enter', 'Enter');
+    await openSelected(page);
     await page.waitFor('.preview-host');
     await page.expectText('The static site this box serves.', 'The file’s text is shown');
     // back to the folder, which the preview's plane covers: the preview stays open behind
@@ -1015,10 +1019,10 @@ async function openRelease(page: ReviewPage, name: string): Promise<void> {
   await page.click(serverRow('Build box'));
   await page.waitFor('.server-folder .file-row', 5);
   await page.click('.server-folder .file-row [data-file-name="releases"]');
-  await page.key('Enter', 'Enter');
+  await openSelected(page);
   await page.waitFor(`.server-folder .file-row [data-file-name="${name}"]`);
   await page.click(`.server-folder .file-row [data-file-name="${name}"]`);
-  await page.key('Enter', 'Enter');
+  await openSelected(page);
   await page.waitFor('.preview-host');
 }
 
@@ -1063,7 +1067,6 @@ const copiedArchive: Scene = {
   },
 };
 
-const serverItem = (name: string) => `.server-folder .file-row [data-file-name="${name}"]`;
 // the plane of this Mac in a pair with the server's
 const macPlane = '.folder-explorer:not(.server-folder)';
 
@@ -1363,7 +1366,10 @@ async function holdOver(
         send(row, 'dragstart');
         DataTransfer.prototype.setDragImage = original;
         // it was over another row first, as a drag that came back would be
-        if (row === folder) send(folder.parentElement!.lastElementChild!, 'dragover');
+        if (row === folder) {
+          const rows = folder.closest('.file-scroll')!.querySelectorAll('.file-row');
+          send(rows[rows.length - 1]!, 'dragover');
+        }
         send(folder, 'dragenter');
         send(folder, 'dragover');
         if (landing === null) {
@@ -1476,7 +1482,7 @@ const copyUnderWay: Scene = {
   async steps(page) {
     await pairWithServer(page, sampleFolders.samples);
     await page.click(serverItem('releases'));
-    await page.key('Enter', 'Enter');
+    await openSelected(page);
     await page.waitFor(serverItem('2026-11-27.zip'));
     await dropOnto(page, macPlane, { server: serverItem('2026-11-27.zip') });
     await page.palette('File Operations');
@@ -1488,6 +1494,199 @@ const copyUnderWay: Scene = {
     });
     await page.until(() => page.shows(' left'), Boolean, 'The line says about how long is left');
     await page.expectPresent('.operations-ring-done', 'The title bar’s button shows how far it is');
+  },
+};
+
+/** Opens the sample server's folder in a view of its own. */
+async function openServerIn(page: ReviewPage, view: string): Promise<void> {
+  await page.click(serverRow('Build box'));
+  await page.waitFor('.server-folder .file-row', 5);
+  await page.palette(view);
+}
+/** Selects several items of the server's folder: the first by a click, the rest with **⌘**. */
+async function selectOnServer(page: ReviewPage, ...names: string[]): Promise<void> {
+  for (const [index, name] of names.entries())
+    await page.evaluate(
+      pageCall(
+        (selector: string, metaKey: boolean) => {
+          const row = document.querySelector(selector)!.closest('.file-row')!;
+          row.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey }));
+        },
+        serverItem(name),
+        index > 0,
+      ),
+    );
+  await page.waitFor('.server-folder .file-row.is-selected', names.length);
+}
+
+const severalOnServer: Scene = {
+  id: 'server-several-selected',
+  title: 'Three items of a server’s folder, about to go to its Trash',
+  mustBeTrue: [
+    'Three rows are selected, and the line below says “3 selected” with their size.',
+    'The question counts the items, and names the server and whose Trash they go to.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].trash-confirmation', '.server-folder'],
+  async steps(page) {
+    await page.click(serverRow('Build box'));
+    await page.waitFor('.server-folder .file-row', 5);
+    await selectOnServer(page, 'README.md', 'deploy.sh', 'robots.txt');
+    await page.expectText('3 selected', 'The line below counts the selected items');
+    await page.palette('Move to Server Trash…');
+    await page.waitFor('dialog[open].trash-confirmation');
+    await page.expectText('3 items will be moved', 'The question counts them');
+  },
+};
+
+const serverColumns: Scene = {
+  id: 'server-columns',
+  title: 'A server’s folder in Columns, with a file’s preview',
+  mustBeTrue: [
+    'The columns are those of a folder on this Mac: the folder, then the one opened from it, then the selected file’s preview.',
+    'Each column is headed by its folder’s name; the open folder stays marked in the first.',
+    'The preview shows the file’s text, with its name, kind and size.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.server-folder'],
+  async steps(page) {
+    await openServerIn(page, 'Columns View');
+    await page.waitFor('.server-folder [data-directory-path$="/assets"]');
+    await page.click('.server-folder [data-directory-path$="/assets"]');
+    await page.waitFor('.server-folder [data-file-path$="/assets/site.css"]');
+    await page.click('.server-folder [data-file-path$="/assets/site.css"]');
+    await page.waitFor('.server-folder .preview-host', 1, 20000);
+    await page.gone('.server-folder .loading');
+    await page.settle(600);
+  },
+};
+
+const serverGallery: Scene = {
+  id: 'server-gallery',
+  title: 'A server’s pictures in the Gallery',
+  mustBeTrue: [
+    'The selected picture fills the plane, whole and not stretched, over the strip of the folder’s items.',
+    'The strip shows the pictures’ thumbnails; the selected one is marked.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.server-folder'],
+  async steps(page) {
+    await page.click(serverRow('Build box'));
+    await page.waitFor('.server-folder .file-row', 5);
+    await page.click(serverItem('assets'));
+    await openSelected(page);
+    await page.waitFor(serverItem('hero.png'));
+    await page.click(serverItem('hero.png'));
+    await page.palette('Gallery View');
+    await page.waitFor('.server-folder .gallery-strip img', 3);
+    await page.waitFor('.server-folder .preview-host img', 1, 20000);
+    await page.settle(600);
+  },
+};
+
+const serverGrouped: Scene = {
+  id: 'server-grouped',
+  title: 'A server’s folder grouped by kind',
+  mustBeTrue: [
+    'The items stand under a heading for each kind, in alphabetical order, as in a folder on this Mac.',
+    'The headings and the rows keep the columns of the list.',
+  ],
+  setup,
+  focus: ['.server-folder'],
+  async steps(page) {
+    await openServerIn(page, 'Group by Kind');
+    await page.waitFor('.server-folder .file-group-label', 2);
+  },
+};
+
+const serverNewFolder: Scene = {
+  id: 'server-new-folder',
+  title: 'Naming a new folder on a server',
+  mustBeTrue: [
+    'The title says the folder is made on Build box.',
+    'The field holds “untitled folder”, all of it selected, and Create is ready.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].name-dialog'],
+  async steps(page) {
+    await openServerIn(page, 'New Folder…');
+    await page.waitFor('dialog[open].name-dialog');
+    await page.expectText('New Folder on Build box', 'The dialog names the server');
+  },
+};
+
+const serverFolderMade: Scene = {
+  id: 'server-folder-made',
+  title: 'A new folder on a server',
+  mustBeTrue: [
+    'The new folder “Drafts” is listed among the folders and selected.',
+    'File Operations holds the job, with Undo.',
+  ],
+  setup,
+  focus: ['.server-folder', '.operations-panel'],
+  async steps(page) {
+    await openServerIn(page, 'New Folder…');
+    await page.waitFor('dialog[open].name-dialog');
+    await page.type('dialog[open].name-dialog input', 'Drafts');
+    await page.button('Create', 'dialog[open].name-dialog');
+    await page.waitFor('.server-folder .file-row.is-selected [data-file-name="Drafts"]');
+    await page.palette('File Operations');
+    await page.waitFor('.operations-panel .operation');
+    await page.settle(400);
+    // the folder is given back: the sample server is the scenes' together
+    page.afterCapture.push(async () => {
+      await page.button('Undo New Folder', '.operations-panel');
+      await page.gone('.server-folder [data-file-name="Drafts"]');
+    });
+  },
+};
+
+const serverInfo: Scene = {
+  id: 'server-info',
+  title: 'Get Info on a server’s file',
+  mustBeTrue: [
+    'The address names the server and the file, with a button that copies it.',
+    'Kind, size, date, permissions, owner and group each have a line, aligned as Get Info on this Mac.',
+    'Nothing in it can be edited.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open]'],
+  async steps(page) {
+    await page.click(serverRow('Build box'));
+    await page.waitFor('.server-folder .file-row', 5);
+    await page.click(serverItem('deploy.sh'));
+    await page.palette('Get Info…');
+    await page.waitFor('dialog[open] .file-information');
+    await page.expectText('Permissions', 'The server’s answer is shown');
+  },
+};
+
+const serverQuickPreview: Scene = {
+  id: 'server-quick-preview',
+  title: 'Space on a server’s file',
+  mustBeTrue: [
+    'Quick Preview shows the file’s text over the folder, with its name, kind and size.',
+    'It offers Open Linked Plane, and neither Edit nor an app of this Mac.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['dialog[open].quick-preview-dialog'],
+  async steps(page) {
+    await page.click(serverRow('Build box'));
+    await page.waitFor('.server-folder .file-row', 5);
+    await page.click(serverItem('README.md'));
+    await page.key(' ', 'Space');
+    await page.waitFor('dialog[open].quick-preview-dialog .preview-host');
+    await page.expectText('The static site this box serves.', 'The file’s text is shown');
+    await page.expectNone(
+      'dialog[open] button[aria-label="Open file in default app"]',
+      'A server file offers no app on this Mac',
+    );
   },
 };
 
@@ -1544,5 +1743,13 @@ export const servers: ReviewArea = {
     dropRefused,
     dropLanding,
     copyUnderWay,
+    severalOnServer,
+    serverColumns,
+    serverGallery,
+    serverGrouped,
+    serverNewFolder,
+    serverFolderMade,
+    serverInfo,
+    serverQuickPreview,
   ],
 };

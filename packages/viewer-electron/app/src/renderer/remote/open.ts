@@ -26,15 +26,6 @@ export function opensAsServerFile(entry: FileEntry): boolean {
   return !entry.directory && (entry.kind === 'file' || (entry.kind === 'symlink' && !entry.error));
 }
 
-/** Shows a server's file in a preview plane beside the folder it was opened from. */
-export async function openServerFile(
-  entry: FileEntry,
-  workspace: Pick<WorkspaceController, 'open'>,
-  paneID: string,
-): Promise<void> {
-  await workspace.open(entry, paneID);
-}
-
 /** Shows a server's folder in the files plane the person is in, or in a new one. */
 export async function openServerFolder(
   location: string,

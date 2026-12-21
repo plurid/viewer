@@ -69,6 +69,7 @@ import {
   receiveSettings,
 } from '../src/renderer/state/store';
 import { ServerSettings, serverRecord } from '../src/renderer/ui/settings/ServerSettings';
+import { stubListLayout } from './support/list-layout';
 
 const open = vi.fn(async () => {});
 const focusPane = vi.fn();
@@ -195,13 +196,7 @@ function mount(id: string) {
 const rows = () => screen.queryAllByRole('option').map((row) => row.textContent);
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };
@@ -412,7 +407,13 @@ describe('a server folder’s plane', () => {
     // a file opens beside the folder, which stays where it is
     fireEvent.doubleClick(screen.getByText('notes.txt').closest('.file-row')!);
     expect(pane(id).path).toBe(root + '/srv');
-    expect(open).toHaveBeenCalledExactlyOnceWith(item(root + '/srv/notes.txt'), id);
+    await waitFor(() =>
+      expect(open).toHaveBeenCalledExactlyOnceWith(
+        item(root + '/srv/notes.txt'),
+        id,
+        expect.objectContaining({ another: false }),
+      ),
+    );
     fireEvent.doubleClick(screen.getByText('site').closest('.file-row')!);
     expect(pane(id).path).toBe(root + '/srv/site');
     await waitFor(() => expect(screen.getByText('index.html')).toBeTruthy());
@@ -422,8 +423,8 @@ describe('a server folder’s plane', () => {
     await waitFor(() => expect(rows()).toHaveLength(2));
     fireEvent.keyDown(surface, { key: 'ArrowDown' });
     expect(screen.getByRole('option', { selected: true }).textContent).toContain('site');
-    fireEvent.keyDown(surface, { key: 'Enter' });
-    expect(pane(id).path).toBe(root + '/srv/site');
+    fireEvent.keyDown(surface, { key: 'ArrowDown', metaKey: true });
+    await waitFor(() => expect(pane(id).path).toBe(root + '/srv/site'));
     const path = screen.getByRole('navigation', { name: 'Server folder path' });
     expect(
       within(path)
@@ -530,18 +531,28 @@ describe('a server folder’s plane', () => {
     expect(fireEvent.contextMenu(screen.getByText('deploy.sh'))).toBe(false);
     expect(held()).toBe('deploy.sh');
     // this window's desktop has no server clipboard, so there is no Copy
-    expect(offered().slice(0, 4)).toEqual([
-      'Open',
-      'Rename…',
+    expect(offered()).toEqual([
+      'Open⌘O',
+      'Quick PreviewSpace',
+      'Rename…↵',
       'Copy Server Path',
+      'New Folder…⇧⌘N',
+      'Select All Files⌘A',
+      'Get Info…⌘I',
       'Move to Server Trash…⌘⌫',
+      'More file actions',
+      'View',
+      'Folder',
+      'Navigation',
+      'Terminal',
+      'Server',
     ]);
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
-    // empty space is the folder's: nothing selected, and nothing for an item
+    // empty space is the folder's: its menu has nothing for an item
     fireEvent.contextMenu(list);
-    expect(held()).toBeUndefined();
     expect(offered()).toContainEqual(expect.stringContaining('Copy Server Path'));
-    expect(offered().join()).not.toMatch(/Rename|Move to Server Trash/);
+    expect(offered()).toContainEqual(expect.stringContaining('New Folder…'));
+    expect(offered().join()).not.toMatch(/Rename|Get Info|Move to Server Trash/);
   });
 
   it('goes back and forward by the mouse’s side buttons, and up with no history', async () => {
@@ -575,7 +586,7 @@ describe('a server folder’s plane', () => {
       screen.getAllByRole('option').map((row) => row.querySelector('.filename')?.textContent);
     fireEvent.click(screen.getByRole('button', { name: 'Size' }));
     expect(names()).toEqual(['b.txt', 'c.txt', 'a.txt']);
-    expect(screen.getByRole('button', { name: 'Size' }).getAttribute('aria-sort')).toBe(
+    expect(screen.getByRole('columnheader', { name: /Size/ }).getAttribute('aria-sort')).toBe(
       'ascending',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Size' }));
@@ -762,9 +773,12 @@ describe('a server folder’s plane', () => {
     fireEvent.click(screen.getByText('current').closest('.file-row')!);
     const command = registry.list({ paneID: id }).find((entry) => entry.id === 'open-selection')!;
     await act(() => registry.run(command));
-    expect(open).toHaveBeenCalledExactlyOnceWith(
-      item(root + '/srv/current', { kind: 'symlink' }),
-      id,
+    await waitFor(() =>
+      expect(open).toHaveBeenCalledExactlyOnceWith(
+        item(root + '/srv/current', { kind: 'symlink' }),
+        id,
+        expect.objectContaining({ another: false }),
+      ),
     );
     fireEvent.doubleClick(screen.getByText('queue').closest('.file-row')!);
     fireEvent.doubleClick(screen.getByText('dead').closest('.file-row')!);
@@ -802,63 +816,53 @@ describe('a server folder’s plane', () => {
     expect(offeredFor(file)).toEqual([]);
     expect(offeredFor(about(local.id, root + '/srv'))).toEqual([]);
     // and it still answers for its own
-    expect(offeredFor(about(id, root + '/srv'))).toEqual([
-      'back',
-      'forward',
-      'parent',
-      'hidden',
-      'refresh',
-      'copy-server-path',
-      'server-disconnect',
-      'server-remove',
-      'server-trash-list',
-      'server-terminal',
-      'server-search',
-      'view-list',
-      'view-grid',
-    ]);
+    expect(offeredFor({ ...about(id, root + '/srv'), folder: pane(id), scope: 'folder' })).toEqual(
+      expect.arrayContaining(['back', 'forward', 'parent', 'refresh', 'server-search']),
+    );
   });
 
-  it('has its own short list of commands, each marked as working on servers', async () => {
+  it('offers a folder’s commands that read and arrange, and its own for what changes a server', async () => {
+    const arranging = [
+      ...['back', 'parent', 'hidden', 'copy-server-path', 'select-all', 'invert-selection'],
+      ...['view-list', 'view-grid', 'view-columns', 'view-gallery', 'reset-folder-view'],
+      ...['group.none', 'group.kind', 'group.modified'],
+      ...['name', 'modified', 'created', 'size', 'kind', 'extension'].map((key) => 'sort.' + key),
+      ...['modified', 'created', 'kind', 'extension', 'size'].map((key) => 'column.' + key),
+      ...['wrap-file-names', 'reset-list-columns'],
+    ];
+    const connected = [
+      ...['refresh', 'server-disconnect', 'server-remove', 'server-new-folder'],
+      ...['server-trash-list', 'server-terminal', 'server-search'],
+    ];
     const id = start(root + '/srv');
     listing(root + '/srv', [directory(root + '/srv/site')]);
     const { registry } = mount(id);
     servers([snapshot('ready')]);
     await waitFor(() => expect(rows()).toHaveLength(1));
     const ids = () => registry.list({ paneID: id }).map((command) => command.id);
-    expect(ids()).toEqual([
-      'back',
-      'parent',
-      'hidden',
-      'refresh',
-      'copy-server-path',
-      'server-disconnect',
-      'server-remove',
-      'server-trash-list',
-      'server-terminal',
-      'server-search',
-      'view-list',
-      'view-grid',
-    ]);
+    expect(ids().toSorted()).toEqual([...arranging, ...connected].toSorted());
     fireEvent.click(screen.getByText('site').closest('.file-row')!);
-    expect(ids()).toContain('open-selection');
-    expect(ids()).toContain('server-trash');
+    expect(ids()).toEqual(
+      expect.arrayContaining([
+        'open-selection',
+        'linked',
+        'another-plane',
+        'info',
+        'server-rename',
+        'server-duplicate',
+        'server-trash',
+      ]),
+    );
+    // what this Mac’s folders have for their own files, their tags, lenses and Git
+    for (const name of ['rename', 'trash', 'duplicate', 'new-folder', 'tags', 'view-map', 'reveal'])
+      expect(ids(), name).not.toContain(name);
     const copy = registry
       .list({ paneID: id })
       .find((command) => command.id === 'copy-server-path')!;
     await act(() => registry.run(copy));
     expect(viewer.clipboardWriteText).toHaveBeenCalledWith('al@build.example.com:/srv/site');
     servers([snapshot('offline')]);
-    expect(ids()).toEqual([
-      'back',
-      'parent',
-      'hidden',
-      'copy-server-path',
-      'server-connect',
-      'server-remove',
-      'view-list',
-      'view-grid',
-    ]);
+    expect(ids().toSorted()).toEqual([...arranging, 'server-connect', 'server-remove'].toSorted());
   });
 });
 

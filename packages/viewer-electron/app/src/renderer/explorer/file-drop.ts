@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
 import type { FileEntry } from '../../domain/contracts';
 import { DragAutoScroll, SpringHover, type DragPoint } from './drag-navigation';
 import { serverDragFrom } from '../../domain/remote/clipboard';
-import { dropServerItems, serverDragOver, serverDropEffect } from '../remote/server-drag';
+import {
+  dropOnServer,
+  dropServerItems,
+  serverDragOver,
+  serverDropEffect,
+  serverTakesDrag,
+} from '../remote/server-drag';
 import { expectBytes } from '../state/transfer-pace';
 import {
   dropRefusal,
@@ -64,9 +70,22 @@ function startedEffect(folder: string): 'move' | 'copy' | undefined {
   if (!destination) return undefined;
   return [...started.devices].every((value) => value === destination) ? 'move' : 'copy';
 }
-export function useFileDrop(directory: () => string | undefined, navigation?: SpringFolders) {
-  const live = useRef({ directory, navigation });
-  live.current = { directory, navigation };
+/**
+ * Drops on a files plane: the folder under the pointer, a row, a tile or a column, takes them, or
+ * else the folder the plane shows. A server's plane gives `server`, its saved connection while it is
+ * connected; while it is not, nothing is taken.
+ */
+export function useFileDrop(
+  directory: () => string | undefined,
+  navigation?: SpringFolders,
+  server?: () => string | undefined,
+) {
+  const live = useRef({ directory, navigation, server });
+  live.current = { directory, navigation, server };
+  /** Where a drop here ends: `mac`, or the server's connection; none while that is away. */
+  const end = () => (live.current.server ? live.current.server() : 'mac');
+  const takes = (event: DragEvent<HTMLElement>, here: string | undefined) =>
+    here === 'mac' ? accepts(event) : !!here && serverTakesDrag(event.dataTransfer.types);
   const highlighted = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLElement | null>(null);
   const pointer = useRef<DragPoint | undefined>(undefined);
@@ -204,7 +223,8 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
   }, [clear, hover, scrolling, paint, navigation]);
   return {
     onDragOver(event: DragEvent<HTMLElement>) {
-      if (!accepts(event)) {
+      const here = end();
+      if (!here || !takes(event, here)) {
         clear();
         return;
       }
@@ -218,18 +238,19 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       clearTimeout(activity.current);
       activity.current = setTimeout(() => clear(), 1200);
       const { types } = event.dataTransfer;
-      const effect = serverDragOver(types)
-        ? // items of a server are copied to this Mac unless ⌘ moves them
-          serverDropEffect(types, 'mac', event)
-        : event.altKey
-          ? 'copy'
-          : event.metaKey || types.includes(FILE_DRAG)
-            ? 'move'
-            : (startedEffect(destination.path) ?? 'copy');
-      const refused =
-        types.includes(FILE_DRAG) || startedHere()
-          ? dropRefusal(destination.path, effect)
-          : undefined;
+      const effect =
+        here !== 'mac' || serverDragOver(types)
+          ? // between this Mac and a server items are copied unless ⌘ moves them
+            serverDropEffect(types, here, event)
+          : event.altKey
+            ? 'copy'
+            : event.metaKey || types.includes(FILE_DRAG)
+              ? 'move'
+              : (startedEffect(destination.path) ?? 'copy');
+      // the desktop refuses these too: here the person sees it before letting go
+      const own =
+        here === 'mac' ? types.includes(FILE_DRAG) || startedHere() : serverDragOver(types);
+      const refused = own ? dropRefusal(destination.path, effect) : undefined;
       event.dataTransfer.dropEffect = refused ? 'none' : effect;
       pointer.current = { x: event.clientX, y: event.clientY };
       paint(refused ? null : destination.element);
@@ -254,7 +275,8 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
     },
     onDragEnd: () => clear(),
     async onDrop(event: DragEvent<HTMLElement>) {
-      if (!accepts(event)) return;
+      const here = end();
+      if (!here || !takes(event, here)) return;
       event.preventDefault();
       event.stopPropagation();
       root.current = event.currentTarget;
@@ -277,11 +299,12 @@ export function useFileDrop(directory: () => string | undefined, navigation?: Sp
       landDrop(event, taker);
       endDragged();
       forgetReportedDrop();
-      if (serverDragOver(event.dataTransfer.types)) {
-        // a download from a server, a job of File Operations (server-drag.ts)
-        const move = serverDropEffect(event.dataTransfer.types, 'mac', event) === 'move';
+      if (here !== 'mac' || serverDragOver(event.dataTransfer.types)) {
+        // to a server, from one or within one: a job of File Operations (server-drag.ts)
+        const drop = here === 'mac' ? dropServerItems : dropOnServer;
+        const move = serverDropEffect(event.dataTransfer.types, here, event) === 'move';
         clear(true);
-        await dropServerItems(event.dataTransfer, destination, move, bytes).catch(reportDrop);
+        await drop(event.dataTransfer, destination, move, bytes).catch(reportDrop);
         return;
       }
       const kind = event.altKey ? 'copy' : event.metaKey ? 'move' : 'transfer';

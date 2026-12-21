@@ -1,9 +1,9 @@
 # Work with folders on servers
 
 Use this guide to open folders on an SSH server in a files plane: browse them, preview files, search
-for names, rename, duplicate and move items to the server's Trash, copy and move items between this
-Mac and a server, and open a terminal there. It also covers mounting an `https://` WebDAV folder
-through macOS.
+for names, make folders, rename, duplicate and move items to the server's Trash, copy and move items
+between this Mac and a server, and open a terminal there. It also covers mounting an `https://`
+WebDAV folder through macOS.
 
 **Find it:** **Viewer → Settings…** (**⌘,**), then **Servers** · **Servers** in the sidebar of a
 files plane · **⌘K** for **Connect to Server…** and every server command
@@ -84,20 +84,45 @@ The server's plane says what went wrong and offers one thing to do:
 
 ## Browse a server's folders
 
-A server's folder works as a folder of this Mac does in a files plane, with these commands:
+A server's folder works as a folder of this Mac does in a files plane:
 
-- **Return** or **⌘↓** opens the selected folder or file; **⌘↑** goes to the **Parent Folder**.
-  **Back** and **Forward** are in **⌘K** and on a mouse's side buttons.
-- Right-click an item for its menu: **Open**, **Rename…**, **Copy**, **Copy Server Path**, **Move to
-  Server Trash…** and the rest by group. Right-click empty space for the folder's.
+- **⌘↓** or a double-click opens the selected folder or file; **⌘↑** goes to the **Parent Folder**.
+  **Back** and **Forward** are in **⌘K** and on a mouse's side buttons. **Return** renames.
+- **→** opens a folder in its place in the list, and **←** closes it.
+- **⌘**-click adds an item to the selection, **⇧**-click takes all up to it, a drag from empty space
+  draws a box around several, and **⌘A** selects all. The line below the list counts them and gives
+  their size.
+- Right-click an item for its menu: **Open**, **Quick Preview**, **Rename…**, **Copy**, **New
+  Folder…**, **Get Info…**, **Move to Server Trash…** and the rest by group. Right-click empty space
+  for the folder's.
 - Type the first letters of a name to jump to it, or one letter again and again to go through the
   names that start with it. Click empty space, or press **Escape**, to clear the selection.
 - **Show Hidden Files** (**⇧⌘.**) lists names that start with a dot.
 - **Refresh** lists the folder again. **Copy Server Path** copies the selected item's place on the
   server, such as `al@build.example.com:/srv/site/notes.txt`.
-- **List View** shows **Name**, **Date Modified**, **Kind** and **Size**. **Grid View** shows tiles:
-  pictures in JPEG, PNG, WebP, AVIF, GIF or TIFF of up to 16 MB show their thumbnail, and every
-  other item its icon.
+
+### Choose a view
+
+**List View**, **Grid View**, **Columns View** and **Gallery View** are the views of a folder on
+this Mac, and **Group by** and **Sort by** arrange the items as they do there. In the list, drag a
+heading's edge to resize its column, and right-click the headings to choose the columns.
+
+- Pictures in JPEG, PNG, WebP, AVIF, GIF or TIFF of up to 16 MB show their thumbnail in **Grid
+  View** and **Gallery View**. Every other item shows its icon.
+- **Columns View** and **Gallery View** preview the selected file once the selection rests on it. A
+  file over 20 MB waits: the preview gives its size and offers **Show Preview**.
+- The view belongs to the plane, and goes with it from folder to folder. Viewer saves none for a
+  server's folder. **Reset This Folder’s View** in **⌘K** returns the plane to your settings.
+
+The **Map** view, lenses, Finder tags and Git status are for folders of this Mac.
+
+### See an item's details
+
+Select an item and choose **Get Info…** (**⌘I**). It gives the item's address, kind, size and date
+modified, its permissions, such as `rw-r--r-- (644)`, and where a link points. A server names the
+owner and the group by number only. Nothing there changes the item.
+
+### What a plane lists
 
 A server sends no news of changes, so Viewer looks at a folder in view again every few seconds, and
 less often while nothing changes. A change Viewer makes itself shows at once.
@@ -108,7 +133,8 @@ folder holds more." when there are more.
 ## Preview a file
 
 Open a file to read it in a preview plane beside the folder. The plane says "Reading notes.txt from
-Build box…" while it reads.
+Build box…" while it reads. **Space** shows the selected file in **Quick Preview** over the folder;
+the arrow keys there go to the next file, and **Space** closes it.
 
 - A file of up to 64 MB is read whole.
 - A larger video, sound or PDF is read in parts, as you play or scroll it.
@@ -138,14 +164,26 @@ A preview follows its file:
 A preview plane out of view reads nothing: it says **Preview paused** and "Bring this plane into
 view to read the file from the server."
 
-## Rename, duplicate and move to the Trash
+## Make folders, rename, duplicate and move to the Trash
 
-These commands act on the selected item of a server's folder. Each one runs as a file operation, and
-**Undo File Operation** (**⌘Z**) takes the latest one back.
+These commands act on what is selected in a server's folder. Each one runs as a file operation, and
+**Undo File Operation** (**⌘Z**) takes the latest one back. For several items it is one operation,
+with one Undo: an item that can't be done says why, and the rest go on. One operation takes up to
+1,000 items.
+
+### Make a folder
+
+1. Choose **New Folder…** (**⇧⌘N**). The folder is made in the one the plane shows, or in the open
+   column in **Columns View**.
+2. In **New Folder on Build box**, type its name and choose **Create**. The new folder is selected.
+
+When an item already has the name, **File Operations** asks: **Skip** makes nothing, and **Keep
+Both** gives the new folder another name. Its **Undo** moves the folder to the server's Trash while
+it is still empty.
 
 ### Rename an item
 
-1. Select the item and choose **Rename…** in **⌘K**.
+1. Select the item and press **Return**, or choose **Rename…**.
 2. In **Rename “notes.txt” on Build box**, type the new name and choose **Rename**. A name with `/`,
    or `.` or `..`, is refused: "Enter a name the server can use: without “/”, and not “.” or “..”."
 3. When another item already has the name, **File Operations** opens at the question. Renaming to
@@ -153,17 +191,18 @@ These commands act on the selected item of a server's folder. Each one runs as a
    Trash of your account on the server first." Choose **Skip**, **Keep Both** or **Replace**.
    **Replace** asks **Replace existing item?** before it does anything.
 
-### Duplicate an item
+### Duplicate items
 
-Select a file, a link or a folder and choose **Duplicate** (**⌘D**). The copy appears beside it,
-named as a copy on this Mac is, such as `notes copy.txt`. Its **Undo** moves the copy to the
+Select files, links or folders and choose **Duplicate** (**⌘D**). Each copy appears beside its
+original, named as a copy on this Mac is, such as `notes copy.txt`. **Undo** moves the copies to the
 server's Trash.
 
-### Move an item to the server's Trash
+### Move items to the server's Trash
 
-1. Select the item and choose **Move to Server Trash…** (**⌘⌫**).
+1. Select the items and choose **Move to Server Trash…** (**⌘⌫**).
 2. Read **Move to the Trash on Build box?**: "“notes.txt” will be moved to the Trash of your account
-   on Build box." Choose **Move to Trash**.
+   on Build box.", or for several, "3 items will be moved to the Trash of your account on Build
+   box." Choose **Move to Trash**.
 3. The plane says "“notes.txt” is in the Trash on Build box." Choose **Undo** there to put it back.
 
 The Trash of your account is `~/.local/share/Trash` on the server, or `~/.viewer-trash` when that
@@ -198,8 +237,8 @@ folders of one server.
    - From this Mac: select items in its plane and choose **Copy to** or **Move to** with the other
      plane's folder, such as **Copy to site**. At the server's top folder, `/`, the command names
      the server: **Copy to Build box**.
-   - From the server: select an item in its plane and choose **Copy to** or **Move to** with the
-     folder of this Mac, such as **Move to Projects**. A server's plane sends one item at a time.
+   - From the server: select items in its plane and choose **Copy to** or **Move to** with the
+     folder of this Mac, such as **Move to Projects**.
 
 The same commands copy and move between the planes of two servers, and between two folders of one
 server. They are offered while every server they name is connected. They have no key: **⌃⌘C** and
@@ -209,27 +248,27 @@ server. They are offered while every server they name is connected. They have no
 
 The keys of a folder of this Mac work in a server's folder too:
 
-- **Copy** (**⌘C**) copies the selected item. **Paste Here** (**⌘V**) pastes it into the folder of
-  the plane you are in, on a server or on this Mac, in this window or another. **Move Copied Items
-  Here** (**⌥⌘V**) moves it there instead.
+- **Copy** (**⌘C**) copies the selected items. **Paste Here** (**⌘V**) pastes them into the folder
+  of the plane you are in, on a server or on this Mac, in this window or another. **Move Copied
+  Items Here** (**⌥⌘V**) moves them there instead.
 - Files copied on this Mac, in Viewer or in Finder, paste into a server's folder the same way.
-- Drag an item from a server's plane to a folder of this Mac or of a server, or drag files from a
+- Drag items from a server's plane to a folder of this Mac or of a server, or drag files from a
   plane of this Mac or from Finder to a server's plane. Drop on a folder's row to put them inside
   it.
 
 A drag within one server moves. A drag between this Mac and a server, or between two servers,
 copies. Hold **⌥** to copy or **⌘** to move.
 
-The card under the pointer names one item. For several files of this Mac it gives their number and
-size, "at least" that size while a folder among them is not measured. Over a folder that takes them,
-a line beside the pointer says what a drop does, such as "Copy to releases on Build box", and
-changes as you press **⌥** or **⌘**. Over a folder that does not take them it says why, such as
-"Already in site". Once a copy has gone the same way since the window opened, it adds how long a
-longer one takes: "About 25 seconds".
+The card under the pointer names one item. For several files it gives their number and size, "at
+least" that size while a folder among them is not measured. Over a folder that takes them, a line
+beside the pointer says what a drop does, such as "Copy to releases on Build box", and changes as
+you press **⌥** or **⌘**. Over a folder that does not take them it says why, such as "Already in
+site". Once a copy has gone the same way since the window opened, it adds how long a longer one
+takes: "About 25 seconds".
 
 In another app, an item copied on a server pastes as its address, such as
-`al@build.example.com:/srv/site/notes.txt`. Items don't drag from a server to Finder or to another
-app: copy them to a folder of this Mac first.
+`al@build.example.com:/srv/site/notes.txt`; several paste as one address a line. Items don't drag
+from a server to Finder or to another app: copy them to a folder of this Mac first.
 
 ### Follow it in File Operations
 

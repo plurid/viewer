@@ -51,6 +51,12 @@ and agent authority.
 `desktop/remote/sftp` owns the bounded SFTP v3 codec, duplex client, stream windows and listing-name
 boundary.
 
+A folder on a server is browsed in the same files plane as a folder of this Mac.
+`renderer/explorer/file-browser.tsx` owns the views, selection, keys, menus and drops of both;
+`renderer/remote/ServerFolder.tsx` adds the connection, its dialogs and the commands of
+`remote/folder-commands.ts`, and `FolderExplorer.tsx` adds what only this Mac has. A server plane's
+view is `FolderPane.view`, never an entry in the folder settings.
+
 A **plane** is a view record. Its engine route, framing and geometry belong to
 `src/renderer/workspace/controller.ts`. A **root** is an independent spatial branch: preview reuse
 is scoped to that root. Keep engine IDs inside the adapter. Where a new root opens, beside the

@@ -1,5 +1,6 @@
 import type { FileEntry, FolderPane } from '../../domain/contracts';
 import { panePresentation } from '../../domain/preferences/folder-presentation';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { activeWorkspace, folderPresentation, remember, updatePane } from '../state/store';
 import { browseSession, updateBrowseSession } from '../workspace/sessions';
 import { SpringNavigation } from './drag-navigation';
@@ -65,7 +66,10 @@ export function folderDragNavigation(id: string) {
         updatePane(id, {
           path: entry.path,
           history,
-          ...panePresentation(folderPresentation(entry.path)),
+          // a server folder shows as its plane does, which keeps its view
+          ...(hasRemoteLocationScheme(entry.path)
+            ? {}
+            : panePresentation(folderPresentation(entry.path))),
         });
       }
       return read();

@@ -39,7 +39,7 @@ export function FileTable({
   const folder = useViewer((state) =>
     activeWorkspace(state).panes.find((pane) => pane.id === paneID),
   );
-  const presentation = useFolderPresentation(folder?.type === 'folder' ? folder.path : '');
+  const presentation = useFolderPresentation(folder?.type === 'folder' ? folder.path : '', paneID);
   const preferences = presentation.list;
   const { visible, order } = preferences;
   const gitEnabled = useViewer((state) => state.settings.settings.git.enabled);
@@ -66,9 +66,11 @@ export function FileTable({
   };
   const save = (column: ListColumn, width: number) =>
     folder?.type === 'folder'
-      ? updateFolderPresentation(folder.path, {
-          list: { widths: { ...preferences.widths, [column]: width } },
-        })
+      ? updateFolderPresentation(
+          folder.path,
+          { list: { widths: { ...preferences.widths, [column]: width } } },
+          paneID,
+        )
       : changePreferences((ui) => ({
           ...ui,
           list: { ...ui.list, widths: { ...ui.list.widths, [column]: width } },
@@ -131,7 +133,11 @@ export function FileTable({
                   );
                   order.splice(order.indexOf(column), 0, moved);
                   if (folder?.type === 'folder')
-                    updateFolderPresentation(folder.path, { list: { ...preferences, order } });
+                    updateFolderPresentation(
+                      folder.path,
+                      { list: { ...preferences, order } },
+                      paneID,
+                    );
                 }}
               >
                 {onSort && column !== 'git' ? (

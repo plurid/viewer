@@ -122,7 +122,7 @@ export const situations: readonly Situation[] = [
   {
     id: 'server-browsing',
     title: 'Browse and preview',
-    checks: [12, 13, 14, 15, 17, 18, 19, 20, 21, 22],
+    checks: [12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 80, 82],
     server: usual,
     open: 'connected',
   },
@@ -135,8 +135,8 @@ export const situations: readonly Situation[] = [
   },
   {
     id: 'server-changes',
-    title: 'Rename, duplicate, Trash and Undo',
-    checks: [23, 24, 25, 26, 27, 29, 30, 50, 69],
+    title: 'New folders, rename, duplicate, Trash and Undo',
+    checks: [23, 24, 25, 26, 27, 29, 30, 50, 69, 79, 81],
     server: usual,
     open: 'connected',
   },

@@ -58,6 +58,9 @@ import { useLensGrouping } from './folder-sections';
 import { GitBadge, GitColumn } from '../git/status';
 import { SharedMark } from './NetworkSharing';
 import { cachedThumbnail, thumbnail } from './thumbnail-cache';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { folderProblem } from '../remote/folder-problem';
+import { ServerThumbnail } from '../remote/ServerThumbnail';
 import { TagDots } from './TagDots';
 
 export interface FileViewProps {
@@ -80,6 +83,8 @@ export interface FileViewProps {
   open(entry: FileEntry, linked?: boolean): void;
   context(entry: FileEntry, event: MouseEvent): void;
   drag(entry: FileEntry, event: DragEvent): void;
+  /** Where an item is, beside its name: a match of a search in the folder's subfolders. */
+  where?(entry: FileEntry): string;
   /** Marquee selection; views without it ignore drags on blank space. */
   region?: MarqueeSelect;
   /** Group headings; entries are ordered to match. */
@@ -98,6 +103,16 @@ export function fileRowID(prefix: string, path: string): string {
 export function FileIcon({ entry, size = 18 }: { entry: FileEntry; size?: number }) {
   const family = fileFamily(entry);
   const symbol = <Icon name={family as IconName} size={size} />;
+  // an item on a server has no bundle icon, Git status or shared folder of this Mac to ask about
+  if (hasRemoteLocationScheme(entry.path))
+    return (
+      <span className={`file-icon family-${family}`}>
+        {symbol}
+        {entry.kind === 'symlink' && (
+          <Icon name={entry.error ? 'warning' : 'alias'} size={11} className="symlink-mark" />
+        )}
+      </span>
+    );
   return (
     <span className={`file-icon family-${family}`}>
       {hasBundleIcon(entry) ? <AppIcon entry={entry} size={size} fallback={symbol} /> : symbol}
@@ -107,6 +122,9 @@ export function FileIcon({ entry, size = 18 }: { entry: FileEntry; size?: number
     </span>
   );
 }
+/** A link on a server that leads nowhere: its icon is marked, and its kind says so. */
+const brokenLink = (entry: FileEntry) =>
+  entry.kind === 'symlink' && !!entry.error && hasRemoteLocationScheme(entry.path);
 export const FileRow = memo(function FileRow({
   entry,
   selected,
@@ -130,6 +148,7 @@ export const FileRow = memo(function FileRow({
     | 'depths'
     | 'paneID'
     | 'idPrefix'
+    | 'where'
   >;
   compact?: boolean;
   columns?: readonly ListColumn[];
@@ -181,9 +200,10 @@ export const FileRow = memo(function FileRow({
         )}
         <FileIcon entry={entry} />
         <FileName name={entry.name} className="filename" fit={wrapName ? 'wrap' : 'line'} />
+        {props.where && <span className="file-where">{props.where(entry)}</span>}
         <TagDots tags={entry.tags} />
         <LinkedPlaneButton paneID={props.paneID} entry={entry} />
-        {entry.error && <Icon name="warning" size={14} />}
+        {entry.error && !brokenLink(entry) && <Icon name="warning" size={14} />}
       </span>
       {!compact &&
         columns
@@ -203,7 +223,11 @@ export const FileRow = memo(function FileRow({
                   ''
                 )
               ) : column === 'kind' ? (
-                kindLabel(entry)
+                brokenLink(entry) ? (
+                  'Broken alias'
+                ) : (
+                  kindLabel(entry)
+                )
               ) : column === 'extension' ? (
                 entry.extension
               ) : entry.directory ? (
@@ -303,8 +327,17 @@ export function ListView(props: FileViewProps) {
       depths: props.depths,
       paneID: props.paneID,
       idPrefix: props.idPrefix,
+      where: props.where,
     }),
-    [actions, props.toggle, props.expanded, props.depths, props.paneID, props.idPrefix],
+    [
+      actions,
+      props.toggle,
+      props.expanded,
+      props.depths,
+      props.paneID,
+      props.idPrefix,
+      props.where,
+    ],
   );
   const defaultCompact = useViewer(
     (state) => effectiveWindowSettings(state).browsing.density === 'compact',
@@ -433,6 +466,13 @@ const thumbnailFormats = new Set<string>([
   ...renderedImageFormats,
 ]);
 export function Thumbnail({ entry }: { entry: FileEntry }) {
+  return hasRemoteLocationScheme(entry.path) ? (
+    <ServerThumbnail entry={entry} fallback={<FileIcon entry={entry} size={44} />} />
+  ) : (
+    <MacThumbnail entry={entry} />
+  );
+}
+function MacThumbnail({ entry }: { entry: FileEntry }) {
   const supported = thumbnailFormats.has(entry.extension) && entry.size <= thumbnailByteLimit;
   const size = supported ? getState().settings.settings.previews.thumbnailSize : 0;
   const [url, setURL] = useState(() => (supported && cachedThumbnail(entry, size)) || '');
@@ -491,6 +531,7 @@ const FileTile = memo(function FileTile({
       className={`file-tile ${selected ? 'is-selected' : ''}`}
       data-file-path={entry.path}
       data-directory-path={browsable(entry) ? entry.path : undefined}
+      title={entry.error || undefined}
       onClick={(event) => actions.select(entry, event)}
       onDoubleClick={(event) => actions.open(entry, event.altKey || event.metaKey || event.ctrlKey)}
       onContextMenu={(event) => actions.context(entry, event)}
@@ -638,7 +679,7 @@ function Column({
   navigation: ColumnNavigation;
 }) {
   const listing = useFolder(path);
-  const presentation = useFolderPresentation(path);
+  const presentation = useFolderPresentation(path, props.paneID);
   const ancestorPath = navigation.trail[navigation.trail.indexOf(path) + 1];
   const sorted = useMemo(
     () =>
@@ -678,12 +719,23 @@ function Column({
   };
   const { register, unregister } = navigation;
   useEffect(() => {
-    if (!listing.loading && !listing.unavailable) register(path, filtered, listing.entries);
+    if (!listing.loading && !listing.unavailable)
+      register(path, filtered, listing.entries, listing.truncated);
     return () => unregister(path);
-  }, [path, filtered, listing.entries, listing.loading, listing.unavailable, register, unregister]);
+  }, [
+    path,
+    filtered,
+    listing.entries,
+    listing.loading,
+    listing.unavailable,
+    listing.truncated,
+    register,
+    unregister,
+  ]);
   return (
     <BrowserColumn
       path={path}
+      paneID={props.paneID}
       entries={filtered}
       active={navigation.activeDirectory() === path}
       onActivate={() => navigation.activate(path)}
@@ -701,7 +753,7 @@ function Column({
         ) : (
           <Failure
             title="Can't open this folder"
-            detail={listing.error}
+            detail={folderProblem(path, listing.error, listing.errorCode)}
             onRetry={listing.refresh}
           />
         )
@@ -825,6 +877,7 @@ export function ColumnsView({
           <BrowserColumn
             key={folder}
             path={path}
+            paneID={props.paneID}
             entries={props.entries}
             active={navigation.activeDirectory() === path}
             onActivate={() => navigation.activate(path)}
@@ -837,7 +890,14 @@ export function ColumnsView({
       )}
       {/* the width is the plane's, whichever folder the file is in */}
       <PreviewColumn paneID={props.paneID} path={selected?.path}>
-        {selected && <HeldPreview path={selected.path} within={props.paneID} {...activity} />}
+        {selected && (
+          <HeldPreview
+            path={selected.path}
+            bytes={selected.size}
+            within={props.paneID}
+            {...activity}
+          />
+        )}
       </PreviewColumn>
     </div>
   );
@@ -925,7 +985,12 @@ export function GalleryView(props: FileViewProps) {
     <div className="gallery-view">
       <div className="gallery-preview" ref={keepPreviewKeys}>
         {selected && previewsAsFile(selected) ? (
-          <HeldPreview path={selected.path} within={props.paneID} {...activity} />
+          <HeldPreview
+            path={selected.path}
+            bytes={selected.size}
+            within={props.paneID}
+            {...activity}
+          />
         ) : selected && hasBundleIcon(selected) ? (
           // an application or bundle shows its own icon, as Finder's preview does
           <div className="gallery-bundle">

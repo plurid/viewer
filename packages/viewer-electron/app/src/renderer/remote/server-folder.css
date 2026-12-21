@@ -1,5 +1,5 @@
-/* A folder on a server: the file list's own rows and bars, with the connection's state in place of
-   the list while the server can not be read. */
+/* A folder on a server: the files plane's own rows and bars, with the connection's state in their
+   place while the server can not be read. */
 .server-folder .server-crumb {
   gap: var(--gap-tight);
 }
@@ -9,70 +9,6 @@
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: var(--text-compact);
-}
-/* its own columns: this list has no column settings, and Kind fits “Markdown document” */
-.server-folder .file-head,
-.server-rows .file-row {
-  grid-template-columns: minmax(160px, 1fr) 160px 132px 76px;
-}
-/* A plane too narrow for the four, as one beside the folder of this Mac it copies to or from, keeps
-   the columns that fit: Kind goes first, then the date, then the size. Without this the list
-   scrolled sideways there. The order chosen by a column that is not shown stays. */
-.server-folder .folder-content {
-  container: server-list / inline-size;
-}
-@container server-list (width < 580px) {
-  .server-folder .file-head,
-  .server-rows .file-row {
-    grid-template-columns: minmax(160px, 1fr) 160px 76px;
-  }
-  .server-folder .file-head > :nth-child(3),
-  .server-rows .file-kind {
-    display: none;
-  }
-}
-@container server-list (width < 440px) {
-  .server-folder .file-head,
-  .server-rows .file-row {
-    grid-template-columns: minmax(160px, 1fr) 76px;
-  }
-  .server-folder .file-head > :nth-child(2),
-  .server-rows .file-modified {
-    display: none;
-  }
-}
-@container server-list (width < 280px) {
-  .server-folder .file-head,
-  .server-rows .file-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .server-folder .file-head > :nth-child(4),
-  .server-rows .file-size {
-    display: none;
-  }
-}
-.server-folder .file-head button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-tight);
-}
-.server-folder .file-head > :last-child {
-  justify-content: flex-end;
-}
-.server-folder .file-size {
-  text-align: right;
-}
-.server-rows {
-  position: relative;
-}
-.server-rows .file-row {
-  height: 36px;
-}
-.server-rows .file-row > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .server-state {
   display: flex;
@@ -142,20 +78,4 @@
   font-size: var(--text-label);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-/* a match's folder below the one searched, after its name and muted: the name is cut last */
-.server-result-where {
-  flex: 0 1 auto;
-  max-width: 50%;
-  min-width: 0;
-  /* kept clear of the next column, which starts where the name's cell ends */
-  padding-inline-end: var(--gap-content);
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--text-compact);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.server-result-where:empty {
-  display: none;
 }

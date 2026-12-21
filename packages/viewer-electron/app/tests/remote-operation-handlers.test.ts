@@ -2,12 +2,17 @@
  * The window's route to a file operation on a server: for the person's file windows only, and the
  * one way such a job starts, a rename or a move to the server's Trash (ADR 0023, packages 7 and 8).
  */
-import { afterEach, describe, expect, it } from 'vitest';
-import { createRemoteOperationHandlers } from '../src/desktop/ipc/remote-handlers';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { FileEntry } from '../src/domain/contracts';
+import {
+  createRemoteInformationHandlers,
+  createRemoteOperationHandlers,
+} from '../src/desktop/ipc/remote-handlers';
 import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
 import { Operations } from '../src/desktop/operations/operations';
 import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
 import type { RemoteCaller } from '../src/desktop/remote/connections';
+import type { RemoteOperationRequest } from '../src/domain/remote/contracts';
 import { ServerTrash } from '../src/desktop/remote/server-trash';
 import { agentCommandID } from '../src/domain/agents/safety';
 import { temporaryRoot } from '../tools/temporary';
@@ -52,8 +57,16 @@ async function fixture(caller: () => RemoteCaller | undefined = () => person) {
   return { server, performed, handlers, operations };
 }
 const rename = { type: 'rename', location: at('/home/site/a.txt'), name: 'b.txt' } as const;
-const trash = { type: 'trash', location: at('/home/site/a.txt') } as const;
-const duplicate = { type: 'duplicate', location: at('/home/site/a.txt') } as const;
+const trash: RemoteOperationRequest = { type: 'trash', locations: [at('/home/site/a.txt')] };
+const duplicate: RemoteOperationRequest = {
+  type: 'duplicate',
+  locations: [at('/home/site/a.txt')],
+};
+const createFolder: RemoteOperationRequest = {
+  type: 'create-folder',
+  location: at('/home/site'),
+  name: 'Drafts',
+};
 
 describe('a request to change an item on a server', () => {
   it('starts a job for the person’s file window and answers with it', async () => {
@@ -94,7 +107,7 @@ describe('a request to change an item on a server', () => {
     ['a window that is gone', undefined],
   ] as const)('is refused for %s before a job or the server hears of it', async (_who, caller) => {
     const { handlers, operations, performed, server } = await fixture(() => caller);
-    for (const request of [rename, trash, duplicate])
+    for (const request of [rename, trash, duplicate, createFolder])
       await expect(handlers.remoteOperate([request], 7)).rejects.toMatchObject({
         code: 'VIEWER_REMOTE_AGENT_REFUSED',
       });
@@ -115,21 +128,33 @@ describe('a request to change an item on a server', () => {
 describe('what a window may ask', () => {
   const accepts = (request: unknown) => schemas.remoteOperate.safeParse([request]).success;
 
-  it('is a rename of one item, its move to the Trash or a copy beside it, and nothing else', () => {
+  it('is a rename, a new folder, or items moved to the Trash or copied beside themselves', () => {
     expect(accepts(rename)).toBe(true);
     expect(accepts(trash)).toBe(true);
     expect(accepts(duplicate)).toBe(true);
+    expect(accepts(createFolder)).toBe(true);
+    const both = [at('/home/site/a.txt'), at('/home/site/b.txt')];
+    expect(accepts({ type: 'trash', locations: both })).toBe(true);
     for (const request of [
-      { type: 'duplicate', location: '/Users/al/a.txt' },
+      // the items of one job are on one server, and no more than a copy may name
+      { type: 'trash', locations: [] },
+      { type: 'trash', locations: [both[0], 'viewer-sftp://server02/home/site/b.txt'] },
+      { type: 'trash', locations: [both[0], '/Users/al/a.txt'] },
+      { type: 'trash', locations: Array.from({ length: 1001 }, (_, n) => at('/srv/' + n)) },
+      { type: 'create-folder', location: '/Users/al', name: 'Drafts' },
+      { type: 'create-folder', location: at('/home/site'), name: 'a/b' },
+      { type: 'create-folder', location: at('/home/site') },
+      { type: 'create-folder', location: at('/home/site'), name: 'Drafts', replace: true },
+      { type: 'duplicate', locations: ['/Users/al/a.txt'] },
       { type: 'duplicate' },
       // a copy goes beside its original, under a name Viewer chooses: no place or name is asked
-      { type: 'duplicate', location: at('/home/site/a.txt'), name: 'b.txt' },
-      { type: 'duplicate', location: at('/home/site/a.txt'), to: at('/tmp') },
-      { type: 'duplicate', location: at('/home/site/a.txt'), replace: true },
+      { type: 'duplicate', locations: [at('/home/site/a.txt')], name: 'b.txt' },
+      { type: 'duplicate', locations: [at('/home/site/a.txt')], to: at('/tmp') },
+      { type: 'duplicate', locations: [at('/home/site/a.txt')], replace: true },
       { type: 'copy', location: at('/home/site/a.txt'), destination: at('/tmp') },
-      { type: 'trash', location: '/Users/al/a.txt' },
-      { type: 'trash', location: at('/home/site/a.txt'), permanent: true },
-      { type: 'trash', location: at('/home/site/a.txt'), name: 'b.txt' },
+      { type: 'trash', locations: ['/Users/al/a.txt'] },
+      { type: 'trash', locations: [at('/home/site/a.txt')], permanent: true },
+      { type: 'trash', locations: [at('/home/site/a.txt')], name: 'b.txt' },
       { type: 'trash' },
       { type: 'empty', location: at('/home/site') },
       { type: 'rename', location: '/Users/al/a.txt', name: 'b.txt' },
@@ -146,6 +171,28 @@ describe('what a window may ask', () => {
       expect(accepts(request), JSON.stringify(request)).toBe(false);
   });
 
+  it('says how many items one operation takes when more are selected', () => {
+    const many = Array.from({ length: 1001 }, (_, index) => at('/srv/' + index));
+    const refused = [
+      schemas.remoteOperate.safeParse([{ type: 'trash', locations: many }]),
+      schemas.remoteOperate.safeParse([{ type: 'duplicate', locations: many }]),
+      schemas.remoteOperate.safeParse([{ type: 'copy', sources: many, destination: '/Users/al' }]),
+      schemas.remoteClipboard.safeParse([{ type: 'copy', sources: many }]),
+      schemas.remoteDrag.safeParse([
+        { type: 'start', token: '11111111-2222-4333-8444-555555555555', sources: many },
+      ]),
+    ];
+    for (const { error } of refused)
+      // the desktop shows a refusal marked so as it is written
+      expect(error?.issues).toEqual([
+        expect.objectContaining({
+          code: 'custom',
+          params: { userFacing: true },
+          message: 'One operation with a server takes at most 1,000 items. Select fewer.',
+        }),
+      ]);
+  });
+
   it('never reaches a server through the request for this Mac’s files', () => {
     const local = (request: unknown) => schemas.operate.safeParse([request]).success;
     expect(local({ kind: 'rename', sources: ['/Users/al/a.txt'], name: 'b.txt' })).toBe(true);
@@ -159,7 +206,50 @@ describe('what a window may ask', () => {
     expect(methodWindows.remoteOperate).toBe('viewer');
     // a command for this Mac's files is one, so the check itself is live
     expect(agentCommandID('duplicate', [])).toBe('duplicate');
-    for (const id of ['server-rename', 'server-trash', 'server-trash-undo', 'server-duplicate'])
+    for (const id of [
+      'server-rename',
+      'server-trash',
+      'server-trash-undo',
+      'server-duplicate',
+      'server-new-folder',
+    ])
       expect(() => agentCommandID(id, []), id).toThrow();
+  });
+});
+
+describe('what Get Info asks of a server', () => {
+  const asked = [{ location: at('/home/site/a.txt') }] as [{ location: string }];
+  const information = vi.fn(async (location: string) => ({
+    entry: { path: location } as FileEntry,
+  }));
+
+  it('is answered for the person’s file window', async () => {
+    const handlers = createRemoteInformationHandlers({
+      folders: { information },
+      caller: () => person,
+    });
+    expect(await handlers.remoteInformation(asked, 7)).toEqual({
+      entry: { path: asked[0].location },
+    });
+    expect(methodWindows.remoteInformation).toBe('viewer');
+    const accepts = (request: unknown) => schemas.remoteInformation.safeParse([request]).success;
+    expect(accepts(asked[0])).toBe(true);
+    expect(accepts({ location: '/Users/al/a.txt' })).toBe(false);
+  });
+
+  it.each([
+    ['an agent', { owner: 7, role: 'agent', agentDriven: false }],
+    ['a window an agent drives', { owner: 7, role: 'viewer', agentDriven: true }],
+    ['a window that is gone', undefined],
+  ] as const)('is refused for %s, and the server hears nothing', async (_who, caller) => {
+    information.mockClear();
+    const handlers = createRemoteInformationHandlers({
+      folders: { information },
+      caller: () => caller,
+    });
+    await expect(handlers.remoteInformation(asked, 7)).rejects.toMatchObject({
+      code: 'VIEWER_REMOTE_AGENT_REFUSED',
+    });
+    expect(information).not.toHaveBeenCalled();
   });
 });

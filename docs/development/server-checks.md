@@ -163,7 +163,8 @@ evidence folder outside the repository, without personal file contents.
     - Must see: `name copy` beside each; the progress of the large copy; after Cancel no partial
       file under a visible name, its part in the account's Trash; Undo moves the copy to that Trash.
 26. **Move to the server's Trash and Undo.**
-    - Steps: **⌘⌫** on a file; press **Return**; choose **Undo** in the notice; repeat on a folder.
+    - Steps: **⌘⌫** on a file; press **Return** at the question; choose **Undo** in the notice;
+      repeat on a folder.
     - Must see: **Move to the Trash on A?** with "Viewer deletes nothing on a server."; the notice
       “name” is in the Trash on A; the item back after Undo; in Terminal, the item in
       `~/.local/share/Trash/files` (or `~/.viewer-trash/files`) with its record in `info`.
@@ -490,6 +491,35 @@ plane of server A side by side.
     - Must see: the folder empty after each, the last time once Viewer has started; a file of your
       own put in that folder left where it is.
 
+## Several items, new folders and views
+
+79. **Make a folder.**
+    - Steps: **⇧⌘N** in a folder of A; try `a/b`, then `Drafts`; make `Drafts` again and choose
+      **Keep Both**; **⌘Z** twice. In **Columns View**, open a folder and press **⇧⌘N** there.
+    - Must see: **New Folder on A**; the refusal of `a/b`; the new folder selected; a second one
+      under another name; both gone after Undo and in the account's Trash; in Columns, the folder
+      made in the open column.
+80. **Get Info.**
+    - Steps: **⌘I** on a file, a folder and a link; compare with `ls -ln` in Terminal.
+    - Must see: the address, kind, size, date, permissions, and the owner and group as numbers; for
+      the link, where it points; nothing that can be edited.
+81. **Several items at once.**
+    - Steps: in a folder of A, select three items with **⌘**-click, then with **⇧**-click, then by
+      dragging a box from empty space. Press **⌘D**, then **⌘Z**; press **⌘⌫**, confirm, then
+      **⌘Z**. Copy them with **⌘C** and paste them in a folder of this Mac; drag them there too.
+    - Must see: "3 selected" with their size below the list; one job for each action, and one Undo
+      that puts all three back; "3 items" in the question and in the notice; all three pasted; "3
+      items" on the card of the drag.
+82. **The keys and views of a folder on this Mac.**
+    - Steps: in a folder of A, press **Return** on an item, **Escape**, then **⌘↓**; **→** and **←**
+      on a folder in the list; **Space** on a file. Choose **Columns View** and open two folders;
+      choose **Gallery View** in a folder of pictures; choose **Group by Kind**; hide a column and
+      drag the edge of another; quit and start Viewer again, and connect.
+    - Must see: a rename, then the item opened; the folder opened in its place and closed; **Quick
+      Preview**; a file's preview at the end of the columns; the picture over its strip; headings by
+      kind; the plane's view kept after the restart; the folders of this Mac with their own view as
+      before.
+
 ## Results
 
 Record each session's results here, with checks not run marked **not observed**.
@@ -506,4 +536,4 @@ Record each session's results here, with checks not run marked **not observed**.
 | 74    | `d8307f69` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | The types and the token crossed; the file was copied and the server kept its own                                                                                                               |
 | 75    | `853051d1` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy within server A, and a copy to server B with no key held; the copies kept their dates                                                                                     |
 | 76    | `3c506729` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | `robots.txt` copied from the server’s window and pasted into a folder of this Mac                                                                                                              |
-| 77-78 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 77-82 |            |       |                                                            | Not observed |                                                                                                                                                                                                |

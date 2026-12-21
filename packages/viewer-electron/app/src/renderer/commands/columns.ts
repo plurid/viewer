@@ -35,11 +35,11 @@ export const columnCommandIDs = [
 export function columnCommands(): CommandDefinition[] {
   const list = (context: CommandContext) =>
     context.folder
-      ? folderPresentation(folderCommandPath(context)!).list
+      ? folderPresentation(folderCommandPath(context)!, context.paneID).list
       : getState().saved.ui.list;
   const save = (context: CommandContext, value: ReturnType<typeof list>) =>
     context.folder
-      ? updateFolderPresentation(folderCommandPath(context)!, { list: value })
+      ? updateFolderPresentation(folderCommandPath(context)!, { list: value }, context.paneID)
       : changePreferences((ui) => ({ ...ui, list: value }));
   const available = (context: CommandContext) =>
     !!context.paneID &&
@@ -52,7 +52,7 @@ export function columnCommands(): CommandDefinition[] {
       group: 'View',
       icon: 'refresh',
       when: (context) => !!context.folder,
-      run: (context) => updateFolderPresentation(folderCommandPath(context)!, null),
+      run: (context) => updateFolderPresentation(folderCommandPath(context)!, null, context.paneID),
     },
     {
       id: 'folder-view-defaults',
@@ -72,13 +72,15 @@ export function columnCommands(): CommandDefinition[] {
       group: 'View',
       icon: group === 'modified' ? 'clock' : group === 'kind' ? 'data' : 'list',
       when: (context) => !!context.folder,
-      run: (context) => updateFolderPresentation(folderCommandPath(context)!, { group }),
+      run: (context) =>
+        updateFolderPresentation(folderCommandPath(context)!, { group }, context.paneID),
     })),
     // sorting as the column headers sort: again the same key reverses it
     ...sortKeys.map((key): CommandDefinition => ({
       id: 'sort.' + key,
       label: (context) => {
-        const view = context.folder && folderPresentation(folderCommandPath(context)!);
+        const view =
+          context.folder && folderPresentation(folderCommandPath(context)!, context.paneID);
         return view?.sort === key
           ? `Sort by ${titleCase(sortLabels[key])}, ${view.descending ? 'Ascending' : 'Descending'}`
           : `Sort by ${titleCase(sortLabels[key])}`;
@@ -90,13 +92,17 @@ export function columnCommands(): CommandDefinition[] {
       when: (context) => !!context.folder,
       run: (context) => {
         const path = folderCommandPath(context)!;
-        const view = folderPresentation(path);
-        updateFolderPresentation(path, {
-          sort: key,
-          // the newest and the largest first, as Finder's date and size columns start
-          descending:
-            view.sort === key ? !view.descending : ['modified', 'created', 'size'].includes(key),
-        });
+        const view = folderPresentation(path, context.paneID);
+        updateFolderPresentation(
+          path,
+          {
+            sort: key,
+            // the newest and the largest first, as Finder's date and size columns start
+            descending:
+              view.sort === key ? !view.descending : ['modified', 'created', 'size'].includes(key),
+          },
+          context.paneID,
+        );
       },
     })),
     ...listColumns

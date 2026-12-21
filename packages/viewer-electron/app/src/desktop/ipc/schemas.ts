@@ -8,6 +8,7 @@ import {
   remoteOperationRequest,
   remoteRequest,
   remoteTrashRequest,
+  remoteInformationRequest,
   remoteSearchRequest,
 } from '../../domain/remote/contracts';
 import { remoteTerminalRequest } from '../../domain/remote/terminal';
@@ -282,6 +283,7 @@ export const schemas = {
   remote: z.tuple([remoteRequest]),
   remoteTrash: z.tuple([remoteTrashRequest]),
   remoteOperate: z.tuple([remoteOperationRequest]),
+  remoteInformation: z.tuple([remoteInformationRequest]),
   remoteSearch: z.tuple([remoteSearchRequest]),
   license: z.tuple([
     z.discriminatedUnion('kind', [
@@ -1128,6 +1130,7 @@ export const methodWindows = {
   remote: 'both',
   remoteTrash: 'viewer',
   remoteOperate: 'viewer',
+  remoteInformation: 'viewer',
   remoteSearch: 'viewer',
   license: 'both',
   dialog: 'both',

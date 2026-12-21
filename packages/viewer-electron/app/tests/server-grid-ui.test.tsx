@@ -17,6 +17,7 @@ import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
 import { updatePane } from '../src/renderer/state/panes';
 import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
+import { stubListLayout } from './support/list-layout';
 
 vi.mock('../src/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
@@ -110,13 +111,7 @@ const tiles = () => [...document.querySelectorAll('.server-folder .file-tile')];
 const pane = (id: string) => activeWorkspace().panes.find((entry) => entry.id === id) as FolderPane;
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   Object.assign(window, { viewer });
   for (const mock of Object.values(viewer)) {
     if (vi.isMockFunction(mock)) mock.mockClear();
@@ -187,7 +182,7 @@ describe('a server folder’s Grid', () => {
     expect(first.size).toBeLessThan(60);
     expect(first.has(root + '/srv/photo-000.jpg')).toBe(true);
     expect(first.has(root + '/srv/photo-119.jpg')).toBe(false);
-    const scroller = document.querySelector('.server-grid') as HTMLElement;
+    const scroller = document.querySelector('.grid-scroll') as HTMLElement;
     Object.defineProperty(scroller, 'scrollTop', { value: 157 * 20, configurable: true });
     fireEvent.scroll(scroller);
     await waitFor(() =>
@@ -216,7 +211,8 @@ describe('a server folder’s Grid', () => {
     await act(() => registry.run(command('view-list')));
     expect(pane(id).mode).toBe('list');
     await waitFor(() => expect(tiles()).toHaveLength(0));
-    expect(command('view-columns')).toBeUndefined();
+    expect(command('view-columns')).toBeDefined();
+    expect(command('view-map')).toBeUndefined();
   });
 
   it('moves the cursor a tile with the left and right keys, and a row with up and down', async () => {

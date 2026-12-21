@@ -145,7 +145,7 @@ async function fixture(options: FakeSFTPOptions = {}): Promise<Fixture> {
   };
 }
 const duplicate = (operations: Operations, file: string) =>
-  operations.startRemote({ type: 'duplicate', location: at(file) });
+  operations.startRemote({ type: 'duplicate', locations: [at(file)] });
 const undoable = (operations: Operations, id: string) =>
   !!operations.all().find((item) => item.id === id)!.undoable;
 /** Bytes that differ from block to block. */
@@ -770,7 +770,7 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
     await symlink('Raport ș 100%.bin', path.join(site, 'latest'));
     const place = (file: string) => `viewer-sftp://${connection}${path.join(root, file)}`;
     const run = async (file: string) => {
-      const id = operations.startRemote({ type: 'duplicate', location: place(file) });
+      const id = operations.startRemote({ type: 'duplicate', locations: [place(file)] });
       await operations.drained();
       return operations.all().find((job) => job.id === id)!;
     };
@@ -843,7 +843,7 @@ describe.runIf(real)('OpenSSH sftp-server', () => {
 
     id = operations.startRemote({
       type: 'duplicate',
-      location: `viewer-sftp://${connection}${path.join(site, 'big.bin')}`,
+      locations: [`viewer-sftp://${connection}${path.join(site, 'big.bin')}`],
     });
     await operations.drained();
     const job = operations.all().find((item) => item.id === id)!;

@@ -19,6 +19,7 @@ import { ServerFolder } from '../src/renderer/remote/ServerFolder';
 import { startServers } from '../src/renderer/remote/servers';
 import { receiveJob } from '../src/renderer/state/jobs';
 import { getState, initialize, navigate } from '../src/renderer/state/store';
+import { stubListLayout } from './support/list-layout';
 
 vi.mock('../src/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
@@ -142,13 +143,7 @@ const ended = (status: OperationJob['status'], to = 'index copy.html'): Operatio
 });
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  stubListLayout();
   Object.assign(window, { viewer });
   remoteOperate.mockClear();
   entries = [
@@ -182,7 +177,7 @@ describe('Duplicate on a server plane', () => {
     expect(remoteOperate).toHaveBeenCalledTimes(1);
     expect(remoteOperate).toHaveBeenCalledWith({
       type: 'duplicate',
-      location: `${folder}/index.html`,
+      locations: [`${folder}/index.html`],
     });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(getState().notice).toBeNull();
@@ -192,7 +187,10 @@ describe('Duplicate on a server plane', () => {
     const { run } = await mount();
     pick('latest');
     await run();
-    expect(remoteOperate).toHaveBeenCalledWith({ type: 'duplicate', location: `${folder}/latest` });
+    expect(remoteOperate).toHaveBeenCalledWith({
+      type: 'duplicate',
+      locations: [`${folder}/latest`],
+    });
   });
 
   it('duplicates a folder as a job too, with all it holds', async () => {
@@ -200,7 +198,7 @@ describe('Duplicate on a server plane', () => {
     pick('old');
     await run();
     expect(remoteOperate).toHaveBeenCalledTimes(1);
-    expect(remoteOperate).toHaveBeenCalledWith({ type: 'duplicate', location: `${folder}/old` });
+    expect(remoteOperate).toHaveBeenCalledWith({ type: 'duplicate', locations: [`${folder}/old`] });
     expect(getState().notice).toBeNull();
   });
 

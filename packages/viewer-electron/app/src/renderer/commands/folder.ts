@@ -642,7 +642,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     {
       id: 'hidden',
       label: (context) =>
-        context.folder && folderPresentation(folderCommandPath(context)!).showHidden
+        context.folder && folderPresentation(folderCommandPath(context)!, context.paneID).showHidden
           ? 'Hide Hidden Files'
           : 'Show Hidden Files',
       group: 'Folder',
@@ -652,7 +652,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       when: folder,
       run: (context) => {
         const path = folderCommandPath(context)!;
-        updateFolderPresentation(path, { showHidden: !folderPresentation(path).showHidden });
+        const { showHidden } = folderPresentation(path, context.paneID);
+        updateFolderPresentation(path, { showHidden: !showHidden }, context.paneID);
       },
     },
     {

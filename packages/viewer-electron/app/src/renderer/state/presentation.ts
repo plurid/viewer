@@ -3,17 +3,32 @@ import { useMemo } from 'react';
 import type { ApplicationSettings } from '../../domain/services';
 import {
   panePresentation,
+  planePresentation,
   type FolderOverride,
   type FolderPresentation,
 } from '../../domain/preferences/folder-presentation';
+import type { ViewerState } from './core';
+import type { FolderPane } from '../../domain/contracts';
+import { hasRemoteLocationScheme } from '../../domain/remote/location';
 import { activeWorkspace, changeWorkspace, getState, report, update, useViewer } from './core';
 import { queuePreference, receiveSettings, schedulePreferences } from './preferences';
 import { effectiveWindowSettings, effectiveWindowUI } from './effective-ui';
 import { scopedPresentation } from './folder-presentation';
 export { scopedPresentation } from './folder-presentation';
 
-export function folderPresentation(path: string): FolderPresentation {
-  return scopedPresentation(
+/** The plane whose own view a server folder has: folder settings name folders on this Mac only. */
+function serverPlane(
+  state: ViewerState,
+  path: string,
+  paneID: string | undefined,
+): FolderPane | undefined {
+  if (!paneID || !hasRemoteLocationScheme(path)) return undefined;
+  const pane = activeWorkspace(state).panes.find((item) => item.id === paneID);
+  return pane?.type === 'folder' && hasRemoteLocationScheme(pane.path) ? pane : undefined;
+}
+/** How a folder shows. A server's folder shows as the plane `paneID` it is in does. */
+export function folderPresentation(path: string, paneID?: string): FolderPresentation {
+  const shared = scopedPresentation(
     path,
     getState().settings.settings,
     getState().saved.ui,
@@ -23,17 +38,60 @@ export function folderPresentation(path: string): FolderPresentation {
       systemLook: getState().settings.systemLook ?? getState().settings.look,
     },
   );
+  const pane = serverPlane(getState(), path, paneID);
+  return pane ? planePresentation(pane, shared) : shared;
 }
-export function useFolderPresentation(path: string): FolderPresentation {
+export function useFolderPresentation(path: string, paneID?: string): FolderPresentation {
   const browsing = useViewer((state) => effectiveWindowSettings(state).browsing);
   const override = useViewer((state) => effectiveWindowSettings(state).folders[path]);
   const list = useViewer((state) => effectiveWindowUI(state).list);
   const project = useViewer((state) => activeWorkspace(state).project?.folders[path]);
+  const plane = useViewer((state) => serverPlane(state, path, paneID));
   // folderPresentation reads the store; the selections above are exactly its inputs.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => folderPresentation(path), [path, browsing, override, list, project]);
+  return useMemo(
+    () => folderPresentation(path, paneID),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [path, paneID, browsing, override, list, project, plane],
+  );
 }
-export function updateFolderPresentation(path: string, patch: FolderOverride | null): void {
+/** A server plane's own view with `patch` in it, or as the settings say of folders for `null`. */
+function withPlaneView(pane: FolderPane, patch: FolderOverride | null): FolderPane {
+  if (patch === null) {
+    const { view: _view, ...rest } = pane;
+    return { ...rest, ...panePresentation(folderPresentation(pane.path)) };
+  }
+  const { mode, sort, descending, showHidden, lens: _lens, ...view } = patch;
+  return {
+    ...pane,
+    ...(mode === undefined ? {} : { mode }),
+    ...(sort === undefined ? {} : { sort }),
+    ...(descending === undefined ? {} : { descending }),
+    ...(showHidden === undefined ? {} : { showHidden }),
+    ...(Object.keys(view).length
+      ? {
+          view: {
+            ...pane.view,
+            ...view,
+            ...(view.list ? { list: { ...pane.view?.list, ...view.list } } : {}),
+          },
+        }
+      : {}),
+  };
+}
+export function updateFolderPresentation(
+  path: string,
+  patch: FolderOverride | null,
+  paneID?: string,
+): void {
+  if (hasRemoteLocationScheme(path)) {
+    const plane = serverPlane(getState(), path, paneID);
+    if (!plane) return;
+    changeWorkspace((space) => ({
+      ...space,
+      panes: space.panes.map((pane) => (pane === plane ? withPlaneView(plane, patch) : pane)),
+    }));
+    return;
+  }
   const project = activeWorkspace().project;
   if (project) {
     const folders = { ...project.folders };

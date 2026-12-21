@@ -118,6 +118,19 @@ export function createRemoteTrashHandlers(ports: {
   };
 }
 
+/** What Get Info asks of a server about one item, for the person's file windows only. */
+export function createRemoteInformationHandlers(ports: {
+  folders?: Pick<RemoteFolders, 'information'>;
+  caller(owner: number): RemoteCaller | undefined;
+}): Pick<ApiHandlers, 'remoteInformation'> {
+  return {
+    remoteInformation: ([request], owner) =>
+      remoteRoute({ service: ports.folders, caller: ports.caller }, owner, (folders) =>
+        folders.information(request.location),
+      ),
+  };
+}
+
 /**
  * A search for names under a server folder starts and stops here: from the person's file window,
  * whose reports go to that window alone. `search` is absent in a build without server connections.

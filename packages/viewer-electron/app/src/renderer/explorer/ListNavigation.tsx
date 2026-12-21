@@ -41,7 +41,7 @@ export function useListNavigation(id: string, path: string, roots: FileEntry[], 
         entries.push(entry);
         depths.set(entry.path, depth);
         if (active && expanded.includes(entry.path) && depth < 30) {
-          const presentation = folderPresentation(entry.path);
+          const presentation = folderPresentation(entry.path, id);
           visit(
             sortEntries(
               (children.get(entry.path) || []).filter(
@@ -58,7 +58,7 @@ export function useListNavigation(id: string, path: string, roots: FileEntry[], 
     };
     visit(roots, 0);
     return { entries, depths };
-  }, [roots, active, expanded, children]);
+  }, [id, roots, active, expanded, children]);
   // Refresh selected entries' metadata; selection itself adds what it needs, so the
   // cache does not grow with every visible row of a large folder.
   useEffect(() => {

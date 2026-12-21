@@ -1,4 +1,3 @@
-import type { FileEntry } from '../../domain/contracts';
 import type { CommandContext, CommandDefinition } from '../commands/registry';
 import { getState, report, update } from '../state/core';
 
@@ -88,10 +87,9 @@ export async function pasteServerCopy(
  */
 export function serverClipboardCommands(actions: {
   owns(paneID: string | undefined): boolean;
-  cursor(): FileEntry | undefined;
   usable(paneID: string | undefined): boolean;
-  /** The server folder a plane shows. */
-  folder(paneID: string | undefined): string | undefined;
+  /** The server folder a paste goes into: the one a plane shows, or its open column's. */
+  folder(context: CommandContext): string | undefined;
 }): CommandDefinition[] {
   const pasteable = (move: boolean) => {
     const clipboard = getState()?.clipboard;
@@ -99,7 +97,7 @@ export function serverClipboardCommands(actions: {
   };
   const paste = (move: boolean) => async (context: CommandContext) => {
     if (!personChose(context)) throw refusedHere();
-    const destination = actions.folder(context.paneID);
+    const destination = actions.folder(context);
     if (!destination) return;
     try {
       const reply = await window.viewer.remoteClipboard({ type: 'paste', destination, move });
@@ -120,15 +118,18 @@ export function serverClipboardCommands(actions: {
       humanOnly: true,
       remember: false,
       when: (context) =>
-        actions.owns(context.paneID) && !!actions.cursor() && available() && noAgent(context),
+        actions.owns(context.paneID) &&
+        context.selection.length > 0 &&
+        available() &&
+        noAgent(context),
       run: async (context) => {
         if (!personChose(context)) throw refusedHere();
-        const entry = actions.cursor();
-        if (!entry) return;
+        const sources = context.selection.map((entry) => entry.path);
+        if (!sources.length) return;
         try {
-          await window.viewer.remoteClipboard({ type: 'copy', sources: [entry.path] });
-          held = [entry.path];
-          // the pasteboard holds the item's server address now, no file of this Mac
+          await window.viewer.remoteClipboard({ type: 'copy', sources });
+          held = sources;
+          // the pasteboard holds the items' server addresses now, no file of this Mac
           const state = getState();
           if (state) update({ ...state, clipboard: null });
         } catch (error) {

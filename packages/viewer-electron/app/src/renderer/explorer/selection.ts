@@ -251,7 +251,7 @@ export function blankFileSpace(target: EventTarget | null): boolean {
       '.folder-content, .file-scroll, .gallery-strip, .gallery-preview, .search-explorer > .empty-state',
     ) &&
     !target.closest(
-      '[data-file-path], [data-server-item], button, input, select, textarea, a, [role=separator], .preview-host',
+      '[data-file-path], button, input, select, textarea, a, [role=separator], .preview-host',
     )
   );
 }

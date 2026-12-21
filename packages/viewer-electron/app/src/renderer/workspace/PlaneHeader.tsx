@@ -213,18 +213,18 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
       },
     });
   };
-  // a server folder has its views too, List and Grid, and none of a folder's other controls here
-  const serverView = onServer && pane?.type === 'folder' && controls.view && (
+  // how a folder shows its items, whether it is on this Mac or on a server
+  const viewButton = pane?.type === 'folder' && controls.view && (
     <button
       {...headerItem('view', 4, viewModeIDs)}
       className="plane-view-button"
       aria-label="View mode"
-      title={`View as ${pane.mode === 'grid' ? 'grid' : 'list'}`}
+      title={`View as ${pane.mode}`}
       aria-haspopup="dialog"
       aria-expanded={menu?.kind === 'view'}
       onClick={(event) => openMenu(event, viewModeIDs)}
     >
-      <Icon name={pane.mode === 'grid' ? 'grid' : 'list'} size={17} />
+      <Icon name={pane.mode} size={17} />
       <Icon name="down" size={10} />
     </button>
   );
@@ -365,7 +365,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
       </span>
       {onServer ? (
         <>
-          {serverView}
+          {viewButton}
           {controls.search && (
             <IconButton
               {...headerItem('search', 4, ['server-search'])}
@@ -382,20 +382,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           <span className="plane-header-item" {...headerItem('git', 8, ['git-changes'])}>
             <GitBranch path={pane.path} paneID={pane.id} />
           </span>
-          {controls.view && (
-            <button
-              {...headerItem('view', 4, viewModeIDs)}
-              className="plane-view-button"
-              aria-label="View mode"
-              title={`View as ${pane.mode}`}
-              aria-haspopup="dialog"
-              aria-expanded={menu?.kind === 'view'}
-              onClick={(event) => openMenu(event, viewModeIDs)}
-            >
-              <Icon name={pane.mode} size={17} />
-              <Icon name="down" size={10} />
-            </button>
-          )}
+          {viewButton}
           <LensButton
             path={pane.path}
             map={pane.mode === 'map'}
