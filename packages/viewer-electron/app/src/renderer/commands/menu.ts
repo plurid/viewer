@@ -24,8 +24,18 @@ const direct = [
     'open-with',
     'extract',
   ],
-  ['rename', 'copy', 'copy-path', 'paste', 'new-folder', 'select-all'],
-  ['network-sharing', 'info', 'trash'],
+  // an item on a server has commands of its own for some of these (remote/ServerFolder.tsx)
+  [
+    'rename',
+    'server-rename',
+    'copy',
+    'copy-path',
+    'copy-server-path',
+    'paste',
+    'new-folder',
+    'select-all',
+  ],
+  ['network-sharing', 'info', 'trash', 'server-trash'],
 ];
 const icons: Record<string, IconName> = {
   Files: 'file',
@@ -35,6 +45,7 @@ const icons: Record<string, IconName> = {
   'Group by': 'grid',
   Navigation: 'compass',
   Terminal: 'terminal',
+  Server: 'network',
   Git: 'side-by-side',
   Actions: 'command',
   Plane: 'link',
@@ -60,6 +71,7 @@ const order = [
   'Folder',
   'Navigation',
   'Terminal',
+  'Server',
   'Git',
   'Actions',
   'Quick actions',
@@ -197,7 +209,16 @@ function groupEntry(label: string, rows: ResolvedCommand[]): MenuEntry {
       ['open-default', 'linked', 'another-plane', 'reveal'].includes(item.id),
     );
     const organize = rows.filter((item) =>
-      ['cut', 'copy-to', 'move-to', 'duplicate'].includes(item.id),
+      [
+        'cut',
+        'copy-to',
+        'move-to',
+        'duplicate',
+        'server-duplicate',
+        'server-copy-to-pair',
+        'server-move-to-pair',
+        'server-trash-undo',
+      ].includes(item.id),
     );
     const used = new Set([...open, ...organize].map((item) => item.id));
     return branch(label, [

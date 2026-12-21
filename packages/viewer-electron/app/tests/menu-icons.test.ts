@@ -16,6 +16,7 @@ const groups = [
   'Folder',
   'Navigation',
   'Terminal',
+  'Server',
   'Actions',
   'Quick actions',
   'Plane',

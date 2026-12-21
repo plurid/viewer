@@ -512,6 +512,55 @@ describe('a server folder’s plane', () => {
     expect(held()).toBe('logs');
   });
 
+  it('opens its menu on a right-click, for the item there or for the folder', async () => {
+    const id = start(root + '/srv');
+    listing(root + '/srv', [directory(root + '/srv/logs'), item(root + '/srv/deploy.sh')]);
+    mount(id);
+    servers([snapshot('ready')]);
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    const held = () =>
+      document.querySelector('.server-folder .file-row.is-selected .filename')?.textContent;
+    const offered = () =>
+      within(screen.getByRole('dialog', { name: 'File actions' }))
+        .getAllByRole('option')
+        .map((row) => row.textContent ?? '');
+    const list = document.querySelector('.server-folder .file-scroll')!;
+    // the item under the pointer is selected first, whatever was before
+    fireEvent.click(screen.getByText('logs'));
+    expect(fireEvent.contextMenu(screen.getByText('deploy.sh'))).toBe(false);
+    expect(held()).toBe('deploy.sh');
+    // this window's desktop has no server clipboard, so there is no Copy
+    expect(offered().slice(0, 4)).toEqual([
+      'Open',
+      'Rename…',
+      'Copy Server Path',
+      'Move to Server Trash…⌘⌫',
+    ]);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+    // empty space is the folder's: nothing selected, and nothing for an item
+    fireEvent.contextMenu(list);
+    expect(held()).toBeUndefined();
+    expect(offered()).toContainEqual(expect.stringContaining('Copy Server Path'));
+    expect(offered().join()).not.toMatch(/Rename|Move to Server Trash/);
+  });
+
+  it('goes back and forward by the mouse’s side buttons, and up with no history', async () => {
+    const id = start(root + '/srv/site');
+    listing(root + '/srv/site', [item(root + '/srv/site/index.html')]);
+    listing(root + '/srv', [directory(root + '/srv/site')]);
+    mount(id);
+    servers([snapshot('ready')]);
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    act(() => updatePane(id, { history: [root + '/srv/site'], historyIndex: 0 }));
+    const surface = document.querySelector<HTMLElement>('.server-folder')!;
+    fireEvent.mouseUp(surface, { button: 3 });
+    expect(pane(id).path).toBe(root + '/srv');
+    fireEvent.mouseUp(surface, { button: 3 });
+    expect(pane(id).path).toBe(root + '/srv/site');
+    fireEvent.mouseUp(surface, { button: 4 });
+    expect(pane(id).path).toBe(root + '/srv');
+  });
+
   it('sorts by a clicked heading and keeps the order on the plane', async () => {
     const id = start(root + '/srv');
     listing(root + '/srv', [

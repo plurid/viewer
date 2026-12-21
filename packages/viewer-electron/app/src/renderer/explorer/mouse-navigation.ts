@@ -12,10 +12,11 @@ export function mouseHistoryDirection(button: number): -1 | 1 | 0 {
 export function mouseHistoryTarget(
   pane: Pick<FolderPane, 'path' | 'history' | 'historyIndex'>,
   direction: -1 | 1,
+  parentOf: (path: string) => string = parentPath,
 ): { history: number } | { parent: string } | undefined {
   if (direction > 0)
     return pane.historyIndex < pane.history.length - 1 ? { history: 1 } : undefined;
   if (pane.historyIndex > 0) return { history: -1 };
-  const parent = parentPath(pane.path);
+  const parent = parentOf(pane.path);
   return parent !== pane.path ? { parent } : undefined;
 }

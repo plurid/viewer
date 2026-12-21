@@ -87,7 +87,9 @@ The server's plane says what went wrong and offers one thing to do:
 A server's folder works as a folder of this Mac does in a files plane, with these commands:
 
 - **Return** or **⌘↓** opens the selected folder or file; **⌘↑** goes to the **Parent Folder**.
-  **Back** and **Forward** are in **⌘K**.
+  **Back** and **Forward** are in **⌘K** and on a mouse's side buttons.
+- Right-click an item for its menu: **Open**, **Rename…**, **Copy**, **Copy Server Path**, **Move to
+  Server Trash…** and the rest by group. Right-click empty space for the folder's.
 - Type the first letters of a name to jump to it, or one letter again and again to go through the
   names that start with it. Click empty space, or press **Escape**, to clear the selection.
 - **Show Hidden Files** (**⇧⌘.**) lists names that start with a dot.

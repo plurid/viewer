@@ -136,6 +136,27 @@ const serverMenu: Scene = {
   },
 };
 
+const serverFileMenu: Scene = {
+  id: 'server-file-menu',
+  title: 'A right-click on a file in a server’s folder',
+  mustBeTrue: [
+    'The file under the pointer is selected, and the menu opens beside it, whole.',
+    'It reads as a file’s menu on this Mac: Open, then Rename…, Copy, Copy Server Path, then Move to Server Trash….',
+    'The rest is in named submenus, the server’s own under Server. Nothing is there for files on this Mac only.',
+  ],
+  setup,
+  variants: coverageVariants,
+  focus: ['.context-menu', '.server-folder'],
+  async steps(page) {
+    await page.click(serverRow('Build box'));
+    await page.menu('.server-folder [data-server-item$="deploy.sh"]');
+    await page.waitFor('.server-folder .file-row.is-selected', 1);
+    await page.expectText('Move to Server Trash…', 'The menu has the file’s own commands');
+    await page.expectInsideWindow('.context-menu', 8, 'The menu is whole');
+    await page.settle(400);
+  },
+};
+
 const settingsRemove: Scene = {
   id: 'settings-server-remove',
   title: 'Settings › Servers › removing the server a menu named',
@@ -1480,6 +1501,7 @@ export const servers: ReviewArea = {
     unreachable,
     hostKeyChanged,
     serverMenu,
+    serverFileMenu,
     settingsPage,
     settingsNew,
     settingsRemove,

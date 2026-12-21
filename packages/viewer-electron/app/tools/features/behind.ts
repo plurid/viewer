@@ -74,7 +74,7 @@ export const behindSwitches: readonly Feature[] = [
       name: 'A folder on a server as a list or a grid with thumbnails',
       commands: [{ id: 'copy-server-path', label: 'Copy Server Path' }],
       learn: guide('browse-a-servers-folders'),
-      scenes: ['server-folder', 'server-grid-thumbnails'],
+      scenes: ['server-folder', 'server-file-menu', 'server-grid-thumbnails'],
       checks: [12, 13, 14],
     },
     {

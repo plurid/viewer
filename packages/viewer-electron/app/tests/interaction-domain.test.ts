@@ -271,6 +271,9 @@ describe('mouse side buttons', () => {
     const pane = { path: '/Users/fixture/Docs', history: ['/Users/fixture/Docs'], historyIndex: 0 };
     expect(mouseHistoryTarget(pane, -1)).toEqual({ parent: '/Users/fixture' });
     expect(mouseHistoryTarget(pane, 1)).toBeUndefined();
+    expect(mouseHistoryTarget(pane, -1, () => 'viewer-sftp://a/srv')).toEqual({
+      parent: 'viewer-sftp://a/srv',
+    });
     const visited = { path: '/b', history: ['/a', '/b', '/c'], historyIndex: 1 };
     expect(mouseHistoryTarget(visited, -1)).toEqual({ history: -1 });
     expect(mouseHistoryTarget(visited, 1)).toEqual({ history: 1 });

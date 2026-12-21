@@ -408,7 +408,7 @@ plane of server A side by side.
 67. **Copy and paste each way.**
     - Steps: select a file in A's plane, **⌘C**; select this Mac's plane, **⌘V**. Copy a file of
       this Mac, then **⌘V** in A's plane. Do both again from **Edit → Copy** and **Edit → Paste**,
-      then once with **⌥⌘V**.
+      then from the right-click menu of the item and of the empty space, then once with **⌥⌘V**.
     - Must see: one **Copy** job each time, then one **Move**; the file in the plane's folder; for
       the move, the original in the Trash of its own side.
 68. **What other apps get.**
@@ -498,7 +498,8 @@ Record each session's results here, with checks not run marked **not observed**.
 | ----- | ---------- | ----- | ---------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1-55  |            |       |                                                            | Not observed |                                                                                                                                                                                                |
 | 56-66 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
-| 67-70 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
+| 67    | `c2c4572c` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | By the Edit menu, the keys and **⌘K**. A server’s folder had no right-click menu; it has one since                                                                                             |
+| 68-70 |            |       |                                                            | Not observed |                                                                                                                                                                                                |
 | 71    | `1de18ee3` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                                                                                                        |
 | 72    | `20ef9456` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | A move and an ⌥ copy arrived. The refusal showed only at the bottom of the window, and stayed there through the moves after it; since changed, so the two refused drops are worth another look |
 | 73    | `3c506729` | 15.1  | OpenSSH 10.0p2 on Debian 13.8, the container of `pnpm try` | Pass         | Answered as one pass for the whole check, with no notes                                                                                                                                        |

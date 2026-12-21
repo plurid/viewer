@@ -27,9 +27,10 @@ import {
   remoteParent,
 } from '../../domain/remote/location';
 import { serverSettingsFocus } from '../../domain/remote/settings-focus';
-import type { CommandContext, CommandDefinition } from '../commands/registry';
+import type { CommandContext, CommandDefinition, CommandRequest } from '../commands/registry';
 import { useCommandSource } from '../commands/context';
 import { editable } from '../commands/editing';
+import { mouseHistoryDirection, mouseHistoryTarget } from '../explorer/mouse-navigation';
 import { TypedName, blankFileSpace, fileControlOwnsKey } from '../explorer/selection';
 import { useFolder } from '../explorer/useFolder';
 import { effectiveWindowSettings } from '../state/effective-ui';
@@ -38,12 +39,14 @@ import {
   getState,
   historyNavigate,
   navigate,
+  refreshClipboard,
   report,
   setActivePane,
   updatePane,
   useFolderPresentation,
   useViewer,
 } from '../state/store';
+import { ContextMenu } from '../ui/ContextMenu';
 import { FileName } from '../ui/FileName';
 import { Icon } from '../ui/Icon';
 import type { IconName } from '../ui/Icon';
@@ -601,6 +604,7 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
   const connectionID = snapshot?.connection.id;
   const jobs = useViewer((state) => state.jobs);
   const moves = useMemo(() => serverMoves(jobs, connectionID), [jobs, connectionID]);
+  const [menu, setMenu] = useState<{ x: number; y: number; request: CommandRequest }>();
   const [confirming, setConfirming] = useState<FileEntry>();
   const [showingTrash, setShowingTrash] = useState(false);
   // the move this plane just asked for, a file operation, offered back until the folder changes
@@ -809,6 +813,40 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
         setCursor(undefined);
         surface.current?.focus({ preventScroll: true });
       }}
+      // the mouse's side buttons go back and forward, as in a folder on this Mac
+      onMouseDown={(event) => {
+        if (mouseHistoryDirection(event.button)) event.preventDefault();
+      }}
+      onMouseUp={(event) => {
+        const direction = mouseHistoryDirection(event.button);
+        if (!direction) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const target = mouseHistoryTarget(pane, direction, remoteParent);
+        if (!target) return;
+        if ('history' in target) historyNavigate(id, target.history);
+        else navigate(id, target.parent);
+      }}
+      onContextMenu={(event) => {
+        if (!(event.target instanceof Element)) return;
+        const row = event.target.closest<HTMLElement>('[data-server-item]');
+        const entry = row && visible.find((item) => item.path === row.dataset.serverItem);
+        if (!entry && !blankFileSpace(event.target)) return;
+        event.preventDefault();
+        setActivePane(id);
+        // the commands act on the item under the cursor: this one, or none for the folder's own
+        setCursor(entry?.path);
+        void refreshClipboard(true);
+        setMenu({
+          x: event.clientX,
+          y: event.clientY,
+          request: {
+            paneID: id,
+            scope: entry ? 'files' : 'folder',
+            context: { selection: entry ? [entry] : [], directory: path },
+          },
+        });
+      }}
     >
       <div className="breadcrumb-row">
         <nav className="breadcrumbs" aria-label="Server folder path">
@@ -893,6 +931,14 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
             Undo
           </Button>
         </p>
+      )}
+      {menu && (
+        <ContextMenu
+          position={menu}
+          request={menu.request}
+          label="File actions"
+          onClose={() => setMenu(undefined)}
+        />
       )}
       {confirming && (
         <ServerTrashConfirmation
