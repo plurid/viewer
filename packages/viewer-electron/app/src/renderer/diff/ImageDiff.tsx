@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -34,6 +34,7 @@ export default function ImageDiff({
     const controller = new AbortController();
     const worker = new Worker(new URL('./image-diff.worker.ts', import.meta.url), {
       type: 'module',
+      name: currentLanguage(),
     });
     let live = true;
     const decode = async (resource: Resource | null) => {

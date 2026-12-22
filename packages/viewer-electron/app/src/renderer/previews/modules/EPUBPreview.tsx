@@ -162,14 +162,14 @@ export default function EPUBPreview(context: PreviewContext) {
       () => [
         {
           id: 'epub-find',
-          label: tr('Find in Book'),
+          label: 'Find in Book',
           aliases: ['search', 'epub'],
           available: !!chapters.length,
           run: () => setFinding(true),
         },
         {
           id: 'epub-bookmarks',
-          label: tr('Show Bookmarks'),
+          label: 'Show Bookmarks',
           aliases: ['save reading position', 'epub'],
           available: !!chapters.length,
           run: () => setMarking(true),
@@ -185,13 +185,13 @@ export default function EPUBPreview(context: PreviewContext) {
         },
         {
           id: 'epub-next',
-          label: tr('Next Chapter'),
+          label: 'Next Chapter',
           available: position < chapters.length - 1,
           run: () => setChapter(position + 1),
         },
         {
           id: 'epub-previous',
-          label: tr('Previous Chapter'),
+          label: 'Previous Chapter',
           available: position > 0,
           run: () => setChapter(position - 1),
         },

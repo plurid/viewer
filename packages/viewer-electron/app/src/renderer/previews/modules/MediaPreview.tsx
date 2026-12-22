@@ -328,7 +328,7 @@ function MediaPlayer(
       () => [
         {
           id: 'media-playback',
-          label: playing ? tr('Pause') : tr('Play'),
+          label: () => (playing ? tr('Pause') : tr('Play')),
           aliases: ['pl'],
           primary: true,
           available: ready && !error,
@@ -342,7 +342,7 @@ function MediaPlayer(
         },
         {
           id: 'media-mark-start',
-          label: mark === undefined ? tr('Mark Range Start') : tr('Clear Range Start'),
+          label: () => (mark === undefined ? tr('Mark Range Start') : tr('Clear Range Start')),
           available: ready && !error,
           aliases: ['select time range', 'mark video', 'mark audio'],
           run: () => {
@@ -351,14 +351,14 @@ function MediaPlayer(
         },
         {
           id: 'media-transcript',
-          label: showing ? tr('Hide Transcript') : tr('Show Transcript'),
+          label: () => (showing ? tr('Hide Transcript') : tr('Show Transcript')),
           aliases: ['search captions', 'lyrics', 'search transcript'],
           available: !draft && !!transcript?.length,
           run: () => toggleText(!showing),
         },
         {
           id: 'media-subtitles',
-          label: tr('Make Subtitles'),
+          label: 'Make Subtitles',
           aliases: ['transcribe', 'captions', 'speech to text', 'srt', 'vtt', 'write what is said'],
           humanOnly: true,
           available: !!maker && !draft && ready && !error,
@@ -366,7 +366,7 @@ function MediaPlayer(
         },
         {
           id: 'media-restart',
-          label: tr('Restart Playback'),
+          label: 'Restart Playback',
           available: ready && !error,
           run: () => {
             if (ref.current) ref.current.currentTime = 0;

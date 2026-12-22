@@ -1,3 +1,4 @@
+import { whyNotCaptured } from '@tools/review/blocked';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { acceptRun, compareWithBaseline } from '@tools/review/baseline';
@@ -189,6 +190,15 @@ describe('review samples and scenes', () => {
     expect(scenes.find(({ id }) => id === 'settings-license')?.covers?.settings).toEqual([
       'License',
     ]);
+  });
+
+  it('runs a scene that replaces the clipboard only when it is named', () => {
+    const scenes = reviewAreas.flatMap((area) => area.scenes);
+    for (const id of ['server-paste-downloaded', 'server-paste-uploaded']) {
+      const scene = scenes.find((item) => item.id === id)!;
+      expect(whyNotCaptured(scene, [])).toContain('clipboard');
+      expect(whyNotCaptured(scene, [id])).toBeUndefined();
+    }
   });
 
   it('keeps the selectable native Share scene alongside the sample Network Sharing dialog', () => {

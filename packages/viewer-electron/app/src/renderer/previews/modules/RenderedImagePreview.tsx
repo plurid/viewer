@@ -45,14 +45,14 @@ function RenderedPicture(context: PreviewContext) {
           ? [
               {
                 id: 'tiff-previous',
-                label: tr('Previous TIFF Page'),
+                label: 'Previous TIFF Page',
                 aliases: ['pp'],
                 available: page > 1,
                 run: () => setPage(page - 1),
               },
               {
                 id: 'tiff-next',
-                label: tr('Next TIFF Page'),
+                label: 'Next TIFF Page',
                 aliases: ['np'],
                 available: page < pages,
                 run: () => setPage(page + 1),

@@ -112,7 +112,7 @@ export function templateCommands({
     },
     ...layouts.map((template): CommandDefinition => ({
       id: `layout.${template.id}`,
-      label: tr('Open Layout “{name}”', { name: template.name }),
+      label: () => tr('Open Layout “{name}”', { name: template.name }),
       group: 'Workspace',
       icon: 'grid',
       aliases: ['template', 'layout', template.name],
@@ -137,7 +137,7 @@ export function templateCommands({
     })),
     ...layouts.map((template): CommandDefinition => ({
       id: `layout-remove.${template.id}`,
-      label: tr('Remove Layout “{name}”', { name: template.name }),
+      label: () => tr('Remove Layout “{name}”', { name: template.name }),
       group: 'Workspace',
       icon: 'trash',
       aliases: ['template', 'layout', 'delete layout'],

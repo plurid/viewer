@@ -2,7 +2,6 @@ import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import type { Pane } from '@/domain/contracts';
 import { parentPath } from '@/domain/workspaces/planes';
-import { titleCase } from '@/domain/title-case';
 import {
   nextLayout,
   resizeTile,
@@ -22,6 +21,13 @@ import { readingOrder, visiblePlanes } from '@/renderer/keys/planes';
 import type { CommandDefinition, CommandContext } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 import type { WorkspaceController } from '@/renderer/workspace/context';
+
+const growTileLabels = {
+  left: 'Grow Tile Left',
+  right: 'Grow Tile Right',
+  up: 'Grow Tile Up',
+  down: 'Grow Tile Down',
+};
 
 /** The plane a split adds beside `pane`: one like it, or the kind Settings → Space names. */
 function splitPane(
@@ -127,7 +133,7 @@ export function tilingCommands({ actions, state, windowScope }: WindowScopes): C
   return [
     ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
       id: `tile-resize-${direction}`,
-      label: tr('Grow Tile {titleCase}', { titleCase: titleCase(direction) }),
+      label: growTileLabels[direction],
       group: 'Space',
       icon: 'resize' as const,
       aliases: ['resize', 'tile'],
@@ -180,7 +186,7 @@ export function tilingCommands({ actions, state, windowScope }: WindowScopes): C
     ...tileLayouts.map((name) =>
       command({
         id: `tile-layout-${name}`,
-        label: tr('Tiling: {value}', { value: tileLayoutLabels[name] }),
+        label: () => tr('Tiling: {value}', { value: tileLayoutLabels[name] }),
         icon: tiling?.layout === name ? 'check' : 'grid',
         aliases: ['layout', 'tmux', name],
         when: tiled,

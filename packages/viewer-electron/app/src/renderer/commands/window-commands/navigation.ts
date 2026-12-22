@@ -258,7 +258,8 @@ export function navigationCommands({
     },
     {
       id: 'toggle-sidebar',
-      label: ui.sidebar.visible ? tr('Hide Window Navigation') : tr('Show Window Navigation'),
+      label: () =>
+        ui.sidebar.visible ? tr('Hide Window Navigation') : tr('Show Window Navigation'),
       group: 'View',
       icon: 'sidebar',
       aliases: ['sb', 'window sidebar'],
@@ -269,7 +270,7 @@ export function navigationCommands({
     },
     {
       id: 'toggle-titlebar',
-      label: ui.titlebar.visible ? tr('Hide Title Bar') : tr('Show Title Bar'),
+      label: () => (ui.titlebar.visible ? tr('Hide Title Bar') : tr('Show Title Bar')),
       group: 'View',
       icon: 'titlebar',
       aliases: ['title bar', 'titlebar', 'chrome', 'toolbar', 'tb'],

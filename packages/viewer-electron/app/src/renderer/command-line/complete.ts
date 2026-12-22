@@ -37,7 +37,7 @@ export interface LineCompletions {
 export const queryTerms: Readonly<Record<string, string>> = {
   'ext:': 'ext:md,txt',
   'kind:folder': tr('Folders'),
-  'kind:file': 'Files',
+  'kind:file': tr('Files'),
   'kind:image': tr('Images'),
   'kind:video': tr('Videos'),
   'kind:audio': tr('Audio'),

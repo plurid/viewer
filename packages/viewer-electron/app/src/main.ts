@@ -327,7 +327,7 @@ const mainFailures = new MainFailures({
         '{message}\n\nViewer recorded it in its diagnostic log and will quit. Your windows are saved first.',
         { message },
       ),
-      buttons: ['Quit', 'Show Diagnostic Log'],
+      buttons: [tr('Quit'), tr('Show Diagnostic Log')],
       defaultId: 0,
       cancelId: 0,
       noLink: true,

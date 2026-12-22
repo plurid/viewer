@@ -82,14 +82,15 @@ export default function ShortcutPreview(context: PreviewContext) {
       () => [
         {
           id: 'open-address',
-          label: shortcut?.scheme === 'mailto' ? tr('Open in Mail App') : tr('Open in Browser'),
+          label: () =>
+            shortcut?.scheme === 'mailto' ? tr('Open in Mail App') : tr('Open in Browser'),
           available: !!open,
           primary: true,
           run: () => open?.(),
         },
         {
           id: 'view-source',
-          label: source ? tr('Show Shortcut') : tr('Show Source'),
+          label: () => (source ? tr('Show Shortcut') : tr('Show Source')),
           aliases: ['vs'],
           available: textual,
           run: () => setSource((value) => !value),

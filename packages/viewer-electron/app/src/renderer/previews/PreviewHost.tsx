@@ -429,7 +429,7 @@ export const PreviewHost = memo(function PreviewHost({
         ? [
             {
               id: 'hex',
-              label: hexShown ? tr('Show Preview') : tr('Show as Hex'),
+              label: () => (hexShown ? tr('Show Preview') : tr('Show as Hex')),
               aliases: ['hex', 'bytes'],
               run: toggleHex,
             },

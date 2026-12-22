@@ -1,3 +1,4 @@
+import { receiveMessages } from '@/renderer/worker-language';
 import { tr } from '@/domain/language/text';
 import { errorMessage } from '@/domain/errors';
 import { ReaderRefusal, readerProblemFields } from '@/domain/previews/reader-problem';
@@ -10,7 +11,7 @@ import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
 export type DrawingResult =
   | { kind: 'drawing'; drawing: Drawing }
   | ({ kind: 'failed'; message: string } & ReaderProblemFields);
-self.onmessage = async (event: MessageEvent<{ url: string; circuit?: string }>) => {
+receiveMessages(async (event: MessageEvent<{ url: string; circuit?: string }>) => {
   try {
     const response = await fetch(event.data.url);
     if (!response.ok || !response.body)
@@ -52,4 +53,4 @@ self.onmessage = async (event: MessageEvent<{ url: string; circuit?: string }>) 
       message: errorMessage(error),
     } satisfies DrawingResult);
   }
-};
+});

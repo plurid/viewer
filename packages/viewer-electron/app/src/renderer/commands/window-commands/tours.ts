@@ -34,7 +34,7 @@ export function tourCommands({
     commands.push(
       {
         id: 'tour-play',
-        label: tr('Play Tour “{name}”', { name }),
+        label: () => tr('Play Tour “{name}”', { name }),
         group: 'Space',
         icon: 'play',
         aliases: ['tour', 'present', 'presentation', 'stops'],
@@ -43,7 +43,7 @@ export function tourCommands({
       },
       {
         id: 'tour-edit',
-        label: tr('Edit Tour “{name}”', { name }),
+        label: () => tr('Edit Tour “{name}”', { name }),
         group: 'Space',
         icon: 'rename',
         aliases: ['tour', 'stops', 'captions'],
@@ -74,7 +74,7 @@ export function tourCommands({
       },
       {
         id: 'tour-pause',
-        label: playback.paused ? tr('Resume Tour') : tr('Pause Tour'),
+        label: () => (playback.paused ? tr('Resume Tour') : tr('Pause Tour')),
         group: 'Space',
         icon: playback.paused ? 'play' : 'pause',
         aliases: ['tour', 'pause', 'resume'],

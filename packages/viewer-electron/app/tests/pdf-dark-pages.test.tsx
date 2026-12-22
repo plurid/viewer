@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { labelOf } from '@tests/command-label';
 import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * A PDF WITH DARK PAGES. pdf.js draws the printed page off screen, where it is turned dark and its
@@ -225,7 +226,7 @@ describe('light pages', () => {
     expect([...drawings.values()].flatMap((drawing) => drawing.filters)).toEqual([]);
     const button = view.getByRole('button', { name: 'Dark pages' });
     expect(button.getAttribute('aria-pressed')).toBe('false');
-    expect(command('dark-pages')?.label).toBe('Dark Pages');
+    expect(labelOf(command('dark-pages'))).toBe('Dark Pages');
     fireEvent.click(button);
     expect(toggle).toHaveBeenCalledTimes(1);
   });
@@ -262,7 +263,7 @@ describe('dark pages', () => {
     expect(sheet().style.getPropertyValue('--page')).toBe(colors.page);
     const button = view.getByRole('button', { name: 'Dark pages' });
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(command('dark-pages')?.label).toBe('Light Pages');
+    expect(labelOf(command('dark-pages'))).toBe('Light Pages');
     await command('dark-pages')!.run();
     expect(toggle).toHaveBeenCalledTimes(1);
   });

@@ -4,6 +4,7 @@
  * back at the window's top edge; the space's grid can be turned off; the space has a general colour,
  * following the appearance unless chosen, and each workspace may have its own.
  */
+import { labelOf } from '@tests/command-label';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
@@ -139,18 +140,18 @@ describe('the commands', () => {
   const find = (id: string) => windowCommands(actions).find((command) => command.id === id)!;
   it('hide and show the title bar with ⌥⌘T', async () => {
     expect(defaultShortcuts['toggle-titlebar']).toBe('Cmd+Alt+T');
-    expect(find('toggle-titlebar').label).toBe('Hide Title Bar');
+    expect(labelOf(find('toggle-titlebar'))).toBe('Hide Title Bar');
     await act(async () => find('toggle-titlebar').run(context));
     expect(getState().saved.ui.titlebar.visible).toBe(false);
-    expect(find('toggle-titlebar').label).toBe('Show Title Bar');
+    expect(labelOf(find('toggle-titlebar'))).toBe('Show Title Bar');
   });
   it('hide and show the grid', async () => {
-    expect(find('setting.ui.space.grid').label).toBe('Hide Background Grid');
+    expect(labelOf(find('setting.ui.space.grid'))).toBe('Hide Background Grid');
     await act(async () => find('setting.ui.space.grid').run(context));
     expect(getState().saved.ui.space.grid).toBe(false);
   });
   it("choose the workspace's background", async () => {
-    expect(find('workspace-background').label).toBe('Workspace Look…');
+    expect(labelOf(find('workspace-background'))).toBe('Workspace Look…');
     await find('workspace-background').run(context);
     expect(actions.workspaceDialog).toHaveBeenCalledWith('background');
   });

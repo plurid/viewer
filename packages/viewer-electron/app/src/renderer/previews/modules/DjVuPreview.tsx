@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { restoreReaderError } from '@/domain/previews/reader-problem';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +24,7 @@ interface DjVuClient {
 function connect(): DjVuClient {
   const worker = new Worker(new URL('../djvu/djvu.worker.ts', import.meta.url), {
     type: 'module',
+    name: currentLanguage(),
   });
   const pending = new Map<
     number,
@@ -190,21 +191,21 @@ export default function DjVuPreview(context: PreviewContext) {
       () => [
         {
           id: 'djvu-next',
-          label: tr('Next DjVu Page'),
+          label: 'Next DjVu Page',
           aliases: ['np'],
           available: page < pages,
           run: () => setPage((value) => value + 1),
         },
         {
           id: 'djvu-previous',
-          label: tr('Previous DjVu Page'),
+          label: 'Previous DjVu Page',
           aliases: ['pp'],
           available: page > 1 && pages > 0,
           run: () => setPage((value) => value - 1),
         },
         {
           id: 'djvu-search',
-          label: tr('Find in DjVu…'),
+          label: 'Find in DjVu…',
           aliases: ['search djvu text'],
           primary: true,
           available: pages > 0,
@@ -212,27 +213,27 @@ export default function DjVuPreview(context: PreviewContext) {
         },
         {
           id: 'djvu-fit-page',
-          label: tr('Fit DjVu Page'),
+          label: 'Fit DjVu Page',
           available: pages > 0,
           run: () => setZoom('page'),
         },
         {
           id: 'djvu-fit-width',
-          label: tr('Fit DjVu Width'),
+          label: 'Fit DjVu Width',
           available: pages > 0,
           run: () => setZoom('width'),
         },
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: tr('Zoom In'),
+          label: 'Zoom In',
           available: pages > 0 && scale < 4,
           run: () => setZoom(Math.min(4, Math.max(0.1, Math.round(scale * 1.25 * 100) / 100))),
         },
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: tr('Zoom Out'),
+          label: 'Zoom Out',
           available: pages > 0 && scale > 0.1,
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),
         },

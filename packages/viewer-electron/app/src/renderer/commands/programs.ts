@@ -397,7 +397,8 @@ export function programCommands(
     },
     {
       id: 'open-terminal',
-      label: terminalName ? tr('Open in {terminalName}', { terminalName }) : tr('Open Terminal'),
+      label: () =>
+        terminalName ? tr('Open in {terminalName}', { terminalName }) : tr('Open Terminal'),
       group: 'Terminal',
       icon: 'terminal',
       aliases: ['ot', 'terminal', 'iterm', 'shell'],

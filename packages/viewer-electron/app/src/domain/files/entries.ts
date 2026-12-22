@@ -406,8 +406,8 @@ export function fileGroup(entry: FileEntry, group: FileGrouping): string {
         : isPackage(entry) && entry.extension.toLowerCase() === 'app'
           ? tr('Applications')
           : entry.extension
-            ? entry.extension.toUpperCase() + ' files'
-            : 'Files';
+            ? tr('{extension} files', { extension: entry.extension.toUpperCase() })
+            : tr('Files');
   if (!entry.modified) return tr('Unknown date');
   // The person's calendar day, not the UTC one.
   const date = new Date(entry.modified);

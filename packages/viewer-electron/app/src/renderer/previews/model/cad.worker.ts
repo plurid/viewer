@@ -1,3 +1,4 @@
+import { receiveMessages } from '@/renderer/worker-language';
 import { tr } from '@/domain/language/text';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import createOcct from 'occt-import-js';
@@ -40,7 +41,7 @@ function occtEngine(module?: WebAssembly.Module): Promise<Occt> {
   ));
 }
 
-self.onmessage = async (event: MessageEvent<CadRequest>) => {
+receiveMessages(async (event: MessageEvent<CadRequest>) => {
   const { id, buffer, extension, module } = event.data;
   let occt: Occt | undefined;
   try {
@@ -71,4 +72,4 @@ self.onmessage = async (event: MessageEvent<CadRequest>) => {
       heap: occt?.HEAP8.length,
     } satisfies CadResponse);
   }
-};
+});

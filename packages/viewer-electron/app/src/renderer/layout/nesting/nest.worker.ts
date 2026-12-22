@@ -1,3 +1,4 @@
+import { receiveMessages } from '@/renderer/worker-language';
 /** Runs one true-shape search and posts every better layout. The panel ends a search by closing
  * this worker. */
 import { nestSearch } from '@/domain/layout/nesting/search';
@@ -8,7 +9,7 @@ const post = (reply: NestReply) => self.postMessage(reply);
 /** Gives the event loop a turn between passes. */
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-self.onmessage = async (event: MessageEvent<NestRequest>) => {
+receiveMessages(async (event: MessageEvent<NestRequest>) => {
   const request = event.data;
   try {
     for (const update of nestSearch(request.problem, {
@@ -23,4 +24,4 @@ self.onmessage = async (event: MessageEvent<NestRequest>) => {
   } catch (error) {
     post({ kind: 'error', error: errorMessage(error) });
   }
-};
+});

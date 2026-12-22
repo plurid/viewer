@@ -264,7 +264,7 @@ export default function ImagePreview(
         {
           id: 'image-rotate-left',
           icon: 'rotate-left',
-          label: tr('Rotate Left'),
+          label: 'Rotate Left',
           aliases: [
             'turn left',
             'counterclockwise',
@@ -282,7 +282,7 @@ export default function ImagePreview(
         {
           id: 'image-rotate-right',
           icon: 'rotate-right',
-          label: tr('Rotate Right'),
+          label: 'Rotate Right',
           aliases: ['turn right', 'clockwise', 'rotate image view', 'picture', 'photo', '90°'],
           shortcut: shortcutGlyphs(right) || undefined,
           primary: true,
@@ -294,7 +294,7 @@ export default function ImagePreview(
               {
                 id: 'image-rotated-copy',
                 icon: 'image' as const,
-                label: tr('Save Rotated Copy'),
+                label: 'Save Rotated Copy',
                 aliases: ['rotated copy', 'keep rotation'],
                 available: available && turn !== 0,
                 unavailable: available ? copyWaits : undefined,
@@ -305,7 +305,7 @@ export default function ImagePreview(
         {
           id: 'image-fit',
           icon: 'fit',
-          label: tr('Fit Image'),
+          label: 'Fit Image',
           aliases: ['fi', 'zoom to fit'],
           primary: true,
           available,
@@ -317,7 +317,7 @@ export default function ImagePreview(
         {
           id: 'image-actual-size',
           icon: 'image',
-          label: tr('Actual Size'),
+          label: 'Actual Size',
           aliases: ['100%', 'one to one', 'pixels', 'zoom to 100%'],
           available: available && scale > 0,
           run: actualSize,
@@ -325,14 +325,14 @@ export default function ImagePreview(
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: tr('Zoom In'),
+          label: 'Zoom In',
           available: available && zoom < zoomLimits.most,
           run: () => setZoom((value) => clampZoom(value * 1.25)),
         },
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: tr('Zoom Out'),
+          label: 'Zoom Out',
           available: available && zoom > zoomLimits.least,
           run: () => setZoom((value) => clampZoom(value / 1.25)),
         },
@@ -340,7 +340,7 @@ export default function ImagePreview(
           ? [
               {
                 id: 'image-codes',
-                label: codesShown ? tr('Hide Codes') : tr('Show Codes'),
+                label: () => (codesShown ? tr('Hide Codes') : tr('Show Codes')),
                 aliases: ['qr', 'qr code', 'barcode', 'read code', 'scan code'],
                 available: true,
                 run: () => setCodesShown((value) => !value),

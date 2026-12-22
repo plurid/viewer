@@ -120,7 +120,7 @@ export function ActionHub() {
           )}
           {open && !request && (
             <Dialog
-              title={plan?.title || tr('Action Tasks')}
+              title={trMessage(plan?.title) || tr('Action Tasks')}
               wide
               className="task-dialog"
               onClose={() => setOpen(false)}
@@ -151,7 +151,7 @@ export function ActionHub() {
                   ) : (
                     plans.map((item) => (
                       <button key={item.id} onClick={() => setSelected(item.id)}>
-                        <strong>{item.title}</strong>
+                        <strong>{trMessage(item.title)}</strong>
                         <span>
                           {item.rows.length
                             ? plural(item.rows.length, 'change')

@@ -115,6 +115,7 @@ export async function confirmAgentProposal(
   };
   return showConfirmation(window, options);
 }
+/** `message`, `detail` and `action`, its affirmative button, come translated. */
 export function confirmNatively(
   window: BrowserWindow | undefined,
   message: string,
@@ -125,7 +126,7 @@ export function confirmNatively(
     type: 'warning',
     message,
     detail,
-    buttons: [tr('Cancel'), tr(action)],
+    buttons: [tr('Cancel'), action],
     defaultId: 0,
     cancelId: 0,
     noLink: true,

@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import type { FileEntry, ResourceRead } from '@/domain/contracts';
 import { bibliographyFile } from '@/domain/previews/bibliography/formats';
@@ -10,7 +10,11 @@ import { reportPreviewProblem } from './preview-problem';
 
 export async function parseLarge(text: string, extension: string, signal: AbortSignal) {
   const worker = new PreviewWorker(
-    () => new Worker(new URL('./bibliography.worker.ts', import.meta.url), { type: 'module' }),
+    () =>
+      new Worker(new URL('./bibliography.worker.ts', import.meta.url), {
+        type: 'module',
+        name: currentLanguage(),
+      }),
     tr('Bibliography preview'),
   );
   try {

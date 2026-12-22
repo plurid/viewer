@@ -402,7 +402,7 @@ describe('definition commands in workspace planes', () => {
       expect(again.getByRole('alert').textContent).toBe('Review this plane again.'),
     );
     expect(again.getByRole('button', { name: 'Run echo sample-1' })).toBeDefined();
-    expect(again.getByRole('button', { name: 'Run all 1 command' })).toBeDefined();
+    expect(again.getByRole('button', { name: 'Run Command' })).toBeDefined();
     expect(again.getByRole('alert').closest('.definition-start-panel')).not.toBeNull();
   });
 
@@ -466,7 +466,7 @@ describe('definition commands in workspace planes', () => {
     const view = await show(true);
     expect(view.getByTestId('terminal-' + panes[0]!.id)).toBeDefined();
     expect(view.getByTestId('terminal-' + panes[2]!.id)).toBeDefined();
-    expect(view.getByRole('button', { name: 'Run all 1 command' })).toBeDefined();
+    expect(view.getByRole('button', { name: 'Run Command' })).toBeDefined();
     expect(view.queryByRole('button', { name: 'Run echo sample-0' })).toBeNull();
     expect(fake.session).toHaveBeenCalledTimes(2);
     expect(fake.running).toHaveBeenCalledWith(requestFor(panes[0]!));

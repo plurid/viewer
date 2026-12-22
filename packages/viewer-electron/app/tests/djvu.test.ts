@@ -21,11 +21,11 @@ function blankPage(width: number, height: number, dpi: number): Uint8Array {
 const files = new Map<string, Uint8Array>();
 let wasm: Buffer;
 const replies: DjVuReply[] = [];
-let handle: (event: { data: DjVuRequest }) => Promise<void>;
+let handle: (event: { data: DjVuRequest }) => void;
 beforeAll(async () => {
   const root = path.dirname(createRequire(import.meta.url).resolve('djvu-rs'));
   wasm = await readFile(path.join(root, 'simd128', 'djvu_rs_bg.wasm'));
-  vi.stubGlobal('self', { postMessage: (reply: DjVuReply) => replies.push(reply) });
+  vi.stubGlobal('self', { name: 'en-US', postMessage: (reply: DjVuReply) => replies.push(reply) });
   vi.stubGlobal('fetch', async (input: string | URL) => {
     const url = String(input);
     if (url.endsWith('.wasm'))
@@ -40,8 +40,12 @@ beforeAll(async () => {
 });
 afterAll(() => vi.unstubAllGlobals());
 async function ask(request: DjVuRequest): Promise<DjVuReply> {
-  await handle({ data: request });
-  return replies.find((reply) => reply.id === request.id)!;
+  handle({ data: request });
+  return vi.waitFor(() => {
+    const reply = replies.find((item) => item.id === request.id);
+    if (!reply) throw new Error('The worker has not answered yet.');
+    return reply;
+  }, 10_000);
 }
 
 describe('DjVu decoding worker', () => {

@@ -88,7 +88,7 @@ export function createModelHandlers(ports: ModelPorts): ModelHandlers {
             'Actions using this provider send your instructions and that data to:\n{modelEndpoint}\n\nYou can revoke this in Settings → Models.',
             { modelEndpoint: modelEndpoint(provider) },
           ),
-          'Allow',
+          tr('Allow'),
         ))
       )
         throw new Error('Model data access was not allowed.');
@@ -117,7 +117,7 @@ export function createModelHandlers(ports: ModelPorts): ModelHandlers {
             "An agent's request to run an action then sends your files' data to:\n{modelEndpoint}\n\nYou can turn this off in Settings → Models.",
             { modelEndpoint: modelEndpoint(provider) },
           ),
-          'Allow',
+          tr('Allow'),
         ))
       )
         throw new Error('Agent access to model data was not allowed.');

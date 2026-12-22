@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { checkedCitationText, conversions, convert } from '@/domain/previews/bibliography/convert';
 import { exportRecords } from '@/domain/previews/bibliography/keys';
 import type { Reference } from '@/domain/previews/bibliography/reference';
@@ -10,7 +10,11 @@ export async function formatReferences(entries: Reference[], format: string, sig
     return checkedCitationText(convert(exportRecords(entries), format));
   }
   const worker = new PreviewWorker(
-    () => new Worker(new URL('./citations.worker.ts', import.meta.url), { type: 'module' }),
+    () =>
+      new Worker(new URL('./citations.worker.ts', import.meta.url), {
+        type: 'module',
+        name: currentLanguage(),
+      }),
     tr('Citation formatting'),
   );
   try {

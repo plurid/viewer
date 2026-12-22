@@ -171,14 +171,14 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
       () => [
         {
           id: 'xps-previous',
-          label: tr('Previous XPS Page'),
+          label: 'Previous XPS Page',
           aliases: ['pp'],
           available: page > 1,
           run: () => setPage(page - 1),
         },
         {
           id: 'xps-next',
-          label: tr('Next XPS Page'),
+          label: 'Next XPS Page',
           aliases: ['np'],
           available: page < pages,
           run: () => setPage(page + 1),

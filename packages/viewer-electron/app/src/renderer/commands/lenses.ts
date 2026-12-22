@@ -71,7 +71,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
   const commands: CommandDefinition[] = [
     ...(actions.data()?.lenses ?? []).map((document): CommandDefinition => ({
       id: lensCommandID(document.lens.id),
-      label: tr('Group by “{name}”', { name: document.lens.name }),
+      label: () => tr('Group by “{name}”', { name: document.lens.name }),
       group: 'View',
       icon: 'lens',
       aliases: ['lens', document.lens.name],

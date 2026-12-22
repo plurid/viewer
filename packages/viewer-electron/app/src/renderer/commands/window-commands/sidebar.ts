@@ -146,7 +146,7 @@ export function sidebarCommands({
   for (const direction of [-1, 1]) {
     commands.push({
       id: `section-${direction < 0 ? 'up' : 'down'}`,
-      label: tr('Move Section {value}', { value: direction < 0 ? tr('Up') : tr('Down') }),
+      label: () => tr('Move Section {value}', { value: direction < 0 ? tr('Up') : tr('Down') }),
       group: 'Sidebar',
       icon: direction < 0 ? 'up' : 'down',
       when: (context) =>
@@ -175,7 +175,7 @@ export function sidebarCommands({
           );
     commands.push({
       id: `shortcut-${direction < 0 ? 'up' : 'down'}`,
-      label: tr('Move Shortcut {value}', { value: direction < 0 ? tr('Up') : tr('Down') }),
+      label: () => tr('Move Shortcut {value}', { value: direction < 0 ? tr('Up') : tr('Down') }),
       group: 'Sidebar',
       icon: direction < 0 ? 'up' : 'down',
       when: (context) => {

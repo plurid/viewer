@@ -92,7 +92,7 @@ export function serverWindowCommands(): CommandDefinition[] {
     disconnect!,
     {
       id: 'server-settings',
-      label: tr('Server Settings…'),
+      label: 'Server Settings…',
       group: 'Server',
       icon: 'settings',
       aliases: ['add server', 'edit server', 'remove server', 'saved servers', 'ssh servers'],

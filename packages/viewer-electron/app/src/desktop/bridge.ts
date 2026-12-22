@@ -647,7 +647,7 @@ export class Desktop {
             'Move this exact script to the Trash:\n{file}\n\nNo folder or shell startup file is changed.',
             { file },
           ),
-          'Move to Trash',
+          tr('Move to Trash'),
         ),
       !process.mas && process.platform === 'darwin',
     );
@@ -927,7 +927,7 @@ export class Desktop {
           tr(
             'This key was saved before Viewer tied each key to the address it was entered for. Allow it, and it is sent only to this address from now on; to use it elsewhere, enter it again in Settings → Models.',
           ),
-          'Allow',
+          tr('Allow'),
         ),
     );
     this.modelPermissions = new ModelPermissions(
@@ -1548,7 +1548,7 @@ export class Desktop {
           this.requireWindow(owner),
           tr('Send this work to the selected providers?'),
           detail,
-          'Send',
+          tr('Send'),
         ),
       changed: (id) => {
         emit({ type: 'agent-work', id, active: this.agentWork.activeCount });
@@ -1599,15 +1599,24 @@ export class Desktop {
             if (!record || !valid()) return false;
             const detail =
               source === 'codex'
-                ? 'Viewer reads conversation titles and messages under ~/.codex/sessions and ~/.codex/session_index.jsonl.'
+                ? tr(
+                    'Viewer reads conversation titles and messages under ~/.codex/sessions and ~/.codex/session_index.jsonl.',
+                  )
                 : source === 'claude'
-                  ? 'Viewer reads messages under ~/.claude/projects and checks the session list from ~/.local/bin/claude on Mac.'
-                  : 'Viewer reads the conversation list from ~/.local/bin/agy on Mac. Antigravity does not supply messages in this list.';
+                  ? tr(
+                      'Viewer reads messages under ~/.claude/projects and checks the session list from ~/.local/bin/claude on Mac.',
+                    )
+                  : tr(
+                      'Viewer reads the conversation list from ~/.local/bin/agy on Mac. Antigravity does not supply messages in this list.',
+                    );
             const consent = await confirmNatively(
               record.window,
-              'Show ' + historyNames[source] + ' history in Viewer?',
+              tr('Show {client} history in Viewer?', { client: historyNames[source] }),
               detail +
-                '\n\nAll Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.',
+                '\n\n' +
+                tr(
+                  'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.',
+                ),
               tr('Show History'),
             );
             return consent && !!valid();
@@ -1642,11 +1651,20 @@ export class Desktop {
         confirm: (owner, source) =>
           confirmNatively(
             this.requireWindow(owner),
-            'Watch ' + historyNames[source] + ' conversations for finished turns?',
+            tr('Watch {client} conversations for finished turns?', {
+              client: historyNames[source],
+            }),
             (source === 'codex'
-              ? 'Viewer reads the end of each conversation under ~/.codex/sessions when it changes, and its title from ~/.codex/session_index.jsonl.'
-              : 'Viewer reads the end of each conversation under ~/.claude/projects when it changes.') +
-              '\n\nIt looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.',
+              ? tr(
+                  'Viewer reads the end of each conversation under ~/.codex/sessions when it changes, and its title from ~/.codex/session_index.jsonl.',
+                )
+              : tr(
+                  'Viewer reads the end of each conversation under ~/.claude/projects when it changes.',
+                )) +
+              '\n\n' +
+              tr(
+                'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.',
+              ),
             tr('Watch'),
           ),
         ...(notify ? { show: quiet ? () => {} : showNotification } : {}),
@@ -1764,8 +1782,10 @@ export class Desktop {
         confirmNatively(
           this.windows.get(owner)?.window,
           tr('Generate a 3D model with fal?'),
-          'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: ' +
-            job.prompt,
+          tr(
+            'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}',
+            { prompt: job.prompt },
+          ),
           tr('Generate 3D'),
         ),
     });
@@ -1943,7 +1963,7 @@ export class Desktop {
   ): Promise<boolean> {
     const parent = definitionWindow.length ? definitionWindow[0] : this.window;
     if (definitionWindow.length && (!parent || parent.isDestroyed())) return Promise.resolve(false);
-    return confirmNatively(parent, summary.title, summary.detail, 'Run');
+    return confirmNatively(parent, summary.title, summary.detail, tr('Run'));
   }
   private requireWindow(owner: number): BrowserWindow {
     return this.requireRecord(owner).window;
@@ -2008,7 +2028,7 @@ export class Desktop {
         ? tr('Move this command receipt to the Trash?')
         : tr('Move this unfinished speech download to the Trash?'),
       `${reviewed.path}\n${formatBytes(reviewed.version.size)}\n\n${detail}`,
-      'Move to Trash',
+      tr('Move to Trash'),
     );
     if (!confirmed) return false;
     if (!available()) throw new Error('The review window changed. The file was kept.');
@@ -2161,7 +2181,7 @@ export class Desktop {
           tr('Clients with Viewer’s agent token will also have: {join}.', {
             join: added.join(', '),
           }),
-          'Allow',
+          tr('Allow'),
         ))
       )
         return;
@@ -2190,11 +2210,17 @@ export class Desktop {
           window,
           tr('Allow local agent clients to use Viewer?'),
           (roots.length
-            ? 'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:\n\n' +
+            ? tr(
+                'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:',
+              ) +
+              '\n\n' +
               roots.join('\n')
             : tr('No folder is authorized yet: add one in Settings → Agents.')) +
-            `\n\nShared capabilities: ${change.capabilities.join(', ')}.\n\nYou can turn this off at any time.`,
-          'Allow',
+            '\n\n' +
+            tr('Shared capabilities: {capabilities}.\n\nYou can turn this off at any time.', {
+              capabilities: change.capabilities.join(', '),
+            }),
+          tr('Allow'),
         ))
       )
         return;
@@ -2217,7 +2243,7 @@ export class Desktop {
           ) +
             '\n\n' +
             roots.join('\n'),
-          'Allow',
+          tr('Allow'),
         ))
       )
         return;
@@ -3247,7 +3273,7 @@ export class Desktop {
               'Move this exact file, including all recorded events, to the OS Trash:\n{file}\n\nA new empty Journal will be created. Operation receipts, consent records and other logs are kept.',
               { file },
             ),
-            'Move to Trash',
+            tr('Move to Trash'),
           ),
         trash: (reviewed) => this.operations.trashReviewedFile(reviewed),
       }),
@@ -3266,7 +3292,7 @@ export class Desktop {
             windowOf(owner),
             tr('Remove this checkpoint?'),
             tr('Its saved copy is deleted and cannot be restored.'),
-            'Remove',
+            tr('Remove'),
           ),
       }),
       ...createActionHandlers({ actions: this.actions }),

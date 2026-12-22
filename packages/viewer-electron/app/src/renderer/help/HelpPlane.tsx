@@ -31,7 +31,7 @@ export function helpCommands(actions: {
   return [
     {
       id: 'back',
-      label: tr('Back'),
+      label: 'Back',
       group: 'Navigation',
       icon: 'left',
       when: (context) => mine(context) && actions.trail().back.length > 0,
@@ -39,7 +39,7 @@ export function helpCommands(actions: {
     },
     {
       id: 'forward',
-      label: tr('Forward'),
+      label: 'Forward',
       group: 'Navigation',
       icon: 'right',
       when: (context) => mine(context) && actions.trail().forward.length > 0,
@@ -47,7 +47,7 @@ export function helpCommands(actions: {
     },
     {
       id: 'help-contents',
-      label: tr('Help Contents'),
+      label: 'Help Contents',
       group: 'Help',
       icon: 'list',
       aliases: ['guides', 'index', 'table of contents'],

@@ -1,10 +1,11 @@
 import { unzipSync } from 'fflate';
+import { tr } from '@/domain/language/text';
 import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, grid, limit, memorySource, type GridSeries, type Scalar } from './grid';
 
 /** Read just NumPy's scalar descriptor and positive integer shape. The Python header is never evaluated. */
-export async function numpy(source: PreviewBytes, label = 'Array'): Promise<GridSeries[]> {
+export async function numpy(source: PreviewBytes, label = tr('Array')): Promise<GridSeries[]> {
   const prefix = await source.read(0, 10);
   check(
     prefix[0] === 147 &&

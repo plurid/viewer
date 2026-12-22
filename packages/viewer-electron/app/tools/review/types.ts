@@ -155,6 +155,8 @@ export interface Scene {
   focus?: readonly string[];
   /** Why the scene cannot be captured yet: it is listed, not run. */
   blocked?: string;
+  /** Its steps replace what is on this Mac's clipboard: it runs only when named with `--scene`. */
+  replacesClipboard?: true;
   /** What the scene needs from the app, checked before its steps: a build without it reports
    * "needs a newer build" instead of a failure. */
   requires?: readonly Requirement[];

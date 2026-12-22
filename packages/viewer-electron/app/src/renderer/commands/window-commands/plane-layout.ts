@@ -36,7 +36,7 @@ export function planeLayoutCommands({ actions, paneScope }: WindowScopes): Comma
     for (const preset of planeSizePresets)
       commands.push({
         id: `plane-${axis}-${preset.id}`,
-        label: `${preset.label} ${axis === 'width' ? tr('Width') : tr('Height')}`,
+        label: () => `${preset.label} ${axis === 'width' ? tr('Width') : tr('Height')}`,
         group: 'Layout',
         icon: axis === 'width' ? 'side-by-side' : 'stacked',
         aliases: [

@@ -19,7 +19,7 @@ export function actionCommands(): CommandDefinition[] {
   return [
     ...getState().settings.settings.recipes.map((recipe) => ({
       id: 'recipe.' + recipe.id,
-      label: tr(recipe.name) + '…',
+      label: () => tr(recipe.name) + '…',
       group: 'Actions',
       icon: 'rename' as const,
       aliases: [

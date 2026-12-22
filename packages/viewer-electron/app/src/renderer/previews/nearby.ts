@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { previewTextLimit } from '@/domain/files/read-limits';
@@ -36,7 +36,11 @@ const empty = (): Nearby => ({
 export async function parseManuscript(text: string, extension: string, signal: AbortSignal) {
   if (text.length <= 65536) return readManuscript(text, extension);
   const worker = new PreviewWorker(
-    () => new Worker(new URL('./bibliography.worker.ts', import.meta.url), { type: 'module' }),
+    () =>
+      new Worker(new URL('./bibliography.worker.ts', import.meta.url), {
+        type: 'module',
+        name: currentLanguage(),
+      }),
     tr('Citation check'),
   );
   try {

@@ -106,7 +106,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     ...shared,
     {
       id: 'copy-server-path',
-      label: tr('Copy Server Path'),
+      label: 'Copy Server Path',
       group: 'Folder',
       icon: 'copy',
       aliases: ['copy path'],
@@ -127,7 +127,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `rename`: that one is for this Mac's files, and an agent may ask for it
       id: 'server-rename',
-      label: tr('Rename…'),
+      label: 'Rename…',
       group: 'Files',
       icon: 'rename',
       aliases: ['rn', 'rename'],
@@ -141,7 +141,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `duplicate`: that one is for this Mac's files, and an agent may ask for it
       id: 'server-duplicate',
-      label: tr('Duplicate'),
+      label: 'Duplicate',
       group: 'Files',
       icon: 'copy',
       aliases: ['du', 'duplicate', 'copy'],
@@ -155,7 +155,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `new-folder`: an agent may ask for that one on this Mac
       id: 'server-new-folder',
-      label: tr('New Folder…'),
+      label: 'New Folder…',
       group: 'Folder',
       icon: 'folder-plus',
       aliases: ['nf', 'mkdir', 'new folder'],
@@ -201,7 +201,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     },
     {
       id: 'server-trash-list',
-      label: tr('Server Trash…'),
+      label: 'Server Trash…',
       group: 'Server',
       icon: 'trash',
       aliases: ['put back', 'restore', 'deleted'],

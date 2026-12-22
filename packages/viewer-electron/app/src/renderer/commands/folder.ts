@@ -498,7 +498,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     },
     ...([true, false] as const).map((locked): CommandDefinition => ({
       id: locked ? 'lock' : 'unlock',
-      label: locked ? tr('Lock') : tr('Unlock'),
+      label: () => (locked ? tr('Lock') : tr('Unlock')),
       group: 'Files',
       icon: locked ? 'lock' : 'unlock',
       aliases: locked

@@ -86,7 +86,7 @@ const correct: Scene = {
   focus: [planeInView],
   async steps(page) {
     await make(page, 'Motion study.mov', 'video');
-    await page.evaluate(
+    await page.evaluateContent(
       pageCall((told: typeof lines) => {
         interface Fiber {
           return: Fiber | null;
@@ -107,6 +107,15 @@ const correct: Scene = {
       }, lines),
     );
     await page.waitFor('.subtitle-lines li', lines.length);
+    const shown = await page.evaluate<string[]>(
+      pageCall(() =>
+        [...document.querySelectorAll<HTMLTextAreaElement>('.subtitle-lines textarea')].map(
+          (line) => line.value,
+        ),
+      ),
+    );
+    if (shown.join('\n') !== lines.map(([, , text]) => text).join('\n'))
+      throw new Error('The lines are not the words that were heard.');
     await page.evaluate(
       pageCall(() =>
         document

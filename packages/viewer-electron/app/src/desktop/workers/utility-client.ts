@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 import { assetRootArguments } from '@/desktop/native/assets';
 import { callProgressEvent } from './call-progress';
+import { languageArguments } from './worker-language';
 
 /** Where a worker runs: a utility process, or a thread for tests that cannot spawn one. */
 export type WorkerBackend = 'process' | 'thread';
@@ -83,7 +84,7 @@ export function launchWorker<Message = Reply>(
       name,
       stdout: true,
       stderr: true,
-      argv: assetRootArguments(),
+      argv: [...assetRootArguments(), ...languageArguments()],
     });
     // Worker stdout is never consumed; drain it and unread stderr so streams never fill.
     child.stdout?.resume();
@@ -98,7 +99,7 @@ export function launchWorker<Message = Reply>(
       },
     };
   }
-  const child = utilityProcess.fork(worker, assetRootArguments(), {
+  const child = utilityProcess.fork(worker, [...assetRootArguments(), ...languageArguments()], {
     serviceName: name,
     stdio: ['ignore', 'ignore', 'pipe'],
   });

@@ -30,7 +30,8 @@ import type { IconName } from '@/renderer/ui/Icon';
 /** Renderer-only capabilities: preview modules never import the workspace or explorer. */
 export interface PreviewCommand {
   id: string;
-  label: string;
+  /** Its English name, translated where it is shown, or what puts a translated one together. */
+  label: string | (() => string);
   aliases?: readonly string[];
   /** The key it answers to, as Settings → Shortcuts has it: shown beside it in ⌘K and menus. */
   shortcut?: string;

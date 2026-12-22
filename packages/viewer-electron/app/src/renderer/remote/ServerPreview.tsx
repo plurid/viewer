@@ -84,7 +84,7 @@ export function serverFileCommands(actions: {
   return [
     {
       id: 'refresh',
-      label: tr('Refresh'),
+      label: 'Refresh',
       group: 'Preview',
       icon: 'refresh',
       aliases: ['rf', 'read again'],
@@ -94,7 +94,7 @@ export function serverFileCommands(actions: {
     },
     {
       id: 'copy-server-path',
-      label: tr('Copy Server Path'),
+      label: 'Copy Server Path',
       group: 'Preview',
       icon: 'copy',
       aliases: ['copy path'],

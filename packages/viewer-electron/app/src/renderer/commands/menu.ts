@@ -226,8 +226,8 @@ function groupEntry(label: string, rows: ResolvedCommand[]): MenuEntry {
     );
     const used = new Set([...open, ...organize].map((item) => item.id));
     return branch(label, [
-      section(open, 'Open'),
-      section(organize, 'Organize'),
+      section(open, tr('Open')),
+      section(organize, tr('Organize')),
       section(
         rows.filter((item) => !used.has(item.id)),
         'Information',
@@ -266,11 +266,11 @@ export function contextMenuSections(
       sections.push(
         section(
           workspaces.flatMap((row) => (row.relatedID ? [row, ...take([row.relatedID])] : [row])),
-          'Recent workspaces',
+          tr('Recent workspaces'),
         ),
       );
       if (closedDefinitionIDs?.length)
-        sections.push(section(take(closedDefinitionIDs.slice(0, 3)), 'Recently closed'));
+        sections.push(section(take(closedDefinitionIDs.slice(0, 3)), tr('Recently closed')));
       sections.push(section(take(['manage-workspaces'])));
     }
     // The complete catalog remains searchable without becoming an unbounded flyout.

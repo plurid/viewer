@@ -1,3 +1,5 @@
+import { loadCatalog } from '@/domain/language/languages';
+import { setCatalog } from '@/domain/language/text';
 import { entryForScan } from '@/desktop/files/filesystem';
 import { sourceVersion } from '@/domain/files/inspection';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
@@ -235,7 +237,7 @@ it('words the limits of a review for one request or minute and for several', asy
   confirm.mockResolvedValue(false);
   await service.request({ kind: 'start', plan }, 1);
   expect(confirm.mock.calls[0]?.[1]).toContain(
-    'Mode · batch · Up to 8 requests over 10 minutes · 2 at once',
+    'Mode · Batch · Up to 8 requests over 10 minutes · 2 at once',
   );
   await service.request(
     {
@@ -245,8 +247,25 @@ it('words the limits of a review for one request or minute and for several', asy
     1,
   );
   expect(confirm.mock.calls[1]?.[1]).toContain(
-    'Mode · batch · Up to 1 request over 1 minute · 1 at once',
+    'Mode · Batch · Up to 1 request over 1 minute · 1 at once',
   );
+  await service.close();
+});
+
+it('asks in the interface’s language before anything is sent', async () => {
+  const { open, plan, confirm } = await setup();
+  const service = open();
+  confirm.mockResolvedValue(false);
+  setCatalog(await loadCatalog('ro'));
+  try {
+    await service.request({ kind: 'start', plan }, 1);
+  } finally {
+    setCatalog();
+  }
+  const asked = confirm.mock.calls[0]?.[1];
+  expect(asked).toContain('Mod · Lot · Cel mult 8 cereri în 10 minute · 2 simultan');
+  expect(asked).toContain('Însărcinarea 1 · ');
+  expect(asked).not.toMatch(/\b(Each|Viewer can|Assignment|Provider|request)\b/);
   await service.close();
 });
 

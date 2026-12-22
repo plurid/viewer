@@ -1,4 +1,4 @@
-import { countedText, tr, trMessage } from '@/domain/language/text';
+import { countedText, tr, trMessage, currentLanguage } from '@/domain/language/text';
 import { restoreReaderError } from '@/domain/previews/reader-problem';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,7 +14,6 @@ import { usePreviewState } from '@/renderer/previews/state';
 import { IconButton, Loading } from '@/renderer/ui/primitives';
 import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
 import { plural } from '@/domain/plural';
-import { titleCase } from '@/domain/title-case';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import {
   createDrawingCanvas,
@@ -38,6 +37,13 @@ import {
 import { circuitFormats } from '@/domain/previews/drawings/circuits/formats';
 import { circuitIndex } from '@/domain/previews/drawings/circuits/inspect';
 import type { DrawingResult } from '@/renderer/previews/dxf/dxf.worker.ts';
+
+const toolCommandLabels = {
+  inspect: 'Select Drawing Geometry',
+  distance: 'Measure Distance',
+  angle: 'Measure Angle',
+  area: 'Measure Area',
+};
 
 type DrawingAnchor = Extract<EvidenceAnchor, { kind: 'dxf' }>;
 const point = ([x, y]: readonly [number, number]) => ({ x, y });
@@ -107,7 +113,10 @@ export default function DXFPreview(context: PreviewContext) {
       return;
     }
     if (signal.aborted) return;
-    const worker = new Worker(new URL('../dxf/dxf.worker.ts', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('../dxf/dxf.worker.ts', import.meta.url), {
+      type: 'module',
+      name: currentLanguage(),
+    });
     let disposed = false;
     const stop = () => {
       disposed = true;
@@ -200,7 +209,7 @@ export default function DXFPreview(context: PreviewContext) {
       () => [
         {
           id: 'dxf-frame',
-          label: tr('Fit Drawing'),
+          label: 'Fit Drawing',
           aliases: ['fit dxf', 'fd'],
           primary: true,
           available: ready,
@@ -208,36 +217,33 @@ export default function DXFPreview(context: PreviewContext) {
         },
         ...(['inspect', 'distance', 'angle', 'area'] as const).map((value) => ({
           id: `dxf-${value}`,
-          label:
-            value === 'inspect'
-              ? tr('Select Drawing Geometry')
-              : tr('Measure {titleCase}', { titleCase: titleCase(value) }),
+          label: toolCommandLabels[value],
           aliases: ['dxf', `drawing ${value}`],
           available: ready,
           run: () => setTool(value),
         })),
         {
           id: 'dxf-grid',
-          label: grid ? tr('Hide Drawing Grid') : tr('Show Drawing Grid'),
+          label: () => (grid ? tr('Hide Drawing Grid') : tr('Show Drawing Grid')),
           available: ready,
           run: () => setGrid((value) => !value),
         },
         {
           id: 'dxf-snap',
-          label: snap ? tr('Disable Drawing Snap') : tr('Enable Drawing Snap'),
+          label: () => (snap ? tr('Disable Drawing Snap') : tr('Enable Drawing Snap')),
           available: ready,
           run: () => setSnap((value) => !value),
         },
         {
           id: 'dxf-panel',
-          label: panel ? tr('Hide Drawing Details') : tr('Show Drawing Details'),
+          label: () => (panel ? tr('Hide Drawing Details') : tr('Show Drawing Details')),
           aliases: ['dxf layers', 'measurements', 'board layers', 'find component', 'find net'],
           available: ready,
           run: () => setPanel((value) => !value),
         },
         {
           id: 'dxf-clear',
-          label: tr('Clear Drawing Measurements'),
+          label: 'Clear Drawing Measurements',
           available: ready && measurements.length > 0,
           run: () => setMeasurements([]),
         },

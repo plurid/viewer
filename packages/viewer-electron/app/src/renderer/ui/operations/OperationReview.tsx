@@ -76,7 +76,7 @@ export function OperationReviewControls() {
     <Dialog
       key={plan.id}
       wide
-      title={plan.title}
+      title={trMessage(plan.title)}
       onClose={close}
       className="operation-review-dialog"
     >

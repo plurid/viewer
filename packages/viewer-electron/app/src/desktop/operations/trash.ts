@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, trMessage } from '@/domain/language/text';
 import {
   sameDevice,
   nativeItemIdentity,
@@ -242,7 +242,7 @@ export class Trash {
   }
   async #pick(window: BrowserWindow): Promise<string | undefined> {
     const picked = await openDialog(window, {
-      title: 'Put Back To…',
+      title: tr('Put Back To…'),
       message: tr('Choose a destination. Existing files will be kept.'),
       properties: ['openDirectory', 'dontAddToRecent'],
       securityScopedBookmarks: this.access.scoped,
@@ -567,7 +567,7 @@ export class Trash {
         await dialog.showMessageBox(window, {
           type: 'error',
           message: texts.notEmptied,
-          detail: errorMessage(error),
+          detail: trMessage(errorMessage(error)),
           buttons: ['OK'],
         });
     } finally {

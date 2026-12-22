@@ -215,7 +215,7 @@ export async function askStoppedWindow(
   const choice = await askNatively(window, {
     message: questions[subject],
     detail: details[subject],
-    buttons: [tr('Reload'), 'Close'],
+    buttons: [tr('Reload'), tr('Close')],
     defaultId: 0,
     cancelId: 0,
     signal,

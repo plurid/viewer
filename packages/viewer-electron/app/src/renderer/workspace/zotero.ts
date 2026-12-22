@@ -10,6 +10,6 @@ export function openZotero(workspace: Pick<WorkspaceController, 'openCollection'
   if (pane) return workspace.focusPane(pane.id, { jump: true, activate: true });
   if (space.panes.length >= 200) throw new Error(tr('Close a plane before opening another.'));
   const id = saved?.id ?? crypto.randomUUID();
-  if (!saved) saveCollection({ kind: 'zotero', id, name: 'Zotero Library', sources: [] });
+  if (!saved) saveCollection({ kind: 'zotero', id, name: tr('Zotero Library'), sources: [] });
   workspace.openCollection(id);
 }

@@ -65,7 +65,7 @@ export function ShortcutSettings({ editor }: { editor: SettingsEditor }) {
       {/* a picture's own keys last: they answer only while a picture has the keyboard */}
       {Object.entries({ ...defaultShortcuts, ...menuShortcuts, ...previewShortcuts }).map(
         ([id, shortcut]) => {
-          const label = tr(shortcutLabel(id));
+          const label = shortcutLabel(id);
           const changed = id in settings.shortcuts;
           const value = resolvedShortcut(settings, id);
           const said = note(id, value, shortcut);

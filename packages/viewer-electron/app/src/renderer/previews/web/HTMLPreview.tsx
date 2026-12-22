@@ -105,7 +105,7 @@ export default function HTMLPreview(context: PreviewContext) {
         },
         {
           id: 'reload-html',
-          label: tr('Reload HTML Preview'),
+          label: 'Reload HTML Preview',
           aliases: ['reload page'],
           available: !reloadWaiting,
           run: reload,

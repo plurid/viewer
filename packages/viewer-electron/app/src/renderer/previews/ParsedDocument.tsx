@@ -133,7 +133,7 @@ export function ParsedDocument<T>({
     () => [
       {
         id: 'view-source',
-        label: source ? tr('Show {name}', { name }) : tr('Show Source'),
+        label: () => (source ? tr('Show {name}', { name }) : tr('Show Source')),
         aliases: ['vs'],
         run: () => choose(!source),
       },

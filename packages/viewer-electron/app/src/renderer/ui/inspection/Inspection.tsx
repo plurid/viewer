@@ -147,7 +147,7 @@ export function InspectionControls() {
                       .catch(report);
                   }}
                 >
-                  <strong>{evidence.source}</strong>
+                  <strong>{trMessage(evidence.source)}</strong>
                   <span>{evidence.text.slice(0, 250)}</span>
                 </button>
               ))}

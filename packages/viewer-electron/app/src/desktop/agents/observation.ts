@@ -1,3 +1,5 @@
+import { tr } from '@/domain/language/text';
+import { plural } from '@/domain/plural';
 import { randomUUID } from 'node:crypto';
 import {
   observationSchema,
@@ -71,31 +73,33 @@ function description(name: string, options: WatchOptions) {
   const { area, mode, seconds, limit, minutes, sharing, ocr, accessibility } = options;
   const coordinate = (value: number) => Math.round(value * 10000) / 100 + '%';
   return [
-    'Window · ' + name,
-    'Region · Left ' +
-      coordinate(area.x) +
-      ' · Top ' +
-      coordinate(area.y) +
-      ' · Width ' +
-      coordinate(area.width) +
-      ' · Height ' +
-      coordinate(area.height),
+    tr('Window · {name}', { name }),
+    tr('Region · Left {left} · Top {top} · Width {width} · Height {height}', {
+      left: coordinate(area.x),
+      top: coordinate(area.y),
+      width: coordinate(area.width),
+      height: coordinate(area.height),
+    }),
     mode === 'text'
-      ? 'When text appears · ' + options.contains
+      ? tr('When text appears · {text}', { text: options.contains })
       : mode === 'interval'
-        ? 'At every interval'
-        : 'When the region changes',
-    'Every ' + seconds + ' seconds · Up to ' + limit + ' matches · ' + minutes + ' minutes',
-    ocr ? 'Recognize text in this region on this Mac.' : '',
-    accessibility ? 'Read visible controls in this region.' : '',
+        ? tr('At every interval')
+        : tr('When the region changes'),
+    tr('Every {seconds} · Up to {matches} · {minutes}', {
+      seconds: plural(seconds, 'second'),
+      matches: plural(limit, 'match', 'matches'),
+      minutes: plural(minutes, 'minute'),
+    }),
+    ocr ? tr('Recognize text in this region on this Mac.') : '',
+    accessibility ? tr('Read visible controls in this region.') : '',
     sharing === 'local'
-      ? 'Keep the latest match in Viewer.'
+      ? tr('Keep the latest match in Viewer.')
       : sharing === 'review'
-        ? 'Pause for review at each match.'
+        ? tr('Pause for review at each match.')
         : options.target?.picture
-          ? 'Send the selected region and its included text automatically.'
-          : 'Send only the included text automatically.',
-    'Stop from the Viewer title bar. Closing the window also stops capture.',
+          ? tr('Send the selected region and its included text automatically.')
+          : tr('Send only the included text automatically.'),
+    tr('Stop from the Viewer title bar. Closing the window also stops capture.'),
   ]
     .filter(Boolean)
     .join('\n');
@@ -156,10 +160,12 @@ export class ObservationService {
     if (
       !(await this.ports.confirm(
         owner,
-        'Take a snapshot of this window?',
-        name +
-          '\nChoose the region in Viewer. This snapshot stays on this Mac until you choose to share it.',
-        'Take Snapshot',
+        tr('Take a snapshot of this window?'),
+        tr(
+          '{name}\nChoose the region in Viewer. This snapshot stays on this Mac until you choose to share it.',
+          { name },
+        ),
+        tr('Take Snapshot'),
       ))
     )
       return { kind: 'cancelled' };
@@ -205,9 +211,11 @@ export class ObservationService {
         if (
           !(await this.ports.confirm(
             owner,
-            'Choose a window to inspect?',
-            'Viewer reads the names of visible windows on this Mac. macOS may ask for Screen Recording access. No pictures are taken until you choose a window.',
-            'Show Windows',
+            tr('Choose a window to inspect?'),
+            tr(
+              'Viewer reads the names of visible windows on this Mac. macOS may ask for Screen Recording access. No pictures are taken until you choose a window.',
+            ),
+            tr('Show Windows'),
           ))
         )
           return { kind: 'cancelled' };
@@ -248,9 +256,11 @@ export class ObservationService {
           if (
             !(await this.ports.confirm(
               owner,
-              'Include visible controls?',
-              draft.name + '\nRead accessibility labels of controls inside the region on this Mac.',
-              'Include Controls',
+              tr('Include visible controls?'),
+              tr('{name}\nRead accessibility labels of controls inside the region on this Mac.', {
+                name: draft.name,
+              }),
+              tr('Include Controls'),
             ))
           )
             return { kind: 'cancelled' };
@@ -271,7 +281,9 @@ export class ObservationService {
       if (req.sharing === 'automatic') {
         sharing = await this.ports.prepare(owner, req, detail, signal);
         if (!sharing) return { kind: 'cancelled' };
-      } else if (!(await this.ports.confirm(owner, 'Watch this window region?', detail, 'Watch')))
+      } else if (
+        !(await this.ports.confirm(owner, tr('Watch this window region?'), detail, tr('Watch')))
+      )
         return { kind: 'cancelled' };
       if (signal.aborted || !this.ports.person(owner)) {
         sharing?.stop();

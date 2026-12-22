@@ -11,6 +11,7 @@ import { DocumentCache } from '@/desktop/previews/document-cache';
 import { readSQLite } from '@/desktop/previews/sqlite';
 import { readSavedPage } from '@/desktop/previews/saved-pages';
 import type { ClientMethods, WorkerRequest } from './utility-client';
+import { loadWorkerLanguage } from './worker-language';
 import { workerPort } from './worker-port';
 
 export type { ArchiveEntryText };
@@ -53,7 +54,9 @@ const documents = new DocumentCache();
 const archives = new Archives();
 const controllers = new Map<string, AbortController>();
 const port = workerPort;
+const language = loadWorkerLanguage().catch(() => {});
 port.on('message', async (event) => {
+  await language;
   const request = event.data as WorkerRequest<PreviewMethods & ClientMethods>;
   try {
     let value: unknown;

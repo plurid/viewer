@@ -1,3 +1,4 @@
+import { receiveMessages } from '@/renderer/worker-language';
 import { tr } from '@/domain/language/text';
 import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { errorMessage } from '@/domain/errors';
@@ -20,7 +21,7 @@ export function receiveSeries<Info, Item>(
   transfer?: (item: Item) => Transferable[],
 ) {
   let series: Awaited<ReturnType<typeof open>> | undefined;
-  self.onmessage = async ({ data }: MessageEvent<Request>) => {
+  receiveMessages(async ({ data }: MessageEvent<Request>) => {
     const { id } = data;
     try {
       if (data.action === 'open') {
@@ -37,5 +38,5 @@ export function receiveSeries<Info, Item>(
     } catch (error) {
       self.postMessage({ id, error: errorMessage(error), ...readerProblemFields(error) });
     }
-  };
+  });
 }

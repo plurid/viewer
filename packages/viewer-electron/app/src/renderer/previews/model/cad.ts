@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { cadConversionBytes } from '@/domain/previews/models/formats';
 import { restoreReaderError } from '@/domain/previews/reader-problem';
 import * as THREE from 'three';
@@ -13,7 +13,10 @@ interface Conversion {
 }
 
 function cadWorker(): Worker {
-  return new Worker(new URL('./cad.worker.ts', import.meta.url), { type: 'module' });
+  return new Worker(new URL('./cad.worker.ts', import.meta.url), {
+    type: 'module',
+    name: currentLanguage(),
+  });
 }
 
 /** OCCT compiled once per window. A worker without it compiles its own, as it did before. */

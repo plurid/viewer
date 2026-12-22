@@ -50,7 +50,7 @@ export function serverTerminalCommand(actions: {
 }): CommandDefinition {
   return {
     id: 'server-terminal',
-    label: tr('Open Terminal Plane'),
+    label: 'Open Terminal Plane',
     group: 'Terminal',
     icon: 'terminal',
     aliases: ['tp', 'terminal plane', 'shell plane', 'ssh'],

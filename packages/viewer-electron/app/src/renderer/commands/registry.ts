@@ -1,3 +1,4 @@
+import { shortcutLabel } from '@/domain/preferences/shortcuts';
 import type { FileEntry, FolderPane, OperationJob, SidebarSection } from '@/domain/contracts';
 import type { ClipboardContent } from '@/domain/files/clipboard';
 import type { IconName } from '@/renderer/ui/Icon';
@@ -166,9 +167,9 @@ function commandLabel(
   available: boolean,
 ): string {
   if (typeof definition.label === 'string') return tr(definition.label);
-  if (available) return definition.label(context);
-  const words = definition.id.replace(/[.:_-]+/g, ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  // a label that asks nothing of the context has its words anywhere
+  if (available || definition.label.length === 0) return definition.label(context);
+  return shortcutLabel(definition.id);
 }
 
 /** The name a typed line, a spoken plan or an agent knows a command by, in every language. */

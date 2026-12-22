@@ -3,6 +3,7 @@
  * Layout templates: a workspace's planes saved by kind and folder, with their tiling, in
  * config.jsonc; opening one adds those planes, tiled, to the workspace in view, anywhere.
  */
+import { labelOf } from '@tests/command-label';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
 import type { Pane } from '@/domain/contracts';
@@ -114,7 +115,7 @@ describe('opening a template', () => {
     snapshot.revision++;
     act(() => receiveSettings(snapshot));
     const command = windowCommands(actions).find((item) => item.id === 'layout.dev')!;
-    expect(command.label).toBe('Open Layout “Dev”');
+    expect(labelOf(command)).toBe('Open Layout “Dev”');
     const before = activeWorkspace().panes.length;
     await act(async () => command.run(context));
     const tiling = activeWorkspace().tiling!;

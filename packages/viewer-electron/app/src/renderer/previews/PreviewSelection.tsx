@@ -120,7 +120,7 @@ export function usePreviewSelection(
         ? [
             {
               id: 'ask-selection',
-              label: tr('Ask About Selection…'),
+              label: 'Ask About Selection…',
               humanOnly: true,
               aliases: [
                 'ask agents',
@@ -132,7 +132,7 @@ export function usePreviewSelection(
             },
             {
               id: 'select-region',
-              label: tr('Select Region…'),
+              label: 'Select Region…',
               humanOnly: true,
               aliases: ['capture preview', 'screen region', 'crop snapshot', 'recognize text'],
               run: () => open(true),

@@ -401,21 +401,21 @@ export default function PDFPreview(
       () => [
         {
           id: 'pdf-next',
-          label: tr('Next PDF Page'),
+          label: 'Next PDF Page',
           aliases: ['np'],
           available: !!pdf && page < pdf.numPages,
           run: () => setPage((value) => value + 1),
         },
         {
           id: 'pdf-previous',
-          label: tr('Previous PDF Page'),
+          label: 'Previous PDF Page',
           aliases: ['pp'],
           available: !!pdf && page > 1,
           run: () => setPage((value) => value - 1),
         },
         {
           id: 'pdf-search',
-          label: tr('Find in PDF…'),
+          label: 'Find in PDF…',
           aliases: ['sp', 'search pdf text'],
           primary: true,
           available: !!pdf,
@@ -423,13 +423,13 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-fit-page',
-          label: tr('Fit PDF Page'),
+          label: 'Fit PDF Page',
           available: !!pdf,
           run: () => setZoom('page'),
         },
         {
           id: 'pdf-fit-width',
-          label: tr('Fit PDF Width'),
+          label: 'Fit PDF Width',
           available: !!pdf,
           run: () => setZoom('width'),
         },
@@ -456,7 +456,7 @@ export default function PDFPreview(
         },
         {
           id: 'dark-pages',
-          label: dark ? tr('Light Pages') : tr('Dark Pages'),
+          label: () => (dark ? tr('Light Pages') : tr('Dark Pages')),
           // eslint-disable-next-line no-restricted-syntax -- British spelling finds it too
           aliases: ['dark mode', 'night', 'invert colours', 'invert colors'],
           available: !!pdf && !!pages,
@@ -464,7 +464,7 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-fill',
-          label: filling ? tr('Done Filling In') : tr('Fill and Sign'),
+          label: () => (filling ? tr('Done Filling In') : tr('Fill and Sign')),
           icon: 'pencil',
           aliases: ['fill form', 'sign pdf', 'signature', 'annotate', 'mark up', 'add text'],
           humanOnly: true,
@@ -473,7 +473,7 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-fill-clear',
-          label: tr('Clear What Was Filled In'),
+          label: 'Clear What Was Filled In',
           humanOnly: true,
           available: filling && !!draft && !draft.blank,
           unavailable: tr('Fill in or mark this PDF first.'),
@@ -481,7 +481,7 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-print',
-          label: tr('Print PDF…'),
+          label: 'Print PDF…',
           aliases: ['print'],
           available: !!pdf && printable,
           run: print,
@@ -489,14 +489,14 @@ export default function PDFPreview(
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: tr('Zoom In'),
+          label: 'Zoom In',
           available: !!pdf && scale < 4,
           run: () => setZoom(Math.min(4, Math.max(0.1, Math.round(scale * 1.25 * 100) / 100))),
         },
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: tr('Zoom Out'),
+          label: 'Zoom Out',
           available: !!pdf && scale > 0.1,
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),
         },

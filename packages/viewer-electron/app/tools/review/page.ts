@@ -209,6 +209,12 @@ export class ReviewPage {
     return this.connection.evaluate(inPageLanguage(expression));
   }
 
+  /** As `evaluate`, for an expression that gives the page a person's content, such as speech: its
+   * words are no names of controls, so they stay as written in every language. */
+  evaluateContent<R>(expression: PageExpression<R>): Promise<Awaited<R>> {
+    return this.connection.evaluate(expression);
+  }
+
   command<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}) {
     return this.connection.command<T>(method, params);
   }

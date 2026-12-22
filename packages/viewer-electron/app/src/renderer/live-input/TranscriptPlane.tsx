@@ -88,20 +88,20 @@ function transcriptCommands(actions: TranscriptActions): CommandDefinition[] {
   return [
     command({
       id: 'live-transcript-start',
-      label: tr('Start Live Transcript'),
+      label: 'Start Live Transcript',
       aliases: ['listen', 'transcribe', 'captions'],
       when: (context) => own(context.paneID) && actions.phase() === 'idle',
       run: () => startLiveTranscript(),
     }),
     command({
       id: 'live-transcript-stop',
-      label: tr('Stop Live Transcript'),
+      label: 'Stop Live Transcript',
       when: (context) => own(context.paneID) && actions.phase() !== 'idle',
       run: () => stopLiveTranscript(),
     }),
     command({
       id: 'live-transcript-copy',
-      label: tr('Copy Transcript'),
+      label: 'Copy Transcript',
       icon: 'copy',
       when: (context) => own(context.paneID) && actions.any(),
       run: actions.copy,
@@ -109,7 +109,7 @@ function transcriptCommands(actions: TranscriptActions): CommandDefinition[] {
     ...transcriptFormats.map((format) =>
       command({
         id: `live-transcript-save-${format.id}`,
-        label: tr('Save Transcript as {label}…', { label: format.label }),
+        label: () => tr('Save Transcript as {label}…', { label: format.label }),
         icon: 'share',
         when: (context) => own(context.paneID) && actions.any(),
         run: () => actions.save(format.id),

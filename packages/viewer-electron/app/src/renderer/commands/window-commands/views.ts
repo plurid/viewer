@@ -29,7 +29,7 @@ export function viewsCommands({ actions, windowScope }: WindowScopes): CommandDe
     })),
     ...slots.map((slot): CommandDefinition => ({
       id: `bookmark.${slot}`,
-      label: tr('Go to View {slot}', { slot }),
+      label: () => tr('Go to View {slot}', { slot }),
       group: 'Space',
       icon: 'eye',
       aliases: ['bookmark', 'view', 'camera', String(slot)],
@@ -42,7 +42,7 @@ export function viewsCommands({ actions, windowScope }: WindowScopes): CommandDe
       .filter((view) => !/^[1-9]$/.test(view.name))
       .map((view): CommandDefinition => ({
         id: `bookmark:${view.name}`,
-        label: tr('Go to View “{label}”', { label: view.label }),
+        label: () => tr('Go to View “{label}”', { label: view.label }),
         group: 'Space',
         icon: 'eye',
         aliases: ['bookmark', 'view', 'camera', view.label],

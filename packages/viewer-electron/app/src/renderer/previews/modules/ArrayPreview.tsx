@@ -106,13 +106,13 @@ function ArrayView({
       () => [
         {
           id: 'array-previous',
-          label: tr('Previous Slice'),
+          label: 'Previous Slice',
           available: slice > 0,
           run: () => save((view) => ({ ...view, slice: slice - 1 })),
         },
         {
           id: 'array-next',
-          label: tr('Next Slice'),
+          label: 'Next Slice',
           available: slice + 1 < info.frames,
           run: () => save((view) => ({ ...view, slice: slice + 1 })),
         },

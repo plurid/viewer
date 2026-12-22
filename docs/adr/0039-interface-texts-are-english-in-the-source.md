@@ -30,6 +30,16 @@ code compares some of them. Romanian is the first other language.
 ## Consequences
 
 - Changing an English text drops its translation until the catalog follows; the test names it.
+- A command keeps its English label in its definition, as a plain text or a function that puts one
+  together. The registry translates it for menus, and typed lines and agents still know the command
+  by its English name.
+- A worker has its own copy of every module, so it is told the language when it starts:
+  `receiveMessages` in `src/renderer/worker-language.ts` for the window's workers,
+  `loadWorkerLanguage` in `src/desktop/workers/worker-language.ts` for the one that reads previews.
+  Other desktop workers answer in English, because what they return is saved or searched.
+- A question the desktop asks before it acts is translated whole, its buttons too, where it is
+  written: the person decides on that text. `confirmNatively` gets it translated, so a button name
+  passed on in a variable cannot escape `pnpm language`.
 - Files reached from `forge.config.ts` cannot import the catalog. What they name is translated where
   it is shown.
 - The Help pages stay English: they are whole documents, not interface texts.

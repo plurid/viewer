@@ -329,7 +329,7 @@ export default function TextPreview(context: TextPreviewProps) {
           ? [
               {
                 id: 'check-citations',
-                label: showCitations ? tr('Close Citation Check') : tr('Check Citations'),
+                label: () => (showCitations ? tr('Close Citation Check') : tr('Check Citations')),
                 aliases: ['bibliography', 'references'],
                 available: !editing,
                 run: () => setChecking((value) => !value),
@@ -338,7 +338,7 @@ export default function TextPreview(context: TextPreviewProps) {
           : []),
         {
           id: 'view-source',
-          label:
+          label: () =>
             raw && !showCitations
               ? references && !(preferTree && canChooseTree)
                 ? tr('Show References')
@@ -368,7 +368,7 @@ export default function TextPreview(context: TextPreviewProps) {
           ? [
               {
                 id: reading ? 'reading-view' : 'bibliography-view',
-                label:
+                label: () =>
                   showReferences || showReading
                     ? tr('Show Tree')
                     : reading
@@ -385,28 +385,28 @@ export default function TextPreview(context: TextPreviewProps) {
         // the header's size and wrap buttons, which Essential leaves here
         {
           id: 'text-smaller',
-          label: tr('Smaller Preview Text'),
+          label: 'Smaller Preview Text',
           aliases: ['zoom out', 'font size'],
           available: !editing && !!data && !data.binary && textControls && scale > 0.6,
           run: () => setScale((value) => Math.max(0.6, value - 0.1)),
         },
         {
           id: 'text-larger',
-          label: tr('Larger Preview Text'),
+          label: 'Larger Preview Text',
           aliases: ['zoom in', 'font size'],
           available: !editing && !!data && !data.binary && textControls && scale < 2.5,
           run: () => setScale((value) => Math.min(2.5, value + 0.1)),
         },
         {
           id: 'text-size-reset',
-          label: tr('Reset Preview Text Size'),
+          label: 'Reset Preview Text Size',
           aliases: ['actual size', 'font size'],
           available: !editing && !!data && !data.binary && textControls && scale !== 1,
           run: () => setScale(1),
         },
         {
           id: 'text-wrap',
-          label: wrap ? tr('Stop Wrapping Lines') : tr('Wrap Lines'),
+          label: () => (wrap ? tr('Stop Wrapping Lines') : tr('Wrap Lines')),
           aliases: ['wrap', 'word wrap'],
           available: !editing && !!data && !data.binary && textControls,
           run: () => setWrap((value) => !value),

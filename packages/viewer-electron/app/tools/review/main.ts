@@ -22,6 +22,7 @@ import { screenshot } from '@tools/docs/record';
 import { temporaryRoot } from '@tools/temporary';
 import { finishTestRun, startTestRun } from '@tools/test-cleanup';
 import { applyAllowances } from './allowlist';
+import { whyNotCaptured } from './blocked';
 import { acceptRun, compareWithBaseline, hasAcceptedCaptures } from './baseline';
 import { checkSelectors, runChecks } from './checks';
 import { coverage, readCatalog } from './coverage';
@@ -467,6 +468,7 @@ async function main(): Promise<void> {
   };
   // every scene has its place in the sheet before the workers fill them in, in any order
   const queue = selected.map(({ area, scene }) => {
+    const blocked = whyNotCaptured(scene, options.scenes);
     const result: SceneResult = {
       id: scene.id,
       area,
@@ -474,7 +476,7 @@ async function main(): Promise<void> {
       mustBeTrue: scene.mustBeTrue,
       captures: [],
       covers: scene.covers ?? {},
-      ...(scene.blocked ? { blocked: scene.blocked } : {}),
+      ...(blocked ? { blocked } : {}),
     };
     results.scenes.push(result);
     return { scene, result };
@@ -504,8 +506,8 @@ async function main(): Promise<void> {
     const worker = async () => {
       while (!results.stopped && next < queue.length) {
         const { scene, result } = queue[next++]!;
-        if (scene.blocked) {
-          await say(`${scene.id}: not captured. ${scene.blocked}`);
+        if (result.blocked) {
+          await say(`${scene.id}: not captured. ${result.blocked}`);
           continue;
         }
         const variants = (scene.variants ?? standardVariants)

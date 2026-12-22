@@ -1,4 +1,4 @@
-import { tr } from '@/domain/language/text';
+import { tr, currentLanguage } from '@/domain/language/text';
 import { useMemo, useState } from 'react';
 import { plural } from '@/domain/plural';
 import type { Score } from '@/domain/previews/music/timeline';
@@ -15,7 +15,11 @@ import { usePlayback } from '@/renderer/previews/music/use-playback';
 import '@/renderer/previews/music/music.css';
 
 const load = binaryLoader<Score>(
-  () => new Worker(new URL('../music/score.worker.ts', import.meta.url), { type: 'module' }),
+  () =>
+    new Worker(new URL('../music/score.worker.ts', import.meta.url), {
+      type: 'module',
+      name: currentLanguage(),
+    }),
   tr('Score reader'),
 );
 

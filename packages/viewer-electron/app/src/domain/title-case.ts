@@ -1,3 +1,5 @@
+import { isEnglish } from './language/text';
+
 // The words a macOS title keeps lowercase: articles, coordinating conjunctions and prepositions of
 // four letters or fewer, unless one starts or ends the title.
 const lowercase = new Set([
@@ -72,3 +74,7 @@ export function titleCase(text: string): string {
     })
     .join('');
 }
+
+/** A name already in the interface's language, as a menu item shows it: only English menus give
+ * every word a capital. */
+export const menuCase = (text: string): string => (isEnglish() ? titleCase(text) : text);

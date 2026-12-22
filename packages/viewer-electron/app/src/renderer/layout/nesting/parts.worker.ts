@@ -1,3 +1,4 @@
+import { receiveMessages } from '@/renderer/worker-language';
 /** Reads DXF drawings once and extracts their parts again whenever units or layers change. */
 import { tr } from '@/domain/language/text';
 import { readCutDrawing, type CutDrawing } from '@/domain/layout/nesting/drawing';
@@ -18,7 +19,7 @@ async function bytes(url: string): Promise<Uint8Array> {
   return new Uint8Array(buffer);
 }
 
-self.onmessage = async (event: MessageEvent<PartsRequest>) => {
+receiveMessages(async (event: MessageEvent<PartsRequest>) => {
   const request = event.data;
   if (request.kind === 'forget') return void drawings.delete(request.key);
   try {
@@ -52,4 +53,4 @@ self.onmessage = async (event: MessageEvent<PartsRequest>) => {
   } catch (error) {
     post({ id: request.id, kind: 'error', error: errorMessage(error) });
   }
-};
+});

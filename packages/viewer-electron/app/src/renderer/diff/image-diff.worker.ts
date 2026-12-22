@@ -1,3 +1,4 @@
+import { receiveMessages } from '@/renderer/worker-language';
 import { tr } from '@/domain/language/text';
 import { errorMessage } from '@/domain/errors';
 interface DifferenceInput {
@@ -8,7 +9,7 @@ interface DifferenceInput {
   maxPixels: number;
 }
 
-self.onmessage = (event: MessageEvent<DifferenceInput>) => {
+receiveMessages((event: MessageEvent<DifferenceInput>) => {
   const { left, right, width, height, maxPixels } = event.data;
   try {
     if (width < 1 || height < 1 || width * height * 3 > maxPixels)
@@ -46,6 +47,6 @@ self.onmessage = (event: MessageEvent<DifferenceInput>) => {
     left?.close();
     right?.close();
   }
-};
+});
 
 export {};

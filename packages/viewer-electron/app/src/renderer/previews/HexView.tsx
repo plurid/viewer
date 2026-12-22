@@ -224,7 +224,7 @@ export function HexView({ context }: { context: PreviewContext }) {
       () => [
         {
           id: 'hex-go-to',
-          label: tr('Go to Offset'),
+          label: 'Go to Offset',
           aliases: ['goto', 'offset'],
           run: () => field.current?.focus(),
         },

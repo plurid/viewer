@@ -69,7 +69,7 @@ export function profileCommands({
   return [
     {
       id: 'focus-mode',
-      label: active?.id === 'focus' ? tr('Leave Focus Mode') : tr('Focus Mode'),
+      label: () => (active?.id === 'focus' ? tr('Leave Focus Mode') : tr('Focus Mode')),
       group: 'View',
       icon: 'eye',
       shortcut: '⇧⌘F',
@@ -79,7 +79,7 @@ export function profileCommands({
     },
     ...profiles().map((profile): CommandDefinition => ({
       id: `profile.${profile.id}`,
-      label: tr('Profile: {name}', { name: tr(profile.name) }),
+      label: () => tr('Profile: {name}', { name: tr(profile.name) }),
       group: 'View',
       icon: active?.id === profile.id ? 'check' : 'settings',
       aliases: ['profile', 'mode', profile.name],
@@ -91,7 +91,7 @@ export function profileCommands({
     })),
     {
       id: 'profile-restore',
-      label: name ? tr('Leave Profile {name}', { name }) : tr('Leave Profile'),
+      label: () => (name ? tr('Leave Profile {name}', { name }) : tr('Leave Profile')),
       group: 'View',
       icon: 'restore',
       aliases: ['profile', 'restore', 'back'],
@@ -105,7 +105,7 @@ export function profileCommands({
         const chosen = (settings.theme[look] || builtInTheme(look).id) === theme.id;
         return {
           id: `theme.${theme.id}`,
-          label: tr('Theme: {name}', { name: theme.name }),
+          label: () => tr('Theme: {name}', { name: theme.name }),
           group: 'View',
           icon: chosen ? 'check' : 'sun',
           // eslint-disable-next-line no-restricted-syntax -- British spelling finds it too

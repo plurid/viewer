@@ -621,7 +621,6 @@ export const romanian: Catalog = {
       'Deschide un editor de text cu modificări de salvat.',
     'Save All': 'Salvează tot',
     'Done Editing': 'Încheie editarea',
-    'Grow Tile {titleCase}': 'Mărește piesa {titleCase}',
     'Split Right': 'Împarte spre dreapta',
     'Split Down': 'Împarte în jos',
     'Tile the Planes in View': 'Așază panourile vizibile în mozaic',
@@ -4179,7 +4178,6 @@ export const romanian: Catalog = {
     "Viewer couldn't load this drawing.": 'Viewer nu a putut încărca acest desen.',
     'Fit Drawing': 'Încadrează desenul',
     'Select Drawing Geometry': 'Selectează geometria desenului',
-    'Measure {titleCase}': 'Măsoară {titleCase}',
     'Hide Drawing Grid': 'Ascunde grila desenului',
     'Show Drawing Grid': 'Afișează grila desenului',
     'Disable Drawing Snap': 'Dezactivează fixarea pe puncte',
@@ -5587,7 +5585,7 @@ export const romanian: Catalog = {
       'Fișiere din Descărcări neschimbate de trei luni',
     'PDFs over 10 MB': 'PDF-uri de peste 10 MB',
     'Optimize often makes them much smaller': 'Optimizează le face adesea mult mai mici',
-    'Files named as copies': 'Fișiere numite ca niște copii',
+    'Files named as copies': 'Posibile duplicate',
     'Names ending " copy" or "(1)"; Find duplicates compares contents':
       'Nume care se termină în „ copy” sau „(1)”; Găsește duplicatele compară conținutul',
     'HEIC photos': 'Fotografii HEIC',
@@ -10494,6 +10492,277 @@ export const romanian: Catalog = {
     'OpenPGP private key': 'Cheie privată OpenPGP',
     'OpenPGP signature': 'Semnătură OpenPGP',
     '3D model': 'Model 3D',
+    'Grow Tile Left': 'Mărește piesa spre stânga',
+    'Grow Tile Right': 'Mărește piesa spre dreapta',
+    'Grow Tile Up': 'Mărește piesa în sus',
+    'Grow Tile Down': 'Mărește piesa în jos',
+    'Measure Distance': 'Măsoară o distanță',
+    'Measure Angle': 'Măsoară un unghi',
+    'Measure Area': 'Măsoară o arie',
+    'A passphrase': 'O frază de acces',
+    'Project · {directory}': 'Proiect · {directory}',
+    'Goal · {goal}': 'Scop · {goal}',
+    'Each installed client uses its signed-in account and contacts its service. The client can write private working data on this Mac.':
+      'Fiecare client instalat folosește contul în care ești autentificat și își contactează serviciul. Clientul poate scrie date de lucru private pe acest Mac.',
+    'Retry unfinished assignments once with a new time and request budget.':
+      'Însărcinările neterminate se reiau o singură dată, cu un nou buget de timp și de cereri.',
+    'Each new request receives the shared goal, its brief and the selected picture.':
+      'Fiecare cerere nouă primește scopul comun, descrierea ei și imaginea selectată.',
+    'Each new request receives the shared goal and its brief.':
+      'Fiecare cerere nouă primește scopul comun și descrierea ei.',
+    'Assignment {number}': 'Însărcinarea {number}',
+    'Reuse {name} result': 'Se refolosește rezultatul de la {name}',
+    'No request': 'Nicio cerere',
+    ' or ': ' sau ',
+    'Evidence {numbers}': 'Dovezile {numbers}',
+    'Receives result {number}': 'Primește rezultatul {number}',
+    'Receives results {numbers}': 'Primește rezultatele {numbers}',
+    'Dependent assignments receive the results they review. Approved fallback providers can receive the same input.':
+      'Însărcinările dependente primesc rezultatele pe care le evaluează. Furnizorii de rezervă aprobați pot primi aceleași date.',
+    'Mode · {mode} · Up to {requests} over {minutes} · {concurrency} at once':
+      'Mod · {mode} · Cel mult {requests} în {minutes} · {concurrency} simultan',
+    '{outputTokens} output tokens total': '{outputTokens} tokenuri de ieșire în total',
+    'Output usage may be unknown': 'Consumul de ieșire poate rămâne necunoscut',
+    'US${amount} limit': 'Limită de {amount} USD',
+    'Provider charges may apply without a spending cap':
+      'Furnizorul poate percepe costuri fără o limită de cheltuieli',
+    'Skip Codex at or below {percent}% remaining or when quota is unknown.':
+      'Codex se sare când mai are cel mult {percent}% din cotă sau când cota nu se cunoaște.',
+    'Viewer can return drafts and analysis. File changes and terminal access are unavailable.':
+      'Viewer poate primi ciorne și analize. Modificarea fișierelor și accesul la terminal nu sunt disponibile.',
+    'Viewer saves this brief, text evidence and results locally. Pictures stay in memory.':
+      'Viewer salvează local descrierea, dovezile text și rezultatele. Imaginile rămân în memorie.',
+    'Viewer keeps this run in memory until you quit.':
+      'Viewer păstrează rularea în memorie până închizi aplicația.',
+    'Review fewer providers or shorter endpoints in one run.':
+      'Alege mai puțini furnizori sau adrese mai scurte pentru o singură rulare.',
+    'Window · {name}': 'Fereastră · {name}',
+    'Region · Left {left} · Top {top} · Width {width} · Height {height}':
+      'Zonă · Stânga {left} · Sus {top} · Lățime {width} · Înălțime {height}',
+    'When text appears · {text}': 'Când apare textul · {text}',
+    'At every interval': 'La fiecare interval',
+    'When the region changes': 'Când se schimbă zona',
+    'Every {seconds} · Up to {matches} · {minutes}':
+      'La fiecare {seconds} · Cel mult {matches} · {minutes}',
+    'Recognize text in this region on this Mac.':
+      'Textul din această zonă se recunoaște pe acest Mac.',
+    'Read visible controls in this region.':
+      'Se citesc elementele de control vizibile din această zonă.',
+    'Keep the latest match in Viewer.': 'Viewer păstrează ultimul rezultat.',
+    'Pause for review at each match.': 'Se oprește la fiecare rezultat, ca să-l verifici.',
+    'Send the selected region and its included text automatically.':
+      'Zona selectată și textul inclus se trimit automat.',
+    'Send only the included text automatically.': 'Se trimite automat doar textul inclus.',
+    'Stop from the Viewer title bar. Closing the window also stops capture.':
+      'Oprești urmărirea din bara de titlu Viewer. Captura se oprește și la închiderea ferestrei.',
+    'Take a snapshot of this window?': 'Faci o captură a acestei ferestre?',
+    '{name}\nChoose the region in Viewer. This snapshot stays on this Mac until you choose to share it.':
+      '{name}\nAlegi zona în Viewer. Captura rămâne pe acest Mac până când alegi s-o trimiți.',
+    'Take Snapshot': 'Fă captura',
+    'Choose a window to inspect?': 'Alegi o fereastră de inspectat?',
+    'Viewer reads the names of visible windows on this Mac. macOS may ask for Screen Recording access. No pictures are taken until you choose a window.':
+      'Viewer citește numele ferestrelor vizibile pe acest Mac. macOS poate cere acces la înregistrarea ecranului. Nu se face nicio captură până nu alegi o fereastră.',
+    'Show Windows': 'Afișează ferestrele',
+    'Include visible controls?': 'Incluzi elementele de control vizibile?',
+    '{name}\nRead accessibility labels of controls inside the region on this Mac.':
+      '{name}\nSe citesc, pe acest Mac, etichetele de accesibilitate ale elementelor de control din zonă.',
+    'Include Controls': 'Include elementele',
+    'Watch this window region?': 'Urmărești această zonă a ferestrei?',
+    Allow: 'Permite',
+    'Show {client} history in Viewer?': 'Afișezi istoricul {client} în Viewer?',
+    'All Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.':
+      'Toate ferestrele Viewer pot vedea istoricul până îl deconectezi sau închizi aplicația. Poate conține informații private. Nimic nu se trimite unui model.',
+    'Watch {client} conversations for finished turns?':
+      'Urmărești conversațiile {client} ca să afli când se încheie un răspuns?',
+    'It looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.':
+      'Caută însemnarea făcută de client când se încheie un răspuns, apoi afișează o notificare cu proiectul și titlul conversației. Nimic nu se trimite unui model și nimic nu se pornește sau se reia. Viewer citește doar cât timp notificările sunt activate. Permisiunea rămâne până o dezactivezi în Configurări → Agenți.',
+    'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: {prompt}':
+      'Fotografia verificată și masca obiectului se trimit la fal.ai, pentru Meta SAM 3D Objects. Generarea se plătește din contul tău fal. Se trimit doar aceste două imagini. Selecția: {prompt}',
+    'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:':
+      'Clienții care au tokenul de agent al aplicației Viewer pot citi aceste dosare, pot căuta în ele și pot propune modificări pe care le verifici tu:',
+    'Shared capabilities: {capabilities}.\n\nYou can turn this off at any time.':
+      'Permisiuni comune: {capabilities}.\n\nPoți dezactiva accesul oricând.',
+    'It changes {changes}.\n\nThe current config.jsonc is kept beside it as config.jsonc.before-import-….':
+      'Se modifică {changes}.\n\nFișierul config.jsonc actual se păstrează alături, cu numele config.jsonc.before-import-….',
+    '{extension} files': 'Fișiere {extension}',
+    'Preparing assignments…': 'Se pregătesc însărcinările…',
+    'Stopped after the last batch.': 'Oprită după ultimul lot.',
+    'Stopped after this batch.': 'Oprită după acest lot.',
+    'Viewer closed during this run.': 'Viewer s-a închis în timpul acestei rulări.',
+    'Viewer closed during this run. Review before continuing.':
+      'Viewer s-a închis în timpul acestei rulări. Verific-o înainte să continui.',
+    'Stopped by you.': 'Oprită de tine.',
+    'Time limit reached.': 'S-a atins limita de timp.',
+    'Request limit reached.': 'S-a atins limita de cereri.',
+    'Waiting for the selected window region.': 'Se așteaptă zona de fereastră selectată.',
+    'Review a new run for this evidence.': 'Verifică o rulare nouă pentru aceste dovezi.',
+    'A decision or more evidence is needed.': 'E nevoie de o decizie sau de mai multe dovezi.',
+    'Review the requested corrections.': 'Verifică corecturile cerute.',
+    'Waiting for updated evidence.': 'Se așteaptă dovezi actualizate.',
+    'Results ready for review.': 'Rezultatele sunt gata de verificat.',
+    'The assignment failed. Check the connection and permissions.':
+      'Însărcinarea a eșuat. Verifică conexiunea și permisiunile.',
+    'The provider returned an invalid answer or an unknown evidence number.':
+      'Furnizorul a dat un răspuns nevalid sau un număr de dovadă necunoscut.',
+    'The provider did not return a result.': 'Furnizorul nu a trimis niciun rezultat.',
+    'Watching the selected region.': 'Se urmărește zona selectată.',
+    'The agent run ended.': 'Rularea agentului s-a încheiat.',
+    'This watch is no longer waiting for review.': 'Această urmărire nu mai așteaptă verificarea.',
+    'Window access ended.': 'Accesul la fereastră s-a încheiat.',
+    'Waiting for the approved provider.': 'Se așteaptă furnizorul aprobat.',
+    'Result ready in Agent Runs.': 'Rezultatul e gata în Rulările agenților.',
+    'Review the matching snapshot before resuming.': 'Verifică captura găsită înainte să reiei.',
+    'A new snapshot is available on this Mac.': 'O captură nouă e disponibilă pe acest Mac.',
+    'Snapshot limit reached.': 'S-a atins limita de capturi.',
+    'Capture or sharing stopped. Check the original window and permissions.':
+      'Captura sau trimiterea s-a oprit. Verifică fereastra originală și permisiunile.',
+    'Choose a window again.': 'Alege din nou o fereastră.',
+    'This watch is no longer available.': 'Această urmărire nu mai e disponibilă.',
+    'Stop this window’s watch before choosing another source.':
+      'Oprește urmărirea din această fereastră înainte să alegi altă sursă.',
+    'Finish choosing a region first.': 'Termină întâi de ales zona.',
+    'Select the source again. This snapshot has expired.':
+      'Selectează din nou sursa. Această captură a expirat.',
+    'Visible controls need an external window.':
+      'Elementele de control vizibile se pot citi doar dintr-o fereastră externă.',
+    'Review the selected window region before watching.':
+      'Verifică zona selectată înainte s-o urmărești.',
+    'Visible controls are unavailable.': 'Elementele de control vizibile nu sunt disponibile.',
+    'Could not read the selected controls.':
+      'Elementele de control selectate nu au putut fi citite.',
+    'Choose a larger region.': 'Alege o zonă mai mare.',
+    'The source size changed.': 'Dimensiunea sursei s-a schimbat.',
+    'Review a new brief to continue this run.':
+      'Verifică o descriere nouă ca să continui această rulare.',
+    'Choose one provider per assignment.': 'Alege câte un furnizor pentru fiecare însărcinare.',
+    'Only unfinished assignments can be reassigned.':
+      'Doar însărcinările neterminate pot fi date altcuiva.',
+    'Choose an ordinary project folder.': 'Alege un dosar de proiect obișnuit.',
+    'Choose a project folder.': 'Alege un dosar de proiect.',
+    'The project folder changed.': 'Dosarul proiectului s-a schimbat.',
+    'The project folder changed. Review a new run.':
+      'Dosarul proiectului s-a schimbat. Verifică o rulare nouă.',
+    'This run has already ended.': 'Această rulare s-a încheiat deja.',
+    'This run is no longer available.': 'Această rulare nu mai e disponibilă.',
+    'Review the watch settings.': 'Verifică setările urmăririi.',
+    'Review this watch again.': 'Verifică din nou această urmărire.',
+    'This observation is no longer approved.': 'Această observație nu mai e aprobată.',
+    'No approved text was available.': 'Nu a existat niciun text aprobat.',
+    'A linked file changed or is unavailable. Review a fresh selection.':
+      'Un fișier legat s-a schimbat sau nu e disponibil. Verifică o selecție nouă.',
+    'A conversation changed or disconnected. Review the current excerpts again.':
+      'O conversație s-a schimbat sau s-a deconectat. Verifică din nou fragmentele actuale.',
+    'The previous run changed or is no longer available.':
+      'Rularea anterioară s-a schimbat sau nu mai e disponibilă.',
+    'Finish the open review first.': 'Termină întâi verificarea deschisă.',
+    'The original run is no longer waiting for evidence.':
+      'Rularea inițială nu mai așteaptă dovezi.',
+    'A provider changed. Review a new run.': 'Un furnizor s-a schimbat. Verifică o rulare nouă.',
+    'A provider changed. Review the run again.':
+      'Un furnizor s-a schimbat. Verifică din nou rularea.',
+    'Wait for a running batch to finish or reduce parallel requests.':
+      'Așteaptă să se termine un lot în curs sau redu numărul de cereri simultane.',
+    'Review the selected providers again.': 'Verifică din nou furnizorii selectați.',
+    'Choose a different model or endpoint for independent review.':
+      'Alege alt model sau altă adresă pentru o evaluare independentă.',
+    'Agent defaults or project notes changed in another window. Open them again.':
+      'Valorile implicite pentru agenți sau notele proiectului s-au schimbat în altă fereastră. Deschide-le din nou.',
+    'Viewer holds 100 saved runs. Run without saving this brief.':
+      'Viewer are deja 100 de rulări salvate. Rulează fără să salvezi descrierea.',
+    'The provider exceeded the answer size limit.':
+      'Răspunsul furnizorului depășește limita de dimensiune.',
+    'The agent tried to use a tool. This run accepts answers only.':
+      'Agentul a încercat să folosească un instrument. Această rulare acceptă doar răspunsuri.',
+    'The agent did not confirm the requested ACP version.':
+      'Agentul nu a confirmat versiunea ACP cerută.',
+    'The agent cannot receive a picture. No brief was sent.':
+      'Agentul nu poate primi imagini. Nu s-a trimis nicio descriere.',
+    'This assignment allows answers only.': 'Această însărcinare permite doar răspunsuri.',
+    'Claude reached a rate limit.': 'Claude a atins limita de cereri.',
+    'Claude reached the approved spending limit.': 'Claude a atins limita de cheltuieli aprobată.',
+    'Codex could not confirm the requested quota. No brief was sent.':
+      'Codex nu a putut confirma cota cerută. Nu s-a trimis nicio descriere.',
+    'Codex reached the requested quota reserve. No brief was sent.':
+      'Codex a ajuns la rezerva de cotă cerută. Nu s-a trimis nicio descriere.',
+    'Codex did not confirm an isolated, read-only thread. No brief was sent.':
+      'Codex nu a confirmat o conversație izolată, doar pentru citire. Nu s-a trimis nicio descriere.',
+    'Codex requested a tool. This run accepts answers only.':
+      'Codex a cerut un instrument. Această rulare acceptă doar răspunsuri.',
+    'Viewer could not verify the installed agent. Use a signed native release and try a new run.':
+      'Viewer nu a putut verifica agentul instalat. Folosește o versiune nativă semnată și încearcă o rulare nouă.',
+    'Codex needs a local sign-in and installation ID. Sign in with the native client, then try again.':
+      'Codex are nevoie de o autentificare locală și de un ID de instalare. Autentifică-te în clientul nativ, apoi încearcă din nou.',
+    'Viewer could not create a private working folder.':
+      'Viewer nu a putut crea un dosar de lucru privat.',
+    'The provider sent too many updates.': 'Furnizorul a trimis prea multe actualizări.',
+    'The agent could not receive this request.': 'Agentul nu a putut primi această cerere.',
+    'The agent reached the time limit.': 'Agentul a atins limita de timp.',
+    'The agent stopped before sending an answer. Check the version and sign-in.':
+      'Agentul s-a oprit înainte să trimită un răspuns. Verifică versiunea și autentificarea.',
+    'Viewer lost its connection to the installed agent.':
+      'Viewer a pierdut conexiunea cu agentul instalat.',
+    'The provider sent an unreadable response.':
+      'Furnizorul a trimis un răspuns care nu poate fi citit.',
+    'The agent exceeded the response size limit.':
+      'Răspunsul agentului depășește limita de dimensiune.',
+    'The agent sent an oversized message.': 'Agentul a trimis un mesaj prea mare.',
+    'The provider reached a quota or rate limit.':
+      'Furnizorul a atins o cotă sau o limită de cereri.',
+    'The provider did not identify this session.': 'Furnizorul nu a identificat această sesiune.',
+    'The provider did not return a complete, structured answer.':
+      'Furnizorul nu a trimis un răspuns complet și structurat.',
+    'Sign in to this provider and try a new run.':
+      'Autentifică-te la acest furnizor și încearcă o rulare nouă.',
+    'The installed agent could not finish this request. Check the version and sign-in.':
+      'Agentul instalat nu a putut termina această cerere. Verifică versiunea și autentificarea.',
+    'Review the provider and limits for this assignment.':
+      'Verifică furnizorul și limitele acestei însărcinări.',
+    'The installed agent changed. Review the run again.':
+      'Agentul instalat s-a schimbat. Verifică din nou rularea.',
+    'Choose a local conversation.': 'Alege o conversație locală.',
+    'Conversation changed. Refresh the history.':
+      'Conversația s-a schimbat. Reîmprospătează istoricul.',
+    'The conversation changed. Refresh the history.':
+      'Conversația s-a schimbat. Reîmprospătează istoricul.',
+    'Choose a local history folder without links.':
+      'Alege un dosar local de istoric, fără linkuri.',
+    'No {value} history found on this Mac.': 'Niciun istoric {value} găsit pe acest Mac.',
+    'Saved conversations only. The Claude session list is unavailable.':
+      'Doar conversațiile salvate. Lista de sesiuni Claude nu e disponibilă.',
+    'Unrecognized Claude session list format.': 'Lista de sesiuni Claude are un format necunoscut.',
+    'Unrecognized Antigravity conversation list format.':
+      'Lista de conversații Antigravity are un format necunoscut.',
+    'Provider session lists need the direct Mac build.':
+      'Listele de sesiuni ale furnizorilor sunt disponibile doar în versiunea descărcată direct pentru Mac.',
+    'Can’t read {value} sessions. Check the installation at {file}.':
+      'Sesiunile {value} nu pot fi citite. Verifică instalarea de la {file}.',
+    'Viewer stopped watching {value} conversations. Turn it on again.':
+      'Viewer nu mai urmărește conversațiile {value}. Activează din nou urmărirea.',
+    'Connect this history to see the conversation.':
+      'Conectează acest istoric ca să vezi conversația.',
+    'The history changed. Open the conversation again.':
+      'Istoricul s-a schimbat. Deschide din nou conversația.',
+    'This history is already loading.': 'Acest istoric se încarcă deja.',
+    'Connect the history before refreshing.': 'Conectează istoricul înainte să-l reîmprospătezi.',
+    'Turn on notifications first.': 'Activează întâi notificările.',
+    'This version of Viewer cannot read these conversations.':
+      'Această versiune Viewer nu poate citi aceste conversații.',
+    'This is how Viewer tells you an agent finished.':
+      'Așa te anunță Viewer că un agent a terminat.',
+    'The client changed. Reload its permissions.':
+      'Clientul s-a schimbat. Reîncarcă-i permisiunile.',
+    'Revoke {name} before removing it.': 'Revocă {name} înainte să-l elimini.',
+    'Viewer: More than 65,536 characters arrived while waiting, so the waiting command was canceled. The typed input went to the shell, which is still running.':
+      'Viewer: au sosit peste 65.536 de caractere în timpul așteptării, așa că s-a renunțat la comanda în așteptare. Textul tastat a ajuns în shell, care rulează în continuare.',
+    'Git action exceeded its time limit. Run it again in a terminal if it needs longer.':
+      'Acțiunea Git a depășit limita de timp. Ruleaz-o din nou într-un terminal dacă are nevoie de mai mult.',
+    'Git output exceeded its size limit. Narrow the request or run it in a terminal.':
+      'Rezultatul Git depășește limita de dimensiune. Restrânge cererea sau ruleaz-o într-un terminal.',
+    'Trim at the solid marks, then glue each sheet over the dashed overlap of the adjacent sheet. Start at A1.':
+      'Taie la marcajele continue, apoi lipește fiecare coală peste suprapunerea punctată a colii alăturate. Începe cu A1.',
+    "Couldn't read this CAD file.": 'Acest fișier CAD nu a putut fi citit.',
+    'Use a Meta Model API key; the key for Meta speech in Settings → Speech is kept apart. Enter a Muse Spark model ID.':
+      'Folosește o cheie Meta Model API; cheia pentru vocea Meta din Configurări → Voce se păstrează separat. Introdu un ID de model Muse Spark.',
     'The action was not confirmed. Nothing was run.':
       'Acțiunea nu a fost confirmată. Nu s-a rulat nimic.',
     'Viewer couldn’t ask you to confirm, so nothing ran.':
@@ -13160,9 +13429,9 @@ export const romanian: Catalog = {
       other: '{count} de PDF-uri de peste 10 MB',
     },
     '{count} file named as copies': {
-      one: '{count} fișier cu nume de copie',
-      few: '{count} fișiere cu nume de copii',
-      other: '{count} de fișiere cu nume de copii',
+      one: '{count} posibil duplicat',
+      few: '{count} posibile duplicate',
+      other: '{count} de posibile duplicate',
     },
     '{count} screenshot': {
       one: '{count} captură de ecran',

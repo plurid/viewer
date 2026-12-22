@@ -29,7 +29,7 @@ export function DefinitionCommandsNotice({
         aria-describedby={disabledReason ? reasonID : undefined}
         onClick={onRunAll}
       >
-        {tr('Run all {commands}', { commands })}
+        {count === 1 ? tr('Run Command') : tr('Run all {commands}', { commands })}
       </Button>
       <Button variant="secondary" onClick={onNotNow}>
         {tr('Not now')}

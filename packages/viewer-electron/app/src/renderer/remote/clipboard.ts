@@ -110,7 +110,7 @@ export function serverClipboardCommands(actions: {
   return [
     {
       id: 'copy',
-      label: tr('Copy'),
+      label: 'Copy',
       group: 'Files',
       icon: 'copy',
       aliases: ['cp'],
@@ -140,7 +140,7 @@ export function serverClipboardCommands(actions: {
     },
     {
       id: 'paste',
-      label: tr('Paste Here'),
+      label: 'Paste Here',
       group: 'Files',
       icon: 'copy',
       aliases: ['ps'],
@@ -158,7 +158,7 @@ export function serverClipboardCommands(actions: {
     },
     {
       id: 'paste-move',
-      label: tr('Move Copied Items Here'),
+      label: 'Move Copied Items Here',
       group: 'Files',
       icon: 'move',
       shortcut: '⌥⌘V',

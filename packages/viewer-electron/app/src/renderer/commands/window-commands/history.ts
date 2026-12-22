@@ -1,7 +1,7 @@
 import { tr } from '@/domain/language/text';
 import { canPause } from '@/domain/operations/jobs';
 import type { OperationJob } from '@/domain/contracts';
-import { titleCase } from '@/domain/title-case';
+import { menuCase } from '@/domain/title-case';
 import { getState, setOperationsOpen } from '@/renderer/state/store';
 import { redoableTime, undoableTime } from '@/renderer/state/jobs';
 import { lastLensRedo, lastLensUndo, redoLens, undoLens } from '@/renderer/state/lenses';
@@ -82,7 +82,7 @@ export function historyCommands({ windowScope }: WindowScopes): CommandDefinitio
       label: () => {
         const action = latest('undo');
         return action?.lens
-          ? titleCase(tr('Undo {label}', { label: action.lens.label }))
+          ? menuCase(tr('Undo {label}', { label: action.lens.label }))
           : tr('Undo File Operation');
       },
       group: 'Files',
@@ -100,7 +100,7 @@ export function historyCommands({ windowScope }: WindowScopes): CommandDefinitio
       label: () => {
         const action = latest('redo');
         return action?.lens
-          ? titleCase(tr('Redo {label}', { label: action.lens.label }))
+          ? menuCase(tr('Redo {label}', { label: action.lens.label }))
           : tr('Redo File Operation');
       },
       group: 'Files',

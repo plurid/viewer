@@ -200,7 +200,7 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
       () => [
         {
           id: 'office-preview-details',
-          label: details ? tr('Hide Preview Details') : tr('Show Preview Details'),
+          label: () => (details ? tr('Hide Preview Details') : tr('Show Preview Details')),
           aliases: ['coverage', 'office', 'formula'],
           available: Boolean(office),
           run: () => setDetails((value) => !value),

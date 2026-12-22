@@ -229,7 +229,7 @@ export function WorkResults({
                   label={tr('Copy Answer')}
                 />
               ) : (
-                <span>{a.state}</span>
+                <span>{states[a.state]}</span>
               )}
             </div>
             {a.answer && <div className="work-text">{a.answer.text}</div>}

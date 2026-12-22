@@ -944,13 +944,13 @@ export default function ModelPreview(context: PreviewContext) {
       () => [
         {
           id: 'model-measure',
-          label: measure ? tr('Stop Measuring Model') : tr('Measure Model Distance'),
+          label: () => (measure ? tr('Stop Measuring Model') : tr('Measure Model Distance')),
           available: !loading && !error,
           run: () => setMeasure((value) => !value),
         },
         {
           id: 'model-frame',
-          label: tr('Frame Model'),
+          label: 'Frame Model',
           aliases: ['fm', 'reset view', 'reset rotation'],
           primary: true,
           available: !loading && !error,
@@ -960,7 +960,7 @@ export default function ModelPreview(context: PreviewContext) {
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: tr('Zoom In'),
+          label: 'Zoom In',
           aliases: ['closer', 'magnify', 'enlarge'],
           available: !loading && !error,
           run: () => session.current?.zoom(zoomSteps),
@@ -968,7 +968,7 @@ export default function ModelPreview(context: PreviewContext) {
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: tr('Zoom Out'),
+          label: 'Zoom Out',
           aliases: ['farther', 'shrink'],
           available: !loading && !error,
           run: () => session.current?.zoom(-zoomSteps),
@@ -982,34 +982,34 @@ export default function ModelPreview(context: PreviewContext) {
         },
         {
           id: 'model-wireframe',
-          label: wire ? tr('Hide Wireframe') : tr('Show Wireframe'),
+          label: () => (wire ? tr('Hide Wireframe') : tr('Show Wireframe')),
           aliases: ['wf'],
           available: !loading && !error,
           run: () => setWire((value) => !value),
         },
         {
           id: 'model-inspect',
-          label: inspector ? tr('Hide Model Inspector') : tr('Inspect Model…'),
+          label: () => (inspector ? tr('Hide Model Inspector') : tr('Inspect Model…')),
           aliases: ['assembly', 'parts', 'properties', 'section', 'clip', 'isolate', 'IFC'],
           available: !loading && !error,
           run: () => setInspector((open) => !open),
         },
         {
           id: 'model-shading',
-          label: shadingOpen ? tr('Hide Shading Controls') : tr('Model Shading…'),
+          label: () => (shadingOpen ? tr('Hide Shading Controls') : tr('Model Shading…')),
           aliases: ['lighting', 'clay', 'shadows', 'brightness'],
           available: !loading && !error,
           run: () => setShadingOpen((value) => !value),
         },
         {
           id: 'model-playback',
-          label: playing ? tr('Pause Animation') : tr('Play Animation'),
+          label: () => (playing ? tr('Pause Animation') : tr('Play Animation')),
           available: animations.length > 0 && !error,
           run: () => setPlaying((value) => !value),
         },
         ...animations.map((name, index) => ({
           id: `model-animation-${index}`,
-          label: tr('Play {name}', { name }),
+          label: () => tr('Play {name}', { name }),
           available: !error,
           run: () => {
             setAnimation(index);

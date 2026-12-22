@@ -1,4 +1,4 @@
-import { tr, trMessage } from '@/domain/language/text';
+import { tr, trMessage, currentLanguage } from '@/domain/language/text';
 import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
 import { useMemo, useState } from 'react';
 import type { ColumnarDocument } from '@/domain/previews/records/columnar';
@@ -8,7 +8,11 @@ import { BinaryDocument } from '@/renderer/previews/binary/BinaryDocument';
 import { RecordGrid } from '@/renderer/previews/records/RecordGrid';
 
 const load = binaryLoader<ColumnarDocument>(
-  () => new Worker(new URL('../records/columnar.worker.ts', import.meta.url), { type: 'module' }),
+  () =>
+    new Worker(new URL('../records/columnar.worker.ts', import.meta.url), {
+      type: 'module',
+      name: currentLanguage(),
+    }),
   tr('Column processing'),
 );
 
@@ -21,7 +25,7 @@ function Columns({ context, doc }: { context: PreviewContext; doc: ColumnarDocum
       () => [
         {
           id: 'dataset-toggle-schema',
-          label: schema ? tr('Show Dataset Rows') : tr('Show Dataset Schema'),
+          label: () => (schema ? tr('Show Dataset Rows') : tr('Show Dataset Schema')),
           aliases: ['column types', 'null counts'],
           run: () => inspect(!schema),
         },

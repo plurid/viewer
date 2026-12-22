@@ -222,17 +222,18 @@ const tagDots = (view: Extract<ViewMode, 'list' | 'grid' | 'columns'>): Scene =>
         [...document.querySelectorAll('.folder-explorer [data-file-path]')].map((row) => [
           row.getAttribute('data-file-path')!.split('/').pop()!,
           row.querySelectorAll('.file-tags .tag-dot').length,
-          row.querySelector('.file-tags')?.getAttribute('aria-label') ?? '',
+          // the names alone: the word before them is in the interface's language
+          row.querySelector('.file-tags')?.getAttribute('aria-label')?.split(': ')[1] ?? '',
         ]),
       ),
     );
     const shown = Object.fromEntries(dots.map(([name, count, label]) => [name, [count, label]]));
     const expected: Record<string, [number, string]> = {
-      'Survey plan.txt': [1, 'Tag: Red'],
-      'Site photographs': [1, 'Tag: Green'],
-      'Costs 2026.csv': [2, 'Tags: Blue, Orange'],
-      'Field notes.md': [1, 'Tag: Field work'],
-      'Final report.md': [3, 'Tags: Purple, Yellow, Gray, Reviewed'],
+      'Survey plan.txt': [1, 'Red'],
+      'Site photographs': [1, 'Green'],
+      'Costs 2026.csv': [2, 'Blue, Orange'],
+      'Field notes.md': [1, 'Field work'],
+      'Final report.md': [3, 'Purple, Yellow, Gray, Reviewed'],
       'Untagged draft.txt': [0, ''],
     };
     for (const [name, value] of Object.entries(expected))
@@ -332,7 +333,7 @@ const tagAdded: Scene = {
     );
     await page.click('.context-menu-swatch[aria-label="Add Blue Tag"]');
     // the folder is listed again once Finder's storage has the tag
-    await page.waitFor(page.row(file) + ' .file-tags[aria-label="Tag: Blue"]', 1);
+    await page.waitFor(page.row(file) + ' .file-tags[aria-label$=": Blue"]', 1);
     await page.expectNone('.context-menu', 'The menu closed.');
     const stored = await page.evaluate(
       pageCall(async (target: string) => (await window.viewer.fileInformation(target)).tags, file),

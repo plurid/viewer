@@ -4,6 +4,7 @@
  * numbered over the picture and listed beside it. A password stays masked until asked for, and
  * nothing is opened by being read.
  */
+import { labelOf } from '@tests/command-label';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { FileEntry } from '@/domain/contracts';
@@ -121,7 +122,8 @@ afterEach(() => {
 describe('Show Codes', () => {
   it('is a command and a toolbar button of a whole picture on a Mac, and reads nothing until asked', () => {
     show();
-    expect(command('image-codes')).toMatchObject({ label: 'Show Codes', available: true });
+    expect(command('image-codes')).toMatchObject({ available: true });
+    expect(labelOf(command('image-codes'))).toBe('Show Codes');
     const button = screen.getByRole('button', { name: 'Show codes' });
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(button.closest('[data-header-item]')!.getAttribute('data-header-item')).toBe('codes');
@@ -146,7 +148,7 @@ describe('Show Codes', () => {
   it('leaves the toolbar of a plane’s Essential header as it was, the command still there', () => {
     show(context({ toolbar: 'essential' } as Partial<PreviewContext>));
     expect(screen.queryByRole('button', { name: 'Show codes' })).toBeNull();
-    expect(command('image-codes')?.label).toBe('Show Codes');
+    expect(labelOf(command('image-codes'))).toBe('Show Codes');
   });
 
   it('reads the picture once, then lists each code under its number with what it holds', async () => {
@@ -156,7 +158,7 @@ describe('Show Codes', () => {
     toggle();
     expect(within(list()).getByRole('status').textContent).toBe('Reading codes…');
     expect(imageCodes).toHaveBeenCalledExactlyOnceWith('picture', expect.any(String));
-    expect(command('image-codes')!.label).toBe('Hide Codes');
+    expect(labelOf(command('image-codes'))).toBe('Hide Codes');
     expect(screen.getByRole('button', { name: 'Hide codes' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
@@ -318,7 +320,7 @@ describe('Show Codes', () => {
     await act(async () => answer(labels));
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(view.container.querySelector('.image-codes-overlay')).toBeNull();
-    expect(command('image-codes')!.label).toBe('Show Codes');
+    expect(labelOf(command('image-codes'))).toBe('Show Codes');
   });
 
   it('keeps the picture in place when the list opens: the stage is not made again', async () => {

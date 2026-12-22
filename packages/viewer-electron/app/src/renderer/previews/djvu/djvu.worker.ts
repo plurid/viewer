@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { receiveMessages } from '@/renderer/worker-language';
 import { tr } from '@/domain/language/text';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { resourceStatusMessage } from '@/domain/previews/resource-status';
@@ -30,7 +31,7 @@ async function open(request: Extract<DjVuRequest, { kind: 'open' }>) {
   reply({ kind: 'opened', id: request.id, pages: document.page_count() });
 }
 
-scope.onmessage = async ({ data }: MessageEvent<DjVuRequest>) => {
+receiveMessages(async ({ data }: MessageEvent<DjVuRequest>) => {
   try {
     if (data.kind === 'open') return await open(data);
     if (!document) throw new Error(tr('The document is not open.'));
@@ -61,4 +62,4 @@ scope.onmessage = async ({ data }: MessageEvent<DjVuRequest>) => {
       message: errorMessage(error) || tr('DjVu decoding failed.'),
     });
   }
-};
+});

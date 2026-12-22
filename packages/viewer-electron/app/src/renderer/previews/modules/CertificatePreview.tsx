@@ -195,7 +195,7 @@ function OpenPGPCard({ openpgp }: { openpgp: OpenPGPFacts }) {
               tr('Encrypted for'),
               openpgp.recipients
                 .map((recipient) =>
-                  recipient === 'passphrase' ? 'A passphrase' : recipient.toUpperCase(),
+                  recipient === 'passphrase' ? tr('A passphrase') : recipient.toUpperCase(),
                 )
                 .join(', '),
             ],
@@ -360,14 +360,14 @@ export default function CertificatePreview(context: PreviewContext) {
       () => [
         {
           id: 'view-source',
-          label: source ? tr('Show Certificates') : tr('Show Source'),
+          label: () => (source ? tr('Show Certificates') : tr('Show Source')),
           aliases: ['vs'],
           available: textual,
           run: () => setSource((value) => !value),
         },
         {
           id: 'hex',
-          label: tr('Show as Hex'),
+          label: 'Show as Hex',
           aliases: ['hex', 'bytes'],
           available: bytes && !!showHex,
           run: () => showHex?.(),

@@ -36,8 +36,10 @@ A run never shows a window on your screen. Each capture starts the app in hidden
 out of the Dock and never active, on a new profile and a generated sample home. Up to three apps run
 at once. Each capture has its own profile. Captures in the same run share the sample files. It never
 opens your profile, your folders or your Trash; Columns lists only the system folders above the
-sample home. One run at a time: `out/review/review.lock` names the run in progress. If the app does
-not start or does not quit cleanly, the run stops at once and the sheet says why; it never retries.
+sample home. The two scenes that copy a file replace what is on your clipboard, so they run only
+when named with `--scene`: `server-paste-downloaded` and `server-paste-uploaded`. One run at a time:
+`out/review/review.lock` names the run in progress. If the app does not start or does not quit
+cleanly, the run stops at once and the sheet says why; it never retries.
 
 A scene that shows a feature the build under review does not have reports **Needs a newer build**
 with what is missing, instead of failing.
@@ -46,7 +48,8 @@ with what is missing, instead of failing.
 
 `pnpm review --language ro` takes the same pictures with the interface in Romanian. Scenes keep
 naming controls in English; the run finds each one by the name the page shows. A run in another
-language cannot become the baseline.
+language cannot become the baseline. A scene that gives the page a person's words, such as speech,
+uses `page.evaluateContent`, which leaves them as written.
 
 Beside `index.html`, the run writes `english.txt`: each text a page still showed in English, with
 the scenes that showed it. File names and other sample content are in it too, so read it, do not

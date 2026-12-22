@@ -1080,6 +1080,7 @@ const pastedFromServer: Scene = {
   ],
   // the paste stays in its folder: each capture pastes into a folder of its own. Copy gives the
   // system pasteboard the item's server address, in place of what the reviewing Mac had there.
+  replacesClipboard: true,
   setup: {
     ...setup,
     folder: transferSamples.pasted(standardVariants[0]!.id),
@@ -1115,6 +1116,7 @@ const pastedToServer: Scene = {
     'No hidden name the copy was written under is listed in the server folder.',
   ],
   // Copy puts the file on the system pasteboard, in place of what the reviewing Mac had there
+  replacesClipboard: true,
   setup: { ...setup, folder: transferSamples.uploaded },
   focus: ['.server-folder', '.operations-panel'],
   async steps(page) {

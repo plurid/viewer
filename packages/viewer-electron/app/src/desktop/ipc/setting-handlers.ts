@@ -77,9 +77,10 @@ export function createSettingHandlers(ports: SettingPorts): SettingHandlers {
             confirmNatively(
               ports.window(owner),
               tr('Import this configuration?'),
-              'It changes ' +
-                changes.join('; ') +
-                '.\n\nThe current config.jsonc is kept beside it as config.jsonc.before-import-….',
+              tr(
+                'It changes {changes}.\n\nThe current config.jsonc is kept beside it as config.jsonc.before-import-….',
+                { changes: changes.join('; ') },
+              ),
               tr('Import'),
             ),
           );

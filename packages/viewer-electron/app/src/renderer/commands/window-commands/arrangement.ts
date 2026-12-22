@@ -335,7 +335,7 @@ export function arrangementCommands({
   for (const tool of ['rotate', 'scale', 'translate'] as const)
     commands.push({
       id: `space-${tool}`,
-      label: tr('{value} Space', { value: tr(tool.charAt(0).toUpperCase() + tool.slice(1)) }),
+      label: () => tr('{value} Space', { value: tr(tool.charAt(0).toUpperCase() + tool.slice(1)) }),
       group: 'Space',
       icon: tool === 'rotate' ? 'refresh' : tool === 'scale' ? 'resize' : 'move',
       when: (context) => windowScope(context) && actions.ready && space.panes.length > 0,

@@ -279,8 +279,9 @@ function overflowChoices(
           .catch(report);
       else control?.click();
     });
+    const named = definition?.label;
     const label =
-      definition?.label ??
+      (typeof named === 'function' ? named() : named && tr(named)) ??
       control?.getAttribute('aria-label') ??
       control?.textContent?.trim() ??
       id;

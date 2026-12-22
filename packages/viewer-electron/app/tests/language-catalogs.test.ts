@@ -43,3 +43,26 @@ it('finds no control by its English label, which another language changes', () =
   );
   expect(found).toEqual([]);
 });
+
+it('gives every command its English name, by which lines are typed and agents ask', () => {
+  // an object that has an id, a label and something to run: its label is English, or a function
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const found: string[] = [];
+  for (const file of globSync('src/renderer/**/*.{ts,tsx}', { cwd: root })) {
+    const lines = readFileSync(path.join(root, file), 'utf8').split('\n');
+    lines.forEach((line, index) => {
+      const indent = /^( +)label: tr\(/.exec(line)?.[1];
+      if (!indent) return;
+      const inside = (at: number) => lines[at] !== undefined && lines[at].startsWith(indent);
+      let start = index;
+      while (inside(start - 1)) start--;
+      let end = index;
+      while (inside(end + 1)) end++;
+      const own = lines.slice(start, end + 1).map((item) => item.slice(indent.length));
+      if (own.some((item) => /^id\b/.test(item)) && own.some((item) => /^run\b/.test(item)))
+        found.push(`${file}:${index + 1}`);
+    });
+  }
+  // the lines the prompt finder offers are rows of its list, not commands
+  expect(found.filter((place) => !place.includes('command-line/PromptFinder.tsx'))).toEqual([]);
+});

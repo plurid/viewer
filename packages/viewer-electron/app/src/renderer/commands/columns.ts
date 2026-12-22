@@ -1,6 +1,6 @@
 import { tr } from '@/domain/language/text';
 import { listColumns } from '@/domain/preferences/list-columns';
-import { titleCase } from '@/domain/title-case';
+import { menuCase, titleCase } from '@/domain/title-case';
 import { normalizePreferences } from '@/domain/preferences/ui';
 import {
   changePreferences,
@@ -66,7 +66,7 @@ export function columnCommands(): CommandDefinition[] {
     },
     ...(['none', 'kind', 'modified'] as const).map((group): CommandDefinition => ({
       id: 'group.' + group,
-      label:
+      label: () =>
         group === 'none'
           ? tr('Ungroup Files')
           : tr('Group by {value}', { value: group === 'kind' ? tr('Kind') : tr('Date Modified') }),
@@ -118,7 +118,7 @@ export function columnCommands(): CommandDefinition[] {
           label: (context) =>
             tr('{value} {titleCase} Column', {
               value: list(context).visible[id] ? tr('Hide') : tr('Show'),
-              titleCase: titleCase(column.label),
+              titleCase: menuCase(tr(column.label)),
             }),
           group: 'View',
           icon: id === 'modified' || id === 'created' ? 'clock' : id === 'size' ? 'info' : 'file',

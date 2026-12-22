@@ -20,7 +20,7 @@ import {
 } from '@/domain/files/archive-limits';
 import type { SplitArchivePart } from '@/domain/files/archive-limits';
 import { previewProblem } from './preview-problem';
-import { titleCase } from '@/domain/title-case';
+import { menuCase } from '@/domain/title-case';
 import { ErrorBoundary } from '@/renderer/ui/primitives';
 import { getState, report, useViewer } from '@/renderer/state/store';
 import { choosePreview, previewModules } from './registry';
@@ -259,7 +259,7 @@ export function UnknownFile(context: PreviewContext) {
         <div className="empty-actions">
           {identity && own && (
             <button onClick={() => show(own)}>
-              {titleCase(tr('Show as {label}', { label: identity.label }))}
+              {menuCase(tr('Show as {label}', { label: identity.label }))}
             </button>
           )}
           {context.openInApp && getState().bootstrap.platform === 'darwin' && (
@@ -298,7 +298,7 @@ export function UnknownFile(context: PreviewContext) {
             {proposed && (
               <div className="empty-actions">
                 <button onClick={() => show(proposed)}>
-                  {titleCase(tr('Show as {kind}', { kind: guess.guess.kind }))}
+                  {menuCase(tr('Show as {kind}', { kind: guess.guess.kind }))}
                 </button>
               </div>
             )}

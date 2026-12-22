@@ -72,13 +72,13 @@ export function StructuredTree({
       () => [
         {
           id: 'tree-expand',
-          label: tr('Expand All'),
+          label: 'Expand All',
           aliases: ['open all'],
           run: () => expand(true),
         },
         {
           id: 'tree-collapse',
-          label: tr('Collapse All'),
+          label: 'Collapse All',
           aliases: ['close all'],
           run: () => expand(false),
         },

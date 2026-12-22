@@ -376,7 +376,7 @@ export function shortcutLabel(id: string): string {
       ? tr('Save View as {slot}', { slot: view[2] })
       : tr('Go to View {slot}', { slot: view[2] });
   const named = shortcutNames[id] ?? shortcutNames[commandShortcutID(id)];
-  if (named) return named;
+  if (named) return tr(named);
   const words = shortcutCommandID(id).replace(/[-.]/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

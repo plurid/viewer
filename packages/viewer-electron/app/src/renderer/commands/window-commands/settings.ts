@@ -1,5 +1,5 @@
 import { inEnglish, isEnglish, tr } from '@/domain/language/text';
-import { titleCase } from '@/domain/title-case';
+import { menuCase } from '@/domain/title-case';
 import { overridable } from '@/domain/preferences/overrides';
 import { clearWorkspaceOverrides, setWorkspaceOverride } from '@/renderer/state/workspaces';
 import type { SettingDefinition } from '@/domain/preferences/catalog';
@@ -107,7 +107,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
       ? [
           {
             id: 'workspace-overrides-clear',
-            label:
+            label: () =>
               getState().saved.profile || activeWorkspace().profileID
                 ? tr('Use Profile Defaults in This Workspace')
                 : tr('Use the General Settings in This Workspace'),
@@ -122,14 +122,14 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
   const preset = headerPreset(effectiveWindowUI(getState()).space.headerControls);
   const planeToolbarPresets = headerPresetNames.map((name): CommandDefinition => ({
     id: 'plane-toolbar.' + name,
-    label: `${tr(planeToolbar.section)}: ${tr(headerPresetLabels[name])}`,
+    label: () => `${tr(planeToolbar.section)}: ${tr(headerPresetLabels[name])}`,
     group: 'Settings',
     detail: tr('Space'),
     icon: preset === name ? 'check' : 'settings',
     aliases: ['header buttons', 'toolbar buttons', 'plane header'],
     setting: {
-      name: planeToolbar.section,
-      choice: headerPresetLabels[name],
+      name: tr(planeToolbar.section),
+      choice: tr(headerPresetLabels[name]),
       current: preset === name,
     },
     when: windowScope,
@@ -158,7 +158,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
         const shows = definition.label.startsWith('Show ') && !settingContext(definition);
         const toggle = (value: boolean) =>
           shows
-            ? titleCase(
+            ? menuCase(
                 tr(value ? 'Hide ' + definition.label.slice('Show '.length) : definition.label),
               )
             : value
@@ -210,7 +210,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
         {
           ...base,
           id: 'setting.' + path,
-          ...named(() => tr('Change {name}…', { name: titleCase(settingName(definition)) })),
+          ...named(() => tr('Change {name}…', { name: menuCase(settingName(definition)) })),
           icon: 'settings',
           setting: { name, value: shown(definition, current(path)) },
           run: () => window.viewer.openSettings(path),

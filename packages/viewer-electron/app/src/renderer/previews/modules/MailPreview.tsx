@@ -216,7 +216,7 @@ function MessageView({
       () => [
         {
           id: 'mail-view',
-          label: html ? tr('Show Plain Text') : tr('Show HTML Message'),
+          label: () => (html ? tr('Show Plain Text') : tr('Show HTML Message')),
           available: mail.html && mail.text !== undefined,
           run: () => setView(html ? 'text' : 'html'),
         },
@@ -397,7 +397,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
       () => [
         {
           id: 'mail-next',
-          label: tr('Next Message'),
+          label: 'Next Message',
           available: index < count - 1,
           run: () => {
             const next = Math.min(index + 1, count - 1);
@@ -407,7 +407,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
         },
         {
           id: 'mail-previous',
-          label: tr('Previous Message'),
+          label: 'Previous Message',
           available: index > 0,
           run: () => {
             const next = Math.max(index - 1, 0);

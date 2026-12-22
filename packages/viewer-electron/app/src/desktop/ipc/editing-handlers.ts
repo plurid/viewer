@@ -103,17 +103,17 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
           detail: tr(
             'If you don’t save it, what you filled in is discarded. The PDF itself is not changed.',
           ),
-          save: 'Save Copy',
+          save: tr('Save Copy'),
         },
         subtitles: {
           question: tr('Save the subtitles of “{name}”?', { name }),
           detail: tr('If you don’t save them, they are discarded. The recording is not changed.'),
-          save: 'Save…',
+          save: tr('Save…'),
         },
         close: {
           question: tr('Save changes to “{name}”?', { name }),
           detail: tr('If you don’t save, your changes are discarded.'),
-          save: 'Save',
+          save: tr('Save'),
         },
       }[kind];
       const { response: choice } = await showViewerMessage(
@@ -123,7 +123,7 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
           title: question,
           message: question,
           detail,
-          buttons: [save, tr('Don’t Save'), 'Cancel'],
+          buttons: [save, tr('Don’t Save'), tr('Cancel')],
           defaultId: 0,
           cancelId: 2,
         },

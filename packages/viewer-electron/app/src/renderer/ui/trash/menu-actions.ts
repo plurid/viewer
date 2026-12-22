@@ -25,7 +25,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'open-selection',
-                label: tr('Open Folder'),
+                label: 'Open Folder',
                 icon: 'folder' as const,
                 run: () => handlers.go(only.id),
               },
@@ -35,7 +35,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'quick-preview',
-                label: tr('Quick Look'),
+                label: 'Quick Look',
                 icon: 'eye' as const,
                 shortcut: tr('Space'),
                 run: () => handlers.showPreview(ids),
@@ -46,7 +46,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'restore',
-                label: tr('Put Back'),
+                label: 'Put Back',
                 icon: 'restore' as const,
                 run: () => handlers.act(() => handlers.restore(ids, 'original')),
               },
@@ -56,7 +56,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'restore-to',
-                label: tr('Put Back To…'),
+                label: 'Put Back To…',
                 icon: 'folder' as const,
                 run: () => handlers.act(() => handlers.restore(ids, 'choose')),
               },
@@ -78,7 +78,7 @@ export function trashMenuActions(
                 ? [
                     {
                       id: 'open-original-folder',
-                      label: tr('Show Original Folder'),
+                      label: 'Show Original Folder',
                       icon: 'folder' as const,
                       run: () => handlers.act(() => handlers.openOriginal(only)),
                     },
@@ -86,7 +86,7 @@ export function trashMenuActions(
                 : []),
               {
                 id: 'info',
-                label: tr('Get Info'),
+                label: 'Get Info',
                 icon: 'info' as const,
                 run: () => handlers.information(only),
               },
