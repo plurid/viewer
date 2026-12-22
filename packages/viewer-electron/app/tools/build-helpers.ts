@@ -10,6 +10,8 @@ import { ensureElectronHeaders } from './native-build/headers';
 import { prepareProcessors } from './processors';
 import { preparePDFProcessors } from './pdf-processors';
 import { prepareRawProcessor } from './libraw';
+import { prepareSevenZip } from './seven-zip';
+import { prepareShortcutsExtension } from './shortcuts-extension';
 import { prepareOfficeRuntime } from './office-runtime';
 import { compatibleMacOSMinimum, macOSMinimum } from './native-build/macos-target';
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,6 +79,7 @@ if (process.platform === 'darwin') {
   await prepareProcessors(minimum, arch);
   await preparePDFProcessors(minimum, arch);
   await prepareRawProcessor(minimum, arch);
+  await prepareSevenZip(minimum, arch);
   const headers = await ensureElectronHeaders({
     appRoot,
     electronVersion: inventory.electron,
@@ -177,6 +180,7 @@ if (process.platform === 'darwin') {
     ],
     { stdio: 'inherit' },
   );
+  prepareShortcutsExtension({ appRoot, target, minimum, arch, moduleCache: cache });
   // WebDAV mounts through NetFS, for Connect to Server; packaged in the direct build only.
   execFileSync(
     'xcrun',

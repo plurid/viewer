@@ -207,9 +207,9 @@ describe('the header as this window shows it', () => {
   const button = (view: ReturnType<typeof header>, name: string) =>
     view.queryByRole('button', { name });
 
-  it('opens the seven View choices on the current mode with type-ahead and no search field', () => {
+  it('opens the eight View choices on the current mode with type-ahead and no search field', () => {
     Object.assign(window.viewer, { onEvent: () => () => {}, lens: async () => ({ lenses: [] }) });
-    const modes = ['list', 'grid', 'columns', 'gallery', 'map', 'side-by-side', 'stacked'];
+    const modes = ['list', 'grid', 'columns', 'gallery', 'map', 'sizes', 'side-by-side', 'stacked'];
     initialize({
       home: '/fixtures',
       platform: 'darwin',

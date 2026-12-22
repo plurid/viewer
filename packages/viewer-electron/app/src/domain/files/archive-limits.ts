@@ -5,8 +5,8 @@ import { archiveHeadState } from './archive-headers';
 export const archiveEntryLimit = 32_000_000;
 
 /**
- * Why a file inside an archive stays closed. Viewer never asks for a password, so an encrypted
- * entry stays closed; the other reasons are limits of the readers.
+ * Why a file inside an archive stays closed. The preview never asks for a password:
+ * Extract Here does. The other reasons are limits of the readers.
  */
 export const archiveClosedReasons = ['encrypted', 'compression', 'size', 'special'] as const;
 export type ArchiveClosed = (typeof archiveClosedReasons)[number];
@@ -21,7 +21,7 @@ export const closedEntryLabels = {
 
 /** The same in a sentence, for the row's tooltip and for a refused read. */
 export const closedEntryDetails = {
-  encrypted: 'This entry is encrypted. Viewer does not ask for a password, so it stays closed.',
+  encrypted: 'This entry is encrypted. Extract Here asks for the password.',
   compression: 'This entry is compressed in a way Viewer does not read.',
   size: 'This entry is larger than 32 MB, the most Viewer opens from an archive.',
   special: 'This entry is a link or a special file, which Viewer does not open.',
@@ -43,11 +43,11 @@ export function closedSummary(entries: readonly ListedEntry[]): string | undefin
   const parts: string[] = [];
   if (encrypted && encrypted === files.length)
     parts.push(
-      'This archive is encrypted. Viewer does not ask for a password, so its files stay closed.',
+      'This archive is encrypted. Its files open once extracted: Extract Here asks for the password.',
     );
   else if (encrypted)
     parts.push(
-      `${encrypted.toLocaleString('en-US')} of ${plural(files.length, 'file')} ${encrypted === 1 ? 'is' : 'are'} encrypted. Viewer does not ask for a password, so ${encrypted === 1 ? 'it stays' : 'they stay'} closed.`,
+      `${encrypted.toLocaleString('en-US')} of ${plural(files.length, 'file')} ${encrypted === 1 ? 'is' : 'are'} encrypted. Extract Here asks for the password.`,
     );
   if (other)
     parts.push(
@@ -59,7 +59,7 @@ export function closedSummary(entries: readonly ListedEntry[]): string | undefin
 /** Why Extract Here leaves an archive alone, one sentence for each reason. */
 export const extractionRefusals = {
   encrypted:
-    'This archive holds encrypted files, and Viewer does not ask for a password. Nothing was extracted.',
+    'This archive holds encrypted files, which this build of Viewer can’t extract. Nothing was extracted.',
   compression:
     'This archive holds files compressed in a way Viewer does not read. Nothing was extracted.',
   size: 'This archive holds a file larger than 32 MB, the most Extract Here takes. Nothing was extracted.',
@@ -78,7 +78,7 @@ export function extractionRefusal(
 
 /** An archive whose names are encrypted with its files: nothing of it can be listed. */
 export const encryptedArchiveMessage =
-  'This archive is encrypted, its list of files included. Viewer does not ask for a password, so it stays closed.';
+  'Its list of files is encrypted too. Extract Here asks for the password.';
 
 /** One file of an archive that was split into several. */
 export const splitArchiveMessage =

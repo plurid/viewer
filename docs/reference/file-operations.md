@@ -39,25 +39,26 @@ available when the button is hidden.
 
 ## Commands
 
-| Command                                          | Key      | What it does                                                                |
-| ------------------------------------------------ | -------- | --------------------------------------------------------------------------- |
-| **Copy**, **Cut**                                | ⌘C, ⌘X   | Puts the selection on the clipboard                                         |
-| **Paste Here**                                   | ⌘V       | Copies or moves clipboard files; with a picture and no files, creates a PNG |
-| **Move Copied Items Here**                       | ⌥⌘V      | Moves the clipboard's items here                                            |
-| **Copy To…**, **Move To…**                       |          | Asks for a folder, then copies or moves                                     |
-| **Copy to** _folder_, **Move to** _folder_       | ⌃⌘C, ⌃⌘X | Copies or moves to the other folder of a pair                               |
-| **Duplicate**                                    | ⌘D       | Makes `Name copy.ext` beside each item                                      |
-| **Make Alias**                                   |          | Makes a Finder alias, such as `Report.pdf alias`, beside each item          |
-| **New Folder…**                                  | ⇧⌘N      | Creates an empty folder; it never replaces an existing item                 |
-| **New File…**                                    |          | Creates an empty file; it never replaces an existing item                   |
-| **New QR Code…**                                 |          | Makes a QR code file in the folder shown, checked first (macOS)             |
-| **New Folder with Selection…**                   | ⌃⌘N      | Asks for a name, then moves the selection into a new folder                 |
-| **Rename…**                                      | Return   | Renames one item; a case-only rename works on a case-blind volume           |
-| **Compress to ZIP**                              |          | Makes `Photos.zip` for one item named `Photos`; `Archive.zip` for several   |
-| **Extract Here**                                 |          | Extracts a ZIP or TAR archive into a new folder beside it                   |
-| **New Disk Image from Folder…**                  |          | Makes a `.dmg` of one folder, beside it (macOS, direct build)               |
-| **Move to Trash** (**Move to Trash…**)           | ⌘⌫       | Moves the selection to the system Trash                                     |
-| **Undo File Operation**, **Redo File Operation** | ⌘Z, ⇧⌘Z  | Reverses the latest job, or starts it again                                 |
+| Command                                          | Key      | What it does                                                                            |
+| ------------------------------------------------ | -------- | --------------------------------------------------------------------------------------- |
+| **Copy**, **Cut**                                | ⌘C, ⌘X   | Puts the selection on the clipboard                                                     |
+| **Paste Here**                                   | ⌘V       | Copies or moves clipboard files; with a picture and no files, creates a PNG             |
+| **Move Copied Items Here**                       | ⌥⌘V      | Moves the clipboard's items here                                                        |
+| **Copy To…**, **Move To…**                       |          | Asks for a folder, then copies or moves                                                 |
+| **Copy to** _folder_, **Move to** _folder_       | ⌃⌘C, ⌃⌘X | Copies or moves to the other folder of a pair                                           |
+| **Duplicate**                                    | ⌘D       | Makes `Name copy.ext` beside each item                                                  |
+| **Make Alias**                                   |          | Makes a Finder alias, such as `Report.pdf alias`, beside each item                      |
+| **New Folder…**                                  | ⇧⌘N      | Creates an empty folder; it never replaces an existing item                             |
+| **New File…**                                    |          | Creates an empty file; it never replaces an existing item                               |
+| **New QR Code…**                                 |          | Makes a QR code file in the folder shown, checked first (macOS)                         |
+| **New Folder with Selection…**                   | ⌃⌘N      | Asks for a name, then moves the selection into a new folder                             |
+| **Rename…**                                      | Return   | Renames one item; a case-only rename works on a case-blind volume                       |
+| **Compress to ZIP**                              |          | Makes `Photos.zip` for one item named `Photos`; `Archive.zip` for several               |
+| **Compress As…**                                 |          | Makes a ZIP, 7-Zip or TAR archive, with a password if you want one (direct macOS build) |
+| **Extract Here**                                 |          | Extracts a ZIP, 7-Zip, RAR or TAR archive into a new folder beside it                   |
+| **New Disk Image from Folder…**                  |          | Makes a `.dmg` of one folder, beside it (macOS, direct build)                           |
+| **Move to Trash** (**Move to Trash…**)           | ⌘⌫       | Moves the selection to the system Trash                                                 |
+| **Undo File Operation**, **Redo File Operation** | ⌘Z, ⇧⌘Z  | Reverses the latest job, or starts it again                                             |
 
 **Move to Trash…** asks first while **Confirm before moving to Trash** is on
 (`settings.browsing.confirmTrash`, on by default).
@@ -272,18 +273,40 @@ Viewer never deletes an item in place of moving it to the Trash.
 `Photos`). From search results, each archive extracts beside itself. An archive whose entries all
 sit in one top-level folder extracts that folder's contents, so `Photos.zip` holding `Photos/` gives
 `Photos/`, not `Photos/Photos/`. The `__MACOSX` folder of resource-fork copies is left out. An
-existing name asks before replacing.
+existing name asks before replacing. On macOS, files keep their dates and stay runnable if they
+were, and files from a downloaded archive are marked as downloaded, so macOS checks them before they
+first open.
 
-| Limit   | Extraction                                                                                                                                                                       | ZIP creation                                                                                           |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Formats | Unencrypted ZIP, TAR, `.tar.gz`, `.tgz`                                                                                                                                          | ZIP                                                                                                    |
-| Entries | 20,000                                                                                                                                                                           | 20,000                                                                                                 |
-| Size    | 32 MB per entry, 256 MB expanded in all; 64 MB for a compressed TAR                                                                                                              | 2 GB of files                                                                                          |
-| Refused | Unsafe paths, links, special files, duplicate or conflicting names, encrypted files, a compression other than stored or deflate, a part of a split archive; nothing is extracted | Links and special files; names that collide; non-portable names (`:` or `\`, or longer than 255 chars) |
+**Compress to ZIP** makes a ZIP at once. **Compress As…** (direct macOS build) asks for a name, a
+format and an optional password.
 
-A refusal names what it met: an encrypted file (Viewer does not ask for a password), a compression
-Viewer does not read, a file over 32 MB, or a part of a split archive.
-[Archives and compressed files](formats.md#archives-and-compressed-files) lists the same limits for
+| Format | File      | Password                                                                         |
+| ------ | --------- | -------------------------------------------------------------------------------- |
+| ZIP    | `.zip`    | AES-256, of unaccented letters, digits and signs; the files' names stay readable |
+| 7-Zip  | `.7z`     | AES-256; the names are encrypted too                                             |
+| TAR    | `.tar.gz` | None                                                                             |
+
+An archive that needs a password asks for it when you choose **Extract Here**. Viewer tries the
+password on the archive before it starts, and says so when it is wrong. With several locked
+archives, the password that opened one is tried on the next. A password stays in memory until its
+job starts: it is in no log, setting or command line, and the job has no **Redo**. Agents cannot
+give one.
+
+| Limit   | On macOS                                                                          | On other systems                                                          |
+| ------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Extract | ZIP, 7-Zip, RAR, TAR (plain, gzip, XZ, Bzip2, Zstandard), `.cpio`, `.iso`, `.cab` | ZIP without a password, TAR, `.tar.gz`, `.tgz`                            |
+| Size    | 500,000 entries, and the free space on the disk                                   | 20,000 entries; 32 MB for each, 256 MB in all; 64 MB for a compressed TAR |
+| Create  | 500,000 entries; the App Store build has the limits of other systems              | ZIP without a password; 20,000 entries, 2 GB                              |
+
+Extraction refuses unsafe paths, links, special files, duplicate or conflicting names, and a part of
+a split archive. The whole list is checked before anything is written, each file is held to the
+length and checksum the list gives, and nothing is left behind when one differs. An archive made
+here holds regular files and folders: a link, or a name with `:`, `\` or more than 255 characters,
+is refused by name.
+
+On macOS both use 7-Zip, bundled with Viewer. To extract, it is given the open archive and nothing
+else: it runs without the network, cannot write, and Viewer writes each file itself.
+[Archives and compressed files](formats.md#archives-and-compressed-files) lists the limits of
 previews.
 
 Previewing an archive never runs its contents. **Calculate Size**, **Find Duplicates…** and

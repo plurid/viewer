@@ -37,12 +37,13 @@ type FileHandlers = Pick<
   | 'folderSizeStart'
   | 'folderSizeGet'
   | 'folderSizeCancel'
+  | 'diskUsage'
   | 'watch'
   | 'unwatch'
 >;
 interface FilePorts {
   fileAccess: Pick<FileAccess, 'require'>;
-  files: Pick<FileServices, 'inspect' | 'sizeStart' | 'sizeGet' | 'sizeCancel'>;
+  files: Pick<FileServices, 'inspect' | 'sizeStart' | 'sizeGet' | 'sizeCancel' | 'diskUsage'>;
   information: Pick<FileInformationService, 'get' | 'update'>;
   checksums: Pick<Checksums, 'sha256' | 'cancel'>;
   downloads: Pick<Downloads, 'download' | 'cancel'>;
@@ -117,6 +118,7 @@ export function createFileHandlers(ports: FilePorts): FileHandlers {
       if (ports.remoteSizes?.service?.owns(owner, id)) ports.remoteSizes.service.cancel(owner, id);
       else await ports.files.sizeCancel(id);
     },
+    diskUsage: ([action, folder]) => ports.files.diskUsage(action, folder),
     watch: async ([folder, subscriber], owner) => {
       const generation = ports.watchers.ownerGeneration?.(owner);
       const stale = () =>

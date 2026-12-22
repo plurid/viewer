@@ -35,6 +35,7 @@ export const defaultShortcuts: Record<string, string> = {
   'view-columns': 'Cmd+3',
   'view-gallery': 'Cmd+4',
   'view-map': 'Cmd+5',
+  'view-sizes': 'Cmd+6',
   'toggle-hidden': 'Cmd+Shift+.',
   // text
   'new-scratch-plane': 'Cmd+T',
@@ -346,6 +347,7 @@ const shortcutNames: Readonly<Record<string, string>> = {
   'view-columns': 'View as Columns',
   'view-gallery': 'View as Gallery',
   'view-map': 'View as Map',
+  'view-sizes': 'View as Sizes',
   'toggle-hidden': 'Show or Hide Hidden Files',
   'new-scratch-plane': 'New Scratch Plane',
   'edit-file': 'Edit Text',

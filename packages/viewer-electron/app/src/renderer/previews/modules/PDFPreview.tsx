@@ -1,9 +1,21 @@
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { PasswordResponses, PixelsPerInch, TextLayer, type PDFDocumentProxy } from 'pdfjs-dist';
+import {
+  AnnotationMode,
+  PasswordResponses,
+  PixelsPerInch,
+  TextLayer,
+  type PDFDocumentProxy,
+} from 'pdfjs-dist';
 import { Research, type RenderedText } from '@/renderer/previews/pdf/Research';
 import { loadPDF } from '@/renderer/previews/pdf/paper-info';
+import { FillBar, firstFillStyle } from '@/renderer/previews/pdf/FillBar';
+import { FillLayer, type FillStyle, type FillTool } from '@/renderer/previews/pdf/FillLayer';
+import { keptSignature } from '@/renderer/previews/pdf/fill-drafts';
+import { placedSignature, type ScreenBox } from '@/renderer/previews/pdf/fill-geometry';
+import { SignaturePad } from '@/renderer/previews/pdf/SignaturePad';
+import { useFill, type ShownPage } from '@/renderer/previews/pdf/useFill';
 import {
   PreviewToolbar,
   usePreviewCommands,
@@ -33,7 +45,6 @@ export default function PDFPreview(
   context: PreviewContext & { onPaint?(): void; printable?: boolean },
 ) {
   const { resource, signal, active, pages } = context;
-  const dark = pages?.dark;
   const painted = useEffectEvent(() => context.onPaint?.());
   const [pdf, setPDF] = useState<PDFDocumentProxy | null>(null);
   const [page, setPage] = usePreviewState(context, 'pdf.page', 1);
@@ -70,6 +81,16 @@ export default function PDFPreview(
     setQuery(quote);
   }, [context.evidence, setPage, setZoom]);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shown, setShown] = useState<ShownPage>();
+  const fill = useFill(context, pdf, shown, () => setSearchOpen(true));
+  const filling = fill.open;
+  const [tool, setTool] = useState<FillTool>('select');
+  const [fillStyle, setFillStyle] = useState<FillStyle>(firstFillStyle);
+  const [selected, setSelected] = useState<string>();
+  /** The signature pad is open, for a box on the page or for the middle of the view. */
+  const [signing, setSigning] = useState<{ box?: ScreenBox }>();
+  // a page is filled in as it is printed: its marks have the colours the copy has
+  const dark = filling ? undefined : pages?.dark;
   const searchInput = useRef<HTMLInputElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -255,8 +276,21 @@ export default function PDFPreview(
         // Scroll restoration needs page geometry. Waiting for the text layer
         // can reset a scroll the reader already made while the page appeared;
         // so can restoring in a later task than the one that sized the page.
-        flushSync(() => setLaidOut(`${page}:${zoom}`));
-        render = drawPage(sheet, target, { viewport, transform: [ratio, 0, 0, ratio, 0, 0] }, dark);
+        flushSync(() => {
+          setLaidOut(`${page}:${zoom}`);
+          setShown({ page, viewport });
+        });
+        render = drawPage(
+          sheet,
+          target,
+          {
+            viewport,
+            transform: [ratio, 0, 0, ratio, 0, 0],
+            // the fields' own text would show under what is typed in them
+            ...(filling ? { annotationMode: AnnotationMode.ENABLE_FORMS } : {}),
+          },
+          dark,
+        );
         drawing.current = render.promise.catch(() => {});
         await render.promise;
         if (cancelled) return;
@@ -280,7 +314,7 @@ export default function PDFPreview(
       render?.cancel();
       layer?.cancel();
     };
-  }, [pdf, page, zoom, available, active, dark]);
+  }, [pdf, page, zoom, available, active, dark, filling]);
   useEffect(() => {
     if (!pdf || !query.trim()) {
       setMatches([]);
@@ -340,6 +374,25 @@ export default function PDFPreview(
     },
     [resource.id],
   );
+  const { draft, start: startFilling, done: doneFilling } = fill;
+  const placeSignature = (box: ScreenBox | undefined) => {
+    const signature = keptSignature();
+    const view = scroll.current;
+    const sheet = view?.querySelector<HTMLElement>('.pdf-sheet');
+    if (!signature || !shown || !draft || !view || !sheet) return;
+    const { viewport } = shown;
+    const width = Math.min(viewport.width * 0.8, 180 * viewport.scale);
+    const height = width * signature.height;
+    const middle = view.scrollTop + view.clientHeight / 2 - sheet.offsetTop;
+    const target = box ?? {
+      left: (viewport.width - width) / 2,
+      top: Math.max(0, Math.min(viewport.height - height, middle - height / 2)),
+      width,
+      height,
+    };
+    setTool('select');
+    setSelected(draft.add(placedSignature(viewport, signature, target, fillStyle.ink, shown.page)));
+  };
   usePreviewCommands(
     context,
     useMemo(
@@ -408,6 +461,23 @@ export default function PDFPreview(
           run: () => pages?.toggle(),
         },
         {
+          id: 'pdf-fill',
+          label: filling ? 'Done Filling In' : 'Fill and Sign',
+          icon: 'pencil',
+          aliases: ['fill form', 'sign pdf', 'signature', 'annotate', 'mark up', 'add text'],
+          humanOnly: true,
+          available: !!pdf && !!draft,
+          run: filling ? doneFilling : startFilling,
+        },
+        {
+          id: 'pdf-fill-clear',
+          label: 'Clear What Was Filled In',
+          humanOnly: true,
+          available: filling && !!draft && !draft.blank,
+          unavailable: 'Fill in or mark this PDF first.',
+          run: () => draft?.clear(),
+        },
+        {
           id: 'pdf-print',
           label: 'Print PDF…',
           aliases: ['print'],
@@ -442,6 +512,10 @@ export default function PDFPreview(
         print,
         dark,
         pages,
+        filling,
+        draft,
+        startFilling,
+        doneFilling,
       ],
     ),
   );
@@ -536,6 +610,16 @@ export default function PDFPreview(
             Research
           </button>
         )}
+        {draft && (
+          <button
+            {...headerItem('fill', 3, ['preview.pdf-fill'])}
+            aria-pressed={filling}
+            title="Fill in the form, add text, draw, highlight and sign, in a copy"
+            onClick={filling ? doneFilling : startFilling}
+          >
+            Fill and Sign
+          </button>
+        )}
         {every && context.optimize && (
           <button {...headerItem('optimize', 8, ['optimize-files'])} onClick={context.optimize}>
             Optimize…
@@ -589,6 +673,31 @@ export default function PDFPreview(
           />
         )}
       </PreviewToolbar>
+      {filling && draft && (
+        <FillBar
+          draft={draft}
+          tool={tool}
+          style={fillStyle}
+          saving={fill.saving}
+          onTool={(next) => {
+            setTool(next);
+            setSelected(undefined);
+          }}
+          onStyle={(next) => setFillStyle({ ...fillStyle, ...next })}
+          onSign={() => setSigning({})}
+          onSave={fill.save}
+          onDone={doneFilling}
+        />
+      )}
+      {signing && (
+        <SignaturePad
+          onClose={() => setSigning(undefined)}
+          onUse={() => {
+            setSigning(undefined);
+            placeSignature(signing.box);
+          }}
+        />
+      )}
       {searchOpen && (
         <div className="search-row">
           <input
@@ -661,7 +770,21 @@ export default function PDFPreview(
             style={dark ? darkSheetStyle(dark) : undefined}
           >
             <canvas ref={canvas} />
-            <div className="textLayer" ref={text} />
+            <div className="textLayer" ref={text} onPointerDown={() => setSelected(undefined)} />
+            {filling && draft && shown?.page === page && (
+              <FillLayer
+                draft={draft}
+                page={page}
+                viewport={shown.viewport}
+                fields={fill.fields}
+                tool={tool}
+                style={fillStyle}
+                selected={selected}
+                onSelect={setSelected}
+                onSign={(box) => setSigning({ box })}
+                words={text}
+              />
+            )}
             {(anchor?.region || anchor?.marks) && page === anchor.page && (
               <EvidenceOverlay
                 region={anchor.region}

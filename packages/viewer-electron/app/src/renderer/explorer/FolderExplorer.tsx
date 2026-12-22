@@ -19,8 +19,8 @@ import {
   type DragEvent,
   type MouseEvent,
 } from 'react';
-import type { FileEntry, FolderPane } from '@/domain/contracts';
-import { groupEntries, sortEntries } from '@/domain/files/entries';
+import type { FileEntry, FolderPane, ShownView } from '@/domain/contracts';
+import { formatBytes, groupEntries, sortEntries } from '@/domain/files/entries';
 import {
   activeWorkspace,
   getState,
@@ -44,6 +44,7 @@ import { FileBrowserView, FolderStatus, useFileBrowser, useFileMenu } from './fi
 import { refreshFolder, useFolder } from './useFolder';
 import { folderCommandPath } from '@/renderer/commands/folder-target';
 import { useSearch } from './useSearch';
+import { hiddenBytes, sizeOf, UsageCell, UsageLine, useDiskUsage, useUsageRows } from './usage';
 import { useCommands, useCommandSource } from '@/renderer/commands/context';
 import { folderCommands } from '@/renderer/commands/folder';
 import { revealFile } from './anchors';
@@ -58,6 +59,7 @@ import { useLensDialogs } from './LensDialogs';
 import { MapView, type MapControls } from './map/MapView';
 import { activeLens } from '@/renderer/state/lenses';
 import { resolveLens } from '@/domain/files/lenses';
+import { measuredOnRequest } from '@/renderer/previews/FolderCard';
 import { preloadPreviewModulesWhenIdle } from '@/renderer/previews/module-loading';
 
 /** Drags files of this Mac: the system's own drag, so other apps take them too. */
@@ -167,13 +169,32 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
   );
   // The Map and the Gallery have no heading to expand, so a group collapsed in the list keeps its
   // items there; they left the Map, and the Gallery lost the group's label as well.
-  const collapsing = pane?.mode !== 'map' && pane?.mode !== 'gallery';
+  const view: ShownView | undefined = pane?.sizes ? 'sizes' : pane?.mode;
+  const collapsing = view !== 'map' && view !== 'gallery' && view !== 'sizes';
   const baseEntries = useMemo(
     () =>
       groupBy === 'lens'
         ? ((collapsing ? lensGrouping.entries : lensGrouping.ordered) ?? visible)
         : groupEntries(visible, groupBy),
     [groupBy, collapsing, lensGrouping.entries, lensGrouping.ordered, visible],
+  );
+  // Sizes: what takes the space, largest first (usage.tsx)
+  const inSizes = view === 'sizes';
+  const home = useViewer((state) => state.bootstrap.home);
+  const measured = !measuredOnRequest(path, home);
+  const usage = useDiskUsage(path, inSizes && !listing.unavailable, measured);
+  const holding = useBrowseField(id, path, 'selection')[0].length > 0;
+  const usageRows = useUsageRows(visible, usage.usage, inSizes, holding);
+  const usageDetail = useCallback(
+    (entry: FileEntry) => (
+      <UsageCell
+        item={usageRows.items.get(entry.path)}
+        largest={usageRows.largest}
+        total={usage.usage?.bytes ?? 0}
+        running={!!usage.usage?.running}
+      />
+    ),
+    [usageRows, usage.usage],
   );
   // The Map shows the chosen lens even when the list is grouped another way.
   const mapDocument = activeLens(lensGrouping.view.data, {
@@ -228,8 +249,10 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     menu,
     listing,
     sources,
-    items: baseEntries,
-    expands: !query,
+    items: inSizes ? usageRows.entries : baseEntries,
+    expands: !query && !inSizes,
+    sizes: inSizes,
+    detail: inSizes ? usageDetail : undefined,
     group: groupBy,
     lensSections: lensGrouping.sections,
     open,
@@ -253,10 +276,10 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
   const selectInsight = useCallback(
     (files: readonly FileEntry[]) => {
       if (!files.length) return selecting.clear();
-      if (pane?.mode === 'columns') reveal(files[0]!);
+      if (view === 'columns') reveal(files[0]!);
       selecting.all(files);
     },
-    [selecting, pane?.mode, reveal],
+    [selecting, view, reveal],
   );
   useEffect(() => {
     if (searchOpen) input.current?.focus();
@@ -364,7 +387,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     const bar = crumbBar.current;
     if (bar) bar.scrollLeft = bar.scrollWidth;
   }, [path, pathOpen]);
-  if (!pane) return <Empty title="This files plane is no longer open" />;
+  if (!pane || !view) return <Empty title="This files plane is no longer open" />;
   // an unreadable folder says why in its empty state, with the way back; the bar above is for an
   // error over a listing that stays
   const unreadable = listing.unavailable && !query;
@@ -466,10 +489,17 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
           select={selectInsight}
         />
       )}
+      {inSizes && !listing.unavailable && (
+        <UsageLine
+          shown={usage}
+          automatic={measured}
+          hidden={showHidden ? 0 : hiddenBytes(listing.entries, usageRows.items)}
+        />
+      )}
       <div className="folder-content">
         <FileTable
           paneID={id}
-          enabled={pane.mode === 'list'}
+          enabled={view === 'list'}
           sort={pane.sort}
           descending={pane.descending}
           onSort={(sort) =>
@@ -499,8 +529,8 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
                 onRetry={listing.refresh}
               />
             )
-          ) : pane.mode === 'columns' ? (
-            <FileBrowserView browser={browser} path={path} mode={pane.mode} />
+          ) : view === 'columns' ? (
+            <FileBrowserView browser={browser} path={path} mode={view} />
           ) : !entries.length ? (
             <Empty
               icon={query ? 'search' : 'folder'}
@@ -521,7 +551,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
                   : 'Create a folder or drop files here.'
               }
             />
-          ) : pane.mode === 'map' ? (
+          ) : view === 'map' ? (
             <MapView
               {...browser.viewProps}
               path={path}
@@ -534,13 +564,20 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
               }
             />
           ) : (
-            <FileBrowserView browser={browser} path={path} mode={pane.mode} />
+            <FileBrowserView browser={browser} path={path} mode={view} />
           )}
         </FileTable>
       </div>
       <FolderStatus
         browser={browser}
         fallback={search.summary || (pane.showHidden ? 'Hidden files shown' : '')}
+        size={
+          inSizes && selected.length ? (
+            <span className="tabular">
+              {formatBytes(sizeOf(selected, usageRows.items))} on disk
+            </span>
+          ) : undefined
+        }
       />
       {menu.content}
       {fileDialogs.content}

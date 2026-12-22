@@ -16,6 +16,8 @@ const native = vi.hoisted(() => ({
   profile: '',
   /** File operations Quit would cancel, and when they finish. */
   pending: 0,
+  /** PDFs filled in and not saved. */
+  unsaved: [] as { kind: string; name: string }[],
   drained: Promise.resolve(),
   ask: vi.fn<(...args: unknown[]) => Promise<{ response: number }>>(),
   /** Electron's readiness; Desktop exists only after it. */
@@ -193,6 +195,7 @@ vi.mock('@/desktop/bridge', () => ({
     flushWindow = native.flush;
     flushSettings = native.flushSettings;
     pendingOperations = () => native.pending;
+    unsavedWork = () => native.unsaved;
     operationsDrained = () => native.drained;
     constructor(_path: string, _trusted: unknown, options: typeof native.options) {
       native.options = options;
@@ -229,6 +232,7 @@ beforeEach(async () => {
   native.closeBrowsers.mockReset().mockResolvedValue();
   native.flushSettings.mockReset().mockResolvedValue();
   native.pending = 0;
+  native.unsaved = [];
   native.drained = Promise.resolve();
   native.ask.mockReset().mockResolvedValue({ response: 2 });
   native.options = undefined;
@@ -262,6 +266,7 @@ const question = (index: number) =>
 afterEach(async () => {
   vi.restoreAllMocks();
   native.pending = 0;
+  native.unsaved = [];
   application.quit();
   await vi.waitFor(() => expect(application.terminated).toBe(true));
   application.removeAllListeners();
@@ -677,6 +682,24 @@ describe('native window and application shutdown', () => {
       expect(TestWindow.windows[3].destroyed).toBe(false);
     });
   });
+  it('asks before a closing window or Quit loses a filled PDF', async () => {
+    native.unsaved = [{ kind: 'form', name: 'Form.pdf' }];
+    native.ask.mockResolvedValue({ response: 0 });
+    const window = TestWindow.windows[0];
+    window.close();
+    await vi.waitFor(() => expect(native.ask).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(window.destroyed).toBe(false);
+    expect(native.flush).not.toHaveBeenCalled();
+    application.quit();
+    await vi.waitFor(() => expect(native.ask).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(application.terminated).toBe(false);
+    native.ask.mockResolvedValue({ response: 1 });
+    window.close();
+    await vi.waitFor(() => expect(window.destroyed).toBe(true));
+  });
+
   it('a native window close saves once and preserves services for macOS reopening', async () => {
     const save = gate();
     native.flush.mockReturnValue(save.promise);

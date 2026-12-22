@@ -1,3 +1,4 @@
+import { archiveFile } from '@/domain/operations/extract';
 import type { FileEntry } from '@/domain/contracts';
 import type { KnownRepository } from '@/domain/comparison/git';
 import { browsable, fileFamily, formatBytes } from '@/domain/files/entries';
@@ -42,7 +43,7 @@ const extension =
   (entry: FileEntry) =>
     names.includes((entry.extension ?? '').toLowerCase());
 /** A zip or tar archive, compressed or not. */
-export const archive = (entry: FileEntry) => /\.(?:zip|tar|tar\.gz|tgz)$/i.test(entry.name);
+export const archive = (entry: FileEntry) => archiveFile(entry.name);
 /** A disk image or installer package in Home's Downloads, over a week old. */
 export const oldInstaller = (entry: FileEntry, input: Pick<SuggestionInput, 'now' | 'home'>) =>
   extension('dmg', 'pkg')(entry) &&

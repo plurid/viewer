@@ -60,6 +60,7 @@ import { providerCheckKinds } from '@/domain/models/provider-checks';
 import { flushResultSchema } from '@/domain/persistence/flush';
 import { journalQuerySchema } from '@/domain/journal/events';
 import { browserRequestSchema } from '@/domain/previews/browser';
+import { pdfFillSchema } from '@/domain/previews/documents/pdf-fill';
 import { transformPlanSchema } from '@/domain/operations/transforms';
 import { mediaRequestSchema } from '@/domain/media/documents';
 import { optimizationRequestSchema } from '@/domain/operations/optimization-review';
@@ -77,13 +78,16 @@ import {
   localPath,
   id,
 } from '@/desktop/schemas';
+import { archiveFormats, archivePasswordLimit } from '@/domain/operations/archives';
 import { diskImageFormats } from '@/domain/operations/disk-images';
 import { textBufferSchema } from '@/desktop/editing/text-buffers';
 import { MAX_TEXT_BYTES, textVersionSchema } from '@/domain/editing/documents';
 import { executionCapabilities } from '@/domain/agents/requests';
 import { requestActors } from '@/domain/services';
+import { diskUsageActions } from '@/domain/files/disk-usage';
 import { reviewModes } from '@/domain/comparison/review';
 
+const archivePassword = z.string().min(1).max(archivePasswordLimit);
 const terminalStartSchema = z.object({
   id,
   workspaceID: id,
@@ -942,6 +946,7 @@ export const schemas = {
   folderSizeStart: z.tuple([z.array(desktopPlanePath).min(1).max(10000)]),
   folderSizeGet: z.tuple([id]),
   folderSizeCancel: z.tuple([id]),
+  diskUsage: z.tuple([z.enum(diskUsageActions), localPath]),
   watch: z.tuple([desktopPlanePath, id]),
   unwatch: z.tuple([id]),
   search: z.tuple([
@@ -961,12 +966,18 @@ export const schemas = {
       name: z.string().max(255).optional(),
       conversion: z.enum(imageConversions).optional(),
       imageFormat: z.enum(diskImageFormats).optional(),
+      archiveFormat: z.enum(archiveFormats).optional(),
+      password: archivePassword.optional(),
       transform: transformPlanSchema.optional(),
       expectedSources: z
         .array(z.object({ path: localPath, version: sourceVersionSchema }).strict())
         .max(10000)
         .optional(),
     }),
+  ]),
+  archiveLock: z.tuple([localPath, archivePassword.optional()]),
+  pdfFill: z.tuple([
+    z.object({ path: localPath, version: sourceVersionSchema, fill: pdfFillSchema }).strict(),
   ]),
   jobs: z.tuple([]),
   dismissJobs: z.tuple([z.array(id).max(100)]),
@@ -1096,7 +1107,19 @@ export const schemas = {
   // a name, or a whole path where the dialog opens (`:w path`)
   textSaveAs: z.tuple([editedText, z.string().min(1).max(1024), id]),
   textEditEnd: z.tuple([id]),
-  textPrompt: z.tuple([z.enum(['close', 'revert']), z.string().min(1).max(255)]),
+  unsavedWork: z.tuple([
+    z
+      .array(
+        z
+          .object({ kind: z.enum(['form', 'subtitles']), name: z.string().min(1).max(255) })
+          .strict(),
+      )
+      .max(1000),
+  ]),
+  textPrompt: z.tuple([
+    z.enum(['close', 'revert', 'form', 'subtitles']),
+    z.string().min(1).max(255),
+  ]),
   bufferList: z.tuple([]),
   bufferRead: z.tuple([z.uuid()]),
   bufferWrite: z.tuple([textBufferSchema]),
@@ -1292,11 +1315,14 @@ export const methodWindows = {
   folderSizeStart: 'viewer',
   folderSizeGet: 'viewer',
   folderSizeCancel: 'viewer',
+  diskUsage: 'viewer',
   watch: 'viewer',
   unwatch: 'viewer',
   search: 'viewer',
   cancelSearch: 'viewer',
   operate: 'viewer',
+  archiveLock: 'viewer',
+  pdfFill: 'viewer',
   jobs: 'viewer',
   dismissJobs: 'viewer',
   cancelJob: 'viewer',
@@ -1352,6 +1378,7 @@ export const methodWindows = {
   textSaveAs: 'viewer',
   textEditEnd: 'viewer',
   textPrompt: 'viewer',
+  unsavedWork: 'viewer',
   bufferList: 'viewer',
   bufferRead: 'viewer',
   bufferWrite: 'viewer',

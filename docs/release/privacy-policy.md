@@ -116,6 +116,9 @@ language, and no file names or contents, to the speech provider you added and al
 Speech: Meta, OpenAI, Deepgram or a compatible endpoint you enter. The approval is for one endpoint
 and model; changing either, or the key, withdraws it. A connection check sends no audio.
 
+**Make Subtitles** reads a recording you opened, with a speech model on your Mac. Neither its sound
+nor its words are sent anywhere, and the words are kept in memory until you save them as a file.
+
 ## 3D reconstruction with fal.ai
 
 Generating a 3D model from a photo is optional and uses your own fal key, entered in Settings →

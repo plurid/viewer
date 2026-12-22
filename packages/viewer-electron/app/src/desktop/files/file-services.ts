@@ -14,6 +14,7 @@ import { assertLocalPath } from './local-path';
 import { spotlightTagged } from '@/desktop/search/spotlight';
 import { parseFileQuery } from '@/domain/search/query';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import type { DiskUsage, DiskUsageAction } from '@/domain/files/disk-usage';
 import type { FolderSizeTask } from '@/domain/files/metadata';
 import type {
   ApplicationSettings,
@@ -139,7 +140,7 @@ export class FileServices {
   }
   /** `rebuild`: crawl every root and extract every document again, whatever is stored. */
   configure(value: ApplicationSettings['search'], rebuild = false): Promise<void> {
-    [...value.roots, ...value.contentRoots].forEach(assertLocalPath);
+    [...value.roots, ...value.contentRoots, ...(value.scanRoots ?? [])].forEach(assertLocalPath);
     this.revision++;
     const work = this.configurations
       .catch(() => {})
@@ -168,6 +169,8 @@ export class FileServices {
           ...value,
           roots: allowed,
           contentRoots,
+          // read only inside folders whose contents may be read: the index checks each file
+          scanRoots: value.scanRoots ?? [],
           exclusions: [...new Set([...value.exclusions, this.dataPath])],
         };
         this.unavailable = unavailable;
@@ -248,6 +251,11 @@ export class FileServices {
       throw new Error('Search permissions changed. Take another selection snapshot.');
     await this.requireLocal(snapshot.entries.map((item) => item.path));
     return snapshot;
+  }
+  /** What a folder takes on disk, for the Sizes view. */
+  async diskUsage(action: DiskUsageAction, folder: string): Promise<DiskUsage> {
+    await this.requireLocal([folder]);
+    return this.measurement.call('usage', [action, folder]);
   }
   async sizeStart(paths: string[]) {
     await this.requireLocal(paths);

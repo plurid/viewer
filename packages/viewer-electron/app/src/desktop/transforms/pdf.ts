@@ -24,7 +24,7 @@ const runProcessor: typeof nativeProcessor = (...args) =>
     throw new Error(error.message.replace(/\bMedia\b/g, 'PDF'));
   });
 
-interface PDFSource {
+export interface PDFSource {
   file: string;
   handle: FileHandle;
   size: number;
@@ -55,6 +55,8 @@ export const limits = [
   '--',
   '--suppress-recovery',
 ];
+/** Many forms have small faults that readers pass over: they are no reason to refuse a copy. */
+export const tolerant = ['--no-warn', '--warning-exit-0'];
 const compression = [
   '--compress-streams=y',
   '--decode-level=generalized',
@@ -71,6 +73,9 @@ export async function inspectPDF(
   executable: string,
   source: PDFSource,
   signal: AbortSignal,
+  /** For filling in: small faults are passed over, and a signature field not yet signed is no
+   * signature. A real one always has the /ByteRange it covers. */
+  filling = false,
 ): Promise<PDFJSON> {
   if (path.extname(source.file).toLowerCase() !== '.pdf' || source.size > 256_000_000)
     throw new Error('Choose a PDF no larger than 256 MB.');
@@ -81,6 +86,7 @@ export async function inspectPDF(
     executable,
     [
       ...limits,
+      ...(filling ? tolerant : []),
       '--json=2',
       '--json-key=pages',
       '--json-key=encrypt',
@@ -95,7 +101,10 @@ export async function inspectPDF(
   const value = pdfJSON.parse(JSON.parse(bytes.toString('utf8')));
   if (value.encrypt.encrypted)
     throw new Error('Encrypted PDFs stay unchanged. Use an unlocked copy.');
-  if (bytes.includes(Buffer.from('"/ByteRange"')) || bytes.includes(Buffer.from('"/Sig"')))
+  if (
+    bytes.includes(Buffer.from('"/ByteRange"')) ||
+    (!filling && bytes.includes(Buffer.from('"/Sig"')))
+  )
     throw new Error('Signed PDFs are kept unchanged. Use an unsigned copy instead.');
   // Retain the conservative raw check for malformed or unreferenced signature content.
   const chunk = Buffer.alloc(65536);

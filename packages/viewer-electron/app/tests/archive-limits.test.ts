@@ -56,7 +56,7 @@ describe('a closed entry, in words', () => {
       expect(closedEntryDetails[reason]).toMatch(/^This entry .+\.$/);
       expect(extractionRefusals[reason]).toMatch(/ Nothing was extracted\.$/);
     }
-    expect(closedEntryDetails.encrypted).toContain('does not ask for a password');
+    expect(closedEntryDetails.encrypted).toContain('Extract Here asks for the password');
     expect(closedEntryDetails.size).toContain('32 MB');
   });
 
@@ -67,16 +67,16 @@ describe('a closed entry, in words', () => {
 
   it('says an archive is encrypted when every file in it is, whatever its folders', () => {
     expect(closedSummary([folder, file('encrypted'), file('encrypted')])).toBe(
-      'This archive is encrypted. Viewer does not ask for a password, so its files stay closed.',
+      'This archive is encrypted. Its files open once extracted: Extract Here asks for the password.',
     );
   });
 
   it('counts the encrypted files of an archive that also holds open ones', () => {
     expect(closedSummary([file(), file('encrypted')])).toBe(
-      '1 of 2 files is encrypted. Viewer does not ask for a password, so it stays closed.',
+      '1 of 2 files is encrypted. Extract Here asks for the password.',
     );
     expect(closedSummary([file(), file('encrypted'), file('encrypted')])).toBe(
-      '2 of 3 files are encrypted. Viewer does not ask for a password, so they stay closed.',
+      '2 of 3 files are encrypted. Extract Here asks for the password.',
     );
   });
 
@@ -85,7 +85,7 @@ describe('a closed entry, in words', () => {
       '1 file is outside what Viewer reads: its row says why.',
     );
     expect(closedSummary([file('compression'), file('special'), file('encrypted')])).toBe(
-      '1 of 3 files is encrypted. Viewer does not ask for a password, so it stays closed. 2 files are outside what Viewer reads: their rows say why.',
+      '1 of 3 files is encrypted. Extract Here asks for the password. 2 files are outside what Viewer reads: their rows say why.',
     );
   });
 

@@ -100,7 +100,7 @@ keeping their extensions. Hover the filename for the full name and file details.
 | Font                                      | Type your own sample text, choose its size, read its details and characters                                                                                    |
 | 3D models and drawings                    | Orbit, zoom, show dimensions and measure                                                                                                                       |
 | Musical scores                            | Choose a part, step between notes and play a synthesized preview                                                                                               |
-| Audio and video                           | Play, pause and seek. Choose a matching subtitle or lyric file. Open **Transcript** to jump to a line.                                                         |
+| Audio and video                           | Play, pause and seek. Choose a matching subtitle or lyric file. Open **Transcript** to jump to a line, or choose **Make Subtitles**.                           |
 | Pages, Numbers, Keynote                   | Read and search the saved PDF or zoom the saved picture                                                                                                        |
 | Krita, OpenRaster, Sketch                 | Zoom the picture the document saved                                                                                                                            |
 | XPS, OpenXPS                              | Turn pages, select text and zoom in on drawings                                                                                                                |
@@ -186,6 +186,25 @@ Open **Transcript** or use **Show Transcript** from **⌘K**. Search for text, a
 Select a line to move playback there. A paused player stays paused. Choose **Follow** to return to
 the current line. To review a passage, use **Mark Range Start**, move to the end of the passage and
 choose **Ask About Selection…**. Check the lines and times before sharing.
+
+## Make subtitles from a recording
+
+Viewer can write down what is said in an audio or video file, on this Mac, and save it as subtitles.
+It needs a local speech model: choose one in **Settings → Speech** ([how](speech.md)).
+
+1. Open the recording as a plane and choose **Make Subtitles** in **…** or **⌘K**.
+2. Wait while the lines arrive. **Stop** keeps what was heard so far, and **Continue** goes on from
+   there. You can work in other planes meanwhile.
+3. Correct the lines. Select a time to hear its line. **Return** cuts a line in two at the cursor,
+   **Delete** at the start of a line joins it to the one before, and the cross at its end removes
+   it. **⌘Z** takes back each change.
+4. Choose **SRT** or **VTT**, then **Save…**. Saved beside the recording, the file is chosen in
+   **Subtitles** at once.
+
+Most players and editors read SRT; VTT is for video on a web page. Names, numbers and quiet or
+overlapping voices are where to look for mistakes. The lines are kept in memory until you save them,
+and Viewer asks before you close them unsaved. To replace a word in many lines, save the file and
+use find and replace in its text.
 
 ## Listen to a score
 

@@ -14,6 +14,8 @@ import {
   report,
   updatePane,
 } from '@/renderer/state/store';
+import { discardFillDraft, heldFillDraft } from '@/renderer/previews/pdf/fill-drafts';
+import { discardSubtitleDraft, heldSubtitleDraft } from '@/renderer/previews/media/subtitle-drafts';
 import { discardBuffer, readBuffer } from './buffers';
 import { editingPlane } from './planes';
 import { flushNote, flushNotes } from '@/renderer/notes/sessions';
@@ -36,7 +38,18 @@ export function scratchFileName(
   return own?.names?.[0] ?? `${title}.txt`;
 }
 
+/** What is filled in on a previewed PDF, whether or not its plane is on screen. */
+const filledForm = (pane: Pane) => {
+  const draft = pane.type === 'preview' ? heldFillDraft(pane.id, pane.path) : undefined;
+  return draft?.dirty ? draft : undefined;
+};
+/** Subtitles made from a previewed recording and not saved. */
+const newSubtitles = (pane: Pane) => {
+  const draft = pane.type === 'preview' ? heldSubtitleDraft(pane.id, pane.path) : undefined;
+  return draft?.dirty ? draft : undefined;
+};
 async function unsaved(pane: Pane): Promise<boolean> {
+  if (filledForm(pane) || newSubtitles(pane)) return true;
   const plane = editingPlane(pane.id);
   if (plane?.save) return plane.dirty();
   if (pane.type === 'preview' || pane.type === 'diff')
@@ -48,6 +61,25 @@ async function unsaved(pane: Pane): Promise<boolean> {
 }
 /** Saves a plane's unsaved text, through its editor when it is open. */
 async function save(pane: Pane): Promise<boolean> {
+  const form = filledForm(pane);
+  if (form) {
+    try {
+      await form.save(await window.viewer.stat(pane.path));
+      return true;
+    } catch (error) {
+      report(error);
+      return false;
+    }
+  }
+  const subtitles = newSubtitles(pane);
+  if (subtitles) {
+    try {
+      return await subtitles.save();
+    } catch (error) {
+      report(error);
+      return false;
+    }
+  }
   const plane = editingPlane(pane.id);
   if (plane?.save) return plane.save();
   // a save from the close prompt trims as the editor's own does
@@ -97,6 +129,8 @@ async function save(pane: Pane): Promise<boolean> {
   return true;
 }
 async function discard(pane: Pane): Promise<void> {
+  if (filledForm(pane)) return discardFillDraft(pane.id, pane.path);
+  if (newSubtitles(pane)) return discardSubtitleDraft(pane.id, pane.path);
   const plane = editingPlane(pane.id);
   if (plane?.discard) return plane.discard();
   if (pane.type === 'scratch') await discardBuffer(pane.bufferID);
@@ -104,6 +138,11 @@ async function discard(pane: Pane): Promise<void> {
     await discardBuffer(pane.bufferID);
     updatePane(pane.id, { bufferID: undefined });
   }
+}
+
+/** A closing plane's recording is not transcribed any further. */
+function endTranscription(pane: Pane): void {
+  if (pane.type === 'preview') discardSubtitleDraft(pane.id, pane.path);
 }
 
 /**
@@ -126,7 +165,10 @@ export async function prepareClose(
       if (pane.type === 'scratch') discards.push(pane);
       continue;
     }
-    const answer = await window.viewer.textPrompt('close', unsavedName(pane));
+    const answer = await window.viewer.textPrompt(
+      filledForm(pane) ? 'form' : newSubtitles(pane) ? 'subtitles' : 'close',
+      unsavedName(pane),
+    );
     if (answer === 'cancel') return undefined;
     if (answer === 'save') {
       if (!(await save(pane))) return undefined;
@@ -135,6 +177,7 @@ export async function prepareClose(
   // Desktop acceptance can still fail after the prompts. Keep the text until it succeeds.
   return async () => {
     for (const pane of discards) await discard(pane);
+    for (const pane of panes) if (ids.includes(pane.id)) endTranscription(pane);
   };
 }
 
@@ -154,6 +197,7 @@ export async function discardUnsaved(ids: readonly string[]): Promise<void> {
       continue;
     }
     if (await unsaved(pane)) await discard(pane);
+    endTranscription(pane);
   }
 }
 /** A plane's unsaved text saved, when it holds any (`:x`); true when nothing is left unsaved. */

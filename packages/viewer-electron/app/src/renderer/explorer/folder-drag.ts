@@ -1,5 +1,5 @@
 import type { FileEntry, FolderPane } from '@/domain/contracts';
-import { panePresentation } from '@/domain/preferences/folder-presentation';
+import { panePresentation, showsColumns } from '@/domain/preferences/folder-presentation';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { activeWorkspace, folderPresentation, remember, updatePane } from '@/renderer/state/store';
 import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
@@ -48,9 +48,9 @@ export function folderDragNavigation(id: string) {
       }
     },
     open: (entry, before) => {
-      if (entry.path === (before.pane.mode === 'columns' ? before.directory : before.pane.path))
+      if (entry.path === (showsColumns(before.pane) ? before.directory : before.pane.path))
         return before;
-      if (before.pane.mode === 'columns') {
+      if (showsColumns(before.pane)) {
         const depth = before.trail.indexOf(entry.parent);
         if (depth < 0) return before;
         updateBrowseSession(id, before.pane.path, {
@@ -75,7 +75,7 @@ export function folderDragNavigation(id: string) {
       return read();
     },
     restore: (initial, current) => {
-      if (initial.pane.mode === 'columns' && current.pane.path === initial.pane.path)
+      if (showsColumns(initial.pane) && current.pane.path === initial.pane.path)
         updateBrowseSession(id, initial.pane.path, {
           columnTrail: initial.trail,
           columnScope: initial.scope,
@@ -93,7 +93,7 @@ export function folderDragNavigation(id: string) {
         });
     },
     commit: (initial, current) => {
-      if (initial.pane.mode === 'columns') return;
+      if (showsColumns(initial.pane)) return;
       const history = [
         ...initial.pane.history.slice(0, initial.pane.historyIndex + 1),
         current.pane.path,

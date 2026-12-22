@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import type { DragEvent, HTMLAttributes, ReactNode, RefObject } from 'react';
-import type { FileEntry, FolderPane } from '@/domain/contracts';
-import { indexEntries, reconcileSelection } from '@/domain/files/entries';
+import type { FileEntry, FolderPane, ShownView } from '@/domain/contracts';
+import { browsable, indexEntries, reconcileSelection } from '@/domain/files/entries';
 import type { FileGrouping } from '@/domain/files/entries';
 import { plural } from '@/domain/plural';
 import type { FolderPresentation } from '@/domain/preferences/folder-presentation';
@@ -90,6 +90,10 @@ export interface FileBrowserInput {
   open(entry: FileEntry, linked?: boolean): void;
   /** Starts a drag of the item under the pointer: of the selection, when it is in it. */
   drag(entries: FileEntry[], event: DragEvent): void;
+  /** Shows what takes the space, in place of the folder's view. */
+  sizes?: boolean;
+  /** What a row says after the name, in the place of the list's columns. */
+  detail?: FileViewProps['detail'];
   /** Where an item is, beside its name. */
   where?: FileViewProps['where'];
   /** The Map's own keys and camera, on a plane that has the Map. */
@@ -115,7 +119,7 @@ export function useFileBrowser(input: FileBrowserInput) {
   const selecting = useFileSelection(session, setSelection);
   // the rows' DOM ids, so the focused plane names its cursor row to VoiceOver
   const rowPrefix = useId();
-  const mode = pane?.mode;
+  const mode: ShownView | undefined = input.sizes ? 'sizes' : pane?.mode;
   const cache = session.cache;
   const ready = !listing.loading && !listing.unavailable;
   const tree = useListNavigation(id, path, items, mode === 'list' && input.expands && ready);
@@ -123,11 +127,13 @@ export function useFileBrowser(input: FileBrowserInput) {
   const { lensSections } = input;
   const sections = useMemo(
     () =>
-      group === 'lens'
-        ? lensSections
-        : mode === 'map'
-          ? undefined
-          : fixedSections(entries, group, tree.depths),
+      mode === 'sizes'
+        ? undefined
+        : group === 'lens'
+          ? lensSections
+          : mode === 'map'
+            ? undefined
+            : fixedSections(entries, group, tree.depths),
     [group, lensSections, mode, entries, tree.depths],
   );
   const sourceIndex = useMemo(() => indexEntries(sources), [sources]);
@@ -223,7 +229,14 @@ export function useFileBrowser(input: FileBrowserInput) {
         : mode === 'list'
           ? (direction) =>
               tree.horizontal(direction, (entry) => selecting.click(entry, plain, entries))
-          : undefined,
+          : mode === 'sizes'
+            ? // down into the folder under the cursor and back up, as the view is for
+              (direction) => {
+                const entry = entries.find((item) => item.path === session.cursor);
+                if (direction === 'left') command('parent');
+                else if (entry && browsable(entry)) input.open(entry);
+              }
+            : undefined,
       move: (key, range) => {
         const page = Math.max(
           1,
@@ -268,6 +281,7 @@ export function useFileBrowser(input: FileBrowserInput) {
     showHidden: pane?.showHidden ?? false,
     sections,
     where: input.where,
+    detail: input.detail,
     context: (entry, event) => {
       event.preventDefault();
       selecting.target(entry);
@@ -380,7 +394,7 @@ export function FileBrowserView({
 }: {
   browser: FileBrowser;
   path: string;
-  mode: FolderPane['mode'];
+  mode: ShownView;
 }): ReactNode {
   const { viewProps, columns, tree } = browser;
   switch (mode) {
@@ -404,9 +418,12 @@ export function FileBrowserView({
 export function FolderStatus({
   browser,
   fallback,
+  size,
 }: {
   browser: FileBrowser;
   fallback: string;
+  /** The size of what is chosen, where the view has its own. */
+  size?: ReactNode;
 }): ReactNode {
   const { entries, selected } = browser;
   return (
@@ -415,7 +432,7 @@ export function FolderStatus({
         {plural(entries.length, 'item')}
         {selected.length ? ` · ${selected.length.toLocaleString('en-US')} selected` : ''}
       </span>
-      <SelectionSize entries={selected} fallback={fallback} />
+      {size ?? <SelectionSize entries={selected} fallback={fallback} />}
     </footer>
   );
 }

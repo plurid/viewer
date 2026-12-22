@@ -736,6 +736,7 @@ describe('agent review and execution grants', () => {
       'settings.providers',
       'settings.fileOpening.types',
       'settings.search.contentRoots',
+      'settings.search.scanRoots',
     ])
       expect(() => requests.configuration([{ path, value: null }]), path).toThrow(
         'Agents cannot change',

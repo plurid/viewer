@@ -8,7 +8,8 @@ import path from 'node:path';
 
 const script = String.raw`
 const mode = require('node:path').basename(process.argv[3] ?? '', '.bin');
-if (process.argv[5] !== 'session') process.exit(2);
+const timed = process.argv[5] === 'timed';
+if (!timed && process.argv[5] !== 'session') process.exit(2);
 if (mode === 'dies-loading') process.exit(4);
 if (mode === 'chatty') process.stderr.write('note\n'.repeat(200000));
 if (mode !== 'never-ready') process.stdout.write('{"ready":true}\n');
@@ -20,7 +21,10 @@ const answer = (bytes) => {
   if (mode === 'garbage') return process.stdout.write('not json\n');
   if (mode === 'long-line') return process.stdout.write('x'.repeat(300000));
   if (mode === 'silent') return;
-  const line = JSON.stringify({ text: ' utterance ' + count + ' of ' + bytes + ' bytes ', language: 'en' });
+  const text = ' utterance ' + count + ' of ' + bytes + ' bytes ';
+  // a timed answer: one phrase, from half a second in to a second later
+  const phrases = timed ? { phrases: [{ start: 500, end: 1500, text }] } : {};
+  const line = JSON.stringify({ text, language: 'en', ...phrases });
   if (mode === 'slow') setTimeout(() => process.stdout.write(line + '\n'), 150);
   else process.stdout.write(line + '\n');
 };

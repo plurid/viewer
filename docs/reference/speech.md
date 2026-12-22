@@ -79,6 +79,25 @@ microphone or submit audio for recognition.
   Viewer keeps installed models and the original files you imported. If the file is missing or
   changed, **Forget Record** frees a slot and leaves the disk contents alone.
 
+## Subtitles from a recording
+
+**Make Subtitles** (`preview.media-subtitles`) is a person's command in an audio or video plane of
+its own, on macOS. The selected local model reads the recording in the language of **Settings →
+Speech**; a hosted provider is never used.
+
+| Limit          | Value                                                                          |
+| -------------- | ------------------------------------------------------------------------------ |
+| Recording      | Its first sound track, up to 6 hours; a longer one is read to that point       |
+| At a time      | One recording in the whole app                                                 |
+| Lines          | 20,000, each up to 84 characters; a longer phrase is cut at a sentence or word |
+| Saved formats  | SubRip (`.srt`) and WebVTT (`.vtt`)                                            |
+| Kept on disk   | Nothing until **Save…**                                                        |
+| Not told apart | Who is speaking                                                                |
+
+The suggested name is the recording's own, such as `Interview.srt`, or `Interview.transcript.srt`
+when that file exists. Times come from the recognizer; a line cut in two shares its time by the
+length of each part.
+
 ## Hosted adapters
 
 Up to eight providers can be saved independently of reasoning models. The named presets use fixed

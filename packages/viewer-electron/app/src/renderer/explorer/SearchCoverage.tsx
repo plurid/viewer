@@ -35,7 +35,7 @@ export function SearchCoverage({
   server?: ServerSearchCoverage;
 }) {
   const settings = useViewer((state) => state.settings.settings.search);
-  const coverage = result && indexedCoverage(result, request, settings.contentRoots);
+  const coverage = result && indexedCoverage(result, request, settings);
   const home = useHome();
   return (
     <Disclosure

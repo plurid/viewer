@@ -8,6 +8,7 @@ import { IconButton } from '@/renderer/ui/primitives';
 import { errorMessage } from '@/domain/errors';
 import { pathContains } from '@/domain/files/paths';
 import { plural } from '@/domain/plural';
+import { noteUsageChange } from './usage';
 
 interface Measurement {
   task: FolderSizeTask;
@@ -70,6 +71,7 @@ export function receiveFolderSize(task: FolderSizeTask) {
   }
 }
 export function invalidateFolderSizes(path: string) {
+  noteUsageChange(path);
   for (const [key, value] of measurements) {
     const related = (root: string) => pathContains(root, path) || pathContains(path, root);
     if (!value.stale && value.task.paths.some(related)) {

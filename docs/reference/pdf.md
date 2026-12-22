@@ -1,6 +1,7 @@
 # PDF tools
 
-This page lists what **PDF Tools…** and **Optimize…** do to PDFs, their controls and their limits.
+This page lists what **PDF Tools…**, **Fill and Sign** and **Optimize…** do to PDFs, their controls
+and their limits.
 
 Select up to 16 PDFs and choose **PDF Tools…** in **⌘K**, or in the **…** of a PDF preview. The page
 list is the output plan; the preview shows the selected source page.
@@ -33,6 +34,37 @@ list is the output plan; the preview shows the selected source page.
 | All sources         | 512 MB               |
 | Split run           | 100 output files     |
 | Time                | 3 minutes per output |
+
+## Fill and Sign
+
+**Fill and Sign** is in the header of a PDF's own plane, for a file on this Mac. Quick Look does not
+have it.
+
+| Tool           | What it does                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| **Select**     | Fills in fields. Moves a text, drawing or signature by dragging or with the arrows       |
+| **Text**       | Writes where you click, in any script. **⌘Return**, **Esc** or a click elsewhere ends it |
+| **Draw**       | Draws a line, in three colors and three widths                                           |
+| **Highlight**  | Marks the words you drag over                                                            |
+| **Signature…** | Opens a pad to sign on. The last signature is offered again until you quit               |
+
+- The arrows move the selected mark by 1 pixel, or by 10 with **⇧**. **Delete** removes it.
+  Double-click a text to change it.
+- **Save Copy** and **⌘S** write `Name filled.pdf` beside the PDF, with Undo in **File Operations**.
+  The copy is still a form, so it can be filled in again.
+- What you fill in stays in memory. It is not in Viewer's records or backups, and a crash loses it.
+  Closing the plane or the window and **Quit** ask first.
+- Marks are ordinary PDF annotations, so other apps can move or remove them. They carry no name.
+- The signature is a drawing. Viewer does not make certificate signatures.
+- Signed and encrypted PDFs are refused before you start, and so are forms that work only in Adobe
+  Acrobat (XFA). A form's own scripts, such as sums, do not run.
+- Agents cannot fill in, mark or sign a PDF.
+
+| Limit            | Value           |
+| ---------------- | --------------- |
+| One PDF          | 256 MB          |
+| Fields and marks | 5,000 and 2,000 |
+| Time             | 3 minutes       |
 
 ## Optimize
 
@@ -68,10 +100,10 @@ those choices before exporting.
 
 ## How the output is made
 
-Bundled qpdf assembles pages and writes object updates; the bundled image processor re-encodes
-images. Each output comes from a checked plan with fixed arguments, and source versions are checked
-again before the output is published. Outputs are new files with Undo, reported in **File
-Operations**.
+Bundled qpdf assembles pages and writes object updates; macOS draws the text of a filled copy; the
+bundled image processor re-encodes images. Each output comes from a checked plan with fixed
+arguments, and source versions are checked again before the output is published. Outputs are new
+files with Undo, reported in **File Operations**.
 
 **Related:** [Make a quick change](../guides/create.md#rearrange-a-pdf) ·
 [Lay out photos and PDFs](../guides/layout.md) · [Media and Optimize](media.md) ·

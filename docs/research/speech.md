@@ -9,10 +9,10 @@ into Ask Viewer, notes, chat and tour captions. Use the [dictation guide](../gui
 
 ## Transcribe files and identify speaker turns
 
-Long-file transcription, subtitle export and optional diarization are planned in the
-[format expansion roadmap](formats.md#priority-video-audio-transcripts-and-subtitles). That track
-reuses speech setup and providers while adding a durable file-job lifecycle, timed text and review.
-It does not broaden microphone permissions or imply that current dictation accepts media files.
+Long recordings are transcribed for their subtitles
+([ADR 0038](../adr/0038-subtitles-are-made-on-this-mac-and-kept-in-memory.md)). Telling speakers
+apart stays in the
+[format expansion roadmap](formats.md#priority-video-audio-transcripts-and-subtitles).
 
 ## Further hosted setup
 

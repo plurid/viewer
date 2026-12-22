@@ -604,6 +604,35 @@ export class ReviewPage {
     await this.settle(400);
   }
 
+  /** Draws one line over `selector` with the button held, through parts of its width and height. */
+  async draw(selector: string, points: readonly (readonly [number, number])[]): Promise<void> {
+    await this.waitFor(selector);
+    const box = await this.evaluate(
+      pageCall((target: string) => {
+        const { left, top, width, height } = document
+          .querySelector(target)!
+          .getBoundingClientRect();
+        return { left, top, width, height };
+      }, selector),
+    );
+    const at = ([x, y]: readonly [number, number]) => ({
+      x: box.left + x * box.width,
+      y: box.top + y * box.height,
+    });
+    const send = (type: string, point: { x: number; y: number }) =>
+      this.command('Input.dispatchMouseEvent', {
+        type,
+        ...point,
+        button: 'left',
+        buttons: type === 'mouseReleased' ? 0 : 1,
+        clickCount: 1,
+      });
+    await send('mousePressed', at(points[0]!));
+    for (const point of points) await send('mouseMoved', at(point));
+    await send('mouseReleased', at(points.at(-1)!));
+    await this.settle();
+  }
+
   /** Presses a control where it stands, including when a menu is open above it. */
   async pressAt(selector: string): Promise<void> {
     const point = await this.evaluate(pageCall(centreOf, selector, true));
@@ -683,4 +712,20 @@ export class ReviewPage {
       await this.settle(400);
     }
   }
+}
+
+/** Waits until the scans and photos of the scene's `readScans` folder were read for text. */
+export async function scansRead(page: ReviewPage): Promise<void> {
+  await page.until(
+    () =>
+      page.evaluate(
+        pageCall(async () => {
+          const { scans } = await window.viewer.indexStatus();
+          return scans?.state === 'ready' ? scans.waiting : undefined;
+        }),
+      ),
+    (waiting) => waiting === 0,
+    'Reading scans and photos',
+    30_000,
+  );
 }

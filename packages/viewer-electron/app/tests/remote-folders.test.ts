@@ -592,7 +592,13 @@ describe('routes from a window to server folders', () => {
     const watchers = { add: vi.fn(async () => {}), remove: vi.fn(async () => {}) };
     const handlers = createFileHandlers({
       fileAccess: { require: requireAccess },
-      files: { inspect: vi.fn(), sizeStart: vi.fn(), sizeGet: vi.fn(), sizeCancel: vi.fn() },
+      files: {
+        inspect: vi.fn(),
+        sizeStart: vi.fn(),
+        sizeGet: vi.fn(),
+        sizeCancel: vi.fn(),
+        diskUsage: vi.fn(),
+      },
       checksums: { sha256: vi.fn(), cancel: vi.fn() },
       downloads: { download: vi.fn(), cancel: vi.fn() },
       information: { get: vi.fn(), update: vi.fn() },

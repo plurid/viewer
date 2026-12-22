@@ -60,12 +60,12 @@ folder; on a Map with a selection they move the selected items instead.
 
 ## Views
 
-| Action                                                  | Key                                        | ID                                                                       |
-| ------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
-| List / Grid / Columns / Gallery / Map                   | **⌘1** / **⌘2** / **⌘3** / **⌘4** / **⌘5** | `view-list` / `view-grid` / `view-columns` / `view-gallery` / `view-map` |
-| **Show Window Navigation** / **Hide Window Navigation** | **⌥⌘S**                                    | `toggle-sidebar`                                                         |
-| **Show Title Bar** / **Hide Title Bar**                 | **⌥⌘T**                                    | `toggle-titlebar`                                                        |
-| **Focus Mode**: hide the window's chrome, and back      | **⇧⌘F**                                    | `focus-mode`                                                             |
+| Action                                                  | Key                                                 | ID                                                                                      |
+| ------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| List / Grid / Columns / Gallery / Map / Sizes           | **⌘1** / **⌘2** / **⌘3** / **⌘4** / **⌘5** / **⌘6** | `view-list` / `view-grid` / `view-columns` / `view-gallery` / `view-map` / `view-sizes` |
+| **Show Window Navigation** / **Hide Window Navigation** | **⌥⌘S**                                             | `toggle-sidebar`                                                                        |
+| **Show Title Bar** / **Hide Title Bar**                 | **⌥⌘T**                                             | `toggle-titlebar`                                                                       |
+| **Focus Mode**: hide the window's chrome, and back      | **⇧⌘F**                                             | `focus-mode`                                                                            |
 
 ## Planes and the space
 

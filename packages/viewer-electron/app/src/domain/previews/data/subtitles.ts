@@ -441,6 +441,35 @@ function cuePayload(text: string): string {
     .replace(/-->/g, '--&gt;');
 }
 
+/** The formats Viewer writes. */
+export type WrittenSubtitleFormat = 'srt' | 'vtt';
+
+/** A subtitle file with these lines. A line without words is left out. */
+export function writeSubtitles(
+  cues: readonly Pick<SubtitleCue, 'start' | 'end' | 'text'>[],
+  format: WrittenSubtitleFormat,
+): string {
+  const vtt = format === 'vtt';
+  const blocks = vtt ? ['WEBVTT'] : [];
+  let number = 0;
+  for (const cue of cues) {
+    const text = cue.text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join('\n');
+    if (!text) continue;
+    const separator = vtt ? '.' : ',';
+    // a cue without a length is not shown by players
+    const end = Math.max(cue.end, cue.start + 1);
+    const times = [cue.start, end].map((time) => formatSubtitleTime(time, separator)).join(' --> ');
+    blocks.push(
+      vtt ? `${times}\n${cuePayload(escapeCueText(text))}` : `${++number}\n${times}\n${text}`,
+    );
+  }
+  return blocks.join('\n\n') + '\n';
+}
+
 export interface SubtitleTrack {
   vtt: string;
   cues: number;

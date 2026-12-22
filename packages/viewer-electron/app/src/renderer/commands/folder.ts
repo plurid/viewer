@@ -6,6 +6,7 @@ import { copyPathCommand } from './copy-path';
 import { calculateSize } from '@/renderer/explorer/sizes';
 import { reloadFolder } from '@/renderer/explorer/useFolder';
 import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
+import { showsColumns } from '@/domain/preferences/folder-presentation';
 import type { FileEntry, ViewMode } from '@/domain/contracts';
 import { parentPath, baseName } from '@/domain/workspaces/planes';
 import { convertibleImage, inConversionFormat } from '@/domain/operations/image-conversions';
@@ -37,6 +38,10 @@ import {
   writeFileClipboard,
 } from '@/renderer/state/store';
 import type { CommandContext, CommandDefinition } from './registry';
+import { extractableArchive } from '@/domain/operations/extract';
+import { archiveLockedMessage } from '@/domain/operations/archives';
+import type { LockedArchive } from './archives';
+import { extractArchives } from './archives';
 import { choosePreview } from '@/renderer/previews/registry';
 import { isOfficeFormat } from '@/domain/previews/documents/layout';
 import { networkSharingEnabled, sharedFolder } from '@/renderer/explorer/network-sharing-state';
@@ -56,6 +61,10 @@ export interface FolderActions {
   networkSharing?(context: CommandContext): Promise<void>;
   /** Opens New Disk Image from Folder for the one selected folder. */
   diskImage?(context: CommandContext): void;
+  /** Opens Compress As, for a name, a format and a password. */
+  compressAs?(context: CommandContext): void;
+  /** Asks for the passwords of archives Extract Here could not open. */
+  unlock?(archives: LockedArchive[]): void;
   /** Opens the dialog that makes a QR code file in the folder shown. */
   qrCode?(context: CommandContext): void;
   openWith(context: CommandContext): void;
@@ -214,13 +223,29 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
         await window.viewer.operate({
           kind: 'compress',
           sources: paths(context),
-          destination: context.directory,
+          // search results have no folder of their own: beside the first of them
+          destination: context.directory ?? context.selection[0]?.parent,
           name:
             context.selection.length === 1 && context.selection[0]
               ? context.selection[0].name + '.zip'
               : 'Archive.zip',
         });
       },
+    },
+    {
+      id: 'compress-as',
+      label: 'Compress As…',
+      group: 'Files',
+      icon: 'archive',
+      aliases: ['7z', '7zip', 'tar', 'archive with password', 'encrypt', 'password'],
+      humanOnly: true,
+      // the Mac App Store build makes ZIP archives only
+      when: (context) =>
+        selected(context) &&
+        !!actions.compressAs &&
+        getState().bootstrap.platform === 'darwin' &&
+        !getState().settings.appStore,
+      run: (context) => actions.compressAs?.(context),
     },
     {
       id: 'new-disk-image',
@@ -322,19 +347,17 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       when: (context) =>
         selected(context) &&
         context.selection.every(
-          (entry) => !entry.directory && /\.(?:zip|tar|tar\.gz|tgz)$/i.test(entry.name),
+          (entry) =>
+            !entry.directory &&
+            extractableArchive(entry.name, getState().bootstrap.platform === 'darwin'),
         ),
       run: async (context) => {
-        // beside each archive: search results come from many folders and have no folder of their own
-        const byFolder = new Map<string, string[]>();
-        for (const entry of context.selection) {
-          const folder = context.directory ?? entry.parent;
-          byFolder.set(folder, [...(byFolder.get(folder) ?? []), entry.path]);
-        }
-        for (const [destination, sources] of byFolder)
-          await withAgentDispatch(context.agentDispatchID, () =>
-            window.viewer.operate({ kind: 'extract', sources, destination }),
-          );
+        const locked = await withAgentDispatch(context.agentDispatchID, () =>
+          extractArchives(context.selection, context.directory),
+        );
+        if (!locked.length) return;
+        if (context.agentDispatchID || !actions.unlock) throw new Error(archiveLockedMessage);
+        actions.unlock(locked);
       },
     },
     {
@@ -533,7 +556,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
             browseSession(pane.id, pane.path) === origin &&
             origin.selection === selection &&
             origin.cursor === cursor &&
-            (pane.mode !== 'columns' || origin.columnDirectory === context.directory)
+            (!showsColumns(pane) || origin.columnDirectory === context.directory)
           );
         };
         // an item copied on a server is downloaded: it is what the person copied last
@@ -553,7 +576,9 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
               selection: [created.path],
               anchor: created.path,
               cursor: created.path,
-              ...(context.folder?.mode === 'columns' ? { columnScope: context.directory } : {}),
+              ...(context.folder && showsColumns(context.folder)
+                ? { columnScope: context.directory }
+                : {}),
             });
           })
           .catch(report);
@@ -796,10 +821,22 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       when: folder,
       run: (context) => {
         const path = folderCommandPath(context)!;
-        if (context.folder!.mode !== mode && path !== context.folder!.path)
-          navigate(context.paneID!, path);
-        updatePane(context.paneID!, { mode });
+        if (path !== context.folder!.path) navigate(context.paneID!, path);
+        updatePane(context.paneID!, { mode, sizes: undefined });
       },
     });
+  commands.push({
+    id: 'view-sizes',
+    label: 'Sizes View',
+    group: 'View',
+    icon: 'sizes',
+    aliases: ['disk usage', 'what takes the space', 'largest', 'free up space', 'storage'],
+    when: folder,
+    run: (context) => {
+      const path = folderCommandPath(context)!;
+      if (path !== context.folder!.path) navigate(context.paneID!, path);
+      updatePane(context.paneID!, { sizes: true });
+    },
+  });
   return [...commands, ...columnCommands(), ...actionCommands()];
 }

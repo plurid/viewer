@@ -1,12 +1,20 @@
 import type { ApiHandlers } from './schemas';
 import type { Operations } from '@/desktop/operations/operations';
 import type { OperationPlans } from '@/desktop/operations/operation-plans';
+import type { ArchivePasswords } from '@/desktop/operations/archive-passwords';
+import type { SevenZip } from '@/desktop/operations/seven-zip';
 import type { Checkpoints } from '@/desktop/operations/checkpoints';
+import type { PDFDrafts } from '@/desktop/transforms/pdf-drafts';
 import type { OperationRequest } from '@/domain/contracts';
+
+/** Listing a very large archive, or testing a file in it, on a slow disk. */
+const lockTimeout = 120_000;
 
 type OperationHandlers = Pick<
   ApiHandlers,
   | 'operate'
+  | 'archiveLock'
+  | 'pdfFill'
   | 'jobs'
   | 'dismissJobs'
   | 'cancelJob'
@@ -22,7 +30,12 @@ interface OperationPorts {
     Operations,
     'start' | 'load' | 'all' | 'dismiss' | 'cancel' | 'pause' | 'resolve' | 'undo' | 'redo'
   >;
+  passwords: Pick<ArchivePasswords, 'hold'>;
+  archives: Pick<SevenZip, 'available' | 'locked' | 'opens'>;
+  /** Throws unless the person let Viewer read this file. */
+  access(files: readonly string[]): Promise<void>;
   plans: Pick<OperationPlans, 'request'>;
+  drafts: Pick<PDFDrafts, 'keep'>;
   checkpoints: Pick<Checkpoints, 'list' | 'estimate' | 'remove' | 'restore'>;
   /** The window is carrying out an agent's command: what it starts is the agent's. */
   isAgent(owner: number): boolean;
@@ -38,11 +51,44 @@ export function createOperationHandlers(ports: OperationPorts): OperationHandler
       throw new Error('Only the person can resolve conflicts, undo files or approve a file plan.');
   };
   return {
-    operate: async ([request], owner) => {
+    operate: async ([{ password, ...asked }], owner) => {
       const agent = ports.isAgent(owner);
+      if (agent && password !== undefined)
+        throw new Error('Only the person can give an archive’s password.');
+      const request: OperationRequest =
+        password === undefined
+          ? asked
+          : { ...asked, passwordTicket: ports.passwords.hold(password) };
       if (agent && request.kind === 'trash')
         throw new Error('Agents need a separate Trash review for these paths.');
       const id = ports.operations.start(request, agent ? 'agent' : 'person');
+      await ports.recorded?.(request, id);
+      return id;
+    },
+    archiveLock: async ([file, password], owner) => {
+      if (!ports.archives.available()) return 'open';
+      await ports.access([file]);
+      const signal = AbortSignal.timeout(lockTimeout);
+      if (password === undefined)
+        return (await ports.archives.locked(file, signal)) ? 'locked' : 'open';
+      if (ports.isAgent(owner)) throw new Error('Only the person can give an archive’s password.');
+      return (await ports.archives.opens(file, password, signal)) ? 'open' : 'locked';
+    },
+    pdfFill: async ([{ path, version, fill }], owner) => {
+      if (ports.isAgent(owner)) throw new Error('Only the person can fill in and mark a PDF.');
+      const request: OperationRequest = {
+        kind: 'convert',
+        sources: [path],
+        expectedSources: [{ path, version }],
+        transform: {
+          kind: 'pdf-fill',
+          format: 'pdf',
+          draft: ports.drafts.keep(path, fill),
+          fields: fill.fields.length,
+          marks: fill.marks.length,
+        },
+      };
+      const id = ports.operations.start(request, 'person');
       await ports.recorded?.(request, id);
       return id;
     },

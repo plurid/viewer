@@ -7,6 +7,7 @@ import type { CapturedTarget } from '@/domain/automation/actions';
 import type { FileEntry, ViewerAPI } from '@/domain/contracts';
 import { activeWorkspace, addPane, flushState, getState, initialize } from '@/renderer/state/store';
 import { replaceState } from '@/renderer/state/core';
+import { heldBuffer } from '@/renderer/editing/buffers';
 import { useWorkspaceController } from '@/renderer/workspace/controller';
 
 const stat = vi.fn<ViewerAPI['stat']>();
@@ -76,7 +77,9 @@ function emptyWorkspace() {
 beforeEach(() => {
   stat.mockReset().mockImplementation(async (path) => file(path));
   publish.mockReset();
-  Object.assign(window, { viewer: { save: vi.fn(async () => {}), stat } });
+  Object.assign(window, {
+    viewer: { save: vi.fn(async () => {}), stat, bufferWrite: vi.fn(async () => {}) },
+  });
   initialize({ home: '/fixtures', platform: 'darwin', state: null, locations: [], openPaths: [] });
   tree = activeWorkspace().roots.map(node);
 });
@@ -98,6 +101,19 @@ describe('CLI launches through the workspace controller', () => {
     expect(activeWorkspace().roots).toContain(terminal.id);
     expect(controller.rootID(terminal.id)).toBe(terminal.id);
     expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('starts a new text with what another app sent, and keeps it as unsaved text', () => {
+    const controller = mountController();
+    act(() => controller.newScratch('Bună ziua\n'));
+    const pane = activeWorkspace().panes.at(-1)!;
+    if (pane.type !== 'scratch') throw new Error('A text plane was expected.');
+    expect(getState().activePane).toBe(pane.id);
+    expect(heldBuffer(pane.bufferID)).toMatchObject({
+      kind: 'scratch',
+      title: pane.title,
+      text: 'Bună ziua\n',
+    });
   });
 
   it('retains legacy root targets and rejects inconsistent or stale linked origins before creating a terminal', () => {

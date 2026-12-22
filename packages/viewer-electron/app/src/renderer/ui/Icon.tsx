@@ -28,6 +28,7 @@ const paths = {
   microphone: 'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V6Zm-4 5a7 7 0 0 0 14 0m-7 7v3m-4 0h8',
   video: 'M3 5h18v14H3V5Zm7 4 5 3-5 3V9Z',
   mail: 'M3 5h18v14H3V5Zm0 0 9 8 9-8',
+  sizes: 'M3 4h18v4H3V4Zm0 6h11v4H3v-4Zm0 6h6v4H3v-4Z',
   list: 'M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01',
   grid: 'M3 3h7v7H3V3Zm11 0h7v7h-7V3ZM3 14h7v7H3v-7Zm11 0h7v7h-7v-7Z',
   // a QR code: its three corner squares, and modules where the fourth would be
@@ -94,6 +95,7 @@ const paths = {
   'rotate-left': 'M9 12h11v9H9v-9ZM16 8A8 8 0 0 0 4 13m-2.5-2.5L4 13l2.5-2.5',
   'rotate-right': 'M4 12h11v9H4v-9ZM8 8a8 8 0 0 1 12 5m2.5-2.5L20 13l-2.5-2.5',
   restore: 'm9 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12h-3',
+  redo: 'm15 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12h3',
   external: 'M14 3h7v7m0-7L10 14M10 3H3v18h18v-7',
   alias: 'M4 20v-4a5 5 0 0 1 5-5h11m-5-5 5 5-5 5',
   play: 'm7 3 14 9-14 9V3Z',

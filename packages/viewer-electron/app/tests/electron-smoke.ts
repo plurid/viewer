@@ -2281,6 +2281,7 @@ async function verifyGroupedMenuAndModels(): Promise<void> {
       'view-list',
       'view-map',
       'view-side-by-side',
+      'view-sizes',
       'view-stacked',
     ],
   );

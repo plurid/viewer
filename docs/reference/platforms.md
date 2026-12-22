@@ -37,17 +37,20 @@ On another platform these report the message shown and the rest of Viewer stays 
 | Instant copies (APFS clones)                                                              | Files are copied byte by byte                                                                                |
 | Spotlight name search                                                                     | Not offered                                                                                                  |
 | HEIC, HEIF and BMP decoding, RAW rendering, OCR, file tags and the `viewer` shell command | Bundled as macOS helpers only                                                                                |
+| Services menu items and Shortcuts actions                                                 | Not offered                                                                                                  |
 
 The image, video, audio and PDF processors are bundled per macOS architecture
 (`viewer-processors-darwin-<arch>`, `viewer-optimizers-darwin-<arch>`,
-`viewer-raw-v3-darwin-<arch>`, `viewer-speech-v2-darwin-<arch>`). A previewable extension on macOS
-is not a cross-platform codec promise. The bundled Office WebAssembly engine is packaged on every
-platform; its real-engine macOS smoke passes, and Windows and Linux runs are pending.
+`viewer-raw-v3-darwin-<arch>`, `viewer-7zip-v1-darwin-<arch>`, `viewer-speech-v3-darwin-<arch>`). A
+previewable extension on macOS is not a cross-platform codec promise. The bundled Office WebAssembly
+engine is packaged on every platform; its real-engine macOS smoke passes, and Windows and Linux runs
+are pending.
 
 ## Direct and App Store builds
 
 | Feature                                                    | Direct build                                                                                 | App Store build                                                                              |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Services menu items and Shortcuts actions                  | Included                                                                                     | Not offered: they hand Viewer a file without its folder, as Open With does                   |
 | Folder access                                              | Native folder panel, macOS privacy prompts and **Open Privacy Settings…** when macOS refuses | Security-scoped bookmarks, with **Open Privacy Settings…** if macOS still refuses            |
 | Dictation (local Whisper and hosted speech)                | Yes                                                                                          | Yes: audio-input entitlement and sandboxed helper (signed Store-build qualification pending) |
 | Git review, worktrees, Git actions and branch tasks        | Yes                                                                                          | No                                                                                           |

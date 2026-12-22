@@ -2,6 +2,7 @@
 import path from 'node:path';
 import { pageCall } from '@tests/native/runtime/page-function';
 import {
+  archiveSample,
   codeSample,
   deepFolder,
   diskImageSample,
@@ -108,6 +109,54 @@ const diskImage: Scene = {
       60000,
     );
     await page.settle(800);
+  },
+};
+
+const archiveExtracted: Scene = {
+  id: 'archive-password',
+  title: 'A locked archive made and opened again',
+  mustBeTrue: [
+    'The dialog names the archive, has one field and says the password is not saved.',
+    'A wrong password is said under the field, which keeps the focus.',
+  ],
+  // The scene adds files to the samples, so it runs once.
+  setup: { folder: archiveSample.folder, view: 'list' },
+  variants: coverageVariants.slice(0, 1),
+  covers: { commands: ['compress-as', 'extract'], dialogs: ['ArchivePasswordDialog'] },
+  async steps(page) {
+    const jobs = (kind: string) =>
+      page.until(
+        () => page.evaluate(pageCall(() => window.viewer.jobs())),
+        (all) => all.some((job) => job.kind === kind && job.status === 'completed'),
+        `The ${kind} job completed`,
+        30000,
+      );
+    await page.select(page.path(archiveSample.folder, archiveSample.papers));
+    await page.palette('Compress As…');
+    await page.waitFor('dialog[open].archive-dialog');
+    await page.button('7-Zip', '.archive-dialog');
+    await page.type('.archive-passwords label:nth-of-type(1) input', 'two words');
+    await page.type('.archive-passwords label:nth-of-type(2) input', 'two words');
+    await page.button('Compress', '.archive-dialog footer');
+    const made = page.path(archiveSample.folder, archiveSample.papers + '.7z');
+    await page.waitFor(page.row(made), 1, 30000);
+    await jobs('compress');
+    const sealed = page.path(archiveSample.folder, archiveSample.sealed);
+    await page.select(sealed);
+    await page.palette('Extract Here');
+    await page.waitFor('dialog[open].archive-dialog');
+    await page.type('.archive-dialog input', archiveSample.password);
+    await page.button('Extract', '.archive-dialog');
+    await page.waitFor(page.row(sealed.replace('.7z', '')), 1, 30000);
+    await jobs('extract');
+    // asked again, for the picture, with a password that is wrong
+    await page.select(made);
+    await page.palette('Extract Here');
+    await page.waitFor('dialog[open].archive-dialog');
+    await page.type('.archive-dialog input', 'three words');
+    await page.button('Extract', '.archive-dialog');
+    await page.waitFor('.archive-dialog [role="alert"]');
+    await page.settle(600);
   },
 };
 
@@ -302,6 +351,7 @@ export const files: ReviewArea = {
     info,
     shortInfo,
     diskImage,
+    archiveExtracted,
     codeMade,
     tagDots('list'),
     tagDots('grid'),

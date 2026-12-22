@@ -1,3 +1,4 @@
+import { commandName } from '@/renderer/commands/registry';
 import type { CommandContext, CommandRegistry } from '@/renderer/commands/registry';
 import type {
   SpokenCommand,
@@ -106,9 +107,9 @@ export function spokenCommands(registry: CommandRegistry, context: CommandContex
       const subject = command.available ? spoken?.subject?.(command.context) : undefined;
       return {
         id: command.id,
-        label: command.label,
+        label: commandName(command),
         aliases: command.aliases,
-        phrase: spoken?.phrase(command.context) ?? labelPhrase(command.label),
+        phrase: spoken?.phrase(command.context) ?? labelPhrase(commandName(command)),
         ...(spoken?.follows ? { follows: spoken.follows } : {}),
         ...(subject ? { subject } : {}),
         ...(spoken?.after ? { after: spoken.after } : {}),

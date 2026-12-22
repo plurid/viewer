@@ -6,6 +6,8 @@
 //       Many utterances with the model loaded once. Each arrives as a 4-byte little-endian
 //       length and that many bytes of audio, and is answered with one line of JSON. A length
 //       of zero, or the end of stdin between utterances, ends the session.
+//   viewer-speech-recognizer <engine> <model> <language> timed
+//       A session whose answers also carry each phrase with its times, for subtitles.
 //
 // Audio is mono signed little-endian 16-bit PCM at 16 kHz.
 #include "whisper.h"
@@ -45,6 +47,8 @@ struct Engine {
     decltype(&whisper_full) full;
     decltype(&whisper_full_n_segments) full_n_segments;
     decltype(&whisper_full_get_segment_text) full_get_segment_text;
+    decltype(&whisper_full_get_segment_t0) full_get_segment_t0;
+    decltype(&whisper_full_get_segment_t1) full_get_segment_t1;
     decltype(&whisper_full_lang_id) full_lang_id;
     decltype(&whisper_lang_str) lang_str;
 };
@@ -55,7 +59,8 @@ static int recognize(
     const Engine &engine,
     whisper_context *context,
     const char *language,
-    const std::vector<unsigned char> &bytes
+    const std::vector<unsigned char> &bytes,
+    bool timed = false
 ) {
     std::vector<float> samples(bytes.size() / 2);
     for (size_t i = 0; i < samples.size(); i++) {
@@ -75,16 +80,25 @@ static int recognize(
     params.print_special = false;
     if (engine.full(context, params, samples.data(), static_cast<int>(samples.size()))) return 5;
     std::string text;
+    std::string phrases;
     for (int i = 0, count = engine.full_n_segments(context); i < count; i++) {
         const char *segment = engine.full_get_segment_text(context, i);
         if (segment) text += segment;
         if (text.size() > textBytes) return 6;
+        if (!timed || !segment) continue;
+        // the engine counts hundredths of a second
+        const long long start = static_cast<long long>(engine.full_get_segment_t0(context, i)) * 10;
+        const long long end = static_cast<long long>(engine.full_get_segment_t1(context, i)) * 10;
+        if (!phrases.empty()) phrases += ',';
+        phrases += "{\"start\":" + std::to_string(std::max(0LL, start)) +
+            ",\"end\":" + std::to_string(std::max(0LL, end)) + ",\"text\":" + json(segment) + '}';
     }
     const char *spoken = engine.lang_str(engine.full_lang_id(context));
     std::printf(
-        "{\"text\":%s,\"language\":%s}\n",
+        "{\"text\":%s,\"language\":%s%s}\n",
         json(text).c_str(),
-        json(spoken ? spoken : "unknown").c_str()
+        json(spoken ? spoken : "unknown").c_str(),
+        timed ? (",\"phrases\":[" + phrases + ']').c_str() : ""
     );
     std::fflush(stdout);
     return 0;
@@ -108,7 +122,12 @@ static int recording(const Engine &engine, whisper_context *context, const char 
 }
 
 // A session: utterances one after another until a length of zero or the end of stdin.
-static int session(const Engine &engine, whisper_context *context, const char *language) {
+static int session(
+    const Engine &engine,
+    whisper_context *context,
+    const char *language,
+    bool timed
+) {
     // the model is loaded: the first utterance will not wait for it
     std::fputs("{\"ready\":true}\n", stdout);
     std::fflush(stdout);
@@ -124,19 +143,22 @@ static int session(const Engine &engine, whisper_context *context, const char *l
         if (length < leastBytes || length > utteranceBytes || length % 2) return 2;
         bytes.resize(length);
         if (!readAll(bytes.data(), length)) return 2;
-        if (const int failure = recognize(engine, context, language, bytes)) return failure;
+        if (const int failure = recognize(engine, context, language, bytes, timed)) return failure;
     }
 }
 
 int main(int argc, char **argv) {
-    const bool live = argc == 5 && std::string(argv[4]) == "session";
+    const std::string mode = argc == 5 ? argv[4] : "";
+    const bool timed = mode == "timed";
+    const bool live = timed || mode == "session";
     if (argc != 4 && !live) return 2;
     void *library = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
     if (!library) { std::fputs("Speech engine could not load.\n", stderr); return 3; }
 #define API(name) auto name##_fn = symbol<decltype(&name)>(library, #name)
     API(whisper_context_default_params); API(whisper_init_from_file_with_params);
     API(whisper_full_default_params); API(whisper_full); API(whisper_full_n_segments);
-    API(whisper_full_get_segment_text); API(whisper_full_lang_id); API(whisper_lang_str);
+    API(whisper_full_get_segment_text); API(whisper_full_get_segment_t0);
+    API(whisper_full_get_segment_t1); API(whisper_full_lang_id); API(whisper_lang_str);
     API(whisper_lang_id); API(whisper_free);
     if (std::string(argv[3]) != "auto" && whisper_lang_id_fn(argv[3]) < 0) return 2;
     const Engine engine = {
@@ -144,6 +166,8 @@ int main(int argc, char **argv) {
         whisper_full_fn,
         whisper_full_n_segments_fn,
         whisper_full_get_segment_text_fn,
+        whisper_full_get_segment_t0_fn,
+        whisper_full_get_segment_t1_fn,
         whisper_full_lang_id_fn,
         whisper_lang_str_fn,
     };
@@ -153,7 +177,7 @@ int main(int argc, char **argv) {
     auto *context = whisper_init_from_file_with_params_fn(argv[2], context_params);
     if (!context) return 4;
     const int status = live
-        ? session(engine, context, argv[3])
+        ? session(engine, context, argv[3], timed)
         : recording(engine, context, argv[3]);
     whisper_free_fn(context);
     dlclose(library);

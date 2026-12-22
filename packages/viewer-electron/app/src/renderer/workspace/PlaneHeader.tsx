@@ -40,6 +40,7 @@ const viewModeIDs = [
   'view-columns',
   'view-gallery',
   'view-map',
+  'view-sizes',
   'view-side-by-side',
   'view-stacked',
 ];
@@ -201,7 +202,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
     const target = registry.context(id);
     setMenu({
       kind,
-      initialID: kind === 'view' && pane?.type === 'folder' ? 'view-' + pane.mode : initialID,
+      initialID: kind === 'view' && pane?.type === 'folder' ? 'view-' + view : initialID,
       anchor: event.currentTarget,
       x: rect.left,
       y: rect.bottom + 5,
@@ -214,17 +215,19 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
     });
   };
   // how a folder shows its items, whether it is on this Mac or on a server
-  const viewButton = pane?.type === 'folder' && controls.view && (
+  const view =
+    pane?.type === 'folder' ? (pane.sizes && !onServer ? 'sizes' : pane.mode) : undefined;
+  const viewButton = view && pane?.type === 'folder' && controls.view && (
     <button
       {...headerItem('view', 4, viewModeIDs)}
       className="plane-view-button"
       aria-label="View mode"
-      title={`View as ${pane.mode}`}
+      title={`View as ${view}`}
       aria-haspopup="dialog"
       aria-expanded={menu?.kind === 'view'}
       onClick={(event) => openMenu(event, viewModeIDs)}
     >
-      <Icon name={pane.mode} size={17} />
+      <Icon name={view} size={17} />
       <Icon name="down" size={10} />
     </button>
   );
@@ -385,7 +388,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           {viewButton}
           <LensButton
             path={pane.path}
-            map={pane.mode === 'map'}
+            map={view === 'map'}
             open={menu?.kind === 'lens'}
             onOpen={(event, ids, current) => openMenu(event, ids, 'lens', current)}
           />

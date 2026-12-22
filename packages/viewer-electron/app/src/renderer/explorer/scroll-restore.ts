@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import type { FolderPane } from '@/domain/contracts';
+import type { ShownView } from '@/domain/contracts';
 import type { BrowseSession } from '@/renderer/workspace/sessions';
 
 /**
@@ -7,11 +7,7 @@ import type { BrowseSession } from '@/renderer/workspace/sessions';
  * its own, by the column's folder; the Map keeps its camera. One value was shared by every mode
  * and restored into the first column, whichever column had been scrolled.
  */
-export function recordScroll(
-  session: BrowseSession,
-  mode: FolderPane['mode'],
-  target: HTMLElement,
-): void {
+export function recordScroll(session: BrowseSession, mode: ShownView, target: HTMLElement): void {
   if (!target.classList.contains('file-scroll') || mode === 'map') return;
   if (mode === 'columns') {
     const column = target.closest<HTMLElement>('[data-folder-path]')?.dataset.folderPath;
@@ -26,7 +22,7 @@ export function recordScroll(
 export function useScrollRestore(
   surface: RefObject<HTMLElement | null>,
   session: BrowseSession,
-  mode: FolderPane['mode'] | undefined,
+  mode: ShownView | undefined,
   ready: boolean,
 ): void {
   useEffect(() => {

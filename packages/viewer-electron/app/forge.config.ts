@@ -13,6 +13,8 @@ import { alphaVersionSchema, storeVersion } from './src/domain/updates/version';
 import { restoreAlphaVersion } from './tools/bundle-version';
 import { macChannel, storeConfiguration, storeInputs } from './tools/mas-configuration';
 import { documentTypes } from './tools/document-types';
+import { services } from './tools/services';
+import { addShortcutsExtension, shortcutsExtension } from './tools/shortcuts-extension';
 import { claimForgePhase, requireNewPackage, requireNewVite } from './tools/package-build';
 import { copyPDFRuntime } from './tools/pdf-runtime';
 import { officeRuntimeName } from './src/desktop/previews/office-runtime-manifest';
@@ -76,6 +78,7 @@ const config: ForgeConfig = {
             `assets/viewer-processors-darwin-${process.env.VIEWER_BUILD_ARCH ?? process.arch}`,
             `assets/viewer-optimizers-darwin-${process.env.VIEWER_BUILD_ARCH ?? process.arch}`,
             `assets/viewer-raw-v3-darwin-${process.env.VIEWER_BUILD_ARCH ?? process.arch}`,
+            `assets/viewer-7zip-v1-darwin-${process.env.VIEWER_BUILD_ARCH ?? process.arch}`,
             `assets/${speechRuntimeName(process.env.VIEWER_BUILD_ARCH ?? process.arch)}`,
           ]
         : []),
@@ -96,6 +99,22 @@ const config: ForgeConfig = {
         ? ['assets/viewer-webdav-mount']
         : []),
     ],
+    // Before signing, which seals it. It opens files as Open With does, so only the direct build has it.
+    afterCopyExtraResources:
+      channel === 'direct'
+        ? [
+            async ({ buildPath, platform, arch }) => {
+              if (platform !== 'darwin') return;
+              addShortcutsExtension(appRoot, path.join(buildPath, 'Viewer.app'), {
+                arch,
+                version,
+                build: directBuildNumber(appRoot) ?? '1',
+                minimum: macOSMinimum,
+                release: !!directIdentity,
+              });
+            },
+          ]
+        : [],
     appBundleId: channel === 'direct' ? 'com.plurid.viewer' : storeConfig.bundleID,
     extendInfo: {
       LSMinimumSystemVersion: macOSMinimum,
@@ -126,7 +145,9 @@ const config: ForgeConfig = {
       ...(inputs ? { ElectronTeamID: storeConfig.teamID } : {}),
       // The App Store build would receive access to an opened file only, which Viewer's
       // folder-based access does not handle yet, so only the direct build offers Open With.
-      ...(channel === 'direct' ? { CFBundleDocumentTypes: documentTypes } : {}),
+      ...(channel === 'direct'
+        ? { CFBundleDocumentTypes: documentTypes, NSServices: services }
+        : {}),
     },
     // CFBundleVersion: the Store's own build number, or the commit count (tools/build-number.ts).
     buildVersion: inputs?.build ?? directBuildNumber(appRoot),
@@ -143,9 +164,11 @@ const config: ForgeConfig = {
       preAutoEntitlements: false,
       // Do not inherit the signer's broad camera/device defaults.
       // The MAS build will need its own sandbox and helper-inheritance entitlements.
-      optionsForFile: () => ({
+      optionsForFile: (file: string) => ({
         hardenedRuntime: !!directIdentity,
-        entitlements: 'assets/entitlements.mac.plist',
+        entitlements: file.includes(`/${shortcutsExtension}/`)
+          ? 'assets/entitlements.actions.plist'
+          : 'assets/entitlements.mac.plist',
       }),
     },
   },

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { z } from 'zod';
 import { speechSampleRate, pcmEnergy } from '@/domain/speech/recognition';
 import type { SpeechLanguage } from '@/domain/speech/recognition';
+import type { RecognizedPhrase } from '@/domain/speech/recordings';
 
 /** The longest utterance a session takes: the helper refuses more (`tools/speech-recognizer.cpp`). */
 export const sessionUtteranceSeconds = 30;
@@ -15,13 +16,28 @@ const lineBytes = 262144;
 const loadMs = 120000;
 const utteranceMs = 120000;
 
-const answer = z.object({ text: z.string().max(48000), language: z.string().max(20) }).strict();
+const phrase = z
+  .object({
+    start: z.number().int().min(0),
+    end: z.number().int().min(0),
+    text: z.string().max(48000),
+  })
+  .strict();
+const answer = z
+  .object({
+    text: z.string().max(48000),
+    language: z.string().max(20),
+    phrases: z.array(phrase).max(2000).optional(),
+  })
+  .strict();
 const ready = z.object({ ready: z.literal(true) }).strict();
 
 export interface RecognizedUtterance {
   text: string;
   /** The language the engine heard, or the one asked for. */
   language: string;
+  /** Each phrase with its times, from a timed session. */
+  phrases?: RecognizedPhrase[];
   /** How long recognition took. */
   milliseconds: number;
 }
@@ -53,12 +69,17 @@ export async function startRecognizerSession(
   model: string,
   language: SpeechLanguage,
   signal: AbortSignal,
+  timed = false,
 ): Promise<RecognizerSession> {
   signal.throwIfAborted();
-  const child = spawn(program.helper, [program.library, model, language, 'session'], {
-    stdio: ['pipe', 'pipe', 'pipe'],
-    env: { PATH: '/usr/bin:/bin' },
-  });
+  const child = spawn(
+    program.helper,
+    [program.library, model, language, timed ? 'timed' : 'session'],
+    {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { PATH: '/usr/bin:/bin' },
+    },
+  );
   let failure: Error | undefined;
   let ended = false;
   /** Who waits for the helper's next line. */
@@ -83,8 +104,10 @@ export async function startRecognizerSession(
   child.stdin.on('error', () => {});
   // the engine writes its own notes for every run: read and dropped, so the pipe never fills
   child.stderr.resume();
-  child.stdout.on('data', (chunk: Buffer) => {
-    pending += chunk.toString('utf8');
+  // a letter of several bytes can arrive in two parts
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk: string) => {
+    pending += chunk;
     if (pending.length > lineBytes) {
       end(new Error('The speech engine response exceeded its limit.'));
       return;
@@ -175,6 +198,7 @@ export async function startRecognizerSession(
         return {
           text: result.text.trim(),
           language: result.language,
+          ...(result.phrases ? { phrases: result.phrases } : {}),
           milliseconds: Date.now() - started,
         };
       } finally {

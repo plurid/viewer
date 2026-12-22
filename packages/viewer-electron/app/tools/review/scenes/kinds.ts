@@ -9,6 +9,15 @@ import { kindSamples, sampleFiles, sampleFolders } from '@tools/review/samples';
 import type { ReviewArea, Scene } from '@tools/review/types';
 import { coverageVariants } from '@tools/review/variants';
 
+/** A signature's strokes, as parts of the pad's width and height. */
+const signatureLine = Array.from({ length: 40 }, (_, index) => {
+  const along = index / 39;
+  return [
+    0.2 + along * 0.6,
+    0.5 - Math.sin(along * 22) * 0.28 * (1 - along * 0.7) + along * 0.08,
+  ] as const;
+});
+
 /** What every preview keeps, whatever its kind. */
 const previewRules = [
   'The plane header is one line; the kind’s main tools show, the rest are in “…”.',
@@ -532,6 +541,93 @@ export const kinds: ReviewArea = {
         await page.palette('Show PDF Research');
         await page.waitFor('.pdf-research article button');
         await page.settle(750);
+      },
+    },
+    {
+      id: 'pdf-fill',
+      title: 'Fill in and sign a PDF form',
+      variants: coverageVariants,
+      mustBeTrue: [
+        'The tools are one row under the header, with Save Copy at its end.',
+        'The answers stand inside their fields, in the size the form asks for.',
+        'The signature stands in its field, with a corner to resize it and a button to remove it.',
+      ],
+      shows: ['preview.pdf-fill'],
+      setup: { folder: sampleFolders.forms, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['pdf'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.forms, sampleFiles.form));
+        await page.palette('Open linked plane');
+        await page.waitFor('.pdf-sheet canvas');
+        await page.palette('Fill and Sign');
+        await page.waitFor('.fill-field', 9);
+        await page.type('.fill-field[aria-label="Name"]', 'Ștefan Țăranu');
+        await page.type(
+          '.fill-field[aria-label="Notes"]',
+          'Vegetarian lunch, please.\nArriving at 9.',
+        );
+        await page.type('.fill-field[aria-label="Code"]', 'RO123');
+        await page.click('.fill-field[aria-label="I agree"]');
+        await page.click('.fill-field[aria-label="size: Medium"]');
+        await page.click('.fill-sign');
+        await page.waitFor('.signature-pad');
+        await page.draw('.signature-pad', signatureLine);
+        await page.expectPresent('.signature-pad path', 'The drawn signature shows on the pad.');
+        await page.button('Place on Page');
+        await page.waitFor('.fill-outline .fill-resize');
+        await page.expectNone('dialog[open]', 'The pad closes once the signature is placed.');
+        await page.settle(500);
+      },
+    },
+    {
+      id: 'pdf-filled-copy',
+      title: 'A filled copy, saved beside its form',
+      variants: coverageVariants,
+      mustBeTrue: ['The copy shows the answer and the drawn line, without any editing frame.'],
+      shows: ['preview.pdf-fill'],
+      setup: { folder: sampleFolders.forms, view: 'list' },
+      focus: [planeInView],
+      covers: { previews: ['pdf'], commands: ['linked'] },
+      async steps(page) {
+        const copy = page.path(sampleFolders.forms, 'Workshop registration filled.pdf');
+        await page.select(page.path(sampleFolders.forms, sampleFiles.form));
+        await page.palette('Open linked plane');
+        await page.waitFor('.pdf-sheet canvas');
+        await page.palette('Fill and Sign');
+        await page.type('.fill-field[aria-label="Name"]', 'Ștefan Țăranu');
+        await page.button('Draw');
+        await page.draw('.fill-layer', signatureLine);
+        await page.button('Save Copy');
+        await page.waitFor(page.row(copy));
+        await page.button('Done');
+        await page.gone('.fill-bar');
+        await page.palette('Close plane');
+        await page.select(copy);
+        await page.palette('Open linked plane');
+        await page.waitFor('.pdf-sheet canvas');
+        await page.settle(750);
+      },
+    },
+    {
+      id: 'pdf-signature',
+      title: 'Draw a signature',
+      variants: coverageVariants,
+      mustBeTrue: ['The pad is white, its line and buttons are clear, and it says what is kept.'],
+      shows: ['preview.pdf-fill'],
+      setup: { folder: sampleFolders.forms, view: 'list' },
+      focus: ['dialog[open]'],
+      covers: { previews: ['pdf'], commands: ['linked'] },
+      async steps(page) {
+        await page.select(page.path(sampleFolders.forms, sampleFiles.form));
+        await page.palette('Open linked plane');
+        await page.waitFor('.pdf-sheet canvas');
+        await page.palette('Fill and Sign');
+        await page.waitFor('.fill-sign');
+        await page.button('Signature…');
+        await page.waitFor('.signature-pad');
+        await page.draw('.signature-pad', signatureLine);
+        await page.settle(300);
       },
     },
     {

@@ -16,6 +16,8 @@ export const launchRequestSchema = z
     workspace: z.string().max(200).optional(),
     definition: z.string().min(1).max(200).optional(),
     workspacePicker: z.string().max(200).optional(),
+    /** Text another app sent, for a new text plane. */
+    text: z.string().max(1_000_000).optional(),
   })
   .strict();
 

@@ -609,15 +609,18 @@ enlarged to fill about 60% of the view. Outlines draw in once the camera is at r
 
 Shown in **Settings → Search**. Query syntax is in [search](search.md).
 
-| Setting                          | Default                         | Values                                                     | Settings label                |
-| -------------------------------- | ------------------------------- | ---------------------------------------------------------- | ----------------------------- |
-| `settings.search.roots`          | Your Home folder                | Up to 100 absolute folders, indexed with their subfolders  | **Indexed locations**         |
-| `settings.search.exclusions`     | `~/Library` and the names below | Up to 200 absolute paths or bare names                     | **Excluded names and paths**  |
-| `settings.search.contentRoots`   | `[]`                            | Up to 100 absolute folders whose document text is indexed  | **Indexed locations**         |
-| `settings.search.indexLimitMB`   | `2000` for new profiles         | 0 to 1,000,000 decimal MB. Zero or omitted means unlimited | **Index size limit**          |
-| `settings.search.includeIgnored` | `false`                         | Boolean                                                    | **Find files Git ignores**    |
-| `settings.search.paused`         | `false`                         | Boolean                                                    | **Pause background indexing** |
-| `settings.savedSearches`         | `[]`                            | Up to 100 `{id, name, query, root?, recursive?, content?}` | **Saved searches**            |
+| Setting                          | Default                         | Values                                                                                       | Settings label                     |
+| -------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `settings.search.roots`          | Your Home folder                | Up to 100 absolute folders, indexed with their subfolders                                    | **Indexed locations**              |
+| `settings.search.exclusions`     | `~/Library` and the names below | Up to 200 absolute paths or bare names                                                       | **Excluded names and paths**       |
+| `settings.search.contentRoots`   | `[]`                            | Up to 100 absolute folders whose document text is indexed                                    | **Indexed locations**              |
+| `settings.search.indexLimitMB`   | `2000` for new profiles         | 0 to 1,000,000 decimal MB. Zero or omitted means unlimited                                   | **Index size limit**               |
+| `settings.search.scanRoots`      | `[]`                            | Up to 100 absolute folders, also in `contentRoots`, whose scans and photos are read for text | **Scans and photos**               |
+| `settings.search.scanPaused`     | `false`                         | Boolean                                                                                      | **Pause reading scans and photos** |
+| `settings.search.scanLimitMB`    | `20`                            | 1 to 64 decimal MB                                                                           | **Largest scan or photo to read**  |
+| `settings.search.includeIgnored` | `false`                         | Boolean                                                                                      | **Find files Git ignores**         |
+| `settings.search.paused`         | `false`                         | Boolean                                                                                      | **Pause background indexing**      |
+| `settings.savedSearches`         | `[]`                            | Up to 100 `{id, name, query, root?, recursive?, content?}`                                   | **Saved searches**                 |
 
 An absolute exclusion leaves out its subtree; a bare name leaves out every path component with that
 name. They are not glob patterns. The default names are `.git`, `node_modules`, `.venv`, `venv`,
@@ -818,27 +821,27 @@ PDF's page, zoom and search controls; the rest are its commands in **…** and *
 `settings.browsing.suggestions` turns the **Suggested** section of file menus on or off.
 `settings.browsing.suggestionRulesOff` lists rules to leave out, by ID. Sizes are decimal.
 
-| Rule ID               | Suggests                   | When                                                         |
-| --------------------- | -------------------------- | ------------------------------------------------------------ |
-| `archive.extract`     | **Extract Here**           | Every selected file is a `.zip`, `.tar`, `.tar.gz` or `.tgz` |
-| `pdf.large.optimize`  | **Optimize…**              | Every selected file is a PDF over 10 MB                      |
-| `heic.jpeg`           | **Convert Copy to JPEG**   | Every selected file is HEIC or HEIF                          |
-| `photo.large.web`     | **Images for web…**        | Every selected file is a JPEG or PNG over 3 MB               |
-| `downloads.installer` | **Move to Trash**          | DMG or PKG files in Home's Downloads, more than 7 days old   |
-| `names.copy`          | **Find Duplicates…**       | A name ends in ` copy`, ` copy 2` or ` (1)`                  |
-| `images.pdf`          | **Create PDF from Images** | Two or more images                                           |
-| `photos.layout`       | **Lay Out…**               | Two or more images                                           |
-| `drawings.nest`       | **Nest for Cutting…**      | DXF files                                                    |
-| `media.edit`          | **Edit Media…**            | All video or all audio                                       |
-| `text.edit`           | **Edit Text**              | One text or code file                                        |
-| `office.pdf`          | **Save PDF Copy**          | Office and OpenDocument files                                |
-| `images.rename`       | **Batch rename…**          | Three or more images                                         |
-| `books.rename`        | **Rename as book…**        | PDFs and EPUBs, with a model ready                           |
-| `folder.git`          | **Git Changes**            | One folder that Git status shows is in a repository          |
-| `folder.explore`      | **Explore This Folder**    | One folder, with a model ready                               |
-| `video.audio`         | **Extract audio…**         | One video                                                    |
-| `folder.size`         | **Calculate Size**         | One folder                                                   |
-| `items.compress`      | **Compress to ZIP**        | Two or more items                                            |
+| Rule ID               | Suggests                   | When                                                       |
+| --------------------- | -------------------------- | ---------------------------------------------------------- |
+| `archive.extract`     | **Extract Here**           | Every selected file is an archive Extract Here opens       |
+| `pdf.large.optimize`  | **Optimize…**              | Every selected file is a PDF over 10 MB                    |
+| `heic.jpeg`           | **Convert Copy to JPEG**   | Every selected file is HEIC or HEIF                        |
+| `photo.large.web`     | **Images for web…**        | Every selected file is a JPEG or PNG over 3 MB             |
+| `downloads.installer` | **Move to Trash**          | DMG or PKG files in Home's Downloads, more than 7 days old |
+| `names.copy`          | **Find Duplicates…**       | A name ends in ` copy`, ` copy 2` or ` (1)`                |
+| `images.pdf`          | **Create PDF from Images** | Two or more images                                         |
+| `photos.layout`       | **Lay Out…**               | Two or more images                                         |
+| `drawings.nest`       | **Nest for Cutting…**      | DXF files                                                  |
+| `media.edit`          | **Edit Media…**            | All video or all audio                                     |
+| `text.edit`           | **Edit Text**              | One text or code file                                      |
+| `office.pdf`          | **Save PDF Copy**          | Office and OpenDocument files                              |
+| `images.rename`       | **Batch rename…**          | Three or more images                                       |
+| `books.rename`        | **Rename as book…**        | PDFs and EPUBs, with a model ready                         |
+| `folder.git`          | **Git Changes**            | One folder that Git status shows is in a repository        |
+| `folder.explore`      | **Explore This Folder**    | One folder, with a model ready                             |
+| `video.audio`         | **Extract audio…**         | One video                                                  |
+| `folder.size`         | **Calculate Size**         | One folder                                                 |
+| `items.compress`      | **Compress to ZIP**        | Two or more items                                          |
 
 The move to the Trash shows **Move to Trash…** while `confirmTrash` is on. `ui.suggestionHistory`
 records the commands chosen for each kind of file, which rise in **Suggested**. **⌘K** → **Forget
@@ -856,7 +859,7 @@ folder's listing alone. Hidden files take no part.
 | Insight ID             | Shows when                                                                    | Action                                     |
 | ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------ |
 | `downloads.installers` | DMG or PKG files in Home's Downloads are more than 7 days old                 | **Move to Trash**                          |
-| `archives.extracted`   | A `.zip`, `.tar`, `.tar.gz` or `.tgz` has a folder of the same name beside it | **Move to Trash**                          |
+| `archives.extracted`   | An archive Extract Here opens has a newer folder of the same name beside it   | **Move to Trash**                          |
 | `pdfs.large`           | PDFs over 10 MB                                                               | **Optimize**                               |
 | `names.copies`         | Two or more names end in ` copy`, ` copy 2` or ` (1)`                         | **Find duplicates**                        |
 | `screenshots`          | Five or more screenshots or screen recordings                                 | **Put in a folder**                        |

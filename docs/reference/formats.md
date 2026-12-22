@@ -90,7 +90,8 @@ its bytes. **Unavailable** indicates an access or size problem. These categories
 ## Archives and compressed files
 
 Viewer reads the additional archive formats through an isolated system reader on macOS. These
-additional readers provide previews only. No RAR program is required.
+additional readers provide previews only; [Extract Here](file-operations.md#archives) takes most of
+the same formats, without the limits below. No RAR program is required.
 
 An archive lists every entry by name. A file opens when it is a regular file of at most 32,000,000
 bytes that its reader can expand. Any other file stays closed, and its row says why in place of its
@@ -98,13 +99,13 @@ size:
 
 | Row says                    | The entry                                                         |
 | --------------------------- | ----------------------------------------------------------------- |
-| **Encrypted**               | Needs a password. Viewer does not ask for one.                    |
+| **Encrypted**               | Needs a password. **Extract Here** asks for it.                   |
 | **Unsupported compression** | Is a ZIP entry packed with a method other than stored or deflate. |
 | **Over 32 MB**              | Is larger than 32,000,000 bytes.                                  |
 | **Not a regular file**      | Is a link, a device or another special file.                      |
 
 A line above the list counts the encrypted files. A 7-Zip or RAR archive whose list of files is
-encrypted says so in place of a list.
+encrypted says so in place of a list. **Extract Here…** beside either asks for the password.
 
 Viewer does not join the parts of a split archive. A part says it is one, with its number when its
 name carries one: numbered parts such as `.zip.001` and `.7z.001`, the `.z01` parts and the last

@@ -1,6 +1,7 @@
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import type { ApplicationSettings, IndexStatus } from '@/domain/services';
-import { FileIndex } from '@/desktop/search/index-core';
+import { FileIndex, nameScope } from '@/desktop/search/index-core';
+import { ScanReader } from '@/desktop/search/scan-reader';
 import { IndexWatcher } from '@/desktop/search/index-watch';
 import { HiddenPaths } from '@/desktop/files/hidden-paths';
 import { extractDocument } from '@/desktop/previews/formats';
@@ -30,7 +31,7 @@ const watchedStatus = (value: IndexStatus): IndexStatus => ({
 async function configureNow(value: ApplicationSettings['search'], rebuild = false) {
   // The same configuration again (every folder pick sends one): the index crawls only the roots it
   // could not read, and the watchers stay unless one of them failed.
-  if (!rebuild && !watchFailures.size && JSON.stringify(value) === JSON.stringify(config)) {
+  if (!rebuild && !watchFailures.size && config && nameScope(value) === nameScope(config)) {
     await index!.configure(value);
     return;
   }
@@ -88,6 +89,7 @@ port.on('message', async (event) => {
           },
           async (file) => extractDocument(file),
           { roots: [], contentRoots: [], exclusions: [], paused: false },
+          new ScanReader(request.args[1]),
         );
         // Persisted index rows are private derived data. Before any query/status
         // is served, limit them to the roots authorized in this session.

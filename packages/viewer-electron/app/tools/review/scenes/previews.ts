@@ -338,7 +338,7 @@ const archiveClosed: Scene = {
   title: 'An archive with encrypted, oversize and unreadable files',
   mustBeTrue: [
     ...previewRules,
-    'A line above the list says how many files are encrypted and that Viewer does not ask for a password.',
+    'A line above the list says how many files are encrypted and that Extract Here asks for the password, with a button for it.',
     'Each closed row says why in place of its size: Encrypted, Over 32 MB, Unsupported compression.',
     'The rows that open keep their size.',
   ],
@@ -353,6 +353,28 @@ const archiveClosed: Scene = {
     await page.expectText('Over 32 MB', 'The oversize row');
     await page.expectText('Unsupported compression', 'The row in another compression');
     await page.expectFullyVisible('.archive-closed', 'The line above the list');
+    await page.settle(600);
+  },
+};
+
+const archiveSealed: Scene = {
+  id: 'archive-sealed',
+  title: 'An archive whose list of files is encrypted',
+  mustBeTrue: [
+    ...previewRules,
+    'One sentence says the list is encrypted too, and Extract Here… is the first way on.',
+  ],
+  setup: { folder: archiveSample.folder, view: 'list' },
+  covers: { previews: ['archive'] },
+  focus: [planeInView],
+  async steps(page) {
+    await openPreviewPlane(page, page.path(archiveSample.folder, archiveSample.sealed));
+    await page.until(
+      () => page.shows('This archive needs a password'),
+      (shown) => shown,
+      'The title shows',
+    );
+    await page.expectText('Extract Here…', 'The way on');
     await page.settle(600);
   },
 };
@@ -393,6 +415,7 @@ export const previews: ReviewArea = {
     picture,
     pictureCodes,
     archiveClosed,
+    archiveSealed,
     archivePart,
     pdf,
     text,

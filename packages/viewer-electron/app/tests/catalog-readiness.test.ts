@@ -53,6 +53,8 @@ async function fixture() {
   Reflect.set(desktop, 'windows', new Map([[owner, record]]));
   Reflect.set(desktop, 'workspaceSessions', sessions);
   Reflect.set(desktop, 'agentCommands', new Map());
+  Reflect.set(desktop, 'transforms', {});
+  Reflect.set(desktop, 'operations', {});
   const events: Parameters<JournalStore['record']>[0][] = [];
   Reflect.set(
     desktop,

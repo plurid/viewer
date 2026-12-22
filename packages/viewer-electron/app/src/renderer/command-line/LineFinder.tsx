@@ -1,3 +1,4 @@
+import { commandName } from '@/renderer/commands/registry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LineError } from '@/domain/command-line/lex';
 import { findVerb, parseCommandLine, verbName, verbs } from '@/domain/command-line/verbs';
@@ -171,7 +172,7 @@ export function LineFinder({
         family: (prefix) =>
           commands
             .filter((command) => command.id.startsWith(prefix))
-            .map((command) => /[“:]\s*(.+?)”?$/.exec(command.label)?.[1] ?? command.id),
+            .map((command) => /[“:]\s*(.+?)”?$/.exec(commandName(command))?.[1] ?? command.id),
         workspaces: workspaces.map((space) => space.name),
         value: settingNow,
         places: {

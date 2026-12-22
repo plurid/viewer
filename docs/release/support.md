@@ -57,9 +57,9 @@ Trash…** yourself in the Trash window and confirm in the system dialog; agents
 actions and the CLI cannot empty it. Interrupted operations keep recovery details and never replay
 changes automatically. Keep any reported partial output until you inspect it.
 
-ZIP creation and ZIP/TAR/TAR.GZ extraction have visible size and entry limits. Unsupported links,
-special files, unsafe paths and conflicting archive names are rejected. Archive viewing and archive
-extraction are separate actions.
+Archives are created and extracted with [visible limits](../reference/file-operations.md#archives).
+Links, special files, unsafe paths and conflicting archive names are rejected. Archive viewing and
+archive extraction are separate actions.
 
 ## Previews
 

@@ -13,6 +13,7 @@ import { settings } from './settings';
 import { servers } from './servers';
 import { help } from './help';
 import { liveInput } from './live-input';
+import { subtitles } from './subtitles';
 
 import { runtimeScenes } from './wave4-runtimes';
 
@@ -29,6 +30,7 @@ export const reviewAreas: readonly ReviewArea[] = [
   servers,
   help,
   liveInput,
+  subtitles,
   checklists,
   dialogScenes,
   runtimeScenes,

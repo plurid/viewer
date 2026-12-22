@@ -6,4 +6,4 @@ export const speechRuntimeArchive = {
   commit: 'd1be6fde11ac6e0407606b4e42fe72d34add8037',
 } as const;
 /** The folder of the engine and Viewer's helper. Its number goes up when the helper's protocol does. */
-export const speechRuntimeName = (arch: string = process.arch) => 'viewer-speech-v2-darwin-' + arch;
+export const speechRuntimeName = (arch: string = process.arch) => 'viewer-speech-v3-darwin-' + arch;

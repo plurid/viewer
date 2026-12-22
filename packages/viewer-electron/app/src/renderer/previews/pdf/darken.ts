@@ -205,7 +205,7 @@ export interface PageDrawing {
 export function drawPage(
   sheet: PDFPageProxy,
   canvas: HTMLCanvasElement,
-  parameters: { viewport: PageViewport; transform: number[] },
+  parameters: { viewport: PageViewport; transform: number[]; annotationMode?: number },
   dark: PageColors | undefined,
 ): PageDrawing {
   if (!dark) {

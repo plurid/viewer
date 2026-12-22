@@ -39,3 +39,5 @@ These records explain decisions that still shape the application. Feature usage 
 - [Codes are for a person, and a made code is read back before it is saved](0034-codes-are-for-a-person-and-read-back-before-saving.md)
 - [Help reads the pages that ship in the build](0035-help-reads-the-pages-that-ship-in-the-build.md)
 - [A live transcript holds the microphone while it recognizes](0036-a-live-transcript-holds-the-microphone-while-it-recognizes.md)
+- [A filled PDF is kept in memory until its copy is saved](0037-a-filled-pdf-is-kept-in-memory-until-its-copy.md)
+- [Subtitles are made on this Mac and kept in memory until they are saved](0038-subtitles-are-made-on-this-mac-and-kept-in-memory.md)

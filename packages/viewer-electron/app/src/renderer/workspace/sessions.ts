@@ -1,6 +1,6 @@
 import { pathMapper, type FileChange } from '@/domain/files/changes';
 import { useCallback, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
-import type { FileEntry, FolderPane } from '@/domain/contracts';
+import type { FileEntry, ShownView } from '@/domain/contracts';
 import { dialogOpen } from '@/renderer/ui/modal';
 import { pathAncestry } from '@/domain/files/paths';
 
@@ -16,7 +16,7 @@ export interface BrowseSession {
   anchor: string;
   cursor: string;
   /** Each mode's own offset, and each column's in Columns (see scroll-restore). */
-  scroll: Partial<Record<FolderPane['mode'], number>>;
+  scroll: Partial<Record<ShownView, number>>;
   columnScroll: Map<string, number>;
   expanded: string[];
   listChildren: Map<string, FileEntry[]>;

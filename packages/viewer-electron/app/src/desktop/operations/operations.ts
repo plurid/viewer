@@ -32,6 +32,8 @@ import { absolute, exists, validName, entry } from '@/desktop/files/filesystem';
 import { sourceVersion, sameSourceVersion, type SourceVersion } from '@/domain/files/inspection';
 import { macFiles, type TrashReceipt, type ReceiptAccess } from '@/desktop/native/macos-files';
 import { createArchive, extractArchive } from './archive-jobs';
+import { ArchivePasswords } from './archive-passwords';
+import { archiveExtension } from '@/domain/operations/archives';
 import type { DiskImageMaker } from './disk-images';
 import { unavailableDiskImages } from './disk-images';
 import { diskImageExtension, diskImageVolumeName } from '@/domain/operations/disk-images';
@@ -369,6 +371,8 @@ export class Operations {
   private exclusiveActive = false;
   /** Exclusive work asked for and not finished: an Undo, a plan apply, a Trash restore. */
   private exclusivePending = 0;
+  /** Passwords for archives, each held in memory until its job takes it. */
+  readonly archivePasswords = new ArchivePasswords();
   /** Each job's Undo in progress, which a second Undo of it joins. */
   private undoing = new Map<string, Promise<void>>();
   private settled: (() => void)[] = [];
@@ -822,11 +826,19 @@ export class Operations {
       throw new Error('Rename one file at a time.');
     if (request.kind === 'mkdir' && !request.name) throw new Error('Enter a folder name.');
     if (request.kind === 'mkfile' && !request.name) throw new Error('Enter a file name.');
-    if (
-      request.kind === 'compress' &&
-      (!request.name || !request.name.toLowerCase().endsWith('.zip'))
-    )
-      throw new Error('Enter a ZIP archive name.');
+    if (request.archiveFormat !== undefined && request.kind !== 'compress')
+      throw new Error('Only a new archive has an archive format.');
+    if (request.kind === 'compress') {
+      const ending = archiveExtension(request.archiveFormat ?? 'zip');
+      if (!request.name || !request.name.toLowerCase().endsWith(ending))
+        throw new Error(`Enter an archive name that ends in ${ending}.`);
+    }
+    if (request.passwordTicket !== undefined) {
+      if (actor === 'agent' || agentOperation())
+        throw new Error('Only a person can give an archive’s password.');
+      if (request.kind !== 'compress' && (request.kind !== 'extract' || roots.length !== 1))
+        throw new Error('A password is for one archive at a time.');
+    }
     if (request.kind === 'convert') {
       if (request.transform) {
         if (!this.transforms) throw new Error('This build of Viewer can’t convert files.');
@@ -1354,7 +1366,12 @@ export class Operations {
       }
     // An agent approval's contents pins are not carried over: Redo is the person's own, pinned to
     // what Undo put back. A save kept no text to write again.
-    if (task.request.textSHA256 === undefined && task.request.imageBytes === undefined) {
+    // Nor is a password kept: its ticket was good for one job.
+    if (
+      task.request.textSHA256 === undefined &&
+      task.request.imageBytes === undefined &&
+      task.request.passwordTicket === undefined
+    ) {
       task.redo = {
         ...task.request,
         expectedSources,
@@ -2899,20 +2916,41 @@ export class Operations {
     replaced?: Replaced,
   ): Promise<Produced> {
     const { job, request } = task;
-    const staged = { prefix: '.viewer-archive-', replaced };
+    // 7-Zip gives a name without an ending one of its own
+    const extension =
+      request.kind === 'compress' ? archiveExtension(request.archiveFormat ?? 'zip') : undefined;
+    const staged = { prefix: '.viewer-archive-', extension, replaced };
     return this.withStage(task, source, destination, staged, async (staging) => {
       const work = {
         signal: task.abort.signal,
         access: this.access,
+        mark:
+          process.platform === 'darwin'
+            ? (archive: string, file: string) => !!macFiles().copyQuarantine?.(archive, file)
+            : undefined,
         progress: (file: string, done: number, total: number) => {
           job.current = file;
+          job.detail = undefined;
           job.bytesDone = done;
           job.bytesTotal = total;
           this.progress(task);
         },
       };
-      if (request.kind === 'compress') await createArchive(request.sources, staging, work);
-      else await extractArchive(source, staging, work);
+      // a large archive takes a while before its first file
+      job.current = source || request.sources[0];
+      job.detail = request.kind === 'extract' ? 'Reading the archive' : 'Reading the files';
+      this.progress(task);
+      const password =
+        request.passwordTicket === undefined
+          ? undefined
+          : this.archivePasswords.take(request.passwordTicket);
+      if (request.kind === 'compress')
+        await createArchive(request.sources, staging, work, {
+          format: request.archiveFormat ?? 'zip',
+          password,
+        });
+      else await extractArchive(source, staging, work, password);
+      job.detail = undefined;
       return {};
     });
   }

@@ -89,15 +89,16 @@ export class SpeechRuntime {
   }
   /**
    * The verified helper with one model loaded, for the utterances of a live session. It runs until
-   * the session closes it or the signal ends it.
+   * the session closes it or the signal ends it. A `timed` one also says when each phrase was said.
    */
   async session(
     file: string,
     language: SpeechLanguage,
     signal: AbortSignal,
+    timed = false,
   ): Promise<RecognizerSession> {
     signal.throwIfAborted();
-    return startRecognizerSession(await this.verify(), file, language, signal);
+    return startRecognizerSession(await this.verify(), file, language, signal, timed);
   }
   async transcribe(
     file: string,

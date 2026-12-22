@@ -1,3 +1,4 @@
+import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { describe, expect, it, vi } from 'vitest';
 import { QuitSequence } from '@/desktop/windows/quit-sequence';
 import type {
@@ -39,6 +40,8 @@ function fixture(pending: number) {
   const host = {
     pendingOperations: vi.fn(() => pending),
     confirm: vi.fn((_pending: number) => answer.promise),
+    unsavedWork: vi.fn((): readonly UnsavedWork[] => []),
+    confirmUnsaved: vi.fn(async (_work: readonly UnsavedWork[]) => false),
     drained: vi.fn(() => drained.promise),
     exports: vi.fn(() => exported.promise),
     save: vi.fn(() => saved.promise),
@@ -328,5 +331,22 @@ describe('Quit sequence', () => {
     expect(quit.sequence.phase()).toBe('closing-windows');
     expect(quit.host.pendingOperations).not.toHaveBeenCalled();
     expect(quit.host.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('a PDF filled in and not saved', () => {
+  it('is asked about first, and Quit goes on only when told to', async () => {
+    const { host, sequence } = fixture(0);
+    const work: UnsavedWork[] = [{ kind: 'form', name: 'Form.pdf' }];
+    host.unsavedWork.mockReturnValue(work);
+    sequence.beforeQuit(new TestEvent());
+    await settle();
+    expect(host.confirmUnsaved).toHaveBeenCalledWith(work);
+    expect(sequence.phase()).toBe('running');
+    expect(host.exports).not.toHaveBeenCalled();
+    host.confirmUnsaved.mockResolvedValue(true);
+    sequence.beforeQuit(new TestEvent());
+    await settle();
+    expect(host.exports).toHaveBeenCalledOnce();
   });
 });

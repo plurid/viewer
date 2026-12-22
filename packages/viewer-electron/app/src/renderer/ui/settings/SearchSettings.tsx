@@ -26,6 +26,16 @@ export function indexSizeLabel(index: IndexStatus): string | undefined {
     : `The index takes ${size} on this Mac.`;
 }
 
+/** How far the reading of scans and photos is. */
+export function scansLabel({ state, read, waiting }: NonNullable<IndexStatus['scans']>): string {
+  const done = plural(read, 'scan or photo', 'scans and photos');
+  if (state === 'unavailable')
+    return 'Scans and photos can’t be read: the text reader didn’t start. Restart Viewer to try again.';
+  if (!waiting) return `Text was read from ${done}.`;
+  const left = `${done} read, ${waiting.toLocaleString('en-US')} to go`;
+  return state === 'paused' ? `${left}. Reading is paused.` : `${left}. The newest come first.`;
+}
+
 /** Search scope, traversal exclusions and permission to index document contents. */
 export function SearchSettings({ editor }: { editor: SettingsEditor }) {
   const { snapshot, patch, patches, save, error: setError } = editor;
@@ -35,6 +45,12 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
     settings.search.exclusions.includes(rule),
   );
   const [index, setIndex] = useState<IndexStatus>();
+  const scanRoots = settings.search.scanRoots ?? [];
+  const without = (lists: readonly ('roots' | 'contentRoots' | 'scanRoots')[], root: string) =>
+    lists.map((list) => ({
+      path: 'settings.search.' + list,
+      value: (settings.search[list] ?? []).filter((item) => item !== root),
+    }));
   const home = useHome();
   useEffect(
     () =>
@@ -68,31 +84,46 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
                 type="checkbox"
                 checked={settings.search.contentRoots.includes(root)}
                 onChange={(event) =>
-                  patch(
-                    'settings.search.contentRoots',
+                  patches(
                     event.target.checked
-                      ? [...settings.search.contentRoots, root]
-                      : settings.search.contentRoots.filter((item) => item !== root),
+                      ? [
+                          {
+                            path: 'settings.search.contentRoots',
+                            value: [...settings.search.contentRoots, root],
+                          },
+                        ]
+                      : without(['contentRoots', 'scanRoots'], root),
                   )
                 }
               />{' '}
               Contents
             </label>
+            <label
+              title={
+                settings.search.contentRoots.includes(root)
+                  ? undefined
+                  : 'Turn on Contents first: text in scans and photos is searched with it.'
+              }
+            >
+              <input
+                type="checkbox"
+                checked={scanRoots.includes(root)}
+                disabled={!settings.search.contentRoots.includes(root)}
+                onChange={(event) =>
+                  patch(
+                    'settings.search.scanRoots',
+                    event.target.checked
+                      ? [...scanRoots, root]
+                      : scanRoots.filter((item) => item !== root),
+                  )
+                }
+              />{' '}
+              Scans and photos
+            </label>
             <IconButton
               icon="close"
               label="Remove indexed location"
-              onClick={() =>
-                patches([
-                  {
-                    path: 'settings.search.roots',
-                    value: settings.search.roots.filter((item) => item !== root),
-                  },
-                  {
-                    path: 'settings.search.contentRoots',
-                    value: settings.search.contentRoots.filter((item) => item !== root),
-                  },
-                ])
-              }
+              onClick={() => patches(without(['roots', 'contentRoots', 'scanRoots'], root))}
             />
           </div>
         );
@@ -110,6 +141,11 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
             (hasCommonExclusions
               ? ' Exclude folders you never search to make it smaller.'
               : ' Add Common Exclusions, below, to make it smaller.')}
+        </p>
+      )}
+      {index?.scans && (
+        <p className="settings-note" role="status">
+          {scansLabel(index.scans)}
         </p>
       )}
       <div className="settings-actions">
@@ -197,8 +233,9 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
         </button>
       </div>
       <p className="settings-note">
-        Names are indexed on this Mac. Contents are read only where Contents is on. A disconnected
-        drive keeps its last results.
+        Names are indexed on this Mac. Contents are read only where Contents is on, and text in
+        scans and photos only where that is on too. Nothing leaves this Mac. A disconnected drive
+        keeps its last results.
       </p>
     </>
   );

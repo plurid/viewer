@@ -120,8 +120,8 @@ export interface WorkspaceController {
     content?: boolean,
   ): void;
   newRootFolder(target?: NewRootFolderTarget): void;
-  /** A new scratch plane of unsaved text, framed and active. */
-  newScratch(): void;
+  /** A new scratch plane of unsaved text, framed and active; `text` is what it starts with. */
+  newScratch(text?: string): void;
   newNote(kind: NoteKind, directory?: string, parentID?: string): Promise<void>;
   openNote(id: string): Promise<void>;
   splitFolder(

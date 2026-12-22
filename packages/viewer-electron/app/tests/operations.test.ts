@@ -2306,7 +2306,7 @@ describe('an item from start to finish', () => {
     const staged: [string, RegExp, () => Promise<Prepared>][] = [
       [
         'compress',
-        /\/\.viewer-archive-[^/]+\/item$/,
+        /\/\.viewer-archive-[^/]+\/item\.zip$/,
         async () => {
           const notes = path.join(root, 'notes.txt');
           await writeFile(notes, 'notes');

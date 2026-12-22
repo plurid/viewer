@@ -1,0 +1,88 @@
+.subtitle-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 50%;
+  min-height: min(140px, 52%);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-compact);
+}
+.subtitle-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline);
+  padding: var(--gap-inline) var(--gap-content);
+  border-bottom: 1px solid var(--line);
+}
+.subtitle-bar progress {
+  flex: 1 1 80px;
+  min-width: 60px;
+  height: 4px;
+  accent-color: var(--accent);
+}
+.subtitle-pages,
+.subtitle-end {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+}
+.subtitle-end {
+  margin-left: auto;
+}
+.subtitle-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline);
+  margin: 0;
+  padding: var(--gap-inline) var(--gap-content);
+  border-bottom: 1px solid var(--line);
+}
+.subtitle-lines {
+  flex: 1;
+  margin: 0;
+  padding: var(--gap-tight) 0;
+  overflow: auto;
+  list-style: none;
+}
+.subtitle-lines li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-inline);
+  padding: 0 var(--gap-content);
+}
+.subtitle-lines li[aria-current] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.subtitle-time {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+.subtitle-lines textarea {
+  flex: 1;
+  min-width: 0;
+  padding: var(--gap-tight) var(--gap-small);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.subtitle-lines textarea:not(:read-only):hover,
+.subtitle-lines textarea:not(:read-only):focus {
+  border-color: var(--line);
+}
+.subtitle-lines .icon-button {
+  visibility: hidden;
+}
+.subtitle-lines li:hover .icon-button,
+.subtitle-lines li:focus-within .icon-button {
+  visibility: visible;
+}
+.subtitle-none {
+  margin: var(--gap-content);
+}

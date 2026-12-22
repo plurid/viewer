@@ -66,7 +66,8 @@ const listing = [
   ...installers,
   entry('Fresh.dmg'),
   entry('Photos.zip'),
-  entry('Photos', { kind: 'directory', directory: true }),
+  // made after its archive, as Extract Here makes it
+  entry('Photos', { kind: 'directory', directory: true, created: now }),
   entry('Scan.pdf', { size: 20 * 1024 * 1024 }),
   entry('Report copy.pdf'),
   entry('Report (1).pdf'),

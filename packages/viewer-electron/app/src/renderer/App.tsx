@@ -531,7 +531,9 @@ function AppWindow() {
         await transitionWorkspace(() => openDefinition(request.definition!));
         origin = getState().saved.activeWorkspace;
       }
-      if (request.terminal) {
+      if (request.text) {
+        controller.newScratch(request.text);
+      } else if (request.terminal) {
         for (const requested of request.paths.length
           ? request.paths
           : [windowContext().directory ?? getState().bootstrap.home]) {

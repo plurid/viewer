@@ -35,6 +35,7 @@ export const explorerCommandIDs = new Set([
   'view-columns',
   'view-gallery',
   'view-map',
+  'view-sizes',
   'hidden',
 ]);
 export function keyCommand(event: RoutedKey, settings: ApplicationSettings): string | undefined {

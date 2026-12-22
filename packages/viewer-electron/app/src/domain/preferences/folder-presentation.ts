@@ -81,6 +81,9 @@ export function planePresentation(
     },
   };
 }
+/** Whether a files plane shows Columns, where the folder in use is a column's. */
+export const showsColumns = (pane: Pick<FolderPane, 'mode' | 'sizes'>) =>
+  pane.mode === 'columns' && !pane.sizes;
 export function panePresentation(
   value: FolderPresentation,
 ): Pick<FolderPane, 'mode' | 'sort' | 'descending' | 'showHidden'> {

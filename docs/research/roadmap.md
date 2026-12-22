@@ -128,8 +128,7 @@ days:
    own text at the place the model points to so grading stops depending on how the model words its
    quote, and reduce false-positive reviews
    ([Answer and grading](../reference/fabrication.md#answer-and-grading)).
-4. **Finish everyday media tasks and earn trust.** Add direct one-step audio extraction, long-file
-   transcription with reviewed subtitles, a first
+4. **Finish everyday media tasks and earn trust.** Add direct one-step audio extraction, a first
    [3D video preview](formats.md#stereoscopic-and-immersive-video), published release measurements
    (startup time, memory and idle energy) and a Homebrew tap beside the disk image
    ([Performance audits](../development/performance.md)).
@@ -194,8 +193,8 @@ creative tools. Future planning must start from that
 ## Deepen everyday tools
 
 Complete the common file-processing tasks: direct video-to-audio extraction, broader audio exports,
-long-file transcription, reviewed subtitles, optional speaker labeling, consistent image conversion,
-offline [QR and barcode reading and generation](qr-codes.md), searchable-document export and broader
+optional speaker labeling in subtitles, consistent image conversion, offline
+[QR and barcode reading and generation](qr-codes.md), searchable-document export and broader
 archives. Existing Office-to-PDF, media editing, PDF tools and optimization are foundations to
 deepen, not features to rebuild from zero. [File-manager gaps](file-manager-gaps.md) lists the
 smaller features people expect from any file manager.

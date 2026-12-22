@@ -344,6 +344,10 @@ describe('removing a checkpoint', () => {
     };
     const confirmCheckpointRemoval = vi.fn(async (_owner: number) => answer);
     const table = createOperationHandlers({
+      drafts: { keep: () => '' },
+      passwords: { hold: () => '' },
+      archives: { available: () => false, locked: async () => false, opens: async () => false },
+      access: async () => {},
       operations: {} as Operations,
       plans: {} as OperationPlans,
       checkpoints: checkpoints as unknown as Checkpoints,
@@ -356,6 +360,10 @@ describe('removing a checkpoint', () => {
     const run = vi.fn(),
       remove = vi.fn();
     const table = createOperationHandlers({
+      drafts: { keep: () => '' },
+      passwords: { hold: () => '' },
+      archives: { available: () => false, locked: async () => false, opens: async () => false },
+      access: async () => {},
       operations: { start: run, undo: run, redo: run, resolve: run } as never,
       plans: { request: run },
       checkpoints: { remove, list: run, restore: run, estimate: run },

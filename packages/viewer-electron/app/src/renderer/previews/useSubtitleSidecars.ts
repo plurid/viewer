@@ -27,6 +27,8 @@ export interface VideoSubtitles {
   /** The shown file's name, or `''` when subtitles are off. */
   chosen: string;
   choose(name: string): void;
+  /** Looks beside the file again, and shows a file just saved there. */
+  added(name: string): void;
   track?: SubtitleTrackSource;
   problem?: string;
 }
@@ -56,6 +58,7 @@ export function useSubtitleSidecars(context: PreviewContext): VideoSubtitles {
     undefined,
   );
   const [load, setLoad] = useState<TrackLoad>();
+  const [looked, look] = useState(0);
   const local =
     entry.path.startsWith('/') &&
     !entry.linkTarget &&
@@ -81,7 +84,7 @@ export function useSubtitleSidecars(context: PreviewContext): VideoSubtitles {
     return () => {
       live = false;
     };
-  }, [active, local, list, entry]);
+  }, [active, local, list, entry, looked]);
   const files = listed?.source === entry && active ? listed.files : [];
   const chosen = saved === '' ? undefined : (files.find((file) => file.name === saved) ?? files[0]);
   const path = chosen?.path,
@@ -156,6 +159,10 @@ export function useSubtitleSidecars(context: PreviewContext): VideoSubtitles {
     files,
     chosen: chosen?.name ?? '',
     choose: setSaved,
+    added: (name) => {
+      setSaved(name);
+      look((times) => times + 1);
+    },
     track: current?.value,
     problem: current?.problem,
   };

@@ -37,6 +37,8 @@ import { TextBuffers, type TextBuffer } from '@/desktop/editing/text-buffers';
 import type { TextVersion } from '@/domain/editing/documents';
 import { Watchers } from '@/desktop/files/watchers';
 import { FolderSizes } from '@/desktop/files/folder-sizes';
+import { DiskUsages } from '@/desktop/files/disk-usage';
+import type { DiskUsageAction } from '@/domain/files/disk-usage';
 import { Search } from '@/desktop/search/search';
 import { Storage } from '@/desktop/persistence/storage';
 import { Projects } from '@/desktop/workspaces/projects';
@@ -193,6 +195,13 @@ const information = new FileInformationService(
   (file) => emit({ type: 'folder-changed', path: path.dirname(file) }),
 );
 const sizes = new FolderSizes((task) => emit({ type: 'folder-size', task }));
+const usages = new DiskUsages();
+const diskUsage = (action: DiskUsageAction, folder: string) =>
+  action === 'read'
+    ? usages.read(folder)
+    : action === 'stop'
+      ? usages.stop(folder)
+      : usages.measure(folder, action === 'again');
 const watchers = new Watchers(emit);
 const search = new Search(
   (batch) => emit({ type: 'search', batch }),
@@ -773,6 +782,7 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
             'settings.search',
             'settings.search.roots',
             'settings.search.contentRoots',
+            'settings.search.scanRoots',
             'settings.agents.roots',
           ].includes(patch.path)
         ) {
@@ -956,6 +966,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       return sizes.start((args[0] as string[]).map(scoped));
     case 'folderSizeGet':
       return sizes.get(args[0] as string);
+    case 'diskUsage':
+      return diskUsage(args[0] as DiskUsageAction, scoped(args[1] as string));
     case 'folderSizeCancel':
       return sizes.cancel(args[0] as string);
     case 'chooseFolder':
@@ -997,6 +1009,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       if (request.destination) scoped(request.destination);
       return operations.start(request);
     }
+    case 'pdfFill':
+      throw new Error('Filled copies are saved in the native app.');
     case 'jobs':
       return operations.all();
     case 'cancelJob':
@@ -1052,6 +1066,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
     }
     case 'textEditEnd':
       return texts.end(args[0] as string);
+    case 'unsavedWork':
+      return;
     case 'textPrompt':
       // no native dialog here: closing keeps the text, as Cancel does
       return 'cancel';
@@ -1177,6 +1193,7 @@ async function close() {
   worktrees.close();
   await webPreviews.close();
   sizes.close();
+  usages.close();
   resources.clear();
   search.close();
   await actions.close();

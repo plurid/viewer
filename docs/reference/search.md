@@ -137,22 +137,26 @@ marks the column. A folder filter keeps its last valid query while you correct i
 
 **Settings → Search** controls the index:
 
-| Control                                  | Effect                                                          |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| **Indexed locations**, **Add Location…** | Folders to index; the default is your Home folder; at most 100  |
-| **Contents** beside a location           | Also extracts document text there; off by default               |
-| **Rebuild Index**                        | Reads every location again                                      |
-| **Index size limit**                     | Soft limit for the local index. Set to 0 for no limit           |
-| **Find files Git ignores**               | Off by default. On also finds what `.gitignore` files leave out |
-| **Pause background indexing**            | Stops indexing; results may be incomplete while paused          |
-| **Saved searches**                       | Lists saved searches; remove one here                           |
-| **Excluded names and paths**             | One name or absolute path per line; at most 200                 |
-| **Add Common Exclusions**                | Adds the list below without replacing your rules                |
+| Control                                  | Effect                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Indexed locations**, **Add Location…** | Folders to index; the default is your Home folder; at most 100                         |
+| **Contents** beside a location           | Also extracts document text there; off by default                                      |
+| **Scans and photos** beside a location   | Also reads text in scanned PDFs and pictures there; needs **Contents**; off by default |
+| **Pause reading scans and photos**       | Stops that reading; text already read stays searchable                                 |
+| **Largest scan or photo to read**        | 1 to 64 MB; 20 MB at first                                                             |
+| **Rebuild Index**                        | Reads every location again, scans and photos too                                       |
+| **Index size limit**                     | Soft limit for the local index. Set to 0 for no limit                                  |
+| **Find files Git ignores**               | Off by default. On also finds what `.gitignore` files leave out                        |
+| **Pause background indexing**            | Stops indexing; results may be incomplete while paused                                 |
+| **Saved searches**                       | Lists saved searches; remove one here                                                  |
+| **Excluded names and paths**             | One name or absolute path per line; at most 200                                        |
+| **Add Common Exclusions**                | Adds the list below without replacing your rules                                       |
 
 The index stores each file's name, path, extension, kind, size and modification time, locally.
-Indexing never runs OCR and never sends data to a model. Offline drives keep their last results.
+Indexing never sends data to a model or off this Mac. Offline drives keep their last results.
 Removing a location removes its rows and its **Contents** grant. Turning **Contents** off removes
-the stored text for that location, also while indexing is paused.
+the stored text for that location, also while indexing is paused; turning **Scans and photos** off
+removes the text read there.
 
 ### Index size
 
@@ -219,10 +223,34 @@ passages until the new answer arrives. Paging within a search keeps its selectio
 | Email: `eml`, `emlx`, `mbox`                                                            | Bounded extract                          |
 | Certificates, keys, torrents and provisioning profiles                                  | Their readable fields                    |
 | Other text files                                                                        | 4 MB; no NUL byte in the first 8 KB      |
+| Scanned PDFs and pictures, with **Scans and photos** on                                 | See [below](#text-in-scans-and-photos)   |
 | Stored text per file                                                                    | 150,000 characters                       |
 
 PowerPoint files and the binary Office 97 to 2003 formats are not text-indexed, although Viewer lays
 them out. Inspecting one file on demand can read further than the index.
+
+### Text in scans and photos
+
+With **Scans and photos** on for a location, macOS reads the text in its pictures and in PDFs that
+have next to no text of their own. It happens on this Mac, after the names and documents are
+indexed, the newest file first. The reader rests as long as it works, so a large photo library takes
+hours; **Settings → Search** shows how many are left. Closing Viewer or pausing keeps what was read.
+
+| Read         | Detail                                                                            |
+| ------------ | --------------------------------------------------------------------------------- |
+| Pictures     | `jpg`, `jpeg`, `png`, `heic`, `heif`, `tif`, `tiff`, `webp`, `gif`, `bmp`, `avif` |
+| Scanned PDFs | Fewer than 100 characters of their own; the first 16 pages; not locked ones       |
+| Languages    | Those macOS recognizes; it chooses for each picture                               |
+| Again        | When the file changes, or with **Rebuild Index**                                  |
+
+Not read: hidden files, files Git ignores, files still in iCloud, pictures under 64 pixels on a
+side, and the copies a Photos library makes of its originals. A file that macOS cannot read is not
+tried again until it changes.
+
+Select a match to see the line that matched. **Show in Picture**, or **Page** for a PDF, opens it
+with the line outlined. A search ignores accents, so a letter whose accent was missed still matches.
+Handwriting and small or slanted print are often misread: a search that finds nothing does not show
+that the words are not there.
 
 ## Search planes and saved searches
 
@@ -249,12 +277,12 @@ Recursive folder searches and search planes show a coverage summary. Expand it t
 whether hidden files are included, index progress, unreadable entries and the excluded names and
 paths. Indexing in another location does not make this search incomplete.
 
-| Summary                  | Meaning                                                                                                  |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| **Search finished**      | The available filename scope was searched                                                                |
-| **Partial coverage**     | Paused or offline locations, unreadable entries, size or scan limits, or text indexing off in a location |
-| **Indexing in progress** | Results may change                                                                                       |
-| **Location not indexed** | The folder is outside **Indexed locations**                                                              |
+| Summary                  | Meaning                                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Search finished**      | The available filename scope was searched                                                                                        |
+| **Partial coverage**     | Paused or offline locations, unreadable entries, size or scan limits, text indexing off in a location, or scans still to be read |
+| **Indexing in progress** | Results may change                                                                                                               |
+| **Location not indexed** | The folder is outside **Indexed locations**                                                                                      |
 
 | Limit                                                    | Value                                                                           |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------- |

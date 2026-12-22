@@ -1,4 +1,10 @@
-import type { IndexedQuery, IndexedResult, IndexStatus } from '@/domain/services';
+import type {
+  ApplicationSettings,
+  IndexedQuery,
+  IndexedResult,
+  IndexStatus,
+} from '@/domain/services';
+import { plural } from '@/domain/plural';
 import { pathContains } from '@/domain/files/paths';
 
 export interface SearchCoverage {
@@ -12,7 +18,10 @@ export interface SearchCoverage {
 export function indexedCoverage(
   result: IndexedResult,
   request: Pick<IndexedQuery, 'root' | 'content'>,
-  contentRoots: readonly string[],
+  {
+    contentRoots,
+    scanRoots = [],
+  }: Pick<ApplicationSettings['search'], 'contentRoots' | 'scanRoots'>,
 ): SearchCoverage {
   const roots = result.status.roots.filter(
     (root) =>
@@ -41,9 +50,19 @@ export function indexedCoverage(
     const locations = request.root ? [request.root] : roots.map((root) => root.path);
     if (locations.some((location) => !contentRoots.some((root) => pathContains(root, location))))
       reasons.push('Document text is not enabled for every location in this search.');
-    reasons.push(
-      'Document text covers supported formats and the first part of long documents, not scanned text.',
+    const scanned = locations.every((location) =>
+      scanRoots.some((root) => pathContains(root, location)),
     );
+    reasons.push(
+      'Document text covers supported formats and the first part of long documents' +
+        (scanned ? '.' : ', not text in scans and photos.'),
+    );
+    const scans = result.status.scans;
+    if (scanned && scans?.waiting)
+      reasons.push(
+        `${plural(scans.waiting, 'scan or photo', 'scans and photos')} still to be read` +
+          (scans.state === 'paused' ? '; reading is paused.' : '.'),
+      );
   }
   const state = unavailable ? 'unavailable' : reasons.length ? 'partial' : 'complete';
   return {

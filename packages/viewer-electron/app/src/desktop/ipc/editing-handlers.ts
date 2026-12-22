@@ -1,3 +1,4 @@
+import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
 import type { DesktopEvent } from '@/domain/contracts';
@@ -18,6 +19,7 @@ type EditingHandlers = Pick<
   | 'textSaveAs'
   | 'textEditEnd'
   | 'textPrompt'
+  | 'unsavedWork'
   | 'bufferList'
   | 'bufferRead'
   | 'bufferWrite'
@@ -31,6 +33,8 @@ interface EditingPorts {
   buffers: TextBuffers;
   rememberedBuffers?(): Promise<string[]>;
   window(sender: number): BrowserWindow | undefined;
+  /** The PDFs a window has filled in and not saved, for closing it and for Quit to ask about. */
+  unsaved: Map<number, readonly UnsavedWork[]>;
   emit(event: DesktopEvent): void;
 }
 
@@ -92,20 +96,42 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
         ).response === 1
           ? 'discard'
           : 'cancel';
+      const { question, detail, save } = {
+        form: {
+          question: `Save a filled copy of “${name}”?`,
+          detail:
+            'If you don’t save it, what you filled in is discarded. The PDF itself is not changed.',
+          save: 'Save Copy',
+        },
+        subtitles: {
+          question: `Save the subtitles of “${name}”?`,
+          detail: 'If you don’t save them, they are discarded. The recording is not changed.',
+          save: 'Save…',
+        },
+        close: {
+          question: `Save changes to “${name}”?`,
+          detail: 'If you don’t save, your changes are discarded.',
+          save: 'Save',
+        },
+      }[kind];
       const { response: choice } = await showViewerMessage(
         window,
         {
           // the question once: a message that matches its title shows only as the title
-          title: `Save changes to “${name}”?`,
-          message: `Save changes to “${name}”?`,
-          detail: 'If you don’t save, your changes are discarded.',
-          buttons: ['Save', 'Don’t Save', 'Cancel'],
+          title: question,
+          message: question,
+          detail,
+          buttons: [save, 'Don’t Save', 'Cancel'],
           defaultId: 0,
           cancelId: 2,
         },
         1,
       );
       return (['save', 'discard', 'cancel'] as const)[choice] ?? 'cancel';
+    },
+    unsavedWork: ([work], senderID) => {
+      if (work.length) ports.unsaved.set(senderID, work);
+      else ports.unsaved.delete(senderID);
     },
     bufferList: async () => ({
       buffers: await ports.buffers.list(),

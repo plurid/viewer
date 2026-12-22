@@ -9,6 +9,7 @@ import {
   useState,
   type MouseEvent,
   type DragEvent,
+  type ReactNode,
 } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { FileEntry, ListColumn } from '@/domain/contracts';
@@ -89,6 +90,8 @@ export interface FileViewProps {
   drag(entry: FileEntry, event: DragEvent): void;
   /** Where an item is, beside its name: a match of a search in the folder's subfolders. */
   where?(entry: FileEntry): string;
+  /** What a row says after the name, in the place of the list's columns. */
+  detail?(entry: FileEntry): ReactNode;
   /** Marquee selection; views without it ignore drags on blank space. */
   region?: MarqueeSelect;
   /** Group headings; entries are ordered to match. */
@@ -153,6 +156,7 @@ export const FileRow = memo(function FileRow({
     | 'paneID'
     | 'idPrefix'
     | 'where'
+    | 'detail'
   >;
   compact?: boolean;
   columns?: readonly ListColumn[];
@@ -161,7 +165,7 @@ export const FileRow = memo(function FileRow({
 }) {
   return (
     <div
-      className={`file-row ${selected ? 'is-selected' : ''} ${ancestor ? 'is-path-ancestor' : ''} ${compact ? 'compact-row' : ''}`}
+      className={`file-row ${props.detail ? 'has-detail' : ''} ${selected ? 'is-selected' : ''} ${ancestor ? 'is-path-ancestor' : ''} ${compact ? 'compact-row' : ''}`}
       id={props.idPrefix ? fileRowID(props.idPrefix, entry.path) : undefined}
       role="option"
       aria-selected={selected}
@@ -210,7 +214,9 @@ export const FileRow = memo(function FileRow({
         <LinkedPlaneButton paneID={props.paneID} entry={entry} />
         {entry.error && !brokenLink(entry) && <Icon name="warning" size={14} />}
       </span>
+      {props.detail?.(entry)}
       {!compact &&
+        !props.detail &&
         columns
           .filter((column) => column !== 'name')
           .map((column) => (
@@ -333,6 +339,7 @@ export function ListView(props: FileViewProps) {
       paneID: props.paneID,
       idPrefix: props.idPrefix,
       where: props.where,
+      detail: props.detail,
     }),
     [
       actions,
@@ -342,6 +349,7 @@ export function ListView(props: FileViewProps) {
       props.paneID,
       props.idPrefix,
       props.where,
+      props.detail,
     ],
   );
   const defaultCompact = useViewer(

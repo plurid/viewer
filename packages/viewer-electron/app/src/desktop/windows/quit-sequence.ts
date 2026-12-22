@@ -1,3 +1,4 @@
+import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { saveBeforeClose } from './save-before-close';
 import type { SaveFailureChoice } from './save-before-close';
 
@@ -29,6 +30,10 @@ export interface QuitHost {
   /** The file operations Quit would cancel. */
   pendingOperations(): number;
   confirm(pending: number): Promise<QuitChoice>;
+  /** The PDFs being filled in whose copies are not saved, by name: Quit would lose them. */
+  unsavedWork(): readonly UnsavedWork[];
+  /** Whether to quit and lose them. */
+  confirmUnsaved(work: readonly UnsavedWork[]): Promise<boolean>;
   /** Resolves once no file operation is left; their questions are answered in a window. */
   drained(): Promise<void>;
   /** Resolves once no backup export is being written. */
@@ -82,6 +87,12 @@ export class QuitSequence {
     if (this.closingWindows()) return;
     event.preventDefault();
     if (this.current !== 'running') return;
+    const work = this.host.unsavedWork();
+    if (work.length) void this.confirmUnsaved(work);
+    else this.begin();
+  }
+
+  private begin(): void {
     // Quit cancelled queued and running file operations without a word, so queued work was never
     // done. With some in progress it asks first.
     const pending = this.host.pendingOperations();
@@ -120,6 +131,18 @@ export class QuitSequence {
   /** A command or the agent server finished: there is no window to save. */
   exitHeadless(): void {
     if (!this.closingWindows()) this.move(['running'], 'closing-windows');
+  }
+
+  private async confirmUnsaved(work: readonly UnsavedWork[]): Promise<void> {
+    this.move(['running'], 'confirming');
+    let quit = false;
+    try {
+      quit = await this.host.confirmUnsaved(work);
+    } catch (error) {
+      this.host.report('Quit confirmation failed', error);
+    }
+    this.move(['confirming'], 'running');
+    if (quit) this.begin();
   }
 
   private async confirm(pending: number): Promise<void> {

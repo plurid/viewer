@@ -265,6 +265,8 @@ describe('IPC method table', () => {
         [2, { role: 'settings' }],
       ]),
     );
+    Reflect.set(desktop, 'transforms', {});
+    Reflect.set(desktop, 'operations', {});
     const createHandlers = Reflect.get(desktop, 'createHandlers') as () => ApiHandlers;
     const handler = createHandlers.call(desktop).shellCommand;
     await expect(handler(['status'], 1)).resolves.toEqual(status);
@@ -297,6 +299,7 @@ describe('IPC method table', () => {
       'textSaveAs',
       'textEditEnd',
       'textPrompt',
+      'unsavedWork',
       'bufferList',
       'bufferRead',
       'bufferWrite',
@@ -603,6 +606,7 @@ describe('desktop-issued per-request agent dispatch IDs', () => {
       list: vi.fn(),
       cancel: vi.fn(),
     });
+    Reflect.set(desktop, 'transforms', {});
     Reflect.set(desktop, 'options', { openSettings: vi.fn() });
     Reflect.set(desktop, 'settings', { snapshot: vi.fn() });
 
@@ -732,6 +736,7 @@ describe('desktop-issued per-request agent dispatch IDs', () => {
         redo: vi.fn(),
       });
       Reflect.set(desktop, 'fabrication', { rememberOperation: vi.fn(async () => {}) });
+      Reflect.set(desktop, 'transforms', {});
       Reflect.set(desktop, 'options', { openSettings: vi.fn() });
       Reflect.set(desktop, 'settings', { snapshot: vi.fn() });
 

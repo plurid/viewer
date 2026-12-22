@@ -190,6 +190,15 @@
   height: 20px;
   padding: 2px;
 }
+.archive-closed {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-content);
+}
+.archive-closed > button {
+  flex: none;
+  margin-left: auto;
+}
 .inline-warning {
   padding: var(--gap-inline) 13px;
   margin: 0;
@@ -412,6 +421,265 @@
 }
 .pdf-sheet[data-pages='dark'] .textLayer ::selection {
   background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* FILL AND SIGN (previews/pdf/FillLayer.tsx): fields and marks over the page, in its own place and
+   size. The page is paper, always light, so its colours are the paper's and not the theme's. */
+.fill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-inline) var(--gap-panel);
+  padding: var(--gap-inline) var(--gap-content);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-label);
+}
+.fill-tools,
+.fill-end {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-tight);
+}
+.fill-tools .color-swatch,
+.fill-tools .color-swatch:hover,
+.fill-tools .color-swatch[aria-pressed='true'] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex-basis: 18px;
+  margin-inline: var(--gap-tight);
+}
+.fill-end {
+  gap: var(--gap-inline);
+  margin-left: auto;
+}
+.fill-layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  color-scheme: light;
+}
+/* words under it stay selectable; only what is on it takes the pointer */
+.fill-layer[data-tool='select'],
+.fill-layer[data-tool='highlight'] {
+  pointer-events: none;
+}
+.fill-layer[data-tool='select'] > :not(.fill-marks) {
+  pointer-events: auto;
+}
+.fill-layer[data-tool='text'] {
+  cursor: text;
+}
+.fill-layer[data-tool='draw'] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.fill-layer[data-tool='text'] > :not(.fill-writer),
+.fill-layer[data-tool='draw'] > * {
+  pointer-events: none;
+}
+.fill-field {
+  position: absolute;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: none;
+  background: rgb(66 133 244 / 14%);
+  color: black;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.2;
+  resize: none;
+}
+.fill-field:hover:not(:disabled) {
+  background: rgb(66 133 244 / 20%);
+}
+.fill-field:focus {
+  background: rgb(66 133 244 / 26%);
+  box-shadow: inset 0 0 0 1px rgb(66 133 244);
+}
+.fill-field:disabled {
+  background: none;
+  opacity: 1;
+}
+.fill-field[data-comb] {
+  font-family: ui-monospace, Menlo, monospace;
+}
+/* covers the page's own box and tick, which are drawn in the state the file has */
+.fill-button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  background: white;
+  box-shadow: inset 0 0 0 1px rgb(66 133 244);
+}
+.fill-button:hover:not(:disabled),
+.fill-button:focus {
+  background: rgb(231 240 254);
+}
+/* round, on white to its corners: the page's own button may be square */
+.fill-button[type='radio'],
+.fill-button[type='radio']:hover:not(:disabled),
+.fill-button[type='radio']:focus {
+  border-radius: 0;
+  background: radial-gradient(closest-side, white 86%, rgb(66 133 244) 90% 98%, white);
+  box-shadow: 0 0 0 1px white;
+}
+.fill-button:checked::before {
+  content: '';
+  width: 60%;
+  height: 60%;
+  background: black;
+  clip-path: polygon(8% 52%, 22% 38%, 40% 56%, 78% 14%, 92% 28%, 40% 84%);
+}
+.fill-button[type='radio']:checked::before {
+  border-radius: 50%;
+  clip-path: none;
+}
+.fill-choice .choice-button,
+.fill-choice .choice-button:hover {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.fill-list {
+  overflow: auto;
+}
+.fill-list button,
+.fill-list button:hover {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0 0.2em;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+.fill-list button[aria-pressed='true'] {
+  background: rgb(66 133 244 / 40%);
+}
+.fill-sign {
+  color: rgb(31 79 191);
+  font-family: inherit;
+}
+.fill-marks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mix-blend-mode: multiply;
+}
+.fill-mark,
+.fill-outline,
+.fill-writer {
+  position: absolute;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.2;
+  white-space: pre;
+}
+.fill-mark {
+  cursor: move;
+  outline: none;
+  user-select: none;
+}
+.fill-mark:hover {
+  box-shadow: 0 0 0 1px rgb(66 133 244 / 60%);
+}
+.fill-outline {
+  box-shadow: 0 0 0 1px rgb(66 133 244);
+}
+.fill-layer > .fill-outline {
+  pointer-events: none;
+}
+.fill-outline > span:first-child {
+  visibility: hidden;
+}
+.fill-outline > :is(.fill-remove, .fill-resize) {
+  pointer-events: auto;
+}
+.fill-remove {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(31 79 191);
+  color: white;
+}
+.fill-remove svg {
+  width: 10px;
+  height: 10px;
+}
+.fill-resize {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(31 79 191);
+  border-radius: 50%;
+  background: white;
+  cursor: nwse-resize;
+}
+.fill-outline > .fill-resize {
+  visibility: visible;
+}
+.fill-writer {
+  field-sizing: content;
+  min-width: 4em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  background: rgb(255 255 255 / 70%);
+  box-shadow: 0 0 0 1px rgb(66 133 244);
+}
+.signature-dialog {
+  width: max-content;
+}
+.signature-dialog > p {
+  width: 520px;
+  margin: 0 var(--gap-dialog) var(--gap-panel);
+}
+.signature-pad {
+  display: block;
+  margin: var(--gap-dialog) var(--gap-dialog) var(--gap-content);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small, 4px);
+  background: white;
+  cursor: crosshair;
+  touch-action: none;
+  fill: none;
+  stroke: black;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.signature-pad .signature-line {
+  stroke: rgb(0 0 0 / 22%);
+  stroke-width: 1;
 }
 .code-scroll,
 .json-scroll,

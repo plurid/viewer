@@ -58,7 +58,7 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
   const drops = useFileDrop(() => (pane?.allLocations ? undefined : pane?.path));
   const registry = useCommands();
   const opening = useViewer((state) => state.settings.settings.fileOpening);
-  const contentRoots = useViewer((state) => state.settings.settings.search.contentRoots);
+  const searchSettings = useViewer((state) => state.settings.settings.search);
   const openEntry = (entry: FileEntry, linked = false, another = false) => {
     const evidence = search.result?.evidence?.find((hit) => hit.path === entry.path);
     if (evidence && !another) {
@@ -308,7 +308,7 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
               indexedCoverage(
                 search.result,
                 { root: pane.allLocations ? undefined : pane.path, content: pane.content },
-                contentRoots,
+                searchSettings,
               ).state !== 'complete'
                 ? 'No matches in the folders searched so far'
                 : 'No matching files'
@@ -347,7 +347,9 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
                       ? 'Line ' + hit.anchor.line
                       : hit.anchor.kind === 'document'
                         ? 'Passage ' + (hit.anchor.block + 1)
-                        : 'Open Source'}
+                        : hit.anchor.kind === 'image'
+                          ? 'Show in Picture'
+                          : 'Open Source'}
               </button>
               <p>{hit.quote}</p>
               {hit.coverage === 'partial' && <span className="muted">Partially indexed</span>}

@@ -118,6 +118,7 @@ system dialogs. Editor save warnings and ordinary app notices use Viewer's dialo
 | **Columns** | **⌘3** | Following a folder trail, with a preview beside it   |
 | **Gallery** | **⌘4** | One large file at a time while you move through them |
 | **Map**     | **⌘5** | Arranging items in space without moving the files    |
+| **Sizes**   | **⌘6** | Finding what takes the space                         |
 
 The **View mode** button in the folder's header switches views too. **Sort by Kind** orders items by
 their displayed kind label. To group items, right-click empty space and choose **View → Group by**,
@@ -131,6 +132,18 @@ files a Windows PC marked hidden on an SMB share. This includes system folders h
 `~/Library`, `/bin`, `/sbin`, `/usr`, `/tmp`, `/var` and `/Volumes`. They still complete when you
 type a path. Viewer uses the flag and dot-prefixed names, never a filename pattern. An older or
 missing helper, or an unreadable flag, falls back to the dot-name rule without blocking the listing.
+
+**Sizes** lists what is in the folder with the largest first: a bar, the size on disk and the part
+of the folder it takes. Press **→** to go into the folder under the cursor and **←** to go back up.
+One measurement answers for every folder under the one it began at, so going down does not wait. A
+whole disk, your home folder and your Library are measured when you choose **Measure Sizes**, as
+that can take minutes; **Stop measuring** keeps what was found. The line above the items says when
+the folder was measured, what its hidden items take and what was left out: items macOS did not let
+Viewer read, items whose contents are only in iCloud, which measuring never downloads, and other
+disks. A file with several names (hard links) counts once in the total, and copies that share their
+contents (APFS clones) count in full each. Sizes only shows: what you select there moves to the
+Trash as in every other view. The plane keeps Sizes as you go from folder to folder, and each folder
+keeps its own view for when you leave it. Folders on a server have no Sizes view.
 
 **Columns** shows the path from the filesystem root to the current folder and scrolls that folder
 into view. Scroll left to reach its ancestors, or use the left and right arrow keys to follow the
@@ -217,7 +230,7 @@ its reason:
 
 | Selection                             | Suggested                                                               |
 | ------------------------------------- | ----------------------------------------------------------------------- |
-| A zip or tar archive                  | **Extract Here**                                                        |
+| A zip, 7z, rar or tar archive         | **Extract Here**                                                        |
 | A PDF over 10 MB                      | **Optimize…**                                                           |
 | A JPEG or PNG photo over 3 MB         | **Images for web…**                                                     |
 | A HEIC photo                          | **Convert Copy to JPEG**                                                |
@@ -241,7 +254,10 @@ point out what needs attention, and a model can add its own picks: see
 
 **Extract Here** puts an archive's contents in a folder named after it, beside the archive. When the
 archive holds one folder with everything inside, that folder's contents are the result, so you never
-get a folder inside a folder of the same name.
+get a folder inside a folder of the same name. An archive with a password asks for it.
+
+**Compress to ZIP** makes a ZIP at once. **Compress As…** in **⌘K** lets you choose ZIP, 7-Zip or
+TAR and lock the archive with a password. Nobody can open it without that password, Viewer included.
 
 ## Send a folder as a disk image
 
@@ -292,7 +308,8 @@ and publisher.
    **Subfolders**. **Indexed Locations** searches every location Viewer has indexed.
 3. Add filters: `ext:pdf`, `kind:folder`, `size>10mb`, `modified<7d`. Combine them with spaces.
 4. For words inside documents, turn on **Document text**. First turn on **Contents** for the
-   location in **Settings → Search**; **Add Location…** adds another.
+   location in **Settings → Search**; **Add Location…** adds another. To find receipts, screenshots
+   and scanned letters by their words, turn on **Scans and photos** there too.
 5. **Open Results** keeps the matches in a search plane. **Save Search…** keeps the query.
 
 To filter the folder you are in as you type, choose **Search this folder** (the magnifier) in the

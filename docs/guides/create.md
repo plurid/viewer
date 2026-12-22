@@ -86,6 +86,19 @@ the keyframe before the start, which is quicker; the clip can start a few second
 **Create PDF from Images** turns a selection of images into one PDF.
 [PDF tools](../reference/pdf.md) lists what protected and signed PDFs allow.
 
+## Fill in and sign a PDF
+
+1. Open the PDF in a plane of its own and choose **Fill and Sign**.
+2. Type in the form's fields, which are tinted blue, and tick its boxes. Press **Tab** for the next
+   field. For a PDF without fields, choose **Text**, click where the text goes and type.
+3. Choose **Draw** to draw on the page, or **Highlight** and drag over words.
+4. Click a field marked **Sign**, or choose **Signature…**. Draw your signature and choose **Place
+   on Page**. Drag it to move it, and drag its corner to resize it.
+5. Choose **Save Copy**. "Name filled.pdf" appears beside the PDF, which stays as it was.
+
+**⌘Z** takes back each step. What you fill in is kept only until you quit, and Viewer asks before
+you lose it. [PDF tools](../reference/pdf.md#fill-and-sign) has the details.
+
 ## Put several photos or pages on one sheet
 
 Select photos or a PDF, press **⌘K** and choose **Lay Out…** for a collage, a contact sheet, several

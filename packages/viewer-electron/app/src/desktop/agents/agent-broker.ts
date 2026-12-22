@@ -722,6 +722,7 @@ export class AgentBroker {
         ...redacted.search,
         roots: await filterPaths(redacted.search.roots, allow),
         contentRoots: await filterPaths(redacted.search.contentRoots, allow),
+        scanRoots: await filterPaths(redacted.search.scanRoots ?? [], allow),
         exclusions,
       },
       agents: {
@@ -1464,7 +1465,7 @@ export class AgentBroker {
       const coverage = indexedCoverage(
         result,
         { root: input.root, content },
-        this.settings().search.contentRoots,
+        this.settings().search,
       );
       const roots: typeof coverage.roots = [];
       for (const root of coverage.roots) {

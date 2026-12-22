@@ -9,6 +9,9 @@ import { NetworkSharingDialog } from './NetworkSharing';
 import { networkSharingEnabled } from './network-sharing-state';
 import { Dialog, NameDialog } from '@/renderer/ui/primitives';
 import { GoToFolderDialog } from './GoToFolderDialog';
+import type { LockedArchive } from '@/renderer/commands/archives';
+import { ArchivePasswordDialog } from './ArchivePasswordDialog';
+import { CompressDialog } from './CompressDialog';
 import { DiskImageDialog } from './DiskImageDialog';
 import { CodeDialog } from './CodeDialog';
 import { getState, report, settledJob } from '@/renderer/state/store';
@@ -138,6 +141,8 @@ export function useFileDialogs(): {
     | 'openWith'
     | 'networkSharing'
     | 'diskImage'
+    | 'compressAs'
+    | 'unlock'
     | 'qrCode'
   >;
   content: React.ReactNode;
@@ -160,11 +165,15 @@ export function useFileDialogs(): {
   );
   const [trash, setTrash] = useState<CommandContext>();
   const [diskImage, setDiskImage] = useState<CommandContext>();
+  const [compressing, setCompressing] = useState<CommandContext>();
+  const [locked, setLocked] = useState<LockedArchive[]>();
   const [qrCode, setQRCode] = useState<CommandContext>();
   return {
     actions: {
       dialog: (kind, context) => setName({ kind, context }),
       diskImage: setDiskImage,
+      compressAs: setCompressing,
+      unlock: setLocked,
       qrCode: setQRCode,
       destination: (kind, context) => setDestination({ kind, context }),
       info: setInfo,
@@ -258,6 +267,10 @@ export function useFileDialogs(): {
         )}
         {trash && <TrashConfirmation context={trash} onClose={() => setTrash(undefined)} />}
         {qrCode && <CodeDialog context={qrCode} onClose={() => setQRCode(undefined)} />}
+        {compressing && (
+          <CompressDialog context={compressing} onClose={() => setCompressing(undefined)} />
+        )}
+        {locked && <ArchivePasswordDialog archives={locked} onClose={() => setLocked(undefined)} />}
         {diskImage && (
           <DiskImageDialog context={diskImage} onClose={() => setDiskImage(undefined)} />
         )}

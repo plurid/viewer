@@ -1,7 +1,11 @@
+import { SubtitleEditor } from '@/renderer/previews/media/SubtitleEditor';
 import { Transcript } from '@/renderer/previews/media/Transcript';
+import { useSubtitleDraft } from '@/renderer/previews/media/useSubtitleDraft';
+import type { SubtitleMaking } from '@/renderer/previews/media/useSubtitleDraft';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
 import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
 import { previewProblem } from '@/renderer/previews/preview-problem';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import {
   PreviewToolbar,
   usePreviewCommands,
@@ -40,6 +44,16 @@ export default function MediaPreview(context: PreviewContext) {
   const { resource, services } = context;
   // found beside the original, so a compatibility copy shows them too
   const subtitles = useSubtitleSidecars(context);
+  const making = useSubtitleDraft(context);
+  const saved = making.draft?.file;
+  const showSaved = useEffectEvent((file: string) => {
+    if (parentPath(file) === resource.entry.parent) subtitles.added(baseName(file));
+    // shown once: another choice made later stays
+    making.draft?.shown();
+  });
+  useEffect(() => {
+    if (saved) showSaved(saved);
+  }, [saved]);
   useEffect(() => {
     if (!requested || cancelled) return;
     let live = true,
@@ -72,7 +86,15 @@ export default function MediaPreview(context: PreviewContext) {
   const isAudio = fileFamily(resource.entry) === 'audio';
   const editMedia = editableMedia(resource.entry) ? context.editMedia : undefined;
   if (audioOnly)
-    return <MediaPlayer {...context} editMedia={editMedia} audioOnly subtitles={subtitles} />;
+    return (
+      <MediaPlayer
+        {...context}
+        editMedia={editMedia}
+        audioOnly
+        subtitles={subtitles}
+        making={making}
+      />
+    );
   if (requested && (!derived || cancelled)) {
     if (error || cancelled)
       return (
@@ -127,6 +149,7 @@ export default function MediaPreview(context: PreviewContext) {
       onFallback={!derived && typeof services.videoRendition === 'function' ? fallback : undefined}
       compatible={!!derived}
       subtitles={subtitles}
+      making={making}
     />
   );
 }
@@ -156,6 +179,7 @@ function MediaPlayer(
     compatible?: boolean;
     audioOnly?: boolean;
     subtitles?: VideoSubtitles;
+    making?: SubtitleMaking;
   },
 ) {
   const { resource, active } = context;
@@ -170,7 +194,10 @@ function MediaPlayer(
   const subtitles = context.subtitles;
   const transcript = subtitles?.track?.transcript;
   const [showText, toggleText] = useState(false);
-  const showing = showText && !!transcript?.length;
+  const { making } = context;
+  const maker = making?.draft;
+  const draft = making?.open ? maker : undefined;
+  const showing = !draft && showText && !!transcript?.length;
   useSelectionReader(() => {
     const media = ref.current;
     if (!media || !ready || !Number.isFinite(media.currentTime)) return;
@@ -321,8 +348,16 @@ function MediaPlayer(
           id: 'media-transcript',
           label: showing ? 'Hide Transcript' : 'Show Transcript',
           aliases: ['search captions', 'lyrics', 'search transcript'],
-          available: !!transcript?.length,
+          available: !draft && !!transcript?.length,
           run: () => toggleText(!showing),
+        },
+        {
+          id: 'media-subtitles',
+          label: 'Make Subtitles',
+          aliases: ['transcribe', 'captions', 'speech to text', 'srt', 'vtt', 'write what is said'],
+          humanOnly: true,
+          available: !!maker && !draft && ready && !error,
+          run: () => maker?.start(),
         },
         {
           id: 'media-restart',
@@ -333,7 +368,7 @@ function MediaPlayer(
           },
         },
       ],
-      [playing, ready, error, mark, transcript, showing],
+      [playing, ready, error, mark, transcript, showing, maker, draft],
     ),
   );
   if (error)
@@ -394,7 +429,7 @@ function MediaPlayer(
       </div>
     );
   return (
-    <div className={showing ? 'media-preview with-transcript' : 'media-preview'}>
+    <div className={showing || draft ? 'media-preview with-transcript' : 'media-preview'}>
       {(context.editMedia || context.compatible || !!subtitles?.files.length) && (
         <PreviewToolbar context={context}>
           {context.compatible && (
@@ -413,7 +448,7 @@ function MediaPlayer(
               onChoose={subtitles.choose}
             />
           )}
-          {!!transcript?.length && (
+          {!draft && !!transcript?.length && (
             <button
               {...headerItem('transcript', 4, ['media-transcript'])}
               aria-pressed={showing}
@@ -430,7 +465,8 @@ function MediaPlayer(
         </PreviewToolbar>
       )}
       {media}
-      {!!transcript?.length && (showing || audio || pictureUnavailable) && (
+      {making && draft && <SubtitleEditor making={{ ...making, draft }} media={ref} />}
+      {!draft && !!transcript?.length && (showing || audio || pictureUnavailable) && (
         <Transcript
           key={subtitles?.track?.url}
           media={ref}

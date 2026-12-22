@@ -162,7 +162,7 @@ describe('the Overview plane', () => {
         // only Trip.zip was extracted beside itself
         stat: vi.fn(async (file: string) => {
           if (file === '/fixture/Downloads/Trip')
-            return entry(file, { kind: 'directory', directory: true });
+            return entry(file, { kind: 'directory', directory: true, created: now });
           throw new Error('ENOENT');
         }),
         indexedQuery,

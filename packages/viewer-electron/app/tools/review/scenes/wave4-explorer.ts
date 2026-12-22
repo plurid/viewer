@@ -1,4 +1,6 @@
 import { deepFolder, longName, sampleFiles, sampleFolders } from '@tools/review/samples';
+import { planeInView } from '@tools/review/checks';
+import { scansRead, type ReviewPage } from '@tools/review/page';
 import type { ReviewArea, Scene } from '@tools/review/types';
 
 const samples = { folder: sampleFolders.samples } as const;
@@ -29,6 +31,19 @@ const definedWorkspace = (open: boolean): Scene => ({
   },
 });
 
+/** Searches the folder's document text for words that only its photo has. */
+async function searchPhoto(page: ReviewPage): Promise<void> {
+  await scansRead(page);
+  await page.palette('Find File…');
+  await page.type('input[aria-label="Find file by name"]', 'total paid');
+  await page.clickFirst('.search-content-option input');
+  await page.button('Open Results');
+  const photo = '.search-explorer [data-file-path$="' + sampleFiles.receipt + '"]';
+  await page.waitFor(photo);
+  await page.clickFirst(photo);
+  await page.waitFor('.search-evidence button');
+}
+
 const views = ['grid', 'gallery', 'map'] as const;
 export const wave4Explorer: ReviewArea = {
   id: 'explorer-workspaces',
@@ -55,6 +70,33 @@ export const wave4Explorer: ReviewArea = {
         );
       },
     })),
+    {
+      id: 'folder-sizes',
+      title: 'What takes the space in a folder',
+      shows: ['view-sizes'],
+      setup: samples,
+      mustBeTrue: [
+        'The largest item is first and its bar is full; every bar starts at the same edge.',
+        'Sizes and percentages line up on their right, and the total above matches the folder.',
+      ],
+      async steps(page) {
+        await page.palette('Sizes View');
+        await page.waitFor('.usage-bar > i', 3);
+        await page.expectPresent('.usage-state', 'The line says when the folder was measured.');
+      },
+    },
+    {
+      id: 'folder-sizes-on-request',
+      title: 'Home folder waiting to be measured',
+      shows: ['view-sizes'],
+      setup: { folder: '' },
+      mustBeTrue: ['Nothing is measured yet, and Measure Sizes says why it waits.'],
+      async steps(page) {
+        await page.palette('Sizes View');
+        await page.expectText('Measure Sizes', 'The home folder is measured when asked.');
+        await page.expectNone('.usage-bar', 'No bar shows before that.');
+      },
+    },
     {
       id: 'subfolder-search-incomplete-size',
       title: 'Incomplete size filter in subfolder search',
@@ -88,6 +130,35 @@ export const wave4Explorer: ReviewArea = {
           '.search-explorer [aria-selected="true"]',
           'The new search has no selection.',
         );
+      },
+    },
+    {
+      id: 'search-photo-text',
+      title: 'A photo found by the words in it',
+      shows: ['setting.settings.search.scanPaused'],
+      setup: { folder: sampleFolders.forms, view: 'list', readScans: sampleFolders.forms },
+      mustBeTrue: [
+        'The photo is found by its words, though its name says nothing.',
+        'The passage under the list is the line that matched.',
+      ],
+      async steps(page) {
+        await searchPhoto(page);
+        await page.expectText('Total paid 18.40 EUR', 'The matching line shows.');
+        await page.expectText('Show in Picture', 'The button leads to the line.');
+      },
+    },
+    {
+      id: 'photo-text-place',
+      title: 'The matching line outlined in its photo',
+      shows: ['setting.settings.search.scanPaused'],
+      setup: { folder: sampleFolders.forms, view: 'list', readScans: sampleFolders.forms },
+      focus: [planeInView],
+      mustBeTrue: ['The photo is open and the outline stands around “Total paid 18.40 EUR”.'],
+      async steps(page) {
+        await searchPhoto(page);
+        await page.button('Show in Picture');
+        await page.waitFor('.preview-host img, .preview-host canvas');
+        await page.waitFor('[data-kind="feature"]');
       },
     },
     {

@@ -29,6 +29,7 @@ import type {
 } from './remote/clipboard';
 import type { WorkspaceDefinitionSource } from './workspaces/definitions/schema';
 import type { DiskImageFormat } from './operations/disk-images';
+import type { ArchiveFormat } from '@/domain/operations/archives';
 import type { DeclaredCommandsReply } from './terminals/declared-commands';
 import type { InstalledRelease } from './updates/feed';
 import type {
@@ -79,6 +80,7 @@ import type { ChatRequest, ChatReply, ChatDocument } from './models/chat';
 import type { WorktreeReply, WorktreeRequest } from './comparison/worktrees';
 import type { AgentTaskBundle, TaskWorkflowInput, TaskWorkflowReply } from './agents/task-workflow';
 import type { TransformPlan } from './operations/transforms';
+import type { PDFFill } from './previews/documents/pdf-fill';
 import type { OptimizationOutcome } from './operations/optimization-target';
 import type { CorrectionReport } from './fabrication/plan';
 import type { OptimizationRequest, OptimizationReply } from './operations/optimization-review';
@@ -108,6 +110,8 @@ import type { Tiling } from './workspaces/tiling';
 import type { TextBuffer, TextBufferSummary, TextOpening, TextVersion } from './editing/documents';
 import type { NoteRequest, NoteReply } from './editing/notes';
 import type { SpeechLiveEvent } from './speech/live';
+import type { SpeechRecordingEvent } from './speech/recordings';
+import type { UnsavedWork } from './editing/unsaved-work';
 import type { SpeechRequest, SpeechReply, SpeechSessionEvent } from './speech/recognition';
 import type { ReceiptRequest, ReceiptReply } from './automation/receipts';
 import type { TaskArea } from './workspaces/tasks';
@@ -153,6 +157,7 @@ import type {
   TerminalStart,
 } from './automation/actions';
 import type { FolderSizeTask, ApplicationChoices, NativeApplication } from './files/metadata';
+import type { DiskUsage, DiskUsageAction } from './files/disk-usage';
 import type { FileChange } from './files/changes';
 import type { ComparisonRequest, ComparisonResult } from './comparison/folders';
 import type { DuplicateRequest, DuplicateResult } from './comparison/duplicates';
@@ -209,6 +214,8 @@ export interface FolderListing {
 }
 export const viewModes = ['list', 'grid', 'columns', 'gallery', 'map'] as const;
 export type ViewMode = (typeof viewModes)[number];
+/** What a files plane shows: a view, or Sizes, which is the plane's own and no folder's setting. */
+export type ShownView = ViewMode | 'sizes';
 export type SortKey = 'name' | 'modified' | 'created' | 'size' | 'kind' | 'extension';
 export type ListColumn = SortKey | 'git';
 export interface FolderPane {
@@ -224,6 +231,8 @@ export interface FolderPane {
   sidebar?: PaneSidebar;
   /** Opened by Explode folder from that plane: Collapse closes it again. */
   exploded?: string;
+  /** Shows what takes the space, in every folder it goes to, until another view is chosen. */
+  sizes?: boolean;
   /** The files plane it is paired with, as a commander's two panels: copies and
    * moves go there; each names the other. */
   pair?: string;
@@ -684,6 +693,10 @@ export interface OperationRequest {
   conversion?: ImageConversion;
   /** Required for `disk-image`. */
   imageFormat?: DiskImageFormat;
+  /** What `compress` makes; a ZIP when it is not given. */
+  archiveFormat?: ArchiveFormat;
+  /** Names a password the desktop holds in memory for one job (`ArchivePasswords`). */
+  passwordTicket?: string;
   transform?: TransformPlan;
   /** Desktop-owned candidate capabilities; ordinary operation IPC cannot supply these. */
   preparedTransforms?: { path: string; id: string }[];
@@ -726,9 +739,14 @@ export type RendererOperationRequest = Pick<
   | 'name'
   | 'conversion'
   | 'imageFormat'
+  | 'archiveFormat'
   | 'transform'
   | 'expectedSources'
-> & { kind: RendererOperationKind };
+> & {
+  kind: RendererOperationKind;
+  /** For one archive, new or to extract. It goes no further than the desktop's memory. */
+  password?: string;
+};
 export type CollisionDecision = 'skip' | 'keep-both' | 'replace' | 'cancel';
 export interface Collision {
   source: string;
@@ -851,6 +869,7 @@ export type DesktopEvent =
   | { type: 'speech-changed' }
   | { type: 'speech'; event: SpeechSessionEvent }
   | { type: 'speech-live'; event: SpeechLiveEvent }
+  | { type: 'speech-recording'; event: SpeechRecordingEvent }
   | { type: 'prepare-note-trash'; id: string; token: string }
   | { type: 'note-trash-finished'; id: string; trashed: boolean }
   | { type: 'note-changed'; id: string; revision: number }
@@ -1178,11 +1197,17 @@ export interface ViewerAPI {
   folderSizeStart(paths: string[]): Promise<FolderSizeTask>;
   folderSizeGet(id: string): Promise<FolderSizeTask>;
   folderSizeCancel(id: string): Promise<void>;
+  /** What a folder on this Mac takes on disk, and each item in it. */
+  diskUsage(action: DiskUsageAction, folder: string): Promise<DiskUsage>;
   watch(path: string, subscriber: string): Promise<void>;
   unwatch(subscriber: string): Promise<void>;
   search(request: SearchRequest): Promise<void>;
   cancelSearch(id: string): Promise<void>;
   operate(request: RendererOperationRequest): Promise<string>;
+  /** Whether an archive needs a password, or still does with this one. */
+  archiveLock(path: string, password?: string): Promise<'open' | 'locked'>;
+  /** Saves a filled and marked copy beside a PDF, as an operation with Undo. */
+  pdfFill(request: { path: string; version: SourceVersion; fill: PDFFill }): Promise<string>;
   jobs(): Promise<OperationJob[]>;
   dismissJobs(ids: string[]): Promise<void>;
   cancelJob(id: string): Promise<void>;
@@ -1275,7 +1300,12 @@ export interface ViewerAPI {
   /** An editor closed: its saves are no longer its own to overwrite. */
   textEditEnd(session: string): Promise<void>;
   /** Asks what to do with unsaved text: before closing it, or before Revert to Saved. */
-  textPrompt(kind: 'close' | 'revert', name: string): Promise<'save' | 'discard' | 'cancel'>;
+  /** The PDFs this window has filled in and not saved: closing it and Quit ask about them. */
+  unsavedWork(work: UnsavedWork[]): Promise<void>;
+  textPrompt(
+    kind: 'close' | 'revert' | 'form' | 'subtitles',
+    name: string,
+  ): Promise<'save' | 'discard' | 'cancel'>;
   /** Unsaved text kept in the profile, without the text, and what could not be read. */
   bufferList(): Promise<{
     buffers: TextBufferSummary[];

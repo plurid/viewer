@@ -90,7 +90,9 @@ export async function writeProfile(
   setKnown(settings, ['browsing', 'findWorkspaces'], setup.spatial === 'resume');
   setKnown(settings, ['browsing', 'confirmTrash'], true);
   setKnown(settings, ['search', 'roots'], [home]);
-  setKnown(settings, ['search', 'contentRoots'], []);
+  const scans = setup.readScans === undefined ? [] : [path.join(home, setup.readScans)];
+  setKnown(settings, ['search', 'contentRoots'], scans);
+  setKnown(settings, ['search', 'scanRoots'], scans);
   // a folder's view is kept by its path
   setKnown(settings, ['folders'], { [folder]: { mode: view } });
   const ui = structuredClone(template.ui);

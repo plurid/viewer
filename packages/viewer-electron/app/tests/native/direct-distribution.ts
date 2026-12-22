@@ -142,6 +142,7 @@ try {
     'viewer-processors-darwin-arm64',
     'viewer-optimizers-darwin-arm64',
     'viewer-raw-v3-darwin-arm64',
+    'viewer-7zip-v1-darwin-arm64',
   ]) {
     const directory = path.join(resources, name);
     const manifest = JSON.parse(await readFile(path.join(directory, 'manifest.json'), 'utf8')) as {

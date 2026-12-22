@@ -19,6 +19,7 @@ import type { SpeechRuntime } from './runtime';
 import { DocumentStore } from '@/desktop/persistence/document-store';
 import { errorMessage } from '@/domain/errors';
 import type { SpeechProviders, SpeechProviderLease } from './providers';
+import type { RecordingTranscripts } from './recording-transcripts';
 
 interface Session {
   id: string;
@@ -81,6 +82,7 @@ export class Speech {
       Partial<Pick<SpeechRuntime, 'session'>>,
     private ports: Ports,
     private hosted?: SpeechProviders,
+    private recordings?: RecordingTranscripts,
   ) {
     this.store = new DocumentStore(path.join(directory, 'speech-preferences-v1.json'), (value) =>
       speechPreferencesSchema.parse(value),
@@ -226,6 +228,16 @@ export class Speech {
       // the microphone is let go now; what was heard is still recognized
       live.state = 'stopping';
       await live.transcript.finish();
+      return null;
+    }
+    if (request.kind === 'recording-begin') {
+      if (!this.recordings) throw new Error('This build of Viewer can’t transcribe recordings.');
+      const { language } = await this.prefs();
+      if (this.closed || !this.ports.human(owner)) throw new Error('The window closed.');
+      return this.recordings.begin(owner, request, language);
+    }
+    if (request.kind === 'recording-stop') {
+      await this.recordings?.stop(owner, request.id);
       return null;
     }
     if (request.kind !== 'transcribe') throw new Error('Unknown speech request.');
@@ -472,6 +484,7 @@ export class Speech {
     this.providerChecks.delete(owner);
     this.cancelSession(owner);
     this.endLive(owner);
+    void this.recordings?.stop(owner);
     for (const { owner: initiator, task } of this.setup.values())
       if (owner === initiator && task.state === 'running') {
         task.state = 'cancelled';
@@ -486,6 +499,7 @@ export class Speech {
     for (const { owner } of this.setup.values()) this.stopOwner(owner);
     await Promise.allSettled([...this.setup.values()].map((item) => item.work));
     await this.work?.catch(() => {});
+    await this.recordings?.close();
     await this.store.flush();
     await this.hosted?.close();
   }

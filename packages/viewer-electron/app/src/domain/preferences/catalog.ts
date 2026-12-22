@@ -846,6 +846,25 @@ export const settingCatalog: SettingDefinition[] = [
     label: 'Pause background indexing',
     kind: 'boolean',
   },
+  {
+    path: 'settings.search.scanPaused',
+    category: 'Search',
+    section: 'Scans and photos',
+    label: 'Pause reading scans and photos',
+    detail:
+      'Reading is turned on for each location below. Text that was already read stays searchable.',
+    kind: 'boolean',
+  },
+  {
+    path: 'settings.search.scanLimitMB',
+    category: 'Search',
+    section: 'Scans and photos',
+    label: 'Largest scan or photo to read',
+    unit: 'MB',
+    kind: 'number',
+    min: 1,
+    max: 64,
+  },
 ];
 export function settingValue(value: unknown, path: string): unknown {
   let current = value;

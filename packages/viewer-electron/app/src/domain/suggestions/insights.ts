@@ -4,7 +4,7 @@ import { fileFamily, formatBytes } from '@/domain/files/entries';
 import { plural } from '@/domain/plural';
 import { richSummary } from '@/domain/workspaces/catalog';
 import { archive, copyName, oldInstaller } from './rules';
-import { extractedFolderName } from '@/domain/operations/extract';
+import { extractedFolderName, extractedFrom } from '@/domain/operations/extract';
 
 /** The insights a folder can show, by the id a dismissal keeps. */
 export type InsightID =
@@ -70,8 +70,8 @@ interface InsightRule {
   /** The fewest files that make a card. */
   least: number;
   matches(entry: FileEntry, input: InsightInput): boolean;
-  /** Checked once the pass has seen every folder: `folders` holds the subfolders' names. */
-  confirm?(entry: FileEntry, folders: ReadonlySet<string>): boolean;
+  /** Checked once the pass has seen every folder: `folders` holds the subfolders by name. */
+  confirm?(entry: FileEntry, folders: ReadonlyMap<string, FileEntry>): boolean;
   title(files: readonly FileEntry[]): string;
   detail?(files: readonly FileEntry[]): string;
 }
@@ -113,7 +113,10 @@ const insightRules: readonly InsightRule[] = [
     target: 'files',
     least: 1,
     matches: archive,
-    confirm: (entry, folders) => folders.has(extractedFolderName(entry.name)),
+    confirm: (entry, folders) => {
+      const folder = folders.get(extractedFolderName(entry.name));
+      return !!folder && extractedFrom(entry, folder);
+    },
     title: (files) => `${count(files, 'archive', 'archives')} already extracted`,
     detail: namesAndSize,
   },
@@ -175,10 +178,10 @@ export function folderInsights(input: InsightInput): FolderInsight[] {
     .sort((a, b) => b.weight - a.weight);
   if (!rules.length) return [];
   const found = rules.map(() => [] as FileEntry[]);
-  const folders = new Set<string>();
+  const folders = new Map<string, FileEntry>();
   for (const entry of input.entries) {
     if (entry.hidden) continue;
-    if (entry.directory) folders.add(entry.name);
+    if (entry.directory) folders.set(entry.name, entry);
     if (entry.kind !== 'file') continue;
     rules.forEach((rule, index) => {
       if (rule.matches(entry, input)) found[index]!.push(entry);

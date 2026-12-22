@@ -319,12 +319,15 @@ it('follows the changes macOS reports, by each file’s path under the history f
   });
   await f.writeCodex('cli');
   await real.start('codex');
-  await f.append(f.codexFile, {
-    type: 'event_msg',
-    timestamp: f.later(2),
-    payload: { type: 'task_complete' },
-  });
-  await vi.waitFor(() => expect(notices).toHaveLength(1), { timeout: 10_000, interval: 50 });
+  // macOS begins to watch a moment after it is asked: a change before that is not reported
+  const end = { type: 'event_msg', timestamp: f.later(2), payload: { type: 'task_complete' } };
+  await vi.waitFor(
+    async () => {
+      if (!notices.length) await f.append(f.codexFile, end);
+      expect(notices).toHaveLength(1);
+    },
+    { timeout: 10_000, interval: 500 },
+  );
   expect(notices[0]).toMatchObject({ kind: 'finished', client: 'Codex', directory: f.directory });
   real.close();
 });

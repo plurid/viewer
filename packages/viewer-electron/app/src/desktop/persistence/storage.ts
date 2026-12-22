@@ -248,6 +248,7 @@ const pane = z.discriminatedUnion('type', [
     exploded: id.optional(),
     pair: id.optional(),
     pairSync: z.boolean().optional(),
+    sizes: z.boolean().optional(),
     previewWidth: z.number().int().min(320).max(1600).optional(),
     // a server folder plane's own view; one that can not be read leaves the plane its defaults
     view: folderOverrideSchema.optional().catch(undefined),

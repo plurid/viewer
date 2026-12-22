@@ -5,6 +5,8 @@ import { speechProviderRequestSchema, type SpeechProvidersSnapshot } from './pro
 import { speechMaximumBytes } from './audio-format';
 import { liveChunkBytes } from './live';
 import type { SpeechLiveStart } from './live';
+import { recordingLimits } from './recordings';
+import type { SpeechRecordingStart } from './recordings';
 export { speechSampleRate, speechMaximumSeconds, speechMaximumBytes } from './audio-format';
 export const speechLanguages = [
   ['auto', 'Detect language'],
@@ -78,7 +80,13 @@ export interface SpeechCaptureStart {
   processing?: SpeechProcessing;
 }
 export type SpeechReply =
-  SpeechStatus | SpeechTranscript | SpeechCaptureStart | SpeechLiveStart | { id: string } | null;
+  | SpeechStatus
+  | SpeechTranscript
+  | SpeechCaptureStart
+  | SpeechLiveStart
+  | SpeechRecordingStart
+  | { id: string }
+  | null;
 export const speechRequestSchema = z.discriminatedUnion('kind', [
   ...speechProviderRequestSchema.options,
   z.object({ kind: z.literal('status') }).strict(),
@@ -129,6 +137,16 @@ export const speechRequestSchema = z.discriminatedUnion('kind', [
     })
     .strict(),
   z.object({ kind: z.literal('live-stop'), id: z.uuid() }).strict(),
+  // subtitles from a recording: `from` is where an earlier transcription of it stopped
+  z
+    .object({
+      kind: z.literal('recording-begin'),
+      id: z.uuid(),
+      path: z.string().startsWith('/').max(32768),
+      from: z.number().min(0).max(recordingLimits.seconds),
+    })
+    .strict(),
+  z.object({ kind: z.literal('recording-stop'), id: z.uuid() }).strict(),
   z.object({ kind: z.literal('live-cancel'), id: z.uuid() }).strict(),
 ]);
 

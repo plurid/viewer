@@ -5,6 +5,7 @@ import { guardNativeTestRemovals } from './test-removal-policy';
 import type { FullscreenPhase } from '@/desktop/windows/fullscreen-transition';
 import { assetPath } from './assets';
 import { nativeIdentityArgument, itemIdentity, identityKind } from '@/domain/files/item-identity';
+import type { FolderUsage } from '@/desktop/files/disk-usage';
 import type { FolderFlags, ItemFlags } from '@/desktop/files/visibility';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { lstat } from '@/desktop/files/stats';
@@ -95,6 +96,12 @@ export interface MacFiles {
   /** Each tagged item of a folder on a local volume: its name, then its tags as Finder stores them. */
   folderTags?(folder: string): Promise<string[][]>;
   fileFlags?(file: string): Promise<ItemFlags>;
+  /** Answers the Services menu: chosen files, or a selected text (tools/services.h). */
+  provideServices?(chosen: (files: string[], text: string | null) => void): void;
+  /** Draws texts as a PDF with their fonts, a page for each (tools/pdf-letters.h). */
+  pdfLetters?(items: Buffer): Promise<Buffer>;
+  /** What a folder's own items take on disk; `detailed` lists its files. Never downloads. */
+  folderUsage?(folder: string, detailed?: boolean): Promise<FolderUsage>;
   guestACL?(folder: string): Promise<GuestACLState>;
   sharingMounts?(): NativeSharingMount[];
   information(file: string): Promise<string>;
@@ -139,6 +146,8 @@ export interface MacFiles {
   /** Marks a saved email attachment as Mail does (`com.apple.quarantine`, recorded by Launch
    * Services), so Gatekeeper checks it before it first opens. Refuses anything but a regular file. */
   quarantineAttachment(file: string): void;
+  /** Gives a file extracted from the archive `from` its download mark; false when it has none. */
+  copyQuarantine?(from: string, to: string): boolean;
 }
 let binding: MacFiles | undefined;
 export interface NativeReviewedExpectation {

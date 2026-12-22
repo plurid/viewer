@@ -341,6 +341,21 @@ const dialogs: DialogScene[] = [
     setup: { folder: samples, view: 'list', otherWorkspace: 'Projects' },
   },
   {
+    id: 'compress-as',
+    title: 'Compress As for a folder',
+    command: 'Compress As…',
+    commandID: 'compress-as',
+    dialog: 'CompressDialog',
+    select: 'Clients and partners',
+    selector: 'dialog[open].archive-dialog',
+    rules: [
+      'The name is the folder’s own with .zip, selected up to the extension.',
+      'The three formats show side by side, the chosen one filled, with a line on what it is for.',
+      'Both password fields line up with the name, and the note under them says what stays readable.',
+      'Cancel and Compress stay in reach; Compress is the default action.',
+    ],
+  },
+  {
     id: 'new-disk-image',
     title: 'New Disk Image from a sample folder',
     command: 'New Disk Image from Folder…',

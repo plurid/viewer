@@ -82,6 +82,20 @@ viewer git status .
 Anything that changes files opens a review in Viewer first. [The terminal CLI](../reference/cli.md)
 lists every command.
 
+## Open things in Viewer from other apps
+
+On macOS, other apps can hand Viewer a file or a text. Neither way changes or removes a file.
+
+- **Services:** select files in Finder, or text in an app, then choose **Services** in the
+  right-click menu or the app's own menu. **Open in Viewer** opens the files and folders; **New Text
+  in Viewer** puts the text in a new plane, unsaved until you save it. If an item is missing, turn
+  it on in **System Settings → Keyboard → Keyboard Shortcuts… → Services**, where you can also give
+  it a shortcut.
+- **Shortcuts:** in the Shortcuts app, search the actions for **Viewer**. **Open in Viewer** takes
+  files and folders, and **New Text in Viewer** takes text, so either can end a shortcut of yours.
+
+macOS finds both after Viewer has been opened once from the Applications folder.
+
 ## Prepare reviews automatically
 
 A [workflow](../reference/terms.md#commands-and-automation) chains inspection, comparison and

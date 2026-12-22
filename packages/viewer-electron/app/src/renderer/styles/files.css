@@ -580,6 +580,79 @@ button.column-label {
 .compact-row .file-name {
   flex: 1;
 }
+/* Sizes: the folder's total, then its items with the largest first and a bar each */
+.usage-line {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-content);
+  min-height: 36px;
+  padding: 0 var(--gap-dialog);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-label);
+  flex-shrink: 0;
+}
+.usage-line strong {
+  color: var(--ink);
+  font-size: var(--text-compact);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.usage-detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usage-state {
+  white-space: nowrap;
+}
+.usage-line > button {
+  flex-shrink: 0;
+}
+/* the icon, not its button, ends where the items' sizes end */
+.usage-line > .icon-button {
+  margin-right: calc(-1 * var(--gap-small));
+}
+.file-row.has-detail {
+  grid-template-columns: minmax(110px, 1fr) minmax(150px, 1.2fr);
+  gap: var(--gap-content);
+}
+.usage-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px 44px;
+  align-items: center;
+  gap: var(--gap-inline);
+  min-width: 0;
+}
+.usage-bar {
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+  overflow: hidden;
+}
+.usage-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.usage-size,
+.usage-share {
+  text-align: right;
+  white-space: nowrap;
+}
+.usage-share,
+.usage-reason {
+  color: var(--muted);
+}
+.usage-reason {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .gallery-view {
   display: flex;
   flex-direction: column;

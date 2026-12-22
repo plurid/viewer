@@ -91,6 +91,8 @@ export interface SceneSetup {
   spatial?: 'fifty' | 'resume';
   cutSheetReview?: boolean;
   unfinishedSpeech?: boolean;
+  /** This folder's scans and photos are read for text, relative to the sample home. */
+  readScans?: string;
   commandReceipt?: boolean;
   reportedSessions?: boolean;
   workReport?: boolean | 'retry';

@@ -170,3 +170,66 @@ Trash.
      - Must see: the bar stops and the job says **Paused**; Finder shows no part of the file; the
        rename happens at once; the copy goes on from where it stopped and opens when it is done.
      - About: `pause-operations`
+127. **What fills this Mac.**
+     - Steps: open your home folder and press **⌘6**; choose **Measure Sizes**; go into the largest
+       folder with **→** and back with **←**; move a file you do not need to the Trash.
+     - Must see: the sizes appear while it measures and the largest is first; going down does not
+       measure again; the line says that the folder changed; Finder's **Get Info** gives about the
+       same size on disk for one of the folders.
+     - About: `view-sizes`
+128. **Fill in and sign a form.**
+     - Setup: a PDF form of your own. The sample home has `Forms/Workshop registration.pdf`.
+     - Steps: open it as a plane; choose **Fill and Sign**; fill in a few fields; choose
+       **Signature…**, sign with the trackpad and place it; choose **Highlight** and drag over some
+       words; press **⌘Z** once; press **⌘Q** and keep Viewer open; choose **Save Copy**; open the
+       copy in Preview.
+     - Must see: **⌘Z** takes back only the highlight; Quit says the copy is not saved; Preview
+       shows the answers and the signature where you put them, and its fields can still be changed.
+     - About: `preview.pdf-fill`
+129. **Find a receipt by its words.**
+     - Setup: a folder with a few photos of receipts or letters and a scanned PDF of your own.
+     - Steps: in **Settings → Search**, choose **Add Location…** and that folder; turn on
+       **Contents** and **Scans and photos**; wait until none are left to read; press **⌘F**, choose
+       **Indexed Locations** and **Document text**, type words from a receipt and choose **Open
+       Results**; select the match and choose **Show in Picture**; turn **Scans and photos** off and
+       search again.
+     - Must see: the photo is found by its words and opens with the right line outlined; the Mac
+       stays quiet while it reads; after the box is off, the same search finds nothing.
+     - About: `setting.settings.search.scanPaused`
+130. **Lock a folder in an archive.**
+     - Steps: select a folder and choose **Compress As…** in **⌘K**; choose **7-Zip** and type a
+       password twice; rename the folder; select the archive and choose **Extract Here**; type a
+       wrong password, then the right one; open the archive as a plane.
+     - Must see: the wrong password is said under the field and nothing is written; the right one
+       gives the folder back with its files and their dates; the plane says the list of files is
+       encrypted and offers **Extract Here…**.
+     - About: `compress-as`
+131. **Make subtitles for a recording of your own.**
+     - Setup: a local speech model chosen in **Settings → Speech**, and a recording of a few minutes
+       with speech, such as a voice memo.
+     - Steps: open the recording as a plane; choose **Make Subtitles** in **⌘K**; choose **Stop**
+       after some lines, then **Continue**; select the time of a line and listen; correct a word;
+       press **Return** in the middle of a line, then **⌘Z**; press **⌘Q** and keep Viewer open;
+       choose **Save…**; open **Transcript**.
+     - Must see: the lines go on where they stopped, with none missing or twice; each line is heard
+       at its time; Quit says the subtitles are not saved; the saved file is chosen in **Subtitles**
+       and its lines are your corrected ones.
+     - About: `preview.media-subtitles`
+132. **Open files and a text from the Services menu.**
+     - Setup: the packaged Viewer, opened once.
+     - Steps: in Finder, right-click a folder and choose **Services → Open in Viewer**; do the same
+       with two files; select a sentence with accents in Safari or Notes and choose **Services → New
+       Text in Viewer** from the app's menu; quit Viewer and use one of them again.
+     - Must see: each file and folder opens in a plane; the text is in a new unsaved plane, accents
+       intact; with Viewer closed, it starts and then opens what you chose; the clipboard still
+       holds what it held before.
+     - About: `new-scratch-plane`
+133. **Open files and a text from a shortcut.**
+     - Setup: the packaged Viewer, opened once.
+     - Steps: in the Shortcuts app, make a shortcut of **Select File** and Viewer's **Open in
+       Viewer**, and run it on a file; make another of **Ask for Text** and **New Text in Viewer**,
+       and run it; run each once more with Viewer closed.
+     - Must see: both actions are found by searching for Viewer; the file and the text open in
+       planes; with Viewer closed, it starts first; macOS asks for nothing beyond running the
+       shortcut.
+     - About: `new-scratch-plane`

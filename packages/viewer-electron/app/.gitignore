@@ -104,6 +104,8 @@ assets/viewer-processors-*/
 assets/viewer-pdf-processors-*/
 assets/viewer-optimizers-*/
 assets/viewer-raw-*/
+assets/viewer-7zip-*/
+assets/viewer-actions-*/
 assets/viewer-office-v[0-9]*/
 assets/viewer-office-fonts-v[0-9]*/
 assets/viewer-speech-v[0-9]*/

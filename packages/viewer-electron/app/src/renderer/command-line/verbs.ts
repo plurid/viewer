@@ -1,3 +1,4 @@
+import { commandName } from '@/renderer/commands/registry';
 import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
 import { namedLayout } from '@/domain/workspaces/layout-templates';
 import { inheritedWindowPreferences } from '@/renderer/state/effective-ui';
@@ -118,15 +119,15 @@ function familyCommand(host: LineHost, prefix: string, text: string, what: strin
   const lower = text.toLowerCase();
   const found =
     members.find((command) => command.id.slice(prefix.length).toLowerCase() === lower) ??
-    members.find((command) => name(command.label) === lower) ??
+    members.find((command) => name(commandName(command)) === lower) ??
     (() => {
-      const starting = members.filter((command) => name(command.label).startsWith(lower));
+      const starting = members.filter((command) => name(commandName(command)).startsWith(lower));
       return starting.length === 1 ? starting[0] : undefined;
     })();
   if (found) return found.id;
   const meant = didYouMean(
     lower,
-    members.map((command) => name(command.label)),
+    members.map((command) => name(commandName(command))),
   );
   throw new Error(`No ${what} “${text}”.${meant ? ` Did you mean ${meant}?` : ''}`);
 }

@@ -8,6 +8,7 @@ import {
   unwrapped,
   type ArchiveWork,
 } from '@/desktop/operations/archive-jobs';
+import { SevenZip } from '@/desktop/operations/seven-zip';
 import { Archives } from '@/desktop/previews/archives';
 import { temporaryRoot, trashTemporary } from '@tools/temporary';
 let root: string;
@@ -67,7 +68,7 @@ it('rejects traversal before creating any extraction output', async () => {
     archive,
     zipSync({ '../escape.txt': strToU8('escape'), 'safe.txt': strToU8('safe') }),
   );
-  await expect(extractArchive(archive, destination, work())).rejects.toThrow('unsafe');
+  await expect(extractArchive(archive, destination, work())).rejects.toThrow(/unsafe/i);
   await expect(lstat(destination)).rejects.toMatchObject({ code: 'ENOENT' });
   await expect(lstat(path.join(root, 'escape.txt'))).rejects.toMatchObject({ code: 'ENOENT' });
 });
@@ -104,7 +105,9 @@ it('rejects an expanded ZIP entry above its limit before allocating its data', a
   const central = data.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
   data.writeUInt32LE(33 * 1024 * 1024, central + 24);
   await writeFile(archive, data);
-  await expect(extractArchive(archive, path.join(root, 'out'), work())).rejects.toThrow('32 MB');
+  // Viewer's own reader, as on a system without 7-Zip
+  const own = { ...work(), engine: new SevenZip('/missing') };
+  await expect(extractArchive(archive, path.join(root, 'out'), own)).rejects.toThrow('32 MB');
   await expect(lstat(path.join(root, 'out'))).rejects.toMatchObject({ code: 'ENOENT' });
 });
 it('names the offending file when compressing an item with a colon or backslash', async () => {

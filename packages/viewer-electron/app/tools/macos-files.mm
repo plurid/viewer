@@ -734,6 +734,9 @@ static napi_value volumes(napi_env env, napi_callback_info) { Work *task = new W
 #include "quarantine.h"
 #include "remote-prompt.h"
 #include "window-observation.h"
+#include "folder-usage.h"
+#include "pdf-letters.h"
+#include "services.h"
 static napi_value init(napi_env env, napi_value exports) {
   registerFileCoordination(env, exports);
   registerFileInformation(env, exports);
@@ -743,6 +746,9 @@ static napi_value init(napi_env env, napi_value exports) {
   registerQuarantine(env, exports);
   registerRemotePrompt(env, exports);
   registerWindowObservation(env, exports);
+  registerFolderUsage(env, exports);
+  registerPDFLetters(env, exports);
+  registerServices(env, exports);
   napi_property_descriptor methods[] = {
     {"renameRecoveryVersion", nullptr, nullptr, nullptr, nullptr, number(env, 1), napi_default, nullptr},
     {"cloneStageVersion", nullptr, nullptr, nullptr, nullptr, number(env, 1), napi_default, nullptr},

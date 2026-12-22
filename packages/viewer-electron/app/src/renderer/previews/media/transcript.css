@@ -29,7 +29,8 @@
 .media-preview.with-transcript .audio-viewer h2 {
   display: none;
 }
-.media-preview.with-transcript .audio-viewer ~ .media-transcript {
+.media-preview.with-transcript .audio-viewer ~ .media-transcript,
+.media-preview.with-transcript .audio-viewer ~ .subtitle-editor {
   flex: 1;
 }
 .media-search {

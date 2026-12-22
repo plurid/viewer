@@ -24,9 +24,33 @@ static napi_value quarantineAttachment(napi_env env, napi_callback_info info) {
     napi_value result; napi_get_undefined(env, &result); return result;
   }
 }
+// Copies the mark of a downloaded file, as it is, from an archive to a file extracted from it, so
+// Gatekeeper checks what came out as it would the archive. An archive without a mark gives none.
+static napi_value copyQuarantine(napi_env env, napi_callback_info info) {
+  @autoreleasepool {
+    size_t count = 2; napi_value args[2]; napi_get_cb_info(env, info, &count, args, nullptr, nullptr);
+    NSString *from = count == 2 ? stringArg(env, args[0]) : nil;
+    NSString *to = count == 2 ? stringArg(env, args[1]) : nil;
+    if (!from.isAbsolutePath || !to.isAbsolutePath) return invalid(env);
+    const char *name = "com.apple.quarantine";
+    char mark[4096];
+    bool marked = false;
+    ssize_t size = getxattr(from.fileSystemRepresentation, name, mark, sizeof(mark), 0, XATTR_NOFOLLOW);
+    if (size > 0) {
+      if (setxattr(to.fileSystemRepresentation, name, mark, size, 0, XATTR_NOFOLLOW) != 0) {
+        napi_throw_error(env, nullptr, "The extracted file could not be marked as downloaded."); return nullptr;
+      }
+      marked = true;
+    } else if (size < 0 && errno != ENOATTR && errno != ENOTSUP) {
+      napi_throw_error(env, nullptr, "The archive's download mark could not be read."); return nullptr;
+    }
+    napi_value result; napi_get_boolean(env, marked, &result); return result;
+  }
+}
 static void registerQuarantine(napi_env env, napi_value exports) {
   napi_property_descriptor methods[] = {
     {"quarantineAttachment", nullptr, quarantineAttachment, nullptr, nullptr, nullptr, napi_default, nullptr},
+    {"copyQuarantine", nullptr, copyQuarantine, nullptr, nullptr, nullptr, napi_default, nullptr},
   };
   napi_define_properties(env, exports, sizeof(methods)/sizeof(methods[0]), methods);
 }

@@ -192,21 +192,19 @@ it('says an archive is encrypted above its list, and on each row in place of a s
     entry('Notes/costs.csv', { previewable: false, closed: 'encrypted' }),
   ]);
   expect(summary).toBe(
-    'This archive is encrypted. Viewer does not ask for a password, so its files stay closed.',
+    'This archive is encrypted. Its files open once extracted: Extract Here asks for the password.',
   );
   expect(rows).toEqual([
     { disabled: true, says: 'Folder', title: 'Notes/. A folder doesn’t open here.' },
     {
       disabled: true,
       says: 'Encrypted',
-      title:
-        'Notes/plan.txt. This entry is encrypted. Viewer does not ask for a password, so it stays closed.',
+      title: 'Notes/plan.txt. This entry is encrypted. Extract Here asks for the password.',
     },
     {
       disabled: true,
       says: 'Encrypted',
-      title:
-        'Notes/costs.csv. This entry is encrypted. Viewer does not ask for a password, so it stays closed.',
+      title: 'Notes/costs.csv. This entry is encrypted. Extract Here asks for the password.',
     },
   ]);
 });
@@ -221,7 +219,7 @@ it('keeps the open rows of a partly closed archive as they were, each closed row
     entry('twice.txt', { previewable: false }),
   ]);
   expect(summary).toBe(
-    '1 of 6 files is encrypted. Viewer does not ask for a password, so it stays closed. 3 files are outside what Viewer reads: their rows say why.',
+    '1 of 6 files is encrypted. Extract Here asks for the password. 3 files are outside what Viewer reads: their rows say why.',
   );
   expect(rows.map((row) => [row.disabled, row.says])).toEqual([
     [false, '2 KB'],

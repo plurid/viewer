@@ -190,6 +190,11 @@ export interface ApplicationSettings {
     includeIgnored?: boolean;
     paused: boolean;
     indexLimitMB?: number;
+    /** Locations, with Contents on, whose scans and photos are read for text on this Mac. */
+    scanRoots?: string[];
+    scanPaused?: boolean;
+    /** The largest scan or photo to read. */
+    scanLimitMB?: number;
   };
   providers: ModelProvider[];
   recipes: ActionRecipe[];
@@ -250,6 +255,13 @@ export interface IndexStatus {
   }[];
   count: number;
   running: boolean;
+  /** Text in scans and photos, where a location has it on. */
+  scans?: {
+    state: 'reading' | 'paused' | 'ready' | 'unavailable';
+    /** Scans and photos read so far. */
+    read: number;
+    waiting: number;
+  };
   /** The index's size on this Mac in bytes, where the index itself reports its status. */
   bytes?: number;
 }
@@ -517,6 +529,9 @@ export function defaultSettings(home: string): ApplicationSettings {
       exclusions: [home + '/Library', ...commonSearchExclusions],
       contentRoots: [],
       paused: false,
+      scanRoots: [],
+      scanPaused: false,
+      scanLimitMB: 20,
     },
     providers: [],
     recipes: builtInRecipes.map((recipe) => ({ ...recipe })),

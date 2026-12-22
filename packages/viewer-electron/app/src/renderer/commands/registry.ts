@@ -1,6 +1,7 @@
 import type { FileEntry, FolderPane, OperationJob, SidebarSection } from '@/domain/contracts';
 import type { ClipboardContent } from '@/domain/files/clipboard';
 import type { IconName } from '@/renderer/ui/Icon';
+import { inEnglish, isEnglish, text } from '@/domain/language/text';
 import { normalize, scoreLabel } from '@/domain/search/name-score';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
@@ -132,6 +133,8 @@ export interface ResolvedCommand {
   badge?: string;
   id: string;
   label: string;
+  /** The English label where `label` is translated: typed lines and agents keep to it. */
+  english?: string;
   group: string;
   paletteFolder?: readonly string[];
   icon?: IconName;
@@ -160,11 +163,15 @@ function commandLabel(
   context: CommandContext,
   available: boolean,
 ): string {
-  if (typeof definition.label === 'string') return definition.label;
+  if (typeof definition.label === 'string') return text(definition.label);
   if (available) return definition.label(context);
   const words = definition.id.replace(/[.:_-]+/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/** The name a typed line, a spoken plan or an agent knows a command by, in every language. */
+export const commandName = (command: Pick<ResolvedCommand, 'label' | 'english'>): string =>
+  command.english ?? command.label;
 
 /** One action path for menus, shortcuts, toolbars and preview extensions. */
 const serverPath = (path: string | undefined): boolean => !!path && hasRemoteLocationScheme(path);
@@ -346,20 +353,26 @@ export class CommandRegistry {
           : typeof definition.unavailable === 'function'
             ? definition.unavailable(context)
             : definition.unavailable;
+        const label = commandLabel(definition, context, available);
+        const english = isEnglish()
+          ? label
+          : inEnglish(() => commandLabel(definition, context, available));
+        const translated = english !== label;
         const command: DiscoverableCommand = {
           available,
           unavailable: available
             ? undefined
-            : (reason ?? 'Unavailable for this selection and view.'),
-          ...(reason ? { reason } : {}),
+            : text(reason ?? 'Unavailable for this selection and view.'),
+          ...(reason ? { reason: text(reason) } : {}),
           id: definition.id,
-          label: commandLabel(definition, context, available),
+          label,
+          ...(translated ? { english } : {}),
           detail:
             typeof definition.detail === 'function'
               ? available
                 ? definition.detail(context)
                 : undefined
-              : definition.detail,
+              : definition.detail && text(definition.detail),
           detailPath: definition.detailPath,
           group: definition.group,
           relatedID: definition.relatedID,
@@ -375,7 +388,7 @@ export class CommandRegistry {
           paletteFolder: definition.paletteFolder,
           icon: definition.icon,
           badge: definition.badge,
-          aliases: definition.aliases ?? [],
+          aliases: [...(translated ? [english] : []), ...(definition.aliases ?? [])],
           shortcut: this.shortcut(definition.id) ?? definition.shortcut,
           primary:
             typeof definition.primary === 'function'

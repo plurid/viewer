@@ -65,6 +65,8 @@ export const settingNames: Readonly<Record<string, string>> = {
   flight: 'settings.tour.duration',
   tourloop: 'settings.tour.loop',
   pauseindex: 'settings.search.paused',
+  pausescans: 'settings.search.scanPaused',
+  scanmb: 'settings.search.scanLimitMB',
 };
 const byPath = new Map(settingCatalog.map((definition) => [definition.path, definition]));
 /** A setting by its name or its path. */

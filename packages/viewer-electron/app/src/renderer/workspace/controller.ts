@@ -1,3 +1,4 @@
+import { keepBuffer } from '@/renderer/editing/buffers';
 import { viewNavigation } from './view-history';
 import { contentPlaneActions } from './content-planes';
 import { effectiveWindowSettings, effectiveWindowUI } from '@/renderer/state/effective-ui';
@@ -597,9 +598,18 @@ export function useWorkspaceController({
         const paneID = addCollectionPane(id);
         frameWorkspace(engine, surface, [paneID]);
       },
-      newScratch() {
+      newScratch(text) {
         if (!engine.current || !readyRef.current) return;
         const pane = addScratchPane();
+        if (text) {
+          keepBuffer({
+            id: pane.bufferID,
+            kind: 'scratch',
+            title: pane.title,
+            language: pane.language,
+            text,
+          });
+        }
         setActivePane(pane.id);
         frameWorkspace(engine, surface, [pane.id], {
           dock: openingPreference() === 'dock',

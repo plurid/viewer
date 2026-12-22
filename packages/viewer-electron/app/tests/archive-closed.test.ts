@@ -9,6 +9,7 @@ import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { extractArchive } from '@/desktop/operations/archive-jobs';
 import type { ArchiveWork } from '@/desktop/operations/archive-jobs';
+import { SevenZip } from '@/desktop/operations/seven-zip';
 import { Archives } from '@/desktop/previews/archives';
 import {
   closedEntryDetails,
@@ -27,7 +28,10 @@ beforeEach(async () => {
 afterEach(async () => {
   await trashTemporary(root);
 });
+/** No 7-Zip, as on other systems: these are the limits of Viewer's own readers. */
+const engine = new SevenZip('/missing');
 const work = (): ArchiveWork => ({
+  engine,
   signal: new AbortController().signal,
   access: async () => {},
   progress: () => {},

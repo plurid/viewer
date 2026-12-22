@@ -102,6 +102,7 @@ const actionIcons: Record<string, IconName> = {
   'image-tools': 'image',
   'rotated-copy': 'rotate',
   'pdf-tools': 'pdf',
+  fill: 'pencil',
   'edit-media': 'video',
   wireframe: 'wireframe',
   edit: 'pencil',

@@ -223,6 +223,14 @@ const descriptions: Record<string, string[]> = {
     'Empty disables content indexing. This does not grant permission to send document text to a model.',
     'Removing a root revokes its indexed text, including while indexing is paused.',
   ],
+  'settings.search.scanRoots': [
+    'Folders, also in contentRoots, whose scanned PDFs and pictures are read for text on this Mac.',
+    'Empty reads none. Removing a folder removes the text read there. Nothing leaves this Mac.',
+  ],
+  'settings.search.scanPaused': [
+    'true stops reading scans and photos and keeps the text already read.',
+  ],
+  'settings.search.scanLimitMB': ['Larger scans and photos are not read, from 1 to 64 MB.'],
   'settings.providers': [
     'Model profiles: {id,name,kind,endpoint,model,allowContent}. IDs are unique and recipes reference id.',
     'Supported kind values: ' + providerKinds.join(' | ') + '.',

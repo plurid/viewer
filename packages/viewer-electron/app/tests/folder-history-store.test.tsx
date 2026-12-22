@@ -82,7 +82,13 @@ it.each(['Go to folder', 'z'])(
     checks = createFolderHistoryChecks('/fixtures/history-worker.cjs', access);
     const handlers = createFileHandlers({
       fileAccess: access,
-      files: { inspect: vi.fn(), sizeStart: vi.fn(), sizeGet: vi.fn(), sizeCancel: vi.fn() },
+      files: {
+        inspect: vi.fn(),
+        sizeStart: vi.fn(),
+        sizeGet: vi.fn(),
+        sizeCancel: vi.fn(),
+        diskUsage: vi.fn(),
+      },
       checksums: { sha256: vi.fn(), cancel: vi.fn() },
       downloads: { download: vi.fn(), cancel: vi.fn() },
       information: { get: vi.fn(), update: vi.fn() },

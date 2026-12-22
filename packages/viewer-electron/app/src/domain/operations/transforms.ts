@@ -12,6 +12,7 @@ import {
 import { mailAttachmentSchema } from '@/domain/previews/mail/attachments';
 import type { MailAttachmentPlan } from '@/domain/previews/mail/attachments';
 import { plural } from '@/domain/plural';
+import { pdfFillLimits } from '@/domain/previews/documents/pdf-fill';
 const seconds = z.number().finite().min(0).max(86400);
 const source = z.number().int().min(0).max(15);
 export const imagePixelLimit = 100_000_000;
@@ -95,6 +96,17 @@ export const pdfPagesSchema = z
       .max(1000),
   })
   .strict();
+/** A filled and marked copy of a PDF. Its answers and marks stay in the desktop's memory, named by
+ * `draft`: operations are recorded on disk, and what a person writes in a form is not. */
+export const pdfFillSchema = z
+  .object({
+    kind: z.literal('pdf-fill'),
+    format: z.literal('pdf'),
+    draft: z.string().uuid(),
+    fields: z.number().int().min(0).max(pdfFillLimits.fields),
+    marks: z.number().int().min(0).max(pdfFillLimits.marks),
+  })
+  .strict();
 export const pdfTransformSchema = z
   .object({
     kind: z.literal('pdf'),
@@ -108,6 +120,7 @@ export const pdfTransformSchema = z
   .strict();
 export const transformPlanSchema = z.discriminatedUnion('kind', [
   pdfPagesSchema,
+  pdfFillSchema,
   layoutTransformSchema,
   nestingTransformSchema,
   dxfCorrectionSchema,
@@ -181,6 +194,7 @@ export function validateTransform(value: unknown, sources: number): TransformPla
     )
   )
     throw new Error('An item refers to a file that is not in this layout.');
+  if (plan.kind === 'pdf-fill' && sources !== 1) throw new Error('Fill in one PDF at a time.');
   if (plan.kind === 'nesting' && plan.sources.length !== sources)
     throw new Error('The nesting names a different set of drawings. Nest again.');
   if (plan.kind === 'dxf-correction' && sources !== 1)
@@ -256,6 +270,13 @@ function transformParts(plan: TransformPlan): string[] {
       'creates a new document; bookmarks, forms and document tags are not kept',
     ];
   }
+  if (plan.kind === 'pdf-fill')
+    return [
+      'Filled PDF',
+      ...(plan.fields ? [plural(plan.fields, 'field')] : []),
+      ...(plan.marks ? [plural(plan.marks, 'mark')] : []),
+      'saved as a copy',
+    ];
   if (plan.kind === 'pdf')
     return [
       'Optimize PDF',

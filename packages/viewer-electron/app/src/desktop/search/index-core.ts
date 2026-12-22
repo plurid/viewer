@@ -24,10 +24,31 @@ import type {
 import { absolute, entryForScan as entry } from '@/desktop/files/filesystem';
 import { HiddenPaths } from '@/desktop/files/hidden-paths';
 import { searchExclusions, searchExclusionRules } from './exclusions';
+import {
+  isScanEvidence,
+  ScanReaderUnavailable,
+  type ScanReader,
+  type ScanText,
+} from './scan-reader';
+import { errorMessage } from '@/domain/errors';
 import { containsPath } from '@/desktop/files/containment';
 const maxIndexedCharacters = 150_000;
 const candidateLimit = 20_000;
 type IndexRoot = IndexStatus['roots'][number];
+type SearchSettings = ApplicationSettings['search'];
+/** Pictures macOS reads text in; a PDF is read when it has next to no text of its own. */
+const scanExtensions = 'pdf jpg jpeg png heic heif tif tiff webp gif bmp avif'.split(' ');
+/** Fewer characters than this in a PDF’s own pages make it a scan, as Inspect File counts them. */
+const scannedPDFCharacters = 100;
+/** How long after a change on disk new scans and photos are looked for. */
+const scanDelay = 3000;
+/** `scans.lines` for a PDF with text of its own, which needs no reading. */
+const notScanned = -1;
+/** Everything but the scan settings, which change without the folders being read again. */
+export function nameScope(config: SearchSettings): string {
+  const { scanRoots: _roots, scanPaused: _paused, scanLimitMB: _limit, ...names } = config;
+  return JSON.stringify(names);
+}
 /** SQLite substr counts Unicode code points. JavaScript string length counts UTF-16 units. */
 const sqlLength = (value: string) => Array.from(value).length;
 
@@ -42,6 +63,22 @@ function indexedEntry(row: { path: string; data: string }): IndexedEntry {
   item.parent ??= path.dirname(row.path);
   item.name ??= path.basename(row.path);
   return item;
+}
+
+/** What decides which scans and photos are read, and whether they are. */
+const scanScope = (config: SearchSettings) =>
+  JSON.stringify([config.scanRoots ?? [], config.scanPaused ?? false, config.scanLimitMB]);
+
+/** A document's own text, then the text read from its pictures. */
+function withScan(own: DocumentData, scan: ScanText | undefined): DocumentData {
+  if (!scan) return own;
+  const read = scan.evidence.map((part) => part.text).join('\n');
+  return {
+    ...own,
+    evidence: [...own.evidence, ...scan.evidence],
+    text: own.text ? own.text + '\n' + read : read,
+    truncated: own.truncated || scan.truncated,
+  };
 }
 
 export class FileIndex {
@@ -73,11 +110,19 @@ export class FileIndex {
   private rebuilding = false;
   private active?: Promise<void>;
   private updates: Promise<void> = Promise.resolve();
+  /** The pass over scans and photos: apart from `active`, which updates wait for. */
+  private scanning?: Promise<void>;
+  private scanAgain = false;
+  private scanTimer?: ReturnType<typeof setTimeout>;
+  private scanAbort?: AbortController;
+  private scanCounts?: { read: number; waiting: number };
+  private scanFailure = false;
   constructor(
     private file: string,
     private emit: (value: IndexStatus) => void = () => {},
     private extract?: (file: string) => Promise<string | DocumentData>,
     initialScope?: ApplicationSettings['search'],
+    private scanner?: Pick<ScanReader, 'read' | 'close'>,
   ) {
     this.config = initialScope;
     this.excluded = searchExclusions(initialScope?.exclusions ?? []);
@@ -101,6 +146,15 @@ export class FileIndex {
       this.db.exec(
         'CREATE TABLE IF NOT EXISTS source_documents(path TEXT PRIMARY KEY, version TEXT NOT NULL, document TEXT NOT NULL)',
       );
+      // Text read from pictures, apart from a document's own: it takes long to read, so a crawl
+      // keeps it, and turning it off removes it alone. A row that leaves `files` leaves here too.
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS scans(
+          path TEXT PRIMARY KEY, version TEXT NOT NULL, lines INTEGER NOT NULL, document TEXT
+        );
+        CREATE TRIGGER IF NOT EXISTS files_scans AFTER DELETE ON files
+          BEGIN DELETE FROM scans WHERE path=old.path; END;
+      `);
       this.db.exec('CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
       const version = Number(
         (this.db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version,
@@ -138,10 +192,11 @@ export class FileIndex {
     emit?: (value: IndexStatus) => void,
     extract?: (file: string) => Promise<string | DocumentData>,
     initialScope?: ApplicationSettings['search'],
+    scanner?: Pick<ScanReader, 'read' | 'close'>,
   ) {
     await mkdir(path.dirname(file), { recursive: true });
     try {
-      return new FileIndex(file, emit, extract, initialScope);
+      return new FileIndex(file, emit, extract, initialScope, scanner);
     } catch (error) {
       // SQLITE_CORRUPT or SQLITE_NOTADB. The index is derived from the folders, so a damaged one
       // is kept aside with its journal and built again, instead of failing every search until
@@ -152,7 +207,7 @@ export class FileIndex {
         await rename(file + suffix, kept + suffix).catch((failure: NodeJS.ErrnoException) => {
           if (!suffix || failure.code !== 'ENOENT') throw failure;
         });
-      return new FileIndex(file, emit, extract, initialScope);
+      return new FileIndex(file, emit, extract, initialScope, scanner);
     }
   }
   put(
@@ -179,6 +234,24 @@ export class FileIndex {
     items: { item: FileEntry; root: string; seen: number; content?: string | DocumentData }[],
   ): boolean {
     if (items.length && this.atLimit(items[0]!.root)) return false;
+    this.transaction(() => this.write(items));
+    return true;
+  }
+  private transaction(work: () => void): void {
+    this.db.exec('BEGIN');
+    try {
+      work();
+      this.db.exec('COMMIT');
+      this.countStale = true;
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  /** In a transaction. The size limit is the caller's to check: taking text away never waits on it. */
+  private write(
+    items: { item: FileEntry; root: string; seen: number; content?: string | DocumentData }[],
+  ): void {
     const drop = this.db.prepare(
       'DELETE FROM names WHERE rowid=(SELECT rowid FROM files WHERE path=?)',
     );
@@ -192,75 +265,66 @@ export class FileIndex {
     const name = this.db.prepare(
       'INSERT INTO names(rowid,name,content,path) VALUES((SELECT rowid FROM files WHERE path=?),?,?,?)',
     );
-    this.db.exec('BEGIN');
-    try {
-      for (const { item, root, seen, content } of items) {
-        if (content !== undefined) drop.run(item.path);
-        file.run(
+    for (const { item, root, seen, content } of items) {
+      if (content !== undefined) drop.run(item.path);
+      file.run(
+        item.path,
+        root,
+        foldText(item.name),
+        item.extension,
+        item.size,
+        item.modified,
+        +item.hidden,
+        +item.directory,
+        JSON.stringify({
+          ...item,
+          path: undefined,
+          parent: item.parent === path.dirname(item.path) ? undefined : item.parent,
+          name: item.name === path.basename(item.path) ? undefined : item.name,
+        }),
+        seen,
+        +((item as IndexedEntry).ignoredRoot !== undefined),
+      );
+      if (content === undefined) continue;
+      const own: DocumentData =
+        typeof content === 'string'
+          ? {
+              path: item.path,
+              metadata: {},
+              evidence: content ? [{ source: 'text', text: content }] : [],
+              text: content,
+              truncated: content.length > maxIndexedCharacters,
+            }
+          : content;
+      const original = withScan(own, this.keptScan(item));
+      name.run(
+        item.path,
+        foldText(item.name),
+        foldText(original.text.slice(0, maxIndexedCharacters)),
+        original.text ? item.path : null,
+      );
+      this.db.prepare('DELETE FROM source_documents WHERE path=?').run(item.path);
+      if (original.text) {
+        let remaining = maxIndexedCharacters;
+        const evidence = original.evidence.flatMap((part) => {
+          const text = part.text.slice(0, remaining);
+          remaining -= text.length;
+          return text ? [{ source: part.source, anchor: part.anchor, text }] : [];
+        });
+        this.db.prepare('INSERT INTO source_documents VALUES(?,?,?)').run(
           item.path,
-          root,
-          foldText(item.name),
-          item.extension,
-          item.size,
-          item.modified,
-          +item.hidden,
-          +item.directory,
+          JSON.stringify(sourceVersion(item)),
           JSON.stringify({
-            ...item,
-            path: undefined,
-            parent: item.parent === path.dirname(item.path) ? undefined : item.parent,
-            name: item.name === path.basename(item.path) ? undefined : item.name,
+            evidence,
+            coverageReason: original.coverageReason,
+            truncated:
+              original.truncated ||
+              original.text.length > maxIndexedCharacters ||
+              original.evidence.reduce((n, item) => n + item.text.length, 0) > maxIndexedCharacters,
           }),
-          seen,
-          +((item as IndexedEntry).ignoredRoot !== undefined),
         );
-        if (content === undefined) continue;
-        const original: DocumentData =
-          typeof content === 'string'
-            ? {
-                path: item.path,
-                metadata: {},
-                evidence: content ? [{ source: 'text', text: content }] : [],
-                text: content,
-                truncated: content.length > maxIndexedCharacters,
-              }
-            : content;
-        name.run(
-          item.path,
-          foldText(item.name),
-          foldText(original.text.slice(0, maxIndexedCharacters)),
-          original.text ? item.path : null,
-        );
-        this.db.prepare('DELETE FROM source_documents WHERE path=?').run(item.path);
-        if (original.text) {
-          let remaining = maxIndexedCharacters;
-          const evidence = original.evidence.flatMap((part) => {
-            const text = part.text.slice(0, remaining);
-            remaining -= text.length;
-            return text ? [{ source: part.source, anchor: part.anchor, text }] : [];
-          });
-          this.db.prepare('INSERT INTO source_documents VALUES(?,?,?)').run(
-            item.path,
-            JSON.stringify(sourceVersion(item)),
-            JSON.stringify({
-              evidence,
-              coverageReason: original.coverageReason,
-              truncated:
-                original.truncated ||
-                original.text.length > maxIndexedCharacters ||
-                original.evidence.reduce((n, item) => n + item.text.length, 0) >
-                  maxIndexedCharacters,
-            }),
-          );
-        }
       }
-      this.db.exec('COMMIT');
-      this.countStale = true;
-    } catch (error) {
-      this.db.exec('ROLLBACK');
-      throw error;
     }
-    return true;
   }
   remove(file: string): void {
     const paths = this.db
@@ -370,6 +434,7 @@ export class FileIndex {
       roots: this.roots.map((root) => ({ ...root })),
       count: this.count,
       running: this.roots.some((root) => root.status === 'indexing'),
+      scans: this.scanStatus(),
       bytes: this.bytes(),
     };
   }
@@ -614,12 +679,16 @@ export class FileIndex {
     // An unchanged configuration crawls again only the roots it could not read, which a folder pick
     // may have made readable: every pick configured the index anew, and every configuration crawled
     // every root from the start. A rebuild crawls everything and extracts every document again.
-    const applied = JSON.stringify(config);
+    const applied = nameScope(config);
     if (!rebuild && applied === this.applied) {
+      const scans = scanScope(config) !== scanScope(this.config!);
+      this.config = config;
+      if (scans) this.configureScans();
       this.retryOffline();
       return this.scopeReady;
     }
     this.applied = applied;
+    this.scanAbort?.abort();
     this.rebuilding = rebuild;
     this.config = config;
     this.excluded = searchExclusions(config.exclusions);
@@ -639,6 +708,8 @@ export class FileIndex {
           this.purge(config);
           this.setMeta('purged', purge);
         }
+        if (rebuild) this.db.exec('DELETE FROM scans');
+        this.purgeScans();
         this.scopePending = false;
       } catch (error) {
         this.applied = undefined;
@@ -676,6 +747,7 @@ export class FileIndex {
           // Space recovery can need extra disk space. Searches and watcher updates still work.
           console.warn('The file index could not reclaim unused disk space.');
         }
+        this.readScans();
       });
     return ready;
   }
@@ -816,9 +888,312 @@ export class FileIndex {
         if (offline.length) {
           this.emit(this.status());
           await this.crawl(offline, generation);
+          this.readScans();
         }
       });
   }
+  // READING SCANS AND PHOTOS
+
+  /** Whether the person lets this item's pictures be read: its folder, with Contents on too. */
+  private scanAllowed(item: IndexedEntry): boolean {
+    const covered = (roots: readonly string[] = []) =>
+      roots.some((root) => containsPath(root, item.path));
+    return (
+      covered(this.config?.scanRoots) &&
+      covered(this.config?.contentRoots) &&
+      !this.namesOnly(item) &&
+      !this.excluded(item.path)
+    );
+  }
+  /** The text read from this version of the item; what was read from another version goes. */
+  private keptScan(item: FileEntry): ScanText | undefined {
+    const row = this.db
+      .prepare('SELECT version,document FROM scans WHERE path=?')
+      .get(item.path) as { version: string; document: string | null } | undefined;
+    if (!row) return undefined;
+    if (row.version !== JSON.stringify(sourceVersion(item)) || !this.scanAllowed(item)) {
+      this.db.prepare('DELETE FROM scans WHERE path=?').run(item.path);
+      return undefined;
+    }
+    return row.document ? (JSON.parse(row.document) as ScanText) : undefined;
+  }
+  /** The document's own text as stored, without what was read from its pictures. */
+  private ownText(file: string): DocumentData {
+    const row = this.db.prepare('SELECT document FROM source_documents WHERE path=?').get(file) as
+      { document: string } | undefined;
+    const stored = row && (JSON.parse(row.document) as DocumentData);
+    const evidence = (stored?.evidence ?? []).filter((part) => !isScanEvidence(part));
+    return {
+      path: file,
+      metadata: {},
+      evidence,
+      text: evidence.map((part) => part.text).join('\n'),
+      truncated: !!stored?.truncated && evidence.length > 0,
+      coverageReason: stored?.coverageReason,
+    };
+  }
+  /** In a transaction: stores one row's text again, after its scan text came or went. */
+  private refreshText(file: string): void {
+    const row = this.db.prepare('SELECT path,root,data,seen FROM files WHERE path=?').get(file) as
+      { path: string; root: string; data: string; seen: number } | undefined;
+    if (row)
+      this.write([
+        { item: indexedEntry(row), root: row.root, seen: row.seen, content: this.ownText(file) },
+      ]);
+  }
+  /** Turning a folder off removes the text read there, also while reading is paused. */
+  private purgeScans(): void {
+    const roots = JSON.stringify([this.config?.scanRoots ?? [], this.config?.contentRoots ?? []]);
+    if (this.meta('scans') !== roots) {
+      const rows = this.db
+        .prepare(
+          'SELECT files.path,files.data,scans.lines FROM scans JOIN files ON files.path=scans.path',
+        )
+        .all() as { path: string; data: string; lines: number }[];
+      const gone = rows.filter((row) => !this.scanAllowed(indexedEntry(row)));
+      if (gone.length)
+        this.transaction(() => {
+          const drop = this.db.prepare('DELETE FROM scans WHERE path=?');
+          for (const row of gone) {
+            drop.run(row.path);
+            if (row.lines > 0) this.refreshText(row.path);
+          }
+        });
+      this.setMeta('scans', roots);
+    }
+    this.scanCounts = undefined;
+  }
+  private configureScans(): void {
+    this.scanAbort?.abort();
+    if (!this.compaction) this.purgeScans();
+    else {
+      // nothing can be written until the index is compacted, and nothing turned off may show
+      this.scopePending = true;
+      this.scopeReady = this.compaction
+        .catch(() => {})
+        .then(() => {
+          this.purgeScans();
+          this.scopePending = false;
+        });
+    }
+    void this.scopeReady.then(() => {
+      this.readScans();
+      this.emit(this.status());
+    });
+  }
+  /** Rows still to be read. Hidden files, and what a photo library makes of its originals, are not. */
+  private scansWaiting(): { where: string; params: (string | number)[] } | undefined {
+    const config = this.config;
+    const roots = (config?.scanRoots ?? []).flatMap((scan) =>
+      (config?.contentRoots ?? []).flatMap((content) =>
+        containsPath(content, scan) ? [scan] : containsPath(scan, content) ? [content] : [],
+      ),
+    );
+    if (!this.scanner || !roots.length) return undefined;
+    const params: (string | number)[] = [
+      ...scanExtensions,
+      Math.min(64, config?.scanLimitMB ?? 20) * 1_000_000,
+    ];
+    const inside = [...new Set(roots)].map((root) => {
+      const prefix = root.replace(/\/$/, '') + '/';
+      params.push(root, sqlLength(prefix), prefix);
+      return 'files.path=? OR substr(files.path,1,?)=?';
+    });
+    return {
+      where:
+        `files.extension IN (${scanExtensions.map(() => '?').join(',')}) AND files.directory=0 ` +
+        'AND files.hidden=0 AND files.size BETWEEN 1 AND ? ' +
+        (config?.includeIgnored ? '' : 'AND files.ignored=0 ') +
+        "AND json_extract(files.data,'$.notDownloaded') IS NULL " +
+        "AND json_extract(files.data,'$.kind')='file' " +
+        "AND instr(files.path,'.photoslibrary/resources/')=0 " +
+        `AND (${inside.join(' OR ')}) ` +
+        'AND NOT EXISTS (SELECT 1 FROM scans WHERE scans.path=files.path)',
+      params,
+    };
+  }
+  private scanStatus(): IndexStatus['scans'] {
+    const waiting = this.scansWaiting();
+    if (!waiting) return undefined;
+    this.scanCounts ??= {
+      read: Number(this.db.prepare('SELECT count(*) AS n FROM scans WHERE lines>=0').get()?.n),
+      waiting: Number(
+        this.db
+          .prepare('SELECT count(*) AS n FROM files WHERE ' + waiting.where)
+          .get(...waiting.params)?.n,
+      ),
+    };
+    return {
+      ...this.scanCounts,
+      state: this.scanFailure
+        ? 'unavailable'
+        : this.config?.scanPaused || this.config?.paused
+          ? 'paused'
+          : this.scanning
+            ? 'reading'
+            : 'ready',
+    };
+  }
+  /** After a change on disk. Looking for what is unread takes a moment in a large photo library, so
+   * only a scan, a photo or a folder asks for it, and a burst of them asks once. */
+  private scanSoon(file: string): void {
+    const extension = path.extname(file).slice(1).toLowerCase();
+    if (this.scanTimer || (extension && !scanExtensions.includes(extension))) return;
+    if (!this.scansWaiting()) return;
+    this.scanTimer = setTimeout(() => {
+      this.scanTimer = undefined;
+      this.readScans();
+    }, scanDelay);
+  }
+  /** Starts the pass, or has the running one look again: a file changed, or the settings did. */
+  private readScans(): void {
+    this.scanCounts = undefined;
+    if (this.scanning) {
+      this.scanAgain = true;
+      return;
+    }
+    if (this.config?.paused || this.config?.scanPaused || !this.scansWaiting()) return;
+    this.scanFailure = false;
+    this.scanning = this.scanPass()
+      .catch((error: unknown) => {
+        this.scanFailure = error instanceof ScanReaderUnavailable;
+        console.warn('Reading scans and photos stopped: ' + errorMessage(error));
+      })
+      .then(() => {
+        this.scanner?.close();
+        this.scanning = undefined;
+        this.scanCounts = undefined;
+        if (this.scanAgain && !this.scanFailure) {
+          this.scanAgain = false;
+          this.readScans();
+        }
+      });
+    const { scanning } = this;
+    void scanning.then(() => {
+      if (!this.scanning && this.db.isOpen) this.emit(this.status());
+    });
+  }
+  /** The newest first: what a person looks for is usually recent. */
+  private async scanPass(): Promise<void> {
+    const generation = this.generation;
+    // gone, moved or changed since the crawl: the next change or crawl brings them again
+    const skipped = new Set<string>();
+    let told = Date.now();
+    for (;;) {
+      this.scanAgain = false;
+      const abort = (this.scanAbort = new AbortController());
+      const going = () => generation === this.generation && !abort.signal.aborted;
+      const waiting = this.config?.scanPaused ? undefined : this.scansWaiting();
+      if (!waiting || generation !== this.generation) return;
+      const rows = this.db
+        .prepare(
+          `SELECT files.path,files.root,files.data FROM files WHERE ${waiting.where} ORDER BY files.modified DESC LIMIT ?`,
+        )
+        .all(...waiting.params, 200 + skipped.size) as {
+        path: string;
+        root: string;
+        data: string;
+      }[];
+      const next = rows.filter((row) => !skipped.has(row.path));
+      if (!next.length) return;
+      for (const row of next) {
+        await this.compaction?.catch(() => {});
+        if (!going()) break;
+        const item = indexedEntry(row);
+        const current = async () => {
+          const now = await entry(row.path).catch(() => undefined);
+          return now?.kind === 'file' && sameSourceVersion(sourceVersion(item), sourceVersion(now));
+        };
+        if (item.extension === 'pdf' && this.hasOwnPages(row.path)) {
+          this.storeScan(item, undefined);
+          continue;
+        }
+        if (!(await current())) {
+          skipped.add(row.path);
+          continue;
+        }
+        if (!going()) break;
+        if (this.atLimit(row.root)) return;
+        const started = Date.now();
+        let scan: ScanText;
+        try {
+          scan = await this.scanner!.read(row.path, item.extension === 'pdf', abort.signal);
+        } catch (error) {
+          if (!going()) break;
+          if (error instanceof ScanReaderUnavailable) throw error;
+          if ((error as NodeJS.ErrnoException).code) {
+            // not readable now: a permission or a disk can come back
+            skipped.add(row.path);
+            continue;
+          }
+          // a file that stops the reader, or takes too long, is not tried until it changes
+          scan = { evidence: [], truncated: false };
+        }
+        if (!(await current())) {
+          skipped.add(row.path);
+          continue;
+        }
+        await this.compaction?.catch(() => {});
+        if (!going()) break;
+        this.storeScan(item, scan);
+        if (Date.now() - told > 1000) {
+          told = Date.now();
+          this.emit(this.status());
+        }
+        // as long at rest as at work: hours of photos should not keep the fans running
+        await this.rest(Math.min(2000, Date.now() - started), abort.signal);
+      }
+    }
+  }
+  private rest(milliseconds: number, signal: AbortSignal): Promise<void> {
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', done);
+        resolve();
+      };
+      const timer = setTimeout(done, milliseconds);
+      signal.addEventListener('abort', done, { once: true });
+    });
+  }
+  private hasOwnPages(file: string): boolean {
+    const pages = this.ownText(file).evidence.filter((part) => part.source.startsWith('page '));
+    return pages.reduce((sum, part) => sum + part.text.length, 0) >= scannedPDFCharacters;
+  }
+  /** `scan` undefined: a PDF with text of its own. */
+  private storeScan(item: FileEntry, scan: ScanText | undefined): void {
+    // the row can have changed or gone while the file was read
+    const row = this.db.prepare('SELECT path,data FROM files WHERE path=?').get(item.path) as
+      { path: string; data: string } | undefined;
+    const version = JSON.stringify(sourceVersion(item));
+    if (!row || JSON.stringify(sourceVersion(indexedEntry(row))) !== version) return;
+    const text = !!scan?.evidence.length;
+    this.transaction(() => {
+      this.db
+        .prepare('INSERT OR REPLACE INTO scans VALUES(?,?,?,?)')
+        .run(
+          item.path,
+          version,
+          scan ? scan.evidence.length : notScanned,
+          text ? JSON.stringify(scan) : null,
+        );
+      if (text) this.refreshText(item.path);
+    });
+    if (this.scanCounts) {
+      this.scanCounts.waiting = Math.max(0, this.scanCounts.waiting - 1);
+      if (scan) this.scanCounts.read++;
+    }
+  }
+  /** For tests: the pass over scans and photos, and any it asked for, is done. */
+  async scansSettled(): Promise<void> {
+    if (this.scanTimer) {
+      clearTimeout(this.scanTimer);
+      this.scanTimer = undefined;
+      this.readScans();
+    }
+    while (this.scanning) await this.scanning;
+  }
+
   /** An ignored item keeps its name, for a search inside its folder, and none of its text. */
   private namesOnly(item: IndexedEntry): boolean {
     return item.ignoredRoot !== undefined && !this.config?.includeIgnored;
@@ -1135,6 +1510,7 @@ export class FileIndex {
             root,
             visibility ?? new HiddenPaths(),
           );
+        this.scanSoon(file);
         this.emit(this.status());
       });
     this.updates = task;
@@ -1142,8 +1518,12 @@ export class FileIndex {
   }
   async close(): Promise<void> {
     this.generation++;
+    clearTimeout(this.scanTimer);
+    this.scanAbort?.abort();
     await this.active;
     await this.updates;
+    await this.scanning;
+    this.scanner?.close();
     this.db.close();
   }
 }

@@ -1,7 +1,7 @@
 /** Settings: one scene for each section the catalog lists. */
 import { categories } from '@/domain/preferences/catalog';
 import { pageCall } from '@tests/native/runtime/page-function';
-import { NewerBuildNeeded } from '@tools/review/page';
+import { NewerBuildNeeded, scansRead } from '@tools/review/page';
 import { reviewActions, sampleFolders } from '@tools/review/samples';
 import type { ReviewArea, Scene } from '@tools/review/types';
 import { coverageVariants, variant } from '@tools/review/variants';
@@ -162,6 +162,27 @@ const workflowEditor: Scene = {
   },
 };
 
+const scans: Scene = {
+  id: 'settings-scans',
+  title: 'Settings › Search › Scans and photos',
+  shows: ['setting.settings.search.scanPaused'],
+  mustBeTrue: [
+    'Contents and Scans and photos stand beside the location, each on one line, both on.',
+    'A line says how many scans and photos were read; nothing is still to be read.',
+    'Pause and the largest file to read have a heading of their own, their controls at the shared edge.',
+  ],
+  // the location is the sample home, so its two boxes show
+  setup: { folder: sampleFolders.forms, view: 'list', readScans: '' },
+  variants: coverageVariants,
+  covers: { settings: ['Search'] },
+  async steps(page) {
+    await page.settings('Search');
+    await scansRead(page);
+    await page.scrollIntoView('.settings-note[role="status"]');
+    await page.expectPresent('.settings-note[role="status"]', 'The line says how many were read.');
+  },
+};
+
 const license: Scene = {
   id: 'settings-license',
   title: 'Settings › License',
@@ -241,6 +262,7 @@ export const settings: ReviewArea = {
     shellCommand,
     sequenceEditor,
     workflowEditor,
+    scans,
     license,
   ],
 };

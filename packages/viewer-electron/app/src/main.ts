@@ -1,3 +1,5 @@
+import type { UnsavedWork } from '@/domain/editing/unsaved-work';
+import { unsavedWorkQuestion } from '@/domain/editing/unsaved-work';
 import { installApplicationMenu, menuChrome } from './desktop/windows/application-menu';
 import {
   activateApplication,
@@ -59,6 +61,7 @@ import { QuitSequence } from './desktop/windows/quit-sequence';
 import type { QuitChoice, QuitRetryStep } from './desktop/windows/quit-sequence';
 import { QuitShortcut } from './desktop/windows/quit-shortcut';
 import { sendEvent } from './desktop/ipc/events';
+import { serviceLaunch } from './desktop/native/services';
 import { WindowCreationRequests } from './desktop/windows/creation-requests';
 import {
   isBackgroundTest,
@@ -289,6 +292,8 @@ if (!ownsInstance)
 const quit = new QuitSequence({
   pendingOperations: () => desktop?.pendingOperations() ?? 0,
   confirm: confirmQuit,
+  unsavedWork: () => desktop?.unsavedWork() ?? [],
+  confirmUnsaved: (work) => confirmUnsavedWork(work, 'Quit', window ?? undefined),
   drained: drainOperations,
   exports: async () => {
     await desktop?.backups.exported();
@@ -644,15 +649,19 @@ async function createViewerWindow(workspaceID?: string): Promise<BrowserWindow |
     if (closePending) return;
     closePending = true;
     remember();
-    void saveBeforeClose(
-      async () => {
-        await Promise.all([
-          services.flushWindow(createdWindow),
-          windowFrames.get(createdWindow)?.flush(),
-        ]);
-      },
-      (error) => saveFailure(error, createdWindow),
-    )
+    const work = services.unsavedWork(createdWindow);
+    void (async () => {
+      if (work.length && !(await confirmUnsavedWork(work, 'Close', createdWindow))) return false;
+      return saveBeforeClose(
+        async () => {
+          await Promise.all([
+            services.flushWindow(createdWindow),
+            windowFrames.get(createdWindow)?.flush(),
+          ]);
+        },
+        (error) => saveFailure(error, createdWindow),
+      );
+    })()
       .then((saved) => {
         if (!saved) return;
         allowedClose = true;
@@ -1072,6 +1081,13 @@ app
       for (const workspaceID of restoreWindows.slice(1)) await createWindow(workspaceID);
     }
     if (initialLaunch) await launch(initialLaunch);
+    // After the first windows, so that a service that started Viewer opens in one of them. A hidden
+    // test run must not answer for the person's Viewer.
+    if (app.isPackaged && !backgroundTest)
+      nativeWindows?.provideServices?.((paths, text) => {
+        const request = serviceLaunch(paths, text);
+        if (request) void launch(request).catch(reportApplicationCommandFailure);
+      });
     // Quietly, once windows are open; development and hidden QA runs never check.
     if (app.isPackaged && !renderTest)
       setTimeout(() => void updates?.checkAtLaunch().catch(() => {}), 15000).unref();
@@ -1096,6 +1112,22 @@ app.on('activate', () => {
     createWindow: () => createWindow(),
   }).catch(reportApplicationCommandFailure);
 });
+/** A filled PDF and new subtitles are written to disk only when saved, so they are asked about. */
+async function confirmUnsavedWork(
+  work: readonly UnsavedWork[],
+  action: 'Quit' | 'Close',
+  owner: BrowserWindow | undefined,
+): Promise<boolean> {
+  // a hidden test run fills in samples: its question would open on the person's screen
+  if (backgroundTest) return true;
+  const choice = await askNatively(owner, {
+    ...unsavedWorkQuestion(work),
+    buttons: ['Keep Viewer Open', `${action} Without Saving`],
+    defaultId: 0,
+    cancelId: 0,
+  });
+  return choice === 1;
+}
 /** Quit's question while file operations are in progress. */
 async function confirmQuit(pending: number): Promise<QuitChoice> {
   const choice = await askNatively(window ?? undefined, {

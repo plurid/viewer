@@ -19,8 +19,9 @@ both used, the card comes back when a second plane is open, to name **⌘0**, an
    Desktop, Documents, Downloads, Pictures, Applications and the Trash.
 2. Double-click a folder to enter it. **⌘↑** goes to the parent folder; **⌘[** and **⌘]** go back
    and forward.
-3. Change the view with **⌘1** List, **⌘2** Grid, **⌘3** Columns, **⌘4** Gallery or **⌘5** Map, or
-   use the **View mode** button in the folder's header. Each folder keeps the view you chose for it.
+3. Change the view with **⌘1** List, **⌘2** Grid, **⌘3** Columns, **⌘4** Gallery, **⌘5** Map or
+   **⌘6** Sizes, or use the **View mode** button in the folder's header. Each folder keeps the view
+   you chose for it.
 
 The folder opens in a [plane](../reference/terms.md#planes-and-the-space): every open view in
 Viewer, whether a folder, a file, a note or a terminal, is a plane.

@@ -1,3 +1,4 @@
+import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { ZodError } from 'zod';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -73,6 +74,7 @@ import {
 } from './files/network-sharing';
 import { createMediaHandlers } from './ipc/media-handlers';
 import { createNoteHandlers } from './ipc/note-handlers';
+import { SevenZip } from './operations/seven-zip';
 import { createOperationHandlers } from './ipc/operation-handlers';
 import { createPasteboardHandlers } from './ipc/pasteboard-handlers';
 import { createCodeHandlers } from './ipc/code-handlers';
@@ -240,6 +242,7 @@ import { TaskRequests } from './workspaces/task-requests';
 import { taskWorkflowReviewDetail } from '@/domain/agents/task-workflow';
 import { speechRuntimeName } from './speech/runtime-manifest';
 import { liveInputEnabled } from './speech/live-input-switch';
+import { RecordingTranscripts } from './speech/recording-transcripts';
 import type { SpeechLiveEvent } from '@/domain/speech/live';
 import { AgentServiceTools } from './agents/service-tools';
 import type { HotkeyStatus } from './windows/hotkey-window';
@@ -1352,6 +1355,16 @@ export class Desktop {
         changed: speechChanged,
       },
       speechProviders,
+      new RecordingTranscripts(this.speechModels, speechRuntime, {
+        access: (file) => this.fileAccess.require([file]),
+        probe: (file, signal) => this.transforms.probe(file, signal),
+        ffmpeg: assetPath(processorFolder, 'ffmpeg'),
+        tell: (owner, event) => {
+          const window = this.windows.get(owner)?.window;
+          if (window && !window.isDestroyed() && !window.webContents.isDestroyed())
+            sendEvent(window.webContents, { type: 'speech-recording', event });
+        },
+      }),
     );
     const taskWorkflows = (authorize: (file: string) => Promise<unknown>, person = false) =>
       new AgentTaskWorkflows({
@@ -2428,6 +2441,15 @@ export class Desktop {
     await this.settings.flush();
   }
 
+  private unsavedByWindow = new Map<number, readonly UnsavedWork[]>();
+  /** Work held only in memory, in one window or in every open one. */
+  unsavedWork(window?: BrowserWindow): readonly UnsavedWork[] {
+    const windows = window ? [window] : this.readyWindows();
+    return windows.flatMap((item) =>
+      item.isDestroyed() ? [] : (this.unsavedByWindow.get(item.webContents.id) ?? []),
+    );
+  }
+
   async flushWindow(window: BrowserWindow): Promise<void> {
     if (window.isDestroyed()) throw new Error('The window closed before its changes were saved.');
     const owner = window.webContents.id;
@@ -3165,6 +3187,7 @@ export class Desktop {
           return this.definedWorkspaces.bufferIDs();
         },
         window: windowOf,
+        unsaved: this.unsavedByWindow,
         emit,
       }),
       ...createNoteHandlers({
@@ -3201,7 +3224,11 @@ export class Desktop {
         trash: (reviewed) => this.operations.trashReviewedFile(reviewed),
       }),
       ...createOperationHandlers({
+        drafts: this.transforms.drafts,
         operations: this.operations,
+        passwords: this.operations.archivePasswords,
+        archives: new SevenZip(),
+        access: (files) => this.fileAccess.require(files),
         recorded: (request, id) => this.fabrication.rememberOperation(request, id),
         plans: this.operationPlans,
         checkpoints: this.checkpoints,

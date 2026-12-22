@@ -4,6 +4,7 @@ import type { FileEntry, OverviewPane as Pane } from '@/domain/contracts';
 import type { IndexedResult } from '@/domain/services';
 import type { IndexStatus } from '@/domain/services';
 import { formatBytes } from '@/domain/files/entries';
+import { extractedFrom } from '@/domain/operations/extract';
 import { errorMessage } from '@/domain/errors';
 import {
   extractedChecks,
@@ -43,7 +44,7 @@ async function extracted(result: IndexedResult): Promise<Card> {
   const found = await Promise.all(
     checked.map(({ entry, folder }) =>
       window.viewer.stat(folder).then(
-        (info) => (info.directory ? entry : undefined),
+        (info) => (info.directory && extractedFrom(entry, info) ? entry : undefined),
         // gone, or outside the folders Viewer may read
         () => undefined,
       ),

@@ -21,6 +21,8 @@ export function requireReviewableTransform(
   switch (kind) {
     case 'mail-attachment':
       throw new Error('Attachments are saved from the message preview.');
+    case 'pdf-fill':
+      throw new Error('Forms are filled in and marked by the person, in the PDF preview.');
     case 'nesting':
       throw new Error('Nestings are saved from the Layout plane.');
     case 'dxf-correction':

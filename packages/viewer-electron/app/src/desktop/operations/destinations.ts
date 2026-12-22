@@ -58,7 +58,7 @@ function transformedName(request: OperationRequest, plan: TransformPlan, source:
     request.name && request.sources.length === 1
       ? validName(request.name)
       : path.basename(source, path.extname(source)) +
-        (optimizing ? ' optimized.' : ' converted.') +
+        (optimizing ? ' optimized.' : plan.kind === 'pdf-fill' ? ' filled.' : ' converted.') +
         transformExtension(plan.format);
   return path.join(request.destination || path.dirname(source), name);
 }

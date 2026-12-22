@@ -254,6 +254,9 @@ export const settingsSchema = z
         includeIgnored: z.boolean().default(false),
         indexLimitMB: z.number().int().min(0).max(1000000).default(0),
         paused: z.boolean(),
+        scanRoots: z.array(localPath).max(100).default([]),
+        scanPaused: z.boolean().default(false),
+        scanLimitMB: z.number().int().min(1).max(64).default(20),
       })
       .strict(),
     providers: z

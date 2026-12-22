@@ -1,4 +1,5 @@
 import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
+import { showsColumns } from '@/domain/preferences/folder-presentation';
 import { sameCapturedItem } from '@/domain/files/entries';
 import type { AgentNavigation } from '@/domain/agents/requests';
 import type { CapturedTarget } from '@/domain/automation/actions';
@@ -41,7 +42,7 @@ export async function executeAgentNavigation(
       throw new Error('The plane or folder this request was for has changed. Ask the agent again.');
     if (
       pane.type === 'folder' &&
-      (pane.mode === 'columns' ? browseSession(pane.id, pane.path).columnDirectory : pane.path) !==
+      (showsColumns(pane) ? browseSession(pane.id, pane.path).columnDirectory : pane.path) !==
         target.directory
     )
       throw new Error('The folder this request was for has changed. Ask the agent again.');
@@ -126,7 +127,7 @@ export async function executeAgentNavigation(
     cursor: paths.at(-1) || '',
     anchor: paths[0] || '',
     cache,
-    ...(pane.mode === 'columns'
+    ...(showsColumns(pane)
       ? { columnScope: target.directory, columnDirectory: target.directory }
       : {}),
   });

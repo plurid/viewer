@@ -1,3 +1,4 @@
+import { commandName } from '@/renderer/commands/registry';
 import { quoteWord } from '@/domain/command-line/lex';
 import { settingByName, settingShortName } from '@/domain/command-line/set';
 import { getState } from '@/renderer/state/store';
@@ -44,11 +45,12 @@ export function lineHint(command: ResolvedCommand): string | undefined {
     if (definition.kind !== 'boolean') return `set ${name}=`;
     return `${local ? 'setl' : 'set'} ${name}!`;
   }
-  if (command.id.startsWith('theme.')) return `colo ${quoteWord(labelName(command.label))}`;
+  if (command.id.startsWith('theme.')) return `colo ${quoteWord(labelName(commandName(command)))}`;
   if (command.id.startsWith('profile.')) return `profile ${command.id.slice('profile.'.length)}`;
   if (command.id.startsWith('tile-layout-'))
     return `layout ${command.id.slice('tile-layout-'.length)}`;
-  if (command.id.startsWith('layout.')) return `layout ${quoteWord(labelName(command.label))}`;
+  if (command.id.startsWith('layout.'))
+    return `layout ${quoteWord(labelName(commandName(command)))}`;
   if (command.id.startsWith('workspace:')) {
     const name = getState().saved.workspaces.find(
       (space) => `workspace:${space.id}` === command.id,

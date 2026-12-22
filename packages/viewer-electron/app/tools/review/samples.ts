@@ -3,6 +3,7 @@
  * names carry the cases that break layouts: a 180-character name, twenty levels of long folder
  * names, spaces and non-Latin scripts.
  */
+import { closedArchives } from '@tests/support/closed-archives';
 import { createHash } from 'node:crypto';
 import { crc32, deflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
@@ -16,6 +17,7 @@ import type { ActionInput, CustomAction } from '@/domain/automation/actions';
 import { lensFolder, lensSchema, lensSubfolder, lensSuffix } from '@/domain/files/lenses';
 import { projectDefinitionSchema } from '@/domain/workspaces/project';
 import { fieldNotesPDF } from '@tools/docs/sample';
+import { formPDF, receiptPDF } from '@tools/playground/pdf-form';
 import { localSamples } from '@tools/playground/catalog';
 import { nestingParts } from '@tools/playground/samples/nesting';
 import { modelSamples } from '@tools/playground/samples/models';
@@ -35,6 +37,8 @@ export const sampleFolders = {
   kinds: 'Kinds',
   research: 'Research',
   drawings: 'Sheet drawings',
+  /** A PDF form to fill in and sign. */
+  forms: 'Forms',
   /** A model for each axis convention, and one that cannot be read. */
   models: 'Models',
 } as const;
@@ -241,6 +245,11 @@ export const archiveSample = {
   folder: path.join(sampleFolders.projects, 'Archive sample'),
   /** A ZIP holding two encrypted files, one over 32 MB and one in a compression Viewer skips. */
   closed: 'Site backup.zip',
+  /** A 7-Zip whose list of files is encrypted too. */
+  sealed: 'Travel papers.7z',
+  password: 'secret',
+  /** What the archive scenes compress. */
+  papers: 'Papers',
   /** The second part of an archive cut by size. */
   part: 'Site backup.7z.002',
 } as const;
@@ -499,9 +508,18 @@ function codeLabels(): Buffer {
 }
 
 /** File names inside the sample folders. */
+/** A page as a photo, by macOS's own converter: the words are then in its pixels alone. */
+function photograph(page: string, photo: string): void {
+  execFileSync('/usr/bin/sips', [
+    ...['-s', 'format', 'jpeg', '--resampleHeight', '1680', page, '--out', photo],
+  ]);
+}
+
 export const sampleFiles = {
   picture: 'Forest.jpg',
   pdf: 'Field notes.pdf',
+  form: 'Workshop registration.pdf',
+  receipt: 'IMG_2041.jpg',
   text: 'Notes.txt',
   model: 'Reference block.stl',
   movie: 'Motion.mp4',
@@ -664,6 +682,13 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     nestingParts['Bracket with holes'](),
     { flag: 'wx' },
   );
+  const forms = path.join(home, sampleFolders.forms);
+  await mkdir(forms, { recursive: true });
+  await writeFile(path.join(forms, sampleFiles.form), formPDF(), { flag: 'wx' });
+  // beside the home, so the page itself is no sample
+  const receipt = path.join(path.dirname(home), 'receipt.pdf');
+  await writeFile(receipt, receiptPDF());
+  photograph(receipt, path.join(forms, sampleFiles.receipt));
   const research = path.join(home, sampleFolders.research);
   await mkdir(research, { recursive: true });
   for (const [name, source] of Object.entries({
@@ -838,6 +863,14 @@ export async function createSamples(home: string, appRoot: string): Promise<void
     closedArchive(sources.text),
     { flag: 'wx' },
   );
+  await writeFile(
+    path.join(home, archiveSample.folder, archiveSample.sealed),
+    closedArchives.sevenZipHeaders,
+    { flag: 'wx' },
+  );
+  const papers = path.join(home, archiveSample.folder, archiveSample.papers);
+  await mkdir(papers);
+  await writeFile(path.join(papers, 'Itinerary.txt'), sources.text, { flag: 'wx' });
   await writeFile(
     path.join(home, archiveSample.folder, archiveSample.part),
     // packed data, as the middle of an archive is: no text and no signature

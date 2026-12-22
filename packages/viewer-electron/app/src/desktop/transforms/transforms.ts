@@ -5,6 +5,8 @@ import { versionIdentity, matchesVersionIdentity } from '@/domain/files/item-ide
 import { constants } from 'node:fs';
 import { open, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
+import { drawLetters, fillPDF } from './pdf-fill';
+import { PDFDrafts } from './pdf-drafts';
 import { validateTransform, type TransformPlan } from '@/domain/operations/transforms';
 import type { MediaInfo } from '@/domain/media/documents';
 import { fileCoordination } from '@/desktop/files/file-coordination';
@@ -58,6 +60,8 @@ export interface TransformExecutor {
   ): Promise<TransformOutcome>;
 }
 export class Transforms implements TransformExecutor {
+  /** What filled PDFs are to hold, kept out of the operations' records. */
+  readonly drafts = new PDFDrafts();
   private work = new PreviewWork();
   private running = 0;
   private waiting: { priority: number; enter(): void }[] = [];
@@ -278,6 +282,16 @@ export class Transforms implements TransformExecutor {
             await this.validateReview(plan, files);
             if (plan.kind === 'mail-attachment')
               return saveAttachment(sources[0]!, plan, output, scope.signal, progress);
+            if (plan.kind === 'pdf-fill')
+              return fillPDF(
+                pdfProcessor(this.root),
+                sources[0]!,
+                this.drafts.read(plan.draft, files[0]!),
+                output,
+                drawLetters,
+                scope.signal,
+                progress,
+              );
             if (plan.kind === 'pdf' || plan.kind === 'pdf-pages')
               return transformPDF(
                 pdfProcessor(this.root),

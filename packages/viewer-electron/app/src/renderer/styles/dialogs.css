@@ -367,6 +367,37 @@
   margin: 0;
   padding: 0;
 }
+/* Compress As and an archive's password: one column, each note right under its field. */
+.archive-dialog form,
+.archive-passwords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-content);
+}
+.archive-dialog .segmented-control {
+  align-self: flex-start;
+  color: var(--ink);
+}
+.archive-passwords {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* two lines from the start, so a longer note never moves what is below it */
+.archive-dialog .archive-note:not(.error) {
+  color: var(--muted);
+}
+.archive-dialog .archive-note {
+  min-height: 2lh;
+  margin: 0;
+  padding: 0;
+}
+.archive-dialog .dialog-copy,
+.archive-dialog > form > .error {
+  margin: 0;
+  padding: 0;
+}
 /* New QR Code: what it holds and how it is saved on the left, the code as it will be on the
    right. */
 .code-dialog {

@@ -171,6 +171,7 @@ describe('shared watcher recovery', () => {
         sizeStart: vi.fn(),
         sizeGet: vi.fn(),
         sizeCancel: vi.fn(),
+        diskUsage: vi.fn(),
       },
       checksums: { sha256: vi.fn(), cancel: vi.fn() },
       downloads: { download: vi.fn(), cancel: vi.fn() },

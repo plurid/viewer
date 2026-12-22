@@ -52,6 +52,8 @@ const file = (
 };
 const folder = (name: string, parent = documents): FileEntry => ({
   ...file(name, { parent }),
+  // made after the archives beside it, as Extract Here makes one
+  created: now,
   extension: '',
   kind: 'directory',
   directory: true,
@@ -196,6 +198,14 @@ describe('what counts', () => {
     expect(insights([file('Photos.zip'), file('Photos')])).toEqual([]);
     expect(insights([file('Photos.zip'), folder('Photos.zip.d')])).toEqual([]);
     expect(ids(insights([folder('Photos'), file('Photos.zip')]))).toEqual(['archives.extracted']);
+  });
+
+  it('never calls the archive a folder was compressed into extracted', () => {
+    // the folder was there first: the archive may be its only backup
+    const older = { ...folder('Photos'), created: file('Photos.7z').created - 1000 };
+    expect(insights([older, file('Photos.7z')])).toEqual([]);
+    const unknown = { ...file('Photos.7z'), created: 0 };
+    expect(insights([folder('Photos'), unknown])).toEqual([]);
   });
 
   it('looks for installers only in Home’s own Downloads', () => {
