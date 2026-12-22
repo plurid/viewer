@@ -1,9 +1,10 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Volume } from '@/domain/files/volumes';
 import { formatBytes } from '@/domain/files/entries';
 import { Dialog, IconButton, Loading } from '@/renderer/ui/primitives';
 import { Icon } from '@/renderer/ui/Icon';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 export function Volumes({
   onClose,
   open,
@@ -26,7 +27,7 @@ export function Volumes({
         if (clearError) setError('');
       }
     } catch (value) {
-      if (live.current && ticket === sequence.current) setError(errorMessage(value));
+      if (live.current && ticket === sequence.current) setError(errorText(value));
     } finally {
       if (live.current && ticket === sequence.current) setLoading(false);
     }
@@ -46,19 +47,20 @@ export function Volumes({
     };
   }, [refresh]);
   return (
-    <Dialog title="Volumes" onClose={onClose} className="volumes-dialog">
+    <Dialog title={tr('Volumes')} onClose={onClose} className="volumes-dialog">
       <div className="dialog-copy">
         <p className="muted">
-          Open a disk or network volume. macOS may ask you to choose it before Viewer can read its
-          files.
+          {tr(
+            'Open a disk or network volume. macOS may ask you to choose it before Viewer can read its files.',
+          )}
         </p>
-        {loading && <Loading label="Loading volumes…" />}
+        {loading && <Loading label={tr('Loading volumes…')} />}
         {error && (
           <p role="alert" className="error">
-            {error}
+            {trMessage(error)}
           </p>
         )}
-        {!loading && !volumes.length && <p className="muted">No volumes available.</p>}
+        {!loading && !volumes.length && <p className="muted">{tr('No volumes available.')}</p>}
         <div className="volume-list">
           {volumes.map((volume) => (
             <div key={volume.path} className="volume-row">
@@ -72,7 +74,7 @@ export function Volumes({
                   try {
                     if (await open(volume.path)) onClose();
                   } catch (value) {
-                    setError(errorMessage(value));
+                    setError(errorText(value));
                   } finally {
                     setBusy('');
                   }
@@ -81,15 +83,18 @@ export function Volumes({
                 <strong>{volume.name}</strong>
                 <small>
                   {volume.total
-                    ? `${formatBytes(volume.available)} available of ${formatBytes(volume.total)}`
+                    ? tr('{formatBytes} available of {formatBytes2}', {
+                        formatBytes: formatBytes(volume.available),
+                        formatBytes2: formatBytes(volume.total),
+                      })
                     : volume.path}
-                  {volume.readOnly ? ' · Read-only' : ''}
+                  {volume.readOnly ? tr(' · Read-only') : ''}
                 </small>
               </button>
               {volume.ejectable && (
                 <IconButton
                   icon="eject"
-                  label={`Eject ${volume.name}`}
+                  label={tr('Eject {name}', { name: volume.name })}
                   disabled={!!busy}
                   onClick={async () => {
                     setBusy(volume.path);
@@ -97,7 +102,7 @@ export function Volumes({
                       await window.viewer.volumeEject(volume.path);
                       await refresh(true);
                     } catch (value) {
-                      setError(errorMessage(value));
+                      setError(errorText(value));
                     } finally {
                       setBusy('');
                     }
@@ -109,9 +114,9 @@ export function Volumes({
         </div>
         <footer>
           <button onClick={() => void refresh(true)} disabled={!!busy}>
-            {busy ? 'Waiting for files to close…' : 'Refresh'}
+            {busy ? tr('Waiting for files to close…') : tr('Refresh')}
           </button>
-          <button onClick={onClose}>Done</button>
+          <button onClick={onClose}>{tr('Done')}</button>
         </footer>
       </div>
     </Dialog>

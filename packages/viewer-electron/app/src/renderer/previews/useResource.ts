@@ -1,7 +1,8 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Resource } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { notDownloadedCode } from '@/domain/files/downloads';
 
 interface Load {
@@ -37,8 +38,9 @@ export function useResource(
           if (abort.signal.aborted) return;
           setLoad({
             signal: abort.signal,
-            error:
+            error: tr(
               'File access is taking longer than expected. Try again or open the file in its app.',
+            ),
             code: '',
           });
           abort.abort();
@@ -64,8 +66,8 @@ export function useResource(
               // not a failure: the preview offers Download Now
               error:
                 error?.code === notDownloadedCode
-                  ? errorMessage(error)
-                  : previewProblem(error, "Viewer couldn't open this file for preview."),
+                  ? errorText(error)
+                  : previewProblem(error, tr("Viewer couldn't open this file for preview.")),
               code: error?.code || '',
             });
         })

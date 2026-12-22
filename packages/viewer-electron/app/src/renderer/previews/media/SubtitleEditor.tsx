@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import type { WrittenSubtitleFormat } from '@/domain/previews/data/subtitles';
@@ -12,8 +13,8 @@ import './subtitle-editor.css';
 
 const pageSize = 80;
 const formats = [
-  { value: 'srt', label: 'SRT' },
-  { value: 'vtt', label: 'VTT' },
+  { value: 'srt', label: tr('SRT') },
+  { value: 'vtt', label: tr('VTT') },
 ];
 
 /** The place of the line playing at a time, or the last one before it. */
@@ -61,20 +62,24 @@ function Line({
   };
   return (
     <li aria-current={current ? 'time' : undefined}>
-      <button className="tabular subtitle-time" title="Play from this line" onClick={seek}>
+      <button className="tabular subtitle-time" title={tr('Play from this line')} onClick={seek}>
         {clockTime(line.start / 1000)}
       </button>
       <textarea
         ref={field}
         rows={1}
-        aria-label={`Line at ${clockTime(line.start / 1000)}`}
+        aria-label={tr('Line at {clockTime}', { clockTime: clockTime(line.start / 1000) })}
         value={line.text}
         readOnly={locked}
         onChange={(event) => draft.edit(line.id, event.target.value)}
         onKeyDown={locked ? undefined : keys}
       />
       {!locked && (
-        <IconButton icon="close" label="Remove this line" onClick={() => draft.remove(line.id)} />
+        <IconButton
+          icon="close"
+          label={tr('Remove this line')}
+          onClick={() => draft.remove(line.id)}
+        />
       )}
     </li>
   );
@@ -136,34 +141,37 @@ export function SubtitleEditor({
   const partial = !busy && !draft.complete && draft.heard > 0;
   const problem = !!draft.error && (
     <>
-      <span role="alert">{draft.error}</span>
+      <span role="alert">{trMessage(draft.error)}</span>
       {/Settings → Speech/.test(draft.error) && (
         <Button
           variant="secondary"
           onClick={() => void window.viewer.openSettings('settings.speech')}
         >
-          Open Speech Settings
+          {tr('Open Speech Settings')}
         </Button>
       )}
     </>
   );
   return (
-    <section className="subtitle-editor" aria-label="Subtitles">
+    <section className="subtitle-editor" aria-label={tr('Subtitles')}>
       <div className="subtitle-bar">
         {busy ? (
           <>
             <span role="status">
               {draft.phase === 'starting' && !draft.heard
-                ? 'Loading the speech model…'
-                : `Transcribing ${clockTime(draft.heard)}${length}`}
+                ? tr('Loading the speech model…')
+                : tr('Transcribing {clockTime}{length}', {
+                    clockTime: clockTime(draft.heard),
+                    length,
+                  })}
             </span>
             <progress
-              aria-label="Transcribed"
+              aria-label={tr('Transcribed')}
               max={draft.duration || 1}
               value={draft.duration ? draft.heard : 0}
             />
             <Button variant="secondary" onClick={making.stop}>
-              Stop
+              {tr('Stop')}
             </Button>
           </>
         ) : (
@@ -173,13 +181,16 @@ export function SubtitleEditor({
             ) : (
               <span className="muted tabular" role="status">
                 {partial
-                  ? `Stopped at ${clockTime(draft.heard)}${length}`
+                  ? tr('Stopped at {clockTime}{length}', {
+                      clockTime: clockTime(draft.heard),
+                      length,
+                    })
                   : plural(lines.length, 'line')}
               </span>
             )}
             {(partial || (!draft.complete && !lines.length)) && (
               <Button variant="secondary" onClick={making.start}>
-                {partial ? 'Continue' : 'Try Again'}
+                {partial ? tr('Continue') : tr('Try Again')}
               </Button>
             )}
             {lines.length > pageSize && (
@@ -187,18 +198,18 @@ export function SubtitleEditor({
                 <Button
                   variant="secondary"
                   disabled={!first}
-                  aria-label="Previous lines"
+                  aria-label={tr('Previous lines')}
                   onClick={() => setPage(first - pageSize)}
                 >
-                  Previous
+                  {tr('Previous')}
                 </Button>
                 <Button
                   variant="secondary"
                   disabled={first >= last}
-                  aria-label="Next lines"
+                  aria-label={tr('Next lines')}
                   onClick={() => setPage(first + pageSize)}
                 >
-                  Next
+                  {tr('Next')}
                 </Button>
               </span>
             )}
@@ -206,18 +217,18 @@ export function SubtitleEditor({
               {!draft.blank && (
                 <>
                   <SegmentedControl
-                    label="Subtitle format"
+                    label={tr('Subtitle format')}
                     value={format}
                     choices={formats}
                     onChoose={(value) => setFormat(value as WrittenSubtitleFormat)}
                   />
                   <Button variant="primary" onClick={() => void draft.save(format).catch(report)}>
-                    Save…
+                    {tr('Save…')}
                   </Button>
                 </>
               )}
               <Button variant="secondary" onClick={making.done}>
-                Done
+                {tr('Done')}
               </Button>
             </span>
           </>
@@ -238,7 +249,9 @@ export function SubtitleEditor({
           ))}
         </ol>
       ) : (
-        draft.complete && <p className="muted subtitle-none">Nobody speaks in this recording.</p>
+        draft.complete && (
+          <p className="muted subtitle-none">{tr('Nobody speaks in this recording.')}</p>
+        )
       )}
     </section>
   );

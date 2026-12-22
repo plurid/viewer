@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { RefObject } from 'react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
@@ -78,7 +79,7 @@ export function viewNavigation(
       if (!api) return;
       const targets = frameTargets(api.tree.get(), request);
       if (!targets.length)
-        throw new Error('Choose a visible plane in space. Pinned planes stay in place.');
+        throw new Error(tr('Choose a visible plane in space. Pinned planes stay in place.'));
       rememberView();
       if (api.camera.docked()) api.camera.reveal({ animate: false });
       const active =

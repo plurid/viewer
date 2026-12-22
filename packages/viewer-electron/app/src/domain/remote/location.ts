@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { remoteLimits } from './limits';
 
@@ -23,7 +24,7 @@ export const remoteUTF8Bytes = (text: string): number => new TextEncoder().encod
 export const remotePath = z
   .string()
   .refine((file) => file.length <= remoteLimits.serverPathBytes, {
-    message: 'The server path is too long.',
+    message: tr('The server path is too long.'),
     abort: true,
   })
   .regex(/^\/(?:[^/\0]+(?:\/[^/\0]+)*)?$/)
@@ -45,7 +46,7 @@ export const remotePath = z
 export const remoteName = z
   .string()
   .refine((name) => name.length <= remoteLimits.serverNameBytes, {
-    message: 'The server name is too long.',
+    message: tr('The server name is too long.'),
     abort: true,
   })
   .min(1)
@@ -72,7 +73,7 @@ function locationParts(location: string): ParsedRemoteLocation | undefined {
 export const remoteLocation = z
   .string()
   .refine((location) => locationParts(location) !== undefined, {
-    message: 'Use a valid Viewer server location.',
+    message: tr('Use a valid Viewer server location.'),
   });
 export type RemoteLocation = z.infer<typeof remoteLocation>;
 

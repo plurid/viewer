@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -38,7 +39,7 @@ export default function ImageDiff({
     const decode = async (resource: Resource | null) => {
       if (!resource) return null;
       const response = await fetch(resource.url, { signal: controller.signal });
-      if (!response.ok) throw new Error("Viewer couldn't read one of the images.");
+      if (!response.ok) throw new Error(tr("Viewer couldn't read one of the images."));
       return createImageBitmap(await response.blob());
     };
     void Promise.allSettled([decode(left), decode(right)])
@@ -78,7 +79,7 @@ export default function ImageDiff({
       bitmap.close();
     };
     worker.onerror = () => {
-      if (live) setError('Pixel comparison failed. Try another view.');
+      if (live) setError(tr('Pixel comparison failed. Try another view.'));
     };
     return () => {
       live = false;
@@ -90,25 +91,25 @@ export default function ImageDiff({
   if (tooLarge)
     return (
       <Empty
-        title="Images too large to compare"
-        detail="Use smaller images, or raise Image pixel limit in Settings → Previews."
+        title={tr('Images too large to compare')}
+        detail={tr('Use smaller images, or raise Image pixel limit in Settings → Previews.')}
       />
     );
   if (missingDimensions)
     return (
       <Empty
-        title="Image dimensions unavailable"
-        detail="Viewer couldn’t measure this image for comparison."
+        title={tr('Image dimensions unavailable')}
+        detail={tr('Viewer couldn’t measure this image for comparison.')}
       />
     );
-  if (error) return <Empty title="Can't compare these images" detail={error} />;
+  if (error) return <Empty title={tr("Can't compare these images")} detail={error} />;
   const image = (resource: Resource | null, overlay = false) =>
     resource ? (
       <img
         src={resource.url}
         alt={resource.entry.name}
         draggable={false}
-        onError={() => setError('An image could not be decoded.')}
+        onError={() => setError(tr('An image could not be decoded.'))}
         style={
           overlay
             ? {
@@ -119,36 +120,36 @@ export default function ImageDiff({
         }
       />
     ) : (
-      <span className="muted">Empty side</span>
+      <span className="muted">{tr('Empty side')}</span>
     );
 
   return (
     <div className="image-diff">
       <p className="muted">
-        {left ? `${left.dimensions?.width} × ${left.dimensions?.height}` : 'Empty'}
+        {left ? `${left.dimensions?.width} × ${left.dimensions?.height}` : tr('Empty')}
         {' → '}
-        {right ? `${right.dimensions?.width} × ${right.dimensions?.height}` : 'Empty'}
+        {right ? `${right.dimensions?.width} × ${right.dimensions?.height}` : tr('Empty')}
       </p>
       {(mode === 'slider' || mode === 'onion') && (
         <label className="image-diff-control">
-          {mode === 'slider' ? 'Divider' : 'Right opacity'}
+          {mode === 'slider' ? tr('Divider') : tr('Right opacity')}
           <input
             type="range"
             min={0}
             max={100}
             value={position}
-            aria-label={mode === 'slider' ? 'Comparison divider' : 'Right image opacity'}
+            aria-label={mode === 'slider' ? tr('Comparison divider') : tr('Right image opacity')}
             onChange={(event) => setPosition(Number(event.target.value))}
           />
         </label>
       )}
       {mode === 'difference' ? (
         <>
-          {!ready && <Loading label="Comparing pixels…" />}
+          {!ready && <Loading label={tr('Comparing pixels…')} />}
           <canvas
             ref={canvas}
             className="image-difference"
-            aria-label="Absolute pixel difference"
+            aria-label={tr('Absolute pixel difference')}
           />
         </>
       ) : mode === 'side' ? (

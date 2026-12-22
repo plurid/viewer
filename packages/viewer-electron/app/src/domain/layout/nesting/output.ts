@@ -2,6 +2,7 @@
  * What a saved nesting writes: `Sheet 1.dxf` … for each sheet, `Parts.csv` with a parts table and
  * a sheets table, and the report plan the desktop draws as `Report.pdf`.
  */
+import { tr } from '@/domain/language/text';
 import type { LayoutTransform } from '@/domain/layout/plan';
 import type { Box } from './nest';
 import type { Part } from './parts';
@@ -173,10 +174,10 @@ export function partsCSV(
       'File',
       'Requested',
       'Placed',
-      `Width (${units})`,
-      `Height (${units})`,
-      `Area (${units}²)`,
-      `Cut length (${units})`,
+      tr('Width ({units})', { units }),
+      tr('Height ({units})', { units }),
+      tr('Area ({units}²)', { units }),
+      tr('Cut length ({units})', { units }),
       'Pierces',
       'Cutting time each (min)',
     ]),
@@ -198,14 +199,14 @@ export function partsCSV(
     '',
     row([
       'Sheet',
-      `Width (${units})`,
-      `Height (${units})`,
+      tr('Width ({units})', { units }),
+      tr('Height ({units})', { units }),
       'Parts',
       'Utilization (%)',
-      `Offcut width (${units})`,
-      `Offcut length (${units})`,
+      tr('Offcut width ({units})', { units }),
+      tr('Offcut length ({units})', { units }),
       'Offcut reusable',
-      `Cut length (${units})`,
+      tr('Cut length ({units})', { units }),
       'Pierces',
       'Cutting time (min)',
       'Price',

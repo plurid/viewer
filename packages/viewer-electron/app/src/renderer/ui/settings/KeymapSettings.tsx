@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import {
   bindingRows,
@@ -12,7 +13,7 @@ import {
 } from '@/domain/preferences/keymap';
 import { defaultShortcuts, shortcutOwner } from '@/domain/preferences/shortcuts';
 import { settingCatalog } from '@/domain/preferences/catalog';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { useConfirmation } from './ConfirmAction';
 import { useSessionKeys } from '@/renderer/keys/session';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -26,28 +27,32 @@ const keysFrom = (text: string) => text.trim().split(/\s+/).filter(Boolean);
 const lineText = (commands: readonly string[]) => commands.join(' | ');
 const linesFrom = (text: string) => (text.trim() ? [text.trim()] : []);
 const tableName = (table: string) =>
-  table === 'prefix' ? 'Prefix' : table === 'root' ? 'No prefix' : `Mode ${table}`;
+  table === 'prefix'
+    ? tr('Prefix')
+    : table === 'root'
+      ? tr('No prefix')
+      : tr('Mode {table}', { table });
 /** The keys of this session, from `:bind` and `:unbind`: kept in config.jsonc, or let go. */
 function SessionBindings({ error }: Pick<SettingsEditor, 'error'>) {
   const session = useSessionKeys();
   if (!session.bindings.length && !session.aliases.length) return null;
   return (
-    <section className="keymap-session" aria-label="This session’s keys">
-      <h3>This session</h3>
+    <section className="keymap-session" aria-label={tr('This session’s keys')}>
+      <h3>{tr('This session')}</h3>
       <ul>
         {session.bindings.map((binding, index) => (
           <li key={index}>
             <span>{tableName(binding.table)}</span>
             <kbd>{binding.keys.map(keyGlyphs).join(' ')}</kbd>
-            <code>{binding.line ?? 'unbound'}</code>
-            {binding.repeat && <span>repeats</span>}
+            <code>{binding.line ?? tr('unbound')}</code>
+            {binding.repeat && <span>{tr('repeats')}</span>}
           </li>
         ))}
         {session.aliases.map((alias, index) => (
           <li key={`alias-${index}`}>
-            <span>Command</span>
+            <span>{tr('Command')}</span>
             <kbd>:{alias.name}</kbd>
-            <code>{alias.line ?? 'forgotten'}</code>
+            <code>{alias.line ?? tr('forgotten')}</code>
           </li>
         ))}
       </ul>
@@ -55,17 +60,17 @@ function SessionBindings({ error }: Pick<SettingsEditor, 'error'>) {
         <button
           className="primary"
           onClick={() =>
-            void window.viewer.sessionKeysKeep().catch((failure) => error(errorMessage(failure)))
+            void window.viewer.sessionKeysKeep().catch((failure) => error(errorText(failure)))
           }
         >
-          Keep
+          {tr('Keep')}
         </button>
         <button
           onClick={() =>
-            void window.viewer.sessionKeysDiscard().catch((failure) => error(errorMessage(failure)))
+            void window.viewer.sessionKeysDiscard().catch((failure) => error(errorText(failure)))
           }
         >
-          Discard
+          {tr('Discard')}
         </button>
       </div>
     </section>
@@ -111,7 +116,7 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
   const save = (next: Partial<Keymap>) => patch('settings.keymap', { ...keymap, ...next });
   const saveRows = (next: BindingRow[]) => {
     if (shown === 'root' && next.some((row) => !rootKey(row.keys[0] ?? ''))) {
-      error('A key without the prefix needs ⌃, ⌥ or ⌘, or is an F-key.');
+      error(tr('A key without the prefix needs ⌃, ⌥ or ⌘, or is an F-key.'));
       return;
     }
     const tableBindings = bindingsFrom(next);
@@ -133,7 +138,7 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
   ].sort();
   return (
     <>
-      <h2>Prefix keys</h2>
+      <h2>{tr('Prefix keys')}</h2>
       <datalist id="keymap-commands">
         {commandIDs.map((id) => (
           <option key={id} value={id} />
@@ -141,9 +146,9 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
       </datalist>
       {/* a div: a click on the text would start key capture */}
       <div className="settings-row">
-        <span>Prefix</span>
+        <span>{tr('Prefix')}</span>
         <KeyCapture
-          label="Prefix"
+          label={tr('Prefix')}
           kind="shortcut"
           value={keymap.prefix}
           owner={(value) => shortcutOwner(snapshot.settings, value, 'keymap-prefix')}
@@ -152,9 +157,9 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
       </div>
       {/* a div: a click on the text would start key capture */}
       <div className="settings-row">
-        <span>Leader</span>
+        <span>{tr('Leader')}</span>
         <KeyCapture
-          label="Leader"
+          label={tr('Leader')}
           kind="leader"
           value={keymap.leader}
           onChange={(leader) => save({ leader })}
@@ -162,9 +167,9 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
       </div>
       {(
         [
-          ['inTerminals', 'Prefix in terminals'],
-          ['inTextFields', 'Prefix in text fields'],
-          ['whichKey', 'Show next keys'],
+          ['inTerminals', tr('Prefix in terminals')],
+          ['inTextFields', tr('Prefix in text fields')],
+          ['whichKey', tr('Show next keys')],
         ] as const
       ).map(([key, label]) => (
         <label className="settings-row" key={key}>
@@ -177,9 +182,9 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
         </label>
       ))}
       <label className="settings-row">
-        <span>Timeout (ms)</span>
+        <span>{tr('Timeout (ms)')}</span>
         <NumberField
-          aria-label="Timeout"
+          aria-label={tr('Timeout')}
           min={300}
           max={10000}
           value={keymap.timeout}
@@ -187,9 +192,9 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
         />
       </label>
       <label className="settings-row">
-        <span>Repeat time (ms)</span>
+        <span>{tr('Repeat time (ms)')}</span>
         <NumberField
-          aria-label="Repeat time"
+          aria-label={tr('Repeat time')}
           min={100}
           max={3000}
           value={keymap.repeatTime}
@@ -198,26 +203,29 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
       </label>
       <SessionBindings error={error} />
       <div className="settings-row">
-        <span>Keys</span>
+        <span>{tr('Keys')}</span>
         <ChoiceButton
-          label="Key table"
+          label={tr('Key table')}
           value={shown}
           choices={[
-            { value: 'prefix', label: 'Prefix' },
-            { value: 'root', label: 'No prefix' },
-            ...Object.keys(modes).map((name) => ({ value: name, label: `Mode ${name}` })),
+            { value: 'prefix', label: tr('Prefix') },
+            { value: 'root', label: tr('No prefix') },
+            ...Object.keys(modes).map((name) => ({
+              value: name,
+              label: tr('Mode {name}', { name }),
+            })),
           ]}
           onChoose={setTable}
         />
       </div>
-      <div className="keymap-rows" role="table" aria-label="Key bindings">
+      <div className="keymap-rows" role="table" aria-label={tr('Key bindings')}>
         {rows.map((row, index) => {
           const single = shown === 'prefix' && row.keys.length === 1;
           const repeating = single && keymap.repeat.includes(row.keys[0]!);
           return (
             <div className="keymap-row" role="row" key={row.keys.join(' ')}>
               <KeyCapture
-                label={`Keys for ${lineText(row.commands)}`}
+                label={tr('Keys for {lineText}', { lineText: lineText(row.commands) })}
                 kind="sequence"
                 value={row.keys.join(' ')}
                 onChange={(text) => {
@@ -230,7 +238,7 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
                 }}
               />
               <Field
-                label={`Line for ${row.keys.join(' ')}`}
+                label={tr('Line for {keys}', { keys: row.keys.join(' ') })}
                 value={lineText(row.commands)}
                 list="keymap-commands"
                 save={(text) =>
@@ -243,10 +251,10 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
                 }
               />
               {single ? (
-                <label className="keymap-repeat" title="Press again without the prefix">
+                <label className="keymap-repeat" title={tr('Press again without the prefix')}>
                   <input
                     type="checkbox"
-                    aria-label={`Repeat ${row.keys[0]}`}
+                    aria-label={tr('Repeat {value}', { value: row.keys[0] ?? '' })}
                     checked={repeating}
                     onChange={(event) =>
                       save({
@@ -256,31 +264,31 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
                       })
                     }
                   />
-                  Repeat
+                  {tr('Repeat')}
                 </label>
               ) : (
                 <span />
               )}
               <button
                 type="button"
-                aria-label={`Remove ${row.keys.join(' ')}`}
+                aria-label={tr('Remove {keys}', { keys: row.keys.join(' ') })}
                 onClick={() => saveRows(rows.filter((_, at) => at !== index))}
               >
-                Remove
+                {tr('Remove')}
               </button>
             </div>
           );
         })}
         <div className="keymap-row keymap-new" role="row">
           <KeyCapture
-            label="New binding's keys"
+            label={tr("New binding's keys")}
             kind="sequence"
             value={draft.keys}
             onChange={(keys) => setDraft({ ...draft, keys })}
           />
           <input
-            aria-label="New binding's line"
-            placeholder="Line: vs, set grid!, mode resize"
+            aria-label={tr("New binding's line")}
+            placeholder={tr('Line: vs, set grid!, mode resize')}
             list="keymap-commands"
             value={draft.line}
             onChange={(event) => setDraft({ ...draft, line: event.target.value })}
@@ -294,14 +302,14 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
               saveRows([...rows, { keys: keysFrom(draft.keys), commands: linesFrom(draft.line) }]);
             }}
           >
-            Add
+            {tr('Add')}
           </button>
         </div>
       </div>
       <div className="settings-actions">
         <input
-          aria-label="New mode's name"
-          placeholder="New mode: resize, panes"
+          aria-label={tr("New mode's name")}
+          placeholder={tr('New mode: resize, panes')}
           value={modeName}
           onChange={(event) => setModeName(event.target.value.toLowerCase())}
         />
@@ -313,16 +321,16 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
             setModeName('');
           }}
         >
-          Add Mode
+          {tr('Add Mode')}
         </button>
         {shown !== 'prefix' && shown !== 'root' && (
           <button
             className="danger"
             onClick={() =>
               confirmation.ask({
-                title: 'Remove Mode “' + shown + '”?',
-                detail: 'The mode and its key bindings will be removed.',
-                action: 'Remove Mode',
+                title: tr('Remove Mode “{shown}”?', { shown }),
+                detail: tr('The mode and its key bindings will be removed.'),
+                action: tr('Remove Mode'),
                 run: () => {
                   editor.save(({ settings }) => {
                     const current = settings.keymap;
@@ -335,21 +343,21 @@ export function KeymapSettings({ editor }: { editor: SettingsEditor }) {
               })
             }
           >
-            Remove Mode “{shown}”
+            {tr('Remove Mode “{shown}”', { shown })}
           </button>
         )}
         <button
           className="danger"
           onClick={() =>
             confirmation.ask({
-              title: 'Reset Prefix Keys?',
-              detail: 'The prefix, leader, key tables and modes will return to their defaults.',
-              action: 'Reset',
+              title: tr('Reset Prefix Keys?'),
+              detail: tr('The prefix, leader, key tables and modes will return to their defaults.'),
+              action: tr('Reset'),
               run: () => patch('settings.keymap', defaultKeymap),
             })
           }
         >
-          Reset Prefix Keys
+          {tr('Reset Prefix Keys')}
         </button>
         {confirmation.dialog}
       </div>

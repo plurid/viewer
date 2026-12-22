@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import type { FolderSizeTask } from '@/domain/files/metadata';
@@ -5,7 +6,7 @@ import { formatBytes } from '@/domain/files/entries';
 import { parentPath } from '@/domain/workspaces/planes';
 import { report } from '@/renderer/state/store';
 import { IconButton } from '@/renderer/ui/primitives';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { pathContains } from '@/domain/files/paths';
 import { plural } from '@/domain/plural';
 import { noteUsageChange } from './usage';
@@ -110,7 +111,7 @@ export function calculateSize(entries: readonly FileEntry[]): Promise<void> {
         receiveFolderSize({
           ...pending,
           status: 'failed',
-          error: errorMessage(error),
+          error: errorText(error),
         });
       throw error;
     } finally {
@@ -189,21 +190,21 @@ export function useShownFolderSize(entry: FileEntry, wanted: boolean): Measureme
 }
 /** What was counted, and whether the folder holds more than the calculation's limit let it count. */
 export const measuredTotal = (task: FolderSizeTask) =>
-  (task.more ? 'More than ' : '') + formatBytes(task.bytes);
+  (task.more ? tr('More than ') : '') + formatBytes(task.bytes);
 export function measuredSize(measurement: Measurement) {
   const task = measurement.task;
   const label =
     task.status === 'running'
       ? `Calculating… ${plural(task.files, 'file')}`
       : measurement.stale
-        ? 'Size out of date'
+        ? tr('Size out of date')
         : task.status === 'completed'
           ? task.skipped && !task.bytes
-            ? "Size unknown: its items can't be read"
-            : `${measuredTotal(task)}${task.skipped ? ` · ${plural(task.skipped, 'item')} not readable` : ''}`
+            ? tr("Size unknown: its items can't be read")
+            : `${measuredTotal(task)}${task.skipped ? tr(' · {count} not readable', { count: plural(task.skipped, 'item') }) : ''}`
           : task.status === 'cancelled'
-            ? 'Size calculation canceled'
-            : "Couldn't calculate the size";
+            ? tr('Size calculation canceled')
+            : tr("Couldn't calculate the size");
   return { label, task, stale: measurement.stale };
 }
 /** Reuse individual measurements across selections; a parent's total already includes its descendants. */
@@ -250,7 +251,7 @@ export function selectionSize(entries: readonly FileEntry[], fallback = '') {
       bytes || parts.length
         ? formatBytes(bytes)
         : stale && !unmeasured
-          ? 'Size out of date'
+          ? tr('Size out of date')
           : fallback;
     return { label, task: undefined, stale: !!stale };
   }
@@ -320,15 +321,17 @@ export function SelectionSize({
       className="selection-size"
       title={
         task?.measuredAt
-          ? `Calculated ${new Date(task.measuredAt).toLocaleString()}. Use Calculate Size to refresh.`
-          : task?.error
+          ? tr('Calculated {value}. Use Calculate Size to refresh.', {
+              value: new Date(task.measuredAt).toLocaleString(),
+            })
+          : trMessage(task?.error)
       }
     >
       <span aria-live="polite">{label}</span>
       {task?.status === 'running' && (
         <IconButton
           icon="close"
-          label="Cancel size calculation"
+          label={tr('Cancel size calculation')}
           onClick={() => {
             void cancelFolderSize(task.paths).catch(report);
           }}

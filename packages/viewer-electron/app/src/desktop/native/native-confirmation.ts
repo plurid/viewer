@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { dialog, type BrowserWindow, type MessageBoxOptions } from 'electron';
 import type { AgentProposal } from '@/domain/agents/requests';
 import { proposalRequester, reviewButton } from '@/domain/agents/review';
@@ -10,8 +11,8 @@ function requesterInPrompt(proposal: AgentProposal): string {
   if (proposal.clientID?.startsWith('chat:')) return 'Chat';
   const requester = proposalRequester(proposal);
   if (proposal.clientName?.trim()) return `“${requester}”`;
-  if (proposal.clientID === sharedClientID) return 'the shared agent connection';
-  return 'the agent';
+  if (proposal.clientID === sharedClientID) return tr('the shared agent connection');
+  return tr('the agent');
 }
 
 /** Keeps Trash confirmation details within the dialog bound on whole lines with a stated remainder and closing note. */
@@ -25,15 +26,16 @@ function boundedRemovalDetail(detail: string): string {
     const kept: string[] = [];
     for (let index = 0; index < lines.length; index++) {
       const remaining = lines.length - index - 1;
-      const suffix = remaining > 0 ? `\n…and ${remaining} more, listed in the review.` : '';
+      const suffix =
+        remaining > 0 ? tr('\n…and {remaining} more, listed in the review.', { remaining }) : '';
       const candidate = `${header}\n\n${[...kept, lines[index]!].join('\n')}${suffix}\n\n${closing}`;
       if (candidate.length > maxConfirmationDetail) break;
       kept.push(lines[index]!);
     }
     const remaining = lines.length - kept.length;
     const middle = kept.length
-      ? `${kept.join('\n')}${remaining > 0 ? `\n…and ${remaining} more, listed in the review.` : ''}`
-      : `…${lines.length} items, listed in the review.`;
+      ? `${kept.join('\n')}${remaining > 0 ? tr('\n…and {remaining} more, listed in the review.', { remaining }) : ''}`
+      : tr('…{count} items, listed in the review.', { count: lines.length });
     const composed = `${header}\n\n${middle}\n\n${closing}`;
     if (composed.length <= maxConfirmationDetail) return composed;
   }
@@ -41,13 +43,14 @@ function boundedRemovalDetail(detail: string): string {
   const kept: string[] = [];
   for (let index = 0; index < lines.length; index++) {
     const remaining = lines.length - index - 1;
-    const suffix = remaining > 0 ? `\n…and ${remaining} more, listed in the review.` : '';
+    const suffix =
+      remaining > 0 ? tr('\n…and {remaining} more, listed in the review.', { remaining }) : '';
     const candidate = `${[...kept, lines[index]!].join('\n')}${suffix}`;
     if (candidate.length > maxConfirmationDetail) break;
     kept.push(lines[index]!);
   }
   const remaining = lines.length - kept.length;
-  return `${kept.join('\n')}${remaining > 0 ? `\n…and ${remaining} more, listed in the review.` : ''}`.slice(
+  return `${kept.join('\n')}${remaining > 0 ? tr('\n…and {remaining} more, listed in the review.', { remaining }) : ''}`.slice(
     0,
     maxConfirmationDetail,
   );
@@ -71,33 +74,40 @@ export async function confirmAgentProposal(
 ): Promise<boolean> {
   const files = proposal.target?.selection.map((file) => file.path) ?? [];
   const listed = files.slice(0, 30).join('\n');
-  const more = files.length > 30 ? `\n…and ${files.length - 30} more, listed in the review.` : '';
+  const more =
+    files.length > 30
+      ? tr('\n…and {value} more, listed in the review.', { value: files.length - 30 })
+      : '';
   const removal = proposal.removal === 'trash';
   const actor = requesterInPrompt(proposal);
   const options: MessageBoxOptions = {
     type: 'warning',
-    title: 'Agent request',
+    title: tr('Agent request'),
     message: removal
-      ? `Allow ${actor} to move ${files.length === 1 ? 'this item' : `these ${files.length} items`} to the Trash?`
+      ? files.length === 1
+        ? tr('Allow {actor} to move this item to the Trash?', { actor })
+        : tr('Allow {actor} to move these {count} items to the Trash?', {
+            actor,
+            count: files.length,
+          })
       : proposal.kind === 'configuration'
-        ? `Allow ${actor} to change your configuration?`
-        : `Allow ${actor} to run “${proposal.title}”?`,
+        ? tr('Allow {actor} to change your configuration?', { actor })
+        : tr('Allow {actor} to run “{title}”?', { actor, title: trMessage(proposal.title) }),
     // a removal shows what was reviewed: each folder with the contents counted in it
     detail: removal
       ? boundedRemovalDetail(proposal.detail)
-      : (proposal.detail + (files.length ? '\n\nItems:\n' + listed + more : '')).slice(
-          0,
-          maxConfirmationDetail,
-        ),
+      : (
+          proposal.detail + (files.length ? '\n\n' + tr('Items:') + '\n' + listed + more : '')
+        ).slice(0, maxConfirmationDetail),
     buttons: [
-      'Cancel',
+      tr('Cancel'),
       removal
-        ? 'Move to Trash'
+        ? tr('Move to Trash')
         : proposal.kind === 'speech' || proposal.kind === 'task-workflow'
           ? reviewButton(proposal)
           : proposal.kind === 'configuration'
-            ? 'Change'
-            : 'Run',
+            ? tr('Change')
+            : tr('Run'),
     ],
     defaultId: 0,
     cancelId: 0,
@@ -115,7 +125,7 @@ export function confirmNatively(
     type: 'warning',
     message,
     detail,
-    buttons: ['Cancel', action],
+    buttons: [tr('Cancel'), tr(action)],
     defaultId: 0,
     cancelId: 0,
     noLink: true,

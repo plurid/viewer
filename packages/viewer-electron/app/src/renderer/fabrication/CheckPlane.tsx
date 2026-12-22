@@ -1,6 +1,7 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { CheckPane as CheckPaneRecord } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Failure, Loading } from '@/renderer/ui/primitives';
 import { activeWorkspace } from '@/renderer/state/store';
 import { useWorkspace } from '@/renderer/workspace/context';
@@ -27,7 +28,7 @@ export default function CheckPlane({ pane, active }: { pane: CheckPaneRecord; ac
           if (latest()) setError('');
         })
         .catch((error: unknown) => {
-          if (latest()) setError(errorMessage(error));
+          if (latest()) setError(errorText(error));
         });
     };
     const stop = window.viewer.onEvent((event) => {
@@ -50,12 +51,12 @@ export default function CheckPlane({ pane, active }: { pane: CheckPaneRecord; ac
   if (error)
     return (
       <Failure
-        title="Can't open this check"
+        title={tr("Can't open this check")}
         detail={error}
         onRetry={() => setRetry((value) => value + 1)}
       />
     );
-  if (!current) return <Loading label="Opening check…" />;
+  if (!current) return <Loading label={tr('Opening check…')} />;
   return (
     <div className="check-plane-content" data-viewer-check={pane.checkID}>
       <CheckPanelBody current={current} collapsed={false} embedded />

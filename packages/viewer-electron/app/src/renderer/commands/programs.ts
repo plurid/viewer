@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { parseCommandLine, plainCommandID, resolveName } from '@/domain/command-line/verbs';
 import { modelLineCommandProblem } from '@/domain/agents/safety';
@@ -75,19 +76,19 @@ export function programCommands(
       : undefined;
   const customInvoke = (id: string, context: CommandContext) => {
     if (id === 'network-sharing')
-      throw new Error('Network sharing cannot run from a custom action. Choose it directly.');
+      throw new Error(tr('Network sharing cannot run from a custom action. Choose it directly.'));
     return invoke(id, { ...context, invocation: 'custom-action' });
   };
   const customLine = async (text: string, context: CommandContext) => {
     for (const step of parseCommandLine(text)) {
       const name = resolveName(step.name);
       if (name.kind === 'user' || (name.kind === 'id' && name.id.startsWith('custom.')))
-        throw new Error('A custom action cannot call another custom action or named command.');
+        throw new Error(tr('A custom action cannot call another custom action or named command.'));
       if (name.kind === 'id' && name.id === 'network-sharing')
-        throw new Error('Network sharing cannot run from a custom action. Choose it directly.');
+        throw new Error(tr('Network sharing cannot run from a custom action. Choose it directly.'));
     }
     const host = lineHost?.();
-    if (!host) return { ok: false, message: 'Command line unavailable.' };
+    if (!host) return { ok: false, message: tr('Command line unavailable.') };
     return runLine(
       text,
       { ...host, agent: agentDispatch(context), invocation: 'custom-action' },
@@ -115,7 +116,7 @@ export function programCommands(
         'file types',
         'what can i preview',
       ],
-      detail: 'Check which previews are available for this folder or selection.',
+      detail: tr('Check which previews are available for this folder or selection.'),
       when: (context) =>
         !!tools.previewCompatibility &&
         (context.scope === 'folder' ||
@@ -143,7 +144,7 @@ export function programCommands(
         'watch for text',
         'screen capture',
       ],
-      detail: 'Choose a region of another app to inspect or watch.',
+      detail: tr('Choose a region of another app to inspect or watch.'),
       when: () => !!tools.observe && getState().bootstrap.platform === 'darwin',
       run: (context) =>
         tools.observe?.(
@@ -166,7 +167,7 @@ export function programCommands(
         'agent coordinator',
         'project notes',
       ],
-      detail: 'Prepare a brief and choose who works on it.',
+      detail: tr('Prepare a brief and choose who works on it.'),
       when: (context) => !!tools.showWork && folder(context),
       run: (context) => tools.showWork?.(context.directory || context.folder?.path || '', false),
     },
@@ -252,7 +253,7 @@ export function programCommands(
     },
     ...(['note', 'checklist'] as const).map((kind): CommandDefinition => ({
       id: 'new-' + kind + '-plane',
-      label: kind === 'note' ? 'New Note Plane' : 'New Checklist Plane',
+      label: kind === 'note' ? tr('New Note Plane') : tr('New Checklist Plane'),
       group: 'Text',
       icon: kind === 'note' ? 'text' : 'check',
       aliases: [kind, 'markdown'],
@@ -396,7 +397,7 @@ export function programCommands(
     },
     {
       id: 'open-terminal',
-      label: terminalName ? 'Open in ' + terminalName : 'Open Terminal',
+      label: terminalName ? tr('Open in {terminalName}', { terminalName }) : tr('Open Terminal'),
       group: 'Terminal',
       icon: 'terminal',
       aliases: ['ot', 'terminal', 'iterm', 'shell'],
@@ -492,7 +493,7 @@ export function programCommands(
           const settings = getState().settings.settings;
           const current = settings.customActions.find(({ id }) => id === action.id);
           if (!current || (current !== action && !sameJSON(executor, current.executor)))
-            throw new Error('This custom action changed. Choose it again.');
+            throw new Error(tr('This custom action changed. Choose it again.'));
           if (context.modelRequest) {
             const reason = modelLineCommandProblem(
               'custom.' + action.id,
@@ -500,11 +501,13 @@ export function programCommands(
               settings.layouts,
             );
             if (reason)
-              throw new Error('This request cannot run the command because ' + reason + '.');
+              throw new Error(
+                tr('This request cannot run the command because {reason}.', { reason }),
+              );
           }
           if (executor.kind === 'workflow') {
             if (context.agentDispatchID || context.agentDispatchDeadline !== undefined)
-              throw new Error('Only the person can run a workflow command.');
+              throw new Error(tr('Only the person can run a workflow command.'));
             const actions = structuredClone(getState().settings.settings.customActions);
             const captured = captureTarget(context, workspace);
             const values = await requestParameters(action.name, actionInputs(action, actions));
@@ -512,13 +515,15 @@ export function programCommands(
             for (const [index, step] of executor.steps.entries()) {
               try {
                 if (activeWorkspace().id !== captured.workspaceID)
-                  throw new Error('The workspace changed. The workflow stopped.');
+                  throw new Error(tr('The workspace changed. The workflow stopped.'));
                 if (
                   !activeWorkspace().panes.some(
                     (pane) => pane.id === captured.paneID && pane.path === captured.panePath,
                   )
                 )
-                  throw new Error('The plane this started from changed, so the workflow stopped.');
+                  throw new Error(
+                    tr('The plane this started from changed, so the workflow stopped.'),
+                  );
                 if (step.kind === 'action') {
                   const child = workflowProgram(actions, step.actionID);
                   const currentChild = workflowProgram(
@@ -526,19 +531,23 @@ export function programCommands(
                     step.actionID,
                   );
                   if (!sameJSON(child, currentChild))
-                    throw new Error('The command changed. Run the workflow again.');
+                    throw new Error(tr('The command changed. Run the workflow again.'));
                   if (!actionAvailable(child, captured))
                     throw new Error(
-                      'This command doesn’t apply to the folder the workflow started in.',
+                      tr('This command doesn’t apply to the folder the workflow started in.'),
                     );
                   await executeAction(child, captured, values);
                 } else {
                   const result = await customLine(step.line, context);
-                  if (!result.ok) throw new Error(result.message || 'Command did not finish.');
+                  if (!result.ok) throw new Error(result.message || tr('Command did not finish.'));
                 }
               } catch (error) {
                 throw new Error(
-                  `${action.name} stopped at step ${index + 1}: ${error instanceof Error ? error.message : String(error)}`,
+                  tr('{name} stopped at step {value}: {value2}', {
+                    name: action.name,
+                    value: index + 1,
+                    value2: error instanceof Error ? error.message : String(error),
+                  }),
                 );
               }
             }
@@ -550,16 +559,20 @@ export function programCommands(
                 context.agentDispatchDeadline !== undefined &&
                 Date.now() > context.agentDispatchDeadline
               )
-                throw new Error('The agent action timed out before finishing.');
+                throw new Error(tr('The agent action timed out before finishing.'));
               if (command.startsWith('custom.'))
-                throw new Error('Custom actions cannot call another custom action.');
+                throw new Error(tr('Custom actions cannot call another custom action.'));
               if (!plainCommandID(command)) {
                 // run from a menu or a key, a named sequence has no words: $1… are empty
                 const text = withArguments(command, [], executor.command ?? action.name);
                 const result = await customLine(text, context);
                 if (!result.ok)
                   throw new Error(
-                    `“${action.name}” stopped at “${command}”${result.message ? `: ${result.message}` : '.'}`,
+                    tr('“{name}” stopped at “{command}”{value}', {
+                      name: action.name,
+                      command,
+                      value: result.message ? `: ${result.message}` : '.',
+                    }),
                   );
                 continue;
               }
@@ -581,24 +594,33 @@ export function programCommands(
                   : step;
               if ((await customInvoke(command, tagged)) === false)
                 throw new Error(
-                  `“${action.name}” stopped at “${command}”, which is not a command available here.`,
+                  tr('“{name}” stopped at “{command}”, which is not a command available here.', {
+                    name: action.name,
+                    command,
+                  }),
                 );
             }
             return;
           }
           if (executor.kind === 'builtin') {
             if (executor.command.startsWith('custom.'))
-              throw new Error('Custom actions cannot call another custom action.');
+              throw new Error(tr('Custom actions cannot call another custom action.'));
             // an unknown or unavailable command did nothing, silently
             if ((await customInvoke(executor.command, context)) === false)
               throw new Error(
-                `“${action.name}” runs “${executor.command}”, which is not a command available here.`,
+                tr('“{name}” runs “{command}”, which is not a command available here.', {
+                  name: action.name,
+                  command: executor.command,
+                }),
               );
           } else if (executor.kind === 'recipe') {
             // it opened Run action with no recipe, whose Create did nothing
             if (!getState().settings.settings.recipes.some(({ id }) => id === executor.recipeID))
               throw new Error(
-                `The recipe of “${action.name}” no longer exists. Choose another in Settings → Actions.`,
+                tr(
+                  'The recipe of “{name}” no longer exists. Choose another in Settings → Actions.',
+                  { name: action.name },
+                ),
               );
             requestAction(executor.recipeID, context);
           } else if (executor.kind === 'terminal')

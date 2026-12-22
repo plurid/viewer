@@ -4,6 +4,7 @@
  * a job by these rules; the window counts with them to offer a check only where there are parts to
  * cut (docs/reference/fabrication.md#what-a-check-reads).
  */
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { InventoryKind } from './answer';
 import { countText } from '@/domain/layout/nesting/format';
@@ -154,17 +155,27 @@ export function nothingText(contents: JobContents, fromFolder: boolean): string 
   const { job, jobs, dxf, dwg, folders } = contents;
   if (jobs.length)
     return jobs.length === 1
-      ? `${job} holds ${jobs[0]}: check it on its own.`
-      : `${job} holds ${someNames(jobs)}. Check one of them.`;
+      ? tr('{job} holds {value}: check it on its own.', { job, value: jobs[0] })
+      : tr('{job} holds {someNames}. Check one of them.', { job, someNames: someNames(jobs) });
   if (dxf) return undefined;
   const holds = !fromFolder
-    ? 'The selection holds'
+    ? tr('The selection holds')
     : folders
-      ? `${job} and its ${folders === 1 ? 'folder' : countText(folders, 'folder')} hold`
-      : `${job} holds`;
+      ? folders === 1
+        ? tr('{job} and its folder hold', { job })
+        : tr('{job} and its {folders} hold', { job, folders: countText(folders, 'folder') })
+      : tr('{job} holds', { job });
   return dwg
-    ? `${holds} ${countText(dwg, 'DWG file')} and no DXF. Viewer measures DXF only: save ${dwg === 1 ? 'it' : 'them'} as DXF from the CAD app, then check again.`
-    : `${holds} no DXF or DWG file, so there is nothing to check.`;
+    ? dwg === 1
+      ? tr(
+          '{holds} {countText} and no DXF. Viewer measures DXF only: save it as DXF from the CAD app, then check again.',
+          { holds, countText: countText(dwg, 'DWG file') },
+        )
+      : tr(
+          '{holds} {countText} and no DXF. Viewer measures DXF only: save them as DXF from the CAD app, then check again.',
+          { holds, countText: countText(dwg, 'DWG file') },
+        )
+    : tr('{holds} no DXF or DWG file, so there is nothing to check.', { holds });
 }
 
 /** How a job's file differs from the one its check read. */
@@ -187,10 +198,13 @@ export function changesText(changes: readonly CheckChange[], at: string): string
     const named =
       names.length <= 2
         ? listText(names)
-        : `${names[0]} and ${countText(names.length - 1, 'more file')}`;
+        : tr('{value} and {countText}', {
+            value: names[0],
+            countText: countText(names.length - 1, 'more file'),
+          });
     parts.push(`${named} ${changeWords[change][names.length === 1 ? 0 : 1]}`);
   }
-  return `${listText(parts)} since the check at ${at}.`;
+  return tr('{listText} since the check at {at}.', { listText: listText(parts), at });
 }
 /** A corrected copy of one of `parts` as a check saves it: "<name> (corrected).dxf", or its copy
  * when that name was taken, "<name> (corrected) copy 2.dxf". */

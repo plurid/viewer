@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { PreviewModule } from './contracts';
 import type { BuiltInPreviewKind } from '@/domain/previews/formats';
@@ -56,7 +57,7 @@ export function choosePreview(entry: FileEntry, modules = previewModules): Previ
 }
 export function registerPreview(module: PreviewModule): () => void {
   if (previewModules.some((item) => item.id === module.id))
-    throw new Error(`Preview module ${module.id} is already registered.`);
+    throw new Error(tr('Preview module {id} is already registered.', { id: module.id }));
   previewModules.unshift(module);
   return () => {
     const index = previewModules.indexOf(module);

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { receiveSessionKeys } from '@/renderer/keys/session';
 import { useConfirmation } from './ConfirmAction';
 import { ModelSettings } from '@/renderer/ui/models/ModelSettings';
@@ -33,7 +34,7 @@ import { useTheme, useThemeVariables } from '@/renderer/ui/theme';
 import { settingsDiscovery } from './discovery';
 import { SpeechSettings } from '@/renderer/speech/SpeechSettings';
 import { resolvedShortcut } from '@/domain/preferences/shortcuts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { readServerSettingsFocus } from '@/domain/remote/settings-focus';
 import type { ServerSettingsTarget } from '@/domain/remote/settings-focus';
 import { PathHome } from '@/renderer/ui/PathLabel';
@@ -140,7 +141,7 @@ export function SettingsWindow() {
         if (live && !licenseReceived) setLicense(value);
       })
       .catch((failure) => {
-        if (live) setError(errorMessage(failure));
+        if (live) setError(errorText(failure));
       });
     void window.viewer
       .sessionKeys?.()
@@ -170,7 +171,7 @@ export function SettingsWindow() {
             () => window.viewer.flushed(event.token, { ok: true }),
             (error) => window.viewer.flushed(event.token, failedFlush(error)),
           )
-          .catch((error) => setError(errorMessage(error)));
+          .catch((error) => setError(errorText(error)));
       }
     });
     return () => {
@@ -228,7 +229,11 @@ export function SettingsWindow() {
   if (!snapshot)
     return (
       <div className="settings-window">
-        {error ? <p role="alert">{error}</p> : <Loading label="Opening Settings…" />}
+        {error ? (
+          <p role="alert">{trMessage(error)}</p>
+        ) : (
+          <Loading label={tr('Opening Settings…')} />
+        )}
       </div>
     );
   const settings = snapshot.settings;
@@ -254,7 +259,9 @@ export function SettingsWindow() {
     (item) =>
       settingOffered(item, snapshot) &&
       (query
-        ? (item.label + ' ' + item.category + ' ' + item.detail + ' ' + item.section)
+        ? [item.label, item.category, item.detail ?? '', item.section ?? '']
+            .flatMap((words) => (words ? [words, tr(words)] : []))
+            .join(' ')
             .toLowerCase()
             .includes(query.toLowerCase())
         : item.category === shownCategory),
@@ -272,37 +279,39 @@ export function SettingsWindow() {
             <Icon name="search" size={16} />
             <input
               ref={search}
-              aria-label="Search settings"
-              placeholder="Search settings"
+              aria-label={tr('Search settings')}
+              placeholder={tr('Search settings')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <nav aria-label="Settings categories">
+          <nav aria-label={tr('Settings categories')}>
             {shownCategories.map((item) => (
               <button
                 key={item}
                 className={!query && shownCategory === item ? 'selected' : ''}
                 onClick={() => selected(item)}
               >
-                {item}
+                {tr(item)}
               </button>
             ))}
           </nav>
         </aside>
         <main className="settings-page" key={query ? 'search' : category}>
           <header>
-            <h1>{query ? 'Search results' : shownCategory}</h1>
+            <h1>{query ? tr('Search results') : tr(shownCategory)}</h1>
           </header>
           {error && !rowShowsError && (
             <p className="settings-error" role="alert">
-              {error}
+              {trMessage(error)}
             </p>
           )}
           {query && !definitions.length && !discover.length && (
             <p className="settings-note">
-              No settings match “{query}”. Actions, Models and Agents set up their services on their
-              own pages.
+              {tr(
+                'No settings match “{query}”. Actions, Models and Agents set up their services on their own pages.',
+                { query },
+              )}
             </p>
           )}
           {query &&
@@ -312,7 +321,8 @@ export function SettingsWindow() {
                 key={item.category}
                 onClick={() => selected(item.category)}
               >
-                Open {item.category} Settings <Icon name="right" size={16} />
+                {tr('Open {category} Settings', { category: tr(item.category) })}{' '}
+                <Icon name="right" size={16} />
               </button>
             ))}
           {!query && category === 'Permissions' && <FilePermissions error={setError} />}

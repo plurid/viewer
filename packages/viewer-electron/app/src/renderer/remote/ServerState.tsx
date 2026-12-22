@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
@@ -24,23 +25,23 @@ export function ServerState({
     return (
       <Empty
         icon="network"
-        title="This copy of Viewer does not connect to servers"
-        detail="Folders on SSH servers open in the direct download of Viewer."
+        title={tr('This copy of Viewer does not connect to servers')}
+        detail={tr('Folders on SSH servers open in the direct download of Viewer.')}
       />
     );
   }
   if (!loaded) {
-    return <Loading label="Reading saved servers…" />;
+    return <Loading label={tr('Reading saved servers…')} />;
   }
   if (!snapshot) {
     return (
       <Failure
         icon="network"
-        title="This server is no longer saved"
-        detail="Add it again in Settings to open its folders."
+        title={tr('This server is no longer saved')}
+        detail={tr('Add it again in Settings to open its folders.')}
       >
         <button type="button" onClick={() => void window.viewer.openSettings('servers')}>
-          Open Settings
+          {tr('Open Settings')}
         </button>
       </Failure>
     );
@@ -63,7 +64,7 @@ export function ServerState({
       <div className="empty-actions">{action}</div>
       {problem && (
         <p className="server-state-problem" role="alert">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
     </Empty>
@@ -72,19 +73,25 @@ export function ServerState({
     return (
       <div className="server-state">
         <Loading
-          label={state === 'connecting' ? `Connecting to ${name}…` : `Reconnecting to ${name}…`}
+          label={
+            state === 'connecting'
+              ? tr('Connecting to {name}…', { name })
+              : tr('Reconnecting to {name}…', { name })
+          }
         />
         {state === 'reconnecting' && (
           <p className="server-state-detail">
-            The connection was lost at {clock(snapshot.since)}. Viewer is trying again.
+            {tr('The connection was lost at {clock}. Viewer is trying again.', {
+              clock: clock(snapshot.since),
+            })}
           </p>
         )}
         <Button variant="secondary" onClick={ask('disconnect')}>
-          {state === 'connecting' ? 'Cancel' : 'Stop Trying'}
+          {state === 'connecting' ? tr('Cancel') : tr('Stop Trying')}
         </Button>
         {problem && (
           <p className="server-state-problem" role="alert">
-            {problem}
+            {trMessage(problem)}
           </p>
         )}
       </div>
@@ -100,37 +107,42 @@ export function ServerState({
   switch (state) {
     case 'needs-sign-in':
       return panel(
-        `${name} needs you to sign in`,
-        'Viewer asks for the password or the key’s passphrase on this window.',
+        tr('{name} needs you to sign in', { name }),
+        tr('Viewer asks for the password or the key’s passphrase on this window.'),
         <Button variant="primary" onClick={ask('connect')}>
-          Sign In…
+          {tr('Sign In…')}
         </Button>,
       );
     case 'offline':
       return panel(
-        `${name} is offline`,
-        `${address} has not answered since ${clock(snapshot.since)}.`,
+        tr('{name} is offline', { name }),
+        tr('{address} has not answered since {clock}.', { address, clock: clock(snapshot.since) }),
         again,
       );
     case 'unreachable':
       return panel(
-        `Can’t reach ${name}`,
-        `Check the address (${address}), your network, and that the server accepts SSH connections.`,
+        tr('Can’t reach {name}', { name }),
+        tr(
+          'Check the address ({address}), your network, and that the server accepts SSH connections.',
+          { address },
+        ),
         <>
           {again}
           <Button
             variant="quiet"
             onClick={() => void window.viewer.openSettings(serverSettingsFocus({ id }))}
           >
-            Server Settings…
+            {tr('Server Settings…')}
           </Button>
         </>,
       );
     case 'host-key-changed':
       // no way past it here: the saved key is cleared outside Viewer, by the person
       return panel(
-        `${name} presents a different host key`,
-        'It is not the key saved for this server, so Viewer will not connect. If the server was reinstalled, remove its old key from ~/.ssh/known_hosts, then try again.',
+        tr('{name} presents a different host key', { name }),
+        tr(
+          'It is not the key saved for this server, so Viewer will not connect. If the server was reinstalled, remove its old key from ~/.ssh/known_hosts, then try again.',
+        ),
         again,
         snapshot.hostKey && (
           <p className="server-state-key">
@@ -141,10 +153,10 @@ export function ServerState({
       );
     default:
       return panel(
-        `Not connected to ${name}`,
+        tr('Not connected to {name}', { name }),
         address,
         <Button variant="primary" onClick={ask('connect')}>
-          Connect
+          {tr('Connect')}
         </Button>,
       );
   }

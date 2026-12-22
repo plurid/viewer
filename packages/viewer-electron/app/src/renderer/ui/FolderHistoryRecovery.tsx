@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef } from 'react';
 import { useViewer } from '@/renderer/state/core';
 import { dismissFolderRecovery, undoClearRecentFolders } from '@/renderer/state/places';
@@ -24,7 +25,7 @@ export function FolderHistoryRecovery({ onEnd }: { onEnd(): void }) {
         focused.current = false;
       }}
     >
-      <span>Recent folders and visit counts cleared.</span>
+      <span>{tr('Recent folders and visit counts cleared.')}</span>
       <button
         type="button"
         onClick={() => {
@@ -32,11 +33,11 @@ export function FolderHistoryRecovery({ onEnd }: { onEnd(): void }) {
           onEnd();
         }}
       >
-        Undo Clear Recent Folders
+        {tr('Undo Clear Recent Folders')}
       </button>
       <IconButton
         icon="close"
-        label="Dismiss recent folder Undo"
+        label={tr('Dismiss recent folder Undo')}
         onClick={() => {
           dismissFolderRecovery();
           onEnd();

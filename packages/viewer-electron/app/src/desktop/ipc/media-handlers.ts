@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { BrowserWindow } from 'electron';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import type { ApiHandlers } from './schemas';
@@ -59,7 +60,7 @@ export function createMediaHandlers(ports: MediaPorts): MediaHandlers {
       return chooseRememberedFiles(
         ports.fileAccess,
         window,
-        { title: 'Add PDFs', filters: [{ name: 'PDF documents', extensions: ['pdf'] }] },
+        { title: tr('Add PDFs'), filters: [{ name: tr('PDF documents'), extensions: ['pdf'] }] },
         { count: 16, message: 'Choose at most 16 PDFs.' },
       );
     },

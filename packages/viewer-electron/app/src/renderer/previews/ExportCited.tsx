@@ -1,7 +1,8 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_TEXT_BYTES } from '@/domain/editing/documents';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { matchCitations } from '@/domain/previews/bibliography/catalog';
 import { citedReferences } from '@/domain/previews/bibliography/catalog';
 import type { Reference } from '@/domain/previews/bibliography/reference';
@@ -35,10 +36,10 @@ export function ExportCited(props: Props) {
     <>
       <button
         className="button-secondary export-cited"
-        title="Export matched and resolved references from the whole manuscript"
+        title={tr('Export matched and resolved references from the whole manuscript')}
         onClick={() => open(props.review)}
       >
-        Export Cited…
+        {tr('Export Cited…')}
       </button>
       {active &&
         createPortal(<ExportDialog {...props} close={() => open(undefined)} />, document.body)}
@@ -57,7 +58,7 @@ function useCitedText(entries: Reference[], format: Format) {
         if (!signal.aborted) setOutput({ entries, text });
       },
       (error) => {
-        if (!signal.aborted) setOutput({ entries, problem: errorMessage(error) });
+        if (!signal.aborted) setOutput({ entries, problem: errorText(error) });
       },
     );
     return () => controller.abort();
@@ -74,7 +75,7 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
     () => citedReferences(review, format),
     [review, format],
   );
-  const skipped = new Intl.ListFormat('en').format(
+  const skipped = new Intl.ListFormat(currentLanguage()).format(
     [
       missing && plural(missing, partial ? 'unverified key' : 'missing key'),
       ambiguous && plural(ambiguous, 'ambiguous key'),
@@ -90,7 +91,7 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
     .replace(/[/\\:\p{Cc}\p{Cf}]/gu, '-')
     .replace(/^[.\s]+/, '');
   const filename =
-    (Array.from(stem).slice(0, 58).join('') || 'Manuscript') + '-cited.' + formats[format];
+    (Array.from(stem).slice(0, 58).join('') || tr('Manuscript')) + '-cited.' + formats[format];
   async function send(save: boolean) {
     if (busy || !text || (save && tooLarge)) return;
     setStatus('');
@@ -106,18 +107,18 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
         }
       } else {
         await copyText(text);
-        setStatus(format + ' copied');
+        setStatus(tr('{format} copied', { format }));
       }
     } catch (error) {
-      setProblem(errorMessage(error));
+      setProblem(errorText(error));
     } finally {
       setBusy(false);
     }
   }
   return (
-    <Dialog title="Export Cited References" onClose={close} className="cited-export">
+    <Dialog title={tr('Export Cited References')} onClose={close} className="cited-export">
       <div className="dialog-body">
-        <div className="citation-filters" role="group" aria-label="Bibliography format">
+        <div className="citation-filters" role="group" aria-label={tr('Bibliography format')}>
           {(Object.keys(formats) as Format[]).map((choice) => (
             <button
               key={choice}
@@ -140,48 +141,52 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
             {resolved > 0 && ' · ' + plural(resolved, 'resolved key')}
           </span>
         </div>
-        {review.includeAll && <p className="muted">The manuscript requests all references.</p>}
+        {review.includeAll && (
+          <p className="muted">{tr('The manuscript requests all references.')}</p>
+        )}
         {partial && (
           <p className="inline-warning">
-            Partial check. The export only covers the citations and references Viewer could read.
-            Other records may change these matches.
+            {tr(
+              'Partial check. The export only covers the citations and references Viewer could read. Other records may change these matches.',
+            )}
           </p>
         )}
         {skipped && (
           <p className="inline-warning">
-            Excluded {skipped}.
-            {ambiguous > 0 && ' To resolve a key, return to Ambiguous and choose Use for Export.'}
+            {tr('Excluded {skipped}.', { skipped })}
+            {ambiguous > 0 &&
+              tr(' To resolve a key, return to Ambiguous and choose Use for Export.')}
           </p>
         )}
         {tooLarge && (
           <p className="inline-warning">
-            This bibliography exceeds the 4 MiB file limit. Use Copy for the full text.
+            {tr('This bibliography exceeds the 4 MiB file limit. Use Copy for the full text.')}
           </p>
         )}
         {text.length > previewLimit && (
-          <p className="muted">Preview shortened. The export includes the full text.</p>
+          <p className="muted">{tr('Preview shortened. The export includes the full text.')}</p>
         )}
         {!entries.length ? (
           <p>
             {unsupported
-              ? 'Choose CSL JSON to preserve the original keys.'
-              : 'No references to export.'}
+              ? tr('Choose CSL JSON to preserve the original keys.')
+              : tr('No references to export.')}
           </p>
         ) : !output ? (
-          <p role="status">Formatting…</p>
+          <p role="status">{tr('Formatting…')}</p>
         ) : output.problem ? (
           <p role="alert" className="error">
-            {output.problem}
+            {trMessage(output.problem)}
           </p>
         ) : (
-          <pre key={format} tabIndex={0} aria-label="Bibliography preview">
+          <pre key={format} tabIndex={0} aria-label={tr('Bibliography preview')}>
             {text.slice(0, previewLimit)}
           </pre>
         )}
 
         {problem && (
           <p role="alert" className="error">
-            {problem}
+            {trMessage(problem)}
           </p>
         )}
       </div>
@@ -191,16 +196,16 @@ function ExportDialog({ name, review, partial, close }: Props & { close: () => v
           disabled={busy || !text}
           onClick={() => void send(false)}
         >
-          Copy
+          {tr('Copy')}
         </button>
         {status && <span role="status">{status}</span>}
-        <button onClick={close}>{status ? 'Done' : 'Cancel'}</button>
+        <button onClick={close}>{status ? tr('Done') : tr('Cancel')}</button>
         <button
           className="primary"
           disabled={busy || !text || tooLarge}
           onClick={() => void send(true)}
         >
-          Save As…
+          {tr('Save As…')}
         </button>
       </footer>
     </Dialog>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useState, useMemo } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -44,14 +45,14 @@ function RenderedPicture(context: PreviewContext) {
           ? [
               {
                 id: 'tiff-previous',
-                label: 'Previous TIFF Page',
+                label: tr('Previous TIFF Page'),
                 aliases: ['pp'],
                 available: page > 1,
                 run: () => setPage(page - 1),
               },
               {
                 id: 'tiff-next',
-                label: 'Next TIFF Page',
+                label: tr('Next TIFF Page'),
                 aliases: ['np'],
                 available: page < pages,
                 run: () => setPage(page + 1),
@@ -86,7 +87,7 @@ function RenderedPicture(context: PreviewContext) {
       })
       .catch((value: Error) => {
         if (live)
-          setError(previewProblem(value, "Viewer couldn't read the image data in this file."));
+          setError(previewProblem(value, tr("Viewer couldn't read the image data in this file.")));
       });
     return () => {
       live = false;
@@ -96,9 +97,9 @@ function RenderedPicture(context: PreviewContext) {
   }, [resource.id, services, raw, mode, paged, page]);
   const loadLabel = raw
     ? mode === 'camera'
-      ? 'Reading camera preview…'
-      : 'Rendering RAW…'
-    : 'Rendering preview…';
+      ? tr('Reading camera preview…')
+      : tr('Rendering RAW…')
+    : tr('Rendering preview…');
   return (
     <div className="rendered-image-viewer">
       {paged && pages > 1 && (
@@ -110,14 +111,14 @@ function RenderedPicture(context: PreviewContext) {
         <PreviewToolbar context={context}>
           <span className="muted">
             {rendered.derivation?.kind === 'camera'
-              ? 'Camera preview'
-              : 'RAW rendition · half-size'}
+              ? tr('Camera preview')
+              : tr('RAW rendition · half-size')}
           </span>
           <button
             aria-pressed={mode === 'raw'}
             onClick={() => setMode(mode === 'raw' ? 'camera' : 'raw')}
           >
-            {mode === 'raw' ? 'Use Camera Preview' : 'Render RAW'}
+            {mode === 'raw' ? tr('Use Camera Preview') : tr('Render RAW')}
           </button>
         </PreviewToolbar>
       )}
@@ -125,13 +126,15 @@ function RenderedPicture(context: PreviewContext) {
         <PreviewFailure
           context={context}
           icon="warning"
-          title="Can't show this image"
+          title={tr("Can't show this image")}
           detail={error}
         >
           {raw && mode === 'raw' && (
-            <button onClick={() => setMode('camera')}>Use Camera Preview</button>
+            <button onClick={() => setMode('camera')}>{tr('Use Camera Preview')}</button>
           )}
-          {paged && page !== 1 && <button onClick={() => setPage(1)}>Show First Page</button>}
+          {paged && page !== 1 && (
+            <button onClick={() => setPage(1)}>{tr('Show First Page')}</button>
+          )}
         </PreviewFailure>
       ) : !rendered ? (
         <Loading label={loadLabel} />
@@ -142,7 +145,9 @@ function RenderedPicture(context: PreviewContext) {
           editImage={undefined}
           optimize={undefined}
           imagePart={paged && pages > 1 ? { kind: 'page', index: page } : undefined}
-          partLabel={paged && pages > 1 ? 'Page ' + page + ' of ' + pages : undefined}
+          partLabel={
+            paged && pages > 1 ? tr('Page {page} of {total}', { page, total: pages }) : undefined
+          }
           resource={{ ...rendered, entry: { ...rendered.entry, name: resource.entry.name } }}
         />
       )}

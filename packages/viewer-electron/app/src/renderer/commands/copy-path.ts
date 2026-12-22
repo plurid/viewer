@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { copyPaths } from '@/renderer/state/store';
 import type { CommandContext, CommandDefinition } from './registry';
 
@@ -11,7 +12,7 @@ function paths(context: CommandContext): string[] {
 }
 export const copyPathCommand: CommandDefinition = {
   id: 'copy-path',
-  label: (context) => (paths(context).length > 1 ? 'Copy Paths' : 'Copy Path'),
+  label: (context) => (paths(context).length > 1 ? tr('Copy Paths') : tr('Copy Path')),
   group: 'Files',
   icon: 'copy',
   aliases: ['copy pathname', 'copy file path', 'copy folder path'],

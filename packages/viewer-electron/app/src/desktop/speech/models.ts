@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { lstat, fileStat } from '@/desktop/files/stats';
 
 import {
@@ -216,9 +217,17 @@ export class SpeechModels {
     if (setup.kind === 'use') {
       if (!(await this.status()).models.some((item) => item.id === model.id && item.installed))
         throw new Error('Install and verify this speech model first.');
-      return `Save ${model.name} as the selected local model. ${notice}`;
+      return tr('Save {name} as the selected local model. {notice}', { name: model.name, notice });
     }
-    return `${setup.kind === 'import' ? 'Import' : 'Download'} ${model.name} (${formatBytes(model.bytes)}).\n${setup.kind === 'import' ? 'Source: ' + setup.source : 'Source: ' + model.url}\nDestination: ${path.join(this.directory, 'speech-models')}\nSHA-256: ${model.sha256}\nLicense: ${model.license}\nExisting models and any interrupted files remain in place.\n${notice}`;
+    return [
+      `${setup.kind === 'import' ? tr('Import') : tr('Download')} ${model.name} (${formatBytes(model.bytes)}).`,
+      tr('Source: {source}', { source: setup.kind === 'import' ? setup.source : model.url }),
+      tr('Destination: {folder}', { folder: path.join(this.directory, 'speech-models') }),
+      'SHA-256: ' + model.sha256,
+      tr('License: {license}', { license: model.license }),
+      tr('Existing models and any interrupted files remain in place.'),
+      notice,
+    ].join('\n');
   }
   request(input: SpeechSetup, operation: string): Promise<unknown> {
     if (this.closed) return Promise.reject(new Error('Speech model management has closed.'));

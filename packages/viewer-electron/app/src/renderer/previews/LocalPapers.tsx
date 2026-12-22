@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { paperMatcher, type Paper } from '@/domain/previews/bibliography/papers';
@@ -53,7 +54,7 @@ export function LocalPapers({
         );
       })
       .catch(() => {
-        if (live && !signal.aborted) setError('Could not check nearby PDFs.');
+        if (live && !signal.aborted) setError(tr('Could not check nearby PDFs.'));
       });
     return () => {
       live = false;
@@ -98,7 +99,7 @@ export function LocalPapers({
       }
       if (!active.aborted) setFacts(result);
     })().catch(() => {
-      if (!active.aborted) setError('Could not read nearby PDFs.');
+      if (!active.aborted) setError(tr('Could not read nearby PDFs.'));
     });
     return () => controller.abort();
   }, [files, scan, services, signal]);
@@ -110,7 +111,7 @@ export function LocalPapers({
       return reason ? [{ value: file.path, label: researchLabel(file, base), detail: reason }] : [];
     });
   }, [entry, files, facts, base]);
-  if (error) return <p className="muted">{error}</p>;
+  if (error) return <p className="muted">{trMessage(error)}</p>;
   if (!files.length || !openRelated) return null;
   const open = (path: string) => {
     const paper = indexed?.find((file) => file.path === path);
@@ -124,22 +125,25 @@ export function LocalPapers({
         matches.length === 1 ? (
           <>
             <button className="primary" onClick={() => open(first.value)}>
-              Open PDF
+              {tr('Open PDF')}
             </button>
             <span>
-              {first.label} · {first.detail}
+              {first.label} · {trMessage(first.detail)}
             </span>
           </>
         ) : (
           <MenuButton
-            label={'Matching PDFs (' + matches.length + ')'}
+            label={tr('Matching PDFs ({count})', { count: matches.length })}
             items={matches}
             onChoose={open}
           />
         )
       ) : facts ? (
         <span>
-          No match · Read {facts.size} of {plural(files.length, 'PDF')}
+          {tr('No match · Read {size} of {count}', {
+            size: facts.size,
+            count: plural(files.length, 'PDF'),
+          })}
         </span>
       ) : (
         services.resource && (
@@ -147,9 +151,9 @@ export function LocalPapers({
             className="button-secondary"
             disabled={scan}
             onClick={() => setScan(true)}
-            title="Read the first page and metadata of up to 12 PDFs in the selected folders"
+            title={tr('Read the first page and metadata of up to 12 PDFs in the selected folders')}
           >
-            {scan ? 'Checking PDFs…' : 'Find PDF by Metadata'}
+            {scan ? tr('Checking PDFs…') : tr('Find PDF by Metadata')}
           </button>
         )
       )}

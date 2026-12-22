@@ -419,7 +419,7 @@
 }
 .code-dialog-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-columns: minmax(0, 1fr) 260px;
   gap: var(--gap-dialog);
   min-height: 0;
   overflow: auto;

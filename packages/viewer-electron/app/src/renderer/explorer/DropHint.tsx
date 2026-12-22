@@ -1,3 +1,4 @@
+import { trMessage } from '@/domain/language/text';
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Icon } from '@/renderer/ui/Icon';
 import { dropHintPoint, followDropHint, shownDropHint, subscribeDropHint } from './drop-hint';
@@ -37,7 +38,7 @@ export function DropHint() {
       </span>
       <span className="drop-hint-text">
         <strong>{hint.title}</strong>
-        {hint.detail && <span>{hint.detail}</span>}
+        {hint.detail && <span>{trMessage(hint.detail)}</span>}
       </span>
     </div>
   );

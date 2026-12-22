@@ -11,6 +11,7 @@ import type { PageExpression } from '@tests/native/runtime/page-function';
 import { pageCall } from '@tests/native/runtime/page-function';
 import type { Connection } from '@tools/docs/record';
 import { checkSelectors, markLayoutBoxes, movedLayout } from './checks';
+import { inPageLanguage, shownName, shownParts } from './page-language';
 import type { Finding, Variant } from './types';
 import type { ReviewVisibility } from './visibility';
 import { visibilityCall } from './visibility';
@@ -205,7 +206,7 @@ export class ReviewPage {
   }
 
   evaluate<R>(expression: PageExpression<R>): Promise<Awaited<R>> {
-    return this.connection.evaluate(expression);
+    return this.connection.evaluate(inPageLanguage(expression));
   }
 
   command<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}) {
@@ -336,8 +337,9 @@ export class ReviewPage {
 
   /** Runs the command labelled `label`, in any letter case, from the palette. */
   async palette(label: string): Promise<void> {
-    await this.openPalette(label);
+    await this.openPalette(shownName(label));
     await this.until(
+      // English: `pageCall` puts the shown name in its place
       () => this.evaluate(pageCall(paletteResult, label, false)),
       Boolean,
       'Palette result ' + label,
@@ -391,9 +393,10 @@ export class ReviewPage {
 
   /** Whether the palette offers a command labelled `label`, in any letter case. */
   async offers(label: string): Promise<boolean> {
-    await this.openPalette(label);
+    const shown = shownName(label);
+    await this.openPalette(shown);
     const found = await this.until(
-      () => this.evaluate(pageCall(paletteResult, label, false)),
+      () => this.evaluate(pageCall(paletteResult, shown, false)),
       Boolean,
       'Palette result ' + label,
       2500,
@@ -493,13 +496,13 @@ export class ReviewPage {
 
   /** Records a finding unless the page shows `text`, as DESIGN or a checklist words it. */
   async expectText(text: string, what: string): Promise<void> {
-    if (!(await this.shows(text)))
-      this.findings.push({
-        check: 'measure',
-        selector: 'body',
-        text,
-        detail: what + ': “' + text + '” does not show.',
-      });
+    if (await this.showsPart(text)) return;
+    this.findings.push({
+      check: 'measure',
+      selector: 'body',
+      text,
+      detail: what + ': “' + text + '” does not show.',
+    });
   }
 
   /** Records a finding unless the page shows a match for `selector`. */
@@ -567,6 +570,14 @@ export class ReviewPage {
   /** Whether the page shows `text` anywhere. */
   async shows(text: string): Promise<boolean> {
     return this.evaluate(visibilityCall(showsText, text));
+  }
+
+  /** `shows` for a part of a sentence. A part has no translation of its own: any sentence that
+   * holds it will do. */
+  async showsPart(text: string): Promise<boolean> {
+    if (await this.shows(text)) return true;
+    for (const part of shownParts(text)) if (await this.shows(part)) return true;
+    return false;
   }
 
   /** Opens the menu of the first element `selector` matches, as a right-click does. */

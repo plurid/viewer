@@ -18,16 +18,17 @@ in a browser. People, agents and the owner read the same sheet.
 
 A full run takes about 12 minutes with three hidden apps at once. Narrow it while you work:
 
-| Option                | What it does                                                                |
-| --------------------- | --------------------------------------------------------------------------- |
-| `--area <name>`       | Only this area, such as `exports` or `settings`. Repeat or separate by `,`. |
-| `--scene <id>`        | Only these scenes, such as `image-tools`.                                   |
-| `--variant <id>`      | Only these variants, such as `wide-dark` or `narrow-light-long`.            |
-| `--binary <path>`     | Another packaged binary, such as a retained candidate.                      |
-| `--accept`            | Make this run the baseline once it finishes.                                |
-| `--accept-run <name>` | Make an earlier run the baseline, without running anything.                 |
-| `--parallel <n>`      | How many hidden apps run at once, 1 to 3; 3 by default.                     |
-| `--list`              | List the areas and scenes.                                                  |
+| Option                | What it does                                                                     |
+| --------------------- | -------------------------------------------------------------------------------- |
+| `--area <name>`       | Only this area, such as `exports` or `settings`. Repeat or separate by `,`.      |
+| `--scene <id>`        | Only these scenes, such as `image-tools`.                                        |
+| `--variant <id>`      | Only these variants, such as `wide-dark` or `narrow-light-long`.                 |
+| `--binary <path>`     | Another packaged binary, such as a retained candidate.                           |
+| `--accept`            | Make this run the baseline once it finishes.                                     |
+| `--accept-run <name>` | Make an earlier run the baseline, without running anything.                      |
+| `--language <tag>`    | Take the pictures in this language, such as `ro`: [below](#check-a-translation). |
+| `--parallel <n>`      | How many hidden apps run at once, 1 to 3; 3 by default.                          |
+| `--list`              | List the areas and scenes.                                                       |
 
 `VIEWER_TEST_BINARY` also chooses the binary.
 
@@ -40,6 +41,24 @@ not start or does not quit cleanly, the run stops at once and the sheet says why
 
 A scene that shows a feature the build under review does not have reports **Needs a newer build**
 with what is missing, instead of failing.
+
+## Check a translation
+
+`pnpm review --language ro` takes the same pictures with the interface in Romanian. Scenes keep
+naming controls in English; the run finds each one by the name the page shows. A run in another
+language cannot become the baseline.
+
+Beside `index.html`, the run writes `english.txt`: each text a page still showed in English, with
+the scenes that showed it. File names and other sample content are in it too, so read it, do not
+count it. Look at `narrow-light` as well: longer words show there first when they do not fit.
+
+`pnpm language` needs no app. It lists the texts in the source that a language has no translation
+for, and the translations no text uses any more.
+
+`pnpm language --sentences` also lists every sentence of the code that would show in English, with
+its file. A message that is thrown or saved stays English in the code and is translated where it is
+shown, so the first list does not know it. Sentences that only an agent, a log or a developer reads
+belong on this second list; any other needs a translation.
 
 ## Read the review sheet
 

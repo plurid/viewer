@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/renderer/ui/Icon';
 import { PathLabel } from '@/renderer/ui/PathLabel';
@@ -76,10 +77,10 @@ export function CommandResults({
   unavailable = [],
   onSelect,
   onClose,
-  placeholder = 'Search commands…',
-  label = 'Search commands',
-  empty = 'No matching commands',
-  listLabel = 'Commands',
+  placeholder = tr('Search commands…'),
+  label = tr('Search commands'),
+  empty = tr('No matching commands'),
+  listLabel = tr('Commands'),
   recent = [],
   headings,
   leading,
@@ -88,7 +89,7 @@ export function CommandResults({
   onKey,
   hint,
   onClearRecent,
-  clearRecentLabel = 'Clear recent',
+  clearRecentLabel = tr('Clear recent'),
   footer,
 }: {
   query: string;
@@ -235,7 +236,7 @@ export function CommandResults({
               input.current?.focus({ preventScroll: true });
             }}
           >
-            Clear Recent
+            {tr('Clear Recent')}
           </button>
         )}
         {trailing}
@@ -257,14 +258,14 @@ export function CommandResults({
             {!query &&
               recent.includes(row.id) &&
               !recent.includes(rows[rowIndex - 1]?.id ?? '') && (
-                <div className="command-group">Recent</div>
+                <div className="command-group">{tr('Recent')}</div>
               )}
             {!query &&
               rowIndex > 0 &&
               recent.includes(rows[rowIndex - 1]?.id ?? '') &&
               !recent.includes(row.id) && <div className="command-divider" />}
             {sections.headings.get(row.id) && (
-              <div className="command-group">{sections.headings.get(row.id)}</div>
+              <div className="command-group">{tr(sections.headings.get(row.id)!)}</div>
             )}
             <button
               type="button"
@@ -308,7 +309,7 @@ export function CommandResults({
                   className="command-switch"
                   data-on={String(row.setting.value)}
                   role="img"
-                  aria-label={row.setting.value ? 'On' : 'Off'}
+                  aria-label={row.setting.value ? tr('On') : tr('Off')}
                 />
               ) : (
                 row.setting?.value && <span className="command-value">{row.setting.value}</span>
@@ -325,7 +326,7 @@ export function CommandResults({
         )}
         {unavailable.length > 0 && (
           <>
-            <div className="command-group">Not available here</div>
+            <div className="command-group">{tr('Not available here')}</div>
             {/* out of the arrows' and Return's reach: no key or click runs one */}
             {unavailable.map((row) => (
               <div
@@ -338,7 +339,7 @@ export function CommandResults({
                 <Icon name={row.icon ?? 'file'} size={16} />
                 <span className="command-result-text">
                   <span>{row.label}</span>
-                  <small>{row.reason}</small>
+                  <small>{trMessage(row.reason)}</small>
                 </span>
               </div>
             ))}

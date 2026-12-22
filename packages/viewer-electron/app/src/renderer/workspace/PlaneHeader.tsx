@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { PluridPlaneChromeContext, TreePlane } from '@plurid/plurid-data';
 import {
@@ -69,8 +70,8 @@ function LensButton({
     <button
       {...headerItem('lens', 7, ids)}
       className="plane-view-button plane-lens-button"
-      aria-label={current ? `Lens: ${current.lens.name}` : 'Lenses'}
-      title={current ? `Lens: ${current.lens.name}` : 'Lenses'}
+      aria-label={current ? tr('Lens: {name}', { name: current.lens.name }) : tr('Lenses')}
+      title={current ? tr('Lens: {name}', { name: current.lens.name }) : tr('Lenses')}
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={(event) => onOpen(event, ids, current && lensCommandID(current.lens.id))}
@@ -221,8 +222,10 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
     <button
       {...headerItem('view', 4, viewModeIDs)}
       className="plane-view-button"
-      aria-label="View mode"
-      title={`View as ${view}`}
+      aria-label={tr('View mode')}
+      title={tr('View as {view}', {
+        view: tr(view[0]!.toUpperCase() + view.slice(1)).toLowerCase(),
+      })}
       aria-haspopup="dialog"
       aria-expanded={menu?.kind === 'view'}
       onClick={(event) => openMenu(event, viewModeIDs)}
@@ -243,7 +246,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
         <IconButton
           {...headerItem('parent', 2, ['parent-plane'])}
           icon="parent-plane"
-          label="Back to parent plane"
+          label={tr('Back to parent plane')}
           onClick={() => run('parent-plane')}
         />
       )}
@@ -255,7 +258,9 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
               {...headerItem('sidebar', 6, ['plane-sidebar'])}
               icon="sidebar"
               label={
-                pane.sidebar?.visible !== false ? 'Hide plane navigation' : 'Show plane navigation'
+                pane.sidebar?.visible !== false
+                  ? tr('Hide plane navigation')
+                  : tr('Show plane navigation')
               }
               aria-pressed={pane.sidebar?.visible !== false}
               onClick={() => run('plane-sidebar')}
@@ -265,7 +270,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
             <IconButton
               {...headerItem('back', 3, ['back'])}
               icon="left"
-              label="Back"
+              label={tr('Back')}
               disabled={!available.some((item) => item.id === 'back')}
               onClick={() => run('back')}
             />
@@ -275,7 +280,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
               {...headerItem('forward', 5, ['forward'])}
               icon="right"
               className="plane-forward"
-              label="Forward"
+              label={tr('Forward')}
               disabled={!available.some((item) => item.id === 'forward')}
               onClick={() => run('forward')}
             />
@@ -338,29 +343,44 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           <span className="plane-title">{server.connection.name}</span>
         ) : serverTerminal && pane ? (
           <span className="plane-title">
-            {serverTerminalTitle(server?.connection.name ?? 'Server', pane.path)}
+            {serverTerminalTitle(server?.connection.name ?? tr('Server'), pane.path)}
           </span>
         ) : (pane?.type === 'folder' || pane?.type === 'preview') &&
           paneTitle(pane, collection?.name) === baseName(pane.path) ? (
           // a file's or a folder's own name loses its middle and keeps its extension
           <FileName className="plane-title" name={baseName(pane.path)} />
         ) : (
-          <span className="plane-title">{pane ? paneTitle(pane, collection?.name) : 'Plane'}</span>
+          <span className="plane-title">
+            {pane ? paneTitle(pane, collection?.name) : tr('Plane')}
+          </span>
         )}
         {unsaved && (
-          <span className="plane-unsaved" role="img" aria-label="Unsaved" title="Unsaved" />
+          <span
+            className="plane-unsaved"
+            role="img"
+            aria-label={tr('Unsaved')}
+            title={tr('Unsaved')}
+          />
         )}
         {partner && (
           // a commander's pair: which plane ⌃⌘C copies to
           <span
             className="plane-pair"
             role="img"
-            aria-label={`Paired with ${baseName(partner.path)}`}
-            title={`Paired with ${baseName(partner.path)}${
-              copyToPair ? `: ${copyToPair} copies there` : ''
-            }${moveToPair ? `, ${moveToPair} moves` : ''}${
-              pane?.type === 'folder' && pane.pairSync ? '; they follow each other' : ''
-            }`}
+            aria-label={tr('Paired with {baseName}', { baseName: baseName(partner.path) })}
+            title={
+              pane?.type === 'folder' && pane.pairSync
+                ? tr('Paired with {baseName}{value}{value2}; they follow each other', {
+                    baseName: baseName(partner.path),
+                    value: copyToPair ? tr(': {keys} copies there', { keys: copyToPair }) : '',
+                    value2: moveToPair ? tr(', {keys} moves', { keys: moveToPair }) : '',
+                  })
+                : tr('Paired with {baseName}{value}{value2}', {
+                    baseName: baseName(partner.path),
+                    value: copyToPair ? tr(': {keys} copies there', { keys: copyToPair }) : '',
+                    value2: moveToPair ? tr(', {keys} moves', { keys: moveToPair }) : '',
+                  })
+            }
           >
             {pane?.type === 'folder' && pane.pairSync ? '⇉' : '⇄'}
           </span>
@@ -374,7 +394,9 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
               {...headerItem('search', 4, ['server-search'])}
               icon="search"
               className="plane-search-button"
-              label={registry.context(id)?.searchOpen ? 'Close search' : 'Search this folder'}
+              label={
+                registry.context(id)?.searchOpen ? tr('Close search') : tr('Search this folder')
+              }
               aria-pressed={!!registry.context(id)?.searchOpen}
               onClick={() => run('server-search')}
             />
@@ -397,7 +419,9 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
               {...headerItem('search', 4, ['search'])}
               icon="search"
               className="plane-search-button"
-              label={registry.context(id)?.searchOpen ? 'Close search' : 'Search this folder'}
+              label={
+                registry.context(id)?.searchOpen ? tr('Close search') : tr('Search this folder')
+              }
               aria-pressed={!!registry.context(id)?.searchOpen}
               onClick={() => run('search')}
             />
@@ -412,7 +436,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
             <IconButton
               {...headerItem('layout', 8, planeLayoutCommandIDs)}
               icon="arrange"
-              label="Layout"
+              label={tr('Layout')}
               className="plane-layout-button"
               aria-haspopup="dialog"
               aria-expanded={menu?.kind === 'layout'}
@@ -420,7 +444,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
             />
           )}
           {controls.frame && (
-            <IconButton icon="frame" label="Frame plane" onClick={() => run('frame-plane')} />
+            <IconButton icon="frame" label={tr('Frame plane')} onClick={() => run('frame-plane')} />
           )}
           {controls.dock && (
             <IconButton
@@ -428,9 +452,9 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
               // a help tag in sentence case, as every header button's: the command's name is a
               // menu item's, in Title Case
               label={
-                available.find((item) => item.id === 'dock')?.label === 'Reveal Space'
-                  ? 'Reveal space'
-                  : 'Dock plane'
+                available.find((item) => item.id === 'dock')?.label === tr('Reveal Space')
+                  ? tr('Reveal space')
+                  : tr('Dock plane')
               }
               onClick={() => run('dock')}
             />
@@ -445,24 +469,24 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           icon="more"
           label={
             pane?.type === 'folder'
-              ? 'Folder actions'
+              ? tr('Folder actions')
               : pane?.type === 'search'
-                ? 'Search actions'
+                ? tr('Search actions')
                 : pane?.type === 'terminal'
-                  ? 'Terminal actions'
+                  ? tr('Terminal actions')
                   : pane?.type === 'journal'
-                    ? 'Journal actions'
+                    ? tr('Journal actions')
                     : pane?.type === 'overview'
-                      ? 'Overview actions'
+                      ? tr('Overview actions')
                       : pane?.type === 'help'
-                        ? 'Help actions'
+                        ? tr('Help actions')
                         : pane?.type === 'transcript'
-                          ? 'Transcript actions'
+                          ? tr('Transcript actions')
                           : pane?.type === 'layout'
-                            ? 'Layout actions'
+                            ? tr('Layout actions')
                             : pane?.type === 'server'
-                              ? 'Server actions'
-                              : 'Preview actions'
+                              ? tr('Server actions')
+                              : tr('Preview actions')
           }
           aria-haspopup="dialog"
           aria-expanded={menu?.kind === 'actions'}
@@ -470,7 +494,7 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
         />
       )}
       {controls.close && (
-        <IconButton icon="close" label="Close plane" onClick={() => run('close-plane')} />
+        <IconButton icon="close" label={tr('Close plane')} onClick={() => run('close-plane')} />
       )}
       {menu && (
         <ContextMenu
@@ -482,9 +506,12 @@ export function PlaneHeader({ context }: { context: PluridPlaneChromeContext }) 
           choiceList={menu.kind !== 'actions'}
           initialID={menu.initialID}
           label={
-            { view: 'View mode', lens: 'Lenses', layout: 'Layout', actions: 'Plane actions' }[
-              menu.kind
-            ]
+            {
+              view: tr('View mode'),
+              lens: tr('Lenses'),
+              layout: tr('Layout'),
+              actions: tr('Plane actions'),
+            }[menu.kind]
           }
           lead={menu.kind === 'actions' ? lead : undefined}
         />

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import type { ModelInspection, ModelPart } from '@/domain/previews/models/parts';
 import type { ParsedModel } from './cache';
@@ -13,7 +14,7 @@ export function assemblyParts(model?: ParsedModel): Assembly {
   if (model.building) return model.building;
   return {
     parts: model.meshes.map((mesh, index) => {
-      const name = mesh.name || 'Part ' + (index + 1);
+      const name = mesh.name || tr('Part ') + (index + 1);
       const path = mesh.path ?? [];
       return {
         id: mesh.part ?? index + 1,
@@ -21,8 +22,8 @@ export function assemblyParts(model?: ParsedModel): Assembly {
         type: 'Part',
         path: path.at(-1) === name ? path.slice(0, -1) : path,
         properties: [
-          { group: 'Geometry', name: 'Triangles', value: String(mesh.indices.length / 3) },
-          { group: 'Geometry', name: 'Vertices', value: String(mesh.positions.length / 3) },
+          { group: tr('Geometry'), name: tr('Triangles'), value: String(mesh.indices.length / 3) },
+          { group: tr('Geometry'), name: tr('Vertices'), value: String(mesh.positions.length / 3) },
         ],
       };
     }),
@@ -51,7 +52,7 @@ export function inspectionText(part: ModelPart | undefined, view: ModelInspectio
   const section = view.section;
   return [
     section &&
-      'Section ' +
+      tr('Section ') +
         section.axis.toUpperCase() +
         ' at ' +
         section.offset +
@@ -59,11 +60,11 @@ export function inspectionText(part: ModelPart | undefined, view: ModelInspectio
         (section.reverse ? 'upper' : 'lower') +
         ' side visible',
     part &&
-      [part.type + ' #' + part.id, part.name, part.globalId, view.isolated && 'Isolated']
+      [part.type + ' #' + part.id, part.name, part.globalId, view.isolated && tr('Isolated')]
         .filter(Boolean)
         .join(' · '),
     part?.path.join(' / '),
-    part?.properties.length && 'Properties in source units',
+    part?.properties.length && tr('Properties in source units'),
     ...(part?.properties.map((p) => p.group + ' · ' + p.name + ' = ' + p.value) ?? []),
   ]
     .filter(Boolean)

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { restoreReaderError } from '@/domain/previews/reader-problem';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -40,7 +41,7 @@ function connect(): DjVuClient {
     if (data.kind === 'error') waiting.reject(restoreReaderError(data.message, data));
     else waiting.resolve(data);
   };
-  worker.onerror = (event) => failAll(event.message || 'The DjVu decoder stopped.');
+  worker.onerror = (event) => failAll(event.message || tr('The DjVu decoder stopped.'));
   return {
     ask: (request) =>
       new Promise((resolve, reject) => {
@@ -50,7 +51,7 @@ function connect(): DjVuClient {
       }),
     close: () => {
       worker.terminate();
-      failAll('The preview closed.');
+      failAll(tr('The preview closed.'));
     },
   };
 }
@@ -89,7 +90,7 @@ export default function DjVuPreview(context: PreviewContext) {
       })
       .catch((value: Error) => {
         if (!signal.aborted)
-          setError(previewProblem(value, "Viewer couldn't read this DjVu page."));
+          setError(previewProblem(value, tr("Viewer couldn't read this DjVu page.")));
       });
     return () => connection.close();
   }, [resource.url, signal]);
@@ -139,7 +140,7 @@ export default function DjVuPreview(context: PreviewContext) {
         );
       setRenderedPage(`${page}:${zoom}`);
     })().catch((value: Error) => {
-      if (!cancelled) setError(previewProblem(value, "Viewer couldn't read this DjVu page."));
+      if (!cancelled) setError(previewProblem(value, tr("Viewer couldn't read this DjVu page.")));
     });
     return () => {
       cancelled = true;
@@ -173,7 +174,7 @@ export default function DjVuPreview(context: PreviewContext) {
         setSearching(false);
       })().catch((value: Error) => {
         if (cancelled) return;
-        setError(previewProblem(value, "Viewer couldn't read this DjVu page."));
+        setError(previewProblem(value, tr("Viewer couldn't read this DjVu page.")));
         setSearching(false);
       });
     }, 300);
@@ -189,21 +190,21 @@ export default function DjVuPreview(context: PreviewContext) {
       () => [
         {
           id: 'djvu-next',
-          label: 'Next DjVu Page',
+          label: tr('Next DjVu Page'),
           aliases: ['np'],
           available: page < pages,
           run: () => setPage((value) => value + 1),
         },
         {
           id: 'djvu-previous',
-          label: 'Previous DjVu Page',
+          label: tr('Previous DjVu Page'),
           aliases: ['pp'],
           available: page > 1 && pages > 0,
           run: () => setPage((value) => value - 1),
         },
         {
           id: 'djvu-search',
-          label: 'Find in DjVu…',
+          label: tr('Find in DjVu…'),
           aliases: ['search djvu text'],
           primary: true,
           available: pages > 0,
@@ -211,27 +212,27 @@ export default function DjVuPreview(context: PreviewContext) {
         },
         {
           id: 'djvu-fit-page',
-          label: 'Fit DjVu Page',
+          label: tr('Fit DjVu Page'),
           available: pages > 0,
           run: () => setZoom('page'),
         },
         {
           id: 'djvu-fit-width',
-          label: 'Fit DjVu Width',
+          label: tr('Fit DjVu Width'),
           available: pages > 0,
           run: () => setZoom('width'),
         },
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: 'Zoom In',
+          label: tr('Zoom In'),
           available: pages > 0 && scale < 4,
           run: () => setZoom(Math.min(4, Math.max(0.1, Math.round(scale * 1.25 * 100) / 100))),
         },
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: 'Zoom Out',
+          label: tr('Zoom Out'),
           available: pages > 0 && scale > 0.1,
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),
         },
@@ -244,23 +245,23 @@ export default function DjVuPreview(context: PreviewContext) {
       <PreviewFailure
         context={context}
         icon="file"
-        title="Can't show this DjVu document"
+        title={tr("Can't show this DjVu document")}
         detail={error}
       />
     );
-  if (!pages) return <Loading label="Opening DjVu document…" />;
+  if (!pages) return <Loading label={tr('Opening DjVu document…')} />;
   return (
     <div className="pdf-viewer djvu-viewer">
       <PreviewToolbar context={context}>
         {pageControls({ name: 'DjVu', page, pages: pages, setPage, zoom, setZoom })}
-        <IconButton icon="search" label="Find" onClick={() => setSearchOpen(true)} />
+        <IconButton icon="search" label={tr('Find')} onClick={() => setSearchOpen(true)} />
       </PreviewToolbar>
       {searchOpen && (
         <div className="search-row">
           <input
             ref={searchInput}
-            aria-label="Find text"
-            placeholder="Find"
+            aria-label={tr('Find text')}
+            placeholder={tr('Find')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -282,7 +283,7 @@ export default function DjVuPreview(context: PreviewContext) {
           />
           <IconButton
             icon="close"
-            label="Close find"
+            label={tr('Close find')}
             onClick={() => {
               setSearchOpen(false);
               setQuery('');
@@ -293,8 +294,8 @@ export default function DjVuPreview(context: PreviewContext) {
       {query && (
         <div className="pdf-search-results">
           {searching
-            ? 'Searching…'
-            : `${matches.length ? `Found on ${plural(matches.length, 'page')}` : 'Not found'}${pages > 2000 ? ' in the first 2,000 pages' : ''}`}
+            ? tr('Searching…')
+            : `${matches.length ? tr('Found on {count}', { count: plural(matches.length, 'page') }) : tr('Not found')}${pages > 2000 ? ' in the first 2,000 pages' : ''}`}
           {matches.slice(0, 100).map((index) => (
             <button
               className={page === index ? 'selected' : ''}

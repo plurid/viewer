@@ -233,3 +233,11 @@ Trash.
        planes; with Viewer closed, it starts first; macOS asks for nothing beyond running the
        shortcut.
      - About: `new-scratch-plane`
+134. **Use Viewer in Romanian.**
+     - Setup: the packaged Viewer.
+     - Steps: choose **Settings → Browsing → Language → Română**; quit Viewer and open it; open a
+       folder, a preview, the command palette and Settings; move a file to the Trash and undo it;
+       set the language back.
+     - Must see: menus, buttons, dialogs and messages in Romanian that reads naturally; file names
+       and dates as they were; the palette finds a command by its Romanian and its English name.
+     - About: `setting.settings.language`

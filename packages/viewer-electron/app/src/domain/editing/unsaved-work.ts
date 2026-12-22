@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /** Work that lives in a window's memory until the person saves it: Quit and Close ask about it. */
 export interface UnsavedWork {
   kind: 'form' | 'subtitles';
@@ -16,20 +17,22 @@ export function unsavedWorkQuestion(work: readonly UnsavedWork[]): {
     return {
       message:
         work.length === 1
-          ? `“${first!.name}” is filled in, and its copy isn’t saved.`
-          : `${work.length} PDFs are filled in, and their copies aren’t saved.`,
-      detail: 'What you filled in is lost unless you save a copy first.',
+          ? tr('“{name}” is filled in, and its copy isn’t saved.', { name: first!.name })
+          : tr('{count} PDFs are filled in, and their copies aren’t saved.', {
+              count: work.length,
+            }),
+      detail: tr('What you filled in is lost unless you save a copy first.'),
     };
   if (!forms)
     return {
       message:
         work.length === 1
-          ? `The subtitles of “${first!.name}” aren’t saved.`
-          : `The subtitles of ${work.length} recordings aren’t saved.`,
-      detail: 'They are lost unless you save them first.',
+          ? tr('The subtitles of “{name}” aren’t saved.', { name: first!.name })
+          : tr('The subtitles of {count} recordings aren’t saved.', { count: work.length }),
+      detail: tr('They are lost unless you save them first.'),
     };
   return {
-    message: 'Filled-in PDFs and subtitles aren’t saved.',
-    detail: 'They are lost unless you save them first.',
+    message: tr('Filled-in PDFs and subtitles aren’t saved.'),
+    detail: tr('They are lost unless you save them first.'),
   };
 }

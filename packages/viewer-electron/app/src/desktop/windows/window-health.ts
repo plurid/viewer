@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { BrowserWindow, RenderProcessGoneDetails } from 'electron';
 import { askNatively } from '@/desktop/native/native-confirmation';
 
@@ -196,12 +197,12 @@ export function answerStoppedWindows(answer: StoppedWindowChoice | undefined): v
 }
 
 const questions: Record<StoppedSubject, string> = {
-  window: 'This window stopped working.',
-  page: 'This page stopped working.',
+  window: tr('This window stopped working.'),
+  page: tr('This page stopped working.'),
 };
 const details: Record<StoppedSubject, string> = {
-  window: 'Reload it to go on from what it saved last, or close it.',
-  page: 'Reload the page, or close its window.',
+  window: tr('Reload it to go on from what it saved last, or close it.'),
+  page: tr('Reload the page, or close its window.'),
 };
 
 /** Reload or Close, as a sheet on the stopped window itself. */
@@ -214,7 +215,7 @@ export async function askStoppedWindow(
   const choice = await askNatively(window, {
     message: questions[subject],
     detail: details[subject],
-    buttons: ['Reload', 'Close'],
+    buttons: [tr('Reload'), 'Close'],
     defaultId: 0,
     cancelId: 0,
     signal,

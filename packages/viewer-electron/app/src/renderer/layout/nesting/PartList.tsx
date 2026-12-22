@@ -1,6 +1,8 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { areaText, sizeText } from '@/domain/layout/nesting/format';
 import { NumberField } from '@/renderer/ui/NumberField';
 import type { LengthUnit, RotationMode } from '@/domain/layout/nesting/plan';
+import { countText } from '@/domain/layout/nesting/format';
 import { nestingLimits, rotationLabels, rotationModes } from '@/domain/layout/nesting/plan';
 import type { PartChoice } from '@/domain/layout/nesting/problem';
 import { units, unitInfo } from '@/domain/previews/drawings/dxf/units';
@@ -18,8 +20,8 @@ const turnChoices: Choice[] = rotationModes.map((mode) => ({
   label: rotationLabels[mode],
 }));
 const groupingChoices: Choice[] = [
-  { value: 'apart', label: 'Separate parts' },
-  { value: 'together', label: 'One part' },
+  { value: 'apart', label: tr('Separate parts') },
+  { value: 'together', label: tr('One part') },
 ];
 export const partKey = (file: NestingFile, index: number) => `${file.key}#${index}`;
 
@@ -46,16 +48,20 @@ export function PartList({
   selected?: string;
 }) {
   return (
-    <PanelSection className="nesting-parts" title="Parts">
+    <PanelSection className="nesting-parts" title={tr('Parts')}>
       {files.map((file) => (
         <div key={file.key} className="nesting-file">
-          {file.status === 'reading' && <Loading label={`Reading ${file.entry.name}…`} />}
+          {file.status === 'reading' && (
+            <Loading label={tr('Reading {name}…', { name: file.entry.name })} />
+          )}
           {file.status === 'failed' && (
             <p className="nesting-problem" role="alert">
-              {file.entry.name}: {file.error}
+              {file.entry.name}: {trMessage(file.error)}
             </p>
           )}
-          {file.parts?.problem && <p className="nesting-problem">{file.parts.problem}</p>}
+          {file.parts?.problem && (
+            <p className="nesting-problem">{trMessage(file.parts.problem)}</p>
+          )}
           {file.drawing && <FileOptionsRow file={file} configure={configure} />}
           {file.parts?.parts.map((part) => {
             const key = partKey(file, part.index);
@@ -75,25 +81,25 @@ export function PartList({
                     <strong title={file.entry.path}>{part.name}</strong>
                     <span className="muted">
                       {sizeText(part.width, part.height, units)} · {areaText(part.area, units)}
-                      {part.holes ? ` · ${part.holes} ${part.holes === 1 ? 'hole' : 'holes'}` : ''}
+                      {part.holes ? ` · ${countText(part.holes, 'hole')}` : ''}
                     </span>
                   </div>
                   <div className="nesting-part-controls">
                     <label>
-                      Quantity
+                      {tr('Quantity')}
                       <NumberField
                         min={0}
                         max={nestingLimits.pieces}
-                        aria-label={`Quantity of ${part.name}`}
+                        aria-label={tr('Quantity of {name}', { name: part.name })}
                         value={choice.quantity}
                         onCommit={(quantity) => choose(key, { quantity })}
                       />
                       {origin && <span className="muted">{origin}</span>}
                     </label>
                     <span className="nesting-choice">
-                      Turn
+                      {tr('Turn')}
                       <ChoiceButton
-                        label={`Turns for ${part.name}`}
+                        label={tr('Turns for {name}', { name: part.name })}
                         value={choice.rotation}
                         choices={turnChoices}
                         onChoose={(value) => choose(key, { rotation: value as RotationMode })}
@@ -105,23 +111,23 @@ export function PartList({
                         checked={choice.mirror}
                         onChange={(event) => choose(key, { mirror: event.target.checked })}
                       />
-                      Mirror
+                      {tr('Mirror')}
                     </label>
                     <label
                       className="nesting-check"
-                      title="Keep the part's x axis along the sheet's length"
+                      title={tr("Keep the part's x axis along the sheet's length")}
                     >
                       <input
                         type="checkbox"
                         checked={choice.grain}
                         onChange={(event) => choose(key, { grain: event.target.checked })}
                       />
-                      Grain
+                      {tr('Grain')}
                     </label>
                   </div>
                   {done !== undefined && done < choice.quantity && (
                     <p className="nesting-problem">
-                      {done} of {choice.quantity} placed
+                      {tr('{done} of {quantity} placed', { done, quantity: choice.quantity })}
                     </p>
                   )}
                 </div>
@@ -131,7 +137,7 @@ export function PartList({
           {file.parts && file.parts.notes.length > 0 && (
             <ul className="nesting-notes">
               {file.parts.notes.map((note) => (
-                <li key={note}>{note}</li>
+                <li key={note}>{trMessage(note)}</li>
               ))}
             </ul>
           )}
@@ -161,9 +167,9 @@ function FileOptionsRow({
         <span className="muted">{unitInfo(drawing.units).label}</span>
       ) : (
         <span className="nesting-choice">
-          Units not given
+          {tr('Units not given')}
           <ChoiceButton
-            label={`Units of ${file.entry.name}`}
+            label={tr('Units of {name}', { name: file.entry.name })}
             value={String(file.units)}
             choices={units
               .filter((unit) => unit.mm)
@@ -179,9 +185,9 @@ function FileOptionsRow({
       )}
       {outlines > 1 && (
         <span className="nesting-choice">
-          {outlines} outlines
+          {tr('{outlines} outlines', { outlines })}
           <ChoiceButton
-            label={`Outlines in ${file.entry.name}`}
+            label={tr('Outlines in {name}', { name: file.entry.name })}
             value={file.together ? 'together' : 'apart'}
             choices={groupingChoices}
             onChoose={(value) => configure(file.key, { together: value === 'together' })}
@@ -192,8 +198,11 @@ function FileOptionsRow({
         <Disclosure
           variant="compact"
           className="nesting-layers"
-          summary="Layers"
-          meta={file.marks.length > 0 && `${file.marks.length} marked, not cut`}
+          summary={tr('Layers')}
+          meta={
+            file.marks.length > 0 &&
+            countedText(file.marks.length, '{count} marked, not cut', '{count} marked, not cut')
+          }
         >
           {layers.map((layer) => (
             <label key={layer.name} className="nesting-check">
@@ -208,7 +217,7 @@ function FileOptionsRow({
                   })
                 }
               />
-              {layer.name} <span className="muted">· mark only</span>
+              {layer.name} <span className="muted">{tr('· mark only')}</span>
             </label>
           ))}
         </Disclosure>

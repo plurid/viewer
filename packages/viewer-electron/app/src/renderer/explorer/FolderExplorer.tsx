@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { openInApp } from '@/renderer/state/recent-files';
 import { panePresentation } from '@/domain/preferences/folder-presentation';
 import { registerFolderHandle } from './folder-handles';
@@ -387,7 +388,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     const bar = crumbBar.current;
     if (bar) bar.scrollLeft = bar.scrollWidth;
   }, [path, pathOpen]);
-  if (!pane || !view) return <Empty title="This files plane is no longer open" />;
+  if (!pane || !view) return <Empty title={tr('This files plane is no longer open')} />;
   // an unreadable folder says why in its empty state, with the way back; the bar above is for an
   // error over a listing that stays
   const unreadable = listing.unavailable && !query;
@@ -397,13 +398,13 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
     <div
       className="folder-explorer"
       ref={surface}
-      aria-label={`Folder ${path}`}
+      aria-label={tr('Folder {path}', { path })}
       {...browser.surfaceProps}
     >
       {pathOpen && (
         <div className="breadcrumb-row">
-          <nav className="breadcrumbs" aria-label="Folder path" ref={crumbBar}>
-            <button title="Go to root" onClick={() => navigate(id, separator)}>
+          <nav className="breadcrumbs" aria-label={tr('Folder path')} ref={crumbBar}>
+            <button title={tr('Go to root')} onClick={() => navigate(id, separator)}>
               {separator}
             </button>
             {crumbs.map((crumb, index) => (
@@ -428,11 +429,11 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
           <Icon name="search" size={16} />
           <input
             ref={input}
-            aria-label="Find files"
+            aria-label={tr('Find files')}
             placeholder={
               subtree
-                ? 'Search subfolders by name, or ext:pdf size>10mb…'
-                : 'Filter by name, or ext:pdf size>10mb…'
+                ? tr('Search subfolders by name, or ext:pdf size>10mb…')
+                : tr('Filter by name, or ext:pdf size>10mb…')
             }
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -441,25 +442,25 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
             className={subtree ? 'selected' : ''}
             aria-pressed={subtree}
             onClick={() => setSubtree(!subtree)}
-            title="Include subfolders"
+            title={tr('Include subfolders')}
           >
-            Subfolders
+            {tr('Subfolders')}
           </button>
-          <IconButton icon="close" label="Close search" onClick={closeSearch} />
+          <IconButton icon="close" label={tr('Close search')} onClick={closeSearch} />
           {search.running && (
-            <IconButton icon="stop" label="Cancel search" onClick={search.cancel} />
+            <IconButton icon="stop" label={tr('Cancel search')} onClick={search.cancel} />
           )}
         </div>
       )}
       {searchOpen && query && filterQuery.problem && (
         <p className="search-problem" role="status">
-          {filterQuery.problem}
+          {trMessage(filterQuery.problem)}
         </p>
       )}
       {listing.error && !unreadable && (
         <div className="folder-error" role="alert">
           <Icon name="warning" />
-          <span>{listing.error}</span>
+          <span>{trMessage(listing.error)}</span>
           {needsFolderAccess(listing.errorCode) ? (
             <FolderAccessButton
               folder={path}
@@ -507,12 +508,12 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
           }
         >
           {listing.loading && !subtree ? (
-            <Loading label="Reading folder…" />
+            <Loading label={tr('Reading folder…')} />
           ) : unreadable ? (
             needsFolderAccess(listing.errorCode) ? (
               <Failure
-                title="Can't open this folder"
-                detail="Viewer needs your permission to open this folder."
+                title={tr("Can't open this folder")}
+                detail={tr('Viewer needs your permission to open this folder.')}
               >
                 <FolderAccessButton
                   folder={path}
@@ -524,7 +525,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
               </Failure>
             ) : (
               <Failure
-                title="Can't open this folder"
+                title={tr("Can't open this folder")}
                 detail={listing.error}
                 onRetry={listing.refresh}
               />
@@ -537,18 +538,18 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
               title={
                 query
                   ? search.running
-                    ? 'Searching…'
+                    ? tr('Searching…')
                     : subtree && search.partial
-                      ? 'No matches in the folders searched so far'
-                      : 'No matching files'
-                  : 'This folder is empty'
+                      ? tr('No matches in the folders searched so far')
+                      : tr('No matching files')
+                  : tr('This folder is empty')
               }
               detail={
                 query
                   ? subtree
-                    ? 'Try a different name.'
-                    : 'Try a different name, or turn on Subfolders.'
-                  : 'Create a folder or drop files here.'
+                    ? tr('Try a different name.')
+                    : tr('Try a different name, or turn on Subfolders.')
+                  : tr('Create a folder or drop files here.')
               }
             />
           ) : view === 'map' ? (
@@ -570,11 +571,13 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
       </div>
       <FolderStatus
         browser={browser}
-        fallback={search.summary || (pane.showHidden ? 'Hidden files shown' : '')}
+        fallback={search.summary || (pane.showHidden ? tr('Hidden files shown') : '')}
         size={
           inSizes && selected.length ? (
             <span className="tabular">
-              {formatBytes(sizeOf(selected, usageRows.items))} on disk
+              {tr('{formatBytes} on disk', {
+                formatBytes: formatBytes(sizeOf(selected, usageRows.items)),
+              })}
             </span>
           ) : undefined
         }

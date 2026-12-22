@@ -1,3 +1,5 @@
+import { trNodes } from '@/renderer/ui/tr-nodes';
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SpeechModel } from '@/domain/speech/models';
 import {
@@ -6,7 +8,7 @@ import {
   type SpeechRequest,
   type SpeechStatus,
 } from '@/domain/speech/recognition';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { DictationDialog } from './DictationDialog';
 import { statusLabel } from '@/renderer/ui/status-labels';
 import { Loading, tryAgainLabel } from '@/renderer/ui/primitives';
@@ -18,19 +20,22 @@ import './speech.css';
 import { HostedSpeechSettings } from './HostedSpeechSettings';
 
 const descriptions: Record<string, string> = {
-  'whisper-tiny':
+  'whisper-tiny': tr(
     'Fastest and smallest. Best for short English phrases; other languages can need more corrections.',
-  'whisper-base': 'A small multilingual model for everyday dictation.',
-  'whisper-small':
+  ),
+  'whisper-base': tr('A small multilingual model for everyday dictation.'),
+  'whisper-small': tr(
     'More accurate multilingual dictation. Uses more memory and takes longer to transcribe.',
+  ),
 };
 // what macOS lets Viewer do with the microphone, and the way on when it says no
 const microphoneAccess: Readonly<Record<SpeechStatus['microphone'], string>> = {
   'not-determined': 'macOS asks for the microphone the first time you record. Its names show then.',
-  granted: 'Viewer can use the microphone.',
-  denied:
+  granted: tr('Viewer can use the microphone.'),
+  denied: tr(
     'Viewer can’t use the microphone. Allow it in System Settings → Privacy & Security → Microphone.',
-  restricted: 'This Mac doesn’t allow apps to use the microphone.',
+  ),
+  restricted: tr('This Mac doesn’t allow apps to use the microphone.'),
   unknown: 'macOS asks for the microphone the first time you record.',
 };
 export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { shortcut?: string }) {
@@ -46,7 +51,7 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
       const value = await window.viewer.speech({ kind: 'status' });
       if (id === sequence.current && value && 'models' in value) setStatus(value);
     } catch (error) {
-      if (id === sequence.current) setError(errorMessage(error));
+      if (id === sequence.current) setError(errorText(error));
     }
   }, []);
   useEffect(() => {
@@ -75,7 +80,7 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
       await refresh();
       return true;
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
       return false;
     } finally {
       setBusy(false);
@@ -91,10 +96,10 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
   if (!status)
     return error ? (
       <p className="error" role="alert">
-        {error} <button onClick={() => void refresh()}>{tryAgainLabel}</button>
+        {trMessage(error)} <button onClick={() => void refresh()}>{tryAgainLabel}</button>
       </p>
     ) : (
-      <Loading label="Reading speech settings…" />
+      <Loading label={tr('Reading speech settings…')} />
     );
   const active = status.setup.filter((task) => task.state === 'running');
   const incomplete = status.models.records.filter(
@@ -119,33 +124,40 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
         <div className="speech-model-heading">
           <strong>
             {item.name}
-            {item.id === 'whisper-small' ? ' · Recommended' : ''}
+            {item.id === 'whisper-small' ? tr(' · Recommended') : ''}
           </strong>
           <span>
             {formatBytes(item.bytes)} ·{' '}
-            {activeSelected ? 'Selected' : item.installed ? 'Installed' : 'Not installed'}
+            {activeSelected
+              ? tr('Selected')
+              : item.installed
+                ? tr('Installed')
+                : tr('Not installed')}
           </span>
         </div>
         <p className="settings-note">{descriptions[item.id]}</p>
         {task && (
           <>
             <progress
-              aria-label={'Installing ' + item.name}
+              aria-label={tr('Installing {name}', { name: item.name })}
               max={item.bytes}
               value={record?.received ?? 0}
             />
             <p className="settings-note" role="status">
               {record?.status === 'downloading'
                 ? record.received < item.bytes
-                  ? `Downloaded ${formatBytes(record.received)} of ${formatBytes(item.bytes)}…`
-                  : 'Checking the download…'
-                : 'Preparing model…'}
+                  ? tr('Downloaded {formatBytes} of {formatBytes2}…', {
+                      formatBytes: formatBytes(record.received),
+                      formatBytes2: formatBytes(item.bytes),
+                    })
+                  : tr('Checking the download…')
+                : tr('Preparing model…')}
             </p>
           </>
         )}
         {failure && !task && (
           <p className="error" role="alert">
-            {failure.message}
+            {trMessage(failure.message)}
           </p>
         )}
         <div className="speech-model-actions">
@@ -155,7 +167,7 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
               disabled={busy}
               onClick={() => void request({ kind: 'cancel-setup', id: task.id })}
             >
-              Cancel Download
+              {tr('Cancel Download')}
             </button>
           ) : (
             <>
@@ -170,7 +182,11 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
                   })
                 }
               >
-                {activeSelected ? 'Selected' : item.installed ? 'Use Model' : 'Download and Use'}
+                {activeSelected
+                  ? tr('Selected')
+                  : item.installed
+                    ? tr('Use Model')
+                    : tr('Download and Use')}
               </button>
               {!item.installed && (
                 <button
@@ -178,7 +194,7 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
                   disabled={busy}
                   onClick={() => void request({ kind: 'setup', action: 'import', model: item.id })}
                 >
-                  Import Weights…
+                  {tr('Import Weights…')}
                 </button>
               )}
             </>
@@ -190,30 +206,31 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
   return (
     <>
       <p className="settings-note">
-        Ask Viewer by voice, or speak into notes and chat. Choose local recognition or a hosted
-        provider. Your microphone opens only when you start a recording.
+        {tr(
+          'Ask Viewer by voice, or speak into notes and chat. Choose local recognition or a hosted provider. Your microphone opens only when you start a recording.',
+        )}
       </p>
       <div className="settings-row">
-        <span>Transcribe with</span>
+        <span>{tr('Transcribe with')}</span>
         <ChoiceButton
-          label="Speech processing"
+          label={tr('Speech processing')}
           value={status.preferences.backend ?? 'local'}
           disabled={busy}
           choices={[
-            { value: 'local', label: 'Local Whisper' },
-            { value: 'hosted', label: 'Hosted provider' },
+            { value: 'local', label: tr('Local Whisper') },
+            { value: 'hosted', label: tr('Hosted provider') },
           ]}
           onChoose={(value) => preference({ backend: value as 'local' | 'hosted' })}
         />
       </div>
       {status.preferences.backend !== 'hosted' && !status.models.runtime.recognitionAvailable && (
         <p className="error" role="alert">
-          {status.models.runtime.reason}
+          {trMessage(status.models.runtime.reason)}
         </p>
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {status.preferences.backend === 'hosted' ? (
@@ -226,16 +243,17 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
         />
       ) : (
         <>
-          <h2>Local speech model</h2>
+          <h2>{tr('Local speech model')}</h2>
           <p className="settings-note">
-            Download a model once, or import its GGML file. Viewer checks its size and checksum. A
-            canceled download can’t be used.
+            {tr(
+              'Download a model once, or import its GGML file. Viewer checks its size and checksum. A canceled download can’t be used.',
+            )}
           </p>
           {incomplete.length > 0 && (
-            <section className="speech-incomplete" aria-label="Unfinished downloads">
-              <h3>Unfinished downloads</h3>
+            <section className="speech-incomplete" aria-label={tr('Unfinished downloads')}>
+              <h3>{tr('Unfinished downloads')}</h3>
               <p className="settings-note">
-                Review a file to make room. Installed models and import sources are kept.
+                {tr('Review a file to make room. Installed models and import sources are kept.')}
               </p>
               {incomplete.map((record) => {
                 const name =
@@ -243,13 +261,13 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
                   record.model;
                 const forget = record.missing || record.changed;
                 const label = record.missing
-                  ? 'Missing file'
+                  ? tr('Missing file')
                   : record.changed
-                    ? 'File changed'
+                    ? tr('File changed')
                     : record.status === 'ready' || record.status === 'downloading'
-                      ? 'Unavailable'
+                      ? tr('Unavailable')
                       : record.status === 'interrupted'
-                        ? 'Interrupted'
+                        ? tr('Interrupted')
                         : statusLabel(record.status);
                 return (
                   <div className="speech-model-heading" key={record.id}>
@@ -267,7 +285,7 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
                         })
                       }
                     >
-                      {forget ? 'Forget Record' : 'Move to Trash…'}
+                      {forget ? tr('Forget Record') : tr('Move to Trash…')}
                     </button>
                   </div>
                 );
@@ -277,38 +295,42 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
           {status.models.models.map(model)}
         </>
       )}
-      <h2>Recording</h2>
+      <h2>{tr('Recording')}</h2>
       <div className="speech-preferences">
         <div className="settings-row">
-          <span>Language</span>
+          <span>{tr('Language')}</span>
           <ChoiceButton
-            label="Speech language"
+            label={tr('Speech language')}
             value={status.preferences.language}
             disabled={busy}
-            choices={speechLanguages.map(([value, label]) => ({ value, label }))}
+            choices={speechLanguages.map(([value, label]) => ({
+              value,
+              // Settings' own language list keeps “English” as it is; here it is a name like the rest
+              label: value === 'en' ? tr('English{language}', { language: '' }) : tr(label),
+            }))}
             onChoose={(value) => preference({ language: value as SpeechPreferences['language'] })}
           />
         </div>
         <div className="settings-row">
-          <span>Microphone</span>
+          <span>{tr('Microphone')}</span>
           <ChoiceButton
-            label="Speech microphone"
+            label={tr('Speech microphone')}
             value={status.preferences.microphone}
             disabled={busy}
             choices={[
-              { value: '', label: 'System default' },
+              { value: '', label: tr('System default') },
               ...microphones
                 .filter((item) => item.deviceId !== 'default' && item.deviceId)
                 .map((item, index) => ({
                   value: item.deviceId,
-                  label: item.label || `Microphone ${index + 1}`,
+                  label: item.label || tr('Microphone {value}', { value: index + 1 }),
                 })),
               ...(status.preferences.microphone &&
               !microphones.some((item) => item.deviceId === status.preferences.microphone)
                 ? [
                     {
                       value: status.preferences.microphone,
-                      label: 'Saved microphone · not connected',
+                      label: tr('Saved microphone · not connected'),
                     },
                   ]
                 : []),
@@ -321,13 +343,17 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
       <p className="settings-note">
         {shortcut ? (
           <>
-            Hold <kbd>{shortcutGlyphs(shortcut)}</kbd> in the workspace to ask Viewer by voice, and
-            release it to transcribe. Viewer shows what it heard and what it will do.
+            {trNodes(
+              'Hold {key} in the workspace to ask Viewer by voice, and release it to transcribe. Viewer shows what it heard and what it will do.',
+              { key: <kbd>{shortcutGlyphs(shortcut)}</kbd> },
+            )}
           </>
         ) : (
-          'Choose a key for Ask Viewer by Voice… in Settings → Shortcuts, or use the microphone in the title bar.'
+          tr(
+            'Choose a key for Ask Viewer by Voice… in Settings → Shortcuts, or use the microphone in the title bar.',
+          )
         )}{' '}
-        Each recording is limited to 60 seconds.
+        {tr('Each recording is limited to 60 seconds.')}
       </p>
       <button
         type="button"
@@ -335,19 +361,19 @@ export function SpeechSettings({ shortcut = defaultShortcuts.dictate! }: { short
         disabled={busy || !ready}
         onClick={() => setTesting(true)}
       >
-        Test Microphone and Transcription
+        {tr('Test Microphone and Transcription')}
       </button>
       {!ready && (
         <p className="settings-note">
           {status.preferences.backend === 'hosted'
-            ? 'To test, choose a provider with a saved key and allowed recordings.'
-            : 'To test, download a speech model first.'}
+            ? tr('To test, choose a provider with a saved key and allowed recordings.')
+            : tr('To test, download a speech model first.')}
         </p>
       )}
       {testing && (
         <DictationDialog
-          destination="Speech test · not saved"
-          useLabel="Done"
+          destination={tr('Speech test · not saved')}
+          useLabel={tr('Done')}
           onClose={() => {
             setTesting(false);
             void refresh();

@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useRef, useState } from 'react';
 import type { DuplicateGroup, DuplicateResult } from '@/domain/comparison/duplicates';
 import { sourceVersion } from '@/domain/files/inspection';
@@ -5,7 +6,7 @@ import { formatBytes } from '@/domain/files/entries';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
 import { prepareOperationReview } from '@/renderer/ui/operations/OperationReview';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { pathText, sharedFolder } from '@/domain/files/path-label';
 import { useWindowEvent } from '@/renderer/app/window-events';
 import { plural } from '@/domain/plural';
@@ -74,7 +75,7 @@ export function DuplicateControls() {
       const value = await window.viewer.duplicates({ kind: 'run', id, roots });
       if (activeRun.current === id && value) setResult(value);
     } catch (value) {
-      if (activeRun.current === id) setError(errorMessage(value));
+      if (activeRun.current === id) setError(errorText(value));
     } finally {
       if (activeRun.current === id) {
         activeRun.current = '';
@@ -106,7 +107,7 @@ export function DuplicateControls() {
       group.files.filter((file) => chosen.has(file.path)),
     );
     try {
-      await prepareOperationReview('Move Duplicate Files to Trash', [
+      await prepareOperationReview(tr('Move Duplicate Files to Trash'), [
         {
           kind: 'trash',
           sources: files.map((file) => file.path),
@@ -115,50 +116,65 @@ export function DuplicateControls() {
       ]);
       setOpen(false);
     } catch (value) {
-      setError(errorMessage(value));
+      setError(errorText(value));
     }
   };
   return (
-    <Dialog wide title="Find Duplicates" onClose={close}>
+    <Dialog wide title={tr('Find Duplicates')} onClose={close}>
       <div className="dialog-body duplicates-body">
         <p className="muted">
-          Searches{' '}
-          {roots.length ? roots.map((root) => pathText(root, home)).join(', ') : 'no folder yet'}{' '}
-          for files with identical contents (SHA-256). Links are not followed and nothing is changed
-          by searching.
+          {tr(
+            'Searches {folders} for files with identical contents (SHA-256). Links are not followed and nothing is changed by searching.',
+            {
+              folders: roots.length
+                ? roots.map((root) => pathText(root, home)).join(', ')
+                : tr('no folder yet'),
+            },
+          )}
         </p>
         <div className="project-control-row">
           <button disabled={!!running} onClick={() => void choose()}>
-            Choose Folder…
+            {tr('Choose Folder…')}
           </button>
           {running ? (
             <button onClick={() => void window.viewer.duplicates({ kind: 'cancel', id: running })}>
-              Cancel Search
+              {tr('Cancel Search')}
             </button>
           ) : (
             <button className="primary" disabled={!roots.length} onClick={() => void search()}>
-              Find Duplicates
+              {tr('Find Duplicates')}
             </button>
           )}
         </div>
-        {running && <Loading label="Comparing file contents…" />}
-        {error && <p role="alert">{error}</p>}
+        {running && <Loading label={tr('Comparing file contents…')} />}
+        {error && <p role="alert">{trMessage(error)}</p>}
         {result && (
           <>
             <p role="status">
               {result.groups.length
-                ? `${plural(result.groups.length, 'group')} of identical files among ${result.scanned.toLocaleString('en-US')} checked; removing the copies frees ${formatBytes(reclaimable(result.groups))}.`
-                : `No identical files among ${result.scanned.toLocaleString('en-US')} checked.`}
-              {result.fileLimited && ' Search stopped at 100,000 files.'}
-              {result.depthLimited && ' Folders more than 64 levels deep were skipped.'}
+                ? tr(
+                    '{count} of identical files among {scanned} checked; removing the copies frees {formatBytes}.',
+                    {
+                      count: plural(result.groups.length, 'group'),
+                      scanned: result.scanned.toLocaleString(currentLanguage()),
+                      formatBytes: formatBytes(reclaimable(result.groups)),
+                    },
+                  )
+                : tr('No identical files among {scanned} checked.', {
+                    scanned: result.scanned.toLocaleString(currentLanguage()),
+                  })}
+              {result.fileLimited && tr(' Search stopped at 100,000 files.')}
+              {result.depthLimited && tr(' Folders more than 64 levels deep were skipped.')}
               {result.errors.length > 0 &&
-                ` ${plural(result.errors.length, 'item')} couldn’t be read, so some duplicates may be missing.`}
+                tr(' {count} couldn’t be read, so some duplicates may be missing.', {
+                  count: plural(result.errors.length, 'item'),
+                })}
             </p>
             {result.groups.length > 0 && (
               <div className="project-control-row">
-                <button onClick={allButOldest}>Choose All but the Oldest Copy</button>
+                <button onClick={allButOldest}>{tr('Choose All but the Oldest Copy')}</button>
                 <button disabled={!chosen.size} onClick={() => setChosen(new Set())}>
-                  Clear Choices
+                  {tr('Clear Choices')}
                 </button>
               </div>
             )}
@@ -166,7 +182,10 @@ export function DuplicateControls() {
               {result.groups.slice(0, shown).map((group) => (
                 <fieldset key={group.hash + group.size} className="duplicate-group">
                   <legend>
-                    {group.files.length} identical files · {formatBytes(group.size)} each
+                    {tr('{count} identical files · {formatBytes} each', {
+                      count: group.files.length,
+                      formatBytes: formatBytes(group.size),
+                    })}
                   </legend>
                   {groupFolder(group, home) && (
                     <PathLabel className="duplicate-folder muted" path={groupFolder(group, home)} />
@@ -193,17 +212,21 @@ export function DuplicateControls() {
             </div>
             {result.groups.length > shown && (
               <button onClick={() => setShown(shown + page)}>
-                Show more groups ({(result.groups.length - shown).toLocaleString()} remaining)
+                {tr('Show more groups ({value} remaining)', {
+                  value: (result.groups.length - shown).toLocaleString(currentLanguage()),
+                })}
               </button>
             )}
           </>
         )}
       </div>
       <footer>
-        <button onClick={close}>Close</button>
+        <button onClick={close}>{tr('Close')}</button>
         <button className="danger" disabled={!chosen.size} onClick={() => void review()}>
-          Review moving {chosen.size.toLocaleString()} to Trash ·{' '}
-          {formatBytes(result ? reclaimable(result.groups, chosen) : 0)}
+          {tr('Review moving {size} to Trash · {formatBytes}', {
+            size: chosen.size.toLocaleString(currentLanguage()),
+            formatBytes: formatBytes(result ? reclaimable(result.groups, chosen) : 0),
+          })}
         </button>
       </footer>
     </Dialog>

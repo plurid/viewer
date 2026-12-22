@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { Resource } from '@/domain/contracts';
 import type { MediaDraft } from '@/domain/media/documents';
@@ -82,7 +83,7 @@ export function SourceStrip({
   return (
     <div className="media-source-strip">
       {info.video && (
-        <div className="media-filmstrip" aria-label="Source filmstrip">
+        <div className="media-filmstrip" aria-label={tr('Source filmstrip')}>
           {frames.length ? (
             frames.map((frame) => (
               <button
@@ -90,33 +91,37 @@ export function SourceStrip({
                 title={mediaTime(frame.time)}
                 onClick={() => onSeek(frame.time)}
               >
-                <img src={frame.resource.url} alt={`Frame at ${mediaTime(frame.time)}`} />
+                <img
+                  src={frame.resource.url}
+                  alt={tr('Frame at {mediaTime}', { mediaTime: mediaTime(frame.time) })}
+                />
                 <span>{mediaTime(frame.time)}</span>
               </button>
             ))
           ) : (
             <span className="muted">
-              {failure ? "Can't read the frames" : 'Reading source frames…'}
+              {failure ? tr("Can't read the frames") : tr('Reading source frames…')}
             </span>
           )}
         </div>
       )}
       {info.audio && (
-        <div className="media-waveform" aria-label="Source audio waveform">
+        <div className="media-waveform" aria-label={tr('Source audio waveform')}>
           {peaks.length ? (
             <svg viewBox={`0 0 ${peaks.length} 64`} preserveAspectRatio="none" aria-hidden="true">
               <polygon points={points} />
             </svg>
           ) : (
             <span className="muted">
-              {failure ? "Can't read the waveform" : 'Reading waveform…'}
+              {failure ? tr("Can't read the waveform") : tr('Reading waveform…')}
             </span>
           )}
         </div>
       )}
       {failure && (
         <p className="inline-warning" role="status">
-          {failure} <button onClick={() => setRetry((value) => value + 1)}>{tryAgainLabel}</button>
+          {trMessage(failure)}{' '}
+          <button onClick={() => setRetry((value) => value + 1)}>{tryAgainLabel}</button>
         </p>
       )}
     </div>

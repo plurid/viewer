@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { workspaceLookPaths } from '@/domain/preferences/overrides';
 import { settingCatalog, settingValue } from '@/domain/preferences/catalog';
 import { activeWorkspace, changeWorkspace, useViewer } from '@/renderer/state/store';
@@ -20,7 +21,7 @@ export function WorkspaceBackgroundDialog({ onClose }: { onClose(): void }) {
   const explicit = useViewer((state) => state.saved.profile?.id);
   const profiles = useViewer((state) => state.settings.settings.profiles);
   const general = inherited.ui.space.color;
-  const inheritLabel = explicit || workspace.profileID ? 'Profile default' : 'General';
+  const inheritLabel = explicit || workspace.profileID ? tr('Profile default') : tr('General');
   const catalog = presentationProfiles(profiles);
   const missing =
     workspace.profileID && !catalog.some((profile) => profile.id === workspace.profileID);
@@ -29,15 +30,15 @@ export function WorkspaceBackgroundDialog({ onClose }: { onClose(): void }) {
     return definition ? [definition] : [];
   });
   return (
-    <Dialog title="Workspace Look" onClose={onClose} className="workspace-background-dialog">
+    <Dialog title={tr('Workspace Look')} onClose={onClose} className="workspace-background-dialog">
       <div className="workspace-look">
         <div className="workspace-look-row">
-          <span className="workspace-look-label">Default profile</span>
+          <span className="workspace-look-label">{tr('Default profile')}</span>
           <ChoiceButton
-            label="Workspace default profile"
+            label={tr('Workspace default profile')}
             value={workspace.profileID ?? ''}
             choices={[
-              { value: '', label: 'General' },
+              { value: '', label: tr('General') },
               ...catalog.map((profile) => ({
                 value: profile.id,
                 label: profile.name,
@@ -46,7 +47,9 @@ export function WorkspaceBackgroundDialog({ onClose }: { onClose(): void }) {
                 ? [
                     {
                       value: workspace.profileID!,
-                      label: `Missing profile (${workspace.profileID})`,
+                      label: tr('Missing profile ({profileID})', {
+                        profileID: workspace.profileID,
+                      }),
                     },
                   ]
                 : []),
@@ -58,12 +61,12 @@ export function WorkspaceBackgroundDialog({ onClose }: { onClose(): void }) {
         </div>
         {missing && (
           <p role="status">
-            The saved default profile was deleted. Choose another profile or General.
+            {tr('The saved default profile was deleted. Choose another profile or General.')}
           </p>
         )}
-        <span className="workspace-look-label">Background</span>
+        <span className="workspace-look-label">{tr('Background')}</span>
         <ColorField
-          label="Workspace background"
+          label={tr('Workspace background')}
           value={workspace.spaceColor ?? ''}
           look={look}
           automatic={inheritLabel}
@@ -75,14 +78,19 @@ export function WorkspaceBackgroundDialog({ onClose }: { onClose(): void }) {
           const generalOn = settingValue(inherited, definition.path) === true;
           return (
             <div className="workspace-look-row" key={definition.path}>
-              <span className="workspace-look-label">{definition.label}</span>
+              <span className="workspace-look-label">{tr(definition.label)}</span>
               <ChoiceButton
-                label={definition.label}
+                label={tr(definition.label)}
                 value={own === undefined ? 'general' : own ? 'on' : 'off'}
                 choices={[
-                  { value: 'general', label: `${inheritLabel} (${generalOn ? 'on' : 'off'})` },
-                  { value: 'on', label: 'On' },
-                  { value: 'off', label: 'Off' },
+                  {
+                    value: 'general',
+                    label: generalOn
+                      ? tr('{choice} (on)', { choice: inheritLabel })
+                      : tr('{choice} (off)', { choice: inheritLabel }),
+                  },
+                  { value: 'on', label: tr('On') },
+                  { value: 'off', label: tr('Off') },
                 ]}
                 onChoose={(value) =>
                   setWorkspaceOverride(
@@ -97,7 +105,7 @@ export function WorkspaceBackgroundDialog({ onClose }: { onClose(): void }) {
       </div>
       <footer>
         <button className="primary" data-autofocus onClick={onClose}>
-          Done
+          {tr('Done')}
         </button>
       </footer>
     </Dialog>

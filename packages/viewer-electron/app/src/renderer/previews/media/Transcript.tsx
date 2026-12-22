@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { formatSubtitleTime, type SubtitleCue } from '@/domain/previews/data/subtitles';
 import { plural } from '@/domain/plural';
@@ -99,12 +100,12 @@ export function Transcript({ media, cues, audio, open, close }: Props) {
   }
 
   return (
-    <section className="media-transcript" aria-label="Transcript">
+    <section className="media-transcript" aria-label={tr('Transcript')}>
       <div className="media-search">
         <input
           type="search"
-          aria-label="Search transcript"
-          placeholder="Search transcript"
+          aria-label={tr('Search transcript')}
+          placeholder={tr('Search transcript')}
           value={query}
           onChange={(event) => {
             search(event.target.value);
@@ -117,18 +118,18 @@ export function Transcript({ media, cues, audio, open, close }: Props) {
         {matches.length > pageSize && (
           <>
             <button
-              aria-label="Previous lines"
+              aria-label={tr('Previous lines')}
               disabled={!first}
               onClick={() => setPage(first - pageSize)}
             >
-              Previous
+              {tr('Previous')}
             </button>
             <button
-              aria-label="Next lines"
+              aria-label={tr('Next lines')}
               disabled={first + pageSize >= matches.length}
               onClick={() => setPage(first + pageSize)}
             >
-              Next
+              {tr('Next')}
             </button>
           </>
         )}
@@ -139,11 +140,11 @@ export function Transcript({ media, cues, audio, open, close }: Props) {
               setPage(undefined);
             }}
           >
-            Follow
+            {tr('Follow')}
           </button>
         )}
-        <button onClick={close} aria-label="Close transcript">
-          Close
+        <button onClick={close} aria-label={tr('Close transcript')}>
+          {tr('Close')}
         </button>
       </div>
       <div ref={body} className="media-lines">
@@ -152,7 +153,7 @@ export function Transcript({ media, cues, audio, open, close }: Props) {
             key={cue.index}
             aria-current={cue === active ? 'time' : undefined}
             onClick={() => seek(cue)}
-            title="Jump to this line"
+            title={tr('Jump to this line')}
           >
             <time className="tabular">{formatSubtitleTime(cue.start)}</time>
             <span>
@@ -161,7 +162,7 @@ export function Transcript({ media, cues, audio, open, close }: Props) {
             </span>
           </button>
         ))}
-        {!matches.length && <p className="muted">No matching lines.</p>}
+        {!matches.length && <p className="muted">{tr('No matching lines.')}</p>}
       </div>
     </section>
   );

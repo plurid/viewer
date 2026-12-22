@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CommandContext } from '@/renderer/commands/registry';
 import type { SpokenStep } from '@/domain/command-line/spoken';
@@ -31,11 +32,16 @@ const planLabel = (steps: readonly SpokenStep[]) => spokenText(steps).replace(/\
 
 /** Where the recording went, as the Speech settings chose. */
 function processedText(processing: SpeechProcessing | undefined, done: boolean): string {
-  if (processing?.kind !== 'hosted') return 'Transcribed on this Mac; the audio stayed in memory.';
-  const where = `${processing.providerName} at ${processing.endpoint} using ${processing.model}`;
+  if (processing?.kind !== 'hosted')
+    return tr('Transcribed on this Mac; the audio stayed in memory.');
+  const where = tr('{providerName} at {endpoint} using {model}', {
+    providerName: processing.providerName,
+    endpoint: processing.endpoint,
+    model: processing.model,
+  });
   return done
-    ? `Sent to ${where} for transcription.`
-    : `Finishing sends the recording to ${where}.`;
+    ? tr('Sent to {where} for transcription.', { where })
+    : tr('Finishing sends the recording to {where}.', { where });
 }
 
 /**
@@ -128,17 +134,17 @@ export function SpokenRequest({
     <>
       {phase === 'listening' && (
         <Button variant="primary" onClick={() => void finish()}>
-          {speech.processing?.kind === 'hosted' ? 'Finish and Transcribe' : 'Finish'}
+          {speech.processing?.kind === 'hosted' ? tr('Finish and Transcribe') : tr('Finish')}
         </Button>
       )}
       {active && !moved && (
         <Button variant="secondary" onClick={close}>
-          Cancel
+          {tr('Cancel')}
         </Button>
       )}
       {running && (
         <Button variant="secondary" onClick={stopSpoken}>
-          Stop
+          {tr('Stop')}
         </Button>
       )}
       {editable && (
@@ -149,7 +155,7 @@ export function SpokenRequest({
             onEdit(words);
           }}
         >
-          Edit as Text
+          {tr('Edit as Text')}
         </Button>
       )}
     </>
@@ -157,8 +163,8 @@ export function SpokenRequest({
   return (
     <Panel
       className="spoken-request"
-      label="Ask Viewer by voice"
-      title="Ask Viewer"
+      label={tr('Ask Viewer by voice')}
+      title={tr('Ask Viewer')}
       onClose={close}
       footer={footer}
       onKeyDown={(event) => {
@@ -170,16 +176,16 @@ export function SpokenRequest({
     >
       {moved ? (
         <p role="status">
-          You moved to another plane while speaking, so Viewer stopped. Speak again.
+          {tr('You moved to another plane while speaking, so Viewer stopped. Speak again.')}
         </p>
       ) : early ? (
         <p role="status">
-          The keys came up before the microphone was ready. Hold them while you speak.
+          {tr('The keys came up before the microphone was ready. Hold them while you speak.')}
         </p>
       ) : phase === 'failed' ? (
         <>
           <p className="error" role="alert">
-            {speech.error}
+            {trMessage(speech.error)}
           </p>
           <button
             type="button"
@@ -188,7 +194,7 @@ export function SpokenRequest({
               void window.viewer.openSettings('settings.speech');
             }}
           >
-            Open Speech Settings
+            {tr('Open Speech Settings')}
           </button>
         </>
       ) : phase !== 'review' ? (
@@ -196,17 +202,19 @@ export function SpokenRequest({
           <p className="spoken-status" role="status" aria-live="polite">
             {phase === 'listening'
               ? held
-                ? 'Listening. Release the keys to send it.'
-                : 'Listening. Choose Finish when you are done.'
+                ? tr('Listening. Release the keys to send it.')
+                : tr('Listening. Choose Finish when you are done.')
               : phase === 'transcribing'
                 ? speech.processing?.kind === 'hosted'
-                  ? `Transcribing with ${speech.processing.providerName}…`
-                  : 'Transcribing on this Mac…'
-                : 'Preparing the microphone…'}
+                  ? tr('Transcribing with {providerName}…', {
+                      providerName: speech.processing.providerName,
+                    })
+                  : tr('Transcribing on this Mac…')
+                : tr('Preparing the microphone…')}
           </p>
           {(phase === 'listening' || phase === 'transcribing') && (
             <div className="speech-level-row">
-              <meter min="0" max="0.3" value={speech.level} aria-label="Microphone level" />
+              <meter min="0" max="0.3" value={speech.level} aria-label={tr('Microphone level')} />
               <span>{Math.floor(speech.seconds)} / 60 s</span>
             </div>
           )}
@@ -215,14 +223,18 @@ export function SpokenRequest({
           )}
         </>
       ) : !words ? (
-        <p role="status">No speech came through. Move closer to the microphone and try again.</p>
+        <p role="status">
+          {tr('No speech came through. Move closer to the microphone and try again.')}
+        </p>
       ) : (
         <>
           <p className="spoken-transcript">“{words}”</p>
           <p className="muted spoken-note">{processedText(speech.processing, true)}</p>
           {words.length > transcriptLimit ? (
             <p role="status">
-              That is more than {transcriptLimit} characters. Ask for less at a time.
+              {tr('That is more than {transcriptLimit} characters. Ask for less at a time.', {
+                transcriptLimit,
+              })}
             </p>
           ) : (
             own && <Plan session={own} />
@@ -237,8 +249,13 @@ export function SpokenRequest({
 function readerText(session: SpokenSession): string {
   const { reader } = session;
   if (reader.kind === 'model')
-    return `${reader.name} planned this from your words. Viewer checked each step against the commands here.`;
-  return `Viewer matched your words to its commands.${reader.note ? ` ${reader.note}` : ''}`;
+    return tr(
+      '{name} planned this from your words. Viewer checked each step against the commands here.',
+      { name: reader.name },
+    );
+  return tr('Viewer matched your words to its commands.{value}', {
+    value: reader.note ? ` ${reader.note}` : '',
+  });
 }
 
 function Plan({ session }: { session: SpokenSession }) {
@@ -247,19 +264,20 @@ function Plan({ session }: { session: SpokenSession }) {
     return (
       <p className="spoken-status" role="status">
         {reader.kind === 'model'
-          ? `${reader.name} is reading your request…`
-          : 'Matching your words to Viewer’s commands…'}
+          ? tr('{name} is reading your request…', { name: reader.name })
+          : tr('Matching your words to Viewer’s commands…')}
       </p>
     );
   if (!plan.steps.length)
     return (
       <>
         <p role="status">
-          {plan.problem ?? 'No command here does that. Edit it as text, or ask another way.'}
+          {trMessage(plan.problem) ??
+            tr('No command here does that. Edit it as text, or ask another way.')}
         </p>
         {session.explanation && reader.kind === 'model' && (
           <p className="muted spoken-note">
-            {reader.name}: {session.explanation}
+            {reader.name}: {trMessage(session.explanation)}
           </p>
         )}
         <p className="muted spoken-note">{readerText(session)}</p>
@@ -274,8 +292,13 @@ function Plan({ session }: { session: SpokenSession }) {
         <div className="spoken-offer">
           <p>
             {plan.mismatch
-              ? `${plan.mismatch.named} is not here. ${plan.mismatch.subject} is.`
-              : `Viewer has no command for “${plan.unmatched}”, so it waits for you.`}
+              ? tr('{named} is not here. {subject} is.', {
+                  named: plan.mismatch.named,
+                  subject: plan.mismatch.subject,
+                })
+              : tr('Viewer has no command for “{unmatched}”, so it waits for you.', {
+                  unmatched: plan.unmatched,
+                })}
           </p>
           <button type="button" className="primary" onClick={() => void runOffered()}>
             {planLabel(plan.steps)}
@@ -294,7 +317,9 @@ function Plan({ session }: { session: SpokenSession }) {
         ))}
       </ol>
       {stage === 'stopped' && !session.steps.some((item) => item.state === 'failed') && (
-        <p className="muted spoken-note">Stopped. What was running goes on in its own panel.</p>
+        <p className="muted spoken-note">
+          {tr('Stopped. What was running goes on in its own panel.')}
+        </p>
       )}
       <p className="muted spoken-note">{readerText(session)}</p>
     </>
@@ -302,11 +327,11 @@ function Plan({ session }: { session: SpokenSession }) {
 }
 
 const stateText: Record<SpokenStepStatus['state'], string> = {
-  next: 'Next',
-  running: 'Running',
-  done: 'Done',
-  press: 'Waits for you',
-  failed: 'Didn’t run',
+  next: tr('Next'),
+  running: tr('Running'),
+  done: tr('Done'),
+  press: tr('Waits for you'),
+  failed: tr('Didn’t run'),
 };
 function Step({
   step,
@@ -332,7 +357,11 @@ function Step({
     : undefined;
   const names = context.selection.map((entry) => entry.name);
   const on = names.length
-    ? `On ${listText(names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : names)}`
+    ? tr('On {listText}', {
+        listText: listText(
+          names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : names,
+        ),
+      })
     : undefined;
   return (
     <li className="spoken-step" data-state={status.state}>
@@ -340,7 +369,9 @@ function Step({
       <span className="spoken-step-phrase">{capital(step.phrase)}</span>
       {status.text && <span className="spoken-step-text">{status.text}</span>}
       {step.run === 'press' && status.state === 'next' && (
-        <span className="spoken-step-text">It changes files, so it waits for your press.</span>
+        <span className="spoken-step-text">
+          {tr('It changes files, so it waits for your press.')}
+        </span>
       )}
       {waiting && (
         <span className="spoken-step-press">
@@ -349,8 +380,10 @@ function Step({
           </button>
           <span className="spoken-step-text">
             {command?.available
-              ? (command.detail ?? on ?? 'It changes files: Viewer runs it when you press it.')
-              : (command?.unavailable ?? 'It doesn’t apply here anymore.')}
+              ? (trMessage(command.detail) ??
+                on ??
+                tr('It changes files: Viewer runs it when you press it.'))
+              : (trMessage(command?.unavailable) ?? tr('It doesn’t apply here anymore.'))}
           </span>
         </span>
       )}

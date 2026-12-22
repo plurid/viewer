@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { KeyCapture } from './KeyCapture';
 import { useConfirmation } from './ConfirmAction';
 import { shortcutOwner } from '@/domain/preferences/shortcuts';
@@ -16,7 +17,7 @@ import {
 } from './settings-edits';
 import { defaultSettings } from '@/domain/services';
 import { plural } from '@/domain/plural';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { PathField } from '@/renderer/ui/primitives';
 import { PathLabel } from '@/renderer/ui/PathLabel';
 import { Disclosure } from '@/renderer/ui/Disclosure';
@@ -54,26 +55,26 @@ function JsonField({
               save(JSON.parse(text));
               setError('');
             } catch {
-              setError('Enter valid JSON.');
+              setError(tr('Enter valid JSON.'));
             }
           }}
         />
-        {error && <small role="alert">{error}</small>}
+        {error && <small role="alert">{trMessage(error)}</small>}
       </div>
     </div>
   );
 }
 /** The configuration sections Reset a Section offers, as people name them. */
 const sectionLabels: Readonly<Record<string, string>> = {
-  browsing: 'Browsing',
-  folders: 'Folder views',
-  fileOpening: 'File opening',
-  previews: 'Previews',
-  terminals: 'Terminals',
-  customActions: 'Custom commands',
-  shortcuts: 'Shortcuts',
-  search: 'Search',
-  recipes: 'Action recipes',
+  browsing: tr('Browsing'),
+  folders: tr('Folder views'),
+  fileOpening: tr('File opening'),
+  previews: tr('Previews'),
+  terminals: tr('Terminals'),
+  customActions: tr('Custom commands'),
+  shortcuts: tr('Shortcuts'),
+  search: tr('Search'),
+  recipes: tr('Action recipes'),
 };
 /** A Remove button for an item others use: kept, naming them, until they change. */
 export function ReferencedRemove({
@@ -96,9 +97,9 @@ export function ReferencedRemove({
         disabled={!!users.length}
         onClick={() =>
           confirmation.ask({
-            title: `Remove ${name}?`,
-            detail: 'It is removed from your settings. Nothing on disk changes.',
-            action: 'Remove',
+            title: tr('Remove {name}?', { name }),
+            detail: tr('It is removed from your settings. Nothing on disk changes.'),
+            action: tr('Remove'),
             run: onRemove,
           })
         }
@@ -108,7 +109,12 @@ export function ReferencedRemove({
       {confirmation.dialog}
       {!!users.length && (
         <p className="settings-note">
-          Used by {users.join(', ')}. Change or remove {users.length === 1 ? 'it' : 'them'} first.
+          {tr(
+            users.length === 1
+              ? 'Used by {users}. Change or remove it first.'
+              : 'Used by {users}. Change or remove them first.',
+            { users: users.join(', ') },
+          )}
         </p>
       )}
     </>
@@ -125,70 +131,72 @@ export function TerminalSettings({ snapshot, save }: EditingProps) {
   return (
     <>
       <p className="settings-note">
-        Terminal actions use the selected folder, a file’s parent folder, or the active browsing
-        column. Each terminal plane gets its own shell.
+        {tr(
+          'Terminal actions use the selected folder, a file’s parent folder, or the active browsing column. Each terminal plane gets its own shell.',
+        )}
       </p>
       <label className="settings-row">
         <span>
-          External terminal
-          <small>Auto uses a running supported terminal, then iTerm, then Terminal.</small>
+          {tr('External terminal')}
+          <small>{tr('Auto uses a running supported terminal, then iTerm, then Terminal.')}</small>
         </span>
         <Field
-          label="External terminal app"
+          label={tr('External terminal app')}
           value={value.application}
-          placeholder="auto, iTerm2, Terminal, or /Applications/YourApp.app"
+          placeholder={tr('auto, iTerm2, Terminal, or /Applications/YourApp.app')}
           save={(app) => patch('application', app)}
         />
       </label>
       <div className="settings-row">
-        <span>Default shell profile</span>
+        <span>{tr('Default shell profile')}</span>
         <ChoiceButton
-          label="Default shell profile"
+          label={tr('Default shell profile')}
           value={value.profileID}
           choices={value.profiles.map((profile) => ({ value: profile.id, label: profile.name }))}
           onChoose={(id) => patch('profileID', id)}
         />
       </div>
-      <h2>Shell profiles</h2>
+      <h2>{tr('Shell profiles')}</h2>
       {value.profiles.map((item) => (
         <Disclosure variant="row" className="settings-recipe" key={item.id} summary={item.name}>
           <label className="settings-row">
-            <span>Name</span>
+            <span>{tr('Name')}</span>
             <Field
-              label="Profile name"
+              label={tr('Profile name')}
               value={item.name}
               save={(name) => profile(item.id, { name })}
             />
           </label>
           <label className="settings-row">
             <span>
-              Executable<small>Leave empty to use your login shell.</small>
+              {tr('Executable')}
+              <small>{tr('Leave empty to use your login shell.')}</small>
             </span>
             <Field
-              label="Shell executable"
+              label={tr('Shell executable')}
               value={item.executable}
               save={(executable) => profile(item.id, { executable })}
             />
           </label>
           <JsonField
-            label="Shell arguments"
+            label={tr('Shell arguments')}
             value={item.args}
             save={(args) => profile(item.id, { args: args as string[] })}
           />
           <JsonField
-            label="Environment"
+            label={tr('Environment')}
             value={item.env}
             save={(env) => profile(item.id, { env: env as Record<string, string> })}
           />
           {value.profiles.length > 1 && item.id !== value.profileID && (
             <ReferencedRemove
-              name={`the terminal profile “${item.name}”`}
+              name={tr('the terminal profile “{name}”', { name: item.name })}
               users={referencesTo(snapshot.settings, 'profile', item.id)}
               onRemove={() =>
                 patchProfiles((profiles) => profiles.filter((profile) => profile.id !== item.id))
               }
             >
-              Remove Profile
+              {tr('Remove Profile')}
             </ReferencedRemove>
           )}
         </Disclosure>
@@ -200,7 +208,7 @@ export function TerminalSettings({ snapshot, save }: EditingProps) {
               ...profiles,
               {
                 id: crypto.randomUUID(),
-                name: 'New shell profile',
+                name: tr('New shell profile'),
                 executable: '',
                 args: ['-l'],
                 env: {},
@@ -208,28 +216,29 @@ export function TerminalSettings({ snapshot, save }: EditingProps) {
             ])
           }
         >
-          New Shell Profile
+          {tr('New Shell Profile')}
         </button>
       </div>
-      <h2>tmux</h2>
+      <h2>{tr('tmux')}</h2>
       <p className="settings-note">
-        Open in tmux creates one window in this shared session. Viewer leaves external tmux sessions
-        running when it quits.
+        {tr(
+          'Open in tmux creates one window in this shared session. Viewer leaves external tmux sessions running when it quits.',
+        )}
       </p>
       {(['executable', 'session', 'socket', 'windowName'] as const).map((key) => (
         <label className="settings-row" key={key}>
           <span>
             {
               {
-                executable: 'tmux executable',
-                session: 'Shared session',
-                socket: 'Socket path (optional)',
-                windowName: 'Window name',
+                executable: tr('tmux executable'),
+                session: tr('Shared session'),
+                socket: tr('Socket path (optional)'),
+                windowName: tr('Window name'),
               }[key]
             }
           </span>
           <Field
-            label={'tmux ' + key}
+            label={tr('tmux {key}', { key })}
             value={value.tmux[key]}
             save={(text) => patch('tmux.' + key, text)}
           />
@@ -264,14 +273,15 @@ export function CustomActionSettings({
     );
   return (
     <>
-      <h2>Custom commands</h2>
+      <h2>{tr('Custom commands')}</h2>
       {draft && (
-        <section className="settings-recipe" aria-label="Command draft">
+        <section className="settings-recipe" aria-label={tr('Command draft')}>
           <h3>{draft.name}</h3>
           {draft.executor.kind === 'shell' && <pre>{draft.executor.script}</pre>}
           <p className="settings-note">
-            Add it, then set its name, shortcut and where it shows below. Viewer asks you before it
-            first runs.
+            {tr(
+              'Add it, then set its name, shortcut and where it shows below. Viewer asks you before it first runs.',
+            )}
           </p>
           <button
             onClick={() => {
@@ -281,30 +291,30 @@ export function CustomActionSettings({
               onDraftDone?.();
             }}
           >
-            Add Command
+            {tr('Add Command')}
           </button>
-          <button onClick={onDraftDone}>Dismiss</button>
+          <button onClick={onDraftDone}>{tr('Dismiss')}</button>
         </section>
       )}
       <p className="settings-note">
-        Add commands to file menus and Commands. Program arguments are passed as typed, with{' '}
-        {'{directory}'}, {'{path}'}, {'{name}'}, {'{extension}'} and {'{paths}'} on its own filled
-        in. A shell script receives the folder as $1 and the selected paths as $2 onward.
+        {tr(
+          'Add commands to file menus and Commands. Program arguments are passed as typed, with {directory}, {path}, {name}, {extension} and {paths} on its own filled in. A shell script receives the folder as $1 and the selected paths as $2 onward.',
+        )}
       </p>
       {actions.map((action) => (
         <Disclosure variant="row" className="settings-recipe" key={action.id} summary={action.name}>
           <label className="settings-row">
-            <span>Name</span>
+            <span>{tr('Name')}</span>
             <Field
-              label="Command name"
+              label={tr('Command name')}
               value={action.name}
               save={(name) => patch(action.id, { name })}
             />
           </label>
           <label className="settings-row">
-            <span>Search aliases</span>
+            <span>{tr('Search aliases')}</span>
             <Field
-              label="Command aliases"
+              label={tr('Command aliases')}
               value={action.aliases.join(', ')}
               save={(value) =>
                 patch(action.id, {
@@ -317,9 +327,9 @@ export function CustomActionSettings({
             />
           </label>
           <div className="settings-row">
-            <span>Shortcut</span>
+            <span>{tr('Shortcut')}</span>
             <KeyCapture
-              label="Command shortcut"
+              label={tr('Command shortcut')}
               kind="shortcut"
               value={action.shortcut}
               owner={(value) => shortcutOwner(snapshot.settings, value, 'custom.' + action.id)}
@@ -327,7 +337,7 @@ export function CustomActionSettings({
             />
           </div>
           <label className="settings-row">
-            <span>Pin in Commands</span>
+            <span>{tr('Pin in Commands')}</span>
             <input
               type="checkbox"
               checked={action.pinned}
@@ -335,36 +345,36 @@ export function CustomActionSettings({
             />
           </label>
           <label className="settings-row">
-            <span>Order</span>
+            <span>{tr('Order')}</span>
             <NumberField value={action.order} onCommit={(order) => patch(action.id, { order })} />
           </label>
           <div className="settings-row">
-            <span>Icon</span>
+            <span>{tr('Icon')}</span>
             <ChoiceButton
-              label="Icon"
+              label={tr('Icon')}
               value={action.icon}
               choices={[
-                { value: 'command', label: 'Command' },
-                { value: 'terminal', label: 'Terminal' },
-                { value: 'rename', label: 'Rename' },
-                { value: 'folder', label: 'Folder' },
-                { value: 'external', label: 'External' },
-                { value: 'code', label: 'Code' },
-                { value: 'copy', label: 'Copy' },
+                { value: 'command', label: tr('Command') },
+                { value: 'terminal', label: tr('Terminal') },
+                { value: 'rename', label: tr('Rename') },
+                { value: 'folder', label: tr('Folder') },
+                { value: 'external', label: tr('External') },
+                { value: 'code', label: tr('Code') },
+                { value: 'copy', label: tr('Copy') },
               ]}
               onChoose={(icon) => patch(action.id, { icon })}
             />
           </div>
           <div className="settings-row">
-            <span>Available for</span>
+            <span>{tr('Available for')}</span>
             <ChoiceButton
-              label="Available for"
+              label={tr('Available for')}
               value={action.when.target}
               choices={[
-                { value: 'any', label: 'Files and folders' },
-                { value: 'files', label: 'Files' },
-                { value: 'folders', label: 'Folders' },
-                { value: 'background', label: 'Folder background' },
+                { value: 'any', label: tr('Files and folders') },
+                { value: 'files', label: tr('Files') },
+                { value: 'folders', label: tr('Folders') },
+                { value: 'background', label: tr('Folder background') },
               ]}
               onChoose={(target) =>
                 when(action.id, { target: target as CustomAction['when']['target'] })
@@ -373,12 +383,13 @@ export function CustomActionSettings({
           </div>
           <label className="settings-row">
             <span>
-              File extensions<small>Leave empty for all formats.</small>
+              {tr('File extensions')}
+              <small>{tr('Leave empty for all formats.')}</small>
             </span>
             <Field
-              label="Command file extensions"
+              label={tr('Command file extensions')}
               value={action.when.extensions.join(', ')}
-              placeholder="pdf, epub"
+              placeholder={tr('pdf, epub')}
               save={(value) =>
                 when(action.id, {
                   extensions: value
@@ -390,18 +401,18 @@ export function CustomActionSettings({
             />
           </label>
           <div className="settings-row">
-            <span>Selection count</span>
+            <span>{tr('Selection count')}</span>
             <div className="command-selection-range">
               <NumberField
-                aria-label="Minimum selected items"
+                aria-label={tr('Minimum selected items')}
                 min={0}
                 max={action.when.max}
                 value={action.when.min}
                 onCommit={(min) => when(action.id, { min })}
               />
-              <span>to</span>
+              <span>{tr('to')}</span>
               <NumberField
-                aria-label="Maximum selected items"
+                aria-label={tr('Maximum selected items')}
                 min={action.when.min}
                 max={10000}
                 value={action.when.max}
@@ -410,18 +421,18 @@ export function CustomActionSettings({
             </div>
           </div>
           <div className="settings-row">
-            <span>Execution</span>
+            <span>{tr('Execution')}</span>
             <ChoiceButton
-              label="Execution"
+              label={tr('Execution')}
               value={action.executor.kind}
               choices={[
-                { value: 'builtin', label: 'Built-in command' },
-                { value: 'sequence', label: 'Command sequence (macro)' },
-                { value: 'workflow', label: 'Workflow' },
-                { value: 'recipe', label: 'Action recipe' },
-                { value: 'terminal', label: 'Terminal plane' },
-                { value: 'executable', label: 'Executable' },
-                { value: 'shell', label: 'Shell script' },
+                { value: 'builtin', label: tr('Built-in command') },
+                { value: 'sequence', label: tr('Command sequence (macro)') },
+                { value: 'workflow', label: tr('Workflow') },
+                { value: 'recipe', label: tr('Action recipe') },
+                { value: 'terminal', label: tr('Terminal plane') },
+                { value: 'executable', label: tr('Executable') },
+                { value: 'shell', label: tr('Shell script') },
               ]}
               onChoose={(kind) => {
                 const executor: CustomAction['executor'] =
@@ -450,10 +461,11 @@ export function CustomActionSettings({
           {action.executor.kind === 'builtin' && (
             <label className="settings-row">
               <span>
-                Built-in command<small>Use the command ID from the configuration reference.</small>
+                {tr('Built-in command')}
+                <small>{tr('Use the command ID from the configuration reference.')}</small>
               </span>
               <Field
-                label="Built-in command ID"
+                label={tr('Built-in command ID')}
                 value={action.executor.command}
                 save={(command) => patch(action.id, { executor: { kind: 'builtin', command } })}
               />
@@ -463,11 +475,13 @@ export function CustomActionSettings({
             <>
               <label className="settings-row">
                 <span>
-                  Command line name
-                  <small>Optional. Start with a capital letter. Enter Tidy to use :Tidy.</small>
+                  {tr('Command line name')}
+                  <small>
+                    {tr('Optional. Start with a capital letter. Enter Tidy to use :Tidy.')}
+                  </small>
                 </span>
                 <Field
-                  label="Sequence command name"
+                  label={tr('Sequence command name')}
                   value={action.executor.command ?? ''}
                   save={(name) =>
                     executor(action.id, 'sequence', { command: name.trim() || undefined })
@@ -476,20 +490,22 @@ export function CustomActionSettings({
               </label>
               {action.executor.commands.some((line) => /[\r\n]/.test(line)) ? (
                 <JsonField
-                  label="Commands with line breaks (JSON)"
+                  label={tr('Commands with line breaks (JSON)')}
                   value={action.executor.commands}
                   save={(commands) => executor(action.id, 'sequence', { commands })}
                 />
               ) : (
                 <label className="settings-row">
                   <span>
-                    Commands
+                    {tr('Commands')}
                     <small>
-                      One command per line, in the order to run them. Record Macro fills these in.
+                      {tr(
+                        'One command per line, in the order to run them. Record Macro fills these in.',
+                      )}
                     </small>
                   </span>
                   <Field
-                    label="Command sequence"
+                    label={tr('Command sequence')}
                     multiline
                     value={action.executor.commands.join('\n')}
                     save={(text) =>
@@ -504,13 +520,13 @@ export function CustomActionSettings({
           )}
           {action.executor.kind === 'recipe' && (
             <div className="settings-row">
-              <span>Action recipe</span>
+              <span>{tr('Action recipe')}</span>
               <ChoiceButton
-                label="Action recipe"
+                label={tr('Action recipe')}
                 value={action.executor.recipeID}
                 choices={snapshot.settings.recipes.map((recipe) => ({
                   value: recipe.id,
-                  label: recipe.name,
+                  label: tr(recipe.name),
                 }))}
                 onChoose={(recipeID) =>
                   patch(action.id, { executor: { kind: 'recipe', recipeID } })
@@ -520,9 +536,9 @@ export function CustomActionSettings({
           )}
           {action.executor.kind === 'terminal' && (
             <div className="settings-row">
-              <span>Shell profile</span>
+              <span>{tr('Shell profile')}</span>
               <ChoiceButton
-                label="Shell profile"
+                label={tr('Shell profile')}
                 value={action.executor.profileID}
                 choices={snapshot.settings.terminals.profiles.map((profile) => ({
                   value: profile.id,
@@ -537,26 +553,27 @@ export function CustomActionSettings({
           {(action.executor.kind === 'executable' || action.executor.kind === 'shell') && (
             <>
               <label className="settings-row">
-                <span>Executable</span>
+                <span>{tr('Executable')}</span>
                 <Field
-                  label="Command executable"
+                  label={tr('Command executable')}
                   value={action.executor.executable}
                   save={(executable) => executor(action.id, action.executor.kind, { executable })}
                 />
               </label>
               {action.executor.kind === 'executable' ? (
                 <JsonField
-                  label="Arguments"
+                  label={tr('Arguments')}
                   value={action.executor.args}
                   save={(args) => executor(action.id, 'executable', { args })}
                 />
               ) : (
                 <label className="settings-row">
                   <span>
-                    Shell script<small>$1 is the directory; $2 onward are selected paths.</small>
+                    {tr('Shell script')}
+                    <small>{tr('$1 is the directory; $2 onward are selected paths.')}</small>
                   </span>
                   <Field
-                    label="Command shell script"
+                    label={tr('Command shell script')}
                     multiline
                     value={action.executor.script}
                     save={(script) => executor(action.id, 'shell', { script })}
@@ -564,7 +581,7 @@ export function CustomActionSettings({
                 </label>
               )}
               <label className="settings-row">
-                <span>Run once per selected item</span>
+                <span>{tr('Run once per selected item')}</span>
                 <input
                   type="checkbox"
                   checked={action.executor.perItem}
@@ -584,14 +601,14 @@ export function CustomActionSettings({
             className="danger"
             onClick={() =>
               confirmation.ask({
-                title: `Remove the command “${action.name}”?`,
-                detail: 'Its menu item, shortcut and palette row go with it.',
-                action: 'Remove',
+                title: tr('Remove the command “{name}”?', { name: action.name }),
+                detail: tr('Its menu item, shortcut and palette row go with it.'),
+                action: tr('Remove'),
                 run: () => set((actions) => actions.filter((item) => item.id !== action.id)),
               })
             }
           >
-            Remove Command
+            {tr('Remove Command')}
           </button>
         </Disclosure>
       ))}
@@ -602,7 +619,7 @@ export function CustomActionSettings({
               ...actions,
               {
                 id: crypto.randomUUID(),
-                name: 'New command',
+                name: tr('New command'),
                 aliases: [],
                 icon: 'command',
                 shortcut: '',
@@ -614,7 +631,7 @@ export function CustomActionSettings({
             ])
           }
         >
-          New Command
+          {tr('New Command')}
         </button>
       </div>
       {confirmation.dialog}
@@ -632,72 +649,76 @@ export function ConfigurationSettings({ snapshot, save }: Props) {
   return (
     <>
       <p className="settings-note">
-        Settings and config.jsonc edit the same configuration, and your comments stay. While the
-        file has a mistake, Viewer keeps using the last version it could read.
+        {tr(
+          'Settings and config.jsonc edit the same configuration, and your comments stay. While the file has a mistake, Viewer keeps using the last version it could read.',
+        )}
       </p>
       {config?.path && (
         <PathField
           className="configuration-path"
           path={config.path}
-          onError={(error) => setMessage(errorMessage(error))}
+          onError={(error) => setMessage(errorText(error))}
         />
       )}
       <div className="settings-action-row">
         <button className="primary" onClick={() => run(window.viewer.configOpen())}>
-          Open config.jsonc
+          {tr('Open config.jsonc')}
         </button>
         <button
           onClick={() =>
-            run(window.viewer.configValidate(), 'Checked. Any problems are listed below.')
+            run(window.viewer.configValidate(), tr('Checked. Any problems are listed below.'))
           }
         >
-          Validate
+          {tr('Validate')}
         </button>
       </div>
       {config?.diagnostics.map((message) => (
         <p className="settings-error" role="alert" key={message}>
-          {message}
+          {trMessage(message)}
         </p>
       ))}
       {config?.fallback === 'last-valid' && (
         <p className="settings-error" role="alert">
-          Viewer keeps using the last config.jsonc it could read until the file is fixed.
+          {tr('Viewer keeps using the last config.jsonc it could read until the file is fixed.')}
         </p>
       )}
       {config?.fallback === 'defaults' && (
         <p className="settings-error" role="alert">
-          Neither config.jsonc nor its last copy can be read. Viewer uses its defaults and saves
-          nothing until config.jsonc is fixed.
+          {tr(
+            'Neither config.jsonc nor its last copy can be read. Viewer uses its defaults and saves nothing until config.jsonc is fixed.',
+          )}
         </p>
       )}
       {config?.missing && (
         <div className="settings-error" role="alert">
           <p>
-            config.jsonc was removed. Viewer keeps the current settings and writes the file again
-            with your next change.
+            {tr(
+              'config.jsonc was removed. Viewer keeps the current settings and writes the file again with your next change.',
+            )}
           </p>
           <button onClick={() => run(window.viewer.configRestore(), 'config.jsonc was restored.')}>
-            Restore config.jsonc
+            {tr('Restore config.jsonc')}
           </button>
         </div>
       )}
       {config?.restored && <p role="status">{config.restored}</p>}
       {!!config?.warnings?.length && (
         <>
-          <h2>References to missing items</h2>
+          <h2>{tr('References to missing items')}</h2>
           <p className="settings-note">
-            These stay in config.jsonc; the action or recipe that uses one fails until it is
-            changed.
+            {tr(
+              'These stay in config.jsonc; the action or recipe that uses one fails until it is changed.',
+            )}
           </p>
           <ul className="settings-warnings">
             {config.warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
+              <li key={warning}>{trMessage(warning)}</li>
             ))}
           </ul>
         </>
       )}
-      {message && <p role="status">{message}</p>}
-      <h2>Recent changes</h2>
+      {message && <p role="status">{trMessage(message)}</p>}
+      <h2>{tr('Recent changes')}</h2>
       {config?.changes.length ? (
         <ul>
           {config.changes.map((path) => (
@@ -707,25 +728,26 @@ export function ConfigurationSettings({ snapshot, save }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="settings-note">No external changes in this session.</p>
+        <p className="settings-note">{tr('No external changes in this session.')}</p>
       )}
       <div className="settings-action-row">
         <button onClick={() => run(window.viewer.configTransfer('export'))}>
-          Export Configuration
+          {tr('Export Configuration')}
         </button>
         <button onClick={() => run(window.viewer.configTransfer('import'))}>
-          Import Configuration
+          {tr('Import Configuration')}
         </button>
       </div>
       <WorkspaceDefinitionsSettings />
-      <h2>Reset a section</h2>
+      <h2>{tr('Reset a section')}</h2>
       <p className="settings-note">
-        Puts the chosen section back to its defaults. Open planes, file operation history, keys and
-        approvals are kept.
+        {tr(
+          'Puts the chosen section back to its defaults. Open planes, file operation history, keys and approvals are kept.',
+        )}
       </p>
       <div className="settings-action-row">
         <ChoiceButton
-          label="Configuration section"
+          label={tr('Configuration section')}
           value={section}
           choices={Object.entries(sectionLabels).map(([value, label]) => ({ value, label }))}
           onChoose={setSection}
@@ -735,12 +757,14 @@ export function ConfigurationSettings({ snapshot, save }: Props) {
           onClick={() => {
             const label = sectionLabels[section] ?? section;
             confirmation.ask({
-              title: `Reset ${label} to its defaults?`,
+              title: tr('Reset {label} to its defaults?', { label }),
               detail:
                 section === 'customActions' || section === 'recipes'
-                  ? `Every ${label.toLowerCase()} entry of your own is removed.`
-                  : `Every ${label} setting goes back to its default.`,
-              action: 'Reset',
+                  ? tr('Every {toLowerCase} entry of your own is removed.', {
+                      toLowerCase: label.toLowerCase(),
+                    })
+                  : tr('Every {label} setting goes back to its default.', { label }),
+              action: tr('Reset'),
               run: () => {
                 const defaults = defaultSettings(snapshot.home || '/');
                 save([
@@ -753,7 +777,7 @@ export function ConfigurationSettings({ snapshot, save }: Props) {
             });
           }}
         >
-          Reset Section
+          {tr('Reset Section')}
         </button>
         {confirmation.dialog}
       </div>
@@ -767,25 +791,26 @@ export function FolderOverrideSettings({ snapshot, save }: Props) {
     <Disclosure
       variant="row"
       className="settings-recipe"
-      summary="Folder views"
+      summary={tr('Folder views')}
       meta={count > 0 && plural(count, 'folder')}
     >
       <p className="settings-note">
-        A folder’s view is shared across planes, roots and workspaces. The controls above set
-        defaults for folders without overrides.
+        {tr(
+          'A folder’s view is shared across planes, roots and workspaces. The controls above set defaults for folders without overrides.',
+        )}
       </p>
       {Object.entries(folders).map(([path, view]) => (
         <div className="settings-folder-override" key={path}>
           <PathField path={path} />
           <ChoiceButton
-            label={'View for ' + path}
+            label={tr('View for {path}', { path })}
             value={view.mode || snapshot.settings.browsing.mode}
             choices={[
-              { value: 'list', label: 'List' },
-              { value: 'grid', label: 'Grid' },
-              { value: 'columns', label: 'Columns' },
-              { value: 'gallery', label: 'Gallery' },
-              { value: 'map', label: 'Map' },
+              { value: 'list', label: tr('List') },
+              { value: 'grid', label: tr('Grid') },
+              { value: 'columns', label: tr('Columns') },
+              { value: 'gallery', label: tr('Gallery') },
+              { value: 'map', label: tr('Map') },
             ]}
             onChoose={(mode) =>
               save([
@@ -802,7 +827,7 @@ export function FolderOverrideSettings({ snapshot, save }: Props) {
               save([{ path: 'settings.folders', keys: ['settings', 'folders', path], value: null }])
             }
           >
-            Reset
+            {tr('Reset')}
           </button>
         </div>
       ))}
@@ -821,7 +846,7 @@ export function FolderOverrideSettings({ snapshot, save }: Props) {
             });
           }}
         >
-          Add Folder Override…
+          {tr('Add Folder Override…')}
         </button>
       </div>
     </Disclosure>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { GitSnapshot } from './git';
 import type { CapturedTarget } from '@/domain/automation/actions';
@@ -100,7 +101,9 @@ export function worktreeDestination(repository: string, branch: string): string 
 export function worktreeLabel(worktree: GitWorktreeRecord): string {
   if (worktree.bare) return 'Bare repository';
   if (worktree.branch) return worktree.branch;
-  return worktree.commit ? `Detached · ${worktree.commit.slice(0, 8)}` : 'Unborn checkout';
+  return worktree.commit
+    ? tr('Detached · {commit}', { commit: worktree.commit.slice(0, 8) })
+    : 'Unborn checkout';
 }
 
 /** `-z` keeps spaces, newlines and tabs in paths literal; blank NUL records delimit worktrees. */

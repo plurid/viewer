@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ApplicationChoices, NativeApplication } from '@/domain/files/metadata';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { announce } from '@/renderer/state/store';
 import { rememberFile } from '@/renderer/state/recent-files';
 import { Icon } from '@/renderer/ui/Icon';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose(): void }) {
   const [choices, setChoices] = useState<ApplicationChoices>();
@@ -23,7 +24,7 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
       })
       .catch((error) => {
         if (live) {
-          setError(errorMessage(error));
+          setError(errorText(error));
           setChoices({ supported: true, applications: [] });
         }
       });
@@ -46,7 +47,7 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
     for (const path of paths.toReversed()) rememberFile(path);
     if (previous === undefined) return;
     announce(
-      `${application.name} now opens every ${choices?.kind}.`,
+      tr('{name} now opens every {kind}.', { name: application.name, kind: choices?.kind }),
       previous && previous.id !== application.id
         ? async () => {
             await window.viewer.alwaysOpenWith(paths, previous.id);
@@ -62,7 +63,7 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
       await openAll(application);
       onClose();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
       setBusy(false);
     }
   };
@@ -77,14 +78,14 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
         onClose();
       }
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
   };
   return (
     <Dialog
-      title="Open With"
+      title={tr('Open With')}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -100,10 +101,10 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
           <Icon name="search" size={18} />
           <input
             data-autofocus
-            aria-label="Search applications"
+            aria-label={tr('Search applications')}
             aria-controls="application-options"
             aria-activedescendant={selected ? `application-${selected.id}` : undefined}
-            placeholder="Search applications…"
+            placeholder={tr('Search applications…')}
             value={query}
             disabled={busy}
             onChange={(event) => {
@@ -128,17 +129,17 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
           className="application-options"
           ref={list}
           role="listbox"
-          aria-label="Compatible applications"
+          aria-label={tr('Compatible applications')}
         >
           {!choices ? (
-            <Loading label="Finding applications…" />
+            <Loading label={tr('Finding applications…')} />
           ) : !applications.length ? (
             <p className="application-empty">
               {choices.supported
                 ? query
-                  ? 'No matching applications.'
-                  : 'No apps are registered for this kind of file. Use Choose Application…'
-                : "Viewer can't list apps on this system. Use Open in Default App instead."}
+                  ? tr('No matching applications.')
+                  : tr('No apps are registered for this kind of file. Use Choose Application…')
+                : tr("Viewer can't list apps on this system. Use Open in Default App instead.")}
             </p>
           ) : (
             applications.map((app, i) => (
@@ -158,7 +159,7 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
               >
                 <ApplicationIcon id={app.id} />
                 <span>{app.name}</span>
-                {app.default && <small>Default</small>}
+                {app.default && <small>{tr('Default')}</small>}
               </button>
             ))
           )}
@@ -171,12 +172,14 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
               disabled={busy}
               onChange={(event) => setAlways(event.target.checked)}
             />
-            <span>Always open every {choices.kind} with this app, in Finder too</span>
+            <span>
+              {tr('Always open every {kind} with this app, in Finder too', { kind: choices.kind })}
+            </span>
           </label>
         )}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
@@ -187,14 +190,14 @@ export function OpenWithDialog({ paths, onClose }: { paths: string[]; onClose():
               void choose();
             }}
           >
-            Choose Application…
+            {tr('Choose Application…')}
           </button>
           <span className="toolbar-spacer" />
           <button type="button" disabled={busy} onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button type="submit" className="primary" disabled={busy || !selected}>
-            {busy ? 'Opening…' : 'Open'}
+            {busy ? tr('Opening…') : tr('Open')}
           </button>
         </footer>
       </form>

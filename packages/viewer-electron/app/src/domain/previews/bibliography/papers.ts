@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { arxivID, identifier } from './identifiers';
 import type { Reference } from './reference';
 import { searchText } from './tex';
@@ -77,6 +78,6 @@ export function paperMatcher(entry: Reference) {
     const stem = name.replace(/\.pdf$/i, '');
     if (key && key === stem.toLowerCase()) return 'Citation key';
     if (title && normal(stem) === title) return 'Title';
-    if (title && info?.title && normal(info.title) === title) return 'PDF title';
+    if (title && info?.title && normal(info.title) === title) return tr('PDF title');
   };
 }

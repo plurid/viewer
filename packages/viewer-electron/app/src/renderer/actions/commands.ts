@@ -1,11 +1,12 @@
+import { tr } from '@/domain/language/text';
 import { getState } from '@/renderer/state/store';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import type { ActionContext } from '@/domain/services';
 import { sendWindowEvent } from '@/renderer/app/window-events';
 /** Who a plan was made for: a watch rule runs as the person, and was labeled “Your selection”. */
 export function planOrigin(context: Pick<ActionContext, 'actor' | 'workspaceID'>): string {
-  if (context.actor === 'agent') return 'From an agent';
-  return context.workspaceID === 'watch-rule' ? 'Watch rule' : 'Your selection';
+  if (context.actor === 'agent') return tr('From an agent');
+  return context.workspaceID === 'watch-rule' ? tr('Watch rule') : tr('Your selection');
 }
 export function requestAction(recipeID: string, context: CommandContext): void {
   sendWindowEvent('viewer:action-request', {
@@ -18,7 +19,7 @@ export function actionCommands(): CommandDefinition[] {
   return [
     ...getState().settings.settings.recipes.map((recipe) => ({
       id: 'recipe.' + recipe.id,
-      label: recipe.name + '…',
+      label: tr(recipe.name) + '…',
       group: 'Actions',
       icon: 'rename' as const,
       aliases: [

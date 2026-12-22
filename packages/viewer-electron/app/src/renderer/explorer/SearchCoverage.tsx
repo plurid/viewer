@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import type { IndexedQuery, IndexedResult } from '@/domain/services';
 import { indexedCoverage } from '@/domain/search/coverage';
 import { useViewer, report } from '@/renderer/state/store';
@@ -17,7 +18,9 @@ export interface ServerSearchCoverage {
 // a path in the exclusions is a place on this Mac: on a server only the names leave items out
 const serverExclusions = (rules: readonly string[]) => {
   const names = rules.filter((rule) => rule && !rule.startsWith('/'));
-  return names.length ? `Excluded names: ${names.join(', ')}` : 'No configured exclusions.';
+  return names.length
+    ? tr('Excluded names: {names}', { names: names.join(', ') })
+    : tr('No configured exclusions.');
 };
 
 export function SearchCoverage({
@@ -43,62 +46,71 @@ export function SearchCoverage({
       className="search-coverage"
       summary={
         <>
-          {request.content ? 'Names and document text' : 'Names'} ·{' '}
-          {request.recursive === false ? 'This folder' : 'Including subfolders'} ·{' '}
+          {request.content ? tr('Names and document text') : tr('Names')} ·{' '}
+          {request.recursive === false ? tr('This folder') : tr('Including subfolders')} ·{' '}
           {server
             ? server.state
             : cancelled
-              ? 'Search stopped'
+              ? tr('Search stopped')
               : streamed
                 ? !streamed.done
-                  ? 'Searching folders…'
+                  ? tr('Searching folders…')
                   : streamed.error || streamed.errors || streamed.truncated
-                    ? 'Partial coverage'
-                    : 'Search finished'
-                : (coverage?.summary ?? 'Searching…')}
+                    ? tr('Partial coverage')
+                    : tr('Search finished')
+                : (coverage?.summary ?? tr('Searching…'))}
         </>
       }
     >
       <div>
         <p>
-          {request.root || 'All indexed locations'}
-          {request.showHidden ? ' · Hidden files included' : ' · Hidden files excluded'}
+          {request.root || tr('All indexed locations')}
+          {request.showHidden ? tr(' · Hidden files included') : tr(' · Hidden files excluded')}
         </p>
         {streamed && (
           <p>
-            Live folder scan · {plural(streamed.visited, 'item')} checked
-            {streamed.errors ? ` · ${plural(streamed.errors, 'item')} not readable` : ''}
-            {streamed.truncated ? ' · Stopped at the scan limit. Narrow the query.' : ''}
+            {tr('Live folder scan · {count} checked', { count: plural(streamed.visited, 'item') })}
+            {streamed.errors
+              ? tr(' · {count} not readable', { count: plural(streamed.errors, 'item') })
+              : ''}
+            {streamed.truncated ? tr(' · Stopped at the scan limit. Narrow the query.') : ''}
           </p>
         )}
         {server?.notes.map((note) => (
-          <p key={note}>{note}</p>
+          <p key={note}>{trMessage(note)}</p>
         ))}
-        {streamed?.error && <p>{streamed.error}</p>}
-        {cancelled && <p>The search stopped before every folder was checked.</p>}
+        {streamed?.error && <p>{trMessage(streamed.error)}</p>}
+        {cancelled && <p>{tr('The search stopped before every folder was checked.')}</p>}
         {coverage?.roots.map((root) => (
           <p key={root.path}>
-            {pathText(root.path, home)} · {plural(root.count, 'item')} indexed ·{' '}
-            {statusLabel(root.status)}
-            {root.errors ? ` · ${plural(root.errors, 'item')} not readable` : ''}
+            {tr('{pathText} · {count} indexed · {statusLabel}', {
+              pathText: pathText(root.path, home),
+              count: plural(root.count, 'item'),
+              statusLabel: statusLabel(root.status),
+            })}
+            {root.errors
+              ? tr(' · {count} not readable', { count: plural(root.errors, 'item') })
+              : ''}
           </p>
         ))}
         {coverage?.reasons.map((reason) => (
-          <p key={reason}>{reason}</p>
+          <p key={reason}>{trMessage(reason)}</p>
         ))}
-        {result?.more && <p>More matches are available on the next page.</p>}
+        {result?.more && <p>{tr('More matches are available on the next page.')}</p>}
         <p>
           {server
             ? serverExclusions(settings.exclusions)
             : settings.exclusions.length
-              ? `Excluded names and paths: ${settings.exclusions.join(', ')}`
-              : 'No configured exclusions.'}
+              ? tr('Excluded names and paths: {exclusions}', {
+                  exclusions: settings.exclusions.join(', '),
+                })
+              : tr('No configured exclusions.')}
         </p>
         {!server && !settings.includeIgnored && (
-          <p>Files a repository’s .gitignore names are left out.</p>
+          <p>{tr('Files a repository’s .gitignore names are left out.')}</p>
         )}
         <button onClick={() => void window.viewer.openSettings('search').catch(report)}>
-          Search Settings…
+          {tr('Search Settings…')}
         </button>
       </div>
     </Disclosure>

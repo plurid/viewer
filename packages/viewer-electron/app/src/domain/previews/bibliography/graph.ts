@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { connections, type ReferenceRow } from './catalog';
 import type { Citation, Manuscript } from './manuscript';
@@ -41,13 +42,13 @@ export function neighbors(
     !!entry.key && index.some((row) => row !== current && row.entry.key === entry.key);
   const links: Neighbor[] = [];
   for (const name of new Set(names(entry)))
-    links.push({ kind: 'person', name, relation: entry.editorOnly ? 'Editor' : 'Author' });
+    links.push({ kind: 'person', name, relation: tr(entry.editorOnly ? 'Editor' : 'Author') });
   for (const { row, reason } of connections(index, current))
     links.push({ kind: 'work', row, relation: reason });
   const match = paperMatcher(entry);
   for (const file of pdfs) {
     const reason = match(file.name);
-    if (reason) links.push({ kind: 'paper', file, relation: 'PDF · ' + reason });
+    if (reason) links.push({ kind: 'paper', file, relation: 'PDF · ' + tr(reason) });
   }
   if (entry.key)
     for (const { file, result } of manuscripts) {
@@ -57,7 +58,7 @@ export function neighbors(
             kind: 'citation',
             file,
             hit,
-            relation: ambiguous ? 'Ambiguous citation' : 'Cited by',
+            relation: tr(ambiguous ? 'Ambiguous citation' : 'Cited by'),
           });
     }
   return links;

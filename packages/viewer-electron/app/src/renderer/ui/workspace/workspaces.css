@@ -157,11 +157,6 @@
   max-height: 140px;
   overflow: auto;
 }
-.definition-dialog label {
-  display: grid;
-  gap: var(--gap-small);
-  margin-bottom: var(--gap-content);
-}
 .workspace-project-manager-offer {
   padding: var(--gap-content);
   border-bottom: 1px solid var(--line);

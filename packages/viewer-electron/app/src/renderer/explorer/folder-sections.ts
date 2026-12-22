@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import type { FolderPresentation } from '@/domain/preferences/folder-presentation';
@@ -32,14 +33,14 @@ function placeInGroup(
 ): void {
   const names = childNames(folder, paths);
   if (!names.length) {
-    if (paths.length) report(new Error('Only items in this folder can be grouped here.'));
+    if (paths.length) report(new Error(tr('Only items in this folder can be grouped here.')));
     return;
   }
   editLens(
     folder,
     document.file,
     names.map((name): LensOp => ({ kind: 'place', name, group })),
-    `Move to “${label}”`,
+    tr('Move to “{label}”', { label }),
   );
 }
 

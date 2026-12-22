@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { downloadLimit } from '@/domain/files/downloads';
 import { plural } from '@/domain/plural';
@@ -21,9 +22,12 @@ export async function downloadItems(entries: readonly FileEntry[]): Promise<void
   const absent = entries.filter((entry) => entry.notDownloaded);
   if (!absent.length) return;
   if (absent.length > downloadLimit)
-    throw new Error(`Select ${downloadLimit} items or fewer to download at once.`);
-  const what = absent.length === 1 ? `“${absent[0]!.name}”` : plural(absent.length, 'item');
-  announce(`Downloading ${what}…`);
+    throw new Error(
+      tr('Select {downloadLimit} items or fewer to download at once.', { downloadLimit }),
+    );
+  const what =
+    absent.length === 1 ? tr('“{name}”', { name: absent[0]!.name }) : plural(absent.length, 'item');
+  announce(tr('Downloading {what}…', { what }));
   await download(absent.map((entry) => entry.path));
-  announce(`Downloaded ${what}.`);
+  announce(tr('Downloaded {what}.', { what }));
 }

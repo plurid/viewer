@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /**
  * Writes a reviewed DXF correction: the drawing is read from the handle the transform service holds,
  * corrected and measured in memory, written to `output`, which must not exist yet, then read back
@@ -52,6 +53,6 @@ export async function writeCorrection(
         `The saved copy measures ${millimetreText(after)}, not ${millimetreText(target)}.`,
       );
   const report = { ...corrected.report, after: again.pitch, ...(also.length ? { also } : {}) };
-  progress(1, `${savedPitches(report)}, measured again`);
+  progress(1, tr('{pitches}, measured again', { pitches: savedPitches(report) }));
   return { correction: report };
 }

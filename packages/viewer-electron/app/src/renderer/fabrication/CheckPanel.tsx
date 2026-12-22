@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { OperationJob } from '@/domain/contracts';
 import type { CheckFinding, CheckOutline, CheckSource } from '@/domain/fabrication/check';
@@ -14,7 +15,7 @@ import { countText } from '@/domain/layout/nesting/format';
 import { modelDataLabels, modelEndpoint, modelPermissionCovers } from '@/domain/models/permissions';
 import { providerTakesImages } from '@/domain/models/providers';
 import { fileName, findingGradeLabels } from '@/domain/tours/tour';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { report, useViewer } from '@/renderer/state/store';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -51,11 +52,11 @@ import './check.css';
 
 /** How an operation the check started stands, in words. */
 function jobStatus(job: OperationJob | undefined, done: (job: OperationJob) => string): string {
-  if (!job) return 'Starting…';
+  if (!job) return tr('Starting…');
   if (job.status === 'completed') return done(job);
   if (job.status === 'failed' || job.status === 'cancelled')
-    return job.errors[0]?.message ?? (job.status === 'failed' ? 'It failed.' : 'Canceled.');
-  return job.detail ?? 'Saving…';
+    return job.errors[0]?.message ?? (job.status === 'failed' ? tr('It failed.') : tr('Canceled.'));
+  return job.detail ?? tr('Saving…');
 }
 
 /**
@@ -87,27 +88,39 @@ function collapsedStatus(
   const result = current.result;
   switch (current.phase) {
     case 'opening':
-      return { text: 'Listing the job’s files' };
+      return { text: tr('Listing the job’s files') };
     case 'comparing':
-      return { text: `Comparing with the check at ${clockText(current.checked ?? Date.now())}` };
+      return {
+        text: tr('Comparing with the check at {clockText}', {
+          clockText: clockText(current.checked ?? Date.now()),
+        }),
+      };
     case 'empty':
-      return { text: 'Nothing to check' };
+      return { text: tr('Nothing to check') };
     case 'ready':
-      return { text: `Ready to check ${countText(current.opening?.sources.length ?? 0, 'file')}` };
+      return {
+        text: tr('Ready to check {countText}', {
+          countText: countText(current.opening?.sources.length ?? 0, 'file'),
+        }),
+      };
     case 'drawing':
     case 'asking':
-      return { text: current.progress ?? 'Checking', since: current.since };
+      return { text: current.progress ?? tr('Checking'), since: current.since };
     case 'failed':
-      return { text: 'Not checked' };
+      return { text: tr('Not checked') };
     case 'checked': {
       if (current.handoffProgress)
         return { text: current.handoffProgress, since: current.handoffSince };
       if (current.stale)
-        return { text: `Changed since ${clockText(current.checked ?? Date.now())}` };
+        return {
+          text: tr('Changed since {clockText}', {
+            clockText: clockText(current.checked ?? Date.now()),
+          }),
+        };
       if (current.handoff)
         return {
           text: jobStatus(handoff, (done) =>
-            done.completed[0]?.destination ? 'Handoff saved' : 'Handoff location not known',
+            done.completed[0]?.destination ? tr('Handoff saved') : tr('Handoff location not known'),
           ),
         };
       const findings = result?.findings ?? [];
@@ -115,7 +128,7 @@ function collapsedStatus(
       return {
         text: findings.length
           ? `${countText(findings.length, 'finding')}, ${confirmed} confirmed`
-          : 'No findings',
+          : tr('No findings'),
       };
     }
   }
@@ -142,8 +155,8 @@ export function CheckPanelBody({
   return (
     <Panel
       className={`check-panel${embedded ? ' check-plane-panel' : ''}`}
-      label={`Check ${job ?? 'laser job'}`}
-      title={job ? `Check ${job}` : 'Check Laser Job'}
+      label={tr('Check {value}', { value: job ?? tr('laser job') })}
+      title={job ? tr('Check {job}', { job }) : tr('Check Laser Job')}
       status={
         <>
           {status.text}
@@ -153,12 +166,12 @@ export function CheckPanelBody({
       collapsed={!embedded && collapsed}
       onCollapsedChange={embedded ? undefined : toggleCheckPanel}
       onClose={embedded ? undefined : () => closeCheck(current)}
-      closeLabel="Close the check"
+      closeLabel={tr('Close the check')}
       footer={
         destination && (
           <>
             <div className="check-handoff-result">
-              <p role="status">Saved “{fileName(destination)}”.</p>
+              <p role="status">{tr('Saved “{fileName}”.', { fileName: fileName(destination) })}</p>
               <PathField path={destination} layout="line" />
             </div>
             <Button
@@ -173,7 +186,7 @@ export function CheckPanelBody({
                   .catch(report)
               }
             >
-              Open Handoff
+              {tr('Open Handoff')}
             </Button>
           </>
         )
@@ -189,12 +202,15 @@ export function CheckPanelBody({
     >
       {current.phase === 'opening' && (
         <p className="muted" role="status">
-          Listing the job’s files…
+          {tr('Listing the job’s files…')}
         </p>
       )}
       {current.phase === 'comparing' && (
         <p className="muted" role="status">
-          Comparing {job}’s files with the check at {clockText(current.checked ?? Date.now())}…
+          {tr('Comparing')} {job}
+          {tr('’s files with the check at {clockText}…', {
+            clockText: clockText(current.checked ?? Date.now()),
+          })}
         </p>
       )}
       {current.phase === 'empty' && (
@@ -210,13 +226,13 @@ export function CheckPanelBody({
             <Elapsed since={current.since} />
           </span>
           <button type="button" onClick={() => cancelCheck(current)}>
-            Cancel
+            {tr('Cancel')}
           </button>
         </div>
       )}
       {current.phase === 'failed' && (
         <p className="error" role="alert">
-          {current.error}
+          {trMessage(current.error)}
         </p>
       )}
       {current.phase === 'checked' && <Result current={current} />}
@@ -242,20 +258,22 @@ function Elapsed({ since }: { since?: number }) {
  * confidence 87%".
  */
 function outlineText(outline: CheckOutline): string {
-  const quoted = outline.quote ? `“${outline.quote}”` : 'The text';
+  const quoted = outline.quote ? tr('“{name}”', { name: outline.quote }) : tr('The text');
   const what =
     outline.kind !== 'text'
-      ? `Feature: ${outline.label}`
+      ? tr('Feature: {label}', { label: outline.label })
       : outline.source === 'page-text'
-        ? `${quoted} marked on the drawing`
+        ? tr('{quoted} marked on the drawing', { quoted })
         : `${quoted} in a ${outline.label}`;
   const confidence =
-    outline.confidence === undefined ? '' : `, confidence ${Math.round(outline.confidence * 100)}%`;
+    outline.confidence === undefined
+      ? ''
+      : tr(', confidence {round}%', { round: Math.round(outline.confidence * 100) });
   return `${what}${confidence}${outline.note ? `. ${outline.note}` : ''}`;
 }
 
 function sendingOf(source: CheckSource) {
-  return checkSendingLabels[source.sending];
+  return tr(checkSendingLabels[source.sending]);
 }
 
 /** What will be sent, to which provider, at which data level; then Run. */
@@ -267,7 +285,7 @@ function Inventory({ current }: { current: CheckSession }) {
   const running = current.phase === 'drawing' || current.phase === 'asking';
   return (
     <>
-      <PanelSection title="Sent to the model">
+      <PanelSection title={tr('Sent to the model')}>
         <ul className="check-files">
           {opening.sources.map((source) => (
             <li key={source.ref} data-ref={source.ref}>
@@ -279,32 +297,35 @@ function Inventory({ current }: { current: CheckSession }) {
           ))}
         </ul>
         <p className="muted check-note">
-          The model sees each file by its name, never its folder. Viewer measures every DXF itself
-          and grades each finding.
+          {tr(
+            'The model sees each file by its name, never its folder. Viewer measures every DXF itself and grades each finding.',
+          )}
         </p>
         {opening.skipped.length > 0 && (
           <p className="muted check-note">
-            Left out: {opening.skipped.map((item) => `${item.name} (${item.reason})`).join(', ')}.
+            {tr('Left out: {map}.', {
+              map: opening.skipped.map((item) => `${item.name} (${item.reason})`).join(', '),
+            })}
           </p>
         )}
       </PanelSection>
-      <PanelSection label="Model">
+      <PanelSection label={tr('Model')}>
         {pictures.length ? (
           <Row
-            label="Model"
+            label={tr('Model')}
             detail={
               provider && (
                 <>
-                  Sends {modelDataLabels.images} to{' '}
+                  {tr('Sends {images} to', { images: modelDataLabels.images })}{' '}
                   <span className="check-endpoint">{modelEndpoint(provider)}</span>.
                 </>
               )
             }
             control={
               <ChoiceButton
-                label="Model to check with"
+                label={tr('Model to check with')}
                 value={current.providerID ?? ''}
-                placeholder="Choose a model"
+                placeholder={tr('Choose a model')}
                 choices={pictures.map((item) => ({
                   value: item.id,
                   label: `${item.name} · ${item.model || 'no model ID'}`,
@@ -316,13 +337,14 @@ function Inventory({ current }: { current: CheckSession }) {
           />
         ) : (
           <p className="check-note">
-            A check sends pictures, so it needs Meta, Gemini, OpenRouter or another Chat Completions
-            model.{' '}
+            {tr(
+              'A check sends pictures, so it needs Meta, Gemini, OpenRouter or another Chat Completions model.',
+            )}{' '}
             <button
               type="button"
               onClick={() => void window.viewer.openSettings('settings.providers').catch(report)}
             >
-              Add a model in Settings
+              {tr('Add a model in Settings')}
             </button>
           </p>
         )}
@@ -355,8 +377,11 @@ function Permission({
           className="check-permission"
           label={
             permission
-              ? `${provider.name} may receive ${modelDataLabels[permission.level]}; this check also sends pictures.`
-              : `${provider.name} may not receive file data yet.`
+              ? tr('{name} may receive {value}; this check also sends pictures.', {
+                  name: provider.name,
+                  value: modelDataLabels[permission.level],
+                })
+              : tr('{name} may not receive file data yet.', { name: provider.name })
           }
           control={
             <Button
@@ -370,7 +395,7 @@ function Permission({
                   .finally(() => setBusy(false));
               }}
             >
-              Allow pictures for {provider.name}
+              {tr('Allow pictures for {name}', { name: provider.name })}
             </Button>
           }
         />
@@ -381,11 +406,15 @@ function Permission({
           className="primary"
           disabled={running || loading || !allowed || !provider.model}
           title={
-            !provider.model ? `Enter ${provider.name}’s model ID in Settings → Models.` : undefined
+            !provider.model
+              ? tr('Enter {name}’s model ID in Settings → Models.', { name: provider.name })
+              : undefined
           }
           onClick={() => void runCheck(current)}
         >
-          {current.phase === 'failed' ? 'Run Again' : `Check ${countText(count, 'File')}`}
+          {current.phase === 'failed'
+            ? tr('Run Again')
+            : tr('Check {countText}', { countText: countText(count, 'File') })}
         </button>
       </footer>
     </>
@@ -400,17 +429,17 @@ function Since({ current }: { current: CheckSession }) {
   const at = clockText(current.checked ?? Date.now());
   const again = (
     <button type="button" onClick={() => void runCheck(current)}>
-      Run Again
+      {tr('Run Again')}
     </button>
   );
   return current.stale ? (
     <div className="check-stale" role="status">
-      <p>{current.stale} The findings below are from before.</p>
+      <p>{tr('{stale} The findings below are from before.', { stale: current.stale })}</p>
       {again}
     </div>
   ) : (
     <p className="muted check-note check-since">
-      Checked at {at} · {again}
+      {tr('Checked at {at} ·', { at })} {again}
     </p>
   );
 }
@@ -427,25 +456,40 @@ function Result({ current }: { current: CheckSession }) {
   return (
     <>
       {shownAgain && <Since current={current} />}
-      <PanelSection label="Summary">
+      <PanelSection label={tr('Summary')}>
         <p className="check-summary">
           {result.summary
             ? namedRefs(result.summary, current.opening!.sources)
-            : 'The model gave no summary.'}
+            : tr('The model gave no summary.')}
         </p>
         <p className="muted check-note">
           {result.provider.name} · {result.provider.model} · {result.seconds} s ·{' '}
           {result.findings.length
-            ? `${countText(result.findings.length, 'finding')}, ${confirmed} confirmed`
-            : 'no findings'}
+            ? tr('{countText}, {confirmed} confirmed', {
+                countText: countText(result.findings.length, 'finding'),
+                confirmed,
+              })
+            : tr('no findings')}
         </p>
-        {notSent.length > 0 && <p className="muted check-note">Not sent: {notSent.join(' ')}</p>}
+        {notSent.length > 0 && (
+          <p className="muted check-note">
+            {tr('Not sent: {notSent}', {
+              notSent: notSent.map((item) => trMessage(item)).join(' '),
+            })}
+          </p>
+        )}
         <EvidenceActions current={current} />
       </PanelSection>
       {result.findings.length > 0 && (
         <PanelSection
-          label="Findings"
-          title={stale ? `Findings from ${clockText(current.checked ?? Date.now())}` : 'Findings'}
+          label={tr('Findings')}
+          title={
+            stale
+              ? tr('Findings from {clockText}', {
+                  clockText: clockText(current.checked ?? Date.now()),
+                })
+              : tr('Findings')
+          }
         >
           <ol className="check-findings">
             {result.findings.map((item) => (
@@ -455,7 +499,7 @@ function Result({ current }: { current: CheckSession }) {
         </PanelSection>
       )}
       {(result.requirements ?? []).some(({ claim }) => claim.key.startsWith('part:')) && (
-        <PanelSection title="Job requirements">
+        <PanelSection title={tr('Job requirements')}>
           {(result.requirements ?? [])
             .filter(({ claim }) => claim.key.startsWith('part:'))
             .map(({ claim, verification }) => (
@@ -469,19 +513,21 @@ function Result({ current }: { current: CheckSession }) {
         </PanelSection>
       )}
       {result.issues.length > 0 && (
-        <PanelSection title="Notes on the answer">
+        <PanelSection title={tr('Notes on the answer')}>
           <ul className="check-notes">
             {result.issues.map((issue) => (
-              <li key={issue}>{issue}</li>
+              <li key={issue}>{trMessage(issue)}</li>
             ))}
           </ul>
         </PanelSection>
       )}
-      <PanelSection title="Tour">
+      <PanelSection title={tr('Tour')}>
         <p className="check-note">
           {result.tour.stops.length
-            ? `${countText(result.tour.stops.length, 'stop')} through the job’s files, each finding with Viewer’s grade.`
-            : 'The answer plans no tour.'}
+            ? tr('{countText} through the job’s files, each finding with Viewer’s grade.', {
+                countText: countText(result.tour.stops.length, 'stop'),
+              })
+            : tr('The answer plans no tour.')}
           {result.tour.skipped.length > 0 && ` ${result.tour.skipped.join(' ')}`}
         </p>
         <button
@@ -496,7 +542,7 @@ function Result({ current }: { current: CheckSession }) {
             playCheckTour(workspace, current);
           }}
         >
-          Play the Tour
+          {tr('Play the Tour')}
         </button>
       </PanelSection>
       <CutSheets cuts={cuts} />
@@ -504,7 +550,7 @@ function Result({ current }: { current: CheckSession }) {
       {!shownAgain && (
         <footer className="check-actions">
           <button type="button" onClick={() => void runCheck(current)}>
-            Run Again
+            {tr('Run Again')}
           </button>
         </footer>
       )}
@@ -520,14 +566,14 @@ function EvidenceActions({ current }: { current: CheckSession }) {
     setBusy(true);
     setError('');
     void reviewEvidence(workspace, current)
-      .catch((value: unknown) => setError(errorMessage(value)))
+      .catch((value: unknown) => setError(errorText(value)))
       .finally(() => setBusy(false));
   };
   return (
     <>
-      <div className="check-evidence-actions" aria-label="Arrange evidence">
+      <div className="check-evidence-actions" aria-label={tr('Arrange evidence')}>
         <Button variant="secondary" disabled={!!current.stale || busy} onClick={compare}>
-          {busy ? 'Opening evidence…' : 'Compare Evidence'}
+          {busy ? tr('Opening evidence…') : tr('Compare Evidence')}
         </Button>
         <Button
           variant="secondary"
@@ -537,11 +583,11 @@ function EvidenceActions({ current }: { current: CheckSession }) {
             try {
               stackEvidence(workspace, current);
             } catch (value) {
-              setError(errorMessage(value));
+              setError(errorText(value));
             }
           }}
         >
-          Stack Evidence
+          {tr('Stack Evidence')}
         </Button>
         {current.evidenceBefore && (
           <Button
@@ -552,17 +598,17 @@ function EvidenceActions({ current }: { current: CheckSession }) {
               try {
                 restoreEvidenceArrangement(workspace, current);
               } catch (value) {
-                setError(errorMessage(value));
+                setError(errorText(value));
               }
             }}
           >
-            Restore Arrangement
+            {tr('Restore Arrangement')}
           </Button>
         )}
       </div>
       {error && (
         <p className="error check-note" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
     </>
@@ -596,10 +642,10 @@ function RequirementReview({
   const accepted = verification.status === 'unverified' ? undefined : verification;
   const status =
     verification.status === 'source-verified'
-      ? 'Source verified'
+      ? tr('Source verified')
       : verification.status === 'human-confirmed'
-        ? 'Human confirmed'
-        : 'Needs review';
+        ? tr('Human confirmed')
+        : tr('Needs review');
   const parsed = /^\d+(?:[.,]\d+)?$/.test(value.trim())
     ? Number(value.trim().replace(',', '.'))
     : NaN;
@@ -626,7 +672,7 @@ function RequirementReview({
       summary={
         <>
           <span ref={label} className="check-requirement-label">
-            {part?.name ?? claim.label ?? source?.name ?? 'Requirement'} · {claim.kind}
+            {part?.name ?? claim.label ?? source?.name ?? tr('Requirement')} · {claim.kind}
           </span>
           <span className="check-requirement-status" data-status={verification.status}>
             {accepted ? `${accepted.value} ${accepted.unit} · ` : ''}
@@ -637,17 +683,21 @@ function RequirementReview({
     >
       <div className="check-requirement-body">
         <p className="muted check-note">
-          {source?.name ?? 'Source not found'} · page {claim.page}
+          {source?.name ?? tr('Source not found')} {tr('· page {page}', { page: claim.page })}
         </p>
         {claim.quote ? (
           <blockquote className="check-source-quote">{claim.quote}</blockquote>
         ) : (
-          <p className="muted check-note">No quoted passage. Open the source to review it.</p>
+          <p className="muted check-note">
+            {tr('No quoted passage. Open the source to review it.')}
+          </p>
         )}
         {verification.status === 'unverified' && (
-          <p className="check-note">{verification.reason}</p>
+          <p className="check-note">{trMessage(verification.reason)}</p>
         )}
-        {part && <p className="check-note">Associated part: {part.name}.</p>}
+        {part && (
+          <p className="check-note">{tr('Associated part: {name}.', { name: part.name })}</p>
+        )}
         <div className="check-evidence-actions">
           <Button
             variant="secondary"
@@ -668,10 +718,10 @@ function RequirementReview({
                   },
                   current.paneID ?? current.viewPaneID,
                 )
-                .catch((reason: unknown) => setError(errorMessage(reason)));
+                .catch((reason: unknown) => setError(errorText(reason)));
             }}
           >
-            Open Source
+            {tr('Open Source')}
           </Button>
           {!reviewing && (
             <Button
@@ -686,8 +736,8 @@ function RequirementReview({
               }}
             >
               {verification.status === 'human-confirmed'
-                ? 'Edit Confirmation…'
-                : 'Confirm from Source…'}
+                ? tr('Edit Confirmation…')
+                : tr('Confirm from Source…')}
             </Button>
           )}
         </div>
@@ -708,42 +758,44 @@ function RequirementReview({
               setError('');
               void confirmRequirement(current, claim.key, parsed, unit)
                 .then(closeForm)
-                .catch((reason: unknown) => setError(errorMessage(reason)))
+                .catch((reason: unknown) => setError(errorText(reason)))
                 .finally(() => setBusy(false));
             }}
           >
             <p className="check-note">
-              Enter the {claim.kind} you read in the source and confirm that it applies to{' '}
-              {part?.name ?? claim.label ?? 'this requirement'}.
+              {tr(
+                'Enter the {kind} you read in the source and confirm that it applies to {part}.',
+                { kind: claim.kind, part: part?.name ?? claim.label ?? tr('this requirement') },
+              )}
             </p>
             <label className="check-requirement-value">
-              <span>Value ({unit})</span>
+              <span>{tr('Value ({unit})', { unit })}</span>
               <input
                 autoFocus
                 inputMode="decimal"
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
                 disabled={disabled}
-                placeholder="Value from the source"
+                placeholder={tr('Value from the source')}
                 autoComplete="off"
               />
             </label>
             <div className="check-evidence-actions">
               <Button variant="primary" type="submit" disabled={disabled || !valid}>
-                {busy ? 'Confirming…' : 'Confirm Value'}
+                {busy ? tr('Confirming…') : tr('Confirm Value')}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={closeForm}>
-                Cancel
+                {tr('Cancel')}
               </Button>
             </div>
             <p className="muted check-note">
-              Recorded as your confirmation, separately from source verification.
+              {tr('Recorded as your confirmation, separately from source verification.')}
             </p>
           </form>
         )}
         {error && (
           <p className="error check-note" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>
@@ -774,7 +826,7 @@ function Finding({
   const job = jobs.find((entry) => entry.id === current.corrections[finding.id]);
   const where = [
     item.names.drawing &&
-      `${item.names.drawing}${finding.drawing?.page ? `, page ${finding.drawing.page}` : ''}`,
+      `${item.names.drawing}${finding.drawing?.page ? tr(', page {page}', { page: finding.drawing.page }) : ''}`,
     item.names.dxf,
     item.names.photo,
   ].filter(Boolean);
@@ -782,7 +834,7 @@ function Finding({
     <li className="check-finding">
       <div className="check-finding-head">
         <span className="tour-grade" data-grade={grade.status}>
-          {item.question ? 'Question' : findingGradeLabels[grade.status]}
+          {item.question ? tr('Question') : findingGradeLabels[grade.status]}
         </span>
         <span className="check-finding-summary">
           {namedRefs(finding.summary, current.opening!.sources)}
@@ -791,18 +843,22 @@ function Finding({
       {grade.measured !== undefined && (
         <dl className="check-measurements">
           <div>
-            <dt>Requirement</dt>
-            <dd>{requirement ? `${requirement.value} ${requirement.unit}` : 'Needs review'}</dd>
+            <dt>{tr('Requirement')}</dt>
+            <dd>{requirement ? `${requirement.value} ${requirement.unit}` : tr('Needs review')}</dd>
           </div>
           <div>
             <dt>
               {finding.kind === 'quantity' || finding.kind === 'thickness'
-                ? 'File name'
-                : 'DXF measured'}
+                ? tr('File name')
+                : tr('DXF measured')}
             </dt>
             <dd>
               {grade.measured}{' '}
-              {finding.kind === 'quantity' ? 'pieces' : finding.kind === 'holes' ? 'holes' : 'mm'}
+              {finding.kind === 'quantity'
+                ? tr('pieces')
+                : finding.kind === 'holes'
+                  ? tr('holes')
+                  : tr('mm')}
             </dd>
           </div>
         </dl>
@@ -815,11 +871,11 @@ function Finding({
             setError('');
             setReviewing(true);
             void reviewEvidence(workspace, current, item)
-              .catch((value: unknown) => setError(errorMessage(value)))
+              .catch((value: unknown) => setError(errorText(value)))
               .finally(() => setReviewing(false));
           }}
         >
-          {reviewing ? 'Opening evidence…' : 'Review Evidence'}
+          {reviewing ? tr('Opening evidence…') : tr('Review Evidence')}
         </Button>
       </div>
       {reviews.map(({ claim, verification }) => (
@@ -831,7 +887,7 @@ function Finding({
         />
       ))}
       {item.readings ? (
-        <ul className="check-readings" aria-label={`Readings of ${finding.id}`}>
+        <ul className="check-readings" aria-label={tr('Readings of {id}', { id: finding.id })}>
           {item.readings.map((reading) => (
             <li key={reading.finding.id}>
               <span className="tour-grade" data-grade={reading.grade.status}>
@@ -839,19 +895,19 @@ function Finding({
               </span>
               <span className="check-reason">
                 {reading.finding.drawing?.quote ? `“${reading.finding.drawing.quote}”: ` : ''}
-                {reading.grade.reason}
+                {trMessage(reading.grade.reason)}
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="check-reason">{grade.reason}</p>
+        <p className="check-reason">{trMessage(grade.reason)}</p>
       )}
       {item.origin === 'viewer' && (
         <p className="muted check-note">
           {item.unread
-            ? 'Raised by Viewer, from what the answer leaves out of the request.'
-            : 'Raised by Viewer, comparing what the job itself says.'}
+            ? tr('Raised by Viewer, from what the answer leaves out of the request.')
+            : tr('Raised by Viewer, comparing what the job itself says.')}
         </p>
       )}
       {where.length > 0 && <p className="muted check-note">{where.join(' · ')}</p>}
@@ -861,17 +917,23 @@ function Finding({
         </p>
       ))}
       {correction && (
-        <div className="check-correction" aria-label={`Correction for ${finding.id}`}>
+        <div
+          className="check-correction"
+          aria-label={tr('Correction for {id}', { id: finding.id })}
+        >
           <p>
-            <strong>Proposed:</strong> {correctionProposal(correction.plan, correction.name)}.
+            <strong>{tr('Proposed:')}</strong>{' '}
+            {correctionProposal(correction.plan, correction.name)}.
           </p>
           {current.corrections[finding.id] && (
             <p className="check-note" role="status">
               {jobStatus(job, (done) => {
                 const report = done.completed[0]?.correction;
                 return report
-                  ? `Saved: ${savedPitches(report).replace(/^P/, 'p')}, measured again.`
-                  : 'Saved.';
+                  ? tr('Saved: {replace}, measured again.', {
+                      replace: savedPitches(report).replace(/^P/, 'p'),
+                    })
+                  : tr('Saved.');
               })}
             </p>
           )}
@@ -883,18 +945,18 @@ function Finding({
                 setSaving(true);
                 setError('');
                 void saveCorrection(item, current)
-                  .catch((value: unknown) => setError(errorMessage(value)))
+                  .catch((value: unknown) => setError(errorText(value)))
                   .finally(() => setSaving(false));
               }}
             >
-              Save {correction.name}
+              {tr('Save {name}', { name: correction.name })}
             </button>
           )}
         </div>
       )}
       {error && (
         <p className="error check-note" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
     </li>
@@ -906,9 +968,19 @@ function missingText(missing: readonly ThicknessGroup<string>[]): string {
   const one = missing.length === 1;
   const sheets = new Set(missing.map((group) => startingSheets(group.thickness)));
   return (
-    `${listText(missing.map((group) => group.label))} ${one ? 'is' : 'are'} not nested yet: ` +
-    `the export nests ${one ? 'it' : 'them'} first on ${listText([...sheets])} sheets. ` +
-    'To choose the sheets yourself, prepare the cut sheets and wait for Checked.'
+    (one
+      ? tr('{listText} is not nested yet: ', {
+          listText: listText(missing.map((group) => group.label)),
+        })
+      : tr('{listText} are not nested yet: ', {
+          listText: listText(missing.map((group) => group.label)),
+        })) +
+    (one
+      ? tr('the export nests it first on {listText} sheets. ', { listText: listText([...sheets]) })
+      : tr('the export nests them first on {listText} sheets. ', {
+          listText: listText([...sheets]),
+        })) +
+    tr('To choose the sheets yourself, prepare the cut sheets and wait for Checked.')
   );
 }
 
@@ -932,28 +1004,37 @@ function Handoff({
   const available = canStartCheckSave(current.handoff, job);
   const corrections = correctedCopies(current, jobs).size;
   const files = current.opening!.sources.length + corrections;
-  const sheets = nestings.map(
-    (nesting) => `“${nesting.title}” on ${countText(nesting.plan.sheets.length, 'sheet')}`,
+  const sheets = nestings.map((nesting) =>
+    tr('“{title}” on {sheets}', {
+      title: nesting.title,
+      sheets: countText(nesting.plan.sheets.length, 'sheet'),
+    }),
   );
   return (
-    <PanelSection title="Handoff">
+    <PanelSection title={tr('Handoff')}>
       <p className="check-note">
-        A folder for the shop: {countText(files, 'file')} as evidence, the tour pointed at them, the
-        check record{sheets.length ? `, and ${listText(sheets)}` : ''}.
+        {tr(
+          'A folder for the shop: {countText} as evidence, the tour pointed at them, the check record',
+          { countText: countText(files, 'file') },
+        )}
+        {sheets.length ? tr(', and {listText}', { listText: listText(sheets) }) : ''}.
       </p>
       {notes.map((note) => (
         <p key={note} className="muted check-note">
-          {note}
+          {trMessage(note)}
         </p>
       ))}
       {available && (hold || edited || missing.length > 0) && (
         <p className="check-note">
-          {hold ?? (edited ? 'Prepare the cut sheets to use your changes.' : missingText(missing))}
+          {hold ??
+            (edited ? tr('Prepare the cut sheets to use your changes.') : missingText(missing))}
         </p>
       )}
       {job?.status === 'completed' && job.completed[0]?.destination ? null : current.handoff ? (
         <p className="check-note" role="status">
-          {jobStatus(job, () => 'The handoff finished without a location. Check File Operations.')}
+          {jobStatus(job, () =>
+            tr('The handoff finished without a location. Check File Operations.'),
+          )}
         </p>
       ) : null}
       {available &&
@@ -964,7 +1045,7 @@ function Handoff({
               <Elapsed since={current.handoffSince} />
             </span>
             <button type="button" onClick={() => cancelHandoff(current)}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         ) : (
@@ -973,12 +1054,12 @@ function Handoff({
             disabled={!!current.stale || !!hold || edited}
             onClick={() => void exportHandoff(current)}
           >
-            {missing.length ? 'Nest and Export Handoff' : 'Export Handoff'}
+            {missing.length ? tr('Nest and Export Handoff') : tr('Export Handoff')}
           </button>
         ))}
       {current.handoffError && (
         <p className="error" role="alert">
-          {current.handoffError}
+          {trMessage(current.handoffError)}
         </p>
       )}
     </PanelSection>

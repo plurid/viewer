@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -37,8 +38,8 @@ function entryFolder(name: string): string {
 }
 /** Why a row does not open, for its tooltip: a folder, or the reason its archive gives. */
 function closedDetail(entry: ArchiveEntry): string {
-  if (entry.directory) return 'A folder doesn’t open here.';
-  return entry.closed ? closedEntryDetails[entry.closed] : closedEntryMessage;
+  if (entry.directory) return tr('A folder doesn’t open here.');
+  return tr(entry.closed ? closedEntryDetails[entry.closed] : closedEntryMessage);
 }
 export default function ArchivePreview(context: PreviewContext) {
   const { resource, services, signal, active } = context;
@@ -62,7 +63,7 @@ export default function ArchivePreview(context: PreviewContext) {
       .catch((error) => {
         if (!signal.aborted)
           setError(
-            previewProblem(error, "Viewer couldn't read the list of files in this archive."),
+            previewProblem(error, tr("Viewer couldn't read the list of files in this archive.")),
           );
       });
     return () => {
@@ -84,7 +85,7 @@ export default function ArchivePreview(context: PreviewContext) {
   };
   const extractButton = own && (
     <button type="button" onClick={() => void extract().catch(report)}>
-      Extract Here…
+      {tr('Extract Here…')}
     </button>
   );
   const passwords = locked && (
@@ -96,20 +97,20 @@ export default function ArchivePreview(context: PreviewContext) {
     estimateSize: () => 36,
     overscan: 10,
   });
-  const sealed = error === encryptedArchiveMessage;
+  const sealed = error === tr(encryptedArchiveMessage);
   if (error)
     return (
       <PreviewFailure
         context={context}
         icon="archive"
-        title={sealed ? 'This archive needs a password' : "Can't read this archive"}
+        title={sealed ? tr('This archive needs a password') : tr("Can't read this archive")}
         detail={error}
       >
         {sealed && extractButton}
         {passwords}
       </PreviewFailure>
     );
-  if (!listing) return <Loading label="Reading archive index…" />;
+  if (!listing) return <Loading label={tr('Reading archive index…')} />;
   const closed = closedSummary(listing.entries);
   if (child)
     return (
@@ -117,7 +118,7 @@ export default function ArchivePreview(context: PreviewContext) {
         <PreviewToolbar context={context}>
           <IconButton
             icon="left"
-            label="Back to archive"
+            label={tr('Back to archive')}
             onClick={() => {
               setChild(null);
               void services.release(child.id);
@@ -138,13 +139,15 @@ export default function ArchivePreview(context: PreviewContext) {
         </span>
         <span className="toolbar-spacer" />
         <input
-          aria-label="Filter archive entries"
+          aria-label={tr('Filter archive entries')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Filter archive"
+          placeholder={tr('Filter archive')}
         />
       </PreviewToolbar>
-      {listing.truncated && <p className="inline-warning">Showing the first 20,000 entries.</p>}
+      {listing.truncated && (
+        <p className="inline-warning">{tr('Showing the first 20,000 entries.')}</p>
+      )}
       {closed && (
         <p className="inline-warning archive-closed">
           <span>{closed}</span>
@@ -155,12 +158,12 @@ export default function ArchivePreview(context: PreviewContext) {
       {/* over the list, so the rows stay under the pointer while an entry opens */}
       {opening && (
         <div className="archive-opening">
-          <Loading label="Opening entry…" />
+          <Loading label={tr('Opening entry…')} />
         </div>
       )}
       {entryError && (
         <p className="inline-warning" role="alert">
-          {entryError}
+          {trMessage(entryError)}
         </p>
       )}
       <div className="archive-scroll" ref={ref}>
@@ -189,7 +192,10 @@ export default function ArchivePreview(context: PreviewContext) {
                   } catch (error) {
                     if (!signal.aborted)
                       setEntryError(
-                        previewProblem(error, "Viewer couldn't read this file from the archive."),
+                        previewProblem(
+                          error,
+                          tr("Viewer couldn't read this file from the archive."),
+                        ),
                       );
                   } finally {
                     if (!signal.aborted) setOpening(false);
@@ -207,9 +213,9 @@ export default function ArchivePreview(context: PreviewContext) {
                 </span>
                 <span className="muted tabular">
                   {entry.directory
-                    ? 'Folder'
+                    ? tr('Folder')
                     : entry.closed
-                      ? closedEntryLabels[entry.closed]
+                      ? tr(closedEntryLabels[entry.closed])
                       : formatBytes(entry.size)}
                 </span>
               </button>

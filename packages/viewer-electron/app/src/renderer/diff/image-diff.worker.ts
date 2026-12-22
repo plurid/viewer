@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { errorMessage } from '@/domain/errors';
 interface DifferenceInput {
   left: ImageBitmap | null;
@@ -11,12 +12,12 @@ self.onmessage = (event: MessageEvent<DifferenceInput>) => {
   const { left, right, width, height, maxPixels } = event.data;
   try {
     if (width < 1 || height < 1 || width * height * 3 > maxPixels)
-      throw new Error('These images are too large to compare here.');
+      throw new Error(tr('These images are too large to compare here.'));
     const first = new OffscreenCanvas(width, height);
     const second = new OffscreenCanvas(width, height);
     const a = first.getContext('2d');
     const b = second.getContext('2d');
-    if (!a || !b) throw new Error("Viewer couldn't compare these images.");
+    if (!a || !b) throw new Error(tr("Viewer couldn't compare these images."));
     if (left) a.drawImage(left, 0, 0);
     if (right) b.drawImage(right, 0, 0);
     const source = a.getImageData(0, 0, width, height);

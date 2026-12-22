@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { InspectionResult } from '@/domain/files/inspection';
 import { factLabel } from '@/domain/files/fact-labels';
@@ -51,20 +52,20 @@ export function InspectionControls() {
   }, [file, content, ocr]);
   if (note)
     return (
-      <Dialog title="Plane Notes" onClose={() => setNote(undefined)}>
+      <Dialog title={tr('Plane Notes')} onClose={() => setNote(undefined)}>
         <div className="dialog-body">
           <textarea
             className="plane-notes"
             data-autofocus
-            aria-label="Notes"
+            aria-label={tr('Notes')}
             value={note.text}
             maxLength={100000}
             onChange={(event) => setNote({ ...note, text: event.target.value, error: undefined })}
           />
-          {note.error && <p role="alert">{note.error}</p>}
+          {note.error && <p role="alert">{trMessage(note.error)}</p>}
         </div>
         <footer>
-          <button onClick={() => setNote(undefined)}>Cancel</button>
+          <button onClick={() => setNote(undefined)}>{tr('Cancel')}</button>
           <button
             className="primary"
             onClick={() => {
@@ -73,19 +74,20 @@ export function InspectionControls() {
               else
                 setNote({
                   ...note,
-                  error:
+                  error: tr(
                     'These notes weren’t saved: they’re too long for this plane, or the plane closed. Shorten them, or copy them elsewhere.',
+                  ),
                 });
             }}
           >
-            Save Notes
+            {tr('Save Notes')}
           </button>
         </footer>
       </Dialog>
     );
   if (!file) return null;
   return (
-    <Dialog title="Inspect File" onClose={() => setFile(undefined)}>
+    <Dialog title={tr('Inspect File')} onClose={() => setFile(undefined)}>
       <div className="dialog-body inspection-details">
         <PathField className="muted inspection-path" path={file} />
         <label>
@@ -94,7 +96,7 @@ export function InspectionControls() {
             checked={content}
             onChange={(event) => setContent(event.target.checked)}
           />{' '}
-          Read file contents
+          {tr('Read file contents')}
         </label>
         {content && /\.pdf$/i.test(file) && (
           <label>
@@ -103,15 +105,15 @@ export function InspectionControls() {
               checked={ocr}
               onChange={(event) => setOCR(event.target.checked)}
             />{' '}
-            Recognize scanned text on this Mac
+            {tr('Recognize scanned text on this Mac')}
           </label>
         )}
         {error ? (
           <p role="alert" className="error">
-            {error}
+            {trMessage(error)}
           </p>
         ) : !result ? (
-          <Loading label="Inspecting…" />
+          <Loading label={tr('Inspecting…')} />
         ) : (
           <>
             <dl className="inspection-facts">
@@ -120,12 +122,12 @@ export function InspectionControls() {
                   <dt>{factLabel(key)}</dt>
                   <dd>
                     {String(fact.value)}
-                    {fact.unit ? ' ' + fact.unit : ''}
+                    {fact.unit ? ' ' + tr(fact.unit) : ''}
                   </dd>
                 </div>
               ))}
             </dl>
-            {result.coverage.reason && <p className="muted">{result.coverage.reason}</p>}
+            {result.coverage.reason && <p className="muted">{trMessage(result.coverage.reason)}</p>}
             {result.evidence
               .filter((evidence) => evidence.anchor)
               .slice(0, 20)
@@ -153,7 +155,7 @@ export function InspectionControls() {
         )}
       </div>
       <footer>
-        <button onClick={() => setFile(undefined)}>Done</button>
+        <button onClick={() => setFile(undefined)}>{tr('Done')}</button>
       </footer>
     </Dialog>
   );

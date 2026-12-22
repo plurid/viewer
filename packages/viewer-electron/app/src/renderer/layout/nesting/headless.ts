@@ -5,6 +5,7 @@
  * search runs in the nest worker, and the same exact check decides. Each nesting is then kept as
  * the plane keeps a checked one (prepared.ts), and saved as Save nesting writes it.
  */
+import { tr } from '@/domain/language/text';
 import type { FileEntry, Resource } from '@/domain/contracts';
 import type { HandoffNesting } from '@/domain/fabrication/handoff';
 import type { ThicknessGroup } from '@/domain/fabrication/names';
@@ -91,7 +92,7 @@ export async function nestWithoutPlane(
   const groups = thicknessGroups(paths, opening);
   const chosen = groups.filter((group) => wanted.has(group.key));
   const files = chosen.flatMap((group) => group.items);
-  progress(`Reading ${countText(files.length, 'drawing')}…`);
+  progress(tr('Reading {countText}…', { countText: countText(files.length, 'drawing') }));
   const reader = new PartsClient();
   try {
     // every read ends, releasing its file, before the worker closes
@@ -139,7 +140,12 @@ async function readDrawing(reader: PartsClient, path: string): Promise<Drawing> 
     });
     return { path, entry, version: sourceVersion(entry), ...options, parts };
   } catch (error) {
-    throw new Error(`${fileName(path)} could not be read for nesting: ${errorMessage(error)}`);
+    throw new Error(
+      tr('{fileName} could not be read for nesting: {errorMessage}', {
+        fileName: fileName(path),
+        errorMessage: errorMessage(error),
+      }),
+    );
   } finally {
     if (resource) void window.viewer.release(resource.id).catch(() => {});
   }
@@ -155,9 +161,14 @@ async function nestGroup(
 ): Promise<HeadlessNesting> {
   for (const drawing of drawings) {
     if (drawing.parts.problem)
-      throw new Error(`${drawing.entry.name} cannot be nested: ${drawing.parts.problem}`);
+      throw new Error(
+        tr('{name} cannot be nested: {problem}', {
+          name: drawing.entry.name,
+          problem: drawing.parts.problem,
+        }),
+      );
     if (!drawing.parts.parts.length)
-      throw new Error(`${drawing.entry.name} holds no outline to nest.`);
+      throw new Error(tr('{name} holds no outline to nest.', { name: drawing.entry.name }));
   }
   const rows: Row[] = drawings
     .flatMap((drawing) => {
@@ -183,9 +194,13 @@ async function nestGroup(
   const sizeProblem = nestingSizeProblem(rows.length, pieces);
   if (sizeProblem) throw new Error(sizeProblem);
   const counts = `${countText(rows.length, 'part')}, ${countText(pieces, 'piece')}`;
-  if (!rows.length) throw new Error(`${group.label} has no part to nest: every quantity is 0.`);
-  if (!formats.length) throw new Error(`${group.label} has no sheet to nest on.`);
-  progress(`Nesting ${group.label}: ${counts}…`);
+  if (!rows.length)
+    throw new Error(
+      tr('{label} has no part to nest: every quantity is 0.', { label: group.label }),
+    );
+  if (!formats.length)
+    throw new Error(tr('{label} has no sheet to nest on.', { label: group.label }));
+  progress(tr('Nesting {label}: {counts}…', { label: group.label, counts }));
   // the tab's own settings, whatever of them the problem takes
   const problem = nestProblem(
     rows.map((row) => ({ part: row.part, choice: row.choice })),
@@ -197,19 +212,30 @@ async function nestGroup(
     update = await search(problem, settings.budget * 1000, signal);
   } catch (error) {
     signal.throwIfAborted();
-    throw new Error(`Nesting ${group.label} stopped: ${errorMessage(error)}`);
+    throw new Error(
+      tr('Nesting {label} stopped: {errorMessage}', {
+        label: group.label,
+        errorMessage: errorMessage(error),
+      }),
+    );
   }
   const best = update.best;
-  if (!best) throw new Error(`Nesting ${group.label} found no layout for ${counts}.`);
+  if (!best)
+    throw new Error(
+      tr('Nesting {label} found no layout for {counts}.', { label: group.label, counts }),
+    );
   const left = leftOut(problem, rows, best, settings.margin, units);
-  if (left) throw new Error(`Nesting ${group.label}: ${left}`);
+  if (left) throw new Error(tr('Nesting {label}: {left}', { label: group.label, left }));
   const verification = verifyNest(problem, best.layout.sheets);
   if (!verification.ok)
     throw new Error(
-      `Nesting ${group.label} did not pass its check: ${verification.problems[0] ?? 'a part is out of place.'}`,
+      tr('Nesting {label} did not pass its check: {value}', {
+        label: group.label,
+        value: verification.problems[0] ?? tr('a part is out of place.'),
+      }),
     );
   const title =
-    `Nesting of ${countText(rows.length, 'part')}` +
+    tr('Nesting of {countText}', { countText: countText(rows.length, 'part') }) +
     (grouped && group.thickness !== undefined ? `, ${thicknessText(group.thickness)}` : '');
   const used = drawings.filter((drawing) => rows.some((row) => row.drawing === drawing));
   return {
@@ -286,12 +312,28 @@ function leftOut(
     const fits = problem.formats.some((format) => fitsFormat(part, part.angles, format, margin));
     return [
       fits
-        ? `${countText(count, 'piece')} of ${name} found no place on the sheets`
-        : `${name} (${sizeText(part.width, part.height, units)}) does not fit ${listText(problem.formats.map((format) => `a ${sheetName(format, units)} ${unitSymbol(units)} sheet`))} inside its ${gapText(margin, units)} margin`,
+        ? tr('{countText} of {name} found no place on the sheets', {
+            countText: countText(count, 'piece'),
+            name,
+          })
+        : tr('{name} ({sizeText}) does not fit {listText} inside its {gapText} margin', {
+            name,
+            sizeText: sizeText(part.width, part.height, units),
+            listText: listText(
+              problem.formats.map((format) =>
+                tr('a {size} sheet', {
+                  size: `${sheetName(format, units)} ${unitSymbol(units)}`,
+                }),
+              ),
+            ),
+            gapText: gapText(margin, units),
+          }),
     ];
   });
   return texts.length
-    ? `${listText(texts)}. Choose a larger sheet or more turns in the Layout plane.`
+    ? tr('{listText}. Choose a larger sheet or more turns in the Layout plane.', {
+        listText: listText(texts),
+      })
     : undefined;
 }
 
@@ -322,7 +364,7 @@ function search(problem: NestProblem, budget: number, signal: AbortSignal): Prom
     worker.onerror = worker.onmessageerror = (event: Event) => {
       event.preventDefault();
       end();
-      reject(new Error('Nesting stopped unexpectedly.'));
+      reject(new Error(tr('Nesting stopped unexpectedly.')));
     };
     worker.postMessage({ problem, budget, seed: 1 } satisfies NestRequest);
   });

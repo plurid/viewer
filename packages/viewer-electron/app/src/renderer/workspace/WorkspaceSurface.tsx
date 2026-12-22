@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { DefinitionTerminal } from '@/renderer/terminals/DefinitionTerminal';
 import { StoppedTerminal } from '@/renderer/terminals/StoppedTerminal';
 import { useTheme } from '@/renderer/ui/theme';
@@ -107,11 +108,11 @@ function PreviewContent() {
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
   const interactive = useInteractive();
-  if (!record) return <Empty title="This plane is closed" />;
+  if (!record) return <Empty title={tr('This plane is closed')} />;
   if (record.type === 'note')
     return (
       <PreviewFrame activate={() => setActivePane(record.id)}>
-        <Suspense fallback={<Loading label="Opening note…" />}>
+        <Suspense fallback={<Loading label={tr('Opening note…')} />}>
           <LazyNotePlane pane={record} visible={planeIsActive(plane)} />
         </Suspense>
       </PreviewFrame>
@@ -120,7 +121,7 @@ function PreviewContent() {
   if (record.type === 'scratch')
     return (
       <PreviewFrame activate={() => setActivePane(record.id)}>
-        <Suspense fallback={<Loading label="Opening scratch plane…" />}>
+        <Suspense fallback={<Loading label={tr('Opening scratch plane…')} />}>
           <LazyScratchPlane pane={record} visible={planeIsActive(plane)} />
         </Suspense>
       </PreviewFrame>
@@ -177,10 +178,10 @@ function CheckContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'check') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'check') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening check…" />}>
+      <Suspense fallback={<Loading label={tr('Opening check…')} />}>
         <LazyCheckPlane pane={pane} active={planeIsActive(plane)} />
       </Suspense>
     </PreviewFrame>
@@ -193,11 +194,11 @@ function TaskContent() {
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
   if (pane?.type !== 'task' && pane?.type !== 'receipt')
-    return <Empty title="This plane is closed" />;
+    return <Empty title={tr('This plane is closed')} />;
   const active = planeIsActive(plane);
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening task context…" />}>
+      <Suspense fallback={<Loading label={tr('Opening task context…')} />}>
         {pane.type === 'task' ? (
           <LazyTaskPlane pane={pane} active={active} />
         ) : (
@@ -213,10 +214,10 @@ function JournalContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'journal') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'journal') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening Journal…" />}>
+      <Suspense fallback={<Loading label={tr('Opening Journal…')} />}>
         <LazyJournalPlane pane={pane} active={planeIsActive(plane)} />
       </Suspense>
     </PreviewFrame>
@@ -228,10 +229,10 @@ function OverviewContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'overview') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'overview') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening Overview…" />}>
+      <Suspense fallback={<Loading label={tr('Opening Overview…')} />}>
         <LazyOverviewPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
@@ -243,10 +244,10 @@ function TranscriptContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'transcript') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'transcript') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening the transcript…" />}>
+      <Suspense fallback={<Loading label={tr('Opening the transcript…')} />}>
         <LazyTranscriptPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
@@ -258,10 +259,10 @@ function HelpContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'help') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'help') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening Help…" />}>
+      <Suspense fallback={<Loading label={tr('Opening Help…')} />}>
         <LazyHelpPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
@@ -273,10 +274,10 @@ function BrowserContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'browser') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'browser') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening browser…" />}>
+      <Suspense fallback={<Loading label={tr('Opening browser…')} />}>
         <LazyBrowserPlane pane={pane} active={planeIsActive(plane)} />
       </Suspense>
     </PreviewFrame>
@@ -287,10 +288,10 @@ function MediaContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'media') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'media') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening media tools…" />}>
+      <Suspense fallback={<Loading label={tr('Opening media tools…')} />}>
         <LazyMediaPlane pane={pane} active={planeIsActive(plane)} />
       </Suspense>
     </PreviewFrame>
@@ -301,10 +302,10 @@ function LayoutContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'layout') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'layout') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening Layout…" />}>
+      <Suspense fallback={<Loading label={tr('Opening Layout…')} />}>
         <LazyLayoutPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
@@ -315,10 +316,10 @@ function ServerContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'server') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'server') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening server controls…" />}>
+      <Suspense fallback={<Loading label={tr('Opening server controls…')} />}>
         <LazyServerPlane pane={pane} active={planeIsActive(plane)} />
       </Suspense>
     </PreviewFrame>
@@ -330,10 +331,10 @@ function ToolLibraryContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'tools') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'tools') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening tool library…" />}>
+      <Suspense fallback={<Loading label={tr('Opening tool library…')} />}>
         <LazyToolLibrary pane={pane} />
       </Suspense>
     </PreviewFrame>
@@ -345,10 +346,10 @@ function CanvasContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'canvas') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'canvas') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening canvas…" />}>
+      <Suspense fallback={<Loading label={tr('Opening canvas…')} />}>
         <LazyCanvasPlane pane={pane} />
       </Suspense>
     </PreviewFrame>
@@ -360,10 +361,10 @@ function ChatContent() {
   const pane = useViewer((state) =>
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
-  if (pane?.type !== 'chat') return <Empty title="This plane is closed" />;
+  if (pane?.type !== 'chat') return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(pane.id)}>
-      <Suspense fallback={<Loading label="Opening Chat…" />}>
+      <Suspense fallback={<Loading label={tr('Opening Chat…')} />}>
         {pane.externalSessionID ? <LazySessionPlane pane={pane} /> : <LazyChatPlane pane={pane} />}
       </Suspense>
     </PreviewFrame>
@@ -376,10 +377,10 @@ function ComparisonContent() {
     activeWorkspace(state).panes.find((item) => item.id === plane.parameters.id),
   );
   if (record?.type !== 'diff' && record?.type !== 'git-changes')
-    return <Empty title="This plane is closed" />;
+    return <Empty title={tr('This plane is closed')} />;
   return (
     <PreviewFrame activate={() => setActivePane(record.id)}>
-      <Suspense fallback={<Loading label="Opening comparison…" />}>
+      <Suspense fallback={<Loading label={tr('Opening comparison…')} />}>
         {record.type === 'diff' ? (
           <LazyDiffPlane pane={record} />
         ) : (
@@ -425,11 +426,11 @@ export function TerminalContent() {
   )
     return <StoppedTerminal key={pane.id} pane={pane} scope={scope} />;
   return pane?.type === 'terminal' ? (
-    <Suspense fallback={<Loading label="Opening terminal…" />}>
+    <Suspense fallback={<Loading label={tr('Opening terminal…')} />}>
       <LazyTerminalPlane pane={pane} />
     </Suspense>
   ) : (
-    <Empty title="This plane is closed" />
+    <Empty title={tr('This plane is closed')} />
   );
 }
 function SearchContent() {
@@ -449,7 +450,7 @@ function CollectionContent() {
   if (collection?.kind === 'zotero')
     return (
       <PreviewFrame activate={() => setActivePane(id)}>
-        <Suspense fallback={<Loading label="Opening Zotero Library…" />}>
+        <Suspense fallback={<Loading label={tr('Opening Zotero Library…')} />}>
           <LazyZoteroPlane key={collection.id} />
         </Suspense>
       </PreviewFrame>
@@ -457,7 +458,7 @@ function CollectionContent() {
   if (collection?.kind === 'research')
     return (
       <PreviewFrame activate={() => setActivePane(id)}>
-        <Suspense fallback={<Loading label="Opening research collection…" />}>
+        <Suspense fallback={<Loading label={tr('Opening research collection…')} />}>
           <LazyResearchPlane key={JSON.stringify(collection)} paneID={id} collection={collection} />
         </Suspense>
       </PreviewFrame>
@@ -489,7 +490,7 @@ const planes: PluridPlane<React.ComponentType>[] = [
     route: '/checks/:id',
     component: marked(CheckContent),
     pinnable: true,
-    head: { title: 'Job check' },
+    head: { title: tr('Job check') },
   },
   { route: '/tasks/:id', component: marked(TaskContent), pinnable: false },
   { route: '/receipts/:id', component: marked(TaskContent), pinnable: false },
@@ -513,7 +514,7 @@ const planes: PluridPlane<React.ComponentType>[] = [
   {
     route: '/previews/:id',
     component: marked(PreviewContent),
-    head: { title: 'Viewer' },
+    head: { title: tr('Viewer') },
     pinnable: ({ parameters }) =>
       activeWorkspace().panes.some((pane) => pane.id === parameters.id && pane.type === 'note'),
   },
@@ -760,10 +761,10 @@ export function WorkspaceSurface({
   );
   const renderEmpty = useCallback(
     () => (
-      <Empty title="No open planes">
+      <Empty title={tr('No open planes')}>
         <div className="empty-actions">
           <button className="primary" disabled={!api} onClick={() => workspace.newRootFolder()}>
-            New Files Plane
+            {tr('New Files Plane')}
           </button>
           <button
             disabled={!api}
@@ -776,7 +777,7 @@ export function WorkspaceSurface({
                 .catch(report);
             }}
           >
-            Open Folder…
+            {tr('Open Folder…')}
           </button>
         </div>
       </Empty>

@@ -1,3 +1,4 @@
+import type { LanguageChoice } from '@/domain/language/languages';
 import type { Theme } from './preferences/themes';
 import { commonSearchExclusions } from './search/exclusions';
 import type { Toolbars } from './preferences/toolbars';
@@ -51,6 +52,8 @@ export interface ActionRecipe {
 export interface ApplicationSettings {
   toolbars: Toolbars;
   checkpoints: { budgetBytes: number };
+  /** The interface's language, from the next start of Viewer. */
+  language: LanguageChoice;
   appearance: 'system' | Look;
   browsing: {
     /** The default for folders without their own view; Map is chosen per folder. */
@@ -447,6 +450,7 @@ export function defaultSettings(home: string): ApplicationSettings {
   return {
     toolbars: {},
     checkpoints: { budgetBytes: 5_000_000_000 },
+    language: 'system',
     appearance: 'system',
     browsing: {
       mode: 'list',

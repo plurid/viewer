@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ExecutionTask } from '@/domain/automation/actions';
 import { report } from '@/renderer/state/store';
@@ -53,16 +54,16 @@ export function ExecutionPanel() {
   return (
     <Panel
       className="execution-panel"
-      label="Command Progress"
+      label={tr('Command Progress')}
       title={
         running
-          ? `${plural(running, 'command')} running`
+          ? tr('{count} running', { count: plural(running, 'command') })
           : tasks.at(-1)!.title + ': ' + processOutcome(tasks.at(-1)!)
       }
       collapsed={!expanded}
       onCollapsedChange={(collapsed) => setExpanded(!collapsed)}
       onClose={() => setDismissed(true)}
-      closeLabel="Hide command progress"
+      closeLabel={tr('Hide command progress')}
     >
       {expanded &&
         tasks.map((task) => (
@@ -78,9 +79,9 @@ export function ExecutionPanel() {
               </>
             }
           >
-            {task.error && <p role="alert">{task.error}</p>}
+            {task.error && <p role="alert">{trMessage(task.error)}</p>}
             {task.directory && <PathField className="muted" path={task.directory} />}
-            {task.truncated && <p role="status">Showing the last 256 KiB of output.</p>}
+            {task.truncated && <p role="status">{tr('Showing the last 256 KiB of output.')}</p>}
             {(task.status === 'running' || task.command || !!task.output) && (
               <div className="execution-actions">
                 {task.status === 'running' && (
@@ -90,16 +91,20 @@ export function ExecutionPanel() {
                       void window.viewer.executionCancel(task.id).catch(report);
                     }}
                   >
-                    Stop
+                    {tr('Stop')}
                   </Button>
                 )}
                 {task.command && (
                   <button onClick={() => workspace.openReceipt(task.id, task.directory)}>
-                    Open Receipt
+                    {tr('Open Receipt')}
                   </button>
                 )}
                 {!!task.output && (
-                  <CopyButton appearance="text" label="Copy Output" copy={{ text: task.output }} />
+                  <CopyButton
+                    appearance="text"
+                    label={tr('Copy Output')}
+                    copy={{ text: task.output }}
+                  />
                 )}
               </div>
             )}

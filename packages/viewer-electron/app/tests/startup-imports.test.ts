@@ -45,7 +45,10 @@ function needs(file: string): string[] {
 
 it('loads no reader, editor or terminal library with the first screen', () => {
   const from = new Map<string, string | undefined>(
-    ['renderer.tsx', 'renderer/App.tsx'].map((file) => [path.join(root, file), undefined]),
+    ['renderer.tsx', 'renderer/start.tsx', 'renderer/App.tsx'].map((file) => [
+      path.join(root, file),
+      undefined,
+    ]),
   );
   const found: string[] = [];
   for (const file of from.keys())

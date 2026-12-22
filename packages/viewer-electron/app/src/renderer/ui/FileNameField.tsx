@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { nameLengthError } from '@/domain/files/name-length';
 import { getState } from '@/renderer/state/store';
@@ -18,12 +19,12 @@ const extensionAliases: readonly (readonly string[])[] = [
  * A numbered series adds the number before the extension. Check the name exactly as written.
  */
 export function fileNameError(stem: string, extension: string, numberedSuffix = ''): string {
-  if (!stem.trim()) return 'Enter a file name.';
-  if (stem === '.' || stem === '..') return 'Enter a name other than “.” or “..”.';
-  if (stem.includes('/')) return "A file name can't contain “/”.";
-  if (invisible.test(stem)) return 'Remove the invisible control character from the name.';
+  if (!stem.trim()) return tr('Enter a file name.');
+  if (stem === '.' || stem === '..') return tr('Enter a name other than “.” or “..”.');
+  if (stem.includes('/')) return tr("A file name can't contain “/”.");
+  if (invisible.test(stem)) return tr('Remove the invisible control character from the name.');
   if (getState().bootstrap.platform === 'win32' && /[<>:"\\|?*]/.test(stem))
-    return 'On Windows, a file name can\'t contain < > : " \\ | ? *.';
+    return tr('On Windows, a file name can\'t contain < > : " \\ | ? *.');
   return nameLengthError(stem + numberedSuffix + '.' + extension, getState().bootstrap.platform);
 }
 
@@ -69,7 +70,7 @@ export function FileNameField({
   extension,
   onChange,
   folder,
-  label = 'File name',
+  label = tr('File name'),
   disabled,
   numberedSuffix = '',
   longestSuffix = numberedSuffix,
@@ -162,18 +163,22 @@ export function FileNameField({
       </div>
       {error && (
         <p id={id + '-message'} className="dialog-field-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {hidden && (
         <p id={id + '-hidden'} className="dialog-field-help" role="status">
-          Starts with a dot, so the file will be hidden.
+          {tr('Starts with a dot, so the file will be hidden.')}
         </p>
       )}
       {!error && conflict && (
         <p id={id + '-message'} className="dialog-field-help" role="status">
-          A {conflict.directory ? 'folder' : 'file'} named “{firstName}” is already here. Export
-          adds “copy” to the new name.
+          {tr(
+            conflict.directory
+              ? 'A folder named “{firstName}” is already here. Export adds “copy” to the new name.'
+              : 'A file named “{firstName}” is already here. Export adds “copy” to the new name.',
+            { firstName },
+          )}
         </p>
       )}
     </FormField>

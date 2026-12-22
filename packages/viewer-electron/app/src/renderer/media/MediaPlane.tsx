@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import type { KeyboardEvent } from 'react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { MediaPane as Pane } from '@/domain/contracts';
@@ -24,7 +25,7 @@ import { SourceStrip } from './SourceStrip';
 import { Timecode } from './Timecode';
 import './media.css';
 import { isActiveJob } from '@/domain/operations/jobs';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { homeText } from '@/domain/files/path-label';
 
 function detachMedia(item: HTMLMediaElement | null) {
@@ -90,14 +91,19 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     (!jobs.length
       ? ''
       : exportFailure
-        ? `Export failed${exportFailure.errors[0]?.message ? ` · ${exportFailure.errors[0].message}` : ''}`
+        ? tr('Export failed{value}', {
+            value: exportFailure.errors[0]?.message ? ` · ${exportFailure.errors[0].message}` : '',
+          })
         : runningExport
-          ? `${runningExport.status === 'queued' ? 'Waiting to export' : 'Exporting'} · ${runningExport.detail || `${runningExport.itemsDone.toLocaleString('en-US')} of ${plural(runningExport.itemsTotal, 'file')}`}`
+          ? `${runningExport.status === 'queued' ? tr('Waiting to export') : tr('Exporting')} · ${runningExport.detail || `${runningExport.itemsDone.toLocaleString(currentLanguage())} of ${plural(runningExport.itemsTotal, 'file')}`}`
           : outputJobs.some((job) => job.status === 'cancelled')
-            ? `Export canceled · ${plural(destinations.length, 'file')} made`
+            ? tr('Export canceled · {count} made', { count: plural(destinations.length, 'file') })
             : outputJobs.length === jobs.length
-              ? `Exported ${plural(destinations.length, 'file')}${destinations.length === 1 ? ' · ' + baseName(destinations[0]!) : ''}`
-              : 'Preparing export…');
+              ? tr('Exported {count}{value}', {
+                  count: plural(destinations.length, 'file'),
+                  value: destinations.length === 1 ? ' · ' + baseName(destinations[0]!) : '',
+                })
+              : tr('Preparing export…'));
   const retryPlayback = () => {
     setPlaying(false);
     setPlaybackError('');
@@ -162,7 +168,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     try {
       await session.choose(kind);
     } catch (error) {
-      setMessage(String(errorMessage(error) || error));
+      setMessage(String(errorText(error) || error));
     } finally {
       setBusy(false);
     }
@@ -205,26 +211,27 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             }
           : {}),
       });
-      if (!value || !('jobs' in value)) throw new Error('The export could not be started.');
+      if (!value || !('jobs' in value)) throw new Error(tr('The export could not be started.'));
       setJobs(value.jobs);
     } catch (error) {
-      setMessage(String(errorMessage(error) || error));
+      setMessage(String(errorText(error) || error));
     } finally {
       setBusy(false);
     }
   };
-  if (snapshot.loading) return <Loading label="Opening media draft…" />;
+  if (snapshot.loading) return <Loading label={tr('Opening media draft…')} />;
   if (!draft || snapshot.unavailable)
     return (
       <Failure
         icon="warning"
-        title="Can't open this media draft"
+        title={tr("Can't open this media draft")}
         detail={snapshot.error}
         onRetry={() => void session.reload()}
       >
         <p>
-          Your edits are saved. Apply Saved Edits to Current Files uses them with the files as they
-          are now.
+          {tr(
+            'Your edits are saved. Apply Saved Edits to Current Files uses them with the files as they are now.',
+          )}
         </p>
         <button
           disabled={busy}
@@ -240,7 +247,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
               .finally(() => setBusy(false));
           }}
         >
-          Apply Saved Edits to Current Files
+          {tr('Apply Saved Edits to Current Files')}
         </button>
         <button
           onClick={() =>
@@ -249,7 +256,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
               .catch(report)
           }
         >
-          New Draft from Current Files
+          {tr('New Draft from Current Files')}
         </button>
       </Failure>
     );
@@ -276,7 +283,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     },
     onError: () => {
       setPlaying(false);
-      setPlaybackError("Viewer can't play this file. Try again, or export it as MP4 or M4A.");
+      setPlaybackError(tr("Viewer can't play this file. Try again, or export it as MP4 or M4A."));
     },
     onLoadedMetadata: () => {
       if (player.current) {
@@ -322,7 +329,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     else
       void media
         .play()
-        .catch((error) => setPlaybackError(String(error.message || "Playback couldn't start.")));
+        .catch((error) =>
+          setPlaybackError(String(error.message || tr("Playback couldn't start."))),
+        );
   };
   const setIn = () =>
     changeRange({ ...selectedRange, start: Math.min(position, selectedRange.end - step) });
@@ -358,13 +367,13 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
     // a click anywhere in it gives it the keys, as a player has them
     <section
       className="media-editor"
-      aria-label="Media editor"
+      aria-label={tr('Media editor')}
       tabIndex={-1}
       onKeyDown={editorKeys}
     >
       <div className="preview-toolbar media-editor-toolbar">
         <ChoiceButton
-          label="Source"
+          label={tr('Source')}
           value={String(source)}
           choices={draft.sources.map((source, index) => ({
             value: String(index),
@@ -380,14 +389,14 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
           }}
         />
         <button disabled={busy} onClick={() => void chooseMedia('video')}>
-          Add Media…
+          {tr('Add Media…')}
         </button>
         <button disabled={busy} onClick={() => void chooseMedia('audio')}>
-          Add Audio…
+          {tr('Add Audio…')}
         </button>
         <span className="toolbar-spacer" />
         <span className="muted">
-          {snapshot.saving || snapshot.dirty ? 'Saving draft…' : 'Draft saved'}
+          {snapshot.saving || snapshot.dirty ? tr('Saving draft…') : tr('Draft saved')}
         </span>
       </div>
       {/* its line is always there, so a notice that comes and goes never moves the editor */}
@@ -407,7 +416,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             {granted.error || playbackError ? (
               <Failure
                 icon="warning"
-                title="Can't play this file"
+                title={tr("Can't play this file")}
                 detail={granted.error || playbackError}
                 onRetry={retryPlayback}
               />
@@ -430,7 +439,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             {/* over the picture, so the transport and the list below never move as it comes and goes */}
             {!playbackReady && !granted.error && !playbackError && (
               <p className="media-player-status" role="status">
-                {playbackSlow ? 'Playback is taking longer than expected.' : 'Loading playback…'}
+                {playbackSlow
+                  ? tr('Playback is taking longer than expected.')
+                  : tr('Loading playback…')}
                 {playbackSlow && <button onClick={retryPlayback}>{tryAgainLabel}</button>}
               </p>
             )}
@@ -442,7 +453,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 preload="metadata"
                 onError={() =>
                   setPlaybackError(
-                    "Viewer can't play the added audio. Try again, or choose another audio file.",
+                    tr(
+                      "Viewer can't play the added audio. Try again, or choose another audio file.",
+                    ),
                   )
                 }
               />
@@ -456,14 +469,14 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             >
               {/* both labels hold the button's width, so the slider never moves as it toggles */}
               <span aria-hidden={!playing} style={playing ? undefined : { visibility: 'hidden' }}>
-                Pause
+                {tr('Pause')}
               </span>
               <span aria-hidden={playing} style={playing ? { visibility: 'hidden' } : undefined}>
-                Play
+                {tr('Play')}
               </span>
             </button>
             <input
-              aria-label="Seek playback"
+              aria-label={tr('Seek playback')}
               type="range"
               min={0}
               max={info.duration}
@@ -479,20 +492,20 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
           <SourceStrip draft={draft} source={source} active={active} onSeek={seek} />
           <div className="media-range-controls">
             <Timecode
-              label="In"
+              label={tr('In')}
               value={selectedRange.start}
               max={Math.max(0, selectedRange.end - step)}
               onChange={(start) => changeRange({ ...selectedRange, start })}
             />
-            <button onClick={setIn}>Set In</button>
+            <button onClick={setIn}>{tr('Set In')}</button>
             <Timecode
-              label="Out"
+              label={tr('Out')}
               value={selectedRange.end}
               min={selectedRange.start + step}
               max={info.duration}
               onChange={(end) => changeRange({ ...selectedRange, end })}
             />
-            <button onClick={setOut}>Set Out</button>
+            <button onClick={setOut}>{tr('Set Out')}</button>
             <button
               disabled={plan.segments.length >= 32}
               onClick={() => {
@@ -504,13 +517,13 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 setSelected(plan.segments.length);
               }}
             >
-              Add Segment
+              {tr('Add Segment')}
             </button>
           </div>
           <div className="media-range-sliders">
             <input
               type="range"
-              aria-label="Range start"
+              aria-label={tr('Range start')}
               min={0}
               max={info.duration}
               step={step}
@@ -524,7 +537,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             />
             <input
               type="range"
-              aria-label="Range end"
+              aria-label={tr('Range end')}
               min={0}
               max={info.duration}
               step={step}
@@ -538,7 +551,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             />
           </div>
           <div className="media-sequence-heading">
-            <strong>Sequence</strong>
+            <strong>{tr('Sequence')}</strong>
             <span className="muted">
               {plural(plan.segments.length, 'segment')} · {mediaTime(total)}
             </span>
@@ -549,10 +562,10 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 if (source === plan.segments[0]!.source) void player.current?.play().catch(report);
               }}
             >
-              Play Sequence
+              {tr('Play Sequence')}
             </button>
           </div>
-          <div className="media-segments" role="list" aria-label="Export sequence">
+          <div className="media-segments" role="list" aria-label={tr('Export sequence')}>
             {plan.segments.map((segment, index) => (
               <div
                 className={`media-segment ${index === selected ? 'is-selected' : ''}`}
@@ -567,7 +580,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 </button>
                 <IconButton
                   icon="up"
-                  label={`Move segment ${index + 1} up`}
+                  label={tr('Move segment {value} up', { value: index + 1 })}
                   disabled={!index}
                   onClick={() => {
                     session.plan((plan) => {
@@ -583,7 +596,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 />
                 <IconButton
                   icon="down"
-                  label={`Move segment ${index + 1} down`}
+                  label={tr('Move segment {value} down', { value: index + 1 })}
                   disabled={index === plan.segments.length - 1}
                   onClick={() => {
                     session.plan((plan) => {
@@ -599,7 +612,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 />
                 <IconButton
                   icon="close"
-                  label={`Remove segment ${index + 1}`}
+                  label={tr('Remove segment {value}', { value: index + 1 })}
                   disabled={plan.segments.length === 1}
                   onClick={() => {
                     session.plan((plan) => ({
@@ -613,21 +626,21 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             ))}
           </div>
         </div>
-        <aside className="media-export-options" aria-label="Export options">
+        <aside className="media-export-options" aria-label={tr('Export options')}>
           <div className="dialog-form media-export-fields">
-            <FormField label="Format">
+            <FormField label={tr('Format')}>
               <ChoiceButton
-                label="Export format"
+                label={tr('Export format')}
                 value={plan.format}
                 choices={formats.map((value) => ({
                   value,
                   label: (
                     {
-                      mp4: 'MP4 video',
+                      mp4: tr('MP4 video'),
                       mov: 'QuickTime video',
-                      m4a: 'AAC audio',
-                      wav: 'WAV audio',
-                      flac: 'FLAC audio',
+                      m4a: tr('AAC audio'),
+                      wav: tr('WAV audio'),
+                      flac: tr('FLAC audio'),
                     } as Record<string, string>
                   )[value]!,
                 }))}
@@ -648,14 +661,14 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 }}
               />
             </FormField>
-            <FormField label="Quality">
+            <FormField label={tr('Quality')}>
               <ChoiceButton
-                label="Export quality"
+                label={tr('Export quality')}
                 value={plan.quality}
                 choices={[
-                  { value: 'small', label: 'Smaller file' },
-                  { value: 'balanced', label: 'Balanced' },
-                  { value: 'high', label: 'High quality' },
+                  { value: 'small', label: tr('Smaller file') },
+                  { value: 'balanced', label: tr('Balanced') },
+                  { value: 'high', label: tr('High quality') },
                 ]}
                 onChoose={(quality) =>
                   session.plan((plan) => ({
@@ -665,14 +678,14 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 }
               />
             </FormField>
-            <FormField label="Cut">
+            <FormField label={tr('Cut')}>
               <ChoiceButton
-                label="Cut accuracy"
+                label={tr('Cut accuracy')}
                 value={plan.cut}
                 choices={[
-                  { value: 'exact', label: 'Exact' },
+                  { value: 'exact', label: tr('Exact') },
                   ...(canCutFast(plan, draft.sources)
-                    ? [{ value: 'keyframe', label: 'Fast' }]
+                    ? [{ value: 'keyframe', label: tr('Fast') }]
                     : []),
                 ]}
                 onChoose={(cut) =>
@@ -681,21 +694,21 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
               />
             </FormField>
             {plan.cut === 'keyframe' && (
-              <p className="muted">Fast cuts can start a few seconds early.</p>
+              <p className="muted">{tr('Fast cuts can start a few seconds early.')}</p>
             )}
-            <FormField label="Audio">
+            <FormField label={tr('Audio')}>
               <ChoiceButton
-                label="Audio treatment"
+                label={tr('Audio treatment')}
                 value={plan.audio.mode}
                 choices={[
-                  { value: 'keep', label: 'Keep original' },
+                  { value: 'keep', label: tr('Keep original') },
                   ...(['mp4', 'mov'].includes(plan.format)
-                    ? [{ value: 'mute', label: 'Remove audio' }]
+                    ? [{ value: 'mute', label: tr('Remove audio') }]
                     : []),
                   ...(plan.audio.source !== undefined
                     ? [
-                        { value: 'replace', label: 'Replace audio' },
-                        { value: 'mix', label: 'Mix with original' },
+                        { value: 'replace', label: tr('Replace audio') },
+                        { value: 'mix', label: tr('Mix with original') },
                       ]
                     : []),
                 ]}
@@ -711,9 +724,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             {['mix', 'replace'].includes(plan.audio.mode) && (
               <>
                 <span className="muted">{overlayFile && baseName(overlayFile.path)}</span>
-                <FormField label="Audio offset (seconds)">
+                <FormField label={tr('Audio offset (seconds)')}>
                   <NumberField
-                    aria-label="Audio offset (seconds)"
+                    aria-label={tr('Audio offset (seconds)')}
                     kind="decimal"
                     min={-86400}
                     max={86400}
@@ -724,9 +737,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                     }
                   />
                 </FormField>
-                <FormField label="Added audio gain">
+                <FormField label={tr('Added audio gain')}>
                   <input
-                    aria-label="Added audio gain"
+                    aria-label={tr('Added audio gain')}
                     type="range"
                     min={0}
                     max={1}
@@ -741,9 +754,9 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                   />
                 </FormField>
                 {plan.audio.mode === 'mix' && (
-                  <FormField label="Original gain">
+                  <FormField label={tr('Original gain')}>
                     <input
-                      aria-label="Original gain"
+                      aria-label={tr('Original gain')}
                       type="range"
                       min={0}
                       max={1}
@@ -767,7 +780,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                 checked={separate}
                 onChange={(event) => setOutput(event.target.checked ? 'segments' : 'sequence')}
               />
-              Export each segment
+              {tr('Export each segment')}
             </label>
             {info.video && (
               <label className="dialog-field-toggle">
@@ -776,7 +789,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                   checked={frame}
                   onChange={(event) => setOutput(event.target.checked ? 'frame' : 'sequence')}
                 />
-                Export current frame as PNG
+                {tr('Export current frame as PNG')}
               </label>
             )}
             <FileNameField
@@ -795,12 +808,12 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
             />
             {separateProblem ? (
               <p role="alert" className="error">
-                {separateProblem}
+                {trMessage(separateProblem)}
               </p>
             ) : (
               separate && (
                 <p className="muted">
-                  File names start with {name} 1.{extension}.
+                  {tr('File names start with {name} 1.{extension}.', { name, extension })}
                 </p>
               )
             )}
@@ -819,12 +832,12 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
               onClick={() => void exportMedia()}
             >
               {busy
-                ? 'Preparing…'
+                ? tr('Preparing…')
                 : frame
-                  ? 'Export Frame'
+                  ? tr('Export Frame')
                   : separate
-                    ? 'Export Segments'
-                    : 'Export Sequence'}
+                    ? tr('Export Segments')
+                    : tr('Export Sequence')}
             </button>
             {outputJobs.flatMap((job) =>
               job.completed.flatMap((item) =>
@@ -842,7 +855,7 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                             .catch(report)
                         }
                       >
-                        Open {baseName(item.destination)}
+                        {tr('Open {baseName}', { baseName: baseName(item.destination) })}
                       </button>,
                     ]
                   : [],
@@ -858,13 +871,16 @@ export default function MediaPlane({ pane, active }: { pane: Pane; active: boole
                     {statusLabel(job.status)} ·{' '}
                     {job.detail
                       ? homeText(job.detail, home)
-                      : `${job.itemsDone.toLocaleString('en-US')} of ${plural(job.itemsTotal, 'file')}`}
+                      : tr('{itemsDone} of {count}', {
+                          itemsDone: job.itemsDone.toLocaleString(currentLanguage()),
+                          count: plural(job.itemsTotal, 'file'),
+                        })}
                   </span>
                   {isActiveJob(job) && (
                     <>
                       <progress max={1} value={job.progress} />
                       <button onClick={() => void window.viewer.cancelJob(job.id).catch(report)}>
-                        Cancel Export
+                        {tr('Cancel Export')}
                       </button>
                     </>
                   )}

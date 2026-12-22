@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useContext, useRef, useState } from 'react';
 import { CommandsContext, useCommandRevision } from '@/renderer/commands/context';
 import { isPreviewCommand, quickPreviewSource } from '@/renderer/commands/registry';
@@ -55,7 +56,7 @@ function Tools({ registry }: { registry: CommandRegistry }) {
       <IconButton
         {...headerMenu}
         icon="more"
-        label="More actions"
+        label={tr('More actions')}
         aria-haspopup="dialog"
         aria-expanded={!!menu}
         disabled={!request}
@@ -63,7 +64,7 @@ function Tools({ registry }: { registry: CommandRegistry }) {
       />
       {menu && (
         <ContextMenu
-          label="Preview actions"
+          label={tr('Preview actions')}
           position={{ x: 0, y: 0 }}
           anchor={menu.anchor}
           align="end"

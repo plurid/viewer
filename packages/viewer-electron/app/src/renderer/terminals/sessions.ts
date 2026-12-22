@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { SearchAddon } from '@xterm/addon-search';
@@ -109,7 +110,10 @@ function subscribe(): void {
             '\r\n' +
               (value.type === 'error'
                 ? value.message
-                : `${session.processLabel} exited with code ${value.code}. Close this plane to finish.`),
+                : tr('{processLabel} exited with code {code}. Close this plane to finish.', {
+                    processLabel: session.processLabel,
+                    code: value.code,
+                  })),
           );
         }
       })
@@ -158,7 +162,7 @@ export function terminalSession(
         disposed: false,
         exited: false,
         readonly: options?.readonly ?? false,
-        processLabel: options?.processLabel ?? 'Shell',
+        processLabel: options?.processLabel ?? tr('Shell'),
         attach(container) {
           container.append(element);
           if (!opened) {

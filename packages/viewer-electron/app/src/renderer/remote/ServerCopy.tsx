@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { formatBytes } from '@/domain/files/entries';
@@ -54,15 +55,16 @@ export function ServerCopy({
 }): ReactNode {
   return (
     <div className={bar ? 'server-copy server-copy-bar' : 'server-copy'} role="status">
-      <p>
-        Copying “{name}” from {server} to this Mac for its preview…
-      </p>
+      <p>{tr('Copying “{name}” from {server} to this Mac for its preview…', { name, server })}</p>
       <progress max={Math.max(copy.total, 1)} value={copy.done} />
       <span className="muted">
-        {formatBytes(copy.done)} of {formatBytes(copy.total)}
+        {tr('{formatBytes} of {formatBytes2}', {
+          formatBytes: formatBytes(copy.done),
+          formatBytes2: formatBytes(copy.total),
+        })}
       </span>
       <Button variant="secondary" onClick={stop}>
-        Cancel
+        {tr('Cancel')}
       </Button>
     </div>
   );

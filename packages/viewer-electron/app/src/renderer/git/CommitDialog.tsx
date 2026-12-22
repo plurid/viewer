@@ -1,6 +1,7 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useRef, useState } from 'react';
 import { gitCommitMessageLimit } from '@/domain/comparison/git-actions';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, PathField } from '@/renderer/ui/primitives';
 import './commit-dialog.css';
 
@@ -38,7 +39,7 @@ export function CommitDialog({ directory, onSubmit, onClose }: CommitDialogProps
       await onSubmit(message);
       if (mounted.current) onClose();
     } catch (value) {
-      if (mounted.current) setError(errorMessage(value));
+      if (mounted.current) setError(errorText(value));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -46,9 +47,9 @@ export function CommitDialog({ directory, onSubmit, onClose }: CommitDialogProps
   };
 
   return (
-    <Dialog title="Commit Staged Changes" className="git-commit-dialog" onClose={close}>
+    <Dialog title={tr('Commit Staged Changes')} className="git-commit-dialog" onClose={close}>
       <form
-        aria-label="Git commit"
+        aria-label={tr('Git commit')}
         aria-busy={busy}
         onSubmit={(event) => {
           event.preventDefault();
@@ -56,14 +57,14 @@ export function CommitDialog({ directory, onSubmit, onClose }: CommitDialogProps
         }}
       >
         <p className="git-commit-folder">
-          <strong>Current folder</strong>
+          <strong>{tr('Current folder')}</strong>
           <PathField path={directory} />
         </p>
         <p className="git-commit-hint" id={hintID}>
-          Commit only changes already staged in the repository containing this folder.
+          {tr('Commit only changes already staged in the repository containing this folder.')}
         </p>
         <label className="field-label">
-          Commit message
+          {tr('Commit message')}
           <textarea
             data-autofocus
             rows={6}
@@ -87,12 +88,12 @@ export function CommitDialog({ directory, onSubmit, onClose }: CommitDialogProps
         </label>
         {error && (
           <p className="error" role="alert" id={errorID}>
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
           <button type="button" disabled={busy} onClick={close}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             type="submit"
@@ -100,7 +101,7 @@ export function CommitDialog({ directory, onSubmit, onClose }: CommitDialogProps
             disabled={busy || !valid}
             aria-keyshortcuts="Meta+Enter Control+Enter"
           >
-            {busy ? 'Starting…' : 'Commit Staged Changes'}
+            {busy ? tr('Starting…') : tr('Commit Staged Changes')}
           </button>
         </footer>
       </form>

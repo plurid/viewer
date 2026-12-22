@@ -1,3 +1,4 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FileEntry, ViewerAPI } from '@/domain/contracts';
 import { imagePresetPlan } from '@/domain/operations/export-presets';
@@ -22,7 +23,7 @@ import { useWorkspace } from '@/renderer/workspace/context';
 import './image-tools.css';
 import { statusLabel } from '@/renderer/ui/status-labels';
 import { isActiveJob } from '@/domain/operations/jobs';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 type CropGesture =
   | {
@@ -123,7 +124,7 @@ export function ImageToolsDialog({
         )
       ) {
         setInspection(undefined);
-        setPreviewError('File access changed. Try again to check the image.');
+        setPreviewError(tr('File access changed. Try again to check the image.'));
         if (resource) void window.viewer.release(resource).catch(() => {});
       }
     });
@@ -154,7 +155,7 @@ export function ImageToolsDialog({
     const image = new Image();
     let live = true;
     const timer = setTimeout(() => {
-      if (live) setPreviewError('The image preview is taking longer than expected.');
+      if (live) setPreviewError(tr('The image preview is taking longer than expected.'));
     }, 15000);
     image.onload = () => {
       if (!live) return;
@@ -165,7 +166,7 @@ export function ImageToolsDialog({
     image.onerror = () => {
       if (!live) return;
       clearTimeout(timer);
-      setPreviewError("Viewer couldn't read this image.");
+      setPreviewError(tr("Viewer couldn't read this image."));
     };
     image.src = inspection.preview.url;
     return () => {
@@ -182,7 +183,7 @@ export function ImageToolsDialog({
       element.height = swapped ? decoded.naturalWidth : decoded.naturalHeight;
       const context = element.getContext('2d');
       if (!context) {
-        setPreviewError("Viewer couldn't draw the preview.");
+        setPreviewError(tr("Viewer couldn't draw the preview."));
         return;
       }
       context.translate(element.width / 2, element.height / 2);
@@ -216,34 +217,39 @@ export function ImageToolsDialog({
       });
       setJobID(id);
     } catch (error) {
-      setError(String(errorMessage(error) || error));
+      setError(String(errorText(error) || error));
     } finally {
       setBusy(false);
     }
   };
   const crop = plan.crop;
   const output = inspection ? exportDimensions(width, height, plan) : undefined;
+  const exported = output && {
+    width: output.width,
+    height: output.height,
+    format: plan.format === 'webp' ? 'WebP' : plan.format.toUpperCase(),
+  };
   const shownError = useHomeText(
     error ||
       tracking.problem ||
       (job?.status === 'failed'
         ? job.errors[0]?.message ||
-          'Image export failed. Check the source and destination and try again.'
+          tr('Image export failed. Check the source and destination and try again.')
         : ''),
   );
   const status = useHomeText(
     job
       ? [statusLabel(job.status), job.detail].filter(Boolean).join(' · ')
       : busy || tracking.starting
-        ? 'Preparing export…'
-        : 'Originals are kept.',
+        ? tr('Preparing export…')
+        : tr('Originals are kept.'),
   );
   return (
     <Dialog
       title={
         files.length === 1
-          ? `Image Tools · ${files[0]!.name}`
-          : `Image Tools · ${plural(files.length, 'image')}`
+          ? tr('Image Tools · {name}', { name: files[0]!.name })
+          : tr('Image Tools · {count}', { count: plural(files.length, 'image') })
       }
       onClose={onClose}
       wide
@@ -253,12 +259,12 @@ export function ImageToolsDialog({
         <div className="image-tools-preview" ref={preview}>
           {previewError ? (
             <Failure
-              title="Can't show the image preview"
+              title={tr("Can't show the image preview")}
               detail={previewError}
               onRetry={() => setPreviewAttempt((value) => value + 1)}
             />
           ) : !inspection || !decoded ? (
-            <Loading label="Reading image…" />
+            <Loading label={tr('Reading image…')} />
           ) : (
             <div
               ref={imageBox}
@@ -303,7 +309,7 @@ export function ImageToolsDialog({
                 setPlan((plan) => ({ ...plan, crop: before }));
               }}
             >
-              <canvas ref={canvas} aria-label="Source image and crop" />
+              <canvas ref={canvas} aria-label={tr('Source image and crop')} />
               {crop && (
                 <div
                   className="image-tools-crop"
@@ -319,15 +325,15 @@ export function ImageToolsDialog({
           )}
         </div>
         <div className="image-tools-options dialog-form">
-          <FormField label="Format">
+          <FormField label={tr('Format')}>
             <ChoiceButton
-              label="Image output format"
+              label={tr('Image output format')}
               value={plan.format}
               choices={[
-                { value: 'webp', label: 'WebP' },
-                { value: 'avif', label: 'AVIF' },
-                { value: 'jpeg', label: 'JPEG' },
-                { value: 'png', label: 'PNG' },
+                { value: 'webp', label: tr('WebP') },
+                { value: 'avif', label: tr('AVIF') },
+                { value: 'jpeg', label: tr('JPEG') },
+                { value: 'png', label: tr('PNG') },
               ]}
               onChoose={(format) =>
                 setPlan((plan) => ({ ...plan, format: format as ImageTransform['format'] }))
@@ -335,9 +341,9 @@ export function ImageToolsDialog({
             />
           </FormField>
           {plan.format !== 'png' && (
-            <FormField label={`Quality · ${plan.quality}`}>
+            <FormField label={tr('Quality · {quality}', { quality: plan.quality })}>
               <input
-                aria-label="Image quality"
+                aria-label={tr('Image quality')}
                 type="range"
                 min={1}
                 max={100}
@@ -351,29 +357,33 @@ export function ImageToolsDialog({
           <div className="image-size-controls">
             {inspection && (
               <p className="muted">
-                {files.length > 1 ? 'First image: ' : ''}
-                {inspection.width} × {inspection.height} px{inspection.alpha ? ', transparent' : ''}
+                {files.length > 1 ? tr('First image: ') : ''}
+                {tr('{width} × {height} px', {
+                  width: inspection.width,
+                  height: inspection.height,
+                })}
+                {inspection.alpha ? tr(', transparent') : ''}
               </p>
             )}
             <div className="image-tools-dimensions">
-              <FormField label="Width">
+              <FormField label={tr('Width')}>
                 <NumberField
-                  aria-label="Output width"
+                  aria-label={tr('Output width')}
                   empty
                   min={1}
                   max={32768}
-                  placeholder="Original"
+                  placeholder={tr('Original')}
                   value={plan.width}
                   onCommit={(width) => setPlan((plan) => ({ ...plan, width }))}
                 />
               </FormField>
-              <FormField label="Height">
+              <FormField label={tr('Height')}>
                 <NumberField
-                  aria-label="Output height"
+                  aria-label={tr('Output height')}
                   empty
                   min={1}
                   max={32768}
-                  placeholder="Original"
+                  placeholder={tr('Original')}
                   value={plan.height}
                   onCommit={(height) => setPlan((plan) => ({ ...plan, height }))}
                 />
@@ -382,25 +392,29 @@ export function ImageToolsDialog({
             {output && (
               <>
                 <p role="status">
-                  {files.length > 1 ? 'First image exports' : 'Exports'} {output.width} ×{' '}
-                  {output.height} px {plan.format === 'webp' ? 'WebP' : plan.format.toUpperCase()}
+                  {files.length > 1
+                    ? tr('First image exports {width} × {height} px {format}', exported)
+                    : tr('Exports {width} × {height} px {format}', exported)}
                 </p>
                 {output.keepsSize && (
                   <p className="muted">
-                    Already smaller than the target; keeps {output.width} × {output.height}.
+                    {tr('Already smaller than the target; keeps {width} × {height}.', {
+                      width: output.width,
+                      height: output.height,
+                    })}
                   </p>
                 )}
               </>
             )}
           </div>
-          <FormField label="Resize">
+          <FormField label={tr('Resize')}>
             <ChoiceButton
-              label="Image resize fit"
+              label={tr('Image resize fit')}
               value={plan.fit}
               choices={[
-                { value: 'inside', label: 'Fit · keep aspect ratio' },
-                { value: 'cover', label: 'Fill and crop' },
-                { value: 'fill', label: 'Stretch to size' },
+                { value: 'inside', label: tr('Fit · keep aspect ratio') },
+                { value: 'cover', label: tr('Fill and crop') },
+                { value: 'fill', label: tr('Stretch to size') },
               ]}
               onChoose={(fit) =>
                 setPlan((plan) => ({ ...plan, fit: fit as ImageTransform['fit'] }))
@@ -417,7 +431,7 @@ export function ImageToolsDialog({
                   setPlan((plan) => ({ ...plan, crop: { x: 0, y: 0, width, height } }));
               }}
             >
-              Crop
+              {tr('Crop')}
             </button>
             <button
               disabled={!crop}
@@ -426,7 +440,7 @@ export function ImageToolsDialog({
                 setPlan((plan) => ({ ...plan, crop: undefined }));
               }}
             >
-              Reset Crop
+              {tr('Reset Crop')}
             </button>
             <button
               onClick={() =>
@@ -437,16 +451,18 @@ export function ImageToolsDialog({
                 }))
               }
             >
-              Rotate
+              {tr('Rotate')}
             </button>
           </div>
-          {crop && files.length > 1 && <p className="muted">The crop applies to every image.</p>}
+          {crop && files.length > 1 && (
+            <p className="muted">{tr('The crop applies to every image.')}</p>
+          )}
           {crop && (
             <div className="image-tools-dimensions">
               {(['x', 'y', 'width', 'height'] as const).map((field) => (
-                <FormField key={field} label={'Crop ' + field}>
+                <FormField key={field} label={tr('Crop {field}', { field })}>
                   <NumberField
-                    aria-label={'Crop ' + field}
+                    aria-label={tr('Crop {field}', { field })}
                     min={field === 'x' || field === 'y' ? 0 : 1}
                     max={
                       field === 'x'
@@ -466,14 +482,14 @@ export function ImageToolsDialog({
               ))}
             </div>
           )}
-          <FormField label="Metadata">
+          <FormField label={tr('Metadata')}>
             <ChoiceButton
-              label="Image metadata policy"
+              label={tr('Image metadata policy')}
               value={plan.metadata}
               choices={[
-                { value: 'safe', label: 'Keep color and credit · remove GPS' },
-                { value: 'strip', label: 'Remove metadata' },
-                { value: 'all', label: 'Keep all · includes location' },
+                { value: 'safe', label: tr('Keep color and credit · remove GPS') },
+                { value: 'strip', label: tr('Remove metadata') },
+                { value: 'all', label: tr('Keep all · includes location') },
               ]}
               onChoose={(metadata) =>
                 setPlan((plan) => ({ ...plan, metadata: metadata as ImageTransform['metadata'] }))
@@ -481,10 +497,10 @@ export function ImageToolsDialog({
             />
           </FormField>
           {plan.format === 'jpeg' && (
-            <FormField label="Transparency background">
+            <FormField label={tr('Transparency background')}>
               <input
                 type="color"
-                aria-label="JPEG background color"
+                aria-label={tr('JPEG background color')}
                 value={plan.background}
                 onChange={(event) =>
                   setPlan((plan) => ({ ...plan, background: event.target.value }))
@@ -506,7 +522,7 @@ export function ImageToolsDialog({
       </div>
       {shownError && (
         <p className="dialog-error" role="alert">
-          {shownError}
+          {trMessage(shownError)}
         </p>
       )}
       <footer>
@@ -527,13 +543,13 @@ export function ImageToolsDialog({
                 .catch(report)
             }
           >
-            Open Result
+            {tr('Open Result')}
           </button>
         )}
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>{tr('Close')}</button>
         {job && isActiveJob(job) && (
           <button onClick={() => void window.viewer.cancelJob(job.id).catch(report)}>
-            Cancel Export
+            {tr('Cancel Export')}
           </button>
         )}
         <button
@@ -548,8 +564,10 @@ export function ImageToolsDialog({
           onClick={() => void exportImages()}
         >
           {busy
-            ? 'Preparing…'
-            : `Export ${files.length === 1 ? 'Image' : `${files.length.toLocaleString('en-US')} Images`}`}
+            ? tr('Preparing…')
+            : files.length === 1
+              ? tr('Export Image')
+              : countedText(files.length, 'Export {count} Image', 'Export {count} Images')}
         </button>
       </footer>
     </Dialog>

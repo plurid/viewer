@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { TrashItem } from '@/domain/files/trash';
 import { formatBytes, kindLabel } from '@/domain/files/entries';
 import { Dialog, PathField } from '@/renderer/ui/primitives';
@@ -19,28 +20,28 @@ export function TrashInformation({
 }) {
   return (
     <Dialog
-      title={`“${item.name}” Info`}
+      title={tr('“{name}” Info', { name: item.name })}
       className="trash-info-dialog"
       onClose={onClose}
       closeOnBackdrop
     >
       <dl>
-        <dt>Kind</dt>
+        <dt>{tr('Kind')}</dt>
         <dd>{kindLabel(asFile(item))}</dd>
-        <dt>Size</dt>
+        <dt>{tr('Size')}</dt>
         <dd>{item.directory ? '--' : formatBytes(item.size)}</dd>
-        <dt>Modified</dt>
+        <dt>{tr('Modified')}</dt>
         <dd>{trashDate(item.modified)}</dd>
-        <dt>{item.deleted ? 'Deleted' : 'Added to Trash'}</dt>
+        <dt>{item.deleted ? tr('Deleted') : tr('Added to Trash')}</dt>
         <dd>
           {item.deleted
             ? trashDate(item.deleted)
             : item.addedToTrash
               ? // the heading says what this date is: when it arrived, not when it was deleted
                 trashDate(item.addedToTrash)
-              : 'Unknown'}
+              : tr('Unknown')}
         </dd>
-        <dt>Original location</dt>
+        <dt>{tr('Original location')}</dt>
         <dd>
           {item.originalPath ? (
             <PathField className="trash-original-path" path={item.originalPath} />
@@ -48,7 +49,7 @@ export function TrashInformation({
             originUnavailable
           )}
         </dd>
-        <dt>Trash location</dt>
+        <dt>{tr('Trash location')}</dt>
         <dd>
           <PathField path={item.location} />
         </dd>
@@ -62,7 +63,7 @@ export function TrashInformation({
               openOriginal(item);
             }}
           >
-            Show Original Folder
+            {tr('Show Original Folder')}
           </button>
         )}
         <button
@@ -72,9 +73,9 @@ export function TrashInformation({
             restore(item);
           }}
         >
-          {item.originalPath ? 'Put Back' : 'Put Back To…'}
+          {item.originalPath ? tr('Put Back') : tr('Put Back To…')}
         </button>
-        <button onClick={onClose}>Done</button>
+        <button onClick={onClose}>{tr('Done')}</button>
       </footer>
     </Dialog>
   );

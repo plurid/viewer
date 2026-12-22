@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Resource } from '@/domain/contracts';
 import type { DocumentData } from '@/domain/services';
 import type { WorksheetWindow } from '@/domain/previews/documents/office';
@@ -76,7 +77,7 @@ export class PreviewDocumentCache {
       return cached;
     }
     if (this.pending.size >= 64)
-      throw new Error('Wait for another document preview to finish opening.');
+      throw new Error(tr('Wait for another document preview to finish opening.'));
     this.misses++;
     const pending = { path: file, invalidated: false };
     this.pending.add(pending);
@@ -90,12 +91,12 @@ export class PreviewDocumentCache {
         loaded,
         new Promise<never>((_resolve, reject) => {
           aborted = () =>
-            reject(signal.reason ?? new DOMException('Preview canceled.', 'AbortError'));
+            reject(signal.reason ?? new DOMException(tr('Preview canceled.'), 'AbortError'));
           signal.addEventListener('abort', aborted, { once: true });
           if (signal.aborted) aborted();
         }),
       ]);
-      if (pending.invalidated) throw new Error('Preview access changed. Open the file again.');
+      if (pending.invalidated) throw new Error(tr('Preview access changed. Open the file again.'));
     } finally {
       if (aborted) signal.removeEventListener('abort', aborted);
     }

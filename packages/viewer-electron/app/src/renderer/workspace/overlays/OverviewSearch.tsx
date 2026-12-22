@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -91,7 +92,7 @@ export function OverviewSearch({
     <>
       <div className="overview-navigation">
         <small role="status">
-          {matches.length} of {rows.length} planes
+          {tr('{count} of {count2} planes', { count: matches.length, count2: rows.length })}
         </small>
         {(['previous', 'next'] as const).map((direction) => (
           <button
@@ -102,7 +103,7 @@ export function OverviewSearch({
               workspace.travelView(direction);
             }}
           >
-            {direction === 'previous' ? 'Previous View' : 'Next View'}
+            {direction === 'previous' ? tr('Previous View') : tr('Next View')}
           </button>
         ))}
       </div>
@@ -128,22 +129,22 @@ export function OverviewSearch({
         <input
           ref={input}
           type="search"
-          aria-label="Find a plane"
-          placeholder="Find a plane or path"
+          aria-label={tr('Find a plane')}
+          placeholder={tr('Find a plane or path')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <div ref={list} className="overview-results">
-          {!matches.length && <p role="status">No matching planes</p>}
+          {!matches.length && <p role="status">{tr('No matching planes')}</p>}
           {matches.map((row) => (
             <div key={row.id}>
               <button data-result="" title={row.path} onClick={() => go(row.id, row.engineID)}>
                 <span>{row.label}</span>
-                <small>{row.parent ? 'From ' + row.parent : row.path}</small>
+                <small>{row.parent ? tr('From {parent}', { parent: row.parent }) : row.path}</small>
               </button>
               {row.branch && (
                 <button
-                  aria-label={'Frame branch of ' + row.label}
+                  aria-label={tr('Frame branch of {label}', { label: row.label })}
                   onClick={() => {
                     close();
                     try {
@@ -153,7 +154,7 @@ export function OverviewSearch({
                     }
                   }}
                 >
-                  Frame Branch
+                  {tr('Frame Branch')}
                 </button>
               )}
             </div>

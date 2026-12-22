@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { Suspense, useEffect, useState } from 'react';
 import { sameCapturedItem } from '@/domain/files/entries';
 import { previewLevels } from '@/domain/previews/compatibility';
 import type { FileEntry } from '@/domain/contracts';
 import { embeddedPackage as embeddedFolder } from '@/domain/previews/documents/embedded';
 import { plural } from '@/domain/plural';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { CopyButton, Dialog, Empty, Loading } from '@/renderer/ui/primitives';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { FileName } from '@/renderer/ui/FileName';
@@ -20,8 +21,8 @@ type Report = Awaited<ReturnType<typeof scanCompatibility>>;
 const pageSize = 40;
 function ReportPreview({ file }: { file: FileEntry }) {
   const { resource, error } = useResource(file.path, undefined, true, 0);
-  if (error) return <Empty icon="warning" title="Can’t show this file" detail={error} />;
-  if (!resource) return <Loading label="Opening preview…" />;
+  if (error) return <Empty icon="warning" title={tr('Can’t show this file')} detail={error} />;
+  if (!resource) return <Loading label={tr('Opening preview…')} />;
   const { entry } = resource;
   if (
     !sameCapturedItem(entry, file) ||
@@ -31,8 +32,8 @@ function ReportPreview({ file }: { file: FileEntry }) {
     return (
       <Empty
         icon="warning"
-        title="The file changed after the scan."
-        detail="Refresh the report or select the file again."
+        title={tr('The file changed after the scan.')}
+        detail={tr('Refresh the report or select the file again.')}
       />
     );
   return <Preview resource={resource} />;
@@ -65,7 +66,7 @@ export function PreviewCompatibility({
         if (!controller.signal.aborted) setReport(result);
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setError(errorMessage(e));
+        if (!controller.signal.aborted) setError(errorText(e));
       });
     return () => controller.abort();
   }, [directory, selection, recursive, pass]);
@@ -77,10 +78,12 @@ export function PreviewCompatibility({
     ) ?? [];
   const note = report
     ? [
-        report.limited ? 'Scan limit reached' : '',
-        report.failed ? plural(report.failed, 'folder') + ' unreadable' : '',
-        report.hidden ? report.hidden + ' hidden' : '',
-        report.skipped ? report.skipped + ' skipped' : '',
+        report.limited ? tr('Scan limit reached') : '',
+        report.failed
+          ? tr('{folders} unreadable', { folders: plural(report.failed, 'folder') })
+          : '',
+        report.hidden ? tr('{count} hidden', { count: report.hidden }) : '',
+        report.skipped ? tr('{count} skipped', { count: report.skipped }) : '',
       ]
         .filter(Boolean)
         .join(' · ')
@@ -88,20 +91,20 @@ export function PreviewCompatibility({
   return (
     <Dialog
       wide
-      title="Preview Compatibility"
+      title={tr('Preview Compatibility')}
       className="compatibility-dialog"
       onClose={file ? () => setFile(undefined) : onClose}
     >
       {file ? (
         <>
           <div className="compatibility-preview">
-            <Suspense fallback={<Loading label="Opening preview…" />}>
+            <Suspense fallback={<Loading label={tr('Opening preview…')} />}>
               <ReportPreview key={file.path} file={file} />
             </Suspense>
           </div>
           <footer>
             <button data-autofocus onClick={() => setFile(undefined)}>
-              Back to Report
+              {tr('Back to Report')}
             </button>
           </footer>
         </>
@@ -124,22 +127,22 @@ export function PreviewCompatibility({
                     checked={recursive}
                     onChange={(e) => setRecursive(e.target.checked)}
                   />
-                  Include subfolders
+                  {tr('Include subfolders')}
                 </label>
               )}
             </div>
             <p className="muted">
-              Estimates use names, types and sizes. Open a file to check how it renders.
+              {tr('Estimates use names, types and sizes. Open a file to check how it renders.')}
             </p>
-            {error && <p role="alert">{error}</p>}
-            {!report && !error && <Loading label="Checking file types…" />}
+            {error && <p role="alert">{trMessage(error)}</p>}
+            {!report && !error && <Loading label={tr('Checking file types…')} />}
             {report && (
               <>
                 <div className="compatibility-controls">
                   <input
-                    aria-label="Find file"
+                    aria-label={tr('Find file')}
                     data-autofocus
-                    placeholder="Find file or extension"
+                    placeholder={tr('Find file or extension')}
                     type="search"
                     value={query}
                     onChange={(e) => {
@@ -148,10 +151,10 @@ export function PreviewCompatibility({
                     }}
                   />
                   <ChoiceButton
-                    label="Preview type"
+                    label={tr('Preview type')}
                     value={filter}
                     choices={[
-                      { value: '', label: 'All files (' + report.total + ')' },
+                      { value: '', label: tr('All files ({total})', { total: report.total }) },
                       ...Object.entries(report.counts).map(([level, count]) => ({
                         value: level,
                         label:
@@ -171,11 +174,11 @@ export function PreviewCompatibility({
                 <div className="compatibility-rows">
                   {!rows.length && (
                     <Empty
-                      title={report.total ? 'No matching files' : 'No files to check'}
+                      title={report.total ? tr('No matching files') : tr('No files to check')}
                       detail={
                         report.total
-                          ? 'Try another file name or preview type.'
-                          : 'Select files or a folder with visible files.'
+                          ? tr('Try another file name or preview type.')
+                          : tr('Select files or a folder with visible files.')
                       }
                     />
                   )}
@@ -191,19 +194,19 @@ export function PreviewCompatibility({
                       </div>
                       <div>
                         <strong>{previewLevels[r.level]}</strong>
-                        <small>{r.detail}</small>
+                        <small>{trMessage(r.detail)}</small>
                       </div>
                       <button
-                        aria-label={'Preview ' + r.file.name}
+                        aria-label={tr('Preview {name}', { name: r.file.name })}
                         disabled={!!r.file.error}
                         onClick={() => setFile(r.file)}
                       >
-                        Preview
+                        {tr('Preview')}
                       </button>
                     </div>
                   ))}
                   {rows.length > limit && (
-                    <button onClick={() => setLimit((n) => n + pageSize)}>Show More</button>
+                    <button onClick={() => setLimit((n) => n + pageSize)}>{tr('Show More')}</button>
                   )}
                 </div>
               </>
@@ -213,15 +216,15 @@ export function PreviewCompatibility({
             {report && (
               <CopyButton
                 appearance="text"
-                label="Copy Summary"
+                label={tr('Copy Summary')}
                 copy={{ text: [report.summary, note].filter(Boolean).join('\n') }}
               />
             )}
             <button disabled={!report && !error} onClick={() => setPass((n) => n + 1)}>
-              Refresh
+              {tr('Refresh')}
             </button>
             <button className="primary" onClick={onClose}>
-              {report || error ? 'Done' : 'Cancel'}
+              {report || error ? tr('Done') : tr('Cancel')}
             </button>
           </footer>
         </>

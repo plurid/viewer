@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Point } from '@/domain/previews/drawings/dxf/math';
 import { complex, dimension, invalid, Plot, polygon, unsupported } from './plot';
 import { badFormat, incomplete, PlotFormat, units } from './plot-format';
@@ -99,7 +100,7 @@ export function readDrill(text: string) {
     const style = {
       layer: bit.layer,
       color: '#308d99',
-      description: 'Tool T' + tool + ' · ' + Number(bit.width.toFixed(5)) + ' mm',
+      description: tr('Tool T{tool} · {Number} mm', { tool, Number: Number(bit.width.toFixed(5)) }),
     };
     if (slot !== undefined || mode === 1) {
       plot.add({ type: 'Slot', ...style, points: [start, pos], width: bit.width });

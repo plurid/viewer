@@ -1,5 +1,6 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { SpeechProcessing, SpeechTranscript } from '@/domain/speech/recognition';
 import { captureAudio, type AudioCapture } from './capture';
 
@@ -32,7 +33,9 @@ export function useDictation() {
       cancel();
       setError(
         message.trim() ||
-          'Recording could not start. Check your microphone in Settings → Speech and try again.',
+          tr(
+            'Recording could not start. Check your microphone in Settings → Speech and try again.',
+          ),
       );
       setPhase('failed');
     },
@@ -55,14 +58,14 @@ export function useDictation() {
       const answer = await window.viewer.speech({ kind: 'transcribe', id: current.id, pcm });
       if (recording.current !== current) return;
       if (!answer || !('text' in answer))
-        throw new Error('The speech engine did not return a transcript.');
+        throw new Error(tr('The speech engine did not return a transcript.'));
       recording.current = undefined;
       setResult(answer);
       setText(answer.text);
       setPhase('review');
       setLevel(0);
     } catch (error) {
-      if (recording.current === current) fail(errorMessage(error));
+      if (recording.current === current) fail(errorText(error));
     }
   }, [cancel, fail]);
   const finishRef = useRef(finish);
@@ -82,9 +85,9 @@ export function useDictation() {
       const started = await window.viewer.speech({ kind: 'begin', id: current.id });
       current.controller.signal.throwIfAborted();
       if (!started || !('id' in started) || !('preferences' in started))
-        throw new Error('The recording did not start. Try again.');
+        throw new Error(tr('The recording did not start. Try again.'));
       setProcessing(started.processing ?? { kind: 'local' });
-      if (!document.hasFocus()) throw new Error('Return to Viewer and start recording again.');
+      if (!document.hasFocus()) throw new Error(tr('Return to Viewer and start recording again.'));
       current.audio = await captureAudio({
         microphone: started.preferences.microphone,
         signal: current.controller.signal,
@@ -103,18 +106,18 @@ export function useDictation() {
       }
       setPhase('listening');
     } catch (error) {
-      if (recording.current === current) fail(errorMessage(error));
+      if (recording.current === current) fail(errorText(error));
     }
   }, [fail]);
   useEffect(() => {
     const stop = window.viewer.onEvent((event) => {
       if (event.type !== 'speech' || event.event.id !== recording.current?.id) return;
       if (event.event.state === 'cancelled' || event.event.state === 'failed')
-        fail(event.event.message ?? 'Recording stopped. Start again when you are ready.');
+        fail(event.event.message ?? tr('Recording stopped. Start again when you are ready.'));
     });
     const blur = () => {
       if (recording.current?.audio)
-        fail('Recording stopped when Viewer lost focus. Start again when you are ready.');
+        fail(tr('Recording stopped when Viewer lost focus. Start again when you are ready.'));
     };
     window.addEventListener('blur', blur);
     return () => {

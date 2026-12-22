@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { BinaryDocument } from '@/renderer/previews/binary/BinaryDocument';
 import { binaryLoader } from '@/renderer/previews/binary/reader';
@@ -11,7 +12,7 @@ const load = binaryLoader<PreviewBitmap>(
 
 export default function JPEGXLPreview(context: PreviewContext) {
   return (
-    <BinaryDocument context={context} label="JPEG XL image" load={load}>
+    <BinaryDocument context={context} label={tr('JPEG XL image')} load={load}>
       {(bitmap) => <BitmapView context={context} bitmap={bitmap} />}
     </BinaryDocument>
   );

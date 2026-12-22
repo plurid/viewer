@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { FolderHistoryRecovery } from '@/renderer/ui/FolderHistoryRecovery';
 import { subscribeFolderRemaps } from './folder-availability';
 import { pathMapper } from '@/domain/files/changes';
 import { useEffect, useId, useRef, useState } from 'react';
 import { pathInputText } from '@/domain/files/path-label';
 import { trashLocation } from '@/domain/files/trash';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { baseName } from '@/domain/workspaces/planes';
 import { getState, useViewer } from '@/renderer/state/core';
 import { clearRecentFolders } from '@/renderer/state/places';
@@ -16,7 +17,7 @@ import { useFolderSuggestions } from './useFolderSuggestions';
 import { plural } from '@/domain/plural';
 import './go-to-folder.css';
 
-const incompleteText = "Viewer couldn't check some folders. Type a path, or try again.";
+const incompleteText = tr("Viewer couldn't check some folders. Type a path, or try again.");
 
 export function GoToFolderDialog({
   initial,
@@ -93,13 +94,13 @@ export function GoToFolderDialog({
           : paths[0]);
       if (!path)
         throw new Error(
-          incomplete ? incompleteText : 'No matching folders. Type a path such as ~/Documents.',
+          incomplete ? incompleteText : tr('No matching folders. Type a path such as ~/Documents.'),
         );
       // Recheck on selection: a volume may have disappeared after the suggestions arrived.
       let destination = path;
       if (path !== trashLocation) {
         const entry = await window.viewer.stat(path);
-        if (!entry?.directory) throw new Error("That's a file, not a folder.");
+        if (!entry?.directory) throw new Error(tr("That's a file, not a folder."));
         destination = entry.path;
       }
       if (!live.current) return;
@@ -107,10 +108,10 @@ export function GoToFolderDialog({
       if (live.current) onClose();
     } catch (cause) {
       if (live.current) {
-        const message = errorMessage(cause);
+        const message = errorText(cause);
         setError(
           /^(?:\d|ENOENT|ENOTDIR)|Invalid input/i.test(message)
-            ? "Can't open this folder. Check the path and try again."
+            ? tr("Can't open this folder. Check the path and try again.")
             : /[.!?]$/.test(message)
               ? message
               : `${message}.`,
@@ -125,7 +126,7 @@ export function GoToFolderDialog({
   });
 
   return (
-    <Dialog title="Go to Folder" onClose={onClose} className="go-to-folder-dialog">
+    <Dialog title={tr('Go to Folder')} onClose={onClose} className="go-to-folder-dialog">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -133,7 +134,7 @@ export function GoToFolderDialog({
         }}
       >
         <label className="field-label" htmlFor={`${id}-input`}>
-          Folder path or name
+          {tr('Folder path or name')}
         </label>
         <input
           ref={input}
@@ -148,7 +149,7 @@ export function GoToFolderDialog({
           autoComplete="off"
           spellCheck={false}
           maxLength={32768}
-          placeholder="Folder name or ~/Documents"
+          placeholder={tr('Folder name or ~/Documents')}
           value={query}
           readOnly={busy}
           aria-busy={busy}
@@ -183,29 +184,29 @@ export function GoToFolderDialog({
         />
         <p id={`${id}-status`} className="go-to-folder-status" role="status">
           {checking ? (
-            'Checking folders…'
+            tr('Checking folders…')
           ) : paths.length ? (
             <>
               {`${plural(paths.length, 'suggested folder')}.`}
-              {incomplete && ` Viewer couldn't check some folders.`}
+              {incomplete && tr(" Viewer couldn't check some folders.")}
               {/* the keys are for a screen reader; sighted people see the list */}
-              <span className="visually-hidden"> Use ↑ and ↓ to choose.</span>
+              <span className="visually-hidden"> {tr('Use ↑ and ↓ to choose.')}</span>
             </>
           ) : incomplete ? (
             incompleteText
           ) : edited && query ? (
-            'No matching folders. Type a path such as ~/Documents.'
+            tr('No matching folders. Type a path such as ~/Documents.')
           ) : hasHistory ? (
-            'No recent folders. Type a path such as ~/Documents.'
+            tr('No recent folders. Type a path such as ~/Documents.')
           ) : (
-            'Visit a folder to see suggestions here.'
+            tr('Visit a folder to see suggestions here.')
           )}
         </p>
         <div
           ref={list}
           id={`${id}-list`}
           role="listbox"
-          aria-label="Folder suggestions"
+          aria-label={tr('Folder suggestions')}
           className="command-results"
         >
           {paths.map((path, row) => (
@@ -234,7 +235,7 @@ export function GoToFolderDialog({
         </div>
         {error && (
           <p className="error" role="alert">
-            {shownError}
+            {trMessage(shownError)}
           </p>
         )}
         <FolderHistoryRecovery onEnd={() => input.current?.focus()} />
@@ -250,14 +251,14 @@ export function GoToFolderDialog({
                 input.current?.focus();
               }}
             >
-              Clear Recent Folders
+              {tr('Clear Recent Folders')}
             </Button>
           )}
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button type="submit" variant="primary" disabled={busy || (!query.trim() && !choice)}>
-            Go
+            {tr('Go')}
           </Button>
         </footer>
       </form>

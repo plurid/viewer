@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { TerminalPane } from '@/domain/contracts';
 import { activeWorkspace, useViewer } from '@/renderer/state/core';
@@ -61,11 +62,11 @@ export function DefinitionTerminal({ pane }: { pane: TerminalPane }) {
       ],
       run ? 'run' : 'shell',
     );
-  if (choice.phase === 'checking') return <Empty title="Checking terminal…" />;
+  if (choice.phase === 'checking') return <Empty title={tr('Checking terminal…')} />;
   if (choice.phase === 'approval')
     return (
-      <Empty title="Waiting for terminal approval…">
-        <p role="status">Finish the approval dialog to start this terminal.</p>
+      <Empty title={tr('Waiting for terminal approval…')}>
+        <p role="status">{tr('Finish the approval dialog to start this terminal.')}</p>
       </Empty>
     );
   return (
@@ -74,10 +75,10 @@ export function DefinitionTerminal({ pane }: { pane: TerminalPane }) {
         <>
           {choice.error ? (
             <p className="definition-command-error" role="alert">
-              {choice.error}
+              {trMessage(choice.error)}
             </p>
           ) : null}
-          <Suspense fallback={<Empty title="Opening terminal…" />}>
+          <Suspense fallback={<Empty title={tr('Opening terminal…')} />}>
             <Terminal pane={pane} />
           </Suspense>
         </>
@@ -93,11 +94,11 @@ export function DefinitionTerminal({ pane }: { pane: TerminalPane }) {
           disabledReason={
             definitionRunReason([pane.id]) ??
             (presentation.kind === 'checking'
-              ? 'Checking the terminal folder…'
+              ? tr('Checking the terminal folder…')
               : presentation.kind === 'folder-unavailable'
-                ? 'The terminal folder is missing or cannot be accessed.'
+                ? tr('The terminal folder is missing or cannot be accessed.')
                 : presentation.kind === 'unavailable'
-                  ? 'This terminal’s command is no longer in the definition. Choose Shell only.'
+                  ? tr('This terminal’s command is no longer in the definition. Choose Shell only.')
                   : undefined)
           }
           onRun={() => start(true)}

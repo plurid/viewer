@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type {
   CapturedTarget,
   CustomAction,
@@ -36,8 +37,8 @@ export async function executeAction(
       throw new Error(
         task.error ||
           (task.status === 'cancelled'
-            ? `“${action.name}” was canceled.`
-            : `“${action.name}” failed.`),
+            ? tr('“{name}” was canceled.', { name: action.name })
+            : tr('“{name}” failed.', { name: action.name })),
       );
   } finally {
     unsubscribe();

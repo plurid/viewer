@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { commandName } from '@/renderer/commands/registry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LineError } from '@/domain/command-line/lex';
@@ -51,7 +52,7 @@ function helpRows(topic: string): Row[] {
       {
         id: 'help:names',
         label: verb.names.join(', '),
-        detail: 'Its names; vim’s [] marks what may be left out',
+        detail: tr('Its names; vim’s [] marks what may be left out'),
         icon: 'info',
         insert: name + ' ',
       },
@@ -69,7 +70,7 @@ function helpRows(topic: string): Row[] {
       ...Object.entries(verb.flags ?? {}).map(([flag, kind]) => ({
         id: `help:flag:${flag}`,
         label: kind === 'switch' ? `-${flag}` : `-${flag} {${kind}}`,
-        detail: 'Flag',
+        detail: tr('Flag'),
         icon: 'info' as const,
         insert: `${name} -${flag} `,
       })),
@@ -229,7 +230,7 @@ export function LineFinder({
         ? history.slice(0, 30).map((line, index) => ({
             id: `history:${index}`,
             label: line,
-            detail: index ? undefined : 'Last line',
+            detail: index ? undefined : tr('Last line'),
             icon: 'restore' as const,
             insert: line,
           }))
@@ -282,12 +283,12 @@ export function LineFinder({
         rows={resolved}
         onClose={onBack}
         onEmptyBackspace={onBack}
-        label="Command line"
+        label={tr('Command line')}
         placeholder="help"
-        empty="No lines yet: try help"
+        empty={tr('No lines yet: try help')}
         leading={
           <>
-            <IconButton icon="left" label="Back to commands" onClick={onBack} />
+            <IconButton icon="left" label={tr('Back to commands')} onClick={onBack} />
             <span className="line-prompt" aria-hidden="true">
               :
             </span>
@@ -321,7 +322,7 @@ export function LineFinder({
               }
             : undefined
         }
-        clearRecentLabel="Clear recent command lines"
+        clearRecentLabel={tr('Clear recent command lines')}
         onSelect={(chosen) => {
           const row = rows.find((item) => item.id === chosen.id);
           if (row?.insert !== undefined) change(row.insert);
@@ -332,12 +333,12 @@ export function LineFinder({
         <div className="line-error" role="alert">
           <code>{query}</code>
           <code>
-            {' '.repeat(Math.min(error.at, query.length))}^ {error.message}
+            {' '.repeat(Math.min(error.at, query.length))}^ {trMessage(error.message)}
           </code>
         </div>
       )}
       <div className="palette-context">
-        <span>⇥ completes · ⌃P ⌃N history · help lists commands</span>
+        <span>{tr('⇥ completes · ⌃P ⌃N history · help lists commands')}</span>
       </div>
     </div>
   );

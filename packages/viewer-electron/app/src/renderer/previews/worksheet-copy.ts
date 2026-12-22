@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewContext } from './contracts';
 import type { TableBounds } from '@/domain/previews/documents/table-selection';
 import type { WorkbookRow, WorkbookMerge } from '@/domain/previews/documents/office';
@@ -44,12 +45,12 @@ export async function worksheetTSV(
       signal.throwIfAborted();
       const office = data.office;
       if (office?.kind !== 'workbook' || office.page?.sheet !== sheet)
-        throw new Error("This worksheet isn't open now. Open it again, then try again.");
+        throw new Error(tr("This worksheet isn't open now. Open it again, then try again."));
       const page = office.page;
       const loaded = office.sheets.find((item) => item.name === sheet && item.loaded !== false);
       if (!loaded || page.limited || loaded.mergeLimited)
         throw new Error(
-          'Only part of this worksheet is shown. Open the original to copy this range.',
+          tr('Only part of this worksheet is shown. Open the original to copy this range.'),
         );
       rows.push(
         ...loaded.rows
@@ -69,7 +70,7 @@ export async function worksheetTSV(
           merge.fromColumn < range.fromColumn ||
           merge.toColumn > range.toColumn
         )
-          throw new Error('Select the entire merged cell before copying this range.');
+          throw new Error(tr('Select the entire merged cell before copying this range.'));
         const key = [merge.fromRow, merge.toRow, merge.fromColumn, merge.toColumn].join(':');
         const existing = merges.get(key);
         merges.set(
@@ -79,7 +80,7 @@ export async function worksheetTSV(
       }
       if (page.nextRow === undefined || page.nextRow > range.toRow) break;
       if (page.nextRow <= fromRow)
-        throw new Error('Viewer stopped reading the worksheet. Try again.');
+        throw new Error(tr('Viewer stopped reading the worksheet. Try again.'));
       fromRow = page.nextRow;
     } finally {
       signal.removeEventListener('abort', abort);

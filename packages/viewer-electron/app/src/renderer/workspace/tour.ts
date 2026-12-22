@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { WorkspaceController } from './context';
 import type { EvidenceNavigation } from '@/domain/files/inspection';
 import type { TourDocument, TourStop, TourTiming } from '@/domain/tours/tour';
@@ -201,11 +202,13 @@ export function viewsTour(workspace: WorkspaceController, timing: TourTiming): P
       resolvedShortcut(effectiveWindowSettings(getState()), 'bookmark.save.1'),
     );
     throw new Error(
-      `Save a view first: choose Save View… in Commands${save ? `, or press ${save}` : ''}.`,
+      tr('Save a view first: choose Save View… in Commands{value}.', {
+        value: save ? tr(', or press {save}', { save }) : '',
+      }),
     );
   }
   return {
-    name: 'Saved views',
+    name: tr('Saved views'),
     dwell: timing.dwell,
     stops: views.map((view, index): TourStop => ({
       id: `view-${index + 1}`,
@@ -234,7 +237,9 @@ export async function openTourFile(workspace: WorkspaceController, file: string)
   const document = await window.viewer.tour({ kind: 'read', file });
   if (activeWorkspace().id !== workspaceID)
     throw new Error(
-      `The workspace changed while the tour “${tourFileName(file)}” opened. Open it again.`,
+      tr('The workspace changed while the tour “{tourFileName}” opened. Open it again.', {
+        tourFileName: tourFileName(file),
+      }),
     );
   rememberTour(document);
   playTour(workspace, playableTour(document));

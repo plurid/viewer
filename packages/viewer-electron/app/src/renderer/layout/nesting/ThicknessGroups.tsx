@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { GroupFigures } from '@/domain/fabrication/jobs';
 import { combinedFigures } from '@/domain/fabrication/jobs';
 import { countText, durationText, moneyText } from '@/domain/layout/nesting/format';
@@ -15,7 +16,7 @@ export interface ThicknessTab {
 }
 
 const sheetsText = (figures: GroupFigures) =>
-  `${figures.estimated ? 'About ' : ''}${countText(figures.sheets, 'sheet')}`;
+  `${figures.estimated ? tr('About ') : ''}${countText(figures.sheets, 'sheet')}`;
 
 /** One nesting per thickness: a tab for each, and their sheets, time and cost together. */
 export function ThicknessGroups({
@@ -32,8 +33,8 @@ export function ThicknessGroups({
   const currencies = new Set(groups.map((group) => group.currency));
   const [currency] = currencies;
   return (
-    <section className="nesting-thickness" aria-label="By thickness">
-      <div className="nesting-thickness-tabs" role="group" aria-label="Thickness">
+    <section className="nesting-thickness" aria-label={tr('By thickness')}>
+      <div className="nesting-thickness-tabs" role="group" aria-label={tr('Thickness')}>
         {groups.map((group) => (
           <button
             type="button"
@@ -50,11 +51,11 @@ export function ThicknessGroups({
       <table className="nesting-thickness-table">
         <thead>
           <tr>
-            <th scope="col">Thickness</th>
-            <th scope="col">Sheets</th>
-            <th scope="col">Pieces</th>
-            <th scope="col">Time</th>
-            <th scope="col">Cost</th>
+            <th scope="col">{tr('Thickness')}</th>
+            <th scope="col">{tr('Sheets')}</th>
+            <th scope="col">{tr('Pieces')}</th>
+            <th scope="col">{tr('Time')}</th>
+            <th scope="col">{tr('Cost')}</th>
           </tr>
         </thead>
         <tbody>
@@ -66,7 +67,10 @@ export function ThicknessGroups({
                   <td>{sheetsText(group.figures)}</td>
                   <td>
                     {group.figures.placed < group.figures.pieces
-                      ? `${group.figures.placed} of ${group.figures.pieces}`
+                      ? tr('{placed} of {pieces}', {
+                          placed: group.figures.placed,
+                          pieces: group.figures.pieces,
+                        })
                       : group.figures.pieces}
                   </td>
                   <td>{durationText(group.figures.minutes)}</td>
@@ -75,10 +79,10 @@ export function ThicknessGroups({
               ) : (
                 <td colSpan={4} className="muted">
                   {group.reading
-                    ? 'Reading…'
+                    ? tr('Reading…')
                     : group.unsheeted
-                      ? 'No sheet format'
-                      : 'Nothing to nest'}
+                      ? tr('No sheet format')
+                      : tr('Nothing to nest')}
                 </td>
               )}
             </tr>
@@ -86,12 +90,14 @@ export function ThicknessGroups({
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">All</th>
+            <th scope="row">{tr('All')}</th>
             <td>{sheetsText(total)}</td>
             <td>{total.pieces}</td>
             <td>{durationText(total.minutes)}</td>
             <td>
-              {currencies.size === 1 ? moneyText(total.total, currency ?? '') : 'Mixed currencies'}
+              {currencies.size === 1
+                ? moneyText(total.total, currency ?? '')
+                : tr('Mixed currencies')}
             </td>
           </tr>
         </tfoot>

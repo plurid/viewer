@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   sameDevice,
   nativeItemIdentity,
@@ -27,7 +28,7 @@ import type {
   DesktopPlatform,
 } from '@/domain/files/trash';
 import type { Resource } from '@/domain/contracts';
-import { checkTrashSelection, trashName } from '@/domain/files/trash';
+import { checkTrashSelection, trashTexts } from '@/domain/files/trash';
 import { linuxMounts, trashRoots, type TrashRoot } from './trash-locations';
 import { macFiles } from '@/desktop/native/macos-files';
 import { renameExclusive } from './rename-exclusive';
@@ -242,7 +243,7 @@ export class Trash {
   async #pick(window: BrowserWindow): Promise<string | undefined> {
     const picked = await openDialog(window, {
       title: 'Put Back To…',
-      message: 'Choose a destination. Existing files will be kept.',
+      message: tr('Choose a destination. Existing files will be kept.'),
       properties: ['openDirectory', 'dontAddToRecent'],
       securityScopedBookmarks: this.access.scoped,
     });
@@ -476,8 +477,11 @@ export class Trash {
       return;
     }
     const result = await dialog.showOpenDialog(window, {
-      title: `Allow access to ${root.name} Trash`,
-      message: `Select ${root.path}. The folder is hidden; use Command-Shift-G to enter this exact path.`,
+      title: tr('Allow access to {name} Trash', { name: root.name }),
+      message: tr(
+        'Select {path}. The folder is hidden; use Command-Shift-G to enter this exact path.',
+        { path: root.path },
+      ),
       defaultPath: root.path,
       properties: ['openDirectory', 'showHiddenFiles', 'dontAddToRecent'],
       securityScopedBookmarks: this.access.scoped,
@@ -520,17 +524,20 @@ export class Trash {
   async #confirmNatively(window: BrowserWindow, revision: string): Promise<void> {
     if (this.#closed || this.#busy || window.isDestroyed()) return;
     this.#busy = true;
-    const title = trashName(process.platform as DesktopPlatform);
+    const texts = trashTexts(process.platform as DesktopPlatform);
     try {
       const before = await this.#read();
       if (!before.snapshot.canEmpty || before.snapshot.revision !== revision)
         throw new Error('Trash changed. Refresh it before emptying.');
       const confirmation = await dialog.showMessageBox(window, {
         type: 'warning',
-        title: `Empty ${title}?`,
-        message: `Empty ${title}?`,
-        detail: `${plural(before.snapshot.items.length, 'item')} will be erased for good, including what is inside trashed folders. You can’t undo this.`,
-        buttons: ['Cancel', `Empty ${title}`],
+        title: texts.emptyQuestion,
+        message: texts.emptyQuestion,
+        detail: tr(
+          '{items} will be erased for good, including what is inside trashed folders. You can’t undo this.',
+          { items: plural(before.snapshot.items.length, 'item') },
+        ),
+        buttons: [tr('Cancel'), texts.emptyAction],
         defaultId: 0,
         cancelId: 0,
         noLink: true,
@@ -559,7 +566,7 @@ export class Trash {
       if (!window.isDestroyed() && !this.#closed)
         await dialog.showMessageBox(window, {
           type: 'error',
-          message: `${title} couldn’t be emptied`,
+          message: texts.notEmptied,
           detail: errorMessage(error),
           buttons: ['OK'],
         });

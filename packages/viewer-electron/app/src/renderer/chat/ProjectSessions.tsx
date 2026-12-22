@@ -1,3 +1,4 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useState } from 'react';
 import {
@@ -27,10 +28,11 @@ export function HistoryControls({
 }) {
   return (
     <details className="session-connections">
-      <summary>Local History</summary>
+      <summary>{tr('Local History')}</summary>
       <p className="muted">
-        Show saved conversations on this Mac until you disconnect or quit. Opening a conversation
-        never starts a run.
+        {tr(
+          'Show saved conversations on this Mac until you disconnect or quit. Opening a conversation never starts a run.',
+        )}
       </p>
       {historySourceSchema.options.map((source) => {
         const name = historyNames[source],
@@ -43,41 +45,41 @@ export function HistoryControls({
                 {item
                   ? [
                       plural(item.count, 'session'),
-                      item.skipped ? item.skipped + ' skipped' : '',
-                      item.limited ? 'Partial list' : '',
-                      'Checked ' + new Date(item.checked).toLocaleTimeString(),
+                      item.skipped ? tr('{count} skipped', { count: item.skipped }) : '',
+                      item.limited ? tr('Partial list') : '',
+                      tr('Checked ') + new Date(item.checked).toLocaleTimeString(),
                     ]
                       .filter(Boolean)
                       .join(' · ')
                   : source === 'agy'
-                    ? 'Titles and status only'
-                    : 'Recent messages and project folders'}
+                    ? tr('Titles and status only')
+                    : tr('Recent messages and project folders')}
               </small>
-              {item?.warning && <small>{item.warning}</small>}
+              {item?.warning && <small>{trMessage(item.warning)}</small>}
             </div>
             {item ? (
               <>
                 <button
                   disabled={busy}
-                  aria-label={'Refresh ' + name}
+                  aria-label={tr('Refresh {name}', { name })}
                   onClick={() => change('refresh', source)}
                 >
-                  Refresh
+                  {tr('Refresh')}
                 </button>
                 <button
-                  aria-label={'Disconnect ' + name}
+                  aria-label={tr('Disconnect {name}', { name })}
                   onClick={() => change('disconnect', source)}
                 >
-                  Disconnect
+                  {tr('Disconnect')}
                 </button>
               </>
             ) : (
               <button
-                aria-label={'Connect ' + name}
+                aria-label={tr('Connect {name}', { name })}
                 disabled={busy}
                 onClick={() => change('connect', source)}
               >
-                Connect…
+                {tr('Connect…')}
               </button>
             )}
           </div>
@@ -137,8 +139,8 @@ export function ProjectSessions({
         <input
           type="search"
           data-autofocus
-          aria-label="Find project or conversation"
-          placeholder="Find project or conversation"
+          aria-label={tr('Find project or conversation')}
+          placeholder={tr('Find project or conversation')}
           value={query}
           onChange={(e) => {
             setQuery(e.currentTarget.value);
@@ -147,17 +149,17 @@ export function ProjectSessions({
           }}
         />
         <ChoiceButton
-          label="Show sessions"
+          label={tr('Show sessions')}
           value={filter}
           choices={[
-            { value: 'all', label: 'Conversations' },
-            { value: 'attention', label: 'Needs attention' },
-            { value: 'working', label: 'Working' },
-            { value: 'history', label: 'Local history' },
-            { value: 'work', label: 'Viewer runs' },
+            { value: 'all', label: tr('Conversations') },
+            { value: 'attention', label: tr('Needs attention') },
+            { value: 'working', label: tr('Working') },
+            { value: 'history', label: tr('Local history') },
+            { value: 'work', label: tr('Viewer runs') },
             {
               value: 'background',
-              label: 'Background runs (' + (sessions.length - all.length) + ')',
+              label: tr('Background runs ({value})', { value: sessions.length - all.length }),
             },
           ]}
           onChoose={(value) => {
@@ -168,20 +170,23 @@ export function ProjectSessions({
         />
         {!attach && !selection.picked && projects.some(([directory]) => !!directory) && (
           <button onClick={selection.start} disabled={busy}>
-            Catch Up…
+            {tr('Catch Up…')}
           </button>
         )}
       </div>
       {selection.action}
       <p className="session-total" role="status">
-        {plural(needs, 'session')} {needs === 1 ? 'needs' : 'need'} attention · {working} working ·{' '}
-        {plural(groups.size - (groups.has('') ? 1 : 0), 'project')} ·{' '}
-        {plural(selected.length, 'match', 'matches')}
+        {countedText(needs, '{count} session needs attention', '{count} sessions need attention')}
+        {tr(' · {working} working · {projects} · {matches}', {
+          working,
+          projects: plural(groups.size - (groups.has('') ? 1 : 0), 'project'),
+          matches: plural(selected.length, 'match', 'matches'),
+        })}
       </p>
       {!selected.length && (
         <Empty
-          title="No matching sessions"
-          detail="Try another search or change the session filter."
+          title={tr('No matching sessions')}
+          detail={tr('Try another search or change the session filter.')}
         />
       )}
       {projects.map(([directory, rows]) => {
@@ -191,13 +196,13 @@ export function ProjectSessions({
         );
         return (
           <section key={directory} className="session-project">
-            <h3>{directory ? <PathLabel path={directory} /> : 'No project reported'}</h3>
+            <h3>{directory ? <PathLabel path={directory} /> : tr('No project reported')}</h3>
             {slice.map((s) => (
               <div className="task-tool-row" key={s.id}>
                 {selection.picked && s.directory && (
                   <input
                     type="checkbox"
-                    aria-label={'Include ' + s.title}
+                    aria-label={tr('Include {title}', { title: s.title })}
                     checked={selection.picked.includes(s.id)}
                     disabled={
                       selection.busy ||
@@ -213,7 +218,7 @@ export function ProjectSessions({
                   </small>
                 </div>
                 <button disabled={busy || selection.busy} onClick={() => open(s)}>
-                  {attach ? 'Attach' : s.directory ? 'Open' : 'Details'}
+                  {attach ? tr('Attach') : s.directory ? tr('Open') : tr('Details')}
                 </button>
               </div>
             ))}
@@ -222,7 +227,7 @@ export function ProjectSessions({
                 className="session-more"
                 onClick={() => setShown((previous) => new Map(previous).set(directory, count + 50))}
               >
-                Show {Math.min(50, rows.length - slice.length)} More
+                {tr('Show {min} More', { min: Math.min(50, rows.length - slice.length) })}
               </button>
             )}
           </section>
@@ -230,7 +235,7 @@ export function ProjectSessions({
       })}
       {groups.size > limit && (
         <button className="session-more" onClick={() => setLimit((n) => n + pageSize)}>
-          More Projects
+          {tr('More Projects')}
         </button>
       )}
     </>

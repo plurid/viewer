@@ -1,9 +1,10 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { CodeField } from '@/domain/barcodes/content';
 import { codeFieldsText, codeKindLabels, codeSymbologyLabel } from '@/domain/barcodes/content';
 import type { FoundCode, FoundCodes } from '@/domain/barcodes/found';
 import { foundCodeLimit } from '@/domain/barcodes/found';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { plural } from '@/domain/plural';
 import { copyText, report } from '@/renderer/state/store';
 import { Icon } from '@/renderer/ui/Icon';
@@ -30,7 +31,7 @@ export function useImageCodes(context: PreviewContext, shown: boolean): CodeRead
       return;
     }
     if (!services.imageCodes) {
-      setReading({ status: 'failed', message: 'Viewer can’t read codes here.' });
+      setReading({ status: 'failed', message: tr('Viewer can’t read codes here.') });
       return;
     }
     let live = true;
@@ -41,7 +42,7 @@ export function useImageCodes(context: PreviewContext, shown: boolean): CodeRead
         if (live) setReading({ status: 'ready', found });
       },
       (failure: unknown) => {
-        if (live) setReading({ status: 'failed', message: errorMessage(failure) });
+        if (live) setReading({ status: 'failed', message: errorText(failure) });
       },
     );
     return () => {
@@ -118,10 +119,10 @@ function Field({ field }: { field: CodeField }) {
               {revealed ? field.value : mask}
             </span>
             <button type="button" onClick={() => setRevealed(!revealed)}>
-              {revealed ? 'Hide' : 'Show'}
+              {revealed ? tr('Hide') : tr('Show')}
             </button>
             <button type="button" onClick={() => void copyText(field.value).catch(report)}>
-              Copy
+              {tr('Copy')}
             </button>
           </>
         ) : (
@@ -165,7 +166,7 @@ function Code({ code, onCurrent }: { code: FoundCode; onCurrent(number?: number)
       {content.cautions.map((caution) => (
         <p key={caution} className="image-code-caution">
           <Icon name="warning" size={14} />
-          <span>{caution}</span>
+          <span>{trMessage(caution)}</span>
         </p>
       ))}
       {content.refusal && <p className="image-code-refusal muted">{content.refusal}</p>}
@@ -173,7 +174,7 @@ function Code({ code, onCurrent }: { code: FoundCode; onCurrent(number?: number)
         <div className="image-code-actions">
           {copied && (
             <button type="button" onClick={() => void copyText(copied).catch(report)}>
-              Copy
+              {tr('Copy')}
             </button>
           )}
           {address && (
@@ -181,7 +182,7 @@ function Code({ code, onCurrent }: { code: FoundCode; onCurrent(number?: number)
               type="button"
               onClick={() => void window.viewer.openAddress(address).catch(report)}
             >
-              {content.kind === 'email' ? 'Open in Mail App' : 'Open in Browser'}
+              {content.kind === 'email' ? tr('Open in Mail App') : tr('Open in Browser')}
             </button>
           )}
         </div>
@@ -202,27 +203,27 @@ export function CodeList({
 }) {
   const found = reading.status === 'ready' ? reading.found : undefined;
   return (
-    <aside className="image-codes" aria-label="Codes in this picture">
+    <aside className="image-codes" aria-label={tr('Codes in this picture')}>
       <header>
-        <strong>Codes</strong>
+        <strong>{tr('Codes')}</strong>
         <span className="muted tabular">
           {found?.codes.length ? plural(found.codes.length, 'code') : ''}
         </span>
-        <IconButton icon="close" label="Close codes" onClick={onClose} />
+        <IconButton icon="close" label={tr('Close codes')} onClick={onClose} />
       </header>
       {reading.status === 'reading' && (
         <p className="image-codes-note muted" role="status">
-          Reading codes…
+          {tr('Reading codes…')}
         </p>
       )}
       {reading.status === 'failed' && (
         <p className="image-codes-note error" role="alert">
-          {reading.message}
+          {trMessage(reading.message)}
         </p>
       )}
       {found && !found.codes.length && (
         <p className="image-codes-note muted" role="status">
-          No QR code or barcode was found in this picture.
+          {tr('No QR code or barcode was found in this picture.')}
         </p>
       )}
       {found && found.codes.length > 0 && (
@@ -234,7 +235,7 @@ export function CodeList({
       )}
       {found?.truncated && (
         <p className="image-codes-note muted">
-          The first {foundCodeLimit} are listed. The picture holds more.
+          {tr('The first {foundCodeLimit} are listed. The picture holds more.', { foundCodeLimit })}
         </p>
       )}
     </aside>

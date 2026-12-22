@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo } from 'react';
 import type { Note } from '@/domain/previews/music/timeline';
 
@@ -68,7 +69,7 @@ export function PianoRoll({
   const { rows, top, paths } = useMemo(() => notation(notes, from, span), [notes, from, span]);
   const keys = Array.from({ length: rows }, (_, index) => top - index);
   return (
-    <div className="piano-roll" role="img" aria-label="Piano roll">
+    <div className="piano-roll" role="img" aria-label={tr('Piano roll')}>
       <div className="piano-keyboard">
         {keys.map((pitch) => (
           <span key={pitch} className={labels[pitch % 12]!.endsWith('♯') ? 'black-key' : ''}>

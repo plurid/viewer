@@ -1,5 +1,6 @@
 // Folder lenses as seen by this window: loaded per folder, edited optimistically, and saved in
 // order by the desktop service. Lens edits share one Undo history with file operations.
+import { tr } from '@/domain/language/text';
 import { useCallback, useSyncExternalStore } from 'react';
 import {
   applyLensOps,
@@ -294,11 +295,11 @@ export function editLens(
 ): void {
   const document = lensSnapshot(folder)?.lenses.find((item) => item.file === file);
   if (!document) {
-    report(new Error('This lens file was moved or deleted.'));
+    report(new Error(tr('This lens file was moved or deleted.')));
     return;
   }
   if (!document.writable) {
-    report(new Error('This folder cannot be changed, so its lenses are read-only here.'));
+    report(new Error(tr('This folder cannot be changed, so its lenses are read-only here.')));
     return;
   }
   const before = document.lens,
@@ -317,7 +318,7 @@ export async function createLens(
   folder: string,
   name: string,
   ops: readonly LensOp[] = [],
-  label = 'New lens',
+  label = tr('New lens'),
 ): Promise<LensDocument> {
   const document = (await window.viewer.lens({
     kind: 'create',

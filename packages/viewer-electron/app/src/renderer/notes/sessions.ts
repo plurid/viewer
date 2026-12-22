@@ -1,6 +1,7 @@
+import { tr } from '@/domain/language/text';
 import type { NoteDocument } from '@/domain/editing/notes';
 import { noteSchema } from '@/domain/editing/notes';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export interface NoteSession {
   editorKey: string;
@@ -60,11 +61,11 @@ export function initializeTaskNote(paneID: string, input: NoteDocument): void {
   retired.delete(paneID);
   const document = noteSchema.parse(input);
   if (document.text || document.revision !== 0 || document.kind !== 'note')
-    throw new Error('A new task can only start with a blank note.');
+    throw new Error(tr('A new task can only start with a blank note.'));
   const current = sessions.get(paneID);
   if (current) {
     if (current.document.id !== document.id)
-      throw new Error('This note view already belongs to another document.');
+      throw new Error(tr('This note view already belongs to another document.'));
     return;
   }
   sessions.set(paneID, {
@@ -100,7 +101,7 @@ export function finishNoteTrash(id: string, trashed: boolean): void {
 }
 export async function loadNote(paneID: string, id: string, refresh = false): Promise<void> {
   retired.delete(paneID);
-  if (trashedNotes.has(id)) throw new Error('This note was moved to Trash.');
+  if (trashedNotes.has(id)) throw new Error(tr('This note was moved to Trash.'));
   const held = sessions.get(paneID);
   if (
     held &&
@@ -115,7 +116,7 @@ export async function loadNote(paneID: string, id: string, refresh = false): Pro
     .notes({ kind: 'read', id })
     .then((reply) => {
       if (trashedNotes.has(id)) return;
-      if (reply.kind !== 'document') throw new Error('Viewer couldn’t open this note.');
+      if (reply.kind !== 'document') throw new Error(tr('Viewer couldn’t open this note.'));
       const latest = sessions.get(paneID);
       if (
         latest &&
@@ -172,7 +173,7 @@ export async function flushNote(paneID: string): Promise<void> {
   if (session.text === session.document.text && session.title === session.document.title) return;
   const text = session.text,
     rawTitle = session.title,
-    title = rawTitle.trim() || 'Untitled note';
+    title = rawTitle.trim() || tr('Untitled note');
   session.pending = window.viewer
     .notes({
       kind: 'write',
@@ -182,13 +183,14 @@ export async function flushNote(paneID: string): Promise<void> {
       text,
     })
     .then((reply) => {
-      if (reply.kind !== 'document') throw new Error('Viewer couldn’t save this note. Try again.');
+      if (reply.kind !== 'document')
+        throw new Error(tr('Viewer couldn’t save this note. Try again.'));
       session.document = reply.document;
       if (session.title === rawTitle) session.title = reply.document.title;
       session.error = undefined;
     })
     .catch((error: unknown) => {
-      session.error = errorMessage(error);
+      session.error = errorText(error);
       throw error;
     })
     .finally(() => {

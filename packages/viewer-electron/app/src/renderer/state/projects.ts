@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { maximumWorkspaces } from '@/domain/workspaces/catalog';
 // Project files installed as workspaces.
 import type { Pane, Workspace } from '@/domain/contracts';
@@ -24,13 +25,13 @@ export async function installProject(
 ): Promise<void> {
   await flushState();
   if (origin && activeWorkspace().id !== origin)
-    throw new Error('The workspace changed while the project opened. Open it again.');
+    throw new Error(tr('The workspace changed while the project opened. Open it again.'));
   const existing = getState().saved.workspaces.find(
     (space) => space.project?.file === document.file,
   );
   bindings ??= existing?.project?.bindings ?? {};
   if (!existing && getState().saved.workspaces.length >= maximumWorkspaces)
-    throw new Error('Close a workspace before opening another project.');
+    throw new Error(tr('Close a workspace before opening another project.'));
   const folders: Record<string, FolderOverride> = {};
   for (const item of document.definition.folders) {
     const file = resolveProjectPath(document.root, item.target, bindings);

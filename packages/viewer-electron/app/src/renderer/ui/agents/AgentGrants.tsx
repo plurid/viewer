@@ -1,8 +1,9 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { baseName } from '@/domain/workspaces/planes';
 import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
 import { latestReplies } from '@/renderer/state/requests';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { ExecutionGrant } from '@/domain/agents/requests';
 import { terminalReadCharacters } from '@/domain/agents/requests';
 import type { ApplicationSettings } from '@/domain/services';
@@ -32,7 +33,7 @@ export function AgentGrants({
   // the first read must not undo a grant saved while it was loading
   const [request] = useState(latestReplies);
   useEffect(() => {
-    request(window.viewer.agentGrants(), setGrants, (error) => setError(errorMessage(error)));
+    request(window.viewer.agentGrants(), setGrants, (error) => setError(errorText(error)));
   }, [request]);
   const save = (id: string, capability: ExecutionGrant['capability'], allow: boolean) => {
     request(
@@ -40,7 +41,7 @@ export function AgentGrants({
         .agentGrant(id, root, capability, allow, clientID)
         .then(() => window.viewer.agentGrants()),
       setGrants,
-      (error) => setError(errorMessage(error)),
+      (error) => setError(errorText(error)),
     );
   };
   const allowed = (id: string, capability: ExecutionGrant['capability']) =>
@@ -54,15 +55,16 @@ export function AgentGrants({
     );
   return (
     <>
-      <h2>Agent permissions</h2>
+      <h2>{tr('Agent permissions')}</h2>
       <p className="settings-note">
-        Viewer asks you before every agent command, and removed files go to the Trash. Agents can’t
-        run scripts, programs or apps, or type into a terminal.
+        {tr(
+          'Viewer asks you before every agent command, and removed files go to the Trash. Agents can’t run scripts, programs or apps, or type into a terminal.',
+        )}
       </p>
       <div className="settings-row settings-wide-field">
-        <span>Grant for folder</span>
+        <span>{tr('Grant for folder')}</span>
         <ChoiceButton
-          label="Grant for folder"
+          label={tr('Grant for folder')}
           value={root}
           // the folder's own name, as Finder names a place; its path shows once, under the row
           choices={roots.map((root) => ({
@@ -70,12 +72,12 @@ export function AgentGrants({
             label: baseName(root) || root,
             detail: pathText(root, home),
           }))}
-          placeholder="Choose an authorized folder"
+          placeholder={tr('Choose an authorized folder')}
           disabled={!roots.length}
           onChoose={setRoot}
         />
       </div>
-      {!roots.length && <p className="settings-field-detail">Add a folder above first.</p>}
+      {!roots.length && <p className="settings-field-detail">{tr('Add a folder above first.')}</p>}
       {root && (
         <p className="settings-field-detail">
           <PathLabel path={root} />
@@ -85,11 +87,15 @@ export function AgentGrants({
         <>
           <label className="settings-row">
             <span>
-              Read terminal output
+              {tr('Read terminal output')}
               <small>
-                Covers terminals started in this folder, including the last{' '}
-                {terminalReadCharacters.toLocaleString('en-US')} characters each one showed, even
-                after changing to another folder. Separate from file and metadata access.
+                {tr(
+                  'Covers terminals started in this folder, including the last {terminalReadCharacters} characters each one showed, even after changing to another folder. Separate from file and metadata access.',
+                  {
+                    terminalReadCharacters:
+                      terminalReadCharacters.toLocaleString(currentLanguage()),
+                  },
+                )}
               </small>
             </span>
             <input
@@ -102,28 +108,35 @@ export function AgentGrants({
       )}
       {error && (
         <p className="settings-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {grants.some((grant) => (grant.clientID ?? sharedClientID) === clientID) && (
-        <Disclosure variant="compact" summary="Existing grants">
+        <Disclosure variant="compact" summary={tr('Existing grants')}>
           {grants
             .filter((grant) => (grant.clientID ?? sharedClientID) === clientID)
             .map((grant) => (
               <div className="settings-grant" key={grant.id}>
                 <span title={grant.root}>
                   {capabilityLabel(grant.capability)}
-                  {grant.actionID !== '*' && ` for “${grant.actionID}”`} in{' '}
-                  {pathText(grant.root, home)}
-                  {grant.capability !== 'terminal-read' && ' · Not used: Viewer asks each time'}
+                  {grant.actionID !== '*' &&
+                    tr(' for “{actionID}”', { actionID: grant.actionID })}{' '}
+                  {tr('in {pathText}', { pathText: pathText(grant.root, home) })}
+                  {grant.capability !== 'terminal-read' && tr(' · Not used: Viewer asks each time')}
                 </span>
                 <button
                   className="danger"
                   onClick={() =>
                     confirmation.ask({
-                      title: 'Revoke this grant?',
-                      detail: `${capabilityLabel(grant.capability)} in ${pathText(grant.root, home)}: the agent asks again next time.`,
-                      action: 'Revoke',
+                      title: tr('Revoke this grant?'),
+                      detail: tr(
+                        '{capabilityLabel} in {pathText}: the agent asks again next time.',
+                        {
+                          capabilityLabel: capabilityLabel(grant.capability),
+                          pathText: pathText(grant.root, home),
+                        },
+                      ),
+                      action: tr('Revoke'),
                       run: () =>
                         void window.viewer
                           .agentGrant(grant.actionID, grant.root, grant.capability, false, clientID)
@@ -133,7 +146,7 @@ export function AgentGrants({
                     })
                   }
                 >
-                  Revoke
+                  {tr('Revoke')}
                 </button>
               </div>
             ))}

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -36,24 +37,24 @@ const release = (held: Held | undefined) => {
 /** Why a file could not be read, in the plane's words; the server's own text is not shown. */
 function problem(error: unknown): { title: string; detail: string } {
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
-  const title = 'Can’t show this file';
+  const title = tr('Can’t show this file');
   if (code === 'VIEWER_REMOTE_TOO_LARGE') {
-    return { title: 'Too large to preview', detail: message || 'This file is too large.' };
+    return { title: tr('Too large to preview'), detail: message || tr('This file is too large.') };
   }
   if (code === 'ENOENT') {
-    return { title, detail: 'It is no longer on the server.' };
+    return { title, detail: tr('It is no longer on the server.') };
   }
   if (code === 'VIEWER_REMOTE_DENIED') {
-    return { title, detail: 'The server does not let this account read it.' };
+    return { title, detail: tr('The server does not let this account read it.') };
   }
   if (code === 'VIEWER_REMOTE_NOT_A_FILE') {
-    return { title, detail: 'It is not a regular file.' };
+    return { title, detail: tr('It is not a regular file.') };
   }
   if (code === 'VIEWER_REMOTE_CHANGED') {
-    return { title, detail: 'It changed on the server while Viewer read it.' };
+    return { title, detail: tr('It changed on the server while Viewer read it.') };
   }
   if (code === 'VIEWER_REMOTE_DISCONNECTED') {
-    return { title, detail: 'The server went away while Viewer read it.' };
+    return { title, detail: tr('The server went away while Viewer read it.') };
   }
   // the copy on this Mac could not be made: no room, or a folder Viewer will not use
   if (
@@ -67,7 +68,8 @@ function problem(error: unknown): { title: string; detail: string } {
   reportPreviewProblem(error);
   return {
     title,
-    detail: code?.startsWith('VIEWER_REMOTE_') && message ? message : 'The server did not send it.',
+    detail:
+      code?.startsWith('VIEWER_REMOTE_') && message ? message : tr('The server did not send it.'),
   };
 }
 
@@ -82,7 +84,7 @@ export function serverFileCommands(actions: {
   return [
     {
       id: 'refresh',
-      label: 'Refresh',
+      label: tr('Refresh'),
       group: 'Preview',
       icon: 'refresh',
       aliases: ['rf', 'read again'],
@@ -92,7 +94,7 @@ export function serverFileCommands(actions: {
     },
     {
       id: 'copy-server-path',
-      label: 'Copy Server Path',
+      label: tr('Copy Server Path'),
       group: 'Preview',
       icon: 'copy',
       aliases: ['copy path'],
@@ -216,8 +218,8 @@ export function ServerPreview({
       setLoad({
         kind: 'failed',
         key: mine.key,
-        title: 'Can’t show this file',
-        detail: 'The copy was stopped.',
+        title: tr('Can’t show this file'),
+        detail: tr('The copy was stopped.'),
       });
     }
   };
@@ -302,7 +304,7 @@ export function ServerPreview({
     ended: (detail) => {
       release(held.current);
       held.current = undefined;
-      setLoad({ kind: 'failed', key, title: 'Can’t show this file', detail });
+      setLoad({ kind: 'failed', key, title: tr('Can’t show this file'), detail });
     },
   });
   const name = remoteBaseName(path);
@@ -353,8 +355,8 @@ export function ServerPreview({
     return instead(
       <Empty
         icon="eye"
-        title="Preview paused"
-        detail="Bring this plane into view to read the file from the server."
+        title={tr('Preview paused')}
+        detail={tr('Bring this plane into view to read the file from the server.')}
       />,
     );
   }
@@ -366,5 +368,9 @@ export function ServerPreview({
       <ServerCopy name={name} server={snapshot!.connection.name} copy={copy} stop={stopCopy} />,
     );
   }
-  return instead(<Loading label={`Reading ${name} from ${snapshot!.connection.name}…`} />);
+  return instead(
+    <Loading
+      label={tr('Reading {name} from {name2}…', { name, name2: snapshot!.connection.name })}
+    />,
+  );
 }

@@ -295,7 +295,7 @@
   gap: var(--gap-small);
   color: var(--muted);
 }
-.lens-rule-dates input[aria-label='Year'] {
+.lens-rule-dates input.lens-rule-year {
   width: 64px;
 }
 .lens-rule-match {

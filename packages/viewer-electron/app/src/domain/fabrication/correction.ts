@@ -3,6 +3,7 @@
  * written as nesting writes its sheets (`partDXF`) and measured again. The plan and its report are
  * in plan.ts; the desktop saves the copy (docs/reference/fabrication.md).
  */
+import { tr } from '@/domain/language/text';
 import type { Drawing, DrawingEntity, Point } from '@/domain/previews/drawings/dxf/math';
 import type { Primitive } from '@/domain/layout/nesting/drawing';
 import type { Finding } from './answer';
@@ -111,7 +112,7 @@ export function measureCorrection(
   report: Pick<CorrectionReport, 'axis' | 'moved' | 'also'>,
   from: Point,
 ): { pitch: number; also: number[]; measurement: Measurement } {
-  const measurement = measured(parseDrawing(source), 'The corrected copy');
+  const measurement = measured(parseDrawing(source), tr('The corrected copy'));
   const between = (a: Point, b: Point, axis: PitchAxis) => {
     const at = (centre: Point) =>
       measurement.holes.find((hole) => near(hole.centre, centre, written));
@@ -201,13 +202,21 @@ export function correctDrawing(
   const left = Object.entries(cut.skipped).filter(([type]) => type !== 'tilted');
   if (left.length)
     notes.push(
-      `Left out of the copy, as nesting leaves them out: ${left.map(([type, count]) => `${count} ${type.toLowerCase()}`).join(', ')}.`,
+      tr('Left out of the copy, as nesting leaves them out: {map}.', {
+        map: left.map(([type, count]) => `${count} ${type.toLowerCase()}`).join(', '),
+      }),
     );
   const hidden = cut.layers.filter((layer) => layer.hidden);
   if (hidden.length)
-    notes.push(`Hidden layers left out: ${hidden.map((layer) => layer.name).join(', ')}.`);
+    notes.push(
+      tr('Hidden layers left out: {map}.', { map: hidden.map((layer) => layer.name).join(', ') }),
+    );
   if (web < thinWeb)
-    notes.push(`Only ${millimetreText(web)} of material is left beside a moved hole.`);
+    notes.push(
+      tr('Only {length} of material is left beside a moved hole.', {
+        length: millimetreText(web),
+      }),
+    );
   const report: CorrectionReport = {
     axis: plan.axis,
     target: plan.target,

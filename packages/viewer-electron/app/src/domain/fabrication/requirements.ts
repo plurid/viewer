@@ -3,6 +3,7 @@
  * A number occurring somewhere in a quote does not establish its role. Unsupported dimensions
  * remain reviewable without becoming correction targets or cut-sheet defaults.
  */
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { FabricationAnswer, Finding, InventorySource, RequestPart } from './answer';
 import type { PitchAxis } from './plan';
@@ -281,7 +282,9 @@ export function verifyRequirement(
     claim.page < 1 ||
     (source.pages !== undefined && claim.page > source.pages)
   )
-    return reject(`Page ${claim.page} is not a page of ${source.name}.`);
+    return reject(
+      tr('Page {page} is not a page of {name}.', { page: claim.page, name: source.name }),
+    );
   const expectedUnit = requirementUnit(claim.kind);
   const accepted = (value: number): AcceptedRequirement => ({
     status: 'source-verified',
@@ -317,14 +320,28 @@ export function verifyRequirement(
   if (!text?.trim())
     return reject('This page has no extracted text; review the requirement in the source.');
   if (!quoteOn(text, claim.quote))
-    return reject(`“${claim.quote}” is not on page ${claim.page} of ${source.name}.`);
+    return reject(
+      tr('“{quote}” is not on page {page} of {name}.', {
+        quote: claim.quote,
+        page: claim.page,
+        name: source.name,
+      }),
+    );
   const values = sourceValues(claim, claim.quote, text);
   if (values.length !== 1 || !usable(values[0]!, expectedUnit))
-    return reject(`The passage does not give one unambiguous ${claim.kind} in ${expectedUnit}.`);
+    return reject(
+      tr('The passage does not give one unambiguous {kind} in {expectedUnit}.', {
+        kind: claim.kind,
+        expectedUnit,
+      }),
+    );
   const value = values[0]!;
   if (claim.value === null || !Number.isFinite(claim.value) || Math.abs(value - claim.value) > 1e-9)
     return reject(
-      `The passage gives ${value} ${expectedUnit} for ${claim.kind}; the model's value is not supported.`,
+      tr(
+        "The passage gives {value} {expectedUnit} for {kind}; the model's value is not supported.",
+        { value, expectedUnit, kind: claim.kind },
+      ),
     );
   return accepted(value);
 }

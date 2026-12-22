@@ -1,8 +1,9 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ViewerAPI } from '@/domain/contracts';
 import { Icon } from '@/renderer/ui/Icon';
 import { PathLabel } from '@/renderer/ui/PathLabel';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 type Grant = Awaited<ReturnType<ViewerAPI['fileAccessList']>>[number];
 export function FilePermissions({ error }: { error(message: string): void }) {
   const [grants, setGrants] = useState<Grant[]>([]);
@@ -20,7 +21,7 @@ export function FilePermissions({ error }: { error(message: string): void }) {
         if (live) setGrants(grants);
       })
       .catch((value) => {
-        if (live) error(errorMessage(value));
+        if (live) error(errorText(value));
       })
       .finally(() => {
         if (live) setLoading(false);
@@ -37,7 +38,7 @@ export function FilePermissions({ error }: { error(message: string): void }) {
       await window.viewer.chooseFolder(path, true);
       await load();
     } catch (value) {
-      error(errorMessage(value));
+      error(errorText(value));
     } finally {
       setBusy('');
     }
@@ -45,29 +46,29 @@ export function FilePermissions({ error }: { error(message: string): void }) {
   return (
     <>
       <p className="settings-note">
-        Choose the folders Viewer may use. Saved permissions last across launches; clipboard and
-        drag permissions last until you quit. Revoking one stops its work and clears its previews
-        and index, though an allowed parent folder still gives access.
+        {tr(
+          'Choose the folders Viewer may use. Saved permissions last across launches; clipboard and drag permissions last until you quit. Revoking one stops its work and clears its previews and index, though an allowed parent folder still gives access.',
+        )}
       </p>
       <div className="settings-actions">
         <button disabled={!!busy} onClick={() => void choose()}>
-          Allow a Folder…
+          {tr('Allow a Folder…')}
         </button>
         <button
           disabled={!!busy || loading}
           onClick={() => void load().catch((value) => error(value.message))}
         >
-          Refresh Permissions
+          {tr('Refresh Permissions')}
         </button>
       </div>
       {loading && (
         <p role="status" className="settings-note">
-          Loading saved permissions…
+          {tr('Loading saved permissions…')}
         </p>
       )}
       {!loading && !grants.length && (
         <p className="settings-note">
-          No folder permissions. Direct-download editions use your macOS file permissions.
+          {tr('No folder permissions. Direct-download editions use your macOS file permissions.')}
         </p>
       )}
       <div className="file-permissions">
@@ -80,14 +81,14 @@ export function FilePermissions({ error }: { error(message: string): void }) {
               </strong>
               <small className="muted">
                 {grant.session && grant.status !== 'revoking'
-                  ? 'Clipboard or drag permission · until Quit'
+                  ? tr('Clipboard or drag permission · until Quit')
                   : grant.status === 'active'
-                    ? 'In use'
+                    ? tr('In use')
                     : grant.status === 'revoking'
-                      ? 'Access stopped; the revoke isn’t saved yet'
+                      ? tr('Access stopped; the revoke isn’t saved yet')
                       : grant.status === 'unavailable'
-                        ? 'Folder not found; choose it again to restore access'
-                        : 'Saved permission'}
+                        ? tr('Folder not found; choose it again to restore access')
+                        : tr('Saved permission')}
               </small>
             </div>
             <div className="settings-actions">
@@ -99,7 +100,7 @@ export function FilePermissions({ error }: { error(message: string): void }) {
                   )
                 }
               >
-                Choose Again…
+                {tr('Choose Again…')}
               </button>
               <button
                 disabled={!!busy}
@@ -109,14 +110,14 @@ export function FilePermissions({ error }: { error(message: string): void }) {
                     await window.viewer.fileAccessRevoke(grant.path);
                     await load();
                   } catch (value) {
-                    error(errorMessage(value));
+                    error(errorText(value));
                     await load().catch(() => {});
                   } finally {
                     setBusy('');
                   }
                 }}
               >
-                {busy === grant.path ? 'Stopping work…' : 'Revoke'}
+                {busy === grant.path ? tr('Stopping work…') : tr('Revoke')}
               </button>
             </div>
           </div>
@@ -125,7 +126,7 @@ export function FilePermissions({ error }: { error(message: string): void }) {
       {visible < grants.length && (
         <div className="settings-actions">
           <button onClick={() => setVisible((count) => count + 50)}>
-            Show more permissions ({grants.length - visible} remaining)
+            {tr('Show more permissions ({count} remaining)', { count: grants.length - visible })}
           </button>
         </div>
       )}

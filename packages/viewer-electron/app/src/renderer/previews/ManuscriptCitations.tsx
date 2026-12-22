@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -44,7 +45,9 @@ function Matches<T>({
       {extra && render(choice, items.indexOf(choice))}
       {visible.map(render)}
       {remaining > 0 && (
-        <button onClick={() => setLimit(limit + pageSize)}>Show more ({remaining} left)</button>
+        <button onClick={() => setLimit(limit + pageSize)}>
+          {tr('Show more ({remaining} left)', { remaining })}
+        </button>
       )}
     </>
   );
@@ -91,10 +94,10 @@ export function ManuscriptCitations({
   if (error)
     return (
       <p role="alert" className="inline-warning">
-        Could not check the citations in this file.
+        {tr('Could not check the citations in this file.')}
       </p>
     );
-  if (!manuscript) return <Loading label="Checking citations…" />;
+  if (!manuscript) return <Loading label={tr('Checking citations…')} />;
 
   const noLibraries = !result?.libraries.length;
   const link = (row: RecordLocation) => (
@@ -103,7 +106,7 @@ export function ManuscriptCitations({
       key={row.file.path + '-' + row.index}
       onClick={() => openEvidence?.(referenceTarget(row))}
     >
-      <strong>{row.entry.title || 'Untitled reference'}</strong>
+      <strong>{row.entry.title || tr('Untitled reference')}</strong>
       <span>
         {[
           researchLabel(row.file, resource.entry.parent),
@@ -117,14 +120,14 @@ export function ManuscriptCitations({
     </button>
   );
   return (
-    <section className="manuscript-citations" aria-label="Manuscript citations">
+    <section className="manuscript-citations" aria-label={tr('Manuscript citations')}>
       <div className="reference-tools">
         <ChoiceButton
-          label="Check against"
+          label={tr('Check against')}
           value={library}
           choices={[
-            { value: '', label: 'Folder libraries' },
-            ...(context.services.zotero ? [{ value: 'zotero', label: 'Zotero Library' }] : []),
+            { value: '', label: tr('Folder libraries') },
+            ...(context.services.zotero ? [{ value: 'zotero', label: tr('Zotero Library') }] : []),
             ...(result?.libraries ?? []).map(({ file }) => ({
               value: file.path,
               label: researchLabel(file, resource.entry.parent),
@@ -146,7 +149,7 @@ export function ManuscriptCitations({
                 refresh();
               }}
             >
-              Refresh
+              {tr('Refresh')}
             </button>
           </>
         )}
@@ -156,7 +159,7 @@ export function ManuscriptCitations({
             result &&
             ' · ' +
               (noLibraries
-                ? 'No libraries'
+                ? tr('No libraries')
                 : library
                   ? '1 library'
                   : plural(result.libraries.length, 'library', 'libraries'))}
@@ -188,17 +191,20 @@ export function ManuscriptCitations({
           partial={!!result.warnings.length}
         >
           {!!result.warnings.length && (
-            <p className="inline-warning">Partial check. {result.warnings.join(' ')}</p>
+            <p className="inline-warning">
+              {tr('Partial check. {warnings}', { warnings: result.warnings.join(' ') })}
+            </p>
           )}
           {noLibraries && (
             <p className="muted">
-              Add a folder with a bibliography, or save a library beside this manuscript and choose
-              Refresh.
+              {tr(
+                'Add a folder with a bibliography, or save a library beside this manuscript and choose Refresh.',
+              )}
             </p>
           )}
         </CitationReview>
       ) : (
-        <Loading label="Checking citations…" />
+        <Loading label={tr('Checking citations…')} />
       )}
     </section>
   );
@@ -227,7 +233,7 @@ function ZoteroMatch({ entry, context }: { entry: Reference; context: ZoteroCont
         onClick={() => setExpanded(!expanded)}
       >
         <Icon name={expanded ? 'down' : 'right'} size={14} />
-        <strong>{entry.title || 'Untitled reference'}</strong>
+        <strong>{entry.title || tr('Untitled reference')}</strong>
         <span>{[entry.authors, entry.date, entry.key].filter(Boolean).join(' · ')}</span>
       </button>
       {current && <ReferenceDetails context={context} current={current} rows={[current]} />}
@@ -263,13 +269,14 @@ function ZoteroCheck({
     >
       {entries.length === 0 && (
         <p className="muted">
-          No references in this selection. Choose My Library or a different collection.
+          {tr('No references in this selection. Choose My Library or a different collection.')}
         </p>
       )}
       {limited && (
         <p className="inline-warning">
-          Partial check. Viewer read the first 5,000 Zotero items. Other items may contain more
-          matches. Choose a smaller collection to check every key.
+          {tr(
+            'Partial check. Viewer read the first 5,000 Zotero items. Other items may contain more matches. Choose a smaller collection to check every key.',
+          )}
         </p>
       )}
     </CitationReview>
@@ -315,9 +322,9 @@ function CitationReview<T extends { entry: Reference }>({
   const { cited, unused, unkeyed } = checked;
   const filter = noLibraries ? 'Cited' : selectedFilter;
   const label = (name: string) => {
-    if (limited && name === 'Missing') return 'Unverified';
-    if (limited && name === 'Matched') return 'Found';
-    return name;
+    if (limited && name === 'Missing') return tr('Unverified');
+    if (limited && name === 'Matched') return tr('Found');
+    return tr(name);
   };
   const counts = {
     Cited: cited.length,
@@ -345,14 +352,18 @@ function CitationReview<T extends { entry: Reference }>({
   const start = page * pageSize;
   return (
     <div className="citation-scroll" key={filter + page}>
-      {manuscript.notice && <p className="inline-warning">{manuscript.notice}</p>}
+      {manuscript.notice && <p className="inline-warning">{trMessage(manuscript.notice)}</p>}
       {children}
       {unkeyed > 0 && (
         <p className="muted">
-          {plural(unkeyed, 'reference')} without a citation key. Suggested keys are excluded.
+          {tr('{count} without a citation key. Suggested keys are excluded.', {
+            count: plural(unkeyed, 'reference'),
+          })}
         </p>
       )}
-      {manuscript.includeAll && <p className="muted">This manuscript includes all references.</p>}
+      {manuscript.includeAll && (
+        <p className="muted">{tr('This manuscript includes all references.')}</p>
+      )}
       <div className="citation-filters">
         {filters
           .filter((name) => name !== 'Resolved' || counts.Resolved > 0)
@@ -380,8 +391,8 @@ function CitationReview<T extends { entry: Reference }>({
       {!total && (
         <p className="reference-empty" role="status">
           {filter === 'Cited'
-            ? 'No citation keys found in the manuscript.'
-            : 'No results for this filter.'}
+            ? tr('No citation keys found in the manuscript.')
+            : tr('No results for this filter.')}
         </p>
       )}
       {filter === 'Uncited'
@@ -395,7 +406,7 @@ function CitationReview<T extends { entry: Reference }>({
                     status === 'Missing' || status === 'Ambiguous' ? 'citation-issue' : undefined
                   }
                 >
-                  {noLibraries ? 'Unchecked' : label(status)}
+                  {noLibraries ? tr('Unchecked') : label(status)}
                 </span>
               </div>
               {hits.length > 0 && (
@@ -410,7 +421,7 @@ function CitationReview<T extends { entry: Reference }>({
                           title={hit.excerpt}
                           onClick={() => onLine(hit.line)}
                         >
-                          Line {hit.line}
+                          {tr('Line {line}', { line: hit.line })}
                         </button>
                       )}
                     />
@@ -428,12 +439,12 @@ function CitationReview<T extends { entry: Reference }>({
                       className="citation-choice"
                       data-chosen={choice === row}
                       role="group"
-                      aria-label={row.entry.title || 'Untitled reference'}
+                      aria-label={row.entry.title || tr('Untitled reference')}
                       key={index}
                     >
                       {link(row)}
                       <button className="button-secondary" onClick={() => choose(candidates, row)}>
-                        {choice === row ? 'Clear Choice' : 'Use for Export'}
+                        {choice === row ? tr('Clear Choice') : tr('Use for Export')}
                       </button>
                     </div>
                   )
@@ -444,13 +455,14 @@ function CitationReview<T extends { entry: Reference }>({
       {total > pageSize && (
         <div className="reference-actions">
           <button disabled={start === 0} onClick={() => setPage(page - 1)}>
-            Previous
+            {tr('Previous')}
           </button>
           <span>
-            {start + 1}–{Math.min(total, start + pageSize)} of {total}
+            {start + 1}
+            {tr('–{min} of {total}', { min: Math.min(total, start + pageSize), total })}
           </span>
           <button disabled={start + pageSize >= total} onClick={() => setPage(page + 1)}>
-            Next
+            {tr('Next')}
           </button>
         </div>
       )}

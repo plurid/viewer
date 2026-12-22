@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 
 const pressureListeners = new Set<() => void>();
@@ -60,7 +61,7 @@ export function modelMemory(object: THREE.Object3D) {
         Number(image.data?.byteLength || 0),
       );
       if (!Number.isFinite(bytes) || bytes < 0)
-        throw new Error('This model has invalid texture dimensions.');
+        throw new Error(tr('This model has invalid texture dimensions.'));
       textureBytes += Math.ceil(bytes * (texture.generateMipmaps ? 4 / 3 : 1));
     }
   }
@@ -73,11 +74,11 @@ export function assertModelMemory(object: THREE.Object3D, limit = 128_000_000) {
   const usage = modelMemory(object);
   if (usage.geometryBytes > limit) {
     releaseModelMemory();
-    throw new Error('This model exceeds the 128 MB decoded geometry limit.');
+    throw new Error(tr('This model exceeds the 128 MB decoded geometry limit.'));
   }
   if (usage.textureBytes > limit) {
     releaseModelMemory();
-    throw new Error('This model exceeds the 128 MB decoded texture limit.');
+    throw new Error(tr('This model exceeds the 128 MB decoded texture limit.'));
   }
   return usage;
 }

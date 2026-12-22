@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { prepareCanvasDrawing } from './drawing';
 
@@ -32,7 +33,7 @@ export const canvasResultSchema = z
       try {
         JSON.parse(value.content);
       } catch {
-        context.addIssue({ code: 'custom', message: 'The result is not valid JSON.' });
+        context.addIssue({ code: 'custom', message: tr('The result is not valid JSON.') });
       }
     }
   })
@@ -43,7 +44,7 @@ export const canvasResultSchema = z
     } catch (error) {
       context.addIssue({
         code: 'custom',
-        message: error instanceof Error ? error.message : 'The drawing could not be read.',
+        message: error instanceof Error ? error.message : tr('The drawing could not be read.'),
       });
       return z.NEVER;
     }

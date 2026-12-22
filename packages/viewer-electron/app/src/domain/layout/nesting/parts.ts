@@ -3,6 +3,7 @@
  * holes, and the facts a cutting estimate needs. Everything is in millimetres; each part has its
  * own frame with the corner of its box at the origin.
  */
+import { tr } from '@/domain/language/text';
 import {
   chordArea,
   closedPrimitive,
@@ -134,17 +135,23 @@ export function extractParts(drawing: CutDrawing, options: PartsOptions, name: s
   });
   if (duplicates)
     notes.push(
-      `${plural(duplicates, 'duplicate entity', 'duplicate entities')} left out: each line is cut once.`,
+      tr('{count} left out: each line is cut once.', {
+        count: plural(duplicates, 'duplicate entity', 'duplicate entities'),
+      }),
     );
   const skipped = Object.entries(drawing.skipped).filter(([type]) => type !== 'tilted');
   if (skipped.length)
     notes.push(
-      `Left out: ${skipped.map(([type, count]) => `${count} ${type.toLowerCase()}`).join(', ')}.`,
+      tr('Left out: {map}.', {
+        map: skipped.map(([type, count]) => `${count} ${type.toLowerCase()}`).join(', '),
+      }),
     );
   if (drawing.skipped.tilted) notes.push('Entities drawn on a tilted plane are left out.');
   const hidden = drawing.layers.filter((layer) => layer.hidden);
   if (hidden.length)
-    notes.push(`Hidden layers left out: ${hidden.map((layer) => layer.name).join(', ')}.`);
+    notes.push(
+      tr('Hidden layers left out: {map}.', { map: hidden.map((layer) => layer.name).join(', ') }),
+    );
   if (!cuts.length)
     return { parts: [], outlines: 0, problem: `${name} has nothing to cut.`, notes };
 
@@ -170,7 +177,11 @@ export function extractParts(drawing: CutDrawing, options: PartsOptions, name: s
   rings.push(...joined.closed);
   const bridged = chain(joined.open, nestingTolerances.gap);
   for (const ring of bridged.closed)
-    notes.push(`Closed a ${ring.widest.toFixed(2)} mm gap in an outline. Check the drawing.`);
+    notes.push(
+      tr('Closed a {widest} mm gap in an outline. Check the drawing.', {
+        widest: ring.widest.toFixed(2),
+      }),
+    );
   rings.push(...bridged.closed);
   const open = bridged.open;
   const closed: Ring[] = [];
@@ -185,8 +196,10 @@ export function extractParts(drawing: CutDrawing, options: PartsOptions, name: s
       parts: [],
       outlines: 0,
       problem:
-        `${name} has no closed outline.` +
-        (nearest !== undefined ? ` Its nearest open ends are ${nearest.toFixed(2)} mm apart.` : ''),
+        tr('{name} has no closed outline.', { name }) +
+        (nearest !== undefined
+          ? tr(' Its nearest open ends are {gap} mm apart.', { gap: nearest.toFixed(2) })
+          : ''),
       notes,
     };
   }
@@ -231,8 +244,10 @@ export function extractParts(drawing: CutDrawing, options: PartsOptions, name: s
   }
   if (open.length)
     notes.push(
-      `${plural(open.length, 'open path')} ${open.length === 1 ? 'is' : 'are'} cut as drawn` +
-        (outside ? `, ${outside} outside every outline.` : '.'),
+      (open.length === 1
+        ? tr('{count} is cut as drawn', { count: plural(open.length, 'open path') })
+        : tr('{count} are cut as drawn', { count: plural(open.length, 'open path') })) +
+        (outside ? tr(', {outside} outside every outline.', { outside }) : '.'),
     );
   let stray = 0;
   for (const index of marks) {
@@ -242,7 +257,8 @@ export function extractParts(drawing: CutDrawing, options: PartsOptions, name: s
     if (piece) piece.marks.push(index);
     else stray++;
   }
-  if (stray) notes.push(`${plural(stray, 'mark')} outside every outline left out.`);
+  if (stray)
+    notes.push(tr('{count} outside every outline left out.', { count: plural(stray, 'mark') }));
   if (scaled.some((p) => p.kind === 'text'))
     notes.push('Text is kept as text on the marking layer, not cut.');
 

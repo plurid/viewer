@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   clockTime,
   darkPageDefaults,
@@ -35,10 +36,10 @@ export function DarkPagesDetail({ editor }: { editor: SettingsEditor }) {
         ? 'macOS is in dark mode, so pages are dark now.'
         : 'macOS is in light mode, so pages are light now. With Appearance set to Auto in System Settings, macOS turns dark at sunset.'
       : from === until
-        ? 'From and until are the same time, so pages stay light.'
+        ? tr('From and until are the same time, so pages stay light.')
         : dark
-          ? `Pages are dark now, until ${clockLabel(until)}.`
-          : `Pages turn dark at ${clockLabel(from)}.`;
+          ? tr('Pages are dark now, until {clockLabel}.', { clockLabel: clockLabel(until) })
+          : tr('Pages turn dark at {clockLabel}.', { clockLabel: clockLabel(from) });
   const edge = (field: NightEdge, label: string, value: string) => (
     <label>
       {label}
@@ -47,7 +48,7 @@ export function DarkPagesDetail({ editor }: { editor: SettingsEditor }) {
         // would show the old one
         key={value}
         type="time"
-        aria-label={`Dark pages ${label.toLowerCase()}`}
+        aria-label={tr('Dark pages {toLowerCase}', { toLowerCase: label.toLowerCase() })}
         defaultValue={value}
         onChange={(event) => {
           const time = event.target.value;
@@ -60,8 +61,8 @@ export function DarkPagesDetail({ editor }: { editor: SettingsEditor }) {
     <div className="settings-dark-pages">
       {mode === 'night' && (
         <div className="settings-dark-pages-times">
-          {edge('darkPagesFrom', 'From', from)}
-          {edge('darkPagesUntil', 'Until', until)}
+          {edge('darkPagesFrom', tr('From'), from)}
+          {edge('darkPagesUntil', tr('Until'), until)}
         </div>
       )}
       <small role="status">{now}</small>

@@ -1,9 +1,10 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type {
   DefinitionCatalog,
   WorkspaceDefinitionFileRequest,
 } from '@/domain/workspaces/definitions/schema';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { plural } from '@/domain/plural';
 import { Button } from '@/renderer/ui/primitives';
 
@@ -71,7 +72,7 @@ export function FoundWorkspacesDetail() {
       then(next.changed ?? 0);
       refocus.current = true;
     } catch (error) {
-      setMessage(errorMessage(error));
+      setMessage(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -79,14 +80,14 @@ export function FoundWorkspacesDetail() {
   const found = catalog?.found;
   if (!found) return null;
   const counts = [
-    ...(found.state === 'ready' ? [`${found.count} found`] : []),
-    ...(found.hidden ? [`${found.hidden} hidden`] : []),
-    ...(shown ? [`${shown} shown again`] : []),
+    ...(found.state === 'ready' ? [tr('{count} found', { count: found.count })] : []),
+    ...(found.hidden ? [tr('{count} hidden', { count: found.hidden })] : []),
+    ...(shown ? [tr('{shown} shown again', { shown })] : []),
   ];
   if (!counts.length && !message) return null;
   return (
     <div ref={row} className="settings-found-workspaces" tabIndex={-1}>
-      <span role="status">{message || counts.join(' · ')}</span>
+      <span role="status">{trMessage(message) || counts.join(' · ')}</span>
       {shown > 0 ? (
         <Button
           variant="secondary"
@@ -94,11 +95,11 @@ export function FoundWorkspacesDetail() {
           onClick={() =>
             void run({ kind: 'hide-found-again' }, (changed) => {
               setShown(0);
-              if (!changed) setMessage('Those folders are hidden already.');
+              if (!changed) setMessage(tr('Those folders are hidden already.'));
             })
           }
         >
-          Undo
+          {tr('Undo')}
         </Button>
       ) : (
         found.hidden > 0 && (
@@ -107,7 +108,7 @@ export function FoundWorkspacesDetail() {
             disabled={busy}
             onClick={() => void run({ kind: 'show-found' }, setShown)}
           >
-            Show {plural(found.hidden, 'Hidden Workspace')}
+            {tr('Show {count}', { count: plural(found.hidden, 'Hidden Workspace') })}
           </Button>
         )
       )}

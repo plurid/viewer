@@ -120,6 +120,7 @@ const application = Object.assign(new EventEmitter(), {
   getPath: () => native.profile,
   getAppPath: () => process.cwd(),
   getVersion: () => '0.1.0-0',
+  getPreferredSystemLanguages: () => ['en-GB'],
   setAboutPanelOptions: vi.fn(),
   whenReady: () => native.ready,
   terminated: false,

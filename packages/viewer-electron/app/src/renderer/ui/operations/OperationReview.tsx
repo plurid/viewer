@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useRef, useState } from 'react';
 import type { OperationIntent, OperationPlan } from '@/domain/operations/operation-plan';
 import { OperationWait } from '@/renderer/operations/ConflictPrompt';
@@ -119,8 +120,10 @@ export function OperationReviewControls() {
       >
         <div className="dialog-body operation-review-body">
           <p className="muted">
-            {selected.length} of {plural(plan.rows.length, 'change')} selected. Viewer checks each
-            file and folder again before it starts.
+            {tr(
+              '{count} of {count2} selected. Viewer checks each file and folder again before it starts.',
+              { count: selected.length, count2: plural(plan.rows.length, 'change') },
+            )}
           </p>
           <div className="settings-actions">
             <button
@@ -130,7 +133,7 @@ export function OperationReviewControls() {
                 setPlan({ ...plan, rows: plan.rows.map((row) => ({ ...row, approved: true })) })
               }
             >
-              Select All
+              {tr('Select All')}
             </button>
             <button
               type="button"
@@ -139,13 +142,13 @@ export function OperationReviewControls() {
                 setPlan({ ...plan, rows: plan.rows.map((row) => ({ ...row, approved: false })) })
               }
             >
-              Deselect All
+              {tr('Deselect All')}
             </button>
           </div>
           {plan.rows.slice(start, start + 100).map((row) => (
             <div className="operation-review-row" key={row.id}>
               <input
-                aria-label={'Include ' + (row.source ?? row.name)}
+                aria-label={tr('Include ') + (row.source ?? row.name)}
                 type="checkbox"
                 disabled={busy}
                 checked={row.approved}
@@ -166,9 +169,9 @@ export function OperationReviewControls() {
                 {row.transform && <p>{transformDescription(row.transform)}</p>}
                 {reviewNameEditable(row) ? (
                   <label>
-                    Name
+                    {tr('Name')}
                     <input
-                      aria-label="Destination name"
+                      aria-label={tr('Destination name')}
                       disabled={busy}
                       value={row.name ?? ''}
                       onChange={(event) => edit(row.id, { name: event.target.value })}
@@ -177,9 +180,9 @@ export function OperationReviewControls() {
                 ) : null}
                 {row.destination !== undefined && (
                   <label>
-                    Destination folder
+                    {tr('Destination folder')}
                     <input
-                      aria-label="Destination folder"
+                      aria-label={tr('Destination folder')}
                       disabled={busy}
                       title={pathFromInput(row.destination, home)}
                       value={row.destination}
@@ -187,7 +190,7 @@ export function OperationReviewControls() {
                     />
                   </label>
                 )}
-                {row.issue && <p className="error">{row.issue}</p>}
+                {row.issue && <p className="error">{trMessage(row.issue)}</p>}
                 {problem(row) && (
                   <p className="error" role="alert">
                     {problem(row)}
@@ -199,17 +202,21 @@ export function OperationReviewControls() {
           {plan.rows.length > 100 && (
             <div className="settings-actions">
               <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                Previous
+                {tr('Previous')}
               </button>
               <span>
-                {start + 1}–{Math.min(start + 100, plan.rows.length)} of {plan.rows.length}
+                {start + 1}
+                {tr('–{min} of {count}', {
+                  min: Math.min(start + 100, plan.rows.length),
+                  count: plan.rows.length,
+                })}
               </span>
               <button
                 type="button"
                 disabled={start + 100 >= plan.rows.length}
                 onClick={() => setPage(page + 1)}
               >
-                Next
+                {tr('Next')}
               </button>
             </div>
           )}
@@ -221,8 +228,10 @@ export function OperationReviewControls() {
               onChange={(event) => setCheckpoint(event.target.checked)}
             />
             <span>
-              Keep a copy of the originals first
-              <small>Keeps contents and permissions. A copy also keeps what it replaces.</small>
+              {tr('Keep a copy of the originals first')}
+              <small>
+                {tr('Keeps contents and permissions. A copy also keeps what it replaces.')}
+              </small>
             </span>
           </label>
           {invalid && !plan.rows.slice(start, start + 100).includes(invalid) && (
@@ -230,26 +239,26 @@ export function OperationReviewControls() {
               type="button"
               onClick={() => setPage(Math.floor(plan.rows.indexOf(invalid) / 100))}
             >
-              Show the first change that needs attention
+              {tr('Show the first change that needs attention')}
             </button>
           )}
           {error && (
             <p className="error" role="alert">
-              {error}
+              {trMessage(error)}
             </p>
           )}
-          {busy && <OperationWait label="Checking and queuing changes…" />}
+          {busy && <OperationWait label={tr('Checking and queuing changes…')} />}
         </div>
         <footer>
           <button type="button" data-autofocus disabled={busy} onClick={close}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             className="primary"
             type="submit"
             disabled={busy || !!invalid || !selected.length || plan.status !== 'review'}
           >
-            Apply {plural(selected.length, 'Change')}
+            {tr('Apply {count}', { count: plural(selected.length, 'Change') })}
           </button>
         </footer>
       </form>

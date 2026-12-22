@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { captureTarget } from '@/renderer/commands/target';
@@ -21,7 +22,7 @@ export function localServerCommands(
       aliases: ['serve', 'http', 'website', 'web server', 'localhost'],
       when: available,
       run: async (context) => {
-        if (!available(context)) throw new Error('Choose one folder to serve.');
+        if (!available(context)) throw new Error(tr('Choose one folder to serve.'));
         const target = captureTarget(context, workspace);
         const [selected] = target.selection;
         if (selected) target.directory = selected.path;

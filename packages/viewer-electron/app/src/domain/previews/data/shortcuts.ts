@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { decodeBinaryPlist, isBinaryPlist, xmlPlistValue } from './plist';
 
 /**
@@ -23,9 +24,11 @@ export interface ShortcutFacts {
 /** Why an address is not opened, or undefined when it may be. */
 function refusal(url: URL): string | undefined {
   if (!openableSchemes.includes(url.protocol))
-    return `Viewer opens web and email addresses only, not ${url.protocol.slice(0, -1)} addresses.`;
+    return tr('Viewer opens web and email addresses only, not {protocol} addresses.', {
+      protocol: url.protocol.slice(0, -1),
+    });
   if (url.username || url.password)
-    return 'The address holds a user name or password, so Viewer does not open it.';
+    return tr('The address holds a user name or password, so Viewer does not open it.');
   return undefined;
 }
 

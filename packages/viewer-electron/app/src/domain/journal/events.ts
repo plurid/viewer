@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 
 export const journalSources = ['files', 'git', 'chat', 'workspace', 'server'] as const;
@@ -145,44 +146,47 @@ export interface JournalExportPreview {
 }
 
 const actionLabels: Record<JournalAction, string> = {
-  copy: 'Copy',
-  move: 'Move',
-  transfer: 'Transfer',
-  duplicate: 'Duplicate',
-  alias: 'Create alias',
-  rename: 'Rename',
-  mkdir: 'Create folder',
-  mkfile: 'Create file',
-  trash: 'Move to Trash',
-  compress: 'Compress',
-  extract: 'Extract',
-  convert: 'Convert',
-  'disk-image': 'Create disk image',
-  rewrite: 'Save file',
-  status: 'Status',
-  log: 'History',
-  'stage-selected': 'Stage selected',
-  'stage-all': 'Stage all',
-  commit: 'Commit',
-  pull: 'Pull',
-  push: 'Push',
-  send: 'Model request',
-  save: 'Save workspace',
-  start: 'Start server',
-  stop: 'Stop server',
-  restart: 'Restart server',
-  close: 'Close server',
+  copy: tr('Copy'),
+  move: tr('Move'),
+  transfer: tr('Transfer'),
+  duplicate: tr('Duplicate'),
+  alias: tr('Create alias'),
+  rename: tr('Rename'),
+  mkdir: tr('Create folder'),
+  mkfile: tr('Create file'),
+  trash: tr('Move to Trash'),
+  compress: tr('Compress'),
+  extract: tr('Extract'),
+  convert: tr('Convert'),
+  'disk-image': tr('Create disk image'),
+  rewrite: tr('Save file'),
+  status: tr('Status'),
+  log: tr('History'),
+  'stage-selected': tr('Stage selected'),
+  'stage-all': tr('Stage all'),
+  commit: tr('Commit'),
+  pull: tr('Pull'),
+  push: tr('Push'),
+  send: tr('Model request'),
+  save: tr('Save workspace'),
+  start: tr('Start server'),
+  stop: tr('Stop server'),
+  restart: tr('Restart server'),
+  close: tr('Close server'),
 };
 const phaseLabels: Record<JournalPhase, string> = {
-  started: 'started',
-  waiting: 'waiting for a decision',
-  succeeded: 'completed',
-  cancelled: 'canceled',
-  failed: 'failed',
+  started: tr('started'),
+  waiting: tr('waiting for a decision'),
+  succeeded: tr('completed'),
+  cancelled: tr('canceled'),
+  failed: tr('failed'),
 };
 
 export function journalSummary(record: Pick<JournalRecord, 'action' | 'phase'>): string {
-  return `${actionLabels[record.action]} ${phaseLabels[record.phase]}`;
+  return tr('{action} {phase}', {
+    action: actionLabels[record.action],
+    phase: phaseLabels[record.phase],
+  });
 }
 
 export function matchesJournal(record: JournalRecord, filter: JournalFilter): boolean {

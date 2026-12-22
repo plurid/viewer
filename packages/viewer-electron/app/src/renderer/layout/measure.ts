@@ -3,11 +3,12 @@
  * page sizes. A photo's header gives its pixels; its thumbnail, drawn upright from its EXIF
  * orientation, says whether they are turned.
  */
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { Size } from '@/domain/layout/geometry';
 import { layoutFileKind, sourceLimits } from '@/domain/layout/sources';
 import type { ImageSource, LayoutSource } from '@/domain/layout/sources';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { openLayoutDocument } from './pdf';
 import type { LayoutDocument } from './pdf';
 
@@ -69,7 +70,7 @@ async function readImage(entry: FileEntry, thumbnails: Map<string, string>): Pro
     };
   }
   if (upright) return { ...base, ...upright, measured: false };
-  throw new Error('Its size could not be read.');
+  throw new Error(tr('Its size could not be read.'));
 }
 
 /** Runs `work` on each item, a few at a time, in order of the items. */
@@ -112,17 +113,17 @@ export async function readSelection(
         const kind = layoutFileKind(entry);
         read.entries.set(path, entry);
         if (kind && kind !== 'drawing' && entry.size > sourceLimits.each)
-          throw new Error('It is larger than 256 MB.');
+          throw new Error(tr('It is larger than 256 MB.'));
         if (kind === 'drawing') read.drawings.push(entry);
         else if (kind === 'image') found[index] = await readImage(entry, read.thumbnails);
         else if (kind === 'pdf') {
           const opened = await openLayoutDocument(path, signal);
           read.documents.set(path, opened);
           found[index] = { kind: 'pdf', path, name: entry.name, pages: opened.pages };
-        } else read.skipped.push({ name: entry.name, reason: 'Not a photo, PDF or DXF file.' });
+        } else read.skipped.push({ name: entry.name, reason: tr('Not a photo, PDF or DXF file.') });
       } catch (error) {
         if (signal.aborted) throw error;
-        read.skipped.push({ name: path.split('/').pop() ?? path, reason: errorMessage(error) });
+        read.skipped.push({ name: path.split('/').pop() ?? path, reason: errorText(error) });
       }
       progress(++done, paths.length);
     });

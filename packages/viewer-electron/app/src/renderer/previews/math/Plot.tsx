@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useMemo, useState } from 'react';
 import { plotCurve, type Curve } from '@/domain/previews/math/curve';
@@ -9,16 +10,16 @@ export function Plot({ curve }: { curve: Curve }) {
   const points = useMemo(() => plotCurve(curve, [-extent, extent]), [curve, extent]);
   const value = curve(probe);
   return (
-    <section className="function-plot" aria-label="Plot controls">
+    <section className="function-plot" aria-label={tr('Plot controls')}>
       <div className="math-bar">
         <label>
-          Domain{' '}
+          {tr('Domain')}{' '}
           <ChoiceButton
-            label="Domain"
+            label={tr('Domain')}
             value={String(extent)}
             choices={[1, 5, 10, 50, 100].map((n) => ({
               value: String(n),
-              label: '−' + n + ' to ' + n,
+              label: tr('−{n} to {n}', { n }),
             }))}
             onChoose={(value) => {
               change(Number(value));
@@ -32,7 +33,7 @@ export function Plot({ curve }: { curve: Curve }) {
         <>
           <svg
             role="img"
-            aria-label="Function plot"
+            aria-label={tr('Function plot')}
             viewBox="0 0 546 250"
             onPointerMove={(event) => {
               const svg = event.currentTarget,
@@ -88,13 +89,13 @@ export function Plot({ curve }: { curve: Curve }) {
             max={extent}
             step={extent / 240}
             value={probe}
-            aria-label="Inspect x"
+            aria-label={tr('Inspect x')}
             onChange={(event) => move(Number(event.target.value))}
           />
-          <p className="muted">Sampled curve · extreme values may be clipped</p>
+          <p className="muted">{tr('Sampled curve · extreme values may be clipped')}</p>
         </>
       ) : (
-        <p className="muted">No curve to show in this domain.</p>
+        <p className="muted">{tr('No curve to show in this domain.')}</p>
       )}
     </section>
   );

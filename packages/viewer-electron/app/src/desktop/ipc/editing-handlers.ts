@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
@@ -60,7 +61,7 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
       const [text, name, session] = args;
       const window = ports.window(senderID);
       const options = {
-        title: 'Save As',
+        title: tr('Save As'),
         // `:w path` opens the dialog there; a name alone starts on the Desktop
         defaultPath: path.isAbsolute(name)
           ? path.normalize(name)
@@ -84,10 +85,10 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
           await showViewerMessage(
             window,
             {
-              title: 'Revert changes?',
-              message: `Revert “${name}” to the saved version?`,
-              detail: 'Your unsaved edits are discarded. The saved file is not changed.',
-              buttons: ['Cancel', 'Revert'],
+              title: tr('Revert changes?'),
+              message: tr('Revert “{name}” to the saved version?', { name }),
+              detail: tr('Your unsaved edits are discarded. The saved file is not changed.'),
+              buttons: [tr('Cancel'), tr('Revert')],
               defaultId: 0,
               cancelId: 0,
             },
@@ -98,19 +99,20 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
           : 'cancel';
       const { question, detail, save } = {
         form: {
-          question: `Save a filled copy of “${name}”?`,
-          detail:
+          question: tr('Save a filled copy of “{name}”?', { name }),
+          detail: tr(
             'If you don’t save it, what you filled in is discarded. The PDF itself is not changed.',
+          ),
           save: 'Save Copy',
         },
         subtitles: {
-          question: `Save the subtitles of “${name}”?`,
-          detail: 'If you don’t save them, they are discarded. The recording is not changed.',
+          question: tr('Save the subtitles of “{name}”?', { name }),
+          detail: tr('If you don’t save them, they are discarded. The recording is not changed.'),
           save: 'Save…',
         },
         close: {
-          question: `Save changes to “${name}”?`,
-          detail: 'If you don’t save, your changes are discarded.',
+          question: tr('Save changes to “{name}”?', { name }),
+          detail: tr('If you don’t save, your changes are discarded.'),
           save: 'Save',
         },
       }[kind];
@@ -121,7 +123,7 @@ export function createEditingHandlers(ports: EditingPorts): EditingHandlers {
           title: question,
           message: question,
           detail,
-          buttons: [save, 'Don’t Save', 'Cancel'],
+          buttons: [save, tr('Don’t Save'), 'Cancel'],
           defaultId: 0,
           cancelId: 2,
         },

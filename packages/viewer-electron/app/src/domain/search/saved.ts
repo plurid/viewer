@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { parseFileQuery, QueryError } from './query';
 
 /** The characters a search plane's or a saved search's name holds. */
@@ -17,7 +18,10 @@ export function searchName(query: string): string {
 /** Why a query cannot be saved, said as what to change; none when it can. */
 export function savedSearchProblem(query: string, saved: number): string | undefined {
   if (saved >= savedSearchCount)
-    return `Viewer keeps ${savedSearchCount} saved searches. Remove one in Settings → Search to save this one.`;
+    return tr(
+      'Viewer keeps {savedSearchCount} saved searches. Remove one in Settings → Search to save this one.',
+      { savedSearchCount },
+    );
   try {
     parseFileQuery(query);
   } catch (error) {

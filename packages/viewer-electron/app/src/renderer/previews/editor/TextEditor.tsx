@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import {
@@ -123,7 +124,7 @@ export default function TextEditor({
     const name = syntaxTree(state).resolveInner(from, 1).name;
     const saved = state.doc.toString() === initial.current.replace(/\r\n?/gu, '\n');
     return {
-      name: [language || 'Text', 'Line ' + line.number, name, saved ? '' : 'Edited']
+      name: [language || tr('Text'), tr('Line ') + line.number, name, saved ? '' : tr('Edited')]
         .filter(Boolean)
         .join(' · '),
       text: state.sliceDoc(from, Math.min(to, from + 32000)),

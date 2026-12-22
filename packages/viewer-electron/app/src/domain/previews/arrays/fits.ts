@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, dimensions, grid, limit, type GridSeries, type Scalar } from './grid';
 
@@ -63,7 +64,9 @@ export async function fits(source: PreviewBytes): Promise<GridSeries[]> {
       check(!extra && groups === 1);
       series.push(
         grid(source, {
-          label: fields.get('EXTNAME') || (headers === 1 ? 'Primary image' : 'Image ' + headers),
+          label:
+            fields.get('EXTNAME') ||
+            (headers === 1 ? tr('Primary image') : tr('Image {headers}', { headers })),
           format: 'FITS',
           type,
           little: false,

@@ -1,3 +1,4 @@
+import { countedText, tr } from '@/domain/language/text';
 import { openInApp } from '@/renderer/state/recent-files';
 import { chooseOpening } from './opening';
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -172,7 +173,8 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
       },
     }),
   );
-  if (!pane) return <Empty title="This search plane is gone" detail="Open the search again." />;
+  if (!pane)
+    return <Empty title={tr('This search plane is gone')} detail={tr('Open the search again.')} />;
   const props: FileViewProps = {
     paneID: id,
     idPrefix: rowPrefix,
@@ -261,7 +263,7 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
     >
       <div className="search-row">
         <input
-          aria-label="Search query"
+          aria-label={tr('Search query')}
           value={pane.query}
           onChange={(event) => {
             setOffset(0);
@@ -277,11 +279,11 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
               updatePane(id, { content: event.target.checked });
             }}
           />
-          Document text
+          {tr('Document text')}
         </label>
         {/* the scope keeps its own folder's name, home as ~, as every shown path */}
         {pane.allLocations ? (
-          <span>Indexed locations</span>
+          <span>{tr('Indexed locations')}</span>
         ) : (
           <PathLabel className="search-scope" path={pane.path} />
         )}
@@ -298,9 +300,9 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
       />
       <FileTable paneID={id}>
         {search.error ? (
-          <Empty title="Search failed" detail={search.error} />
+          <Empty title={tr('Search failed')} detail={search.error} />
         ) : search.running && !entries.length ? (
-          <Loading label="Searching…" />
+          <Loading label={tr('Searching…')} />
         ) : !entries.length ? (
           <Empty
             title={
@@ -310,10 +312,10 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
                 { root: pane.allLocations ? undefined : pane.path, content: pane.content },
                 searchSettings,
               ).state !== 'complete'
-                ? 'No matches in the folders searched so far'
-                : 'No matching files'
+                ? tr('No matches in the folders searched so far')
+                : tr('No matching files')
             }
-            detail="Expand search coverage above to see locations, exclusions and limits."
+            detail={tr('Expand search coverage above to see locations, exclusions and limits.')}
           />
         ) : (
           <ListView {...props} />
@@ -327,8 +329,8 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
             return (
               <div className="search-evidence muted">
                 {selected.length
-                  ? `${plural(selected.length, 'result')} selected`
-                  : 'Select a result to see its passage.'}
+                  ? tr('{count} selected', { count: plural(selected.length, 'result') })
+                  : tr('Select a result to see its passage.')}
               </div>
             );
           const hit = search.result?.evidence?.find((hit) => hit.path === selected[0]?.path);
@@ -340,40 +342,44 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
                 }}
               >
                 {hit.anchor.kind === 'pdf'
-                  ? 'Page ' + hit.anchor.page
+                  ? tr('Page {page}', { page: hit.anchor.page })
                   : hit.anchor.kind === 'epub'
-                    ? 'Chapter ' + (hit.anchor.chapter + 1)
+                    ? tr('Chapter {value}', { value: hit.anchor.chapter + 1 })
                     : hit.anchor.kind === 'text'
-                      ? 'Line ' + hit.anchor.line
+                      ? tr('Line {line}', { line: hit.anchor.line })
                       : hit.anchor.kind === 'document'
-                        ? 'Passage ' + (hit.anchor.block + 1)
+                        ? tr('Passage {value}', { value: hit.anchor.block + 1 })
                         : hit.anchor.kind === 'image'
-                          ? 'Show in Picture'
-                          : 'Open Source'}
+                          ? tr('Show in Picture')
+                          : tr('Open Source')}
               </button>
               <p>{hit.quote}</p>
-              {hit.coverage === 'partial' && <span className="muted">Partially indexed</span>}
+              {hit.coverage === 'partial' && (
+                <span className="muted">{tr('Partially indexed')}</span>
+              )}
             </div>
           ) : (
             <div className="search-evidence muted">
-              No source passage is available for this match.
+              {tr('No source passage is available for this match.')}
             </div>
           );
         })()}
       <footer className="folder-status">
         <span>
           {search.result?.status.running
-            ? 'Indexing in progress'
-            : `${plural(entries.length, 'result')} on this page`}
-          {selection.length ? ` · ${selection.length} selected` : ''}
+            ? tr('Indexing in progress')
+            : tr('{count} on this page', { count: plural(entries.length, 'result') })}
+          {selection.length
+            ? ` · ${countedText(selection.length, '{count} selected', '{count} selected')}`
+            : ''}
         </span>
         <SelectionSize entries={selected} />
         <div>
           <button disabled={!offset} onClick={() => setOffset(Math.max(0, offset - 150))}>
-            Previous
+            {tr('Previous')}
           </button>
           <button disabled={!search.result?.more} onClick={() => setOffset(offset + 150)}>
-            Next
+            {tr('Next')}
           </button>
         </div>
       </footer>
@@ -381,7 +387,7 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
         <ContextMenu
           position={menu}
           request={menu.request}
-          label="Search result actions"
+          label={tr('Search result actions')}
           onClose={() => setMenu(undefined)}
         />
       )}

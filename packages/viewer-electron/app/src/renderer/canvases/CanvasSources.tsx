@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import type { CanvasSource } from '@/domain/canvases/sources';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import { useWorkspace } from '@/renderer/workspace/context';
@@ -48,20 +49,20 @@ export function CanvasSources({
                       ).catch(onError)
                     }
                   >
-                    Open Source
+                    {tr('Open Source')}
                   </button>
                   <button disabled={busy} onClick={() => onRefresh(source.id)}>
-                    Refresh Snapshot
+                    {tr('Refresh Snapshot')}
                   </button>
                 </>
               )}
             </div>
             <p>
-              {source.path ? 'Saved snapshot' : 'Portable snapshot'}
-              {source.data.coverage.content !== 'complete' && ' · Partial source'}
+              {source.path ? tr('Saved snapshot') : tr('Portable snapshot')}
+              {source.data.coverage.content !== 'complete' && tr(' · Partial source')}
             </p>
-            {source.data.coverage.reason && <p>{source.data.coverage.reason}</p>}
-            <Disclosure variant="compact" summary="Inspect captured data">
+            {source.data.coverage.reason && <p>{trMessage(source.data.coverage.reason)}</p>}
+            <Disclosure variant="compact" summary={tr('Inspect captured data')}>
               <pre tabIndex={0}>
                 {source.data.evidence.length
                   ? source.data.evidence.map((item) => item.text).join('\n\n')

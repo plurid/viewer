@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { ZodError } from 'zod';
@@ -641,8 +642,11 @@ export class Desktop {
       (file) =>
         confirmNatively(
           [...this.windows.values()].find((item) => item.role === 'settings')?.window,
-          'Uninstall the viewer shell command?',
-          `Move this exact script to the Trash:\n${file}\n\nNo folder or shell startup file is changed.`,
+          tr('Uninstall the viewer shell command?'),
+          tr(
+            'Move this exact script to the Trash:\n{file}\n\nNo folder or shell startup file is changed.',
+            { file },
+          ),
           'Move to Trash',
         ),
       !process.mas && process.platform === 'darwin',
@@ -916,8 +920,13 @@ export class Desktop {
           [...this.windows.values()].find(
             ({ window }) => !window.isDestroyed() && window.isFocused(),
           )?.window ?? this.window,
-          `Send your saved ${provider.name} API key to ${modelEndpoint(provider)}?`,
-          'This key was saved before Viewer tied each key to the address it was entered for. Allow it, and it is sent only to this address from now on; to use it elsewhere, enter it again in Settings → Models.',
+          tr('Send your saved {name} API key to {modelEndpoint}?', {
+            name: provider.name,
+            modelEndpoint: modelEndpoint(provider),
+          }),
+          tr(
+            'This key was saved before Viewer tied each key to the address it was entered for. Allow it, and it is sent only to this address from now on; to use it elsewhere, enter it again in Settings → Models.',
+          ),
           'Allow',
         ),
     );
@@ -1192,7 +1201,7 @@ export class Desktop {
           this.fileAccess,
           this.requireWindow(owner),
           {
-            title: media === 'audio' ? 'Choose audio' : 'Add media',
+            title: media === 'audio' ? tr('Choose audio') : tr('Add media'),
             filters: [
               {
                 name: 'Media',
@@ -1302,9 +1311,12 @@ export class Desktop {
           if (!window) throw new Error('Review audio access in the focused Settings window.');
           return confirmNatively(
             window,
-            `Allow recordings to ${provider.name}?`,
-            `Recordings up to 60 seconds will be sent to ${provider.endpoint} using ${provider.model}, when you finish recording or release the shortcut. No file names or document contents are attached. Audio access is separate from microphone permission. You can revoke it in Settings → Speech.`,
-            'Allow recordings',
+            tr('Allow recordings to {name}?', { name: provider.name }),
+            tr(
+              'Recordings up to 60 seconds will be sent to {endpoint} using {model}, when you finish recording or release the shortcut. No file names or document contents are attached. Audio access is separate from microphone permission. You can revoke it in Settings → Speech.',
+              { endpoint: provider.endpoint, model: provider.model },
+            ),
+            tr('Allow recordings'),
           );
         },
       },
@@ -1333,8 +1345,8 @@ export class Desktop {
           const window = this.windows.get(owner)?.window;
           if (!window) throw new Error('The speech settings window closed.');
           return openOnce(this.fileAccess, window, {
-            title: 'Import a verified Whisper model',
-            filters: [{ name: 'Whisper model', extensions: ['bin'] }],
+            title: tr('Import a verified Whisper model'),
+            filters: [{ name: tr('Whisper model'), extensions: ['bin'] }],
           });
         },
         event: (owner, event) => {
@@ -1423,9 +1435,9 @@ export class Desktop {
       confirm: (setup, owner) =>
         confirmNatively(
           this.windows.get(owner)?.window,
-          'Create this branch task?',
+          tr('Create this branch task?'),
           taskWorkflowReviewDetail(setup),
-          createTaskLabel,
+          tr(createTaskLabel),
         ),
     });
     this.agentRequests = new AgentRequests(
@@ -1534,7 +1546,7 @@ export class Desktop {
       confirm: (owner, detail) =>
         confirmNatively(
           this.requireWindow(owner),
-          'Send this work to the selected providers?',
+          tr('Send this work to the selected providers?'),
           detail,
           'Send',
         ),
@@ -1596,7 +1608,7 @@ export class Desktop {
               'Show ' + historyNames[source] + ' history in Viewer?',
               detail +
                 '\n\nAll Viewer windows can see this history until you disconnect or quit. It can contain private information. Nothing is sent to a model.',
-              'Show History',
+              tr('Show History'),
             );
             return consent && !!valid();
           }),
@@ -1635,7 +1647,7 @@ export class Desktop {
               ? 'Viewer reads the end of each conversation under ~/.codex/sessions when it changes, and its title from ~/.codex/session_index.jsonl.'
               : 'Viewer reads the end of each conversation under ~/.claude/projects when it changes.') +
               '\n\nIt looks for the client’s own record that a turn ended, then shows a notification with the project and the conversation’s title. Nothing is sent to a model, and nothing is started or resumed. Viewer reads only while notifications are on. This stays allowed until you turn it off in Settings → Agents.',
-            'Watch',
+            tr('Watch'),
           ),
         ...(notify ? { show: quiet ? () => {} : showNotification } : {}),
         ...(notify && !process.mas
@@ -1751,10 +1763,10 @@ export class Desktop {
       confirm: (owner, job) =>
         confirmNatively(
           this.windows.get(owner)?.window,
-          'Generate a 3D model with fal?',
+          tr('Generate a 3D model with fal?'),
           'Send the reviewed photo and object mask to fal.ai for Meta SAM 3D Objects. This is a paid generation using your fal account. Only these two images are sent. Selection: ' +
             job.prompt,
-          'Generate 3D',
+          tr('Generate 3D'),
         ),
     });
     this.chats = new Chats(dataPath, {
@@ -1848,14 +1860,14 @@ export class Desktop {
                 this.fileAccess,
                 window,
                 {
-                  title: 'Save personal backup',
+                  title: tr('Save personal backup'),
                   defaultPath: 'Viewer-' + localDateStamp() + '.viewer-backup.json',
                 },
                 'backup',
               )
             : await openOnce(this.fileAccess, window, {
-                title: 'Open personal backup',
-                filters: [{ name: 'Viewer backup', extensions: ['json'] }],
+                title: tr('Open personal backup'),
+                filters: [{ name: tr('Viewer backup'), extensions: ['json'] }],
               });
         return file ?? null;
       },
@@ -1984,11 +1996,17 @@ export class Desktop {
     if (!record || !available()) throw new Error('Review the file in its original window.');
     const detail =
       item === 'command receipt'
-        ? 'This file contains the command, saved output and run details. Moving it leaves the command’s results in place.'
-        : 'Only this unfinished model file will move. Viewer keeps installed models and the original import file.';
+        ? tr(
+            'This file contains the command, saved output and run details. Moving it leaves the command’s results in place.',
+          )
+        : tr(
+            'Only this unfinished model file will move. Viewer keeps installed models and the original import file.',
+          );
     const confirmed = await confirmNatively(
       record.window,
-      `Move this ${item} to the Trash?`,
+      item === 'command receipt'
+        ? tr('Move this command receipt to the Trash?')
+        : tr('Move this unfinished speech download to the Trash?'),
       `${reviewed.path}\n${formatBytes(reviewed.version.size)}\n\n${detail}`,
       'Move to Trash',
     );
@@ -2139,8 +2157,10 @@ export class Desktop {
         added.length &&
         !(await confirmNatively(
           window,
-          'Allow the shared agent connection more?',
-          `Clients with Viewer’s agent token will also have: ${added.join(', ')}.`,
+          tr('Allow the shared agent connection more?'),
+          tr('Clients with Viewer’s agent token will also have: {join}.', {
+            join: added.join(', '),
+          }),
           'Allow',
         ))
       )
@@ -2168,11 +2188,11 @@ export class Desktop {
       if (
         !(await confirmNatively(
           window,
-          'Allow local agent clients to use Viewer?',
+          tr('Allow local agent clients to use Viewer?'),
           (roots.length
             ? 'Clients with Viewer’s agent token can read and search these folders and propose changes for your review:\n\n' +
               roots.join('\n')
-            : 'No folder is authorized yet: add one in Settings → Agents.') +
+            : tr('No folder is authorized yet: add one in Settings → Agents.')) +
             `\n\nShared capabilities: ${change.capabilities.join(', ')}.\n\nYou can turn this off at any time.`,
           'Allow',
         ))
@@ -2189,8 +2209,13 @@ export class Desktop {
       if (
         !(await confirmNatively(
           window,
-          `Allow agents to use ${roots.length === 1 ? 'this folder' : `these ${roots.length} folders`}?`,
-          'config.jsonc asks for them. Clients with Viewer’s agent token can read and search them and propose changes for your review:\n\n' +
+          roots.length === 1
+            ? tr('Allow agents to use this folder?')
+            : tr('Allow agents to use these {count} folders?', { count: roots.length }),
+          tr(
+            'config.jsonc asks for them. Clients with Viewer’s agent token can read and search them and propose changes for your review:',
+          ) +
+            '\n\n' +
             roots.join('\n'),
           'Allow',
         ))
@@ -3208,17 +3233,20 @@ export class Desktop {
           const window = windowOf(owner);
           if (!window || window.isDestroyed()) throw new Error('The export window closed.');
           return saveOnce(this.fileAccess, window, {
-            title: 'Export Journal',
-            message: 'Choose a new name. Journal exports keep existing files.',
+            title: tr('Export Journal'),
+            message: tr('Choose a new name. Journal exports keep existing files.'),
             defaultPath: `viewer-journal-${localDateStamp()}.json`,
-            filters: [{ name: 'Journal JSON', extensions: ['json'] }],
+            filters: [{ name: tr('Journal JSON'), extensions: ['json'] }],
           });
         },
         confirmClear: (owner, file) =>
           confirmNatively(
             windowOf(owner),
-            'Move Journal history to the Trash?',
-            `Move this exact file, including all recorded events, to the OS Trash:\n${file}\n\nA new empty Journal will be created. Operation receipts, consent records and other logs are kept.`,
+            tr('Move Journal history to the Trash?'),
+            tr(
+              'Move this exact file, including all recorded events, to the OS Trash:\n{file}\n\nA new empty Journal will be created. Operation receipts, consent records and other logs are kept.',
+              { file },
+            ),
             'Move to Trash',
           ),
         trash: (reviewed) => this.operations.trashReviewedFile(reviewed),
@@ -3236,8 +3264,8 @@ export class Desktop {
         confirmCheckpointRemoval: (owner) =>
           confirmNatively(
             windowOf(owner),
-            'Remove this checkpoint?',
-            'Its saved copy is deleted and cannot be restored.',
+            tr('Remove this checkpoint?'),
+            tr('Its saved copy is deleted and cannot be restored.'),
             'Remove',
           ),
       }),
@@ -3388,7 +3416,7 @@ export class Desktop {
             request.result,
             () =>
               saveOnce(this.fileAccess, this.windows.get(owner)?.window, {
-                title: 'Save canvas result as a new file',
+                title: tr('Save canvas result as a new file'),
                 defaultPath: path.join(document.path, canvasResultName(request.result)),
               }),
           );
@@ -3414,7 +3442,7 @@ export class Desktop {
             owner,
             document.id,
             request.revision,
-            'Object studio',
+            tr('Object studio'),
             modelCanvasHTML(asset.id),
             { ...document.defaults, modelLight: 1, modelWire: false, modelBackground: '#20242c' },
           );

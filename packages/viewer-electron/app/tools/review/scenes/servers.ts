@@ -558,7 +558,7 @@ const searchNone: Scene = {
     await searchServer(page, 'invoice');
     await page.until(() => page.shows('No matching files'), Boolean, 'The plane says so');
     await page.clickFirst('.server-folder .search-coverage summary');
-    await page.until(() => page.shows('folders.'), Boolean, 'The search says what it checked');
+    await page.waitFor('.server-folder .search-coverage[open] p', 2);
   },
 };
 
@@ -768,7 +768,7 @@ const pictures: Scene = {
     await page.palette('Grid View');
     await page.waitFor('.server-folder .file-tile .tile-preview img', 3);
     await page.expectPresent(
-      '.plane-view-button[title="View as grid"]',
+      '.plane-view-button[title="View as grid" i]',
       'The plane’s header names the Grid as its view',
     );
     await page.expectPresent(
@@ -1492,7 +1492,11 @@ const copyUnderWay: Scene = {
       await page.click('.operations-panel [aria-label="Cancel operation"]');
       await page.gone('.operations-panel .operation-running');
     });
-    await page.until(() => page.shows(' left'), Boolean, 'The line says about how long is left');
+    await page.until(
+      () => page.showsPart(' left'),
+      Boolean,
+      'The line says about how long is left',
+    );
     await page.expectPresent('.operations-ring-done', 'The title bar’s button shows how far it is');
   },
 };
@@ -1536,7 +1540,8 @@ const severalOnServer: Scene = {
     await page.expectText('3 selected', 'The line below counts the selected items');
     await page.palette('Move to Server Trash…');
     await page.waitFor('dialog[open].trash-confirmation');
-    await page.expectText('3 items will be moved', 'The question counts them');
+    await page.expectText('3 items', 'The question counts them');
+    await page.expectText('will be moved', 'The question says what happens');
   },
 };
 

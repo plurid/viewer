@@ -41,3 +41,4 @@ These records explain decisions that still shape the application. Feature usage 
 - [A live transcript holds the microphone while it recognizes](0036-a-live-transcript-holds-the-microphone-while-it-recognizes.md)
 - [A filled PDF is kept in memory until its copy is saved](0037-a-filled-pdf-is-kept-in-memory-until-its-copy.md)
 - [Subtitles are made on this Mac and kept in memory until they are saved](0038-subtitles-are-made-on-this-mac-and-kept-in-memory.md)
+- [Interface texts are English in the source and translated where they are shown](0039-interface-texts-are-english-in-the-source.md)

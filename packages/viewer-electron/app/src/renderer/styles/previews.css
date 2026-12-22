@@ -542,7 +542,7 @@
     Menlo,
     monospace;
 }
-.editor-find-option[aria-label='Whole word'] span {
+.editor-find-option.is-word span {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

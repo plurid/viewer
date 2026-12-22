@@ -25,7 +25,7 @@ it('shows an editable home-relative comparison path and sends the absolute locat
     </WorkspaceContext.Provider>,
   );
   act(() => sendWindowEvent('viewer:compare', ['/sample/home/Review samples', '/backup']));
-  const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'left location' });
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Left location' });
   expect(input.value).toBe('~/Review samples');
   fireEvent.change(input, { target: { value: '~/Work' } });
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Compare' })));

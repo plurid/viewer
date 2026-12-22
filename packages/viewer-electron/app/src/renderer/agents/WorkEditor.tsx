@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useRef, useState } from 'react';
 import { ProjectConversations } from './ProjectConversations';
@@ -8,6 +9,7 @@ import {
   destinations,
   memoryEvidence,
   modeDescriptions,
+  modeLabels,
   modes,
   planSchema,
   validatePlan,
@@ -43,7 +45,7 @@ function Picture({ image }: { image: ModelImage }) {
     if (ref.current) ref.current.src = url;
     return () => URL.revokeObjectURL(url);
   }, [image]);
-  return <img ref={ref} alt="Picture to share" />;
+  return <img ref={ref} alt={tr('Picture to share')} />;
 }
 
 export function WorkEditor({
@@ -105,12 +107,14 @@ export function WorkEditor({
   const missing = chosen.length !== ids.size;
   const validation = planSchema.safeParse(plan);
   const problem = missing
-    ? 'Choose an available provider.'
+    ? tr('Choose an available provider.')
     : unsupported
-      ? 'These providers cannot enforce the selected limits.'
+      ? tr('These providers cannot enforce the selected limits.')
       : (validatePlan(plan) ??
         (!validation.success && goal.trim()
-          ? 'Complete the assignments and evidence. Use up to 16 items and 64,000 characters in total.'
+          ? tr(
+              'Complete the assignments and evidence. Use up to 16 items and 64,000 characters in total.',
+            )
           : ''));
   const add = (role: Assignment['role']) => {
     const review = role === 'review';
@@ -129,7 +133,7 @@ export function WorkEditor({
         role,
         provider,
         after,
-        brief: review ? 'Verify the results against the evidence. Report any discrepancy.' : '',
+        brief: review ? tr('Verify the results against the evidence. Report any discrepancy.') : '',
       },
     ]);
   };
@@ -149,13 +153,13 @@ export function WorkEditor({
           <div className="work-directory">
             <PathLabel path={directory} />
           </div>
-          {draft.notice && <p role="status">{draft.notice}</p>}
+          {draft.notice && <p role="status">{trMessage(draft.notice)}</p>}
           <div className="work-heading">
-            <label htmlFor="agent-goal">Goal</label>
+            <label htmlFor="agent-goal">{tr('Goal')}</label>
             <DictationButton
               compact
               target={directory}
-              destination="Goal"
+              destination={tr('Goal')}
               maxLength={12000 - goal.length}
               onUse={(value) => setGoal((text) => (text + ' ' + value).trim().slice(0, 12000))}
             />
@@ -167,7 +171,9 @@ export function WorkEditor({
             rows={3}
             maxLength={12000}
             value={goal}
-            placeholder="What should the agents deliver? You can name each agent and its assignment."
+            placeholder={tr(
+              'What should the agents deliver? You can name each agent and its assignment.',
+            )}
             onChange={(event) => setGoal(event.currentTarget.value)}
           />
           {projects.length > 0 && (
@@ -193,20 +199,20 @@ export function WorkEditor({
                     counter.current = proposal.jobs.length;
                   }}
                 >
-                  Use Named Agents
+                  {tr('Use Named Agents')}
                 </button>
-                <span>Review suggested assignments before sending.</span>
+                <span>{tr('Review suggested assignments before sending.')}</span>
               </div>
             )}
           <div className="work-mode">
             <label>
-              Mode{' '}
+              {tr('Mode')}{' '}
               <ChoiceButton
-                label="Mode"
+                label={tr('Mode')}
                 value={policy.mode}
                 choices={modes.map((mode) => ({
                   value: mode,
-                  label: mode[0]!.toUpperCase() + mode.slice(1),
+                  label: modeLabels[mode],
                 }))}
                 onChoose={(value) => {
                   const mode = value as WorkPolicy['mode'];
@@ -216,7 +222,7 @@ export function WorkEditor({
                 }}
               />
             </label>
-            <p>{modeDescriptions[policy.mode]}</p>
+            <p>{tr(modeDescriptions[policy.mode])}</p>
           </div>
           {policy.mode !== 'observe' && (
             <>
@@ -250,23 +256,24 @@ export function WorkEditor({
                 ))}
               {chosen.some((p) => p.kind !== 'model') && (
                 <p>
-                  Installed clients use their signed-in accounts. They receive the brief in a
-                  private working folder with no project or terminal access.
+                  {tr(
+                    'Installed clients use their signed-in accounts. They receive the brief in a private working folder with no project or terminal access.',
+                  )}
                 </p>
               )}
               {!workers.length && (
                 <p>
                   {picture
-                    ? 'Choose a provider with image access.'
-                    : 'Add a model or allow agents to send document text.'}
+                    ? tr('Choose a provider with image access.')
+                    : tr('Add a model or allow agents to send document text.')}
                 </p>
               )}
               <div className="work-actions">
                 {!!workers.length && policy.mode !== 'assist' && jobs.length < 8 && (
                   <>
-                    <button onClick={() => add('work')}>Add Assignment</button>
+                    <button onClick={() => add('work')}>{tr('Add Assignment')}</button>
                     <button onClick={() => add('review')} disabled={workers.length < 2}>
-                      Add Reviewer
+                      {tr('Add Reviewer')}
                     </button>
                   </>
                 )}
@@ -275,7 +282,7 @@ export function WorkEditor({
                     void window.viewer.openSettings('settings.providers').catch(report)
                   }
                 >
-                  Model Settings…
+                  {tr('Model Settings…')}
                 </button>
               </div>
             </>
@@ -283,8 +290,8 @@ export function WorkEditor({
           {picture && (
             <div className="work-picture">
               <Picture image={picture} />
-              {jobs.length > 1 && <span>All assignments receive this picture.</span>}
-              <button onClick={() => setPicture(undefined)}>Exclude Picture</button>
+              {jobs.length > 1 && <span>{tr('All assignments receive this picture.')}</span>}
+              <button onClick={() => setPicture(undefined)}>{tr('Exclude Picture')}</button>
             </div>
           )}
           <EvidenceEditor evidence={evidence} jobs={jobs} setEvidence={setEvidence} />
@@ -312,14 +319,14 @@ export function WorkEditor({
               checked={retain}
               onChange={(e) => setRetain(e.currentTarget.checked)}
             />
-            Save brief and results locally
+            {tr('Save brief and results locally')}
           </label>
-          {problem && !!workers.length && <p className="work-warning">{problem}</p>}
+          {problem && !!workers.length && <p className="work-warning">{trMessage(problem)}</p>}
         </fieldset>
       </div>
       <footer>
         <button disabled={busy} onClick={showRuns}>
-          Runs
+          {tr('Runs')}
         </button>
         <CopyButton
           copy={{
@@ -330,7 +337,7 @@ export function WorkEditor({
             ].join('\n\n'),
           }}
           appearance="text"
-          label="Copy Brief"
+          label={tr('Copy Brief')}
           disabled={!goal.trim() || busy}
         />
         <button
@@ -345,7 +352,7 @@ export function WorkEditor({
             })
           }
         >
-          Review Run…
+          {tr('Review Run…')}
         </button>
       </footer>
     </>

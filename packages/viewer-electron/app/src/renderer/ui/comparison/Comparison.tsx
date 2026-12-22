@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
 import type { ComparisonResult, ComparisonRow } from '@/domain/comparison/folders';
 import type { OperationIntent } from '@/domain/operations/operation-plan';
@@ -7,19 +8,19 @@ import { useWorkspace } from '@/renderer/workspace/context';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import { prepareOperationReview } from '@/renderer/ui/operations/OperationReview';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { useWindowEvent } from '@/renderer/app/window-events';
 import { plural } from '@/domain/plural';
 import { pathFromInput, pathInputText } from '@/domain/files/path-label';
 import { useHome } from '@/renderer/ui/PathLabel';
 
 const labels: Record<ComparisonRow['status'], string> = {
-  'left-only': 'Only on left',
-  'right-only': 'Only on right',
-  different: 'Different',
-  same: 'Same contents',
-  'same-metadata': 'Same size and date',
-  unknown: 'Unknown',
+  'left-only': tr('Only on left'),
+  'right-only': tr('Only on right'),
+  different: tr('Different'),
+  same: tr('Same contents'),
+  'same-metadata': tr('Same size and date'),
+  unknown: tr('Unknown'),
 };
 export function ComparisonControls() {
   const workspace = useWorkspace();
@@ -77,7 +78,7 @@ export function ComparisonControls() {
         setPage(0);
       }
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setRunning('');
     }
@@ -107,7 +108,7 @@ export function ComparisonControls() {
         )
       )
         throw new Error(
-          'A selected folder contains unknown files. Resolve them before copying the folder.',
+          tr('A selected folder contains unknown files. Resolve them before copying the folder.'),
         );
       const intents: OperationIntent[] = roots.map((row) => ({
         kind: 'copy',
@@ -121,26 +122,26 @@ export function ComparisonControls() {
             ? result.right.substring(0, result.right.lastIndexOf('/'))
             : result.right + '/' + row.path.split('/').slice(0, -1).join('/'),
       }));
-      await prepareOperationReview('Copy Selected Changes from Left to Right', intents);
+      await prepareOperationReview(tr('Copy Selected Changes from Left to Right'), intents);
       setOpen(false);
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     }
   };
   const start = page * 100;
   return (
-    <Dialog wide title="Compare Locations" onClose={close}>
+    <Dialog wide title={tr('Compare Locations')} onClose={close}>
       <div className="dialog-body comparison-body">
         <div className="comparison-locations">
           {(['left', 'right'] as const).map((side) => (
             <label key={side}>
               <span>
-                {side === 'left' ? 'Left location' : 'Right location'} ·{' '}
+                {side === 'left' ? tr('Left location') : tr('Right location')} ·{' '}
                 {(side === 'left' ? left : right).split('/').filter(Boolean).at(-1) ||
-                  'Choose a location'}
+                  tr('Choose a location')}
               </span>
               <input
-                aria-label={side + ' location'}
+                aria-label={side === 'left' ? tr('Left location') : tr('Right location')}
                 title={pathFromInput(side === 'left' ? left : right, home)}
                 onBlur={(event) => {
                   event.currentTarget.scrollLeft = event.currentTarget.scrollWidth;
@@ -156,7 +157,7 @@ export function ComparisonControls() {
                 disabled={!!running}
                 onClick={() => void choose(side).catch((error: Error) => setError(error.message))}
               >
-                Choose Folder…
+                {tr('Choose Folder…')}
               </button>
             </label>
           ))}
@@ -169,29 +170,34 @@ export function ComparisonControls() {
             onChange={(event) => setHashes(event.target.checked)}
           />
           <span>
-            Read file contents to compare SHA-256
+            {tr('Read file contents to compare SHA-256')}
             <small>
-              May download files stored in iCloud or another provider. Without it, Viewer compares
-              size and date only.
+              {tr(
+                'May download files stored in iCloud or another provider. Without it, Viewer compares size and date only.',
+              )}
             </small>
           </span>
         </label>
-        {running && <Loading label="Comparing locations…" />}
+        {running && <Loading label={tr('Comparing locations…')} />}
         {result && (
           <>
             <p className="muted">
               {plural(result.rows.length, 'item')} ·{' '}
-              {result.coverage === 'complete' ? 'All files compared' : 'Some files not compared'} ·{' '}
-              {selected.size} selected
+              {result.coverage === 'complete'
+                ? tr('All files compared')
+                : tr('Some files not compared')}{' '}
+              {tr('· {size} selected', { size: selected.size })}
             </p>
             {result.errors.length > 0 && (
               <Disclosure
                 variant="inline"
-                summary={`${plural(result.errors.length, 'location')} unreadable or changed`}
+                summary={tr('{count} unreadable or changed', {
+                  count: plural(result.errors.length, 'location'),
+                })}
               >
                 {result.errors.slice(0, 100).map((issue, index) => (
                   <p className="error" key={index}>
-                    {issue.path}: {issue.message}
+                    {issue.path}: {trMessage(issue.message)}
                   </p>
                 ))}
               </Disclosure>
@@ -199,21 +205,26 @@ export function ComparisonControls() {
             <div
               className="comparison-table"
               role="table"
-              aria-label="Comparison results"
+              aria-label={tr('Comparison results')}
               aria-rowcount={result.rows.length + 1}
             >
               <div className="comparison-row comparison-heading" role="row">
-                <span role="columnheader" aria-label="Select changes" />
-                <span role="columnheader">Relative path</span>
-                <span role="columnheader">Left size</span>
-                <span role="columnheader">Right size</span>
-                <span role="columnheader">Status</span>
+                <span role="columnheader" aria-label={tr('Select changes')} />
+                <span role="columnheader">{tr('Relative path')}</span>
+                <span role="columnheader">{tr('Left size')}</span>
+                <span role="columnheader">{tr('Right size')}</span>
+                <span role="columnheader">{tr('Status')}</span>
               </div>
               {result.rows.slice(start, start + 100).map((row) => (
-                <div className="comparison-row" role="row" key={row.path} title={row.reason}>
+                <div
+                  className="comparison-row"
+                  role="row"
+                  key={row.path}
+                  title={trMessage(row.reason)}
+                >
                   <span role="cell">
                     <input
-                      aria-label={'Copy ' + row.path + ' from left to right'}
+                      aria-label={tr('Copy {path} from left to right', { path: row.path })}
                       type="checkbox"
                       disabled={!row.left || row.status === 'unknown' || row.status === 'same'}
                       checked={selected.has(row.path)}
@@ -234,29 +245,29 @@ export function ComparisonControls() {
                             workspace.openDiff(
                               row.left?.kind === 'file'
                                 ? { kind: 'file', path: row.left.path }
-                                : { kind: 'empty', name: 'Absent on left' },
+                                : { kind: 'empty', name: tr('Absent on left') },
                               row.right?.kind === 'file'
                                 ? { kind: 'file', path: row.right.path }
-                                : { kind: 'empty', name: 'Absent on right' },
+                                : { kind: 'empty', name: tr('Absent on right') },
                             );
                             close();
                           }}
                         >
-                          Open Diff
+                          {tr('Open Diff')}
                         </button>
                       )}
                       {row.left?.kind === 'file' && (
                         <button
                           onClick={() => workspace.open(row.left!, undefined, { another: true })}
                         >
-                          Open Left
+                          {tr('Open Left')}
                         </button>
                       )}
                       {row.right?.kind === 'file' && (
                         <button
                           onClick={() => workspace.open(row.right!, undefined, { another: true })}
                         >
-                          Open Right
+                          {tr('Open Right')}
                         </button>
                       )}
                     </span>
@@ -265,14 +276,14 @@ export function ComparisonControls() {
                     {row.left?.kind === 'file'
                       ? formatBytes(row.left.size)
                       : row.left
-                        ? 'Folder'
+                        ? tr('Folder')
                         : ''}
                   </span>
                   <span role="cell">
                     {row.right?.kind === 'file'
                       ? formatBytes(row.right.size)
                       : row.right
-                        ? 'Folder'
+                        ? tr('Folder')
                         : ''}
                   </span>
                   <span role="cell">{labels[row.status]}</span>
@@ -282,16 +293,20 @@ export function ComparisonControls() {
             {result.rows.length > 100 && (
               <div className="settings-actions">
                 <button disabled={!page} onClick={() => setPage(page - 1)}>
-                  Previous
+                  {tr('Previous')}
                 </button>
                 <span>
-                  {start + 1}–{Math.min(start + 100, result.rows.length)} of {result.rows.length}
+                  {start + 1}
+                  {tr('–{min} of {count}', {
+                    min: Math.min(start + 100, result.rows.length),
+                    count: result.rows.length,
+                  })}
                 </span>
                 <button
                   disabled={start + 100 >= result.rows.length}
                   onClick={() => setPage(page + 1)}
                 >
-                  Next
+                  {tr('Next')}
                 </button>
               </div>
             )}
@@ -299,27 +314,27 @@ export function ComparisonControls() {
         )}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>
       <footer>
         {running ? (
           <button onClick={() => void window.viewer.compare({ kind: 'cancel', id: running })}>
-            Stop
+            {tr('Stop')}
           </button>
         ) : (
-          <button onClick={close}>Close</button>
+          <button onClick={close}>{tr('Close')}</button>
         )}
         <button disabled={!left || !right || !!running} onClick={() => void compare()}>
-          Compare
+          {tr('Compare')}
         </button>
         <button
           className="primary"
           disabled={!result || !selected.size || !!running || result.coverage !== 'complete'}
           onClick={() => void reconcile()}
         >
-          Review Copy to Right…
+          {tr('Review Copy to Right…')}
         </button>
       </footer>
     </Dialog>

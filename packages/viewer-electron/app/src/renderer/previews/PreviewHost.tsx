@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { openInApp } from '@/renderer/state/recent-files';
 import {
   memo,
@@ -93,12 +94,12 @@ function componentFor(module: PreviewModule) {
 /** While a format's code loads: "Loading PDF…", by the file's kind. */
 function loadingLabel(entry: FileEntry): string {
   const kind = kindLabel(entry);
-  return kind === 'File' ? 'Loading…' : `Loading ${kind}…`;
+  return kind === 'File' ? tr('Loading…') : tr('Loading {kind}…', { kind });
 }
 /** Any file's bytes, which the host shows in place of its module with Show as Hex. */
 const hexModule: PreviewModule = {
   id: 'hex',
-  label: 'Hex',
+  label: tr('Hex'),
   formats: [],
   detect: () => 0,
   load: () => import('./modules/HexPreview'),
@@ -270,8 +271,8 @@ export const PreviewHost = memo(function PreviewHost({
     if (!entry || !ownFile) return [];
     const tool = (id: string, label: string) => ({ id, label, run: () => invokeFile(id) });
     return [
-      ...(optimizable(entry) ? [tool('optimize-files', 'Optimize…')] : []),
-      ...(transformableImage(entry) ? [tool('image-tools', 'Image Tools…')] : []),
+      ...(optimizable(entry) ? [tool('optimize-files', tr('Optimize…'))] : []),
+      ...(transformableImage(entry) ? [tool('image-tools', tr('Image Tools…'))] : []),
       ...(entry.extension.toLowerCase() === 'pdf' ? [tool('pdf-tools', 'PDF Tools…')] : []),
     ];
   }, [entry, ownFile, invokeFile]);
@@ -332,7 +333,7 @@ export const PreviewHost = memo(function PreviewHost({
             if (live)
               setSourceIssue({
                 path,
-                detail: 'The file moved, or the disk it’s on isn’t connected.',
+                detail: tr('The file moved, or the disk it’s on isn’t connected.'),
               });
           })
           .then(() => {
@@ -388,7 +389,7 @@ export const PreviewHost = memo(function PreviewHost({
         if (!within && !event.resources?.includes(resource?.id || supplied?.id || '')) return;
         // Dispose decoded bytes, media and GPU state as soon as access stops. The
         // completion event can retry the owned path after an unsuccessful eject.
-        if (supplied) cancel('This preview is no longer available.');
+        if (supplied) cancel(tr('This preview is no longer available.'));
         else {
           cancel();
           setRetry((value) => value + 1);
@@ -428,7 +429,7 @@ export const PreviewHost = memo(function PreviewHost({
         ? [
             {
               id: 'hex',
-              label: hexShown ? 'Show Preview' : 'Show as Hex',
+              label: hexShown ? tr('Show Preview') : tr('Show as Hex'),
               aliases: ['hex', 'bytes'],
               run: toggleHex,
             },
@@ -542,7 +543,7 @@ export const PreviewHost = memo(function PreviewHost({
     return <NotDownloaded path={path} onDownloaded={() => setRetry((value) => value + 1)} />;
   if (error)
     return (
-      <Empty icon="warning" title="Can’t show this file" detail={error}>
+      <Empty icon="warning" title={tr('Can’t show this file')} detail={error}>
         {/* one row of actions, as every failure shows them */}
         <div className="empty-actions">
           {!supplied && path && (
@@ -554,7 +555,9 @@ export const PreviewHost = memo(function PreviewHost({
             />
           )}
           {path && (
-            <button onClick={() => void openInApp(path).catch(report)}>Open in Default App</button>
+            <button onClick={() => void openInApp(path).catch(report)}>
+              {tr('Open in Default App')}
+            </button>
           )}
           {path && needsFolderAccess(errorCode) && (
             <FolderAccessButton
@@ -565,13 +568,13 @@ export const PreviewHost = memo(function PreviewHost({
         </div>
       </Empty>
     );
-  if (!resource) return <Loading label="Opening preview…" />;
+  if (!resource) return <Loading label={tr('Opening preview…')} />;
   if (!activated)
     return (
       <Empty
         icon="eye"
-        title="Preview paused"
-        detail="Bring this plane into view to load its preview."
+        title={tr('Preview paused')}
+        detail={tr('Bring this plane into view to load its preview.')}
       />
     );
   const module = choosePreview(resource.entry);
@@ -676,7 +679,7 @@ export const PreviewHost = memo(function PreviewHost({
           {!supplied && (
             <IconButton
               icon="external"
-              label="Open file in default app"
+              label={tr('Open file in default app')}
               onClick={() => {
                 void openInApp(resource.entry.path).catch(report);
               }}

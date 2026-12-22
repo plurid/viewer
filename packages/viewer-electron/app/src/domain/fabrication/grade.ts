@@ -5,6 +5,7 @@
  * Refuted: Viewer measures otherwise. Unverified: a requirement or measurement cannot be checked
  * (docs/reference/fabrication.md).
  */
+import { currentLanguage, tr } from '@/domain/language/text';
 import type { Finding, InventoryItem, InventorySource } from './answer';
 import type {
   RequirementClaim,
@@ -64,9 +65,9 @@ const nouns: Record<Exclude<Unit, 'mm'>, [one: string, many: string]> = {
 };
 /** "50 mm", "12.5 mm", "4 pieces". */
 function amount(value: number, unit: Unit): string {
-  if (unit === 'mm') return `${Number(value.toFixed(3)).toLocaleString('en')} mm`;
+  if (unit === 'mm') return `${Number(value.toFixed(3)).toLocaleString(currentLanguage())} mm`;
   const [one, many] = nouns[unit];
-  return `${value.toLocaleString('en')} ${value === 1 ? one : many}`;
+  return `${value.toLocaleString(currentLanguage())} ${value === 1 ? one : many}`;
 }
 /** "50 mm", "12.5 mm": a length as the drawing gives it. */
 export const lengthText = (value: number) => amount(value, 'mm');
@@ -113,7 +114,8 @@ export function gradeFinding(finding: Finding, job: GradeJob): Grade {
     );
   const part = byRef.get(finding.dxf.ref);
   const read = part?.kind === 'dxf' ? job.dxf(part.ref) : undefined;
-  if (!part || !read) return unverified(`${finding.dxf.ref} is not a DXF part in this job.`);
+  if (!part || !read)
+    return unverified(tr('{ref} is not a DXF part in this job.', { ref: finding.dxf.ref }));
 
   const reading =
     finding.kind === 'thickness' || finding.kind === 'quantity'
@@ -135,24 +137,41 @@ export function gradeFinding(finding: Finding, job: GradeJob): Grade {
     finding.drawing && byRef.get(finding.drawing.ref)?.kind === 'request' ? 'request' : 'drawing';
   if (claimed === null)
     return unverified(
-      `${reading.lead}; the accepted ${origin} requirement is ${amount(said, reading.unit)}, and the finding gives no DXF value.`,
+      tr(
+        '{lead}; the accepted {origin} requirement is {amount}, and the finding gives no DXF value.',
+        { lead: reading.lead, origin, amount: amount(said, reading.unit) },
+      ),
       reading,
     );
   if (Math.abs(reading.value - said) <= limit)
     return verdict(
       'refuted',
-      `${reading.lead}, matching the accepted ${origin} requirement: there is no mismatch.`,
+      tr('{lead}, matching the accepted {origin} requirement: there is no mismatch.', {
+        lead: reading.lead,
+        origin,
+      }),
       reading,
     );
   if (Math.abs(reading.value - claimed) > limit)
     return verdict(
       'refuted',
-      `${reading.lead}, not the ${amount(claimed, reading.unit)} the finding gives.`,
+      tr('{lead}, not the {amount} the finding gives.', {
+        lead: reading.lead,
+        amount: amount(claimed, reading.unit),
+      }),
       reading,
     );
   return verdict(
     'confirmed',
-    `${reading.lead}; ${requirement.status === 'human-confirmed' ? 'you confirmed' : `the quoted ${origin} requirement states`} ${amount(said, reading.unit)}. Review that it applies to the highlighted part.`,
+    requirement.status === 'human-confirmed'
+      ? tr('{lead}; you confirmed {amount}. Review that it applies to the highlighted part.', {
+          lead: reading.lead,
+          amount: amount(said, reading.unit),
+        })
+      : tr(
+          '{lead}; the quoted {origin} requirement states {amount}. Review that it applies to the highlighted part.',
+          { lead: reading.lead, origin, amount: amount(said, reading.unit) },
+        ),
     reading,
   );
 }
@@ -166,7 +185,7 @@ function holesNamed(
   const holes: Hole[] = [];
   for (const entity of entities) {
     const hole = holeOf(measurement, entity);
-    if (!hole) return `Entity ${entity} is not a hole in ${name}.`;
+    if (!hole) return tr('Entity {entity} is not a hole in {name}.', { entity, name });
     if (!holes.includes(hole)) holes.push(hole);
   }
   return holes;
@@ -183,14 +202,25 @@ function measuredReading(
     if (typeof holes === 'string') return holes;
     const wanted = finding.kind === 'pitch' ? 2 : 1;
     if (holes.length !== wanted)
-      return `A ${finding.kind} needs ${wanted === 2 ? 'two holes' : 'one hole'}; the finding names ${holes.length}.`;
+      return wanted === 2
+        ? tr('A {kind} needs two holes; the finding names {count}.', {
+            kind: finding.kind,
+            count: holes.length,
+          })
+        : tr('A {kind} needs one hole; the finding names {count}.', {
+            kind: finding.kind,
+            count: holes.length,
+          });
     const entities = holes.flatMap((hole) => hole.entities);
     if (finding.kind === 'diameter') {
       const [hole] = holes;
       return {
         value: hole!.diameter,
         unit: 'mm',
-        lead: `Viewer measured ${millimetreText(hole!.diameter)} across hole ${hole!.number}`,
+        lead: tr('Viewer measured {length} across hole {number}', {
+          length: millimetreText(hole!.diameter),
+          number: hole!.number,
+        }),
         entities,
       };
     }
@@ -200,7 +230,12 @@ function measuredReading(
     return {
       value,
       unit: 'mm',
-      lead: `Viewer measured ${millimetreText(value)} between holes ${a.number} and ${b.number} ${axisText[axis]}`,
+      lead: tr('Viewer measured {length} between holes {number} and {number2} {value}', {
+        length: millimetreText(value),
+        number: a.number,
+        number2: b.number,
+        value: axisText[axis],
+      }),
       entities,
     };
   }
@@ -208,7 +243,11 @@ function measuredReading(
   const outlines = named.size
     ? measurement.outlines.filter((outline) => outline.entities.some((id) => named.has(id)))
     : measurement.outlines;
-  if (!outlines.length) return `Entities ${dxf.entities.join(', ')} are not an outline in ${name}.`;
+  if (!outlines.length)
+    return tr('Entities {entities} are not an outline in {name}.', {
+      entities: dxf.entities.join(', '),
+      name,
+    });
   const one = outlines.length === 1 ? outlines[0]! : undefined;
   const entities = outlines.flatMap((outline) => outline.entities);
   if (finding.kind === 'holes') {
@@ -218,7 +257,12 @@ function measuredReading(
     return {
       value: count,
       unit: 'holes',
-      lead: `Viewer counted ${amount(count, 'holes')} ${one ? `in outline ${one.number}` : 'in the drawing'}`,
+      lead: one
+        ? tr('Viewer counted {amount} in outline {number}', {
+            amount: amount(count, 'holes'),
+            number: one.number,
+          })
+        : tr('Viewer counted {amount} in the drawing', { amount: amount(count, 'holes') }),
       entities,
     };
   }
@@ -229,7 +273,16 @@ function measuredReading(
   return {
     value,
     unit: 'mm',
-    lead: `Viewer measured ${millimetreText(value)} for the ${dxf.axis === 'x' ? 'width' : 'height'} of ${one ? `outline ${one.number}` : 'the drawing'}`,
+    lead:
+      dxf.axis === 'x'
+        ? tr('Viewer measured {length} for the width of {place}', {
+            length: millimetreText(value),
+            place: one ? tr('outline {number}', { number: one.number }) : tr('the drawing'),
+          })
+        : tr('Viewer measured {length} for the height of {place}', {
+            length: millimetreText(value),
+            place: one ? tr('outline {number}', { number: one.number }) : tr('the drawing'),
+          }),
     entities,
   };
 }
@@ -238,12 +291,16 @@ function measuredReading(
 function nameReading(kind: 'thickness' | 'quantity', name: string): Reading | string {
   const job = readJobName(name);
   const value = job[kind];
-  if (!value) return job.notes[0] ?? `${name} does not give its ${kind}.`;
+  if (!value) return job.notes[0] ?? tr('{name} does not give its {kind}.', { name, kind });
   const unit = kind === 'thickness' ? 'mm' : 'pieces';
   return {
     value: value.value,
     unit,
-    lead: `The name ${name} gives ${amount(value.value, unit)} (“${value.text}”)`,
+    lead: tr('The name {name} gives {amount} (“{text}”)', {
+      name,
+      amount: amount(value.value, unit),
+      text: value.text,
+    }),
     entities: [],
   };
 }

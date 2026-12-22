@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
 import type { JournalExportPreview } from '@/domain/journal/events';
 import { formatBytes } from '@/domain/files/entries';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog } from '@/renderer/ui/primitives';
 import { plural } from '@/domain/plural';
 
@@ -16,7 +17,7 @@ export function ExportDialog({
   const [error, setError] = useState('');
   return (
     <Dialog
-      title="Export Journal"
+      title={tr('Export Journal')}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -24,29 +25,33 @@ export function ExportDialog({
       className="journal-export"
     >
       <p>
-        {plural(preview.count, 'event')} · {formatBytes(preview.bytes)} · JSON
+        {tr('{count} · {formatBytes} · JSON', {
+          count: plural(preview.count, 'event'),
+          formatBytes: formatBytes(preview.bytes),
+        })}
       </p>
       <p>
-        This is exactly what is saved. It holds workspace, plane and task IDs, and no file names,
-        paths, chats or terminal output.
+        {tr(
+          'This is exactly what is saved. It holds workspace, plane and task IDs, and no file names, paths, chats or terminal output.',
+        )}
       </p>
       {preview.truncated && (
-        <p>Only the newest 2,000 events. Narrow the filters to export others.</p>
+        <p>{tr('Only the newest 2,000 events. Narrow the filters to export others.')}</p>
       )}
       <textarea
-        aria-label="Journal export preview"
+        aria-label={tr('Journal export preview')}
         value={preview.text}
         readOnly
         spellCheck={false}
       />
       {error && (
         <p className="error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       <footer>
         <button type="button" disabled={busy} onClick={onClose}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button
           type="button"
@@ -58,13 +63,13 @@ export function ExportDialog({
             try {
               if (await window.viewer.journalExport(preview.id)) onClose();
             } catch (error) {
-              setError(errorMessage(error));
+              setError(errorText(error));
             } finally {
               setBusy(false);
             }
           }}
         >
-          {busy ? 'Saving…' : 'Save Export…'}
+          {busy ? tr('Saving…') : tr('Save Export…')}
         </button>
       </footer>
     </Dialog>

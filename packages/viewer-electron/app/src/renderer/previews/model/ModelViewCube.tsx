@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent, Ref } from 'react';
 import type * as THREE from 'three';
@@ -59,7 +60,7 @@ const zoomKeys: Record<string, number> = { '+': 1, '=': 1, '-': -1, _: -1 };
 const cubeSize = 104;
 /** Movement within this many pixels is a click, as on the canvas. */
 const clickSlop = 4;
-const homeLabel = 'Home view';
+const homeLabel = tr('Home view');
 
 /** Standard views on a bevelled cube that turns with the model preview's own camera. */
 export function ModelViewCube({
@@ -181,7 +182,7 @@ export function ModelViewCube({
         <div
           className="model-viewcube-view"
           role="toolbar"
-          aria-label="View cube"
+          aria-label={tr('View cube')}
           onKeyDown={key}
           onPointerDown={down}
           onPointerMove={move}
@@ -211,7 +212,7 @@ export function ModelViewCube({
                 className={`model-viewcube-patch model-viewcube-${view.kind}`}
                 style={patches[index]}
                 data-view={view.id}
-                aria-label={`${view.label} view`}
+                aria-label={tr('{label} view', { label: view.label })}
                 tabIndex={view === current ? 0 : -1}
                 onFocus={() => {
                   heading.current = cubeHeading(view) ?? heading.current;

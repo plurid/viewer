@@ -1,6 +1,7 @@
+import { trMessage } from '@/domain/language/text';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { DialogPrompt, MessageDialogPrompt } from '@/domain/dialogs';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog } from '@/renderer/ui/primitives';
 import './dialogs.css';
 
@@ -62,7 +63,7 @@ function MessagePrompt({ prompt }: { prompt: MessageDialogPrompt }) {
     try {
       await window.viewer.dialog({ kind: 'answer', id: prompt.id, button });
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
       setBusy(false);
     }
   };
@@ -73,11 +74,11 @@ function MessagePrompt({ prompt }: { prompt: MessageDialogPrompt }) {
       onClose={() => void answer(prompt.cancelId)}
     >
       <div className="viewer-message-copy">
-        {prompt.title !== prompt.message && <strong>{prompt.message}</strong>}
-        {prompt.detail && <p>{prompt.detail}</p>}
+        {prompt.title !== prompt.message && <strong>{trMessage(prompt.message)}</strong>}
+        {prompt.detail && <p>{trMessage(prompt.detail)}</p>}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { Loading } from '@/renderer/ui/primitives';
 import type { ImagePart } from '@/domain/files/inspection';
@@ -22,7 +23,7 @@ export function BitmapView({
     show({ url, source: bitmap.blob });
     return () => URL.revokeObjectURL(url);
   }, [bitmap.blob]);
-  if (current?.source !== bitmap.blob) return <Loading label="Preparing image…" />;
+  if (current?.source !== bitmap.blob) return <Loading label={tr('Preparing image…')} />;
   const { resource } = context;
   return (
     <ImagePreview

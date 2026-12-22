@@ -1,3 +1,5 @@
+import { tr } from '@/domain/language/text';
+import { plural } from '@/domain/plural';
 import type { FileEntry, Pane, Workspace } from '@/domain/contracts';
 import { gitActionLabels } from '@/domain/comparison/git-actions';
 import { previewsAsFile } from '@/domain/previews/documents/embedded';
@@ -21,50 +23,53 @@ export function paneTitle(pane: Pane, collectionName?: string): string {
   const name = baseName(pane.path);
   switch (pane.type) {
     case 'tools':
-      return 'Tool library';
+      return tr('Tool library');
     case 'canvas':
-      return pane.title || 'Canvas';
+      return pane.title || tr('Canvas');
     case 'task':
       return pane.title;
     case 'receipt':
-      return 'Command receipt';
+      return tr('Command receipt');
     case 'check':
-      return `Check ${pane.title}`;
+      return tr('Check {title}', { title: pane.title });
     case 'media':
-      return 'Edit media · ' + name;
+      return tr('Edit media') + ' · ' + name;
     case 'layout':
       return (
-        'Layout · ' +
-        (pane.sources.length === 1 ? baseName(pane.sources[0]!) : `${pane.sources.length} files`)
+        tr('Layout') +
+        ' · ' +
+        (pane.sources.length === 1
+          ? baseName(pane.sources[0]!)
+          : plural(pane.sources.length, 'file'))
       );
     case 'browser':
       return pane.title || new URL(pane.url).hostname;
     case 'scratch':
     case 'note':
-      return pane.title || 'Untitled';
+      return pane.title || tr('Untitled');
     case 'journal':
-      return 'Journal';
+      return tr('Journal');
     case 'overview':
-      return 'File Overview';
+      return tr('File Overview');
     case 'help':
-      return 'Help';
+      return tr('Help');
     case 'transcript':
-      return 'Live Transcript';
+      return tr('Live Transcript');
     case 'chat':
-      return 'Chat';
+      return tr('Chat');
     case 'server':
-      return 'Server · ' + name;
+      return tr('Server') + ' · ' + name;
     case 'diff':
-      return 'Compare · ' + name;
+      return tr('Compare') + ' · ' + name;
     case 'git-changes':
-      return 'Git changes · ' + name;
+      return tr('Git changes') + ' · ' + name;
     case 'collection':
-      return collectionName || 'Collection';
+      return collectionName || tr('Collection');
     case 'search':
       return pane.name;
     case 'terminal':
       return (
-        (pane.gitAction ? 'Git ' + gitActionLabels[pane.gitAction] : 'Terminal') + ' · ' + name
+        (pane.gitAction ? 'Git ' + gitActionLabels[pane.gitAction] : tr('Terminal')) + ' · ' + name
       );
     default:
       return name;

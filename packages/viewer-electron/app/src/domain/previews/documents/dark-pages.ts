@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Look } from '@/domain/contracts';
 import { builtInTheme, type Theme } from '@/domain/preferences/themes';
 
@@ -97,10 +98,10 @@ export function toggledDarkPages(mode: DarkPageMode, dark: boolean): DarkPagesTo
 
 /** The note shown once when the button replaced an automatic mode. */
 export function darkPagesNote(toggle: Required<DarkPagesToggle>): string {
-  const kept = `Dark pages stay ${toggle.mode}.`;
+  const kept = tr('Dark pages stay {mode}.', { mode: toggle.mode });
   return toggle.replaced === 'night'
-    ? `${kept} Choose At night in Settings → Previews to switch with the time.`
-    : `${kept} Choose With macOS dark mode in Settings → Previews to follow macOS.`;
+    ? tr('{kept} Choose At night in Settings → Previews to switch with the time.', { kept })
+    : tr('{kept} Choose With macOS dark mode in Settings → Previews to follow macOS.', { kept });
 }
 
 /** A dark page's colours, each `#rrggbb`. */

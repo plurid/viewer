@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
 import type { SFTPAddress } from '@/domain/remote/address';
 import { remoteScheme } from '@/domain/remote/location';
@@ -77,7 +78,7 @@ export async function connectToServer(
   const ssh = /^(?:ssh|sftp):/i.test(text);
   if (!serversAvailable()) {
     if (ssh) {
-      throw new Error('Folders on SSH servers open in the direct download of Viewer.');
+      throw new Error(tr('Folders on SSH servers open in the direct download of Viewer.'));
     }
     await window.viewer.connectServer(text);
     return;
@@ -97,7 +98,10 @@ export async function connectToServer(
   }
   if (address.kind === 'unknown-name') {
     throw new Error(
-      `No saved server is named “${address.name}”. Enter an address such as ssh://user@host, or add the server in Settings → Servers.`,
+      tr(
+        'No saved server is named “{name}”. Enter an address such as ssh://user@host, or add the server in Settings → Servers.',
+        { name: address.name },
+      ),
     );
   }
   const saved =
@@ -107,8 +111,11 @@ export async function connectToServer(
   if (!saved) {
     throw new Error(
       address.kind === 'sftp'
-        ? `${address.host} is not a saved server yet. Add it in Settings → Servers, then connect: Viewer saves servers only there.`
-        : 'That server is no longer saved.',
+        ? tr(
+            '{host} is not a saved server yet. Add it in Settings → Servers, then connect: Viewer saves servers only there.',
+            { host: address.host },
+          )
+        : tr('That server is no longer saved.'),
     );
   }
   let latest = saved;

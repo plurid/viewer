@@ -1,6 +1,7 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { knownFolderIdentity } from '@/renderer/explorer/folder-availability';
 import { rankWorkspaceChoices, searchableDefinition } from '@/domain/workspaces/definitions/query';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { trashLocation } from '@/domain/files/trash';
 import { homeText, pathInputText } from '@/domain/files/path-label';
 import { matchesQuery, topWords, withoutTopWords } from '@/domain/search/query';
@@ -131,20 +132,20 @@ export function CommandPalette({
     <Dialog
       title={
         mode === 'files'
-          ? 'Find File'
+          ? tr('Find File')
           : mode === 'recent-files'
-            ? 'Recent Files'
+            ? tr('Recent Files')
             : mode === 'workspaces'
-              ? 'Change Workspace'
+              ? tr('Change Workspace')
               : mode === 'settings'
-                ? 'Settings'
+                ? tr('Settings')
                 : mode === 'line'
-                  ? 'Command Line'
+                  ? tr('Command Line')
                   : mode === 'shell'
-                    ? 'Quick Command'
+                    ? tr('Quick Command')
                     : mode === 'prompt'
-                      ? 'Ask in Words'
-                      : 'Commands'
+                      ? tr('Ask in Words')
+                      : tr('Commands')
       }
       onClose={onClose}
       className="command-palette"
@@ -396,42 +397,42 @@ function CommandFinder({
         onEmptyBackspace={folder.length ? back : nested ? onCommands : undefined}
         label={
           folder.length
-            ? `Search ${folder.join(' / ')}`
+            ? tr('Search {folder}', { folder: folder.join(' / ') })
             : workspaces
-              ? 'Search workspaces'
+              ? tr('Search workspaces')
               : recentFiles
-                ? 'Search recent files'
+                ? tr('Search recent files')
                 : settings
-                  ? 'Search settings'
-                  : 'Search commands'
+                  ? tr('Search settings')
+                  : tr('Search commands')
         }
         placeholder={
           workspaces
-            ? 'Type a workspace name…'
+            ? tr('Type a workspace name…')
             : recentFiles
-              ? 'Type a file name…'
+              ? tr('Type a file name…')
               : settings
-                ? 'Search settings…'
-                : 'Search commands, workspaces and places…'
+                ? tr('Search settings…')
+                : tr('Search commands, workspaces and places…')
         }
         empty={
           workspaces
             ? query.trim()
-              ? `No workspace named “${query.trim()}”.`
-              : 'Type a workspace name.'
+              ? tr('No workspace named “{query}”.', { query: query.trim() })
+              : tr('Type a workspace name.')
             : recentFiles
               ? query.trim()
-                ? 'No recent file by that name.'
-                : 'No recent files.'
+                ? tr('No recent file by that name.')
+                : tr('No recent files.')
               : settings
-                ? 'No matching settings'
+                ? tr('No matching settings')
                 : undefined
         }
         leading={
           nested || folder.length ? (
             <IconButton
               icon="left"
-              label={folder.length ? 'Back to parent folder' : 'Back to commands'}
+              label={folder.length ? tr('Back to parent folder') : tr('Back to commands')}
               onClick={folder.length ? back : onCommands}
             />
           ) : undefined
@@ -444,7 +445,7 @@ function CommandFinder({
                 .slice(0, 2)
         }
         onClearRecent={!settings && !recentFiles && recent.length ? clearRecentCommands : undefined}
-        clearRecentLabel="Clear recent commands"
+        clearRecentLabel={tr('Clear recent commands')}
         onSelect={(command) => {
           if (command.id === projectManagerOfferID) {
             onClose();
@@ -487,12 +488,14 @@ function CommandFinder({
       />
       <div className="palette-context">
         {workspaces ? (
-          <span>Current workspace: {activeWorkspace().name}</span>
+          <span>{tr('Current workspace: {name}', { name: activeWorkspace().name })}</span>
         ) : settings ? (
-          <span>{settingsKey ? `${settingsKey} opens Settings` : ''}</span>
+          <span>{settingsKey ? tr('{settingsKey} opens Settings', { settingsKey }) : ''}</span>
         ) : recentFiles ? (
           <>
-            <span className="palette-note">Files you opened or saved, kept on this Mac</span>
+            <span className="palette-note">
+              {tr('Files you opened or saved, kept on this Mac')}
+            </span>
             <button
               type="button"
               onClick={() => {
@@ -500,7 +503,7 @@ function CommandFinder({
                 clearRecentFiles();
               }}
             >
-              Clear Recent Files
+              {tr('Clear Recent Files')}
             </button>
           </>
         ) : (
@@ -513,8 +516,8 @@ function CommandFinder({
               <PalettePath directory={directory} selected={context.selection.length} />
             )}
             <span className="palette-hint">
-              <kbd>{palettePrefixes.shell}</kbd> shell · <kbd>{palettePrefixes.settings}</kbd>{' '}
-              settings
+              <kbd>{palettePrefixes.shell}</kbd> {tr('shell ·')}{' '}
+              <kbd>{palettePrefixes.settings}</kbd> {tr('settings')}
             </span>
           </>
         )}
@@ -526,7 +529,7 @@ function CommandFinder({
 function PalettePath({ directory, selected }: { directory: string; selected: number }) {
   return (
     <div className="palette-path">
-      {selected > 0 && <span>{selected} selected ·</span>}
+      {selected > 0 && <span>{tr('{selected} selected ·', { selected })}</span>}
       <PathField path={directory} layout="line" />
     </div>
   );
@@ -584,10 +587,10 @@ function useSmartRows(
       let entry: FileEntry;
       try {
         entry = await window.viewer.stat(path);
-        if (!entry.directory) throw new Error('This folder was moved or deleted.');
+        if (!entry.directory) throw new Error(tr('This folder was moved or deleted.'));
       } catch (error) {
         const missing = /^(?:ENOENT|ENOTDIR|ENODEV|ENXIO)|^This folder was moved or deleted\./.test(
-          errorMessage(error),
+          errorText(error),
         );
         if (!missing) throw error;
         offerToForgetFolder(path);
@@ -625,7 +628,7 @@ function useSmartRows(
       return [
         row('calc', {
           label: `= ${text}`,
-          detail: 'Copy the result',
+          detail: tr('Copy the result'),
           group: 'Calculator',
           icon: 'copy',
           run: () => copyText(text),
@@ -641,7 +644,7 @@ function useSmartRows(
           : [
               row(`path:${intent.directory}`, {
                 label: intent.directory,
-                detail: 'Open this folder',
+                detail: tr('Open this folder'),
                 group: 'Go',
                 icon: 'folder',
                 run: open(intent.directory),
@@ -680,7 +683,7 @@ function useSmartRows(
     if (intent.command === 'go-to')
       return [
         row('go', {
-          label: `Go to ${homeText(name, home)}`,
+          label: tr('Go to {homeText}', { homeText: homeText(name, home) }),
           // Quoted words suppress tilde expansion in the command line.
           detail: `:e ${escapeWord(pathInputText(name, home))}`,
           group: 'Go',
@@ -692,8 +695,8 @@ function useSmartRows(
       return selected.length === 1
         ? [
             row('rename', {
-              label: `Rename “${selected[0]!.name}” to “${name}”`,
-              detail: `:mv ${quoteWord(name)}`,
+              label: tr('Rename “{name}” to “{name2}”', { name: selected[0]!.name, name2: name }),
+              detail: tr(':mv {quoteWord}', { quoteWord: quoteWord(name) }),
               group: 'Files',
               icon: 'rename',
               run: async () => {
@@ -706,7 +709,7 @@ function useSmartRows(
     const kind = intent.command === 'new-folder' ? 'mkdir' : 'mkfile';
     return [
       row(intent.command, {
-        label: `${kind === 'mkdir' ? 'New Folder' : 'New File'} “${name}”`,
+        label: `${kind === 'mkdir' ? tr('New Folder') : tr('New File')} “${name}”`,
         detail: `:${kind === 'mkdir' ? 'mkdir' : 'touch'} ${quoteWord(name)} · ${homeText(context.directory, home)}`,
         group: 'Files',
         icon: kind === 'mkdir' ? 'folder' : 'file',
@@ -833,25 +836,25 @@ function FileFinder({
         rows={rows}
         onSelect={select}
         onClose={onClose}
-        label="Find file by name"
+        label={tr('Find file by name')}
         listLabel="Files"
         empty={
           (indexedMode ? indexed.running : subtree ? search.running : listing.loading)
-            ? 'Searching…'
-            : 'No matching files'
+            ? tr('Searching…')
+            : tr('No matching files')
         }
-        placeholder={content ? 'Find in indexed document text…' : 'Find by filename…'}
-        leading={<IconButton icon="left" label="Back to commands" onClick={onCommands} />}
+        placeholder={content ? tr('Find in indexed document text…') : tr('Find by filename…')}
+        leading={<IconButton icon="left" label={tr('Back to commands')} onClick={onCommands} />}
       />
       <div className="palette-context">
         <PalettePath directory={directory} selected={context.selection.length} />
         <ChoiceButton
-          label="Search scope"
+          label={tr('Search scope')}
           value={scope}
           choices={[
-            { value: 'folder', label: 'This Folder' },
-            { value: 'subfolders', label: 'Subfolders' },
-            { value: 'all', label: 'Indexed Locations' },
+            { value: 'folder', label: tr('This Folder') },
+            { value: 'subfolders', label: tr('Subfolders') },
+            { value: 'all', label: tr('Indexed Locations') },
           ]}
           onChoose={(value) => setScope(value as typeof scope)}
         />
@@ -861,7 +864,7 @@ function FileFinder({
             checked={content}
             onChange={(event) => setContent(event.target.checked)}
           />
-          Document text
+          {tr('Document text')}
         </label>
         <button
           disabled={!query.trim()}
@@ -876,20 +879,22 @@ function FileFinder({
             onClose();
           }}
         >
-          Open Results
+          {tr('Open Results')}
         </button>
         <button disabled={!query.trim()} onClick={() => setSaving(true)}>
-          Save Search…
+          {tr('Save Search…')}
         </button>
-        {search.running && <IconButton icon="stop" label="Cancel search" onClick={search.cancel} />}
+        {search.running && (
+          <IconButton icon="stop" label={tr('Cancel search')} onClick={search.cancel} />
+        )}
       </div>
       {content && !contentRoots.length && (
         <p className="inline-warning">
-          Document text isn’t indexed. Turn it on for a location in Settings → Search.
+          {tr('Document text isn’t indexed. Turn it on for a location in Settings → Search.')}
         </p>
       )}
       {content && indexed.result?.indexed === false && (
-        <p className="inline-warning">This folder is outside the indexed locations.</p>
+        <p className="inline-warning">{tr('This folder is outside the indexed locations.')}</p>
       )}
       {/* its line stays while nothing is searching, so the palette keeps its height as results
           arrive */}
@@ -898,17 +903,17 @@ function FileFinder({
         role="status"
         data-active={!!(indexed.result?.status.running || search.running)}
       >
-        {indexed.result?.status.running || search.running ? 'Still searching…' : ''}
+        {indexed.result?.status.running || search.running ? tr('Still searching…') : ''}
       </p>
       {indexed.error && indexedMode && (
         <p className="inline-warning" role="alert">
-          {indexed.error}
+          {trMessage(indexed.error)}
         </p>
       )}
       {saving && (
         <NameDialog
-          title="Save Search"
-          action="Save"
+          title={tr('Save Search')}
+          action={tr('Save')}
           initial={searchName(query)}
           maxLength={searchNameLength}
           onClose={() => setSaving(false)}
@@ -940,7 +945,7 @@ function FileFinder({
       )}
       {listing.error && (
         <p className="inline-warning" role="alert">
-          {listing.error}
+          {trMessage(listing.error)}
         </p>
       )}
     </>

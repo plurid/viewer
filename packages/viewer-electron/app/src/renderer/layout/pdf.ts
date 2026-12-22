@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
@@ -67,7 +68,7 @@ export async function openLayoutDocument(
       void loading.destroy();
     };
     const pdf: PDFDocumentProxy = await loading.promise.catch((error: unknown) => {
-      throw locked ? new Error('It is protected by a password.') : error;
+      throw locked ? new Error(tr('It is protected by a password.')) : error;
     });
     const pages: Size[] = [];
     for (let number = 1; number <= pdf.numPages; number++) {
@@ -93,7 +94,7 @@ export async function openLayoutDocument(
           canvas.toBlob(resolve, 'image/jpeg', pagePictureQuality),
         );
         canvas.width = canvas.height = 0;
-        if (!blob) throw new Error(`Page ${number} could not be drawn.`);
+        if (!blob) throw new Error(tr('Page {number} could not be drawn.', { number }));
         return { data: new Uint8Array(await blob.arrayBuffer()), width, height };
       },
       async text(number, limit) {

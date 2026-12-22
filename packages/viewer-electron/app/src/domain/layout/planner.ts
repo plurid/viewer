@@ -2,6 +2,7 @@
  * Plans a layout from the person's settings and the measured sources. The plan it returns is the
  * one the preview draws and the one saved, item for item.
  */
+import { tr } from '@/domain/language/text';
 import { layoutLimits, toMillimetres } from './plan';
 import type { LayoutFormat, LayoutItem, LayoutPage, LayoutTransform } from './plan';
 import {
@@ -319,16 +320,18 @@ export const ordinaryShape = (size: Size) => {
 };
 function collageReason(metrics: CollageMetrics, sheet?: string): string {
   const cropping =
-    metrics.cropped < 0.005 ? 'no cropping' : `crops ${percent(Math.max(0.01, metrics.cropped))}`;
+    metrics.cropped < 0.005
+      ? tr('no cropping')
+      : tr('crops {percent}', { percent: percent(Math.max(0.01, metrics.cropped)) });
   const covered =
     metrics.coverage >= 0.995
       ? sheet
-        ? `Fills ${sheet}`
-        : 'No empty space'
+        ? tr('Fills {sheet}', { sheet })
+        : tr('No empty space')
       : sheet
-        ? `Fills ${percent(metrics.coverage)} of ${sheet}`
-        : `${percent(1 - metrics.coverage)} empty`;
-  const enlarged = metrics.sharpness < 0.85 ? ', enlarges a photo' : '';
+        ? tr('Fills {percent} of {sheet}', { percent: percent(metrics.coverage), sheet })
+        : tr('{percent} empty', { percent: percent(1 - metrics.coverage) });
+  const enlarged = metrics.sharpness < 0.85 ? tr(', enlarges a photo') : '';
   return `${covered}, ${cropping}${enlarged}`;
 }
 
@@ -398,17 +401,30 @@ function contactSheetDraft(
       );
     });
     items.push(
-      textItem(`Page ${number + 1} of ${grid.pages}`, sheet.width / 2, sheet.height - margin, 8, {
-        align: 'center',
-        color: '#555555',
-      }),
+      textItem(
+        tr('Page {value} of {pages}', { value: number + 1, pages: grid.pages }),
+        sheet.width / 2,
+        sheet.height - margin,
+        8,
+        {
+          align: 'center',
+          color: '#555555',
+        },
+      ),
     );
     pages.push(page(sheet, options.page, items));
   }
   return {
     pages,
-    summary: `${grid.columns} columns · ${plural(grid.pages, 'page')} · ${sizeName(sheet)}`,
-    reason: `${grid.perPage} per page, ${plural(grid.pages, 'page')}`,
+    summary: tr('{columns} columns · {count} · {sizeName}', {
+      columns: grid.columns,
+      count: plural(grid.pages, 'page'),
+      sizeName: sizeName(sheet),
+    }),
+    reason: tr('{perPage} per page, {count}', {
+      perPage: grid.perPage,
+      count: plural(grid.pages, 'page'),
+    }),
     // fewer pages first, then larger pictures
     score: -grid.pages + grid.picture.width / 10000,
     perSheet: grid.perPage,
@@ -423,7 +439,9 @@ function captionLines(
 ): string[] {
   const source = sources[piece.source]!;
   const lines = [
-    source.kind === 'pdf' && piece.page ? `${source.name}, page ${piece.page}` : source.name,
+    source.kind === 'pdf' && piece.page
+      ? tr('{name}, page {page}', { name: source.name, page: piece.page })
+      : source.name,
   ];
   if (options.date && source.kind === 'image' && source.date) lines.push(source.date);
   if (options.dimensions)
@@ -513,8 +531,15 @@ function nUpDraft(
   }
   return {
     pages,
-    summary: `${options.perSheet} per sheet · ${plural(sheets, 'sheet')} · ${sizeName(arrangement.sheet)}`,
-    reason: `Pages at ${percent(arrangement.scale)}, ${plural(sheets, 'sheet')}`,
+    summary: tr('{perSheet} per sheet · {count} · {sizeName}', {
+      perSheet: options.perSheet,
+      count: plural(sheets, 'sheet'),
+      sizeName: sizeName(arrangement.sheet),
+    }),
+    reason: tr('Pages at {percent}, {count}', {
+      percent: percent(arrangement.scale),
+      count: plural(sheets, 'sheet'),
+    }),
     score: arrangement.scale,
     perSheet: options.perSheet,
   };
@@ -581,9 +606,15 @@ function bookletDraft(
   return {
     pages,
     summary: `${plural(count, 'sheet')} · ${plural(count * 4, 'page')}${blanks ? `, ${blanks} blank` : ''} · ${sizeName(sheet)}`,
-    reason: `Pages at ${percent(scaleOn(sheet))} on ${sizeName(sheet)}`,
+    reason: tr('Pages at {percent} on {sizeName}', {
+      percent: percent(scaleOn(sheet)),
+      sizeName: sizeName(sheet),
+    }),
     score: -Math.abs(Math.log(scaleOn(sheet))),
-    note: `Print on both sides, flipping on the ${edge} edge. Fold the stack of ${plural(count, 'sheet')} in half and staple along the fold.`,
+    note: tr(
+      'Print on both sides, flipping on the {edge} edge. Fold the stack of {count} in half and staple along the fold.',
+      { edge, count: plural(count, 'sheet') },
+    ),
   };
 }
 
@@ -663,8 +694,16 @@ function stepRepeatDraft(
   const exact = options.fill ? '' : ` · ${plural(sequence.length, 'copy', 'copies')}`;
   return {
     pages,
-    summary: `${cells.length} per sheet · ${plural(sheets, 'sheet')}${exact} · ${sizeName(sheet)}`,
-    reason: `${cells.length} per sheet of ${sizeName(sheet)}`,
+    summary: tr('{count} per sheet · {count2}{exact} · {sizeName}', {
+      count: cells.length,
+      count2: plural(sheets, 'sheet'),
+      exact,
+      sizeName: sizeName(sheet),
+    }),
+    reason: tr('{count} per sheet of {sizeName}', {
+      count: cells.length,
+      sizeName: sizeName(sheet),
+    }),
     score: cells.length,
     perSheet: cells.length,
   };
@@ -746,8 +785,17 @@ function posterDraft(
   const dimensions = `${Math.round(toMillimetres(poster.width))} × ${Math.round(toMillimetres(poster.height))} mm`;
   return {
     pages,
-    summary: `${plural(pages.length, 'sheet')} of ${sizeName(sheet)} (${columns} × ${rows}) · poster ${dimensions}`,
-    reason: `${plural(pages.length, 'sheet')}, poster ${dimensions}`,
+    summary: tr('{count} of {sizeName} ({columns} × {rows}) · poster {dimensions}', {
+      count: plural(pages.length, 'sheet'),
+      sizeName: sizeName(sheet),
+      columns,
+      rows,
+      dimensions,
+    }),
+    reason: tr('{count}, poster {dimensions}', {
+      count: plural(pages.length, 'sheet'),
+      dimensions,
+    }),
     score: -pages.length,
     note:
       [

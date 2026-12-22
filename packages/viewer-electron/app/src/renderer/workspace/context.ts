@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { EvidenceNavigation } from '@/domain/files/inspection';
 import type { ProjectLayout } from '@/domain/workspaces/project';
 import type { CapturedTarget } from '@/domain/automation/actions';
@@ -220,6 +221,6 @@ export type SpatialTool = 'rotate' | 'scale' | 'translate' | null;
 export const WorkspaceContext = createContext<WorkspaceController | null>(null);
 export function useWorkspace(): WorkspaceController {
   const value = useContext(WorkspaceContext);
-  if (!value) throw new Error('Workspace context is missing.');
+  if (!value) throw new Error(tr('Workspace context is missing.'));
   return value;
 }

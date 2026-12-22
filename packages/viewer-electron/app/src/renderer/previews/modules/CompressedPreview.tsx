@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useContext, useEffect, useId, useMemo, useState } from 'react';
 import type { ComponentType } from 'react';
@@ -46,10 +47,10 @@ function memberEntry(file: FileEntry, member: string): FileEntry {
 export default function CompressedPreview(context: PreviewContext) {
   const { resource, services } = context;
   const member = compressedMember(resource.entry.name) ?? resource.entry.name;
-  const codec = { gz: 'gzip', xz: 'XZ', bz2: 'BZip2', zst: 'Zstandard' }[
+  const codec = { gz: 'gzip', xz: 'XZ', bz2: 'BZip2', zst: tr('Zstandard') }[
     streamCompression(resource.entry.name) ?? 'gz'
   ];
-  const label = codec === 'gzip' ? 'Gzip' : codec;
+  const label = codec === 'gzip' ? tr('Gzip') : codec;
   const inner = useMemo(() => memberEntry(resource.entry, member), [resource.entry, member]);
   const module = choosePreview(inner);
   const readable = textModules.includes(module.id);
@@ -58,7 +59,10 @@ export default function CompressedPreview(context: PreviewContext) {
   const detailID = useId();
   const expandedDetail =
     expansion.state === 'shown'
-      ? `Expanded from ${codec} · ${formatBytes(expansion.shown.entry.size)}`
+      ? tr('Expanded from {codec} · {formatBytes}', {
+          codec,
+          formatBytes: formatBytes(expansion.shown.entry.size),
+        })
       : '';
   useEffect(
     () => details(detailID, expandedDetail ? [expandedDetail] : []),
@@ -69,7 +73,7 @@ export default function CompressedPreview(context: PreviewContext) {
       owned: Resource | undefined;
     void (async () => {
       const listed = (await services.archive(resource.id)).entries[0];
-      if (!listed) throw new Error('This gzip file holds no file.');
+      if (!listed) throw new Error(tr('This gzip file holds no file.'));
       if (!readable || !listed.previewable) {
         if (live) setExpansion({ state: 'described', member: listed });
         return;
@@ -93,7 +97,10 @@ export default function CompressedPreview(context: PreviewContext) {
       if (live)
         setExpansion({
           state: 'failed',
-          error: previewProblem(error, "Viewer couldn't read the compressed data in this file."),
+          error: previewProblem(
+            error,
+            tr("Viewer couldn't read the compressed data in this file."),
+          ),
         });
     });
     return () => {
@@ -101,7 +108,7 @@ export default function CompressedPreview(context: PreviewContext) {
       if (owned) void services.release(owned.id).catch(() => {});
     };
   }, [resource.id, services, readable, module, inner]);
-  if (expansion.state === 'reading') return <Loading label="Expanding compressed file…" />;
+  if (expansion.state === 'reading') return <Loading label={tr('Expanding compressed file…')} />;
   if (expansion.state === 'failed')
     return (
       <Failure icon="archive" title={member} detail={expansion.error} onRetry={context.retry}>
@@ -112,8 +119,15 @@ export default function CompressedPreview(context: PreviewContext) {
     const size = formatBytes(expansion.member.size);
     const limit = formatBytes(gzipLimits.expanded);
     const detail = readable
-      ? `${label}-compressed, ${size} expanded. Viewer expands up to ${limit} for a preview.`
-      : `${label}-compressed, ${size} expanded. Viewer shows the text, code and data ${codec} holds.`;
+      ? tr('{label}-compressed, {size} expanded. Viewer expands up to {limit} for a preview.', {
+          label,
+          size,
+          limit,
+        })
+      : tr(
+          '{label}-compressed, {size} expanded. Viewer shows the text, code and data {codec} holds.',
+          { label, size, codec },
+        );
     return (
       <Empty icon="archive" title={expansion.member.name} detail={detail}>
         <NativeOpenActions path={resource.entry.path} />

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
 import type { ApiHandlers } from './schemas';
@@ -46,8 +47,9 @@ export function createAutomationHandlers(ports: AutomationPorts): AutomationHand
         ports.fileAccess,
         ports.requireWindow(owner),
         {
-          title: request.mode === 'open' ? 'Open Project Folder' : 'Create Project in Folder',
-          buttonLabel: request.mode === 'open' ? 'Open Project' : 'Choose Folder',
+          title:
+            request.mode === 'open' ? tr('Open Project Folder') : tr('Create Project in Folder'),
+          buttonLabel: request.mode === 'open' ? tr('Open Project') : tr('Choose Folder'),
           properties: ['openDirectory'],
           defaultPath: request.defaultPath,
         },
@@ -74,8 +76,8 @@ export function createAutomationHandlers(ports: AutomationPorts): AutomationHand
         ports.fileAccess,
         ports.requireWindow(owner),
         {
-          title: create ? 'Create Workflow in Folder' : 'Open Workflow',
-          buttonLabel: create ? 'Choose Folder' : 'Open Workflow',
+          title: create ? tr('Create Workflow in Folder') : tr('Open Workflow'),
+          buttonLabel: create ? tr('Choose Folder') : tr('Open Workflow'),
           properties: create ? ['openDirectory'] : ['openFile'],
           defaultPath: request.defaultPath,
           ...(request.mode === 'open'

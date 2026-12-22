@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useSyncExternalStore } from 'react';
 import { hintLabels, visiblePlanes, type VisiblePlane } from './planes';
 
@@ -94,7 +95,7 @@ export function PlaneHints() {
   }, [current]);
   if (!current) return null;
   return (
-    <div className="plane-hints" aria-label="Plane hints" role="status">
+    <div className="plane-hints" aria-label={tr('Plane hints')} role="status">
       {current.planes
         .filter((plane) => plane.label.startsWith(current.typed))
         .map((plane) => (

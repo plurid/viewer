@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CapturedTarget } from '@/domain/automation/actions';
 import type { FileEntry } from '@/domain/contracts';
 import type { WorkspaceController } from '@/renderer/workspace/context';
@@ -15,7 +16,7 @@ export function captureTarget(
   workspace: Pick<WorkspaceController, 'rootID'>,
 ): CapturedTarget {
   const directory = context.directory || context.folder?.path;
-  if (!directory) throw new Error('Choose a folder for this action.');
+  if (!directory) throw new Error(tr('Choose a folder for this action.'));
   return structuredClone({
     workspaceID: context.workspaceID,
     rootID: context.rootID || workspace.rootID(context.paneID || '') || context.paneID || '',

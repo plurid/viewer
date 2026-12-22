@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo } from 'react';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { readLines, readRequests } from '@/domain/previews/records/events';
@@ -31,7 +32,7 @@ export default function RecordBody({ text, context }: { text: string; context: P
   if (!table)
     return (
       <p className="inline-warning">
-        Viewer couldn’t read these records. Open Source to check the file.
+        {tr('Viewer couldn’t read these records. Open Source to check the file.')}
       </p>
     );
   return <RecordGrid table={table} context={context} />;

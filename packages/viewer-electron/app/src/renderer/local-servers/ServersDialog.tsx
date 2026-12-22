@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Dialog } from '@/renderer/ui/primitives';
 import { PathLabel } from '@/renderer/ui/PathLabel';
@@ -20,19 +21,26 @@ export function ServersDialog({
   }, [sessions]);
   const servers = sessions.all();
   return (
-    <Dialog title="Local Servers" onClose={onClose} wide>
+    <Dialog title={tr('Local Servers')} onClose={onClose} wide>
       <div className="dialog-copy">
-        <p>Servers keep running when their planes close. Stop one here or reopen its controls.</p>
+        <p>
+          {tr(
+            'Servers keep running when their planes close. Stop one here or reopen its controls.',
+          )}
+        </p>
+        {!servers.length && <p className="muted">{tr('No local servers in this window.')}</p>}
       </div>
-      <div className="server-list">
-        {servers.length ? (
-          servers.map((server) => (
+      {servers.length > 0 && (
+        <div className="server-list">
+          {servers.map((server) => (
             <div className="server-list-row" key={server.id}>
               <div>
                 <strong>
                   <PathLabel path={server.root} />
                 </strong>
-                <span className="muted">{server.state === 'running' ? server.url : 'Stopped'}</span>
+                <span className="muted">
+                  {server.state === 'running' ? server.url : tr('Stopped')}
+                </span>
               </div>
               <button
                 onClick={() => {
@@ -40,20 +48,18 @@ export function ServersDialog({
                   onClose();
                 }}
               >
-                Show Plane
+                {tr('Show Plane')}
               </button>
               <button
                 disabled={server.state !== 'running'}
                 onClick={() => void sessions.action(server.paneID, 'stop').catch(report)}
               >
-                Stop
+                {tr('Stop')}
               </button>
             </div>
-          ))
-        ) : (
-          <p className="muted">No local servers in this window.</p>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </Dialog>
   );
 }

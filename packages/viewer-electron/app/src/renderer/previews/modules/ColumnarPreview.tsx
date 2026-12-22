@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
 import { useMemo, useState } from 'react';
 import type { ColumnarDocument } from '@/domain/previews/records/columnar';
@@ -8,7 +9,7 @@ import { RecordGrid } from '@/renderer/previews/records/RecordGrid';
 
 const load = binaryLoader<ColumnarDocument>(
   () => new Worker(new URL('../records/columnar.worker.ts', import.meta.url), { type: 'module' }),
-  'Column processing',
+  tr('Column processing'),
 );
 
 function Columns({ context, doc }: { context: PreviewContext; doc: ColumnarDocument }) {
@@ -20,7 +21,7 @@ function Columns({ context, doc }: { context: PreviewContext; doc: ColumnarDocum
       () => [
         {
           id: 'dataset-toggle-schema',
-          label: schema ? 'Show Dataset Rows' : 'Show Dataset Schema',
+          label: schema ? tr('Show Dataset Rows') : tr('Show Dataset Schema'),
           aliases: ['column types', 'null counts'],
           run: () => inspect(!schema),
         },
@@ -29,28 +30,28 @@ function Columns({ context, doc }: { context: PreviewContext; doc: ColumnarDocum
     ),
   );
   return (
-    <section className="columnar-reader" aria-label="Dataset">
+    <section className="columnar-reader" aria-label={tr('Dataset')}>
       <PreviewToolbar context={context}>
         <button
           className={!schema ? 'selected' : ''}
           aria-pressed={!schema}
           onClick={() => inspect(false)}
         >
-          Data
+          {tr('Data')}
         </button>
         <button
           className={schema ? 'selected' : ''}
           aria-pressed={schema}
           onClick={() => inspect(true)}
         >
-          Schema
+          {tr('Schema')}
         </button>
         <span data-header-detail="">{table.facts?.join(' · ')}</span>
       </PreviewToolbar>
       {schema ? (
         <div className="dataset-fields">
-          {table.notice && <p className="inline-warning">{table.notice}</p>}
-          <table aria-label="Schema">
+          {table.notice && <p className="inline-warning">{trMessage(table.notice)}</p>}
+          <table aria-label={tr('Schema')}>
             <thead>
               <tr>
                 {doc.schema.headers.map((header) => (
@@ -79,7 +80,7 @@ function Columns({ context, doc }: { context: PreviewContext; doc: ColumnarDocum
 }
 export default function ColumnarPreview(context: PreviewContext) {
   return (
-    <BinaryDocument context={context} load={load} label="dataset">
+    <BinaryDocument context={context} load={load} label={tr('dataset')}>
       {(doc) => <Columns context={context} doc={doc} />}
     </BinaryDocument>
   );

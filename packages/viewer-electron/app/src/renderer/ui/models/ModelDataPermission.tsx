@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { ModelProvider } from '@/domain/services';
 import {
@@ -8,18 +9,18 @@ import {
 } from '@/domain/models/permissions';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { Disclosure } from '@/renderer/ui/Disclosure';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 const dataTitles: Record<ModelDataLevel, string> = {
-  names: 'Names and metadata',
-  excerpts: 'Document excerpts',
-  'full-text': 'Full document text',
-  images: 'Text and pictures',
+  names: tr('Names and metadata'),
+  excerpts: tr('Document excerpts'),
+  'full-text': tr('Full document text'),
+  images: tr('Text and pictures'),
 };
 const dataChoices = modelDataLevels.map((level) => ({
   value: level,
   label: dataTitles[level],
-  detail: `Includes ${modelDataLabels[level]}.`,
+  detail: tr('Includes {value}.', { value: tr(modelDataLabels[level]) }),
 }));
 
 export function useModelPermission(provider?: ModelProvider) {
@@ -45,7 +46,7 @@ export function useModelPermission(provider?: ModelProvider) {
           setState({ identity, permission, loading: false, error: '' });
       } catch (error) {
         if (live && request === sequence.current)
-          setState({ identity, permission: null, loading: false, error: errorMessage(error) });
+          setState({ identity, permission: null, loading: false, error: errorText(error) });
       }
     };
     void load();
@@ -78,7 +79,7 @@ export function ProviderDataPermission({
     try {
       await window.viewer.providerPermissionSet(provider.id, provider.endpoint, level);
     } catch (value) {
-      error(errorMessage(value));
+      error(errorText(value));
     } finally {
       setBusy(false);
     }
@@ -87,32 +88,37 @@ export function ProviderDataPermission({
     <Disclosure
       variant="compact"
       className="model-data-permission"
-      summary="Data access"
+      summary={tr('Data access')}
       meta={
         <>
-          {loading ? 'Checking…' : permission ? dataTitles[permission.level] : 'Not allowed'}
-          {permission && ` · Agent actions ${permission.agents ? 'allowed' : 'off'}`}
+          {loading
+            ? tr('Checking…')
+            : permission
+              ? dataTitles[permission.level]
+              : tr('Not allowed')}
+          {permission &&
+            (permission.agents ? tr(' · Agent actions allowed') : tr(' · Agent actions off'))}
         </>
       }
     >
       <p className="settings-note">
-        Choose what this provider may receive. Nothing is sent until you allow it.
+        {tr('Choose what this provider may receive. Nothing is sent until you allow it.')}
       </p>
       <p className="settings-note" role="status">
         {loading
-          ? 'Checking permission…'
+          ? tr('Checking permission…')
           : permission
-            ? `Allowed: ${modelDataLabels[permission.level]}.`
-            : 'No file data may be sent yet.'}
+            ? tr('Allowed: {value}.', { value: tr(modelDataLabels[permission.level]) })
+            : tr('No file data may be sent yet.')}
       </p>
       {loadError && (
         <p className="error" role="alert">
-          {loadError}
+          {trMessage(loadError)}
         </p>
       )}
       <div className="settings-actions">
         <ChoiceButton
-          label={`Data to allow for ${provider.name}`}
+          label={tr('Data to allow for {name}', { name: provider.name })}
           value={level}
           choices={dataChoices}
           onChoose={(level) => setLevel(level as ModelDataLevel)}
@@ -123,16 +129,18 @@ export function ProviderDataPermission({
           disabled={busy || loading || !!loadError}
           onClick={() => void save(level)}
         >
-          {busy ? 'Saving…' : 'Allow Selected Data'}
+          {busy ? tr('Saving…') : tr('Allow Selected Data')}
         </button>
         {permission && (
           <button type="button" disabled={busy || loading} onClick={() => void save(null)}>
-            Revoke Access
+            {tr('Revoke Access')}
           </button>
         )}
       </div>
       {level !== permission?.level && (
-        <p className="settings-note">Selected: {modelDataLabels[level]}.</p>
+        <p className="settings-note">
+          {tr('Selected: {value}.', { value: tr(modelDataLabels[level]) })}
+        </p>
       )}
       {permission && (
         <label className="check-row">
@@ -149,11 +157,11 @@ export function ProviderDataPermission({
                 .finally(() => setBusy(false));
             }}
           />
-          <span>Allow agent-started actions to send the same data</span>
+          <span>{tr('Allow agent-started actions to send the same data')}</span>
         </label>
       )}
       <p className="settings-note">
-        Changing the endpoint or clearing the key revokes access and stops running requests.
+        {tr('Changing the endpoint or clearing the key revokes access and stops running requests.')}
       </p>
     </Disclosure>
   );

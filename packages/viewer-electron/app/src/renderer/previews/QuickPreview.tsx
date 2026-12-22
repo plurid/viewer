@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -107,17 +108,17 @@ function QuickPreviewFooter({
         {/* Show as Hex is in "…"; its bytes shown, the way back is here */}
         {hex?.shown && (
           <button type="button" onClick={hex.toggle}>
-            Show Preview
+            {tr('Show Preview')}
           </button>
         )}
         {!onServer && <OpenDefaultButton path={path} />}
         {canEdit && (
-          <button title={withShortcut('Edit Text', editKey)} onClick={() => open(path, true)}>
-            Edit
+          <button title={withShortcut(tr('Edit Text'), editKey)} onClick={() => open(path, true)}>
+            {tr('Edit')}
           </button>
         )}
         <button className="primary" onClick={() => open(path, false)}>
-          Open Linked Plane
+          {tr('Open Linked Plane')}
         </button>
       </div>
     </footer>
@@ -232,18 +233,22 @@ function OnePreview({
     () =>
       count > 1 && (
         <div className="quick-preview-navigation">
-          <IconButton icon="left" label="Previous file" onClick={() => stepQuickPreview(-1)} />
+          <IconButton
+            icon="left"
+            label={tr('Previous file')}
+            onClick={() => stepQuickPreview(-1)}
+          />
           {count <= 4 &&
             !session.folders?.length &&
             !session.paths.some(hasRemoteLocationScheme) && (
               <button onClick={() => quickPreview(session.paths, session, true)}>
-                Preview Together
+                {tr('Preview Together')}
               </button>
             )}
           <span className="readout quick-preview-count">
             {session.index + 1} / {count}
           </span>
-          <IconButton icon="right" label="Next file" onClick={() => stepQuickPreview(1)} />
+          <IconButton icon="right" label={tr('Next file')} onClick={() => stepQuickPreview(1)} />
         </div>
       ),
     [count, session],
@@ -286,9 +291,9 @@ function OnePreview({
               <PreviewFacts kind={kindLabel(folder)} size="" />
               <div className="quick-preview-actions">
                 {navigation}
-                {registry && <button onClick={() => openPreviewed(registry)}>Open</button>}
+                {registry && <button onClick={() => openPreviewed(registry)}>{tr('Open')}</button>}
                 <button className="primary" onClick={() => open(folder.path, false)}>
-                  Open Linked Plane
+                  {tr('Open Linked Plane')}
                 </button>
               </div>
             </footer>

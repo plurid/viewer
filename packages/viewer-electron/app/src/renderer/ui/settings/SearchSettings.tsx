@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { IndexStatus } from '@/domain/services';
 import { Field } from './SettingField';
@@ -7,7 +8,7 @@ import { pathFromInput, pathInputText, pathText } from '@/domain/files/path-labe
 import type { SettingsEditor } from './editor';
 import { commonSearchExclusions } from '@/domain/search/exclusions';
 import type { DesktopEvent } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { followSnapshot } from '@/renderer/state/requests';
 import { plural } from '@/domain/plural';
 import { formatBytes } from '@/domain/files/entries';
@@ -22,18 +23,28 @@ export function indexSizeLabel(index: IndexStatus): string | undefined {
   if (index.bytes === undefined) return undefined;
   const size = formatBytes(index.bytes);
   return index.roots.length > 1
-    ? `The index holds ${plural(index.count, 'file')} and takes ${size} on this Mac.`
-    : `The index takes ${size} on this Mac.`;
+    ? tr('The index holds {count} and takes {size} on this Mac.', {
+        count: plural(index.count, 'file'),
+        size,
+      })
+    : tr('The index takes {size} on this Mac.', { size });
 }
 
 /** How far the reading of scans and photos is. */
 export function scansLabel({ state, read, waiting }: NonNullable<IndexStatus['scans']>): string {
   const done = plural(read, 'scan or photo', 'scans and photos');
   if (state === 'unavailable')
-    return 'Scans and photos can’t be read: the text reader didn’t start. Restart Viewer to try again.';
-  if (!waiting) return `Text was read from ${done}.`;
-  const left = `${done} read, ${waiting.toLocaleString('en-US')} to go`;
-  return state === 'paused' ? `${left}. Reading is paused.` : `${left}. The newest come first.`;
+    return tr(
+      'Scans and photos can’t be read: the text reader didn’t start. Restart Viewer to try again.',
+    );
+  if (!waiting) return tr('Text was read from {done}.', { done });
+  const left = tr('{done} read, {waiting} to go', {
+    done,
+    waiting: waiting.toLocaleString(currentLanguage()),
+  });
+  return state === 'paused'
+    ? tr('{left}. Reading is paused.', { left })
+    : tr('{left}. The newest come first.', { left });
 }
 
 /** Search scope, traversal exclusions and permission to index document contents. */
@@ -59,24 +70,26 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
         subscribe: (listener) => window.viewer.onEvent(listener),
         apply: (status, event) => (event.type === 'index' ? event.status : status),
         set: setIndex,
-        failed: (error) => setError(errorMessage(error)),
+        failed: (error) => setError(errorText(error)),
       }).stop,
     [setError],
   );
   return (
     <>
-      <h2>Indexed locations</h2>
+      <h2>{tr('Indexed locations')}</h2>
       {settings.search.roots.map((root) => {
         const status = index?.roots.find((item) => item.path === root);
         return (
           <div className="settings-location" key={root}>
             <span>
-              <PathField path={root} onError={(error) => setError(errorMessage(error))} />
+              <PathField path={root} onError={(error) => setError(errorText(error))} />
               <small>
                 {status
                   ? `${statusLabel(status.status)} · ${plural(status.count, 'file')}` +
-                    (status.errors ? ` · ${plural(status.errors, 'file')} couldn’t be read` : '')
-                  : 'Waiting to index'}
+                    (status.errors
+                      ? tr(' · {count} couldn’t be read', { count: plural(status.errors, 'file') })
+                      : '')
+                  : tr('Waiting to index')}
               </small>
             </span>
             <label>
@@ -96,13 +109,13 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
                   )
                 }
               />{' '}
-              Contents
+              {tr('Contents')}
             </label>
             <label
               title={
                 settings.search.contentRoots.includes(root)
                   ? undefined
-                  : 'Turn on Contents first: text in scans and photos is searched with it.'
+                  : tr('Turn on Contents first: text in scans and photos is searched with it.')
               }
             >
               <input
@@ -118,11 +131,11 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
                   )
                 }
               />{' '}
-              Scans and photos
+              {tr('Scans and photos')}
             </label>
             <IconButton
               icon="close"
-              label="Remove indexed location"
+              label={tr('Remove indexed location')}
               onClick={() => patches(without(['roots', 'contentRoots', 'scanRoots'], root))}
             />
           </div>
@@ -130,8 +143,9 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
       })}
       {index?.roots.some((root) => root.status === 'limited') && (
         <p className="settings-note" role="status">
-          Results are incomplete. Raise the index size limit or exclude folders to continue
-          indexing. You can still search the current folder.
+          {tr(
+            'Results are incomplete. Raise the index size limit or exclude folders to continue indexing. You can still search the current folder.',
+          )}
         </p>
       )}
       {index && indexSizeLabel(index) && (
@@ -139,8 +153,8 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
           {indexSizeLabel(index)}
           {(index.bytes ?? 0) >= largeIndexBytes &&
             (hasCommonExclusions
-              ? ' Exclude folders you never search to make it smaller.'
-              : ' Add Common Exclusions, below, to make it smaller.')}
+              ? tr(' Exclude folders you never search to make it smaller.')
+              : tr(' Add Common Exclusions, below, to make it smaller.'))}
         </p>
       )}
       {index?.scans && (
@@ -160,28 +174,28 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
               .catch((error) => setError(error.message));
           }}
         >
-          Add Location…
+          {tr('Add Location…')}
         </button>
         <button
           onClick={() => {
             void window.viewer.indexRebuild().catch((error) => setError(error.message));
           }}
         >
-          Rebuild Index
+          {tr('Rebuild Index')}
         </button>
       </div>
-      <h2>Saved searches</h2>
+      <h2>{tr('Saved searches')}</h2>
       {settings.savedSearches.map((search) => (
         <div className="settings-location" key={search.id}>
           <span>
             {search.name}
             <small>
-              {search.query} · {search.root ? pathText(search.root, home) : 'Indexed locations'}
+              {search.query} · {search.root ? pathText(search.root, home) : tr('Indexed locations')}
             </small>
           </span>
           <IconButton
             icon="close"
-            label={'Remove saved search ' + search.name}
+            label={tr('Remove saved search {name}', { name: search.name })}
             onClick={() =>
               patch(
                 'settings.savedSearches',
@@ -191,15 +205,15 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
           />
         </div>
       ))}
-      <h2>Excluded names and paths</h2>
+      <h2>{tr('Excluded names and paths')}</h2>
       <p className="settings-note">
-        One name or full path per line. A matching folder and everything inside it are skipped
-        during indexing, document text search and subfolder searches. Names such as node_modules and
-        .venv match anywhere; full paths exclude one location. These are not glob patterns.
+        {tr(
+          'One name or full path per line. A matching folder and everything inside it are skipped during indexing, document text search and subfolder searches. Names such as node_modules and .venv match anywhere; full paths exclude one location. These are not glob patterns.',
+        )}
       </p>
       <Field
         multiline
-        label="Excluded search names and paths"
+        label={tr('Excluded search names and paths')}
         value={settings.search.exclusions
           .map((rule) => (rule === home ? '~/' : pathInputText(rule, home)))
           .join('\n')}
@@ -229,13 +243,13 @@ export function SearchSettings({ editor }: { editor: SettingsEditor }) {
             ])
           }
         >
-          Add Common Exclusions
+          {tr('Add Common Exclusions')}
         </button>
       </div>
       <p className="settings-note">
-        Names are indexed on this Mac. Contents are read only where Contents is on, and text in
-        scans and photos only where that is on too. Nothing leaves this Mac. A disconnected drive
-        keeps its last results.
+        {tr(
+          'Names are indexed on this Mac. Contents are read only where Contents is on, and text in scans and photos only where that is on too. Nothing leaves this Mac. A disconnected drive keeps its last results.',
+        )}
       </p>
     </>
   );

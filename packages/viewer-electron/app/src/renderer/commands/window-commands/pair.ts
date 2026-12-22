@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { baseName } from '@/domain/workspaces/planes';
 import { macToServerCommands } from '@/renderer/remote/transfer-commands';
@@ -45,7 +46,10 @@ export function pairCommands({ actions, paneScope }: WindowScopes): CommandDefin
   return [
     command({
       id: 'copy-to-pair',
-      label: (context) => `Copy to ${baseName(partner(context)?.path ?? '') || 'the Other Folder'}`,
+      label: (context) =>
+        tr('Copy to {value}', {
+          value: baseName(partner(context)?.path ?? '') || tr('the Other Folder'),
+        }),
       icon: 'copy',
       aliases: ['copy to other', 'commander', 'f5'],
       shortcut: '⌃⌘C',
@@ -54,7 +58,10 @@ export function pairCommands({ actions, paneScope }: WindowScopes): CommandDefin
     }),
     command({
       id: 'move-to-pair',
-      label: (context) => `Move to ${baseName(partner(context)?.path ?? '') || 'the Other Folder'}`,
+      label: (context) =>
+        tr('Move to {value}', {
+          value: baseName(partner(context)?.path ?? '') || tr('the Other Folder'),
+        }),
       icon: 'move',
       aliases: ['move to other', 'commander', 'f6'],
       shortcut: '⌃⌘X',
@@ -89,7 +96,9 @@ export function pairCommands({ actions, paneScope }: WindowScopes): CommandDefin
     command({
       id: 'pair-sync',
       label: (context) =>
-        context.folder?.pairSync ? 'Stop Following Each Other' : 'Follow Each Other into Folders',
+        context.folder?.pairSync
+          ? tr('Stop Following Each Other')
+          : tr('Follow Each Other into Folders'),
       icon: 'link',
       aliases: ['sync navigation', 'synchronise', 'commander'],
       when: paired,
@@ -110,7 +119,7 @@ export function pairCommands({ actions, paneScope }: WindowScopes): CommandDefin
         startPlaneHints((chosen) => {
           const other = activeWorkspace().panes.find((pane) => pane.id === chosen);
           if (other?.type !== 'folder' || other.id === id)
-            announce('Choose another files plane to pair with.');
+            announce(tr('Choose another files plane to pair with.'));
           else pairPanes(id, other.id);
         });
       },

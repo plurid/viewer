@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import type { GridInfo, GridSlice } from '@/domain/previews/arrays/grid';
@@ -121,8 +122,10 @@ export function Field({
         className="array-field"
         role="group"
         tabIndex={0}
-        aria-label="Array values"
-        title="Click a value. Use the arrow keys to move one point, or Shift and an arrow to move ten."
+        aria-label={tr('Array values')}
+        title={tr(
+          'Click a value. Use the arrow keys to move one point, or Shift and an arrow to move ten.',
+        )}
         onClick={click}
         onKeyDown={key}
         style={{ '--ratio': plot ? 2.5 : width / height } as CSSProperties}
@@ -130,7 +133,7 @@ export function Field({
         {plot ? (
           <svg
             role="img"
-            aria-label="Data series"
+            aria-label={tr('Data series')}
             viewBox={'0 0 ' + width + ' 100'}
             preserveAspectRatio="none"
           >

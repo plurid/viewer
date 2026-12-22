@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { RefObject } from 'react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { Pane } from '@/domain/contracts';
@@ -44,12 +45,13 @@ export function taskController(ports: {
 }): Methods {
   const area = (id: string) => {
     const value = activeWorkspace().taskAreas?.find((area) => area.id === id);
-    if (!value) throw new Error('This task area no longer exists. Open Tasks… to choose another.');
+    if (!value)
+      throw new Error(tr('This task area no longer exists. Open Tasks… to choose another.'));
     return value;
   };
   const check = (spaceID: string) => {
     if (activeWorkspace().id !== spaceID)
-      throw new Error('The workspace changed. Reopen the task area.');
+      throw new Error(tr('The workspace changed. Reopen the task area.'));
   };
   const overview = (id: string) =>
     activeWorkspace().panes.find((pane) => pane.type === 'task' && pane.areaID === id);
@@ -81,7 +83,7 @@ export function taskController(ports: {
     }
     const source = await window.viewer.stat(directory);
     if (!source.directory || source.kind === 'symlink')
-      throw new Error('Choose an ordinary folder for this task.');
+      throw new Error(tr('Choose an ordinary folder for this task.'));
     return { path: source.path, identity: source.identity, observed: Date.now() };
   };
   const methods: Methods = {
@@ -90,18 +92,18 @@ export function taskController(ports: {
       const space = activeWorkspace();
       const existing = space.taskAreas?.find((area) => area.id === bundle.area.id);
       if (existing && existing.checkout.identity !== bundle.area.checkout.identity)
-        throw new Error('A different task already uses this ID.');
+        throw new Error(tr('A different task already uses this ID.'));
       const note = bundle.panes.find((pane) => pane.type === 'note');
       if (
         !note ||
         note.documentID !== bundle.note.id ||
         bundle.note.directory !== bundle.area.checkout.path
       )
-        throw new Error('The task note does not match its checkout.');
+        throw new Error(tr('The task note does not match its checkout.'));
       initializeTaskNote(note.id, bundle.note);
       if (!existing) {
         if ((space.taskAreas?.length ?? 0) >= 50)
-          throw new Error('A workspace supports up to 50 task areas.');
+          throw new Error(tr('A workspace supports up to 50 task areas.'));
         changeWorkspace((space) => ({
           ...space,
           taskAreas: [...(space.taskAreas ?? []), bundle.area],
@@ -112,7 +114,7 @@ export function taskController(ports: {
         bundle.panes.filter((pane) => pane.type === 'terminal').map((pane) => pane.id),
       );
       const overview = bundle.panes.find((pane) => pane.type === 'task');
-      if (!overview) throw new Error('The task overview is missing.');
+      if (!overview) throw new Error(tr('The task overview is missing.'));
       if (!activeWorkspace().panes.some((pane) => pane.id === overview.id))
         ports.register(overview);
       // Root views mount on a later frame. Linking children before that frame
@@ -149,18 +151,18 @@ export function taskController(ports: {
       const space = activeWorkspace(),
         source = space.panes.find((pane) => pane.id === target.paneID);
       if (source?.type !== 'folder' || source.path !== target.panePath)
-        throw new Error('The folder this started from changed. Try again from its plane.');
+        throw new Error(tr('The folder this started from changed. Try again from its plane.'));
       if ((space.taskAreas?.length ?? 0) >= 50)
-        throw new Error('A workspace supports up to 50 task areas.');
+        throw new Error(tr('A workspace supports up to 50 task areas.'));
       const observed = await checkout(target.directory);
       check(space.id);
       if (activeWorkspace().panes.find((pane) => pane.id === source.id)?.path !== source.path)
-        throw new Error('The folder this started from changed. Try again from its plane.');
+        throw new Error(tr('The folder this started from changed. Try again from its plane.'));
       const now = Date.now(),
         id = crypto.randomUUID();
       const value: TaskArea = {
         id,
-        name: name.trim().slice(0, 100) || 'Untitled task',
+        name: name.trim().slice(0, 100) || tr('Untitled task'),
         checkout: observed,
         members: [],
         created: now,
@@ -170,7 +172,7 @@ export function taskController(ports: {
       attachTaskReference(
         id,
         { kind: 'folder', path: observed.path },
-        'Checkout',
+        tr('Checkout'),
         source.path === observed.path ? source.id : undefined,
       );
       methods.openTaskArea(id);
@@ -200,20 +202,20 @@ export function taskController(ports: {
       check(owner);
       if (value.checkout.identity && next.identity !== value.checkout.identity)
         throw new Error(
-          'The checkout folder was replaced. Create a new task area for that folder.',
+          tr('The checkout folder was replaced. Create a new task area for that folder.'),
         );
       changeTaskArea(id, (area) => ({ ...area, checkout: next, updated: Date.now() }));
     },
     attachTaskPlane(id, paneID) {
       const pane = activeWorkspace().panes.find((pane) => pane.id === paneID);
-      if (!pane) throw new Error('The source plane closed.');
+      if (!pane) throw new Error(tr('The source plane closed.'));
       attachTaskPlane(id, pane);
     },
     async openTaskMember(id, memberID, deferStart = false) {
       const value = area(id),
         owner = activeWorkspace().id,
         member = value.members.find((member) => member.id === memberID);
-      if (!member) throw new Error('This tool is no longer in the task.');
+      if (!member) throw new Error(tr('This tool is no longer in the task.'));
       const ref = member.reference,
         key = taskReferenceKey(ref);
       const existing = activeWorkspace().panes.find(
@@ -233,7 +235,7 @@ export function taskController(ports: {
       ) {
         const source = await window.viewer.stat(ref.path);
         if (!source.directory || source.identity !== value.checkout.identity)
-          throw new Error('The checkout folder was replaced.');
+          throw new Error(tr('The checkout folder was replaced.'));
       }
       let pane: TaskContent;
       const paneID = crypto.randomUUID();
@@ -241,13 +243,13 @@ export function taskController(ports: {
         case 'folder': {
           const source = await window.viewer.stat(ref.path);
           if (!source.directory)
-            throw new Error('The checkout folder is gone. Refresh Checkout to look again.');
+            throw new Error(tr('The checkout folder is gone. Refresh Checkout to look again.'));
           if (
             ref.path === value.checkout.path &&
             value.checkout.identity &&
             source.identity !== value.checkout.identity
           )
-            throw new Error('The checkout folder was replaced.');
+            throw new Error(tr('The checkout folder was replaced.'));
           pane = { ...folderPane(ref.path), id: paneID };
           break;
         }
@@ -257,7 +259,7 @@ export function taskController(ports: {
         case 'note': {
           const result = await window.viewer.notes({ kind: 'read', id: ref.documentID });
           if (result.kind !== 'document')
-            throw new Error('Viewer couldn’t open this note. It may be in the Trash.');
+            throw new Error(tr('Viewer couldn’t open this note. It may be in the Trash.'));
           pane = {
             id: paneID,
             type: 'note',
@@ -274,7 +276,7 @@ export function taskController(ports: {
               id: ref.externalSessionID,
             });
             if (reply.kind !== 'session')
-              throw new Error('Viewer couldn’t open this agent session.');
+              throw new Error(tr('Viewer couldn’t open this agent session.'));
             pane = {
               id: paneID,
               type: 'chat',
@@ -285,7 +287,7 @@ export function taskController(ports: {
             break;
           }
           const result = await window.viewer.chat({ kind: 'open', id: ref.conversationID });
-          if (Array.isArray(result)) throw new Error('Viewer couldn’t open this conversation.');
+          if (Array.isArray(result)) throw new Error(tr('Viewer couldn’t open this conversation.'));
           pane = {
             id: paneID,
             type: 'chat',
@@ -361,7 +363,7 @@ export function taskController(ports: {
           directory: value.checkout.path,
         });
         if (result.kind !== 'document')
-          throw new Error('Viewer couldn’t create the note. Try again.');
+          throw new Error(tr('Viewer couldn’t create the note. Try again.'));
         reference = {
           kind: 'note',
           path: result.document.directory,
@@ -371,9 +373,9 @@ export function taskController(ports: {
       } else if (kind === 'chat') {
         const document = await window.viewer.chat({ kind: 'create', paths: [value.checkout.path] });
         if (Array.isArray(document))
-          throw new Error('Viewer couldn’t start the conversation. Try again.');
+          throw new Error(tr('Viewer couldn’t start the conversation. Try again.'));
         reference = { kind: 'chat', path: document.path, conversationID: document.id };
-        title = 'Conversation';
+        title = tr('Conversation');
       } else if (kind === 'terminal') {
         reference = {
           kind: 'terminal',
@@ -381,9 +383,9 @@ export function taskController(ports: {
           profileID: getState().settings.settings.terminals.profileID,
           sessionID: crypto.randomUUID(),
         };
-        title = 'Terminal';
+        title = tr('Terminal');
       } else if (kind === 'browser') {
-        if (!url) throw new Error('Enter a website address.');
+        if (!url) throw new Error(tr('Enter a website address.'));
         const address = browserAddress(url);
         const server = localServerSessions()
           .all()
@@ -403,10 +405,10 @@ export function taskController(ports: {
         title = new URL(address).hostname;
       } else if (kind === 'server') {
         reference = { kind: 'server', path: value.checkout.path, runtimeID: crypto.randomUUID() };
-        title = 'Local server';
+        title = tr('Local server');
       } else {
         reference = { kind, path: value.checkout.path };
-        title = kind === 'folder' ? 'Checkout' : 'Git changes';
+        title = kind === 'folder' ? tr('Checkout') : tr('Git changes');
       }
       check(owner);
       attachTaskReference(id, reference, title);
@@ -449,13 +451,13 @@ export function taskController(ports: {
           (member) =>
             member.reference.kind === 'folder' && member.reference.path === value.checkout.path,
         );
-      if (!member) throw new Error('Attach the checkout folder first.');
+      if (!member) throw new Error(tr('Attach the checkout folder first.'));
       const paneID = await methods.openTaskMember(id, member.id);
       const pane = activeWorkspace().panes.find((pane) => pane.id === paneID);
       if (pane?.type !== 'folder')
-        throw new Error('Viewer couldn’t find the checkout. Refresh Checkout, then try again.');
+        throw new Error(tr('Viewer couldn’t find the checkout. Refresh Checkout, then try again.'));
       const rootID = ports.controller().rootID(paneID);
-      if (!rootID) throw new Error('The checkout is still opening. Try again.');
+      if (!rootID) throw new Error(tr('The checkout is still opening. Try again.'));
       const target: CapturedTarget = {
         workspaceID: activeWorkspace().id,
         rootID,

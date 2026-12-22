@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ImagePart } from '@/domain/files/inspection';
 import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
@@ -40,7 +41,7 @@ const roomOf = (stage: HTMLElement) => ({
   height: stage.clientHeight - stageMargin,
 });
 /** Why Save Rotated Copy waits, said to a pointer, the keyboard, VoiceOver and ⌘K alike. */
-const copyWaits = 'Turn the picture first, then save it turned.';
+const copyWaits = tr('Turn the picture first, then save it turned.');
 
 export default function ImagePreview(
   context: PreviewContext & { imagePart?: ImagePart; partLabel?: string },
@@ -95,18 +96,15 @@ export default function ImagePreview(
     const image = stage.current?.querySelector('img');
     if (!image || !loaded.width) return;
     return {
-      name: partLabel ?? 'Image',
+      name: partLabel ?? tr('Image'),
       text:
         (partLabel ? partLabel + ' · ' : '') +
-        'Displayed source · ' +
-        loaded.width +
-        ' × ' +
-        loaded.height +
-        ' px · Zoom ' +
-        zoom +
-        ' · Rotation ' +
-        turn +
-        '°',
+        tr('Displayed source · {width} × {height} px · Zoom {zoom} · Rotation {turn}°', {
+          width: loaded.width,
+          height: loaded.height,
+          zoom,
+          turn,
+        }),
       ...(!turn && !twist
         ? {
             anchor: {
@@ -266,7 +264,7 @@ export default function ImagePreview(
         {
           id: 'image-rotate-left',
           icon: 'rotate-left',
-          label: 'Rotate Left',
+          label: tr('Rotate Left'),
           aliases: [
             'turn left',
             'counterclockwise',
@@ -284,7 +282,7 @@ export default function ImagePreview(
         {
           id: 'image-rotate-right',
           icon: 'rotate-right',
-          label: 'Rotate Right',
+          label: tr('Rotate Right'),
           aliases: ['turn right', 'clockwise', 'rotate image view', 'picture', 'photo', '90°'],
           shortcut: shortcutGlyphs(right) || undefined,
           primary: true,
@@ -296,7 +294,7 @@ export default function ImagePreview(
               {
                 id: 'image-rotated-copy',
                 icon: 'image' as const,
-                label: 'Save Rotated Copy',
+                label: tr('Save Rotated Copy'),
                 aliases: ['rotated copy', 'keep rotation'],
                 available: available && turn !== 0,
                 unavailable: available ? copyWaits : undefined,
@@ -307,7 +305,7 @@ export default function ImagePreview(
         {
           id: 'image-fit',
           icon: 'fit',
-          label: 'Fit Image',
+          label: tr('Fit Image'),
           aliases: ['fi', 'zoom to fit'],
           primary: true,
           available,
@@ -319,7 +317,7 @@ export default function ImagePreview(
         {
           id: 'image-actual-size',
           icon: 'image',
-          label: 'Actual Size',
+          label: tr('Actual Size'),
           aliases: ['100%', 'one to one', 'pixels', 'zoom to 100%'],
           available: available && scale > 0,
           run: actualSize,
@@ -327,14 +325,14 @@ export default function ImagePreview(
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: 'Zoom In',
+          label: tr('Zoom In'),
           available: available && zoom < zoomLimits.most,
           run: () => setZoom((value) => clampZoom(value * 1.25)),
         },
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: 'Zoom Out',
+          label: tr('Zoom Out'),
           available: available && zoom > zoomLimits.least,
           run: () => setZoom((value) => clampZoom(value / 1.25)),
         },
@@ -342,7 +340,7 @@ export default function ImagePreview(
           ? [
               {
                 id: 'image-codes',
-                label: codesShown ? 'Hide Codes' : 'Show Codes',
+                label: codesShown ? tr('Hide Codes') : tr('Show Codes'),
                 aliases: ['qr', 'qr code', 'barcode', 'read code', 'scan code'],
                 available: true,
                 run: () => setCodesShown((value) => !value),
@@ -373,17 +371,17 @@ export default function ImagePreview(
       <PreviewFailure
         context={context}
         icon="image"
-        title="Can’t show this image"
+        title={tr('Can’t show this image')}
         detail={
           byteLimited
-            ? 'It’s larger than 64 MB, the most a picture preview reads.'
+            ? tr('It’s larger than 64 MB, the most a picture preview reads.')
             : thumbnailFailed
-              ? 'Viewer couldn’t make a smaller copy of this image to show.'
-              : 'It may be damaged, or saved in a format Viewer can’t read.'
+              ? tr('Viewer couldn’t make a smaller copy of this image to show.')
+              : tr('It may be damaged, or saved in a format Viewer can’t read.')
         }
       />
     );
-  if (large && !thumbnail) return <Loading label="Making a smaller copy to show…" />;
+  if (large && !thumbnail) return <Loading label={tr('Making a smaller copy to show…')} />;
   const transform = `translate(${pan.x}px, ${pan.y}px) rotate(${angle}deg) scale(${zoom * fit})`;
   const transition = easing ? 'transform 150ms ease-out' : undefined;
   // Essential turns the picture; it zooms by a scroll, a pinch or ⌘+ and ⌘-, and the rest are
@@ -393,19 +391,20 @@ export default function ImagePreview(
     <div className="image-viewer">
       {large && (
         <p className="inline-warning">
-          Showing a smaller copy of this large image. To see it at full size, raise Image pixel
-          limit in Settings → Previews.
+          {tr(
+            'Showing a smaller copy of this large image. To see it at full size, raise Image pixel limit in Settings → Previews.',
+          )}
         </p>
       )}
       <PreviewToolbar context={context}>
         {every && context.optimize && optimizable(resource.entry) && (
           <button {...headerItem('optimize', 8, ['optimize-files'])} onClick={context.optimize}>
-            Optimize…
+            {tr('Optimize…')}
           </button>
         )}
         {every && context.editImage && transformableImage(resource.entry) && (
           <button {...headerItem('image-tools', 5, ['image-tools'])} onClick={context.editImage}>
-            Image Tools…
+            {tr('Image Tools…')}
           </button>
         )}
         {/* Always here, so a turn changes no control's place. Until there is a turn to keep it
@@ -421,7 +420,7 @@ export default function ImagePreview(
             title={turn ? undefined : copyWaits}
             onClick={saveCopy}
           >
-            Save Rotated Copy
+            {tr('Save Rotated Copy')}
           </button>
         )}
         {every && (
@@ -429,7 +428,7 @@ export default function ImagePreview(
             <IconButton
               {...headerItem('fit', 3, ['preview.image-fit'])}
               icon="fit"
-              label="Fit image"
+              label={tr('Fit image')}
               onClick={() => {
                 setZoom(1);
                 setPan({ x: 0, y: 0 });
@@ -438,7 +437,7 @@ export default function ImagePreview(
             <IconButton
               {...headerItem('zoom-out', 4, ['preview.zoom-out'])}
               icon="zoom-out"
-              label="Zoom out"
+              label={tr('Zoom out')}
               onClick={() => setZoom((value) => clampZoom(value / 1.25))}
             />
             <span className="tabular preview-zoom-level" {...headerItem('zoom', 6, 'detail')}>
@@ -447,7 +446,7 @@ export default function ImagePreview(
             <IconButton
               {...headerItem('zoom-in', 4, ['preview.zoom-in'])}
               icon="zoom-in"
-              label="Zoom in"
+              label={tr('Zoom in')}
               onClick={() => setZoom((value) => clampZoom(value * 1.25))}
             />
           </>
@@ -455,22 +454,22 @@ export default function ImagePreview(
         <IconButton
           {...headerItem('rotate-left', 5, ['preview.image-rotate-left'])}
           icon="rotate-left"
-          label="Rotate left"
-          title={withShortcut('Rotate left', shortcutGlyphs(left))}
+          label={tr('Rotate left')}
+          title={withShortcut(tr('Rotate left'), shortcutGlyphs(left))}
           onClick={() => rotate(-1)}
         />
         <IconButton
           {...headerItem('rotate-right', 5, ['preview.image-rotate-right'])}
           icon="rotate-right"
-          label="Rotate right"
-          title={withShortcut('Rotate right', shortcutGlyphs(right))}
+          label={tr('Rotate right')}
+          title={withShortcut(tr('Rotate right'), shortcutGlyphs(right))}
           onClick={() => rotate(1)}
         />
         {readsCodes && every && (
           <IconButton
             {...headerItem('codes', 7, ['preview.image-codes'])}
             icon="qr"
-            label={codesShown ? 'Hide codes' : 'Show codes'}
+            label={codesShown ? tr('Hide codes') : tr('Show codes')}
             aria-pressed={codesShown}
             onClick={() => setCodesShown((value) => !value)}
           />
@@ -548,7 +547,7 @@ export default function ImagePreview(
             >
               <EvidenceOverlay
                 region={region.polygon ?? boxRegion(region)}
-                label={region.polygon ? 'Outlined image region' : 'Referenced image region'}
+                label={region.polygon ? tr('Outlined image region') : tr('Referenced image region')}
               />
             </div>
           )}

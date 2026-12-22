@@ -207,6 +207,19 @@ export const settingCatalog: SettingDefinition[] = [
     ],
   },
   {
+    path: 'settings.language',
+    category: 'Browsing',
+    label: 'Language',
+    detail:
+      'The language of menus, buttons and messages. A change shows the next time Viewer opens.',
+    kind: 'choice',
+    choices: [
+      ['system', 'System'],
+      ['en', 'English'],
+      ['ro', 'Română'],
+    ],
+  },
+  {
     path: 'settings.appearance',
     category: 'Browsing',
     label: 'Appearance',

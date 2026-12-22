@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { errorMessage } from '@/domain/errors';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
@@ -29,7 +30,7 @@ export function receiveSeries<Info, Item>(
         );
         self.postMessage({ id, value: series.info });
       } else {
-        if (!series) throw new Error('Open the file before choosing a part.');
+        if (!series) throw new Error(tr('Open the file before choosing a part.'));
         const value = await series.read(data.dataset, data.slice);
         self.postMessage({ id, value }, { transfer: transfer?.(value) ?? [] });
       }

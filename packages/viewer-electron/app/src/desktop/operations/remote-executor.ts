@@ -362,12 +362,11 @@ export class RemoteExecutor {
         await steps.drop(step);
         throw error;
       }
-      const where = previous
-        ? `“${name}” stays beside it as “${nameOf(parseRemoteLocation(previous.path).path)}”.`
-        : `“${name}” is in the Trash of your account on the server; Undo puts it back.`;
       throw failure(
         String(codeOf(error) ?? 'VIEWER_REMOTE_FAILURE'),
-        `${reasonOf(error)} ${where}`,
+        previous
+          ? `${reasonOf(error)} “${name}” stays beside it as “${nameOf(parseRemoteLocation(previous.path).path)}”.`
+          : `${reasonOf(error)} “${name}” is in the Trash of your account on the server; Undo puts it back.`,
       );
     }
     return previous;
@@ -563,9 +562,11 @@ export class RemoteExecutor {
     const room = disk ? disk.availableBlocks * disk.fragmentSize : size;
     if (room < size) {
       const needed = formatBytes(total);
-      const what = walk ? 'Its files are' : 'It is';
+      const free = formatBytes(Number(room));
       throw refuse(
-        `${what} ${needed} and the server’s disk has ${formatBytes(Number(room))} free.`,
+        walk
+          ? `Its files are ${needed} and the server’s disk has ${free} free.`
+          : `It is ${needed} and the server’s disk has ${free} free.`,
       );
     }
     const staging = join(folder, stagingName(nameOf(target)));

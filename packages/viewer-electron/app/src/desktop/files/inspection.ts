@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { InspectionResult } from '@/domain/files/inspection';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { fileFacts } from './inspection-facts';
@@ -32,12 +33,12 @@ export async function inspectFile(
         result.facts.drawingWidth = {
           value: drawing.bounds.max.x - drawing.bounds.min.x,
           unit,
-          source: 'DXF drawing bounds',
+          source: tr('DXF drawing bounds'),
         };
         result.facts.drawingHeight = {
           value: drawing.bounds.max.y - drawing.bounds.min.y,
           unit,
-          source: 'DXF drawing bounds',
+          source: tr('DXF drawing bounds'),
         };
         result.facts.drawingUnits = {
           value: unitInfo(drawing.units).label,
@@ -54,12 +55,12 @@ export async function inspectFile(
         result.facts.contourLength = {
           value: drawing.entities.reduce((sum, entity) => sum + (entity.length ?? 0), 0),
           unit,
-          source: 'Sum of supported entity lengths; sampled curves may be approximate',
+          source: tr('Sum of supported entity lengths; sampled curves may be approximate'),
         };
         result.facts.closedContourArea = {
           value: drawing.entities.reduce((sum, entity) => sum + (entity.area ?? 0), 0),
           unit: unit + '²',
-          source: 'Sum of closed contour areas; overlapping contours are not unioned',
+          source: tr('Sum of closed contour areas; overlapping contours are not unioned'),
         };
         result.coverage = {
           content: drawing.warnings.length ? 'partial' : 'complete',

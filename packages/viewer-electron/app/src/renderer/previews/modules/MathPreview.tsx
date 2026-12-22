@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useMemo, useState } from 'react';
 import { compileCurve } from '@/domain/previews/math/curve';
@@ -25,21 +26,21 @@ function Equations({ document, context, showLine }: { document: MathDocument } &
     [item],
   );
   useSelectionReader(() => ({
-    name: 'Equation · Line ' + item.line,
+    name: tr('Equation · Line ') + item.line,
     text: [item.heading, item.label, item.source].filter(Boolean).join('\n'),
     anchor: { kind: 'text', line: item.line, start: 0, end: 0 },
   }));
   return (
-    <section className="math-reader" aria-label="Equations">
+    <section className="math-reader" aria-label={tr('Equations')}>
       <div className="math-bar">
         <ChoiceButton
-          label="Equation"
+          label={tr('Equation')}
           value={String(position)}
           choices={document.items.map((row, i) => ({
             value: String(i),
             label: [
               i + 1,
-              row.label || row.heading || 'Line ' + row.line,
+              row.label || row.heading || tr('Line ') + row.line,
               row.format === 'tex' ? row.source.slice(0, 48) : '',
             ]
               .filter(Boolean)
@@ -51,12 +52,12 @@ function Equations({ document, context, showLine }: { document: MathDocument } &
       </div>
       {document.limited && (
         <p className="inline-warning">
-          Showing up to 400 equations in the first 800,000 characters.
+          {tr('Showing up to 400 equations in the first 800,000 characters.')}
         </p>
       )}
       {document.incomplete && (
         <p className="inline-warning">
-          An expression is unfinished. Open Source to check the delimiters.
+          {tr('An expression is unfinished. Open Source to check the delimiters.')}
         </p>
       )}
       <article className="math-page">
@@ -67,9 +68,11 @@ function Equations({ document, context, showLine }: { document: MathDocument } &
           )}
           <Formula source={item.source} format={item.format} />
           <div className="math-actions">
-            <button onClick={() => showLine(item.line)}>Line {item.line}</button>
+            <button onClick={() => showLine(item.line)}>
+              {tr('Line {line}', { line: item.line })}
+            </button>
             <button onClick={() => void copyText(item.source).catch(report)}>
-              Copy {item.format === 'tex' ? 'LaTeX' : 'MathML'}
+              {tr('Copy')} {item.format === 'tex' ? tr('LaTeX') : tr('MathML')}
             </button>
             {curve && (
               <button
@@ -77,7 +80,7 @@ function Equations({ document, context, showLine }: { document: MathDocument } &
                 className={plot ? 'selected' : ''}
                 onClick={() => display(!plot)}
               >
-                Plot
+                {tr('Plot')}
               </button>
             )}
           </div>
@@ -93,12 +96,12 @@ function Body({ context, text, showLine }: MathProps & { text: string }) {
   if (!document.items.length)
     return (
       <p className="inline-warning">
-        Viewer found no complete equations. Open Source to check the document.
+        {tr('Viewer found no complete equations. Open Source to check the document.')}
       </p>
     );
   return <Equations context={context} document={document} showLine={showLine} />;
 }
-const view = { name: 'Equations', Body };
+const view = { name: tr('Equations'), Body };
 export default function MathPreview(context: PreviewContext) {
   return (
     <TextPreview

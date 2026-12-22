@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
@@ -85,9 +86,9 @@ export default function HTMLPreview(context: PreviewContext) {
   const reloadWaiting = capability.status === 'loading' || capability.status === 'closed';
   const reloadReason =
     capability.status === 'loading'
-      ? 'Opening HTML preview…'
+      ? tr('Opening HTML preview…')
       : capability.status === 'closed'
-        ? 'This preview is closed.'
+        ? tr('This preview is closed.')
         : undefined;
   const reloadWhyID = `${prefix}-reload-why`;
   usePreviewCommands(
@@ -96,7 +97,7 @@ export default function HTMLPreview(context: PreviewContext) {
       () => [
         {
           id: 'view-source',
-          label: tab === 'preview' ? 'Show Source' : 'Show HTML Preview',
+          label: tab === 'preview' ? tr('Show Source') : tr('Show HTML Preview'),
           aliases: ['vs'],
           run: async () => {
             await choose(tab === 'preview' ? 'source' : 'preview');
@@ -104,7 +105,7 @@ export default function HTMLPreview(context: PreviewContext) {
         },
         {
           id: 'reload-html',
-          label: 'Reload HTML Preview',
+          label: tr('Reload HTML Preview'),
           aliases: ['reload page'],
           available: !reloadWaiting,
           run: reload,
@@ -116,7 +117,7 @@ export default function HTMLPreview(context: PreviewContext) {
   return (
     <div className="html-preview">
       <PreviewToolbar context={context}>
-        <div className="html-preview-tabs" role="tablist" aria-label="HTML view">
+        <div className="html-preview-tabs" role="tablist" aria-label={tr('HTML view')}>
           <button
             ref={previewTab}
             id={`${prefix}-preview-tab`}
@@ -129,7 +130,7 @@ export default function HTMLPreview(context: PreviewContext) {
             onClick={() => void choose('preview').catch(report)}
             onKeyDown={keydown}
           >
-            Preview
+            {tr('Preview')}
           </button>
           <button
             ref={sourceTab}
@@ -143,14 +144,14 @@ export default function HTMLPreview(context: PreviewContext) {
             onClick={() => void choose('source').catch(report)}
             onKeyDown={keydown}
           >
-            Source
+            {tr('Source')}
           </button>
         </div>
         <button
           {...headerItem('reload', 2, ['preview.reload-html'])}
           className="html-preview-reload"
           type="button"
-          title={reloadReason ?? 'Reload the saved HTML and local assets'}
+          title={trMessage(reloadReason) ?? tr('Reload the saved HTML and local assets')}
           aria-disabled={reloadWaiting || undefined}
           aria-describedby={reloadReason ? reloadWhyID : undefined}
           onClick={() => {
@@ -158,12 +159,12 @@ export default function HTMLPreview(context: PreviewContext) {
           }}
         >
           <Icon name="refresh" />
-          Reload
+          {tr('Reload')}
         </button>
       </PreviewToolbar>
       {reloadReason && (
         <span id={reloadWhyID} hidden>
-          {reloadReason}
+          {trMessage(reloadReason)}
         </span>
       )}
       <div
@@ -178,7 +179,7 @@ export default function HTMLPreview(context: PreviewContext) {
             <iframe
               key={`${capability.preview.id}:${revision}`}
               className="html-preview-frame"
-              title={`HTML preview of ${context.resource.entry.name}`}
+              title={tr('HTML preview of {name}', { name: context.resource.entry.name })}
               src={capability.preview.url}
               sandbox="allow-scripts"
               referrerPolicy="no-referrer"
@@ -187,13 +188,13 @@ export default function HTMLPreview(context: PreviewContext) {
               style={{ pointerEvents: context.interactive ? 'auto' : 'none' }}
             />
           ) : capability.status === 'loading' ? (
-            <Loading label="Opening HTML preview…" />
+            <Loading label={tr('Opening HTML preview…')} />
           ) : (
             <Failure
               icon="code"
-              title="Can't show this page"
+              title={tr("Can't show this page")}
               detail={
-                capability.status === 'error' ? capability.message : 'This preview is closed.'
+                capability.status === 'error' ? capability.message : tr('This preview is closed.')
               }
               onRetry={capability.status === 'error' ? reload : undefined}
             >
@@ -204,7 +205,7 @@ export default function HTMLPreview(context: PreviewContext) {
                   sourceTab.current?.focus();
                 }}
               >
-                View Source
+                {tr('View Source')}
               </button>
             </Failure>
           ))}

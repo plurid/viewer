@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { z } from 'zod';
 import { inspectionResultSchema } from '@/domain/files/inspection';
 import { factLabel } from '@/domain/files/fact-labels';
@@ -31,8 +32,8 @@ export function WorkflowArtifact({ value }: { value: z.infer<typeof workflowArti
             summary={result.path.split('/').pop()}
             meta={
               result.coverage.content === 'not-requested'
-                ? 'Metadata'
-                : 'Content ' + result.coverage.content
+                ? tr('Metadata')
+                : tr('Content ') + result.coverage.content
             }
           >
             <PathField className="muted inspection-path" path={result.path} />
@@ -42,12 +43,12 @@ export function WorkflowArtifact({ value }: { value: z.infer<typeof workflowArti
                   <dt>{factLabel(name)}</dt>
                   <dd>
                     {String(fact.value)}
-                    {fact.unit ? ' ' + fact.unit : ''}
+                    {fact.unit ? ' ' + tr(fact.unit) : ''}
                   </dd>
                 </div>
               ))}
             </dl>
-            {result.coverage.reason && <p className="muted">{result.coverage.reason}</p>}
+            {result.coverage.reason && <p className="muted">{trMessage(result.coverage.reason)}</p>}
             {result.evidence
               .filter((item) => item.anchor)
               .slice(0, 10)
@@ -81,7 +82,7 @@ export function WorkflowArtifact({ value }: { value: z.infer<typeof workflowArti
       counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
     return (
       <div className="workflow-facts">
-        <span>Comparison · {compared.data.result.coverage}</span>
+        <span>{tr('Comparison · {coverage}', { coverage: compared.data.result.coverage })}</span>
         <dl className="inspection-facts">
           {[...counts].map(([status, count]) => (
             <div key={status}>
@@ -93,5 +94,5 @@ export function WorkflowArtifact({ value }: { value: z.infer<typeof workflowArti
       </div>
     );
   }
-  return <p className="muted workflow-receipt">Saved a record of the finished task.</p>;
+  return <p className="muted workflow-receipt">{tr('Saved a record of the finished task.')}</p>;
 }

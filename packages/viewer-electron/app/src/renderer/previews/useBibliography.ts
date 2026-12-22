@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import type { FileEntry, ResourceRead } from '@/domain/contracts';
 import { bibliographyFile } from '@/domain/previews/bibliography/formats';
@@ -10,7 +11,7 @@ import { reportPreviewProblem } from './preview-problem';
 export async function parseLarge(text: string, extension: string, signal: AbortSignal) {
   const worker = new PreviewWorker(
     () => new Worker(new URL('./bibliography.worker.ts', import.meta.url), { type: 'module' }),
-    'Bibliography preview',
+    tr('Bibliography preview'),
   );
   try {
     return await worker.request<Bibliography>({ text, extension }, signal);
@@ -31,7 +32,7 @@ export function useBibliography(
     if (!data || data.binary || (!requested && !(extension === 'json' && looksLikeCSL(jsonRoot))))
       return;
     if (data.truncated)
-      return { result: { entries: [], notice: 'Bibliographies over 16 MB show as text.' } };
+      return { result: { entries: [], notice: tr('Bibliographies over 16 MB show as text.') } };
     if (data.text.length <= 65536) return { result: readBibliography(data.text, extension) };
     return { text: data.text };
   }, [data, requested, extension, jsonRoot]);
@@ -52,7 +53,7 @@ export function useBibliography(
           input,
           result: {
             entries: [],
-            notice: 'Could not read the references. Showing the file as text.',
+            notice: tr('Could not read the references. Showing the file as text.'),
           },
         });
       });

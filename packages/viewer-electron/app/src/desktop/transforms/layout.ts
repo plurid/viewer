@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { fileStat } from '@/desktop/files/stats';
 /**
  * LAYOUT WRITER: draws a resolved layout plan (src/domain/layout/plan.ts) as one PDF that keeps
@@ -233,7 +234,7 @@ async function writeImage(
     }
   }
   await paint();
-  progress(0.9, `Encoding ${format === 'jpeg' ? 'JPEG' : 'PNG'}`);
+  progress(0.9, tr('Encoding {format}', { format: format === 'jpeg' ? 'JPEG' : 'PNG' }));
   const data = await imaging.run(
     { kind: 'canvas-end', format, quality: plan.quality, dpi: plan.dpi },
     signal,

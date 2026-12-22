@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ResearchCollection } from '@/domain/workspaces/collections';
 import { report } from '@/renderer/state/store';
@@ -26,7 +27,7 @@ export default function ResearchPlane({
           <Icon name="network" size={28} />
           <h2>{collection.name}</h2>
           {collection.query && <code>{collection.query}</code>}
-          <h3>{collection.recursive ? 'Folders and subfolders' : 'Folders'}</h3>
+          <h3>{collection.recursive ? tr('Folders and subfolders') : tr('Folders')}</h3>
           <ul>
             {collection.sources.map((path, i) => (
               <li key={i}>
@@ -35,7 +36,7 @@ export default function ResearchPlane({
             ))}
           </ul>
           <button className="primary" onClick={() => setScan(new AbortController())}>
-            Search Folders
+            {tr('Search Folders')}
           </button>
         </div>
       </section>

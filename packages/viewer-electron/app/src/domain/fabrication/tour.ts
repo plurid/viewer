@@ -7,6 +7,7 @@
  * stop. A stop about a finding carries its grade and Viewer's reason, never the model's numbers
  * (docs/reference/fabrication.md).
  */
+import { tr } from '@/domain/language/text';
 import type { EvidenceAnchor, EvidenceMark, EvidenceMarkKind } from '@/domain/files/inspection';
 import type { UnitBox } from '@/domain/files/regions';
 import type { FabricationAnswer, Finding, InventorySource, ModelTourStop } from './answer';
@@ -152,8 +153,11 @@ export function checkTour(input: CheckTourInput): CheckTour {
     if (!source || !path) {
       skipped.push(
         source
-          ? `Stop ${number} shows ${source.name}, which is outside the tour’s folder.`
-          : `Stop ${number} names ${stop.ref}, which is not in the job.`,
+          ? tr('Stop {number} shows {name}, which is outside the tour’s folder.', {
+              number,
+              name: source.name,
+            })
+          : tr('Stop {number} names {ref}, which is not in the job.', { number, ref: stop.ref }),
       );
       continue;
     }

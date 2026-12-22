@@ -1,3 +1,4 @@
+import { countedText, currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useId, useMemo, useState } from 'react';
 import type { WifiSecurity } from '@/domain/barcodes/content';
 import { wifiCodeText, wifiSecurities, wifiSecurityLabels } from '@/domain/barcodes/content';
@@ -13,7 +14,7 @@ import {
 import { codeFileName } from '@/domain/barcodes/found';
 import type { QRCode, QRCorrection } from '@/domain/barcodes/qr';
 import { encodeQR, qrCapacity, qrCorrectionShare, qrCorrections } from '@/domain/barcodes/qr';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { CommandContext } from '@/renderer/commands/registry';
 import { SegmentedControl } from '@/renderer/ui/ChoiceMenu';
 import { NumberField } from '@/renderer/ui/NumberField';
@@ -21,15 +22,15 @@ import { Dialog } from '@/renderer/ui/primitives';
 
 type Kind = 'text' | 'wifi';
 const kindChoices: { value: Kind; label: string }[] = [
-  { value: 'text', label: 'Text or link' },
-  { value: 'wifi', label: 'Wi-Fi network' },
+  { value: 'text', label: tr('Text or link') },
+  { value: 'wifi', label: tr('Wi-Fi network') },
 ];
 const formatChoices = codeFormats.map((value) => ({ value, label: codeFormatLabels[value] }));
 const correctionLabels: Readonly<Record<QRCorrection, string>> = {
-  low: 'Low',
-  medium: 'Medium',
-  quartile: 'Quartile',
-  high: 'High',
+  low: tr('Low'),
+  medium: tr('Medium'),
+  quartile: tr('Quartile'),
+  high: tr('High'),
 };
 const correctionChoices = qrCorrections.map((value) => ({
   value,
@@ -40,27 +41,25 @@ const securityChoices = wifiSecurities.map((value) => ({
   label: wifiSecurityLabels[value],
 }));
 const units: Readonly<Record<QRCode['mode'], [one: string, many: string]>> = {
-  numeric: ['digit', 'digits'],
-  alphanumeric: ['character', 'characters'],
-  bytes: ['byte', 'bytes'],
+  numeric: ['{count} digit', '{count} digits'],
+  alphanumeric: ['{count} character', '{count} characters'],
+  bytes: ['{count} byte', '{count} bytes'],
 };
-const count = (value: number, [one, many]: [string, string]) =>
-  `${value.toLocaleString('en-US')} ${value === 1 ? one : many}`;
 
 /** How much of the code's room the content takes, in the unit its mode counts. */
 const used = (text: string, code: QRCode) =>
   (code.mode === 'bytes' ? new TextEncoder().encode(text).length : text.length).toLocaleString(
-    'en-US',
+    currentLanguage(),
   );
 
 /** Why a Wi-Fi card cannot be made yet, in the words shown under its fields. */
 function wifiProblem(name: string, security: WifiSecurity, password: string): string {
-  if (!name) return 'Enter the network’s name.';
+  if (!name) return tr('Enter the network’s name.');
   if (security === 'nopass') return '';
-  if (!password) return 'Enter the network’s password.';
+  if (!password) return tr('Enter the network’s password.');
   // 8 to 63 characters, or the key itself as 64 hexadecimal digits
   if (security === 'WPA' && !/^(.{8,63}|[0-9a-fA-F]{64})$/su.test(password))
-    return 'A WPA password has 8 to 63 characters.';
+    return tr('A WPA password has 8 to 63 characters.');
   return '';
 }
 
@@ -97,7 +96,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
     try {
       return { code: encodeQR(text, { correction }) };
     } catch (failure) {
-      return { problem: errorMessage(failure) };
+      return { problem: errorText(failure) };
     }
   }, [text, correction]);
   const { code } = drawn;
@@ -107,13 +106,14 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
   const destination = context.directory;
   if (!destination) return null;
   const size = code
-    ? `${code.size} × ${code.size} modules, ${used(text, code)} of ${count(
-        qrCapacity(code.version, correction, code.mode),
-        units[code.mode],
-      )}.`
+    ? tr('{size} × {size} modules, {used} of {capacity}.', {
+        size: code.size,
+        used: used(text, code),
+        capacity: countedText(qrCapacity(code.version, correction, code.mode), ...units[code.mode]),
+      })
     : '';
   return (
-    <Dialog title="New QR Code" onClose={onClose} className="code-dialog">
+    <Dialog title={tr('New QR Code')} onClose={onClose} className="code-dialog">
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -132,7 +132,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
             });
             onClose();
           } catch (failure) {
-            setError(errorMessage(failure));
+            setError(errorText(failure));
             setBusy(false);
           }
         }}
@@ -140,7 +140,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
         <div className="code-dialog-body">
           <div className="code-dialog-fields">
             <SegmentedControl
-              label="What the code holds"
+              label={tr('What the code holds')}
               value={kind}
               choices={kindChoices}
               onChoose={(value) => setKind(value as Kind)}
@@ -150,7 +150,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
             <div className="code-dialog-content">
               <div className="code-dialog-pane" inert={kind !== 'text' || undefined}>
                 <label className="field-label code-dialog-text">
-                  Text or link
+                  {tr('Text or link')}
                   <textarea
                     data-autofocus
                     value={words}
@@ -162,7 +162,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
               </div>
               <div className="code-dialog-pane" inert={kind !== 'wifi' || undefined}>
                 <label className="field-label">
-                  Network name
+                  {tr('Network name')}
                   <input
                     value={network}
                     readOnly={busy}
@@ -172,16 +172,16 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
                   />
                 </label>
                 <div className="field-label">
-                  Security
+                  {tr('Security')}
                   <SegmentedControl
-                    label="Wi-Fi security"
+                    label={tr('Wi-Fi security')}
                     value={security}
                     choices={securityChoices}
                     onChoose={(value) => setSecurity(value as WifiSecurity)}
                   />
                 </div>
                 <label className="field-label">
-                  Password
+                  {tr('Password')}
                   <input
                     value={password}
                     readOnly={busy}
@@ -198,12 +198,12 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
                     checked={hidden}
                     onChange={(event) => setHidden(event.target.checked)}
                   />
-                  Hidden network
+                  {tr('Hidden network')}
                 </label>
               </div>
             </div>
             <label className="field-label">
-              Name
+              {tr('Name')}
               <input
                 value={name}
                 readOnly={busy}
@@ -214,9 +214,9 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
             </label>
             <div className="code-dialog-row">
               <div className="field-label">
-                Format
+                {tr('Format')}
                 <SegmentedControl
-                  label="File format"
+                  label={tr('File format')}
                   value={format}
                   choices={formatChoices}
                   onChoose={(value) => {
@@ -227,7 +227,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
               </div>
               {format === 'png' ? (
                 <label className="field-label">
-                  Pixels a module
+                  {tr('Pixels a module')}
                   <NumberField
                     value={scale}
                     min={codeScaleLimits.minimum}
@@ -237,7 +237,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
                 </label>
               ) : (
                 <label className="field-label">
-                  Width
+                  {tr('Width')}
                   <span className="unit-field">
                     <NumberField
                       value={width}
@@ -246,7 +246,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
                       kind="decimal"
                       onCommit={setWidth}
                     />
-                    <span aria-hidden="true">mm</span>
+                    <span aria-hidden="true">{tr('mm')}</span>
                   </span>
                 </label>
               )}
@@ -260,7 +260,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
                   viewBox={`0 0 ${side} ${side}`}
                   shapeRendering="crispEdges"
                   role="img"
-                  aria-label="The code as it will be saved"
+                  aria-label={tr('The code as it will be saved')}
                 >
                   <path d={codePath(code)} />
                 </svg>
@@ -270,7 +270,7 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
                   className={drawn.problem ? 'error' : 'muted'}
                   role={drawn.problem ? 'alert' : undefined}
                 >
-                  {problem || 'The code is drawn here as you type.'}
+                  {trMessage(problem) || tr('The code is drawn here as you type.')}
                 </p>
               )}
             </div>
@@ -278,31 +278,33 @@ export function CodeDialog({ context, onClose }: { context: CommandContext; onCl
               {code ? size : ''}
             </p>
             <div className="field-label">
-              Error correction
+              {tr('Error correction')}
               <SegmentedControl
-                label="Error correction"
+                label={tr('Error correction')}
                 value={correction}
                 choices={correctionChoices}
                 onChoose={(value) => setCorrection(value as QRCorrection)}
               />
             </div>
             <p className="dialog-copy muted code-dialog-note">
-              {correctionLabels[correction]} still reads with up to {qrCorrectionShare[correction]}%
-              of the code damaged or covered.
+              {tr('{value} still reads with up to {value2}% of the code damaged or covered.', {
+                value: correctionLabels[correction],
+                value2: qrCorrectionShare[correction],
+              })}
             </p>
           </div>
         </div>
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="primary" disabled={busy || !code || !file} aria-describedby={noteID}>
-            Create
+            {tr('Create')}
           </button>
         </footer>
       </form>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Pane, Workspace } from '@/domain/contracts';
 import type { TileSplit } from '@/domain/workspaces/tiling';
 import { pruneTileTree } from '@/domain/workspaces/tiling';
@@ -188,8 +189,8 @@ export function captureDefinition(input: CaptureDefinitionInput): CapturedDefini
         id,
         kind: pane.type,
         reason: supported(pane)
-          ? 'The definition limit is 30 planes.'
-          : 'This kind stays in the open workspace.',
+          ? tr('The definition limit is 30 planes.')
+          : tr('This kind stays in the open workspace.'),
       });
       continue;
     }

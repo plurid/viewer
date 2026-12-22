@@ -1,7 +1,7 @@
 import type { FileEntry, FolderPane, OperationJob, SidebarSection } from '@/domain/contracts';
 import type { ClipboardContent } from '@/domain/files/clipboard';
 import type { IconName } from '@/renderer/ui/Icon';
-import { inEnglish, isEnglish, text } from '@/domain/language/text';
+import { inEnglish, isEnglish, tr } from '@/domain/language/text';
 import { normalize, scoreLabel } from '@/domain/search/name-score';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
@@ -50,6 +50,8 @@ export interface CommandDefinition {
   badge?: string;
   id: string;
   /** Dynamic metadata may rely on when(). Discovery uses an ID label outside that context. */
+  /** The English name, for a label that is put together already translated. */
+  english?: string;
   label: string | ((context: CommandContext) => string);
   group: string;
   paletteFolder?: readonly string[];
@@ -163,7 +165,7 @@ function commandLabel(
   context: CommandContext,
   available: boolean,
 ): string {
-  if (typeof definition.label === 'string') return text(definition.label);
+  if (typeof definition.label === 'string') return tr(definition.label);
   if (available) return definition.label(context);
   const words = definition.id.replace(/[.:_-]+/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -356,14 +358,14 @@ export class CommandRegistry {
         const label = commandLabel(definition, context, available);
         const english = isEnglish()
           ? label
-          : inEnglish(() => commandLabel(definition, context, available));
+          : (definition.english ?? inEnglish(() => commandLabel(definition, context, available)));
         const translated = english !== label;
         const command: DiscoverableCommand = {
           available,
           unavailable: available
             ? undefined
-            : text(reason ?? 'Unavailable for this selection and view.'),
-          ...(reason ? { reason: text(reason) } : {}),
+            : tr(reason ?? 'Unavailable for this selection and view.'),
+          ...(reason ? { reason: tr(reason) } : {}),
           id: definition.id,
           label,
           ...(translated ? { english } : {}),
@@ -372,7 +374,7 @@ export class CommandRegistry {
               ? available
                 ? definition.detail(context)
                 : undefined
-              : definition.detail && text(definition.detail),
+              : definition.detail && tr(definition.detail),
           detailPath: definition.detailPath,
           group: definition.group,
           relatedID: definition.relatedID,
@@ -465,11 +467,11 @@ export class CommandRegistry {
     context: CommandContext,
   ): Promise<void> {
     if (context.invocation === 'custom-action' && definition.id.startsWith('custom.'))
-      throw new Error('Custom actions cannot call another custom action.');
+      throw new Error(tr('Custom actions cannot call another custom action.'));
     if (definition.humanOnly && context.invocation === 'custom-action')
-      throw new Error('This action cannot run from a custom action. Choose it directly.');
+      throw new Error(tr('This action cannot run from a custom action. Choose it directly.'));
     if (context.agentDispatchDeadline !== undefined && Date.now() > context.agentDispatchDeadline)
-      throw new Error('The agent action timed out before finishing.');
+      throw new Error(tr('The agent action timed out before finishing.'));
     await withAgentDispatch(context.agentDispatchID, () =>
       definition.run(
         definition.id.startsWith('custom.') ? { ...context, invocation: 'custom-action' } : context,
@@ -508,7 +510,12 @@ function wordsScore(command: ResolvedCommand, needle: string): number {
     typed.every((term) => words.some((word) => word.startsWith(term)));
   const label = wordsOf(command.label);
   if (starts(label)) return 880;
-  return starts([...label, ...command.aliases.flatMap(wordsOf), ...wordsOf(command.group)])
+  return starts([
+    ...label,
+    ...command.aliases.flatMap(wordsOf),
+    ...wordsOf(command.group),
+    ...wordsOf(tr(command.group)),
+  ])
     ? 700
     : 0;
 }

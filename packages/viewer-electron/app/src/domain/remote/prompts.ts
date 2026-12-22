@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { remoteLimits } from './limits';
 
 /**
@@ -14,7 +15,8 @@ export interface PromptPresentation {
   kind: RemotePromptKind;
   title: string;
   text: string;
-  placeholder: SecretField;
+  /** A `SecretField` in Viewer's language. */
+  placeholder: string;
 }
 
 /** What a prompt is shown with: the connection's name and the file name of its chosen key. */
@@ -82,27 +84,29 @@ export function describePrompt(
   context: PromptContext,
 ): PromptPresentation {
   const text = remotePromptText(raw);
-  const target = '“' + context.name + '”';
-  const quoted = (words: string) => '“' + words + '”';
+  const { name } = context;
+  const target = tr('“{name}”', { name });
+  const quoted = (words: string) => tr('“{name}”', { name: words });
+  const connecting = tr('Enter it to connect to {target}.', { target });
   const asked = (words: string): PromptPresentation => ({
     kind: 'secret',
-    title: context.name + ' asks:',
+    title: tr('{name} asks:', { name }),
     text: quoted(words),
-    placeholder: secretPlaceholder(words),
+    placeholder: tr(secretPlaceholder(words)),
   });
   if (hint === 'none') {
     return touch.test(text)
       ? {
           kind: 'notice',
-          title: 'Touch your security key',
-          text: 'To connect to ' + target + '.',
-          placeholder: 'Answer',
+          title: tr('Touch your security key'),
+          text: tr('To connect to {target}.', { target }),
+          placeholder: tr('Answer'),
         }
       : {
           kind: 'notice',
-          title: context.name + ' asks:',
+          title: tr('{name} asks:', { name }),
           text: quoted(text),
-          placeholder: 'Answer',
+          placeholder: tr('Answer'),
         };
   }
   const fromServer = server.exec(text);
@@ -114,26 +118,26 @@ export function describePrompt(
     // OpenSSH cuts the path at 100 characters; the saved key's own name is never cut.
     return {
       kind: 'secret',
-      title: 'Passphrase for key “' + (context.key ?? baseName(key[1]!)) + '”',
-      text: 'Enter it to connect to ' + target + '.',
-      placeholder: 'Passphrase',
+      title: tr('Passphrase for key “{key}”', { key: context.key ?? baseName(key[1]!) }),
+      text: connecting,
+      placeholder: tr('Passphrase'),
     };
   }
   if (pin.test(text)) {
     return {
       kind: 'secret',
-      title: 'PIN for your security key',
-      text: 'Enter it to connect to ' + target + '.',
-      placeholder: 'PIN',
+      title: tr('PIN for your security key'),
+      text: connecting,
+      placeholder: tr('PIN'),
     };
   }
   const user = password.exec(text);
   if (user) {
     return {
       kind: 'secret',
-      title: 'Password for “' + user[1] + '”',
-      text: 'Enter it to connect to ' + target + '.',
-      placeholder: 'Password',
+      title: tr('Password for “{user}”', { user: user[1]! }),
+      text: connecting,
+      placeholder: tr('Password'),
     };
   }
   if (firstKey.test(text) || yesNo.test(text)) {
@@ -141,20 +145,18 @@ export function describePrompt(
     return offered && firstKey.test(text)
       ? {
           kind: 'host-key',
-          title: 'First connection to ' + target,
-          text:
-            'Its ' +
-            offered[1] +
-            ' key fingerprint is ' +
-            offered[2] +
-            '. Trust it only if it matches the fingerprint the server’s administrator gives you.',
-          placeholder: 'Answer',
+          title: tr('First connection to {target}', { target }),
+          text: tr(
+            'Its {type} key fingerprint is {fingerprint}. Trust it only if it matches the fingerprint the server’s administrator gives you.',
+            { type: offered[1]!, fingerprint: offered[2]! },
+          ),
+          placeholder: tr('Answer'),
         }
       : {
           kind: 'host-key',
-          title: 'Trust the host key of ' + target + '?',
+          title: tr('Trust the host key of {target}?', { target }),
           text,
-          placeholder: 'Answer',
+          placeholder: tr('Answer'),
         };
   }
   return asked(text);

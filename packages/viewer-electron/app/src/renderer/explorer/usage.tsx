@@ -1,8 +1,9 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import type { DiskUsage, DiskUsageAction, DiskUsageItem } from '@/domain/files/disk-usage';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { formatBytes } from '@/domain/files/entries';
 import { pathContains } from '@/domain/files/paths';
 import { plural } from '@/domain/plural';
@@ -58,7 +59,7 @@ export function useDiskUsage(folder: string, shown: boolean, automatic: boolean)
         next = await window.viewer.diskUsage(action, folder);
       } catch (error) {
         const none = { bytes: 0, files: 0, unread: 0, notDownloaded: 0, otherDisks: 0, items: [] };
-        next = { folder, running: false, partial: false, ...none, error: errorMessage(error) };
+        next = { folder, running: false, partial: false, ...none, error: errorText(error) };
       }
       if (ended) return;
       setUsage(next);
@@ -148,7 +149,13 @@ export const hiddenBytes = (
 
 const share = (part: number, whole: number) => {
   const percent = whole ? (part / whole) * 100 : 0;
-  return percent > 0 && percent < 0.1 ? '<0.1%' : `${percent.toFixed(percent < 10 ? 1 : 0)}%`;
+  const tiny = percent > 0 && percent < 0.1;
+  const digits = percent < 10 ? 1 : 0;
+  const text = (tiny ? 0.1 : percent).toLocaleString(currentLanguage(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return `${tiny ? '<' : ''}${text}%`;
 };
 
 /** An item's bar, its size on disk and its part of the folder. */
@@ -181,9 +188,9 @@ export function UsageCell({
       ) : (
         <span className="usage-reason">
           {item?.state === 'not-downloaded'
-            ? 'In iCloud only'
+            ? tr('In iCloud only')
             : item?.state === 'other-disk'
-              ? 'Another disk'
+              ? tr('Another disk')
               : running
                 ? '…'
                 : '--'}
@@ -196,9 +203,11 @@ export function UsageCell({
 /** What the measurement left out, in words. */
 function leftOut(usage: DiskUsage): string[] {
   const parts: string[] = [];
-  if (usage.unread) parts.push(`${plural(usage.unread, 'item')} not readable`);
-  if (usage.notDownloaded) parts.push(`${plural(usage.notDownloaded, 'item')} only in iCloud`);
-  if (usage.otherDisks) parts.push(`${plural(usage.otherDisks, 'other disk')} left out`);
+  if (usage.unread) parts.push(tr('{count} not readable', { count: plural(usage.unread, 'item') }));
+  if (usage.notDownloaded)
+    parts.push(tr('{count} only in iCloud', { count: plural(usage.notDownloaded, 'item') }));
+  if (usage.otherDisks)
+    parts.push(tr('{count} left out', { count: plural(usage.otherDisks, 'other disk') }));
   return parts;
 }
 
@@ -217,9 +226,11 @@ export function UsageLine({
   if (usage.error)
     return (
       <div className="usage-line" role="alert">
-        <span className="usage-detail">Can’t measure this folder: {usage.error}</span>
+        <span className="usage-detail">
+          {tr('Can’t measure this folder: {error}', { error: usage.error })}
+        </span>
         <button className="button-secondary" onClick={measure}>
-          Try Again
+          {tr('Try Again')}
         </button>
       </div>
     );
@@ -228,18 +239,18 @@ export function UsageLine({
       <div className="usage-line">
         <span className="usage-detail">
           {automatic
-            ? 'Not measured'
-            : 'Measuring this much can take minutes. macOS may ask about your private folders.'}
+            ? tr('Not measured')
+            : tr('Measuring this much can take minutes. macOS may ask about your private folders.')}
         </span>
         <button className="button-secondary" onClick={measure}>
-          Measure Sizes
+          {tr('Measure Sizes')}
         </button>
       </div>
     );
   const files = plural(usage.files, 'file');
   const details = [
     files,
-    ...(hidden ? [`${formatBytes(hidden)} in hidden items`] : []),
+    ...(hidden ? [tr('{formatBytes} in hidden items', { formatBytes: formatBytes(hidden) })] : []),
     ...leftOut(usage),
   ];
   const time = new Date(usage.measuredAt ?? 0).toLocaleTimeString([], {
@@ -248,13 +259,13 @@ export function UsageLine({
   });
   const state = usage.running
     ? usage.partial
-      ? 'Measuring…'
-      : 'Measuring again…'
+      ? tr('Measuring…')
+      : tr('Measuring again…')
     : usage.partial
-      ? 'Stopped before the end'
+      ? tr('Stopped before the end')
       : stale
-        ? `Changed since ${time}`
-        : `Measured at ${time}`;
+        ? tr('Changed since {time}', { time })
+        : tr('Measured at {time}', { time });
   return (
     <div className="usage-line">
       <strong className="tabular">{formatBytes(usage.bytes)}</strong>
@@ -265,9 +276,9 @@ export function UsageLine({
         {state}
       </span>
       {usage.running ? (
-        <IconButton icon="stop" label="Stop measuring" onClick={stop} />
+        <IconButton icon="stop" label={tr('Stop measuring')} onClick={stop} />
       ) : (
-        <IconButton icon="refresh" label="Measure again" onClick={measure} />
+        <IconButton icon="refresh" label={tr('Measure again')} onClick={measure} />
       )}
     </div>
   );

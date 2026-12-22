@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -14,15 +15,15 @@ import { referenceQueryLimit } from '@/domain/workspaces/collections';
 import { usePreviewState } from './state';
 
 const sorts = [
-  { value: 'source', label: 'File order' },
-  { value: 'desc', label: 'Newest first' },
-  { value: 'asc', label: 'Oldest first' },
-  { value: 'authors', label: 'Author' },
-  { value: 'title', label: 'Title' },
-  { value: 'publication', label: 'Publication' },
-  { value: 'doi', label: 'DOI' },
-  { value: 'keywords', label: 'Keywords' },
-  { value: 'key', label: 'Citation key' },
+  { value: 'source', label: tr('File order') },
+  { value: 'desc', label: tr('Newest first') },
+  { value: 'asc', label: tr('Oldest first') },
+  { value: 'authors', label: tr('Author') },
+  { value: 'title', label: tr('Title') },
+  { value: 'publication', label: tr('Publication') },
+  { value: 'doi', label: tr('DOI') },
+  { value: 'keywords', label: tr('Keywords') },
+  { value: 'key', label: tr('Citation key') },
 ];
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 function sortValue(row: Reference, sort: string) {
@@ -75,7 +76,7 @@ export function ReferenceDetails({
       const text = await formatReferences(entries, format, context.signal);
       if (context.signal.aborted) return;
       await copyText(text);
-      setStatus({ entry, message: format + ' copied' });
+      setStatus({ entry, message: tr('{format} copied', { format }) });
     } catch (error) {
       if (!context.signal.aborted) report(error);
     } finally {
@@ -84,28 +85,28 @@ export function ReferenceDetails({
   }
   function copy(label: string, value: string) {
     void copyText(value)
-      .then(() => setStatus({ entry, message: label + ' copied' }))
+      .then(() => setStatus({ entry, message: tr('{label} copied', { label }) }))
       .catch(report);
   }
   const fields = [
-    ['Date', entry.date],
-    ['Publication', entry.publication],
-    ['Publisher', entry.publisher],
-    ['Volume', entry.volume],
-    ['Issue', entry.issue],
-    ['Pages', entry.pages],
+    [tr('Date'), entry.date],
+    [tr('Publication'), entry.publication],
+    [tr('Publisher'), entry.publisher],
+    [tr('Volume'), entry.volume],
+    [tr('Issue'), entry.issue],
+    [tr('Pages'), entry.pages],
     ['DOI', entry.doi],
     ['PMID', entry.pmid],
     ['arXiv', entry.arxiv],
     ['ISBN / ISSN', entry.isbn],
     ['URL', entry.url],
-    ['Keywords', entry.keywords],
+    [tr('Keywords'), entry.keywords],
   ] as const;
   return (
     <article
       ref={details}
       className="reference-details"
-      aria-label="Reference details"
+      aria-label={tr('Reference details')}
       tabIndex={0}
     >
       <div className="reference-type">
@@ -116,7 +117,7 @@ export function ReferenceDetails({
           <code>Suggested key · {entry.citationKey}</code>
         )}
       </div>
-      <h2>{entry.title || 'Untitled reference'}</h2>
+      <h2>{entry.title || tr('Untitled reference')}</h2>
       {entry.authors && <p>{entry.authors}</p>}
       {!!issues.length && <p className="reference-warning">{issues.join(' · ')}</p>}
 
@@ -124,18 +125,18 @@ export function ReferenceDetails({
       <div className="reference-actions">
         {open && (
           <button className="button-secondary" onClick={open}>
-            Open Reference
+            {tr('Open Reference')}
           </button>
         )}
         <MenuButton
-          label="Copy As"
+          label={tr('Copy As')}
           items={formats}
           disabled={busy}
           onChoose={(value) => void copyAs(value)}
         />
         {rows.length > 1 && (
           <MenuButton
-            label={'Copy ' + rows.length + ' As'}
+            label={tr('Copy {count} As', { count: rows.length })}
             items={formats}
             disabled={busy}
             onChoose={(value) => void copyAs(value, true)}
@@ -143,25 +144,25 @@ export function ReferenceDetails({
         )}
         <MetadataLookup key={current.i} context={context} source={entry} />
         {entry.citationKey && entry.citationKey !== entry.key && (
-          <button className="button-secondary" onClick={() => copy('Key', entry.citationKey!)}>
-            Copy Suggested Key
+          <button className="button-secondary" onClick={() => copy(tr('Key'), entry.citationKey!)}>
+            {tr('Copy Suggested Key')}
           </button>
         )}
         {entry.key && (
-          <button className="button-secondary" onClick={() => copy('Key', entry.key!)}>
-            Copy Key
+          <button className="button-secondary" onClick={() => copy(tr('Key'), entry.key!)}>
+            {tr('Copy Key')}
           </button>
         )}
         {entry.doi && (
           <button className="button-secondary" onClick={() => copy('DOI', entry.doi!)}>
-            Copy DOI
+            {tr('Copy DOI')}
           </button>
         )}
         {onSource && entry.offset !== undefined && (
-          <button onClick={() => onSource(entry.offset!)}>Show in Source</button>
+          <button onClick={() => onSource(entry.offset!)}>{tr('Show in Source')}</button>
         )}
         <span role="status">
-          {busy ? 'Formatting…' : status?.entry === entry && status.message}
+          {busy ? tr('Formatting…') : status?.entry === entry && trMessage(status.message)}
         </span>
       </div>
 
@@ -180,7 +181,7 @@ export function ReferenceDetails({
       </dl>
       {entry.abstract && (
         <>
-          <h3>Abstract</h3>
+          <h3>{tr('Abstract')}</h3>
           <p>{entry.abstract}</p>
         </>
       )}
@@ -244,9 +245,11 @@ export function ReferenceTools({
     <div className="reference-tools">
       <input
         type="search"
-        aria-label="Search references"
-        placeholder="Search references"
-        title={'Combine terms such as author:Patel year:2020..2025 -has:doi or title:"field guide"'}
+        aria-label={tr('Search references')}
+        placeholder={tr('Search references')}
+        title={tr(
+          'Combine terms such as author:Patel year:2020..2025 -has:doi or title:"field guide"',
+        )}
         maxLength={referenceQueryLimit}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -259,7 +262,7 @@ export function ReferenceTools({
         }}
       />
       <ChoiceButton
-        label="Sort references"
+        label={tr('Sort references')}
         choices={order ? [{ value: 'source', label: order }, ...sorts.slice(1)] : sorts}
         value={sort}
         onChoose={setSort}
@@ -272,11 +275,13 @@ export function ReferenceTools({
           aria-pressed={review}
           onClick={() => setReview(!review)}
         >
-          Check {checks}
+          {tr('Check {checks}', { checks })}
         </button>
       )}
       <span role="status">
-        {rows.length === total ? plural(total, 'reference') : rows.length + ' of ' + total}
+        {rows.length === total
+          ? plural(total, 'reference')
+          : tr('{count} of {total}', { count: rows.length, total })}
       </span>
     </div>
   );
@@ -312,7 +317,7 @@ export function ReferenceList<T extends SearchRow>({
     <div
       ref={list}
       role="listbox"
-      aria-label="References"
+      aria-label={tr('References')}
       aria-activedescendant={id + '-' + current.i}
       className="reference-list"
       tabIndex={0}
@@ -354,13 +359,13 @@ export function ReferenceList<T extends SearchRow>({
                 list.current?.focus({ preventScroll: true });
               }}
             >
-              <strong>{entry.title || entry.key || 'Untitled reference'}</strong>
+              <strong>{entry.title || entry.key || tr('Untitled reference')}</strong>
               <span className="tabular">{entry.date.match(/\d{4}/)?.[0]}</span>
               <span>
                 {label && label(row) + ' · '}
                 {entry.authors || entry.publication || entry.type}
               </span>
-              {!!issues.length && <small>Check</small>}
+              {!!issues.length && <small>{tr('Check')}</small>}
             </div>
           );
         })}

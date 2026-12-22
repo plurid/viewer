@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type {
   CuttingProcess,
   CuttingSettings,
@@ -77,15 +78,15 @@ const presetChoices: Choice[] = cuttingPresets.map((preset, index) => ({
 const processChoices: Choice[] = cuttingProcesses.map((process) => ({
   value: process,
   label: processLabels[process],
-  ...(process === 'waterjet' ? { detail: 'Abrasive', aliases: ['waterjet', 'abrasive'] } : {}),
+  ...(process === 'waterjet' ? { detail: tr('Abrasive'), aliases: ['waterjet', 'abrasive'] } : {}),
 }));
 const directionChoices: Choice[] = nestDirections.map((direction) => ({
   value: direction,
   label: directionLabels[direction],
   detail: {
-    compact: 'A block in one corner; keeps the largest offcut',
-    length: "Rows down the sheet's long side",
-    width: 'Across the sheet first; a strip at the far end',
+    compact: tr('A block in one corner; keeps the largest offcut'),
+    length: tr("Rows down the sheet's long side"),
+    width: tr('Across the sheet first; a strip at the far end'),
   }[direction],
 }));
 const feet = (size: SheetSize) =>
@@ -141,7 +142,7 @@ export function NestingSettings({
           ]
         : [],
     ),
-    { value: 'custom', label: 'Custom size…' },
+    { value: 'custom', label: tr('Custom size…') },
   ];
   const width = fromUnit(Number(custom?.width), units),
     height = fromUnit(Number(custom?.height), units);
@@ -163,16 +164,16 @@ export function NestingSettings({
     <>
       <PanelSection
         className="nesting-settings"
-        title="Sheets"
+        title={tr('Sheets')}
         // the units sit by the Sheets heading: every length in the panel reads in them
         meta={
-          <span className="nesting-segmented" role="group" aria-label="Units">
+          <span className="nesting-segmented" role="group" aria-label={tr('Units')}>
             {lengthUnits.map((value) => (
               <button
                 type="button"
                 key={value}
                 aria-pressed={units === value}
-                title={value === 'mm' ? 'Millimeters' : 'Inches'}
+                title={value === 'mm' ? tr('Millimeters') : tr('Inches')}
                 onClick={() => setUnits(value)}
               >
                 {value}
@@ -182,11 +183,11 @@ export function NestingSettings({
         }
       >
         {chosen.length > 0 ? (
-          <div className="nesting-formats" role="table" aria-label="Sheet formats">
+          <div className="nesting-formats" role="table" aria-label={tr('Sheet formats')}>
             <div role="row" className="nesting-format nesting-format-head">
-              <span role="columnheader">Format ({unit})</span>
-              <span role="columnheader">In stock</span>
-              <span role="columnheader">Price each</span>
+              <span role="columnheader">{tr('Format ({unit})', { unit })}</span>
+              <span role="columnheader">{tr('In stock')}</span>
+              <span role="columnheader">{tr('Price each')}</span>
               <span role="columnheader" />
             </div>
             {chosen.map(({ format, index }) => {
@@ -203,8 +204,8 @@ export function NestingSettings({
                       // a text field with no spin arrows; empty means any number of sheets
                       type="text"
                       inputMode="numeric"
-                      placeholder="Any"
-                      aria-label={`Sheets of ${name} in stock`}
+                      placeholder={tr('Any')}
+                      aria-label={tr('Sheets of {name} in stock', { name })}
                       value={format.stock ?? ''}
                       onChange={(event) =>
                         setFormat(index, {
@@ -221,7 +222,7 @@ export function NestingSettings({
                       kind="decimal"
                       max={nestingLimits.price}
                       min={0}
-                      aria-label={`Price of a ${name} sheet`}
+                      aria-label={tr('Price of a {name} sheet', { name })}
                       value={format.price}
                       onCommit={(price) => setFormat(index, { price })}
                     />
@@ -229,7 +230,7 @@ export function NestingSettings({
                   <span role="cell">
                     <IconButton
                       icon="close"
-                      label={`Remove ${name}`}
+                      label={tr('Remove {name}', { name })}
                       onClick={() => remove(index)}
                     />
                   </span>
@@ -238,13 +239,13 @@ export function NestingSettings({
             })}
           </div>
         ) : (
-          <p className="nesting-problem">No format chosen.</p>
+          <p className="nesting-problem">{tr('No format chosen.')}</p>
         )}
         <div className="nesting-custom">
           <ChoiceButton
-            label="Add format"
+            label={tr('Add format')}
             value=""
-            placeholder="Add format"
+            placeholder={tr('Add format')}
             choices={addChoices}
             disabled={full}
             onChoose={(value) => {
@@ -258,8 +259,8 @@ export function NestingSettings({
                 // a draft the Add button reads: text, with no spin arrows
                 type="text"
                 inputMode="decimal"
-                placeholder="Width"
-                aria-label={`Custom sheet width in ${unit}`}
+                placeholder={tr('Width')}
+                aria-label={tr('Custom sheet width in {unit}', { unit })}
                 autoFocus
                 value={custom.width}
                 onChange={(event) => setCustom({ ...custom, width: event.target.value })}
@@ -268,8 +269,8 @@ export function NestingSettings({
               <input
                 type="text"
                 inputMode="decimal"
-                placeholder="Length"
-                aria-label={`Custom sheet length in ${unit}`}
+                placeholder={tr('Length')}
+                aria-label={tr('Custom sheet length in {unit}', { unit })}
                 value={custom.height}
                 onChange={(event) => setCustom({ ...custom, height: event.target.value })}
                 onKeyDown={(event) => {
@@ -278,11 +279,11 @@ export function NestingSettings({
               />
               <span className="nesting-unit">{unit}</span>
               <button type="button" disabled={!addable || full} onClick={add}>
-                Add
+                {tr('Add')}
               </button>
               <IconButton
                 icon="close"
-                label="Cancel custom size"
+                label={tr('Cancel custom size')}
                 onClick={() => setCustom(undefined)}
               />
             </>
@@ -290,7 +291,7 @@ export function NestingSettings({
         </div>
         <div className="nesting-fields">
           <NumberField
-            label="Edge margin"
+            label={tr('Edge margin')}
             units={units}
             value={choices.margin}
             set={(margin) =>
@@ -301,8 +302,8 @@ export function NestingSettings({
             }
           />
           <NumberField
-            label="Spacing"
-            name="Spacing between parts"
+            label={tr('Spacing')}
+            name={tr('Spacing between parts')}
             units={units}
             value={choices.spacing}
             set={(spacing) =>
@@ -314,10 +315,10 @@ export function NestingSettings({
           />
           <Row
             compact
-            label="Direction"
+            label={tr('Direction')}
             control={
               <ChoiceButton
-                label="Nesting direction"
+                label={tr('Nesting direction')}
                 value={choices.direction}
                 choices={directionChoices}
                 onChoose={(value) => change({ direction: value as NestDirection })}
@@ -326,10 +327,10 @@ export function NestingSettings({
           />
           <Row
             compact
-            label="Search"
+            label={tr('Search')}
             control={
               <ChoiceButton
-                label="Search time"
+                label={tr('Search time')}
                 value={String(choices.budget)}
                 choices={budgetChoices}
                 onChoose={(value) => change({ budget: Number(value) })}
@@ -338,7 +339,7 @@ export function NestingSettings({
           />
           <Row
             compact
-            label="Part numbers in the DXF"
+            label={tr('Part numbers in the DXF')}
             control={
               <input
                 type="checkbox"
@@ -349,16 +350,16 @@ export function NestingSettings({
           />
         </div>
       </PanelSection>
-      <PanelSection className="nesting-settings" title="Cutting">
+      <PanelSection className="nesting-settings" title={tr('Cutting')}>
         <div className="nesting-fields">
           <Row
             compact
-            label="Material"
+            label={tr('Material')}
             control={
               <ChoiceButton
-                label="Material and thickness"
+                label={tr('Material and thickness')}
                 value={String(choices.preset)}
-                placeholder="Custom values"
+                placeholder={tr('Custom values')}
                 choices={presetChoices}
                 onChoose={(value) => change(withPreset(choices, Number(value)))}
               />
@@ -366,10 +367,10 @@ export function NestingSettings({
           />
           <Row
             compact
-            label="Process"
+            label={tr('Process')}
             control={
               <ChoiceButton
-                label="Cutting process"
+                label={tr('Cutting process')}
                 value={choices.cutting.process}
                 choices={processChoices}
                 onChoose={(value) => {
@@ -389,7 +390,7 @@ export function NestingSettings({
             }
           />
           <NumberField
-            label="Thickness"
+            label={tr('Thickness')}
             unit="mm"
             value={choices.cutting.thickness}
             set={(thickness) =>
@@ -397,7 +398,7 @@ export function NestingSettings({
             }
           />
           <NumberField
-            label="Speed"
+            label={tr('Speed')}
             unit={`${unit}/min`}
             units={units}
             value={choices.cutting.speed}
@@ -406,29 +407,29 @@ export function NestingSettings({
             }
           />
           <NumberField
-            label="Pierce"
+            label={tr('Pierce')}
             unit="s"
             value={choices.cutting.pierce}
             set={(pierce) => setCutting({ pierce: Math.min(600, pierce) })}
           />
           <NumberField
-            label="Kerf"
+            label={tr('Kerf')}
             units={units}
             value={choices.cutting.kerf ?? 0}
             set={(kerf) => setCutting({ kerf: Math.min(50, kerf) })}
           />
           <NumberField
-            label="Machine rate"
-            unit="an hour"
+            label={tr('Machine rate')}
+            unit={tr('an hour')}
             value={choices.cutting.rate}
             set={(rate) => setCutting({ rate })}
           />
           <Row
             compact
-            label="Currency"
+            label={tr('Currency')}
             control={
               <input
-                aria-label="Currency"
+                aria-label={tr('Currency')}
                 maxLength={8}
                 value={choices.cutting.currency}
                 onChange={(event) => setCutting({ currency: event.target.value.slice(0, 8) })}
@@ -438,8 +439,10 @@ export function NestingSettings({
         </div>
         <p className="muted nesting-hint">
           {choices.cutting.process === 'waterjet'
-            ? 'Typical abrasive values at 4,100 bar, a 0.30 mm orifice and a 1.0 mm focusing tube, medium edge quality. Check them against your machine.'
-            : 'Typical values. Check them against your machine.'}
+            ? tr(
+                'Typical abrasive values at 4,100 bar, a 0.30 mm orifice and a 1.0 mm focusing tube, medium edge quality. Check them against your machine.',
+              )
+            : tr('Typical values. Check them against your machine.')}
         </p>
       </PanelSection>
     </>

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import {
   activeWork,
@@ -5,7 +6,7 @@ import {
   type WorkRequest,
   type WorkStatus,
 } from '@/domain/agents/delegation';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { RecoverWork } from './RecoverWork';
 import { WorkEditor, type WorkDraft } from './WorkEditor';
@@ -42,7 +43,7 @@ export function WorkDialog({ onClose, ...initial }: WorkOptions & { onClose(): v
         if (reply.kind === 'run') setRun(reply.run);
         if (reply.kind === 'status') setStatus(reply);
       } catch (error) {
-        if (alive && generation === serial.current) setProblem(errorMessage(error));
+        if (alive && generation === serial.current) setProblem(errorText(error));
       }
     };
     void refresh();
@@ -99,14 +100,14 @@ export function WorkDialog({ onClose, ...initial }: WorkOptions & { onClose(): v
             current ? { ...current, global: reply.global, revision: reply.revision } : reply,
           );
         } else setStatus(reply);
-        setNotice(request.kind === 'remember' ? 'Project notes saved.' : 'Defaults saved.');
+        setNotice(request.kind === 'remember' ? tr('Project notes saved.') : tr('Defaults saved.'));
       } else if (reply.kind === 'run') {
         setRun(reply.run);
         setID(reply.run.id);
         setView('result');
-      } else if (reply.kind === 'cancelled') setNotice('Nothing was sent.');
+      } else if (reply.kind === 'cancelled') setNotice(tr('Nothing was sent.'));
     } catch (error) {
-      setProblem(errorMessage(error));
+      setProblem(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -119,11 +120,11 @@ export function WorkDialog({ onClose, ...initial }: WorkOptions & { onClose(): v
       title={
         view === 'new'
           ? draft.recovery
-            ? 'Retry Unfinished'
-            : 'Delegate Work'
+            ? tr('Retry Unfinished')
+            : tr('Delegate Work')
           : view === 'runs'
-            ? 'Agent Runs'
-            : 'Agent Run'
+            ? tr('Agent Runs')
+            : tr('Agent Run')
       }
       onClose={() => {
         if (!busy) onClose();
@@ -131,16 +132,16 @@ export function WorkDialog({ onClose, ...initial }: WorkOptions & { onClose(): v
     >
       {problem && (
         <div className="work-message work-warning" role="alert">
-          {problem}
+          {trMessage(problem)}
         </div>
       )}
       {notice && (
         <div className="work-message" role="status">
-          {notice}
+          {trMessage(notice)}
         </div>
       )}
       {!problem && ((view === 'result' && !run) || (view !== 'result' && !status)) && (
-        <Loading label="Reading assignments…" />
+        <Loading label={tr('Reading assignments…')} />
       )}
       {status && (
         <div className="work-compose" hidden={view !== 'new'}>
@@ -173,13 +174,13 @@ export function WorkDialog({ onClose, ...initial }: WorkOptions & { onClose(): v
           <footer>
             {running && (
               <button className="danger" onClick={() => void submit({ kind: 'stop-all' })}>
-                Stop All Runs
+                {tr('Stop All Runs')}
               </button>
             )}
-            <button onClick={onClose}>Close</button>
+            <button onClick={onClose}>{tr('Close')}</button>
             {directory && (
               <button className="primary" onClick={() => next()}>
-                New Run…
+                {tr('New Run…')}
               </button>
             )}
           </footer>

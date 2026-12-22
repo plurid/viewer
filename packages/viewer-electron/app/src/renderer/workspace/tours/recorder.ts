@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { sameSourceVersion, sourceVersion, type EvidenceAnchor } from '@/domain/files/inspection';
 import {
   anchorFromPreviewState,
@@ -141,17 +142,20 @@ export async function recordStop(workspace: Pick<WorkspaceController, 'isDocked'
   const space = activeWorkspace();
   const pane = space.panes.find((item) => item.id === getState().activePane);
   if (pane?.type !== 'preview')
-    throw new Error('Click a file’s plane first. A tour stop shows a file.');
+    throw new Error(tr('Click a file’s plane first. A tour stop shows a file.'));
   const name = fileName(pane.path);
   const parent = pane.path.slice(0, pane.path.length - name.length - 1) || '/';
   const lookup = await window.viewer.tour({ kind: 'stat', root: parent, path: name, hash: true });
   if (lookup.state !== 'found')
     throw new Error(
       lookup.state === 'link'
-        ? `${name} is a link. A tour stop shows a file stored in the tour’s folder.`
+        ? tr('{name} is a link. A tour stop shows a file stored in the tour’s folder.', { name })
         : lookup.state === 'denied'
-          ? `Viewer has no access to “${fileName(parent)}”, so ${name} cannot be added.`
-          : `${name} is no longer in “${fileName(parent)}”.`,
+          ? tr('Viewer has no access to “{fileName}”, so {name} cannot be added.', {
+              fileName: fileName(parent),
+              name,
+            })
+          : tr('{name} is no longer in “{fileName}”.', { name, fileName: fileName(parent) }),
     );
   const { entry } = lookup;
   const version: RecordedVersion = {
@@ -213,8 +217,12 @@ function savedStops(current: TourDraft, folder: string): TourStop[] {
     const relative = tourPath(folder, path);
     if (!relative)
       throw new Error(
-        `${fileName(path)} is outside “${fileName(folder)}”, the folder this tour is saved in. ` +
-          'Remove the stop, or record the tour again from that folder.',
+        tr('{value}Remove the stop, or record the tour again from that folder.', {
+          value: tr('{file} is outside “{folder}”, the folder this tour is saved in. ', {
+            file: fileName(path),
+            folder: fileName(folder),
+          }),
+        }),
       );
     return { ...stop, target: { ...target, path: relative } };
   });
@@ -222,7 +230,7 @@ function savedStops(current: TourDraft, folder: string): TourStop[] {
 /** The draft as it would play once saved, so it can be tried first. */
 export function draftTour(current: TourDraft): PlayableTour {
   const folder = draftFolder(current);
-  if (!current.stops.length || !folder) throw new Error('Add a stop to play the tour.');
+  if (!current.stops.length || !folder) throw new Error(tr('Add a stop to play the tour.'));
   return {
     name: current.name.trim() || fileName(folder),
     root: folder,
@@ -234,10 +242,10 @@ export function draftTour(current: TourDraft): PlayableTour {
 /** Writes the draft's tour file; a new one never replaces a file already there. */
 export async function saveDraft(): Promise<TourDocument> {
   const current = draft;
-  if (!current?.stops.length) throw new Error('Add a stop before saving the tour.');
+  if (!current?.stops.length) throw new Error(tr('Add a stop before saving the tour.'));
   const folder = draftFolder(current),
     file = draftFile(current);
-  if (!folder || !file) throw new Error('Name the tour before saving it.');
+  if (!folder || !file) throw new Error(tr('Name the tour before saving it.'));
   const stops = savedStops(current, folder);
   // a stop whose path from the tour's folder goes through a link would never play
   for (const stop of stops) {
@@ -245,12 +253,19 @@ export async function saveDraft(): Promise<TourDocument> {
     const lookup = await window.viewer.tour({ kind: 'stat', root: folder, path: stop.target.path });
     if (lookup.state === 'link')
       throw new Error(
-        `${stop.target.path} is reached through a link from “${fileName(folder)}”. ` +
-          'Remove the stop, or record the tour in the folder that holds the file.',
+        tr('{value}Remove the stop, or record the tour in the folder that holds the file.', {
+          value: tr('{path} is reached through a link from “{folder}”. ', {
+            path: stop.target.path,
+            folder: fileName(folder),
+          }),
+        }),
       );
     if (lookup.state === 'denied')
       throw new Error(
-        `Viewer has no access to “${fileName(folder)}”. Allow the folder in the folder picker, then save again.`,
+        tr(
+          'Viewer has no access to “{fileName}”. Allow the folder in the folder picker, then save again.',
+          { fileName: fileName(folder) },
+        ),
       );
   }
   if (!current.file) {
@@ -260,8 +275,12 @@ export async function saveDraft(): Promise<TourDocument> {
     );
     if (existing)
       throw new Error(
-        `A tour named “${tourFileName(file)}” is already in “${fileName(folder)}”. ` +
-          'Choose another name, or open that tour to edit it.',
+        tr('{value}Choose another name, or open that tour to edit it.', {
+          value: tr('A tour named “{name}” is already in “{folder}”. ', {
+            name: tourFileName(file),
+            folder: fileName(folder),
+          }),
+        }),
       );
   }
   const definition = tourDefinitionSchema.parse({

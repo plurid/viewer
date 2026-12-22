@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import type { ModelInspection } from '@/domain/previews/models/parts';
 import type { ModelAppearance } from './appearance';
@@ -68,7 +69,7 @@ export function modelSurfaceAppearance(object: THREE.Object3D) {
             edgeGeometry.set(mesh.geometry, geometry);
           }
           line = new THREE.LineSegments(geometry, edgeMaterial);
-          line.name = 'Viewer surface edges';
+          line.name = tr('Viewer surface edges');
           line.renderOrder = 1;
           mesh.add(line);
           edges.set(mesh, line);

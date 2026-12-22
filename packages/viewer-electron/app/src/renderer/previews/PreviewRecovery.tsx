@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { sameCapturedItem } from '@/domain/files/entries';
 import { useState } from 'react';
@@ -26,10 +27,10 @@ export function PreviewRecovery({
   const [problem, setProblem] = useState('');
   return (
     <div className={inline ? 'preview-recovery-inline' : 'preview-recovery'} role="status">
-      {detail && <span>{detail} This view keeps the last loaded version.</span>}
+      {detail && <span>{tr('{detail} This view keeps the last loaded version.', { detail })}</span>}
       <div className="preview-recovery-actions">
         <button onClick={retry}>{tryAgainLabel}</button>
-        {locate && <button onClick={() => setChoosing(true)}>Locate File…</button>}
+        {locate && <button onClick={() => setChoosing(true)}>{tr('Locate File…')}</button>}
         {locate && entry?.identity && (
           <button
             disabled={busy}
@@ -42,41 +43,47 @@ export function PreviewRecovery({
                   const found = renamedSibling(entry, listing.entries);
                   if (!found)
                     throw new Error(
-                      'Viewer found no single renamed file in this folder. Use Locate File… to choose it.',
+                      tr(
+                        'Viewer found no single renamed file in this folder. Use Locate File… to choose it.',
+                      ),
                     );
                   const latest = await window.viewer.stat(found.path);
                   if (!sameCapturedItem(latest, entry))
-                    throw new Error('The file changed as Viewer found it. Try again.');
+                    throw new Error(tr('The file changed as Viewer found it. Try again.'));
                   await locate(latest);
                 })
                 .catch((error) =>
                   setProblem(
-                    previewProblem(error, "Viewer couldn't find the renamed file in this folder."),
+                    previewProblem(
+                      error,
+                      tr("Viewer couldn't find the renamed file in this folder."),
+                    ),
                   ),
                 )
                 .finally(() => setBusy(false));
             }}
           >
-            Find Renamed File
+            {tr('Find Renamed File')}
           </button>
         )}
       </div>
       {problem && (
         <span className="error" role="alert">
-          {problem}
+          {trMessage(problem)}
         </span>
       )}
       {choosing && locate && (
         <NameDialog
-          title="Locate File"
-          label="File path"
+          title={tr('Locate File')}
+          label={tr('File path')}
           initial={path}
           maxLength={32768}
-          action="Open"
+          action={tr('Open')}
           onClose={() => setChoosing(false)}
           onSubmit={async (file) => {
             const target = await window.viewer.stat(file);
-            if (target.kind !== 'file') throw new Error('Choose a file, not a folder or alias.');
+            if (target.kind !== 'file')
+              throw new Error(tr('Choose a file, not a folder or alias.'));
             await locate(target);
           }}
         />

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 import { toolFiles } from '@/renderer/commands/target';
@@ -11,8 +12,9 @@ const gitChangesFolder = (context: CommandContext) => {
 };
 
 /** What Explore asks; the person sees it as their message and can follow up. */
-const exploreRequest =
-  'Explore what is here: say what it holds, link the files that stand out, and propose what you would do with them.';
+const exploreRequest = tr(
+  'Explore what is here: say what it holds, link the files that stand out, and propose what you would do with them.',
+);
 
 export function comparisonCommands({
   actions,
@@ -30,7 +32,7 @@ export function comparisonCommands({
       run: (context) =>
         actions.workspace.newChat(
           context.selection.map((file) => file.path),
-          'Build an interactive canvas from these files. I want to ',
+          tr('Build an interactive canvas from these files. I want to '),
         ),
     },
     {
@@ -56,8 +58,8 @@ export function comparisonCommands({
       label: (context) =>
         context.selection.length &&
         !(context.selection.length === 1 && context.selection[0]!.directory)
-          ? 'Explore Selected Items'
-          : 'Explore This Folder',
+          ? tr('Explore Selected Items')
+          : tr('Explore This Folder'),
       group: 'Files',
       icon: 'search',
       aliases: ['explore', 'agent', 'summarize', 'what is here', 'insights'],

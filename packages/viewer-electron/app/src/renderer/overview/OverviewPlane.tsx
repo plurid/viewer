@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { FileName } from '@/renderer/ui/FileName';
 import { useEffect, useState } from 'react';
 import type { FileEntry, OverviewPane as Pane } from '@/domain/contracts';
@@ -5,7 +6,7 @@ import type { IndexedResult } from '@/domain/services';
 import type { IndexStatus } from '@/domain/services';
 import { formatBytes } from '@/domain/files/entries';
 import { extractedFrom } from '@/domain/operations/extract';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import {
   extractedChecks,
   extractedFolder,
@@ -31,7 +32,7 @@ type Card =
 
 /** Matches a card reads: enough to count and to name the largest, never the whole index. */
 const limit = 200;
-const placeName = { downloads: 'Downloads', desktop: 'Desktop' } as const;
+const placeName = { downloads: tr('Downloads'), desktop: tr('Desktop') } as const;
 /** The collection a checked card's Show all opens, replaced each time. */
 const extractedCollection = 'f3c1a9d2-4b6e-4c8a-9d1e-2a7b5c3e8f40';
 
@@ -90,7 +91,7 @@ export default function OverviewPlane({ pane }: { pane: Pane }) {
               ? extracted(result)
               : { kind: 'ready', summary: summarize(result.entries, result.more, item.order) },
         )
-        .catch((error: unknown): Card => ({ kind: 'failed', message: errorMessage(error) }))
+        .catch((error: unknown): Card => ({ kind: 'failed', message: errorText(error) }))
         .then((card) => {
           if (live) setCards((current) => ({ ...current, [item.id]: card }));
         });
@@ -120,10 +121,12 @@ export default function OverviewPlane({ pane }: { pane: Pane }) {
     return (
       <Empty
         icon="search"
-        title="Nothing indexed yet"
-        detail="Overview reads the filename index. Choose the folders to index in Settings → Search."
+        title={tr('Nothing indexed yet')}
+        detail={tr(
+          'Overview reads the filename index. Choose the folders to index in Settings → Search.',
+        )}
       >
-        <button onClick={searchSettings}>Open Search Settings</button>
+        <button onClick={searchSettings}>{tr('Open Search Settings')}</button>
       </Empty>
     );
   const found = overviewQueries.filter((item) => {
@@ -135,18 +138,26 @@ export default function OverviewPlane({ pane }: { pane: Pane }) {
     return card?.kind === 'ready' && card.summary.count === 0;
   });
   return (
-    <section className="overview-plane" aria-label="File overview">
+    <section className="overview-plane" aria-label={tr('File overview')}>
       <header className="overview-toolbar">
         <span className="muted" role="status">
           {status
-            ? `${plural(status.count, 'item')} indexed in ${plural(status.roots.length, 'location')}${status.running ? ' · indexing' : ''}`
-            : 'Reading the index…'}
+            ? status.running
+              ? tr('{count} indexed in {count2} · indexing', {
+                  count: plural(status.count, 'item'),
+                  count2: plural(status.roots.length, 'location'),
+                })
+              : tr('{count} indexed in {count2}', {
+                  count: plural(status.count, 'item'),
+                  count2: plural(status.roots.length, 'location'),
+                })
+            : tr('Reading the index…')}
         </span>
         <span className="overview-space" />
-        <button onClick={searchSettings}>Search Settings</button>
+        <button onClick={searchSettings}>{tr('Search Settings')}</button>
         <IconButton
           icon="refresh"
-          label="Refresh"
+          label={tr('Refresh')}
           onClick={() => setRevision((value) => value + 1)}
         />
       </header>
@@ -164,7 +175,7 @@ export default function OverviewPlane({ pane }: { pane: Pane }) {
       </div>
       {!!clear.length && (
         <p className="overview-clear muted">
-          No matches: {clear.map((item) => item.title).join(', ')}.
+          {tr('No matches: {map}.', { map: clear.map((item) => item.title).join(', ') })}
         </p>
       )}
     </section>
@@ -190,13 +201,13 @@ function OverviewCard({
         <strong>{item.title}</strong>
         {card.kind === 'ready' && (
           <span className="overview-count">
-            {card.summary.count.toLocaleString()}
+            {card.summary.count.toLocaleString(currentLanguage())}
             {card.summary.more ? '+' : ''} · {formatBytes(card.summary.bytes)}
             {card.summary.more ? '+' : ''}
           </span>
         )}
       </header>
-      <p className="muted">{item.detail}</p>
+      <p className="muted">{trMessage(item.detail)}</p>
       {card.kind === 'ready' && (
         <ul className="overview-files" aria-label={item.title}>
           {card.summary.top.map((entry) => (
@@ -210,15 +221,15 @@ function OverviewCard({
         </ul>
       )}
       {card.kind === 'unindexed' && item.place !== 'everywhere' && (
-        <p>{placeName[item.place]} isn't in the filename index.</p>
+        <p>{tr("{value} isn't in the filename index.", { value: placeName[item.place] })}</p>
       )}
-      {card.kind === 'failed' && <p role="alert">{card.message}</p>}
+      {card.kind === 'failed' && <p role="alert">{trMessage(card.message)}</p>}
       <footer>
-        {card.kind === 'ready' && <button onClick={showAll}>Show All</button>}
+        {card.kind === 'ready' && <button onClick={showAll}>{tr('Show All')}</button>}
         {card.kind === 'unindexed' && (
           <>
-            <button onClick={showAll}>Search It Now</button>
-            <button onClick={searchSettings}>Add to the Index</button>
+            <button onClick={showAll}>{tr('Search It Now')}</button>
+            <button onClick={searchSettings}>{tr('Add to the Index')}</button>
           </>
         )}
       </footer>

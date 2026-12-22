@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { parse, type ParseError } from 'jsonc-parser';
 import {
@@ -19,18 +20,19 @@ import { WatchRuleControls } from './WatchRules';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import type { WatchRule } from '@/domain/automation/watch-rules';
 import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { sendWindowEvent, useWindowEvent } from '@/renderer/app/window-events';
 import { statusLabel } from '@/renderer/ui/status-labels';
 import { plural } from '@/domain/plural';
 
 function documentReply(reply: WorkflowReply): WorkflowDocument {
   if (!reply || typeof reply !== 'object' || Array.isArray(reply) || !('root' in reply))
-    throw new Error('Viewer couldn’t open the workflow definition.');
+    throw new Error(tr('Viewer couldn’t open the workflow definition.'));
   return reply;
 }
 function runReply(reply: WorkflowReply): WorkflowRun {
   if (!reply || typeof reply !== 'object' || Array.isArray(reply) || !('status' in reply))
-    throw new Error('Viewer couldn’t open the workflow run.');
+    throw new Error(tr('Viewer couldn’t open the workflow run.'));
   return reply;
 }
 export function WorkflowControls() {
@@ -55,7 +57,7 @@ export function WorkflowControls() {
     try {
       await work();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -103,14 +105,14 @@ export function WorkflowControls() {
     const refresh = async () => {
       try {
         const list = await window.viewer.workflow({ kind: 'list' });
-        if (!Array.isArray(list)) throw new Error('Viewer couldn’t read the workflow history.');
+        if (!Array.isArray(list)) throw new Error(tr('Viewer couldn’t read the workflow history.'));
         if (alive) setRuns(list);
         if (selected) {
           const result = runReply(await window.viewer.workflow({ kind: 'get', id: selected }));
           if (alive) setRun(result);
         }
       } catch (error) {
-        if (alive) setError(errorMessage(error));
+        if (alive) setError(errorText(error));
       }
       if (alive) timer = setTimeout(() => void refresh(), 1500);
     };
@@ -128,7 +130,8 @@ export function WorkflowControls() {
     return notice ? (
       <div className="bar project-file-notice watch-rule-notice" role="status">
         <span>
-          {notice.name} · {notice.enabled ? 'Changes ready for review' : 'Watch rule paused'}
+          {notice.name} ·{' '}
+          {notice.enabled ? tr('Changes ready for review') : tr('Watch rule paused')}
         </span>
         <button
           onClick={() => {
@@ -136,9 +139,9 @@ export function WorkflowControls() {
             setNotice(undefined);
           }}
         >
-          Review
+          {tr('Review')}
         </button>
-        <button onClick={() => setNotice(undefined)}>Dismiss</button>
+        <button onClick={() => setNotice(undefined)}>{tr('Dismiss')}</button>
       </div>
     ) : null;
   const current = run && run.id === selected ? run : undefined;
@@ -162,14 +165,14 @@ export function WorkflowControls() {
       id: crypto.randomUUID(),
       name: inspect
         ? selection
-          ? 'Inspect selection'
-          : 'Inspect files'
+          ? tr('Inspect selection')
+          : tr('Inspect files')
         : template === 'compare'
-          ? 'Compare folders'
+          ? tr('Compare folders')
           : selection
-            ? 'Inspect and copy selection'
-            : 'Inspect and copy',
-      bindings: inspect ? [] : [{ name: 'destination', label: 'Destination folder' }],
+            ? tr('Inspect and copy selection')
+            : tr('Inspect and copy'),
+      bindings: inspect ? [] : [{ name: 'destination', label: tr('Destination folder') }],
       inputs: {
         source: { path: '.' },
         ...(inspect ? {} : { destination: { binding: 'destination', path: '.' } }),
@@ -212,7 +215,9 @@ export function WorkflowControls() {
     } catch (error) {
       if (errorMessage(error).includes('changed on disk'))
         throw new Error(
-          'This folder already has a workflow. Open it with Open Workflow…, or choose another folder.',
+          tr(
+            'This folder already has a workflow. Open it with Open Workflow…, or choose another folder.',
+          ),
         );
       throw error;
     }
@@ -223,41 +228,41 @@ export function WorkflowControls() {
   return (
     <Dialog
       wide
-      title="Workflows"
+      title={tr('Workflows')}
       className="workflow-dialog"
       onClose={() => !busy && setOpen(false)}
     >
       <div className="dialog-body workflow-body">
         <div className="settings-actions">
           <button disabled={busy} onClick={() => void perform(() => choose('open'))}>
-            Open Workflow…
+            {tr('Open Workflow…')}
           </button>
           {/* a div: a click on its words would open the menu */}
           <div className="workflow-template">
-            <span>New workflow</span>
+            <span>{tr('New workflow')}</span>
             <ChoiceButton
-              label="New workflow"
+              label={tr('New workflow')}
               value={template}
               disabled={busy}
               choices={[
-                { value: 'inspect', label: 'Inspect files' },
-                { value: 'compare', label: 'Compare folders' },
-                { value: 'copy', label: 'Inspect and copy' },
-                { value: 'inspect-selection', label: 'Inspect selection' },
-                { value: 'copy-selection', label: 'Inspect and copy selection' },
+                { value: 'inspect', label: tr('Inspect files') },
+                { value: 'compare', label: tr('Compare folders') },
+                { value: 'copy', label: tr('Inspect and copy') },
+                { value: 'inspect-selection', label: tr('Inspect selection') },
+                { value: 'copy-selection', label: tr('Inspect and copy selection') },
               ]}
               onChoose={(value) => setTemplate(value as typeof template)}
             />
           </div>
           <button disabled={busy} onClick={() => void perform(() => choose('create'))}>
-            Create…
+            {tr('Create…')}
           </button>
         </div>
         {document && (
           <Disclosure
             variant="row"
             className="workflow-definition"
-            aria-label="Workflow definition"
+            aria-label={tr('Workflow definition')}
             open={!selected}
             summary={<strong>{document.definition.name}</strong>}
             meta={baseName(document.file)}
@@ -270,7 +275,9 @@ export function WorkflowControls() {
                     <strong>{step.id}</strong>
                     <span>
                       {step.kind}
-                      {step.needs.length ? ' · after ' + step.needs.join(', ') : ''}
+                      {step.needs.length
+                        ? tr(' · after {needs}', { needs: step.needs.join(', ') })
+                        : ''}
                     </span>
                   </li>
                 ))}
@@ -278,8 +285,10 @@ export function WorkflowControls() {
               {workflowUsesSelection(document.definition) && (
                 <p className="muted">
                   {context?.sources.length
-                    ? context.sources.length + ' selected files'
-                    : 'Select files in a folder, then open Workflows to run this selection manually.'}
+                    ? tr('{count} selected files', { count: context.sources.length })
+                    : tr(
+                        'Select files in a folder, then open Workflows to run this selection manually.',
+                      )}
                 </p>
               )}
               {document.definition.bindings.map((binding) => (
@@ -287,7 +296,7 @@ export function WorkflowControls() {
                   <span>
                     {binding.label}
                     <small className="muted">
-                      {bindings[binding.name] ?? 'Choose a folder on this Mac'}
+                      {bindings[binding.name] ?? tr('Choose a folder on this Mac')}
                     </small>
                   </span>
                   <button
@@ -299,7 +308,7 @@ export function WorkflowControls() {
                       })
                     }
                   >
-                    Choose Folder…
+                    {tr('Choose Folder…')}
                   </button>
                 </div>
               ))}
@@ -314,7 +323,8 @@ export function WorkflowControls() {
                   }
                   onClick={() =>
                     void perform(async () => {
-                      if (!context) throw new Error('Open Workflows from the active workspace.');
+                      if (!context)
+                        throw new Error(tr('Open Workflows from the active workspace.'));
                       const started = runReply(
                         await window.viewer.workflow({
                           kind: 'start',
@@ -329,16 +339,16 @@ export function WorkflowControls() {
                     })
                   }
                 >
-                  Run Workflow
+                  {tr('Run Workflow')}
                 </button>
                 <button
                   disabled={busy}
                   onClick={() => setEditor(JSON.stringify(document.definition, null, 2))}
                 >
-                  Edit Definition
+                  {tr('Edit Definition')}
                 </button>
                 <button disabled={busy} onClick={() => void perform(() => read(document.file))}>
-                  Reload File
+                  {tr('Reload File')}
                 </button>
                 <button
                   disabled={busy}
@@ -346,11 +356,13 @@ export function WorkflowControls() {
                     void perform(async () => {
                       const folder = await window.viewer.chooseFolder(document.root);
                       if (folder !== document.root && folder)
-                        throw new Error('Choose the workflow folder: ' + document.root);
+                        throw new Error(
+                          tr('Choose the workflow folder: {root}', { root: document.root }),
+                        );
                     })
                   }
                 >
-                  Allow Workflow Folder…
+                  {tr('Allow Workflow Folder…')}
                 </button>
               </div>
               {editor !== undefined && (
@@ -363,7 +375,7 @@ export function WorkflowControls() {
                         allowTrailingComma: true,
                         disallowComments: false,
                       });
-                      if (errors.length) throw new Error('Fix the JSONC syntax before saving.');
+                      if (errors.length) throw new Error(tr('Fix the JSONC syntax before saving.'));
                       const definition = workflowDefinitionSchema.parse(value);
                       setDocument(
                         documentReply(
@@ -381,7 +393,7 @@ export function WorkflowControls() {
                   }}
                 >
                   <label className="field-label">
-                    Workflow JSONC
+                    {tr('Workflow JSONC')}
                     <textarea
                       className="workflow-editor"
                       spellCheck={false}
@@ -393,10 +405,10 @@ export function WorkflowControls() {
                   </label>
                   <div className="settings-actions">
                     <button type="button" disabled={busy} onClick={() => setEditor(undefined)}>
-                      Cancel Editing
+                      {tr('Cancel Editing')}
                     </button>
                     <button type="submit" disabled={busy}>
-                      Save Definition
+                      {tr('Save Definition')}
                     </button>
                   </div>
                 </form>
@@ -414,9 +426,9 @@ export function WorkflowControls() {
             setBindings(rule.scope.bindings);
           }}
         />
-        <section aria-label="Workflow runs">
-          <h3>Runs</h3>
-          {!runs.length && <p className="muted">No workflow runs yet.</p>}
+        <section aria-label={tr('Workflow runs')}>
+          <h3>{tr('Runs')}</h3>
+          {!runs.length && <p className="muted">{tr('No workflow runs yet.')}</p>}
           {runs.map((item) => (
             <button
               className="workflow-run-choice"
@@ -431,15 +443,15 @@ export function WorkflowControls() {
             </button>
           ))}
         </section>
-        {selected && !current && <Loading label="Opening run…" />}
+        {selected && !current && <Loading label={tr('Opening run…')} />}
         {current && (
-          <section aria-label="Selected run" className="workflow-run">
+          <section aria-label={tr('Selected run')} className="workflow-run">
             <h3>
               {current.definition.name} · {statusLabel(current.status)}
             </h3>
             {current.error && (
               <p className="error" role="alert">
-                {current.error}
+                {trMessage(current.error)}
               </p>
             )}
             <ol className="workflow-steps">
@@ -451,7 +463,7 @@ export function WorkflowControls() {
                   </div>
                   {record.error && (
                     <p className="error" role="alert">
-                      {record.error}
+                      {trMessage(record.error)}
                     </p>
                   )}
                   {record.status === 'waiting-review' && record.taskID && (
@@ -466,19 +478,19 @@ export function WorkflowControls() {
                               id: record.taskID!,
                             });
                             if (Array.isArray(plan))
-                              throw new Error('This task is gone. Run the step again.');
+                              throw new Error(tr('This task is gone. Run the step again.'));
                             reviewOperationPlan(plan);
                           } else sendWindowEvent('viewer:tasks', record.taskID);
                           setOpen(false);
                         })
                       }
                     >
-                      Review{' '}
+                      {tr('Review')}{' '}
                       {record.kind === 'copy'
-                        ? 'copy'
+                        ? tr('copy')
                         : record.kind === 'convert'
-                          ? 'export'
-                          : 'recipe'}
+                          ? tr('export')
+                          : tr('recipe')}
                       …
                     </button>
                   )}
@@ -500,7 +512,7 @@ export function WorkflowControls() {
                   )
                 }
               >
-                Resume Workflow
+                {tr('Resume Workflow')}
               </button>
               <button
                 disabled={busy || !['running', 'waiting-review', 'paused'].includes(current.status)}
@@ -512,7 +524,7 @@ export function WorkflowControls() {
                   )
                 }
               >
-                Cancel Run
+                {tr('Cancel Run')}
               </button>
               <button
                 disabled={busy || !['completed', 'failed', 'cancelled'].includes(current.status)}
@@ -523,15 +535,15 @@ export function WorkflowControls() {
                   })
                 }
               >
-                Remove Run History
+                {tr('Remove Run History')}
               </button>
             </div>
           </section>
         )}
-        {busy && <Loading label="Updating workflow…" />}
+        {busy && <Loading label={tr('Updating workflow…')} />}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>

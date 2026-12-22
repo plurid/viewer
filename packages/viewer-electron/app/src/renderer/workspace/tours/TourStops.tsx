@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState, useSyncExternalStore } from 'react';
 import { describeAnchor, fileName } from '@/domain/tours/tour';
 import { activeWorkspace, report, useViewer } from '@/renderer/state/store';
@@ -27,7 +28,7 @@ import './tours.css';
 
 function place(stop: DraftStop): string {
   const target = stop.target;
-  if (target.kind === 'view') return `Saved view “${target.bookmark}”`;
+  if (target.kind === 'view') return tr('Saved view “{bookmark}”', { bookmark: target.bookmark });
   return target.anchor
     ? `${fileName(target.file)} · ${describeAnchor(target.anchor)}`
     : fileName(target.file);
@@ -55,32 +56,36 @@ export function TourStops() {
       .finally(() => setBusy(false));
   };
   const destination = draft.file
-    ? `Saves to ${fileName(draft.file)}`
+    ? tr('Saves to {fileName}', { fileName: fileName(draft.file) })
     : file && folder
-      ? `Saves ${fileName(file)} in “${fileName(folder)}”, beside its files`
-      : 'The tour saves in the folder shared by its files.';
+      ? tr('Saves {fileName} in “{fileName2}”, beside its files', {
+          fileName: fileName(file),
+          fileName2: fileName(folder),
+        })
+      : tr('The tour saves in the folder shared by its files.');
   return (
     <Panel
       className="tour-stops"
-      label="Tour stops"
-      title="Tour stops"
+      label={tr('Tour stops')}
+      title={tr('Tour stops')}
       status={countText(draft.stops.length, 'stop')}
       onClose={closeDraft}
-      closeLabel="Close tour stops"
+      closeLabel={tr('Close tour stops')}
       footer={
         <>
           <Button
             variant="secondary"
             disabled={busy || !activeFile || draft.stops.length >= 200}
-            title={activeFile ? activeFile : 'Click a file’s plane to add it as a stop.'}
+            title={activeFile ? activeFile : tr('Click a file’s plane to add it as a stop.')}
             onClick={() => run(() => recordStop(workspace))}
           >
             {activeFile ? (
               <>
-                Add “<FileName name={fileName(activeFile)} />”
+                {tr('Add “')}
+                <FileName name={fileName(activeFile)} />”
               </>
             ) : (
-              'Add a File Plane'
+              tr('Add a File Plane')
             )}
           </Button>
           <Button
@@ -92,7 +97,7 @@ export function TourStops() {
               })
             }
           >
-            Play
+            {tr('Play')}
           </Button>
           <Button
             variant="primary"
@@ -101,10 +106,10 @@ export function TourStops() {
           >
             {draft.file ? (
               <>
-                Save <FileName name={fileName(draft.file)} />
+                {tr('Save')} <FileName name={fileName(draft.file)} />
               </>
             ) : (
-              'Save Tour'
+              tr('Save Tour')
             )}
           </Button>
         </>
@@ -112,14 +117,14 @@ export function TourStops() {
     >
       <Row
         compact
-        label="Name"
+        label={tr('Name')}
         control={
           <input
-            aria-label="Tour name"
-            placeholder={folder ? fileName(folder) : 'Tour name'}
+            aria-label={tr('Tour name')}
+            placeholder={folder ? fileName(folder) : tr('Tour name')}
             value={draft.name}
             disabled={!!draft.file}
-            title={draft.file ? 'A saved tour keeps its file name.' : undefined}
+            title={draft.file ? tr('A saved tour keeps its file name.') : undefined}
             maxLength={100}
             onChange={(event) =>
               changeDraft((current) => ({ ...current, name: event.target.value }))
@@ -135,7 +140,7 @@ export function TourStops() {
               <span className="tour-stop-number tabular">{index + 1}</span>
               <div className="tour-stop-body">
                 <input
-                  aria-label={`Caption for stop ${index + 1}`}
+                  aria-label={tr('Caption for stop {value}', { value: index + 1 })}
                   value={stop.caption}
                   maxLength={500}
                   onChange={(event) => updateStop(stop.id, { caption: event.target.value })}
@@ -147,25 +152,28 @@ export function TourStops() {
               <div className="tour-stop-actions">
                 <DictationButton
                   target={JSON.stringify([file, stop.id])}
-                  destination={`Caption for stop ${index + 1}: ${place(stop)}`}
+                  destination={tr('Caption for stop {value}: {place}', {
+                    value: index + 1,
+                    place: place(stop),
+                  })}
                   maxLength={500}
                   onUse={(text) => updateStop(stop.id, { caption: text.trim() || stop.caption })}
                 />
                 <IconButton
                   icon="up"
-                  label={`Move stop ${index + 1} earlier`}
+                  label={tr('Move stop {value} earlier', { value: index + 1 })}
                   disabled={index === 0}
                   onClick={() => moveStop(stop.id, -1)}
                 />
                 <IconButton
                   icon="down"
-                  label={`Move stop ${index + 1} later`}
+                  label={tr('Move stop {value} later', { value: index + 1 })}
                   disabled={index === draft.stops.length - 1}
                   onClick={() => moveStop(stop.id, 1)}
                 />
                 <IconButton
                   icon="close"
-                  label={`Remove stop ${index + 1}`}
+                  label={tr('Remove stop {value}', { value: index + 1 })}
                   onClick={() => removeStop(stop.id)}
                 />
               </div>
@@ -174,7 +182,9 @@ export function TourStops() {
         </ol>
       ) : (
         <p className="tour-stops-empty muted">
-          Open a file and choose Add to save the current page, zoom or camera view as a stop.
+          {tr(
+            'Open a file and choose Add to save the current page, zoom or camera view as a stop.',
+          )}
         </p>
       )}
     </Panel>

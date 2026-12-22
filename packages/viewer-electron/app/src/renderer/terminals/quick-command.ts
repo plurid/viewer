@@ -3,7 +3,7 @@ import type { CommandContext } from '@/renderer/commands/registry';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { parentPath } from '@/renderer/commands/folder';
 import { activeWorkspace, getState } from '@/renderer/state/store';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { attachCommandReceipt } from '@/renderer/tasks/state';
 
 interface QuickCommandState {
@@ -94,7 +94,7 @@ export async function runQuickCommand(): Promise<void> {
     change({ task });
     attachCommandReceipt(target, task);
   } catch (error) {
-    change({ error: errorMessage(error) });
+    change({ error: errorText(error) });
   } finally {
     change({ pending: false });
   }

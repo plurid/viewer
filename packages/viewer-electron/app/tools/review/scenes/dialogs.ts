@@ -587,13 +587,13 @@ const dialogScene = (item: DialogScene): Scene => ({
       await page.expectFullyVisible('.work-list .work-usage', 'Provider usage');
     }
     if (item.id === 'agent-retry') {
-      await page.button('View', '.work-list');
+      await page.button('Open', '.work-list');
       await page.button('Retry Unfinished…', '.work-dialog > footer');
       await page.waitFor('.work-compose .work-assignment');
       await page.expectFullyVisible('.work-dialog footer .primary', 'Review retry');
     }
     if (item.id === 'agent-result') {
-      await page.button('View', '.work-list');
+      await page.button('Open', '.work-list');
       await page.waitFor('.work-answer');
     }
     if (item.id === 'handoff') {

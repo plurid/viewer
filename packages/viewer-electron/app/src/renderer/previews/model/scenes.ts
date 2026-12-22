@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
 import { TDSLoader } from 'three/addons/loaders/TDSLoader.js';
@@ -39,7 +40,7 @@ const fileLimits: Record<SceneFormat, number> = {
   wrl: 16,
   x3d: 64,
 };
-const geometryLimit = () => new Error('This model exceeds the geometry limit for previews.');
+const geometryLimit = () => new Error(tr('This model exceeds the geometry limit for previews.'));
 const depthLimit = 1000;
 
 export function fileName(url: string): string {
@@ -116,7 +117,7 @@ const tdsLists = new Map<number, number[]>([
  * child of size zero would repeat forever. Check every list it walks before it runs. */
 export function check3DS(buffer: ArrayBuffer): void {
   const data = new DataView(buffer);
-  const malformed = () => new Error('This 3DS file has a malformed chunk.');
+  const malformed = () => new Error(tr('This 3DS file has a malformed chunk.'));
   // Where a chunk's children begin, after the data the loader reads first.
   const children = (id: number, at: number): number => {
     if (id === tdsFaceArray) {
@@ -140,22 +141,23 @@ export function check3DS(buffer: ArrayBuffer): void {
     }
   };
   if (data.byteLength < 6 || !tdsMagic.includes(data.getUint16(0, true)))
-    throw new Error('This file is not a 3DS model.');
+    throw new Error(tr('This file is not a 3DS model.'));
   walk(data.getUint16(0, true), 6, data.getUint32(2, true));
 }
 
 /** Bound the package before the loader expands it, and keep it to one USD layer: the loader
  * composes a referenced layer afresh for every reference, which could repeat without bound. */
 export function checkUSDZ(bytes: Uint8Array): void {
-  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error('This USDZ file is not a package.');
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b)
+    throw new Error(tr('This USDZ file is not a package.'));
   let layers = 0;
   unzipModelPackage(bytes, 'USDZ', (name) => {
     if (/\.usd[ac]?$/i.test(name)) layers++;
     return false;
   });
-  if (!layers) throw new Error('This USDZ package holds no USD layer.');
+  if (!layers) throw new Error(tr('This USDZ package holds no USD layer.'));
   if (layers > 1)
-    throw new Error('This USDZ package holds more than one USD layer; the preview reads one.');
+    throw new Error(tr('This USDZ package holds more than one USD layer; the preview reads one.'));
 }
 
 interface Expansion {
@@ -171,8 +173,10 @@ function expanded(scene: Expansion, named: Map<string, Expansion>, format: strin
   const size = (node: Expansion, depth: number): number => {
     const known = sizes.get(node);
     if (known !== undefined) return known;
-    if (open.has(node)) throw new Error(`This ${format} scene uses a node inside itself.`);
-    if (depth > depthLimit) throw new Error(`This ${format} scene is nested too deeply.`);
+    if (open.has(node))
+      throw new Error(tr('This {format} scene uses a node inside itself.', { format }));
+    if (depth > depthLimit)
+      throw new Error(tr('This {format} scene is nested too deeply.', { format }));
     open.add(node);
     let total = 1 + node.leaves;
     for (const child of node.children) total += size(child, depth + 1);
@@ -266,9 +270,15 @@ function names(items: string[]): string {
 export function sceneNotices(scene: LoadedScene): string[] {
   return [
     ...(scene.references.length
-      ? [`Files this model links to are not loaded: ${names(scene.references)}`]
+      ? [
+          tr('Files this model links to are not loaded: {names}', {
+            names: names(scene.references),
+          }),
+        ]
       : []),
-    ...(scene.skipped.length ? [`Not drawn in this preview: ${names(scene.skipped)}`] : []),
+    ...(scene.skipped.length
+      ? [tr('Not drawn in this preview: {names}', { names: names(scene.skipped) })]
+      : []),
   ];
 }
 
@@ -290,7 +300,12 @@ export async function loadScene(
 ): Promise<LoadedScene> {
   const name = formatNames[format];
   if (size > fileLimits[format] * 1_000_000)
-    throw new Error(`This ${name} file exceeds the ${fileLimits[format]} MB preview limit.`);
+    throw new Error(
+      tr('This {name} file exceeds the {value} MB preview limit.', {
+        name,
+        value: fileLimits[format],
+      }),
+    );
   const assets = embeddedAssets();
   const references: string[] = [];
   let skipped: string[] = [];
@@ -316,13 +331,13 @@ export async function loadScene(
     } else if (format === 'dae') {
       // An entity declaration can expand without bound; Collada does not need one.
       if (/<!ENTITY/i.test(text))
-        throw new Error('Collada files that declare entities are not supported.');
+        throw new Error(tr('Collada files that declare entities are not supported.'));
       if (colladaObjects(text) > sceneObjectLimit) throw geometryLimit();
       const collada = new ColladaLoader(assets.manager).parse(text, '');
-      if (!collada) throw new Error('This Collada file is not valid XML.');
+      if (!collada) throw new Error(tr('This Collada file is not valid XML.'));
       object = collada.scene;
     } else {
-      if (!text.includes('#VRML V2.0')) throw new Error('Only VRML 2.0 files are supported.');
+      if (!text.includes('#VRML V2.0')) throw new Error(tr('Only VRML 2.0 files are supported.'));
       if (vrmlObjects(text) > sceneObjectLimit) throw geometryLimit();
       const world = new VRMLLoader(assets.manager).parse(text, '');
       object = new THREE.Group();

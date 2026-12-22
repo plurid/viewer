@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { basketEntries, addToBasket, saveCollection } from '@/renderer/state/store';
 import { sourceVersion } from '@/domain/files/inspection';
 import type { CommandDefinition } from '@/renderer/commands/registry';
@@ -20,7 +21,7 @@ export function toolsCommands({
       group: 'Workspace',
       icon: 'command',
       aliases: ['plugins', 'generated tools', 'manage tools', 'canvases'],
-      detail: 'Open, duplicate and manage tools built in your conversations.',
+      detail: tr('Open, duplicate and manage tools built in your conversations.'),
       when: windowScope,
       run: (context) => actions.workspace.openToolLibrary(context.paneID),
     },
@@ -30,7 +31,7 @@ export function toolsCommands({
       group: 'Workspace',
       icon: 'file',
       aliases: ['portable', 'backup', 'restore', 'move computer'],
-      detail: 'Workspaces, notes, unsaved text and personal preferences.',
+      detail: tr('Workspaces, notes, unsaved text and personal preferences.'),
       when: () => !!actions.backup,
       run: () => actions.backup?.(),
     },
@@ -40,7 +41,7 @@ export function toolsCommands({
       group: 'Help',
       icon: 'help',
       aliases: ['help', 'discover', 'pin', 'customize toolbar', 'available actions'],
-      detail: 'Find actions, shortcuts and pinned tools for the current selection.',
+      detail: tr('Find actions, shortcuts and pinned tools for the current selection.'),
       when: () => !!actions.capabilities,
       run: (context) => actions.capabilities?.(context),
     },
@@ -103,7 +104,7 @@ export function toolsCommands({
       label: 'Open Zotero Library',
       group: 'Workspace',
       icon: 'folder',
-      detail: 'Browse references in the Zotero desktop app on this computer.',
+      detail: tr('Browse references in the Zotero desktop app on this computer.'),
       aliases: ['citations', 'bibliography', 'research'],
       humanOnly: true,
       when: (context) => windowScope(context) && actions.ready,
@@ -144,7 +145,8 @@ export function toolsCommands({
         const pane = space.panes.find((pane) => pane.id === context.paneID);
         if (pane?.type !== 'search') return;
         const sources = pane.allLocations ? state.settings.settings.search.roots : [pane.path];
-        if (!sources.length) throw new Error('Add an indexed location in Settings → Search first.');
+        if (!sources.length)
+          throw new Error(tr('Add an indexed location in Settings → Search first.'));
         const id = crypto.randomUUID();
         // A query collection follows the index, so it stays current like a Finder smart folder.
         saveCollection({

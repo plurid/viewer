@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
 import type { EPUBChapter } from '@/domain/previews/documents/epub';
 import type { EPUBBookmark } from '@/domain/previews/documents/epub-bookmarks';
 import { saveEPUBBookmark } from '@/domain/previews/documents/epub-bookmarks';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export function EPUBBookmarks({
   bookmarks,
@@ -21,13 +22,13 @@ export function EPUBBookmarks({
   const [editing, setEditing] = useState<EPUBBookmark>();
   const [error, setError] = useState('');
   return (
-    <nav className="epub-bookmarks" aria-label="Book bookmarks">
+    <nav className="epub-bookmarks" aria-label={tr('Book bookmarks')}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
           try {
             const point = editing ?? current();
-            const title = name.trim() || chapters[point.chapter]?.title || 'Reading position';
+            const title = name.trim() || chapters[point.chapter]?.title || tr('Reading position');
             change(
               saveEPUBBookmark(bookmarks, {
                 ...point,
@@ -39,20 +40,20 @@ export function EPUBBookmarks({
             setName('');
             setError('');
           } catch (error) {
-            setError(errorMessage(error));
+            setError(errorText(error));
           }
         }}
       >
         <label>
-          Bookmark name
+          {tr('Bookmark name')}
           <input
             value={name}
             maxLength={80}
-            placeholder="Current chapter"
+            placeholder={tr('Current chapter')}
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <button type="submit">{editing ? 'Save Name' : 'Add Bookmark'}</button>
+        <button type="submit">{editing ? tr('Save Name') : tr('Add Bookmark')}</button>
         {editing && (
           <button
             type="button"
@@ -62,12 +63,12 @@ export function EPUBBookmarks({
               setError('');
             }}
           >
-            Cancel Rename
+            {tr('Cancel Rename')}
           </button>
         )}
       </form>
-      {error && <p role="alert">{error}</p>}
-      {!bookmarks.length && <p className="muted">Save a position to return to it later.</p>}
+      {error && <p role="alert">{trMessage(error)}</p>}
+      {!bookmarks.length && <p className="muted">{tr('Save a position to return to it later.')}</p>}
       <ol>
         {bookmarks.map((bookmark) => {
           const available = bookmark.path
@@ -78,20 +79,22 @@ export function EPUBBookmarks({
               <button disabled={!available} onClick={() => open(bookmark)}>
                 {bookmark.name}
               </button>
-              {!available && <small className="muted">This chapter isn't in the book now</small>}
+              {!available && (
+                <small className="muted">{tr("This chapter isn't in the book now")}</small>
+              )}
               <div className="epub-bookmark-actions">
                 <button
-                  aria-label={'Rename bookmark ' + bookmark.name}
+                  aria-label={tr('Rename bookmark {name}', { name: bookmark.name })}
                   onClick={() => {
                     setEditing(bookmark);
                     setName(bookmark.name);
                     setError('');
                   }}
                 >
-                  Rename
+                  {tr('Rename')}
                 </button>
                 <button
-                  aria-label={'Remove bookmark ' + bookmark.name}
+                  aria-label={tr('Remove bookmark {name}', { name: bookmark.name })}
                   onClick={() => {
                     change(bookmarks.filter((item) => item.id !== bookmark.id));
                     if (editing?.id === bookmark.id) {
@@ -101,7 +104,7 @@ export function EPUBBookmarks({
                     setError('');
                   }}
                 >
-                  Remove
+                  {tr('Remove')}
                 </button>
               </div>
             </li>

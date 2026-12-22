@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { feedLimits, launchCheckDue, updateDecision } from '@/domain/updates/feed';
 import type { InstalledRelease, UpdateFeed } from '@/domain/updates/feed';
@@ -146,33 +147,43 @@ export function updateNotice(
   switch (check.kind) {
     case 'store':
       return {
-        message: 'The App Store keeps Viewer up to date',
-        detail: 'Open the App Store to check for a newer version.',
+        message: tr('The App Store keeps Viewer up to date'),
+        detail: tr('Open the App Store to check for a newer version.'),
       };
     case 'not-configured':
       return {
-        message: 'Updates are not configured for this build',
-        detail:
+        message: tr('Updates are not configured for this build'),
+        detail: tr(
           'This copy of Viewer has no update feed. Check the Viewer website for new versions.',
+        ),
       };
     case 'current':
       return {
-        message: 'Viewer is up to date',
-        detail: `Version ${installedName} is the latest version.`,
+        message: tr('Viewer is up to date'),
+        detail: tr('Version {installedName} is the latest version.', { installedName }),
       };
     case 'available':
       return {
-        message: `Viewer ${check.feed.version} is available`,
-        detail: `You have version ${installedName}.\n\n${check.feed.notes}`,
+        message: tr('Viewer {version} is available', { version: check.feed.version }),
+        detail: tr('You have version {installedName}.\n\n{notes}', {
+          installedName,
+          notes: check.feed.notes,
+        }),
         download: check.feed.url,
       };
     case 'unsupported-system':
       return {
-        message: `Viewer ${check.feed.version} needs macOS ${check.feed.minimumSystemVersion} or later`,
-        detail: `This Mac has macOS ${systemVersion}. Version ${installedName} keeps working.`,
+        message: tr('Viewer {version} needs macOS {minimumSystemVersion} or later', {
+          version: check.feed.version,
+          minimumSystemVersion: check.feed.minimumSystemVersion,
+        }),
+        detail: tr('This Mac has macOS {systemVersion}. Version {installedName} keeps working.', {
+          systemVersion,
+          installedName,
+        }),
       };
     case 'failed':
-      return { message: 'Viewer could not check for updates', detail: check.message };
+      return { message: tr('Viewer could not check for updates'), detail: check.message };
   }
 }
 

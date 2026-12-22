@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { OperationKind } from '@/domain/contracts';
 import type { ExecutionCapability, ProposalStatus } from '@/domain/agents/requests';
 import type { ChangePlanStatus } from '@/domain/operations/change-plan';
@@ -19,36 +20,39 @@ export type ShownStatus =
   | 'starting'
   | 'stopped';
 
+// The state, kept apart from the Done button, whose word differs in other languages.
+const doneLabel = tr('Done{state}', { state: '' });
+
 // One word list for every screen, so a state reads the same in Tasks, Operations and Settings and
 // no screen prints the stored value. US spelling, as macOS: Canceled.
 const statusLabels: Readonly<Record<ShownStatus, string>> = {
-  queued: 'Waiting',
-  pending: 'Waiting',
-  planning: 'Preparing',
-  review: 'Needs review',
-  'waiting-review': 'Needs review',
-  applying: 'Applying',
-  running: 'Running',
-  starting: 'Starting',
-  indexing: 'Indexing',
-  limited: 'Size limit reached',
-  collision: 'Name in use',
-  paused: 'Paused',
-  completed: 'Done',
-  ready: 'Ready',
-  partial: 'Partly done',
-  recovery: 'Needs recovery',
-  rejected: 'Rejected',
-  cancelled: 'Canceled',
-  failed: 'Failed',
-  stopped: 'Stopped',
-  offline: 'Offline',
+  queued: tr('Waiting'),
+  pending: tr('Waiting'),
+  planning: tr('Preparing'),
+  review: tr('Needs review'),
+  'waiting-review': tr('Needs review'),
+  applying: tr('Applying'),
+  running: tr('Running'),
+  starting: tr('Starting'),
+  indexing: tr('Indexing'),
+  limited: tr('Size limit reached'),
+  collision: tr('Name in use'),
+  paused: tr('Paused'),
+  completed: doneLabel,
+  ready: tr('Ready'),
+  partial: tr('Partly done'),
+  recovery: tr('Needs recovery'),
+  rejected: tr('Rejected'),
+  cancelled: tr('Canceled'),
+  failed: tr('Failed'),
+  stopped: tr('Stopped'),
+  offline: tr('Offline'),
   // an external agent's own report of its session
-  historical: 'History',
-  unknown: 'Unknown',
-  working: 'Working',
-  waiting: 'Waiting',
-  done: 'Done',
+  historical: tr('History'),
+  unknown: tr('Unknown'),
+  working: tr('Working'),
+  waiting: tr('Waiting'),
+  done: doneLabel,
 };
 
 /** A state as people read it: `queued` is "Waiting", `cancelled` is "Canceled". */
@@ -62,29 +66,30 @@ export function processOutcome(run: {
   status: 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
   exitCode?: number;
 }): string {
-  if (run.status === 'running') return 'Running';
-  if (run.status === 'interrupted') return 'Interrupted';
-  if (run.status === 'cancelled') return 'Stopped';
-  if (run.exitCode === 0) return 'Done';
-  if (run.exitCode !== undefined) return `Failed with exit code ${run.exitCode}`;
-  return run.status === 'failed' ? 'Failed to finish' : 'Done';
+  if (run.status === 'running') return tr('Running');
+  if (run.status === 'interrupted') return tr('Interrupted');
+  if (run.status === 'cancelled') return tr('Stopped');
+  if (run.exitCode === 0) return doneLabel;
+  if (run.exitCode !== undefined)
+    return tr('Failed with exit code {exitCode}', { exitCode: run.exitCode });
+  return run.status === 'failed' ? tr('Failed to finish') : doneLabel;
 }
 
 const operationLabels: Readonly<Record<OperationKind, string>> = {
-  copy: 'Copy',
-  move: 'Move',
-  transfer: 'Transfer',
-  duplicate: 'Duplicate',
-  alias: 'Make Alias',
-  rename: 'Rename',
-  mkdir: 'New Folder',
-  mkfile: 'New File',
-  trash: 'Move to Trash',
-  compress: 'Compress',
-  extract: 'Extract',
-  convert: 'Quick Action',
-  'disk-image': 'New Disk Image',
-  rewrite: 'Save',
+  copy: tr('Copy'),
+  move: tr('Move'),
+  transfer: tr('Transfer'),
+  duplicate: tr('Duplicate'),
+  alias: tr('Make Alias'),
+  rename: tr('Rename'),
+  mkdir: tr('New Folder'),
+  mkfile: tr('New File'),
+  trash: tr('Move to Trash'),
+  compress: tr('Compress'),
+  extract: tr('Extract'),
+  convert: tr('Quick Action'),
+  'disk-image': tr('New Disk Image'),
+  rewrite: tr('Save'),
 };
 
 /** A file operation by its menu name: `mkdir` is "New Folder". */
@@ -93,9 +98,9 @@ export function operationLabel(kind: OperationKind): string {
 }
 
 const capabilityLabels: Readonly<Record<ExecutionCapability, string>> = {
-  execute: 'Run programs',
-  'terminal-read': 'Read terminal output',
-  'terminal-write': 'Type into terminals',
+  execute: tr('Run programs'),
+  'terminal-read': tr('Read terminal output'),
+  'terminal-write': tr('Type into terminals'),
 };
 
 /** What an execution grant lets an agent do, in words: `terminal-read` is "Read terminal output". */

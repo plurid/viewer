@@ -1,3 +1,4 @@
+import { currentLanguage } from '@/domain/language/text';
 import { useState } from 'react';
 import type { InputHTMLAttributes, KeyboardEvent } from 'react';
 
@@ -18,7 +19,7 @@ const thousandsOrDecimals = /^[+-]?[1-9]\d{0,2}[,.]\d{3}$/;
 
 /** The decimal mark of this Mac's region. */
 function regionDecimalMark(): DecimalMark {
-  const mark = new Intl.NumberFormat()
+  const mark = new Intl.NumberFormat(currentLanguage())
     .formatToParts(1.5)
     .find((part) => part.type === 'decimal')?.value;
   return mark === ',' ? ',' : '.';

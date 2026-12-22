@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
@@ -60,7 +61,7 @@ export function parseMesh(source: string | ArrayBuffer, extension: MeshFormat): 
     else if (source instanceof ArrayBuffer)
       geometry =
         extension === 'stl' ? new STLLoader().parse(source) : new PLYLoader().parse(source);
-    else throw new Error('Binary mesh input is required.');
+    else throw new Error(tr('Binary mesh input is required.'));
     geometry.computeVertexNormals();
     const colored = extension !== 'stl' && !!geometry.attributes.color;
     object = new THREE.Mesh(
@@ -91,7 +92,7 @@ export function parseMesh(source: string | ArrayBuffer, extension: MeshFormat): 
         (index: number) => !Number.isInteger(index) || index < 0 || index >= positions,
       )
     )
-      throw new Error('This model has invalid geometry indices.');
+      throw new Error(tr('This model has invalid geometry indices.'));
     vertices += geometry.attributes.position?.count || 0;
     if (child instanceof THREE.Mesh)
       triangles += (geometry.index?.count || geometry.attributes.position?.count || 0) / 3;
@@ -101,13 +102,13 @@ export function parseMesh(source: string | ArrayBuffer, extension: MeshFormat): 
       meshes.length >= 10000 ||
       geometry.groups.length > 20000
     )
-      throw new Error('This model exceeds the geometry limit for previews.');
+      throw new Error(tr('This model exceeds the geometry limit for previews.'));
     const attributes: MeshPacket['attributes'] = {};
     for (const [name, attribute] of Object.entries(geometry.attributes)) {
       if (!(attribute instanceof THREE.BufferAttribute))
-        throw new Error('Unsupported interleaved mesh data.');
+        throw new Error(tr('Unsupported interleaved mesh data.'));
       if (name === 'position' && attribute.array.some((value) => !Number.isFinite(value)))
-        throw new Error('This model has invalid geometry.');
+        throw new Error(tr('This model has invalid geometry.'));
       attributes[name] = {
         array: attribute.array,
         itemSize: attribute.itemSize,

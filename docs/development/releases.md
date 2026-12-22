@@ -280,11 +280,11 @@ anyone.
 
 ### What the bundle leaves out
 
-The app bundle declares English only, matching Viewer's own text, so standard menu items and system
-panels appear in English. Chromium's language files stay, so dates and numbers follow the system's
-region and language. It leaves out other platforms' node-pty prebuilds and the Windows ConPTY and
-winpty files. Electron's camera and screen-audio purpose strings are removed; the Bluetooth ones say
-Viewer does not use Bluetooth.
+The app bundle declares English and Romanian, the languages of Viewer's own text, so standard menu
+items and system panels follow the Mac's language when it is one of them. Chromium's language files
+stay, so dates and numbers follow the system's region and language. It leaves out other platforms'
+node-pty prebuilds and the Windows ConPTY and winpty files. Electron's camera and screen-audio
+purpose strings are removed; the Bluetooth ones say Viewer does not use Bluetooth.
 
 ## Store build
 

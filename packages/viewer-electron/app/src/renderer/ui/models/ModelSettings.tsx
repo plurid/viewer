@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { ReconstructionSettings } from './ReconstructionSettings';
 import { useRef, useState } from 'react';
 import type { ModelProvider, SettingsSnapshot } from '@/domain/services';
@@ -101,22 +102,25 @@ export function ModelSettings({
     <>
       <ReconstructionSettings snapshot={snapshot} error={error} />
       <div className="models-introduction">
-        <p className="settings-note">Manage the models you use for Ask Viewer and actions.</p>
+        <p className="settings-note">
+          {tr('Manage the models you use for Ask Viewer and actions.')}
+        </p>
         <button onClick={() => setAdding((value) => !value)} aria-expanded={adding}>
-          Add Model
+          {tr('Add Model')}
         </button>
       </div>
       {snapshot.settings.providers.length > 0 && (
         // `>` in the palette: which model turns words into a command line
         <div className="settings-row">
           <span>
-            Default for Ask Viewer
+            {tr('Default for Ask Viewer')}
             <small>
-              {selectedDefault?.name} · {selectedDefault?.model || 'Choose a model to finish setup'}
+              {selectedDefault?.name} ·{' '}
+              {selectedDefault?.model || tr('Choose a model to finish setup')}
             </small>
           </span>
           <ChoiceButton
-            label="Default model for Ask Viewer"
+            label={tr('Default model for Ask Viewer')}
             value={
               snapshot.settings.providers.some(
                 (provider) => provider.id === snapshot.settings.prompts.providerID,
@@ -135,9 +139,9 @@ export function ModelSettings({
         </div>
       )}
       {adding && (
-        <div className="settings-actions settings-provider-add" aria-label="Add a model">
+        <div className="settings-actions settings-provider-add" aria-label={tr('Add a model')}>
           <ChoiceButton
-            label="New model provider"
+            label={tr('New model provider')}
             value={kind}
             choices={providerKinds.map((kind) => ({
               value: kind,
@@ -155,13 +159,13 @@ export function ModelSettings({
               setAdding(false);
             }}
           >
-            Set Up Model
+            {tr('Set Up Model')}
           </button>
         </div>
       )}
       {!snapshot.settings.providers.length && !adding && (
         <p className="settings-note">
-          No models added. Add a model to connect your provider and choose a model ID.
+          {tr('No models added. Add a model to connect your provider and choose a model ID.')}
         </p>
       )}
       <datalist id="qwen-endpoints">
@@ -180,15 +184,15 @@ export function ModelSettings({
         const currentConnection =
           connection?.identity === connectionIdentity(provider) ? connection : undefined;
         const status = savingKey[provider.id]
-          ? 'Saving key…'
+          ? tr('Saving key…')
           : loading[provider.id]
-            ? 'Loading models…'
+            ? tr('Loading models…')
             : (currentConnection?.message ??
               (!provider.model
-                ? 'Choose a model'
+                ? tr('Choose a model')
                 : !snapshot.credentials.includes(provider.id) && provider.kind !== 'local'
-                  ? 'API key needed'
-                  : 'Set up · not checked'));
+                  ? tr('API key needed')
+                  : tr('Set up · not checked')));
         return (
           <Disclosure
             variant="row"
@@ -206,7 +210,7 @@ export function ModelSettings({
               <>
                 <span className="model-identity">
                   <strong>{provider.name}</strong>
-                  <span>{provider.model || 'No model selected'}</span>
+                  <span>{provider.model || tr('No model selected')}</span>
                 </span>
                 <span
                   className="model-status"
@@ -216,20 +220,27 @@ export function ModelSettings({
                   {status}
                 </span>
                 {selectedDefault?.id === provider.id && (
-                  <span className="model-default">Default for Ask</span>
+                  <span className="model-default">{tr('Default for Ask')}</span>
                 )}
               </>
             }
           >
             <div className="model-editor-body">
               <div className="settings-editor-heading">
-                <h2>Model setup</h2>
+                <h2>{tr('Model setup')}</h2>
                 <IconButton
                   icon="close"
                   label={
                     referencesTo(snapshot.settings, 'provider', provider.id).length
-                      ? `${provider.name} is used by ${referencesTo(snapshot.settings, 'provider', provider.id).join(', ')}: change them to remove it`
-                      : `Remove ${provider.name}`
+                      ? tr('{name} is used by {referencesTo}: change them to remove it', {
+                          name: provider.name,
+                          referencesTo: referencesTo(
+                            snapshot.settings,
+                            'provider',
+                            provider.id,
+                          ).join(', '),
+                        })
+                      : tr('Remove {name}', { name: provider.name })
                   }
                   disabled={!!referencesTo(snapshot.settings, 'provider', provider.id).length}
                   onClick={() => {
@@ -243,20 +254,24 @@ export function ModelSettings({
                   }}
                 />
               </div>
-              {preset.note && <p className="settings-note">{preset.note}</p>}
+              {preset.note && <p className="settings-note">{trMessage(preset.note)}</p>}
               <label className="model-field-row">
-                Name
+                {tr('Name')}
                 <Field
-                  label="Provider name"
+                  label={tr('Provider name')}
                   value={provider.name}
                   save={(name) => patch(provider.id, { name })}
                 />
               </label>
-              <Disclosure variant="compact" className="model-advanced" summary="Provider address">
+              <Disclosure
+                variant="compact"
+                className="model-advanced"
+                summary={tr('Provider address')}
+              >
                 <label className="model-address-field">
-                  Endpoint
+                  {tr('Endpoint')}
                   <Field
-                    label="Provider endpoint"
+                    label={tr('Provider endpoint')}
                     value={provider.endpoint}
                     list={provider.kind === 'qwen' ? 'qwen-endpoints' : undefined}
                     readOnly={!['local', 'qwen'].includes(provider.kind)}
@@ -265,17 +280,17 @@ export function ModelSettings({
                 </label>
               </Disclosure>
               <label className="model-field-row">
-                API key
+                {tr('API key')}
                 <input
                   type="password"
-                  aria-label="API key"
+                  aria-label={tr('API key')}
                   autoComplete="off"
                   placeholder={
                     snapshot.credentials.includes(provider.id)
-                      ? 'Saved'
+                      ? tr('Saved')
                       : provider.kind === 'local'
-                        ? 'Optional for local servers'
-                        : `Paste your ${preset.name} API key`
+                        ? tr('Optional for local servers')
+                        : tr('Paste your {name} API key', { name: preset.name })
                   }
                   onBlur={(event) => {
                     const key = event.target.value;
@@ -287,12 +302,12 @@ export function ModelSettings({
                 />
               </label>
               <label className="model-field-wide">
-                Model
+                {tr('Model')}
                 <Field
-                  label="Model"
+                  label={tr('Model')}
                   value={provider.model}
                   list={'models-' + provider.id}
-                  placeholder={preset.suggestedModels?.[0] ?? 'Enter a model ID or load models'}
+                  placeholder={preset.suggestedModels?.[0] ?? tr('Enter a model ID or load models')}
                   save={(model) => patch(provider.id, { model })}
                 />
                 <datalist id={'models-' + provider.id}>
@@ -303,26 +318,26 @@ export function ModelSettings({
               </label>
               {provider.kind === 'local' && (
                 <label className="model-field-wide">
-                  Outlines with SAM
+                  {tr('Outlines with SAM')}
                   <Field
-                    label="Outlines with SAM"
+                    label={tr('Outlines with SAM')}
                     value={provider.segmentation ?? ''}
-                    placeholder="sam-3.1, when this server also runs SAM"
+                    placeholder={tr('sam-3.1, when this server also runs SAM')}
                     save={(model) => setSegmentation(provider.id, model)}
                   />
                 </label>
               )}
               {preset.efforts && (
                 <label className="model-field-row">
-                  Reasoning effort
+                  {tr('Reasoning effort')}
                   <ChoiceButton
-                    label="Reasoning effort"
+                    label={tr('Reasoning effort')}
                     value={provider.effort ?? ''}
                     choices={[
-                      { value: '', label: 'Provider default' },
+                      { value: '', label: tr('Provider default') },
                       ...preset.efforts.map((effort) => ({
                         value: effort,
-                        label: reasoningEffortLabels[effort],
+                        label: tr(reasoningEffortLabels[effort]),
                       })),
                     ]}
                     onChoose={(effort) =>
@@ -357,12 +372,16 @@ export function ModelSettings({
                             [provider.id]: {
                               identity: connectionIdentity(provider),
                               connected: true,
-                              message: `Connected · ${plural(values.length, 'model')}`,
+                              message: tr('Connected · {count}', {
+                                count: plural(values.length, 'model'),
+                              }),
                             },
                           }));
                           if (!values.length)
                             error(
-                              'Connected, but the provider listed no models Viewer can use. Type a model ID instead.',
+                              tr(
+                                'Connected, but the provider listed no models Viewer can use. Type a model ID instead.',
+                              ),
                             );
                         })
                         .catch((value: Error) => {
@@ -372,7 +391,7 @@ export function ModelSettings({
                             [provider.id]: {
                               identity: connectionIdentity(provider),
                               connected: false,
-                              message: 'Couldn’t connect',
+                              message: tr('Couldn’t connect'),
                             },
                           }));
                           error(value.message);
@@ -382,7 +401,7 @@ export function ModelSettings({
                         );
                     }}
                   >
-                    Load Models
+                    {tr('Load Models')}
                   </button>
                 )}
                 {snapshot.credentials.includes(provider.id) && (
@@ -390,7 +409,7 @@ export function ModelSettings({
                     disabled={savingKey[provider.id]}
                     onClick={() => credential(provider.id, '')}
                   >
-                    Clear Key
+                    {tr('Clear Key')}
                   </button>
                 )}
                 {selectedDefault?.id !== provider.id && (
@@ -399,25 +418,27 @@ export function ModelSettings({
                       save(() => [{ path: 'settings.prompts', value: { providerID: provider.id } }])
                     }
                   >
-                    Use for Ask Viewer
+                    {tr('Use for Ask Viewer')}
                   </button>
                 )}
               </div>
               {/* one status line that keeps its height, so the fields under it never jump */}
               <p className="settings-note model-load-status" role="status">
                 {savingKey[provider.id]
-                  ? 'Saving key…'
+                  ? tr('Saving key…')
                   : loading[provider.id]
-                    ? 'Loading models…'
+                    ? tr('Loading models…')
                     : models[provider.id]?.length
-                      ? `${plural(models[provider.id]!.length, 'model')} loaded. Choose one in Model above.`
+                      ? tr('{count} loaded. Choose one in Model above.', {
+                          count: plural(models[provider.id]!.length, 'model'),
+                        })
                       : ''}
               </p>
               {provider.kind === 'gemini' && (
                 <Disclosure
                   variant="compact"
                   className="model-advanced"
-                  summary="Test model compatibility"
+                  summary={tr('Test model compatibility')}
                 >
                   <ProviderCheck
                     key={JSON.stringify([provider.id, provider.endpoint, provider.model])}

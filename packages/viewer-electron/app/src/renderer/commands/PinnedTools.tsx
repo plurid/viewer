@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Pane } from '@/domain/contracts';
 import { toolbarCommands } from '@/domain/preferences/toolbars';
 import { useCommands, useCommandRevision } from './context';
@@ -24,10 +25,10 @@ export function PinnedTools({ pane, scope }: ToolbarProps) {
   return (
     <>
       {pins.length > 0 && (
-        <div className="plane-pinned-tools" role="group" aria-label="Pinned tools">
+        <div className="plane-pinned-tools" role="group" aria-label={tr('Pinned tools')}>
           {pins.map((id) => {
             const command = commands.find((item) => item.id === id);
-            const label = command?.label ?? `Missing action: ${id}`;
+            const label = command?.label ?? tr('Missing action: {id}', { id });
             return (
               <IconButton
                 key={id}
@@ -38,7 +39,7 @@ export function PinnedTools({ pane, scope }: ToolbarProps) {
                   command?.unavailable ??
                   (command
                     ? label
-                    : 'This action no longer exists. Unpin it in What Can I Do Here?')
+                    : tr('This action no longer exists. Unpin it in What Can I Do Here?'))
                 }
                 disabled={!command?.available}
                 onClick={() => {
@@ -62,7 +63,7 @@ export function DiscoverButton({ pane, scope }: ToolbarProps) {
     <IconButton
       {...headerItem('discover', 9, ['capabilities'])}
       icon="help"
-      label="What can I do here?"
+      label={tr('What can I do here?')}
       onClick={() => {
         setActivePane(pane.id);
         void registry

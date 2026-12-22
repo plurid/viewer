@@ -1,4 +1,5 @@
 /** Other layouts of the current mode worth a look, best first, each with its reason. */
+import { tr } from '@/domain/language/text';
 import { contactColumnChoices } from './contact-sheet';
 import { collageStyleAvailable, collageStyles } from './collage';
 import type { CollageStyle } from './collage';
@@ -28,11 +29,11 @@ interface Variant {
 
 export const collageStyleLabel = (style: CollageStyle, count: number) =>
   ({
-    justified: 'Rows',
-    featured: 'Featured',
-    grid: 'Grid',
-    strip: 'Strip',
-    split: count === 2 ? 'Halves' : 'Thirds',
+    justified: tr('Rows'),
+    featured: tr('Featured'),
+    grid: tr('Grid'),
+    strip: tr('Strip'),
+    split: count === 2 ? tr('Halves') : tr('Thirds'),
   })[style];
 
 export function layoutCandidates(
@@ -91,7 +92,7 @@ function variants(
       const choices = [...new Set([current, 'auto' as const, ...counts])];
       return choices.map((columns) => ({
         id: 'contact-sheet:' + columns,
-        label: columns === 'auto' ? 'Automatic' : `${columns} columns`,
+        label: columns === 'auto' ? tr('Automatic') : tr('{columns} columns', { columns }),
         settings: changeMode(settings, 'contact-sheet', { columns }),
       }));
     }
@@ -99,7 +100,7 @@ function variants(
       const current = settings['n-up'].perSheet;
       return [current, ...nUpCounts.filter((count) => count !== current)].map((perSheet) => ({
         id: 'n-up:' + perSheet,
-        label: `${perSheet} per sheet`,
+        label: tr('{perSheet} per sheet', { perSheet }),
         settings: changeMode(settings, 'n-up', { perSheet }),
       }));
     }
@@ -132,7 +133,7 @@ function variants(
           : [
               {
                 id: 'poster:100',
-                label: 'Actual size',
+                label: tr('Actual size'),
                 settings: changeMode(settings, 'poster', { target: 'scale', scale: 100 }),
               },
             ]),
@@ -147,10 +148,10 @@ function variants(
 }
 export const itemLabel = (item: ItemSizeID) =>
   ({
-    'business-card': 'Business cards',
-    'business-card-us': 'US business cards',
-    passport: 'Passport photos',
-    'passport-us': 'US passport photos',
+    'business-card': tr('Business cards'),
+    'business-card-us': tr('US business cards'),
+    passport: tr('Passport photos'),
+    'passport-us': tr('US passport photos'),
     'photo-10x15': '10 × 15 cm prints',
     'photo-9x13': '9 × 13 cm prints',
     'photo-4x6': '4 × 6 in prints',
@@ -158,6 +159,6 @@ export const itemLabel = (item: ItemSizeID) =>
     'label-14': '14 labels',
     'label-65': '65 labels',
     'label-30': '30 labels',
-    original: 'Actual size',
-    custom: 'Custom size',
+    original: tr('Actual size'),
+    custom: tr('Custom size'),
   })[item];

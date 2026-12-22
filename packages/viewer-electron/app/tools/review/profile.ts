@@ -82,6 +82,7 @@ export async function writeProfile(
   const folder = path.join(home, setup.folderFor?.(variant) ?? setup.folder);
   const view = setup.view ?? 'list';
   const settings = structuredClone(template.settings);
+  setKnown(settings, ['language'], variant.language ?? 'en');
   setKnown(settings, ['appearance'], variant.look);
   setKnown(settings, ['hotkey', 'enabled'], false);
   setKnown(settings, ['providers'], []);

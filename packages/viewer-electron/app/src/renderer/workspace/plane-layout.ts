@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CameraDelta, CameraState, TreePlane, TreePlaneLocation } from '@plurid/plurid-data';
 import type { PlaneLayoutEdit, PlaneSizeFraction } from '@/domain/workspaces/plane-layout';
 
@@ -40,7 +41,7 @@ export function planeLayoutGeometry(
     ? fractionSize(area.height, edit.height)
     : Math.min(plane.height, area.height);
   if (![width, height].every((value) => Number.isFinite(value) && value > 0))
-    throw new Error('The workspace is too small. Enlarge the window.');
+    throw new Error(tr('The workspace is too small. Enlarge the window.'));
   // At natural scale the camera's pivot and screen pan define a shared grid. Keeping
   // them makes successive width/height/alignment commands compose without recentering.
   const originX = camera.pivot.x + area.x - view.width / 2 - camera.offset.x;

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import {
   useContext,
   useEffect,
@@ -17,7 +18,7 @@ import { browserFrames } from './frames';
 import { connectBrowsers } from './runtime';
 import { WorkspaceContext } from '@/renderer/workspace/context';
 import './browser.css';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 const modifiers = (event: {
   altKey: boolean;
@@ -123,7 +124,7 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
           return true;
         },
         (error) => {
-          if (live) setProblem(errorMessage(error));
+          if (live) setProblem(errorText(error));
           return false;
         },
       );
@@ -213,7 +214,7 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
     return () => element.removeEventListener('wheel', wheel);
   }, []);
   return (
-    <section className="browser-plane" aria-label="Browser">
+    <section className="browser-plane" aria-label={tr('Browser')}>
       <form
         className="browser-navigation"
         onSubmit={(event) => {
@@ -224,39 +225,39 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
             setProblem('');
             void command({ kind: 'navigate', id: pane.id, url: destination });
           } catch (error) {
-            setProblem(String(errorMessage(error)));
+            setProblem(String(errorText(error)));
           }
         }}
       >
         <IconButton
           icon="left"
-          label="Back"
+          label={tr('Back')}
           disabled={!snapshot?.back}
           onClick={() => action('back')}
         />
         <IconButton
           icon="right"
-          label="Forward"
+          label={tr('Forward')}
           disabled={!snapshot?.forward}
           onClick={() => action('forward')}
         />
         <IconButton
           icon={snapshot?.loading ? 'close' : 'refresh'}
-          label={snapshot?.loading ? 'Stop loading' : 'Reload page'}
+          label={snapshot?.loading ? tr('Stop loading') : tr('Reload page')}
           onClick={() => action(snapshot?.loading ? 'stop' : 'reload')}
         />
         <input
           ref={address}
-          aria-label="Web address"
-          placeholder="Enter a web address"
+          aria-label={tr('Web address')}
+          placeholder={tr('Enter a web address')}
           value={url}
           onChange={(event) => setURL(event.target.value)}
           onFocus={(event) => event.target.select()}
         />
-        <button type="submit">Go</button>
+        <button type="submit">{tr('Go')}</button>
         <IconButton
           icon="external"
-          label="Open in default browser"
+          label={tr('Open in default browser')}
           onClick={() => action('external')}
         />
       </form>
@@ -264,8 +265,8 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
         <div className="browser-error" role="status">
           <span>
             {canStartServer
-              ? 'The local server is stopped.'
-              : 'Open the server folder and choose Start Local Server.'}
+              ? tr('The local server is stopped.')
+              : tr('Open the server folder and choose Start Local Server.')}
           </span>
           {canStartServer && (
             <button
@@ -276,19 +277,19 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
                   .catch((error) => setProblem(String(error.message || error)));
               }}
             >
-              Start Server
+              {tr('Start Server')}
             </button>
           )}
           {canStartServer && workspace && (
             <button onClick={() => workspace.openServer(pane.serverRuntimeID!)}>
-              Server Details
+              {tr('Server Details')}
             </button>
           )}
         </div>
       )}
       {(problem || snapshot?.error) && (
         <div className="browser-error" role="alert">
-          {problem || snapshot?.error}{' '}
+          {trMessage(problem) || trMessage(snapshot?.error)}{' '}
           <button
             onClick={() => {
               setProblem('');
@@ -370,11 +371,11 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
         }
         onContextMenu={(event) => event.preventDefault()}
       >
-        <canvas ref={canvas} aria-label={snapshot?.title || 'Web page'} />
+        <canvas ref={canvas} aria-label={snapshot?.title || tr('Web page')} />
         <textarea
           ref={input}
           className="browser-input"
-          aria-label="Web page keyboard input"
+          aria-label={tr('Web page keyboard input')}
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
@@ -453,14 +454,14 @@ export default function BrowserPlane({ pane, active }: { pane: Pane; active: boo
         />
       </div>
       <footer className="browser-status">
-        <span>{snapshot?.loading ? 'Loading…' : snapshot?.title || 'Browser'}</span>
+        <span>{snapshot?.loading ? tr('Loading…') : snapshot?.title || tr('Browser')}</span>
         <button disabled={!snapshot?.url} onClick={() => action('native-window')}>
-          Open Page in Window
+          {tr('Open Page in Window')}
         </button>
         <button
           className="readout"
-          aria-label="Actual size"
-          title="Actual size"
+          aria-label={tr('Actual size')}
+          title={tr('Actual size')}
           onClick={() => action('zoom-reset')}
         >
           {Math.round((snapshot?.zoom ?? 1) * 100)}%

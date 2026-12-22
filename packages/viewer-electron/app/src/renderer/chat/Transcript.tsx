@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { chatSelection } from './selection';
 import type { ChatSelection } from './selection';
 import { memo, useEffect, useRef, useState } from 'react';
@@ -60,7 +61,7 @@ export const Transcript = memo(function Transcript({
       className="chat-transcript"
       ref={transcript}
       role="log"
-      aria-label="Conversation transcript"
+      aria-label={tr('Conversation transcript')}
       aria-live="polite"
       aria-relevant="additions text"
       tabIndex={0}
@@ -84,14 +85,16 @@ export const Transcript = memo(function Transcript({
               setSelection(undefined);
             }}
           >
-            Ask About Selection
+            {tr('Ask About Selection')}
           </button>
         </div>
       )}
       {!messages.length && !running && (
         <div className="chat-empty">
-          <strong>Ask about your files</strong>
-          <p>Ask about the attached files. Viewer shows any change for your review first.</p>
+          <strong>{tr('Ask about your files')}</strong>
+          <p>
+            {tr('Ask about the attached files. Viewer shows any change for your review first.')}
+          </p>
         </div>
       )}
       {messages.map((message) =>
@@ -100,12 +103,13 @@ export const Transcript = memo(function Transcript({
             variant="compact"
             className="chat-tool"
             key={message.id}
-            summary="Inspected context"
+            summary={tr('Inspected context')}
           >
             <pre>{message.text}</pre>
             {message.links?.map((link) => (
               <button key={link.path} onClick={() => onOpen?.(link.path)}>
-                Open “{link.path.split('/').at(-1)}”
+                {tr('Open “')}
+                {link.path.split('/').at(-1)}”
               </button>
             ))}
           </Disclosure>
@@ -120,7 +124,7 @@ export const Transcript = memo(function Transcript({
             <p data-chat-text={message.id}>{message.text}</p>
             {onQuote && !!message.text.length && (
               <button
-                aria-label="Ask about this message"
+                aria-label={tr('Ask about this message')}
                 onClick={() =>
                   onQuote({
                     messageID: message.id,
@@ -129,11 +133,11 @@ export const Transcript = memo(function Transcript({
                   })
                 }
               >
-                Ask About This…
+                {tr('Ask About This…')}
               </button>
             )}
             {!!message.links?.length && (
-              <ul className="chat-files" aria-label="Files to open">
+              <ul className="chat-files" aria-label={tr('Files to open')}>
                 {message.links.map((link) => (
                   <li key={link.path}>
                     <button type="button" title={link.path} onClick={() => onOpen?.(link.path)}>
@@ -145,7 +149,7 @@ export const Transcript = memo(function Transcript({
             )}
             {message.proposal && (
               <button type="button" onClick={() => onReview(message.proposal!)}>
-                Review Changes
+                {tr('Review Changes')}
               </button>
             )}
           </article>
@@ -153,7 +157,7 @@ export const Transcript = memo(function Transcript({
       )}
       {running && (
         <p className="chat-running" role="status">
-          Reply in progress…
+          {tr('Reply in progress…')}
         </p>
       )}
     </div>

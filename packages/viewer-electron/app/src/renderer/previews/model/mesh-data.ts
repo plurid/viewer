@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { TypedArray } from 'three';
 
 export type MeshFormat = 'obj' | 'stl' | 'ply' | 'off';
@@ -35,7 +36,7 @@ export const isMeshFormat = (extension: string): extension is MeshFormat =>
 export function meshSizeProblem(extension: MeshFormat, bytes: number) {
   if ((extension === 'obj' || extension === 'off') && bytes > meshByteLimit / 2)
     return 'OBJ and OFF previews support files up to 64 MB.';
-  if (bytes > meshByteLimit) return 'This mesh exceeds the 128 MB parsing limit.';
+  if (bytes > meshByteLimit) return tr('This mesh exceeds the 128 MB parsing limit.');
 }
 export const meshVertexLimit = 4000000;
 export const meshTriangleLimit = 2000000;
@@ -49,15 +50,16 @@ export function meshTransfers(result: MeshResult): ArrayBuffer[] {
   for (const mesh of result.meshes) {
     for (const attribute of Object.values(mesh.attributes)) {
       if (!(attribute.array.buffer instanceof ArrayBuffer))
-        throw new Error('Unsupported mesh buffer.');
+        throw new Error(tr('Unsupported mesh buffer.'));
       buffers.add(attribute.array.buffer);
     }
     if (mesh.index) {
-      if (!(mesh.index.buffer instanceof ArrayBuffer)) throw new Error('Unsupported mesh index.');
+      if (!(mesh.index.buffer instanceof ArrayBuffer))
+        throw new Error(tr('Unsupported mesh index.'));
       buffers.add(mesh.index.buffer);
     }
   }
   if ([...buffers].reduce((size, buffer) => size + buffer.byteLength, 0) > meshByteLimit)
-    throw new Error('This model exceeds the 128 MB decoded geometry limit.');
+    throw new Error(tr('This model exceeds the 128 MB decoded geometry limit.'));
   return [...buffers];
 }

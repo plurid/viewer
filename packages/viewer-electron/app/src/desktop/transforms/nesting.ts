@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /**
  * Writes a saved nesting as a folder: the drawings are read again from the handles the transform
  * service holds, the placements are checked exactly, and then `Sheet 1.dxf` …, `Parts.csv` and
@@ -102,5 +103,8 @@ export async function writeNesting(
   } finally {
     await folder.close();
   }
-  progress(1, `${countText(plan.sheets.length, 'sheet')}, report and parts list ready`);
+  progress(
+    1,
+    tr('{sheets}, report and parts list ready', { sheets: countText(plan.sheets.length, 'sheet') }),
+  );
 }

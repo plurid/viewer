@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useContext, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { ResearchCollection } from '@/domain/workspaces/collections';
 import { activeWorkspace, saveCollection, useViewer } from '@/renderer/state/store';
 import { openZotero } from '@/renderer/workspace/zotero';
@@ -27,7 +28,7 @@ function Scope({
       {sources.map((path, i) => (
         <PathLabel key={i} path={path} layout="wrap" />
       ))}
-      {recursive && <span>Includes subfolders</span>}
+      {recursive && <span>{tr('Includes subfolders')}</span>}
     </div>
   );
 }
@@ -64,22 +65,25 @@ export function ResearchCollections({
     try {
       if (context.signal.aborted || owner !== activeWorkspace().id) return;
       if (saved.some((item) => item.name.toLowerCase() === name.trim().toLowerCase()))
-        throw new Error('A research collection already uses this name. Choose another name.');
+        throw new Error(tr('A research collection already uses this name. Choose another name.'));
       saveCollection({ id: crypto.randomUUID(), kind: 'research', name, ...scope });
       close();
     } catch (problem) {
-      setError(errorMessage(problem));
+      setError(errorText(problem));
     }
   }
   return (
     <>
-      <button onClick={() => setOpen(true)} title="Save or reuse research folders and searches">
-        Collections…
+      <button
+        onClick={() => setOpen(true)}
+        title={tr('Save or reuse research folders and searches')}
+      >
+        {tr('Collections…')}
       </button>
       {open && (
-        <Dialog title="Research Collections" onClose={close}>
+        <Dialog title={tr('Research Collections')} onClose={close}>
           <div className="dialog-body research-collections">
-            <h3>{scope.query ? 'Current search' : 'Current folders'}</h3>
+            <h3>{scope.query ? tr('Current search') : tr('Current folders')}</h3>
             <Scope {...scope} />
             <form
               onSubmit={(event) => {
@@ -88,7 +92,7 @@ export function ResearchCollections({
               }}
             >
               <label className="field-label">
-                Collection name
+                {tr('Collection name')}
                 <input
                   maxLength={100}
                   required
@@ -100,23 +104,25 @@ export function ResearchCollections({
                 />
               </label>
               <button type="submit" className="primary" disabled={!name.trim()}>
-                {scope.query ? 'Save Search' : 'Save Collection'}
+                {scope.query ? tr('Save Search') : tr('Save Collection')}
               </button>
             </form>
             {error && (
               <p role="alert" className="error">
-                {error}
+                {trMessage(error)}
               </p>
             )}
-            <h3>Saved in this workspace</h3>
+            <h3>{tr('Saved in this workspace')}</h3>
             {saved.length === 0 ? (
               <p className="muted">
-                Saved folders and searches will appear here and in Collections and Basket.
+                {tr('Saved folders and searches will appear here and in Collections and Basket.')}
               </p>
             ) : (
               <>
                 {query === undefined && (
-                  <p className="muted">Citation checks use all references in the saved folders.</p>
+                  <p className="muted">
+                    {tr('Citation checks use all references in the saved folders.')}
+                  </p>
                 )}
                 {saved.map((item) => (
                   <div key={item.id} className="project-control-row">
@@ -127,27 +133,27 @@ export function ResearchCollections({
                     <div className="research-actions">
                       <button
                         className="button-secondary"
-                        aria-label={'Use ' + item.name}
+                        aria-label={tr('Use {name}', { name: item.name })}
                         onClick={() => {
                           close();
                           apply(item);
                         }}
                       >
-                        {query === undefined ? 'Use Folders' : 'Use'}
+                        {query === undefined ? tr('Use Folders') : tr('Use')}
                       </button>
                       {workspace && (
                         <button
-                          aria-label={'Open Plane for ' + item.name}
+                          aria-label={tr('Open Plane for {name}', { name: item.name })}
                           onClick={() => {
                             try {
                               workspace.openCollection(item.id);
                               close();
                             } catch (problem) {
-                              setError(errorMessage(problem));
+                              setError(errorText(problem));
                             }
                           }}
                         >
-                          Open Plane
+                          {tr('Open Plane')}
                         </button>
                       )}
                     </div>
@@ -165,14 +171,14 @@ export function ResearchCollections({
                     openZotero(workspace);
                     close();
                   } catch (error) {
-                    setError(errorMessage(error));
+                    setError(errorText(error));
                   }
                 }}
               >
-                Open Zotero Library
+                {tr('Open Zotero Library')}
               </button>
             )}
-            <button onClick={close}>Done</button>
+            <button onClick={close}>{tr('Done')}</button>
           </footer>
         </Dialog>
       )}

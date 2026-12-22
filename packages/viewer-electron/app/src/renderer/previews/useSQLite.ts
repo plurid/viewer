@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
 import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
@@ -16,8 +17,8 @@ export interface SQLiteLoad {
   loading: boolean;
 }
 
-const unavailable = 'Database previews need the Viewer app.';
-const slow = 'Reading this database is taking longer than expected. Try again.';
+const unavailable = tr('Database previews need the Viewer app.');
+const slow = tr('Reading this database is taking longer than expected. Try again.');
 
 /** One read of the granted database per resource, request and attempt. A desktop read cannot
  * be cancelled, so an answer for an older one is dropped rather than shown. */
@@ -43,7 +44,7 @@ export function useSQLite(
     void read(resource, request).then(
       (reply) => settle({ reply }),
       (error: unknown) =>
-        settle({ error: previewProblem(error, "Viewer couldn't read this database.") }),
+        settle({ error: previewProblem(error, tr("Viewer couldn't read this database.")) }),
     );
     return () => {
       alive = false;

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -50,7 +51,7 @@ export function useOfficeLayout(context: PreviewContext, sheet?: string) {
           signal: abort.signal,
           error: previewProblem(
             error,
-            "Viewer couldn't lay out the pages in this document.",
+            tr("Viewer couldn't lay out the pages in this document."),
             extension,
           ),
         });

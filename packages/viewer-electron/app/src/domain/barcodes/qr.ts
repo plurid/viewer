@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 /**
  * QR CODE MATRICES (ISO/IEC 18004, Model 2, versions 1 to 40), built here so a generated code
  * needs no process and no network and is the same on every platform. One segment per code: digits,
@@ -162,8 +163,13 @@ export class QRCapacityError extends Error {
   ) {
     const unit = mode === 'bytes' ? 'bytes' : mode === 'numeric' ? 'digits' : 'characters';
     super(
-      `This is ${length.toLocaleString('en-US')} ${unit}. A QR code holds at most ` +
-        `${capacity.toLocaleString('en-US')} at this error correction.`,
+      tr('This is {length} {unit}. A QR code holds at most ', {
+        length: length.toLocaleString(currentLanguage()),
+        unit,
+      }) +
+        tr('{capacity} at this error correction.', {
+          capacity: capacity.toLocaleString(currentLanguage()),
+        }),
     );
   }
 }

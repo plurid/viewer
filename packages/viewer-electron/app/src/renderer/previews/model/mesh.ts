@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import { PreviewWorker } from '@/renderer/previews/worker-client';
 import { meshTransfers, type MeshFormat, type MeshMaterial, type MeshResult } from './mesh-data';
@@ -10,7 +11,7 @@ export async function importMesh(
   signal.throwIfAborted();
   const client = new PreviewWorker(
     () => new Worker(new URL('./mesh.worker.ts', import.meta.url), { type: 'module' }),
-    'Mesh parsing',
+    tr('Mesh parsing'),
   );
   try {
     return await client.request<MeshResult>(

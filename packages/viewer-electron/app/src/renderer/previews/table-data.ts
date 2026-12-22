@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { parseDelimited } from '@/domain/previews/data/delimited';
 import type { WorkbookCell, WorkbookRow } from '@/domain/previews/documents/office';
 
@@ -8,8 +9,10 @@ export interface DelimitedPreview {
   rows: string[][];
 }
 export function delimitedPreview(text: string, delimiter: string): DelimitedPreview {
-  if (text.length > 4_000_000) throw new Error('This table exceeds the 4 MB text preview limit.');
-  if (delimiter !== ',' && delimiter !== '\t') throw new Error('Choose CSV or tab-separated data.');
+  if (text.length > 4_000_000)
+    throw new Error(tr('This table exceeds the 4 MB text preview limit.'));
+  if (delimiter !== ',' && delimiter !== '\t')
+    throw new Error(tr('Choose CSV or tab-separated data.'));
   const parsed = parseDelimited(text, delimiter);
   const columns = Math.min(
     100,
@@ -20,7 +23,7 @@ export function delimitedPreview(text: string, delimiter: string): DelimitedPrev
     truncated: parsed.truncated || parsed.rows.some((row) => row.length > columns),
     headers: Array.from(
       { length: columns },
-      (_, index) => parsed.rows[0]?.[index] || `Column ${index + 1}`,
+      (_, index) => parsed.rows[0]?.[index] || tr('Column {value}', { value: index + 1 }),
     ),
     rows: parsed.rows.slice(1).map((cells) => cells.slice(0, columns)),
   };
@@ -45,7 +48,7 @@ export function tableSearchIndex(rows: readonly string[][]): string[][] {
   return rows.map((row) => row.map((value) => (value + ' ').toLocaleLowerCase()));
 }
 export function tableMatches(index: readonly string[][], query: string): Uint32Array {
-  if (query.length > 4096) throw new Error('Use a table filter shorter than 4096 characters.');
+  if (query.length > 4096) throw new Error(tr('Use a table filter shorter than 4096 characters.'));
   const term = query.toLocaleLowerCase();
   const matches: number[] = [];
   for (let row = 0; row < index.length; row++)

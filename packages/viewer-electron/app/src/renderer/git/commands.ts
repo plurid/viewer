@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CapturedTarget } from '@/domain/automation/actions';
 import { pathText } from '@/domain/files/path-label';
 import type { GitActionKind } from '@/domain/comparison/git-actions';
@@ -32,15 +33,17 @@ export function gitCommands(
     if (!available)
       throw new Error(
         kind === 'stage-selected'
-          ? 'Select files or folders to stage.'
-          : 'Choose an open folder for this Git action.',
+          ? tr('Select files or folders to stage.')
+          : tr('Choose an open folder for this Git action.'),
       );
     const target = captureTarget(context, actions.workspace);
     if (kind === 'commit') await commands.commit(target);
     else await commands.start(kind, target);
   };
   const repository = (context: CommandContext) =>
-    `Repository containing the current folder: ${pathText(context.directory ?? '', state.bootstrap.home)}`;
+    tr('Repository containing the current folder: {pathText}', {
+      pathText: pathText(context.directory ?? '', state.bootstrap.home),
+    });
 
   return [
     {
@@ -69,7 +72,8 @@ export function gitCommands(
       group: 'Git',
       icon: 'plus',
       aliases: ['git add', 'stage selected files', 'stage selected folders'],
-      detail: (context) => `Stage the selected paths. ${repository(context)}`,
+      detail: (context) =>
+        tr('Stage the selected paths. {repository}', { repository: repository(context) }),
       when: selectedScope,
       run: (context) => run('stage-selected', context),
     },
@@ -79,7 +83,10 @@ export function gitCommands(
       group: 'Git',
       icon: 'plus',
       aliases: ['git add --all', 'git add -A', 'stage all'],
-      detail: (context) => `Include additions, modifications and deletions. ${repository(context)}`,
+      detail: (context) =>
+        tr('Include additions, modifications and deletions. {repository}', {
+          repository: repository(context),
+        }),
       when: folderScope,
       run: (context) => run('stage-all', context),
     },
@@ -89,7 +96,8 @@ export function gitCommands(
       group: 'Git',
       icon: 'check',
       aliases: ['git commit', 'commit message', 'commit staged'],
-      detail: (context) => `Commit only changes already staged. ${repository(context)}`,
+      detail: (context) =>
+        tr('Commit only changes already staged. {repository}', { repository: repository(context) }),
       when: folderScope,
       run: (context) => run('commit', context),
     },
@@ -99,7 +107,8 @@ export function gitCommands(
       group: 'Git',
       icon: 'down',
       aliases: ['git pull', 'git pull --ff-only', 'fetch upstream changes'],
-      detail: (context) => `Pull from the configured upstream. ${repository(context)}`,
+      detail: (context) =>
+        tr('Pull from the configured upstream. {repository}', { repository: repository(context) }),
       when: folderScope,
       run: (context) => run('pull', context),
     },
@@ -123,7 +132,7 @@ export function gitCommands(
       when: (context) => folderScope(context) && !!commands.worktrees,
       run: (context) => {
         if (!folderScope(context) || !commands.worktrees)
-          throw new Error('Choose an open folder in a Git repository.');
+          throw new Error(tr('Choose an open folder in a Git repository.'));
         commands.worktrees(captureTarget(context, actions.workspace));
       },
     },

@@ -1,3 +1,5 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
+import { plural } from '@/domain/plural';
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import {
@@ -31,11 +33,19 @@ import { RecipeMenu } from './RecipeMenu';
 import './optimization.css';
 
 const presets: { value: OptimizationPreset; label: string; detail: string }[] = [
-  { value: 'balanced', label: 'Balanced', detail: 'Looks the same, and takes less space.' },
-  { value: 'small', label: 'Smaller', detail: 'Takes the least space. Fine detail may soften.' },
-  { value: 'lossless', label: 'Lossless', detail: 'Keeps every pixel, so it saves the least.' },
+  { value: 'balanced', label: tr('Balanced'), detail: tr('Looks the same, and takes less space.') },
+  {
+    value: 'small',
+    label: tr('Smaller'),
+    detail: tr('Takes the least space. Fine detail may soften.'),
+  },
+  {
+    value: 'lossless',
+    label: tr('Lossless'),
+    detail: tr('Keeps every pixel, so it saves the least.'),
+  },
 ];
-const pixels = (value: number) => `${value.toLocaleString('en-US')} px`;
+const pixels = (value: number) => `${value.toLocaleString(currentLanguage())} px`;
 /** The quality a size limit may go down to, until the person says another. */
 const lowestQuality = 60;
 /** A pause in typing or choosing before the copies are made again. */
@@ -43,9 +53,9 @@ const settleTime = 350;
 
 /** What a size limit does, or what having none does. */
 function limitDetail({ preset, targetSize }: OptimizationOptions, one: boolean): string {
-  if (!targetSize) return one ? 'The copy may be any size.' : 'The copies may be any size.';
-  if (preset === 'lossless') return 'Lossless keeps every pixel, so a copy may stay larger.';
-  return one ? 'The copy takes no more than this.' : 'Each copy takes no more than this.';
+  if (!targetSize) return one ? tr('The copy may be any size.') : tr('The copies may be any size.');
+  if (preset === 'lossless') return tr('Lossless keeps every pixel, so a copy may stay larger.');
+  return one ? tr('The copy takes no more than this.') : tr('Each copy takes no more than this.');
 }
 
 /** Common ancestry is displayed and explicitly selected, never stored in a recipe. */
@@ -141,20 +151,23 @@ export function OptimizeDialog({
   const status = one
     ? ''
     : session.preparing
-      ? `${ready} of ${files.length} ready`
+      ? tr('{ready} of {total} ready', { ready, total: files.length })
       : saved
-        ? `${formatOptimizationSize(saved)} smaller in all`
+        ? tr('{formatOptimizationSize} smaller in all', {
+            formatOptimizationSize: formatOptimizationSize(saved),
+          })
         : '';
-  let saveLabel = 'Save Smaller Copies';
-  if (one || selected.length === 1) saveLabel = 'Save Smaller Copy';
-  else if (selected.length) saveLabel = `Save ${selected.length} Smaller Copies`;
+  let saveLabel = tr('Save Smaller Copies');
+  if (one || selected.length === 1) saveLabel = tr('Save Smaller Copy');
+  else if (selected.length)
+    saveLabel = tr('Save {count} Smaller Copies', { count: selected.length });
   const compared =
     session.comparison &&
     session.rows.find((row) => row.candidate?.id === session.comparison?.id)?.candidate;
   const error =
     session.error ||
     tracking.problem ||
-    (valid ? '' : 'One of these numbers is out of range. Change it to go on.');
+    (valid ? '' : tr('One of these numbers is out of range. Change it to go on.'));
   const shownError = useHomeText(error);
   const results = {
     session,
@@ -171,7 +184,11 @@ export function OptimizeDialog({
   return (
     <Dialog
       wide
-      title={`Optimize ${one ? `“${files[0]!.name}”` : `${files.length} files`}`}
+      title={
+        one
+          ? tr('Optimize “{name}”', { name: files[0]!.name })
+          : tr('Optimize {files}', { files: plural(files.length, 'file') })
+      }
       onClose={onClose}
       className={`optimize-dialog${one ? ' is-one' : ''}${compared ? ' is-comparing' : ''}`}
     >
@@ -179,11 +196,11 @@ export function OptimizeDialog({
         <div className="optimize-options">
           <Row
             as="div"
-            label="Compression"
+            label={tr('Compression')}
             detail={presets.find((preset) => preset.value === options.preset)?.detail}
             control={
               <ChoiceButton
-                label="Compression"
+                label={tr('Compression')}
                 value={options.preset}
                 choices={presets.map(({ value, label }) => ({ value, label }))}
                 disabled={saving}
@@ -194,21 +211,21 @@ export function OptimizeDialog({
           {images && !lossless && (
             <Row
               as="div"
-              label="Longest side"
+              label={tr('Longest side')}
               detail={
                 options.maximum === undefined
-                  ? 'Keeps the picture’s size in pixels.'
-                  : 'A larger picture is scaled down to this.'
+                  ? tr('Keeps the picture’s size in pixels.')
+                  : tr('A larger picture is scaled down to this.')
               }
               control={
                 <LimitChoice
-                  label="Longest side"
-                  noneLabel="As it is"
+                  label={tr('Longest side')}
+                  noneLabel={tr('As it is')}
                   common={[4096, 2048, 1600, 1080]}
                   format={pixels}
                   value={options.maximum}
                   onValue={(maximum) => update({ maximum })}
-                  otherLabel="Longest side in pixels"
+                  otherLabel={tr('Longest side in pixels')}
                   unit="px"
                   min={64}
                   max={32768}
@@ -220,23 +237,25 @@ export function OptimizeDialog({
           {pdfs && !lossless && (
             <Row
               as="div"
-              label="Scanned pages"
+              label={tr('Scanned pages')}
               detail={
                 options.pdfImages
-                  ? 'Scans shrink to this many pixels. Text, drawings and signed PDFs don’t change.'
-                  : 'Keeps the scans in a PDF as sharp as they are.'
+                  ? tr(
+                      'Scans shrink to this many pixels. Text, drawings and signed PDFs don’t change.',
+                    )
+                  : tr('Keeps the scans in a PDF as sharp as they are.')
               }
               control={
                 <LimitChoice
-                  label="Scanned pages"
-                  noneLabel="As they are"
+                  label={tr('Scanned pages')}
+                  noneLabel={tr('As they are')}
                   common={[3200, 2400, 1600]}
                   format={pixels}
                   value={options.pdfImages?.maximum}
                   onValue={(maximum) =>
                     update({ pdfImages: maximum === undefined ? undefined : { maximum } })
                   }
-                  otherLabel="Longest side of a scan in pixels"
+                  otherLabel={tr('Longest side of a scan in pixels')}
                   unit="px"
                   min={256}
                   max={8192}
@@ -247,12 +266,12 @@ export function OptimizeDialog({
           )}
           <Row
             as="div"
-            label="Size limit"
+            label={tr('Size limit')}
             detail={limitDetail(options, one)}
             control={
               <LimitChoice
-                label="Size limit"
-                noneLabel="None"
+                label={tr('Size limit')}
+                noneLabel={tr('None')}
                 common={[200_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000]}
                 format={(bytes) => formatBytes(bytes)}
                 value={options.targetSize?.bytes}
@@ -267,7 +286,7 @@ export function OptimizeDialog({
                           },
                   })
                 }
-                otherLabel="Size limit in megabytes"
+                otherLabel={tr('Size limit in megabytes')}
                 unit="MB"
                 kind="decimal"
                 scale={1_000_000}
@@ -280,11 +299,11 @@ export function OptimizeDialog({
           {options.targetSize && !lossless && (
             <Row
               as="div"
-              label="Lowest quality"
-              detail="Quality drops no further than this to meet the limit: 20 to 95."
+              label={tr('Lowest quality')}
+              detail={tr('Quality drops no further than this to meet the limit: 20 to 95.')}
               control={
                 <NumberField
-                  aria-label="Lowest quality"
+                  aria-label={tr('Lowest quality')}
                   min={20}
                   max={95}
                   disabled={saving}
@@ -298,7 +317,7 @@ export function OptimizeDialog({
           )}
           <DestinationField
             layout="row"
-            label="Save in"
+            label={tr('Save in')}
             path={folder}
             onChange={setFolder}
             disabled={saving}
@@ -306,8 +325,10 @@ export function OptimizeDialog({
           {nested && root && (
             <Row
               className="optimize-preserve"
-              label="Keep the folders"
-              detail={`Copies go into the same folders as in ${baseName(root)}.`}
+              label={tr('Keep the folders')}
+              detail={tr('Copies go into the same folders as in {baseName}.', {
+                baseName: baseName(root),
+              })}
               control={
                 <input
                   type="checkbox"
@@ -320,7 +341,7 @@ export function OptimizeDialog({
           )}
           {error && (
             <p className="dialog-error" role="alert">
-              {shownError}
+              {trMessage(shownError)}
               {session.error && valid && !!selected.length && (
                 <button
                   type="button"
@@ -342,7 +363,7 @@ export function OptimizeDialog({
         ) : (
           <OptimizationResults {...results} sourceRoot={preserveFolders ? root : undefined} />
         )}
-        {!!session.reviewing && <Loading label="Opening both…" />}
+        {!!session.reviewing && <Loading label={tr('Opening both…')} />}
         {session.comparison && compared && (
           <OptimizationComparison
             key={session.comparison.id}
@@ -365,17 +386,17 @@ export function OptimizeDialog({
         <span className="toolbar-spacer" />
         {finished ? (
           <Button variant="primary" onClick={onClose}>
-            Done
+            {tr('Done')}
           </Button>
         ) : (
           <>
             {saving || (session.preparing && !one) ? (
-              <button onClick={() => void session.cancel().catch(report)}>Stop</button>
+              <button onClick={() => void session.cancel().catch(report)}>{tr('Stop')}</button>
             ) : (
-              <button onClick={onClose}>Cancel</button>
+              <button onClick={onClose}>{tr('Cancel')}</button>
             )}
             {stopped && !one && valid && (
-              <button onClick={() => void session.prepare(valid)}>Continue</button>
+              <button onClick={() => void session.prepare(valid)}>{tr('Continue')}</button>
             )}
             <Button
               variant="primary"

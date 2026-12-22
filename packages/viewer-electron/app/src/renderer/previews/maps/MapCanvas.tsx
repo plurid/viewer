@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { Backdrop } from './Backdrop';
 import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
@@ -28,7 +29,10 @@ function ruler(metres: number) {
   const length = (metres / base >= 5 ? 5 : metres / base >= 2 ? 2 : 1) * base;
   return {
     length,
-    label: length >= 1000 ? length / 1000 + ' km' : Number(length.toPrecision(2)) + ' m',
+    label:
+      length >= 1000
+        ? tr('{value} km', { value: length / 1000 })
+        : Number(length.toPrecision(2)) + ' m',
   };
 }
 function position(e: PointerEvent<SVGSVGElement>): MapPoint {
@@ -103,7 +107,7 @@ export function MapCanvas({
         viewBox={[x - width / 2, y - height / 2, width, height].join(' ')}
         tabIndex={0}
         role="img"
-        aria-label="Map geometry. Use arrow keys to pan and plus or minus to zoom."
+        aria-label={tr('Map geometry. Use arrow keys to pan and plus or minus to zoom.')}
         onKeyDown={(event) => {
           const dx = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
           const dy = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
@@ -146,26 +150,26 @@ export function MapCanvas({
         {draw(paths[selected]!, selected)}
       </svg>
       <Backdrop projection={projection} zoom={zoom} inset />
-      <span className="map-credit muted">Natural Earth</span>
+      <span className="map-credit muted">{tr('Natural Earth')}</span>
       <div className="map-actions">
-        <button aria-label="Zoom out" disabled={zoom <= 1} onClick={() => enlarge(0.5)}>
+        <button aria-label={tr('Zoom out')} disabled={zoom <= 1} onClick={() => enlarge(0.5)}>
           −
         </button>
-        <button aria-label="Zoom in" disabled={zoom >= 256} onClick={() => enlarge(2)}>
+        <button aria-label={tr('Zoom in')} disabled={zoom >= 256} onClick={() => enlarge(2)}>
           +
         </button>
-        <button onClick={() => setView(fit)}>Fit</button>
-        {features.length > 1 && <button onClick={focus}>Focus</button>}
+        <button onClick={() => setView(fit)}>{tr('Fit')}</button>
+        {features.length > 1 && <button onClick={focus}>{tr('Focus')}</button>}
       </div>
 
       <span
         className="map-scale"
         style={{ width: 'min(' + barWidth / 8 + 'cqw,' + barWidth / 4.5 + 'cqh)' }}
-        title="Approximate distance at the middle latitude"
+        title={tr('Approximate distance at the middle latitude')}
       >
         ≈ {bar.label}
       </span>
-      <span className="map-north" aria-label="North is up">
+      <span className="map-north" aria-label={tr('North is up')}>
         ↑ N
       </span>
     </div>

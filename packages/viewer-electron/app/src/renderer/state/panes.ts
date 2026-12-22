@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { rememberFile } from './recent-files';
 import { effectiveWindowSettings, effectiveWindowUI } from './effective-ui';
 // Planes in the active workspace: creation, navigation, history and removal.
@@ -102,7 +103,7 @@ export function updatePane(id: string, patch: Partial<Pane>): void {
     'query' in patch &&
     typeof patch.query === 'string'
   ) {
-    patch = { ...patch, name: searchName(patch.query) || 'Search' };
+    patch = { ...patch, name: searchName(patch.query) || tr('Search') };
   }
   // a server folder's view stays on its plane: folder settings name folders on this Mac only
   if (pane?.type === 'folder' && !('path' in patch) && !hasRemoteLocationScheme(pane.path)) {
@@ -211,7 +212,7 @@ function followPair(id: string, from: string, to: string): void {
     .then((entry) => {
       if (entry.directory && pairOf(id)?.id === partner.id) navigate(partner.id, entry.path, true);
     })
-    .catch(() => announce(`The other folder has no ${target.split('/').pop()}.`));
+    .catch(() => announce(tr('The other folder has no {pop}.', { pop: target.split('/').pop() })));
 }
 export function historyNavigate(id: string, delta: number): void {
   const pane = activeWorkspace().panes.find((item) => item.id === id);
@@ -242,7 +243,9 @@ export function addPane(
   },
 ): Pane {
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('This workspace has 200 planes. Close a plane or create another workspace.');
+    throw new Error(
+      tr('This workspace has 200 planes. Close a plane or create another workspace.'),
+    );
   const pane: Pane =
     type === 'folder'
       ? {
@@ -288,7 +291,7 @@ export function addContentPane(
   root = true,
 ): void {
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('Close a plane before opening another.');
+    throw new Error(tr('Close a plane before opening another.'));
   changeWorkspace((space) => ({
     ...space,
     panes: [...space.panes, pane],
@@ -305,7 +308,7 @@ export function addServerPane(
   runtimeID: string = uuid(),
 ): ServerPane {
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('Close a plane before opening another.');
+    throw new Error(tr('Close a plane before opening another.'));
   const pane: ServerPane = { id: uuid(), type: 'server', path, sourceIdentity, runtimeID };
   changeWorkspace((space) => ({ ...space, panes: [...space.panes, pane] }));
   setActivePane(pane.id);
@@ -338,7 +341,7 @@ export function desktopFolder(): string {
   const { home, platform, locations } = getState().bootstrap;
   return (
     locations.find((location) => location.name === 'Desktop')?.path ??
-    home.replace(/[\\/]+$/, '') + (platform === 'win32' ? '\\' : '/') + 'Desktop'
+    home.replace(/[\\/]+$/, '') + (platform === 'win32' ? '\\' : '/') + tr('Desktop')
   );
 }
 /** The first “Untitled n” no scratch plane of any workspace is called. */
@@ -348,7 +351,8 @@ function untitledName(): string {
       space.panes.flatMap((pane) => (pane.type === 'scratch' && pane.title ? [pane.title] : [])),
     ),
   );
-  for (let number = 1; ; number++) if (!used.has(`Untitled ${number}`)) return `Untitled ${number}`;
+  for (let number = 1; ; number++)
+    if (!used.has(tr('Untitled {number}', { number }))) return tr('Untitled {number}', { number });
 }
 /**
  * A new scratch plane: text kept in the profile until it is saved as a file or
@@ -358,7 +362,9 @@ export function addScratchPane(
   options: { bufferID?: string; title?: string; language?: string } = {},
 ): ScratchPane {
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('This workspace has 200 planes. Close a plane or create another workspace.');
+    throw new Error(
+      tr('This workspace has 200 planes. Close a plane or create another workspace.'),
+    );
   const pane = scratchPaneRecord(uuid(), desktopFolder(), {
     bufferID: options.bufferID ?? uuid(),
     title: options.title ?? untitledName(),
@@ -443,7 +449,7 @@ export function addSearchPane(
   content = false,
 ): string {
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('Close a plane before adding another.');
+    throw new Error(tr('Close a plane before adding another.'));
   const pane = searchPaneRecord(
     uuid(),
     getState().bootstrap.home,
@@ -471,7 +477,7 @@ export function addTerminalPane(
   task?: Pick<TerminalPane, 'id' | 'gitAction'>,
 ): TerminalPane {
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('Close a plane before opening another.');
+    throw new Error(tr('Close a plane before opening another.'));
   const pane = terminalPaneRecord(task?.id ?? uuid(), path, profileID, task?.gitAction);
   changeWorkspace((space) => ({
     ...space,

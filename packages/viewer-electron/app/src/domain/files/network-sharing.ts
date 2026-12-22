@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 export type SharingServiceState = 'running' | 'off' | 'unknown';
 export type NetworkSharingStatus = 'ready' | 'unknown' | 'unavailable';
 export type NetworkFolderStatus = 'ready' | 'unknown';
@@ -120,19 +121,19 @@ export function sharingAddresses(
       addresses.push({
         system: 'Windows',
         address: `\\\\${address}\\${uncPath}`,
-        label: interfaces?.find((item) => item.address === address)?.kind ?? 'Local network',
+        label: interfaces?.find((item) => item.address === address)?.kind ?? tr('Local network'),
       });
   if (host && uncName) {
     addresses.push({
       system: 'Windows',
       address: `\\\\${host}.local\\${uncPath}`,
-      label: 'Local host name',
+      label: tr('Local host name'),
     });
     if (host.length <= 15)
       addresses.push({
         system: 'Windows',
         address: `\\\\${host}\\${uncPath}`,
-        label: 'Short host name',
+        label: tr('Short host name'),
       });
   }
   if (host)

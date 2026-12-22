@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useMemo } from 'react';
 import {
@@ -25,18 +26,20 @@ function summary(feature: MapFeature) {
   const position = coordinates(feature.paths[0]![0]!);
   const facts = [plural(metrics.points, 'point', 'points')];
   if (metrics.distance)
-    facts.push((feature.kind === 'polygon' ? 'Boundary ≈ ' : '≈ ') + distance(metrics.distance));
+    facts.push(
+      (feature.kind === 'polygon' ? tr('Boundary ≈ ') : '≈ ') + distance(metrics.distance),
+    );
   if (metrics.elevation) {
     const { low, high } = metrics.elevation;
     facts.push(
-      'Elevation ' + low.toFixed(1) + (low === high ? '' : ' to ' + high.toFixed(1)) + ' m',
+      tr('Elevation ') + low.toFixed(1) + (low === high ? '' : ' to ' + high.toFixed(1)) + ' m',
     );
   }
   const text = [
     feature.name,
     feature.kind,
     ...facts,
-    'First point (lat, lon) ' + position,
+    tr('First point (lat, lon) ') + position,
     ...feature.details.map(([k, v]) => k + ' = ' + v),
   ].join('\n');
   return { text, facts, position };
@@ -60,10 +63,10 @@ function Inspector({ map, context }: { map: MapDocument; context: PreviewContext
   const { text, facts, position } = useMemo(() => summary(feature), [feature]);
   useSelectionReader(() => ({ name: 'Map feature', text }));
   return (
-    <section className="map-viewer" aria-label="Map">
+    <section className="map-viewer" aria-label={tr('Map')}>
       <div className="map-bar">
         <ChoiceButton
-          label="Map feature"
+          label={tr('Map feature')}
           value={String(selected)}
           choices={choices}
           onChoose={(value) => select(Number(value))}
@@ -78,14 +81,14 @@ function Inspector({ map, context }: { map: MapDocument; context: PreviewContext
         </div>
         <div>
           <span className="tabular">
-            {feature.kind === 'point' ? '' : 'Start · '}
+            {feature.kind === 'point' ? '' : tr('Start · ')}
             {position}
           </span>
-          <button onClick={() => void copyText(text).catch(report)}>Copy Details</button>
+          <button onClick={() => void copyText(text).catch(report)}>{tr('Copy Details')}</button>
         </div>
         {feature.details.length > 0 && (
           <details>
-            <summary>Properties</summary>
+            <summary>{tr('Properties')}</summary>
             <dl>
               {feature.details.map(([key, value]) => (
                 <div key={key}>
@@ -98,7 +101,9 @@ function Inspector({ map, context }: { map: MapDocument; context: PreviewContext
         )}
         {map.omitted > 0 && (
           <p className="muted">
-            {plural(map.omitted, 'item omitted', 'items omitted')} · External content stays offline.
+            {tr('{count} · External content stays offline.', {
+              count: plural(map.omitted, 'item omitted', 'items omitted'),
+            })}
           </p>
         )}
       </div>
@@ -117,13 +122,14 @@ function MapBody({ text, context }: { text: string; context: PreviewContext }) {
   if (!map)
     return (
       <p className="inline-warning">
-        Viewer couldn’t draw these coordinates. Open Source to check the file. Maps support up to
-        3,000 features and 80,000 positions in longitude and latitude.
+        {tr(
+          'Viewer couldn’t draw these coordinates. Open Source to check the file. Maps support up to 3,000 features and 80,000 positions in longitude and latitude.',
+        )}
       </p>
     );
   return <Inspector map={map} context={context} />;
 }
-const readingView = { name: 'Map', Body: MapBody };
+const readingView = { name: tr('Map'), Body: MapBody };
 export default function MapPreview(context: PreviewContext) {
   return <TextPreview {...context} readingView={readingView} />;
 }

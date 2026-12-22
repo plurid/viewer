@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { createElement, useMemo, type ReactNode } from 'react';
 import { mathTree } from '@/domain/previews/math/notation';
 import type { XMLNode } from '@/domain/previews/data/xml';
@@ -21,7 +22,7 @@ export function Formula({ source, format }: Pick<Equation, 'source' | 'format'>)
     <div className="formula">{render(tree)}</div>
   ) : (
     <div className="formula-plain">
-      <p className="muted">Unsupported notation. Showing the saved expression.</p>
+      <p className="muted">{tr('Unsupported notation. Showing the saved expression.')}</p>
       <pre>{source}</pre>
     </div>
   );
@@ -29,7 +30,7 @@ export function Formula({ source, format }: Pick<Equation, 'source' | 'format'>)
 export default function SavedFormula({ source }: { source: string }) {
   const item = useMemo(() => readMath(source, 'tex').items[0], [source]);
   return (
-    <div aria-label="Saved equation" role="group">
+    <div aria-label={tr('Saved equation')} role="group">
       <Formula source={item?.source ?? source} format="tex" />
     </div>
   );

@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { TerminalPane } from '@/domain/contracts';
 import type {
   DeclaredStartPresentation,
   DeclaredStartReference,
 } from '@/domain/terminals/declared-starts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { activeWorkspace, useViewer } from '@/renderer/state/core';
 import { updatePane } from '@/renderer/state/panes';
 import { useWorkspace } from '@/renderer/workspace/context';
@@ -92,7 +93,7 @@ export function StoppedTerminal({ pane, scope }: { pane: TerminalPane; scope: st
         allowTerminalStart(pane.id, scope);
       }
     } catch (error) {
-      setFailure(errorMessage(error));
+      setFailure(errorText(error));
     } finally {
       busy.current = false;
       setStarting(false);
@@ -101,28 +102,32 @@ export function StoppedTerminal({ pane, scope }: { pane: TerminalPane; scope: st
 
   const offered = remembered?.kind === 'available' ? remembered : undefined;
   return (
-    <section className="stopped-terminal" aria-label="Stopped terminal" aria-busy={starting}>
-      <Empty icon="terminal" title="Terminal ready">
+    <section className="stopped-terminal" aria-label={tr('Stopped terminal')} aria-busy={starting}>
+      <Empty icon="terminal" title={tr('Terminal ready')}>
         <PathField path={pane.path} />
         {offered ? (
           <>
             <code className="definition-command-line">{offered.line}</code>
             <p className="muted">
-              Declared in {offered.file}
-              {offered.approved ? '' : '. Viewer asks before running it here.'}
+              {tr('Declared in {file}', { file: offered.file })}
+              {offered.approved ? '' : tr('. Viewer asks before running it here.')}
             </p>
           </>
         ) : null}
-        {remembered?.kind === 'checking' ? <p role="status">Reading its command…</p> : null}
+        {remembered?.kind === 'checking' ? <p role="status">{tr('Reading its command…')}</p> : null}
         {remembered?.kind === 'unavailable' ? (
-          <p role="status">The command this terminal ran is no longer declared in its folder.</p>
+          <p role="status">
+            {tr('The command this terminal ran is no longer declared in its folder.')}
+          </p>
         ) : null}
         {reason && pane.declared ? (
-          <p role="status">Its declared command waits while an agent works in this window.</p>
+          <p role="status">
+            {tr('Its declared command waits while an agent works in this window.')}
+          </p>
         ) : null}
         {failure ? (
           <p className="definition-command-error" role="alert">
-            {failure}
+            {trMessage(failure)}
           </p>
         ) : null}
         {remembered?.kind === 'checking' ? null : (
@@ -135,15 +140,15 @@ export function StoppedTerminal({ pane, scope }: { pane: TerminalPane; scope: st
                   disabled={starting}
                   onClick={() => void run(pane.declared!)}
                 >
-                  <span>Run {buttonLine(offered.line)}</span>
+                  <span>{tr('Run {buttonLine}', { buttonLine: buttonLine(offered.line) })}</span>
                 </Button>
                 <Button variant="secondary" disabled={starting} onClick={shell}>
-                  Shell only
+                  {tr('Shell only')}
                 </Button>
               </>
             ) : (
               <Button variant="primary" disabled={starting} onClick={shell}>
-                Start Terminal
+                {tr('Start Terminal')}
               </Button>
             )}
           </div>

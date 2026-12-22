@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { layoutFailures, officeLayoutRecovery } from './documents/layout';
 import { resourceStatusMessage, resourceStatusMessages } from './resource-status';
 import { errorMessage } from '@/domain/errors';
@@ -613,8 +614,8 @@ export function knownPreviewProblem(error: unknown, extension?: string): string 
   if (
     extension &&
     /^[a-z0-9]{1,16}$/.test(extension) &&
-    (message === `The contents of this file do not match .${extension}.` ||
-      message === `Show as cannot read a file as .${extension}.`)
+    (message === tr('The contents of this file do not match .{extension}.', { extension }) ||
+      message === tr('Show as cannot read a file as .{extension}.', { extension }))
   )
     return message;
   if (extension === 'stl' && message === 'Offset is outside the bounds of the DataView')

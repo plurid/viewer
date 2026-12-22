@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import { sceneObjectLimit } from './mesh-data';
 
@@ -21,9 +22,10 @@ const groupingNodes = new Set([
 ]);
 const faceSets = new Set(['IndexedFaceSet', 'IndexedTriangleSet']);
 const depthLimit = 256;
-const geometryLimit = () => new Error('This model exceeds the geometry limit for previews.');
-const invalidIndices = () => new Error('This model has invalid geometry indices.');
-const invalid = (name: string) => new Error(`This X3D scene has an invalid ${name} value.`);
+const geometryLimit = () => new Error(tr('This model exceeds the geometry limit for previews.'));
+const invalidIndices = () => new Error(tr('This model has invalid geometry indices.'));
+const invalid = (name: string) =>
+  new Error(tr('This X3D scene has an invalid {name} value.', { name }));
 
 function numbers(element: Element, name: string): number[] {
   const value = element.getAttribute(name)?.trim();
@@ -86,12 +88,13 @@ const drawnChildren = (element: Element) =>
  * never fetched; other geometry is listed as skipped. */
 export function parseX3D(text: string): X3DScene {
   // An entity declaration can expand without bound; X3D scenes do not need one.
-  if (/<!ENTITY/i.test(text)) throw new Error('X3D files that declare entities are not supported.');
+  if (/<!ENTITY/i.test(text))
+    throw new Error(tr('X3D files that declare entities are not supported.'));
   const document = new DOMParser().parseFromString(text, 'application/xml');
   const root = document.documentElement;
   const scene = [...(root?.children ?? [])].find((element) => element.localName === 'Scene');
   if (document.getElementsByTagName('parsererror').length || root?.localName !== 'X3D' || !scene)
-    throw new Error('This file is not a valid X3D scene.');
+    throw new Error(tr('This file is not a valid X3D scene.'));
 
   const references = new Set<string>();
   const skipped = new Set<string>();
@@ -269,7 +272,7 @@ export function parseX3D(text: string): X3DScene {
     return result;
   }
   function node(element: Element, depth: number): THREE.Object3D | undefined {
-    if (depth > depthLimit) throw new Error('This X3D scene is nested too deeply.');
+    if (depth > depthLimit) throw new Error(tr('This X3D scene is nested too deeply.'));
     const name = element.localName;
     if (name === 'Inline' || name === 'ExternProtoDeclare') {
       const url = firstURL(element);

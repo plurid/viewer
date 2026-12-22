@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { rememberFile } from '@/renderer/state/recent-files';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -101,7 +102,7 @@ export default function ScratchPlane({
     const value = editor.current?.text() ?? text.current;
     const result = await window.viewer.textSaveAs(
       value,
-      suggested ?? scratchFileName(title ?? 'Untitled', language),
+      suggested ?? scratchFileName(title ?? tr('Untitled'), language),
       session,
     );
     if (!result) return false;
@@ -133,7 +134,7 @@ export default function ScratchPlane({
       }),
     [pane.id],
   );
-  if (initial === null) return <Loading label="Opening scratch plane…" />;
+  if (initial === null) return <Loading label={tr('Opening scratch plane…')} />;
   const toolbar = (
     <div className="preview-toolbar text-editing-toolbar">
       {/* a scratch plane is saved as a file: there is nothing to save while it is empty. Save comes
@@ -141,14 +142,14 @@ export default function ScratchPlane({
       {!empty && (
         <button
           className="primary"
-          title={withShortcut('Save…', saveKeys)}
+          title={withShortcut(tr('Save…'), saveKeys)}
           onClick={() => void saveAs().catch(report)}
         >
-          Save…
+          {tr('Save…')}
         </button>
       )}
       <ChoiceButton
-        label="Language"
+        label={tr('Language')}
         value={pane.language ?? 'plaintext'}
         choices={textLanguages.map((language) => ({
           value: language.id,
@@ -166,11 +167,11 @@ export default function ScratchPlane({
   return (
     <div className="text-editing" data-scratch-plane={pane.id}>
       {header ? createPortal(toolbar, header) : toolbar}
-      <Suspense fallback={<Loading label="Opening the editor…" />}>
+      <Suspense fallback={<Loading label={tr('Opening the editor…')} />}>
         <TextEditor
           text={initial}
           language={pane.language}
-          label={`Edit ${pane.title ?? 'Untitled'}`}
+          label={tr('Edit {value}', { value: pane.title ?? tr('Untitled') })}
           settings={settings}
           onChange={changed}
           onFinal={final}

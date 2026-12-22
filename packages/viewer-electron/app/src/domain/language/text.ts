@@ -12,12 +12,15 @@ export interface Catalog {
   /** By the English for one: `{count} file`. */
   counted: Readonly<Record<string, CountedText>>;
 }
-export type TextValues = Readonly<Record<string, string | number>>;
+export type TextValues = Readonly<Record<string, string | number | undefined>>;
 
 interface Language {
   catalog: Catalog;
   rules: Intl.PluralRules;
   numbers: Intl.NumberFormat;
+  patterns?: Pattern[];
+  /** Finished messages already translated. */
+  messages?: Map<string, string>;
 }
 const languageOf = (catalog: Catalog): Language => ({
   catalog,
@@ -49,17 +52,114 @@ export function inEnglish<T>(work: () => T): T {
 const fill = (text: string, values: TextValues): string =>
   text.replace(/\{(\w+)\}/g, (whole, name: string) => {
     if (!Object.hasOwn(values, name)) return whole;
-    const value = values[name]!;
-    return typeof value === 'number' ? current.numbers.format(value) : value;
+    return String(values[name]);
   });
 
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined =>
   Object.hasOwn(record, key) ? record[key] : undefined;
 
-/** A text, with `{name}` replaced by its value: `text('Open {name}', { name })`. */
-export function text(source: string, values?: TextValues): string {
+/** A text, with `{name}` replaced by its value: `tr('Open {name}', { name })`. */
+export function tr(source: string, values?: TextValues): string {
   const translated = own(current.catalog.texts, source) ?? source;
   return values ? fill(translated, values) : translated;
+}
+
+interface Pattern {
+  expression: RegExp;
+  names: string[];
+  translated: string;
+}
+const literal = (part: string) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The catalog's texts with values in them, the longest first: the most exact one wins. */
+/** Titles of one word and a value. Others that short are no pattern: a file’s name could match. */
+const planTitles = new Set(['Undo {title}', 'Restore {title}', 'Export {name}']);
+/** Values that are interface texts themselves: an action’s title, “moved to the Trash”, “4 folders”. */
+const textValues = new Set([
+  'title',
+  'action',
+  'amount',
+  'amount2',
+  'folders',
+  'images',
+  'level',
+  'source',
+]);
+
+function patternsOf(catalog: Catalog): Pattern[] {
+  return Object.entries(catalog.texts)
+    .filter(
+      ([source]) =>
+        planTitles.has(source) || (/\{\w+\}/.test(source) && /[A-Za-z]{3,} [A-Za-z]/.test(source)),
+    )
+    .sort(([one], [other]) => other.length - one.length)
+    .map(([source, translated]) => {
+      const parts = source.split(/\{(\w+)\}/);
+      return {
+        expression: new RegExp(
+          '^' + parts.map((part, at) => (at % 2 ? '([^]+?)' : literal(part))).join('') + '$',
+        ),
+        names: parts.filter((_, at) => at % 2),
+        translated,
+      };
+    });
+}
+
+/** A value that is a sentence itself is the reason inside a message; a name is left alone, but
+ * for the quotes around it. */
+function reason(value: string): string {
+  const quoted = /^“([^“”]+)”$/.exec(value)?.[1];
+  if (quoted) return tr('“{name}”', { name: quoted });
+  return / .*\.$/s.test(value) ? translatedMessage(value) : value;
+}
+
+/**
+ * A finished English message, translated where it is shown. Errors stay English everywhere else:
+ * in the code that recognizes them, in logs and in what an agent reads.
+ */
+export function trMessage<Message extends string | null | undefined>(
+  message: Message,
+): Message extends string ? string : Message;
+export function trMessage(message: string | null | undefined): string | null | undefined {
+  if (!message || isEnglish()) return message;
+  // A list of rows asks for the same few messages again and again.
+  const seen = (current.messages ??= new Map());
+  let shown = seen.get(message);
+  if (shown === undefined) {
+    if (seen.size >= 1000) seen.clear();
+    shown = translatedMessage(message);
+    seen.set(message, shown);
+  }
+  return shown;
+}
+function translatedMessage(message: string): string {
+  const whole = own(current.catalog.texts, message);
+  if (whole !== undefined) return whole;
+  for (const { expression, names, translated } of (current.patterns ??= patternsOf(
+    current.catalog,
+  ))) {
+    const found = expression.exec(message);
+    if (found)
+      return fill(
+        translated,
+        Object.fromEntries(
+          names.map((name, at) => {
+            const value = found[at + 1]!;
+            return [name, textValues.has(name) ? translatedMessage(value) : reason(value)];
+          }),
+        ),
+      );
+  }
+  return countedMessage(message) ?? message;
+}
+/** A finished English count, “4 rows”, from a reader that works where no language is set. */
+function countedMessage(message: string): string | undefined {
+  const found = /^(\d[\d,]*) ([a-z][a-z ]*)$/.exec(message);
+  if (!found) return undefined;
+  const [, digits, noun] = found as unknown as [string, string, string];
+  const singular = [noun, noun.replace(/s$/, ''), noun.replace(/ies$/, 'y')]
+    .map((one) => '{count} ' + one)
+    .find((one) => own(current.catalog.counted, one));
+  return singular && countedText(Number(digits.replaceAll(',', '')), singular, singular);
 }
 
 /** A text with a count in it: `countedText(3, '{count} file', '{count} files')`. */
@@ -75,18 +175,22 @@ export function countedText(
     : count === 1
       ? one
       : many;
-  return fill(translated, { ...values, count });
+  return fill(translated, { ...values, count: current.numbers.format(count) });
 }
 
-const names = (value: string): string =>
-  [...new Set([...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!))].sort().join(' ');
+const names = (value: string, optional?: string): string =>
+  [...new Set([...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!))]
+    .filter((name) => name !== optional)
+    .sort()
+    .join(' ');
 
 /** What is wrong with a catalog: a translation that is empty, or that lost or gained a value. */
 export function catalogProblems(catalog: Catalog): string[] {
   const problems: string[] = [];
-  const check = (source: string, translated: string) => {
+  // One form may leave its count out: "Its terminal stops." and "Its 3 terminals stop."
+  const check = (source: string, translated: string, optional?: string) => {
     if (!translated.trim()) problems.push(`“${source}” has an empty translation.`);
-    else if (names(source) !== names(translated))
+    else if (names(source, optional) !== names(translated, optional))
       problems.push(`“${source}” and “${translated}” name different values.`);
   };
   for (const [source, translated] of Object.entries(catalog.texts)) check(source, translated);
@@ -95,7 +199,7 @@ export function catalogProblems(catalog: Catalog): string[] {
     for (const category of needed) {
       const translated = forms[category];
       if (translated === undefined) problems.push(`“${source}” lacks its “${category}” form.`);
-      else check(source, translated);
+      else check(source, translated, 'count');
     }
   return problems;
 }

@@ -1,3 +1,4 @@
+import { inEnglish, isEnglish, tr } from '@/domain/language/text';
 import { titleCase } from '@/domain/title-case';
 import { overridable } from '@/domain/preferences/overrides';
 import { clearWorkspaceOverrides, setWorkspaceOverride } from '@/renderer/state/workspaces';
@@ -42,12 +43,15 @@ const ownCommands = new Set(['ui.sidebar.visible', 'ui.titlebar.visible']);
 /** A number's or colour's value as its palette row shows it: a number with its unit, as its field
  * in Settings does, and an empty colour as the automatic one. */
 const shown = (definition: SettingDefinition, value: unknown) =>
-  value === '' ? 'Automatic' : settingNumberText(definition, value);
+  value === '' ? tr('Automatic') : settingNumberText(definition, value);
 /** A setting's name away from its Settings page: "Plane toolbar › Back button". */
 const settingName = (definition: SettingDefinition) => {
   const context = settingContext(definition);
-  return context ? `${context} › ${definition.label}` : definition.label;
+  return context ? `${tr(context)} › ${tr(definition.label)}` : tr(definition.label);
 };
+/** A command's name with the English one beside it, for typed lines and agents. */
+const named = (label: () => string): { label: string; english?: string } =>
+  isEnglish() ? { label: label() } : { label: label(), english: inEnglish(label) };
 const current = (path: string) => settingValue(effectiveWindowPreferences(getState()), path);
 /** A copy of `value` with `keys` set, the rest shared. */
 function withPath<T>(value: T, keys: readonly string[], next: unknown): T {
@@ -105,8 +109,8 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
             id: 'workspace-overrides-clear',
             label:
               getState().saved.profile || activeWorkspace().profileID
-                ? 'Use Profile Defaults in This Workspace'
-                : 'Use the General Settings in This Workspace',
+                ? tr('Use Profile Defaults in This Workspace')
+                : tr('Use the General Settings in This Workspace'),
             group: 'Settings',
             icon: 'restore',
             aliases: ['override', 'workspace settings', 'reset workspace'],
@@ -118,9 +122,9 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
   const preset = headerPreset(effectiveWindowUI(getState()).space.headerControls);
   const planeToolbarPresets = headerPresetNames.map((name): CommandDefinition => ({
     id: 'plane-toolbar.' + name,
-    label: `${planeToolbar.section}: ${headerPresetLabels[name]}`,
+    label: `${tr(planeToolbar.section)}: ${tr(headerPresetLabels[name])}`,
     group: 'Settings',
-    detail: 'Space',
+    detail: tr('Space'),
     icon: preset === name ? 'check' : 'settings',
     aliases: ['header buttons', 'toolbar buttons', 'plane header'],
     setting: {
@@ -140,7 +144,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
       const name = settingName(definition);
       const base = {
         group: 'Settings',
-        detail: definition.category,
+        detail: tr(definition.category),
         aliases: [
           definition.path,
           definition.category,
@@ -154,13 +158,17 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
         const shows = definition.label.startsWith('Show ') && !settingContext(definition);
         const toggle = (value: boolean) =>
           shows
-            ? titleCase((value ? 'Hide ' : 'Show ') + definition.label.slice('Show '.length))
-            : `${value ? 'Turn Off' : 'Turn On'}: ${name}`;
+            ? titleCase(
+                tr(value ? 'Hide ' + definition.label.slice('Show '.length) : definition.label),
+              )
+            : value
+              ? tr('Turn Off: {name}', { name: settingName(definition) })
+              : tr('Turn On: {name}', { name: settingName(definition) });
         const commands: CommandDefinition[] = [
           {
             ...base,
             id: 'setting.' + path,
-            label: toggle(on),
+            ...named(() => toggle(on)),
             icon: on ? 'check' : 'settings',
             setting: { name, value: on },
             run: () => changeSetting(path, !on),
@@ -173,7 +181,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
           commands.push({
             ...base,
             id: `setting.${path}@workspace`,
-            label: `This workspace: ${toggle(here)}`,
+            ...named(() => tr('This workspace: {toggle}', { toggle: toggle(here) })),
             icon: here ? 'check' : 'settings',
             setting: { name, value: here, workspace: true },
             aliases: [...base.aliases, 'workspace', 'this workspace', 'override'],
@@ -188,9 +196,9 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
         return (definition.choices ?? []).map(([choice, label]) => ({
           ...base,
           id: `setting.${path}=${choice}`,
-          label: `${name}: ${label}`,
+          ...named(() => `${settingName(definition)}: ${tr(label)}`),
           icon: choice === value ? 'check' : 'settings',
-          setting: { name, choice: label, current: choice === value },
+          setting: { name, choice: tr(label), current: choice === value },
           // a custom folder is chosen in Settings, with its folder picker
           run: () =>
             choice === 'custom'
@@ -202,7 +210,7 @@ export function settingsCommands({ windowScope }: WindowScopes): CommandDefiniti
         {
           ...base,
           id: 'setting.' + path,
-          label: `Change ${titleCase(name)}…`,
+          ...named(() => tr('Change {name}…', { name: titleCase(settingName(definition)) })),
           icon: 'settings',
           setting: { name, value: shown(definition, current(path)) },
           run: () => window.viewer.openSettings(path),

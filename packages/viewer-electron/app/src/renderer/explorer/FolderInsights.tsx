@@ -1,3 +1,5 @@
+import { trNodes } from '@/renderer/ui/tr-nodes';
+import { tr, trMessage } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import { memo, useMemo } from 'react';
 import type { FileEntry } from '@/domain/contracts';
@@ -112,19 +114,19 @@ function useFirstRunTips(paneID: string): ReactNode {
   const tips = steps.flatMap((step) =>
     step === 'quick-preview' ? (
       <li key={step}>
-        <kbd>Space</kbd> previews the selected file
+        {trNodes('{key} previews the selected file', { key: <kbd>{tr('Space')}</kbd> })}
       </li>
     ) : step === 'frame-all' ? (
       multiple && frameAll ? (
         <li key={step}>
-          <kbd>{keyGlyphs(frameAll)}</kbd> frames all planes
+          {trNodes('{key} frames all planes', { key: <kbd>{keyGlyphs(frameAll)}</kbd> })}
         </li>
       ) : (
         []
       )
     ) : palette ? (
       <li key={step}>
-        <kbd>{keyGlyphs(palette)}</kbd> finds any action
+        {trNodes('{key} finds any action', { key: <kbd>{keyGlyphs(palette)}</kbd> })}
       </li>
     ) : (
       []
@@ -132,15 +134,15 @@ function useFirstRunTips(paneID: string): ReactNode {
   );
   if (!tips.length) return null;
   return (
-    <article className="folder-insight folder-tips" aria-label="Tips">
+    <article className="folder-insight folder-tips" aria-label={tr('Tips')}>
       <Icon name="info" size={16} />
       <ul className="folder-insight-text">
         {tips}
-        {dragging && <li>Drag a plane’s title to move it</li>}
+        {dragging && <li>{tr('Drag a plane’s title to move it')}</li>}
       </ul>
       <IconButton
         icon="close"
-        label="Dismiss tips"
+        label={tr('Dismiss tips')}
         className="folder-insight-dismiss"
         onClick={dismissFirstRunHint}
       />
@@ -207,7 +209,7 @@ export const FolderInsights = memo(function FolderInsights({
   };
   if (!cards.length && !tips) return null;
   return (
-    <section className="folder-insights" aria-label="Insights">
+    <section className="folder-insights" aria-label={tr('Insights')}>
       {tips}
       {cards.map((card) => (
         <article key={card.insight.id} className="folder-insight" data-insight={card.insight.id}>
@@ -217,7 +219,11 @@ export const FolderInsights = memo(function FolderInsights({
             {isWorkspace(card.insight) ? (
               <PathLabel path={card.insight.root} />
             ) : (
-              card.insight.detail && <span>{card.insight.detail}</span>
+              card.insight.detail && (
+                <span className="folder-insight-detail" title={trMessage(card.insight.detail)}>
+                  {trMessage(card.insight.detail)}
+                </span>
+              )
             )}
           </div>
           <button
@@ -232,7 +238,7 @@ export const FolderInsights = memo(function FolderInsights({
           </button>
           <IconButton
             icon="close"
-            label={`Dismiss ${card.insight.title}`}
+            label={tr('Dismiss {title}', { title: card.insight.title })}
             className="folder-insight-dismiss"
             onClick={() =>
               isWorkspace(card.insight)

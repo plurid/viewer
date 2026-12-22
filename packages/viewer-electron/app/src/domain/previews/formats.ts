@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { bibliographyFormats, bibliographyFile } from './bibliography/formats';
 import { officeFormats } from './documents/layout';
@@ -199,19 +200,19 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   {
     id: 'html',
     editing: 'text',
-    label: 'HTML document',
+    label: tr('HTML document'),
     formats: ['html', 'htm', 'xhtml'],
     detect: (entry) => (['html', 'htm', 'xhtml'].includes(entry.extension.toLowerCase()) ? 110 : 0),
   },
   {
     id: 'office',
-    label: 'Office document',
+    label: tr('Office document'),
     formats: officeFormats,
     detect: extension(officeFormats),
   },
   {
     id: 'embedded',
-    label: 'Saved preview',
+    label: tr('Saved preview'),
     formats: embeddedExtensions,
     // ahead of other readers of these names: a `.key` file that is not an archive, such as a
     // PEM or DER private key, is handed on to the preview it would otherwise have
@@ -219,7 +220,7 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   },
   {
     id: 'dxf',
-    label: 'DXF drawing',
+    label: tr('DXF drawing'),
     formats: ['dxf'],
     detect: extension(['dxf']),
   },
@@ -231,19 +232,19 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   },
   {
     id: 'epub',
-    label: 'EPUB book',
+    label: tr('EPUB book'),
     formats: ['epub'],
     detect: extension(['epub']),
   },
   {
     id: 'pdf',
-    label: 'PDF document',
+    label: tr('PDF document'),
     formats: ['pdf'],
     detect: extension(['pdf']),
   },
   {
     id: 'archive',
-    label: 'Archive',
+    label: tr('Archive'),
     formats: ['zip', 'tar', 'tar.gz', 'tgz', ...tarVariants, ...packedFormats, ...zipContainers],
     // by the extension too: a file shown as the archive its bytes say keeps its own name
     detect: (entry) =>
@@ -259,43 +260,43 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   },
   {
     id: 'compressed',
-    label: 'Compressed file',
+    label: tr('Compressed file'),
     formats: compressedFormats,
     detect: (entry) => (compressedMember(entry.name) ? 100 : 0),
   },
   {
     id: 'font',
-    label: 'Font',
+    label: tr('Font'),
     formats: fontFormats,
     detect: extension(fontFormats),
   },
   {
     id: 'image',
-    label: 'Image',
+    label: tr('Image'),
     formats: browserImages,
     detect: extension(browserImages),
   },
   {
     id: 'djvu',
-    label: 'DjVu document',
+    label: tr('DjVu document'),
     formats: ['djvu', 'djv'],
     detect: extension(['djvu', 'djv']),
   },
   {
     id: 'postscript',
-    label: 'PostScript / EPS / Illustrator',
+    label: tr('PostScript / EPS / Illustrator'),
     formats: postscriptFormats,
     detect: (entry) => (entry.directory ? 0 : documentExtension(postscriptFormats)(entry)),
   },
   {
     id: 'rendered-image',
-    label: 'Image',
+    label: tr('Image'),
     formats: renderedImageFormats,
     detect: extension(renderedImageFormats),
   },
   {
     id: 'media',
-    label: 'Audio / video',
+    label: tr('Audio / video'),
     formats: [
       'mp4',
       'webm',
@@ -319,13 +320,13 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   {
     id: 'bibliography',
     editing: 'text',
-    label: 'Bibliography',
+    label: tr('Bibliography'),
     formats: bibliographyFormats,
     detect: (entry) => (bibliographyFile(entry) ? 110 : 0),
   },
   {
     id: 'records',
-    label: 'Data records',
+    label: tr('Data records'),
     editing: 'text',
     formats: recordFormats,
     detect: documentExtension(recordFormats),
@@ -333,47 +334,52 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   { id: 'dbf', label: 'dBASE table', formats: ['dbf'], detect: documentExtension(['dbf']) },
   {
     id: 'math',
-    label: 'Mathematical notation',
+    label: tr('Mathematical notation'),
     editing: 'text',
     formats: mathFormats,
     detect: documentExtension(mathFormats),
   },
   {
     id: 'columnar',
-    label: 'Columnar dataset',
+    label: tr('Columnar dataset'),
     formats: columnarFormats,
     detect: documentExtension(columnarFormats),
   },
   {
     id: 'arrays',
-    label: 'Scientific array',
+    label: tr('Scientific array'),
     formats: arraysFormats,
     detect: documentExtension(arraysFormats),
   },
   {
     id: 'scan',
-    label: 'Medical image',
+    label: tr('Medical image'),
     formats: scanFormats,
     detect: (entry) =>
       /\.nii\.gz$/i.test(entry.name) ? 115 : documentExtension(scanFormats)(entry),
   },
   {
     id: 'music',
-    label: 'Musical score',
+    label: tr('Musical score'),
     formats: musicFormats,
     detect: documentExtension(musicFormats),
   },
-  { id: 'jxl', label: 'JPEG XL image', formats: jxlFormats, detect: documentExtension(jxlFormats) },
+  {
+    id: 'jxl',
+    label: tr('JPEG XL image'),
+    formats: jxlFormats,
+    detect: documentExtension(jxlFormats),
+  },
   {
     id: 'circuit',
-    label: 'Circuit drawing',
+    label: tr('Circuit drawing'),
     editing: 'text',
     formats: circuitFormats,
     detect: documentExtension(circuitFormats),
   },
   {
     id: 'map',
-    label: 'Map',
+    label: tr('Map'),
     editing: 'text',
     formats: mapFormats,
     detect: documentExtension(mapFormats),
@@ -381,52 +387,52 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   {
     id: 'notebook',
     editing: 'text',
-    label: 'Jupyter notebook',
+    label: tr('Jupyter notebook'),
     formats: ['ipynb'],
     detect: documentExtension(['ipynb']),
   },
   {
     id: 'cards',
     editing: 'text',
-    label: 'Calendar / contacts',
+    label: tr('Calendar / contacts'),
     formats: cardFormats,
     detect: documentExtension(cardFormats),
   },
   {
     id: 'subtitles',
     editing: 'text',
-    label: 'Subtitles',
+    label: tr('Subtitles'),
     formats: subtitleFormats,
     detect: documentExtension(subtitleFormats),
   },
   {
     id: 'mail',
-    label: 'Email',
+    label: tr('Email'),
     formats: mailFormats,
     // a folder Mail exported, `Inbox.mbox`, is browsed: it is no mailbox file
     detect: (entry) => (entry.directory ? 0 : documentExtension(mailFormats)(entry)),
   },
   {
     id: 'mobi',
-    label: 'Kindle and Mobipocket book',
+    label: tr('Kindle and Mobipocket book'),
     formats: mobiFormats,
     detect: (entry) => (entry.directory ? 0 : documentExtension(mobiFormats)(entry)),
   },
   {
     id: 'fictionbook',
-    label: 'FictionBook',
+    label: tr('FictionBook'),
     formats: ['fb2'],
     detect: documentExtension(['fb2']),
   },
   {
     id: 'webarchive',
-    label: 'Web archive',
+    label: tr('Web archive'),
     formats: webArchiveFormats,
     detect: (entry) => (entry.directory ? 0 : documentExtension(webArchiveFormats)(entry)),
   },
   {
     id: 'sqlite',
-    label: 'SQLite database',
+    label: tr('SQLite database'),
     formats: ['sqlite', 'sqlite3', 'db3', 'db'],
     // a .db file is only a hint: the reader checks the header, and other files keep the text view
     detect: (entry) =>
@@ -438,7 +444,7 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   },
   {
     id: 'certificate',
-    label: 'Certificate or key',
+    label: tr('Certificate or key'),
     formats: [...certificateFormats, ...keyFormats],
     hex: 'own',
     // ahead of Office, which reads `.pub` as Publisher: a file that is not PEM, armor or DER is
@@ -452,26 +458,26 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   },
   {
     id: 'shortcut',
-    label: 'Internet shortcut',
+    label: tr('Internet shortcut'),
     formats: shortcutFormats,
     detect: (entry) => (entry.directory ? 0 : documentExtension(shortcutFormats)(entry)),
   },
   {
     id: 'torrent',
-    label: 'Torrent',
+    label: tr('Torrent'),
     formats: ['torrent'],
     detect: documentExtension(['torrent']),
   },
   {
     id: 'provision',
-    label: 'Provisioning profile',
+    label: tr('Provisioning profile'),
     formats: provisionFormats,
     detect: documentExtension(provisionFormats),
   },
   {
     id: 'text',
     editing: 'text',
-    label: 'Text / code / data',
+    label: tr('Text / code / data'),
     formats: textFormats,
     detect: (entry) =>
       textFormats.includes(entry.extension) ||
@@ -485,7 +491,7 @@ export const filePreviewModules: (FilePreview & { id: BuiltInPreviewKind })[] = 
   },
   {
     id: 'fallback',
-    label: 'File information',
+    label: tr('File information'),
     formats: [],
     detect: () => 1,
   },

@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useMemo, useState } from 'react';
 import { OpenWithDialog } from './OpenWithDialog';
 import { OpenDefaultButton } from './OpenDefaultButton';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { hasRemoteLocationScheme } from '@/domain/remote/location';
 
 export function NativeOpenActions({ path }: { path: string }) {
@@ -16,13 +17,13 @@ export function NativeOpenActions({ path }: { path: string }) {
         <OpenDefaultButton
           path={path}
           onOpen={() => setError('')}
-          onError={(error) => setError(errorMessage(error))}
+          onError={(error) => setError(errorText(error))}
         />
-        <button onClick={() => setChooser(true)}>Open With…</button>
+        <button onClick={() => setChooser(true)}>{tr('Open With…')}</button>
       </div>
       {error && (
         <p className="error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {chooser && <OpenWithDialog paths={paths} onClose={() => setChooser(false)} />}

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
 import {
@@ -11,24 +12,27 @@ import type { ApplicationSettings } from '@/domain/services';
 import { AgentGrants } from './AgentGrants';
 import { CopyButton, IconButton, PathField } from '@/renderer/ui/primitives';
 import { Disclosure } from '@/renderer/ui/Disclosure';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { statusLabel } from '@/renderer/ui/status-labels';
 import { NumberField } from '@/renderer/ui/NumberField';
 
 const descriptions = {
   metadata: [
-    'Metadata and discovery',
-    'Names, sizes, dates, available tools and granted workspaces.',
+    tr('Metadata and discovery'),
+    tr('Names, sizes, dates, available tools and granted workspaces.'),
   ],
-  content: ['Read file contents', 'Text, tables and image details from the files.'],
+  content: [tr('Read file contents'), tr('Text, tables and image details from the files.')],
   navigation: [
-    'Navigate without review',
-    'Open paths, select files, focus planes and change workspaces.',
+    tr('Navigate without review'),
+    tr('Open paths, select files, focus planes and change workspaces.'),
   ],
-  propose: ['Propose changes', 'Prepare file changes and settings for you to review.'],
-  execute: ['Run programs', 'Viewer asks you before every agent command.'],
-  'terminal-read': ['Read terminal output', 'Also needs a terminal grant for the folder, below.'],
-  'terminal-write': ['Type into terminals', 'Agents never type into a terminal.'],
+  propose: [tr('Propose changes'), tr('Prepare file changes and settings for you to review.')],
+  execute: [tr('Run programs'), tr('Viewer asks you before every agent command.')],
+  'terminal-read': [
+    tr('Read terminal output'),
+    tr('Also needs a terminal grant for the folder, below.'),
+  ],
+  'terminal-write': [tr('Type into terminals'), tr('Agents never type into a terminal.')],
 } as const;
 // Agents never run programs or type into terminals unreviewed: those two are not choices.
 const choosable = agentCapabilities.filter(
@@ -72,7 +76,7 @@ export function AgentClientSettings({
     try {
       await work();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -95,22 +99,25 @@ export function AgentClientSettings({
   const full = !editing && clientLimitReached(clients);
   // why Create Client or Save Permissions is off, so the button never just sits there
   const blocked = !enabled
-    ? 'Turn on Allow local agent clients above first.'
+    ? tr('Turn on Allow local agent clients above first.')
     : full
       ? undefined
       : !draft.name.trim()
-        ? `Enter a name to ${editing ? 'save' : 'create'} the client.`
+        ? editing
+          ? tr('Enter a name to save the client.')
+          : tr('Enter a name to create the client.')
         : !draft.roots.length
-          ? 'Choose a folder the client may use.'
+          ? tr('Choose a folder the client may use.')
           : !draft.capabilities.length
-            ? 'Turn on at least one permission.'
+            ? tr('Turn on at least one permission.')
             : undefined;
   return (
     <>
-      <h2>Agent clients</h2>
+      <h2>{tr('Agent clients')}</h2>
       <p className="settings-note">
-        Each client has its own key, folders and permissions. Revoke stops its tasks. Agents never
-        see Viewer’s keys or recovery files.
+        {tr(
+          'Each client has its own key, folders and permissions. Revoke stops its tasks. Agents never see Viewer’s keys or recovery files.',
+        )}
       </p>
       {clients.map((client) => (
         <div className="settings-location agent-client-row" key={client.id}>
@@ -118,7 +125,7 @@ export function AgentClientSettings({
             <strong>{client.name}</strong>
             <small>
               {client.revoked
-                ? 'Revoked'
+                ? tr('Revoked')
                 : client.capabilities.map((cap) => descriptions[cap][0]).join(' · ')}
             </small>
           </span>
@@ -126,7 +133,7 @@ export function AgentClientSettings({
             {!client.revoked && (
               <>
                 <button disabled={busy} onClick={() => edit(client)}>
-                  Permissions
+                  {tr('Permissions')}
                 </button>
                 <button
                   disabled={busy}
@@ -136,16 +143,16 @@ export function AgentClientSettings({
                     })
                   }
                 >
-                  Stop Tasks
+                  {tr('Stop Tasks')}
                 </button>
                 <button
                   disabled={busy}
                   className="danger"
                   onClick={() =>
                     confirmation.ask({
-                      title: `Revoke the client “${client.name}”?`,
-                      detail: 'Its key stops working and its tasks stop.',
-                      action: 'Revoke',
+                      title: tr('Revoke the client “{name}”?', { name: client.name }),
+                      detail: tr('Its key stops working and its tasks stop.'),
+                      action: tr('Revoke'),
                       run: () =>
                         void run(async () => {
                           await window.viewer.agentClients({
@@ -159,7 +166,7 @@ export function AgentClientSettings({
                     })
                   }
                 >
-                  Revoke
+                  {tr('Revoke')}
                 </button>
               </>
             )}
@@ -181,7 +188,7 @@ export function AgentClientSettings({
                   })
                 }
               >
-                Remove
+                {tr('Remove')}
               </button>
             )}
             <button
@@ -192,7 +199,7 @@ export function AgentClientSettings({
                 })
               }
             >
-              Activity
+              {tr('Activity')}
             </button>
           </div>
         </div>
@@ -214,9 +221,9 @@ export function AgentClientSettings({
           });
         }}
       >
-        <h3>{editing ? 'Permissions for ' + editing.name : 'New client'}</h3>
+        <h3>{editing ? tr('Permissions for {name}', { name: editing.name }) : tr('New client')}</h3>
         <label className="settings-row">
-          <span>Name</span>
+          <span>{tr('Name')}</span>
           <input
             required
             maxLength={100}
@@ -226,9 +233,9 @@ export function AgentClientSettings({
         </label>
         {draft.roots.map((root) => (
           <div className="settings-location" key={root}>
-            <PathField path={root} onError={(error) => setError(errorMessage(error))} />
+            <PathField path={root} onError={(error) => setError(errorText(error))} />
             <IconButton
-              label="Remove client folder"
+              label={tr('Remove client folder')}
               icon="close"
               onClick={() =>
                 setDraft({ ...draft, roots: draft.roots.filter((value) => value !== root) })
@@ -248,7 +255,7 @@ export function AgentClientSettings({
               })
             }
           >
-            Choose Folder…
+            {tr('Choose Folder…')}
           </button>
         </div>
         {choosable.map((cap) => (
@@ -272,7 +279,7 @@ export function AgentClientSettings({
           </label>
         ))}
         <label className="settings-row">
-          <span>Maximum returned content (MiB)</span>
+          <span>{tr('Maximum returned content (MiB)')}</span>
           <NumberField
             min={1}
             max={maxAgentReadBytes / mebibyte}
@@ -286,7 +293,7 @@ export function AgentClientSettings({
           />
         </label>
         <label className="settings-row">
-          <span>Tasks at a time</span>
+          <span>{tr('Tasks at a time')}</span>
           <NumberField
             min={1}
             max={20}
@@ -312,11 +319,11 @@ export function AgentClientSettings({
               !draft.capabilities.length
             }
           >
-            {editing ? 'Save Permissions' : 'Create Client'}
+            {editing ? tr('Save Permissions') : tr('Create Client')}
           </button>
           {editing && (
             <button type="button" onClick={() => edit()}>
-              New Client
+              {tr('New Client')}
             </button>
           )}
         </div>
@@ -325,12 +332,12 @@ export function AgentClientSettings({
       {configuration && (
         <>
           <p className="settings-note">
-            Paste this into your agent app’s MCP settings. The key is shown only once.
+            {tr('Paste this into your agent app’s MCP settings. The key is shown only once.')}
           </p>
-          <CopyButton copy={{ text: configuration }} label="Copy" appearance="text" />
+          <CopyButton copy={{ text: configuration }} label={tr('Copy')} appearance="text" />
           <textarea
             className="agent-configuration"
-            aria-label="Client MCP configuration"
+            aria-label={tr('Client MCP configuration')}
             rows={10}
             readOnly
             value={configuration}
@@ -347,7 +354,7 @@ export function AgentClientSettings({
         />
       )}
       {history.length > 0 && (
-        <Disclosure variant="compact" summary="Recent activity" defaultOpen>
+        <Disclosure variant="compact" summary={tr('Recent activity')} defaultOpen>
           <ol className="agent-activity">
             {history
               .slice(-50)
@@ -358,7 +365,7 @@ export function AgentClientSettings({
                   <span>
                     {entry.tool} · {statusLabel(entry.status)}
                     {entry.detail && entry.tool.startsWith('review:') && (
-                      <small className="muted"> {entry.detail}</small>
+                      <small className="muted"> {trMessage(entry.detail)}</small>
                     )}
                   </span>
                 </li>
@@ -368,7 +375,7 @@ export function AgentClientSettings({
       )}
       {error && (
         <p className="settings-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {confirmation.dialog}

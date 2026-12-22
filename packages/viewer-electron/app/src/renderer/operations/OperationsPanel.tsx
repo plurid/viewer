@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { OperationJob } from '@/domain/contracts';
 import { ConflictPrompt } from './ConflictPrompt';
@@ -21,7 +22,7 @@ import { jobPace, wholeSize } from '@/renderer/state/transfer-pace';
 /** A job by its menu name: a move to a server's Trash is not one to the Trash of this Mac. */
 function jobLabel(job: OperationJob): string {
   const onServer = job.kind === 'trash' && job.sources.some(hasRemoteLocationScheme);
-  return onServer ? 'Move to Server Trash' : operationLabel(job.kind);
+  return onServer ? tr('Move to Server Trash') : operationLabel(job.kind);
 }
 
 /**
@@ -54,19 +55,25 @@ export function jobFraction(job: OperationJob): number {
  * the time left, “1.2 GB of 3 GB · 48 MB/s · about 40 seconds left”, and one item is not counted.
  */
 export function progressLine(job: OperationJob): string {
-  const items = `${job.itemsDone.toLocaleString('en-US')} of ${plural(job.itemsTotal, 'item')}`;
+  const items = tr('{done} of {total}', {
+    done: job.itemsDone.toLocaleString(currentLanguage()),
+    total: plural(job.itemsTotal, 'item'),
+  });
   if (job.bytesDone <= 0) return items;
   const bytes = formatBytes(job.bytesDone);
-  if (job.status === 'completed') return `${items} · ${bytes} transferred`;
+  if (job.status === 'completed') return tr('{items} · {bytes} transferred', { items, bytes });
   const whole = wholeSize(job) ?? (transferPlaces(job) ? job.bytesTotal : 0);
-  const done = whole > 0 ? `${bytes} of ${formatBytes(whole)}` : bytes;
+  const done =
+    whole > 0 ? tr('{done} of {total}', { done: bytes, total: formatBytes(whole) }) : bytes;
   const pace = jobPace(job);
-  if (!pace) return `${items} · ${done} transferred`;
+  if (!pace) return tr('{items} · {bytes} transferred', { items, bytes: done });
   return [
     ...(job.itemsTotal === 1 ? [] : [items]),
     done,
     `${formatBytes(Math.round(pace.speed))}/s`,
-    ...(pace.secondsLeft === undefined ? [] : [`${aboutDuration(pace.secondsLeft)} left`]),
+    ...(pace.secondsLeft === undefined
+      ? []
+      : [tr('{duration} left', { duration: aboutDuration(pace.secondsLeft) })]),
   ].join(' · ');
 }
 
@@ -113,9 +120,9 @@ export function OperationsPanel() {
     <Panel
       ref={panel}
       className="operations-panel"
-      label="File Operations"
+      label={tr('File Operations')}
       role="dialog"
-      title="File Operations"
+      title={tr('File Operations')}
       actions={
         <button
           disabled={clearing || !finished.length}
@@ -127,11 +134,11 @@ export function OperationsPanel() {
               .finally(() => setClearing(false));
           }}
         >
-          Clear Finished
+          {tr('Clear Finished')}
         </button>
       }
       onClose={() => setOperationsOpen(false)}
-      closeLabel="Close operations"
+      closeLabel={tr('Close operations')}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !dialogOpen()) {
           event.preventDefault();
@@ -140,7 +147,9 @@ export function OperationsPanel() {
         }
       }}
     >
-      {!visibleJobs.length && <p className="muted panel-empty">No recent file operations.</p>}
+      {!visibleJobs.length && (
+        <p className="muted panel-empty">{tr('No recent file operations.')}</p>
+      )}
       {visibleJobs.map((job) => (
         <section
           className={`operation operation-${job.status}${job.paused ? ' operation-paused' : ''}`}
@@ -165,7 +174,7 @@ export function OperationsPanel() {
             {canPause(job) && (
               <IconButton
                 icon={job.paused ? 'play' : 'pause'}
-                label={job.paused ? 'Resume operation' : 'Pause operation'}
+                label={job.paused ? tr('Resume operation') : tr('Pause operation')}
                 onClick={() => {
                   void window.viewer.pauseJob(job.id, !job.paused).catch(report);
                 }}
@@ -174,7 +183,7 @@ export function OperationsPanel() {
             {isActiveJob(job) && (
               <IconButton
                 icon="close"
-                label="Cancel operation"
+                label={tr('Cancel operation')}
                 onClick={() => {
                   void window.viewer.cancelJob(job.id).catch(report);
                 }}
@@ -184,7 +193,7 @@ export function OperationsPanel() {
           {transferPlaces(job) ? (
             <p className="operation-places">
               <PathLabel path={transferPlaces(job)!.from} />
-              <span className="muted"> to </span>
+              <span className="muted"> {tr('to{place}', { place: '' })} </span>
               <PathLabel path={transferPlaces(job)!.to} />
             </p>
           ) : (
@@ -210,11 +219,11 @@ export function OperationsPanel() {
           ))}
           {job.recovery && (
             <div className="operation-recovery">
-              <strong>Recovery paths</strong>
+              <strong>{tr('Recovery paths')}</strong>
               {[
-                ['Source', job.recovery.source],
-                ['Destination', job.recovery.destination],
-                ['Temporary copy', job.recovery.staging],
+                [tr('Source'), job.recovery.source],
+                [tr('Destination'), job.recovery.destination],
+                [tr('Temporary copy'), job.recovery.staging],
               ]
                 .filter(([, file]) => file)
                 .map(([label, file]) => (
@@ -236,7 +245,7 @@ export function OperationsPanel() {
                   void copied.catch(report);
                 }}
               >
-                Copy Recovery Paths
+                {tr('Copy Recovery Paths')}
               </button>
             </div>
           )}
@@ -246,7 +255,7 @@ export function OperationsPanel() {
                 void window.viewer.undo(job.id).catch(report);
               }}
             >
-              Undo {jobLabel(job)}
+              {tr('Undo {jobLabel}', { jobLabel: jobLabel(job) })}
             </button>
           )}
         </section>

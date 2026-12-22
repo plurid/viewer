@@ -1,3 +1,5 @@
+import { tr } from '@/domain/language/text';
+
 export const trashLocation = 'viewer://trash';
 export const trashSelectionLimit = 1000;
 export function checkTrashSelection(ids: readonly string[]): void {
@@ -8,6 +10,31 @@ export const trashPersonOnly = 'Only the person using Viewer can browse the Tras
 export type DesktopPlatform = 'darwin' | 'win32' | 'linux';
 export const trashName = (platform: DesktopPlatform) =>
   platform === 'win32' ? 'Recycle Bin' : 'Trash';
+/** The Trash's own sentences, whole: a language bends the name inside each of them differently. */
+export const trashTexts = (platform: DesktopPlatform) =>
+  platform === 'win32'
+    ? {
+        name: tr('Recycle Bin'),
+        loading: tr('Loading Recycle Bin…'),
+        closed: tr("Can't open Recycle Bin"),
+        empty: tr('Recycle Bin is empty'),
+        items: tr('Recycle Bin items'),
+        emptyAction: tr('Empty Recycle Bin'),
+        emptyMenu: tr('Empty Recycle Bin…'),
+        emptyQuestion: tr('Empty Recycle Bin?'),
+        notEmptied: tr('Recycle Bin couldn’t be emptied'),
+      }
+    : {
+        name: tr('Trash'),
+        loading: tr('Loading Trash…'),
+        closed: tr("Can't open Trash"),
+        empty: tr('Trash is empty'),
+        items: tr('Trash items'),
+        emptyAction: tr('Empty Trash'),
+        emptyMenu: tr('Empty Trash…'),
+        emptyQuestion: tr('Empty Trash?'),
+        notEmptied: tr('Trash couldn’t be emptied'),
+      };
 export interface TrashItem {
   id: string;
   name: string;

@@ -1,33 +1,36 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type {
   DefinitionCatalog,
   ProjectManagerState,
   WorkspaceDefinitionFileRequest,
 } from '@/domain/workspaces/definitions/schema';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Button, PathField, Row } from '@/renderer/ui/primitives';
 import { projectManagerConsentText } from '@/renderer/ui/workspace/ProjectManagerOffer';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import { plural } from '@/domain/plural';
 
 function sourceStatus(source: ProjectManagerState): string {
-  if (source.state === 'undecided') return 'Viewer hasn’t read the project list.';
-  if (source.state === 'absent') return 'VS Code Project Manager’s list was not found.';
-  if (source.state === 'off') return 'VS Code Project Manager is off.';
+  if (source.state === 'undecided') return tr('Viewer hasn’t read the project list.');
+  if (source.state === 'absent') return tr('VS Code Project Manager’s list was not found.');
+  if (source.state === 'off') return tr('VS Code Project Manager is off.');
   if (source.state === 'needs-access')
-    return 'Allow access to read VS Code Project Manager’s list.';
+    return tr('Allow access to read VS Code Project Manager’s list.');
   const counts =
     [
       plural(source.projects, 'VS Code project'),
-      ...(source.missing ? [`${plural(source.missing, 'folder')} missing`] : []),
-      ...(source.disabled ? [`${source.disabled} disabled`] : []),
-      ...(source.remote ? [`${source.remote} remote`] : []),
+      ...(source.missing
+        ? [tr('{folders} missing', { folders: plural(source.missing, 'folder') })]
+        : []),
+      ...(source.disabled ? [tr('{count} disabled', { count: source.disabled })] : []),
+      ...(source.remote ? [tr('{count} remote', { count: source.remote })] : []),
       ...(source.duplicateKeys ? [plural(source.duplicateKeys, 'duplicate key')] : []),
     ].join(', ') + '.';
   if (source.state === 'unreadable')
     return (
-      'VS Code Project Manager’s list couldn’t be read.' +
-      (source.projects ? ` Viewer keeps using the last list it read. ${counts}` : '')
+      tr('VS Code Project Manager’s list couldn’t be read.') +
+      (source.projects ? tr(' Viewer keeps using the last list it read. {counts}', { counts }) : '')
     );
   return counts;
 }
@@ -46,7 +49,7 @@ export function WorkspaceDefinitionsSettings() {
       .workspaceDefinitionFile({ kind: 'catalog' })
       .then(accept)
       .catch((error) => {
-        if (live) setMessage(errorMessage(error));
+        if (live) setMessage(errorText(error));
       });
     const stop = window.viewer.onEvent((event) => {
       if (event.type === 'workspace-definitions') accept(event.catalog);
@@ -66,59 +69,61 @@ export function WorkspaceDefinitionsSettings() {
         const errors = next.diagnostics.filter((issue) => issue.level === 'error').length;
         setMessage(
           errors
-            ? `${plural(errors, 'error')} left. Fix the problems listed below.`
-            : 'No errors found.',
+            ? tr('{count} left. Fix the problems listed below.', { count: plural(errors, 'error') })
+            : tr('No errors found.'),
         );
       }
     } catch (error) {
-      setMessage(errorMessage(error));
+      setMessage(errorText(error));
     } finally {
       setBusy(false);
     }
   };
   return (
     <>
-      <h2>Workspace definitions</h2>
+      <h2>{tr('Workspace definitions')}</h2>
       <p className="settings-note">
-        Find a definition by name in Change Workspace…. Only workspaces you open join your list.
+        {tr(
+          'Find a definition by name in Change Workspace…. Only workspaces you open join your list.',
+        )}
       </p>
       {catalog && (
         <PathField
           className="configuration-path"
           path={catalog.file.path}
-          onError={(error) => setMessage(errorMessage(error))}
+          onError={(error) => setMessage(errorText(error))}
         />
       )}
       <div className="settings-action-row">
         <Button variant="secondary" disabled={busy} onClick={() => void run({ kind: 'edit' })}>
-          Open workspaces.jsonc
+          {tr('Open workspaces.jsonc')}
         </Button>
         <Button variant="secondary" disabled={busy} onClick={() => void run({ kind: 'validate' })}>
-          Validate
+          {tr('Validate')}
         </Button>
       </div>
       {catalog?.file.state === 'last-valid' && (
         <p className="settings-error" role="status">
-          Viewer keeps using the last definitions it read until workspaces.jsonc is fixed.
+          {tr('Viewer keeps using the last definitions it read until workspaces.jsonc is fixed.')}
         </p>
       )}
       {catalog && (
         <>
-          <h3>VS Code Project Manager</h3>
+          <h3>{tr('VS Code Project Manager')}</h3>
           {(catalog.projectManager.enabled !== undefined ||
             catalog.projectManager.state !== 'absent') && (
             <Row
-              label="Use VS Code Project Manager projects"
+              label={tr('Use VS Code Project Manager projects')}
               detail={
                 catalog.projectManager.state === 'undecided'
                   ? projectManagerConsentText
-                  : 'Viewer reads the list and never changes it.'
+                  : tr('Viewer reads the list and never changes it.')
               }
               control={
                 <input
                   type="checkbox"
                   role="switch"
-                  aria-label="Use VS Code Project Manager projects"
+                  aria-label={tr('Use VS Code Project Manager projects')}
                   checked={catalog.projectManager.enabled === true}
                   disabled={busy}
                   onChange={(event) =>
@@ -130,7 +135,7 @@ export function WorkspaceDefinitionsSettings() {
           )}
           <PathField
             path={catalog.projectManager.path}
-            onError={(error) => setMessage(errorMessage(error))}
+            onError={(error) => setMessage(errorText(error))}
           />
           <p className="settings-note">{sourceStatus(catalog.projectManager)}</p>
           {catalog.projectManager.state === 'needs-access' && (
@@ -139,17 +144,20 @@ export function WorkspaceDefinitionsSettings() {
               disabled={busy}
               onClick={() => void run({ kind: 'allow-source' })}
             >
-              Allow Access…
+              {tr('Allow Access…')}
             </Button>
           )}
           {!!catalog.diagnostics.length && (
-            <Disclosure variant="compact" summary={`Diagnostics (${catalog.diagnostics.length})`}>
+            <Disclosure
+              variant="compact"
+              summary={tr('Diagnostics ({count})', { count: catalog.diagnostics.length })}
+            >
               <ul className="settings-warnings">
                 {catalog.diagnostics.map((problem, index) => (
                   <li key={index}>
                     {problem.source}
                     {problem.line ? `:${problem.line}` : ''}
-                    {problem.key ? ` (${problem.key})` : ''}: {problem.message}
+                    {problem.key ? ` (${problem.key})` : ''}: {trMessage(problem.message)}
                   </li>
                 ))}
               </ul>
@@ -157,7 +165,7 @@ export function WorkspaceDefinitionsSettings() {
           )}
         </>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{trMessage(message)}</p>}
     </>
   );
 }

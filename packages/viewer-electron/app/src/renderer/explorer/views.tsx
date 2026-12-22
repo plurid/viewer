@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import {
   memo,
@@ -176,7 +177,7 @@ export const FileRow = memo(function FileRow({
         browsable(entry) && props.toggle ? props.expanded?.includes(entry.path) : undefined
       }
       // the name shows: a tooltip only says what the row cannot, as a read error
-      title={entry.error || undefined}
+      title={trMessage(entry.error) || undefined}
       onClick={(event) => props.select(entry, event)}
       onDoubleClick={(event) => props.open(entry, event.metaKey || event.altKey || event.ctrlKey)}
       onContextMenu={(event) => props.context(entry, event)}
@@ -197,7 +198,7 @@ export const FileRow = memo(function FileRow({
             // the row is the list's one keyboard stop: ← and → open and close it
             tabIndex={-1}
             style={{ left: 2 + (props.depths?.get(entry.path) || 0) * 18 }}
-            aria-label={`${props.expanded?.includes(entry.path) ? 'Collapse' : 'Expand'} ${entry.name}`}
+            aria-label={`${props.expanded?.includes(entry.path) ? tr('Collapse') : tr('Expand')} ${entry.name}`}
             onClick={(event) => {
               event.stopPropagation();
               props.toggle?.(entry);
@@ -235,7 +236,7 @@ export const FileRow = memo(function FileRow({
                 )
               ) : column === 'kind' ? (
                 brokenLink(entry) ? (
-                  'Broken alias'
+                  tr('Broken alias')
                 ) : (
                   kindLabel(entry)
                 )
@@ -301,7 +302,7 @@ function SectionHeader({ section, sections }: { section: ViewSection; sections: 
         <button
           className="section-disclosure"
           aria-expanded={!section.collapsed}
-          aria-label={`${section.collapsed ? 'Expand' : 'Collapse'} ${section.label}`}
+          aria-label={`${section.collapsed ? tr('Expand') : tr('Collapse')} ${section.label}`}
           onClick={(event) => {
             event.stopPropagation();
             sections.toggle!(section);
@@ -311,7 +312,9 @@ function SectionHeader({ section, sections }: { section: ViewSection; sections: 
         </button>
       ) : null}
       <span className="section-label">{section.label}</span>
-      {lens && <small className="section-count">{section.count.toLocaleString()}</small>}
+      {lens && (
+        <small className="section-count">{section.count.toLocaleString(currentLanguage())}</small>
+      )}
     </div>
   );
 }
@@ -415,7 +418,7 @@ export function ListView(props: FileViewProps) {
       ref={scroll}
       className="file-scroll"
       role="listbox"
-      aria-label="Files"
+      aria-label={tr('Files')}
       aria-multiselectable="true"
       onPointerDown={marquee.onPointerDown}
     >
@@ -548,7 +551,7 @@ const FileTile = memo(function FileTile({
       className={`file-tile ${selected ? 'is-selected' : ''}`}
       data-file-path={entry.path}
       data-directory-path={browsable(entry) ? entry.path : undefined}
-      title={entry.error || undefined}
+      title={trMessage(entry.error) || undefined}
       onClick={(event) => actions.select(entry, event)}
       onDoubleClick={(event) => actions.open(entry, event.altKey || event.metaKey || event.ctrlKey)}
       onContextMenu={(event) => actions.context(entry, event)}
@@ -642,7 +645,7 @@ export function GridView(props: FileViewProps) {
       ref={scroll}
       className="file-scroll grid-scroll"
       role="listbox"
-      aria-label="Files"
+      aria-label={tr('Files')}
       aria-multiselectable="true"
       data-columns={columns}
       onPointerDown={marquee.onPointerDown}
@@ -763,14 +766,14 @@ function Column({
       ) : listing.unavailable ? (
         needsFolderAccess(listing.errorCode) ? (
           <Failure
-            title="Can't open this folder"
-            detail="Viewer needs your permission to open this folder."
+            title={tr("Can't open this folder")}
+            detail={tr('Viewer needs your permission to open this folder.')}
           >
             <FolderAccessButton folder={path} />
           </Failure>
         ) : (
           <Failure
-            title="Can't open this folder"
+            title={tr("Can't open this folder")}
             detail={folderProblem(path, listing.error, listing.errorCode)}
             onRetry={listing.refresh}
           />
@@ -824,7 +827,7 @@ function ListViewCompact({ props }: { props: FileViewProps }) {
     if (index >= 0) virtual.scrollToIndex(rowOf.get(index) ?? index, { align: 'auto' });
   }, [props.cursor, props.ancestorPath, props.entries, rowOf, virtual]);
   return (
-    <div ref={scroll} className="file-scroll" role="listbox" aria-label="Column files">
+    <div ref={scroll} className="file-scroll" role="listbox" aria-label={tr('Column files')}>
       <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
         {virtual.getVirtualItems().map((item) => {
           const row = rows[item.index];
@@ -1019,18 +1022,18 @@ export function GalleryView(props: FileViewProps) {
         ) : (
           <Empty
             icon={selected ? (fileFamily(selected) as IconName) : 'image'}
-            title={selected?.name || 'Select a file to preview'}
+            title={selected?.name || tr('Select a file to preview')}
             detail={
               !selected
                 ? undefined
                 : selected.directory
-                  ? 'Double-click to open this folder.'
-                  : 'No preview for this kind of file.'
+                  ? tr('Double-click to open this folder.')
+                  : tr('No preview for this kind of file.')
             }
           />
         )}
       </div>
-      <div ref={scroll} className="gallery-strip" role="listbox" aria-label="Gallery files">
+      <div ref={scroll} className="gallery-strip" role="listbox" aria-label={tr('Gallery files')}>
         <div style={{ width: virtual.getTotalSize(), height: '100%', position: 'relative' }}>
           {virtual.getVirtualItems().map((item) => {
             const entry = props.entries[item.index];

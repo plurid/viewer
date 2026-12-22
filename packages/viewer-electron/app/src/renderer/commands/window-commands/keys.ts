@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { activeWorkspace, getState } from '@/renderer/state/store';
 import {
   nearestPlane,
@@ -51,10 +52,10 @@ export function keysCommands({ actions, state, windowScope }: WindowScopes): Com
         startPlaneHints((paneID) => activate(paneID));
       },
     },
-    direction('focus-left', 'Plane to the Left', 'left', 'h'),
-    direction('focus-right', 'Plane to the Right', 'right', 'l'),
-    direction('focus-up', 'Plane Above', 'up', 'k'),
-    direction('focus-down', 'Plane Below', 'down', 'j'),
+    direction('focus-left', tr('Plane to the Left'), 'left', 'h'),
+    direction('focus-right', tr('Plane to the Right'), 'right', 'l'),
+    direction('focus-up', tr('Plane Above'), 'up', 'k'),
+    direction('focus-down', tr('Plane Below'), 'down', 'j'),
     {
       id: 'focus-next-plane',
       label: 'Next Plane',
@@ -84,7 +85,7 @@ export function keysCommands({ actions, state, windowScope }: WindowScopes): Com
     },
     {
       id: 'record-macro',
-      label: macroRecording() ? 'Stop Recording Macro' : 'Record Macro',
+      label: macroRecording() ? tr('Stop Recording Macro') : tr('Record Macro'),
       group: 'App',
       icon: 'play',
       aliases: ['macro', 'record', 'sequence', 'q'],

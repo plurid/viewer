@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { parseTree, type Node, type ParseError } from 'jsonc-parser';
 import { z } from 'zod';
 import { recordLimit, cellLimit, lineLimit, rowOf, type RecordTable } from './table';
@@ -11,7 +12,7 @@ function display(node: Node, source: string) {
 /** Preserve numbers verbatim, including leading precision in log IDs and nested values. */
 export function readLines(text: string): RecordTable {
   const columns = new Map<string | symbol, number>();
-  const result: RecordTable = { label: 'JSON Lines', headers: [], rows: [] };
+  const result: RecordTable = { label: tr('JSON Lines'), headers: [], rows: [] };
   const issue = Symbol(),
     scalar = Symbol();
   const header = (key: string | symbol) => {
@@ -116,7 +117,7 @@ export function readRequests(text: string): RecordTable {
     .object({ log: z.object({ entries: z.array(z.unknown()) }) })
     .parse(JSON.parse(text));
   const result: RecordTable = {
-    label: 'HTTP requests',
+    label: tr('HTTP requests'),
     headers: ['Method', 'Status', 'Address', 'Time (ms)', 'Type', 'Bytes'],
     rows: [],
   };

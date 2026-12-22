@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { planeAlignments, planeSizePresets } from '@/domain/workspaces/plane-layout';
 import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
@@ -11,7 +12,7 @@ export function planeLayoutCommands({ actions, paneScope }: WindowScopes): Comma
   const commands: CommandDefinition[] = [
     ...(['move', 'resize'] as const).map((mode) => ({
       id: `plane-${mode}`,
-      label: mode === 'move' ? 'Move Plane' : 'Resize Plane',
+      label: mode === 'move' ? tr('Move Plane') : tr('Resize Plane'),
       group: 'Layout',
       icon: mode === 'move' ? ('move' as const) : ('resize' as const),
       aliases:
@@ -35,7 +36,7 @@ export function planeLayoutCommands({ actions, paneScope }: WindowScopes): Comma
     for (const preset of planeSizePresets)
       commands.push({
         id: `plane-${axis}-${preset.id}`,
-        label: `${preset.label} ${axis === 'width' ? 'Width' : 'Height'}`,
+        label: `${preset.label} ${axis === 'width' ? tr('Width') : tr('Height')}`,
         group: 'Layout',
         icon: axis === 'width' ? 'side-by-side' : 'stacked',
         aliases: [
@@ -52,7 +53,7 @@ export function planeLayoutCommands({ actions, paneScope }: WindowScopes): Comma
       label: alignment.label,
       group: 'Layout',
       icon: alignment.icon,
-      aliases: [`position plane ${alignment.id}`, `tile ${alignment.id}`],
+      aliases: [tr('position plane {id}', { id: alignment.id }), `tile ${alignment.id}`],
       when: paneScope,
       run: (context) =>
         actions.workspace.layoutPlane(target(context), { [alignment.axis]: alignment.position }),

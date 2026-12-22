@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -80,7 +81,7 @@ export function PDFThumbnails({
       className="pdf-thumbnails"
       ref={scroll}
       role="listbox"
-      aria-label="Pages"
+      aria-label={tr('Pages')}
       // one stop for the keyboard: ↑ ↓ Home End move through the pages, not Tab
       tabIndex={0}
       onKeyDown={keyDown}
@@ -96,7 +97,7 @@ export function PDFThumbnails({
               key={item.key}
               role="option"
               aria-selected={number === page}
-              aria-label={`Page ${number}`}
+              aria-label={tr('Page {number}', { number })}
               tabIndex={-1}
               className={number === page ? 'selected' : ''}
               style={{ position: 'absolute', top: item.start, height: item.size, width: '100%' }}
@@ -129,7 +130,7 @@ function OutlineItems({
             <button
               className={entry.page === page ? 'selected' : ''}
               onClick={() => onSelect(entry.page!)}
-              title={`${entry.title} · page ${entry.page}`}
+              title={tr('{title} · page {page}', { title: entry.title, page: entry.page })}
             >
               <span>{entry.title}</span>
               <small className="muted">{entry.page}</small>
@@ -172,10 +173,11 @@ export function PDFOutline({
       live = false;
     };
   }, [pdf]);
-  if (!entries) return <Loading label="Reading outline…" />;
-  if (!entries.length) return <p className="muted pdf-outline-empty">This PDF has no outline.</p>;
+  if (!entries) return <Loading label={tr('Reading outline…')} />;
+  if (!entries.length)
+    return <p className="muted pdf-outline-empty">{tr('This PDF has no outline.')}</p>;
   return (
-    <nav className="pdf-outline" aria-label="Outline">
+    <nav className="pdf-outline" aria-label={tr('Outline')}>
       <OutlineItems entries={entries} page={page} onSelect={onSelect} />
     </nav>
   );

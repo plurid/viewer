@@ -1,3 +1,5 @@
+import { tr } from '@/domain/language/text';
+import { plural } from '@/domain/plural';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
@@ -96,8 +98,9 @@ function reviewLine(value: string): string {
   });
 }
 
-const definitionReviewNote =
-  'Viewer asks again if a command, its folder or its terminal profile changes.';
+const definitionReviewNote = tr(
+  'Viewer asks again if a command, its folder or its terminal profile changes.',
+);
 const definitionReviewLimit = 6000;
 
 function programArgument(value: string): string {
@@ -138,18 +141,18 @@ function definitionReviews(items: readonly DefinitionCommandConfirmation[]): str
   let page = '';
   for (const [index, item] of items.entries()) {
     const profile = item.profile;
-    const header = `Command ${index + 1} of ${items.length}`;
+    const header = tr('Command {count} of {count2}', { count: index + 1, count2: items.length });
     const lineLimit = budget - header.length - 1;
     const lines = [
       ...wrappedReviewLine('Folder', reviewLine(item.cwd), lineLimit),
-      `Terminal profile: ${reviewLine(profile.name)}`,
+      tr('Terminal profile: {reviewLine}', { reviewLine: reviewLine(profile.name) }),
       ...(!loginShell(profile)
-        ? wrappedReviewLine('Program', terminalProgram(profile), lineLimit)
+        ? wrappedReviewLine(tr('Program'), terminalProgram(profile), lineLimit)
         : []),
-      `Command: ${item.command}`,
+      tr('Command: {command}', { command: item.command }),
       ...(item.declared
         ? [
-            ...wrappedReviewLine('Declared in', reviewLine(item.declared.file), lineLimit),
+            ...wrappedReviewLine(tr('Declared in'), reviewLine(item.declared.file), lineLimit),
             ...(item.declared.body
               ? wrappedReviewLine('Runs', reviewLine(item.declared.body), lineLimit)
               : []),
@@ -211,21 +214,32 @@ function detailPages(detail: string, limit = 6000): string[] {
 /** Describes exactly what a terminal profile starts, for a native confirmation. */
 function terminalSummary(profile: TerminalProfile): Summary {
   return {
-    title: `Start terminal profile “${reviewLine(profile.name)}” for the first time?`,
+    title: tr('Start terminal profile “{reviewLine}” for the first time?', {
+      reviewLine: reviewLine(profile.name),
+    }),
     detail: terminalProgram(profile),
   };
 }
+
+/** A question too long for one dialog says which part this is. */
+const pageTitle = (title: string, index: number, pages: number): string =>
+  pages > 1 ? tr('{title} ({page} of {pages})', { title, page: index + 1, pages }) : title;
 
 /** Describes exactly what a custom action runs, for a native confirmation. */
 export function executionSummary(action: CustomAction): { title: string; detail: string } {
   const executor = action.executor;
   const detail =
     executor.kind === 'shell'
-      ? `${executor.executable} runs this script${executor.perItem ? ' once per selected item' : ''}:\n\n${executor.script}`
+      ? tr(
+          executor.perItem
+            ? '{program} runs this script once per selected item:\n\n{script}'
+            : '{program} runs this script:\n\n{script}',
+          { program: executor.executable, script: executor.script },
+        )
       : executor.kind === 'executable'
-        ? `${[executor.executable, ...executor.args].join(' ')}${executor.perItem ? '\n\nRuns once per selected item.' : ''}`
-        : `Terminal profile ${JSON.stringify(executor)}`;
-  return { title: `Run “${action.name}” for the first time?`, detail };
+        ? `${[executor.executable, ...executor.args].join(' ')}${executor.perItem ? '\n\n' + tr('Runs once per selected item.') : ''}`
+        : tr('Terminal profile {stringify}', { stringify: JSON.stringify(executor) });
+  return { title: tr('Run “{name}” for the first time?', { name: action.name }), detail };
 }
 
 /**
@@ -346,15 +360,17 @@ export class ExecutionConfirmations {
     if (unapproved.length) {
       const workspaceName = reviewLine(unapproved[0]![1].workspaceName);
       const pages = definitionReviews(unapproved.map(([, item]) => item));
-      const count = unapproved.length;
       for (const [index, detail] of pages.entries()) {
-        const title = `Run ${count === 1 ? '1 command' : `${count} commands`} in “${workspaceName}”?`;
+        const title = tr('Run {commands} in “{workspace}”?', {
+          commands: plural(unapproved.length, 'command'),
+          workspace: workspaceName,
+        });
         if (
           !(await untilWindowCloses(
             queue,
             this.ask(
               {
-                title: title + (pages.length > 1 ? ` (${index + 1} of ${pages.length})` : ''),
+                title: pageTitle(title, index, pages.length),
                 detail,
               },
               window,
@@ -381,14 +397,14 @@ export class ExecutionConfirmations {
   ): Promise<void> {
     if (executable === 'tmux' && !socket && !Object.keys(env).length) return;
     await this.confirm(fingerprint({ tmux: { executable, socket, env } }), {
-      title: 'Use this tmux program for the first time?',
+      title: tr('Use this tmux program for the first time?'),
       detail: [...environment(env), executable, ...(socket ? ['-S', socket] : [])].join(' '),
     });
   }
   /** An application chosen by path, rather than one of the discovered terminal apps. */
   async requireTerminalApplication(application: string): Promise<void> {
     await this.confirm(fingerprint({ application }), {
-      title: 'Open terminals with this application for the first time?',
+      title: tr('Open terminals with this application for the first time?'),
       detail: application,
     });
   }
@@ -404,8 +420,7 @@ export class ExecutionConfirmations {
       pending = (async () => {
         const pages = detailPages(summary.detail);
         for (const [index, detail] of pages.entries()) {
-          const title =
-            pages.length > 1 ? `${summary.title} (${index + 1} of ${pages.length})` : summary.title;
+          const title = pageTitle(summary.title, index, pages.length);
           if (!(await this.ask({ title, detail })))
             throw new Error('The action was not confirmed. Nothing was run.');
         }

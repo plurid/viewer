@@ -1,5 +1,5 @@
 import type { FileEntry } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export async function readCollectionFiles(paths: readonly string[]) {
   const items: FileEntry[] = [],
@@ -14,7 +14,7 @@ export async function readCollectionFiles(paths: readonly string[]) {
         try {
           items[index] = await window.viewer.stat(file);
         } catch (error) {
-          errors.push(file + ': ' + errorMessage(error));
+          errors.push(file + ': ' + errorText(error));
         }
       }
     }),

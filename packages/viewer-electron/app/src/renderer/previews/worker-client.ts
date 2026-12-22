@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { restoreReaderError } from '@/domain/previews/reader-problem';
 import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
 /** One view owns its worker. Late replies cannot complete a cancelled request. */
@@ -23,14 +24,15 @@ export class PreviewWorker {
     };
     this.worker.onerror = (event) => {
       event.preventDefault();
-      this.close(new Error(`${this.name} stopped. Try again.`));
+      this.close(new Error(tr('{name} stopped. Try again.', { name: this.name })));
     };
     this.worker.onmessageerror = () =>
-      this.close(new Error(`${this.name} returned unreadable data. Try again.`));
+      this.close(new Error(tr('{name} returned unreadable data. Try again.', { name: this.name })));
   }
   request<T>(message: object, signal?: AbortSignal, transfer: Transferable[] = []): Promise<T> {
-    if (this.stopped) return Promise.reject(new Error(`${this.name} has closed. Try again.`));
-    if (signal?.aborted) return Promise.reject(signal.reason ?? new Error('Preview canceled.'));
+    if (this.stopped)
+      return Promise.reject(new Error(tr('{name} has closed. Try again.', { name: this.name })));
+    if (signal?.aborted) return Promise.reject(signal.reason ?? new Error(tr('Preview canceled.')));
     return new Promise((resolve, reject) => {
       const id = ++this.next;
       const finish = (error?: Error, value?: unknown) => {
@@ -40,9 +42,9 @@ export class PreviewWorker {
         if (error) reject(error);
         else resolve(value as T);
       };
-      const cancel = () => finish(signal?.reason ?? new Error('Preview canceled.'));
+      const cancel = () => finish(signal?.reason ?? new Error(tr('Preview canceled.')));
       const timer = setTimeout(
-        () => this.close(new Error(`${this.name} took too long. Try again.`)),
+        () => this.close(new Error(tr('{name} took too long. Try again.', { name: this.name }))),
         this.timeout,
       );
       this.pending.set(id, finish);
@@ -54,7 +56,7 @@ export class PreviewWorker {
       }
     });
   }
-  close(reason = new Error('Preview closed.')) {
+  close(reason = new Error(tr('Preview closed.'))) {
     if (this.stopped) return;
     this.stopped = true;
     this.worker.terminate();

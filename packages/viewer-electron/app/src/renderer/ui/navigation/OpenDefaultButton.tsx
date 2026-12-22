@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { openInApp } from '@/renderer/state/recent-files';
 import { useEffect, useState } from 'react';
 import { report } from '@/renderer/state/store';
@@ -45,7 +46,7 @@ export function OpenDefaultButton({
   // Shown once the app is known, so the button never changes its label and width under the
   // pointer, from Open to Open in Preview.
   if (application?.path !== path) return null;
-  const label = application.name ? `Open in ${application.name}` : 'Open';
+  const label = application.name ? tr('Open in {name}', { name: application.name }) : tr('Open');
   return (
     <button
       className="open-default-button"

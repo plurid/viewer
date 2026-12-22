@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -17,7 +18,7 @@ import './postscript.css';
 
 type PostScriptView = 'source' | 'embedded' | 'pages';
 type RenderState = 'idle' | 'running' | 'finished';
-const unknown = 'Unknown';
+const unknown = tr('Unknown');
 const number = (value: number) => String(Math.round(value * 100) / 100);
 const sizeText = (size: PostScriptMetadata['size']) =>
   size
@@ -57,7 +58,7 @@ export default function PostScriptPreview(context: PreviewContext) {
     setRendered(undefined);
     setRenderState('idle');
     if (!services.inspectPostscript) {
-      setError("Viewer can't read PostScript here.");
+      setError(tr("Viewer can't read PostScript here."));
       return;
     }
     void services
@@ -76,7 +77,7 @@ export default function PostScriptPreview(context: PreviewContext) {
           setError(
             previewProblem(
               value,
-              "Viewer couldn't read this PostScript file. Its bytes are shown below.",
+              tr("Viewer couldn't read this PostScript file. Its bytes are shown below."),
             ),
           );
       });
@@ -124,7 +125,7 @@ export default function PostScriptPreview(context: PreviewContext) {
     const requestID = crypto.randomUUID();
     request.current = requestID;
     setRenderState('running');
-    setMessage('Rendering pages with Ghostscript…');
+    setMessage(tr('Rendering pages with Ghostscript…'));
     try {
       const value = await services.renderPostscript(resource.id, requestID);
       if (request.current !== requestID || signal.aborted) {
@@ -136,13 +137,17 @@ export default function PostScriptPreview(context: PreviewContext) {
       setView('pages');
       focusPages.current = globalThis.document.activeElement === renderButton.current;
       setRenderState('finished');
-      setMessage(`Pages rendered with ${value.derivation?.decoder ?? 'Ghostscript'}.`);
+      setMessage(
+        tr('Pages rendered with {value}.', {
+          value: value.derivation?.decoder ?? tr('Ghostscript'),
+        }),
+      );
     } catch (value) {
       if (!mounted.current || signal.aborted) return;
-      const detail = previewProblem(value, "Viewer couldn't render the pages in this file.");
+      const detail = previewProblem(value, tr("Viewer couldn't render the pages in this file."));
       const canceledError =
-        detail === 'PostScript rendering was canceled.' ||
-        detail === 'Reading the page was canceled.';
+        detail === tr('PostScript rendering was canceled.') ||
+        detail === tr('Reading the page was canceled.');
       if (request.current === requestID) {
         setMessage(detail);
         setRenderState('idle');
@@ -159,23 +164,23 @@ export default function PostScriptPreview(context: PreviewContext) {
     request.current = undefined;
     if (requestID) void services.cancelDocument(resource.id, requestID);
     setRenderState('idle');
-    setMessage('Rendering canceled.');
+    setMessage(tr('Rendering canceled.'));
   };
 
   if (error)
     return (
       <div className="postscript-viewer">
         <p className="inline-warning" role="status">
-          {error}
+          {trMessage(error)}
         </p>
         <HexView context={context} />
       </div>
     );
-  if (!document) return <Loading label="Reading document comments…" />;
+  if (!document) return <Loading label={tr('Reading document comments…')} />;
   if (document.pdf)
     return (
       <div className="postscript-viewer">
-        <p className="postscript-caption">Illustrator file with a PDF inside.</p>
+        <p className="postscript-caption">{tr('Illustrator file with a PDF inside.')}</p>
         <PDFPreview
           {...context}
           editing={undefined}
@@ -187,19 +192,22 @@ export default function PostScriptPreview(context: PreviewContext) {
     );
   const metadata = document.metadata;
   const facts = [
-    ['Title', metadata.title ?? unknown],
-    ['Creator', metadata.creator ?? unknown],
-    ['Creation date', metadata.creationDate ?? unknown],
-    ['Page count', metadata.pages ?? unknown],
-    [metadata.size?.kind ?? 'Page or bounding-box size', sizeText(metadata.size)],
-    ['Language level', metadata.languageLevel ?? unknown],
+    [tr('Title'), metadata.title ?? unknown],
+    [tr('Creator'), metadata.creator ?? unknown],
+    [tr('Creation date'), metadata.creationDate ?? unknown],
+    [tr('Page count'), metadata.pages ?? unknown],
+    [
+      metadata.size ? tr(metadata.size.kind) : tr('Page or bounding-box size'),
+      sizeText(metadata.size),
+    ],
+    [tr('Language level'), metadata.languageLevel ?? unknown],
   ];
   return (
     <div className="postscript-viewer">
-      <section className="postscript-description" aria-label="PostScript document details">
-        <strong>{document.kind}</strong>
+      <section className="postscript-description" aria-label={tr('PostScript document details')}>
+        <strong>{tr(document.kind)}</strong>
         <details open>
-          <summary>Document comments</summary>
+          <summary>{tr('Document comments')}</summary>
           <dl className="inspection-facts">
             {facts.map(([label, value]) => (
               <div key={label}>
@@ -209,16 +217,16 @@ export default function PostScriptPreview(context: PreviewContext) {
             ))}
           </dl>
           {document.limited && (
-            <p className="muted">Some comments were too far into the file to read.</p>
+            <p className="muted">{tr('Some comments were too far into the file to read.')}</p>
           )}
         </details>
         <div className="empty-actions">
           <button aria-pressed={view === 'source'} onClick={() => setView('source')}>
-            Source
+            {tr('Source')}
           </button>
           {document.preview && (
             <button aria-pressed={view === 'embedded'} onClick={() => setView('embedded')}>
-              Embedded Preview
+              {tr('Embedded Preview')}
             </button>
           )}
           {renderState === 'finished' && rendered && (
@@ -227,7 +235,7 @@ export default function PostScriptPreview(context: PreviewContext) {
               aria-pressed={view === 'pages'}
               onClick={() => setView('pages')}
             >
-              Pages
+              {tr('Pages')}
             </button>
           )}
           {/* the view buttons keep their names; rendering is its own action */}
@@ -236,30 +244,36 @@ export default function PostScriptPreview(context: PreviewContext) {
               ref={renderButton}
               onClick={() => (renderState === 'running' ? cancel() : void render())}
             >
-              {renderState === 'running' ? 'Cancel Rendering' : 'Render Pages'}
+              {renderState === 'running' ? tr('Cancel Rendering') : tr('Render Pages')}
             </button>
           )}
         </div>
-        {document.previewMessage && <p className="muted">{document.previewMessage}</p>}
-        {document.epsCrop === 'page' && <p className="muted">{epsCropMessage}</p>}
+        {document.previewMessage && <p className="muted">{trMessage(document.previewMessage)}</p>}
+        {document.epsCrop === 'page' && <p className="muted">{trMessage(epsCropMessage)}</p>}
         {document.wmf && (
-          <p className="muted">This file's preview picture is a WMF, which Viewer doesn't show.</p>
+          <p className="muted">
+            {tr("This file's preview picture is a WMF, which Viewer doesn't show.")}
+          </p>
         )}
         {status.kind === 'missing' && (
-          <p className="muted">Install Ghostscript (brew install ghostscript) to show the pages.</p>
+          <p className="muted">
+            {tr('Install Ghostscript (brew install ghostscript) to show the pages.')}
+          </p>
         )}
         {status.kind === 'failed' && (
-          <p className="muted">Viewer couldn't check for Ghostscript.</p>
+          <p className="muted">{tr("Viewer couldn't check for Ghostscript.")}</p>
         )}
         {status.kind === 'store' && (
-          <p className="muted">The App Store edition can't render pages with Ghostscript.</p>
+          <p className="muted">
+            {tr("The App Store edition can't render pages with Ghostscript.")}
+          </p>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && <p role="status">{trMessage(message)}</p>}
       </section>
       {view === 'embedded' && document.preview ? (
         <>
           <p className="postscript-caption">
-            Embedded EPS preview; this is the picture saved in the file.
+            {tr('Embedded EPS preview; this is the picture saved in the file.')}
           </p>
           <ImagePreview
             {...context}

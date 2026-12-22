@@ -1,5 +1,6 @@
+import { tr } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { transcriptLimits, transcriptSeconds } from '@/domain/live-input/transcript';
 import type { TranscriptEntry } from '@/domain/live-input/transcript';
 import type { LiveRecognitionState, SpeechLiveEvent } from '@/domain/speech/live';
@@ -33,8 +34,9 @@ interface Session {
   capture?: LiveCapture;
 }
 
-export const liveTranscriptFullNote =
-  'This transcript is full. Save it, then clear it to start a new one.';
+export const liveTranscriptFullNote = tr(
+  'This transcript is full. Save it, then clear it to start a new one.',
+);
 
 const initial: LiveTranscriptState = { phase: 'idle', entries: [], error: '', level: 0 };
 let state = initial;
@@ -115,7 +117,7 @@ function fail(current: Session, message: string): void {
     phase: 'idle',
     level: 0,
     recognition: undefined,
-    error: message.trim() || 'The live transcript could not start. Try again.',
+    error: message.trim() || tr('The live transcript could not start. Try again.'),
   });
 }
 
@@ -138,7 +140,7 @@ export async function startLiveTranscript(): Promise<void> {
     const started = await window.viewer.speech({ kind: 'live-begin', id: current.id });
     current.controller.signal.throwIfAborted();
     if (!started || !('model' in started) || !('microphone' in started)) {
-      throw new Error('The live transcript did not start. Try again.');
+      throw new Error(tr('The live transcript did not start. Try again.'));
     }
     const capture = await captureLive({
       microphone: started.microphone,
@@ -149,7 +151,7 @@ export async function startLiveTranscript(): Promise<void> {
         set({ level: pcmEnergy(pcm) });
         window.viewer
           .speech({ kind: 'live-audio', id: current.id, pcm })
-          .catch((error) => fail(current, errorMessage(error)));
+          .catch((error) => fail(current, errorText(error)));
       },
       failed: (message) => fail(current, message),
     });
@@ -160,7 +162,7 @@ export async function startLiveTranscript(): Promise<void> {
     current.capture = capture;
     set({ phase: 'listening', model: started.model, started: state.started ?? Date.now() });
   } catch (error) {
-    fail(current, errorMessage(error));
+    fail(current, errorText(error));
   }
 }
 
@@ -182,7 +184,7 @@ export async function stopLiveTranscript(): Promise<void> {
   try {
     await window.viewer.speech({ kind: 'live-stop', id: current.id });
   } catch (error) {
-    fail(current, errorMessage(error));
+    fail(current, errorText(error));
     return;
   }
   // the desktop says when it ended; this is for an answer that came without it

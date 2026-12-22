@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
 import type { DocumentData } from '@/domain/services';
@@ -43,7 +44,7 @@ export function useOfficeDocument(context: PreviewContext, worksheet?: Worksheet
     const timer = setTimeout(() => {
       if (!alive) return;
       alive = false;
-      fail('Reading this document is taking longer than expected. Try again.');
+      fail(tr('Reading this document is taking longer than expected. Try again.'));
       void cancel();
     }, 15000);
     const aborted = () => {
@@ -64,7 +65,7 @@ export function useOfficeDocument(context: PreviewContext, worksheet?: Worksheet
         .catch((error) => {
           clearTimeout(timer);
           if (alive && !context.signal.aborted)
-            fail(previewProblem(error, "Viewer couldn't read the contents of this document."));
+            fail(previewProblem(error, tr("Viewer couldn't read the contents of this document.")));
         });
     return () => {
       alive = false;

@@ -65,6 +65,10 @@ const descriptions: Record<string, string[]> = {
     'true: the first Cmd+Q shows "Press ⌘Q again to quit" and a second within 2.5 seconds quits.',
     'false: Cmd+Q quits at once. Viewer > Quit Viewer, the Dock and logging out always quit at once.',
   ],
+  'settings.language': [
+    'system | en | ro. The language of menus, buttons and messages, from the next start of Viewer.',
+    'system follows the preferred languages in System Settings; commands also keep their English names.',
+  ],
   'settings.browsing.modelSuggestions': [
     'true lets the Ask Viewer model add suggestions. It receives file names and kinds, once per',
     'folder, and only when Settings → Models allows that provider names.',

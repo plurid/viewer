@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { FileEntry, ResourceRead } from '@/domain/contracts';
@@ -20,19 +21,23 @@ function readSubtitles(read: ResourceRead, entry: FileEntry): ParsedText<Subtitl
   const format = subtitleFormat(entry.extension, read.text);
   if (!format)
     return {
-      notice: 'This file is not in a subtitle format Viewer reads, so it is shown as text.',
+      notice: tr('This file is not in a subtitle format Viewer reads, so it is shown as text.'),
     };
   const subtitles = parseSubtitles(read.text, format);
   if (!subtitles.cues.length)
-    return { notice: 'No timed cues were found, so the file is shown as text.' };
+    return { notice: tr('No timed cues were found, so the file is shown as text.') };
   const notes: string[] = [];
-  if (read.truncated) notes.push('Only the first 4 MB of this file is read.');
+  if (read.truncated) notes.push(tr('Only the first 4 MB of this file is read.'));
   if (subtitles.truncated)
-    notes.push(`Showing the first ${plural(subtitleLimits.cues, 'cue', 'cues')}.`);
-  if (subtitles.skipped === 1) notes.push('A block without a readable time was left out.');
+    notes.push(
+      tr('Showing the first {count}.', { count: plural(subtitleLimits.cues, 'cue', 'cues') }),
+    );
+  if (subtitles.skipped === 1) notes.push(tr('A block without a readable time was left out.'));
   else if (subtitles.skipped > 1)
     notes.push(
-      `${subtitles.skipped.toLocaleString()} blocks without readable times were left out.`,
+      tr('{skipped} blocks without readable times were left out.', {
+        skipped: subtitles.skipped.toLocaleString(currentLanguage()),
+      }),
     );
   return { document: subtitles, notice: notes.join(' ') || undefined };
 }
@@ -81,32 +86,37 @@ function SubtitlesView({ context, subtitles }: { context: PreviewContext; subtit
       <div className="preview-toolbar subtitles-toolbar">
         <input
           type="search"
-          aria-label="Search cues"
-          placeholder="Search cues"
+          aria-label={tr('Search cues')}
+          placeholder={tr('Search cues')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
         <span className="toolbar-spacer" />
         {query && (
           <span className="muted tabular" role="status">
-            {rows.length.toLocaleString()} of {plural(subtitles.cues.length, 'cue', 'cues')}
+            {tr('{count} of {count2}', {
+              count: rows.length.toLocaleString(currentLanguage()),
+              count2: plural(subtitles.cues.length, 'cue', 'cues'),
+            })}
           </span>
         )}
       </div>
       <div
         className="subtitles-table"
         role="table"
-        aria-label="Subtitle cues"
+        aria-label={tr('Subtitle cues')}
         aria-rowcount={rows.length + 1}
       >
         <div className="subtitles-row subtitles-header" role="row" aria-rowindex={1}>
           <span role="columnheader">#</span>
-          <span role="columnheader">Start</span>
-          <span role="columnheader">End</span>
-          <span role="columnheader">Text</span>
+          <span role="columnheader">{tr('Start')}</span>
+          <span role="columnheader">{tr('End')}</span>
+          <span role="columnheader">{tr('Text')}</span>
         </div>
-        <div className="subtitles-scroll" ref={scroll} tabIndex={0} aria-label="Cues">
-          {!rows.length && <p className="muted subtitles-empty">No cues match this search.</p>}
+        <div className="subtitles-scroll" ref={scroll} tabIndex={0} aria-label={tr('Cues')}>
+          {!rows.length && (
+            <p className="muted subtitles-empty">{tr('No cues match this search.')}</p>
+          )}
           <div className="subtitles-body" style={{ height: virtual.getTotalSize() }}>
             {virtual.getVirtualItems().map((item) => {
               const cue = rows[item.index];
@@ -147,7 +157,12 @@ function SubtitlesView({ context, subtitles }: { context: PreviewContext; subtit
 /** SubRip, WebVTT and SubStation Alpha cues as a searchable table of times and text. */
 export default function SubtitlesPreview(context: PreviewContext) {
   return (
-    <ParsedDocument context={context} label="Cues" parse={readSubtitles} summary={subtitlesSummary}>
+    <ParsedDocument
+      context={context}
+      label={tr('Cues')}
+      parse={readSubtitles}
+      summary={subtitlesSummary}
+    >
       {(subtitles) => <SubtitlesView context={context} subtitles={subtitles} />}
     </ParsedDocument>
   );

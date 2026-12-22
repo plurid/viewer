@@ -1,6 +1,7 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useContext, useState } from 'react';
 import { WorkspaceContext } from '@/renderer/workspace/context';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { EvidenceEditor } from './EvidenceEditor';
 import {
   activeWork,
@@ -20,12 +21,15 @@ import type { WorkDraft } from './WorkEditor';
 
 function usage(info?: WorkUsage) {
   const items: string[] = [];
-  if (info?.inputTokens !== undefined) items.push(info.inputTokens + ' in');
-  if (info?.outputTokens !== undefined) items.push(info.outputTokens + ' out');
+  if (info?.inputTokens !== undefined) items.push(tr('{tokens} in', { tokens: info.inputTokens }));
+  if (info?.outputTokens !== undefined)
+    items.push(tr('{tokens} out', { tokens: info.outputTokens }));
   if (info?.cents !== undefined) items.push('US$' + (info.cents / 100).toFixed(2));
-  if (info?.remainingPercent !== undefined) items.push(info.remainingPercent + '% remaining');
-  if (info?.resetAt !== undefined) items.push('Resets ' + new Date(info.resetAt).toLocaleString());
-  return items.join(' · ') || 'Usage unknown';
+  if (info?.remainingPercent !== undefined)
+    items.push(tr('{percent}% remaining', { percent: info.remainingPercent }));
+  if (info?.resetAt !== undefined)
+    items.push(tr('Resets ') + new Date(info.resetAt).toLocaleString());
+  return items.join(' · ') || tr('Usage unknown');
 }
 function Citations({
   evidence,
@@ -45,7 +49,9 @@ function Citations({
   return (
     <>
       <p>
-        Evidence · {numbers.map((n) => n + '. ' + (evidence[n - 1]?.name ?? 'Unknown')).join(', ')}
+        {tr('Evidence · {map}', {
+          map: numbers.map((n) => n + '. ' + (evidence[n - 1]?.name ?? tr('Unknown'))).join(', '),
+        })}
       </p>
       {workspace && links.length > 0 && (
         <div className="work-actions">
@@ -63,7 +69,7 @@ function Citations({
                   reply.session.sequence !== session.sequence
                 )
                   throw new Error(
-                    'This conversation changed. Review the current version in Agent Sessions.',
+                    tr('This conversation changed. Review the current version in Agent Sessions.'),
                   );
                 const pane = await workspace.openAgentSession(session.id);
                 workspace.focusPane(pane, { activate: true });
@@ -74,9 +80,9 @@ function Citations({
               <button
                 key={n}
                 title={source?.path}
-                onClick={() => void visit().catch((error) => setProblem(errorMessage(error)))}
+                onClick={() => void visit().catch((error) => setProblem(errorText(error)))}
               >
-                Open Source {n}
+                {tr('Open Source {n}', { n })}
               </button>
             );
           })}
@@ -84,7 +90,7 @@ function Citations({
       )}
       {problem && (
         <p role="alert" className="work-warning">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
     </>
@@ -124,14 +130,16 @@ export function WorkResults({
   const last = remaining > 0 ? transcript.slice(-remaining) : '';
   const notice = [
     run.picture
-      ? 'The earlier picture is unavailable. Attach a new selection if this work needs it.'
+      ? tr('The earlier picture is unavailable. Attach a new selection if this work needs it.')
       : '',
     scoped && transcript
-      ? 'Earlier results have separate recipients. Only the original evidence is included. Add any results you want to share.'
+      ? tr(
+          'Earlier results have separate recipients. Only the original evidence is included. Add any results you want to share.',
+        )
       : last !== transcript
         ? last
-          ? 'Only the latest part of the results fits in the brief.'
-          : 'The results did not fit in the brief. Copy the parts you need from this run.'
+          ? tr('Only the latest part of the results fits in the brief.')
+          : tr('The results did not fit in the brief. Copy the parts you need from this run.')
         : '',
   ]
     .filter(Boolean)
@@ -144,15 +152,22 @@ export function WorkResults({
         </div>
         <h3>{plan.goal}</h3>
         <div className="work-state">
-          <strong>{states[run.state]}</strong> · {run.calls} of {plan.policy.calls} requests · Batch{' '}
-          {run.round} · {run.retained ? 'Saved locally' : 'In memory'}
+          <strong>{states[run.state]}</strong>{' '}
+          {tr('· {calls} of {calls2} requests · Batch {round} ·', {
+            calls: run.calls,
+            calls2: plan.policy.calls,
+            round: run.round,
+          })}{' '}
+          {run.retained ? tr('Saved locally') : tr('In memory')}
         </div>
         <p role="status">
-          {run.finishing && activeWork(run.state) ? 'Finishing this batch…' : run.detail}
+          {run.finishing && activeWork(run.state)
+            ? tr('Finishing this batch…')
+            : trMessage(run.detail)}
         </p>
         {updating && (
           <fieldset disabled={busy}>
-            <legend>Next batch</legend>
+            <legend>{tr('Next batch')}</legend>
             <EvidenceEditor
               jobs={plan.assignments}
               evidence={updates}
@@ -163,18 +178,21 @@ export function WorkResults({
           </fieldset>
         )}
         <details>
-          <summary>Reviewed Brief</summary>
+          <summary>{tr('Reviewed Brief')}</summary>
           {plan.assignments.map((job, i) => (
             <p key={job.id}>
-              Assignment {i + 1} · {job.brief}
+              {tr('Assignment')} {i + 1} · {job.brief}
               {scoped && (
-                <small> · Evidence {assignedEvidence(plan, job).join(', ') || 'none'}</small>
+                <small>
+                  {' '}
+                  {tr('· Evidence')} {assignedEvidence(plan, job).join(', ') || tr('none')}
+                </small>
               )}
             </p>
           ))}
           {run.earlierEvidence?.map((item) => (
             <details key={item.round}>
-              <summary>Batch {item.round} evidence</summary>
+              <summary>{tr('Batch {round} evidence', { round: item.round })}</summary>
               {item.evidence.map((e, i) => (
                 <div className="work-text" key={i}>
                   <strong>
@@ -194,24 +212,28 @@ export function WorkResults({
             </div>
           ))}
           {run.picture && (
-            <p>The original request included a picture. Viewer keeps no copy of it here.</p>
+            <p>{tr('The original request included a picture. Viewer keeps no copy of it here.')}</p>
           )}
         </details>
         {run.attempts.map((a, i) => (
           <article key={i} className="work-answer">
             <div className="work-heading">
               <strong>
-                {a.name} · {a.role === 'review' ? 'Review' : 'Assignment'}{' '}
+                {a.name} · {a.role === 'review' ? tr('Review') : tr('Assignment')}{' '}
                 {plan.assignments.findIndex((j) => j.id === a.assignment) + 1}
               </strong>
               {a.answer ? (
-                <CopyButton copy={{ text: a.answer.text }} appearance="text" label="Copy Answer" />
+                <CopyButton
+                  copy={{ text: a.answer.text }}
+                  appearance="text"
+                  label={tr('Copy Answer')}
+                />
               ) : (
                 <span>{a.state}</span>
               )}
             </div>
             {a.answer && <div className="work-text">{a.answer.text}</div>}
-            {a.detail && <p>{a.detail}</p>}
+            {a.detail && <p>{trMessage(a.detail)}</p>}
             {!!a.answer?.citations.length && (
               <Citations
                 evidence={
@@ -223,15 +245,15 @@ export function WorkResults({
             )}
             <small>
               {a.reused
-                ? 'Reused answer · No new request'
-                : 'Batch ' + a.round + ' · ' + usage(a.usage)}
+                ? tr('Reused answer · No new request')
+                : tr('Batch {round} · {usage}', { round: a.round, usage: usage(a.usage) })}
             </small>
           </article>
         ))}
       </div>
       <footer>
         <button onClick={back} disabled={busy}>
-          Runs
+          {tr('Runs')}
         </button>
         {activeWork(run.state) ? (
           <>
@@ -241,7 +263,7 @@ export function WorkResults({
               (updating ? (
                 <>
                   <button disabled={busy} onClick={() => setUpdates(undefined)}>
-                    Cancel
+                    {tr('Cancel')}
                   </button>
                   <button
                     className="primary"
@@ -253,7 +275,7 @@ export function WorkResults({
                     }
                     onClick={() => submit({ kind: 'update', id, evidence: updates })}
                   >
-                    Review Update…
+                    {tr('Review Update…')}
                   </button>
                 </>
               ) : (
@@ -264,24 +286,28 @@ export function WorkResults({
                     )
                   }
                 >
-                  Update Evidence…
+                  {tr('Update Evidence…')}
                 </button>
               ))}
             {!run.finishing &&
               run.state === 'running' &&
               ['autonomous', 'steward'].includes(run.mode) && (
                 <button disabled={busy} onClick={() => submit({ kind: 'finish', id })}>
-                  Finish Batch
+                  {tr('Finish Batch')}
                 </button>
               )}
             <button className="danger" onClick={() => submit({ kind: 'stop', id })}>
-              Stop Now
+              {tr('Stop Now')}
             </button>
           </>
         ) : (
           <>
             {!!transcript && (
-              <CopyButton copy={{ text: transcript }} label="Copy Results" appearance="text" />
+              <CopyButton
+                copy={{ text: transcript }}
+                label={tr('Copy Results')}
+                appearance="text"
+              />
             )}
             <button
               className={reusable ? undefined : 'primary'}
@@ -298,7 +324,7 @@ export function WorkResults({
                 })
               }
             >
-              Continue…
+              {tr('Continue…')}
             </button>
             {reusable && (
               <button
@@ -306,7 +332,7 @@ export function WorkResults({
                 disabled={busy}
                 onClick={() => review({ directory: plan.directory, recovery: run })}
               >
-                Retry Unfinished…
+                {tr('Retry Unfinished…')}
               </button>
             )}
           </>

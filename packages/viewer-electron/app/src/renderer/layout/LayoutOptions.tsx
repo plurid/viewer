@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import { NumberField } from '@/renderer/ui/NumberField';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -111,24 +112,24 @@ function LengthField({
 }
 
 const orientations: readonly Segment<PageOrientation>[] = [
-  { value: 'auto', label: 'Automatic' },
-  { value: 'portrait', label: 'Portrait' },
-  { value: 'landscape', label: 'Landscape' },
+  { value: 'auto', label: tr('Automatic') },
+  { value: 'portrait', label: tr('Portrait') },
+  { value: 'landscape', label: tr('Landscape') },
 ];
 const anchorLabels = {
-  center: 'Center',
-  top: 'Top',
-  bottom: 'Bottom',
-  left: 'Left',
-  right: 'Right',
+  center: tr('Center'),
+  top: tr('Top'),
+  bottom: tr('Bottom'),
+  left: tr('Left'),
+  right: tr('Right'),
 } as const;
 const backgrounds = [
-  { color: '#ffffff', label: 'White' },
-  { color: '#f3efe6', label: 'Cream' },
-  { color: '#d9d9d9', label: 'Gray' },
-  { color: '#000000', label: 'Black' },
+  { color: '#ffffff', label: tr('White') },
+  { color: '#f3efe6', label: tr('Cream') },
+  { color: '#d9d9d9', label: tr('Gray') },
+  { color: '#000000', label: tr('Black') },
 ];
-const pageGroups = { paper: 'Paper', photo: 'Photo print', screen: 'Screen' } as const;
+const pageGroups = { paper: tr('Paper'), photo: tr('Photo print'), screen: tr('Screen') } as const;
 
 /** The choices of the current mode, then of its page. */
 export function LayoutOptions({
@@ -144,10 +145,10 @@ export function LayoutOptions({
 }) {
   return (
     <>
-      <section className="layout-section" aria-label="Layout choices">
+      <section className="layout-section" aria-label={tr('Layout choices')}>
         <ModeOptions settings={settings} mode={mode} sources={sources} onChange={onChange} />
       </section>
-      <section className="layout-section" aria-label="Page">
+      <section className="layout-section" aria-label={tr('Page')}>
         <PageOptions settings={settings} mode={mode} onChange={onChange} />
       </section>
     </>
@@ -170,7 +171,7 @@ function ModeOptions({
   const pieceName = (index: number) => {
     const piece = pieces[index]!;
     const name = sources[piece.source]!.name;
-    return piece.page ? `${name}, page ${piece.page}` : name;
+    return piece.page ? tr('{name}, page {page}', { name, page: piece.page }) : name;
   };
   switch (mode) {
     case 'collage': {
@@ -181,9 +182,9 @@ function ModeOptions({
         options.style === 'featured' || (options.style === 'split' && photos.length === 3);
       return (
         <>
-          <Field label="Style">
+          <Field label={tr('Style')}>
             <ChoiceButton
-              label="Collage style"
+              label={tr('Collage style')}
               value={options.style}
               choices={collageStyles
                 .filter((style) => collageStyleAvailable(style, photos.length))
@@ -192,18 +193,18 @@ function ModeOptions({
             />
           </Field>
           <Segmented
-            label="Photos"
+            label={tr('Photos')}
             value={options.fit}
             choices={[
-              { value: 'fill', label: 'Fill' },
-              { value: 'fit', label: 'Whole' },
+              { value: 'fill', label: tr('Fill') },
+              { value: 'fit', label: tr('Whole') },
             ]}
             onChoose={(fit) => set({ fit })}
           />
           {options.fit === 'fill' && (
-            <Field label="Keep">
+            <Field label={tr('Keep')}>
               <ChoiceButton
-                label="Part of each photo to keep"
+                label={tr('Part of each photo to keep')}
                 value={options.anchor}
                 choices={cropAnchors.map((anchor) => ({
                   value: anchor,
@@ -215,23 +216,23 @@ function ModeOptions({
           )}
           {(options.style === 'justified' || options.style === 'strip') && (
             <Segmented
-              label="Direction"
+              label={tr('Direction')}
               value={options.direction}
               choices={[
-                { value: 'auto', label: 'Automatic' },
-                { value: 'horizontal', label: 'Rows' },
-                { value: 'vertical', label: 'Columns' },
+                { value: 'auto', label: tr('Automatic') },
+                { value: 'horizontal', label: tr('Rows') },
+                { value: 'vertical', label: tr('Columns') },
               ]}
               onChoose={(direction) => set({ direction })}
             />
           )}
           {featured && (
-            <Field label="Large photo">
+            <Field label={tr('Large photo')}>
               <ChoiceButton
-                label="Large photo"
+                label={tr('Large photo')}
                 value={String(options.feature)}
                 choices={[
-                  { value: 'auto', label: 'Most pixels' },
+                  { value: 'auto', label: tr('Most pixels') },
                   ...photos.map((photo, index) => ({ value: String(index), label: photo.name })),
                 ]}
                 onChoose={(value) => set({ feature: value === 'auto' ? 'auto' : Number(value) })}
@@ -247,12 +248,12 @@ function ModeOptions({
         onChange(changeMode(settings, 'contact-sheet', change));
       return (
         <>
-          <Field label="Columns">
+          <Field label={tr('Columns')}>
             <ChoiceButton
-              label="Columns"
+              label={tr('Columns')}
               value={String(options.columns)}
               choices={[
-                { value: 'auto', label: 'Automatic' },
+                { value: 'auto', label: tr('Automatic') },
                 ...contactColumnChoices.map((columns) => ({
                   value: String(columns),
                   label: String(columns),
@@ -262,13 +263,13 @@ function ModeOptions({
             />
           </Field>
           <Toggle
-            label="Folder name"
+            label={tr('Folder name')}
             checked={options.title}
             onChange={(title) => set({ title })}
           />
-          <Toggle label="Date" checked={options.date} onChange={(date) => set({ date })} />
+          <Toggle label={tr('Date')} checked={options.date} onChange={(date) => set({ date })} />
           <Toggle
-            label="Size"
+            label={tr('Size')}
             checked={options.dimensions}
             onChange={(dimensions) => set({ dimensions })}
           />
@@ -281,35 +282,35 @@ function ModeOptions({
         onChange(changeMode(settings, 'n-up', change));
       return (
         <>
-          <Field label="Pages per sheet">
+          <Field label={tr('Pages per sheet')}>
             <ChoiceButton
-              label="Pages per sheet"
+              label={tr('Pages per sheet')}
               value={String(options.perSheet)}
               choices={nUpCounts.map((count) => ({ value: String(count), label: String(count) }))}
               onChoose={(value) => set({ perSheet: Number(value) as typeof options.perSheet })}
             />
           </Field>
           <Segmented
-            label="Order"
+            label={tr('Order')}
             value={options.order}
             choices={[
-              { value: 'rows', label: 'Across' },
-              { value: 'columns', label: 'Down' },
+              { value: 'rows', label: tr('Across') },
+              { value: 'columns', label: tr('Down') },
             ]}
             onChoose={(order) => set({ order })}
           />
           <Toggle
-            label="Crop marks"
+            label={tr('Crop marks')}
             checked={options.cropMarks}
             onChange={(cropMarks) => set({ cropMarks })}
           />
           <Toggle
-            label="Frame lines"
+            label={tr('Frame lines')}
             checked={options.frames}
             onChange={(frames) => set({ frames })}
           />
           <LengthField
-            label="Bleed in the pages"
+            label={tr('Bleed in the pages')}
             value={options.bleed}
             max={10}
             onChange={(bleed) => set({ bleed })}
@@ -320,7 +321,7 @@ function ModeOptions({
     case 'booklet':
       return (
         <LengthField
-          label="Creep per sheet"
+          label={tr('Creep per sheet')}
           value={settings.booklet.creep}
           max={2}
           step={0.05}
@@ -334,9 +335,9 @@ function ModeOptions({
       const copies = options.copies[0] ?? 1;
       return (
         <>
-          <Field label="Item">
+          <Field label={tr('Item')}>
             <ChoiceButton
-              label="Item size"
+              label={tr('Item size')}
               value={options.item}
               choices={[
                 ...itemPresets.map((preset) => ({ value: preset.id, label: preset.label })),
@@ -349,13 +350,13 @@ function ModeOptions({
           {options.item === 'custom' && (
             <div className="layout-pair">
               <LengthField
-                label="Width"
+                label={tr('Width')}
                 value={options.width}
                 max={1000}
                 onChange={(width) => set({ width })}
               />
               <LengthField
-                label="Height"
+                label={tr('Height')}
                 value={options.height}
                 max={1000}
                 onChange={(height) => set({ height })}
@@ -363,12 +364,12 @@ function ModeOptions({
             </div>
           )}
           <Toggle
-            label="Fill the sheet"
+            label={tr('Fill the sheet')}
             checked={options.fill}
             onChange={(fill) => set({ fill })}
           />
           {!options.fill && (
-            <Field label="Copies of each">
+            <Field label={tr('Copies of each')}>
               <NumberField
                 min={1}
                 max={1000}
@@ -378,26 +379,26 @@ function ModeOptions({
             </Field>
           )}
           <Segmented
-            label="Pictures"
+            label={tr('Pictures')}
             value={options.fit}
             choices={[
-              { value: 'fill', label: 'Fill' },
-              { value: 'fit', label: 'Whole' },
+              { value: 'fill', label: tr('Fill') },
+              { value: 'fit', label: tr('Whole') },
             ]}
             onChoose={(fit) => set({ fit })}
           />
           <Segmented
-            label="Marks"
+            label={tr('Marks')}
             value={options.marks}
             choices={[
-              { value: 'none', label: 'None' },
-              { value: 'crop', label: 'Crop marks' },
-              { value: 'lines', label: 'Cut lines' },
+              { value: 'none', label: tr('None') },
+              { value: 'crop', label: tr('Crop marks') },
+              { value: 'lines', label: tr('Cut lines') },
             ]}
             onChoose={(marks) => set({ marks })}
           />
           <Toggle
-            label="Turn items to fit more"
+            label={tr('Turn items to fit more')}
             checked={options.rotate}
             onChange={(rotate) => set({ rotate })}
           />
@@ -411,9 +412,9 @@ function ModeOptions({
       return (
         <>
           {pieces.length > 1 && (
-            <Field label="Picture">
+            <Field label={tr('Picture')}>
               <ChoiceButton
-                label="Picture to enlarge"
+                label={tr('Picture to enlarge')}
                 value={String(Math.min(options.piece, pieces.length - 1))}
                 choices={pieces.slice(0, 500).map((_, index) => ({
                   value: String(index),
@@ -423,12 +424,12 @@ function ModeOptions({
               />
             </Field>
           )}
-          <Field label="Poster size">
+          <Field label={tr('Poster size')}>
             <ChoiceButton
-              label="Poster size"
+              label={tr('Poster size')}
               value={options.target === 'scale' ? 'scale' : options.size}
               choices={[
-                { value: 'scale', label: 'Scale' },
+                { value: 'scale', label: tr('Scale') },
                 ...(['a3', 'a2', 'a1', 'a0'] as const).map((size) => ({
                   value: size,
                   label: pageLabel(size),
@@ -444,7 +445,7 @@ function ModeOptions({
             />
           </Field>
           {options.target === 'scale' && (
-            <Field label="Scale (%)">
+            <Field label={tr('Scale (%)')}>
               <NumberField
                 min={10}
                 max={2000}
@@ -455,18 +456,18 @@ function ModeOptions({
             </Field>
           )}
           <LengthField
-            label="Overlap"
+            label={tr('Overlap')}
             value={options.overlap}
             max={50}
             onChange={(overlap) => set({ overlap })}
           />
           <Toggle
-            label="Sheet labels"
+            label={tr('Sheet labels')}
             checked={options.labels}
             onChange={(labels) => set({ labels })}
           />
           <Toggle
-            label="Trim and glue marks"
+            label={tr('Trim and glue marks')}
             checked={options.marks}
             onChange={(marks) => set({ marks })}
           />
@@ -487,7 +488,7 @@ function PageOptions({
 }) {
   const page = settings[mode].page;
   const set = (change: Partial<PageSetup>) => onChange(changePage(settings, mode, change));
-  const label = mode === 'collage' || mode === 'contact-sheet' ? 'Page' : 'Sheet';
+  const label = mode === 'collage' || mode === 'contact-sheet' ? tr('Page') : tr('Sheet');
   const sheet =
     mode === 'step-repeat'
       ? itemPresets.find((preset) => preset.id === settings['step-repeat'].item)
@@ -495,12 +496,14 @@ function PageOptions({
   if (sheet && 'sheet' in sheet)
     return (
       <p className="muted">
-        Printed on {pageLabel(sheet.sheet.page)}, where the label sheet has its labels.
+        {tr('Printed on {pageLabel}, where the label sheet has its labels.', {
+          pageLabel: pageLabel(sheet.sheet.page),
+        })}
       </p>
     );
   const choices: Choice[] = [
     ...(mode === 'collage'
-      ? [{ value: 'fit', label: pageLabel('fit'), detail: 'Shaped to the photos' }]
+      ? [{ value: 'fit', label: pageLabel('fit'), detail: tr('Shaped to the photos') }]
       : []),
     ...pagePresets
       .filter(
@@ -517,7 +520,7 @@ function PageOptions({
     <>
       <Field label={label}>
         <ChoiceButton
-          label={label + ' size'}
+          label={tr('{label} size', { label })}
           value={page.size}
           choices={choices}
           onChoose={(size) => set({ size: size as PageSizeID })}
@@ -525,7 +528,7 @@ function PageOptions({
       </Field>
       {page.size !== 'fit' && (
         <Segmented
-          label="Orientation"
+          label={tr('Orientation')}
           value={page.orientation}
           choices={orientations}
           onChoose={(orientation) => set({ orientation })}
@@ -533,7 +536,7 @@ function PageOptions({
       )}
       <div className="layout-pair">
         <LengthField
-          label="Margin"
+          label={tr('Margin')}
           value={page.margin}
           pixels={pixels}
           max={pixels ? 400 : 60}
@@ -541,7 +544,7 @@ function PageOptions({
         />
         {mode !== 'booklet' && mode !== 'poster' && (
           <LengthField
-            label="Gap"
+            label={tr('Gap')}
             value={page.gap}
             pixels={pixels}
             max={pixels ? 400 : 60}
@@ -553,9 +556,9 @@ function PageOptions({
         <Row
           as="div"
           compact
-          label="Background"
+          label={tr('Background')}
           control={
-            <div className="layout-swatches" role="group" aria-label="Background">
+            <div className="layout-swatches" role="group" aria-label={tr('Background')}>
               {backgrounds.map((item) => (
                 <button
                   key={item.color}
@@ -570,14 +573,14 @@ function PageOptions({
               <button
                 type="button"
                 className="layout-swatch is-transparent"
-                aria-label="Transparent"
-                title="Transparent in a PNG; white on paper"
+                aria-label={tr('Transparent')}
+                title={tr('Transparent in a PNG; white on paper')}
                 aria-pressed={!page.background}
                 onClick={() => set({ background: '' })}
               />
               <input
                 type="color"
-                aria-label="Background color"
+                aria-label={tr('Background color')}
                 value={page.background || '#ffffff'}
                 onChange={(event) => set({ background: event.target.value.toLowerCase() })}
               />

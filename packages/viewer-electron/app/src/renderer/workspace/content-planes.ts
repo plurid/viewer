@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ChatPane } from '@/domain/contracts';
 import type { ChatDocument } from '@/domain/models/chat';
 import { modelPermissionCovers } from '@/domain/models/permissions';
@@ -91,12 +92,13 @@ export function contentPlaneActions({
         paths,
         ...(preset ? { preset } : {}),
       });
-      if (!value || !('plan' in value)) throw new Error('The media draft could not be created.');
+      if (!value || !('plan' in value))
+        throw new Error(tr('The media draft could not be created.'));
       if (
         activeWorkspace().id !== space.id ||
         (parentID && !activeWorkspace().panes.some((pane) => pane.id === parentID))
       )
-        throw new Error('You switched workspaces while media tools opened. Open them again.');
+        throw new Error(tr('You switched workspaces while media tools opened. Open them again.'));
       const pane = {
         id: crypto.randomUUID(),
         type: 'media' as const,
@@ -170,7 +172,8 @@ export function contentPlaneActions({
     openServer(runtimeID) {
       const sessions = localServerSessions();
       const descriptor = sessions.descriptor(runtimeID);
-      if (!descriptor) throw new Error('This server has stopped. Start it again from its folder.');
+      if (!descriptor)
+        throw new Error(tr('This server has stopped. Start it again from its folder.'));
       const existing = activeWorkspace().panes.find(
         (pane) => pane.type === 'server' && (pane.runtimeID ?? pane.id) === runtimeID,
       );
@@ -231,7 +234,7 @@ export function contentPlaneActions({
     async newChat(paths, draft, send) {
       const owner = activeWorkspace().id;
       const document = await window.viewer.chat({ kind: 'create', paths });
-      if (Array.isArray(document)) throw new Error('The conversation could not be created.');
+      if (Array.isArray(document)) throw new Error(tr('The conversation could not be created.'));
       if (draft)
         await window.viewer.chat({ kind: 'draft', id: document.id, text: draft, revision: 1 });
       if (draft && send) await startChat(document, draft);
@@ -251,7 +254,7 @@ export function contentPlaneActions({
       }
       const reply = await window.viewer.agentSessions({ kind: 'read', id });
       if (reply.kind !== 'session' || activeWorkspace().id !== owner)
-        throw new Error('The workspace changed. Reopen the session.');
+        throw new Error(tr('The workspace changed. Reopen the session.'));
       const pane: ChatPane = {
         id: crypto.randomUUID(),
         type: 'chat',
@@ -274,7 +277,7 @@ export function contentPlaneActions({
         return;
       }
       const document = await window.viewer.chat({ kind: 'open', id: conversationID });
-      if (Array.isArray(document)) throw new Error('The conversation could not be opened.');
+      if (Array.isArray(document)) throw new Error(tr('The conversation could not be opened.'));
       if (owner !== activeWorkspace().id) return;
       const id = crypto.randomUUID();
       registerContent(
@@ -323,7 +326,7 @@ export function contentPlaneActions({
       const owner = activeWorkspace().id;
       const result = await window.viewer.git({ kind: 'head', path: file });
       if (owner !== activeWorkspace().id) return;
-      if (result.kind !== 'head') throw new Error('Git couldn’t compare this file with HEAD.');
+      if (result.kind !== 'head') throw new Error(tr('Git couldn’t compare this file with HEAD.'));
       let exists = true;
       try {
         await window.viewer.stat(file);
@@ -332,8 +335,8 @@ export function contentPlaneActions({
       }
       if (owner !== activeWorkspace().id) return;
       controller().openDiff(
-        result.source ?? { kind: 'empty', name: 'Absent at HEAD' },
-        exists ? { kind: 'file', path: file } : { kind: 'empty', name: 'Deleted working file' },
+        result.source ?? { kind: 'empty', name: tr('Absent at HEAD') },
+        exists ? { kind: 'file', path: file } : { kind: 'empty', name: tr('Deleted working file') },
         parentPaneID,
       );
     },
@@ -349,10 +352,12 @@ export function contentPlaneActions({
       const origin = activeWorkspace().id;
       const entry = await window.viewer.stat(evidence.path);
       if (origin !== activeWorkspace().id)
-        throw new Error('The workspace changed. Open the result again.');
+        throw new Error(tr('The workspace changed. Open the result again.'));
       if (!sameSourceVersion(sourceVersion(entry), evidence.version))
         throw new Error(
-          'This evidence changed since it was checked. Refresh the source before opening its location.',
+          tr(
+            'This evidence changed since it was checked. Refresh the source before opening its location.',
+          ),
         );
       // Search hits also carry transient coverage metadata. Persist only the
       // navigation contract so one result cannot block all workspace saves.
@@ -376,7 +381,7 @@ export function contentPlaneActions({
           : activeWorkspace().panes.findLast(
               (pane) => pane.type === 'preview' && pane.path === entry.path,
             )?.id);
-      if (!id) throw new Error('The evidence plane could not be opened. Try again.');
+      if (!id) throw new Error(tr('The evidence plane could not be opened. Try again.'));
       return id;
     },
   };

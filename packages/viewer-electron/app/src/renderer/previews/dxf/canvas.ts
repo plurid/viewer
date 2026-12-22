@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { measureLocalPoint } from '@/renderer/ui/projectedResize';
 import { pinchScale } from '@/renderer/workspace/pinch';
 import {
@@ -138,7 +139,7 @@ export function createDrawingCanvas(
   savedView?: DrawingView,
 ): DrawingCanvas {
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error("Viewer couldn't draw this file.");
+  if (!ctx) throw new Error(tr("Viewer couldn't draw this file."));
   let options = initial,
     hidden = new Set(initial.hiddenLayers),
     width = 1,

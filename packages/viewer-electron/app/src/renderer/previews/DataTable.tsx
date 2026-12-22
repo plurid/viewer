@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -31,7 +32,7 @@ import { cellSelection } from './selection';
 import { PreviewToolbar, standaloneToolbar, useSelectionReader } from './controls';
 import { headerItem } from '@/renderer/workspace/header-overflow';
 import { usePreviewState } from './state';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 type CellAnchor = Extract<EvidenceAnchor, { kind: 'cells' }>;
 const noMerges: readonly WorkbookMerge[] = [];
 
@@ -149,7 +150,7 @@ export function DataTable({
             setFiltered({
               rows,
               query,
-              error: previewProblem(error, "Viewer couldn't search the rows in this table."),
+              error: previewProblem(error, tr("Viewer couldn't search the rows in this table.")),
             });
         },
       );
@@ -267,16 +268,19 @@ export function DataTable({
   const detail = cell
     ? [
         cell.formula !== undefined
-          ? `${cell.cached ? 'Saved value: ' + cell.value : 'No saved value'} · Formula: ${cell.formula || '(shared formula)'}`
+          ? `${cell.cached ? tr('Saved value: ') + cell.value : tr('No saved value')} · ${tr('Formula: ')}${cell.formula || tr('(shared formula)')}`
           : cell.value
-            ? 'Value: ' + cell.value
-            : 'Empty cell',
+            ? tr('Value: ') + cell.value
+            : tr('Empty cell'),
         cell.formatted !== undefined &&
           cell.formatted !== cell.value &&
-          `Formatted: ${cell.formatted || '(empty)'}`,
-        cell.numberFormat && `Format: ${cell.numberFormat}`,
+          tr('Formatted: {value}', { value: cell.formatted || tr('(empty)') }),
+        cell.numberFormat && tr('Format: {numberFormat}', { numberFormat: cell.numberFormat }),
         cell.formatWarning,
-        current && 'merge' in current && current.merge && `Merged ${current.merge}`,
+        current &&
+          'merge' in current &&
+          current.merge &&
+          tr('Merged {merge}', { merge: current.merge }),
       ]
         .filter(Boolean)
         .join(' · ')
@@ -351,7 +355,7 @@ export function DataTable({
       signal.throwIfAborted();
       await copyText(text);
       if (!abort.signal.aborted) {
-        const said = `Copied ${rangeLabel(range)}`;
+        const said = tr('Copied {rangeLabel}', { rangeLabel: rangeLabel(range) });
         setCopyStatus(said);
         // a success says so for a moment, as a copy button does; a failure stays to be read
         window.setTimeout(
@@ -360,7 +364,7 @@ export function DataTable({
         );
       }
     } catch (error) {
-      if (!abort.signal.aborted) setCopyStatus(errorMessage(error) || "Couldn't copy. Try again.");
+      if (!abort.signal.aborted) setCopyStatus(errorText(error) || "Couldn't copy. Try again.");
     } finally {
       if (copying.current === abort) copying.current = undefined;
       if (!abort.signal.aborted) setCopyBusy(false);
@@ -382,12 +386,12 @@ export function DataTable({
           <span className="toolbar-spacer" />
           {filtering && (
             <span className="muted" role="status">
-              Filtering…
+              {tr('Filtering…')}
             </span>
           )}
           <input
-            aria-label={paged ? 'Filter current worksheet page' : 'Filter table rows'}
-            placeholder={paged ? 'Filter this page' : 'Filter rows'}
+            aria-label={paged ? tr('Filter current worksheet page') : tr('Filter table rows')}
+            placeholder={paged ? tr('Filter this page') : tr('Filter rows')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -395,7 +399,8 @@ export function DataTable({
       )}
       {filtered?.rows === rows && filtered.query === query && filtered.error && (
         <p className="inline-warning">
-          {filtered.error} {retryFilter && <button onClick={retryFilter}>{tryAgainLabel}</button>}
+          {trMessage(filtered.error)}{' '}
+          {retryFilter && <button onClick={retryFilter}>{tryAgainLabel}</button>}
         </p>
       )}
       {numbered && (
@@ -405,24 +410,28 @@ export function DataTable({
               event.preventDefault();
               const parsed = parseCellAddress(address, columns);
               if (!parsed) {
-                setAddressError(`Enter a cell from A1 to ${columnName(columns)}1048576.`);
+                setAddressError(
+                  tr('Enter a cell from A1 to {columnName}1048576.', {
+                    columnName: columnName(columns),
+                  }),
+                );
                 return;
               }
               go(parsed);
             }}
           >
             <input
-              aria-label="Cell address"
+              aria-label={tr('Cell address')}
               value={address}
               aria-invalid={!!addressError}
               onChange={(event) => setAddress(event.target.value)}
             />
-            <button type="submit">Go</button>
+            <button type="submit">{tr('Go')}</button>
           </form>
           <div className="workbook-copy">
-            <span aria-label="Selected range">{rangeLabel(range)}</span>
+            <span aria-label={tr('Selected range')}>{rangeLabel(range)}</span>
             <button onClick={() => void copy()} disabled={copyBusy}>
-              Copy
+              {tr('Copy')}
             </button>
             {copyBusy && (
               <button
@@ -430,10 +439,10 @@ export function DataTable({
                   copying.current?.abort();
                   copying.current = undefined;
                   setCopyBusy(false);
-                  setCopyStatus('Copy canceled');
+                  setCopyStatus(tr('Copy canceled'));
                 }}
               >
-                Cancel Copy
+                {tr('Cancel Copy')}
               </button>
             )}
             {/* beside Copy, in the row it belongs to: it comes and goes without moving the grid */}
@@ -444,8 +453,8 @@ export function DataTable({
           {current?.cell && detail && (
             <>
               {/* a long value keeps to two lines; the tooltip holds all of it */}
-              <span className="workbook-cell-value" title={detail}>
-                {detail}
+              <span className="workbook-cell-value" title={trMessage(detail)}>
+                {trMessage(detail)}
               </span>
             </>
           )}
@@ -453,13 +462,15 @@ export function DataTable({
       )}
       {addressError && (
         <p className="inline-warning" role="alert">
-          {addressError}
+          {trMessage(addressError)}
         </p>
       )}
       {anchor &&
         ((!rows.some((row) => row.row === anchor.row) && (numbered || anchor.row !== 1)) ||
           anchor.column > columns) && (
-          <p className="inline-warning">The referenced cell is outside the available preview.</p>
+          <p className="inline-warning">
+            {tr('The referenced cell is outside the available preview.')}
+          </p>
         )}
       <div
         className="data-scroll"
@@ -531,7 +542,7 @@ export function DataTable({
             <div
               role="columnheader"
               className="workbook-row-number"
-              aria-label="Row number"
+              aria-label={tr('Row number')}
               style={{
                 position: 'sticky',
                 left: 0,
@@ -564,7 +575,7 @@ export function DataTable({
                 }
                 key={index}
               >
-                {header || `Column ${index + 1}`}
+                {header || tr('Column {value}', { value: index + 1 })}
               </div>
             );
           })}
@@ -667,7 +678,7 @@ export function DataTable({
                       }}
                       title={
                         cell.formula !== undefined
-                          ? `${cell.cached ? cell.value : 'No saved value'} · =${cell.formula}`
+                          ? `${cell.cached ? cell.value : tr('No saved value')} · =${cell.formula}`
                           : display(cell)
                       }
                       className={
@@ -681,7 +692,7 @@ export function DataTable({
                         <button
                           className={`workbook-cell${merge ? ' workbook-merged-cell' : ''}`}
                           tabIndex={-1}
-                          aria-label={`${columnName(cell.column)}${sourceRow}: ${cell.formula !== undefined && !cell.cached ? 'No saved value' : display(cell) || 'Empty'}${mergeLabel ? ' · Merged ' + mergeLabel : ''}`}
+                          aria-label={`${columnName(cell.column)}${sourceRow}: ${cell.formula !== undefined && !cell.cached ? tr('No saved value') : display(cell) || tr('Empty')}${mergeLabel ? ' · Merged ' + mergeLabel : ''}`}
                           onPointerDown={(event) => {
                             if (event.button !== 0) return;
                             event.preventDefault();
@@ -712,12 +723,14 @@ export function DataTable({
                         >
                           {continuation && (
                             <small>
-                              Continued from {columnName(cell.column)}
-                              {sourceRow}
+                              {tr('Continued from {columnName}{sourceRow}', {
+                                columnName: columnName(cell.column),
+                                sourceRow,
+                              })}
                             </small>
                           )}
                           {cell.formula !== undefined && !cell.cached
-                            ? 'No saved value'
+                            ? tr('No saved value')
                             : display(cell)}
                         </button>
                       ) : (
@@ -734,10 +747,10 @@ export function DataTable({
       {!body.length && (
         <p className="inline-warning">
           {query
-            ? 'No rows match this filter.'
+            ? tr('No rows match this filter.')
             : paged && sourceLastRow !== 0
-              ? 'No stored rows in this page.'
-              : 'No stored rows in this sheet.'}
+              ? tr('No stored rows in this page.')
+              : tr('No stored rows in this sheet.')}
         </p>
       )}
     </div>
@@ -783,7 +796,7 @@ export function DelimitedTable({
             owned.close();
             setLoaded({
               request,
-              error: previewProblem(error, "Viewer couldn't read the rows in this file."),
+              error: previewProblem(error, tr("Viewer couldn't read the rows in this file.")),
             });
           }
         },
@@ -791,7 +804,7 @@ export function DelimitedTable({
     } catch (error) {
       setLoaded({
         request,
-        error: previewProblem(error, "Viewer couldn't read the rows in this file."),
+        error: previewProblem(error, tr("Viewer couldn't read the rows in this file.")),
       });
     }
     return () => {
@@ -799,11 +812,11 @@ export function DelimitedTable({
       reader?.close();
     };
   }, [request]);
-  if (loaded?.request !== request) return <Loading label="Reading table…" />;
+  if (loaded?.request !== request) return <Loading label={tr('Reading table…')} />;
   if (loaded.error)
     return (
       <Failure
-        title="Can't read this table"
+        title={tr("Can't read this table")}
         detail={loaded.error}
         onRetry={() => setRetry((value) => value + 1)}
       />
@@ -813,20 +826,21 @@ export function DelimitedTable({
     <>
       {parsed.malformed && (
         <p className="inline-warning">
-          Unclosed quoted field; the displayed data may be incomplete.
+          {tr('Unclosed quoted field; the displayed data may be incomplete.')}
         </p>
       )}
       {parsed.truncated && (
         <p className="inline-warning">
-          Showing a bounded preview: at most 100 columns, 100,000 records and 500,000 cells. Open
-          the source for the complete table.
+          {tr(
+            'Showing a bounded preview: at most 100 columns, 100,000 records and 500,000 cells. Open the source for the complete table.',
+          )}
         </p>
       )}
       <DataTable
         rows={parsed.rows}
         state={state}
         headers={parsed.headers}
-        label="Delimited data"
+        label={tr('Delimited data')}
         anchor={anchor}
         filterRows={loaded.reader!.filter}
         retryFilter={() => setRetry((value) => value + 1)}

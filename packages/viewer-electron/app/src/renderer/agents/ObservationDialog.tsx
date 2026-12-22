@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   observationEvidence,
@@ -9,7 +10,7 @@ import {
   type WatchSummary,
 } from '@/domain/agents/observation';
 import type { WorkPlan } from '@/domain/agents/delegation';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { CopyButton, Dialog, Loading } from '@/renderer/ui/primitives';
 import { report } from '@/renderer/state/store';
 import { RegionCrop, RegionImage } from './RegionCrop';
@@ -79,7 +80,7 @@ export function ObservationDialog({
       }
       apply(reply);
     } catch (error) {
-      if (generation === serial.current) setProblem(errorMessage(error));
+      if (generation === serial.current) setProblem(errorText(error));
     } finally {
       if (generation === serial.current) setBusy(false);
     }
@@ -100,7 +101,7 @@ export function ObservationDialog({
           setStage('watch');
         }
       } catch (error) {
-        if (live) setProblem(errorMessage(error));
+        if (live) setProblem(errorText(error));
       }
     };
     if (!initial) void refresh();
@@ -126,11 +127,11 @@ export function ObservationDialog({
   );
   const monitoring = watch?.state === 'watching' || watch?.state === 'review';
   const title = {
-    source: 'Inspect Window',
-    crop: 'Select Region',
-    review: 'Review Region',
-    options: 'Watch Region',
-    watch: 'Window Watch',
+    source: tr('Inspect Window'),
+    crop: tr('Select Region'),
+    review: tr('Review Region'),
+    options: tr('Watch Region'),
+    watch: tr('Window Watch'),
   }[stage];
   const context = frame && readerContext?.(frame.area);
   const evidence = frame
@@ -141,23 +142,24 @@ export function ObservationDialog({
     <Dialog wide className="region-dialog" title={title} onClose={dismiss}>
       {problem && (
         <div className="region-warning" role="alert">
-          {problem}
+          {trMessage(problem)}
         </div>
       )}
       {stage === 'source' && (
         <>
           <div className="region-body">
             <p>
-              Choose one window on this Mac, then select the region you need. The snapshot stays
-              local until you decide to share it.
+              {tr(
+                'Choose one window on this Mac, then select the region you need. The snapshot stays local until you decide to share it.',
+              )}
             </p>
             {windows && (
               <>
                 <input
-                  aria-label="Filter windows"
+                  aria-label={tr('Filter windows')}
                   type="search"
                   value={filter}
-                  placeholder="Find an app or window"
+                  placeholder={tr('Find an app or window')}
                   onChange={(e) => setFilter(e.target.value)}
                 />
                 <div className="region-windows">
@@ -168,31 +170,31 @@ export function ObservationDialog({
                       onClick={() => void submit({ kind: 'window', id: item.id })}
                     >
                       <strong>{item.application}</strong>
-                      <span>{item.title || 'Untitled window'}</span>
+                      <span>{item.title || tr('Untitled window')}</span>
                     </button>
                   ))}
                   {!list?.length && (
                     <p>
                       {windows.length
-                        ? 'No matching windows.'
-                        : 'No other visible windows. Show a window and refresh.'}
+                        ? tr('No matching windows.')
+                        : tr('No other visible windows. Show a window and refresh.')}
                     </p>
                   )}
                 </div>
               </>
             )}
-            {busy && <Loading label="Waiting for window access…" />}
+            {busy && <Loading label={tr('Waiting for window access…')} />}
           </div>
           <footer>
             <button disabled={busy} onClick={dismiss}>
-              Cancel
+              {tr('Cancel')}
             </button>
             <button
               className="primary"
               disabled={busy}
               onClick={() => void submit({ kind: 'windows' })}
             >
-              {windows ? 'Refresh' : 'Choose Window…'}
+              {windows ? tr('Refresh') : tr('Choose Window…')}
             </button>
           </footer>
         </>
@@ -206,7 +208,7 @@ export function ObservationDialog({
               <div className="region-checks">
                 <label className="region-check">
                   <input type="checkbox" checked={ocr} onChange={(e) => setOCR(e.target.checked)} />
-                  Recognize text
+                  {tr('Recognize text')}
                 </label>
                 {source.source === 'window' && (
                   <label className="region-check">
@@ -215,14 +217,14 @@ export function ObservationDialog({
                       checked={accessibility}
                       onChange={(e) => setControls(e.target.checked)}
                     />
-                    Include visible control labels
+                    {tr('Include visible control labels')}
                   </label>
                 )}
               </div>
               {busy ? (
-                <Loading label="Reading the selected region…" />
+                <Loading label={tr('Reading the selected region…')} />
               ) : (
-                <p>Processing stays on this Mac. Review the crop before sharing.</p>
+                <p>{tr('Processing stays on this Mac. Review the crop before sharing.')}</p>
               )}
             </fieldset>
           </div>
@@ -236,11 +238,11 @@ export function ObservationDialog({
                   setStage('source');
                 }}
               >
-                Back
+                {tr('Back')}
               </button>
             )}
             <button disabled={busy} onClick={dismiss}>
-              Cancel
+              {tr('Cancel')}
             </button>
             <button
               className="primary"
@@ -249,7 +251,7 @@ export function ObservationDialog({
                 void submit({ kind: 'inspect', id: source.id, area, ocr, accessibility })
               }
             >
-              Review Region
+              {tr('Review Region')}
             </button>
           </footer>
         </>
@@ -267,14 +269,21 @@ export function ObservationDialog({
             {watch && (
               <div className="region-state">
                 <strong>{watch.name}</strong>
-                <p role="status">{watch.detail}</p>
+                <p role="status">{trMessage(watch.detail)}</p>
                 <p>
-                  {watch.checked} checks · {watch.matches} of {watch.limit} matches
-                  {monitoring && ' · Until ' + new Date(watch.end).toLocaleTimeString()}
+                  {tr('{checked} checks · {matches} of {limit} matches', {
+                    checked: watch.checked,
+                    matches: watch.matches,
+                    limit: watch.limit,
+                  })}
+                  {monitoring &&
+                    tr(' · Until {toLocaleTimeString}', {
+                      toLocaleTimeString: new Date(watch.end).toLocaleTimeString(),
+                    })}
                 </p>
                 {watch.runID && (
                   <button onClick={() => setWork({ directory, runID: watch.runID })}>
-                    View Agent Run
+                    {tr('View Agent Run')}
                   </button>
                 )}
               </div>
@@ -282,25 +291,31 @@ export function ObservationDialog({
             {frame && (
               <>
                 <div className="region-preview">
-                  <RegionImage picture={frame.picture} alt="Selected region" />
+                  <RegionImage picture={frame.picture} alt={tr('Selected region')} />
                 </div>
                 <p>
-                  {frame.width} × {frame.height} px · {new Date(frame.time).toLocaleTimeString()}
+                  {tr('{width} × {height} px · {toLocaleTimeString}', {
+                    width: frame.width,
+                    height: frame.height,
+                    toLocaleTimeString: new Date(frame.time).toLocaleTimeString(),
+                  })}
                 </p>
                 {frame.text && (
                   <section>
-                    <strong>Recognized text</strong>
+                    <strong>{tr('Recognized text')}</strong>
                     <div className="region-text">{frame.text}</div>
                   </section>
                 )}
                 {frame.controls && (
                   <section>
-                    <strong>Visible controls</strong>
+                    <strong>{tr('Visible controls')}</strong>
                     <div className="region-text">{frame.controls}</div>
                   </section>
                 )}
-                {ocr && !frame.text && <p>No text recognized in this region.</p>}
-                {accessibility && !frame.controls && <p>No control labels found in this region.</p>}
+                {ocr && !frame.text && <p>{tr('No text recognized in this region.')}</p>}
+                {accessibility && !frame.controls && (
+                  <p>{tr('No control labels found in this region.')}</p>
+                )}
                 {!!context?.length && (
                   <section>
                     <label className="region-check">
@@ -309,7 +324,7 @@ export function ObservationDialog({
                         checked={include}
                         onChange={(e) => setInclude(e.target.checked)}
                       />
-                      Include preview context
+                      {tr('Include preview context')}
                     </label>
                     {context.map((item, i) => (
                       <div className="region-text" key={i}>
@@ -325,7 +340,7 @@ export function ObservationDialog({
           <footer>
             {source && (
               <button className="dialog-leading-action" onClick={() => setStage('crop')}>
-                Adjust Region
+                {tr('Adjust Region')}
               </button>
             )}
             {monitoring && (
@@ -333,16 +348,16 @@ export function ObservationDialog({
                 className="danger dialog-leading-action"
                 onClick={() => void submit({ kind: 'stop' })}
               >
-                Stop Watching
+                {tr('Stop Watching')}
               </button>
             )}
-            {frame && <CopyButton copy={{ text }} appearance="text" label="Copy Details" />}
+            {frame && <CopyButton copy={{ text }} appearance="text" label={tr('Copy Details')} />}
             {source?.source === 'window' && (
-              <button onClick={() => setStage('options')}>Watch…</button>
+              <button onClick={() => setStage('options')}>{tr('Watch…')}</button>
             )}
             {watch?.state === 'review' && (
               <button disabled={busy} onClick={() => void submit({ kind: 'resume', id: watch.id })}>
-                Resume
+                {tr('Resume')}
               </button>
             )}
             {frame && watch?.sharing !== 'automatic' && (
@@ -350,12 +365,12 @@ export function ObservationDialog({
                 className="primary"
                 onClick={() => setWork({ directory, evidence, picture: frame.picture })}
               >
-                Ask About Region…
+                {tr('Ask About Region…')}
               </button>
             )}
             {watch && (
               <button disabled={busy} onClick={dismiss}>
-                {monitoring ? 'Hide' : 'Done'}
+                {monitoring ? tr('Hide') : tr('Done')}
               </button>
             )}
           </footer>

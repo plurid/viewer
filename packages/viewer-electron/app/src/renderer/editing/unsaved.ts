@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { rememberFile } from '@/renderer/state/recent-files';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import type { Pane } from '@/domain/contracts';
@@ -22,7 +23,7 @@ import { flushNote, flushNotes } from '@/renderer/notes/sessions';
 
 /** The name a plane's unsaved text is asked about under. */
 const unsavedName = (pane: Pane) =>
-  pane.type === 'scratch' ? (pane.title ?? 'Untitled') : baseName(pane.path);
+  pane.type === 'scratch' ? (pane.title ?? tr('Untitled')) : baseName(pane.path);
 /** A scratch plane's file name for Save As: its title, and the configured extension when it is one
  * of the plane's language, its language's own otherwise. */
 export function scratchFileName(
@@ -92,7 +93,7 @@ async function save(pane: Pane): Promise<boolean> {
     if (!buffer) return true;
     const saved = await window.viewer.textSaveAs(
       prepared(buffer.text),
-      scratchFileName(pane.title ?? 'Untitled', buffer.language ?? pane.language),
+      scratchFileName(pane.title ?? tr('Untitled'), buffer.language ?? pane.language),
       crypto.randomUUID(),
     );
     if (!saved) return false;
@@ -104,7 +105,11 @@ async function save(pane: Pane): Promise<boolean> {
   const buffer = await readBuffer(pane.bufferID);
   if (!buffer) return true;
   if (!buffer.file || !buffer.base) {
-    announce(`Open ${baseName(pane.path)} to review its unsaved edits before saving them.`);
+    announce(
+      tr('Open {baseName} to review its unsaved edits before saving them.', {
+        baseName: baseName(pane.path),
+      }),
+    );
     return false;
   }
   try {
@@ -118,7 +123,9 @@ async function save(pane: Pane): Promise<boolean> {
   } catch (error) {
     if ((error as { code?: string }).code === textChangedCode)
       announce(
-        `${baseName(pane.path)} changed on disk since it was edited. Open it to review the edits.`,
+        tr('{baseName} changed on disk since it was edited. Open it to review the edits.', {
+          baseName: baseName(pane.path),
+        }),
       );
     else report(error);
     return false;
@@ -267,7 +274,9 @@ export async function recoverBuffers(): Promise<number> {
   }
   if (recovered)
     announce(
-      `Recovered unsaved text in ${plural(recovered, 'plane')}. Save or discard it from each plane.`,
+      tr('Recovered unsaved text in {count}. Save or discard it from each plane.', {
+        count: plural(recovered, 'plane'),
+      }),
     );
   return recovered;
 }

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import type { Pane } from '@/domain/contracts';
 import { parentPath } from '@/domain/workspaces/planes';
@@ -126,7 +127,7 @@ export function tilingCommands({ actions, state, windowScope }: WindowScopes): C
   return [
     ...(['left', 'right', 'up', 'down'] as const).map((direction) => ({
       id: `tile-resize-${direction}`,
-      label: `Grow Tile ${titleCase(direction)}`,
+      label: tr('Grow Tile {titleCase}', { titleCase: titleCase(direction) }),
       group: 'Space',
       icon: 'resize' as const,
       aliases: ['resize', 'tile'],
@@ -179,7 +180,7 @@ export function tilingCommands({ actions, state, windowScope }: WindowScopes): C
     ...tileLayouts.map((name) =>
       command({
         id: `tile-layout-${name}`,
-        label: `Tiling: ${tileLayoutLabels[name]}`,
+        label: tr('Tiling: {value}', { value: tileLayoutLabels[name] }),
         icon: tiling?.layout === name ? 'check' : 'grid',
         aliases: ['layout', 'tmux', name],
         when: tiled,

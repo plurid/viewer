@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import type { PreviewContext } from '@/renderer/previews/contracts';
@@ -28,7 +29,7 @@ export default function EPUBPreview(context: PreviewContext) {
     extension === 'fb2'
       ? 'FictionBook'
       : mobiFormats.includes(extension)
-        ? 'Kindle or Mobipocket book'
+        ? tr('Kindle or Mobipocket book')
         : 'EPUB';
   const { document, error, retry } = useOfficeDocument(context);
   const [chapter, setChapter] = usePreviewState(context, 'epub.chapter', 0);
@@ -74,7 +75,9 @@ export default function EPUBPreview(context: PreviewContext) {
         },
         (error: unknown) => {
           if (!abort.signal.aborted)
-            setSearchError(previewProblem(error, "Viewer couldn't search the text in this book."));
+            setSearchError(
+              previewProblem(error, tr("Viewer couldn't search the text in this book.")),
+            );
         },
       );
     }, 180);
@@ -148,7 +151,7 @@ export default function EPUBPreview(context: PreviewContext) {
         destination.scrollIntoView({ block: 'center' });
         destination.focus({ preventScroll: true });
       } else if (jump.fragment)
-        setNavigationError("This link points to a part of the book that isn't shown.");
+        setNavigationError(tr("This link points to a part of the book that isn't shown."));
       else element.scrollTop = 0;
     }
     setJump(undefined);
@@ -159,21 +162,21 @@ export default function EPUBPreview(context: PreviewContext) {
       () => [
         {
           id: 'epub-find',
-          label: 'Find in Book',
+          label: tr('Find in Book'),
           aliases: ['search', 'epub'],
           available: !!chapters.length,
           run: () => setFinding(true),
         },
         {
           id: 'epub-bookmarks',
-          label: 'Show Bookmarks',
+          label: tr('Show Bookmarks'),
           aliases: ['save reading position', 'epub'],
           available: !!chapters.length,
           run: () => setMarking(true),
         },
         {
           id: 'epub-contents',
-          label: contents && !marking ? 'Hide Contents' : 'Show Contents',
+          label: contents && !marking ? tr('Hide Contents') : tr('Show Contents'),
           available: !!chapters.length,
           run: () => {
             setContents(marking ? true : !contents);
@@ -182,13 +185,13 @@ export default function EPUBPreview(context: PreviewContext) {
         },
         {
           id: 'epub-next',
-          label: 'Next Chapter',
+          label: tr('Next Chapter'),
           available: position < chapters.length - 1,
           run: () => setChapter(position + 1),
         },
         {
           id: 'epub-previous',
-          label: 'Previous Chapter',
+          label: tr('Previous Chapter'),
           available: position > 0,
           run: () => setChapter(position - 1),
         },
@@ -201,18 +204,18 @@ export default function EPUBPreview(context: PreviewContext) {
       <PreviewFailure
         context={context}
         icon="warning"
-        title={`Can't open this ${kind}`}
+        title={tr("Can't open this {kind}", { kind })}
         detail={error}
         onRetry={context.retry ?? retry}
       />
     );
-  if (!document) return <Loading label={`Reading ${kind}…`} />;
+  if (!document) return <Loading label={tr('Reading {kind}…', { kind })} />;
   return (
     <div className="epub-viewer">
       <PreviewToolbar context={context}>
         <IconButton
           icon="list"
-          label="Show contents"
+          label={tr('Show contents')}
           aria-pressed={contents && !marking}
           onClick={() => {
             setContents(marking ? true : !contents);
@@ -221,7 +224,7 @@ export default function EPUBPreview(context: PreviewContext) {
         />
         <IconButton
           icon="left"
-          label="Previous chapter"
+          label={tr('Previous chapter')}
           disabled={!position}
           onClick={() => setChapter(position - 1)}
         />
@@ -236,13 +239,13 @@ export default function EPUBPreview(context: PreviewContext) {
         </span>
         <IconButton
           icon="right"
-          label="Next chapter"
+          label={tr('Next chapter')}
           disabled={position >= chapters.length - 1}
           onClick={() => setChapter(position + 1)}
         />
         {back.length > 0 && (
           <button
-            aria-label="Back to reading position"
+            aria-label={tr('Back to reading position')}
             onClick={() => {
               const previous = back.at(-1)!;
               setBack((items) => items.slice(0, -1));
@@ -251,36 +254,36 @@ export default function EPUBPreview(context: PreviewContext) {
               setJump(previous);
             }}
           >
-            Back
+            {tr('Back')}
           </button>
         )}
         <span className="toolbar-spacer" />
         <button aria-pressed={marking} onClick={() => setMarking(!marking)}>
-          Bookmarks
+          {tr('Bookmarks')}
         </button>
         <button aria-pressed={finding} onClick={() => setFinding(!finding)}>
-          Find in Book
+          {tr('Find in Book')}
         </button>
-        <button aria-label="Smaller text" onClick={() => setSize(Math.max(12, size - 1))}>
+        <button aria-label={tr('Smaller text')} onClick={() => setSize(Math.max(12, size - 1))}>
           A−
         </button>
-        <button aria-label="Larger text" onClick={() => setSize(Math.min(30, size + 1))}>
+        <button aria-label={tr('Larger text')} onClick={() => setSize(Math.min(30, size + 1))}>
           A+
         </button>
       </PreviewToolbar>
       {navigationError && (
         <p className="inline-warning" role="status">
-          {navigationError}
+          {trMessage(navigationError)}
         </p>
       )}
       {finding && (
-        <section className="epub-search" aria-label="Find in book">
+        <section className="epub-search" aria-label={tr('Find in book')}>
           <div>
             <input
               ref={searchField}
               type="search"
-              aria-label="Find text"
-              placeholder="Find"
+              aria-label={tr('Find text')}
+              placeholder={tr('Find')}
               maxLength={160}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -292,12 +295,12 @@ export default function EPUBPreview(context: PreviewContext) {
               }}
             />
             <span className="muted" role="status">
-              {searchError ||
+              {trMessage(searchError) ||
                 (query.trim()
                   ? found?.query === query
-                    ? `${found.limited ? `${found.matches.length.toLocaleString('en-US')}+ matches` : plural(found.matches.length, 'match', 'matches')}${document.truncated || found.limited ? ' · Searched part of the book' : ''}`
-                    : 'Searching…'
-                  : 'Find text in this book')}
+                    ? `${found.limited ? `${found.matches.length.toLocaleString(currentLanguage())}+ matches` : plural(found.matches.length, 'match', 'matches')}${document.truncated || found.limited ? ' · Searched part of the book' : ''}`
+                    : tr('Searching…')
+                  : tr('Find text in this book'))}
             </span>
           </div>
           {found?.query === query && (
@@ -346,7 +349,7 @@ export default function EPUBPreview(context: PreviewContext) {
           />
         ) : (
           contents && (
-            <nav aria-label={`${kind} contents`}>
+            <nav aria-label={tr('{kind} contents', { kind })}>
               {chapters.map((item, index) => (
                 <button
                   key={index}
@@ -367,7 +370,7 @@ export default function EPUBPreview(context: PreviewContext) {
         >
           {nodes}
           {(document.truncated || content.limited) && (
-            <p className="muted">The rest of this book isn't shown.</p>
+            <p className="muted">{tr("The rest of this book isn't shown.")}</p>
           )}
         </article>
       </div>

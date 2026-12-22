@@ -1,3 +1,4 @@
+import { countedText, currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { FileEntry } from '@/domain/contracts';
@@ -7,7 +8,7 @@ import {
   originalTrashFolder,
   sortTrashItems,
   trashDateColumn,
-  trashName,
+  trashTexts,
 } from '@/domain/files/trash';
 import { formatBytes } from '@/domain/files/entries';
 import { plural } from '@/domain/plural';
@@ -26,13 +27,14 @@ import { TrashMenu } from './TrashMenu';
 import { TrashPreview } from './TrashPreview';
 import { TrashInformation } from './TrashInformation';
 import { trashMenuActions } from './menu-actions';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { homeText } from '@/domain/files/path-label';
 
 export function Trash({ onClose }: { onClose(): void }) {
   const workspace = useWorkspace();
   const platform = useViewer((state) => state.bootstrap.platform);
-  const title = trashName(platform);
+  const texts = trashTexts(platform);
+  const title = texts.name;
   const rowID = useId();
   const [snapshot, setSnapshot] = useState<TrashSnapshot>();
   const [ancestors, setAncestors] = useState<TrashItem[]>([]);
@@ -93,7 +95,7 @@ export function Trash({ onClose }: { onClose(): void }) {
       }
     } catch (error) {
       if (live.current && requested === folder.current) {
-        setError(errorMessage(error));
+        setError(errorText(error));
         setSnapshot(undefined);
       }
     } finally {
@@ -196,7 +198,7 @@ export function Trash({ onClose }: { onClose(): void }) {
     try {
       await work();
     } catch (error) {
-      if (live.current) setActionError(errorMessage(error));
+      if (live.current) setActionError(errorText(error));
     } finally {
       await refresh();
       if (live.current) setBusy(false);
@@ -210,7 +212,7 @@ export function Trash({ onClose }: { onClose(): void }) {
     });
     if (value.cancelled) return false;
     if (live.current) {
-      setNotice(`${plural(value.restored, 'item')} put back.`);
+      setNotice(tr('{count} put back.', { count: plural(value.restored, 'item') }));
       selection.clear();
       await refresh();
     }
@@ -234,13 +236,13 @@ export function Trash({ onClose }: { onClose(): void }) {
       const code = (error as { code?: string }).code;
       if (code === 'ENOENT' || code === 'ENOTDIR')
         throw new Error(
-          'The original folder no longer exists. Use Put Back To… to choose another folder.',
+          tr('The original folder no longer exists. Use Put Back To… to choose another folder.'),
         );
       throw error;
     }
     if (!live.current) return;
     if (!opened) {
-      setNotice('Opening the original folder was canceled.');
+      setNotice(tr('Opening the original folder was canceled.'));
       return;
     }
     const paneID = getState().activePane;
@@ -251,15 +253,16 @@ export function Trash({ onClose }: { onClose(): void }) {
   }
   const sortHeading = (key: TrashSortKey, label: string, note?: string) => {
     const active = sortKey === key;
-    const direction = sort.descending ? 'descending' : 'ascending';
     return (
       <button
-        title={note}
+        title={trMessage(note)}
         aria-pressed={active}
         aria-label={
           active
-            ? `${label}: sorted ${direction}. Sort ${sort.descending ? 'ascending' : 'descending'}`
-            : `${label}: sort ascending`
+            ? sort.descending
+              ? tr('{label}: sorted descending. Sort ascending', { label })
+              : tr('{label}: sorted ascending. Sort descending', { label })
+            : tr('{label}: sort ascending', { label })
         }
         onClick={() => setSort({ key, descending: active ? !sort.descending : false })}
       >
@@ -300,10 +303,10 @@ export function Trash({ onClose }: { onClose(): void }) {
             <>
               <IconButton
                 icon="left"
-                label="Back to parent folder"
+                label={tr('Back to parent folder')}
                 onClick={() => go(ancestors.at(-2)?.id)}
               />
-              <nav className="trash-breadcrumbs" aria-label="Trash path">
+              <nav className="trash-breadcrumbs" aria-label={tr('Trash path')}>
                 <button onClick={() => go()}>
                   <Icon name="trash" size={16} />
                   {title}
@@ -331,7 +334,7 @@ export function Trash({ onClose }: { onClose(): void }) {
           <div className="trash-selection-actions">
             <IconButton
               icon="eye"
-              label="Quick Look"
+              label={tr('Quick Look')}
               disabled={
                 busy || !selectedItems.some((item) => !item.directory && item.previewable !== false)
               }
@@ -352,10 +355,10 @@ export function Trash({ onClose }: { onClose(): void }) {
                   labels take the wider one's room, so the button keeps its width */}
               <span className="swap-label">
                 <span aria-hidden={!selectedItems.every((item) => item.originalPath)}>
-                  Put Back
+                  {tr('Put Back')}
                 </span>
                 <span aria-hidden={selectedItems.every((item) => item.originalPath)}>
-                  Put Back To…
+                  {tr('Put Back To…')}
                 </span>
               </span>
             </button>
@@ -363,8 +366,8 @@ export function Trash({ onClose }: { onClose(): void }) {
           <label className="trash-search">
             <Icon name="search" size={16} />
             <input
-              aria-label="Search Trash"
-              placeholder="Search"
+              aria-label={tr('Search Trash')}
+              placeholder={tr('Search')}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -375,15 +378,15 @@ export function Trash({ onClose }: { onClose(): void }) {
         </div>
         <div className="trash-body">
           {/* a folder opening keeps the rows before it until its own arrive */}
-          {puttingBack && <OperationWait label="Putting items back…" />}
-          {loading && !items.length && <Loading label={`Loading ${title}…`} />}
+          {puttingBack && <OperationWait label={tr('Putting items back…')} />}
+          {loading && !items.length && <Loading label={texts.loading} />}
           {(error || actionError) && (
             <p className="error trash-message" role="alert">
               {homeText(actionError || error, home)}
             </p>
           )}
           {unavailable.length > 0 && (
-            <div className="trash-access" aria-label="Trash locations Viewer can't read">
+            <div className="trash-access" aria-label={tr("Trash locations Viewer can't read")}>
               {unavailable.map((location) => (
                 <div key={location.id}>
                   <div>
@@ -396,8 +399,8 @@ export function Trash({ onClose }: { onClose(): void }) {
                       onClick={() => void action(() => window.viewer.trashAccess(location.id))}
                     >
                       {location.access === 'privacy'
-                        ? 'Open Privacy Settings…'
-                        : 'Allow Folder Access…'}
+                        ? tr('Open Privacy Settings…')
+                        : tr('Allow Folder Access…')}
                     </button>
                   )}
                 </div>
@@ -409,12 +412,12 @@ export function Trash({ onClose }: { onClose(): void }) {
               icon={ancestors.length ? 'folder' : 'trash'}
               title={
                 query
-                  ? 'No matching files'
+                  ? tr('No matching files')
                   : ancestors.length
-                    ? 'This folder is empty'
+                    ? tr('This folder is empty')
                     : unavailable.length
-                      ? `Can't open ${title}`
-                      : `${title} is empty`
+                      ? texts.closed
+                      : texts.empty
               }
             />
           )}
@@ -424,22 +427,22 @@ export function Trash({ onClose }: { onClose(): void }) {
               className={`trash-inventory ${dateKind ? 'with-date' : ''}`}
               aria-busy={loading || undefined}
             >
-              <div className="trash-row trash-heading" role="group" aria-label="Sort Trash">
-                {sortHeading('name', 'Name')}
-                {sortHeading('originalPath', 'Original location')}
+              <div className="trash-row trash-heading" role="group" aria-label={tr('Sort Trash')}>
+                {sortHeading('name', tr('Name'))}
+                {sortHeading('originalPath', tr('Original location'))}
                 {dateKind &&
                   (dateKind === 'deleted'
-                    ? sortHeading('date', 'Date deleted')
+                    ? sortHeading('date', tr('Date deleted'))
                     : // said once on the heading, not on every row: not a deletion time
-                      sortHeading('date', 'Date added', 'When it arrived in the Trash.'))}
-                {sortHeading('size', 'Size')}
+                      sortHeading('date', tr('Date added'), tr('When it arrived in the Trash.')))}
+                {sortHeading('size', tr('Size'))}
               </div>
               <div
                 className="trash-scroll"
                 ref={scroll}
                 tabIndex={0}
                 role="listbox"
-                aria-label={`${title} items`}
+                aria-label={texts.items}
                 aria-multiselectable
                 aria-activedescendant={
                   items.some((item) => item.id === selectionState.current.cursor)
@@ -581,7 +584,7 @@ export function Trash({ onClose }: { onClose(): void }) {
                           />
                         ) : (
                           <span className="muted" title={originUnavailable}>
-                            Unknown
+                            {tr('Unknown')}
                           </span>
                         )}
                         {dateKind && (
@@ -599,7 +602,9 @@ export function Trash({ onClose }: { onClose(): void }) {
           )}
           {snapshot?.truncated && (
             <p className="trash-message" role="status">
-              Showing the first {items.length.toLocaleString('en-US')} items.
+              {tr('Showing the first {count} items.', {
+                count: items.length.toLocaleString(currentLanguage()),
+              })}
             </p>
           )}
           {notice && (
@@ -609,14 +614,14 @@ export function Trash({ onClose }: { onClose(): void }) {
           )}
         </div>
         {/* always there, one line high, so the list never changes height as the selection does */}
-        <section className="trash-origin-details" aria-label="Original location details">
+        <section className="trash-origin-details" aria-label={tr('Original location details')}>
           <div>
-            <span className="muted">Original location</span>
+            <span className="muted">{tr('Original location')}</span>
             {!selectedItem ? (
               <p className="muted">
                 {selected.length
-                  ? `${plural(selected.length, 'item')} selected`
-                  : 'Select an item to see where it came from.'}
+                  ? tr('{count} selected', { count: plural(selected.length, 'item') })
+                  : tr('Select an item to see where it came from.')}
               </p>
             ) : selectedItem.originalPath ? (
               <PathField
@@ -631,21 +636,21 @@ export function Trash({ onClose }: { onClose(): void }) {
           {selectedItem &&
             (selectedItem.originalPath ? (
               <button disabled={busy} onClick={() => void action(() => openOriginal(selectedItem))}>
-                Show Original Folder
+                {tr('Show Original Folder')}
               </button>
             ) : (
               <button
                 disabled={busy || !window.viewerNative}
                 onClick={() => void action(() => restore([selectedItem.id], 'choose'))}
               >
-                Put Back To…
+                {tr('Put Back To…')}
               </button>
             ))}
         </section>
         <footer className="trash-footer">
           <span className="muted" role="status">
             {snapshot
-              ? `${plural(items.length, 'item')}${selected.length ? ` · ${selected.length.toLocaleString('en-US')} selected` : ''}`
+              ? `${plural(items.length, 'item')}${selected.length ? ` · ${countedText(selected.length, '{count} selected', '{count} selected')}` : ''}`
               : ''}
           </span>
           <button
@@ -658,13 +663,13 @@ export function Trash({ onClose }: { onClose(): void }) {
                 void action(() => window.viewer.trashConfirmation(snapshot.revision));
             }}
           >
-            Empty {title}…
+            {texts.emptyMenu}
           </button>
           <div className="trash-utility-actions">
             <button disabled={busy || loading} onClick={() => void refresh()}>
-              Refresh
+              {tr('Refresh')}
             </button>
-            <button onClick={onClose}>Done</button>
+            <button onClick={onClose}>{tr('Done')}</button>
           </div>
         </footer>
         {menu && !busy && <TrashMenu position={menu} actions={menuActions} onClose={closeMenu} />}

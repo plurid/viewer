@@ -1,3 +1,4 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -7,7 +8,7 @@ import { useHome, useHomeText } from '@/renderer/ui/PathLabel';
 import { matchesDialogFilter } from '@/domain/dialogs';
 import type { FileEntry, FolderListing } from '@/domain/contracts';
 import { formatBytes, isPackage } from '@/domain/files/entries';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, IconButton, Loading } from '@/renderer/ui/primitives';
 import { FileName } from '@/renderer/ui/FileName';
 import { typeAheadIndex } from '@/renderer/ui/useListKeys';
@@ -20,8 +21,8 @@ function replaceQuestion(path: string, separator: string): string {
   const name = parts.at(-1) ?? path;
   const folder = parts.at(-2);
   return folder
-    ? `“${name}” already exists in “${folder}”. Replace it?`
-    : `“${name}” already exists. Replace it?`;
+    ? tr('“{name}” already exists in “{folder}”. Replace it?', { name, folder })
+    : tr('“{name}” already exists. Replace it?', { name });
 }
 
 export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
@@ -62,7 +63,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         setCursor(-1);
         setQuery('');
       } catch (error) {
-        if (current === epoch.current.value) setError(errorMessage(error));
+        if (current === epoch.current.value) setError(errorText(error));
       } finally {
         if (current === epoch.current.value) setLoading(false);
       }
@@ -126,7 +127,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         navigate(reply.listing.path);
       }
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -141,7 +142,9 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
     if (prompt.mode === 'save') {
       if (!name.trim() || /[\/\\]/.test(name)) {
         setError(
-          name.trim() ? `A file name can't contain “${prompt.separator}”.` : 'Enter a file name.',
+          name.trim()
+            ? tr("A file name can't contain “{separator}”.", { separator: prompt.separator })
+            : tr('Enter a file name.'),
         );
         return;
       }
@@ -276,7 +279,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
       <div className="file-picker-navigation">
         <IconButton
           icon="left"
-          label="Back"
+          label={tr('Back')}
           disabled={busy || loading || !history.length}
           onClick={() => {
             const previous = history.at(-1);
@@ -287,7 +290,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         />
         <IconButton
           icon="up"
-          label="Parent Folder"
+          label={tr('Parent Folder')}
           disabled={busy || loading || !listing || listing.parent === folder}
           onClick={() => listing && navigate(listing.parent)}
         />
@@ -300,25 +303,25 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
           <Icon name="folder" size={16} />
           <input
             ref={pathInput}
-            aria-label="Folder path"
+            aria-label={tr('Folder path')}
             value={pathText}
             onChange={(event) => setPathText(event.target.value)}
             onFocus={(event) => event.target.select()}
             disabled={busy}
           />
           <button type="submit" disabled={busy || !pathText.trim()}>
-            Go
+            {tr('Go')}
           </button>
         </form>
       </div>
-      {prompt.message && <p className="file-picker-message">{prompt.message}</p>}
+      {prompt.message && <p className="file-picker-message">{trMessage(prompt.message)}</p>}
       <div className="file-picker-browser">
-        <nav className="file-picker-places" aria-label="Folders">
+        <nav className="file-picker-places" aria-label={tr('Folders')}>
           {(['Locations', 'Favorites', 'Recent'] as const).map((group) => {
             const places = prompt.places.filter((item) => item.group === group);
             return places.length ? (
-              <section key={group} aria-label={group}>
-                <h2>{group}</h2>
+              <section key={group} aria-label={tr(group)}>
+                <h2>{tr(group)}</h2>
                 {places.map((place) => (
                   <button
                     key={place.path}
@@ -340,7 +343,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
                       }
                       size={16}
                     />
-                    <span>{place.name}</span>
+                    <span>{group === 'Locations' ? tr(place.name) : place.name}</span>
                   </button>
                 ))}
               </section>
@@ -351,8 +354,8 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
           <div className="file-picker-filter">
             <Icon name="search" size={16} />
             <input
-              aria-label="Filter files"
-              placeholder="Filter by name…"
+              aria-label={tr('Filter files')}
+              placeholder={tr('Filter by name…')}
               data-autofocus={prompt.mode === 'open' || undefined}
               value={query}
               onChange={(event) => {
@@ -370,7 +373,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
             />
             <IconButton
               icon="eye"
-              label="Show hidden files"
+              label={tr('Show hidden files')}
               aria-pressed={hidden}
               className={hidden ? 'selected' : undefined}
               disabled={busy}
@@ -382,15 +385,15 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
             />
           </div>
           <div className="file-picker-columns" aria-hidden="true">
-            <span>Name</span>
-            <span>Size</span>
+            <span>{tr('Name')}</span>
+            <span>{tr('Size')}</span>
           </div>
           <div
             ref={scroll}
             className="file-picker-files"
             role="listbox"
             tabIndex={0}
-            aria-label="Files and folders"
+            aria-label={tr('Files and folders')}
             aria-multiselectable={prompt.multiple || undefined}
             aria-busy={loading}
             aria-activedescendant={cursor >= 0 ? `picker-entry-${cursor}` : undefined}
@@ -406,10 +409,10 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
             {/* the folder before keeps its rows until the next arrives; a slow folder shows
                 its progress after a moment, never as a flash */}
             {loading && !entries.length ? (
-              <Loading label="Loading folder…" />
+              <Loading label={tr('Loading folder…')} />
             ) : !entries.length ? (
               <div className="file-picker-empty" role="status">
-                {query ? 'No matching files' : 'This folder is empty'}
+                {query ? tr('No matching files') : tr('This folder is empty')}
               </div>
             ) : (
               <div className="file-picker-rows" style={{ height: virtual.getTotalSize() }}>
@@ -426,7 +429,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
                       style={{ height: row.size, transform: `translateY(${row.start}px)` }}
                       onClick={(event) => click(event, row.index)}
                       onDoubleClick={() => allowed(entry) && open(entry)}
-                      title={entry.error || undefined}
+                      title={trMessage(entry.error) || undefined}
                     >
                       <Icon
                         name={isPackage(entry) ? 'grid' : entry.directory ? 'folder' : 'file'}
@@ -445,7 +448,7 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
       <div className="file-picker-fields">
         {prompt.mode === 'save' && (
           <label className="file-picker-name">
-            File name
+            {tr('File name')}
             <input
               ref={nameInput}
               data-autofocus
@@ -471,9 +474,9 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
         )}
         {prompt.filters.length > 0 && (
           <div className="file-picker-type">
-            <span>File type</span>
+            <span>{tr('File type')}</span>
             <ChoiceButton
-              label="File type"
+              label={tr('File type')}
               value={filter}
               choices={prompt.filters.map((item, index) => ({
                 value: String(index),
@@ -497,10 +500,10 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
             }}
           >
             <label>
-              New folder
+              {tr('New folder')}
               <input
                 autoFocus
-                aria-label="New folder name"
+                aria-label={tr('New folder name')}
                 value={newFolder}
                 onChange={(event) => setNewFolder(event.target.value)}
                 maxLength={255}
@@ -508,28 +511,28 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
               />
             </label>
             <button type="button" disabled={busy} onClick={() => setNewFolder(undefined)}>
-              Cancel
+              {tr('Cancel')}
             </button>
             <button className="button-secondary" disabled={busy || !newFolder.trim()}>
-              Create
+              {tr('Create')}
             </button>
           </form>
         )}
         {error && (
           <p className="error" role="alert">
-            {shownError}
+            {trMessage(shownError)}
           </p>
         )}
         {conflict && (
           <div className="file-picker-conflict" role="alert">
             <strong>{replaceQuestion(conflict, prompt.separator)}</strong>
-            <p>The current file moves to the Trash.</p>
+            <p>{tr('The current file moves to the Trash.')}</p>
             <div>
               <button disabled={busy} onClick={() => setConflict(undefined)}>
-                Cancel
+                {tr('Cancel')}
               </button>
               <button className="danger" disabled={busy} onClick={() => choose([conflict], true)}>
-                Replace
+                {tr('Replace')}
               </button>
             </div>
           </div>
@@ -541,23 +544,23 @@ export default function FilePicker({ prompt }: { prompt: FileDialogPrompt }) {
           disabled={busy}
           onClick={() => void send({ kind: 'system', id: prompt.id })}
         >
-          System dialog…
+          {tr('System dialog…')}
         </button>
         <IconButton
           icon="folder-plus"
-          label="New Folder"
+          label={tr('New Folder')}
           disabled={busy || loading || !listing}
           onClick={() => setNewFolder('')}
         />
         <span className="file-picker-selection">
           {selection.length
-            ? `${selection.length} selected`
+            ? countedText(selection.length, '{count} selected', '{count} selected')
             : prompt.directory && listing
               ? folder.split(prompt.separator).filter(Boolean).at(-1) || folder
               : ''}
         </span>
         <button disabled={busy} onClick={cancel}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button
           className="primary"

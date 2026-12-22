@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { actionValues } from '@/domain/automation/actions';
 import type { ActionInput, ActionValues } from '@/domain/automation/actions';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog } from '@/renderer/ui/primitives';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { FormField } from '@/renderer/ui/FormField';
@@ -25,7 +26,7 @@ export function requestParameters(
 ): Promise<ActionValues | undefined> {
   if (!inputs.length) return Promise.resolve({});
   if (!listeners.size || pending)
-    return Promise.reject(new Error('Finish the current command form first.'));
+    return Promise.reject(new Error(tr('Finish the current command form first.')));
   return new Promise((resolve) => {
     pending = {
       title,
@@ -68,7 +69,7 @@ function Parameters({ request }: { request: Request }) {
           try {
             request.finish(actionValues(request.inputs, values));
           } catch (value) {
-            setError(errorMessage(value));
+            setError(errorText(value));
           }
         }}
       >
@@ -92,7 +93,7 @@ function Parameters({ request }: { request: Request }) {
                 <ChoiceButton
                   label={input.label}
                   value={values[input.name] ?? ''}
-                  placeholder="Choose…"
+                  placeholder={tr('Choose…')}
                   choices={(input.choices ?? []).map((value) => ({ value, label: value }))}
                   onChoose={(value) => setValues({ ...values, [input.name]: value })}
                 />
@@ -111,13 +112,13 @@ function Parameters({ request }: { request: Request }) {
             </FormField>
           ),
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{trMessage(error)}</p>}
         <footer>
           <button type="button" onClick={() => request.finish(undefined)}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="primary" type="submit">
-            Run
+            {tr('Run')}
           </button>
         </footer>
       </form>

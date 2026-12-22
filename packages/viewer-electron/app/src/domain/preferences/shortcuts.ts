@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ApplicationSettings } from '@/domain/services';
 import { keyGlyphs, keyParts, lowerKey, upperKey } from './keymap';
 export const defaultShortcuts: Record<string, string> = {
@@ -370,7 +371,10 @@ const shortcutNames: Readonly<Record<string, string>> = {
 /** A shortcut's command by its menu name: `undo-file` → "Undo", `bookmark.3` → "Go to View 3". */
 export function shortcutLabel(id: string): string {
   const view = /^bookmark\.(save\.)?(\d)$/.exec(id);
-  if (view) return view[1] ? `Save View as ${view[2]}` : `Go to View ${view[2]}`;
+  if (view)
+    return view[1]
+      ? tr('Save View as {slot}', { slot: view[2] })
+      : tr('Go to View {slot}', { slot: view[2] });
   const named = shortcutNames[id] ?? shortcutNames[commandShortcutID(id)];
   if (named) return named;
   const words = shortcutCommandID(id).replace(/[-.]/g, ' ');

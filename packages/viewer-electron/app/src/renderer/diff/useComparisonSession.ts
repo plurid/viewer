@@ -1,7 +1,8 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { Resource } from '@/domain/contracts';
 import type { DiffSource } from '@/domain/comparison/diff';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { editingPlane } from '@/renderer/editing/planes';
 import { report } from '@/renderer/state/store';
 
@@ -87,7 +88,7 @@ export function useComparisonSession(
     const fail = async (error: unknown) => {
       const notify = live;
       await dispose();
-      if (notify && !cancelled) setState({ status: 'failed', error: errorMessage(error) });
+      if (notify && !cancelled) setState({ status: 'failed', error: errorText(error) });
     };
     const read = async (source: DiffSource) => {
       const resource = await acquire(source);
@@ -113,7 +114,7 @@ export function useComparisonSession(
         event.type === 'file-access' &&
         [...held.keys()].some((id) => event.resources?.includes(id))
       )
-        void fail(new Error('File access was turned off. Allow access, then try again.'));
+        void fail(new Error(tr('File access was turned off. Allow access, then try again.')));
     });
     void (async () => {
       const [a, b] = await Promise.all([read(left), read(right)]);
@@ -130,7 +131,9 @@ export function useComparisonSession(
               if (!resource) return '';
               const data = await window.viewer.read(resource.id);
               if (data.binary || data.truncated)
-                throw new Error('Text comparisons require complete text files of at most 4 MB.');
+                throw new Error(
+                  tr('Text comparisons require complete text files of at most 4 MB.'),
+                );
               return data.text;
             }),
           );

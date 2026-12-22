@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { modelLayoutProblem } from '@/domain/agents/safety';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import {
@@ -65,7 +66,10 @@ export function templateCommands({
     const space = activeWorkspace();
     if (space.panes.length + template.planes.length > 200)
       throw new Error(
-        `“${template.name}” opens ${template.planes.length} planes: close some first.`,
+        tr('“{name}” opens {count} planes: close some first.', {
+          name: template.name,
+          count: template.planes.length,
+        }),
       );
     const home = getState().bootstrap.home;
     const active = space.panes.find((pane) => pane.id === getState().activePane);
@@ -108,31 +112,32 @@ export function templateCommands({
     },
     ...layouts.map((template): CommandDefinition => ({
       id: `layout.${template.id}`,
-      label: `Open Layout “${template.name}”`,
+      label: tr('Open Layout “{name}”', { name: template.name }),
       group: 'Workspace',
       icon: 'grid',
       aliases: ['template', 'layout', template.name],
-      detail: `${template.planes.length} planes`,
+      detail: tr('{count} planes', { count: template.planes.length }),
       when: (context) => windowScope(context) && actions.ready,
       run: (context) => {
         const current = getState().settings.settings.layouts.find(
           (item) => item.id === template.id,
         );
-        if (!current) throw new Error('This layout is no longer available.');
+        if (!current) throw new Error(tr('This layout is no longer available.'));
         if (
           context.modelRequest ||
           context.agentDispatchID ||
           context.agentDispatchDeadline !== undefined
         ) {
           const problem = modelLayoutProblem(current);
-          if (problem) throw new Error('Cannot open the layout because ' + problem + '.');
+          if (problem)
+            throw new Error(tr('Cannot open the layout because {problem}.', { problem }));
         }
         open(current);
       },
     })),
     ...layouts.map((template): CommandDefinition => ({
       id: `layout-remove.${template.id}`,
-      label: `Remove Layout “${template.name}”`,
+      label: tr('Remove Layout “{name}”', { name: template.name }),
       group: 'Workspace',
       icon: 'trash',
       aliases: ['template', 'layout', 'delete layout'],

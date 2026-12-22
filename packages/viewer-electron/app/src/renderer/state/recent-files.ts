@@ -1,4 +1,5 @@
 // The files the person opened or saved in Viewer: kept on this Mac, never told to an agent.
+import { tr } from '@/domain/language/text';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { baseName } from '@/domain/workspaces/planes';
 import { errorMessage } from '@/domain/errors';
@@ -22,7 +23,7 @@ export function clearRecentFiles(): void {
   const files = getState().saved.recentFiles ?? [];
   if (!files.length) return;
   savePatch({ recentFiles: [] });
-  announce('Recent Files cleared.', async () => {
+  announce(tr('Recent Files cleared.'), async () => {
     const since = getState().saved.recentFiles ?? [];
     savePatch({ recentFiles: [...new Set([...since, ...files])].slice(0, maximumRecentFiles) });
   });
@@ -48,7 +49,11 @@ export async function openRecentFile(
       ['ENOENT', 'ENOTDIR'].includes(code) || /^(?:ENOENT|ENOTDIR)/.test(errorMessage(error));
     if (!gone) throw error;
     forgetFile(path);
-    announce(`“${baseName(path)}” was moved or deleted. It is no longer in Recent Files.`);
+    announce(
+      tr('“{baseName}” was moved or deleted. It is no longer in Recent Files.', {
+        baseName: baseName(path),
+      }),
+    );
     return;
   }
   await workspace.openPath(path, target);

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { Pane } from '@/domain/contracts';
 import type { WorktreeCreation } from '@/domain/comparison/worktrees';
@@ -88,14 +89,20 @@ export type TaskWorkflowReply =
 
 export function taskWorkflowReviewDetail(setup: AgentTaskSetup): string {
   return [
-    `Task: ${setup.name}`,
-    `Workspace: ${setup.workspaceName} (${setup.workspaceID})`,
-    `Repository: ${setup.repo}`,
-    `Worktree: ${setup.destination}`,
-    `Branch: ${setup.branch} (${setup.checkout.kind === 'new' ? 'new' : 'existing'})`,
-    `Revision: ${setup.commit}`,
-    'Create a task area with its checkout, note, stopped terminal and Git changes. Start the terminal and load Git review yourself; repository hooks and filters are not run by this request.',
-    'If setup stops partway, Viewer keeps the worktree and reports its location. No files or branches are removed.',
+    tr('Task: {name}', { name: setup.name }),
+    tr('Workspace: {name} ({id})', { name: setup.workspaceName, id: setup.workspaceID }),
+    tr('Repository: {path}', { path: setup.repo }),
+    tr('Worktree: {path}', { path: setup.destination }),
+    setup.checkout.kind === 'new'
+      ? tr('Branch: {branch} (new)', { branch: setup.branch })
+      : tr('Branch: {branch} (existing)', { branch: setup.branch }),
+    tr('Revision: {commit}', { commit: setup.commit }),
+    tr(
+      'Create a task area with its checkout, note, stopped terminal and Git changes. Start the terminal and load Git review yourself; repository hooks and filters are not run by this request.',
+    ),
+    tr(
+      'If setup stops partway, Viewer keeps the worktree and reports its location. No files or branches are removed.',
+    ),
   ].join('\n');
 }
 export interface AgentTaskBundle {

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { activeWorkspace, useViewer } from '@/renderer/state/store';
@@ -26,7 +27,7 @@ export function RelatedPlanes({ id, parentShown }: { id: string; parentShown: bo
       ? [
           {
             value,
-            label: `${value === parent ? 'Parent' : 'Child'} · ${paneTitle(pane, pane.type === 'collection' ? collections?.find((item) => item.id === pane.collectionID)?.name : undefined)}`,
+            label: `${value === parent ? tr('Parent') : tr('Child')} · ${paneTitle(pane, pane.type === 'collection' ? collections?.find((item) => item.id === pane.collectionID)?.name : undefined)}`,
             detail: pane.type === 'browser' ? pane.url : pane.path,
           },
         ]
@@ -35,7 +36,7 @@ export function RelatedPlanes({ id, parentShown }: { id: string; parentShown: bo
   if (!choices.length || (parentShown && !related)) return null;
   return (
     <ChoiceButton
-      label="Related planes"
+      label={tr('Related planes')}
       icon="link"
       className="plane-related"
       value=""

@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import type { DragEvent } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import type { DragPicture } from '@/domain/files/drag-picture';
@@ -37,7 +38,7 @@ const largestZoom = 1.25;
 /** One item by its name, and a folder's size once measured; several by their count and size. */
 export function dragCard(entries: readonly FileEntry[]): DragCard {
   const [first] = entries;
-  if (!first) return { family: 'file', title: 'Nothing', pile: false };
+  if (!first) return { family: 'file', title: tr('Nothing'), pile: false };
   const { bytes, unmeasured } = loadOf(entries);
   const size = bytes > 0 ? (unmeasured ? 'at least ' : '') + formatBytes(bytes) : undefined;
   if (entries.length === 1)
@@ -51,7 +52,10 @@ export function dragCard(entries: readonly FileEntry[]): DragCard {
   return {
     family: (families.size === 1 ? [...families][0]! : 'file') as IconName,
     title: plural(entries.length, 'item') + (size ? ` · ${size}` : ''),
-    detail: `${first.name} and ${(entries.length - 1).toLocaleString('en-US')} more`,
+    detail: tr('{name} and {value} more', {
+      name: first.name,
+      value: (entries.length - 1).toLocaleString(currentLanguage()),
+    }),
     pile: true,
   };
 }

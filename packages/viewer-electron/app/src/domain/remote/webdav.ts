@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { plural } from '@/domain/plural';
 import { remoteLimits } from './limits';
@@ -167,25 +168,35 @@ export function webdavStatusFailure(status: number): WebDAVFailure {
 export function webdavFailureMessage(failure: WebDAVFailure, host: string, status = 0): string {
   switch (failure) {
     case 'not-found':
-      return `${host} has no WebDAV folder at that address. Check the folder’s path.`;
+      return tr('{host} has no WebDAV folder at that address. Check the folder’s path.', { host });
     case 'unreachable':
-      return `Can’t reach ${host}. Check the address, and that this Mac is on the server’s network.`;
+      return tr(
+        'Can’t reach {host}. Check the address, and that this Mac is on the server’s network.',
+        { host },
+      );
     case 'certificate':
-      return `${host} did not show a certificate this Mac trusts, so nothing was mounted.`;
+      return tr('{host} did not show a certificate this Mac trusts, so nothing was mounted.', {
+        host,
+      });
     case 'canceled':
       return 'The sign-in was canceled. Nothing was mounted.';
     case 'refused':
-      return `${host} refused the sign-in. Check the name and password, then connect again.`;
+      return tr('{host} refused the sign-in. Check the name and password, then connect again.', {
+        host,
+      });
     case 'timed-out':
-      return `Connecting to ${host} took longer than ${plural(remoteLimits.webdavMountTimeoutMs / 60_000, 'minute')}, so Viewer stopped. Nothing was mounted.`;
+      return tr(
+        'Connecting to {host} took longer than {count}, so Viewer stopped. Nothing was mounted.',
+        { host, count: plural(remoteLimits.webdavMountTimeoutMs / 60_000, 'minute') },
+      );
     case 'mounted-elsewhere':
-      return `${host} is already mounted. Open it from Volumes.`;
+      return tr('{host} is already mounted. Open it from Volumes.', { host });
     case 'helper-missing':
       return 'This copy of Viewer can’t mount WebDAV servers: its mount helper is missing.';
     case 'helper-failed':
       return 'Viewer’s mount helper stopped before it answered. Nothing was mounted.';
     case 'failed':
-      return `macOS could not mount ${host} (error ${status}).`;
+      return tr('macOS could not mount {host} (error {status}).', { host, status });
   }
 }
 

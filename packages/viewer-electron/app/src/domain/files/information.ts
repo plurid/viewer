@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /** Native metadata belongs to the file, never to Viewer's configuration. */
 export interface FileTag {
   name: string;
@@ -70,7 +71,7 @@ export function finderTags(stored: readonly string[]): FileTag[] {
 
 /** What an item's tag dots say when pointed at or read out: "Tags: Red, Field work". */
 export function tagsLabel(tags: readonly FileTag[]): string {
-  return `${tags.length === 1 ? 'Tag' : 'Tags'}: ${tags.map((tag) => tag.name).join(', ')}`;
+  return `${tags.length === 1 ? tr('Tag') : tr('Tags')}: ${tags.map((tag) => tag.name).join(', ')}`;
 }
 
 /**

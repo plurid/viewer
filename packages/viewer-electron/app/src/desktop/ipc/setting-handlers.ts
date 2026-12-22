@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { shell, type BrowserWindow } from 'electron';
 import type { ApiHandlers } from './schemas';
 import type { SettingsService } from '@/desktop/preferences/settings';
@@ -62,24 +63,24 @@ export function createSettingHandlers(ports: SettingPorts): SettingHandlers {
     configTransfer: async ([direction], owner) => {
       if (direction === 'export') {
         const file = await saveOnce(ports.fileAccess, ports.window(owner), {
-          title: 'Export configuration',
+          title: tr('Export configuration'),
           defaultPath: 'config.jsonc',
         });
         if (file) await ports.settings.exportConfiguration(file);
       } else {
         const file = await openOnce(ports.fileAccess, ports.window(owner), {
-          title: 'Import configuration',
-          filters: [{ name: 'Configuration', extensions: ['jsonc', 'json'] }],
+          title: tr('Import configuration'),
+          filters: [{ name: tr('Configuration'), extensions: ['jsonc', 'json'] }],
         });
         if (file)
           return ports.settings.importConfiguration(file, (changes) =>
             confirmNatively(
               ports.window(owner),
-              'Import this configuration?',
+              tr('Import this configuration?'),
               'It changes ' +
                 changes.join('; ') +
                 '.\n\nThe current config.jsonc is kept beside it as config.jsonc.before-import-….',
-              'Import',
+              tr('Import'),
             ),
           );
       }

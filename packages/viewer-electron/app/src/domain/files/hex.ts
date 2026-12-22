@@ -1,3 +1,5 @@
+import { tr } from '@/domain/language/text';
+import { currentLanguage } from '@/domain/language/text';
 /**
  * HEX VIEW: a file shown as its bytes, sixteen to a row. The view reads pages of the file on
  * demand through its preview resource and keeps a few of them, so a large file is never held
@@ -36,10 +38,14 @@ export function readOffset(input: string, size: number): OffsetReading {
     : /^\d+$/.test(text)
       ? Number(text)
       : Number.NaN;
-  if (!Number.isSafeInteger(value)) return { error: `${input.trim()} is not an offset.` };
+  if (!Number.isSafeInteger(value))
+    return { error: tr('{text} is not an offset.', { text: input.trim() }) };
   if (value >= Math.max(size, 1))
     return {
-      error: `The file ends at ${offsetText(Math.max(size - 1, 0), offsetDigits(size))} (${Math.max(size - 1, 0).toLocaleString()}).`,
+      error: tr('The file ends at {offset} ({bytes}).', {
+        offset: offsetText(Math.max(size - 1, 0), offsetDigits(size)),
+        bytes: Math.max(size - 1, 0).toLocaleString(currentLanguage()),
+      }),
     };
   return { offset: value };
 }

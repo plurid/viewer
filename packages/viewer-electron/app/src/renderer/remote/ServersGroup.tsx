@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useId, useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
@@ -20,16 +21,16 @@ import './servers-group.css';
 
 /** A server's state in a word, for the row's tooltip and for a screen reader. */
 export const serverStateLabels: Record<RemoteConnectionState, string> = {
-  saved: 'Not connected',
-  disconnected: 'Not connected',
-  connecting: 'Connecting',
-  reconnecting: 'Reconnecting',
-  ready: 'Connected',
-  slow: 'Connected, answering slowly',
-  offline: 'Offline',
-  'needs-sign-in': 'Needs sign-in',
-  'host-key-changed': 'Host key changed',
-  unreachable: 'Can’t be reached',
+  saved: tr('Not connected'),
+  disconnected: tr('Not connected'),
+  connecting: tr('Connecting'),
+  reconnecting: tr('Reconnecting'),
+  ready: tr('Connected'),
+  slow: tr('Connected, answering slowly'),
+  offline: tr('Offline'),
+  'needs-sign-in': tr('Needs sign-in'),
+  'host-key-changed': tr('Host key changed'),
+  unreachable: tr('Can’t be reached'),
 };
 
 const tone = (state: RemoteConnectionState): 'on' | 'busy' | 'problem' | 'off' =>
@@ -79,7 +80,7 @@ export function ServersGroup({
     await openServerFolder(serverStart(latest), workspace, paneID);
   };
   return (
-    <section aria-label="Servers" className="sidebar-group sidebar-servers">
+    <section aria-label={tr('Servers')} className="sidebar-group sidebar-servers">
       <div className="sidebar-section-header">
         <button
           type="button"
@@ -89,7 +90,7 @@ export function ServersGroup({
           onClick={() => setFolded(!folded)}
         >
           <Icon name={folded ? 'right' : 'down'} size={12} />
-          <span>Servers</span>
+          <span>{tr('Servers')}</span>
         </button>
       </div>
       {!folded && (
@@ -118,7 +119,7 @@ export function ServersGroup({
                 {active && (
                   <IconButton
                     icon="eject"
-                    label={`Disconnect from ${name}`}
+                    label={tr('Disconnect from {name}', { name })}
                     onClick={() => void serverRequest({ type: 'disconnect', id }).catch(report)}
                   />
                 )}

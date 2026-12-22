@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { millimetres } from './plan';
 import type { Size } from './geometry';
 
@@ -30,7 +31,7 @@ export const pagePresets = [
   { id: 'photo-4x6', label: '4 × 6 in', width: inches(4), height: inches(6), group: 'photo' },
   { id: 'photo-5x7', label: '5 × 7 in', width: inches(5), height: inches(7), group: 'photo' },
   { id: 'photo-8x10', label: '8 × 10 in', width: inches(8), height: inches(10), group: 'photo' },
-  { id: 'square', label: 'Square 20 cm', width: mm(200), height: mm(200), group: 'photo' },
+  { id: 'square', label: tr('Square 20 cm'), width: mm(200), height: mm(200), group: 'photo' },
   { id: 'px-1080', label: '1080 × 1080 px', width: 1080, height: 1080, group: 'screen' },
   { id: 'px-1080x1350', label: '1080 × 1350 px', width: 1080, height: 1350, group: 'screen' },
   { id: 'px-1920x1080', label: '1920 × 1080 px', width: 1920, height: 1080, group: 'screen' },
@@ -45,7 +46,7 @@ export const pagePreset = (id: PagePresetID): PagePreset =>
   pagePresets.find((preset) => preset.id === id)!;
 export const isScreenSize = (id: PageSizeID) => id !== 'fit' && pagePreset(id).group === 'screen';
 export const pageLabel = (id: PageSizeID) =>
-  id === 'fit' ? 'Fit the photos' : pagePreset(id).label;
+  id === 'fit' ? tr('Fit the photos') : pagePreset(id).label;
 
 export function oriented(size: Size, orientation: Exclude<PageOrientation, 'auto'>): Size {
   const long = Math.max(size.width, size.height);
@@ -83,7 +84,11 @@ export function sizeName(size: Size): string {
   if (preset?.group === 'screen')
     return `${Math.round(size.width)} × ${Math.round(size.height)} px`;
   if (preset)
-    return preset.width === preset.height ? preset.label : `${preset.label} ${orientationOf(size)}`;
+    return preset.width === preset.height
+      ? preset.label
+      : tr(orientationOf(size) === 'portrait' ? '{paper} portrait' : '{paper} landscape', {
+          paper: preset.label,
+        });
   return `${Math.round(size.width / mm(1))} × ${Math.round(size.height / mm(1))} mm`;
 }
 
@@ -106,21 +111,21 @@ export interface LabelSheet {
   pitchY: number;
 }
 export const itemPresets = [
-  { id: 'business-card', label: 'Business card 85 × 55 mm', width: mm(85), height: mm(55) },
+  { id: 'business-card', label: tr('Business card 85 × 55 mm'), width: mm(85), height: mm(55) },
   {
     id: 'business-card-us',
-    label: 'Business card 3.5 × 2 in',
+    label: tr('Business card 3.5 × 2 in'),
     width: inches(3.5),
     height: inches(2),
   },
-  { id: 'passport', label: 'Passport photo 35 × 45 mm', width: mm(35), height: mm(45) },
-  { id: 'passport-us', label: 'Passport photo 2 × 2 in', width: inches(2), height: inches(2) },
-  { id: 'photo-10x15', label: 'Print 10 × 15 cm', width: mm(100), height: mm(150) },
-  { id: 'photo-9x13', label: 'Print 9 × 13 cm', width: mm(90), height: mm(130) },
-  { id: 'photo-4x6', label: 'Print 4 × 6 in', width: inches(4), height: inches(6) },
+  { id: 'passport', label: tr('Passport photo 35 × 45 mm'), width: mm(35), height: mm(45) },
+  { id: 'passport-us', label: tr('Passport photo 2 × 2 in'), width: inches(2), height: inches(2) },
+  { id: 'photo-10x15', label: tr('Print 10 × 15 cm'), width: mm(100), height: mm(150) },
+  { id: 'photo-9x13', label: tr('Print 9 × 13 cm'), width: mm(90), height: mm(130) },
+  { id: 'photo-4x6', label: tr('Print 4 × 6 in'), width: inches(4), height: inches(6) },
   {
     id: 'label-21',
-    label: 'Labels 63.5 × 38.1 mm, 21 per A4',
+    label: tr('Labels 63.5 × 38.1 mm, 21 per A4'),
     width: mm(63.5),
     height: mm(38.1),
     sheet: {
@@ -135,7 +140,7 @@ export const itemPresets = [
   },
   {
     id: 'label-14',
-    label: 'Labels 99.1 × 38.1 mm, 14 per A4',
+    label: tr('Labels 99.1 × 38.1 mm, 14 per A4'),
     width: mm(99.1),
     height: mm(38.1),
     sheet: {
@@ -150,7 +155,7 @@ export const itemPresets = [
   },
   {
     id: 'label-65',
-    label: 'Labels 38.1 × 21.2 mm, 65 per A4',
+    label: tr('Labels 38.1 × 21.2 mm, 65 per A4'),
     width: mm(38.1),
     height: mm(21.2),
     sheet: {
@@ -165,7 +170,7 @@ export const itemPresets = [
   },
   {
     id: 'label-30',
-    label: 'Labels 2.625 × 1 in, 30 per Letter',
+    label: tr('Labels 2.625 × 1 in, 30 per Letter'),
     width: inches(2.625),
     height: inches(1),
     sheet: {

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import type { PointerEvent } from 'react';
 import { Dialog } from '@/renderer/ui/primitives';
@@ -31,14 +32,14 @@ export function SignaturePad({
   const signature = signatureFrom(lines);
   const point = (event: PointerEvent) => [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
   return (
-    <Dialog title="Signature" className="signature-dialog" onClose={onClose}>
+    <Dialog title={tr('Signature')} className="signature-dialog" onClose={onClose}>
       <svg
         className="signature-pad"
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}
         role="img"
-        aria-label={signature ? 'Your signature' : 'Draw your signature here'}
+        aria-label={signature ? tr('Your signature') : tr('Draw your signature here')}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.preventDefault();
@@ -67,8 +68,9 @@ export function SignaturePad({
         ))}
       </svg>
       <p className="muted">
-        Sign with the trackpad, mouse or pen. Viewer remembers it until you quit, and never saves it
-        on its own.
+        {tr(
+          'Sign with the trackpad, mouse or pen. Viewer remembers it until you quit, and never saves it on its own.',
+        )}
       </p>
       <footer>
         <div className="dialog-secondary-action">
@@ -80,11 +82,11 @@ export function SignaturePad({
               keepSignature(undefined);
             }}
           >
-            Clear
+            {tr('Clear')}
           </button>
         </div>
         <button type="button" onClick={onClose}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button
           type="button"
@@ -96,7 +98,7 @@ export function SignaturePad({
             onUse(signature);
           }}
         >
-          Place on Page
+          {tr('Place on Page')}
         </button>
       </footer>
     </Dialog>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { SpeechLanguage } from './recognition';
 
@@ -14,25 +15,27 @@ export const speechProviderPresets: Record<SpeechProviderKind, SpeechProviderPre
     name: 'Meta',
     endpoint: 'https://api.meta.ai/v1',
     model: 'muse-voice-transcribe-1.0',
-    note: 'Muse Voice Transcribe. Romanian is not in its documented supported language list.',
+    note: tr('Muse Voice Transcribe. Romanian is not in its documented supported language list.'),
   },
   openai: {
     name: 'OpenAI',
     endpoint: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini-transcribe',
-    note: 'Audio Transcriptions API. Choose a transcription model available to your account.',
+    note: tr('Audio Transcriptions API. Choose a transcription model available to your account.'),
   },
   deepgram: {
     name: 'Deepgram',
     endpoint: 'https://api.deepgram.com/v1',
     model: 'nova-3',
-    note: 'Pre-recorded Listen API. Language availability depends on the selected model.',
+    note: tr('Pre-recorded Listen API. Language availability depends on the selected model.'),
   },
   compatible: {
-    name: 'Compatible endpoint',
+    name: tr('Compatible endpoint'),
     endpoint: '',
     model: '',
-    note: 'An OpenAI-compatible /audio/transcriptions endpoint. HTTPS or a local loopback HTTP server.',
+    note: tr(
+      'An OpenAI-compatible /audio/transcriptions endpoint. HTTPS or a local loopback HTTP server.',
+    ),
   },
 };
 export function validSpeechEndpoint(kind: SpeechProviderKind, endpoint: string): boolean {
@@ -132,19 +135,19 @@ export function newSpeechProvider(kind: SpeechProviderKind, id: string): SpeechP
 }
 const metaLanguages: Partial<Record<SpeechLanguage, string>> = {
   en: 'English',
-  de: 'German',
-  fr: 'French',
-  es: 'Spanish',
-  it: 'Italian',
-  pt: 'Portuguese',
-  nl: 'Dutch',
-  pl: 'Polish',
-  zh: 'Mandarin Chinese',
-  ja: 'Japanese',
-  ko: 'Korean',
-  ar: 'Arabic',
-  hi: 'Hindi',
-  tr: 'Turkish',
+  de: tr('German'),
+  fr: tr('French'),
+  es: tr('Spanish'),
+  it: tr('Italian'),
+  pt: tr('Portuguese'),
+  nl: tr('Dutch'),
+  pl: tr('Polish'),
+  zh: tr('Mandarin Chinese'),
+  ja: tr('Japanese'),
+  ko: tr('Korean'),
+  ar: tr('Arabic'),
+  hi: tr('Hindi'),
+  tr: tr('Turkish'),
 };
 export function metaLanguageBias(language: SpeechLanguage): string[] | undefined {
   if (language === 'auto') return undefined;

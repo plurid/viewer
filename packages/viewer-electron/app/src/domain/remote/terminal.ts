@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { RemoteInvalidLocation, remoteBaseName, remoteLocation, remotePath } from './location';
 
@@ -110,11 +111,11 @@ export function serverTerminalCommand(folder: string): string {
  * gone; its plane then offers to connect again.
  */
 export function serverTerminalEnded(server: string): string {
-  return `The connection to ${server} ended.`;
+  return tr('The connection to {server} ended.', { server });
 }
 
 /** A terminal plane's title on a server: the server, then the folder, as a server folder names it. */
 export function serverTerminalTitle(server: string, location: string): string {
   const folder = remoteBaseName(location);
-  return `Terminal on ${server} · ${folder}`;
+  return tr('Terminal on {server} · {folder}', { server, folder });
 }

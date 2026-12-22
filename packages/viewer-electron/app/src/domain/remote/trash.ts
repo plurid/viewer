@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { remoteLimits } from './limits';
 import { remoteUTF8Bytes } from './location';
@@ -89,12 +90,18 @@ export type ServerTrashProblem = keyof typeof serverTrashProblems;
 
 /** What a person reads when an item stays where it is: there is no other removal on a server. */
 export function serverTrashRefusal(name: string, reason: string): string {
-  return `Viewer can’t move “${name}” to the server’s Trash. ${reason} Nothing was removed.`;
+  return tr('Viewer can’t move “{name}” to the server’s Trash. {reason} Nothing was removed.', {
+    name,
+    reason,
+  });
 }
 
 /** What a person reads when the record was written and the item then did not move. */
 export function serverTrashOrphan(name: string, reason: string, info: string): string {
-  return `${serverTrashRefusal(name, reason)} The Trash record written for it stays at ${info}.`;
+  return tr('{serverTrashRefusal} The Trash record written for it stays at {info}.', {
+    serverTrashRefusal: serverTrashRefusal(name, reason),
+    info,
+  });
 }
 
 const unreserved = /[A-Za-z0-9\-._~/]/;

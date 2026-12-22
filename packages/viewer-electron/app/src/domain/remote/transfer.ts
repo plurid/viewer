@@ -1,12 +1,16 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { planePath } from '@/domain/schemas';
 import { remoteLimits } from './limits';
 import { hasRemoteLocationScheme, parseRemoteLocation } from './location';
 
-const count = (value: number) => value.toLocaleString('en-US');
+const count = (value: number) => value.toLocaleString(currentLanguage());
 
 /** Said to the person when more is selected than one operation with a server takes. */
-export const tooManyItems = `One operation with a server takes at most ${count(remoteLimits.transferSources)} items. Select fewer.`;
+export const tooManyItems = tr(
+  'One operation with a server takes at most {count} items. Select fewer.',
+  { count: count(remoteLimits.transferSources) },
+);
 
 /** The items one operation with a server names. More than it takes is refused in words. */
 export const operationItems = <Item extends z.ZodType>(item: Item) =>
@@ -50,38 +54,56 @@ export const transferRequestProblems = {
 export const transferProblems = {
   other: 'It is neither a file, a link nor a folder.',
   serverName: (bytes: number) =>
-    `Its name is longer than the server takes (${count(bytes)} bytes).`,
+    tr('Its name is longer than the server takes ({count} bytes).', { count: count(bytes) }),
   serverNameInside: (name: string) =>
-    `It holds “${name}”, whose name is longer than the server takes.`,
+    tr('It holds “{name}”, whose name is longer than the server takes.', { name }),
   serverPath: 'Its path on the server would be longer than the server allows.',
-  macName: `Its name is longer than a disk of this Mac takes (${count(remoteLimits.macNameUnits)} characters).`,
+  macName: tr('Its name is longer than a disk of this Mac takes ({count} characters).', {
+    count: count(remoteLimits.macNameUnits),
+  }),
   macNameInside: (name: string) =>
-    `It holds “${name}”, whose name is longer than a disk of this Mac takes.`,
-  macPath: `Its path on this Mac would be longer than macOS allows (${count(remoteLimits.macPathBytes)} bytes).`,
+    tr('It holds “{name}”, whose name is longer than a disk of this Mac takes.', { name }),
+  macPath: tr('Its path on this Mac would be longer than macOS allows ({count} bytes).', {
+    count: count(remoteLimits.macPathBytes),
+  }),
   /** Two names inside a folder that one disk of this Mac would give one item. */
   sameName: (one: string, other: string) =>
-    `It holds “${one}” and “${other}”, whose names this Mac’s disk does not tell apart.`,
-  items: `With what it holds it is more than ${count(remoteLimits.copyFolderItems)} items, more than Viewer copies to or from a server at once.`,
-  depth: `It holds folders more than ${count(remoteLimits.copyFolderDepth)} deep.`,
+    tr('It holds “{one}” and “{other}”, whose names this Mac’s disk does not tell apart.', {
+      one,
+      other,
+    }),
+  items: tr(
+    'With what it holds it is more than {count} items, more than Viewer copies to or from a server at once.',
+    { count: count(remoteLimits.copyFolderItems) },
+  ),
+  depth: tr('It holds folders more than {count} deep.', {
+    count: count(remoteLimits.copyFolderDepth),
+  }),
   otherInside: (name: string) =>
-    `It holds “${name}”, which is neither a file, a link nor a folder.`,
+    tr('It holds “{name}”, which is neither a file, a link nor a folder.', { name }),
   linkBytes: 'It is a link whose place it points to is not text Viewer can read.',
   linkInside: (name: string) =>
-    `It holds the link “${name}”, which points to a place whose name is not text Viewer can read.`,
+    tr(
+      'It holds the link “{name}”, which points to a place whose name is not text Viewer can read.',
+      { name },
+    ),
   into: 'A folder cannot go inside itself.',
   here: 'It is already in that folder.',
   readOnly: 'The disk there is read-only.',
-  room: (needed: string, free: string) => `It needs ${needed} and the disk there has ${free} free.`,
+  room: (needed: string, free: string) =>
+    tr('It needs {needed} and the disk there has {free} free.', { needed, free }),
 };
 
 /** The sentence a person reads when an item is not copied or moved. */
 export function transferRefusal(name: string, move: boolean, reason: string): string {
-  return `“${name}” was not ${move ? 'moved' : 'copied'}. ${reason}`;
+  return move
+    ? tr('“{name}” was not moved. {reason}', { name, reason })
+    : tr('“{name}” was not copied. {reason}', { name, reason });
 }
 
 /** What a person reads when the original changed while its copy was being made. */
 export function transferChanged(name: string): string {
-  return `“${name}” changed while it was copied, so its copy was not kept.`;
+  return tr('“{name}” changed while it was copied, so its copy was not kept.', { name });
 }
 
 /**
@@ -132,13 +154,22 @@ export function lostOnServer(name: string, lost: MacOnlyData, folder: boolean): 
     const what = [lost.tags ? 'Finder tags' : '', lost.forks ? 'a resource fork' : '']
       .filter(Boolean)
       .join(' and ');
-    return `“${name}” has ${what}, which the server does not keep. Its copy there has its contents, permissions and date.`;
+    return tr(
+      '“{name}” has {what}, which the server does not keep. Its copy there has its contents, permissions and date.',
+      { name, what },
+    );
   }
   const what = [lost.tags ? 'Finder tags' : '', lost.forks ? 'resource forks' : '']
     .filter(Boolean)
     .join(' or ');
   if (lost.items === 1) {
-    return `1 item in “${name}” has ${what}, which the server does not keep. Its copy there has its contents, permissions and date.`;
+    return tr(
+      '1 item in “{name}” has {what}, which the server does not keep. Its copy there has its contents, permissions and date.',
+      { name, what },
+    );
   }
-  return `${count(lost.items)} items in “${name}” have ${what}, which the server does not keep. Their copies there have their contents, permissions and dates.`;
+  return tr(
+    '{count} items in “{name}” have {what}, which the server does not keep. Their copies there have their contents, permissions and dates.',
+    { count: count(lost.items), name, what },
+  );
 }

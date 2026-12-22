@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { TerminalPane } from '@/domain/contracts';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
 import { serverTerminalProfileID } from '@/domain/remote/terminal';
@@ -49,7 +50,7 @@ export function serverTerminalCommand(actions: {
 }): CommandDefinition {
   return {
     id: 'server-terminal',
-    label: 'Open Terminal Plane',
+    label: tr('Open Terminal Plane'),
     group: 'Terminal',
     icon: 'terminal',
     aliases: ['tp', 'terminal plane', 'shell plane', 'ssh'],
@@ -84,13 +85,19 @@ export function serverStartFailure(snapshot: RemoteConnectionSnapshot): string {
   const name = snapshot.connection.name;
   switch (snapshot.state) {
     case 'needs-sign-in':
-      return `${name} needs you to sign in.`;
+      return tr('{name} needs you to sign in.', { name });
     case 'host-key-changed':
-      return `${name} presents a different host key, so Viewer will not connect. Open one of its folders to see what to do.`;
+      return tr(
+        '{name} presents a different host key, so Viewer will not connect. Open one of its folders to see what to do.',
+        { name },
+      );
     case 'offline':
     case 'unreachable':
-      return `Can’t reach ${name}. Check your network, and that the server accepts SSH connections.`;
+      return tr(
+        'Can’t reach {name}. Check your network, and that the server accepts SSH connections.',
+        { name },
+      );
     default:
-      return `Not connected to ${name}.`;
+      return tr('Not connected to {name}.', { name });
   }
 }

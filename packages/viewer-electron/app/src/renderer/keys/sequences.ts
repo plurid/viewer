@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { KeySequence, keyName, type KeymapBinding } from '@/domain/preferences/keymap';
 import { canStartKeyBinding, matchesShortcut } from '@/domain/preferences/shortcuts';
@@ -151,7 +152,7 @@ export function useKeySequences(
         consume(event);
         const step = sequence.feed(name, performance.now());
         if (step === 'cancelled') end();
-        else showMode(step === 'unbound' ? 'No action for this key' : undefined);
+        else showMode(step === 'unbound' ? tr('No action for this key') : undefined);
         return;
       }
       if (sequence.repeating()) {
@@ -223,7 +224,7 @@ export function useKeySequences(
           shown: true,
           lead,
           keys: [...pressed, name],
-          message: 'No action for this key',
+          message: tr('No action for this key'),
         });
         ending = setTimeout(end, 900);
       } else end();

@@ -4,6 +4,7 @@
  * Entities join into closed loops as nesting joins them. A loop at an even depth is an outline; a
  * round loop inside an outline is a hole, any other one a cut-out (docs/reference/fabrication.md).
  */
+import { tr } from '@/domain/language/text';
 import type { Bounds, Drawing, DrawingEntity, Point } from '@/domain/previews/drawings/dxf/math';
 import { pathLength, polygonArea } from '@/domain/previews/drawings/dxf/math';
 import { unitInfo } from '@/domain/previews/drawings/dxf/units';
@@ -103,8 +104,10 @@ export function measureDrawing(drawing: Drawing): MeasureOutcome {
     return {
       status: 'refused',
       reason: drawing.units
-        ? `The drawing's units code ${drawing.units} is not one Viewer knows, so it is not measured.`
-        : 'The drawing does not give its units ($INSUNITS), so it is not measured.',
+        ? tr("The drawing's units code {units} is not one Viewer knows, so it is not measured.", {
+            units: drawing.units,
+          })
+        : tr('The drawing does not give its units ($INSUNITS), so it is not measured.'),
     };
   const scale = unit.mm;
   const notes: string[] = [];
@@ -132,10 +135,17 @@ export function measureDrawing(drawing: Drawing): MeasureOutcome {
     }
   }
   if (!cuts.length)
-    return { status: 'refused', reason: 'The drawing has no lines, arcs or circles to measure.' };
+    return {
+      status: 'refused',
+      reason: tr('The drawing has no lines, arcs or circles to measure.'),
+    };
   const twinCount = [...twins.values()].reduce((sum, list) => sum + list.length, 0);
   if (twinCount)
-    notes.push(`${plural(twinCount, 'entity is', 'entities are')} drawn twice; each counts once.`);
+    notes.push(
+      tr('{count} drawn twice; each counts once.', {
+        count: plural(twinCount, 'entity is', 'entities are'),
+      }),
+    );
   const withTwins = (ids: readonly string[]) => ids.flatMap((id) => [id, ...(twins.get(id) ?? [])]);
 
   const loops: Loop[] = [];
@@ -161,7 +171,8 @@ export function measureDrawing(drawing: Drawing): MeasureOutcome {
   const joined = chain(runs, measureTolerances.join);
   for (const run of joined.closed)
     loops.push({ points: opened(run.points), entities: run.entities.map(String) });
-  if (joined.open.length) notes.push(`${plural(joined.open.length, 'open path')} not measured.`);
+  if (joined.open.length)
+    notes.push(tr('{count} not measured.', { count: plural(joined.open.length, 'open path') }));
 
   const rings = nest(
     loops.flatMap((loop): Ring[] => {
@@ -180,7 +191,7 @@ export function measureDrawing(drawing: Drawing): MeasureOutcome {
       ];
     }),
   );
-  if (!rings.length) return { status: 'refused', reason: 'The drawing has no closed outline.' };
+  if (!rings.length) return { status: 'refused', reason: tr('The drawing has no closed outline.') };
 
   const outer = readingOrder(
     rings.filter((ring) => ring.depth % 2 === 0),
@@ -210,7 +221,10 @@ export function measureDrawing(drawing: Drawing): MeasureOutcome {
       );
       if (twin) {
         notes.push(
-          `A hole is drawn twice: entities ${twin.entities.join(', ')} and ${ring.entities.join(', ')}.`,
+          tr('A hole is drawn twice: entities {entities} and {entities2}.', {
+            entities: twin.entities.join(', '),
+            entities2: ring.entities.join(', '),
+          }),
         );
         twin.entities.push(...ring.entities);
       } else found.push({ ...round, entities: ring.entities, outline: outlineOf(ring) });
@@ -231,9 +245,10 @@ export function measureDrawing(drawing: Drawing): MeasureOutcome {
   const approximate = holes.filter((hole) => hole.approximate);
   if (approximate.length)
     notes.push(
-      `${plural(approximate.length, 'hole is', 'holes are')} fitted to lines or splines: ${approximate
-        .map((hole) => hole.number)
-        .join(', ')}.`,
+      tr('{count} fitted to lines or splines: {map}.', {
+        count: plural(approximate.length, 'hole is', 'holes are'),
+        map: approximate.map((hole) => hole.number).join(', '),
+      }),
     );
   const bounds = boundsOf(outlines.flatMap((outline) => [outline.bounds.min, outline.bounds.max]));
   return {
@@ -540,10 +555,18 @@ export function measurementSummary(measurement: Measurement) {
   const notes = [...measurement.notes];
   if (measurement.holes.length > summaryLimits.holes)
     notes.push(
-      `Only the first ${summaryLimits.holes} of ${measurement.holes.length} holes are listed.`,
+      tr('Only the first {holes} of {count} holes are listed.', {
+        holes: summaryLimits.holes,
+        count: measurement.holes.length,
+      }),
     );
   if (pitches.length > summaryLimits.pitches)
-    notes.push(`Only the first ${summaryLimits.pitches} of ${pitches.length} pitches are listed.`);
+    notes.push(
+      tr('Only the first {pitches} of {count} pitches are listed.', {
+        pitches: summaryLimits.pitches,
+        count: pitches.length,
+      }),
+    );
   return {
     units: 'mm' as const,
     drawnIn: measurement.units.label,

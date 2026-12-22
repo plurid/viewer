@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 /**
  * JOB NAMES: what a laser part's file name says about the job, when it says anything. One common
  * convention Viewer reads is `g<thickness>-<part>-<n>buc.dxf`, as in `g6-MB20-A1-4buc.dxf`: 6 mm,
@@ -167,15 +168,18 @@ export function readJobName(fileName: string): JobName {
     if (!markers.length) return undefined;
     const unusable = markers.find((marker) => !usable(marker));
     if (unusable) {
-      notes.push(`“${unusable.text}” gives no usable ${word[kind].one}.`);
+      notes.push(
+        tr('“{text}” gives no usable {one}.', { text: unusable.text, one: word[kind].one }),
+      );
       return undefined;
     }
     const values = new Set(markers.map((marker) => marker.value));
     if (values.size > 1) {
       notes.push(
-        `The name gives two ${word[kind].many}: ${markers
-          .map((marker) => `“${marker.text}”`)
-          .join(' and ')}.`,
+        tr('The name gives two {many}: {map}.', {
+          many: word[kind].many,
+          map: markers.map((marker) => `“${marker.text}”`).join(' and '),
+        }),
       );
       return undefined;
     }
@@ -205,7 +209,7 @@ export interface ThicknessGroup<T> {
   items: T[];
 }
 export const thicknessText = (millimetres: number) =>
-  `${millimetres.toLocaleString('en', { maximumFractionDigits: 2 })} mm`;
+  `${millimetres.toLocaleString(currentLanguage(), { maximumFractionDigits: 2 })} mm`;
 
 /** Items grouped by thickness, thinnest first: the one `given`, as a request gives it, else the
  * one their names give; those with neither last. */
@@ -221,7 +225,7 @@ export function groupByThickness<T>(
     const group = groups.get(key) ?? {
       key,
       ...(thickness === undefined ? {} : { thickness }),
-      label: thickness === undefined ? 'Thickness not in name' : thicknessText(thickness),
+      label: thickness === undefined ? tr('Thickness not in name') : thicknessText(thickness),
       items: [],
     };
     group.items.push(item);

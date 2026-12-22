@@ -1,6 +1,7 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { sourceVersion, type EvidenceNavigation } from '@/domain/files/inspection';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import {
   fileName,
   isDefinitionFile,
@@ -138,7 +139,12 @@ export class TourPlayer {
     clearTimeout(this.timer);
     const stop = this.state.tour.stops[this.state.index];
     if (!stop) return;
-    this.publish({ notice: { state: 'closed', text: `${stopSubject(stop)} was closed.` } });
+    this.publish({
+      notice: {
+        state: 'closed',
+        text: tr('{stopSubject} was closed.', { stopSubject: stopSubject(stop) }),
+      },
+    });
     if (!this.state.paused) this.timer = setTimeout(() => this.advance(1), skipDelay);
   }
   private clear(): void {
@@ -173,7 +179,10 @@ export class TourPlayer {
     } catch (error) {
       outcome = {
         state: 'failed',
-        text: `${stopSubject(stop)} could not open: ${errorMessage(error)}`,
+        text: tr('{stopSubject} could not open: {errorMessage}', {
+          stopSubject: stopSubject(stop),
+          errorMessage: errorText(error),
+        }),
       };
     }
     if (step.signal.aborted) return;
@@ -226,7 +235,10 @@ export class TourPlayer {
     if (isDefinitionFile(name))
       return {
         state: 'missing',
-        text: `${target.path} is a tour or project file, which a tour never opens. Skipping this stop.`,
+        text: tr(
+          '{path} is a tour or project file, which a tour never opens. Skipping this stop.',
+          { path: target.path },
+        ),
       };
     const folder = fileName(tour.root);
     const lookup = await this.ports.lookup(tour.root, target.path, !!target.version.sha256);
@@ -243,19 +255,25 @@ export class TourPlayer {
     if (!paneID)
       return {
         state: 'missing',
-        text: `The space was not ready to show ${target.path}. Skipping this stop.`,
+        text: tr('The space was not ready to show {path}. Skipping this stop.', {
+          path: target.path,
+        }),
       };
     const destination = { kind: 'plane' as const, paneID, pose: stop.view?.pose };
     const arrival = await this.stage.travel(destination, motion, signal);
     if (arrival === 'unplaced')
       return {
         state: 'missing',
-        text: `The space did not show ${target.path} in time. Skipping this stop.`,
+        text: tr('The space did not show {path} in time. Skipping this stop.', {
+          path: target.path,
+        }),
       };
     if (arrival === 'gone')
       return {
         state: 'missing',
-        text: `${target.path} was closed before it was shown. Skipping this stop.`,
+        text: tr('{path} was closed before it was shown. Skipping this stop.', {
+          path: target.path,
+        }),
       };
     this.pane = paneID;
     return { state, text: stopNotice(stop, state, folder) };

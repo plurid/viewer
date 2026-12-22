@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ServerPane as Pane } from '@/domain/contracts';
 import type { LocalServerAction } from '@/domain/previews/web';
@@ -72,55 +73,55 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
   };
 
   return (
-    <section className="server-plane" aria-label="Local server">
+    <section className="server-plane" aria-label={tr('Local server')}>
       <div className="server-summary">
         <span className="server-state" data-state={running ? 'running' : 'stopped'} role="status">
           {snapshot.pending === 'start'
-            ? 'Starting…'
+            ? tr('Starting…')
             : snapshot.pending === 'stop'
-              ? 'Stopping…'
+              ? tr('Stopping…')
               : snapshot.pending === 'restart'
-                ? 'Restarting…'
+                ? tr('Restarting…')
                 : running
-                  ? 'Running'
-                  : 'Stopped'}
+                  ? tr('Running')
+                  : tr('Stopped')}
         </span>
         <PathLabel className="server-folder" path={pane.path} />
         {running ? (
           <button type="button" disabled={busy} onClick={() => run('stop')}>
-            Stop
+            {tr('Stop')}
           </button>
         ) : (
           <button type="button" className="primary" disabled={busy} onClick={() => run('start')}>
-            Start
+            {tr('Start')}
           </button>
         )}
         <IconButton
           icon="refresh"
-          label="Restart server"
+          label={tr('Restart server')}
           disabled={busy || !server}
           onClick={() => run('restart')}
         />
       </div>
       <div className="server-address">
-        <label htmlFor={`server-url-${pane.id}`}>Address</label>
+        <label htmlFor={`server-url-${pane.id}`}>{tr('Address')}</label>
         <input
           id={`server-url-${pane.id}`}
-          aria-label="Server URL"
+          aria-label={tr('Server URL')}
           value={server?.url ?? ''}
-          placeholder="Start to get a local address"
+          placeholder={tr('Start to get a local address')}
           readOnly
           onFocus={(event) => event.currentTarget.select()}
         />
         <IconButton
           icon="copy"
-          label="Copy server URL"
+          label={tr('Copy server URL')}
           disabled={!running || busy}
           onClick={() => run('copy-url')}
         />
         <IconButton
           icon="external"
-          label="Open server in browser"
+          label={tr('Open server in browser')}
           disabled={!running || busy}
           onClick={() => run('open-browser')}
         />
@@ -130,37 +131,37 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
             server && workspace.openBrowser(server.url, pane.id, pane.runtimeID ?? pane.id)
           }
         >
-          Open in Viewer
+          {tr('Open in Viewer')}
         </button>
       </div>
       {snapshot.error && (
         <p className="server-error" role="alert">
-          {snapshot.error}
+          {trMessage(snapshot.error)}
         </p>
       )}
       <div className="server-log-controls">
-        <strong>Requests</strong>
+        <strong>{tr('Requests')}</strong>
         <input
           type="search"
-          aria-label="Filter server requests"
-          placeholder="Filter requests"
+          aria-label={tr('Filter server requests')}
+          placeholder={tr('Filter requests')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <ChoiceButton
-          label="Request method"
+          label={tr('Request method')}
           value={method}
           choices={[
-            { value: 'all', label: 'All methods' },
+            { value: 'all', label: tr('All methods') },
             ...methods.map((value) => ({ value, label: value })),
           ]}
           onChoose={setMethod}
         />
         <ChoiceButton
-          label="Request status"
+          label={tr('Request status')}
           value={status}
           choices={[
-            { value: 'all', label: 'All statuses' },
+            { value: 'all', label: tr('All statuses') },
             { value: 'success', label: '2xx · Success' },
             { value: 'redirect', label: '3xx · Redirect' },
             { value: 'client-error', label: '4xx · Client error' },
@@ -174,11 +175,11 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
             checked={follow}
             onChange={(event) => setFollow(event.target.checked)}
           />
-          Auto-follow
+          {tr('Auto-follow')}
         </label>
         <IconButton
           icon="refresh"
-          label="Refresh request log"
+          label={tr('Refresh request log')}
           disabled={snapshot.refreshing || busy}
           onClick={() => {
             void sessions.refresh(pane.id).catch(() => {});
@@ -186,7 +187,7 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
         />
         <IconButton
           icon="trash"
-          label="Clear request log"
+          label={tr('Clear request log')}
           disabled={!server || busy || !snapshot.logs.length}
           onClick={() => run('clear-log')}
         />
@@ -195,7 +196,7 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
         className="server-log-viewport"
         ref={logViewport}
         tabIndex={0}
-        aria-label="Server request log"
+        aria-label={tr('Server request log')}
         onScroll={(event) => {
           const element = event.currentTarget;
           if (follow && element.scrollHeight - element.scrollTop - element.clientHeight > 12)
@@ -206,12 +207,12 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
           <table className="server-log">
             <thead>
               <tr>
-                <th scope="col">Time</th>
-                <th scope="col">Method</th>
-                <th scope="col">Path</th>
-                <th scope="col">Status</th>
-                <th scope="col">Duration</th>
-                <th scope="col">Size</th>
+                <th scope="col">{tr('Time')}</th>
+                <th scope="col">{tr('Method')}</th>
+                <th scope="col">{tr('Path')}</th>
+                <th scope="col">{tr('Status')}</th>
+                <th scope="col">{tr('Duration')}</th>
+                <th scope="col">{tr('Size')}</th>
               </tr>
             </thead>
             <tbody>
@@ -224,10 +225,10 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
                     title={log.error ? `${log.path}\n${log.error}` : log.path}
                   >
                     <span>{log.path}</span>
-                    {log.error && <small>{log.error}</small>}
+                    {log.error && <small>{trMessage(log.error)}</small>}
                   </td>
-                  <td>{log.status || 'Error'}</td>
-                  <td>{log.durationMs.toFixed(1)} ms</td>
+                  <td>{log.status || tr('Error')}</td>
+                  <td>{tr('{durationMs} ms', { durationMs: log.durationMs.toFixed(1) })}</td>
                   <td>{formatBytes(log.bytes)}</td>
                 </tr>
               ))}
@@ -236,18 +237,21 @@ export default function ServerPlane({ pane, active }: { pane: Pane; active: bool
         ) : (
           <div className="server-log-empty">
             {snapshot.logs.length
-              ? 'No requests match these filters.'
+              ? tr('No requests match these filters.')
               : running
-                ? 'Open the address to see incoming requests.'
-                : 'Start the server to serve this folder.'}
+                ? tr('Open the address to see incoming requests.')
+                : tr('Start the server to serve this folder.')}
           </div>
         )}
       </div>
       <footer className="server-log-footer">
         <span>
-          {logs.length} of {plural(snapshot.logs.length, 'request')}
+          {tr('{count} of {count2}', {
+            count: logs.length,
+            count2: plural(snapshot.logs.length, 'request'),
+          })}
         </span>
-        <span>Last 200 requests</span>
+        <span>{tr('Last 200 requests')}</span>
       </footer>
     </section>
   );

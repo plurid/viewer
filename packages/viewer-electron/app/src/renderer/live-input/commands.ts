@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from '@/renderer/commands/window-commands/scope';
 import { getState } from '@/renderer/state/store';
@@ -14,7 +15,7 @@ export function liveInputWindowCommands({
       group: 'Speech',
       icon: 'microphone',
       aliases: ['live captions', 'live transcript', 'lecture notes', 'subtitles', 'dictation'],
-      detail: 'Writes down what the microphone hears, on this Mac. No audio is kept.',
+      detail: tr('Writes down what the microphone hears, on this Mac. No audio is kept.'),
       // the microphone is the person's to open
       humanOnly: true,
       when: (context) =>

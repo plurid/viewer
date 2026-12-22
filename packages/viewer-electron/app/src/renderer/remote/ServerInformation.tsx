@@ -1,7 +1,8 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FileEntry } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { formatBytes, kindLabel } from '@/domain/files/entries';
 import type { RemoteConnection } from '@/domain/remote/connections';
 import type { RemoteInformation } from '@/domain/remote/contracts';
@@ -38,7 +39,7 @@ export function ServerInformation({
         if (current) setInformation(value);
       },
       (error: unknown) => {
-        if (current) setProblem(errorMessage(error));
+        if (current) setProblem(errorText(error));
       },
     );
     return () => {
@@ -48,65 +49,71 @@ export function ServerInformation({
   const shown = information?.entry ?? entry;
   const { permissions, owner, group, target } = information ?? {};
   return (
-    <Dialog title={`“${entry.name}” Info`} onClose={onClose} closeOnBackdrop>
+    <Dialog title={tr('“{name}” Info', { name: entry.name })} onClose={onClose} closeOnBackdrop>
       <div className="file-information">
         <section aria-label={entry.name}>
           <dl>
             <dt>{entry.name}</dt>
             <dd>
-              <PathField path={displayLocation(entry.path, connection)} label="Copy server path" />
+              <PathField
+                path={displayLocation(entry.path, connection)}
+                label={tr('Copy server path')}
+              />
             </dd>
-            <dt>Server</dt>
+            <dt>{tr('Server')}</dt>
             <dd>{connection.name}</dd>
-            <dt>Kind</dt>
+            <dt>{tr('Kind')}</dt>
             <dd>{kindLabel(shown)}</dd>
             {!shown.directory && (
               <>
-                <dt>Size</dt>
+                <dt>{tr('Size')}</dt>
                 <dd>
-                  {formatBytes(shown.size)} ({shown.size.toLocaleString()} bytes)
+                  {tr('{formatBytes} ({size} bytes)', {
+                    formatBytes: formatBytes(shown.size),
+                    size: shown.size.toLocaleString(currentLanguage()),
+                  })}
                 </dd>
               </>
             )}
-            <dt>Modified</dt>
+            <dt>{tr('Modified')}</dt>
             <dd>{shown.modified ? new Date(shown.modified).toLocaleString() : '--'}</dd>
             {target && (
               <>
-                <dt>Target</dt>
+                <dt>{tr('Target')}</dt>
                 <dd>
-                  <PathField path={target} label="Copy target path" />
+                  <PathField path={target} label={tr('Copy target path')} />
                 </dd>
               </>
             )}
             {permissions !== undefined && (
               <>
-                <dt>Permissions</dt>
+                <dt>{tr('Permissions')}</dt>
                 <dd>{permissionText(permissions)}</dd>
               </>
             )}
             {owner !== undefined && (
               <>
-                <dt>Owner</dt>
-                <dd>Account number {owner}</dd>
+                <dt>{tr('Owner')}</dt>
+                <dd>{tr('Account number {owner}', { owner })}</dd>
               </>
             )}
             {group !== undefined && (
               <>
-                <dt>Group</dt>
-                <dd>Group number {group}</dd>
+                <dt>{tr('Group')}</dt>
+                <dd>{tr('Group number {group}', { group })}</dd>
               </>
             )}
             {(problem || shown.error) && (
               // the whole row: a message never squeezes into the label column
               <dd className="error" role="alert" style={{ gridColumn: '1 / -1' }}>
-                {problem || shown.error}
+                {trMessage(problem) || trMessage(shown.error)}
               </dd>
             )}
           </dl>
         </section>
       </div>
       <footer>
-        <button onClick={onClose}>Done</button>
+        <button onClick={onClose}>{tr('Done')}</button>
       </footer>
     </Dialog>
   );

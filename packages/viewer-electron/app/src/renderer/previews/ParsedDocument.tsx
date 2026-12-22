@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { previewProblem, reportPreviewProblem } from './preview-problem';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -83,7 +84,7 @@ export function ParsedDocument<T>({
       })
       .catch((reason: unknown) => {
         if (live && !signal.aborted)
-          setError(previewProblem(reason, "Viewer couldn't read the contents of this file."));
+          setError(previewProblem(reason, tr("Viewer couldn't read the contents of this file.")));
       });
     return () => {
       live = false;
@@ -132,7 +133,7 @@ export function ParsedDocument<T>({
     () => [
       {
         id: 'view-source',
-        label: source ? `Show ${name}` : 'Show Source',
+        label: source ? tr('Show {name}', { name }) : tr('Show Source'),
         aliases: ['vs'],
         run: () => choose(!source),
       },
@@ -153,7 +154,7 @@ export function ParsedDocument<T>({
       <PreviewFailure
         context={context}
         icon="warning"
-        title="Can't read this file"
+        title={tr("Can't read this file")}
         detail={error}
       />
     );
@@ -161,7 +162,7 @@ export function ParsedDocument<T>({
   if (document === undefined)
     return (
       <div className="text-viewer parsed-document">
-        {parsed?.notice && <p className="inline-warning">{parsed.notice}</p>}
+        {parsed?.notice && <p className="inline-warning">{trMessage(parsed.notice)}</p>}
         <TextPreview {...context} />
       </div>
     );
@@ -184,7 +185,7 @@ export function ParsedDocument<T>({
           aria-pressed={source}
           onClick={() => void choose(true).catch(report)}
         >
-          Source
+          {tr('Source')}
         </button>
         {summary && (
           <>
@@ -195,7 +196,7 @@ export function ParsedDocument<T>({
           </>
         )}
       </PreviewToolbar>
-      {parsed?.notice && <p className="inline-warning">{parsed.notice}</p>}
+      {parsed?.notice && <p className="inline-warning">{trMessage(parsed.notice)}</p>}
       {source ? <TextPreview {...sourceProps} /> : children(document)}
     </div>
   );

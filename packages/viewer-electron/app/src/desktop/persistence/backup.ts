@@ -55,6 +55,7 @@ type DocumentKind = keyof typeof documentKinds;
 const documentKeys = Object.keys(documentKinds) as DocumentKind[];
 /** Presentation and authored recipes only. Never add access or execution authority to this list. */
 const portableKeys = [
+  'language',
   'appearance',
   'browsing',
   'folders',

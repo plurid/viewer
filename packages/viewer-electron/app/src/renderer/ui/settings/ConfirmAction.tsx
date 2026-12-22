@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, Dialog } from '@/renderer/ui/primitives';
@@ -28,7 +29,7 @@ export function useConfirmation() {
       </div>
       <footer>
         <Button variant="secondary" data-autofocus onClick={close}>
-          Cancel
+          {tr('Cancel')}
         </Button>
         <Button
           variant="danger"

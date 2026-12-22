@@ -1,4 +1,5 @@
 // Sidebar favorites, shortcut labels and recent folders.
+import { tr } from '@/domain/language/text';
 import {
   folderPath,
   recordVisit,
@@ -18,7 +19,7 @@ export function addFavorite(path: string, name: string, before?: string): void {
     getState().saved.favorites.length >= 200 &&
     !getState().saved.favorites.some((item) => item.path === path)
   )
-    throw new Error('The sidebar has 200 favorites. Remove a shortcut before adding another.');
+    throw new Error(tr('The sidebar has 200 favorites. Remove a shortcut before adding another.'));
   const favorites = getState().saved.favorites.some((item) => item.path === path)
     ? getState().saved.favorites
     : [...getState().saved.favorites, { path, name }];
@@ -130,7 +131,7 @@ export function undoClearRecentFolders(): void {
 export function offerToForgetFolder(path: string): void {
   report(
     new Error(
-      'This folder was moved or deleted. Choose Forget Folder to remove it from your history.',
+      tr('This folder was moved or deleted. Choose Forget Folder to remove it from your history.'),
     ),
   );
   update({ ...getState(), unavailableFolder: path });

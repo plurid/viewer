@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { versionIdentity, matchesVersionIdentity } from '@/domain/files/item-identity';
 import type { TemporalIdentity } from '@/domain/files/item-identity';
 import { lstat, stat } from '@/desktop/files/stats';
@@ -132,18 +133,18 @@ export class WindowDialogs {
       title:
         options.title ||
         (mode === 'save'
-          ? 'Save file'
+          ? tr('Save file')
           : properties.includes('openDirectory')
-            ? 'Choose folder'
-            : 'Open file'),
+            ? tr('Choose folder')
+            : tr('Open file')),
       message: options.message,
       buttonLabel:
         options.buttonLabel ||
         (mode === 'save'
-          ? 'Save'
+          ? tr('Save')
           : properties.includes('openDirectory')
-            ? 'Choose folder'
-            : 'Open'),
+            ? tr('Choose folder')
+            : tr('Open')),
       directory: properties.includes('openDirectory'),
       files: !properties.includes('openDirectory') || properties.includes('openFile'),
       multiple: properties.includes('multiSelections'),
@@ -177,7 +178,7 @@ export class WindowDialogs {
       {
         id: randomUUID(),
         kind: 'message',
-        title: options.title || 'Viewer',
+        title: options.title || tr('Viewer'),
         message: options.message,
         detail: options.detail || '',
         buttons,

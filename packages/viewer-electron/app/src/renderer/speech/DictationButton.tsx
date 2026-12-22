@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import { DictationDialog } from './DictationDialog';
 import { IconButton } from '@/renderer/ui/primitives';
@@ -25,13 +26,13 @@ export function DictationButton({
       {compact ? (
         <IconButton
           icon="microphone"
-          label="Dictate"
+          label={tr('Dictate')}
           disabled={disabled}
           onClick={() => setOpened(target)}
         />
       ) : (
         <button type="button" disabled={disabled} onClick={() => setOpened(target)}>
-          Dictate
+          {tr('Dictate')}
         </button>
       )}
       {opened === target && !disabled && (

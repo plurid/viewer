@@ -1,8 +1,9 @@
 /* Existing Viewer command prompt: captured folder, explicit Run, background output. */
+import { tr, trMessage } from '@/domain/language/text';
 import { useRef, useState } from 'react';
 import { manualCommandLimit } from '@/domain/automation/receipts';
 import type { CapturedTarget } from '@/domain/automation/actions';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, PathField } from '@/renderer/ui/primitives';
 import { attachCommandReceipt } from '@/renderer/tasks/state';
 import { report } from '@/renderer/state/store';
@@ -26,7 +27,8 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
     setBusy(true);
     setError('');
     try {
-      if (saving) await window.viewer.commandDraft({ script, name: name.trim() || 'Run command' });
+      if (saving)
+        await window.viewer.commandDraft({ script, name: name.trim() || tr('Run command') });
       else {
         const receiptID = await window.viewer.runCommand(script, target);
         try {
@@ -38,8 +40,10 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
         } catch (value) {
           report(
             new Error(
-              'The command started and is in Command History, but Viewer couldn’t link it to the task: ' +
-                errorMessage(value),
+              tr(
+                'The command started and is in Command History, but Viewer couldn’t link it to the task: {errorMessage}',
+                { errorMessage: errorText(value) },
+              ),
             ),
           );
         }
@@ -50,7 +54,7 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
       }
       onClose();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -58,7 +62,7 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
   };
   return (
     <Dialog
-      title={saving ? 'Save Command as Action' : 'Run Command'}
+      title={saving ? tr('Save Command as Action') : tr('Run Command')}
       className="run-command-dialog"
       onClose={() => {
         if (!pending.current) onClose();
@@ -74,9 +78,9 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
         <PathField className="run-command-folder" path={target.directory} />
         {saving && (
           <label className="field-label">
-            Name
+            {tr('Name')}
             <input
-              aria-label="Action name"
+              aria-label={tr('Action name')}
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={100}
@@ -84,7 +88,7 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
           </label>
         )}
         <label className="field-label">
-          Command
+          {tr('Command')}
           <textarea
             ref={input}
             data-autofocus
@@ -111,8 +115,10 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
         </label>
         <p className="muted">
           {saving
-            ? 'Review and add this command in Settings.'
-            : 'Shell syntax works. Commands and their output are kept in Command History. Use a terminal for interactive programs.'}
+            ? tr('Review and add this command in Settings.')
+            : tr(
+                'Shell syntax works. Commands and their output are kept in Command History. Use a terminal for interactive programs.',
+              )}
         </p>
         {!saving && (
           <DeclaredCommandList
@@ -126,9 +132,9 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
           />
         )}
         {!!recent.length && !saving && (
-          <section className="run-command-recent" aria-label="Recent commands">
+          <section className="run-command-recent" aria-label={tr('Recent commands')}>
             <div>
-              <strong>Recent</strong>
+              <strong>{tr('Recent')}</strong>
               <button
                 type="button"
                 onClick={() => {
@@ -136,7 +142,7 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
                   setRecent([]);
                 }}
               >
-                Clear
+                {tr('Clear')}
               </button>
             </div>
             {recent.map((value) => (
@@ -148,7 +154,7 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
         )}
         {error && (
           <p role="alert" className="error">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
@@ -157,14 +163,14 @@ export function RunCommandDialog({ target, onClose }: { target: CapturedTarget; 
             disabled={busy || !script.trim()}
             onClick={() => setSaving(!saving)}
           >
-            {saving ? 'Back' : 'Save as Action…'}
+            {saving ? tr('Back') : tr('Save as Action…')}
           </button>
           <span className="toolbar-spacer" />
           <button type="button" disabled={busy} onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button type="submit" className="primary" disabled={busy || !script.trim()}>
-            {busy ? 'Starting…' : saving ? 'Review in Settings' : 'Run'}
+            {busy ? tr('Starting…') : saving ? tr('Review in Settings') : tr('Run')}
           </button>
         </footer>
       </form>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ViewerAPI } from '@/domain/contracts';
 import {
   journalFilterSchema,
@@ -6,7 +7,7 @@ import {
   type JournalPage,
   type JournalRecord,
 } from '@/domain/journal/events';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export interface JournalSnapshot {
   filter: JournalFilter;
@@ -73,7 +74,9 @@ export class JournalSession {
   setFilter(filter: JournalFilter): void {
     const valid = journalFilterSchema.safeParse(filter);
     if (!valid.success) {
-      this.update({ error: 'Check the filters and time range. The previous results are kept.' });
+      this.update({
+        error: tr('Check the filters and time range. The previous results are kept.'),
+      });
       return;
     }
     this.revision += 1;
@@ -135,7 +138,7 @@ export class JournalSession {
         });
       }
     } catch (error) {
-      if (this.connected && revision === this.revision) this.update({ error: errorMessage(error) });
+      if (this.connected && revision === this.revision) this.update({ error: errorText(error) });
     } finally {
       this.loading = false;
       if (this.connected) this.update({ loading: false });

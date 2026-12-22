@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import {
   optimizationRecipeSchema,
@@ -63,26 +64,30 @@ export function RecipeMenu({
       onChoose(recipe);
     }
   };
-  const waiting = options ? undefined : 'An option is out of range.';
+  const waiting = options ? undefined : tr('An option is out of range.');
   return (
     <>
       <ChoiceButton
         className="optimize-recipes"
-        label="Recipe"
-        placeholder="Recipes"
+        label={tr('Recipe')}
+        placeholder={tr('Recipes')}
         value={chosenID}
         disabled={disabled}
         choices={[
-          ...recipes.map((recipe) => ({ value: recipe.id, label: recipe.name })),
-          { value: actions.save, label: 'Save These Options as a Recipe…', unavailable: waiting },
+          ...recipes.map((recipe) => ({ value: recipe.id, label: tr(recipe.name) })),
+          {
+            value: actions.save,
+            label: tr('Save These Options as a Recipe…'),
+            unavailable: waiting,
+          },
           ...(chosen
             ? [
                 {
                   value: actions.update,
-                  label: `Update “${chosen.name}”`,
+                  label: tr('Update “{name}”', { name: chosen.name }),
                   unavailable: waiting,
                 },
-                { value: actions.remove, label: `Remove “${chosen.name}”` },
+                { value: actions.remove, label: tr('Remove “{name}”', { name: chosen.name }) },
               ]
             : []),
         ]}
@@ -90,9 +95,9 @@ export function RecipeMenu({
       />
       {naming && (
         <NameDialog
-          title="Save Recipe"
-          label="Recipe name"
-          action="Save"
+          title={tr('Save Recipe')}
+          label={tr('Recipe name')}
+          action={tr('Save')}
           maxLength={100}
           onSubmit={(name) => save(crypto.randomUUID(), name)}
           onClose={() => setNaming(false)}

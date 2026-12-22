@@ -1,3 +1,5 @@
+import { plural } from '@/domain/plural';
+import { tr } from '@/domain/language/text';
 import type { CommandDefinition } from '@/renderer/commands/registry';
 import { recentFileFamily } from '@/domain/files/recent-files';
 import type { IconName } from '@/renderer/ui/Icon';
@@ -34,13 +36,15 @@ export function catalogCommands({
       label: entry.name,
       group: 'Workspaces',
       detail: changed
-        ? entry.definition!.key + ' · Definition changed'
+        ? tr('{key} · Definition changed', { key: entry.definition!.key })
         : definitionWasRemoved(entry, state.bootstrap.definitions)
           ? (definitionSourceNotice(entry, state.bootstrap.definitions) ??
-            'Its definition was removed from workspaces.jsonc.')
+            tr('Its definition was removed from workspaces.jsonc.'))
           : (definitionSourceNotice(entry, state.bootstrap.definitions) ??
             entry.definition?.key ??
-            `${entry.panes.length} open ${entry.panes.length === 1 ? 'plane' : 'planes'}`),
+            (entry.panes.length === 1
+              ? tr('{count} open plane', { count: entry.panes.length })
+              : tr('{count} open planes', { count: entry.panes.length }))),
       icon: entry.id === space.id ? 'check' : 'dock',
       aliases: ['workspace', `switch to ${entry.name}`],
       remember: false,
@@ -82,13 +86,13 @@ export function catalogCommands({
       id: `defined:${definition.key}`,
       label: definition.name,
       detailPath: definition.source === 'found' ? definition.root : undefined,
-      badge: definition.source === 'found' ? 'Found' : undefined,
+      badge: definition.source === 'found' ? tr('Found') : undefined,
       group: 'Workspaces',
       icon: 'dock',
       detail:
         definition.source === 'found'
           ? homeText(definition.root, state.bootstrap.home)
-          : `${definition.key} · ${definition.remembered ? 'Remembers ' + definition.remembered.planes : definition.planes.length} ${(definition.remembered?.planes ?? definition.planes.length) === 1 ? 'plane' : 'planes'}${command?.kind === 'terminal' ? ` · ${command.command}` : ''}`,
+          : `${definition.key} · ${definition.remembered ? tr('Remembers ') + plural(definition.remembered.planes, 'plane') : plural(definition.planes.length, 'plane')}${command?.kind === 'terminal' ? ` · ${command.command}` : ''}`,
       aliases: definition.aliases,
       humanOnly: true,
       remember: false,
@@ -119,7 +123,11 @@ export function catalogCommands({
       ),
       group: 'Open planes',
       detail:
-        pane.type === 'note' ? 'Saved note' : pane.type === 'scratch' ? 'Unsaved text' : pane.path,
+        pane.type === 'note'
+          ? tr('Saved note')
+          : pane.type === 'scratch'
+            ? tr('Unsaved text')
+            : pane.path,
       aliases: ['plane', 'switch'],
       icon: pane.type === 'folder' ? 'folder' : 'file',
       remember: false,
@@ -140,7 +148,7 @@ export function catalogCommands({
     });
   const destinations = [
     ...state.saved.favorites,
-    ...state.bootstrap.locations,
+    ...state.bootstrap.locations.map((item) => ({ ...item, name: tr(item.name) })),
     ...state.saved.recents.map((path) => ({ path, name: baseName(path) })),
   ].filter((item, index, all) => all.findIndex((other) => other.path === item.path) === index);
   for (const item of destinations)

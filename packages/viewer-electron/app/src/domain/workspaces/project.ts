@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { gitActionKinds, gitTerminalProfileID } from '@/domain/comparison/git-actions';
 import type { FolderOverride } from '@/domain/preferences/folder-presentation';
@@ -98,7 +99,7 @@ export const layoutSchema = z
   .superRefine((layout, context) => {
     const ids = new Set(layout.placements.map((plane) => plane.id));
     if (ids.size !== layout.placements.length)
-      context.addIssue({ code: 'custom', message: 'Layout plane IDs must be unique.' });
+      context.addIssue({ code: 'custom', message: tr('Layout plane IDs must be unique.') });
     for (const plane of layout.placements) {
       const seen = new Set([plane.id]);
       let parent = plane.parent;
@@ -106,7 +107,7 @@ export const layoutSchema = z
         if (!ids.has(parent) || seen.has(parent)) {
           context.addIssue({
             code: 'custom',
-            message: 'Layout parents must exist without cycles.',
+            message: tr('Layout parents must exist without cycles.'),
           });
           break;
         }
@@ -116,25 +117,25 @@ export const layoutSchema = z
     }
     for (const target of [layout.active, layout.docked])
       if (target && !ids.has(target))
-        context.addIssue({ code: 'custom', message: 'The layout target is missing.' });
+        context.addIssue({ code: 'custom', message: tr('The layout target is missing.') });
     const stacked = new Set<string>();
     const stackIDs = new Set<string>();
     for (const stack of layout.stacks ?? []) {
       if (stackIDs.has(stack.id))
-        context.addIssue({ code: 'custom', message: 'Stack IDs must be unique.' });
+        context.addIssue({ code: 'custom', message: tr('Stack IDs must be unique.') });
       stackIDs.add(stack.id);
       for (const pane of stack.panes) {
         if (!ids.has(pane) || stacked.has(pane) || !stack.previous[pane])
           context.addIssue({
             code: 'custom',
-            message: 'Stack members need unique existing planes and previous placements.',
+            message: tr('Stack members need unique existing planes and previous placements.'),
           });
         stacked.add(pane);
       }
       if (Object.keys(stack.previous).some((pane) => !stack.panes.includes(pane)))
         context.addIssue({
           code: 'custom',
-          message: 'Stack placements must belong to its members.',
+          message: tr('Stack placements must belong to its members.'),
         });
     }
   });
@@ -316,33 +317,36 @@ export const projectDefinitionSchema = z
     if (ids.size !== project.planes.length || bindings.size !== project.bindings.length)
       context.addIssue({
         code: 'custom',
-        message: 'Project plane and binding IDs must be unique.',
+        message: tr('Project plane and binding IDs must be unique.'),
       });
     for (const item of [...project.planes, ...project.folders])
       if (item.target.binding && !bindings.has(item.target.binding))
-        context.addIssue({ code: 'custom', message: 'Declare every external binding by name.' });
+        context.addIssue({
+          code: 'custom',
+          message: tr('Declare every external binding by name.'),
+        });
     const collections = new Set(project.collections?.map((collection) => collection.id));
     if (collections.size !== (project.collections?.length ?? 0))
-      context.addIssue({ code: 'custom', message: 'Collection IDs must be unique.' });
+      context.addIssue({ code: 'custom', message: tr('Collection IDs must be unique.') });
     for (const collection of project.collections ?? [])
       for (const target of collection.sources)
         if (target.binding && !bindings.has(target.binding))
           context.addIssue({
             code: 'custom',
-            message: 'Declare every collection binding by name.',
+            message: tr('Declare every collection binding by name.'),
           });
     for (const plane of project.planes)
       if (plane.type === 'collection' && !collections.has(plane.collectionID))
         context.addIssue({
           code: 'custom',
-          message: 'Collection planes must reference an existing collection.',
+          message: tr('Collection planes must reference an existing collection.'),
         });
     for (const layout of [project.layout, ...Object.values(project.arrangements)])
       for (const plane of layout.placements)
         if (!ids.has(plane.id))
           context.addIssue({
             code: 'custom',
-            message: 'An arrangement references an unknown plane.',
+            message: tr('An arrangement references an unknown plane.'),
           });
   });
 export type ProjectDefinition = z.infer<typeof projectDefinitionSchema>;

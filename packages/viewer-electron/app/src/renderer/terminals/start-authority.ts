@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
 import { getState, update, useViewer } from '@/renderer/state/core';
 
@@ -39,9 +40,9 @@ export function agentTerminalWork(id: string, active: boolean): void {
 }
 export function definitionRunReason(ids: readonly string[]): string | undefined {
   if (agents.size || getState()?.bootstrap.agentDriven)
-    return 'Only you can start workspace commands. Wait for the agent to finish.';
+    return tr('Only you can start workspace commands. Wait for the agent to finish.');
   if (ids.some((id) => runDeferred.has(id)))
-    return 'An agent opened this view. Choose Shell only to start a terminal yourself.';
+    return tr('An agent opened this view. Choose Shell only to start a terminal yourself.');
   return undefined;
 }
 export function useTerminalAuthority(): void {

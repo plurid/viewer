@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /**
  * Jupyter notebooks (nbformat 4) read for preview. Only the fields the preview shows are checked,
  * and a missing one reads as empty. Outputs are bounded; HTML is kept as text and never rendered.
@@ -146,9 +147,9 @@ type ImageReading = { ok: true; url: string } | { ok: false; reason: string };
 
 function imageURL(type: NotebookImageType, value: unknown, limits: NotebookLimits): ImageReading {
   const data = multiline(value).replace(/\s+/g, '');
-  if (!data || !base64.test(data)) return { ok: false, reason: 'A damaged image is left out.' };
+  if (!data || !base64.test(data)) return { ok: false, reason: tr('A damaged image is left out.') };
   if (data.length > limits.image)
-    return { ok: false, reason: 'An image too large to show is left out.' };
+    return { ok: false, reason: tr('An image too large to show is left out.') };
   return { ok: true, url: `data:${type};base64,${data}` };
 }
 
@@ -179,7 +180,7 @@ function displayOutput(data: JSONObject, limits: NotebookLimits): NotebookOutput
   const types = Object.keys(data);
   return {
     kind: 'omitted',
-    reason: types.length ? omittedReason(types) : 'An empty output is not shown.',
+    reason: types.length ? omittedReason(types) : tr('An empty output is not shown.'),
   };
 }
 
@@ -219,7 +220,7 @@ function readOutput(output: unknown, limits: NotebookLimits): NotebookOutput | u
     }
     default:
       return typeof output.output_type === 'string'
-        ? { kind: 'omitted', reason: "An output Viewer can't show is left out." }
+        ? { kind: 'omitted', reason: tr("An output Viewer can't show is left out.") }
         : undefined;
   }
 }
@@ -285,13 +286,17 @@ export function parseNotebook(source: string, limits = notebookLimits): Notebook
   try {
     value = JSON.parse(source);
   } catch (error) {
-    return { ok: false, reason: 'The file is not valid JSON.', diagnostic: error };
+    return { ok: false, reason: tr('The file is not valid JSON.'), diagnostic: error };
   }
-  if (!isObject(value)) return { ok: false, reason: 'The file is not a notebook object.' };
+  if (!isObject(value)) return { ok: false, reason: tr('The file is not a notebook object.') };
   const major = value.nbformat;
   if (typeof major === 'number' && major < 4)
-    return { ok: false, reason: `Notebook format ${major} is not supported; format 4 is.` };
-  if (!Array.isArray(value.cells)) return { ok: false, reason: 'The notebook has no cell list.' };
+    return {
+      ok: false,
+      reason: tr('Notebook format {major} is not supported; format 4 is.', { major }),
+    };
+  if (!Array.isArray(value.cells))
+    return { ok: false, reason: tr('The notebook has no cell list.') };
   const minor = value.nbformat_minor;
   const metadata = isObject(value.metadata) ? value.metadata : {};
   const language = isObject(metadata.language_info) ? metadata.language_info : {};

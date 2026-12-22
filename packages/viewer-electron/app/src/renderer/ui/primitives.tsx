@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import {
   Children,
   Component,
@@ -17,7 +18,7 @@ import { Icon, type IconName } from './Icon';
 import { PathLabel, usePathCopy } from './PathLabel';
 import { FileName } from './FileName';
 import type { PathLabelLayout } from './PathLabel';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { knownPreviewProblem } from '@/domain/previews/reader-problem';
 import { diagnosticFailure } from '@/domain/diagnostics/failure';
 import { boundedDiagnosticInput } from '@/domain/diagnostics/license-key';
@@ -118,13 +119,13 @@ export function Empty({
     <div className="empty-state">
       <Icon name={icon} size={42} />
       <strong>{title}</strong>
-      {detail && <p>{detail}</p>}
+      {detail && <p>{trMessage(detail)}</p>}
       {children}
     </div>
   );
 }
 /** The one retry label, as macOS words it, wherever failed work can run again. */
-export const tryAgainLabel = 'Try Again';
+export const tryAgainLabel = tr('Try Again');
 /**
  * Work that failed, in place of its content: what failed as the title, why and what to do next as
  * the detail, and the actions that recover it in one row, Try Again last.
@@ -157,7 +158,7 @@ export function Failure({
     </Empty>
   );
 }
-export function Loading({ label = 'Loading…' }: { label?: string }) {
+export function Loading({ label = tr('Loading…') }: { label?: string }) {
   return (
     <div className="loading" role="status">
       <span className="spinner" />
@@ -282,7 +283,7 @@ export function Dialog({
       <header>
         <DialogTitle title={title} />
         {tools}
-        <IconButton icon="close" label="Close" onClick={onClose} />
+        <IconButton icon="close" label={tr('Close')} onClick={onClose} />
       </header>
       {children}
     </dialog>
@@ -296,7 +297,7 @@ export function NameDialog({
   action,
   onSubmit,
   onClose,
-  label = 'Name',
+  label = tr('Name'),
   maxLength = 255,
   secondaryAction,
   selection = 'all',
@@ -337,7 +338,7 @@ export function NameDialog({
             await onSubmit(name);
             onClose();
           } catch (error) {
-            setError(errorMessage(error));
+            setError(errorText(error));
             setBusy(false);
           }
         }}
@@ -356,7 +357,7 @@ export function NameDialog({
         </label>
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
@@ -364,7 +365,7 @@ export function NameDialog({
             <div className="dialog-secondary-action">{secondaryAction(busy)}</div>
           )}
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="primary" disabled={busy || !name.trim()}>
             {action}
@@ -387,7 +388,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { detail: 
   render() {
     return this.state.detail !== null ? (
       <Failure
-        title="This view couldn't load"
+        title={tr("This view couldn't load")}
         detail={this.state.detail}
         onRetry={() => this.setState({ detail: null })}
       />
@@ -437,15 +438,15 @@ export function CopyButton({
       await ('paths' in copy ? copyPaths(copy.paths) : copyText(copy.text));
       setResult({ status: 'copied' });
     } catch (error) {
-      setResult({ status: 'failed', reason: errorMessage(error) });
+      setResult({ status: 'failed', reason: errorText(error) });
       onError(error);
       if (appearance === 'text') return;
     }
     timer.current = window.setTimeout(() => setResult(undefined), copyFeedbackDuration);
   };
   const copied = result?.status === 'copied';
-  const shown = !result ? label : copied ? 'Copied' : 'Not copied';
-  const said = !result || copied ? shown : `Not copied. ${result.reason}`;
+  const shown = !result ? label : copied ? tr('Copied') : tr('Not copied');
+  const said = !result || copied ? shown : tr('Not copied. {reason}', { reason: result.reason });
   const icon = appearance === 'icon';
   return (
     <>
@@ -484,7 +485,7 @@ export type PathLayout = PathLabelLayout;
 export function PathField({
   path,
   layout = 'wrap',
-  label = 'Copy path',
+  label = tr('Copy path'),
   className = '',
   onError,
 }: {

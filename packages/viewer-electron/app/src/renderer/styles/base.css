@@ -601,6 +601,16 @@ select {
 .sidebar-section-title svg {
   flex-shrink: 0;
 }
+/* cut in a narrow sidebar, so it never runs under Clear */
+.sidebar-section-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-clear-recent {
+  flex: none;
+}
 .location {
   width: 100%;
   display: flex;

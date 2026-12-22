@@ -1,3 +1,5 @@
+import { plural } from '@/domain/plural';
+import { tr, trMessage } from '@/domain/language/text';
 import { asAgent } from '@/desktop/operations/actor';
 import { sameCapturedItem } from '@/domain/files/entries';
 import fs from 'node:fs/promises';
@@ -46,6 +48,11 @@ const fingerprint = (value: unknown) =>
     .update(JSON.stringify(value ?? null))
     .digest('hex');
 /** Keep an unusual filename from adding a line or reordering the path in a review. */
+const placements = {
+  current: 'Use the current files plane; files open in a linked preview.',
+  root: 'Open an independent root plane.',
+  linked: 'Open a linked plane.',
+};
 function reviewPath(file: string): string {
   if (!/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}"\\]|\s$/u.test(file)) return file;
   return JSON.stringify(file).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (character) =>
@@ -301,7 +308,9 @@ export class AgentRequests {
         throw new Error('Selection changed. Ask the agent for a new proposal.');
       const label = reviewPath(file.path);
       if (actual.kind !== 'directory') {
-        lines.push(actual.kind === 'symlink' ? label + '  (symbolic link only)' : label);
+        lines.push(
+          actual.kind === 'symlink' ? tr('{path}  (symbolic link only)', { path: label }) : label,
+        );
         continue;
       }
       const { contents: summary, proof, failure } = await outputEvidence(file.path);
@@ -312,11 +321,13 @@ export class AgentRequests {
       if (!summary || !proof)
         throw new Error('Selection changed. Ask the agent for a new proposal.');
       contents.set(file.path, proof);
-      const links = summary.links
-        ? `, ${summary.links} symbolic ${summary.links === 1 ? 'link' : 'links'}`
-        : '';
+      const links = summary.links ? `, ${plural(summary.links, 'symbolic link')}` : '';
       lines.push(
-        `${label}  (folder: ${summary.items} ${summary.items === 1 ? 'item' : 'items'}${links}, ${formatBytes(summary.bytes)})`,
+        tr('{path}  (folder: {contents}, {size})', {
+          path: label,
+          contents: plural(summary.items, 'item') + links,
+          size: formatBytes(summary.bytes),
+        }),
       );
     }
     const proposal = this.add(
@@ -327,12 +338,16 @@ export class AgentRequests {
         ...(trash ? { removal: 'trash' as const } : {}),
         target: structuredClone(target),
         detail: trash
-          ? 'Move only these items to the system Trash:\n\n' +
+          ? tr('Move only these items to the system Trash:') +
+            '\n\n' +
             lines.join('\n') +
-            '\n\nSelected folders include the contents counted above; any change to them cancels this approval. Nothing is permanently deleted. This approval applies only to this request.'
+            '\n\n' +
+            tr(
+              'Selected folders include the contents counted above; any change to them cancels this approval. Nothing is permanently deleted. This approval applies only to this request.',
+            )
           : action
             ? JSON.stringify(action.executor, null, 2)
-            : `Run ${title} for the captured selection.`,
+            : tr('Run {title} for the captured selection.', { title: trMessage(title) }),
       },
       action ? this.actionFingerprint(commandID) : undefined,
     );
@@ -375,16 +390,17 @@ export class AgentRequests {
       throw new Error('Choose regular source files.');
     const proposal = this.add({
       kind: 'transform',
-      title: 'Export ' + name,
+      title: `Export ${name}`,
       target: structuredClone(target),
       transform: { plan: structuredClone(plan), destination, name },
       detail:
         target.selection.map((file) => file.path).join('\n') +
         '\n\n' +
         transformDescription(plan) +
-        '\n\nSave in ' +
-        destination +
-        '\nCreates a new file. Existing files are kept.',
+        '\n\n' +
+        tr('Save in {destination}', { destination }) +
+        '\n' +
+        tr('Creates a new file. Existing files are kept.'),
     });
     return { id: proposal.id, requiresUserReview: true };
   }
@@ -412,14 +428,14 @@ export class AgentRequests {
       navigation: structuredClone(request),
       detail:
         request.kind === 'open-path'
-          ? `${request.path}\n\n${{ current: 'Use the current files plane; files open in a linked preview.', root: 'Open an independent root plane.', linked: 'Open a linked plane.' }[request.placement]}`
+          ? `${request.path}\n\n${tr(placements[request.placement])}`
           : request.kind === 'select-files'
             ? request.files.length
               ? request.files.map((file) => file.path).join('\n')
-              : 'Clear selection in the captured folder.'
+              : tr('Clear selection in the captured folder.')
             : request.kind === 'focus-plane'
               ? request.pane.path
-              : `${request.workspace.name}\n\n${request.workspace.panes.map((pane) => pane.path).join('\n') || 'Empty workspace'}`,
+              : `${request.workspace.name}\n\n${request.workspace.panes.map((pane) => pane.path).join('\n') || tr('Empty workspace')}`,
     });
     return { id: proposal.id, requiresUserReview: true };
   }

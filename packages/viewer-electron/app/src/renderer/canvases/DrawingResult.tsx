@@ -1,7 +1,8 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useMemo } from 'react';
 import { prepareCanvasDrawing } from '@/domain/canvases/drawing';
 
-const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+const number = new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 3 });
 
 export function DrawingResult({ content }: { content: string }) {
   const { drawing, measurement } = useMemo(() => prepareCanvasDrawing(content), [content]);
@@ -13,7 +14,7 @@ export function DrawingResult({ content }: { content: string }) {
     <figure className="canvas-drawing-result">
       <svg
         role="img"
-        aria-label="Cutting drawing preview"
+        aria-label={tr('Cutting drawing preview')}
         viewBox={`${min.x - inset} ${-max.y - inset} ${width + inset * 2} ${height + inset * 2}`}
       >
         <g transform="scale(1 -1)" fill="none" stroke="currentColor">
@@ -31,35 +32,36 @@ export function DrawingResult({ content }: { content: string }) {
         </g>
       </svg>
       <figcaption>
-        <strong>Drawing dimensions</strong>
+        <strong>{tr('Drawing dimensions')}</strong>
         <dl>
           <div>
-            <dt>Width</dt>
-            <dd>{number.format(measurement.width)} mm</dd>
+            <dt>{tr('Width')}</dt>
+            <dd>{tr('{format} mm', { format: number.format(measurement.width) })}</dd>
           </div>
           <div>
-            <dt>Height</dt>
-            <dd>{number.format(measurement.height)} mm</dd>
+            <dt>{tr('Height')}</dt>
+            <dd>{tr('{format} mm', { format: number.format(measurement.height) })}</dd>
           </div>
           <div>
-            <dt>Outlines</dt>
+            <dt>{tr('Outlines')}</dt>
             <dd>{measurement.outlines.length}</dd>
           </div>
           <div>
-            <dt>Holes</dt>
+            <dt>{tr('Holes')}</dt>
             <dd>{measurement.holes.length}</dd>
           </div>
           {measurement.holes.map((hole) => (
             <div key={hole.number}>
-              <dt>Hole {hole.number}</dt>
+              <dt>{tr('Hole {number}', { number: hole.number })}</dt>
               <dd>
-                {hole.approximate ? '≈ ' : ''}Ø {number.format(hole.diameter)} mm
+                {hole.approximate ? '≈ ' : ''}
+                {tr('Ø {format} mm', { format: number.format(hole.diameter) })}
               </dd>
             </div>
           ))}
           {measurement.cutouts.length > 0 && (
             <div>
-              <dt>Cutouts</dt>
+              <dt>{tr('Cutouts')}</dt>
               <dd>{measurement.cutouts.length}</dd>
             </div>
           )}

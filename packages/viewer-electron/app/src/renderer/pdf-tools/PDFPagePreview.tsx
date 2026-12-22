@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
@@ -5,7 +6,7 @@ import { Failure, Loading } from '@/renderer/ui/primitives';
 import type { Resource } from '@/domain/contracts';
 GlobalWorkerOptions.workerSrc = workerURL;
 
-const slowNotice = 'The page preview is taking longer than expected. Try again.';
+const slowNotice = tr('The page preview is taking longer than expected. Try again.');
 
 /** One bounded page bitmap, one scoped resource. Switching pages cancels the old render;
  * switching sources releases even a resource that arrives after unmount. */
@@ -42,7 +43,7 @@ export function PDFPagePreview({
         ? Promise.resolve(suppliedResource)
         : file
           ? window.viewer.resource(file)
-          : Promise.reject(new Error('Choose a PDF to preview.'))
+          : Promise.reject(new Error(tr('Choose a PDF to preview.')))
     )
       .then(async (value) => {
         if (!live) {
@@ -63,7 +64,7 @@ export function PDFPagePreview({
           wasmUrl: local + 'wasm/',
         });
         task.onPassword = () => {
-          if (live) setError('Use an unlocked copy to edit PDF pages.');
+          if (live) setError(tr('Use an unlocked copy to edit PDF pages.'));
           void task?.destroy();
         };
         const loaded = await task.promise;
@@ -87,7 +88,7 @@ export function PDFPagePreview({
           (file ?? suppliedResource?.entry.path)?.startsWith(event.path.replace(/\/$/, '') + '/'))
       ) {
         setPDF(undefined);
-        setError('File access changed. Allow access again, then try again.');
+        setError(tr('File access changed. Allow access again, then try again.'));
         void task?.destroy();
       }
     });
@@ -140,22 +141,22 @@ export function PDFPagePreview({
       {bitmap && (
         <img
           src={bitmap.url}
-          alt={`PDF page ${bitmap.page} preview`}
+          alt={tr('PDF page {page} preview', { page: bitmap.page })}
           data-pdf-page={bitmap.page}
           data-pdf-rotation={bitmap.rotate}
           hidden={!rendered || !!error}
           onLoad={() => setRendered(true)}
-          onError={() => setError("Viewer couldn't show this page. Try again.")}
+          onError={() => setError(tr("Viewer couldn't show this page. Try again."))}
         />
       )}
       {error ? (
         <Failure
-          title="Can't show this page"
+          title={tr("Can't show this page")}
           detail={error}
           onRetry={() => setAttempt((value) => value + 1)}
         />
       ) : (
-        !rendered && <Loading label="Reading page…" />
+        !rendered && <Loading label={tr('Reading page…')} />
       )}
     </div>
   );

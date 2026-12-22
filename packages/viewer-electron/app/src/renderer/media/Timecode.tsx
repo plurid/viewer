@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { mediaTime } from '@/domain/operations/transforms';
 export function Timecode({
@@ -31,7 +32,10 @@ export function Timecode({
           const seconds = parts.reduce((value, part) => value * 60 + part, 0);
           if (parts.length > 3 || !Number.isFinite(seconds) || seconds < min || seconds > max) {
             event.target.setCustomValidity(
-              `Enter a time between ${mediaTime(min)} and ${mediaTime(max)}.`,
+              tr('Enter a time between {mediaTime} and {mediaTime2}.', {
+                mediaTime: mediaTime(min),
+                mediaTime2: mediaTime(max),
+              }),
             );
             event.target.reportValidity();
             setText(mediaTime(value));

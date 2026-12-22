@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -157,7 +158,9 @@ export function MarkdownContent({
       return source ? (
         <img className="markdown-image" src={source} alt={alt ?? ''} />
       ) : (
-        <span className="muted">[Image: {alt || 'external image'}]</span>
+        <span className="muted">
+          {tr('[Image:')} {alt || tr('external image')}]
+        </span>
       );
     },
     code: ({ className, children }) => {

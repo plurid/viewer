@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useId, useState } from 'react';
 import type { Pane } from '@/domain/contracts';
 import type { CommandRequest, DiscoverableCommand } from './registry';
 import { commandScore, normalize } from './registry';
 import { defaultToolbar, moveToolbarCommand, toolbarCommands } from '@/domain/preferences/toolbars';
 import { activeWorkspace, useViewer } from '@/renderer/state/store';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { plural } from '@/domain/plural';
 import { useCommands, useCommandRevision } from './context';
 import { toolbarKind, saveToolbar } from './toolbar';
@@ -19,35 +20,35 @@ import './capabilities.css';
 
 /** Each kind of plane has a toolbar of its own, named in words. */
 const planeNames: Record<Pane['type'], string> = {
-  task: 'Task',
-  receipt: 'Command receipt',
-  folder: 'Folder',
-  preview: 'Preview',
-  search: 'Search results',
-  terminal: 'Terminal',
-  collection: 'Collection',
-  scratch: 'Scratch text',
-  note: 'Note',
-  check: 'Job check',
-  diff: 'Diff',
-  'git-changes': 'Git changes',
-  chat: 'Conversation',
-  canvas: 'Agent canvas',
-  tools: 'Tool library',
-  server: 'Local server',
-  browser: 'Browser',
-  media: 'Media editor',
-  layout: 'Layout',
-  journal: 'Journal',
-  overview: 'Overview',
-  help: 'Help',
-  transcript: 'Live transcript',
+  task: tr('Task'),
+  receipt: tr('Command receipt'),
+  folder: tr('Folder'),
+  preview: tr('Preview'),
+  search: tr('Search results'),
+  terminal: tr('Terminal'),
+  collection: tr('Collection'),
+  scratch: tr('Scratch text'),
+  note: tr('Note'),
+  check: tr('Job check'),
+  diff: tr('Diff'),
+  'git-changes': tr('Git changes'),
+  chat: tr('Conversation'),
+  canvas: tr('Agent canvas'),
+  tools: tr('Tool library'),
+  server: tr('Local server'),
+  browser: tr('Browser'),
+  media: tr('Media editor'),
+  layout: tr('Layout'),
+  journal: tr('Journal'),
+  overview: tr('Overview'),
+  help: tr('Help'),
+  transcript: tr('Live transcript'),
 };
 /** "PDF document", "Folder": a toolbar kind (toolbar.ts `toolbarKind`) as people say it. */
 function toolbarName(kind: string): string {
   if (!kind.startsWith('preview:')) return planeNames[kind as Pane['type']] ?? kind;
   const id = kind.slice('preview:'.length);
-  return previewModules.find((module) => module.id === id)?.label ?? 'Other files';
+  return previewModules.find((module) => module.id === id)?.label ?? tr('Other files');
 }
 
 /** Inspect, invoke and pin the existing command catalog, all against the captured selection. */
@@ -113,7 +114,7 @@ export function CapabilitiesDialog({
     try {
       await saveToolbar(kind, next);
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -125,11 +126,13 @@ export function CapabilitiesDialog({
     try {
       if (await registry.run(command)) onClose();
       else {
-        setError('The selection changed. Close this, then open it again for what is selected now.');
+        setError(
+          tr('The selection changed. Close this, then open it again for what is selected now.'),
+        );
         setBusy(false);
       }
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
       setBusy(false);
     }
   };
@@ -137,15 +140,19 @@ export function CapabilitiesDialog({
   const effectivePinned = pinned;
   const capturedPath = request.context?.path ?? pane?.path;
   const targetName = request.context?.selection?.length
-    ? request.context.selection.length +
-      (request.context.selection.length === 1 ? ' selected item' : ' selected items')
+    ? plural(request.context.selection.length, 'selected item')
     : pane
       ? paneTitle(pane)
       : capturedPath
         ? baseName(capturedPath)
-        : 'Workspace';
+        : tr('Workspace');
   return (
-    <Dialog title="What Can I Do Here?" wide className="capabilities-dialog" onClose={onClose}>
+    <Dialog
+      title={tr('What Can I Do Here?')}
+      wide
+      className="capabilities-dialog"
+      onClose={onClose}
+    >
       <div className="dialog-body capabilities-body">
         <div className="capabilities-context">
           <strong>{targetName}</strong>
@@ -156,8 +163,8 @@ export function CapabilitiesDialog({
         <div className="capabilities-search">
           <input
             data-autofocus
-            aria-label="Find an action"
-            placeholder="Find an action…"
+            aria-label={tr('Find an action')}
+            placeholder={tr('Find an action…')}
             value={query}
             role="combobox"
             aria-expanded="true"
@@ -175,22 +182,22 @@ export function CapabilitiesDialog({
               checked={onlyAvailable}
               onChange={(event) => setOnlyAvailable(event.target.checked)}
             />
-            Available here
+            {tr('Available here')}
           </label>
         </div>
         {kind && (
           <Disclosure
             variant="compact"
-            aria-label="Pinned tools"
+            aria-label={tr('Pinned tools')}
             className="capabilities-pins"
             group={sections}
             closeOnEscape
-            summary="Pinned to this toolbar"
+            summary={tr('Pinned to this toolbar')}
             meta={
               <>
-                · {effectivePinned.length} of 8
+                {tr('· {count} of 8', { count: effectivePinned.length })}
                 {effectivePinned.length >= 8 && (
-                  <small id={pinLimitID}>Unpin a tool to add another.</small>
+                  <small id={pinLimitID}>{tr('Unpin a tool to add another.')}</small>
                 )}
               </>
             }
@@ -198,13 +205,14 @@ export function CapabilitiesDialog({
             <div className="capabilities-section-heading">
               <h3>{toolbarName(kind)}</h3>
               <button disabled={busy || !customized} onClick={() => void save(undefined)}>
-                Reset to Defaults
+                {tr('Reset to Defaults')}
               </button>
             </div>
             {effectivePinned.length === 0 && (
               <p>
-                No pinned tools. Pin an action below
-                {customized && defaults.length ? ', or reset to the defaults.' : '.'}
+                {customized && defaults.length
+                  ? tr('No pinned tools. Pin an action below, or reset to the defaults.')
+                  : tr('No pinned tools. Pin an action below.')}
               </p>
             )}
             <ol>
@@ -213,23 +221,25 @@ export function CapabilitiesDialog({
                 return (
                   <li key={id}>
                     <span>
-                      {command?.label ?? `Missing action: ${id}`}
+                      {command?.label ?? tr('Missing action: {id}', { id })}
                       <small>
                         {command
-                          ? command.unavailable
-                          : 'Keep this reference, or unpin it. No other action will take its place.'}
+                          ? trMessage(command.unavailable)
+                          : tr(
+                              'Keep this reference, or unpin it. No other action will take its place.',
+                            )}
                       </small>
                     </span>
                     <div>
                       <IconButton
                         icon="up"
-                        label={`Move ${command?.label ?? id} earlier`}
+                        label={tr('Move {value} earlier', { value: command?.label ?? id })}
                         disabled={busy || index === 0}
                         onClick={() => void save(moveToolbarCommand(effectivePinned, id, -1))}
                       />
                       <IconButton
                         icon="down"
-                        label={`Move ${command?.label ?? id} later`}
+                        label={tr('Move {value} later', { value: command?.label ?? id })}
                         disabled={busy || index === effectivePinned.length - 1}
                         onClick={() => void save(moveToolbarCommand(effectivePinned, id, 1))}
                       />
@@ -237,7 +247,7 @@ export function CapabilitiesDialog({
                         disabled={busy}
                         onClick={() => void save(effectivePinned.filter((item) => item !== id))}
                       >
-                        Unpin
+                        {tr('Unpin')}
                       </button>
                     </div>
                   </li>
@@ -248,23 +258,25 @@ export function CapabilitiesDialog({
         )}
         {error && (
           <p role="alert" className="error">
-            {error}
+            {trMessage(error)}
           </p>
         )}
-        <div className="capabilities-results" aria-label="Actions">
+        <div className="capabilities-results" aria-label={tr('Actions')}>
           <p role="status">{plural(rows.length, 'action')}</p>
-          <div className="capabilities-action-scroll" tabIndex={0} aria-label="Action list">
+          <div className="capabilities-action-scroll" tabIndex={0} aria-label={tr('Action list')}>
             {rows.length === 0 && (
               <div className="capabilities-empty" role="status">
-                <strong>{needle ? 'No matching actions' : 'No actions available here'}</strong>
-                {!needle && <p>Choose a file or open a different view.</p>}
-                {needle && <button onClick={() => setQuery('')}>Clear search</button>}
+                <strong>
+                  {needle ? tr('No matching actions') : tr('No actions available here')}
+                </strong>
+                {!needle && <p>{tr('Choose a file or open a different view.')}</p>}
+                {needle && <button onClick={() => setQuery('')}>{tr('Clear search')}</button>}
                 {onlyAvailable && (
-                  <button onClick={() => setOnlyAvailable(false)}>Show all actions</button>
+                  <button onClick={() => setOnlyAvailable(false)}>{tr('Show all actions')}</button>
                 )}
               </div>
             )}
-            <ul id={listID} role="listbox" aria-label="Actions">
+            <ul id={listID} role="listbox" aria-label={tr('Actions')}>
               {rows.map(({ command }, index) => (
                 <li
                   key={command.id}
@@ -280,11 +292,13 @@ export function CapabilitiesDialog({
                   <div>
                     <strong>{command.label}</strong>
                     <small>
-                      {command.group}
+                      {tr(command.group)}
                       {command.detail ? ' · ' + command.detail : ''}
                     </small>
                     {!command.available && (
-                      <small className="capability-unavailable">{command.unavailable}</small>
+                      <small className="capability-unavailable">
+                        {trMessage(command.unavailable)}
+                      </small>
                     )}
                   </div>
                   {command.shortcut && <kbd>{command.shortcut}</kbd>}
@@ -293,7 +307,7 @@ export function CapabilitiesDialog({
                     <IconButton
                       icon="pin"
                       className="capability-pin"
-                      label={`${pinned.includes(command.id) ? 'Unpin' : 'Pin'} ${command.label}`}
+                      label={`${pinned.includes(command.id) ? tr('Unpin') : tr('Pin')} ${command.label}`}
                       disabled={
                         busy || (!pinned.includes(command.id) && effectivePinned.length >= 8)
                       }
@@ -314,11 +328,11 @@ export function CapabilitiesDialog({
                     />
                   )}
                   <button
-                    aria-label={`Run ${command.label}`}
+                    aria-label={tr('Run {label}', { label: command.label })}
                     disabled={!command.available || busy}
                     onClick={() => void run(command)}
                   >
-                    Run
+                    {tr('Run')}
                   </button>
                 </li>
               ))}
@@ -330,17 +344,18 @@ export function CapabilitiesDialog({
           className="capabilities-help"
           group={sections}
           closeOnEscape
-          summary="Keyboard and mouse"
+          summary={tr('Keyboard and mouse')}
         >
           <dl>
             <dt>⇥ · ⇧⇥</dt>
-            <dd>Move between controls.</dd>
-            <dt>Esc</dt>
-            <dd>Close the open menu or dialog.</dd>
-            <dt>File views</dt>
+            <dd>{tr('Move between controls.')}</dd>
+            <dt>{tr('Esc')}</dt>
+            <dd>{tr('Close the open menu or dialog.')}</dd>
+            <dt>{tr('File views')}</dt>
             <dd>
-              The arrow keys move the selection; ⇧ extends it. Space previews a file. Double-click
-              opens it.
+              {tr(
+                'The arrow keys move the selection; ⇧ extends it. Space previews a file. Double-click opens it.',
+              )}
             </dd>
           </dl>
           <button
@@ -349,12 +364,12 @@ export function CapabilitiesDialog({
               showKeymapHelp();
             }}
           >
-            Show Key Sequences
+            {tr('Show Key Sequences')}
           </button>
         </Disclosure>
       </div>
       <footer>
-        <button onClick={onClose}>Done</button>
+        <button onClick={onClose}>{tr('Done')}</button>
       </footer>
     </Dialog>
   );

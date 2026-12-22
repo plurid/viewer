@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { receiveSeries } from '@/renderer/previews/binary/receive-series';
 import { animationType } from '@/domain/previews/images/sequence';
 import { picture } from './bitmap';
@@ -17,7 +18,7 @@ declare const ImageDecoder: new (options: {
 
 receiveSeries<number, Frame>(async (source, extension) => {
   const type = await animationType(source, extension);
-  if (!type) throw new Error('Unsupported animation.');
+  if (!type) throw new Error(tr('Unsupported animation.'));
   const decoder = new ImageDecoder({
     data: await source.read(0, source.size),
     type,
@@ -30,12 +31,12 @@ receiveSeries<number, Frame>(async (source, extension) => {
     info: count,
     async read(_dataset: number, frameIndex: number) {
       if (!Number.isInteger(frameIndex) || frameIndex < 0 || frameIndex >= count)
-        throw new Error('Invalid frame.');
+        throw new Error(tr('Invalid frame.'));
       const { image } = await decoder.decode({ frameIndex });
       try {
         const { displayWidth: w, displayHeight: h } = image;
         if (!w || !h || w * h > 24000000)
-          throw new Error('This animation frame exceeds the preview limit.');
+          throw new Error(tr('This animation frame exceeds the preview limit.'));
         return {
           ...(await picture(image)),
           time: image.timestamp / 1000000,

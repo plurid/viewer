@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Empty, Loading } from '@/renderer/ui/primitives';
 import { NativeOpenActions } from '@/renderer/ui/navigation/NativeOpenActions';
@@ -139,7 +140,7 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
     const { signal } = controller;
     setCurrent(undefined);
     if (!part) {
-      setCurrent({ page, error: 'The page is missing from this document.' });
+      setCurrent({ page, error: tr('The page is missing from this document.') });
       return;
     }
     void readPage(services, resource.id, part, names, signal)
@@ -148,7 +149,7 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
       })
       .catch(() => {
         if (!signal.aborted)
-          setCurrent({ page, error: 'The page is damaged, unsupported or larger than 4 MB.' });
+          setCurrent({ page, error: tr('The page is damaged, unsupported or larger than 4 MB.') });
       });
     return () => controller.abort();
   }, [services, resource.id, part, page, names]);
@@ -158,7 +159,7 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
     paper.current && sheet
       ? {
           name: 'XPS page ' + page,
-          text: 'Page ' + page + ' of ' + pages + ' · Zoom ' + zoom,
+          text: tr('Page {page} of {total}', { page, total: pages }) + ' · Zoom ' + zoom,
           anchor: { kind: 'document', block: page - 1 },
           target: paper.current.getBoundingClientRect(),
         }
@@ -170,20 +171,20 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
       () => [
         {
           id: 'xps-previous',
-          label: 'Previous XPS Page',
+          label: tr('Previous XPS Page'),
           aliases: ['pp'],
           available: page > 1,
           run: () => setPage(page - 1),
         },
         {
           id: 'xps-next',
-          label: 'Next XPS Page',
+          label: tr('Next XPS Page'),
           aliases: ['np'],
           available: page < pages,
           run: () => setPage(page + 1),
         },
-        { id: 'xps-fit-page', label: 'Fit XPS Page', run: () => setZoom('page') },
-        { id: 'xps-fit-width', label: 'Fit XPS Width', run: () => setZoom('width') },
+        { id: 'xps-fit-page', label: tr('Fit XPS Page'), run: () => setZoom('page') },
+        { id: 'xps-fit-width', label: tr('Fit XPS Width'), run: () => setZoom('width') },
       ],
       [page, pages, setPage, setZoom],
     ),
@@ -197,8 +198,8 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
         <span>{summary}</span>
         <span className="muted">
           {sheet?.partial
-            ? 'Some objects are unavailable. Fonts are approximate.'
-            : 'Fonts are approximate.'}
+            ? tr('Some objects are unavailable. Fonts are approximate.')
+            : tr('Fonts are approximate.')}
         </span>
       </div>
       <div className="pdf-scroll" ref={scroll} key={page}>
@@ -207,7 +208,7 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
             ref={paper}
             className="fixed-page"
             role="document"
-            aria-label={'Page ' + page + ' of ' + pages}
+            aria-label={tr('Page {page} of {pages}', { page, pages })}
             viewBox={[0, 0, sheet.width, sheet.height].join(' ')}
             style={{
               width: typeof zoom === 'number' ? sheet.width * zoom : '100%',
@@ -217,11 +218,15 @@ export default function FixedPages({ context, parts, names, summary }: Props) {
             {sheet.marks.map((mark, index) => draw(mark, prefix + '-' + index, sheet))}
           </svg>
         ) : current?.page === page && current.error ? (
-          <Empty icon="file" title={'Can’t display page ' + page} detail={current.error}>
+          <Empty
+            icon="file"
+            title={tr('Can’t display page {page}', { page })}
+            detail={current.error}
+          >
             <NativeOpenActions path={resource.entry.path} />
           </Empty>
         ) : (
-          <Loading label={'Reading page ' + page + '…'} />
+          <Loading label={tr('Reading page {page}…', { page })} />
         )}
       </div>
     </div>

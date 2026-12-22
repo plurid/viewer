@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { openInApp } from '@/renderer/state/recent-files';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CollectionPane, FileEntry } from '@/domain/contracts';
@@ -71,7 +72,7 @@ export function CollectionExplorer({ id }: { id: string }) {
           });
           items.push(...snapshot.entries);
           if (items.length > 10000)
-            throw new Error('Narrow this collection to at most 10,000 indexed matches.');
+            throw new Error(tr('Narrow this collection to at most 10,000 indexed matches.'));
         }
       else {
         const checked = await readCollectionFiles(collection.sources);
@@ -222,7 +223,10 @@ export function CollectionExplorer({ id }: { id: string }) {
   };
   if (!pane || !collection)
     return (
-      <Empty title="This collection is gone" detail="Open it again from Collections and Basket…." />
+      <Empty
+        title={tr('This collection is gone')}
+        detail={tr('Open it again from Collections and Basket….')}
+      />
     );
   return (
     <div
@@ -254,12 +258,12 @@ export function CollectionExplorer({ id }: { id: string }) {
           {collection.kind === 'query'
             ? collection.query
             : collection.kind === 'tag'
-              ? 'Tagged “' + collection.tag + '”'
-              : 'Chosen files'}
+              ? tr('Tagged “') + collection.tag + '”'
+              : tr('Chosen files')}
         </span>
         <span className="toolbar-spacer" />
         <button onClick={() => setRefresh((value) => value + 1)} disabled={busy}>
-          Refresh
+          {tr('Refresh')}
         </button>
         <button
           disabled={!entries.length || busy}
@@ -267,43 +271,46 @@ export function CollectionExplorer({ id }: { id: string }) {
         >
           {/* both labels take the wider one's room, so the toolbar never moves as you select */}
           <span className="swap-label">
-            <span aria-hidden={!selected.length}>Add Selection to Basket</span>
-            <span aria-hidden={!!selected.length}>Add Collection to Basket</span>
+            <span aria-hidden={!selected.length}>{tr('Add Selection to Basket')}</span>
+            <span aria-hidden={!!selected.length}>{tr('Add Collection to Basket')}</span>
           </span>
         </button>
       </div>
       <FileTable paneID={id}>
         {busy && !entries.length ? (
-          <Loading label="Reading collection…" />
+          <Loading label={tr('Reading collection…')} />
         ) : entries.length ? (
           <ListView {...props} />
         ) : (
-          <Empty title="No files to show" />
+          <Empty title={tr('No files to show')} />
         )}
       </FileTable>
       {issues.length > 0 && (
         <Disclosure
           variant="inline"
           className="collection-issues"
-          summary={`${plural(issues.length, 'location')} not found`}
+          summary={tr('{count} not found', { count: plural(issues.length, 'location') })}
         >
           {issues.slice(0, 100).map((issue, index) => (
             <p className="error" key={index}>
-              {issue}
+              {trMessage(issue)}
             </p>
           ))}
         </Disclosure>
       )}
       <footer className="folder-status">
         <span>
-          {plural(entries.length, 'file')} · {selected.length} selected
+          {tr('{count} · {count2} selected', {
+            count: plural(entries.length, 'file'),
+            count2: selected.length,
+          })}
         </span>
         <span>
           {collection.kind === 'query'
-            ? 'Smart folder · follows indexed matches'
+            ? tr('Smart folder · follows indexed matches')
             : collection.kind === 'tag'
-              ? 'Smart folder · follows Finder tags'
-              : 'Files stay in their own folders'}
+              ? tr('Smart folder · follows Finder tags')
+              : tr('Files stay in their own folders')}
         </span>
       </footer>
       {menu && (

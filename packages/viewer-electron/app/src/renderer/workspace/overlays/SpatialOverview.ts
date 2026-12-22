@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { MinimapCorner } from '@/domain/contracts';
 import type { OverlayRect, OverviewCorner } from './placement';
 import { fixedOverviewCorner, solveOverviewPlacement, validOverlayRect } from './placement';
@@ -237,10 +238,10 @@ export class SpatialOverview {
     const map = this.map;
     if (!map) return;
     if (typeof map.showPopover !== 'function')
-      throw new Error('This browser cannot show the workspace overview.');
+      throw new Error(tr('This browser cannot show the workspace overview.'));
     map.setAttribute('popover', 'auto');
     map.setAttribute('role', 'dialog');
-    map.setAttribute('aria-label', 'Overview');
+    map.setAttribute('aria-label', tr('Overview'));
     Object.assign(map.style, {
       position: 'fixed',
       left: '50%',
@@ -472,7 +473,7 @@ export class SpatialOverview {
         });
       const title = this.ports.labelForPlane(button.dataset.pluridMinimapPlane!);
       if (title) {
-        const label = `Go to ${title.label}`;
+        const label = tr('Go to {label}', { label: title.label });
         if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
         if (button.getAttribute('title') !== (title.path ?? title.label))
           button.setAttribute('title', title.path ?? title.label);

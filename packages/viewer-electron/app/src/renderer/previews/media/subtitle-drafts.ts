@@ -1,4 +1,5 @@
-import { errorMessage } from '@/domain/errors';
+import { tr } from '@/domain/language/text';
+import { errorText } from '@/renderer/ui/error-text';
 import { writeSubtitles } from '@/domain/previews/data/subtitles';
 import type { WrittenSubtitleFormat } from '@/domain/previews/data/subtitles';
 import { joinLines, splitLine } from '@/domain/speech/recordings';
@@ -77,13 +78,13 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
       });
       if (this.work !== id) return;
       if (!started || !('duration' in started))
-        throw new Error('The transcription did not start. Try again.');
+        throw new Error(tr('The transcription did not start. Try again.'));
       this.duration = started.duration;
       // what was heard may have come first
       this.phase = 'running';
       this.publish();
     } catch (error) {
-      if (this.work === id) this.end(errorMessage(error));
+      if (this.work === id) this.end(errorText(error));
     }
   }
 
@@ -107,7 +108,12 @@ export class SubtitleDraft extends MemoryDraft<readonly SubtitleLine[]> {
     if (event.kind === 'ended') {
       this.complete = !event.reason;
       this.end(event.reason);
-      if (this.complete) announce(`The subtitles of ${baseName(this.path)} are ready to correct.`);
+      if (this.complete)
+        announce(
+          tr('The subtitles of {baseName} are ready to correct.', {
+            baseName: baseName(this.path),
+          }),
+        );
       return;
     }
     this.heard = event.seconds;

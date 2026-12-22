@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ResolvedCommand } from '@/renderer/commands/registry';
@@ -98,8 +99,8 @@ export function ChoiceMenu({
         // only “Search”, and its accessible name gives the label as written
         searchLabel={label}
         listLabel={label}
-        empty="No matching choices"
-        none="No choices"
+        empty={tr('No matching choices')}
+        none={tr('No choices')}
         waiting={waiting}
         // a list of actions, which has no current one, keeps plain menu items, not radio items
         currentID={choices.some((choice) => choice.value === value) ? 'choice:' + value : undefined}

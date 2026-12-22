@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { DefinitionDialogKind } from './DefinitionDialog';
@@ -82,7 +83,8 @@ export function WorkspacesDialog({
       .then((catalog) => {
         receiveDefinitions(catalog);
         // the desktop says it showed nothing: Settings or another window showed it already
-        if (catalog.changed === 0) announce(`“${row.name}” was already shown again.`);
+        if (catalog.changed === 0)
+          announce(tr('“{name}” was already shown again.', { name: row.name }));
       })
       .catch(report)
       .finally(() => {
@@ -125,11 +127,11 @@ export function WorkspacesDialog({
     list.current?.scrollTo({ top: 0 });
   };
   return (
-    <Dialog title="Workspaces" className="workspaces-dialog" onClose={onClose}>
+    <Dialog title={tr('Workspaces')} className="workspaces-dialog" onClose={onClose}>
       <div
         className="workspace-catalog-tabs"
         role="tablist"
-        aria-label="Workspace lists"
+        aria-label={tr('Workspace lists')}
         onKeyDown={(event) => {
           if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
           event.preventDefault();
@@ -153,7 +155,7 @@ export function WorkspacesDialog({
           tabIndex={tab === 'open' ? 0 : -1}
           onClick={() => setTab('open')}
         >
-          Open ({saved.workspaces.length})
+          {tr('Open ({count})', { count: saved.workspaces.length })}
         </button>
         <button
           id="workspace-tab-defined"
@@ -163,7 +165,8 @@ export function WorkspacesDialog({
           tabIndex={tab === 'defined' ? 0 : -1}
           onClick={() => setTab('defined')}
         >
-          Defined ({catalog?.definitions.length ?? 0})
+          {tr('Defined (')}
+          {catalog?.definitions.length ?? 0})
         </button>
       </div>
       <div
@@ -195,8 +198,8 @@ export function WorkspacesDialog({
                 <input
                   data-autofocus
                   type="search"
-                  aria-label="Search workspaces"
-                  placeholder="Search workspaces…"
+                  aria-label={tr('Search workspaces')}
+                  placeholder={tr('Search workspaces…')}
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
@@ -212,11 +215,11 @@ export function WorkspacesDialog({
                 />
               </div>
               <ChoiceButton
-                label="Sort workspaces"
+                label={tr('Sort workspaces')}
                 value={sort}
                 choices={[
-                  { value: 'recent', label: 'Recent first' },
-                  { value: 'name', label: 'Name' },
+                  { value: 'recent', label: tr('Recent first') },
+                  { value: 'name', label: tr('Name') },
                 ]}
                 onChoose={(value) => {
                   setSort(value === 'name' ? 'name' : 'recent');
@@ -224,7 +227,7 @@ export function WorkspacesDialog({
                 }}
               />
             </div>
-            <ul ref={list} className="workspace-catalog-list" aria-label="Saved workspaces">
+            <ul ref={list} className="workspace-catalog-list" aria-label={tr('Saved workspaces')}>
               {rows.map((space) => {
                 const current = space.id === saved.activeWorkspace;
                 const elsewhere = !current && saved.openWindows?.includes(space.id);
@@ -246,35 +249,42 @@ export function WorkspacesDialog({
                         <strong>{space.name}</strong>
                         <small>
                           {current
-                            ? 'Current workspace · '
+                            ? tr('Current workspace · ')
                             : elsewhere
-                              ? 'Open in another window · '
+                              ? tr('Open in another window · ')
                               : ''}
                           {plural(space.panes.length, 'plane')}
                           {removed &&
                             ' · ' +
-                              (sourceNotice ?? 'Its definition was removed from workspaces.jsonc.')}
+                              (sourceNotice ??
+                                tr('Its definition was removed from workspaces.jsonc.'))}
                           {sourceNotice && !removed && ' · ' + sourceNotice}
-                          {changed && ' · Definition changed'}
+                          {changed && tr(' · Definition changed')}
                         </small>
                       </span>
                     </button>
                     <IconButton
                       icon="rename"
-                      label={`Rename ${space.name}`}
+                      label={tr('Rename {name}', { name: space.name })}
                       disabled={opening || elsewhere}
                       title={
-                        elsewhere ? 'Switch to this workspace’s window to rename it' : undefined
+                        elsewhere ? tr('Switch to this workspace’s window to rename it') : undefined
                       }
                       onClick={() => onAction('rename', space.id)}
                     />
                     <IconButton
                       icon={linked ? 'close' : 'trash'}
-                      label={`${linked ? 'Close' : 'Delete'} ${space.name}`}
+                      label={
+                        linked
+                          ? tr('Close {name}', { name: space.name })
+                          : tr('Delete {name}', { name: space.name })
+                      }
                       disabled={opening || elsewhere}
                       title={
                         elsewhere
-                          ? 'Switch to that window to ' + (linked ? 'close it.' : 'delete it.')
+                          ? linked
+                            ? tr('Switch to that window to close it.')
+                            : tr('Switch to that window to delete it.')
                           : undefined
                       }
                       onClick={() => onAction(linked ? 'close' : 'delete', space.id)}
@@ -282,7 +292,7 @@ export function WorkspacesDialog({
                     {!linked && canRememberLayout(space, saved.workspaces, catalog, browsing) && (
                       <IconButton
                         icon="close"
-                        label={'Close ' + space.name}
+                        label={tr('Close {name}', { name: space.name })}
                         disabled={opening || elsewhere}
                         onClick={() => onAction('close', space.id)}
                       />
@@ -290,11 +300,11 @@ export function WorkspacesDialog({
                     {(!linked || definition?.source === 'found') && (
                       <IconButton
                         icon="dock"
-                        label={`Save ${space.name} as definition…`}
+                        label={tr('Save {name} as definition…', { name: space.name })}
                         disabled={opening || elsewhere || !canCaptureDefinition(space)}
                         title={
                           !canCaptureDefinition(space)
-                            ? 'Open a folder, file, terminal, scratch or search plane first.'
+                            ? tr('Open a folder, file, terminal, scratch or search plane first.')
                             : undefined
                         }
                         onClick={() => onAction('save-as', space.id)}
@@ -305,7 +315,7 @@ export function WorkspacesDialog({
                         disabled={opening || elsewhere}
                         onClick={() => onAction('reset', space.id)}
                       >
-                        Reset to Definition…
+                        {tr('Reset to Definition…')}
                       </button>
                     )}
                   </li>
@@ -314,7 +324,7 @@ export function WorkspacesDialog({
             </ul>
             {!matches.length && (
               <p className="workspace-catalog-empty" role="status">
-                No matching workspaces.
+                {tr('No matching workspaces.')}
               </p>
             )}
             <footer>
@@ -322,18 +332,21 @@ export function WorkspacesDialog({
                 disabled={opening || saved.workspaces.length >= maximumWorkspaces}
                 onClick={() => onAction('new', saved.activeWorkspace)}
               >
-                New Workspace…
+                {tr('New Workspace…')}
               </button>
               {status(
                 matches.length === saved.workspaces.length
                   ? plural(matches.length, 'workspace')
-                  : `${matches.length} of ${plural(saved.workspaces.length, 'workspace')}`,
+                  : tr('{done} of {total}', {
+                      done: matches.length,
+                      total: plural(saved.workspaces.length, 'workspace'),
+                    }),
               )}
               {pages > 1 && (
-                <nav aria-label="Workspace pages">
+                <nav aria-label={tr('Workspace pages')}>
                   <IconButton
                     icon="left"
-                    label="Previous workspace page"
+                    label={tr('Previous workspace page')}
                     disabled={currentPage === 0}
                     onClick={() => changePage(currentPage - 1)}
                   />
@@ -342,7 +355,7 @@ export function WorkspacesDialog({
                   </span>
                   <IconButton
                     icon="right"
-                    label="Next workspace page"
+                    label={tr('Next workspace page')}
                     disabled={currentPage === pages - 1}
                     onClick={() => changePage(currentPage + 1)}
                   />
@@ -392,21 +405,21 @@ function FooterStatus({
 }) {
   const notice =
     hidden &&
-    `Hid “${hidden.name}”` +
-      (hidden.planes ? ` · remembers ${plural(hidden.planes, 'plane')}` : '');
+    tr('Hid “{name}”', { name: hidden.name }) +
+      (hidden.planes ? tr(' · remembers {count}', { count: plural(hidden.planes, 'plane') }) : '');
   return (
     <span className="workspace-catalog-count">
-      <span role="status" title={notice}>
-        {notice ?? count}
+      <span role="status" title={trMessage(notice)}>
+        {trMessage(notice) ?? count}
       </span>
       {hidden?.planes && onForget && (
         <button disabled={busy} onClick={() => onForget(hidden)}>
-          Forget Planes…
+          {tr('Forget Planes…')}
         </button>
       )}
       {hidden && (
         <button ref={undo} disabled={busy} onClick={() => onUndo(hidden)}>
-          Undo
+          {tr('Undo')}
         </button>
       )}
     </span>
@@ -525,8 +538,8 @@ function DefinedRows({
           <input
             data-autofocus
             type="search"
-            aria-label="Search definitions"
-            placeholder="Search definitions…"
+            aria-label={tr('Search definitions')}
+            placeholder={tr('Search definitions…')}
             value={query}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' || event.nativeEvent.isComposing || busy) return;
@@ -545,11 +558,11 @@ function DefinedRows({
           />
         </div>
         <ChoiceButton
-          label="Sort definitions"
+          label={tr('Sort definitions')}
           value={sort}
           choices={[
-            { value: 'recent', label: 'Recently opened' },
-            { value: 'key', label: 'Key' },
+            { value: 'recent', label: tr('Recently opened') },
+            { value: 'key', label: tr('Key') },
           ]}
           onChoose={(value) => {
             setSort(value === 'key' ? 'key' : 'recent');
@@ -557,7 +570,7 @@ function DefinedRows({
           }}
         />
       </div>
-      <ul className="workspace-catalog-list" aria-label="Defined workspaces">
+      <ul className="workspace-catalog-list" aria-label={tr('Defined workspaces')}>
         {rows.map((item) => {
           const written = original(item);
           const opened = saved.workspaces.some((space) => definitionLinkMatches(space, item));
@@ -568,44 +581,46 @@ function DefinedRows({
                 <strong>{item.name}</strong>
                 <small>{found ? <PathLabel path={item.root} /> : item.key}</small>
                 <span className="workspace-catalog-badges">
-                  {found && <span>Found</span>}
+                  {found && <span>{tr('Found')}</span>}
                   {item.remembered && !opened && (
-                    <span>Remembers {plural(item.remembered.planes, 'plane')}</span>
+                    <span>
+                      {tr('Remembers {count}', { count: plural(item.remembered.planes, 'plane') })}
+                    </span>
                   )}
                   {richDefinition(item) && <span>{sentence(richSummary(item))}</span>}
-                  {item.curated && <span>Asks before saving</span>}
-                  {written?.hidden && <span>Hidden</span>}
-                  {item.rootState === 'missing' && <span>Folder missing</span>}
+                  {item.curated && <span>{tr('Asks before saving')}</span>}
+                  {written?.hidden && <span>{tr('Hidden')}</span>}
+                  {item.rootState === 'missing' && <span>{tr('Folder missing')}</span>}
                 </span>
               </div>
               <button
                 disabled={busy || written?.hidden || item.rootState === 'missing'}
                 title={
                   written?.hidden
-                    ? 'This definition is hidden. Choose Edit Workspace Definitions to show it.'
+                    ? tr('This definition is hidden. Choose Edit Workspace Definitions to show it.')
                     : item.rootState === 'missing'
-                      ? 'Its root folder is missing.'
+                      ? tr('Its root folder is missing.')
                       : undefined
                 }
                 onClick={() => open(item)}
               >
-                {opened ? 'Switch' : 'Open'}
+                {opened ? tr('Switch') : tr('Open')}
               </button>
               {found && (
                 <button
                   disabled={busy || opened}
-                  aria-label={`Not a Workspace: ${item.name}`}
-                  title={opened ? `Close “${item.name}” first.` : undefined}
+                  aria-label={tr('Not a Workspace: {name}', { name: item.name })}
+                  title={opened ? tr('Close “{name}” first.', { name: item.name }) : undefined}
                   onClick={() => notWorkspace(item)}
                 >
-                  Not a Workspace
+                  {tr('Not a Workspace')}
                 </button>
               )}
               {item.remembered && !opened && (
                 <IconButton
                   icon="trash"
                   className="danger"
-                  label={`Forget remembered planes for ${item.name}`}
+                  label={tr('Forget remembered planes for {name}', { name: item.name })}
                   disabled={busy}
                   onClick={() => setForget(item)}
                 />
@@ -614,7 +629,7 @@ function DefinedRows({
               {!found && (
                 <IconButton
                   icon="code"
-                  label={`Edit workspace definitions for ${item.name}`}
+                  label={tr('Edit workspace definitions for {name}', { name: item.name })}
                   disabled={busy}
                   onClick={() =>
                     action(() => window.viewer.workspaceDefinitionFile({ kind: 'edit' }))
@@ -629,8 +644,8 @@ function DefinedRows({
         <div className="workspace-catalog-empty">
           <p>
             {searchable.length
-              ? 'No matching definitions.'
-              : 'No workspace definitions yet. Choose Edit Workspace Definitions to add one.'}
+              ? tr('No matching definitions.')
+              : tr('No workspace definitions yet. Choose Edit Workspace Definitions to add one.')}
           </p>
           {needsAccess && (
             <button
@@ -638,7 +653,7 @@ function DefinedRows({
                 action(() => window.viewer.workspaceDefinitionFile({ kind: 'allow-source' }))
               }
             >
-              Allow Access…
+              {tr('Allow Access…')}
             </button>
           )}
         </div>
@@ -646,14 +661,14 @@ function DefinedRows({
       {!!catalog?.diagnostics.length && (
         <Disclosure
           variant="compact"
-          summary={catalog.diagnostics.length + ' definition problems'}
+          summary={tr('{count} definition problems', { count: catalog.diagnostics.length })}
           className="workspace-catalog-problems"
         >
           <ul>
             {catalog.diagnostics.map((issue, index) => (
               <li key={index}>
-                {issue.line ? 'Line ' + issue.line + ': ' : ''}
-                {issue.message}
+                {issue.line ? tr('Line {line}: ', { line: issue.line }) : ''}
+                {trMessage(issue.message)}
               </li>
             ))}
           </ul>
@@ -661,20 +676,22 @@ function DefinedRows({
       )}
       {forget && (
         <Dialog
-          title="Forget remembered planes?"
+          title={tr('Forget remembered planes?')}
           onClose={() => {
             if (!busy) setForget(undefined);
           }}
         >
           <div className="dialog-copy">
             <p>
-              Forget the remembered planes of “{forget.name}”? It opens from its definition next
-              time.
+              {tr(
+                'Forget the remembered planes of “{name}”? It opens from its definition next time.',
+                { name: forget.name },
+              )}
             </p>
           </div>
           <footer>
             <button disabled={busy} onClick={() => setForget(undefined)}>
-              Cancel
+              {tr('Cancel')}
             </button>
             <button
               className="danger"
@@ -687,7 +704,7 @@ function DefinedRows({
                 })
               }
             >
-              Forget Remembered Planes
+              {tr('Forget Remembered Planes')}
             </button>
           </footer>
         </Dialog>
@@ -696,17 +713,17 @@ function DefinedRows({
         <button
           onClick={() => action(() => window.viewer.workspaceDefinitionFile({ kind: 'edit' }))}
         >
-          Edit Workspace Definitions
+          {tr('Edit Workspace Definitions')}
         </button>
         {/* the notice takes the count's place, so the footer keeps its height */}
         {status(plural(matches.length, 'definition'), (row) =>
           setForget({ key: row.key, name: row.name }),
         )}
         {pages > 1 && (
-          <nav aria-label="Definition pages">
+          <nav aria-label={tr('Definition pages')}>
             <IconButton
               icon="left"
-              label="Previous definition page"
+              label={tr('Previous definition page')}
               disabled={!current}
               onClick={() => setPage(current - 1)}
             />
@@ -715,7 +732,7 @@ function DefinedRows({
             </span>
             <IconButton
               icon="right"
-              label="Next definition page"
+              label={tr('Next definition page')}
               disabled={current + 1 === pages}
               onClick={() => setPage(current + 1)}
             />

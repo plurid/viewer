@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { gzipLimits, packedFormats, tarVariants, zipContainers } from '@/domain/files/containers';
 import { previewTextLimit } from '@/domain/files/read-limits';
@@ -13,12 +14,12 @@ import {
 } from './models/formats';
 
 export const previewLevels = {
-  reader: 'Reader available',
-  picture: 'Saved picture',
-  limited: 'Limited preview',
-  source: 'Text or code',
-  unknown: 'Check contents',
-  unavailable: 'Unavailable',
+  reader: tr('Reader available'),
+  picture: tr('Saved picture'),
+  limited: tr('Limited preview'),
+  source: tr('Text or code'),
+  unknown: tr('Check contents'),
+  unavailable: tr('Unavailable'),
 } as const;
 export type PreviewLevel = keyof typeof previewLevels;
 export interface CompatibilityRow {

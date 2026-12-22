@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { commandName } from '@/renderer/commands/registry';
 import type { CommandContext, CommandRegistry } from '@/renderer/commands/registry';
 import type {
@@ -16,7 +17,7 @@ import {
 } from '@/domain/command-line/spoken';
 import { modelPermissionCovers } from '@/domain/models/permissions';
 import { providerPresets } from '@/domain/models/providers';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { getState } from '@/renderer/state/store';
 
 /**
@@ -187,14 +188,19 @@ export async function askSpoken(
       answer = matchSpoken(transcript, commands);
       reader = {
         kind: 'words',
-        note: `${readerName(provider)} did not answer: ${errorMessage(error)}`,
+        note: tr('{readerName} did not answer: {errorMessage}', {
+          readerName: readerName(provider),
+          errorMessage: errorText(error),
+        }),
       };
     }
   } else {
     answer = matchSpoken(transcript, commands);
     reader = {
       kind: 'words',
-      ...(provider ? { note: `${provider.name} may not receive file names.` } : {}),
+      ...(provider
+        ? { note: tr('{name} may not receive file names.', { name: provider.name }) }
+        : {}),
     };
   }
   if (controller.signal.aborted) return;
@@ -245,7 +251,7 @@ async function runSteps(own: SpokenSession, from: number, pressed?: number): Pro
     const { customActions, layouts } = getState().settings.settings;
     const policy = spokenRun(step.command, customActions, layouts);
     if (policy.run === 'refused')
-      return failed(policy.reason || 'This command cannot run from a spoken request.');
+      return failed(policy.reason || tr('This command cannot run from a spoken request.'));
     if (!command) {
       const found = registry.discover({
         ids: [step.command],
@@ -253,7 +259,7 @@ async function runSteps(own: SpokenSession, from: number, pressed?: number): Pro
         scope: 'window',
         context: own.context,
       })[0];
-      return failed(found?.unavailable ?? 'It doesn’t apply here anymore.');
+      return failed(found?.unavailable ?? tr('It doesn’t apply here anymore.'));
     }
     try {
       const outcome = await registry.runSpoken(
@@ -264,11 +270,11 @@ async function runSteps(own: SpokenSession, from: number, pressed?: number): Pro
         signal,
       );
       if (signal.aborted) return;
-      if (!outcome) return failed('The view changed since you spoke, so it did not run.');
+      if (!outcome) return failed(tr('The view changed since you spoke, so it did not run.'));
       patchStep(own, index, { state: 'done', ...(outcome.done ? { text: outcome.done } : {}) });
     } catch (error) {
       if (signal.aborted) return;
-      return failed(errorMessage(error));
+      return failed(errorText(error));
     }
   }
   patch(own, { stage: 'done' });

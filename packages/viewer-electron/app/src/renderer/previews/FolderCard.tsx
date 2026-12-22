@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FileEntry } from '@/domain/contracts';
@@ -61,7 +62,7 @@ function SizeLine({ entry, size }: { entry: FileEntry; size: CardSize }): ReactN
   const { measurement, automatic } = size;
   const known = settled(size);
   const running = measurement?.task.status === 'running' || (!measurement && automatic);
-  const waiting = automatic ? 'Calculating…' : 'Size not calculated';
+  const waiting = automatic ? tr('Calculating…') : tr('Size not calculated');
   return (
     <div className="folder-card-size">
       <strong aria-live="polite">
@@ -73,7 +74,7 @@ function SizeLine({ entry, size }: { entry: FileEntry; size: CardSize }): ReactN
       </strong>
       {!known && !running && (
         <button type="button" onClick={() => void calculateSize([entry]).catch(report)}>
-          Calculate Size
+          {tr('Calculate Size')}
         </button>
       )}
     </div>
@@ -90,16 +91,22 @@ function contentsLine(
   measured: FolderSizeTask | undefined,
 ): string {
   if (!listing || listing.loading || listing.unavailable) return '';
-  const count = shown.length ? plural(shown.length, 'item') : 'No items';
+  const count = shown.length ? plural(shown.length, 'item') : tr('No items');
   const hidden = listing.entries.length - shown.length;
   return [
-    listing.truncated ? `More than ${count}` : count,
-    hidden ? `${hidden.toLocaleString('en-US')} hidden` : '',
+    listing.truncated ? tr('More than {count}', { count }) : count,
+    hidden ? tr('{count} hidden', { count: hidden.toLocaleString(currentLanguage()) }) : '',
     measured && measured.folders > 1
-      ? `${measured.more ? 'more than ' : ''}${plural(measured.files, 'file')} in all`
+      ? tr(measured.more ? 'more than {files} in all' : '{files} in all', {
+          files: plural(measured.files, 'file'),
+        })
       : '',
-    listing.unreadable ? `${plural(listing.unreadable, 'name')} Viewer can’t read` : '',
-    measured?.skipped ? `${plural(measured.skipped, 'item')} not readable` : '',
+    listing.unreadable
+      ? tr('{count} Viewer can’t read', { count: plural(listing.unreadable, 'name') })
+      : '',
+    measured?.skipped
+      ? tr('{count} not readable', { count: plural(measured.skipped, 'item') })
+      : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -137,39 +144,39 @@ function Card({ entry, size, listing, showHidden }: CardProps & { listing?: List
         {!link && <SizeLine entry={entry} size={size} />}
         <p className="folder-card-count">{contentsLine(listing, shown, settled(size))}</p>
         <dl>
-          <dt>Where</dt>
+          <dt>{tr('Where')}</dt>
           <dd>
             <PathField path={entry.path} />
           </dd>
           {entry.linkTarget && (
             <>
-              <dt>Leads to</dt>
+              <dt>{tr('Leads to')}</dt>
               <dd>
-                <PathField path={entry.linkTarget} label="Copy target path" />
+                <PathField path={entry.linkTarget} label={tr('Copy target path')} />
               </dd>
             </>
           )}
           {entry.modified > 0 && (
             <>
-              <dt>Modified</dt>
+              <dt>{tr('Modified')}</dt>
               <dd>{listDate(entry.modified)}</dd>
             </>
           )}
           {entry.created > 0 && (
             <>
-              <dt>Created</dt>
+              <dt>{tr('Created')}</dt>
               <dd>{listDate(entry.created)}</dd>
             </>
           )}
         </dl>
         {problem && (
           <p className="folder-card-problem" role="status">
-            {problem}
+            {trMessage(problem)}
           </p>
         )}
       </div>
       {shown.length > 0 && (
-        <ul className="folder-card-contents" aria-label="What is inside">
+        <ul className="folder-card-contents" aria-label={tr('What is inside')}>
           {shown.slice(0, listedItems).map((item) => (
             <li key={item.path}>
               <FileIcon entry={item} size={16} />
@@ -179,7 +186,9 @@ function Card({ entry, size, listing, showHidden }: CardProps & { listing?: List
           ))}
           {shown.length > listedItems && (
             <li className="folder-card-more">
-              and {(shown.length - listedItems).toLocaleString('en-US')} more
+              {tr('and {value} more', {
+                value: (shown.length - listedItems).toLocaleString(currentLanguage()),
+              })}
             </li>
           )}
         </ul>

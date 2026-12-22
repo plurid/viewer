@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { AgentSessionSummary } from '@/domain/agents/sessions';
 import type { WorkPlan } from '@/domain/agents/delegation';
 import { plural } from '@/domain/plural';
@@ -55,7 +56,7 @@ export function useSessionSelection(
       const evidence = await collectBrief(selected, controller.signal);
       if (!controller.signal.aborted) setDraft({ directory: project, evidence });
     } catch (error) {
-      if (!controller.signal.aborted) setProblem(errorMessage(error));
+      if (!controller.signal.aborted) setProblem(errorText(error));
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -68,26 +69,28 @@ export function useSessionSelection(
   const action = picked ? (
     <div className="session-selection">
       <small>
-        Choose up to {briefLimit} conversations. Start with the latest conversation from each of the
-        first {briefLimit} matching projects.
+        {tr(
+          'Choose up to {briefLimit} conversations. Start with the latest conversation from each of the first {briefLimit} matching projects.',
+          { briefLimit },
+        )}
       </small>
       {hidden > 0 && (
         <div className="session-search">
-          <small>{plural(hidden, 'selection')} outside this list</small>
+          <small>{tr('{count} outside this list', { count: plural(hidden, 'selection') })}</small>
           <button disabled={busy} onClick={() => setPicked(picked.filter((id) => visible.has(id)))}>
-            Keep Visible Only
+            {tr('Keep Visible Only')}
           </button>
         </div>
       )}
       <div className="session-search">
         <span role="status">
-          {busy ? 'Reading excerpts…' : plural(selected.length, 'selected conversation')}
+          {busy ? tr('Reading excerpts…') : plural(selected.length, 'selected conversation')}
         </span>
         {project && projects.length > 1 && (
           <label className="session-project-choice" title={project}>
-            Run in
+            {tr('Run in')}
             <ChoiceButton
-              label="Project for this run"
+              label={tr('Project for this run')}
               value={project}
               disabled={busy}
               choices={projects.map((path) => ({
@@ -101,28 +104,30 @@ export function useSessionSelection(
         )}
         {!!selected.length && (
           <button disabled={busy} onClick={() => setPicked([])}>
-            Clear
+            {tr('Clear')}
           </button>
         )}
-        <button onClick={cancel}>Cancel</button>
+        <button onClick={cancel}>{tr('Cancel')}</button>
         <button
           className="primary"
           disabled={!selected.length || busy}
           onClick={() => void review()}
         >
-          Review Brief…
+          {tr('Review Brief…')}
         </button>
       </div>
       {problem && (
         <p role="alert" className="chat-error">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
       {draft && (
         <WorkDialog
           {...draft}
           goal={catchUpGoal}
-          notice="Review these excerpts for private details. Tool output is omitted. Each assignment receives the shared goal."
+          notice={tr(
+            'Review these excerpts for private details. Tool output is omitted. Each assignment receives the shared goal.',
+          )}
           onClose={() => setDraft(undefined)}
         />
       )}

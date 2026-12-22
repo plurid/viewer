@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewBytes } from '@/domain/previews/data/bytes';
 
 const maxRange = 64 * 1024 * 1024;
@@ -20,7 +21,7 @@ export function sourceBytes(
         length > maxRange ||
         start > size - length
       )
-        throw new Error('Invalid byte range.');
+        throw new Error(tr('Invalid byte range.'));
       if (!length) return new Uint8Array();
       const range = start + '-' + (start + length - 1);
       const response = await request(url, {
@@ -34,11 +35,12 @@ export function sourceBytes(
       const complete = response.status === 200 && start === 0 && length === size;
       if ((!exact && !complete) || Number(response.headers.get('content-length')) !== length) {
         await response.body?.cancel();
-        throw new Error('The preview data changed or was truncated.');
+        throw new Error(tr('The preview data changed or was truncated.'));
       }
       const result = new Uint8Array(await response.arrayBuffer());
       signal.throwIfAborted();
-      if (result.length !== length) throw new Error('The preview data changed or was truncated.');
+      if (result.length !== length)
+        throw new Error(tr('The preview data changed or was truncated.'));
       return result;
     },
   };

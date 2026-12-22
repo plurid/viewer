@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { Suspense, useRef, useState } from 'react';
 import { lazyComponent } from '@/renderer/ui/lazy';
 import type { CommandRequest } from '@/renderer/commands/registry';
@@ -232,10 +233,10 @@ export function WindowDialogs({
         )}
         {dialog?.type === 'browser' && (
           <NameDialog
-            title="Open Web Page"
-            label="Web address"
+            title={tr('Open Web Page')}
+            label={tr('Web address')}
             maxLength={8192}
-            action="Open"
+            action={tr('Open')}
             onClose={onClose}
             onSubmit={(address) => {
               controller.openBrowser(address, dialog.paneID);
@@ -298,14 +299,14 @@ export function WindowDialogs({
           workspaceDialog.kind !== 'manage' &&
           workspaceDialog.kind !== 'background' && (
             <NameDialog
-              title={workspaceDialog.kind === 'new' ? 'New Workspace' : 'Rename Workspace'}
+              title={workspaceDialog.kind === 'new' ? tr('New Workspace') : tr('Rename Workspace')}
               maxLength={100}
               initial={workspaceDialog.kind === 'rename' ? targetWorkspace?.name : ''}
-              action={workspaceDialog.kind === 'new' ? 'Create' : 'Rename'}
+              action={workspaceDialog.kind === 'new' ? tr('Create') : tr('Rename')}
               onClose={() => onClose()}
               onSubmit={async (name) => {
                 name = name.trim();
-                if (!name) throw new Error('Enter a workspace name.');
+                if (!name) throw new Error(tr('Enter a workspace name.'));
                 if (workspaceDialog.kind === 'new') {
                   await transitionWorkspace(() => newWorkspace(name));
                 } else if (targetWorkspace) renameWorkspace(name, targetWorkspace.id);
@@ -314,21 +315,23 @@ export function WindowDialogs({
           )}
         {workspaceDialog?.kind === 'delete' && targetWorkspace && (
           <Dialog
-            title="Delete workspace?"
+            title={tr('Delete workspace?')}
             onClose={() => {
               if (!busy) onClose();
             }}
           >
             <div className="dialog-copy">
               <p>
-                Delete “{targetWorkspace.name}” and its{' '}
-                {plural(targetWorkspace.panes.length, 'open plane')}?
+                {tr('Delete “{name}” and its {count}?', {
+                  name: targetWorkspace.name,
+                  count: plural(targetWorkspace.panes.length, 'open plane'),
+                })}
               </p>
-              <p>You can undo this while this window stays open.</p>
+              <p>{tr('You can undo this while this window stays open.')}</p>
             </div>
             <footer>
               <button disabled={busy} onClick={() => onClose()}>
-                Cancel
+                {tr('Cancel')}
               </button>
               <button
                 className="danger"
@@ -341,21 +344,21 @@ export function WindowDialogs({
                     .finally(() => setBusy(false));
                 }}
               >
-                Delete Workspace
+                {tr('Delete Workspace')}
               </button>
             </footer>
           </Dialog>
         )}
         {viewDialog === 'save' && (
           <NameDialog
-            title="Save View"
-            label="View name"
+            title={tr('Save View')}
+            label={tr('View name')}
             maxLength={100}
-            action="Save"
+            action={tr('Save')}
             onClose={() => onClose()}
             onSubmit={(name) => {
               name = name.trim();
-              if (!name) throw new Error('Enter a name for the view.');
+              if (!name) throw new Error(tr('Enter a name for the view.'));
               controller.saveBookmark(name);
               onClose();
             }}
@@ -363,14 +366,14 @@ export function WindowDialogs({
         )}
         {profileDialog && (
           <NameDialog
-            title="Save Profile As"
-            label="Profile name"
+            title={tr('Save Profile As')}
+            label={tr('Profile name')}
             maxLength={100}
-            action="Save"
+            action={tr('Save')}
             onClose={() => onClose()}
             onSubmit={async (name) => {
               name = name.trim();
-              if (!name) throw new Error('Enter a name for the profile.');
+              if (!name) throw new Error(tr('Enter a name for the profile.'));
               await saveProfile(captureProfile(name));
               onClose();
             }}
@@ -378,14 +381,14 @@ export function WindowDialogs({
         )}
         {templateDialog && (
           <NameDialog
-            title="Save Layout as Template"
-            label="Layout name"
+            title={tr('Save Layout as Template')}
+            label={tr('Layout name')}
             maxLength={100}
-            action="Save"
+            action={tr('Save')}
             onClose={() => onClose()}
             onSubmit={async (name) => {
               name = name.trim();
-              if (!name) throw new Error('Enter a name for the layout.');
+              if (!name) throw new Error(tr('Enter a name for the layout.'));
               await saveLayoutTemplate(captureCurrentLayout(name));
               onClose();
             }}
@@ -396,15 +399,15 @@ export function WindowDialogs({
         )}
         {macroDraft && (
           <NameDialog
-            title="Save Macro"
-            label="Macro name"
-            initial="Macro"
+            title={tr('Save Macro')}
+            label={tr('Macro name')}
+            initial={tr('Macro')}
             maxLength={100}
-            action="Save"
+            action={tr('Save')}
             onClose={() => onClose()}
             onSubmit={async (name) => {
               name = name.trim();
-              if (!name) throw new Error('Enter a name for the macro.');
+              if (!name) throw new Error(tr('Enter a name for the macro.'));
               const actions = getState().settings.settings.customActions;
               const command = commandName(name);
               // a command sequence: it can be given a shortcut or a prefix key in Settings
@@ -436,16 +439,20 @@ export function WindowDialogs({
               );
               onClose();
               const kept = action.executor.kind === 'sequence' && action.executor.command;
-              announce(kept ? `Saved “${name}”; run it with :${kept}.` : `Saved “${name}”.`);
+              announce(
+                kept
+                  ? tr('Saved “{name}”; run it with :{kept}.', { name, kept })
+                  : tr('Saved “{name}”.', { name }),
+              );
             }}
           />
         )}
         {shortcutDialog && (
           <NameDialog
-            title="Rename Shortcut"
+            title={tr('Rename Shortcut')}
             initial={shortcutDialog.name}
             maxLength={200}
-            action="Rename"
+            action={tr('Rename')}
             onClose={() => onClose()}
             onSubmit={(name) => renameShortcut(shortcutDialog.path, name)}
           />
@@ -455,12 +462,12 @@ export function WindowDialogs({
         )}
         {connecting && (
           <NameDialog
-            title="Connect to Server"
-            label="Server address"
+            title={tr('Connect to Server')}
+            label={tr('Server address')}
             maxLength={2048}
             initial="smb://"
             selection="end"
-            action="Connect"
+            action={tr('Connect')}
             onClose={() => {
               connectAttempt.current?.abort();
               onClose();
@@ -474,9 +481,9 @@ export function WindowDialogs({
         )}
         {tagging && (
           <NameDialog
-            title="Find Files with Tag"
-            label="Tag"
-            action="Find"
+            title={tr('Find Files with Tag')}
+            label={tr('Tag')}
+            action={tr('Find')}
             onClose={() => onClose()}
             onSubmit={async (name) => {
               const tag = name.trim();

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCommands, useCommandRevision } from '@/renderer/commands/context';
@@ -16,7 +17,7 @@ export function ContextMenu({
   request,
   onClose,
   onRun,
-  label = 'Actions',
+  label = tr('Actions'),
   anchor,
   align,
   lead,

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import worklet from './capture.worklet?worker&url';
 import { readMicrophones } from './devices';
 import { pcmEnergy, speechMaximumBytes, speechSampleRate } from '@/domain/speech/recognition';
@@ -17,25 +18,37 @@ export function microphoneStartError(error: unknown, chosenMicrophone: string): 
   const name = error instanceof Error ? error.name : '';
   if (name === 'OverconstrainedError')
     return new Error(
-      'The chosen microphone is not connected. Pick another in Settings → Speech, then try again.',
+      tr(
+        'The chosen microphone is not connected. Pick another in Settings → Speech, then try again.',
+      ),
     );
   if (name === 'NotFoundError')
     return new Error(
       chosenMicrophone
-        ? 'The chosen microphone is not connected. Pick another in Settings → Speech, then try again.'
-        : 'No microphone was found. Connect a microphone or pick one in Settings → Speech, then try again.',
+        ? tr(
+            'The chosen microphone is not connected. Pick another in Settings → Speech, then try again.',
+          )
+        : tr(
+            'No microphone was found. Connect a microphone or pick one in Settings → Speech, then try again.',
+          ),
     );
   if (name === 'NotAllowedError' || name === 'SecurityError')
     return new Error(
-      'Microphone access is denied. Allow Viewer in System Settings → Privacy & Security → Microphone, then try again.',
+      tr(
+        'Microphone access is denied. Allow Viewer in System Settings → Privacy & Security → Microphone, then try again.',
+      ),
     );
   if (name === 'NotReadableError' || name === 'AbortError')
     return new Error(
-      'The microphone could not be opened. Check whether another app is using it or pick another in Settings → Speech.',
+      tr(
+        'The microphone could not be opened. Check whether another app is using it or pick another in Settings → Speech.',
+      ),
     );
   if (error instanceof Error && error.message.trim()) return error;
   return new Error(
-    'The microphone could not be started. Check your microphone in Settings → Speech and try again.',
+    tr(
+      'The microphone could not be started. Check your microphone in Settings → Speech and try again.',
+    ),
   );
 }
 /** The capture owns every track and audio node, including a stream arriving after cancellation. */
@@ -126,7 +139,7 @@ export async function captureAudio(options: CaptureOptions): Promise<AudioCaptur
       track.onended = () => {
         cancel();
         options.failed(
-          'The microphone disconnected. Choose an available microphone and try again.',
+          tr('The microphone disconnected. Choose an available microphone and try again.'),
         );
       };
     await context.resume();
@@ -134,7 +147,7 @@ export async function captureAudio(options: CaptureOptions): Promise<AudioCaptur
     return {
       cancel,
       async finish() {
-        if (closed) throw new Error('The recording has ended.');
+        if (closed) throw new Error(tr('The recording has ended.'));
         finishing = true;
         stream.getTracks().forEach((track) => {
           track.onended = null;
@@ -143,7 +156,7 @@ export async function captureAudio(options: CaptureOptions): Promise<AudioCaptur
         source?.disconnect();
         await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(
-            () => reject(new Error('The audio recorder did not finish. Try again.')),
+            () => reject(new Error(tr('The audio recorder did not finish. Try again.'))),
             1500,
           );
           flushed = () => {

@@ -59,27 +59,26 @@ const section = (category: string): Scene => ({
     if (category === 'Search')
       await page.waitFor('input[aria-label="Index size limit in megabytes"]');
     if (category === 'Actions') {
-      const missingCommands = pageCall(
-        (names: string[]) => {
-          const summaries = document.querySelectorAll(
+      const commandRows = pageCall(() =>
+        [
+          ...document.querySelectorAll(
             '.settings-page details.settings-recipe:has(input[aria-label="Command name"]) > summary',
-          );
-          const present = new Set(
-            [...summaries]
-              .filter((row) =>
-                row.checkVisibility({
-                  opacityProperty: true,
-                  visibilityProperty: true,
-                }),
-              )
-              .map((row) => row.textContent.trim()),
-          );
-          return names.filter((name) => !present.has(name));
-        },
-        reviewActions.map((action) => action.name),
+          ),
+        ]
+          .filter((row) =>
+            row.checkVisibility({
+              opacityProperty: true,
+              visibilityProperty: true,
+            }),
+          )
+          .map((row) => row.textContent.trim()),
       );
+      // compared here, not in the page: these names are a person's, the same in every language
       await page.until(
-        () => page.evaluate(missingCommands),
+        async () => {
+          const present = new Set(await page.evaluate(commandRows));
+          return reviewActions.map(({ name }) => name).filter((name) => !present.has(name));
+        },
         (missing) => !missing.length,
         'Missing custom command rows',
         4000,
@@ -253,6 +252,24 @@ const agentNotifications: Scene = {
   },
 };
 
+const inRomanian: Scene = {
+  id: 'romanian',
+  title: 'The window and a menu in Romanian',
+  shows: ['setting.settings.language'],
+  mustBeTrue: [
+    'Every label, heading and date heading reads in Romanian; file names stay as they are.',
+    'ș and ț have a comma below, not a cedilla.',
+    'No label is cut short, and no column heading touches the next.',
+  ],
+  language: 'ro',
+  setup: { folder: sampleFolders.samples, view: 'list', sidebar: true },
+  async steps(page) {
+    await page.select(page.path(sampleFolders.samples, 'Notes.txt'));
+    await page.expectText('Data modificării', 'The date column’s heading');
+    await page.expectText('Dimensiune', 'The size column’s heading');
+  },
+};
+
 export const settings: ReviewArea = {
   id: 'settings',
   title: 'Settings',
@@ -264,5 +281,6 @@ export const settings: ReviewArea = {
     workflowEditor,
     scans,
     license,
+    inRomanian,
   ],
 };

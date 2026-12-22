@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import {
   memo,
   useEffect,
@@ -59,7 +60,7 @@ type Gesture =
 /** Zoom and scroll for this session, by plane and folder. */
 const cameras = new Map<string, { zoom: number; left: number; top: number }>();
 const margin = 480;
-const draft = emptyLens('00000000-0000-4000-8000-000000000000', 'Map');
+const draft = emptyLens('00000000-0000-4000-8000-000000000000', tr('Map'));
 /** A lens being created for a folder that has none. Edits made before the Map receives it edit it:
  * each created another (“Map 2”, “Map 3”), auto-repeated nudges included. */
 const creating = new Map<string, Promise<LensDocument>>();
@@ -200,7 +201,7 @@ export const MapView = memo(function MapView({
       );
       return;
     }
-    const created = createLens(path, 'Map', ops, label);
+    const created = createLens(path, tr('Map'), ops, label);
     creating.set(path, created);
     void created
       .then((created) => {
@@ -211,9 +212,9 @@ export const MapView = memo(function MapView({
         );
         announce(
           (created.local
-            ? 'Created the lens “Map” on this Mac: this folder can’t be changed.'
-            : 'Created the lens “Map”, saved with this folder.') +
-            (undo ? ` ${undo} undoes it.` : ''),
+            ? tr('Created the lens “Map” on this Mac: this folder can’t be changed.')
+            : tr('Created the lens “Map”, saved with this folder.')) +
+            (undo ? tr(' {undo} undoes it.', { undo }) : ''),
         );
       })
       .catch(report)
@@ -292,7 +293,7 @@ export const MapView = memo(function MapView({
         // than ignored.
         const target = dropRegion(layout, point.x, point.y);
         if (!target) {
-          announce('Drop items onto a group, or onto Unsorted, to place them.');
+          announce(tr('Drop items onto a group, or onto Unsorted, to place them.'));
           return;
         }
         const ops = [...paths].flatMap((item): LensOp[] => {
@@ -308,11 +309,16 @@ export const MapView = memo(function MapView({
               ]
             : [];
         });
-        const count = ops.length === 1 ? `“${tile.entry.name}”` : plural(ops.length, 'item');
+        const count =
+          ops.length === 1 ? tr('“{name}”', { name: tile.entry.name }) : plural(ops.length, 'item');
         commit(
           ops,
-          target.bare ? `Place ${count}` : `Move ${count} to “${target.name}”`,
-          target.bare ? `Placed ${count}` : `Moved ${count} to ${target.name}`,
+          target.bare
+            ? tr('Place {count}', { count })
+            : tr('Move {count} to “{name}”', { count, name: target.name }),
+          target.bare
+            ? tr('Placed {count}', { count })
+            : tr('Moved {count} to {name}', { count, name: target.name }),
         );
       },
     );
@@ -346,8 +352,8 @@ export const MapView = memo(function MapView({
                 },
               },
             ],
-            `Move “${region.name}”`,
-            `Moved ${region.name}`,
+            tr('Move “{name}”', { name: region.name }),
+            tr('Moved {name}', { name: region.name }),
           );
           return;
         }
@@ -386,8 +392,12 @@ export const MapView = memo(function MapView({
               },
             },
           ],
-          host ? `Move “${region.name}” into “${host.name}”` : `Move “${region.name}”`,
-          host ? `Moved ${region.name} into ${host.name}` : `Moved ${region.name}`,
+          host
+            ? tr('Move “{name}” into “{name2}”', { name: region.name, name2: host.name })
+            : tr('Move “{name}”', { name: region.name }),
+          host
+            ? tr('Moved {name} into {name2}', { name: region.name, name2: host.name })
+            : tr('Moved {name}', { name: region.name }),
         );
       },
     );
@@ -411,8 +421,8 @@ export const MapView = memo(function MapView({
             : group
               ? [{ kind: 'set-group', group: { ...group, rect } }]
               : [],
-          `Resize “${region.name}”`,
-          `Resized ${region.name}`,
+          tr('Resize “{name}”', { name: region.name }),
+          tr('Resized {name}', { name: region.name }),
         );
       },
     );
@@ -482,8 +492,10 @@ export const MapView = memo(function MapView({
           group: tile.group,
           at: [Math.max(0, tile.local[0] + dx), Math.max(0, tile.local[1] + dy)],
         })),
-        'Nudge',
-        `Nudged ${tiles.length === 1 ? tiles[0]!.entry.name : plural(tiles.length, 'item')}`,
+        tr('Nudge'),
+        tr('Nudged {value}', {
+          value: tiles.length === 1 ? tiles[0]!.entry.name : plural(tiles.length, 'item'),
+        }),
       );
     },
   };
@@ -516,7 +528,7 @@ export const MapView = memo(function MapView({
         className="file-scroll map-scroll"
         {...pinchZooms}
         role="listbox"
-        aria-label={`Map of ${lens.name}`}
+        aria-label={tr('Map of {name}', { name: lens.name })}
         aria-multiselectable="true"
         onScroll={measure}
         onPointerDown={(event) => {
@@ -568,7 +580,7 @@ export const MapView = memo(function MapView({
                   key={region.id ?? 'unsorted'}
                   className={`map-region depth-${Math.min(region.depth, 3)} ${region.id === null ? 'is-unsorted' : ''} ${shift ? 'is-moving' : ''}`}
                   role="presentation"
-                  title={`${region.name}: ${region.count.toLocaleString()} ${region.count === 1 ? 'item' : 'items'}`}
+                  title={`${region.name}: ${plural(region.count, 'item')}`}
                   style={{
                     left: region.x + (shift?.x ?? 0),
                     top: region.y + (shift?.y ?? 0),
@@ -588,11 +600,11 @@ export const MapView = memo(function MapView({
                   >
                     <Icon name={region.id === null ? 'list' : 'lens'} size={13} />
                     <span>{region.name}</span>
-                    <small>{region.count.toLocaleString()}</small>
+                    <small>{region.count.toLocaleString(currentLanguage())}</small>
                   </div>
                   {detail === 'summary' && (
                     <div className="map-region-summary" aria-hidden="true">
-                      {region.count.toLocaleString()}
+                      {region.count.toLocaleString(currentLanguage())}
                     </div>
                   )}
                   {editable && (
@@ -663,15 +675,15 @@ export const MapView = memo(function MapView({
           </div>
         </div>
       </div>
-      <div className="map-toolbar" role="toolbar" aria-label="Map zoom">
-        <IconButton icon="zoom-out" label="Zoom out" onClick={() => zoomTo(zoom / 1.25)} />
-        <button className="map-zoom-value" title="Actual size" onClick={() => zoomTo(1)}>
+      <div className="map-toolbar" role="toolbar" aria-label={tr('Map zoom')}>
+        <IconButton icon="zoom-out" label={tr('Zoom out')} onClick={() => zoomTo(zoom / 1.25)} />
+        <button className="map-zoom-value" title={tr('Actual size')} onClick={() => zoomTo(1)}>
           {Math.round(zoom * 100)}%
         </button>
-        <IconButton icon="zoom-in" label="Zoom in" onClick={() => zoomTo(zoom * 1.25)} />
+        <IconButton icon="zoom-in" label={tr('Zoom in')} onClick={() => zoomTo(zoom * 1.25)} />
         <IconButton
           icon="fit"
-          label="Fit map"
+          label={tr('Fit map')}
           onClick={() => {
             const element = scroll.current;
             if (!element || !layout.width) return;
@@ -691,11 +703,11 @@ export const MapView = memo(function MapView({
       </div>
       {!editable && (
         <p className="map-readonly" role="status">
-          This folder cannot be changed, so its map is read-only here.
+          {tr('This folder cannot be changed, so its map is read-only here.')}
         </p>
       )}
       <div className="visually-hidden" aria-live="polite">
-        {message}
+        {trMessage(message)}
       </div>
     </div>
   );

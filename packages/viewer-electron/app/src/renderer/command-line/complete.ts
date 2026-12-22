@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { LineError, escapeWord, expandPath, parseLine, quoteWord } from '@/domain/command-line/lex';
 import type { CompleteKind, Verb } from '@/domain/command-line/verbs';
@@ -35,26 +36,26 @@ export interface LineCompletions {
 /** The file query language's terms, as completion offers them. */
 export const queryTerms: Readonly<Record<string, string>> = {
   'ext:': 'ext:md,txt',
-  'kind:folder': 'Folders',
+  'kind:folder': tr('Folders'),
   'kind:file': 'Files',
-  'kind:image': 'Images',
-  'kind:video': 'Videos',
-  'kind:audio': 'Audio',
-  'kind:document': 'Documents',
-  'kind:archive': 'Archives',
-  'kind:app': 'Applications',
-  'name:': 'In the name',
-  'path:': 'In the path',
+  'kind:image': tr('Images'),
+  'kind:video': tr('Videos'),
+  'kind:audio': tr('Audio'),
+  'kind:document': tr('Documents'),
+  'kind:archive': tr('Archives'),
+  'kind:app': tr('Applications'),
+  'name:': tr('In the name'),
+  'path:': tr('In the path'),
   'size>': 'size>10mb',
   'size<': 'size<1kb',
-  'modified<': 'modified<7d: within a week',
+  'modified<': tr('modified<7d: within a week'),
   'modified>': 'modified>2026-01-01',
-  'modified:today': 'Today',
+  'modified:today': tr('Today'),
   'created>': 'created>=2026-01',
   'tag:': 'tag:red, tag:"Project X"',
-  'is:hidden': 'Hidden items',
-  'is:link': 'Links',
-  OR: 'Either side: a OR b',
+  'is:hidden': tr('Hidden items'),
+  'is:link': tr('Links'),
+  OR: tr('Either side: a OR b'),
 };
 /** A word written so a line reads it back as it is; paths keep `~` working (no quotes). */
 const escaped = (text: string) => text.replace(/([\s'"\\|;])/g, '\\$1');
@@ -100,7 +101,7 @@ export function lineCompletions(text: string, sources: CompletionSources): LineC
       }
     for (const user of sources.users ?? [])
       if (user.startsWith(name))
-        named.push({ label: user, detail: 'Your command', insert: before + user });
+        named.push({ label: user, detail: tr('Your command'), insert: before + user });
     const ids = sources.commands
       .filter((command) => command.id.startsWith(name) && !/\s/.test(command.id))
       .map((command) => ({
@@ -167,7 +168,7 @@ function completePath(
           const literal = word.quoted || (!folder && /^(?:~|%|--)$|^%:h/.test(entry.name));
           return {
             label,
-            detail: entry.directory ? 'Folder' : undefined,
+            detail: entry.directory ? tr('Folder') : undefined,
             insert: prefix + (literal ? quoteWord(target, true) : escapeWord(target)),
           };
         }),
@@ -235,24 +236,26 @@ function complete(
       return { completions: rows.slice(0, limit) };
     }
     case 'workspace':
-      return named(sources.workspaces, () => 'Workspace');
+      return named(sources.workspaces, () => tr('Workspace'));
     case 'theme':
-      return named(sources.family('theme.'), () => 'Theme');
+      return named(sources.family('theme.'), () => tr('Theme'));
     case 'profile':
-      return named(sources.family('profile.'), () => 'Profile');
+      return named(sources.family('profile.'), () => tr('Profile'));
     case 'layout':
       return named([...tileLayouts, ...sources.family('layout.')], (name) =>
-        (tileLayouts as readonly string[]).includes(name) ? 'Tiling layout' : 'Layout template',
+        (tileLayouts as readonly string[]).includes(name)
+          ? tr('Tiling layout')
+          : tr('Layout template'),
       );
     case 'mode':
-      return named(sources.modes ?? [], () => 'Key mode');
+      return named(sources.modes ?? [], () => tr('Key mode'));
     case 'help':
       return named(
         [...verbs.map(verbName), ...Object.keys(settingNames), 'keys', 'query'],
         (name) =>
           findVerb(name)?.help ??
           settingByName(name)?.label ??
-          (name === 'query' ? 'The file query language' : 'Prefix keys'),
+          (name === 'query' ? tr('The file query language') : tr('Prefix keys')),
       );
     case 'query':
       // the file query language's terms (domain/search/query.ts), with an example each

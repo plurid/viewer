@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconButton } from '@/renderer/ui/primitives';
 import { plural } from '@/domain/plural';
@@ -22,7 +23,7 @@ function ElementDetails({ selected, view, change }: InspectorProps & { selected:
           aria-pressed={!!view.isolated}
           onClick={() => change({ ...view, isolated: !view.isolated })}
         >
-          {view.isolated ? 'Show all' : 'Isolate'}
+          {view.isolated ? tr('Show all') : tr('Isolate')}
         </button>
       </div>
       <span>
@@ -30,7 +31,7 @@ function ElementDetails({ selected, view, change }: InspectorProps & { selected:
       </span>
       {selected.path.length > 0 && <span>{selected.path.join(' / ')}</span>}
       {selected.globalId && (
-        <span className="muted" title="Global ID">
+        <span className="muted" title={tr('Global ID')}>
           {selected.globalId}
         </span>
       )}
@@ -48,7 +49,7 @@ function ElementDetails({ selected, view, change }: InspectorProps & { selected:
         </dl>
       )}
       {selected.globalId && selected.properties.length > 0 && (
-        <span className="muted">Values use source units.</span>
+        <span className="muted">{tr('Values use source units.')}</span>
       )}
     </div>
   );
@@ -66,7 +67,7 @@ export function ModelInspector(props: InspectorProps) {
   const { section } = view;
   useEffect(() => {
     panel.current
-      ?.querySelector<HTMLElement>('input[type=search],button[aria-label="Section X"]')
+      ?.querySelector<HTMLElement>('input[type=search],[data-section-axis]')
       ?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
@@ -76,7 +77,7 @@ export function ModelInspector(props: InspectorProps) {
     <aside
       ref={panel}
       className="model-inspector"
-      aria-label="Inspect model"
+      aria-label={tr('Inspect model')}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
@@ -86,11 +87,12 @@ export function ModelInspector(props: InspectorProps) {
       onWheel={(event) => event.stopPropagation()}
     >
       <div className="model-inspector-actions">
-        <strong>Section</strong>
+        <strong>{tr('Section')}</strong>
         {(['x', 'y', 'z'] as const).map((axis) => (
           <button
             key={axis}
-            aria-label={'Section ' + axis.toUpperCase()}
+            data-section-axis={axis}
+            aria-label={tr('Section {toUpperCase}', { toUpperCase: axis.toUpperCase() })}
             aria-pressed={section?.axis === axis}
             onClick={() =>
               change({
@@ -105,7 +107,7 @@ export function ModelInspector(props: InspectorProps) {
             {axis.toUpperCase()}
           </button>
         ))}
-        <IconButton icon="close" label="Close model inspector" onClick={close} />
+        <IconButton icon="close" label={tr('Close model inspector')} onClick={close} />
       </div>
       {section && (
         <div className="model-inspector-actions">
@@ -115,7 +117,7 @@ export function ModelInspector(props: InspectorProps) {
             max="100"
             step="1"
             value={section.offset}
-            aria-label="Section position"
+            aria-label={tr('Section position')}
             onChange={(event) =>
               change({
                 ...view,
@@ -128,13 +130,13 @@ export function ModelInspector(props: InspectorProps) {
             aria-pressed={section.reverse}
             onClick={() => change({ ...view, section: { ...section, reverse: !section.reverse } })}
           >
-            Flip
+            {tr('Flip')}
           </button>
         </div>
       )}
       {(section || selected) && (
         <button className="model-clear-inspection" onClick={() => change({})}>
-          Reset view filters
+          {tr('Reset view filters')}
         </button>
       )}
       {assembly.parts.length > 0 && (
@@ -146,8 +148,8 @@ export function ModelInspector(props: InspectorProps) {
             <input
               type="search"
               value={query}
-              aria-label="Find parts"
-              placeholder="Find parts or properties"
+              aria-label={tr('Find parts')}
+              placeholder={tr('Find parts or properties')}
               maxLength={256}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -155,9 +157,11 @@ export function ModelInspector(props: InspectorProps) {
               }}
             />
           </label>
-          {assembly.partial && <span className="muted">Some properties could not be listed.</span>}
+          {assembly.partial && (
+            <span className="muted">{tr('Some properties could not be listed.')}</span>
+          )}
           {selected && <ElementDetails {...props} selected={selected} />}
-          {!results.length && <span className="muted">No matching parts</span>}
+          {!results.length && <span className="muted">{tr('No matching parts')}</span>}
           <div className="model-part-list">
             {results.slice(0, limit).map((part) => (
               <button
@@ -175,7 +179,7 @@ export function ModelInspector(props: InspectorProps) {
               </button>
             ))}
             {limit < results.length && (
-              <button onClick={() => setLimit(limit + 50)}>More parts</button>
+              <button onClick={() => setLimit(limit + 50)}>{tr('More parts')}</button>
             )}
           </div>
         </>

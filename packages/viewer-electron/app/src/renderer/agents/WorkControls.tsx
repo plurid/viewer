@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import type {
   Assignment,
@@ -41,30 +42,30 @@ export function WorkLimits({
   return (
     <details>
       <summary>
-        Limits and Defaults{' '}
+        {tr('Limits and Defaults')}{' '}
         <span>
-          {policy.calls} requests · {policy.minutes} min
+          {tr('{calls} requests · {minutes} min', { calls: policy.calls, minutes: policy.minutes })}
         </span>
       </summary>
       <div className="work-limits">
-        {limit('minutes', 'Minutes', 1440)}
-        {limit('calls', 'Total requests', 60)}
+        {limit('minutes', tr('Minutes'), 1440)}
+        {limit('calls', tr('Total requests'), 60)}
         {policy.mode !== 'assist' && (
           <>
-            {limit('concurrency', 'At once', 6)}
-            {limit('retries', 'Retries', 3)}
+            {limit('concurrency', tr('At once'), 6)}
+            {limit('retries', tr('Retries'), 3)}
           </>
         )}
         {(policy.mode === 'steward' || policy.mode === 'autonomous') &&
-          limit('rounds', 'Batches', 10)}
+          limit('rounds', tr('Batches'), 10)}
         {(supports('outputLimit') || policy.outputTokens !== undefined) && (
           <label>
-            Output tokens
+            {tr('Output tokens')}
             <NumberField
               empty
               min={256}
               max={720000}
-              placeholder="No limit"
+              placeholder={tr('No limit')}
               value={policy.outputTokens}
               onCommit={(v) => change({ ...policy, outputTokens: v })}
             />
@@ -72,12 +73,12 @@ export function WorkLimits({
         )}
         {(providers.some((p) => p.kind === 'codex') || policy.reservePercent !== undefined) && (
           <label>
-            Codex reserve (%)
+            {tr('Codex reserve (%)')}
             <NumberField
               empty
               min={1}
               max={100}
-              placeholder="No reserve"
+              placeholder={tr('No reserve')}
               value={policy.reservePercent}
               onCommit={(v) => change({ ...policy, reservePercent: v })}
             />
@@ -85,12 +86,12 @@ export function WorkLimits({
         )}
         {(supports('costLimit') || policy.cents !== undefined) && (
           <label>
-            US cents
+            {tr('US cents')}
             <NumberField
               empty
               min={1}
               max={100000}
-              placeholder="No limit"
+              placeholder={tr('No limit')}
               value={policy.cents}
               onCommit={(v) => change({ ...policy, cents: v })}
             />
@@ -99,18 +100,20 @@ export function WorkLimits({
       </div>
       {policy.reservePercent !== undefined && (
         <p>
-          Viewer skips Codex when its remaining quota is at or below the reserve or unknown. Set
-          retries to use a fallback.
+          {tr(
+            'Viewer skips Codex when its remaining quota is at or below the reserve or unknown. Set retries to use a fallback.',
+          )}
         </p>
       )}
       <p>
-        Limits apply to the whole run, including reviews and retries. Token and spending limits are
-        split equally across requests.
+        {tr(
+          'Limits apply to the whole run, including reviews and retries. Token and spending limits are split equally across requests.',
+        )}
       </p>
       <div className="work-actions">
-        <button onClick={() => save('project')}>Use for Project</button>
-        <button onClick={() => save('global')}>Use as Default</button>
-        {hasProject && <button onClick={() => save('inherit')}>Follow Default</button>}
+        <button onClick={() => save('project')}>{tr('Use for Project')}</button>
+        <button onClick={() => save('global')}>{tr('Use as Default')}</button>
+        {hasProject && <button onClick={() => save('inherit')}>{tr('Follow Default')}</button>}
       </div>
     </details>
   );
@@ -127,16 +130,16 @@ export function ProjectNotes({
   include(): void;
 }) {
   const labels: Record<keyof ProjectMemory, string> = {
-    goal: 'Project goal',
-    constraints: 'Constraints',
-    decisions: 'Decisions',
-    questions: 'Open questions',
-    dependencies: 'Dependencies',
+    goal: tr('Project goal'),
+    constraints: tr('Constraints'),
+    decisions: tr('Decisions'),
+    questions: tr('Open questions'),
+    dependencies: tr('Dependencies'),
   };
   return (
     <details>
-      <summary>Project Notes</summary>
-      <p>Save notes locally for this folder. Add a copy to the brief to share them.</p>
+      <summary>{tr('Project Notes')}</summary>
+      <p>{tr('Save notes locally for this folder. Add a copy to the brief to share them.')}</p>
       {(Object.keys(labels) as (keyof ProjectMemory)[]).map((key) => (
         <label key={key}>
           {labels[key]}
@@ -149,9 +152,9 @@ export function ProjectNotes({
         </label>
       ))}
       <div className="work-actions">
-        <button onClick={save}>Save Notes</button>
+        <button onClick={save}>{tr('Save Notes')}</button>
         <button disabled={!Object.values(notes).some((v) => v.trim())} onClick={include}>
-          Add to Brief
+          {tr('Add to Brief')}
         </button>
       </div>
     </details>
@@ -182,29 +185,29 @@ export function WorkerSelect({
   discard(): void;
   retry: boolean;
 }) {
-  const title = (job.role === 'review' ? 'Reviewer ' : 'Provider ') + (index + 1);
+  const title = (job.role === 'review' ? tr('Reviewer ') : tr('Provider ')) + (index + 1);
   const selected = providers.find((p) => p.id === job.provider);
   return (
     <section className="work-assignment">
       <div className="work-actions">
         <label>
-          {jobs.length === 1 ? 'Provider' : title}
+          {jobs.length === 1 ? tr('Provider') : title}
           <ChoiceButton
             label={title}
             value={job.provider}
-            placeholder="Choose provider"
+            placeholder={tr('Choose provider')}
             choices={providerChoices(providers)}
             onChoose={(provider) => change({ ...job, provider, fallback: undefined })}
           />
         </label>
         {retry && (
           <label>
-            Fallback
+            {tr('Fallback')}
             <ChoiceButton
-              label={'Fallback ' + (index + 1)}
+              label={tr('Fallback {value}', { value: index + 1 })}
               value={job.fallback ?? ''}
               choices={[
-                { value: '', label: 'Same provider' },
+                { value: '', label: tr('Same provider') },
                 ...providerChoices(providers, job.provider),
               ]}
               onChoose={(fallback) => change({ ...job, fallback: fallback || undefined })}
@@ -212,15 +215,15 @@ export function WorkerSelect({
           </label>
         )}
         {jobs.length > 1 && (
-          <button aria-label={'Remove ' + title} onClick={discard}>
-            Remove
+          <button aria-label={tr('Remove {title}', { title })} onClick={discard}>
+            {tr('Remove')}
           </button>
         )}
       </div>
-      {selected?.unavailable && <p>{selected.unavailable}</p>}
+      {selected?.unavailable && <p>{trMessage(selected.unavailable)}</p>}
       {(jobs.length > 1 || job.brief !== defaultBrief) && (
         <label>
-          Assignment {index + 1}
+          {tr('Assignment')} {index + 1}
           <textarea
             rows={2}
             maxLength={4000}
@@ -231,7 +234,7 @@ export function WorkerSelect({
       )}
       {index > 0 && (
         <div className="work-actions">
-          <span>Use results from</span>
+          <span>{tr('Use results from')}</span>
           {jobs.slice(0, index).map((prior, i) => (
             <label className="work-check" key={prior.id}>
               <input
@@ -246,7 +249,7 @@ export function WorkerSelect({
                   })
                 }
               />
-              Assignment {i + 1}
+              {tr('Assignment')} {i + 1}
             </label>
           ))}
         </div>

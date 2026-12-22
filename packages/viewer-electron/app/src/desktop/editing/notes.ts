@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { lstat } from '@/desktop/files/stats';
 import { sameVersionItem } from '@/desktop/files/item-identity';
 import { readdir, realpath } from 'node:fs/promises';
@@ -73,7 +74,7 @@ export class Notes {
       const document: NoteDocument = {
         id: randomUUID(),
         kind: request.format,
-        title: request.format === 'checklist' ? 'Untitled checklist' : 'Untitled note',
+        title: request.format === 'checklist' ? tr('Untitled checklist') : tr('Untitled note'),
         directory: request.directory,
         text: '',
         revision: 0,

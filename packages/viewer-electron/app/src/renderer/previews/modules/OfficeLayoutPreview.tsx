@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useState } from 'react';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { useOfficeLayout } from '@/renderer/previews/useOfficeLayout';
@@ -30,17 +31,17 @@ export default function OfficeLayoutPreview(context: PreviewContext) {
     const timer = setTimeout(() => setPainted(true), pictureHold);
     return () => clearTimeout(timer);
   }, [laidOut, painted]);
-  const progress = context.active ? 'Rendering Office layout…' : 'Layout paused';
+  const progress = context.active ? tr('Rendering Office layout…') : tr('Layout paused');
   return (
     <div className="office-viewer" data-office-layout>
       {load.metadata?.limited && (
-        <p className="inline-warning">The first 256 worksheets are listed.</p>
+        <p className="inline-warning">{tr('The first 256 worksheets are listed.')}</p>
       )}
       {load.error ? (
         <PreviewFailure
           context={context}
           icon="file"
-          title="Can't lay out this document"
+          title={tr("Can't lay out this document")}
           detail={load.error}
           onRetry={load.retry}
         >
@@ -51,7 +52,7 @@ export default function OfficeLayoutPreview(context: PreviewContext) {
                 load.retry();
               }}
             >
-              First Worksheet
+              {tr('First Worksheet')}
             </button>
           )}
         </PreviewFailure>

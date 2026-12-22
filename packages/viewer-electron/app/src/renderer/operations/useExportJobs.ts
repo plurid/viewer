@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo, useSyncExternalStore } from 'react';
 import type { OperationJob } from '@/domain/contracts';
 import { isActiveJob } from '@/domain/operations/jobs';
@@ -32,8 +33,9 @@ function watchExport(ids: string[]) {
       starting: missing && !unavailable,
       ...(unavailable
         ? {
-            problem:
+            problem: tr(
               'Export status unavailable. Check File Operations and the destination before trying again.',
+            ),
           }
         : {}),
     };

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { FileEntry } from '@/domain/contracts';
@@ -23,7 +24,9 @@ export function finishedJobs(): ReadonlySet<string> {
 export function serverFileGone(location: string, earlier: ReadonlySet<string>): string | undefined {
   const job = serverJobOn(getState().jobs, location, earlier);
   if (job === 'rename') return undefined;
-  return job === 'trash' ? 'It was moved to the server’s Trash.' : 'It is no longer on the server.';
+  return job === 'trash'
+    ? tr('It was moved to the server’s Trash.')
+    : tr('It is no longer on the server.');
 }
 
 /** The entry of a file read at one place, as it is named at another after a rename. */
@@ -118,7 +121,7 @@ export function useServerFileFollow(options: {
           job.status === 'completed' &&
           serverJobOn([job], location, earlier.current) === 'trash',
       );
-      if (trashed) end('It was moved to the server’s Trash.');
+      if (trashed) end(tr('It was moved to the server’s Trash.'));
     });
     return () => {
       live = false;

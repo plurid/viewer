@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { fileName, tourFileName } from '@/domain/tours/tour';
 import {
   openedTour,
@@ -33,7 +34,7 @@ export function tourCommands({
     commands.push(
       {
         id: 'tour-play',
-        label: `Play Tour “${name}”`,
+        label: tr('Play Tour “{name}”', { name }),
         group: 'Space',
         icon: 'play',
         aliases: ['tour', 'present', 'presentation', 'stops'],
@@ -42,7 +43,7 @@ export function tourCommands({
       },
       {
         id: 'tour-edit',
-        label: `Edit Tour “${name}”`,
+        label: tr('Edit Tour “{name}”', { name }),
         group: 'Space',
         icon: 'rename',
         aliases: ['tour', 'stops', 'captions'],
@@ -73,7 +74,7 @@ export function tourCommands({
       },
       {
         id: 'tour-pause',
-        label: playback.paused ? 'Resume Tour' : 'Pause Tour',
+        label: playback.paused ? tr('Resume Tour') : tr('Pause Tour'),
         group: 'Space',
         icon: playback.paused ? 'play' : 'pause',
         aliases: ['tour', 'pause', 'resume'],
@@ -85,7 +86,9 @@ export function tourCommands({
     draft
       ? {
           id: 'tour-add-stop',
-          label: file ? `Add “${fileName(file)}” to the Tour` : 'Add a File Plane to the Tour',
+          label: file
+            ? tr('Add “{fileName}” to the Tour', { fileName: fileName(file) })
+            : tr('Add a File Plane to the Tour'),
           group: 'Space',
           icon: 'plus',
           aliases: ['tour', 'stop', 'record'],

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { openDefinition, receiveDefinitions } from './state/definitions';
 import { FolderHistoryRecovery } from './ui/FolderHistoryRecovery';
 import { forgetUnavailableFolder } from './state/places';
@@ -519,7 +520,7 @@ function AppWindow() {
       const deadline = performance.now() + 5000;
       while (!readyRef.current) {
         if (performance.now() > deadline)
-          throw new Error('The workspace is still opening. Try again in a moment.');
+          throw new Error(tr('The workspace is still opening. Try again in a moment.'));
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       }
       if (getState().saved.activeWorkspace !== origin) return;
@@ -685,20 +686,22 @@ function AppWindow() {
         void (async () => {
           if (Date.now() > event.deadline)
             throw new Error(
-              'The request to open the task expired. Check the worktree it created before you ask again.',
+              tr(
+                'The request to open the task expired. Check the worktree it created before you ask again.',
+              ),
             );
           if (dialogOpen())
-            throw new Error('Close the open dialog, then open the task’s worktree again.');
+            throw new Error(tr('Close the open dialog, then open the task’s worktree again.'));
           const destination = getState().saved.workspaces.find(
             (space) => space.id === event.bundle.workspaceID,
           );
-          if (!destination) throw new Error('The task’s workspace was closed or deleted.');
+          if (!destination) throw new Error(tr('The task’s workspace was closed or deleted.'));
           deferTerminalStart(
             destination.panes.filter((pane) => pane.type === 'terminal').map((pane) => pane.id),
           );
           if (activeWorkspace().id !== destination.id)
             await withAgentDispatch(event.id, () => switchTo(destination.id));
-          if (Date.now() > event.deadline) throw new Error('The task opening request expired.');
+          if (Date.now() > event.deadline) throw new Error(tr('The task opening request expired.'));
           await withAgentDispatch(event.id, () => controller.installTaskArea(event.bundle));
           await flushState();
         })()
@@ -725,16 +728,16 @@ function AppWindow() {
           if (dialogOpen()) {
             if (performance.now() < deadline) requestAnimationFrame(execute);
             else {
-              report('Close the open dialog, then ask for the action again.');
-              finish('An open dialog stopped the action.');
+              report(tr('Close the open dialog, then ask for the action again.'));
+              finish(tr('An open dialog stopped the action.'));
             }
             return;
           }
           const { target } = event;
           const origin = resolveAgentOrigin(target, activeWorkspace(), controller);
           if (!origin) {
-            report('The plane this action was for is no longer open. Ask the agent again.');
-            finish('The plane or folder this action was for has changed.');
+            report(tr('The plane this action was for is no longer open. Ask the agent again.'));
+            finish(tr('The plane or folder this action was for has changed.'));
             return;
           }
           if (event.navigation) {
@@ -776,7 +779,7 @@ function AppWindow() {
               : Promise.resolve(false)
           )
             .then((executed) =>
-              finish(executed ? undefined : 'The command no longer applies to this plane.'),
+              finish(executed ? undefined : tr('The command no longer applies to this plane.')),
             )
             .catch((error: Error) => {
               report(error);
@@ -919,7 +922,11 @@ function AppWindow() {
           {windowUI.titlebar.navigation && (
             <IconButton
               icon="sidebar"
-              label={windowUI.sidebar.visible ? 'Hide window navigation' : 'Show window navigation'}
+              label={
+                windowUI.sidebar.visible
+                  ? tr('Hide window navigation')
+                  : tr('Show window navigation')
+              }
               aria-pressed={windowUI.sidebar.visible}
               onClick={() => {
                 void registry.invoke('toggle-sidebar', { sources: ['window'] }).catch(report);
@@ -928,7 +935,7 @@ function AppWindow() {
           )}
           <button
             className="workspace-switcher"
-            aria-label={`Workspace: ${space.name}`}
+            aria-label={tr('Workspace: {name}', { name: space.name })}
             aria-haspopup="dialog"
             aria-expanded={!!workspaceMenu}
             onClick={(event) => {
@@ -946,17 +953,17 @@ function AppWindow() {
           {recordingMacro && (
             <button
               className="macro-recording"
-              title="Stop recording and name the macro"
+              title={tr('Stop recording and name the macro')}
               onClick={() => void invoke('record-macro').catch(report)}
             >
               <span aria-hidden className="macro-dot" />
-              Recording macro · {plural(recordingMacro.length, 'command')}
+              {tr('Recording macro · {count}', { count: plural(recordingMacro.length, 'command') })}
             </button>
           )}
           {windowUI.titlebar.newPlane && (
             <IconButton
               icon="plus"
-              label={withShortcut('New files plane', newPlaneShortcut)}
+              label={withShortcut(tr('New files plane'), newPlaneShortcut)}
               disabled={!ready || space.panes.length >= 200}
               onClick={() => {
                 void invoke('new-root-folder').catch(report);
@@ -970,18 +977,18 @@ function AppWindow() {
               <button
                 type="button"
                 className="icon-button"
-                title={observation.detail}
-                aria-label="View Window Watch"
+                title={trMessage(observation.detail)}
+                aria-label={tr('View Window Watch')}
                 onClick={() => void invoke('inspect-window').catch(report)}
               >
                 <Icon name="eye" />
                 <span>
                   {
                     {
-                      watching: 'Watching',
-                      review: 'Review',
-                      finished: 'Finished',
-                      blocked: 'Stopped',
+                      watching: tr('Watching'),
+                      review: tr('Review'),
+                      finished: tr('Finished'),
+                      blocked: tr('Stopped'),
                     }[observation.state]
                   }
                 </span>
@@ -990,8 +997,8 @@ function AppWindow() {
                 <button
                   type="button"
                   className="icon-button"
-                  title="Stop Watching"
-                  aria-label="Stop Watching"
+                  title={tr('Stop Watching')}
+                  aria-label={tr('Stop Watching')}
                   onClick={() => void window.viewer.observeRegion({ kind: 'stop' }).catch(report)}
                 >
                   <Icon name="stop" />
@@ -1003,8 +1010,8 @@ function AppWindow() {
             <button
               type="button"
               className="icon-button operations-button"
-              title="Agent Runs"
-              aria-label="Agent Runs"
+              title={tr('Agent Runs')}
+              aria-label={tr('Agent Runs')}
               onClick={() => void invoke('agent-runs').catch(report)}
             >
               <Icon name="tasks" />
@@ -1017,8 +1024,8 @@ function AppWindow() {
             <button
               type="button"
               className="icon-button operations-button"
-              aria-label="File operations"
-              title="File operations"
+              aria-label={tr('File operations')}
+              title={tr('File operations')}
               aria-expanded={operationsOpen}
               onClick={() => setOperationsOpen(!operationsOpen, true)}
             >
@@ -1035,7 +1042,7 @@ function AppWindow() {
           {windowUI.titlebar.voice && (
             <IconButton
               icon="microphone"
-              label="Ask Viewer by voice"
+              label={tr('Ask Viewer by voice')}
               onClick={() => {
                 void invoke('dictate').catch(report);
               }}
@@ -1044,7 +1051,7 @@ function AppWindow() {
           {windowUI.titlebar.commands && (
             <IconButton
               icon="command"
-              label={withShortcut('Commands', paletteShortcut)}
+              label={withShortcut(tr('Commands'), paletteShortcut)}
               onClick={() => {
                 void invoke('palette').catch(report);
               }}
@@ -1094,7 +1101,7 @@ function AppWindow() {
               scope: 'workspace',
             }}
             workspaceSwitcher
-            label="Workspaces"
+            label={tr('Workspaces')}
             onClose={() => setWorkspaceMenu(null)}
           />
         )}
@@ -1126,18 +1133,22 @@ function AppWindow() {
           >
             <Icon name={noticeKind === 'info' ? 'info' : 'warning'} />
             <span>{homeText(notice, bootstrap.home)}</span>
-            {undoNotice && <button onClick={() => void undoNotice().catch(report)}>Undo</button>}
+            {undoNotice && (
+              <button onClick={() => void undoNotice().catch(report)}>{tr('Undo')}</button>
+            )}
             {definitionNotice && (
               <button
                 onClick={() =>
                   setWindowDialog({ type: 'workspace', kind: 'reset', id: definitionNotice })
                 }
               >
-                Reset to Definition…
+                {tr('Reset to Definition…')}
               </button>
             )}
-            {unavailableFolder && <button onClick={forgetUnavailableFolder}>Forget Folder</button>}
-            <IconButton icon="close" label="Dismiss message" onClick={dismissNotice} />
+            {unavailableFolder && (
+              <button onClick={forgetUnavailableFolder}>{tr('Forget Folder')}</button>
+            )}
+            <IconButton icon="close" label={tr('Dismiss message')} onClick={dismissNotice} />
           </div>
         )}
         {windowDialog?.type !== 'go-to' && (
@@ -1145,13 +1156,13 @@ function AppWindow() {
         )}
         {deleted && showWorkspaceUndo && (
           <div className="bar workspace-recovery" role="status">
-            <span>Deleted the workspace “{deleted.workspace.name}”.</span>
+            <span>{tr('Deleted the workspace “{name}”.', { name: deleted.workspace.name })}</span>
             <button
               onClick={() => {
                 void transitionWorkspace(restoreWorkspace).catch(report);
               }}
             >
-              Undo
+              {tr('Undo')}
             </button>
           </div>
         )}

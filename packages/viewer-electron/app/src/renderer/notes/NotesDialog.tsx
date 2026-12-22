@@ -1,6 +1,7 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { NoteSummary } from '@/domain/editing/notes';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import './notes.css';
@@ -32,7 +33,7 @@ export function NotesDialog({
         }
       })
       .catch((error) => {
-        if (live) setError(errorMessage(error));
+        if (live) setError(errorText(error));
       });
     const stop = window.viewer.onEvent((event) => {
       if (event.type === 'note-trash-finished' && event.trashed)
@@ -51,7 +52,7 @@ export function NotesDialog({
       await workspace.openNote(note.id);
       onClose();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -62,34 +63,36 @@ export function NotesDialog({
       `${note.title} ${note.kind}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
   return (
-    <Dialog title="Notes" onClose={onClose}>
+    <Dialog title={tr('Notes')} onClose={onClose}>
       <div className="notes-library-body">
         <label className="field-label">
-          Find note
+          {tr('Find note')}
           <input
             data-autofocus
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search notes and checklists"
+            placeholder={tr('Search notes and checklists')}
           />
         </label>
         {error && (
           <p role="alert" className="error">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         {problems.map((problem) => (
           <p role="status" className="inline-warning" key={problem}>
-            {problem}
+            {trMessage(problem)}
           </p>
         ))}
-        {!notes && !error && <Loading label="Opening notes…" />}
+        {!notes && !error && <Loading label={tr('Opening notes…')} />}
         {filtered?.length === 0 && (
           <p className="muted">
             {query
-              ? 'No matching notes.'
-              : 'Create one with New Note Plane or New Checklist Plane in Commands. Closing its plane keeps it here.'}
+              ? tr('No matching notes.')
+              : tr(
+                  'Create one with New Note Plane or New Checklist Plane in Commands. Closing its plane keeps it here.',
+                )}
           </p>
         )}
         <div className="notes-list">
@@ -98,13 +101,13 @@ export function NotesDialog({
               <button disabled={busy} onClick={() => void open(note)}>
                 <strong>{note.title}</strong>
                 <small>
-                  {note.kind === 'checklist' ? 'Checklist' : 'Markdown note'} ·{' '}
+                  {note.kind === 'checklist' ? tr('Checklist') : tr('Markdown note')} ·{' '}
                   {new Date(note.updated).toLocaleString()}
                 </small>
               </button>
               <IconButton
                 icon="trash"
-                label={`Move ${note.title} to Trash`}
+                label={tr('Move {title} to Trash', { title: note.title })}
                 disabled={busy}
                 onClick={() => setTrashing(note)}
               />
@@ -113,7 +116,7 @@ export function NotesDialog({
         </div>
       </div>
       <footer>
-        <button onClick={onClose}>Done</button>
+        <button onClick={onClose}>{tr('Done')}</button>
       </footer>
       {trashing && (
         <TrashNoteDialog

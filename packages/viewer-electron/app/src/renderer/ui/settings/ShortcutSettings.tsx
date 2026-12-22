@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useConfirmation } from './ConfirmAction';
 import {
   defaultShortcuts,
@@ -38,20 +39,33 @@ export function ShortcutSettings({ editor }: { editor: SettingsEditor }) {
   /** What a row says of its key: a key shared on purpose, or one left to the person's own. */
   const note = (id: string, value: string, shipped: string) => {
     const holder = id in settings.shortcuts ? undefined : shippedKeyHolder(settings, id);
-    if (holder) return `${holder} uses ${shortcutGlyphs(shipped)}. Choose another key.`;
+    if (holder)
+      return tr('{holder} uses {shortcutGlyphs}. Choose another key.', {
+        holder,
+        shortcutGlyphs: shortcutGlyphs(shipped),
+      });
     if (!isPreviewShortcut(id)) {
       const picture = sharedPictureKey(settings, id);
-      return picture ? `Over a picture, ${shortcutGlyphs(value)} turns it.` : '';
+      return picture
+        ? tr('Over a picture, {shortcutGlyphs} turns it.', {
+            shortcutGlyphs: shortcutGlyphs(value),
+          })
+        : '';
     }
     const partner = pictureKeyPartner(settings, id);
-    return partner ? `Elsewhere, ${partner} uses ${shortcutGlyphs(value)}.` : '';
+    return partner
+      ? tr('Elsewhere, {partner} uses {shortcutGlyphs}.', {
+          partner,
+          shortcutGlyphs: shortcutGlyphs(value),
+        })
+      : '';
   };
   return (
     <>
       {/* a picture's own keys last: they answer only while a picture has the keyboard */}
       {Object.entries({ ...defaultShortcuts, ...menuShortcuts, ...previewShortcuts }).map(
         ([id, shortcut]) => {
-          const label = shortcutLabel(id);
+          const label = tr(shortcutLabel(id));
           const changed = id in settings.shortcuts;
           const value = resolvedShortcut(settings, id);
           const said = note(id, value, shortcut);
@@ -67,18 +81,18 @@ export function ShortcutSettings({ editor }: { editor: SettingsEditor }) {
                   <button
                     type="button"
                     className="shortcut-reset"
-                    aria-label={`Reset ${label}`}
-                    title={`Back to ${shortcutGlyphs(shortcut) || 'none'}`}
+                    aria-label={tr('Reset {label}', { label })}
+                    title={tr('Back to {value}', { value: shortcutGlyphs(shortcut) || tr('none') })}
                     onClick={(event) => {
                       event.preventDefault();
                       set(id, undefined, shortcut);
                     }}
                   >
-                    Reset
+                    {tr('Reset')}
                   </button>
                 )}
                 <KeyCapture
-                  label={`${label} shortcut`}
+                  label={tr('{label} shortcut', { label })}
                   kind="shortcut"
                   value={value}
                   owner={(chord) => shortcutOwner(settings, chord, id)}
@@ -94,14 +108,14 @@ export function ShortcutSettings({ editor }: { editor: SettingsEditor }) {
           className="danger"
           onClick={() =>
             confirmation.ask({
-              title: 'Reset All Shortcuts?',
-              detail: 'Your command shortcuts will return to their shipped keys.',
-              action: 'Reset',
+              title: tr('Reset All Shortcuts?'),
+              detail: tr('Your command shortcuts will return to their shipped keys.'),
+              action: tr('Reset'),
               run: () => patch('settings.shortcuts', {}),
             })
           }
         >
-          Reset All Shortcuts
+          {tr('Reset All Shortcuts')}
         </button>
       </div>
       <KeymapSettings editor={editor} />

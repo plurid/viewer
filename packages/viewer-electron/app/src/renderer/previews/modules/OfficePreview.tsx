@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { columnName } from '@/domain/previews/documents/office';
 import type { PreviewContext, PreviewModule } from '@/renderer/previews/contracts';
@@ -76,11 +77,11 @@ function OfficeDocument(context: PreviewContext) {
   const viewControls = (
     <>
       <button aria-pressed={mode !== 'content' || !content} onClick={() => setMode('layout')}>
-        {workbook ? 'Print Layout' : 'Layout'}
+        {workbook ? tr('Print Layout') : tr('Layout')}
       </button>
       {content && (
         <button aria-pressed={mode === 'content'} onClick={() => setMode('content')}>
-          {workbook ? 'Sheet' : 'Reading'}
+          {workbook ? tr('Sheet') : tr('Reading')}
         </button>
       )}
     </>
@@ -199,7 +200,7 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
       () => [
         {
           id: 'office-preview-details',
-          label: details ? 'Hide Preview Details' : 'Show Preview Details',
+          label: details ? tr('Hide Preview Details') : tr('Show Preview Details'),
           aliases: ['coverage', 'office', 'formula'],
           available: Boolean(office),
           run: () => setDetails((value) => !value),
@@ -217,24 +218,26 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
         <PreviewFailure
           context={context}
           icon="file"
-          title="Can't show this document"
-          detail={error || 'Viewer found no text or worksheets it can show in this document.'}
+          title={tr("Can't show this document")}
+          detail={error || tr('Viewer found no text or worksheets it can show in this document.')}
           onRetry={workbook ? retry : (context.retry ?? retry)}
         >
-          {workbook && <button onClick={firstWorksheet}>First Worksheet</button>}
+          {workbook && <button onClick={firstWorksheet}>{tr('First Worksheet')}</button>}
         </PreviewFailure>
       </div>
     );
   if (!document || !office)
-    return <Loading label={workbook ? 'Reading worksheet rows…' : 'Reading Office document…'} />;
+    return (
+      <Loading label={workbook ? tr('Reading worksheet rows…') : tr('Reading Office document…')} />
+    );
   const toolbar = (filter?: TableControls) => (
     <PreviewToolbar context={context}>
       {context.viewControls}
       {filter && (
         <input
           type="search"
-          aria-label="Filter current worksheet page"
-          placeholder="Filter rows shown"
+          aria-label={tr('Filter current worksheet page')}
+          placeholder={tr('Filter rows shown')}
           value={filter.query}
           onChange={(event) => filter.setQuery(event.target.value)}
         />
@@ -248,17 +251,20 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
       )}
       {/* actions, as a menu button: each row does something, none is checked */}
       <MenuButton
-        label="More"
+        label={tr('More')}
         className="office-more"
         items={[
           ...(office.kind === 'workbook'
             ? [
                 formatted
-                  ? { value: 'stored', label: 'Show Stored Values' }
-                  : { value: 'formatted', label: 'Show Formatted Values' },
+                  ? { value: 'stored', label: tr('Show Stored Values') }
+                  : { value: 'formatted', label: tr('Show Formatted Values') },
               ]
             : []),
-          { value: 'details', label: details ? 'Hide Preview Details' : 'Show Preview Details' },
+          {
+            value: 'details',
+            label: details ? tr('Hide Preview Details') : tr('Show Preview Details'),
+          },
         ]}
         onChoose={(value) =>
           value === 'details'
@@ -299,14 +305,16 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
         <section
           className="office-coverage"
           id={'office-details-' + context.resource.id}
-          aria-label="Preview details"
+          aria-label={tr('Preview details')}
         >
-          <p>{document.coverageReason}</p>
+          <p>{trMessage(document.coverageReason)}</p>
           {office.kind === 'workbook' && !loading && !error && (
             <p>
               {plural(office.formulas, 'formula cell')}
-              {page ? ' on this page' : ''} · {office.missingCached.toLocaleString('en-US')} without
-              a saved value
+              {page ? tr(' on this page') : ''}{' '}
+              {tr('· {missingCached} without a saved value', {
+                missingCached: office.missingCached.toLocaleString(currentLanguage()),
+              })}
             </p>
           )}
         </section>
@@ -314,38 +322,41 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
       {!loading && !error && (page ? page.limited : document.truncated) && (
         <p className="inline-warning">
           {page
-            ? 'Some long cells and columns are cut short.'
-            : 'Only the first part of this document is shown.'}
+            ? tr('Some long cells and columns are cut short.')
+            : tr('Only the first part of this document is shown.')}
         </p>
       )}
       {!loading &&
         !error &&
         sheet?.rows.some((row) => row.cells.some((cell) => cell.formatWarning)) && (
           <p className="inline-warning">
-            Some cells show plain numbers because Viewer can't apply their format. Select a cell for
-            details.
+            {tr(
+              "Some cells show plain numbers because Viewer can't apply their format. Select a cell for details.",
+            )}
           </p>
         )}
       {!loading && !error && sheet?.mergeLimited && (
-        <p className="inline-warning">Some merged cells are too large to show merged.</p>
+        <p className="inline-warning">{tr('Some merged cells are too large to show merged.')}</p>
       )}
       {anchor?.kind === 'cells' &&
         anchor.sheet &&
         office.kind === 'workbook' &&
         !office.sheets.some((sheet) => sheet.name === anchor.sheet) && (
-          <p className="inline-warning">The linked sheet isn't in this preview.</p>
+          <p className="inline-warning">{tr("The linked sheet isn't in this preview.")}</p>
         )}
       {loading ? (
-        <Loading label={workbook ? 'Reading worksheet rows…' : 'Reading Office document…'} />
+        <Loading
+          label={workbook ? tr('Reading worksheet rows…') : tr('Reading Office document…')}
+        />
       ) : error ? (
         <PreviewFailure
           context={context}
           icon="file"
-          title={workbook ? "Can't show this worksheet page" : "Can't show this document"}
+          title={workbook ? tr("Can't show this worksheet page") : tr("Can't show this document")}
           detail={error}
           onRetry={workbook ? retry : (context.retry ?? retry)}
         >
-          {workbook && <button onClick={firstWorksheet}>First Worksheet</button>}
+          {workbook && <button onClick={firstWorksheet}>{tr('First Worksheet')}</button>}
         </PreviewFailure>
       ) : sheet ? (
         <DataTable
@@ -386,10 +397,14 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
           <div className="office-document-scroll" ref={wordRef}>
             {anchor?.kind === 'document' && anchor.block >= office.blocks.length && (
               <p className="inline-warning">
-                The referenced passage is outside the available preview.
+                {tr('The referenced passage is outside the available preview.')}
               </p>
             )}
-            <article className="office-document" aria-label="Document body" style={{ fontSize }}>
+            <article
+              className="office-document"
+              aria-label={tr('Document body')}
+              style={{ fontSize }}
+            >
               {office.blocks.map((block, index) => (
                 <div
                   className={
@@ -403,7 +418,7 @@ function OfficeContent(context: PreviewContext & { viewControls?: ReactNode }) {
                   <WordBlock block={block} context={context} />
                 </div>
               ))}
-              {!office.blocks.length && <p className="muted">No document body text.</p>}
+              {!office.blocks.length && <p className="muted">{tr('No document body text.')}</p>}
             </article>
           </div>
         )

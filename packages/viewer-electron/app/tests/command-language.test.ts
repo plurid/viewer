@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setCatalog, text } from '@/domain/language/text';
+import { setCatalog, tr } from '@/domain/language/text';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import { CommandRegistry, commandName } from '@/renderer/commands/registry';
 
@@ -26,7 +26,7 @@ function commands() {
     context: () => context,
     definitions: () => [
       command('trash', 'Move to Trash'),
-      command('open', () => text('Open {name}', { name: 'a.txt' })),
+      command('open', () => tr('Open {name}', { name: 'a.txt' })),
       command('rename', 'Rename', false),
     ],
   });

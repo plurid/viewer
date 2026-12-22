@@ -1,4 +1,5 @@
 /** How a disk image made from a folder is written. */
+import { tr } from '@/domain/language/text';
 export const diskImageFormats = ['compressed', 'writable'] as const;
 export type DiskImageFormat = (typeof diskImageFormats)[number];
 
@@ -6,12 +7,12 @@ export const diskImageExtension = '.dmg';
 
 /** The formats as the dialog names them, and what each is for in one line. */
 export const diskImageFormatLabels: Readonly<Record<DiskImageFormat, string>> = {
-  compressed: 'Compressed, read-only',
-  writable: 'Writable',
+  compressed: tr('Compressed, read-only'),
+  writable: tr('Writable'),
 };
 export const diskImageFormatNotes: Readonly<Record<DiskImageFormat, string>> = {
-  compressed: 'For sending: smaller, and its files cannot be changed.',
-  writable: 'Its files can be changed. It has the room they take now and little more.',
+  compressed: tr('For sending: smaller, and its files cannot be changed.'),
+  writable: tr('Its files can be changed. It has the room they take now and little more.'),
 };
 
 const hasExtension = (name: string) => name.toLowerCase().endsWith(diskImageExtension);
@@ -33,5 +34,5 @@ export function diskImageNameFor(folder: string): string {
  */
 export function diskImageVolumeName(file: string): string {
   const stem = hasExtension(file) ? file.slice(0, -diskImageExtension.length) : file;
-  return stem.trim() || 'Disk Image';
+  return stem.trim() || tr('Disk Image');
 }

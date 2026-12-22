@@ -1,4 +1,5 @@
 /** Plain advice from a nesting: which format to buy, what does not fit, what more freedom saves. */
+import { tr } from '@/domain/language/text';
 import { countText, gapText, moneyText, percentText, sizeText } from './format';
 import { sheetLength, sheetWidth, type NestFormat, type NestPart } from './nest';
 import type { LengthUnit } from './plan';
@@ -76,7 +77,14 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
   if (input.kerf && input.spacing !== undefined && input.spacing < input.kerf)
     advice.push({
       tone: 'warning',
-      text: `Spacing ${gapText(input.spacing, units)} is narrower than the ${gapText(input.kerf, units)} kerf. Adjacent cuts would run together. Set it to ${gapText(2 * input.kerf, units)} or more.`,
+      text: tr(
+        'Spacing {gapText} is narrower than the {gapText2} kerf. Adjacent cuts would run together. Set it to {gapText3} or more.',
+        {
+          gapText: gapText(input.spacing, units),
+          gapText2: gapText(input.kerf, units),
+          gapText3: gapText(2 * input.kerf, units),
+        },
+      ),
     });
   const requested = input.parts.reduce((sum, part) => sum + part.quantity, 0);
   let tooLarge = 0;
@@ -89,18 +97,23 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
       input.formats.some((format) => fitsFormat(part, everyAngle, format, input.margin))
         ? {
             tone: 'warning',
-            text: `${name} fits a sheet only when turned. Allow it to turn further.`,
+            text: tr('{name} fits a sheet only when turned. Allow it to turn further.', { name }),
           }
         : {
             tone: 'warning',
-            text: `${name} (${sizeText(part.width, part.height, units)}) is larger than every sheet.`,
+            text: tr('{name} ({sizeText}) is larger than every sheet.', {
+              name,
+              sizeText: sizeText(part.width, part.height, units),
+            }),
           },
     );
   });
   if (input.best && input.best.placed < requested - tooLarge)
     advice.push({
       tone: 'warning',
-      text: `${countText(requested - tooLarge - input.best.placed, 'part')} do not fit the sheets in stock. Add stock or allow another format.`,
+      text: tr('{countText} do not fit the sheets in stock. Add stock or allow another format.', {
+        countText: countText(requested - tooLarge - input.best.placed, 'part'),
+      }),
     });
 
   // Each format alone, from true-shape layouts when there are any, else from boxes.
@@ -139,21 +152,31 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
       advice.push({
         tone: 'note',
         text:
-          `${formatName(input.formats[o.format]!)}: ${countText(o.sheets, 'sheet')}, ${percentText(o.utilisation)} used` +
+          tr('{format}: {sheets}, {used} used', {
+            format: formatName(input.formats[o.format]!),
+            sheets: countText(o.sheets, 'sheet'),
+            used: percentText(o.utilisation),
+          }) +
           (priced ? `, ${moneyText(o.cost, input.currency)}` : '') +
-          (o.placed < requested ? `, ${countText(requested - o.placed, 'part')} left off` : ''),
+          (o.placed < requested
+            ? tr(', {countText} left off', { countText: countText(requested - o.placed, 'part') })
+            : ''),
       });
     const complete = ranked.filter((o) => o.placed === ranked[0]!.placed);
     const fewest = [...complete].sort((a, b) => a.sheets - b.sheets || a.cost - b.cost)[0]!;
     if (complete.length > 1 && complete.some((o) => o.sheets > fewest.sheets))
       advice.push({
         tone: 'saving',
-        text: `${formatName(input.formats[fewest.format]!)} needs the fewest sheets.`,
+        text: tr('{formatName} needs the fewest sheets.', {
+          formatName: formatName(input.formats[fewest.format]!),
+        }),
       });
     if (priced && complete[0] && complete[0] !== fewest)
       advice.push({
         tone: 'saving',
-        text: `${formatName(input.formats[complete[0].format]!)} costs least.`,
+        text: tr('{formatName} costs least.', {
+          formatName: formatName(input.formats[complete[0].format]!),
+        }),
       });
     const mixed = input.best;
     if (mixed && new Set(mixed.layout.sheets.map((sheet) => sheet.format)).size > 1) {
@@ -163,11 +186,11 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
       advice.push({
         tone: 'saving',
         text:
-          'Mixing formats does best: ' +
-          [...counts]
-            .map(([format, count]) => `${count} × ${formatName(input.formats[format]!)}`)
-            .join(' and ') +
-          (priced ? `, ${moneyText(mixed.cost, input.currency)}.` : '.'),
+          tr('Mixing formats does best: {formats}', {
+            formats: [...counts]
+              .map(([format, count]) => `${count} × ${formatName(input.formats[format]!)}`)
+              .join(tr(' and ')),
+          }) + (priced ? `, ${moneyText(mixed.cost, input.currency)}.` : '.'),
       });
     }
   }
@@ -180,20 +203,34 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
     if (saved > 0 && best.layout.sheets.every((sheet) => sheet.format === format))
       advice.push({
         tone: 'saving',
-        text: `True-shape nesting saves ${countText(saved, 'sheet')} over packing the parts' boxes.`,
+        text: tr("True-shape nesting saves {countText} over packing the parts' boxes.", {
+          countText: countText(saved, 'sheet'),
+        }),
       });
     const looser = input.looser;
     if (looser && looser.summary.placed >= best.placed && looser.summary.sheets < best.sheets) {
       const names = looser.loosened.map((index) => input.names[index]!);
       const listed =
         names.length > 3
-          ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`
+          ? tr('{names} and {value} more', {
+              names: names.slice(0, 3).join(', '),
+              value: names.length - 3,
+            })
           : names.length > 1
-            ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+            ? tr('{names} and {at}', { names: names.slice(0, -1).join(', '), at: names.at(-1) })
             : names[0]!;
       advice.push({
         tone: 'saving',
-        text: `Letting ${listed} turn in ${looser.rotation} would save ${countText(best.sheets - looser.summary.sheets, 'sheet')} (${looser.summary.sheets} instead of ${best.sheets}).`,
+        text: tr(
+          'Letting {listed} turn in {rotation} would save {countText} ({sheets} instead of {sheets2}).',
+          {
+            listed,
+            rotation: looser.rotation,
+            countText: countText(best.sheets - looser.summary.sheets, 'sheet'),
+            sheets: looser.summary.sheets,
+            sheets2: best.sheets,
+          },
+        ),
       });
     }
     const last = best.layout.sheets.at(-1);
@@ -203,7 +240,14 @@ export function nestingAdvice(input: AdviceInput): Advice[] {
       if (used < 0.25)
         advice.push({
           tone: 'note',
-          text: `Sheet ${best.sheets} is only ${percentText(used)} used, by ${countText(last.placements.length, 'part')}. Fewer copies would save it.`,
+          text: tr(
+            'Sheet {sheets} is only {percentText} used, by {countText}. Fewer copies would save it.',
+            {
+              sheets: best.sheets,
+              percentText: percentText(used),
+              countText: countText(last.placements.length, 'part'),
+            },
+          ),
         });
     }
   }

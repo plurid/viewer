@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Resource } from '@/domain/contracts';
@@ -9,7 +10,7 @@ import { Dialog, Empty, IconButton, Loading } from '@/renderer/ui/primitives';
 import { originalTrashFolder } from '@/domain/files/trash';
 import { homeText } from '@/domain/files/path-label';
 import { useHome } from '@/renderer/ui/PathLabel';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 /** Quick Look for files in the Trash, read through the desktop's scoped Trash resource. */
 export function TrashPreview({
@@ -47,7 +48,7 @@ export function TrashPreview({
         setResource(value);
       })
       .catch((error) => {
-        if (!closed) setError(errorMessage(error));
+        if (!closed) setError(errorText(error));
       });
     return () => {
       closed = true;
@@ -64,7 +65,7 @@ export function TrashPreview({
     <>
       {restoreError && (
         <p className="error trash-message" role="alert">
-          {restoreError}
+          {trMessage(restoreError)}
         </p>
       )}
       <footer className="quick-preview-footer">
@@ -73,11 +74,11 @@ export function TrashPreview({
         <div className="quick-preview-actions">
           {items.length > 1 && (
             <div className="quick-preview-navigation">
-              <IconButton icon="left" label="Previous file" onClick={() => step(-1)} />
+              <IconButton icon="left" label={tr('Previous file')} onClick={() => step(-1)} />
               <span className="readout" style={{ '--readout-width': '7ch' } as CSSProperties}>
                 {index + 1} / {items.length}
               </span>
-              <IconButton icon="right" label="Next file" onClick={() => step(1)} />
+              <IconButton icon="right" label={tr('Next file')} onClick={() => step(1)} />
             </div>
           )}
           <button
@@ -89,11 +90,11 @@ export function TrashPreview({
                 .then((restored) => {
                   if (restored) onClose();
                 })
-                .catch((error) => setRestoreError(errorMessage(error)))
+                .catch((error) => setRestoreError(errorText(error)))
                 .finally(() => setBusy(false));
             }}
           >
-            {item.originalPath ? 'Put Back' : 'Put Back To…'}
+            {item.originalPath ? tr('Put Back') : tr('Put Back To…')}
           </button>
         </div>
       </footer>
@@ -117,7 +118,7 @@ export function TrashPreview({
     >
       <div className="quick-preview">
         {error ? (
-          <Empty icon="warning" title="Can't show this file" detail={error} />
+          <Empty icon="warning" title={tr("Can't show this file")} detail={error} />
         ) : resource ? (
           <PreviewHost
             resource={resource}
@@ -126,7 +127,7 @@ export function TrashPreview({
             }
           />
         ) : (
-          <Loading label="Opening preview…" />
+          <Loading label={tr('Opening preview…')} />
         )}
       </div>
       {(!resource || error) && footer(item.size)}

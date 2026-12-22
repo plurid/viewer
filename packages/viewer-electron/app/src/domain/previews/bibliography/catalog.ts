@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { sourceVersion, type EvidenceNavigation } from '@/domain/files/inspection';
 import { isBibTeXKey } from './keys';
@@ -193,13 +194,15 @@ export function connections(index: ReferenceRow[], current: ReferenceRow) {
     if (row === current) return [];
     const local = row.file === current.file;
     if (row.entry.key && related.has(row.entry.key) && (local || !localTargets.has(row.entry.key)))
-      return [{ row, reason: row.entry.key === current.entry.crossref ? 'Parent' : 'Related' }];
+      return [
+        { row, reason: row.entry.key === current.entry.crossref ? tr('Parent') : tr('Related') },
+      ];
     if (
       key &&
       (local || !definingFiles.has(row.file.path)) &&
       (row.entry.crossref === key || (row.entry.related && targets(row.entry).includes(key)))
     )
-      return [{ row, reason: 'Referenced by' }];
+      return [{ row, reason: tr('Referenced by') }];
     return [];
   });
 }

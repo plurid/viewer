@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { canRememberLayout } from '@/domain/workspaces/ownership';
 import { plural } from '@/domain/plural';
 import { definitionWasRemoved, maximumWorkspaces } from '@/domain/workspaces/catalog';
@@ -76,7 +77,9 @@ export function workspacesCommands({
       detail: plural(space.panes.length, 'open plane'),
       when: (context) => workspaceScope(context) && !linked,
       unavailable: linked
-        ? 'This workspace comes from a definition. Close it instead, or remove the definition with Edit Workspace Definitions.'
+        ? tr(
+            'This workspace comes from a definition. Close it instead, or remove the definition with Edit Workspace Definitions.',
+          )
         : undefined,
       run: () => actions.workspaceDialog('delete'),
     },
@@ -118,11 +121,13 @@ export function workspacesCommands({
             (linked && (kind !== 'save' || !found))),
       unavailable:
         kind === 'close' && !linked
-          ? 'Use Save as Definition to keep this workspace. Close can remember a layout for one available project.'
+          ? tr(
+              'Use Save as Definition to keep this workspace. Close can remember a layout for one available project.',
+            )
           : kind === 'save' && found
-            ? 'Found workspaces have no written definition.'
+            ? tr('Found workspaces have no written definition.')
             : kind === 'save-as' && !canCaptureDefinition(space)
-              ? 'Open a folder, file, terminal, scratch or search plane first.'
+              ? tr('Open a folder, file, terminal, scratch or search plane first.')
               : undefined,
       run: () => actions.workspaceDialog(kind),
     });

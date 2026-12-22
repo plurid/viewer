@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { citationTarget, type ReferenceRow } from '@/domain/previews/bibliography/catalog';
 import { neighbors, worksByName, type Neighbor } from '@/domain/previews/bibliography/graph';
@@ -16,20 +17,23 @@ function describe(node: Neighbor, base: string) {
   switch (node.kind) {
     case 'work':
       return [
-        node.row.entry.title || 'Untitled reference',
+        node.row.entry.title || tr('Untitled reference'),
         researchLabel(node.row.file, base) + ' · ' + (node.row.entry.key || node.row.entry.date),
       ];
     case 'person':
-      return [node.name, 'Show works by this name'];
+      return [node.name, tr('Show works by this name')];
     case 'paper':
       return [
         node.file.name,
         researchLabel(node.file, base) === node.file.name
-          ? 'Open PDF'
+          ? tr('Open PDF')
           : researchLabel(node.file, base),
       ];
     case 'citation':
-      return [researchLabel(node.file, base) + ' · Line ' + node.hit.line, node.hit.excerpt];
+      return [
+        researchLabel(node.file, base) + ' · ' + tr('Line {line}', { line: node.hit.line }),
+        node.hit.excerpt,
+      ];
   }
 }
 
@@ -123,16 +127,16 @@ export function CitationGraph({
         });
     }
   }
-  const title = person || current.entry.title || 'Untitled reference';
+  const title = person || current.entry.title || tr('Untitled reference');
   return (
-    <section className="citation-graph" aria-label="Citation graph">
+    <section className="citation-graph" aria-label={tr('Citation graph')}>
       <div className="graph-tools">
         <button disabled={!history.length} onClick={() => focus(history.at(-1)!, true)}>
-          Back
+          {tr('Back')}
         </button>
         <IconButton
           icon="left"
-          label="Previous reference"
+          label={tr('Previous reference')}
           disabled={!active}
           onClick={() => focus({ row: rows[active - 1]! })}
         />
@@ -141,19 +145,19 @@ export function CitationGraph({
         </span>
         <IconButton
           icon="right"
-          label="Next reference"
+          label={tr('Next reference')}
           disabled={active + 1 === rows.length}
           onClick={() => focus({ row: rows[active + 1]! })}
         />
         <span role="status">
           {links.length
             ? plural(links.length, person ? 'work' : 'connection')
-            : 'No connections found'}
+            : tr('No connections found')}
         </span>
         {links.length > pageSize && (
           <>
             <button disabled={!start} onClick={() => setPage(start / pageSize - 1)}>
-              Previous links
+              {tr('Previous links')}
             </button>
             <span>
               {start + 1}
@@ -163,23 +167,23 @@ export function CitationGraph({
               disabled={start + visible.length === links.length}
               onClick={() => setPage(start / pageSize + 1)}
             >
-              Next links
+              {tr('Next links')}
             </button>
           </>
         )}
         <span className="graph-zoom">
           <IconButton
             icon="zoom-out"
-            label="Zoom graph out"
+            label={tr('Zoom graph out')}
             disabled={zoom <= 0.5}
             onClick={() => setZoom(zoom - 0.25)}
           />
-          <button onClick={() => setZoom(1)} title="Reset graph zoom">
+          <button onClick={() => setZoom(1)} title={tr('Reset graph zoom')}>
             {Math.round(zoom * 100)}%
           </button>
           <IconButton
             icon="zoom-in"
-            label="Zoom graph in"
+            label={tr('Zoom graph in')}
             disabled={zoom >= 2}
             onClick={() => setZoom(zoom + 0.25)}
           />
@@ -229,9 +233,11 @@ export function CitationGraph({
             onClick={person ? () => focus({ row: current }) : open}
             title={title + ' · ' + current.file.path}
           >
-            <span>{person ? 'Contributor' : current.entry.key || 'Selected reference'}</span>
+            <span>
+              {person ? tr('Contributor') : current.entry.key || tr('Selected reference')}
+            </span>
             <strong>{title}</strong>
-            <small>{person ? 'Return to reference' : researchLabel(current.file, base)}</small>
+            <small>{person ? tr('Return to reference') : researchLabel(current.file, base)}</small>
           </button>
           {visible.map((node, i) => {
             const [name, detail] = describe(node, base);
@@ -250,7 +256,7 @@ export function CitationGraph({
                   {node.relation}
                 </span>
                 <strong>{name}</strong>
-                <small>{detail}</small>
+                <small>{trMessage(detail)}</small>
               </button>
             );
           })}

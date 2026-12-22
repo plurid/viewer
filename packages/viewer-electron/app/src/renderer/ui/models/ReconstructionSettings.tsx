@@ -1,7 +1,8 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import { reconstructionCredentialID } from '@/domain/canvases/reconstruction';
 import type { SettingsSnapshot } from '@/domain/services';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 
 export function ReconstructionSettings({
@@ -20,7 +21,7 @@ export function ReconstructionSettings({
       await window.viewer.reconstructionKey(value);
       setKey('');
     } catch (value) {
-      error(errorMessage(value));
+      error(errorText(value));
     } finally {
       setBusy(false);
     }
@@ -28,34 +29,38 @@ export function ReconstructionSettings({
   return (
     <Disclosure
       variant="row"
-      summary="3D reconstruction"
-      meta={configured ? 'Meta SAM 3D Objects · fal connected' : 'Meta SAM 3D Objects · set up fal'}
+      summary={tr('3D reconstruction')}
+      meta={
+        configured
+          ? tr('Meta SAM 3D Objects · fal connected')
+          : tr('Meta SAM 3D Objects · set up fal')
+      }
     >
       <p className="settings-note">
-        Reconstruct a textured 3D mesh from a photo and a reviewed object mask. fal hosts this Meta
-        model and bills your fal account separately. Each generation asks before sending the
-        selected images.
+        {tr(
+          'Reconstruct a textured 3D mesh from a photo and a reviewed object mask. fal hosts this Meta model and bills your fal account separately. Each generation asks before sending the selected images.',
+        )}
       </p>
       <label className="settings-row">
         <span>
-          fal API key
-          <small>Saved encrypted by macOS.</small>
+          {tr('fal API key')}
+          <small>{tr('Saved encrypted by macOS.')}</small>
         </span>
         <input
           type="password"
           value={key}
           autoComplete="off"
-          placeholder={configured ? 'Replace saved key' : 'Enter fal API key'}
+          placeholder={configured ? tr('Replace saved key') : tr('Enter fal API key')}
           onChange={(event) => setKey(event.target.value)}
         />
       </label>
       <div className="settings-actions">
         <button disabled={busy || !key.trim()} onClick={() => void save(key.trim())}>
-          Save Key
+          {tr('Save Key')}
         </button>
         {configured && (
           <button disabled={busy} onClick={() => void save('')}>
-            Disconnect fal
+            {tr('Disconnect fal')}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { PreviewContext } from './contracts';
@@ -73,7 +74,8 @@ function usePages(url: string, size: number, signal: AbortSignal) {
         })
           .then(async (response) => {
             const declared = Number(response.headers.get('content-length') ?? 0);
-            if (!response.ok || declared > length) throw new Error('The file could not be read.');
+            if (!response.ok || declared > length)
+              throw new Error(tr('The file could not be read.'));
             return new Uint8Array(await response.arrayBuffer()).slice(0, length);
           })
           .then((bytes) => {
@@ -222,7 +224,7 @@ export function HexView({ context }: { context: PreviewContext }) {
       () => [
         {
           id: 'hex-go-to',
-          label: 'Go to Offset',
+          label: tr('Go to Offset'),
           aliases: ['goto', 'offset'],
           run: () => field.current?.focus(),
         },
@@ -230,7 +232,7 @@ export function HexView({ context }: { context: PreviewContext }) {
       [],
     ),
   );
-  if (!size) return <Empty icon="file" title="This file is empty" />;
+  if (!size) return <Empty icon="file" title={tr('This file is empty')} />;
   const value = byte(cursor);
   const drawn: number[] = [];
   for (let row = firstRow; row <= lastRow; row++) drawn.push(row);
@@ -246,11 +248,11 @@ export function HexView({ context }: { context: PreviewContext }) {
         >
           <input
             ref={field}
-            aria-label="Go to offset"
-            placeholder="Go to offset"
+            aria-label={tr('Go to offset')}
+            placeholder={tr('Go to offset')}
             value={target}
             aria-invalid={!!problem}
-            title={problem || 'An offset such as 0x1F0 or 496'}
+            title={trMessage(problem) || tr('An offset such as 0x1F0 or 496')}
             onChange={(event) => {
               setTarget(event.target.value);
               setProblem('');
@@ -260,17 +262,19 @@ export function HexView({ context }: { context: PreviewContext }) {
         <span className="toolbar-spacer" />
         <span className="muted tabular" aria-live="polite">
           {offsetText(cursor, digits)}
-          {value === undefined ? '' : ` · ${byteText(value)} · ${value.toLocaleString()}`}
+          {value === undefined
+            ? ''
+            : ` · ${byteText(value)} · ${value.toLocaleString(currentLanguage())}`}
         </span>
       </PreviewToolbar>
       {problem && (
         <p className="inline-warning" role="alert">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
       {failed && (
         <p className="inline-warning" role="alert">
-          Part of the file couldn't be read.{' '}
+          {tr("Part of the file couldn't be read.")}{' '}
           <button type="button" onClick={retry}>
             {tryAgainLabel}
           </button>
@@ -281,7 +285,7 @@ export function HexView({ context }: { context: PreviewContext }) {
         ref={scroller}
         tabIndex={0}
         role="grid"
-        aria-label="File bytes"
+        aria-label={tr('File bytes')}
         aria-rowcount={rows}
         onScroll={measure}
         onKeyDown={keys}

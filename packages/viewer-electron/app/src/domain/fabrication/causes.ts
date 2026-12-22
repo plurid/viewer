@@ -4,6 +4,7 @@
  * all. They are shown as one finding; each reading keeps its own grade and quote
  * (docs/reference/fabrication.md).
  */
+import { tr } from '@/domain/language/text';
 import type { Finding } from './answer';
 import type { Grade } from './grade';
 import type { Hole, Measurement } from './measure';
@@ -88,15 +89,29 @@ function cause(members: readonly CauseReading[], readings: number[], move: Move)
   const distance = Math.hypot(shift.x, shift.y);
   const direction =
     Math.abs(shift.y) <= same ? ' along x' : Math.abs(shift.x) <= same ? ' along y' : '';
-  const pitches = members.map(
-    ({ plan, grade }) =>
-      `the ${lengthText(plan!.target)} pitch reads ${millimetreText(grade.measured!)}`,
+  const pitches = members.map(({ plan, grade }) =>
+    tr('the {lengthText} pitch reads {length}', {
+      lengthText: lengthText(plan!.target),
+      length: millimetreText(grade.measured!),
+    }),
   );
   const others = holes.slice(1).map((hole) => hole.number);
-  const fixes = members.length === 2 ? 'both' : `all ${members.length}`;
+  const fixes = members.length === 2 ? tr('both') : tr('all {count}', { count: members.length });
   const summary =
-    `Hole ${holes[0]!.number} is ${millimetreText(distance)} off${direction}: ${listText(pitches)}. ` +
-    `Moving it${others.length ? `, with ${others.length === 1 ? 'hole' : 'holes'} ${listText(others.map(String))},` : ''} fixes ${fixes}.`;
+    tr('Hole {number} is {length} off{direction}: {listText}. ', {
+      number: holes[0]!.number,
+      length: millimetreText(distance),
+      direction,
+      listText: listText(pitches),
+    }) +
+    (others.length
+      ? tr(
+          others.length === 1
+            ? 'Moving it, with hole {holes}, fixes {fixes}.'
+            : 'Moving it, with holes {holes}, fixes {fixes}.',
+          { holes: listText(others.map(String)), fixes },
+        )
+      : tr('Moving it fixes {fixes}.', { fixes }));
   return {
     readings,
     summary,

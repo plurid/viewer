@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
 import {
   assignedEvidence,
@@ -6,7 +7,7 @@ import {
   type WorkStatus,
 } from '@/domain/agents/delegation';
 import { recoveryPlan, reusableAnswers } from '@/domain/agents/recovery';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { plural } from '@/domain/plural';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { PathLabel } from '@/renderer/ui/PathLabel';
@@ -48,9 +49,9 @@ export function RecoverWork({
         !answers.some((a) => a.assignment === job.id) &&
         !options.some((p) => p.value === job.provider),
     );
-    if (missing) problem = 'Choose an available provider that supports the original limits.';
+    if (missing) problem = tr('Choose an available provider that supports the original limits.');
   } catch (error) {
-    problem = errorMessage(error);
+    problem = errorText(error);
   }
   return (
     <>
@@ -64,13 +65,14 @@ export function RecoverWork({
           {plural(policy.minutes, 'minute')}
         </div>
         <p>
-          Each unfinished assignment runs once. The new batch has its own budget and stops without
-          switching providers.
+          {tr(
+            'Each unfinished assignment runs once. The new batch has its own budget and stops without switching providers.',
+          )}
         </p>
         <fieldset disabled={busy}>
           {plan.assignments.map((job, index) => {
             const answer = answers.find((item) => item.assignment === job.id);
-            const title = (job.role === 'review' ? 'Reviewer ' : 'Provider ') + (index + 1);
+            const title = (job.role === 'review' ? tr('Reviewer ') : tr('Provider ')) + (index + 1);
             const dependencies = job.after.map(
               (id) => plan.assignments.findIndex((other) => other.id === id) + 1,
             );
@@ -79,7 +81,7 @@ export function RecoverWork({
               return (
                 <details key={job.id}>
                   <summary>
-                    Reuse result {index + 1}{' '}
+                    {tr('Reuse result')} {index + 1}{' '}
                     <span>
                       {answer.name} · {job.brief}
                     </span>
@@ -98,16 +100,22 @@ export function RecoverWork({
                     label={title}
                     value={selected.get(job.id) ?? job.provider}
                     choices={options}
-                    placeholder="Choose provider"
+                    placeholder={tr('Choose provider')}
                     onChoose={(provider) => setSelected(new Map(selected).set(job.id, provider))}
                   />
                 </label>
                 <p>
-                  {evidence.length ? 'Evidence ' + evidence.join(', ') : 'No text evidence'}
+                  {evidence.length
+                    ? tr('Evidence {evidence}', { evidence: evidence.join(', ') })
+                    : tr('No text evidence')}
                   {dependencies.length > 0 &&
-                    ' · Receives ' +
-                      (dependencies.length === 1 ? 'result ' : 'results ') +
-                      dependencies.join(', ')}
+                    (dependencies.length === 1
+                      ? tr(' · Receives result {dependencies}', {
+                          dependencies: dependencies.join(', '),
+                        })
+                      : tr(' · Receives results {dependencies}', {
+                          dependencies: dependencies.join(', '),
+                        }))}
                 </p>
               </article>
             );
@@ -115,7 +123,7 @@ export function RecoverWork({
           {!!plan.evidence.length && (
             <details>
               <summary>
-                Original Evidence <span>{plural(plan.evidence.length, 'item')}</span>
+                {tr('Original Evidence')} <span>{plural(plan.evidence.length, 'item')}</span>
               </summary>
               {plan.evidence.map((entry, index) => (
                 <div key={index} className="work-text">
@@ -133,18 +141,18 @@ export function RecoverWork({
               checked={retain}
               onChange={(event) => setRetain(event.target.checked)}
             />
-            Save this retry and its evidence locally
+            {tr('Save this retry and its evidence locally')}
           </label>
           {problem && (
             <p role="alert" className="work-warning">
-              {problem}
+              {trMessage(problem)}
             </p>
           )}
         </fieldset>
       </div>
       <footer>
         <button disabled={busy} onClick={showRuns}>
-          Runs
+          {tr('Runs')}
         </button>
         <button
           className="primary"
@@ -153,7 +161,7 @@ export function RecoverWork({
             submit({ kind: 'recover', id: run.id, updated: run.updated, changes, retain })
           }
         >
-          Review Retry…
+          {tr('Review Retry…')}
         </button>
       </footer>
     </>

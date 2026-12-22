@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { NumberField } from '@/renderer/ui/NumberField';
@@ -57,7 +58,7 @@ export function LimitChoice({
         choices={[
           { value: none, label: noneLabel },
           ...common.map((item) => ({ value: String(item), label: format(item) })),
-          { value: other, label: 'Other…' },
+          { value: other, label: tr('Other…') },
         ]}
         disabled={disabled}
         onChoose={choose}

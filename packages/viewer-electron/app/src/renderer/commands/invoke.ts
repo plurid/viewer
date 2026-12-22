@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
 import { terminalEditing } from '@/renderer/terminals/sessions';
 import { explorerCommandIDs } from '@/renderer/explorer/input';
@@ -32,7 +33,7 @@ export function windowCommandInvoke(
     invocation?: CommandInvocation,
   ): Promise<boolean> => {
     if (agent?.deadline !== undefined && Date.now() > agent.deadline)
-      throw new Error('The agent action timed out before finishing.');
+      throw new Error(tr('The agent action timed out before finishing.'));
     const withAgent = (context: CommandContext): CommandContext =>
       agent || invocation
         ? {
@@ -75,7 +76,7 @@ export function windowCommandInvoke(
     if (id === 'paste' || id === 'paste-move') {
       await withAgentDispatch(agent?.id, () => refreshClipboard());
       if (agent?.deadline !== undefined && Date.now() > agent.deadline)
-        throw new Error('The agent action timed out before finishing.');
+        throw new Error(tr('The agent action timed out before finishing.'));
     }
     // for the person only: an agent's or a custom action's request never becomes a server's command
     const person = !agent && !invocation;

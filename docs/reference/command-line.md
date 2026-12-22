@@ -161,6 +161,7 @@ the override.
 | `sidebar`         | `ui.sidebar.visible`                       |
 | `planesidebar`    | `ui.sidebar.inNewPlanes`                   |
 | `wrapnames`       | `ui.list.wrapNames`                        |
+| `language`        | `settings.language`                        |
 | `appearance`      | `settings.appearance`                      |
 | `openin`          | `settings.fileOpening.default`             |
 | `view`            | `settings.browsing.mode`                   |

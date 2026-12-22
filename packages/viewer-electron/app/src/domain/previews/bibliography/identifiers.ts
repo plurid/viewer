@@ -1,8 +1,9 @@
+import { tr } from '@/domain/language/text';
 export const providers = {
-  doi: { label: 'DOI', name: 'Crossref', host: 'api.crossref.org' },
-  pmid: { label: 'PMID', name: 'PubMed', host: 'eutils.ncbi.nlm.nih.gov' },
+  doi: { label: tr('DOI'), name: 'Crossref', host: 'api.crossref.org' },
+  pmid: { label: tr('PMID'), name: 'PubMed', host: 'eutils.ncbi.nlm.nih.gov' },
   arxiv: { label: 'arXiv ID', name: 'arXiv', host: 'export.arxiv.org' },
-  isbn: { label: 'ISBN', name: 'Open Library', host: 'openlibrary.org' },
+  isbn: { label: tr('ISBN'), name: 'Open Library', host: 'openlibrary.org' },
 };
 export type IdentifierKind = keyof typeof providers;
 export interface Identifier {

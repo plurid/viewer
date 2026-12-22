@@ -1,4 +1,5 @@
 // The workspace basket and saved collections.
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { parentPath } from '@/domain/workspaces/planes';
 import {
@@ -15,7 +16,7 @@ export function addToBasket(items: BasketItem[]): void {
   const existing = activeWorkspace().basket ?? [];
   const merged = new Map(existing.map((item) => [item.path, item]));
   for (const item of items) merged.set(item.path, basketItemSchema.parse(item));
-  if (merged.size > 10000) throw new Error('The basket holds at most 10,000 files.');
+  if (merged.size > 10000) throw new Error(tr('The basket holds at most 10,000 files.'));
   changeWorkspace((space) => ({ ...space, basket: [...merged.values()] }));
 }
 export function basketEntries(entries: readonly FileEntry[]) {
@@ -34,7 +35,7 @@ export function saveCollection(value: Collection) {
     (activeWorkspace().collections?.length ?? 0) >= 200 &&
     !activeWorkspace().collections?.some((value) => value.id === collection.id)
   )
-    throw new Error('Remove a collection before creating another.');
+    throw new Error(tr('Remove a collection before creating another.'));
   changeWorkspace((space) => ({
     ...space,
     collections: [
@@ -45,14 +46,14 @@ export function saveCollection(value: Collection) {
 }
 export function addCollectionPane(collectionID: string): string {
   const collection = activeWorkspace().collections?.find((value) => value.id === collectionID);
-  if (!collection) throw new Error('This collection was deleted.');
+  if (!collection) throw new Error(tr('This collection was deleted.'));
   if (activeWorkspace().panes.length >= 200)
-    throw new Error('Close a plane before opening another.');
+    throw new Error(tr('Close a plane before opening another.'));
   const source =
     collection.kind === 'zotero'
       ? (activeWorkspace().project?.root ?? getState().bootstrap.home)
       : collection.sources[0];
-  if (!source) throw new Error('This collection has no locations.');
+  if (!source) throw new Error(tr('This collection has no locations.'));
   const id = uuid(),
     file = collection.kind === 'explicit' ? parentPath(source) : source;
   // The opened collection is the active plane, as a new search is.

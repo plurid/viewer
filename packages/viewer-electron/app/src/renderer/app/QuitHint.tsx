@@ -1,3 +1,4 @@
+import { trNodes } from '@/renderer/ui/tr-nodes';
 import { useEffect, useState } from 'react';
 import './quit-hint.css';
 
@@ -24,7 +25,7 @@ export function QuitHint() {
     <div className="quit-hint" role="status">
       {shown && (
         <p className="bar bar-floating">
-          Press <kbd>⌘Q</kbd> again to quit
+          {trNodes('Press {key} again to quit', { key: <kbd>⌘Q</kbd> })}
         </p>
       )}
     </div>

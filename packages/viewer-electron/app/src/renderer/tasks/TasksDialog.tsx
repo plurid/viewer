@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { CapturedTarget } from '@/domain/automation/actions';
 import type { ReceiptSummary } from '@/domain/automation/receipts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { activeWorkspace, useViewer } from '@/renderer/state/store';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -46,7 +47,7 @@ export function TasksDialog({
         }
       })
       .catch((value) => {
-        if (live) setError(errorMessage(value));
+        if (live) setError(errorText(value));
       });
     return () => {
       live = false;
@@ -58,9 +59,9 @@ export function TasksDialog({
     setError('');
     try {
       const pane = folders.find((pane) => pane.id === folderID);
-      if (!pane) throw new Error('Choose an open files plane.');
+      if (!pane) throw new Error(tr('Choose an open files plane.'));
       const rootID = workspace.rootID(pane.id);
-      if (!rootID) throw new Error('The folder is still opening. Try again.');
+      if (!rootID) throw new Error(tr('The folder is still opening. Try again.'));
       await workspace.newTaskArea(
         target?.paneID === pane.id
           ? target
@@ -76,7 +77,7 @@ export function TasksDialog({
       );
       onClose();
     } catch (value) {
-      setError(errorMessage(value));
+      setError(errorText(value));
     } finally {
       setBusy(false);
     }
@@ -96,7 +97,7 @@ export function TasksDialog({
   );
   return (
     <Dialog
-      title="Tasks"
+      title={tr('Tasks')}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -111,7 +112,7 @@ export function TasksDialog({
               setError('');
             }}
           >
-            Task Areas
+            {tr('Task Areas')}
           </button>
           <button
             aria-pressed={history}
@@ -121,7 +122,7 @@ export function TasksDialog({
               setError('');
             }}
           >
-            Command History
+            {tr('Command History')}
           </button>
           <span className="toolbar-spacer" />
           {!history ? (
@@ -129,11 +130,11 @@ export function TasksDialog({
               disabled={busy || !folders.length}
               onClick={() => setCreating((value) => !value)}
             >
-              New Task…
+              {tr('New Task…')}
             </button>
           ) : (
             <button disabled={busy} onClick={() => setRefresh((value) => value + 1)}>
-              Refresh
+              {tr('Refresh')}
             </button>
           )}
         </div>
@@ -141,8 +142,8 @@ export function TasksDialog({
           className="tasks-search"
           type="search"
           data-autofocus
-          placeholder={history ? 'Find command or folder' : 'Find task, branch or folder'}
-          aria-label={history ? 'Find command receipt' : 'Find task area'}
+          placeholder={history ? tr('Find command or folder') : tr('Find task, branch or folder')}
+          aria-label={history ? tr('Find command receipt') : tr('Find task area')}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -151,7 +152,7 @@ export function TasksDialog({
         />
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         {creating && !history && (
@@ -163,9 +164,9 @@ export function TasksDialog({
             }}
           >
             <label>
-              Task name
+              {tr('Task name')}
               <input
-                aria-label="New task name"
+                aria-label={tr('New task name')}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={100}
@@ -175,9 +176,9 @@ export function TasksDialog({
             {/* a div: a click on its words would open the menu. Each folder by its own name, its
                 path under it with home as ~ */}
             <div className="task-checkout-field">
-              <span>Checkout folder</span>
+              <span>{tr('Checkout folder')}</span>
               <ChoiceButton
-                label="Task checkout folder"
+                label={tr('Task checkout folder')}
                 value={folderID}
                 choices={folders.map((pane) => ({
                   value: pane.id,
@@ -189,10 +190,10 @@ export function TasksDialog({
             </div>
             <div className="task-create-actions">
               <button type="button" disabled={busy} onClick={() => setCreating(false)}>
-                Cancel
+                {tr('Cancel')}
               </button>
               <button className="primary" disabled={busy || !name.trim() || !folderID}>
-                {busy ? 'Creating…' : 'Create Task Area'}
+                {busy ? tr('Creating…') : tr('Create Task Area')}
               </button>
             </div>
           </form>
@@ -200,23 +201,27 @@ export function TasksDialog({
         {!history && areas.length === 0 && !creating && (
           <p className="muted">
             {query
-              ? 'No matching task areas.'
+              ? tr('No matching task areas.')
               : folders.length
-                ? 'Create a task from an open folder, then link its notes, conversations, terminals and review tools.'
-                : 'Open a files plane, then create a task from it.'}
+                ? tr(
+                    'Create a task from an open folder, then link its notes, conversations, terminals and review tools.',
+                  )
+                : tr('Open a files plane, then create a task from it.')}
           </p>
         )}
         {!history && !folders.length && areas.length > 0 && (
-          <p className="muted">Open a files plane to create a task.</p>
+          <p className="muted">{tr('Open a files plane to create a task.')}</p>
         )}
         {history && !receipts && !error && (
           <p className="muted" role="status">
-            Reading saved receipts…
+            {tr('Reading saved receipts…')}
           </p>
         )}
         {history && filtered?.length === 0 && (
           <p className="muted">
-            {query ? 'No matching commands.' : 'Commands you run from a folder are listed here.'}
+            {query
+              ? tr('No matching commands.')
+              : tr('Commands you run from a folder are listed here.')}
           </p>
         )}
         <div className="tasks-list">
@@ -248,7 +253,7 @@ export function TasksDialog({
                 >
                   <strong>{area.name}</strong>
                   <small>
-                    {area.checkout.branch ?? 'Folder'} ·{' '}
+                    {area.checkout.branch ?? tr('Folder')} ·{' '}
                     {plural(area.members.length, 'linked tool')}
                   </small>
                   <small>
@@ -259,13 +264,13 @@ export function TasksDialog({
         </div>
         {history && filtered && filtered.length > visibleCount && (
           <button onClick={() => setVisibleCount((count) => count + 100)}>
-            Show {Math.min(100, filtered.length - visibleCount)} More Commands
+            {tr('Show {min} More Commands', { min: Math.min(100, filtered.length - visibleCount) })}
           </button>
         )}
       </div>
       <footer>
         <button disabled={busy} onClick={onClose}>
-          Done
+          {tr('Done')}
         </button>
       </footer>
     </Dialog>

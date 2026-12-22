@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo, useState } from 'react';
 import { searchRow } from '@/domain/previews/bibliography/catalog';
 import type { ZoteroReply } from '@/domain/previews/bibliography/zotero';
@@ -24,11 +25,12 @@ function References({ result, signal }: { result: Results; signal: AbortSignal }
   const current = rows[active];
   return (
     <>
-      <ReferenceTools search={search} order="Zotero order" />
+      <ReferenceTools search={search} order={tr('Zotero order')} />
       {result.limited && (
         <p className="inline-warning">
-          Showing the first 5,000 items. Choose a smaller collection to search all of its
-          references.
+          {tr(
+            'Showing the first 5,000 items. Choose a smaller collection to search all of its references.',
+          )}
         </p>
       )}
       {current ? (
@@ -47,7 +49,7 @@ function References({ result, signal }: { result: Results; signal: AbortSignal }
         </div>
       ) : (
         <p className="reference-empty" role="status">
-          {index.length ? 'No matching references' : 'No references in this selection.'}
+          {index.length ? tr('No matching references') : tr('No references in this selection.')}
         </p>
       )}
     </>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Point } from '@/renderer/ui/projectedResize';
@@ -76,7 +77,7 @@ export function PreviewColumn({
       className="column-preview"
       ref={attach}
       role="region"
-      aria-label="File preview"
+      aria-label={tr('File preview')}
       data-preview-path={path}
       style={style}
     >
@@ -84,12 +85,12 @@ export function PreviewColumn({
       <button
         className="browser-column-resizer"
         role="separator"
-        aria-label="Resize preview column"
+        aria-label={tr('Resize preview column')}
         aria-orientation="vertical"
         aria-valuemin={previewMinimum}
         aria-valuemax={previewMaximum}
         aria-valuenow={shown}
-        title="Drag to resize preview; double-click to reset"
+        title={tr('Drag to resize preview; double-click to reset')}
         onClick={(event) => event.stopPropagation()}
         onDoubleClick={() => save(previewDefault)}
         onKeyDownCapture={(event) => {

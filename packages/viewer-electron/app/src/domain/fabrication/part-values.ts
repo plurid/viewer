@@ -2,6 +2,7 @@
  * A DXF PART'S VALUES IN WORDS: its quantity and thickness as its cut sheet lists them, with where
  * each comes from (reconcile.ts decides them).
  */
+import { tr } from '@/domain/language/text';
 import type { PartPlan, PartQuantity, ValueSource } from './reconcile';
 import { countText } from '@/domain/layout/nesting/format';
 import { thicknessText } from './names';
@@ -24,8 +25,8 @@ export function quantityText(quantity: Pick<PartQuantity, 'sets' | 'pieces'>): s
 function sourceText(source: ValueSource, quotes: readonly (string | undefined)[]): string {
   const read = source === 'name' ? quotes.filter(Boolean).map((quote) => `“${quote}”`) : [];
   return read.length
-    ? `${valueSourceLabels[source]} (${read.join(', ')})`
-    : valueSourceLabels[source];
+    ? `${tr(valueSourceLabels[source])} (${read.join(', ')})`
+    : tr(valueSourceLabels[source]);
 }
 /**
  * A part's quantity and thickness as its cut sheet lists them: "10 pieces · 3 mm, both from the
@@ -40,7 +41,12 @@ export function partValuesText(part: Pick<PartPlan, 'quantity' | 'thickness'>): 
       : '';
   if (quantity && thickness && quantity.source === thickness.source) {
     const from = sourceText(quantity.source, [quantity.quote, thickness.quote]);
-    return `${quantityText(quantity)} · ${thicknessText(thickness.value)}, both ${from}${caveat}`;
+    return tr('{quantityText} · {thicknessText}, both {from}{caveat}', {
+      quantityText: quantityText(quantity),
+      thicknessText: thicknessText(thickness.value),
+      from,
+      caveat,
+    });
   }
   const values = [
     quantity &&

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { remoteConnection } from '@/domain/remote/connections';
@@ -49,12 +50,14 @@ const draftOf = (connection: RemoteConnection): Draft => ({
 /** What is wrong with a field, as the person would fix it. */
 const problems: Record<string, string> = {
   name: 'Enter a name for the server, up to 200 characters.',
-  host: 'Enter the server’s host name or address, without spaces.',
+  host: tr('Enter the server’s host name or address, without spaces.'),
   user: 'A user name has letters, digits, dots, hyphens and underscores.',
   port: 'A port is a number from 1 to 65535.',
-  identityFile: 'Give the key file with its full path, such as /Users/you/.ssh/id_ed25519.',
-  jump: 'Write each jump host as host, user@host or host:port, separated by commas. At most three.',
-  startPath: 'The start folder is a full path on the server, such as /srv/site.',
+  identityFile: tr('Give the key file with its full path, such as /Users/you/.ssh/id_ed25519.'),
+  jump: tr(
+    'Write each jump host as host, user@host or host:port, separated by commas. At most three.',
+  ),
+  startPath: tr('The start folder is a full path on the server, such as /srv/site.'),
 };
 
 const newID = () => crypto.randomUUID().replaceAll('-', '').slice(0, 12);
@@ -89,10 +92,10 @@ export function serverRecord(
   const parsed = remoteConnection.safeParse(candidate);
   if (!parsed.success) {
     const field = String(parsed.error.issues[0]?.path[0] ?? 'host') as keyof Draft;
-    return { field, message: problems[field] ?? 'Check this server’s details.' };
+    return { field, message: problems[field] ?? tr('Check this server’s details.') };
   }
   if (others.some((item) => item.id !== parsed.data.id && item.name === parsed.data.name)) {
-    return { field: 'name', message: 'Another server already has this name.' };
+    return { field: 'name', message: tr('Another server already has this name.') };
   }
   return { connection: parsed.data };
 }
@@ -156,40 +159,50 @@ function ServerForm({
   return (
     <form
       className="server-form"
-      aria-label={existing ? `${existing.name} details` : 'New server'}
+      aria-label={existing ? tr('{name} details', { name: existing.name }) : tr('New server')}
       onSubmit={submit}
       noValidate
     >
-      {field('name', 'Name', 'How Viewer lists the server.', 'Build box')}
-      {field('host', 'Host', 'A host name, an address, or a Host from ~/.ssh/config.', undefined)}
-      {field('user', 'User', 'Empty uses the name ssh would use in Terminal.', undefined)}
-      {field('port', 'Port', undefined, '22')}
-      {field('identityFile', 'Key file', 'Empty lets ssh choose a key, as in Terminal.', undefined)}
+      {field('name', tr('Name'), tr('How Viewer lists the server.'), tr('Build box'))}
+      {field(
+        'host',
+        tr('Host'),
+        tr('A host name, an address, or a Host from ~/.ssh/config.'),
+        undefined,
+      )}
+      {field('user', tr('User'), tr('Empty uses the name ssh would use in Terminal.'), undefined)}
+      {field('port', tr('Port'), undefined, '22')}
+      {field(
+        'identityFile',
+        tr('Key file'),
+        tr('Empty lets ssh choose a key, as in Terminal.'),
+        undefined,
+      )}
       {field(
         'jump',
-        'Jump hosts',
-        'Servers to connect through, in order, separated by commas.',
+        tr('Jump hosts'),
+        tr('Servers to connect through, in order, separated by commas.'),
         undefined,
       )}
       {field(
         'startPath',
-        'Start folder',
-        'Empty starts in the folder the server opens.',
+        tr('Start folder'),
+        tr('Empty starts in the folder the server opens.'),
         undefined,
       )}
       {problem && (
         <p className="settings-error" role="alert" id={problemID}>
-          {problem.message}
+          {trMessage(problem.message)}
         </p>
       )}
       <div className="settings-actions">
         {onCancel && (
           <button type="button" onClick={onCancel}>
-            Cancel
+            {tr('Cancel')}
           </button>
         )}
         <button type="submit" className="primary" disabled={saving || !changed}>
-          {existing ? 'Save Changes' : 'Add Server'}
+          {existing ? tr('Save Changes') : tr('Add Server')}
         </button>
       </div>
     </form>
@@ -246,15 +259,15 @@ function SavedServer({
       <ServerForm existing={snapshot.connection} others={others} onSaved={() => {}} />
       {problem && (
         <p className="settings-error" role="alert">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
       <div className="settings-actions">
         <button type="button" onClick={() => ask(active ? 'disconnect' : 'connect')}>
-          {active ? 'Disconnect' : 'Connect'}
+          {active ? tr('Disconnect') : tr('Connect')}
         </button>
         <button type="button" className="danger" onClick={onRemove}>
-          Remove Server…
+          {tr('Remove Server…')}
         </button>
       </div>
     </Disclosure>
@@ -282,12 +295,12 @@ export function ServerSettings({
   return (
     <>
       <p className="settings-note">
-        Viewer connects with the Mac’s own ssh, so the keys, agents and options in ~/.ssh work as
-        they do in Terminal. It keeps no passwords: it asks when it connects. A saved server shows
-        under Servers in the sidebar of a files plane.
+        {tr(
+          'Viewer connects with the Mac’s own ssh, so the keys, agents and options in ~/.ssh work as they do in Terminal. It keeps no passwords: it asks when it connects. A saved server shows under Servers in the sidebar of a files plane.',
+        )}
       </p>
       {servers.loaded && !servers.connections.length && !adding && (
-        <p className="settings-note">No servers yet.</p>
+        <p className="settings-note">{tr('No servers yet.')}</p>
       )}
       {servers.connections.map((snapshot) => (
         <SavedServer
@@ -298,10 +311,11 @@ export function ServerSettings({
           onShown={onShown}
           onRemove={() =>
             confirmation.ask({
-              title: `Remove “${snapshot.connection.name}”?`,
-              detail:
+              title: tr('Remove “{name}”?', { name: snapshot.connection.name }),
+              detail: tr(
                 'Viewer forgets this server and disconnects from it. Nothing on the server changes.',
-              action: 'Remove',
+              ),
+              action: tr('Remove'),
               run: () => {
                 serverRequest({ type: 'remove', id: snapshot.connection.id }).catch(
                   (failure: Error) => error(failure.message),
@@ -313,7 +327,7 @@ export function ServerSettings({
       ))}
       {adding ? (
         <>
-          <h2>New server</h2>
+          <h2>{tr('New server')}</h2>
           <ServerForm
             others={records}
             onSaved={() => setAdding(false)}
@@ -323,7 +337,7 @@ export function ServerSettings({
       ) : (
         <div className="settings-actions">
           <button type="button" onClick={() => setAdding(true)}>
-            Add Server…
+            {tr('Add Server…')}
           </button>
         </div>
       )}

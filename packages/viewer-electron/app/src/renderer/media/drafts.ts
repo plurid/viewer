@@ -1,8 +1,9 @@
+import { tr } from '@/domain/language/text';
 import type { ViewerAPI } from '@/domain/contracts';
 import type { MediaDraft, MediaReply } from '@/domain/media/documents';
 import type { MediaTransform } from '@/domain/operations/transforms';
 import { editedSequence } from '@/domain/media/sequence';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 interface Snapshot {
   draft?: MediaDraft;
   loading: boolean;
@@ -12,7 +13,7 @@ interface Snapshot {
   unavailable?: boolean;
 }
 export function mediaDraft(value: MediaReply): MediaDraft {
-  if (!value || !('plan' in value)) throw new Error('The media draft could not be opened.');
+  if (!value || !('plan' in value)) throw new Error(tr('The media draft could not be opened.'));
   return value;
 }
 /** Editor state outlives engine culling. Autosaves serialize against the private
@@ -46,7 +47,7 @@ class DraftSession {
         return;
       this.publish({
         unavailable: true,
-        error: 'File access changed. Try again to check its sources.',
+        error: tr('File access changed. Try again to check its sources.'),
       });
     });
     void this.reload();
@@ -78,7 +79,7 @@ class DraftSession {
       if (request !== this.reloads) return;
       this.publish({
         loading: false,
-        error: String(errorMessage(error) || error),
+        error: String(errorText(error) || error),
         unavailable: true,
       });
     }
@@ -99,7 +100,7 @@ class DraftSession {
   }
   async choose(media: 'audio' | 'video') {
     await this.flush();
-    if (this.choosing) throw new Error('Finish choosing a source in the other plane first.');
+    if (this.choosing) throw new Error(tr('Finish choosing a source in the other plane first.'));
     const revision = this.revision;
     const run = async () => {
       const reply = mediaDraft(
@@ -143,7 +144,7 @@ class DraftSession {
             error: undefined,
           });
         } catch (error) {
-          this.publish({ saving: false, error: String(errorMessage(error) || error) });
+          this.publish({ saving: false, error: String(errorText(error) || error) });
           throw error;
         }
       }

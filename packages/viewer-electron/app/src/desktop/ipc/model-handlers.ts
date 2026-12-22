@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { BrowserWindow } from 'electron';
 import type { DesktopEvent } from '@/domain/contracts';
 import { modelDataLabels, modelEndpoint } from '@/domain/models/permissions';
@@ -79,8 +80,14 @@ export function createModelHandlers(ports: ModelPorts): ModelHandlers {
         level &&
         !(await confirmNatively(
           ports.window(senderID),
-          `Allow Viewer to send ${modelDataLabels[level]} to ${provider.name}?`,
-          `Actions using this provider send your instructions and that data to:\n${modelEndpoint(provider)}\n\nYou can revoke this in Settings → Models.`,
+          tr('Allow Viewer to send {data} to {provider}?', {
+            data: tr(modelDataLabels[level]),
+            provider: provider.name,
+          }),
+          tr(
+            'Actions using this provider send your instructions and that data to:\n{modelEndpoint}\n\nYou can revoke this in Settings → Models.',
+            { modelEndpoint: modelEndpoint(provider) },
+          ),
           'Allow',
         ))
       )
@@ -102,8 +109,14 @@ export function createModelHandlers(ports: ModelPorts): ModelHandlers {
         permission &&
         !(await confirmNatively(
           ports.window(senderID),
-          `Let actions agents start send ${modelDataLabels[permission.level]} to ${provider.name}?`,
-          `An agent's request to run an action then sends your files' data to:\n${modelEndpoint(provider)}\n\nYou can turn this off in Settings → Models.`,
+          tr('Let actions agents start send {data} to {provider}?', {
+            data: tr(modelDataLabels[permission.level]),
+            provider: provider.name,
+          }),
+          tr(
+            "An agent's request to run an action then sends your files' data to:\n{modelEndpoint}\n\nYou can turn this off in Settings → Models.",
+            { modelEndpoint: modelEndpoint(provider) },
+          ),
           'Allow',
         ))
       )

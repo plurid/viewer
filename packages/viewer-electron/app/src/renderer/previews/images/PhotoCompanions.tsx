@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { sameCapturedItem } from '@/domain/files/entries';
 import type { FileEntry } from '@/domain/contracts';
@@ -53,7 +54,7 @@ export function PhotoCompanions({ context }: { context: PreviewContext }) {
       current.modified !== file.modified ||
       current.size !== file.size
     ) {
-      message('This file changed. Reopen the preview to refresh the matches.');
+      message(tr('This file changed. Reopen the preview to refresh the matches.'));
       return;
     }
     openRelated(current.path);
@@ -61,18 +62,18 @@ export function PhotoCompanions({ context }: { context: PreviewContext }) {
 
   if (!supported || results?.id !== resource.id || !results.files.length) return null;
   return (
-    <div className="photo-companions" aria-label="Possible photo companions">
-      <span className="muted">Same name</span>
+    <div className="photo-companions" aria-label={tr('Possible photo companions')}>
+      <span className="muted">{tr('Same name')}</span>
       {results.files.map((file) => (
         <button
           key={file.path}
-          title={'Open alongside · ' + file.name}
+          title={tr('Open alongside · {name}', { name: file.name })}
           onClick={() => void inspect(file)}
         >
           {file.name}
         </button>
       ))}
-      {problem && <span role="alert">{problem}</span>}
+      {problem && <span role="alert">{trMessage(problem)}</span>}
     </div>
   );
 }

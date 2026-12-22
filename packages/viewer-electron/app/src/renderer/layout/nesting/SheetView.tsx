@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useId } from 'react';
 import type { Placement } from '@/domain/layout/nesting/plan';
@@ -118,7 +119,7 @@ export function SheetView({
         className="nesting-sheet-scroll"
         tabIndex={pickable ? 0 : undefined}
         role={pickable ? 'group' : undefined}
-        aria-label={pickable ? `Parts on ${sheet.title}` : undefined}
+        aria-label={pickable ? tr('Parts on {title}', { title: sheet.title }) : undefined}
         aria-keyshortcuts={pickable ? 'ArrowLeft ArrowRight Enter Escape' : undefined}
         onKeyDown={pickable ? keys : undefined}
       >

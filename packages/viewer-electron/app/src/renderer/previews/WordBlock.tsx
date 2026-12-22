@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { WordInline, WordParagraph, WordTable } from '@/domain/previews/documents/office';
 import type { Resource } from '@/domain/contracts';
@@ -43,7 +44,7 @@ function WordImage({ image, context }: { image: Image; context: PreviewContext }
       })
       .catch((value) => {
         if (live)
-          setError(previewProblem(value, "Viewer couldn't read this picture in the document."));
+          setError(previewProblem(value, tr("Viewer couldn't read this picture in the document.")));
       });
     return () => {
       live = false;
@@ -61,18 +62,18 @@ function WordImage({ image, context }: { image: Image; context: PreviewContext }
           aria-label={image.alt + '. ' + warning}
         >
           <strong>{image.alt}</strong>
-          <small>{warning}</small>
+          <small>{trMessage(warning)}</small>
         </span>
       ) : resource ? (
         <img
           src={resource.url}
           alt={image.alt}
           width={image.width ? Math.round(image.width) : undefined}
-          onError={() => setError('This embedded image could not be decoded.')}
+          onError={() => setError(tr('This embedded image could not be decoded.'))}
         />
       ) : (
         <span className="office-image-placeholder" role="status" aria-label={image.alt}>
-          Reading embedded image…
+          {tr('Reading embedded image…')}
         </span>
       )}
     </span>

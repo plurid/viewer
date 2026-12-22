@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { dialog } from 'electron';
 import type { BrowserWindow, MessageBoxOptions } from 'electron';
 import { randomUUID } from 'node:crypto';
@@ -35,13 +36,13 @@ export function nativeRemotePrompt(
       case 'host-key': {
         const response = await question(window, prompt, {
           type: 'warning',
-          buttons: ['Cancel', 'Trust Host Key'],
+          buttons: [tr('Cancel'), tr('Trust Host Key')],
         });
         return response === 1 ? 'yes' : null;
       }
       case 'notice': {
         // OpenSSH closes this itself once it is done waiting, as after a security key is touched.
-        await question(window, prompt, { type: 'info', buttons: ['Cancel'] });
+        await question(window, prompt, { type: 'info', buttons: [tr('Cancel')] });
         return null;
       }
       case 'secret':

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { effectiveWindowSettings, effectiveWindowLook } from '@/renderer/state/effective-ui';
 import { useTheme } from '@/renderer/ui/theme';
 import { useEffect, useRef, useState } from 'react';
@@ -80,8 +81,8 @@ export function TerminalPlane({
         if (git && !session.started && !session.exited) {
           session.exited = true;
           session.terminal.options.disableStdin = true;
-          session.terminal.writeln('This Git output is from a previous session.');
-          session.terminal.writeln('Run a Git action from its folder to open a new result.');
+          session.terminal.writeln(tr('This Git output is from a previous session.'));
+          session.terminal.writeln(tr('Run a Git action from its folder to open a new result.'));
         } else if (!git && !session.started && !session.exited) {
           const size = { cols: session.terminal.cols, rows: session.terminal.rows };
           session.starting ??= (
@@ -167,8 +168,8 @@ export function TerminalPlane({
         <>
           <input
             autoFocus
-            aria-label="Find in terminal"
-            placeholder="Find"
+            aria-label={tr('Find in terminal')}
+            placeholder={tr('Find')}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -191,25 +192,29 @@ export function TerminalPlane({
             {query && found
               ? found.count
                 ? `${found.index + 1} / ${found.count}`
-                : 'No matches'
+                : tr('No matches')
               : ''}
           </span>
           <IconButton
             icon="up"
-            label="Previous match"
+            label={tr('Previous match')}
             onClick={() => query && live.current?.search.findPrevious(query, options())}
           />
           <IconButton
             icon="down"
-            label="Next match"
+            label={tr('Next match')}
             onClick={() =>
               query && live.current?.search.findNext(query, { ...options(), incremental: false })
             }
           />
-          <IconButton icon="close" label="Close find" onClick={closeSearch} />
+          <IconButton icon="close" label={tr('Close find')} onClick={closeSearch} />
         </>
       ) : (
-        <IconButton icon="search" label="Find in terminal" onClick={() => setSearchOpen(true)} />
+        <IconButton
+          icon="search"
+          label={tr('Find in terminal')}
+          onClick={() => setSearchOpen(true)}
+        />
       )}
     </div>
   );
@@ -250,7 +255,7 @@ export function TerminalPlane({
       {/* under the terminal, in its own row: it never covers the rows the shell wrote last */}
       {error && (
         <p className="terminal-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
     </div>

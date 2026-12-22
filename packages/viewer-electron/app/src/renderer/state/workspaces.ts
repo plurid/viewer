@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { maximumRecentFiles } from '@/domain/files/recent-files';
 import {
   definitionWasRemoved,
@@ -250,7 +251,9 @@ export function receiveWorkspaces(
 export async function newWorkspace(name: string): Promise<void> {
   if (getState().saved.workspaces.length >= maximumWorkspaces)
     throw new Error(
-      `You can have up to ${maximumWorkspaces} workspaces. Delete one to add another.`,
+      tr('You can have up to {maximumWorkspaces} workspaces. Delete one to add another.', {
+        maximumWorkspaces,
+      }),
     );
   await flushState();
   stopTour();
@@ -288,7 +291,10 @@ export async function appendRestoredWorkspaces(imported: SavedState): Promise<vo
   }
   if (current.workspaces.length + missing.length > maximumWorkspaces)
     throw new Error(
-      `You can have up to ${maximumWorkspaces} workspaces. Delete some, then restore again. The backup’s documents were kept.`,
+      tr(
+        'You can have up to {maximumWorkspaces} workspaces. Delete some, then restore again. The backup’s documents were kept.',
+        { maximumWorkspaces },
+      ),
     );
   for (const space of missing) adapters.set(space.id, new Map(Object.entries(space.arrangement)));
   const favorites = [...current.favorites];
@@ -316,7 +322,7 @@ export function renameWorkspace(name: string, id = activeWorkspace().id): void {
     return;
   }
   if (getState().saved.openWindows?.includes(id))
-    throw new Error('Switch to this workspace’s window to rename it.');
+    throw new Error(tr('Switch to this workspace’s window to rename it.'));
   savePatch({
     workspaces: getState().saved.workspaces.map((space) =>
       space.id === id ? { ...space, name } : space,
@@ -362,10 +368,12 @@ export async function deleteWorkspace(id: string): Promise<void> {
   const linked = getState().saved.workspaces.find((space) => space.id === id);
   if (linked?.definition && !definitionWasRemoved(linked, getState().bootstrap.definitions))
     throw new Error(
-      'This workspace comes from a definition. Close it instead, or remove the definition with Edit Workspace Definitions.',
+      tr(
+        'This workspace comes from a definition. Close it instead, or remove the definition with Edit Workspace Definitions.',
+      ),
     );
   if (id !== activeWorkspace().id && getState().saved.openWindows?.includes(id))
-    throw new Error('Switch to this workspace’s window to delete it.');
+    throw new Error(tr('Switch to this workspace’s window to delete it.'));
   const index = getState().saved.workspaces.findIndex((space) => space.id === id);
   if (index < 0) return;
   await flushState();
@@ -425,7 +433,7 @@ export async function restoreWorkspace(): Promise<void> {
     (space) => !(space.id === deleted.replacement && !space.panes.length),
   );
   if (workspaces.length >= maximumWorkspaces)
-    throw new Error('Close a workspace before restoring this one.');
+    throw new Error(tr('Close a workspace before restoring this one.'));
   workspaces.splice(Math.min(deleted.index, workspaces.length), 0, deleted.workspace);
   adapters.set(deleted.workspace.id, new Map(Object.entries(deleted.workspace.arrangement)));
   update(

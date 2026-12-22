@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { planePath } from '@/domain/schemas';
 import { connectionID, remoteLocation } from './location';
@@ -102,5 +103,8 @@ export const serverClipboardProblems = {
   dragEnded: 'That drag has ended. Drag the item again.',
   unread: 'Viewer couldn’t read the dragged items. Drag them again.',
   notConnected: (name: string, server: string) =>
-    `“${name}” is on ${server}, which is not connected. Connect to it, then paste again.`,
+    tr('“{name}” is on {server}, which is not connected. Connect to it, then paste again.', {
+      name,
+      server,
+    }),
 };

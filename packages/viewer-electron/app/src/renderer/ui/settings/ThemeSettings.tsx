@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useRef, useState } from 'react';
 import { useConfirmation } from './ConfirmAction';
 import {
@@ -14,35 +15,35 @@ import { Field } from './SettingField';
 import type { SettingsEditor } from './editor';
 import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
 import type { Look } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { CopyButton } from '@/renderer/ui/primitives';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 
 const words: Record<string, string> = {
-  space: 'Space',
-  surface: 'Surfaces',
-  raised: 'Raised',
-  field: 'Fields',
-  ink: 'Text',
-  muted: 'Secondary text',
-  subtle: 'Faint text',
-  accent: 'Accent',
-  line: 'Lines',
-  selection: 'Selection',
-  danger: 'Danger',
-  comment: 'Comments',
-  string: 'Strings',
-  keyword: 'Keywords',
-  number: 'Numbers',
-  function: 'Functions',
-  selectionBackground: 'Selection',
+  space: tr('Space'),
+  surface: tr('Surfaces'),
+  raised: tr('Raised'),
+  field: tr('Fields'),
+  ink: tr('Text'),
+  muted: tr('Secondary text'),
+  subtle: tr('Faint text'),
+  accent: tr('Accent'),
+  line: tr('Lines'),
+  selection: tr('Selection'),
+  danger: tr('Danger'),
+  comment: tr('Comments'),
+  string: tr('Strings'),
+  keyword: tr('Keywords'),
+  number: tr('Numbers'),
+  function: tr('Functions'),
+  selectionBackground: tr('Selection'),
 };
 const tokenLabel = (token: string) =>
   words[token] ?? token.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase());
 const groups = [
-  ['shell', 'Interface', shellTokens],
-  ['syntax', 'Code', syntaxTokens],
-  ['terminal', 'Terminal', terminalTokens],
+  ['shell', tr('Interface'), shellTokens],
+  ['syntax', tr('Code'), syntaxTokens],
+  ['terminal', tr('Terminal'), terminalTokens],
 ] as const;
 const newID = (name: string) =>
   `${
@@ -87,7 +88,7 @@ function ThemeColor({
         />
       </label>
       <Field
-        label={`${label} hex`}
+        label={tr('{label} hex', { label })}
         value={value ?? ''}
         placeholder={fallback}
         save={(text) => {
@@ -141,9 +142,9 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
   };
   const chooser = (look: Look) => (
     <div className="settings-row">
-      <span>{look === 'dark' ? 'Dark theme' : 'Light theme'}</span>
+      <span>{look === 'dark' ? tr('Dark theme') : tr('Light theme')}</span>
       <ChoiceButton
-        label={look === 'dark' ? 'Dark theme' : 'Light theme'}
+        label={look === 'dark' ? tr('Dark theme') : tr('Light theme')}
         value={settings.theme[look] || builtInTheme(look).id}
         choices={[builtInTheme(look), ...themes.filter((theme) => theme.look === look)].map(
           (theme) => ({ value: theme.id, label: theme.name }),
@@ -166,21 +167,21 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
       <div className="settings-actions">
         <button
           onClick={() => {
-            const id = newID('Custom');
+            const id = newID(tr('Custom'));
             save((current) => {
               const base = builtInTheme(current.look);
               return appendTheme(
                 current,
-                { ...structuredClone(base), id, name: `Custom ${base.name}` },
+                { ...structuredClone(base), id, name: tr('Custom {name}', { name: base.name }) },
                 true,
               );
             });
             setOpen(id);
           }}
         >
-          New Theme
+          {tr('New Theme')}
         </button>
-        <button onClick={() => file.current?.click()}>Import…</button>
+        <button onClick={() => file.current?.click()}>{tr('Import…')}</button>
         <input
           ref={file}
           type="file"
@@ -200,7 +201,7 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
                   : importVSCodeTheme(text, name, taken),
               );
             } catch (failure) {
-              error(errorMessage(failure));
+              error(errorText(failure));
             }
           }}
         />
@@ -213,7 +214,7 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
             key={theme.id}
             className="theme-editor"
             summary={theme.name}
-            meta={theme.look === 'dark' ? 'Dark' : 'Light'}
+            meta={theme.look === 'dark' ? tr('Dark') : tr('Light')}
             open={open === theme.id}
             onOpenChange={(shown) => {
               if (shown) setOpen(theme.id);
@@ -221,9 +222,9 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
             }}
           >
             <label className="settings-row">
-              <span>Name</span>
+              <span>{tr('Name')}</span>
               <Field
-                label="Theme name"
+                label={tr('Theme name')}
                 value={theme.name}
                 save={(name) =>
                   name.trim() && change(theme.id, (item) => ({ ...item, name: name.trim() }))
@@ -231,24 +232,24 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
               />
             </label>
             <label className="settings-row">
-              <span>Interface font</span>
+              <span>{tr('Interface font')}</span>
               <Field
-                label="Theme interface font"
+                label={tr('Theme interface font')}
                 value={theme.metrics?.fontFamily ?? ''}
-                placeholder="System font"
+                placeholder={tr('System font')}
                 save={(fontFamily) =>
                   changeMetrics(theme.id, { fontFamily: fontFamily.trim() || undefined })
                 }
               />
             </label>
             <div className="settings-row">
-              <span>Interface density</span>
+              <span>{tr('Interface density')}</span>
               <ChoiceButton
-                label="Theme interface density"
+                label={tr('Theme interface density')}
                 value={theme.metrics?.density ?? 'comfortable'}
                 choices={[
-                  { value: 'comfortable', label: 'Comfortable' },
-                  { value: 'compact', label: 'Compact' },
+                  { value: 'comfortable', label: tr('Comfortable') },
+                  { value: 'compact', label: tr('Compact') },
                 ]}
                 onChoose={(density) =>
                   changeMetrics(theme.id, { density: density as 'compact' | 'comfortable' })
@@ -256,10 +257,10 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
               />
             </div>
             <label className="settings-row">
-              <span>Corner radius</span>
+              <span>{tr('Corner radius')}</span>
               <input
                 type="range"
-                aria-label="Theme corner radius"
+                aria-label={tr('Theme corner radius')}
                 min={0}
                 max={16}
                 value={theme.metrics?.radius ?? 5}
@@ -291,20 +292,20 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
               </section>
             ))}
             <div className="settings-actions">
-              <button onClick={() => duplicate(theme)}>Duplicate</button>
+              <button onClick={() => duplicate(theme)}>{tr('Duplicate')}</button>
               <CopyButton
                 appearance="text"
-                label="Copy as JSON"
+                label={tr('Copy as JSON')}
                 copy={{ text: JSON.stringify(theme, null, 2) }}
-                onError={(failure) => error(errorMessage(failure))}
+                onError={(failure) => error(errorText(failure))}
               />
               <button
                 className="danger"
                 onClick={() =>
                   confirmation.ask({
-                    title: `Remove the theme “${theme.name}”?`,
-                    detail: 'A look that uses it goes back to the built-in theme.',
-                    action: 'Remove',
+                    title: tr('Remove the theme “{name}”?', { name: theme.name }),
+                    detail: tr('A look that uses it goes back to the built-in theme.'),
+                    action: tr('Remove'),
                     run: () =>
                       save((current) => {
                         const selected = { ...current.settings.theme };
@@ -321,7 +322,7 @@ export function ThemeSettings({ editor }: { editor: SettingsEditor }) {
                   })
                 }
               >
-                Remove
+                {tr('Remove')}
               </button>
             </div>
           </Disclosure>

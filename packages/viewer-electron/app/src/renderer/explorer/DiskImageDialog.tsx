@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { DiskImageFormat } from '@/domain/operations/disk-images';
 import {
@@ -7,7 +8,7 @@ import {
   diskImageFormats,
   diskImageNameFor,
 } from '@/domain/operations/disk-images';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { parentPath } from '@/domain/workspaces/planes';
 import type { CommandContext } from '@/renderer/commands/registry';
 import { operateFrom } from '@/renderer/commands/file-operation';
@@ -50,7 +51,7 @@ export function DiskImageDialog({
   const file = diskImageFileName(name);
   return (
     <Dialog
-      title={`New Disk Image from “${folder.name}”`}
+      title={tr('New Disk Image from “{name}”', { name: folder.name })}
       onClose={onClose}
       className="name-dialog disk-image-dialog"
     >
@@ -69,13 +70,13 @@ export function DiskImageDialog({
             });
             onClose();
           } catch (failure) {
-            setError(errorMessage(failure));
+            setError(errorText(failure));
             setBusy(false);
           }
         }}
       >
         <label className="field-label">
-          Name
+          {tr('Name')}
           <input
             ref={input}
             data-autofocus
@@ -87,9 +88,9 @@ export function DiskImageDialog({
           />
         </label>
         <div className="field-label">
-          Format
+          {tr('Format')}
           <SegmentedControl
-            label="Disk image format"
+            label={tr('Disk image format')}
             value={format}
             choices={formatChoices}
             onChoose={(value) => setFormat(value as DiskImageFormat)}
@@ -101,15 +102,15 @@ export function DiskImageDialog({
         </p>
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="primary" disabled={busy || !file} aria-describedby={noteID}>
-            Create
+            {tr('Create')}
           </button>
         </footer>
       </form>

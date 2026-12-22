@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { bibliographyFormats } from '@/domain/previews/bibliography/formats';
 import { compressedFormats, packedFormats, tarVariants, zipContainers } from './containers';
 import { sameIdentity, sameTemporalIdentity, temporalIdentity } from './item-identity';
@@ -148,7 +149,7 @@ export function formatBytes(value: number, precision: SizePrecision = 'rounded')
   )
     power++;
   const digits = precision === 'exact' ? power * 3 : 1;
-  const amount = (value / 1000 ** power).toLocaleString(undefined, {
+  const amount = (value / 1000 ** power).toLocaleString(currentLanguage(), {
     maximumFractionDigits: digits,
   });
   return `${amount} ${sizeUnits[power]}`;
@@ -189,116 +190,121 @@ export const browsable = (entry: Pick<FileEntry, 'directory' | 'extension'>) =>
 // The Kind column's words for common files, as Finder names them; any other file is its
 // extension's "document".
 const kindNames: Readonly<Record<string, string>> = {
-  pdf: 'PDF document',
-  txt: 'Plain text',
-  text: 'Plain text',
-  md: 'Markdown document',
-  markdown: 'Markdown document',
-  rtf: 'Rich text document',
-  html: 'HTML document',
-  htm: 'HTML document',
-  css: 'CSS style sheet',
-  json: 'JSON document',
-  csv: 'CSV document',
-  tsv: 'TSV document',
-  xml: 'XML document',
-  yaml: 'YAML document',
-  yml: 'YAML document',
-  ts: 'TypeScript source',
-  tsx: 'TypeScript source',
-  js: 'JavaScript source',
-  jsx: 'JavaScript source',
-  py: 'Python script',
-  sh: 'Shell script',
-  rs: 'Rust source',
-  go: 'Go source',
-  c: 'C source',
-  cpp: 'C++ source',
-  java: 'Java source',
-  swift: 'Swift source',
-  png: 'PNG image',
-  jpg: 'JPEG image',
-  jxl: 'JPEG XL image',
-  jpeg: 'JPEG image',
-  gif: 'GIF image',
-  heic: 'HEIC image',
-  webp: 'WebP image',
-  tif: 'TIFF image',
-  tiff: 'TIFF image',
-  bmp: 'BMP image',
-  svg: 'SVG image',
-  psd: 'Photoshop image',
-  mp3: 'MP3 audio',
-  m4a: 'MPEG-4 audio',
-  wav: 'WAV audio',
-  aiff: 'AIFF audio',
-  flac: 'FLAC audio',
-  mp4: 'MPEG-4 movie',
-  m4v: 'MPEG-4 movie',
-  mov: 'QuickTime movie',
-  mkv: 'Matroska movie',
-  webm: 'WebM movie',
-  zip: 'ZIP archive',
-  tar: 'Tar archive',
-  gz: 'Gzip archive',
-  tgz: 'Gzip archive',
-  '7z': '7-Zip archive',
-  dmg: 'Disk image',
-  docx: 'Word document',
-  doc: 'Word document',
-  xlsx: 'Excel workbook',
-  xls: 'Excel workbook',
-  pptx: 'PowerPoint presentation',
-  ppt: 'PowerPoint presentation',
-  pages: 'Pages document',
-  numbers: 'Numbers spreadsheet',
-  key: 'Keynote presentation',
-  epub: 'EPUB book',
-  mobi: 'Mobipocket book',
-  azw3: 'Kindle book',
-  azw: 'Kindle book',
-  bib: 'Bibliography',
-  bibtex: 'BibTeX bibliography',
-  biblatex: 'BibLaTeX bibliography',
-  ris: 'RIS references',
-  enw: 'EndNote references',
-  nbib: 'PubMed references',
-  dxf: 'DXF drawing',
-  stl: 'STL model',
-  obj: 'OBJ model',
-  glb: 'glTF model',
-  gltf: 'glTF model',
-  step: 'STEP model',
-  stp: 'STEP model',
-  ttf: 'TrueType font',
-  otf: 'OpenType font',
-  eml: 'Email message',
-  emlx: 'Apple Mail message',
-  msg: 'Outlook message',
-  pst: 'Outlook mailbox',
-  ost: 'Offline Outlook mailbox',
-  webarchive: 'Safari web archive',
-  mht: 'Web archive',
-  mhtml: 'Web archive',
-  mbox: 'Mailbox',
-  ics: 'Calendar',
-  vcf: 'Contact card',
-  torrent: 'Torrent file',
-  sqlite: 'SQLite database',
-  db: 'Database',
+  pdf: tr('PDF document'),
+  txt: tr('Plain text'),
+  text: tr('Plain text'),
+  md: tr('Markdown document'),
+  markdown: tr('Markdown document'),
+  rtf: tr('Rich text document'),
+  html: tr('HTML document'),
+  htm: tr('HTML document'),
+  css: tr('CSS style sheet'),
+  json: tr('JSON document'),
+  csv: tr('CSV document'),
+  tsv: tr('TSV document'),
+  xml: tr('XML document'),
+  yaml: tr('YAML document'),
+  yml: tr('YAML document'),
+  ts: tr('TypeScript source'),
+  tsx: tr('TypeScript source'),
+  js: tr('JavaScript source'),
+  jsx: tr('JavaScript source'),
+  py: tr('Python script'),
+  sh: tr('Shell script'),
+  rs: tr('Rust source'),
+  go: tr('Go source'),
+  c: tr('C source'),
+  cpp: tr('C++ source'),
+  java: tr('Java source'),
+  swift: tr('Swift source'),
+  png: tr('PNG image'),
+  jpg: tr('JPEG image'),
+  jxl: tr('JPEG XL image'),
+  jpeg: tr('JPEG image'),
+  gif: tr('GIF image'),
+  heic: tr('HEIC image'),
+  webp: tr('WebP image'),
+  tif: tr('TIFF image'),
+  tiff: tr('TIFF image'),
+  bmp: tr('BMP image'),
+  svg: tr('SVG image'),
+  psd: tr('Photoshop image'),
+  mp3: tr('MP3 audio'),
+  m4a: tr('MPEG-4 audio'),
+  wav: tr('WAV audio'),
+  aiff: tr('AIFF audio'),
+  flac: tr('FLAC audio'),
+  mp4: tr('MPEG-4 movie'),
+  m4v: tr('MPEG-4 movie'),
+  mov: tr('QuickTime movie'),
+  mkv: tr('Matroska movie'),
+  webm: tr('WebM movie'),
+  zip: tr('ZIP archive'),
+  tar: tr('Tar archive'),
+  gz: tr('Gzip archive'),
+  tgz: tr('Gzip archive'),
+  '7z': tr('7-Zip archive'),
+  dmg: tr('Disk image'),
+  docx: tr('Word document'),
+  doc: tr('Word document'),
+  xlsx: tr('Excel workbook'),
+  xls: tr('Excel workbook'),
+  pptx: tr('PowerPoint presentation'),
+  ppt: tr('PowerPoint presentation'),
+  pages: tr('Pages document'),
+  numbers: tr('Numbers spreadsheet'),
+  key: tr('Keynote presentation'),
+  epub: tr('EPUB book'),
+  mobi: tr('Mobipocket book'),
+  azw3: tr('Kindle book'),
+  azw: tr('Kindle book'),
+  bib: tr('Bibliography'),
+  bibtex: tr('BibTeX bibliography'),
+  biblatex: tr('BibLaTeX bibliography'),
+  ris: tr('RIS references'),
+  enw: tr('EndNote references'),
+  nbib: tr('PubMed references'),
+  dxf: tr('DXF drawing'),
+  stl: tr('STL model'),
+  obj: tr('OBJ model'),
+  glb: tr('glTF model'),
+  gltf: tr('glTF model'),
+  step: tr('STEP model'),
+  stp: tr('STEP model'),
+  ttf: tr('TrueType font'),
+  otf: tr('OpenType font'),
+  eml: tr('Email message'),
+  emlx: tr('Apple Mail message'),
+  msg: tr('Outlook message'),
+  pst: tr('Outlook mailbox'),
+  ost: tr('Offline Outlook mailbox'),
+  webarchive: tr('Safari web archive'),
+  mht: tr('Web archive'),
+  mhtml: tr('Web archive'),
+  mbox: tr('Mailbox'),
+  ics: tr('Calendar'),
+  vcf: tr('Contact card'),
+  torrent: tr('Torrent file'),
+  sqlite: tr('SQLite database'),
+  db: tr('Database'),
 };
 /** The Kind column, as Finder words it: Folder, Application, Alias, "PDF document", "PNG
  * image", "Plain text", or the extension's document. */
 export function kindLabel(entry: Pick<FileEntry, 'directory' | 'extension' | 'kind'>): string {
-  if (entry.kind === 'symlink') return 'Alias';
-  if (browsable(entry)) return 'Folder';
+  if (entry.kind === 'symlink') return tr('Alias');
+  if (browsable(entry)) return tr('Folder');
   const extension = entry.extension.toLowerCase();
-  if (isPackage(entry) && extension === 'app') return 'Application';
-  return kindNames[extension] ?? (extension ? `${extension.toUpperCase()} document` : 'Document');
+  if (isPackage(entry) && extension === 'app') return tr('Application');
+  return (
+    kindNames[extension] ??
+    (extension
+      ? tr('{extension} document', { extension: extension.toUpperCase() })
+      : tr('Document'))
+  );
 }
 
-const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
-const calendarDay = new Intl.DateTimeFormat('en-US', {
+const clock = new Intl.DateTimeFormat(currentLanguage(), { hour: 'numeric', minute: '2-digit' });
+const calendarDay = new Intl.DateTimeFormat(currentLanguage(), {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
@@ -311,9 +317,9 @@ export function listDate(time: number | Date, now: number | Date = Date.now()): 
   const when = new Date(time);
   const days = Math.round((midnight(new Date(now)) - midnight(when)) / 86_400_000);
   const at = clock.format(when);
-  if (days === 0) return `Today at ${at}`;
-  if (days === 1) return `Yesterday at ${at}`;
-  return `${calendarDay.format(when)} at ${at}`;
+  if (days === 0) return tr('Today at {at}', { at });
+  if (days === 1) return tr('Yesterday at {at}', { at });
+  return tr('{day} at {time}', { day: calendarDay.format(when), time: at });
 }
 
 export function fileFamily(entry: Pick<FileEntry, 'extension' | 'directory' | 'mime'>): string {
@@ -394,15 +400,15 @@ export function fileGroup(entry: FileEntry, group: FileGrouping): string {
   if (group === 'none') return '';
   if (group === 'kind')
     return entry.kind === 'symlink'
-      ? 'Aliases'
+      ? tr('Aliases')
       : browsable(entry)
-        ? 'Folders'
+        ? tr('Folders')
         : isPackage(entry) && entry.extension.toLowerCase() === 'app'
-          ? 'Applications'
+          ? tr('Applications')
           : entry.extension
             ? entry.extension.toUpperCase() + ' files'
             : 'Files';
-  if (!entry.modified) return 'Unknown date';
+  if (!entry.modified) return tr('Unknown date');
   // The person's calendar day, not the UTC one.
   const date = new Date(entry.modified);
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]

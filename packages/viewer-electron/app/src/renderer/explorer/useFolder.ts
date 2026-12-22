@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useSyncExternalStore } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import { needsFolderAccess } from '@/domain/files/access';
@@ -61,8 +62,8 @@ const gone = (code?: string) => ['ENOENT', 'ENOTDIR', 'ENODEV', 'ENXIO'].include
  * as too many open files, means nothing to them. The error bar's Try Again watches again. */
 const watchProblem = (message: string, code?: string) =>
   needsFolderAccess(code)
-    ? `This folder won't update by itself. ${message}`
-    : "This folder won't update by itself: Viewer can't watch it for changes.";
+    ? tr("This folder won't update by itself. {message}", { message })
+    : tr("This folder won't update by itself: Viewer can't watch it for changes.");
 function load(path: string): void {
   const value = dataset(path);
   if (value.request) {

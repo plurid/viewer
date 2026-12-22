@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useId } from 'react';
 import { chatDraftLimit } from '@/domain/models/chat';
 import { DictationButton } from '@/renderer/speech/DictationButton';
@@ -30,7 +31,7 @@ export function Composer({
   return (
     <form
       className="chat-composer"
-      aria-label="Chat composer"
+      aria-label={tr('Chat composer')}
       aria-busy={busy}
       onSubmit={(event) => {
         event.preventDefault();
@@ -38,9 +39,9 @@ export function Composer({
       }}
     >
       <textarea
-        aria-label="Chat message"
+        aria-label={tr('Chat message')}
         aria-describedby={[hintID, describedBy].filter(Boolean).join(' ')}
-        placeholder="Ask about these files…"
+        placeholder={tr('Ask about these files…')}
         rows={3}
         maxLength={chatDraftLimit}
         value={draft}
@@ -56,7 +57,7 @@ export function Composer({
       />
       <div className="chat-composer-actions">
         <p className="chat-composer-hint" id={hintID}>
-          {hint ?? '⌘↩ to send.'}
+          {hint ?? tr('⌘↩ to send.')}
         </p>
         {running ? (
           <button
@@ -65,7 +66,7 @@ export function Composer({
             disabled={busy}
             onClick={onStop}
           >
-            Stop
+            {tr('Stop')}
           </button>
         ) : (
           <button
@@ -74,12 +75,12 @@ export function Composer({
             aria-keyshortcuts="Meta+Enter Control+Enter"
             disabled={!canSend}
           >
-            Send
+            {tr('Send')}
           </button>
         )}
         <DictationButton
           target={JSON.stringify([target, draft])}
-          destination="Chat draft · review before sending"
+          destination={tr('Chat draft · review before sending')}
           maxLength={Math.max(0, chatDraftLimit - draft.length - (draft ? 1 : 0))}
           disabled={busy || running || draft.length >= chatDraftLimit}
           onUse={(text) => onChange((draft ? draft + ' ' : '') + text)}

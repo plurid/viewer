@@ -1,9 +1,10 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ReceiptPane as Record } from '@/domain/contracts';
 import type { CommandReceipt } from '@/domain/automation/receipts';
 import { receiptMarkdown } from '@/domain/automation/receipts';
 import { processOutcome } from '@/renderer/ui/status-labels';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { CopyButton, Failure, Loading, PathField } from '@/renderer/ui/primitives';
 import './tasks.css';
 export function receiptOutcome(receipt: Pick<CommandReceipt, 'status' | 'exitCode'>): string {
@@ -32,7 +33,7 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
         .catch((value) => {
           if (version === current) {
             setReceipt(undefined);
-            setError(errorMessage(value));
+            setError(errorText(value));
           }
         });
     };
@@ -50,9 +51,9 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
     const id = crypto.randomUUID();
     const text = receiptMarkdown(receipt);
     try {
-      await window.viewer.textSaveAs(text, 'Command receipt.md', id);
+      await window.viewer.textSaveAs(text, tr('Command receipt.md'), id);
     } catch (value) {
-      setError(errorMessage(value));
+      setError(errorText(value));
     } finally {
       await window.viewer.textEditEnd(id);
     }
@@ -65,7 +66,7 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
       const reply = await window.viewer.receipts({ kind: 'trash', id });
       if (reply.kind === 'trash' && reply.moved) setMoved(id);
     } catch (reason) {
-      setError(errorMessage(reason));
+      setError(errorText(reason));
     } finally {
       setReviewing(false);
     }
@@ -73,18 +74,18 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
   if (moved === pane.receiptID)
     return (
       <p className="settings-note" role="status">
-        Receipt moved to the Trash.
+        {tr('Receipt moved to the Trash.')}
       </p>
     );
   if (!receipt || receipt.id !== pane.receiptID)
     return error ? (
       <Failure
-        title="Can’t read this command receipt"
+        title={tr('Can’t read this command receipt')}
         detail={error}
         onRetry={() => setAttempt((value) => value + 1)}
       />
     ) : (
-      <Loading label="Reading command receipt…" />
+      <Loading label={tr('Reading command receipt…')} />
     );
   return (
     <article className="receipt-plane">
@@ -102,46 +103,43 @@ export default function ReceiptPlane({ pane, active }: { pane: Record; active: b
             onClick={() =>
               void window.viewer
                 .executionCancel(receipt.id)
-                .catch((value) => setError(errorMessage(value)))
+                .catch((value) => setError(errorText(value)))
             }
           >
-            Stop
+            {tr('Stop')}
           </button>
         )}
         <CopyButton
           appearance="text"
-          label="Copy Output"
+          label={tr('Copy Output')}
           copy={{ text: receipt.output }}
-          onError={(value) => setError(errorMessage(value))}
+          onError={(value) => setError(errorText(value))}
         />
-        <button onClick={() => void exportReceipt()}>Export Markdown…</button>
+        <button onClick={() => void exportReceipt()}>{tr('Export Markdown…')}</button>
         {receipt.status !== 'running' && (
           <button disabled={reviewing} onClick={() => void trashReceipt(receipt.id)}>
-            Move to Trash…
+            {tr('Move to Trash…')}
           </button>
         )}
       </header>
       <div className="receipt-scroll">
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
-        {receipt.error && <p className="inline-warning">{receipt.error}</p>}
+        {receipt.error && <p className="inline-warning">{trMessage(receipt.error)}</p>}
         <dl>
-          <dt>Folder</dt>
+          <dt>{tr('Folder')}</dt>
           <dd>
-            <PathField
-              path={receipt.directory}
-              onError={(value) => setError(errorMessage(value))}
-            />
+            <PathField path={receipt.directory} onError={(value) => setError(errorText(value))} />
           </dd>
         </dl>
-        <h2>Command</h2>
+        <h2>{tr('Command')}</h2>
         <pre>{receipt.command}</pre>
-        <h2>Output</h2>
-        {receipt.truncated && <p className="inline-warning">Showing the last 256 KiB.</p>}
-        <pre className="receipt-output">{receipt.output || 'No output was recorded.'}</pre>
+        <h2>{tr('Output')}</h2>
+        {receipt.truncated && <p className="inline-warning">{tr('Showing the last 256 KiB.')}</p>}
+        <pre className="receipt-output">{receipt.output || tr('No output was recorded.')}</pre>
       </div>
     </article>
   );

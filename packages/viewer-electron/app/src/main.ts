@@ -1,3 +1,5 @@
+import { interfaceLanguage, loadCatalog } from '@/domain/language/languages';
+import { currentLanguage, setCatalog, tr } from '@/domain/language/text';
 import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { unsavedWorkQuestion } from '@/domain/editing/unsaved-work';
 import { installApplicationMenu, menuChrome } from './desktop/windows/application-menu';
@@ -320,8 +322,11 @@ const mainFailures = new MainFailures({
     if (backgroundTest || !app.isReady()) return 'quit';
     const { response } = await dialog.showMessageBox({
       type: 'error',
-      message: 'Viewer hit a problem',
-      detail: `${message}\n\nViewer recorded it in its diagnostic log and will quit. Your windows are saved first.`,
+      message: tr('Viewer hit a problem'),
+      detail: tr(
+        '{message}\n\nViewer recorded it in its diagnostic log and will quit. Your windows are saved first.',
+        { message },
+      ),
       buttons: ['Quit', 'Show Diagnostic Log'],
       defaultId: 0,
       cancelId: 0,
@@ -377,16 +382,22 @@ async function saveFailure(
   if (backgroundTest || (!quit.accepting() && !applicationQuit)) return 'keep-open';
   return askRetry(
     parent,
-    'Viewer could not save your changes',
-    `${errorMessage(error)}\n\nYour window will stay open. Retry saving, or keep working and try again later.`,
+    tr('Viewer could not save your changes'),
+    tr(
+      '{errorMessage}\n\nYour window will stay open. Retry saving, or keep working and try again later.',
+      { errorMessage: errorMessage(error) },
+    ),
   );
 }
 /** A Quit step's failure asks as a failed save does: Retry runs the step again. */
 const quitStepFailures: Record<QuitRetryStep, { message: string; retry: string }> = {
-  draining: { message: 'Viewer could not finish the file operations', retry: 'Retry waiting' },
+  draining: {
+    message: tr('Viewer could not finish the file operations'),
+    retry: tr('Retry waiting'),
+  },
   'stopping-guests': {
-    message: 'Viewer could not close its browser planes',
-    retry: 'Retry closing them',
+    message: tr('Viewer could not close its browser planes'),
+    retry: tr('Retry closing them'),
   },
 };
 async function quitStepFailure(step: QuitRetryStep, error: unknown): Promise<SaveFailureChoice> {
@@ -397,7 +408,10 @@ async function quitStepFailure(step: QuitRetryStep, error: unknown): Promise<Sav
   return askRetry(
     window ?? undefined,
     message,
-    `${errorMessage(error)}\n\nViewer will stay open. ${retry}, or keep working and quit later.`,
+    tr('{errorMessage}\n\nViewer will stay open. {retry}, or keep working and quit later.', {
+      errorMessage: errorMessage(error),
+      retry,
+    }),
   );
 }
 async function askRetry(
@@ -408,7 +422,7 @@ async function askRetry(
   const choice = await askNatively(parent, {
     message,
     detail,
-    buttons: ['Retry', 'Keep Open'],
+    buttons: ['Retry', tr('Keep Open')],
     defaultId: 1,
     cancelId: 1,
   });
@@ -514,7 +528,7 @@ function reportApplicationCommandFailure(error: unknown): void {
   const message = errorMessage(error);
   void diagnostics.record('main-rejection', error);
   desktop?.emit({ type: 'service-error', service: 'window', message });
-  if (!backgroundTest) dialog.showErrorBox('Viewer could not complete this command', message);
+  if (!backgroundTest) dialog.showErrorBox(tr('Viewer could not complete this command'), message);
 }
 /** The backdrop the window was made with: a clear one cannot be switched on or off in place. */
 const createdBackdrops = new Map<BrowserWindow, UIPreferences['space']['backdrop']>();
@@ -539,6 +553,12 @@ function workspaceFrame(workspaceID?: string): WindowState {
   return new WindowState(path.join(app.getPath('userData'), 'window-states', name));
 }
 
+/** The interface's address. It names the language, which a window needs before its code loads. */
+function interfaceURL(): URL {
+  const url = new URL(devURL || 'viewer-app://app/index.html');
+  url.searchParams.set('language', currentLanguage());
+  return url;
+}
 const windowCreations = new WindowCreationRequests<BrowserWindow | undefined>();
 async function createIndependentViewerWindow(): Promise<BrowserWindow | undefined> {
   const services = desktop;
@@ -576,7 +596,7 @@ async function createViewerWindow(workspaceID?: string): Promise<BrowserWindow |
     ...restored.bounds,
     minWidth: restored.minWidth,
     minHeight: restored.minHeight,
-    title: 'Viewer',
+    title: tr('Viewer'),
     ...backdropWindowOptions(backdrop, preferences?.look ?? 'dark'),
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 18, y: 20 },
@@ -674,7 +694,7 @@ async function createViewerWindow(workspaceID?: string): Promise<BrowserWindow |
   });
   menu();
   try {
-    await createdWindow.loadURL(devURL || 'viewer-app://app/index.html');
+    await createdWindow.loadURL(interfaceURL().toString());
     performanceMeter.mark('main:loaded');
   } catch (error) {
     if (createdWindow.isDestroyed() || closePending || !quit.accepting()) return;
@@ -699,7 +719,7 @@ function watchRenderer(created: BrowserWindow, services: Desktop): void {
       if (stop === 'unresponsive')
         void diagnostics.record(
           'renderer-unresponsive',
-          created === settingsWindow ? 'Settings window' : 'Workspace window',
+          created === settingsWindow ? tr('Settings window') : tr('Workspace window'),
         );
     },
     resumed: () => services.windowResumed(created),
@@ -737,7 +757,7 @@ async function openSettingsWindow(focus?: string): Promise<void> {
     ...restored.bounds,
     minWidth: restored.minWidth,
     minHeight: restored.minHeight,
-    title: 'Settings',
+    title: tr('Settings'),
     backgroundColor: '#272a30',
     show: false,
     webPreferences: appWebPreferences(),
@@ -791,7 +811,7 @@ async function openSettingsWindow(focus?: string): Promise<void> {
       ?.flush()
       .catch((error) => console.error('Settings window placement save failed', error));
   });
-  const url = new URL(devURL || 'viewer-app://app/index.html');
+  const url = interfaceURL();
   url.searchParams.set('window', 'settings');
   url.searchParams.set('category', settingsWindowState?.value?.category ?? legacy?.category ?? '');
   if (focus) url.searchParams.set('focus', focus);
@@ -1071,6 +1091,15 @@ app
       callback({ cancel: !allowed });
     });
     await desktop.prepareSettings();
+    // once: windows and menus keep the language Viewer started with
+    setCatalog(
+      await loadCatalog(
+        interfaceLanguage(
+          desktop.settings.snapshot().settings.language,
+          app.getPreferredSystemLanguages(),
+        ),
+      ),
+    );
     const saved = desktop.workspaceSessions.snapshot();
     const restoreWindows = desktop.settings.snapshot().settings.browsing.restoreSession
       ? (saved?.openWindows?.filter((id) => saved.workspaces.some((space) => space.id === id)) ??
@@ -1096,7 +1125,7 @@ app
     // A startup failure must not leave a windowless process running silently.
     console.error(error);
     // Hidden verification runs never show windows; their logs carry the error.
-    if (!backgroundTest) dialog.showErrorBox('Viewer could not start', errorMessage(error));
+    if (!backgroundTest) dialog.showErrorBox(tr('Viewer could not start'), errorMessage(error));
     app.exit(1);
   });
 app.on('activate', () => {
@@ -1122,7 +1151,7 @@ async function confirmUnsavedWork(
   if (backgroundTest) return true;
   const choice = await askNatively(owner, {
     ...unsavedWorkQuestion(work),
-    buttons: ['Keep Viewer Open', `${action} Without Saving`],
+    buttons: [tr('Keep Viewer Open'), `${action} Without Saving`],
     defaultId: 0,
     cancelId: 0,
   });
@@ -1133,11 +1162,12 @@ async function confirmQuit(pending: number): Promise<QuitChoice> {
   const choice = await askNatively(window ?? undefined, {
     message:
       pending === 1
-        ? 'A file operation is still in progress.'
-        : `${pending} file operations are still in progress.`,
-    detail:
+        ? tr('A file operation is still in progress.')
+        : tr('{pending} file operations are still in progress.', { pending }),
+    detail: tr(
       'Quitting now cancels them: what is already done stays done, and a partial copy goes to the Trash. Waiting finishes them first, then quits; answer any question they ask.',
-    buttons: ['Wait for them', 'Cancel them and quit', 'Keep Viewer open'],
+    ),
+    buttons: [tr('Wait for them'), tr('Cancel them and quit'), tr('Keep Viewer open')],
     defaultId: 0,
     cancelId: 2,
   });

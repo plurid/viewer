@@ -1,3 +1,4 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { AgentProposal } from '@/domain/agents/requests';
 import { proposalRequester, reviewButton, reviewNote } from '@/domain/agents/review';
@@ -43,7 +44,7 @@ export function AgentReview() {
   return (
     <Dialog
       key={proposal.id}
-      title={proposal.title}
+      title={trMessage(proposal.title)}
       onClose={() => {
         if (!busy) review(false);
       }}
@@ -57,11 +58,21 @@ export function AgentReview() {
         }}
       >
         <div className="agent-review-body">
-          <p>{proposalRequester(proposal)} requested this action.</p>
+          <p>
+            {tr('{proposalRequester} requested this action.', {
+              proposalRequester: proposalRequester(proposal),
+            })}
+          </p>
           {proposal.target && (
             <>
               <PathField className="configuration-path" path={proposal.target.directory} />
-              <p className="muted">{proposal.target.selection.length} selected</p>
+              <p className="muted">
+                {countedText(
+                  proposal.target.selection.length,
+                  '{count} selected',
+                  '{count} selected',
+                )}
+              </p>
               {!!proposal.target.selection.length && (
                 <ul className="agent-proposal-files">
                   {proposal.target.selection.slice(0, 8).map((file) => (
@@ -70,22 +81,24 @@ export function AgentReview() {
                     </li>
                   ))}
                   {proposal.target.selection.length > 8 && (
-                    <li>And {proposal.target.selection.length - 8} more</li>
+                    <li>
+                      {tr('And {count} more', { count: proposal.target.selection.length - 8 })}
+                    </li>
                   )}
                 </ul>
               )}
             </>
           )}
-          <pre className="agent-proposal-detail">{proposal.detail}</pre>
+          <pre className="agent-proposal-detail">{trMessage(proposal.detail)}</pre>
           <p className="muted">{reviewNote(proposal)}</p>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{trMessage(error)}</p>}
         </div>
         <footer>
           <button type="button" data-autofocus disabled={busy} onClick={() => review(false)}>
-            Reject
+            {tr('Reject')}
           </button>
           <button className="primary" disabled={busy} type="submit">
-            {busy ? 'Applying…' : reviewButton(proposal)}
+            {busy ? tr('Applying…') : reviewButton(proposal)}
           </button>
         </footer>
       </form>

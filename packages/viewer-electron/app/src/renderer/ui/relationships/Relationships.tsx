@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { FileRelation, RelationshipsResult } from '@/domain/files/relationships';
 import { sameSourceVersion } from '@/domain/files/inspection';
@@ -7,7 +8,7 @@ import { PathLabel } from '@/renderer/ui/PathLabel';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import { RelationshipMap } from './RelationshipMap';
 import { relationshipBasis as basis } from './relationship-labels';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { useWindowEvent } from '@/renderer/app/window-events';
 const filename = (path: string) => path.split('/').pop() ?? path;
 export function RelationshipControls() {
@@ -45,7 +46,7 @@ export function RelationshipControls() {
       .relationships({ kind: 'read', file, content })
       .then((value) => {
         if (!value || !('relations' in value))
-          throw new Error('Viewer couldn’t read this file’s related files.');
+          throw new Error(tr('Viewer couldn’t read this file’s related files.'));
         if (alive) setResult(value);
       })
       .catch((error) => {
@@ -65,7 +66,7 @@ export function RelationshipControls() {
     try {
       await work();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -78,12 +79,12 @@ export function RelationshipControls() {
   const currentFiles = new Map(result?.files.map((file) => [file.path, file]) ?? []);
   const status = (node: FileRelation['from']) => {
     const current = currentFiles.get(node.path);
-    if (!current || current.status === 'unavailable') return 'Missing';
+    if (!current || current.status === 'unavailable') return tr('Missing');
     return !node.version || !current.version
-      ? 'Not checked'
+      ? tr('Not checked')
       : sameSourceVersion(node.version, current.version)
-        ? 'Metadata unchanged'
-        : 'Changed since';
+        ? tr('Metadata unchanged')
+        : tr('Changed since');
   };
   const open = async (path: string) => {
     await workspace.openPath(path, { paneID: origin, linked: !!origin });
@@ -92,7 +93,7 @@ export function RelationshipControls() {
   return (
     <Dialog
       wide
-      title="Related Files"
+      title={tr('Related Files')}
       className="relationships-dialog"
       onClose={() => !busy && setFile(undefined)}
     >
@@ -100,13 +101,13 @@ export function RelationshipControls() {
         <PathField className="inspection-path muted" path={file} />
         <div className="settings-actions">
           <button aria-pressed={view === 'list'} onClick={() => setView('list')}>
-            List
+            {tr('List')}
           </button>
           <button aria-pressed={view === 'map'} onClick={() => setView('map')}>
-            Map
+            {tr('Map')}
           </button>
           <button disabled={busy || loading} onClick={() => setRefresh((value) => value + 1)}>
-            Refresh
+            {tr('Refresh')}
           </button>
           <label>
             <input
@@ -118,23 +119,23 @@ export function RelationshipControls() {
                 setPage(0);
               }}
             />
-            Read local references in this file
+            {tr('Read local references in this file')}
           </label>
         </div>
-        {loading && <Loading label="Reading relationships…" />}
+        {loading && <Loading label={tr('Reading relationships…')} />}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         {result && (
           <>
             {!result.relations.length && (
-              <p className="muted">No related files recorded for this file.</p>
+              <p className="muted">{tr('No related files recorded for this file.')}</p>
             )}
             {result.reasons.map((reason) => (
               <p className="muted" key={reason}>
-                {reason}
+                {trMessage(reason)}
               </p>
             ))}
             {view === 'map' ? (
@@ -151,7 +152,7 @@ export function RelationshipControls() {
                       {[relation.from, relation.to].map((node, index) => (
                         <div key={index}>
                           <button title={node.path} onClick={() => select(node.path)}>
-                            {index === 0 ? 'From: ' : 'To: '}
+                            {index === 0 ? tr('From: ') : tr('To: ')}
                             {filename(node.path)}
                           </button>
                           <small className="muted">
@@ -159,27 +160,27 @@ export function RelationshipControls() {
                           </small>
                           <small
                             className={
-                              status(node) === 'Changed since' ? 'inline-warning' : 'muted'
+                              status(node) === tr('Changed since') ? 'inline-warning' : 'muted'
                             }
                           >
                             {status(node)}
                           </small>
                           <button
-                            disabled={busy || status(node) === 'Missing'}
+                            disabled={busy || status(node) === tr('Missing')}
                             onClick={() => void perform(() => open(node.path))}
                           >
-                            Open in Plane
+                            {tr('Open in Plane')}
                           </button>
                         </div>
                       ))}
                     </div>
                     {relation.passage && (
                       <p>
-                        Page {relation.passage.page} · {relation.passage.key} “
-                        {relation.passage.quote}”
+                        {tr('Page {page} ·', { page: relation.passage.page })}{' '}
+                        {relation.passage.key} “{relation.passage.quote}”
                       </p>
                     )}
-                    {relation.note && <p>{relation.note}</p>}
+                    {relation.note && <p>{trMessage(relation.note)}</p>}
                     {relation.receipt.service === 'note' && (
                       <button
                         disabled={busy}
@@ -193,7 +194,7 @@ export function RelationshipControls() {
                           })
                         }
                       >
-                        Remove Note
+                        {tr('Remove Note')}
                       </button>
                     )}
                   </div>
@@ -201,17 +202,20 @@ export function RelationshipControls() {
                 {result.relations.length > 50 && (
                   <div className="settings-actions">
                     <button disabled={page === 0} onClick={() => setPage(page - 1)}>
-                      Previous
+                      {tr('Previous')}
                     </button>
                     <span>
-                      {page * 50 + 1}–{Math.min(page * 50 + 50, result.relations.length)} of{' '}
-                      {result.relations.length}
+                      {page * 50 + 1}
+                      {tr('–{min} of {count}', {
+                        min: Math.min(page * 50 + 50, result.relations.length),
+                        count: result.relations.length,
+                      })}
                     </span>
                     <button
                       disabled={(page + 1) * 50 >= result.relations.length}
                       onClick={() => setPage(page + 1)}
                     >
-                      Next
+                      {tr('Next')}
                     </button>
                   </div>
                 )}
@@ -222,7 +226,7 @@ export function RelationshipControls() {
         <Disclosure
           variant="compact"
           className="relationship-note"
-          summary="Add a relationship note"
+          summary={tr('Add a relationship note')}
         >
           <form
             onSubmit={(event) => {
@@ -235,7 +239,7 @@ export function RelationshipControls() {
             }}
           >
             <label className="field-label">
-              Related file path
+              {tr('Related file path')}
               <input
                 required
                 value={target}
@@ -244,7 +248,7 @@ export function RelationshipControls() {
               />
             </label>
             <label className="field-label">
-              Note
+              {tr('Note')}
               <textarea
                 required
                 rows={3}
@@ -255,7 +259,7 @@ export function RelationshipControls() {
               />
             </label>
             <button type="submit" disabled={busy || !target.trim() || !note.trim()}>
-              Save Note
+              {tr('Save Note')}
             </button>
           </form>
         </Disclosure>

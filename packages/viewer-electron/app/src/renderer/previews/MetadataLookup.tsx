@@ -1,6 +1,7 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import {
   identifier,
   providers,
@@ -13,21 +14,21 @@ import { Dialog } from '@/renderer/ui/primitives';
 import type { ResearchContext } from './research-files';
 
 const fields = [
-  ['Title', 'title'],
-  ['Authors', 'authors'],
-  ['Date', 'date'],
-  ['Publication', 'publication'],
-  ['Publisher', 'publisher'],
-  ['Volume', 'volume'],
-  ['Issue', 'issue'],
-  ['Pages', 'pages'],
+  [tr('Title'), 'title'],
+  [tr('Authors'), 'authors'],
+  [tr('Date'), 'date'],
+  [tr('Publication'), 'publication'],
+  [tr('Publisher'), 'publisher'],
+  [tr('Volume'), 'volume'],
+  [tr('Issue'), 'issue'],
+  [tr('Pages'), 'pages'],
   ['DOI', 'doi'],
   ['PMID', 'pmid'],
   ['arXiv', 'arxiv'],
   ['ISBN', 'isbn'],
   ['URL', 'url'],
-  ['Type', 'type'],
-  ['Citation key', 'citationKey'],
+  [tr('Type'), 'type'],
+  [tr('Citation key'), 'citationKey'],
 ] as const;
 
 type Props = {
@@ -42,7 +43,7 @@ export function MetadataLookup({ context, source }: Props) {
   return (
     <>
       <button className="button-secondary" onClick={() => setSelected(source)}>
-        Look Up Metadata…
+        {tr('Look Up Metadata…')}
       </button>
       {selected &&
         createPortal(
@@ -100,7 +101,7 @@ function LookupDialog({
       const same = choices.some((choice) => choice.value === id.value);
       setResult(same && source.citationKey ? { ...match, citationKey: source.citationKey } : match);
     } catch (error) {
-      if (!active.aborted) setProblem(errorMessage(error));
+      if (!active.aborted) setProblem(errorText(error));
     } finally {
       pending.current = null;
       if (!active.aborted) setBusy(false);
@@ -113,13 +114,13 @@ function LookupDialog({
       await copyText(convert([result], format));
       setCopied(format + ' copied');
     } catch (error) {
-      setProblem(errorMessage(error));
+      setProblem(errorText(error));
     }
   }
 
   return (
     <Dialog
-      title="Look Up Metadata"
+      title={tr('Look Up Metadata')}
       onClose={close}
       className={result ? 'metadata-lookup with-result' : 'metadata-lookup'}
     >
@@ -130,7 +131,7 @@ function LookupDialog({
               {provider.label} <strong>{id.value}</strong>
             </span>
             <button type="button" className="button-secondary" onClick={() => change(input)}>
-              Change Identifier
+              {tr('Change Identifier')}
             </button>
           </div>
         ) : (
@@ -141,7 +142,7 @@ function LookupDialog({
             }}
           >
             <label className="field-label">
-              DOI, PMID, arXiv ID or ISBN
+              {tr('DOI, PMID, arXiv ID or ISBN')}
               <input
                 value={input}
                 disabled={busy}
@@ -152,7 +153,7 @@ function LookupDialog({
               />
             </label>
             {choices.length > 1 && (
-              <div className="research-actions" aria-label="Identifiers in this file">
+              <div className="research-actions" aria-label={tr('Identifiers in this file')}>
                 {choices.map((choice) => (
                   <button
                     type="button"
@@ -170,37 +171,41 @@ function LookupDialog({
             )}
             {provider && id ? (
               <p>
-                Viewer will send only the {provider.label} <strong>{id.value}</strong> to{' '}
-                {provider.name} ({provider.host}). Your file and notes stay on this device.
+                {tr('Viewer will send only the {label}', { label: provider.label })}{' '}
+                <strong>{id.value}</strong>{' '}
+                {tr('to {name} ({host}). Your file and notes stay on this device.', {
+                  name: provider.name,
+                  host: provider.host,
+                })}
               </p>
             ) : (
               <p className="muted">
                 {input.trim()
-                  ? 'Check the identifier. For ISBNs, include the check digit.'
-                  : 'Enter one identifier to see which service will receive it.'}
+                  ? tr('Check the identifier. For ISBNs, include the check digit.')
+                  : tr('Enter one identifier to see which service will receive it.')}
               </p>
             )}
             <div className="metadata-submit">
               <button type="button" className="button-secondary" onClick={close}>
-                Cancel
+                {tr('Cancel')}
               </button>
               <button type="submit" className="primary" disabled={!provider || busy}>
-                {busy ? 'Looking up…' : 'Look Up'}
+                {busy ? tr('Looking up…') : tr('Look Up')}
               </button>
             </div>
           </form>
         )}
         {problem && (
           <p role="alert" className="error">
-            {problem}
+            {trMessage(problem)}
           </p>
         )}
         {result && provider && (
-          <table aria-label="Compare metadata">
+          <table aria-label={tr('Compare metadata')}>
             <thead>
               <tr>
-                <th scope="col">Field</th>
-                <th scope="col">In file</th>
+                <th scope="col">{tr('Field')}</th>
+                <th scope="col">{tr('In file')}</th>
                 <th scope="col">{provider.name}</th>
               </tr>
             </thead>
@@ -211,7 +216,7 @@ function LookupDialog({
                     <tr key={field}>
                       <th scope="row">
                         {field === 'authors' && (source.editorOnly || result.editorOnly)
-                          ? 'Contributors'
+                          ? tr('Contributors')
                           : label}
                       </th>
                       <td>{source[field] || '–'}</td>
@@ -226,16 +231,16 @@ function LookupDialog({
       {result && (
         <footer>
           <span className="dialog-leading-action muted" role="status">
-            {copied || 'Copy the result without changing your file.'}
+            {copied || tr('Copy the result without changing your file.')}
           </span>
           <button className="button-secondary" onClick={() => void copy('CSL JSON')}>
-            Copy CSL JSON
+            {tr('Copy CSL JSON')}
           </button>
           <button className="button-secondary" onClick={() => void copy('BibTeX')}>
-            Copy BibTeX
+            {tr('Copy BibTeX')}
           </button>
           <button className="primary" onClick={close}>
-            Done
+            {tr('Done')}
           </button>
         </footer>
       )}

@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
 import type { WorkbookSheet, WorksheetPage } from '@/domain/previews/documents/office';
 
@@ -24,33 +25,38 @@ export function WorksheetNavigation({
   const setError = (value: string) => setDraft((current) => ({ ...current, error: value }));
   return (
     <>
-      <nav className="worksheet-navigation" aria-label="Worksheet rows">
+      <nav className="worksheet-navigation" aria-label={tr('Worksheet rows')}>
         <button
           disabled={loading || page.fromRow <= 1}
           onClick={() => navigate(previous, 'previous')}
         >
-          Previous
+          {tr('Previous')}
         </button>
         {/* one width for every range and for loading, so Next stays under the pointer */}
         <span className="muted readout worksheet-rows" role="status">
           {loading
-            ? 'Loading rows…'
+            ? tr('Loading rows…')
             : sheet.rows.length
-              ? `Rows ${sheet.rows[0]!.row.toLocaleString()}–${sheet.rows.at(-1)!.row.toLocaleString()}`
-              : `No rows from ${page.fromRow.toLocaleString()}`}
+              ? tr('Rows {row}–{row2}', {
+                  row: sheet.rows[0]!.row.toLocaleString(currentLanguage()),
+                  row2: sheet.rows.at(-1)!.row.toLocaleString(currentLanguage()),
+                })
+              : tr('No rows from {fromRow}', {
+                  fromRow: page.fromRow.toLocaleString(currentLanguage()),
+                })}
         </span>
         <button
           disabled={loading || page.nextRow === undefined}
           onClick={() => navigate(page.nextRow!, 'next')}
         >
-          Next
+          {tr('Next')}
         </button>
         <form
           onSubmit={(event) => {
             event.preventDefault();
             const number = /^\d+$/.test(row) ? Number(row) : NaN;
             if (!Number.isSafeInteger(number) || number < 1 || number > 1048576) {
-              setError('Enter a row from 1 to 1,048,576.');
+              setError(tr('Enter a row from 1 to 1,048,576.'));
               return;
             }
             setError('');
@@ -58,9 +64,9 @@ export function WorksheetNavigation({
           }}
         >
           <label>
-            Row{' '}
+            {tr('Row')}{' '}
             <input
-              aria-label="Go to source row"
+              aria-label={tr('Go to source row')}
               inputMode="numeric"
               value={row}
               onChange={(event) => setRow(event.target.value)}
@@ -69,13 +75,13 @@ export function WorksheetNavigation({
             />
           </label>
           <button type="submit" disabled={loading}>
-            Go
+            {tr('Go')}
           </button>
         </form>
       </nav>
       {error && (
         <p className="inline-warning" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
     </>

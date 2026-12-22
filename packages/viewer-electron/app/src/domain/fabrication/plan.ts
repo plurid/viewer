@@ -1,8 +1,10 @@
+import { plural } from '@/domain/plural';
 /**
  * A DXF CORRECTION'S PLAN: which holes move so one pitch becomes the value the drawing gives, named
  * by the entity ids the DXF preview shows, and the report of what the saved copy measures. It is a
  * transform plan (`transformPlanSchema`); correction.ts makes the copy (docs/reference/fabrication.md).
  */
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 
 // eslint-disable-next-line no-restricted-syntax -- the stored axis value, not interface text
@@ -101,11 +103,14 @@ export type CorrectionReport = z.infer<typeof correctionReportSchema>;
 /** `g6-MB20-A1-4buc.dxf` → `g6-MB20-A1-4buc (corrected).dxf`. */
 export const correctedName = (name: string) => `${name.replace(/\.dxf$/i, '')} (corrected).dxf`;
 
-// eslint-disable-next-line no-restricted-syntax -- the stored axis value, not interface text
-const axisWords = (axis: PitchAxis) => (axis === 'centre' ? 'center to center' : `along ${axis}`);
+const axisWords = (axis: PitchAxis) =>
+  // eslint-disable-next-line no-restricted-syntax -- the stored axis value, not interface text
+  axis === 'centre' ? tr('center to center') : tr('along {axis}', { axis });
 /** "a", "a and b", "a, b and c". */
 export const listText = (items: readonly string[]) =>
-  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
+  items.length > 1
+    ? tr('{items} and {at}', { items: items.slice(0, -1).join(', '), at: items.at(-1) })
+    : (items[0] ?? '');
 /** "pitch along x from 48.00 mm to 50.00 mm"; with further pitches, "pitches along x from 58.00 mm
  * to 60.00 mm and from 30.00 mm to 28.00 mm". */
 export function pitchesText(
@@ -113,33 +118,41 @@ export function pitchesText(
 ) {
   const one = pitches.every((pitch) => pitch.axis === pitches[0]!.axis);
   const change = (pitch: (typeof pitches)[number], index: number) =>
-    `${one && index ? '' : `${axisWords(pitch.axis)} `}from ${millimetreText(pitch.measured)} to ${millimetreText(pitch.target)}`;
-  return `${pitches.length === 1 ? 'pitch' : 'pitches'} ${listText(pitches.map(change))}`;
+    (one && index ? '' : `${axisWords(pitch.axis)} `) +
+    tr('from {measured} to {target}', {
+      measured: millimetreText(pitch.measured),
+      target: millimetreText(pitch.target),
+    });
+  return `${pitches.length === 1 ? tr('pitch') : tr('pitches')} ${listText(pitches.map(change))}`;
 }
 
 /** What a saved copy measures: "Pitch 48.00 mm → 50.00 mm", "Pitches 58.00 mm → 60.00 mm and
  * 30.00 mm → 28.00 mm". */
 export function savedPitches(report: Pick<CorrectionReport, 'before' | 'after' | 'also'>): string {
   const pitches = [report, ...(report.also ?? [])];
-  return `${pitches.length === 1 ? 'Pitch' : 'Pitches'} ${listText(pitches.map((pitch) => `${millimetreText(pitch.before)} → ${millimetreText(pitch.after)}`))}`;
+  return `${pitches.length === 1 ? tr('Pitch') : tr('Pitches')} ${listText(pitches.map((pitch) => `${millimetreText(pitch.before)} → ${millimetreText(pitch.after)}`))}`;
 }
 
 /** "1 hole", "2 holes": the hole the plan moves and those that move with it. */
 const holesText = (plan: DXFCorrection) => {
   const holes = 1 + plan.move.length;
-  return holes === 1 ? '1 hole' : `${holes} holes`;
+  return plural(holes, 'hole');
 };
 /** The plan in words, for its review. */
 export function correctionDescription(plan: DXFCorrection): string[] {
   return [
-    'DXF correction',
+    tr('DXF correction'),
     pitchesText([plan, ...(plan.also ?? [])]),
-    `moves ${holesText(plan)}`,
-    'a new DXF beside the original, which is kept',
+    tr('moves {holes}', { holes: holesText(plan) }),
+    tr('a new DXF beside the original, which is kept'),
   ];
 }
 /** The plan as a check proposes it, in one line: what changes, and the copy that holds it. */
 export function correctionProposal(plan: DXFCorrection, name: string): string {
   const pitches = pitchesText([plan, ...(plan.also ?? [])]);
-  return `${pitches}, moving ${holesText(plan)}, saved as ${name} beside the original, which is kept`;
+  return tr('{pitches}, moving {holesText}, saved as {name} beside the original, which is kept', {
+    pitches,
+    holesText: holesText(plan),
+    name,
+  });
 }

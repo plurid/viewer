@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 
@@ -28,7 +29,7 @@ export function WorksheetTabs({
   }, [sheets]);
   return (
     <div className="worksheet-tabs">
-      <div ref={tabs} role="tablist" aria-label="Worksheets" className="worksheet-tab-list">
+      <div ref={tabs} role="tablist" aria-label={tr('Worksheets')} className="worksheet-tab-list">
         {sheets.map((sheet, index) => (
           <button
             key={sheet.name}
@@ -55,14 +56,14 @@ export function WorksheetTabs({
             }}
           >
             {sheet.name}
-            {sheet.hidden ? ' (hidden)' : ''}
+            {sheet.hidden ? tr(' (hidden)') : ''}
           </button>
         ))}
       </div>
       {overflow && (
         <div className="workbook-sheet-picker">
           <ChoiceButton
-            label="All worksheets"
+            label={tr('All worksheets')}
             value={value}
             choices={sheets.map((sheet) => ({
               value: sheet.name,

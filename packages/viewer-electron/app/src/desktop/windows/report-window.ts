@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { BrowserWindow, clipboard, dialog, session } from 'electron';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -15,11 +16,13 @@ import { isolatedContent } from './web-content-policy';
 
 export type ReportLook = 'light' | 'dark';
 
-export const reportDisclosure =
-  "By default, the report holds Viewer version and build, edition, license status, macOS version, Mac model, chip and memory when available, display count and scales, language, region, and each failure's time, kind, class, code and location in Viewer, with no personal file names or message text.";
+export const reportDisclosure = tr(
+  "By default, the report holds Viewer version and build, edition, license status, macOS version, Mac model, chip and memory when available, display count and scales, language, region, and each failure's time, kind, class, code and location in Viewer, with no personal file names or message text.",
+);
 
-export const reportMessageWarning =
-  'Message text can contain file names, addresses and other private text. Viewer removes what it can recognize. Read it before you share it.';
+export const reportMessageWarning = tr(
+  'Message text can contain file names, addresses and other private text. Viewer removes what it can recognize. Read it before you share it.',
+);
 
 /** Isolated local controls avoid giving any page a callable report or log reader. */
 export function reportPage(report: string, look: ReportLook): string {
@@ -153,7 +156,7 @@ export class ReportWindow {
       callback({ cancel: details.url !== page }),
     );
     const window = new BrowserWindow({
-      title: 'Copy Report',
+      title: tr('Copy Report'),
       width: 600,
       height: 640,
       minWidth: 440,
@@ -191,7 +194,7 @@ export class ReportWindow {
         if (!window.isDestroyed()) window.close();
       } catch {
         copying = false;
-        dialog.showErrorBox('Report not copied', 'Try Copy again.');
+        dialog.showErrorBox(tr('Report not copied'), tr('Try Copy again.'));
       }
     };
     const update = async (requested: number, includeMessageText: boolean) => {
@@ -213,7 +216,7 @@ export class ReportWindow {
           revision: requested,
           report: defaultReport,
           includeMessageText: false,
-          error: 'Message text could not be prepared. The default report is shown.',
+          error: tr('Message text could not be prepared. The default report is shown.'),
         };
       }
       if (requested !== revision || document !== generation || window.isDestroyed()) return;

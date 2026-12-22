@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Assignment, WorkPlan } from '@/domain/agents/delegation';
 export function EvidenceEditor({
   evidence,
@@ -19,12 +20,14 @@ export function EvidenceEditor({
               {index + 1}. {item.name}
             </label>
             <button onClick={() => setEvidence(evidence.filter((_, i) => i !== index))}>
-              Exclude
+              {tr('Exclude')}
             </button>
           </div>
           {(item.source || item.session) && (
             <p>
-              Viewer keeps a local link to the original. Editing this excerpt detaches the link.
+              {tr(
+                'Viewer keeps a local link to the original. Editing this excerpt detaches the link.',
+              )}
             </p>
           )}
           <textarea
@@ -48,12 +51,15 @@ export function EvidenceEditor({
           />
           {jobs && (jobs.length > 1 || item.recipients) && (
             <div className="work-actions">
-              <span>Send to</span>
+              <span>{tr('Send to')}</span>
               {jobs.map((job, i) => (
                 <label className="work-check" key={job.id}>
                   <input
                     type="checkbox"
-                    aria-label={'Evidence ' + (index + 1) + ' to assignment ' + (i + 1)}
+                    aria-label={tr('Evidence {value} to assignment {value2}', {
+                      value: index + 1,
+                      value2: i + 1,
+                    })}
                     checked={!item.recipients || item.recipients.includes(job.id)}
                     onChange={(event) => {
                       const selected = new Set(item.recipients ?? jobs.map((j) => j.id));
@@ -71,7 +77,7 @@ export function EvidenceEditor({
                       );
                     }}
                   />
-                  {job.role === 'review' ? 'Reviewer' : 'Assignment'} {i + 1}
+                  {job.role === 'review' ? tr('Reviewer') : tr('Assignment')} {i + 1}
                 </label>
               ))}
             </div>
@@ -81,9 +87,9 @@ export function EvidenceEditor({
       {evidence.length < 16 && (
         <div className="work-actions">
           <button onClick={() => setEvidence([...evidence, { name: 'Evidence', text: '' }])}>
-            Add Evidence
+            {tr('Add Evidence')}
           </button>
-          <span>Only this brief and its evidence are shared.</span>
+          <span>{tr('Only this brief and its evidence are shared.')}</span>
         </div>
       )}
     </>

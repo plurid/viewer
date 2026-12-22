@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { BrowserWindow } from 'electron';
 import { isPackage } from '@/domain/files/entries';
 import type { ApiHandlers } from './schemas';
@@ -49,10 +50,10 @@ export function createApplicationHandlers(ports: ApplicationPorts): ApplicationH
         ports.fileAccess,
         ports.requireWindow(owner),
         {
-          title: 'Choose Application',
+          title: tr('Choose Application'),
           defaultPath: '/Applications',
           properties: ['openFile'],
-          filters: [{ name: 'Applications', extensions: ['app'] }],
+          filters: [{ name: tr('Applications'), extensions: ['app'] }],
         },
         // a bundle is a folder
         true,

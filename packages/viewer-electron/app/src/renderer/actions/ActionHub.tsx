@@ -1,3 +1,4 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -14,13 +15,14 @@ import { useHome } from '@/renderer/ui/PathLabel';
 import { formatBytes } from '@/domain/files/entries';
 import { baseName } from '@/domain/workspaces/planes';
 import { planOrigin } from './commands';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { onWindowEvent } from '@/renderer/app/window-events';
 import { plural } from '@/domain/plural';
 import { statusLabel } from '@/renderer/ui/status-labels';
 import { NumberField } from '@/renderer/ui/NumberField';
 const busy = (plan: ActionPlan) => ['planning', 'applying'].includes(plan.status);
 const name = (path: string) => baseName(path);
+const selectedText = (count: number) => countedText(count, '{count} selected', '{count} selected');
 function destinationParts(path: string) {
   const separator = path.startsWith('/') ? '/' : path.includes('\\') ? '\\' : '/';
   const index = path.lastIndexOf(separator);
@@ -59,7 +61,9 @@ export function ActionHub() {
       if (!context.paneID || context.workspaceID !== activeWorkspace().id) return;
       const rootID = workspace.rootID(context.paneID);
       if (!rootID) {
-        report(new Error('That folder is no longer open. Open it, then choose the action again.'));
+        report(
+          new Error(tr('That folder is no longer open. Open it, then choose the action again.')),
+        );
         return;
       }
       setRequest({
@@ -91,8 +95,12 @@ export function ActionHub() {
   return (
     <>
       {pending > 0 && (
-        <button className="tasks-button" aria-label="Action tasks" onClick={() => setOpen(true)}>
-          <span>{plans.some(busy) ? 'Tasks' : 'Review'}</span>
+        <button
+          className="tasks-button"
+          aria-label={tr('Action tasks')}
+          onClick={() => setOpen(true)}
+        >
+          <span>{plans.some(busy) ? tr('Tasks') : tr('Review')}</span>
           <span className="count-badge">{pending}</span>
         </button>
       )}
@@ -112,19 +120,19 @@ export function ActionHub() {
           )}
           {open && !request && (
             <Dialog
-              title={plan?.title || 'Action Tasks'}
+              title={plan?.title || tr('Action Tasks')}
               wide
               className="task-dialog"
               onClose={() => setOpen(false)}
             >
               {selected && !plan ? (
-                <Loading label="Preparing task…" />
+                <Loading label={tr('Preparing task…')} />
               ) : plan ? (
                 <>
                   <div className="task-context">
-                    <button onClick={() => setSelected(undefined)}>All Tasks</button>
+                    <button onClick={() => setSelected(undefined)}>{tr('All Tasks')}</button>
                     <span>
-                      {plan.context.sources.length} selected · {planOrigin(plan.context)}
+                      {selectedText(plan.context.sources.length)} · {planOrigin(plan.context)}
                     </span>
                     <span>{statusLabel(plan.status)}</span>
                   </div>
@@ -135,8 +143,10 @@ export function ActionHub() {
                   {!plans.length ? (
                     <Empty
                       icon="command"
-                      title="No action tasks"
-                      detail="Select files, then choose an action from the context menu or Commands."
+                      title={tr('No action tasks')}
+                      detail={tr(
+                        'Select files, then choose an action from the context menu or Commands.',
+                      )}
                     />
                   ) : (
                     plans.map((item) => (
@@ -145,7 +155,7 @@ export function ActionHub() {
                         <span>
                           {item.rows.length
                             ? plural(item.rows.length, 'change')
-                            : `${item.context.sources.length} selected`}
+                            : selectedText(item.context.sources.length)}
                         </span>
                         <span>{statusLabel(item.status)}</span>
                       </button>
@@ -195,7 +205,7 @@ function ConfigureTask({
     action.current?.querySelector('button')?.focus({ preventScroll: true });
   }, []);
   return (
-    <Dialog title="Run Action" onClose={onClose} className="action-config">
+    <Dialog title={tr('Run Action')} onClose={onClose} className="action-config">
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -212,18 +222,21 @@ function ConfigureTask({
             });
             onStart(id);
           } catch (error) {
-            setError(errorMessage(error));
+            setError(errorText(error));
             setStarting(false);
           }
         }}
       >
         <label className="field-label" ref={action}>
-          Action
+          {tr('Action')}
           <ChoiceButton
-            label="Action"
+            label={tr('Action')}
             value={chosen}
-            choices={settings.recipes.map((recipe) => ({ value: recipe.id, label: recipe.name }))}
-            placeholder="Choose an action"
+            choices={settings.recipes.map((recipe) => ({
+              value: recipe.id,
+              label: tr(recipe.name),
+            }))}
+            placeholder={tr('Choose an action')}
             onChoose={(id) => {
               setChosen(id);
               const next = settings.recipes.find((recipe) => recipe.id === id);
@@ -234,11 +247,12 @@ function ConfigureTask({
         </label>
         {!recipe && (
           <p className="error" role="alert">
-            The recipe “{chosen}” no longer exists. Choose another action.
+            {tr('The recipe “{chosen}” no longer exists. Choose another action.', { chosen })}
           </p>
         )}
         <p className="muted">
-          {context.sources.length} selected · {context.sources.slice(0, 2).map(name).join(', ')}
+          {selectedText(context.sources.length)} ·{' '}
+          {context.sources.slice(0, 2).map(name).join(', ')}
           {context.sources.length > 2 && ', …'}
         </p>
         {recipe?.kind === 'batch-rename' ? (
@@ -247,11 +261,11 @@ function ConfigureTask({
               <label className="field-label" key={key}>
                 {
                   {
-                    template: 'Filename template',
-                    prefix: 'Prefix',
-                    suffix: 'Suffix',
-                    find: 'Find text',
-                    replace: 'Replace with',
+                    template: tr('Filename template'),
+                    prefix: tr('Prefix'),
+                    suffix: tr('Suffix'),
+                    find: tr('Find text'),
+                    replace: tr('Replace with'),
                   }[key]
                 }
                 <input
@@ -260,17 +274,17 @@ function ConfigureTask({
                 />
               </label>
             ))}
-            <p className="muted">Template fields: {'{name} {extension} {number}'}</p>
+            <p className="muted">{tr('Template fields: {name} {extension} {number}')}</p>
             <label className="field-label">
-              Letter case
+              {tr('Letter case')}
               <ChoiceButton
-                label="Letter case"
+                label={tr('Letter case')}
                 value={options.case || 'keep'}
                 choices={[
-                  { value: 'keep', label: 'Keep' },
+                  { value: 'keep', label: tr('Keep') },
                   { value: 'lower', label: 'lowercase' },
-                  { value: 'upper', label: 'UPPERCASE' },
-                  { value: 'title', label: 'Title Case' },
+                  { value: 'upper', label: tr('UPPERCASE') },
+                  { value: 'title', label: tr('Title Case') },
                 ]}
                 onChoose={(value) =>
                   setOptions({
@@ -281,7 +295,7 @@ function ConfigureTask({
               />
             </label>
             <label className="field-label">
-              Number padding
+              {tr('Number padding')}
               <NumberField
                 min={0}
                 max={12}
@@ -295,7 +309,7 @@ function ConfigureTask({
                 checked={!!options.regex}
                 onChange={(event) => setOptions({ ...options, regex: event.target.checked })}
               />{' '}
-              Find with regular expression
+              {tr('Find with regular expression')}
             </label>
             {options.regex && (
               <label className="check-row">
@@ -304,7 +318,7 @@ function ConfigureTask({
                   checked={!!options.ignoreCase}
                   onChange={(event) => setOptions({ ...options, ignoreCase: event.target.checked })}
                 />{' '}
-                Ignore case
+                {tr('Ignore case')}
               </label>
             )}
             <label className="check-row">
@@ -313,10 +327,10 @@ function ConfigureTask({
                 checked={!!options.metadata}
                 onChange={(event) => setOptions({ ...options, metadata: event.target.checked })}
               />{' '}
-              Read document metadata for template fields
+              {tr('Read document metadata for template fields')}
             </label>
             <label className="field-label">
-              Start numbering at
+              {tr('Start numbering at')}
               <NumberField
                 min={0}
                 value={options.start ?? 1}
@@ -327,7 +341,7 @@ function ConfigureTask({
         ) : (
           <>
             <label className="field-label">
-              Additional instructions
+              {tr('Additional instructions')}
               <textarea
                 rows={4}
                 placeholder={recipe?.instructions}
@@ -338,17 +352,19 @@ function ConfigureTask({
             </label>
             <p className="muted">
               {provider
-                ? `${provider.name} · ${provider.model} · ${recipe?.data === 'names' ? 'sends file names only' : 'sends text read from the files'}`
+                ? `${provider.name} · ${provider.model} · ${recipe?.data === 'names' ? tr('sends file names only') : tr('sends text read from the files')}`
                 : recipe?.kind === 'book-name'
-                  ? 'Reads each book’s title and author from the file. Missing ones stay blank.'
-                  : 'Choose a model for this action in Settings → Actions.'}
+                  ? tr('Reads each book’s title and author from the file. Missing ones stay blank.')
+                  : tr('Choose a model for this action in Settings → Actions.')}
             </p>
           </>
         )}
         {remote && recipe && (
           <div className="model-data-permission">
             <p className="muted">
-              This action sends your instructions and {modelDataLabels[recipe.data]} to{' '}
+              {tr('This action sends your instructions and {value} to', {
+                value: modelDataLabels[recipe.data],
+              })}{' '}
               <span className="model-endpoint">{remote.endpoint}</span>.
             </p>
             <label className="check-row">
@@ -359,20 +375,20 @@ function ConfigureTask({
                 onChange={(event) => setApproval(event.target.checked ? approvalKey : '')}
               />
               {approved
-                ? 'Data access approved'
-                : 'Allow this data for actions using this provider'}
+                ? tr('Data access approved')
+                : tr('Allow this data for actions using this provider')}
             </label>
             <p className="muted">
-              You can revoke access in Settings → Models. Revoking stops running requests.
+              {tr('You can revoke access in Settings → Models. Revoking stops running requests.')}
             </p>
             {permission.loading && (
               <p role="status" className="muted">
-                Checking permission…
+                {tr('Checking permission…')}
               </p>
             )}
             {permission.error && (
               <p role="alert" className="error">
-                {permission.error}
+                {trMessage(permission.error)}
               </p>
             )}
           </div>
@@ -383,16 +399,16 @@ function ConfigureTask({
             checked={recursive}
             onChange={(event) => setRecursive(event.target.checked)}
           />
-          Include subfolders
+          {tr('Include subfolders')}
         </label>
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
         <footer>
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             className="primary"
@@ -405,7 +421,7 @@ function ConfigureTask({
                   (!approved && approval !== approvalKey)))
             }
           >
-            {starting ? 'Preparing…' : 'Prepare Changes'}
+            {starting ? tr('Preparing…') : tr('Prepare Changes')}
           </button>
         </footer>
       </form>
@@ -477,7 +493,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
     try {
       await run();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setWorking(false);
     }
@@ -487,12 +503,14 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
     <>
       {plan.error && (
         <p className="inline-warning" role="alert">
-          {plan.error}
+          {trMessage(plan.error)}
         </p>
       )}
       {busy(plan) && (
         <Loading
-          label={plan.status === 'planning' ? 'Preparing changes…' : 'Applying approved changes…'}
+          label={
+            plan.status === 'planning' ? tr('Preparing changes…') : tr('Applying approved changes…')
+          }
         />
       )}
       {!!plan.summary && <pre className="task-summary">{plan.summary}</pre>}
@@ -513,10 +531,10 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                   )
                 }
               />
-              Select available changes
+              {tr('Select available changes')}
             </label>
             <span>
-              {selected} of {plan.rows.length} selected
+              {tr('{selected} of {count} selected', { selected, count: plan.rows.length })}
             </span>
           </div>
           <div ref={viewport} className="task-rows">
@@ -543,7 +561,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                   >
                     <input
                       type="checkbox"
-                      aria-label={`Approve ${label}`}
+                      aria-label={tr('Approve {label}', { label })}
                       checked={edit.approved}
                       disabled={!review || !!issue}
                       onChange={(event) =>
@@ -558,13 +576,15 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                     />
                     <div>
                       <div className="task-source" title={row.source?.path}>
-                        {row.source?.name || 'Summary export'}
-                        <span>{row.completed ? 'Done' : issue || row.error}</span>
+                        {row.source?.name || tr('Summary export')}
+                        <span>
+                          {row.completed ? tr('Done') : trMessage(issue) || trMessage(row.error)}
+                        </span>
                       </div>
                       <label className="task-destination">
-                        <span>{fullPath ? 'Path' : 'Name'}</span>
+                        <span>{fullPath ? tr('Path') : tr('Name')}</span>
                         <input
-                          aria-label={`Destination for ${label}`}
+                          aria-label={tr('Destination for {label}', { label })}
                           disabled={!review}
                           value={fullPath ? editingPath.text : destination.filename}
                           title={edit.destination}
@@ -575,7 +595,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                               (value.includes('/') ||
                                 (destination.separator === '\\' && value.includes('\\')))
                             ) {
-                              setError('Use Edit Path to change the folder.');
+                              setError(tr('Use Edit Path to change the folder.'));
                               return;
                             }
                             setError('');
@@ -599,11 +619,14 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                       </label>
                       <div className="task-location">
                         <span title={destination.directory}>
-                          In {pathText(destination.directory, home)}
+                          {tr('In {pathText}', { pathText: pathText(destination.directory, home) })}
                         </span>
                         {review && (
                           <button
-                            aria-label={`${fullPath ? 'Edit Name' : 'Edit Path'} for ${label}`}
+                            aria-label={tr('{value} for {label}', {
+                              value: fullPath ? tr('Edit Name') : tr('Edit Path'),
+                              label,
+                            })}
                             onClick={() =>
                               setEditingPath(
                                 fullPath
@@ -612,14 +635,14 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                               )
                             }
                           >
-                            {fullPath ? 'Edit Name' : 'Edit Path'}
+                            {fullPath ? tr('Edit Name') : tr('Edit Path')}
                           </button>
                         )}
                       </div>
                     </div>
                     <IconButton
                       icon="info"
-                      label={`Evidence for ${label}`}
+                      label={tr('Evidence for {label}', { label })}
                       onClick={() => setInspect(inspect === row.id ? undefined : row.id)}
                     />
                   </div>
@@ -631,7 +654,9 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
       )}
       {inspected && (
         <aside className="task-evidence">
-          <strong>{inspected.source?.name} · evidence</strong>
+          <strong>
+            {inspected.source?.name} {tr('· evidence')}
+          </strong>
           {inspected.evidence.length ? (
             inspected.evidence.map((source, index) => (
               <p key={index}>
@@ -640,13 +665,13 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
               </p>
             ))
           ) : (
-            <p>No document evidence was used.</p>
+            <p>{tr('No document evidence was used.')}</p>
           )}
         </aside>
       )}
       {error && (
         <p className="inline-warning" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       <footer>
@@ -659,27 +684,27 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
                 disabled={working}
                 onChange={(event) => setCheckpoint(event.target.checked)}
               />
-              Keep a copy of the originals
+              {tr('Keep a copy of the originals')}
             </label>
             {checkpoint && (
               <span className="muted">
                 {estimate
-                  ? formatBytes(estimate.bytes) +
-                    ' · ' +
-                    formatBytes(estimate.availableBytes) +
-                    ' available'
-                  : checkpointError || 'Estimating…'}
+                  ? tr('{formatBytes} · {formatBytes2} available', {
+                      formatBytes: formatBytes(estimate.bytes),
+                      formatBytes2: formatBytes(estimate.availableBytes),
+                    })
+                  : trMessage(checkpointError) || tr('Estimating…')}
               </span>
             )}
             {checkpoint && (
               <span className="muted">
-                Keeps contents and permissions, not Finder tags or ACLs.
+                {tr('Keeps contents and permissions, not Finder tags or ACLs.')}
               </span>
             )}
             {checkpoint &&
               estimate?.issues.map((issue) => (
                 <span className="error" key={issue}>
-                  {issue}
+                  {trMessage(issue)}
                 </span>
               ))}
           </div>
@@ -690,7 +715,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
             disabled={working}
             onClick={() => void act(() => window.viewer.actionCancel(plan.id))}
           >
-            Cancel Task
+            {tr('Cancel Task')}
           </button>
         )}
         {review && (
@@ -701,7 +726,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
             disabled={working}
             onClick={() => void act(() => window.viewer.actionCancel(plan.id))}
           >
-            Discard
+            {tr('Discard')}
           </button>
         )}
         {['partial', 'recovery'].includes(plan.status) && (
@@ -709,7 +734,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
             disabled={working}
             onClick={() => void act(() => window.viewer.actionRecover(plan.id))}
           >
-            Review Recovery
+            {tr('Review Recovery')}
           </button>
         )}
         {plan.undoable && (
@@ -717,7 +742,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
             disabled={working}
             onClick={() => void act(() => window.viewer.actionUndo(plan.id))}
           >
-            Undo Changes
+            {tr('Undo Changes')}
           </button>
         )}
         {plan.summary && review && !plan.rows.length && (
@@ -730,7 +755,7 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
               })
             }
           >
-            Export Summary…
+            {tr('Export Summary…')}
           </button>
         )}
         {review && !!plan.rows.length && (
@@ -750,18 +775,18 @@ function TaskReview({ plan }: { plan: ActionPlan }) {
               )
             }
           >
-            {working ? 'Applying…' : `Apply ${plural(selected, 'Change')}`}
+            {working ? tr('Applying…') : tr('Apply {count}', { count: plural(selected, 'Change') })}
           </button>
         )}
         {!busy(plan) && !plan.rows.length && !plan.summary && (
-          <span className="muted">No file changes</span>
+          <span className="muted">{tr('No file changes')}</span>
         )}
       </footer>
       {exportAt && (
         <NameDialog
-          title="Export Summary"
-          initial="Summary.md"
-          action="Review Export"
+          title={tr('Export Summary')}
+          initial={tr('Summary.md')}
+          action={tr('Review Export')}
           onClose={() => setExportAt(undefined)}
           onSubmit={(filename) =>
             window.viewer.actionExportSummary(plan.id, exportAt + '/' + filename)

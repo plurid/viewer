@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { ProviderCheckResult } from '@/domain/models/provider-checks';
 
@@ -30,7 +31,7 @@ export function ProviderCheck({
       if (mounted.current) setResult(value);
     } catch (error) {
       if (mounted.current)
-        onError(error instanceof Error ? error.message : 'The test didn’t finish. Try again.');
+        onError(error instanceof Error ? error.message : tr('The test didn’t finish. Try again.'));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -40,15 +41,15 @@ export function ProviderCheck({
     <div className="settings-provider-check">
       <div className="settings-actions">
         <button disabled={busy} onClick={() => void check()}>
-          {busy ? 'Testing…' : 'Test Structured Output'}
+          {busy ? tr('Testing…') : tr('Test Structured Output')}
         </button>
       </div>
       <p className="settings-note">
-        Sends a short test prompt using the saved model. No files are attached.
+        {tr('Sends a short test prompt using the saved model. No files are attached.')}
       </p>
       {result && (
         <p className={result.outcome === 'passed' ? 'settings-note' : 'error'} role="status">
-          {result.detail}
+          {trMessage(result.detail)}
         </p>
       )}
     </div>

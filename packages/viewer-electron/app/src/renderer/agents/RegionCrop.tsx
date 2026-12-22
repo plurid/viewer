@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   cropDimensions,
@@ -50,7 +51,7 @@ export function RegionCrop({
         <button
           type="button"
           className="region-crop"
-          aria-label="Adjust region"
+          aria-label={tr('Adjust region')}
           aria-describedby="region-dimensions region-keys"
           onPointerDown={(event) => {
             if (event.button !== 0 || drag.current) return;
@@ -101,7 +102,7 @@ export function RegionCrop({
               });
           }}
         >
-          <RegionImage picture={frame.picture} alt="Local snapshot" />
+          <RegionImage picture={frame.picture} alt={tr('Local snapshot')} />
           <span
             className="region-outline"
             style={{
@@ -115,14 +116,21 @@ export function RegionCrop({
       </div>
       <div className="region-line">
         <span id="region-dimensions" aria-live="polite">
-          {pixels.width} × {pixels.height} px · Left {pixels.x} · Top {pixels.y}
+          {tr('{width} × {height} px · Left {x} · Top {y}', {
+            width: pixels.width,
+            height: pixels.height,
+            x: pixels.x,
+            y: pixels.y,
+          })}
         </span>
         <button disabled={area.width === 1 && area.height === 1} onClick={() => change(wholeArea)}>
-          Reset Region
+          {tr('Reset Region')}
         </button>
       </div>
       <p id="region-keys">
-        Drag to select. Arrow keys move the region. Hold Shift to resize or Option for one pixel.
+        {tr(
+          'Drag to select. Arrow keys move the region. Hold Shift to resize or Option for one pixel.',
+        )}
       </p>
     </>
   );

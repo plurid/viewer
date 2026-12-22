@@ -1,3 +1,4 @@
+import { countedText, tr } from '@/domain/language/text';
 import type {
   DefinitionCatalog,
   WorkspaceDefinition,
@@ -62,7 +63,7 @@ async function open(key: string): Promise<void> {
     await switchWorkspace(reply.workspaceID);
     return;
   }
-  if (reply.kind !== 'build') throw new Error('The workspace could not be opened.');
+  if (reply.kind !== 'build') throw new Error(tr('The workspace could not be opened.'));
   await flushState();
   const before = getState();
   const settings = effectiveWindowSettings(before);
@@ -72,7 +73,7 @@ async function open(key: string): Promise<void> {
     newPlaneFolder(settings.browsing, before.bootstrap.home, undefined, true),
   );
   if (!pristine && before.saved.workspaces.length >= maximumWorkspaces)
-    throw new Error('Close a workspace before opening another.');
+    throw new Error(tr('Close a workspace before opening another.'));
   const workspace = reply.closed
     ? {
         ...reply.closed.workspace,
@@ -129,7 +130,7 @@ async function open(key: string): Promise<void> {
   if (reply.closed && reply.closed.basis !== reply.definition.basis) {
     announce(
       [
-        'Opened your last planes. This workspace’s definition has changed since.',
+        tr('Opened your last planes. This workspace’s definition has changed since.'),
         ...problems.map((problem) => problem.message),
       ].join('\n'),
     );
@@ -149,7 +150,7 @@ function freshWorkspace(definition: WorkspaceDefinition): Workspace {
     scratch: (path) =>
       scratchPaneRecord(uuid(), path, {
         bufferID: uuid(),
-        title: `Untitled ${++untitled}`,
+        title: tr('Untitled {value}', { value: ++untitled }),
         language:
           languageFor({ name: '', extension: settings.browsing.newFileExtension })?.id ??
           'plaintext',
@@ -180,10 +181,10 @@ export async function closeDefinedWorkspace(
   learned?: { layoutToken: string; layout?: ProjectLayout },
 ): Promise<DefinitionCloseResult> {
   if (id !== activeWorkspace().id && getState().saved.openWindows?.includes(id))
-    throw new Error('Switch to that window to close it.');
+    throw new Error(tr('Switch to that window to close it.'));
   const space = getState().saved.workspaces.find((item) => item.id === id);
   if (!space || (!space.definition && !learned))
-    throw new Error('This workspace has no definition.');
+    throw new Error(tr('This workspace has no definition.'));
   const commit = await prepareClose(
     space.panes.map((pane) => pane.id),
     space.panes,
@@ -202,7 +203,7 @@ export async function closeDefinedWorkspace(
       kind: 'close-info',
       problem: reply.problem ?? 'the file that keeps its planes can’t be read',
     };
-  if (reply.kind !== 'closed') throw new Error('The workspace could not be closed.');
+  if (reply.kind !== 'closed') throw new Error(tr('The workspace could not be closed.'));
   const closingActive = id === before.saved.activeWorkspace;
   const workspaces = before.saved.workspaces.filter((item) => item.id !== id);
   let replacement = closingActive
@@ -279,14 +280,17 @@ export async function closeDefinedWorkspace(
   if (reply.learned) {
     const receipt = reply.learned;
     announce(
-      'Remembered ' + plural(receipt.count, 'plane') + ' for “' + receipt.name + '”.',
+      tr('Remembered {count} for “{name}”.', {
+        count: plural(receipt.count, 'plane'),
+        name: receipt.name,
+      }),
       async () => {
         await window.viewer.workspaceDefinitions({
           kind: 'forget',
           key: receipt.key,
           expectedAt: receipt.at,
         });
-        announce('Forgot the layout for “' + receipt.name + '”.');
+        announce(tr('Forgot the layout for “{name}”.', { name: receipt.name }));
       },
     );
   }
@@ -298,14 +302,14 @@ export async function resetDefinition(
   workspaceID = activeWorkspace().id,
 ): Promise<boolean> {
   const space = activeWorkspace();
-  if (space.id !== workspaceID) throw new Error('Switch to this workspace to reset it.');
-  if (!space.definition) throw new Error('This workspace has no definition.');
+  if (space.id !== workspaceID) throw new Error(tr('Switch to this workspace to reset it.'));
+  if (!space.definition) throw new Error(tr('This workspace has no definition.'));
   let reply: WorkspaceDefinitionReply | undefined;
   const before = getState();
   const closed = await closePlanes(controller, rootPlanes(controller), false, async () => {
     await flushState();
     reply = await window.viewer.workspaceDefinitions({ kind: 'reset', workspaceID: space.id });
-    if (reply.kind !== 'reset') throw new Error('The workspace could not be reset.');
+    if (reply.kind !== 'reset') throw new Error(tr('The workspace could not be reset.'));
   });
   if (!closed || reply?.kind !== 'reset') return false;
   const workspace = {
@@ -347,7 +351,7 @@ export async function saveDefinition(
 ): Promise<WorkspaceDefinitionReply> {
   await flushState();
   const space = getState().saved.workspaces.find((item) => item.id === id);
-  if (!space) throw new Error('This workspace was closed or deleted.');
+  if (!space) throw new Error(tr('This workspace was closed or deleted.'));
   const order = [...(space.tiling?.panes ?? []), ...space.panes.map((pane) => pane.id)].filter(
     (value, index, all) => all.indexOf(value) === index,
   );
@@ -389,10 +393,18 @@ export async function saveDefinition(
       announce(
         [
           reply.skipped.length
-            ? `${plural(reply.skipped.length, 'plane')} ${reply.skipped.length === 1 ? 'stays' : 'stay'} only in this workspace.`
+            ? countedText(
+                reply.skipped.length,
+                '{count} plane stays only in this workspace.',
+                '{count} planes stay only in this workspace.',
+              )
             : '',
           reply.literalPaths.length
-            ? `${plural(reply.literalPaths.length, 'path')} ${reply.literalPaths.length === 1 ? 'is' : 'are'} saved in full because ${reply.literalPaths.length === 1 ? 'it is' : 'they are'} outside the workspace folder and Home.`
+            ? countedText(
+                reply.literalPaths.length,
+                '{count} path is saved in full because it is outside the workspace folder and Home.',
+                '{count} paths are saved in full because they are outside the workspace folder and Home.',
+              )
             : '',
         ]
           .filter(Boolean)

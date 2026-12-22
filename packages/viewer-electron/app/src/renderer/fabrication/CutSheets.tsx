@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { OperationJob } from '@/domain/contracts';
 import type { PartPlan } from '@/domain/fabrication/reconcile';
 import { toCut, type CutChoice } from '@/domain/fabrication/cut-choices';
@@ -27,13 +28,18 @@ function inputs(part: PartPlan, draft: TextValues = {}) {
     const limit = Math.floor(nestingLimits.pieces / part.pieces);
     const value = Number(sets);
     if (/^\d+$/.test(sets.trim()) && value >= 1 && value <= limit) choice.sets = value;
-    else problems.push(`Enter 1 to ${limit} whole sets.`);
+    else problems.push(tr('Enter 1 to {limit} whole sets.', { limit }));
   }
   if (thickness !== undefined) {
     const value = Number(thickness.trim().replace(',', '.'));
     if (/^\d+(?:[.,]\d+)?$/.test(thickness.trim()) && value > 0 && value <= nestingLimits.thickness)
       choice.thickness = value;
-    else problems.push(`Enter a thickness above 0 and up to ${nestingLimits.thickness} mm.`);
+    else
+      problems.push(
+        tr('Enter a thickness above 0 and up to {thickness} mm.', {
+          thickness: nestingLimits.thickness,
+        }),
+      );
   }
   const editable = sets !== undefined || thickness !== undefined;
   const changed =
@@ -72,7 +78,7 @@ export function useCutChoices(current: CheckSession, jobs: readonly OperationJob
       await prepareCutSheets(workspace, current, changed ? choices : []);
       setDrafts({});
     } catch (reason) {
-      setError(errorMessage(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -95,35 +101,38 @@ export function useCutChoices(current: CheckSession, jobs: readonly OperationJob
 export function CutSheets({ cuts }: { cuts: ReturnType<typeof useCutChoices> }) {
   const { rows, edit, busy, disabled, invalid, hasParts, editable, touched, error, prepare } = cuts;
   return (
-    <PanelSection title="Cut sheets">
+    <PanelSection title={tr('Cut sheets')}>
       {editable && (
         <p className="check-note">
-          Enter the missing values. Viewer records your choices separately from the source when you
-          prepare the sheets.
+          {tr(
+            'Enter the missing values. Viewer records your choices separately from the source when you prepare the sheets.',
+          )}
         </p>
       )}
       <ul className="check-parts">
         {rows.map(({ part, corrected, values }) => (
           <li key={part.ref} data-question={part.question ? true : undefined}>
             <span className="check-file">
-              {corrected ? `${part.name}, corrected copy` : part.name}
+              {corrected ? tr('{name}, corrected copy', { name: part.name }) : part.name}
             </span>
             <span className="muted">
-              {part.question ?? partValuesText(part) ?? 'The job gives no quantity or thickness.'}
+              {part.question ??
+                partValuesText(part) ??
+                tr('The job gives no quantity or thickness.')}
             </span>
-            {!values && <span className="muted">Left out of the cut sheets.</span>}
+            {!values && <span className="muted">{tr('Left out of the cut sheets.')}</span>}
             {values?.editable && (
               <>
                 <div className="check-cut-values">
                   {values.sets !== undefined && (
                     <label className="check-requirement-value">
-                      <span>Sets</span>
+                      <span>{tr('Sets')}</span>
                       <input
                         className="number-field"
                         inputMode="numeric"
                         value={values.sets}
                         disabled={disabled}
-                        aria-label={`Sets for ${part.name}`}
+                        aria-label={tr('Sets for {name}', { name: part.name })}
                         autoComplete="off"
                         onChange={(event) => edit(part.ref, { sets: event.target.value })}
                       />
@@ -131,13 +140,13 @@ export function CutSheets({ cuts }: { cuts: ReturnType<typeof useCutChoices> }) 
                   )}
                   {values.thickness !== undefined && (
                     <label className="check-requirement-value">
-                      <span>Thickness (mm)</span>
+                      <span>{tr('Thickness (mm)')}</span>
                       <input
                         className="number-field"
                         inputMode="decimal"
                         value={values.thickness}
                         disabled={disabled}
-                        aria-label={`Thickness (mm) for ${part.name}`}
+                        aria-label={tr('Thickness (mm) for {name}', { name: part.name })}
                         autoComplete="off"
                         onChange={(event) => edit(part.ref, { thickness: event.target.value })}
                       />
@@ -165,11 +174,11 @@ export function CutSheets({ cuts }: { cuts: ReturnType<typeof useCutChoices> }) 
         disabled={disabled || invalid || !hasParts}
         onClick={() => void prepare()}
       >
-        {busy ? 'Preparing…' : 'Prepare Cut Sheets'}
+        {busy ? tr('Preparing…') : tr('Prepare Cut Sheets')}
       </Button>
       {error && (
         <p className="error check-note" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
     </PanelSection>

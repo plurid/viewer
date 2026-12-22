@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import type { IconName } from '@/renderer/ui/Icon';
 import { Failure } from '@/renderer/ui/primitives';
@@ -32,12 +33,12 @@ export function PreviewFailure({
           attachment has no path outside Viewer */}
       {openInApp && (
         <button type="button" onClick={openInApp}>
-          Open in Default App
+          {tr('Open in Default App')}
         </button>
       )}
       {showHex && (
         <button type="button" onClick={showHex}>
-          Show as Hex
+          {tr('Show as Hex')}
         </button>
       )}
     </Failure>

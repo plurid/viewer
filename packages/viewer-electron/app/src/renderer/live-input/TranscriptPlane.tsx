@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { TranscriptPane } from '@/domain/contracts';
 import {
@@ -40,13 +41,16 @@ export function transcriptFile(
 ): { name: string; text: string } {
   const when = started === undefined ? undefined : startedLabel(started);
   const extension = transcriptFormats.find((item) => item.id === format)!.extension;
-  const name = `Live transcript${when ? ' ' + when.replace(':', '.') : ''}.${extension}`;
+  const name = tr('Live transcript{value}.{extension}', {
+    value: when ? ' ' + when.replace(':', '.') : '',
+    extension,
+  });
   if (format === 'srt') return { name, text: transcriptSRT(entries) };
   if (format === 'vtt') return { name, text: transcriptVTT(entries) };
   return {
     name,
     text: transcriptMarkdown(entries, {
-      title: 'Live transcript',
+      title: tr('Live transcript'),
       ...(when ? { started: when } : {}),
     }),
   };
@@ -54,9 +58,9 @@ export function transcriptFile(
 
 const status: Record<LivePhase, string> = {
   idle: '',
-  starting: 'Loading the speech model…',
-  listening: 'Listening',
-  stopping: 'Writing what was heard…',
+  starting: tr('Loading the speech model…'),
+  listening: tr('Listening'),
+  stopping: tr('Writing what was heard…'),
 };
 
 interface TranscriptActions {
@@ -84,20 +88,20 @@ function transcriptCommands(actions: TranscriptActions): CommandDefinition[] {
   return [
     command({
       id: 'live-transcript-start',
-      label: 'Start Live Transcript',
+      label: tr('Start Live Transcript'),
       aliases: ['listen', 'transcribe', 'captions'],
       when: (context) => own(context.paneID) && actions.phase() === 'idle',
       run: () => startLiveTranscript(),
     }),
     command({
       id: 'live-transcript-stop',
-      label: 'Stop Live Transcript',
+      label: tr('Stop Live Transcript'),
       when: (context) => own(context.paneID) && actions.phase() !== 'idle',
       run: () => stopLiveTranscript(),
     }),
     command({
       id: 'live-transcript-copy',
-      label: 'Copy Transcript',
+      label: tr('Copy Transcript'),
       icon: 'copy',
       when: (context) => own(context.paneID) && actions.any(),
       run: actions.copy,
@@ -105,7 +109,7 @@ function transcriptCommands(actions: TranscriptActions): CommandDefinition[] {
     ...transcriptFormats.map((format) =>
       command({
         id: `live-transcript-save-${format.id}`,
-        label: `Save Transcript as ${format.label}…`,
+        label: tr('Save Transcript as {label}…', { label: format.label }),
         icon: 'share',
         when: (context) => own(context.paneID) && actions.any(),
         run: () => actions.save(format.id),
@@ -151,7 +155,7 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
   const copy = () => {
     void window.viewer
       .clipboardWriteText(transcriptText(live.entries))
-      .then(() => announce('Transcript copied.'))
+      .then(() => announce(tr('Transcript copied.')))
       .catch(report);
   };
 
@@ -184,22 +188,22 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
 
   if (!available) {
     return (
-      <section className="transcript-plane" aria-label="Live Transcript">
+      <section className="transcript-plane" aria-label={tr('Live Transcript')}>
         <Empty
           icon="microphone"
-          title="Live transcripts are off in this copy of Viewer"
-          detail="They are being tried out and are not turned on yet."
+          title={tr('Live transcripts are off in this copy of Viewer')}
+          detail={tr('They are being tried out and are not turned on yet.')}
         />
       </section>
     );
   }
   const needsSettings = /Settings → Speech/.test(live.error);
   return (
-    <section className="transcript-plane" aria-label="Live Transcript">
+    <section className="transcript-plane" aria-label={tr('Live Transcript')}>
       <header className="transcript-toolbar">
         {idle ? (
           <Button variant="primary" onClick={() => void startLiveTranscript()}>
-            {any ? 'Continue' : 'Start'}
+            {any ? tr('Continue') : tr('Start')}
           </Button>
         ) : (
           <Button
@@ -207,18 +211,18 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
             disabled={live.phase === 'stopping'}
             onClick={() => void stopLiveTranscript()}
           >
-            Stop
+            {tr('Stop')}
           </Button>
         )}
         <span className="transcript-status" role="status">
           {status[live.phase]}
           {live.phase === 'listening' && (
-            <meter min="0" max="0.3" value={live.level} aria-label="Microphone level" />
+            <meter min="0" max="0.3" value={live.level} aria-label={tr('Microphone level')} />
           )}
         </span>
         {clearing ? (
           <>
-            <span className="transcript-ask">Clear the transcript?</span>
+            <span className="transcript-ask">{tr('Clear the transcript?')}</span>
             <Button
               variant="danger"
               onClick={() => {
@@ -226,42 +230,44 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
                 setClearing(false);
               }}
             >
-              Clear
+              {tr('Clear')}
             </Button>
             <Button variant="secondary" onClick={() => setClearing(false)}>
-              Keep
+              {tr('Keep')}
             </Button>
           </>
         ) : (
           <>
             <Button variant="secondary" disabled={!any} onClick={copy}>
-              Copy
+              {tr('Copy')}
             </Button>
             <Button variant="secondary" disabled={!any} onClick={() => save('markdown')}>
-              Save…
+              {tr('Save…')}
             </Button>
             <Button variant="quiet" disabled={!any || !idle} onClick={() => setClearing(true)}>
-              Clear…
+              {tr('Clear…')}
             </Button>
           </>
         )}
       </header>
       {live.error && (
         <p className="transcript-note transcript-problem" role="alert">
-          <span>{live.error}</span>
+          <span>{trMessage(live.error)}</span>
           {needsSettings && (
             <Button
               variant="secondary"
               onClick={() => void window.viewer.openSettings('settings.speech')}
             >
-              Open Speech Settings
+              {tr('Open Speech Settings')}
             </Button>
           )}
         </p>
       )}
       {live.recognition?.behind && (
         <p className="transcript-note" role="status">
-          Recognition is behind live audio. A smaller model in Settings → Speech keeps up better.
+          {tr(
+            'Recognition is behind live audio. A smaller model in Settings → Speech keeps up better.',
+          )}
         </p>
       )}
       {any ? (
@@ -269,7 +275,7 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
           className="transcript-lines"
           ref={scroller}
           tabIndex={0}
-          aria-label="Transcript"
+          aria-label={tr('Transcript')}
           onScroll={(event) => {
             const list = event.currentTarget;
             following.current = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
@@ -279,8 +285,10 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
             entry.kind === 'gap' ? (
               <li key={index} className="transcript-gap">
                 <p>
-                  {clockTime(entry.start)} to {clockTime(entry.end)} was not transcribed:
-                  recognition was behind live audio.
+                  {tr(
+                    '{clockTime} to {clockTime2} was not transcribed: recognition was behind live audio.',
+                    { clockTime: clockTime(entry.start), clockTime2: clockTime(entry.end) },
+                  )}
                 </p>
               </li>
             ) : (
@@ -294,11 +302,13 @@ export default function TranscriptPlane({ pane }: { pane: TranscriptPane }) {
       ) : (
         <Empty
           icon="microphone"
-          title={idle ? 'Nothing written yet' : 'Listening for speech'}
+          title={idle ? tr('Nothing written yet') : tr('Listening for speech')}
           detail={
             idle
-              ? 'Start, and what the microphone hears is written here as it is said. The words are recognized on this Mac. No audio is kept.'
-              : 'Words appear a moment after they are said.'
+              ? tr(
+                  'Start, and what the microphone hears is written here as it is said. The words are recognized on this Mac. No audio is kept.',
+                )
+              : tr('Words appear a moment after they are said.')
           }
         />
       )}

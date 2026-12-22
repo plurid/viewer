@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useState } from 'react';
 import { watchSchema, type ObservationFrame, type WatchOptions } from '@/domain/agents/observation';
 import type { WorkProvider } from '@/domain/agents/delegation';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { NumberField } from '@/renderer/ui/NumberField';
 import { DictationButton } from '@/renderer/speech/DictationButton';
 import { RegionImage } from './RegionCrop';
@@ -47,7 +48,7 @@ export function WatchEditor({
           setProviders(reply.providers.filter((p) => !p.unavailable));
       })
       .catch((error) => {
-        if (current) setProblem(errorMessage(error));
+        if (current) setProblem(errorText(error));
       });
     return () => {
       current = false;
@@ -74,38 +75,40 @@ export function WatchEditor({
       <div className="region-body">
         <fieldset disabled={busy}>
           <div className="region-source">
-            <RegionImage picture={frame.picture} alt="Region to watch" />
+            <RegionImage picture={frame.picture} alt={tr('Region to watch')} />
             <div>
               <strong>{frame.name}</strong>
               <p>
-                {frame.width} × {frame.height} px · Checks stop if this window changes identity,
-                title or size.
+                {tr(
+                  '{width} × {height} px · Checks stop if this window changes identity, title or size.',
+                  { width: frame.width, height: frame.height },
+                )}
               </p>
             </div>
           </div>
           <div className="region-fields">
             <label>
-              Capture
+              {tr('Capture')}
               <ChoiceButton
-                label="Capture"
+                label={tr('Capture')}
                 value={mode}
                 choices={[
-                  { value: 'change', label: 'When pixels change' },
-                  ...(ocr ? [{ value: 'text', label: 'When text appears' }] : []),
-                  { value: 'interval', label: 'Every interval' },
+                  { value: 'change', label: tr('When pixels change') },
+                  ...(ocr ? [{ value: 'text', label: tr('When text appears') }] : []),
+                  { value: 'interval', label: tr('Every interval') },
                 ]}
                 onChoose={(value) => setMode(value as WatchOptions['mode'])}
               />
             </label>
             <label>
-              On a match
+              {tr('On a match')}
               <ChoiceButton
-                label="On a match"
+                label={tr('On a match')}
                 value={sharing}
                 choices={[
-                  { value: 'local', label: 'Keep on this Mac' },
-                  { value: 'review', label: 'Pause for review' },
-                  { value: 'automatic', label: 'Send to an agent' },
+                  { value: 'local', label: tr('Keep on this Mac') },
+                  { value: 'review', label: tr('Pause for review') },
+                  { value: 'automatic', label: tr('Send to an agent') },
                 ]}
                 onChoose={(value) => {
                   if (value === 'automatic') setLimit(Math.min(limit, 10));
@@ -116,40 +119,42 @@ export function WatchEditor({
           </div>
           {mode === 'text' ? (
             <label>
-              Look for
+              {tr('Look for')}
               <input
                 type="text"
-                placeholder="Run complete"
+                placeholder={tr('Run complete')}
                 maxLength={200}
                 value={contains}
                 onChange={(e) => setContains(e.target.value)}
               />
             </label>
           ) : (
-            !ocr && <p>To match a phrase, turn on Recognize text when selecting the region.</p>
+            !ocr && (
+              <p>{tr('To match a phrase, turn on Recognize text when selecting the region.')}</p>
+            )
           )}
           <div className="region-fields">
             <label>
-              Seconds between checks
+              {tr('Seconds between checks')}
               <NumberField value={seconds} min={2} max={300} onCommit={setSeconds} />
             </label>
             <label>
-              Minutes
+              {tr('Minutes')}
               <NumberField value={minutes} min={1} max={120} onCommit={setMinutes} />
             </label>
             <label>
-              Maximum matches
+              {tr('Maximum matches')}
               <NumberField value={limit} min={1} max={automatic ? 10 : 120} onCommit={setLimit} />
             </label>
           </div>
           {automatic ? (
             <div className="region-sharing">
               <div className="region-line">
-                <label htmlFor="watch-goal">Goal for each match</label>
+                <label htmlFor="watch-goal">{tr('Goal for each match')}</label>
                 <DictationButton
                   compact
                   target={directory}
-                  destination="Goal"
+                  destination={tr('Goal')}
                   maxLength={8000 - goal.length}
                   onUse={(value) =>
                     setGoal((previous) => (previous + ' ' + value).trim().slice(0, 8000))
@@ -161,7 +166,7 @@ export function WatchEditor({
                 rows={3}
                 value={goal}
                 maxLength={8000}
-                placeholder="Check the result against these requirements…"
+                placeholder={tr('Check the result against these requirements…')}
                 onChange={(e) => setGoal(e.target.value)}
               />
               <label className="region-check">
@@ -171,14 +176,14 @@ export function WatchEditor({
                   disabled={!ocr && !accessibility}
                   onChange={(e) => setPicture(e.target.checked)}
                 />
-                Include the cropped picture
+                {tr('Include the cropped picture')}
               </label>
               <label>
-                Provider
+                {tr('Provider')}
                 <ChoiceButton
-                  label="Provider"
+                  label={tr('Provider')}
                   value={selected?.id ?? ''}
-                  placeholder="Choose provider"
+                  placeholder={tr('Choose provider')}
                   choices={(available ?? []).map((p) => ({
                     value: p.id,
                     label: p.name + ' · ' + p.model,
@@ -189,35 +194,44 @@ export function WatchEditor({
               </label>
               {available?.length === 0 && (
                 <p>
-                  Choose an available connection in Model Settings or install a supported client.
+                  {tr(
+                    'Choose an available connection in Model Settings or install a supported client.',
+                  )}
                 </p>
               )}
               <p>
-                Each match sends{' '}
-                {[
-                  picture && 'the crop',
-                  ocr && 'recognized text',
-                  accessibility && 'visible controls',
-                ]
-                  .filter(Boolean)
-                  .join(' and ')}{' '}
-                to one provider. Check for private details. Charges may apply.
+                {tr(
+                  'Each match sends {filter} to one provider. Check for private details. Charges may apply.',
+                  {
+                    filter: [
+                      picture && tr('the crop'),
+                      ocr && tr('recognized text'),
+                      accessibility && tr('visible controls'),
+                    ]
+                      .filter(Boolean)
+                      .join(tr(' and ')),
+                  },
+                )}
               </p>
-              {problem && <p role="alert">{problem}</p>}
+              {problem && <p role="alert">{trMessage(problem)}</p>}
             </div>
           ) : (
             <p>
               {sharing === 'local'
-                ? 'Only the latest matching snapshot stays in Viewer. Nothing is sent.'
-                : 'Capture pauses at each match. You choose whether to share a snapshot or resume.'}
+                ? tr('Only the latest matching snapshot stays in Viewer. Nothing is sent.')
+                : tr(
+                    'Capture pauses at each match. You choose whether to share a snapshot or resume.',
+                  )}
             </p>
           )}
-          <p>Stop at any time from the title bar. Closing this Viewer window ends the watch.</p>
+          <p>
+            {tr('Stop at any time from the title bar. Closing this Viewer window ends the watch.')}
+          </p>
         </fieldset>
       </div>
       <footer>
         <button className="dialog-leading-action" disabled={busy} onClick={back}>
-          Back
+          {tr('Back')}
         </button>
         <button
           className="primary"
@@ -226,7 +240,7 @@ export function WatchEditor({
             if (valid.success) submit(valid.data);
           }}
         >
-          Start Watch…
+          {tr('Start Watch…')}
         </button>
       </footer>
     </>

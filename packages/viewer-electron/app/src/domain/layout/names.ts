@@ -1,4 +1,5 @@
 /** Names for a layout's output; the operations service makes a taken name free. */
+import { tr } from '@/domain/language/text';
 import { transformExtension } from '@/domain/operations/transforms';
 import type { LayoutFormat, LayoutTransform } from './plan';
 import type { LayoutSettings, PlannedMode } from './settings';
@@ -25,22 +26,23 @@ export function layoutName(
     switch (mode) {
       case 'collage':
         return photos.length === 1
-          ? `Collage of ${stem(photos[0]!.name)}`
-          : `Collage of ${photos.length} photos`;
+          ? tr('Collage of {stem}', { stem: stem(photos[0]!.name) })
+          : tr('Collage of {count} photos', { count: photos.length });
       case 'contact-sheet':
-        return `Contact sheet of ${subject(sources)}`;
+        return tr('Contact sheet of {subject}', { subject: subject(sources) });
       case 'n-up':
         return `${subject(sources)}${up}`;
       case 'booklet':
-        return `Booklet of ${subject(sources)}`;
+        return tr('Booklet of {subject}', { subject: subject(sources) });
       case 'poster':
-        return `Poster of ${subject(sources)}`;
+        return tr('Poster of {subject}', { subject: subject(sources) });
       case 'step-repeat': {
         const item = settings['step-repeat'].item;
         if (item.startsWith('business-card')) return `Cards${up}`;
-        if (item.startsWith('passport')) return `Passport photos${up}`;
+        if (item.startsWith('passport')) return tr('Passport photos{up}', { up });
         if (item.startsWith('label')) return `Labels${up}`;
-        if (item.startsWith('photo')) return `Prints of ${subject(sources)}`;
+        if (item.startsWith('photo'))
+          return tr('Prints of {subject}', { subject: subject(sources) });
         return `${subject(sources)}${up}`;
       }
     }

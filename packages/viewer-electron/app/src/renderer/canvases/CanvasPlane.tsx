@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { ReconstructionPanel } from './ReconstructionPanel';
 import { canvasInputWriter, flushCanvasWrites } from './writes';
 import { acceptsDrop, droppedPaths } from '@/renderer/explorer/sections';
@@ -5,7 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CanvasPane as Pane } from '@/domain/contracts';
 import type { CanvasDocument } from '@/domain/canvases/document';
 import { canvasStateSchema } from '@/domain/canvases/document';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { updatePane, report } from '@/renderer/state/store';
 import { Empty, Loading } from '@/renderer/ui/primitives';
@@ -53,7 +54,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
       if (render) setDocument(value);
     }
   }, []);
-  const fail = (value: unknown) => setError(errorMessage(value));
+  const fail = (value: unknown) => setError(errorText(value));
   useEffect(() => {
     let live = true;
     const unsubscribe = window.viewer.onEvent((event) => {
@@ -123,7 +124,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
       async (value) => {
         if (live) {
           fail(value);
-          port?.postMessage({ kind: 'error', message: errorMessage(value) });
+          port?.postMessage({ kind: 'error', message: errorText(value) });
         }
         try {
           const saved = await window.viewer.canvas({ kind: 'read', id: pane.canvasID });
@@ -149,8 +150,10 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
     };
     const timeout = setTimeout(() => {
       if (!observationSent) {
-        setError("The canvas didn't finish loading. Reload it, or ask the conversation to fix it.");
-        observe('error', 'Canvas loading timed out.');
+        setError(
+          tr("The canvas didn't finish loading. Reload it, or ask the conversation to fix it."),
+        );
+        observe('error', tr('Canvas loading timed out.'));
       }
     }, 4500);
     setError('');
@@ -215,7 +218,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
           void writes
             .then(async () => {
               const latest = current.current;
-              if (!live || !latest) throw new Error('The canvas was closed.');
+              if (!live || !latest) throw new Error(tr('The canvas was closed.'));
               const reply = await window.viewer.canvas({
                 kind: 'invoke-action',
                 id: pane.canvasID,
@@ -233,20 +236,20 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
                 error:
                   run?.status === 'completed'
                     ? undefined
-                    : run?.error || 'Action did not complete.',
+                    : run?.error || tr('Action did not complete.'),
               });
             })
             .catch((error: unknown) => {
               port?.postMessage({
                 kind: 'action-response',
                 id: value.id,
-                error: errorMessage(error),
+                error: errorText(error),
               });
             });
         } else if (value.kind === 'export') {
           const parsed = canvasResultSchema.safeParse(value.result);
           if (!parsed.success) {
-            setError(parsed.error.issues[0]?.message ?? 'Invalid result.');
+            setError(parsed.error.issues[0]?.message ?? tr('Invalid result.'));
             return;
           }
           void writes
@@ -255,7 +258,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
               if (!live || !latest || latest.revision !== revision) return;
               if (JSON.stringify(latest.state) !== JSON.stringify(value.state))
                 throw new Error(
-                  'The inputs changed or could not be saved. Prepare the result again.',
+                  tr('The inputs changed or could not be saved. Prepare the result again.'),
                 );
               setResult({ result: parsed.data, revision, stateRevision: latest.stateRevision });
             })
@@ -263,7 +266,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
         } else if (value.kind === 'state') {
           const patch = canvasStateSchema.safeParse(value.patch);
           if (!patch.success) {
-            setError('The canvas sent invalid saved values.');
+            setError(tr('The canvas sent invalid saved values.'));
             return;
           }
           try {
@@ -279,7 +282,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
           }
           const asset = current.current?.assets.find((asset) => asset.id === value.assetID);
           // A generated frame requests a review; it never opens files or performs actions itself.
-          if (asset?.source) setProposal('Open source: ' + asset.source);
+          if (asset?.source) setProposal(tr('Open source: ') + asset.source);
         } else if (value.kind === 'proposal' && typeof value.text === 'string')
           setProposal(value.text.slice(0, 4000));
         else if (value.kind === 'error' && typeof value.message === 'string') {
@@ -296,7 +299,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
     void window.viewer
       .canvas({ kind: 'preview', id: pane.canvasID })
       .then((reply) => {
-        if (!reply.preview) throw new Error("Viewer couldn't open the canvas preview.");
+        if (!reply.preview) throw new Error(tr("Viewer couldn't open the canvas preview."));
         capability = reply.preview.id;
         if (live) {
           receive(reply.document);
@@ -333,15 +336,15 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
   };
   if (!document)
     return error ? (
-      <Empty icon="warning" title="Can't open this canvas" detail={error} />
+      <Empty icon="warning" title={tr("Can't open this canvas")} detail={error} />
     ) : (
-      <Loading label="Opening canvas…" />
+      <Loading label={tr('Opening canvas…')} />
     );
   return (
     <section
       className="canvas-plane"
       data-canvas-id={pane.canvasID}
-      aria-label="Agent canvas"
+      aria-label={tr('Agent canvas')}
       onDragOver={(event) => {
         if (acceptsDrop(event)) event.preventDefault();
       }}
@@ -360,19 +363,21 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
         <button
           onClick={() => void workspace.openChat(document.conversationID, pane.id).catch(fail)}
         >
-          Conversation
+          {tr('Conversation')}
         </button>
-        <span className="canvas-revision">Revision {document.revision}</span>
-        <button onClick={() => workspace.openToolLibrary(pane.id)}>Tool Library</button>
+        <span className="canvas-revision">
+          {tr('Revision {revision}', { revision: document.revision })}
+        </span>
+        <button onClick={() => workspace.openToolLibrary(pane.id)}>{tr('Tool Library')}</button>
         <MenuButton
-          label="Tools"
+          label={tr('Tools')}
           className="canvas-tools"
           disabled={busy}
           items={[
-            { value: 'source', label: source ? 'Hide Source Code' : 'Show Source Code' },
-            { value: 'reload', label: 'Reload' },
-            ...(document.history.length ? [{ value: 'undo', label: 'Undo Revision' }] : []),
-            { value: '3d', label: 'Photo to 3D' },
+            { value: 'source', label: source ? tr('Hide Source Code') : tr('Show Source Code') },
+            { value: 'reload', label: tr('Reload') },
+            ...(document.history.length ? [{ value: 'undo', label: tr('Undo Revision') }] : []),
+            { value: '3d', label: tr('Photo to 3D') },
           ]}
           onChoose={(choice) => {
             if (choice === 'source') setSource(!source);
@@ -405,7 +410,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
             setStopped(true);
           }}
         >
-          Stop
+          {tr('Stop')}
         </button>
         <button
           disabled={busy}
@@ -421,14 +426,14 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
             })
           }
         >
-          Export Canvas…
+          {tr('Export Canvas…')}
         </button>
         {document.fork && (
           <>
             <button
               onClick={() => void workspace.openCanvas(document.fork!.id, pane.id).catch(fail)}
             >
-              Compare Original
+              {tr('Compare Original')}
             </button>
             <button
               disabled={busy}
@@ -443,7 +448,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
                 })
               }
             >
-              Apply to Original
+              {tr('Apply to Original')}
             </button>
           </>
         )}
@@ -455,10 +460,10 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
           </span>
           <span>
             {actionRun.status === 'running'
-              ? 'Running…'
+              ? tr('Running…')
               : actionRun.status === 'completed'
-                ? 'Completed'
-                : actionRun.error}
+                ? tr('Completed')
+                : trMessage(actionRun.error)}
           </span>
           {actionRun.status === 'running' && (
             <button
@@ -470,19 +475,19 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
                     .catch(fail);
               }}
             >
-              Take over
+              {tr('Take over')}
             </button>
           )}
         </div>
       )}
-      <div className="canvas-inspectors" aria-label="Canvas details">
+      <div className="canvas-inspectors" aria-label={tr('Canvas details')}>
         {!!document.sources.length && (
           <Disclosure
             variant="compact"
             className="canvas-inspector"
             group={inspectorGroup}
             closeOnEscape
-            summary={`Sources (${document.sources.length})`}
+            summary={tr('Sources ({count})', { count: document.sources.length })}
             open={sourcesOpen}
             onOpenChange={setSourcesOpen}
           >
@@ -513,9 +518,9 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
           className="canvas-inspector"
           group={inspectorGroup}
           closeOnEscape
-          summary={`Assets (${document.assets.length})`}
+          summary={tr('Assets ({count})', { count: document.assets.length })}
         >
-          <p className="canvas-assets-hint">Drop files onto the canvas to add assets.</p>
+          <p className="canvas-assets-hint">{tr('Drop files onto the canvas to add assets.')}</p>
           <ul className="canvas-assets">
             {document.assets.map((asset) => (
               <li key={asset.id}>
@@ -530,9 +535,9 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
                         .openPath(asset.source!, { paneID: pane.id, linked: true, activate: true })
                         .catch(fail)
                     }
-                    aria-label={`Open Source for ${asset.name}`}
+                    aria-label={tr('Open Source for {name}', { name: asset.name })}
                   >
-                    Open Source
+                    {tr('Open Source')}
                   </button>
                 )}
               </li>
@@ -542,7 +547,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
       </div>
       {error && (
         <p className="canvas-message" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {result && (
@@ -577,7 +582,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
                 .catch(fail)
             }
           >
-            Open Saved File
+            {tr('Open Saved File')}
           </button>
           <span>{saved.split(/[\\/]/).at(-1)}</span>
         </div>
@@ -604,9 +609,9 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
               })
             }
           >
-            Review in Chat
+            {tr('Review in Chat')}
           </button>
-          <button onClick={() => setProposal('')}>Dismiss</button>
+          <button onClick={() => setProposal('')}>{tr('Dismiss')}</button>
         </div>
       )}
       <div className="canvas-body">
@@ -616,19 +621,24 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
         {source && (
           <div className="canvas-source">
             <pre tabIndex={0}>{document.html}</pre>
-            <Disclosure variant="compact" summary="Saved values">
+            <Disclosure variant="compact" summary={tr('Saved values')}>
               <pre>{JSON.stringify(document.state, null, 2)}</pre>
             </Disclosure>
           </div>
         )}
         {!enabled ? (
-          <Empty title="Tool disabled" detail="Enable it in the Tool Library to run it.">
+          <Empty
+            title={tr('Tool disabled')}
+            detail={tr('Enable it in the Tool Library to run it.')}
+          >
             <div className="empty-actions">
-              <button onClick={() => workspace.openToolLibrary(pane.id)}>Open Tool Library</button>
+              <button onClick={() => workspace.openToolLibrary(pane.id)}>
+                {tr('Open Tool Library')}
+              </button>
             </div>
           </Empty>
         ) : stopped ? (
-          <Empty title="Canvas stopped" detail="Reload it to run the saved revision.">
+          <Empty title={tr('Canvas stopped')} detail={tr('Reload it to run the saved revision.')}>
             <div className="empty-actions">
               <button
                 disabled={busy}
@@ -639,7 +649,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
                   })
                 }
               >
-                Reload
+                {tr('Reload')}
               </button>
             </div>
           </Empty>
@@ -654,7 +664,7 @@ export default function CanvasPlane({ pane }: { pane: Pane }) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <Loading label="Loading canvas…" />
+          <Loading label={tr('Loading canvas…')} />
         )}
       </div>
     </section>

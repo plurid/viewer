@@ -6,6 +6,7 @@
  * silently. A drawing of several separate pieces is never assumed to count sets or pieces: the
  * request decides, else the question is asked (docs/reference/fabrication.md).
  */
+import { currentLanguage, tr } from '@/domain/language/text';
 import type {
   FabricationAnswer,
   Finding,
@@ -244,7 +245,15 @@ export function reconcileJob(job: ReconcileJob): { parts: PartPlan[]; findings: 
             finding: {
               id: `F${next++}`,
               kind,
-              summary: `The request asks for ${amount(kind, request.value)} of ${label}; ${drawingName} gives ${amount(kind, drawing.value)}.`,
+              summary: tr(
+                'The request asks for {amount} of {label}; {drawingName} gives {amount2}.',
+                {
+                  amount: amount(kind, request.value),
+                  label,
+                  drawingName,
+                  amount2: amount(kind, drawing.value),
+                },
+              ),
               drawing: documentValue(drawing),
               dxf: null,
               photo: null,
@@ -268,7 +277,11 @@ export function reconcileJob(job: ReconcileJob): { parts: PartPlan[]; findings: 
       const chosen = request ?? drawing ?? named;
       if (!chosen) continue;
       if (chosen.problem) {
-        const question = `${source.name}: review its ${kind}. ${chosen.problem}`;
+        const question = tr('{name}: review its {kind}. {problem}', {
+          name: source.name,
+          kind,
+          problem: chosen.problem,
+        });
         plan.question = [plan.question, question].filter(Boolean).join(' ');
         if (
           !findings.some((entry) => entry.part === source.ref && entry.finding.kind === kind) &&
@@ -330,7 +343,10 @@ export function reconcileJob(job: ReconcileJob): { parts: PartPlan[]; findings: 
         };
         continue;
       }
-      plan.question = `${source.name} holds ${pieces} separate pieces, and the ${chosen.source} asks for ${chosen.value}, which is not a whole number of sets. How many sets should be cut?`;
+      plan.question = tr(
+        '{name} holds {pieces} separate pieces, and the {source} asks for {value}, which is not a whole number of sets. How many sets should be cut?',
+        { name: source.name, pieces, source: chosen.source, value: chosen.value },
+      );
       raise(
         {
           part: source.ref,
@@ -349,7 +365,16 @@ export function reconcileJob(job: ReconcileJob): { parts: PartPlan[]; findings: 
           finding: finding.id,
           status: 'unverified',
           entities: [],
-          reason: `Viewer does not choose between sets and pieces: ${chosen.value} pieces of a drawing of ${pieces} is ${(chosen.value / pieces).toLocaleString('en', { maximumFractionDigits: 2 })} sets.`,
+          reason: tr(
+            'Viewer does not choose between sets and pieces: {value} pieces of a drawing of {pieces} is {value2} sets.',
+            {
+              value: chosen.value,
+              pieces,
+              value2: (chosen.value / pieces).toLocaleString(currentLanguage(), {
+                maximumFractionDigits: 2,
+              }),
+            },
+          ),
           tolerance: 0,
         }),
       );
@@ -413,12 +438,16 @@ function unread(
         unread: 'quantity',
         ...(dxf ? { part: dxf.ref } : {}),
         finding: finding(
-          `${reader} did not read a quantity for ${part.part} from the request. ${again}`,
+          tr('{reader} did not read a quantity for {part} from the request. {again}', {
+            reader,
+            part: part.part,
+            again,
+          }),
           part,
           dxf,
         ),
       },
-      `The answer lists ${part.part} with no quantity, so nothing was compared.`,
+      tr('The answer lists {part} with no quantity, so nothing was compared.', { part: part.part }),
     );
   };
   const placed = new Set<RequestPart>();
@@ -436,12 +465,14 @@ function unread(
           unread: 'part',
           part: dxf.ref,
           finding: finding(
-            `${reader} did not read ${name} from the request. ${again}`,
+            tr('{reader} did not read {name} from the request. {again}', { reader, name, again }),
             undefined,
             dxf,
           ),
         },
-        `The answer lists no part of the request for ${dxf.name}, so nothing was compared.`,
+        tr('The answer lists no part of the request for {name}, so nothing was compared.', {
+          name: dxf.name,
+        }),
       );
     else if (part.quantity === null) noQuantity(part, dxf);
     else
@@ -450,12 +481,20 @@ function unread(
           unread: 'part',
           part: dxf.ref,
           finding: finding(
-            `${reader} did not match ${part.part} in the request to ${dxf.name}. ${again}`,
+            tr('{reader} did not match {part} in the request to {name}. {again}', {
+              reader,
+              part: part.part,
+              name: dxf.name,
+              again,
+            }),
             part,
             dxf,
           ),
         },
-        `The answer lists ${part.part} without its DXF, so its values are not used for ${dxf.name}.`,
+        tr('The answer lists {part} without its DXF, so its values are not used for {name}.', {
+          part: part.part,
+          name: dxf.name,
+        }),
       );
   }
   for (const part of parts) if (!placed.has(part) && part.quantity === null) noQuantity(part);

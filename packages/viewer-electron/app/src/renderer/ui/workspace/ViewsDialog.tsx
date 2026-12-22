@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { Dialog } from '@/renderer/ui/primitives';
@@ -22,7 +23,7 @@ export function ViewsDialog({
   const saveFirst = useShortcutGlyphs('bookmark.save.1');
   const saveLast = useShortcutGlyphs('bookmark.save.9');
   return (
-    <Dialog title="Views" onClose={onClose} className="views-dialog">
+    <Dialog title={tr('Views')} onClose={onClose} className="views-dialog">
       {views.length ? (
         <ul className="views-list">
           {views.map((view) => (
@@ -46,42 +47,42 @@ export function ViewsDialog({
                 >
                   <input
                     autoFocus
-                    aria-label={`New name for ${view.label}`}
+                    aria-label={tr('New name for {label}', { label: view.label })}
                     value={renaming.text}
                     maxLength={100}
                     onChange={(event) => setRenaming({ ...renaming, text: event.target.value })}
                   />
                   <button type="button" onClick={() => setRenaming(null)}>
-                    Cancel
+                    {tr('Cancel')}
                   </button>
-                  <button type="submit">Rename</button>
+                  <button type="submit">{tr('Rename')}</button>
                 </form>
               ) : (
                 <>
                   <span className="views-name">{view.label}</span>
                   <button
-                    aria-label={`Go to ${view.label}`}
+                    aria-label={tr('Go to {label}', { label: view.label })}
                     onClick={() => {
                       onClose();
                       workspace.goBookmark(view.name);
                     }}
                   >
-                    Go
+                    {tr('Go')}
                   </button>
                   <button
-                    aria-label={`Rename ${view.label}`}
+                    aria-label={tr('Rename {label}', { label: view.label })}
                     onClick={() => setRenaming({ name: view.name, text: view.label })}
                   >
-                    Rename
+                    {tr('Rename')}
                   </button>
                   <button
-                    aria-label={`Remove ${view.label}`}
+                    aria-label={tr('Remove {label}', { label: view.label })}
                     onClick={() => {
                       workspace.removeBookmark(view.name);
                       changed();
                     }}
                   >
-                    Remove
+                    {tr('Remove')}
                   </button>
                 </>
               )}
@@ -91,15 +92,18 @@ export function ViewsDialog({
       ) : (
         <div className="dialog-copy">
           <p>
-            No views yet. Choose Save View…
-            {saveFirst && saveLast ? `, or press ${saveFirst} to ${saveLast},` : ''} to keep the
-            camera as a view.
+            {saveFirst && saveLast
+              ? tr(
+                  'No views yet. Choose Save View…, or press {saveFirst} to {saveLast}, to keep the camera as a view.',
+                  { saveFirst, saveLast },
+                )
+              : tr('No views yet. Choose Save View… to keep the camera as a view.')}
           </p>
         </div>
       )}
       <footer>
         <button className="primary" data-autofocus onClick={onClose}>
-          Done
+          {tr('Done')}
         </button>
       </footer>
     </Dialog>

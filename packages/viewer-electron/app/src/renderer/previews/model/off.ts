@@ -1,8 +1,10 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import { meshTriangleLimit, meshVertexLimit } from './mesh-data';
 
-const geometryLimit = () => new Error('This model exceeds the geometry limit for previews.');
-const malformed = (line: number) => new Error(`This OFF file is malformed at line ${line}.`);
+const geometryLimit = () => new Error(tr('This model exceeds the geometry limit for previews.'));
+const malformed = (line: number) =>
+  new Error(tr('This OFF file is malformed at line {line}.', { line }));
 
 /** A color written as 0 to 1, or as 0 to 255 when any component exceeds 1. */
 function color(values: number[], line: number): THREE.Color {
@@ -23,15 +25,15 @@ export function parseOFF(text: string): THREE.BufferGeometry {
       const content = lines[cursor++]!.replace(/#.*/, '').trim();
       if (content) return { tokens: content.split(/\s+/), line: cursor };
     }
-    throw new Error('This OFF file ends before its last face.');
+    throw new Error(tr('This OFF file ends before its last face.'));
   };
   const first = next();
   const header = /^(ST)?(C)?(N)?(4)?(n)?OFF(.*)$/.exec(first.tokens.join(' '));
-  if (!header) throw new Error('This file does not start with an OFF header.');
+  if (!header) throw new Error(tr('This file does not start with an OFF header.'));
   const [, textured, colored, normals, homogeneous, dimensioned, rest = ''] = header;
-  if (/^\s*BINARY/.test(rest)) throw new Error('Binary OFF files are not supported.');
+  if (/^\s*BINARY/.test(rest)) throw new Error(tr('Binary OFF files are not supported.'));
   if (homogeneous || dimensioned)
-    throw new Error('Only three-dimensional OFF files are supported.');
+    throw new Error(tr('Only three-dimensional OFF files are supported.'));
   const counts = rest.trim() ? { tokens: rest.trim().split(/\s+/), line: first.line } : next();
   const [vertexCount = NaN, faceCount = NaN] = counts.tokens.map(Number);
   if (![vertexCount, faceCount].every((count) => Number.isSafeInteger(count) && count >= 0))
@@ -69,7 +71,7 @@ export function parseOFF(text: string): THREE.BufferGeometry {
     if (size < 3) continue;
     const corners = tokens.slice(1, size + 1).map(Number);
     if (corners.some((corner) => !Number.isInteger(corner) || corner < 0 || corner >= vertexCount))
-      throw new Error('This model has invalid geometry indices.');
+      throw new Error(tr('This model has invalid geometry indices.'));
     if (index.length / 3 + size - 2 > meshTriangleLimit) throw geometryLimit();
     for (let corner = 1; corner < size - 1; corner++)
       index.push(corners[0]!, corners[corner]!, corners[corner + 1]!);

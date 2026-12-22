@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useConfirmation } from './ConfirmAction';
 import {
   normalizePreferences,
@@ -8,7 +9,7 @@ import type { SettingsEditor } from './editor';
 import { useEffect, useState } from 'react';
 import type { ViewerAPI } from '@/domain/contracts';
 import { KeyCapture } from './KeyCapture';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { usePathText } from '@/renderer/ui/PathLabel';
 
 /** Sidebar section visibility and navigation defaults. */
@@ -48,7 +49,7 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
     try {
       setCommand(await window.viewer.shellCommand(action));
     } catch (failure) {
-      setError(errorMessage(failure));
+      setError(errorText(failure));
     } finally {
       setBusy(false);
     }
@@ -57,9 +58,9 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
     <>
       {/* Quick access › Global shortcut is the catalog's row just above */}
       <div className="settings-row">
-        <span>Show or hide Viewer</span>
+        <span>{tr('Show or hide Viewer')}</span>
         <KeyCapture
-          label="Global Viewer shortcut"
+          label={tr('Global Viewer shortcut')}
           kind="global-shortcut"
           value={snapshot.settings.hotkey.shortcut}
           onChange={(value) => {
@@ -67,8 +68,8 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
           }}
         />
       </div>
-      {hotkey?.problem && <p className="error">{hotkey.problem}</p>}
-      <h2>Shell command</h2>
+      {hotkey?.problem && <p className="error">{trMessage(hotkey.problem)}</p>}
+      <h2>{tr('Shell command')}</h2>
       <p className="settings-note">
         <code>{commandPath}</code>
       </p>
@@ -77,20 +78,20 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
           disabled={busy || !command || !!command.problem}
           onClick={() => void install(command?.installed ? 'uninstall' : 'install')}
         >
-          {command?.installed ? 'Uninstall Shell Command…' : 'Install Shell Command'}
+          {command?.installed ? tr('Uninstall Shell Command…') : tr('Install Shell Command')}
         </button>
       </div>
       {command?.installed && command.executable === false && (
         <p className="settings-note">
-          The command is installed but can’t run. Uninstall it, then install it again.
+          {tr('The command is installed but can’t run. Uninstall it, then install it again.')}
         </p>
       )}
       {(error || command?.problem) && (
         <p className="error" role="alert">
-          {error || command?.problem}
+          {trMessage(error) || trMessage(command?.problem)}
         </p>
       )}
-      <h2>Sidebar sections</h2>
+      <h2>{tr('Sidebar sections')}</h2>
       {wholeSidebarOrder(snapshot.ui.sidebar.order).map((section) => (
         <label className="settings-row" key={section}>
           <span>{sidebarSectionTitles[section]}</span>
@@ -109,22 +110,23 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
         </label>
       ))}
       <p className="settings-note">
-        Drag section headings and shortcuts in any sidebar to change their order.
+        {tr('Drag section headings and shortcuts in any sidebar to change their order.')}
       </p>
       <div className="settings-actions">
         <button
           className="danger"
           onClick={() =>
             confirmation.ask({
-              title: 'Reset Navigation Defaults?',
-              detail:
+              title: tr('Reset Navigation Defaults?'),
+              detail: tr(
                 'The sidebar sections, shortcuts and their order will return to their defaults.',
-              action: 'Reset',
+              ),
+              action: tr('Reset'),
               run: () => patch('ui.sidebar', normalizePreferences().sidebar),
             })
           }
         >
-          Reset Navigation Defaults
+          {tr('Reset Navigation Defaults')}
         </button>
       </div>
       {confirmation.dialog}

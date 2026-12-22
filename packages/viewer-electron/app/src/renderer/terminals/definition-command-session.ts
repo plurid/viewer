@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
 import type { TerminalPane, Workspace } from '@/domain/contracts';
 import type { TerminalStart } from '@/domain/automation/actions';
@@ -7,6 +8,7 @@ import type {
   DefinitionCommandPresentation,
 } from '@/domain/terminals/definition-commands';
 import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { getState } from '@/renderer/state/core';
 import { terminalSession, terminalStarted } from './sessions';
 import { allowTerminalStart, definitionRunReason } from './start-authority';
@@ -22,7 +24,7 @@ const choices = new Map<string, CommandChoice>();
 const checks = new Map<string, Promise<void>>();
 const presentations = new Map<string, { snapshot: string; value: DefinitionCommandPresentation }>();
 const presentationChecks = new Map<string, Promise<void>>();
-export const definitionTerminalChanged = 'This terminal changed in the definition.';
+export const definitionTerminalChanged = tr('This terminal changed in the definition.');
 const hidden = new Set<string>();
 const listeners = new Set<() => void>();
 let revision = 0;
@@ -104,7 +106,7 @@ export function checkDefinitionTerminal(
           error: status.kind === 'stopped' ? status.error : undefined,
         });
     } catch (error) {
-      if (current()) set(workspace, pane, { phase: 'waiting', error: errorMessage(error) });
+      if (current()) set(workspace, pane, { phase: 'waiting', error: errorText(error) });
     }
   })().finally(() => checks.delete(id));
   checks.set(id, check);
@@ -242,7 +244,7 @@ export async function chooseDefinitionTerminals(
     if (intent === 'run' && !item.reference) {
       set(workspace, item.pane, {
         phase: 'waiting',
-        error: item.problem ?? 'Review the command before running it.',
+        error: item.problem ?? tr('Review the command before running it.'),
       });
       return false;
     }
@@ -270,7 +272,7 @@ export async function chooseDefinitionTerminals(
             request: { ...item.request, cols: session.terminal.cols, rows: session.terminal.rows },
           };
         } catch (error) {
-          set(workspace, item.pane, { phase: 'waiting', error: errorMessage(error) });
+          set(workspace, item.pane, { phase: 'waiting', error: errorText(error) });
           return undefined;
         }
       }),
@@ -299,7 +301,7 @@ export async function chooseDefinitionTerminals(
         .catch(async (error) => {
           set(workspace, item.pane, {
             phase: item.session.started ? 'started' : 'waiting',
-            error: errorMessage(error),
+            error: errorText(error),
           });
           if (errorMessage(error).includes('The definition changed.')) {
             try {
@@ -329,7 +331,7 @@ export async function chooseDefinitionTerminals(
         resolve(
           await window.viewer.terminalStartAll(
             prepared.map(({ request, reference }) => {
-              if (!reference) throw new Error('Choose workspace commands for Run all.');
+              if (!reference) throw new Error(tr('Choose workspace commands for Run all.'));
               return { request, ...reference };
             }),
           ),
@@ -341,7 +343,7 @@ export async function chooseDefinitionTerminals(
     await Promise.all(settling);
   } catch (error) {
     for (const { pane } of ready)
-      set(workspace, pane, { phase: 'waiting', error: errorMessage(error) });
+      set(workspace, pane, { phase: 'waiting', error: errorText(error) });
   }
   return selected.filter(({ pane }) => started.has(pane.id)).map(({ pane }) => pane.id);
 }

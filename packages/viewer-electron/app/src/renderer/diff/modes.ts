@@ -1,13 +1,14 @@
+import { tr } from '@/domain/language/text';
 export const textComparisonModes = [
-  { value: 'split', label: 'Side by side' },
-  { value: 'unified', label: 'Unified' },
+  { value: 'split', label: tr('Side by side') },
+  { value: 'unified', label: tr('Unified') },
 ] as const;
 
 export const imageComparisonModes = [
-  { value: 'slider', label: 'Slider' },
-  { value: 'onion', label: 'Onion skin' },
-  { value: 'side', label: 'Side by side' },
-  { value: 'difference', label: 'Difference' },
+  { value: 'slider', label: tr('Slider') },
+  { value: 'onion', label: tr('Onion skin') },
+  { value: 'side', label: tr('Side by side') },
+  { value: 'difference', label: tr('Difference') },
 ] as const;
 
 export type ImageComparisonMode = (typeof imageComparisonModes)[number]['value'];

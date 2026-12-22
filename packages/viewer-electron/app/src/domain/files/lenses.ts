@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { FileEntry } from '@/domain/contracts';
 import { fileFamily } from './entries';
@@ -133,7 +134,7 @@ export const lensSchema = z
           context.addIssue({
             code: 'custom',
             path: ['groups', index, 'rules'],
-            message: 'A date rule needs a year or a range.',
+            message: tr('A date rule needs a year or a range.'),
           });
   });
 export type Lens = z.infer<typeof lensSchema>;
@@ -215,7 +216,8 @@ export function normalizeLens(input: Lens): { lens: Lens; repairs: string[] } {
   const repairs: string[] = [];
   const groups = new Map<string, LensGroup>();
   for (const group of input.groups)
-    if (groups.has(group.id)) repairs.push(`Removed a duplicate group ID ${group.id}.`);
+    if (groups.has(group.id))
+      repairs.push(tr('Removed a duplicate group ID {id}.', { id: group.id }));
     else groups.set(group.id, group);
   for (const [id, group] of groups) {
     if (group.parent === undefined) continue;
@@ -236,17 +238,23 @@ export function normalizeLens(input: Lens): { lens: Lens; repairs: string[] } {
     if (broken) {
       const { parent: _, ...rest } = group;
       groups.set(id, rest);
-      repairs.push(`Moved group "${group.name}" to the top level because ${broken}.`);
+      repairs.push(
+        tr('Moved group "{name}" to the top level because {broken}.', { name: group.name, broken }),
+      );
     }
   }
   const members = new Map<string, LensMember>();
   for (const member of input.members) {
     if (members.has(member.name)) {
-      repairs.push(`Removed a duplicate entry for "${member.name}".`);
+      repairs.push(tr('Removed a duplicate entry for "{name}".', { name: member.name }));
       continue;
     }
     if (member.group !== undefined && !groups.has(member.group)) {
-      repairs.push(`"${member.name}" returned to automatic placement; its group was removed.`);
+      repairs.push(
+        tr('"{name}" returned to automatic placement; its group was removed.', {
+          name: member.name,
+        }),
+      );
       continue;
     }
     members.set(member.name, member);
@@ -279,11 +287,11 @@ export function applyLensOps(
     const op = ops[index]!;
     if (op.kind === 'place') {
       if (op.group !== null && !groups.has(op.group)) {
-        dropped.push(`"${op.name}" was not placed; its group was removed.`);
+        dropped.push(tr('"{name}" was not placed; its group was removed.', { name: op.name }));
         continue;
       }
       if (!members.has(op.name) && members.size >= lensLimits.members) {
-        dropped.push(`"${op.name}" was not placed; this lens is full.`);
+        dropped.push(tr('"{name}" was not placed; this lens is full.', { name: op.name }));
         continue;
       }
       members.set(op.name, {
@@ -310,21 +318,25 @@ export function applyLensOps(
       const { group } = op;
       if (group.parent !== undefined) {
         if (!groups.has(group.parent)) {
-          dropped.push(`Group "${group.name}" was not saved; its parent was removed.`);
+          dropped.push(
+            tr('Group "{name}" was not saved; its parent was removed.', { name: group.name }),
+          );
           continue;
         }
         const chain = ancestors(groups, group.parent);
         if (chain.includes(group.id)) {
-          dropped.push(`Group "${group.name}" cannot be placed inside itself.`);
+          dropped.push(tr('Group "{name}" cannot be placed inside itself.', { name: group.name }));
           continue;
         }
         if (chain.length + 1 + subtreeHeight(groups, group.id) > lensLimits.depth) {
-          dropped.push(`Group "${group.name}" would nest too deeply.`);
+          dropped.push(tr('Group "{name}" would nest too deeply.', { name: group.name }));
           continue;
         }
       }
       if (!groups.has(group.id) && groups.size >= lensLimits.groups) {
-        dropped.push(`Group "${group.name}" was not added; this lens has too many groups.`);
+        dropped.push(
+          tr('Group "{name}" was not added; this lens has too many groups.', { name: group.name }),
+        );
         continue;
       }
       groups.set(group.id, group);
@@ -574,7 +586,7 @@ export interface ResolvedLens {
   /** Name repairs to save: case/normalization differences found while matching. */
   renames: { from: string; to: string }[];
 }
-export const unsortedName = (lens: Pick<Lens, 'unsorted'>) => lens.unsorted?.name ?? 'Unsorted';
+export const unsortedName = (lens: Pick<Lens, 'unsorted'>) => lens.unsorted?.name ?? tr('Unsorted');
 /** Items keep their incoming order inside each section; sections run depth-first, Unsorted last. */
 export function resolveLens(lens: Lens, entries: readonly FileEntry[]): ResolvedLens {
   const items = entries.filter(

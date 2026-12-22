@@ -1,7 +1,8 @@
+import { tr } from '@/domain/language/text';
 import type { CheckSource, RenderedPage } from '@/domain/fabrication/check';
 import { checkLimits } from '@/domain/fabrication/check';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { LayoutDocument } from '@/renderer/layout/pdf';
 
 /**
@@ -22,29 +23,38 @@ export async function drawCheckPages(
   for (const source of sources) {
     if (source.kind !== 'drawing') continue;
     if (!left) {
-      problems.push(`${source.name}: the check sends at most ${checkLimits.pages} pages.`);
+      problems.push(
+        tr('{name}: the check sends at most {pages} pages.', {
+          name: source.name,
+          pages: checkLimits.pages,
+        }),
+      );
       continue;
     }
     signal.throwIfAborted();
-    progress(`Reading ${source.name}`);
+    progress(tr('Reading {name}', { name: source.name }));
     let opened: LayoutDocument;
     try {
       opened = await openLayoutDocument(source.path, signal);
     } catch (error) {
       signal.throwIfAborted();
-      problems.push(`${source.name}: ${errorMessage(error)}`);
+      problems.push(`${source.name}: ${errorText(error)}`);
       continue;
     }
     try {
       if (!sameSourceVersion(sourceVersion(opened.entry), source.version))
-        throw new Error(`${source.name} changed since the check listed it. Check the job again.`);
+        throw new Error(
+          tr('{name} changed since the check listed it. Check the job again.', {
+            name: source.name,
+          }),
+        );
       const count = opened.pages.length;
       for (let page = 1; page <= count && left > 0; page++, left--) {
         signal.throwIfAborted();
         progress(
           count === 1
-            ? `Drawing ${source.name}`
-            : `Drawing page ${page} of ${count} of ${source.name}`,
+            ? tr('Drawing {name}', { name: source.name })
+            : tr('Drawing page {page} of {count} of {name}', { page, count, name: source.name }),
         );
         const drawn = await opened.drawing(page, checkLimits.pageSide);
         pages.push({

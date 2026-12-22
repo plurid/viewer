@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { cadConversionBytes } from '@/domain/previews/models/formats';
 import { restoreReaderError } from '@/domain/previews/reader-problem';
 import * as THREE from 'three';
@@ -93,7 +94,7 @@ export class WarmCadWorker {
 
   request(buffer: ArrayBuffer, extension: string, signal: AbortSignal): Promise<CadMesh[]> {
     if (buffer.byteLength > cadConversionBytes)
-      return Promise.reject(new Error('This CAD file exceeds the conversion limit (64 MB).'));
+      return Promise.reject(new Error(tr('This CAD file exceeds the conversion limit (64 MB).')));
     if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
     return new Promise((resolve, reject) => {
       let finished = false;
@@ -139,7 +140,7 @@ export class WarmCadWorker {
       if (compiling) this.module = Promise.resolve(undefined);
       this.stop();
       job.finish(
-        new Error('CAD conversion took too long. Try a simpler model or reopen the file.'),
+        new Error(tr('CAD conversion took too long. Try a simpler model or reopen the file.')),
       );
     }, this.conversionMilliseconds);
     // Compiling waits once, for the first file; every later worker gets the module at once.
@@ -170,7 +171,7 @@ export class WarmCadWorker {
         event?.preventDefault();
         if (this.worker !== worker) return;
         this.stop();
-        job.finish(new Error('The CAD converter stopped while reading this file. Try again.'));
+        job.finish(new Error(tr('The CAD converter stopped while reading this file. Try again.')));
       };
       worker.onerror = failed;
       worker.onmessageerror = failed;
@@ -219,7 +220,7 @@ export class WarmCadWorker {
     const jobs = [...(this.current ? [this.current] : []), ...this.queue];
     this.stop();
     this.queue = [];
-    for (const job of jobs) job.finish(new Error('The CAD converter stopped.'));
+    for (const job of jobs) job.finish(new Error(tr('The CAD converter stopped.')));
   }
 }
 

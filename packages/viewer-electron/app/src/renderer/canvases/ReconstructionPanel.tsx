@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useState } from 'react';
 import type { CanvasDocument } from '@/domain/canvases/document';
 import type {
@@ -6,21 +7,21 @@ import type {
   ReconstructionSummary,
 } from '@/domain/canvases/reconstruction';
 import { reconstructionCredentialID } from '@/domain/canvases/reconstruction';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { providerSegmentation } from '@/domain/models/providers';
 import { useViewer } from '@/renderer/state/store';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 
 const jobStateLabels: Record<ReconstructionJob['state'], string> = {
-  prepared: 'Prepared',
-  submitting: 'Submitting',
-  'submission-unknown': 'Submission unknown',
-  queued: 'Queued',
-  running: 'Running',
-  'cancel-requested': 'Cancellation requested',
-  cancelled: 'Canceled',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
+  prepared: tr('Prepared'),
+  submitting: tr('Submitting'),
+  'submission-unknown': tr('Submission unknown'),
+  queued: tr('Queued'),
+  running: tr('Running'),
+  'cancel-requested': tr('Cancellation requested'),
+  cancelled: tr('Canceled'),
+  succeeded: tr('Succeeded'),
+  failed: tr('Failed'),
 };
 
 export function ReconstructionPanel({
@@ -68,7 +69,7 @@ export function ReconstructionPanel({
         }
       })
       .catch((value: unknown) => {
-        if (live) setError(errorMessage(value));
+        if (live) setError(errorText(value));
       });
     return () => {
       live = false;
@@ -86,7 +87,7 @@ export function ReconstructionPanel({
         const reply = await window.viewer.reconstruction({ kind: 'get', id: jobID });
         if (live) receive(reply);
       } catch (value) {
-        if (live) setError(errorMessage(value));
+        if (live) setError(errorText(value));
       }
       if (live) timer = setTimeout(() => void poll(), 3000);
     };
@@ -103,50 +104,54 @@ export function ReconstructionPanel({
       const reply = await work();
       if (reply) receive(reply);
     } catch (value) {
-      setError(errorMessage(value));
+      setError(errorText(value));
     } finally {
       setBusy(false);
     }
   };
   return (
-    <aside className="reconstruction-panel" aria-label="3D reconstruction">
+    <aside className="reconstruction-panel" aria-label={tr('3D reconstruction')}>
       <header>
-        <strong>Photo to 3D</strong>
-        <button onClick={onClose} aria-label="Close 3D reconstruction">
-          Close
+        <strong>{tr('Photo to 3D')}</strong>
+        <button onClick={onClose} aria-label={tr('Close 3D reconstruction')}>
+          {tr('Close')}
         </button>
       </header>
-      <p>Select one object with Meta SAM, then reconstruct it with SAM 3D Objects hosted by fal.</p>
+      <p>
+        {tr(
+          'Select one object with Meta SAM, then reconstruct it with SAM 3D Objects hosted by fal.',
+        )}
+      </p>
       <label>
-        Photo
+        {tr('Photo')}
         <ChoiceButton
-          label="Source photo"
-          placeholder="No photos"
+          label={tr('Source photo')}
+          placeholder={tr('No photos')}
           disabled={!photos.length}
           value={assetID}
           choices={photos.map((asset) => ({ value: asset.id, label: asset.name }))}
           onChoose={setAssetID}
         />
       </label>
-      {!photos.length && <p>Drop a photo on the canvas to attach it.</p>}
+      {!photos.length && <p>{tr('Drop a photo on the canvas to attach it.')}</p>}
       <label>
-        Selection model
+        {tr('Selection model')}
         <ChoiceButton
-          label="Selection model"
-          placeholder="No selection models"
+          label={tr('Selection model')}
+          placeholder={tr('No selection models')}
           disabled={!providers.length}
           value={providerID}
           choices={providers.map((provider) => ({ value: provider.id, label: provider.name }))}
           onChoose={setProviderID}
         />
       </label>
-      {!providers.length && <p>Add a selection model in Model Settings.</p>}
+      {!providers.length && <p>{tr('Add a selection model in Model Settings.')}</p>}
       <label>
-        Object
+        {tr('Object')}
         <input
           value={prompt}
           maxLength={300}
-          placeholder="For example: the desk lamp"
+          placeholder={tr('For example: the desk lamp')}
           onChange={(event) => setPrompt(event.target.value)}
         />
       </label>
@@ -164,21 +169,23 @@ export function ReconstructionPanel({
           )
         }
       >
-        {busy ? 'Working…' : 'Find Object'}
+        {busy ? tr('Working…') : tr('Find Object')}
       </button>
       <button
         onClick={() =>
           void window.viewer
             .openSettings('settings.providers')
-            .catch((value: unknown) => setError(errorMessage(value)))
+            .catch((value: unknown) => setError(errorText(value)))
         }
       >
-        Model Settings…
+        {tr('Model Settings…')}
       </button>
-      {!configured && <p>Add your separate fal key in Settings → Models → 3D reconstruction.</p>}
+      {!configured && (
+        <p>{tr('Add your separate fal key in Settings → Models → 3D reconstruction.')}</p>
+      )}
       {jobs.length > 1 && (
         <ChoiceButton
-          label="Saved reconstructions"
+          label={tr('Saved reconstructions')}
           value={job?.id ?? ''}
           choices={jobs.map((item) => ({
             value: item.id,
@@ -191,10 +198,10 @@ export function ReconstructionPanel({
       {job && (
         <>
           <figure className="reconstruction-photo">
-            <img src={job.image} alt="Source photo" />
+            <img src={job.image} alt={tr('Source photo')} />
             <img
               src={job.image}
-              alt="Selected object"
+              alt={tr('Selected object')}
               style={{ maskImage: `url("${job.mask}")`, maskMode: 'luminance' }}
             />
           </figure>
@@ -208,7 +215,7 @@ export function ReconstructionPanel({
                 void run(() => window.viewer.reconstruction({ kind: 'start', id: job.id }))
               }
             >
-              Generate 3D…
+              {tr('Generate 3D…')}
             </button>
           )}
           {running && (
@@ -218,11 +225,11 @@ export function ReconstructionPanel({
                 void run(() => window.viewer.reconstruction({ kind: 'cancel', id: job.id }))
               }
             >
-              Request Cancellation
+              {tr('Request Cancellation')}
             </button>
           )}
           {job.state === 'cancel-requested' && (
-            <p>fal may still complete a request that is already running.</p>
+            <p>{tr('fal may still complete a request that is already running.')}</p>
           )}
           {job.state === 'succeeded' && job.assetID && (
             <button
@@ -239,14 +246,16 @@ export function ReconstructionPanel({
                 })
               }
             >
-              Show Model in Canvas
+              {tr('Show Model in Canvas')}
             </button>
           )}
-          {job.remoteID && <small>fal request {job.remoteID}</small>}
-          {job.error && <p role="alert">{job.error}</p>}
+          {job.remoteID && (
+            <small>{tr('fal request {remoteID}', { remoteID: job.remoteID })}</small>
+          )}
+          {job.error && <p role="alert">{trMessage(job.error)}</p>}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{trMessage(error)}</p>}
     </aside>
   );
 }

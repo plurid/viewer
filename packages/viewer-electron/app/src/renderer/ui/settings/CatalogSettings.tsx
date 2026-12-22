@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import type { Ref } from 'react';
 import { Fragment, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import type { SettingDefinition } from '@/domain/preferences/catalog';
@@ -17,7 +18,7 @@ import { Button, PathField, Row } from '@/renderer/ui/primitives';
 import { ColorField } from '@/renderer/ui/ColorField';
 import { NumberField } from '@/renderer/ui/NumberField';
 import { looks } from '@/renderer/workspace/look';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { DarkPagesDetail } from './DarkPagesSettings';
 import { FoundWorkspacesDetail } from './FoundWorkspacesSettings';
 import { AgentNoticesDetail } from './AgentNoticesSettings';
@@ -60,7 +61,11 @@ function SettingNumber({
   const limit = (value: number | undefined) => (value === undefined ? undefined : value / per);
   const field = (
     <NumberField
-      aria-label={unit ? `${definition.label} in ${name}` : definition.label}
+      aria-label={
+        unit
+          ? tr('{label} in {name}', { label: tr(definition.label), name: tr(name) })
+          : tr(definition.label)
+      }
       kind={per === 1 ? 'integer' : 'decimal'}
       min={limit(definition.min)}
       max={limit(definition.max)}
@@ -127,7 +132,7 @@ export function CatalogSettings({
             { path: 'settings.browsing.' + field, value: 'custom' },
           ]);
       })
-      .catch((error) => setError(errorMessage(error)));
+      .catch((error) => setError(errorText(error)));
   };
   return (
     <div className="settings-group">
@@ -149,7 +154,10 @@ export function CatalogSettings({
         const presetRow =
           toolbarKey && !definitions[index - 1]?.path.startsWith(headerControlsPath + '.');
         const checked = settingValue(snapshot, definition.path) === true;
-        const listed = (definition.choices ?? []).map(([value, label]) => ({ value, label }));
+        const listed = (definition.choices ?? []).map(([value, label]) => ({
+          value,
+          label: tr(label),
+        }));
         // a chosen start folder reads as its name, as Finder's New Finder windows show does, and
         // Other… picks another: the button never names an action as the current value
         const choices = locationField
@@ -158,7 +166,7 @@ export function CatalogSettings({
               ...(customPath
                 ? [{ value: 'custom', label: baseName(customPath) || customPath }]
                 : []),
-              { value: otherFolder, label: 'Other…' },
+              { value: otherFolder, label: tr('Other…') },
             ]
           : listed;
         // Only a checkbox's or a number's row is a label: a click on the text of a row of buttons
@@ -168,7 +176,7 @@ export function CatalogSettings({
         return (
           <Fragment key={definition.path}>
             {definition.section && definition.section !== definitions[index - 1]?.section && (
-              <h2>{definition.section}</h2>
+              <h2>{tr(definition.section)}</h2>
             )}
             {presetRow && (
               // a row of a choice button is no label: a click on its text would press it
@@ -176,16 +184,16 @@ export function CatalogSettings({
                 as="div"
                 className="settings-row"
                 data-setting-path={headerControlsPath}
-                label={planeToolbar.label}
-                detail={planeToolbar.detail}
+                label={tr(planeToolbar.label)}
+                detail={tr(planeToolbar.detail)}
                 control={
                   <ChoiceButton
-                    label={`${planeToolbar.section} ${planeToolbar.label.toLowerCase()}`}
+                    label={`${tr(planeToolbar.section)} ${tr(planeToolbar.label).toLowerCase()}`}
                     value={headerPreset(snapshot.ui.space.headerControls)}
-                    placeholder={planeToolbar.custom}
+                    placeholder={tr(planeToolbar.custom)}
                     choices={headerPresetNames.map((name) => ({
                       value: name,
-                      label: headerPresetLabels[name],
+                      label: tr(headerPresetLabels[name]),
                     }))}
                     onChoose={(value) => patches(headerPresetPatches(value as HeaderPresetName))}
                   />
@@ -207,17 +215,17 @@ export function CatalogSettings({
                       <Icon name={toolbarIcons[toolbarKey]} size={18} />
                       {toolbarKey === 'view' && <Icon name="down" size={9} />}
                     </span>
-                    <span>{definition.label}</span>
+                    <span>{tr(definition.label)}</span>
                   </span>
                 ) : (
-                  definition.label
+                  tr(definition.label)
                 )
               }
               detail={
                 (definition.detail || query) && (
                   <>
-                    {definition.detail}
-                    {query && <small>{definition.category}</small>}
+                    {definition.detail && tr(definition.detail)}
+                    {query && <small>{tr(definition.category)}</small>}
                   </>
                 )
               }
@@ -232,7 +240,7 @@ export function CatalogSettings({
                 ) : definition.kind === 'choice' ? (
                   // the searchable choice menu, not a native dropdown
                   <ChoiceButton
-                    label={definition.label}
+                    label={tr(definition.label)}
                     value={String(settingValue(snapshot, definition.path))}
                     choices={choices}
                     onChoose={(value) => {
@@ -254,10 +262,10 @@ export function CatalogSettings({
                   />
                 ) : definition.kind === 'color' ? (
                   <ColorField
-                    label={definition.label}
+                    label={tr(definition.label)}
                     value={String(settingValue(snapshot, definition.path) ?? '')}
                     look={snapshot.look}
-                    automatic="Automatic"
+                    automatic={tr('Automatic')}
                     automaticColor={looks[snapshot.look].space}
                     onChange={(value) => patchColor(definition.path, value)}
                     onPick={(value) => patchColor(definition.path, value, true)}
@@ -273,7 +281,7 @@ export function CatalogSettings({
             />
             {editor.failure?.path === definition.path && (
               <p className="settings-error settings-row-error" role="alert">
-                {editor.failure.message}
+                {trMessage(editor.failure.message)}
               </p>
             )}
             {definition.path === 'settings.previews.darkPages' && (
@@ -285,9 +293,9 @@ export function CatalogSettings({
             )}
             {locationField && settings.browsing[locationField] === 'custom' && (
               <div className="settings-folder-choice">
-                <PathField path={customPath} onError={(error) => setError(errorMessage(error))} />
+                <PathField path={customPath} onError={(error) => setError(errorText(error))} />
                 <Button variant="secondary" onClick={() => chooseNewPlaneFolder(locationField)}>
-                  Change Folder…
+                  {tr('Change Folder…')}
                 </Button>
               </div>
             )}

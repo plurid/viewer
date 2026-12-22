@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { FileEntry } from '@/domain/contracts';
 import { remoteConnection } from './connections';
@@ -64,7 +65,7 @@ const serverItems = operationItems(remoteLocation).superRefine((items, context) 
   if (!items.every((item) => remoteLocation.safeParse(item).success)) return;
   const servers = new Set(items.map((item) => parseRemoteLocation(item).connectionID));
   if (servers.size > 1)
-    context.addIssue({ code: 'custom', message: 'The items are not all on one server.' });
+    context.addIssue({ code: 'custom', message: tr('The items are not all on one server.') });
 });
 
 /**
@@ -102,7 +103,7 @@ export const remoteSearchRequest = z.discriminatedUnion('type', [
         .string()
         .max(maxQueryLength)
         .refine((text) => !text.includes('\0') && text.trim().length > 0, {
-          message: 'Type what to search for.',
+          message: tr('Type what to search for.'),
         }),
       showHidden: z.boolean(),
     })

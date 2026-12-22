@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry, FolderPane } from '@/domain/contracts';
 import { displayLocation, hasRemoteLocationScheme } from '@/domain/remote/location';
 import { folderCommandPath } from '@/renderer/commands/folder-target';
@@ -38,7 +39,7 @@ export interface ServerFolderActions extends Pick<
 }
 
 const unused = () => {
-  throw new Error('This action is not available in a folder on a server.');
+  throw new Error(tr('This action is not available in a folder on a server.'));
 };
 
 /** Whether an item on a server opens in Viewer: a folder, a file, or a link that leads to one. */
@@ -105,7 +106,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     ...shared,
     {
       id: 'copy-server-path',
-      label: 'Copy Server Path',
+      label: tr('Copy Server Path'),
       group: 'Folder',
       icon: 'copy',
       aliases: ['copy path'],
@@ -126,7 +127,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `rename`: that one is for this Mac's files, and an agent may ask for it
       id: 'server-rename',
-      label: 'Rename…',
+      label: tr('Rename…'),
       group: 'Files',
       icon: 'rename',
       aliases: ['rn', 'rename'],
@@ -140,7 +141,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `duplicate`: that one is for this Mac's files, and an agent may ask for it
       id: 'server-duplicate',
-      label: 'Duplicate',
+      label: tr('Duplicate'),
       group: 'Files',
       icon: 'copy',
       aliases: ['du', 'duplicate', 'copy'],
@@ -154,7 +155,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `new-folder`: an agent may ask for that one on this Mac
       id: 'server-new-folder',
-      label: 'New Folder…',
+      label: tr('New Folder…'),
       group: 'Folder',
       icon: 'folder-plus',
       aliases: ['nf', 'mkdir', 'new folder'],
@@ -168,7 +169,8 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `trash`: an agent may propose that for this Mac's files, and nothing on a server
       id: 'server-trash',
-      label: () => (confirmsServerTrash() ? 'Move to Server Trash…' : 'Move to Server Trash'),
+      label: () =>
+        confirmsServerTrash() ? tr('Move to Server Trash…') : tr('Move to Server Trash'),
       group: 'Files',
       icon: 'trash',
       aliases: ['trash', 'remove', 'delete'],
@@ -184,8 +186,8 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
       label: (context) => {
         const move = moves(context.paneID)[0];
         return move
-          ? `Undo Move of ${movedItems(move)} to Server Trash`
-          : 'Undo Move to Server Trash';
+          ? tr('Undo Move of {movedItems} to Server Trash', { movedItems: movedItems(move) })
+          : tr('Undo Move to Server Trash');
       },
       group: 'Files',
       icon: 'restore',
@@ -199,7 +201,7 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     },
     {
       id: 'server-trash-list',
-      label: 'Server Trash…',
+      label: tr('Server Trash…'),
       group: 'Server',
       icon: 'trash',
       aliases: ['put back', 'restore', 'deleted'],
@@ -212,7 +214,8 @@ export function serverFolderCommands(actions: ServerFolderActions): CommandDefin
     {
       // not `search`: an agent may ask for that one, and a server is the person's alone
       id: 'server-search',
-      label: (context) => (context.searchOpen ? 'Close Folder Search' : 'Search This Folder…'),
+      label: (context) =>
+        context.searchOpen ? tr('Close Folder Search') : tr('Search This Folder…'),
       group: 'Navigation',
       icon: 'search',
       aliases: ['sf', 'filter', 'search'],

@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { projectChoices } from '@/domain/agents/named-projects';
 import type { WorkPlan } from '@/domain/agents/delegation';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { pathText } from '@/domain/files/path-label';
 import { plural } from '@/domain/plural';
 import { briefLimit, collectBrief } from '@/renderer/chat/session-brief';
@@ -72,7 +73,7 @@ export function ProjectConversations({
         }
       }
     } catch (error) {
-      if (!signal.aborted) setProblem(errorMessage(error));
+      if (!signal.aborted) setProblem(errorText(error));
     } finally {
       if (!signal.aborted) setReading(false);
     }
@@ -82,8 +83,9 @@ export function ProjectConversations({
       {choices && (
         <>
           <p>
-            Choose the latest conversation from each matching project. Check the excerpts before
-            sending.
+            {tr(
+              'Choose the latest conversation from each matching project. Check the excerpts before sending.',
+            )}
           </p>
           {choices.map(({ name, matches }) => {
             const id = picks.get(name);
@@ -94,13 +96,13 @@ export function ProjectConversations({
                   <label>
                     {name}
                     <ChoiceButton
-                      label={'Project ' + name}
+                      label={tr('Project {name}', { name })}
                       disabled={reading}
                       value={id ?? ''}
                       choices={[
                         {
                           value: '',
-                          label: matches.length > 1 ? 'Choose a folder' : 'Skip project',
+                          label: matches.length > 1 ? tr('Choose a folder') : tr('Skip project'),
                         },
                         ...matches.map((item) => ({
                           value: item.id,
@@ -113,13 +115,17 @@ export function ProjectConversations({
                   </label>
                 ) : (
                   <p>
-                    {name} · No matching conversations. Connect local history in Agent Sessions.
+                    {tr(
+                      '{name} · No matching conversations. Connect local history in Agent Sessions.',
+                      { name },
+                    )}
                   </p>
                 )}
                 {chosen && (
                   <small>
                     {chosen.clientName} · <PathLabel path={chosen.directory} />
-                    {evidence.some((entry) => entry.session?.id === id) && ' · Already included'}
+                    {evidence.some((entry) => entry.session?.id === id) &&
+                      tr(' · Already included')}
                   </small>
                 )}
               </div>
@@ -127,7 +133,7 @@ export function ProjectConversations({
           })}
           {full && (
             <p className="work-warning">
-              Choose fewer conversations or shorten the existing evidence.
+              {tr('Choose fewer conversations or shorten the existing evidence.')}
             </p>
           )}
         </>
@@ -138,10 +144,10 @@ export function ProjectConversations({
           onClick={() => void read()}
         >
           {reading
-            ? 'Reading…'
+            ? tr('Reading…')
             : choices
-              ? 'Add ' + plural(selected.length, 'Excerpt')
-              : 'Find Project Conversations…'}
+              ? tr('Add {count}', { count: plural(selected.length, 'Excerpt') })
+              : tr('Find Project Conversations…')}
         </button>
         {(choices || reading) && (
           <button
@@ -152,13 +158,13 @@ export function ProjectConversations({
               setProblem('');
             }}
           >
-            Cancel
+            {tr('Cancel')}
           </button>
         )}
       </div>
       {problem && (
         <p role="alert" className="work-warning">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { errorMessage } from '@/domain/errors';
 import { ReaderRefusal, readerProblemFields } from '@/domain/previews/reader-problem';
 import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
@@ -14,7 +15,7 @@ self.onmessage = async (event: MessageEvent<{ url: string; circuit?: string }>) 
     const response = await fetch(event.data.url);
     if (!response.ok || !response.body)
       throw new Error(
-        resourceStatusMessage(response.status) ?? "Viewer couldn't read this drawing.",
+        resourceStatusMessage(response.status) ?? tr("Viewer couldn't read this drawing."),
       );
     if (Number(response.headers.get('content-length')) > DXF_MAX_BYTES)
       throw new ReaderRefusal('Viewer shows drawings up to 32 MB.');

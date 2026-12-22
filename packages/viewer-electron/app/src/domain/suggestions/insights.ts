@@ -1,3 +1,4 @@
+import { countedText, tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { WorkspaceOffer } from '@/domain/workspaces/offer';
 import { fileFamily, formatBytes } from '@/domain/files/entries';
@@ -82,13 +83,13 @@ const screenshot = /^(?:Screenshot|Screen Shot|Screen Recording|CleanShot)/i;
 const extension = (entry: FileEntry) => entry.extension.toLowerCase();
 const total = (files: readonly FileEntry[]) => files.reduce((sum, file) => sum + file.size, 0);
 /** "1 PDF", "3 PDFs" */
-const count = (files: readonly FileEntry[], one: string, many: string) =>
-  `${files.length} ${files.length === 1 ? one : many}`;
 /** "a.zip", "a.zip and b.zip", "a.zip, b.zip and 3 more" */
 const names = (files: readonly FileEntry[]) => {
   const shown = files.slice(0, 2).map((file) => file.name);
   const more = files.length - shown.length;
-  return more ? `${shown.join(', ')} and ${more} more` : shown.join(' and ');
+  return more
+    ? tr('{shown} and {more} more', { shown: shown.join(', '), more })
+    : shown.join(tr(' and '));
 };
 const namesAndSize = (files: readonly FileEntry[]) =>
   `${names(files)} · ${formatBytes(total(files))}`;
@@ -98,18 +99,23 @@ const insightRules: readonly InsightRule[] = [
     id: 'downloads.installers',
     weight: 90,
     command: 'trash',
-    action: 'Move to Trash',
+    action: tr('Move to Trash'),
     target: 'files',
     least: 1,
     matches: oldInstaller,
-    title: (files) => `${count(files, 'installer', 'installers')} older than a week`,
+    title: (files) =>
+      countedText(
+        files.length,
+        '{count} installer older than a week',
+        '{count} installers older than a week',
+      ),
     detail: namesAndSize,
   },
   {
     id: 'archives.extracted',
     weight: 85,
     command: 'trash',
-    action: 'Move to Trash',
+    action: tr('Move to Trash'),
     target: 'files',
     least: 1,
     matches: archive,
@@ -117,53 +123,60 @@ const insightRules: readonly InsightRule[] = [
       const folder = folders.get(extractedFolderName(entry.name));
       return !!folder && extractedFrom(entry, folder);
     },
-    title: (files) => `${count(files, 'archive', 'archives')} already extracted`,
+    title: (files) =>
+      countedText(
+        files.length,
+        '{count} archive already extracted',
+        '{count} archives already extracted',
+      ),
     detail: namesAndSize,
   },
   {
     id: 'pdfs.large',
     weight: 70,
     command: 'optimize-files',
-    action: 'Optimize',
+    action: tr('Optimize'),
     target: 'files',
     least: 1,
     matches: (entry) => extension(entry) === 'pdf' && entry.size > 10 * megabytes,
-    title: (files) => `${count(files, 'PDF', 'PDFs')} over 10 MB`,
+    title: (files) =>
+      countedText(files.length, '{count} PDF over 10 MB', '{count} PDFs over 10 MB'),
     detail: namesAndSize,
   },
   {
     id: 'names.copies',
     weight: 60,
     command: 'find-duplicates',
-    action: 'Find duplicates',
+    action: tr('Find duplicates'),
     target: 'folder',
     least: 2,
     matches: copyName,
-    title: (files) => `${count(files, 'file', 'files')} named as copies`,
+    title: (files) =>
+      countedText(files.length, '{count} file named as copies', '{count} files named as copies'),
     detail: names,
   },
   {
     id: 'screenshots',
     weight: 50,
     command: 'new-folder-with-selection',
-    action: 'Put in a folder',
+    action: tr('Put in a folder'),
     target: 'files',
     least: 5,
     matches: (entry) =>
       screenshot.test(entry.name) && ['image', 'video'].includes(fileFamily(entry)),
-    title: (files) => count(files, 'screenshot', 'screenshots'),
+    title: (files) => plural(files.length, 'screenshot'),
     detail: (files) => formatBytes(total(files)),
   },
   {
     id: 'photos.heic',
     weight: 40,
     command: 'convert-jpeg',
-    action: 'Convert copies to JPEG',
+    action: tr('Convert copies to JPEG'),
     target: 'files',
     least: 3,
     matches: (entry) => ['heic', 'heif'].includes(extension(entry)),
-    title: (files) => count(files, 'HEIC photo', 'HEIC photos'),
-    detail: () => 'HEIC opens in fewer apps',
+    title: (files) => plural(files.length, 'HEIC photo'),
+    detail: () => tr('HEIC opens in fewer apps'),
   },
 ];
 
@@ -242,26 +255,34 @@ export function workspaceInsight(offer: WorkspaceOffer): WorkspaceInsight {
     const holder = offer.workspace.name;
     return {
       ...card,
-      title: holder === name ? `“${name}” is already open` : `“${name}” is open in “${holder}”`,
-      reason: holder === name ? 'Already open' : `Has “${name}” open`,
-      action: 'Switch',
-      actionName: `Switch to “${holder}”`,
+      title:
+        holder === name
+          ? tr('“{name}” is already open', { name })
+          : tr('“{name}” is open in “{holder}”', { name, holder }),
+      reason: holder === name ? tr('Already open') : tr('Has “{name}” open', { name }),
+      action: tr('Switch'),
+      actionName: tr('Switch to “{holder}”', { holder }),
     };
   }
   const adds =
     offer.reason === 'remembered'
-      ? 'remembers ' + plural(offer.definition.remembered!.planes, 'plane')
+      ? tr('remembers {planes}', {
+          planes: plural(offer.definition.remembered!.planes, 'plane'),
+        })
       : richSummary(offer.definition);
   return {
     ...card,
-    title: `“${name}” ${adds}`,
+    title: tr('“{name}” {adds}', { name, adds }),
     reason: sentence(adds),
     action: offer.resume
-      ? 'Resume ' + plural(offer.definition.remembered!.planes, 'plane')
-      : 'Open Workspace',
+      ? tr('Resume {planes}', { planes: plural(offer.definition.remembered!.planes, 'plane') })
+      : tr('Open Workspace'),
     actionName: offer.resume
-      ? 'Resume ' + name + ' with ' + plural(offer.definition.remembered!.planes, 'plane')
-      : `Open Workspace “${name}”`,
+      ? tr('Resume {name} with {planes}', {
+          name,
+          planes: plural(offer.definition.remembered!.planes, 'plane'),
+        })
+      : tr('Open Workspace “{name}”', { name }),
   };
 }
 

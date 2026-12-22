@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { MenuEntry, MenuSection } from '@/renderer/commands/menu';
@@ -61,11 +62,11 @@ export function ContextMenuResults({
   closedDefinitionIDs,
   onSelect,
   onClose,
-  searchLabel = 'actions',
+  searchLabel,
   choiceList = false,
-  listLabel = 'Actions',
-  empty = 'No matching actions',
-  none = 'No actions available',
+  listLabel = tr('Actions'),
+  empty = tr('No matching actions'),
+  none = tr('No actions available'),
   currentID,
   initialID = currentID,
   blankIcons = false,
@@ -303,8 +304,10 @@ export function ContextMenuResults({
             <input
               ref={input}
               data-autofocus
-              aria-label={`Search ${searchLabel}`}
-              placeholder={choiceList ? 'Search' : `Search ${searchLabel}…`}
+              aria-label={
+                searchLabel ? tr('Search {searchLabel}', { searchLabel }) : tr('Search actions')
+              }
+              placeholder={choiceList ? tr('Search') : tr('Search actions…')}
               role="combobox"
               aria-autocomplete="list"
               aria-expanded="true"
@@ -327,7 +330,7 @@ export function ContextMenuResults({
           </div>
         )}
         {!searching && swatches.length > 0 && (
-          <div className="context-menu-swatches" role="group" aria-label="Tags">
+          <div className="context-menu-swatches" role="group" aria-label={tr('Tags')}>
             {swatches.map((command) => (
               <button
                 key={command.id}
@@ -388,7 +391,7 @@ export function ContextMenuResults({
               depth={popupDepth}
               listbox={searchable}
               id={`${id}-list-${popupDepth}`}
-              label={branch?.kind === 'submenu' ? branch.label : 'Actions'}
+              label={branch?.kind === 'submenu' ? branch.label : tr('Actions')}
               blankIcons={blankIcons}
               waiting={waiting}
               anchor={buttons.current.get(rowID(index, opened[index] ?? ''))}
@@ -414,8 +417,8 @@ function MenuList({
   depth,
   id,
   label,
-  empty = 'No matching actions',
-  none = 'No actions available',
+  empty = tr('No matching actions'),
+  none = tr('No actions available'),
   checkedID,
   searching = false,
   listbox,
@@ -566,11 +569,11 @@ function MenuList({
                 <span className="command-result-text">
                   <span>{name}</span>
                   {reason ? (
-                    <small>{reason}</small>
+                    <small>{trMessage(reason)}</small>
                   ) : searching ? (
-                    <small>{command?.detail ?? command?.group}</small>
+                    <small>{trMessage(command?.detail) ?? (command && tr(command.group))}</small>
                   ) : (
-                    entry.kind === 'command' && entry.note && <small>{entry.note}</small>
+                    entry.kind === 'command' && entry.note && <small>{trMessage(entry.note)}</small>
                   )}
                 </span>
                 {command?.shortcut && <kbd>{command.shortcut}</kbd>}

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { researchFolderLimit } from '@/domain/workspaces/collections';
 import { bibliographyFile } from '@/domain/previews/bibliography/formats';
@@ -84,7 +85,7 @@ export async function researchFiles(
       break;
     }
     const inaccessible = () => {
-      if (!parent) warnings.push('Could not inspect folder ' + folder + '.');
+      if (!parent) warnings.push(tr('Could not inspect folder ') + folder + '.');
       else unavailable++;
     };
     try {
@@ -109,7 +110,7 @@ export async function researchFiles(
       observe?.(folder);
       const listing = await services.list!(folder);
       signal.throwIfAborted();
-      if (listing.path !== folder) throw new Error('The folder changed.');
+      if (listing.path !== folder) throw new Error(tr('The folder changed.'));
       if (directory) {
         const after = await services.stat?.(folder);
         signal.throwIfAborted();
@@ -162,8 +163,8 @@ export async function researchFiles(
       inaccessible();
     }
   }
-  if (limited) warnings.push('Partial index. Checked up to 64 folders and 20,000 items.');
-  if (unavailable) warnings.push('Could not inspect ' + plural(unavailable, 'item') + '.');
-  if (pdfLimit) warnings.push('Only the first 1,000 PDF names were checked.');
+  if (limited) warnings.push(tr('Partial index. Checked up to 64 folders and 20,000 items.'));
+  if (unavailable) warnings.push(tr('Could not inspect ') + plural(unavailable, 'item') + '.');
+  if (pdfLimit) warnings.push(tr('Only the first 1,000 PDF names were checked.'));
   return { libraries, manuscripts, pdfs, warnings, count };
 }

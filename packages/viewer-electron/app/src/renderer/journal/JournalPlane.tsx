@@ -7,6 +7,7 @@
  * FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review,
  * the verdict, DESIGN.md, and every shipping raster carrying its provenance.
  */
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { JournalPane as Pane } from '@/domain/contracts';
 import {
@@ -17,7 +18,7 @@ import {
   type JournalFilter,
   type JournalRecord,
 } from '@/domain/journal/events';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import {
   activeWorkspace,
   copyText,
@@ -37,14 +38,14 @@ import { plural } from '@/domain/plural';
 import './journal.css';
 
 const presets: { value: string; label: string; filter: JournalFilter }[] = [
-  { value: 'all', label: 'All activity', filter: {} },
-  { value: 'errors', label: 'Errors', filter: { level: 'error' } },
-  { value: 'waiting', label: 'Waiting for a decision', filter: { phase: 'waiting' } },
-  { value: 'files', label: 'File operations', filter: { source: 'files' } },
-  { value: 'git', label: 'Git', filter: { source: 'git' } },
-  { value: 'chat', label: 'Chat requests', filter: { source: 'chat' } },
-  { value: 'server', label: 'Local servers', filter: { source: 'server' } },
-  { value: 'workspace', label: 'Workspace saves', filter: { source: 'workspace' } },
+  { value: 'all', label: tr('All activity'), filter: {} },
+  { value: 'errors', label: tr('Errors'), filter: { level: 'error' } },
+  { value: 'waiting', label: tr('Waiting for a decision'), filter: { phase: 'waiting' } },
+  { value: 'files', label: tr('File operations'), filter: { source: 'files' } },
+  { value: 'git', label: tr('Git'), filter: { source: 'git' } },
+  { value: 'chat', label: tr('Chat requests'), filter: { source: 'chat' } },
+  { value: 'server', label: tr('Local servers'), filter: { source: 'server' } },
+  { value: 'workspace', label: tr('Workspace saves'), filter: { source: 'workspace' } },
 ];
 
 const dateInput = (value?: number) =>
@@ -66,10 +67,10 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
   const filterKey = JSON.stringify(journalFilterSchema.parse(pane.filter));
   const { filter, page, following } = snapshot;
   const followLabel = following
-    ? 'Following live'
+    ? tr('Following live')
     : snapshot.unseen
-      ? `${snapshot.unseen > 999 ? '999+' : snapshot.unseen} new · Show Latest`
-      : 'Paused · Resume';
+      ? tr('{value} new · Show Latest', { value: snapshot.unseen > 999 ? '999+' : snapshot.unseen })
+      : tr('Paused · Resume');
   const scope = spaces.find((space) => space.id === filter.workspaceID);
   const saved = pane.savedFilters ?? [];
 
@@ -84,7 +85,9 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
   const change = (next: JournalFilter) => {
     const valid = journalFilterSchema.safeParse(next);
     if (!valid.success) {
-      setError('The end of the time range must follow its start. The previous results are kept.');
+      setError(
+        tr('The end of the time range must follow its start. The previous results are kept.'),
+      );
       return;
     }
     setError('');
@@ -99,7 +102,7 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
     try {
       await work();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -113,34 +116,34 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
       if (activeWorkspace().id !== target.workspaceID) return; // Its independent window was focused.
       if (target.planeID) {
         if (!activeWorkspace().panes.some((pane) => pane.id === target.planeID))
-          throw new Error('The source plane has closed. Its event is kept.');
+          throw new Error(tr('The source plane has closed. Its event is kept.'));
         workspace.focusPane(target.planeID, { activate: true });
       }
     });
 
   return (
-    <section className="journal-plane" aria-label="Journal">
+    <section className="journal-plane" aria-label={tr('Journal')}>
       <div className="journal-filterbar">
         <input
           type="search"
-          aria-label="Search Journal"
-          placeholder="Search events or IDs"
+          aria-label={tr('Search Journal')}
+          placeholder={tr('Search events or IDs')}
           maxLength={200}
           value={filter.search ?? ''}
           onChange={(event) => change({ ...filter, search: event.target.value || undefined })}
         />
         <ChoiceButton
-          label="Event source"
+          label={tr('Event source')}
           value={filter.source ?? 'all'}
           choices={[
-            { value: 'all', label: 'All sources' },
+            { value: 'all', label: tr('All sources') },
             ...journalSources.map((value) => ({
               value,
               label:
                 value === 'chat'
-                  ? 'Chat'
+                  ? tr('Chat')
                   : value === 'git'
-                    ? 'Git'
+                    ? tr('Git')
                     : value[0]!.toUpperCase() + value.slice(1),
             })),
           ]}
@@ -152,13 +155,13 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           }
         />
         <ChoiceButton
-          label="Event severity"
+          label={tr('Event severity')}
           value={filter.level ?? 'all'}
           choices={[
-            { value: 'all', label: 'All levels' },
-            { value: 'info', label: 'Info' },
-            { value: 'warning', label: 'Warning' },
-            { value: 'error', label: 'Error' },
+            { value: 'all', label: tr('All levels') },
+            { value: 'info', label: tr('Info') },
+            { value: 'warning', label: tr('Warning') },
+            { value: 'error', label: tr('Error') },
           ]}
           onChoose={(value) =>
             change({
@@ -168,7 +171,7 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           }
         />
         <ChoiceButton
-          label="Event time range"
+          label={tr('Event time range')}
           value={
             filter.lastMinutes
               ? String(filter.lastMinutes)
@@ -177,11 +180,11 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
                 : 'all'
           }
           choices={[
-            { value: 'all', label: 'All time' },
-            { value: '15', label: 'Last 15 minutes' },
-            { value: '60', label: 'Last hour' },
-            { value: '1440', label: 'Last 24 hours' },
-            { value: 'range', label: 'Time range…' },
+            { value: 'all', label: tr('All time') },
+            { value: '15', label: tr('Last 15 minutes') },
+            { value: '60', label: tr('Last hour') },
+            { value: '1440', label: tr('Last 24 hours') },
+            { value: 'range', label: tr('Time range…') },
           ]}
           onChoose={(value) => {
             setTimeRange(value === 'range');
@@ -200,7 +203,7 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
         />
         <IconButton
           icon="refresh"
-          label="Refresh Journal"
+          label={tr('Refresh Journal')}
           disabled={snapshot.loading || busy}
           onClick={() => {
             void session.refresh();
@@ -209,13 +212,13 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
       </div>
       <div className="journal-scopebar">
         <ChoiceButton
-          label="Journal workspace"
+          label={tr('Journal workspace')}
           value={filter.workspaceID ?? 'all'}
           choices={[
-            { value: 'all', label: 'All workspaces' },
+            { value: 'all', label: tr('All workspaces') },
             ...spaces.map((space) => ({ value: space.id, label: space.name })),
             ...(!scope && filter.workspaceID
-              ? [{ value: filter.workspaceID, label: 'Closed workspace' }]
+              ? [{ value: filter.workspaceID, label: tr('Closed workspace') }]
               : []),
           ]}
           onChoose={(value) =>
@@ -227,24 +230,24 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           }
         />
         <ChoiceButton
-          label="Journal plane"
+          label={tr('Journal plane')}
           value={filter.planeID ?? 'all'}
           disabled={!scope}
           choices={[
-            { value: 'all', label: 'All planes' },
+            { value: 'all', label: tr('All planes') },
             ...(scope?.panes.map((pane) => ({
               value: pane.id,
               label: journalPlaneName(scope, pane.id),
             })) ?? []),
             ...(filter.planeID && !scope?.panes.some((pane) => pane.id === filter.planeID)
-              ? [{ value: filter.planeID, label: 'Closed plane' }]
+              ? [{ value: filter.planeID, label: tr('Closed plane') }]
               : []),
           ]}
           onChoose={(value) => change({ ...filter, planeID: value === 'all' ? undefined : value })}
         />
         {/* an action menu: it applies a set of filters and keeps no value of its own */}
         <MenuButton
-          label="Filters"
+          label={tr('Filters')}
           className="journal-filters"
           items={[...presets, ...saved.map((item) => ({ value: item.id, label: item.name }))]}
           onChoose={(value) => {
@@ -259,13 +262,13 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
         />
         <IconButton
           icon="plus"
-          label="Save Journal filters"
+          label={tr('Save Journal filters')}
           disabled={saved.length >= 20}
           onClick={() => setNaming(true)}
         />
         <IconButton
           icon="close"
-          label="Clear Journal filters"
+          label={tr('Clear Journal filters')}
           disabled={!Object.values(filter).some(Boolean)}
           onClick={() => {
             setTimeRange(false);
@@ -282,9 +285,11 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           {/* every label it can show shares one cell, so new events never change its width */}
           {[
             followLabel,
-            ...['Following live', 'Paused · Resume', '999+ new · Show Latest'].filter(
-              (label) => label !== followLabel,
-            ),
+            ...[
+              tr('Following live'),
+              tr('Paused · Resume'),
+              tr('{value} new · Show Latest', { value: '999+' }),
+            ].filter((label) => label !== followLabel),
           ].map((label, index) => (
             <span key={label} aria-hidden={index > 0 || undefined}>
               {label}
@@ -305,16 +310,16 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
             });
           }}
         >
-          Export…
+          {tr('Export…')}
         </button>
       </div>
       {timeRange && (
         <div className="journal-time-range">
           <label>
-            From{' '}
+            {tr('From')}{' '}
             <input
               type="datetime-local"
-              aria-label="Journal from time"
+              aria-label={tr('Journal from time')}
               value={dateInput(filter.since)}
               onChange={(event) =>
                 change({
@@ -325,10 +330,10 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
             />
           </label>
           <label>
-            Until{' '}
+            {tr('Until')}{' '}
             <input
               type="datetime-local"
-              aria-label="Journal until time"
+              aria-label={tr('Journal until time')}
               value={dateInput(filter.until)}
               onChange={(event) =>
                 change({
@@ -340,7 +345,7 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
           </label>
           <IconButton
             icon="close"
-            label="Hide time range controls"
+            label={tr('Hide time range controls')}
             onClick={() => setTimeRange(false)}
           />
         </div>
@@ -348,31 +353,41 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
       {filter.traceID && (
         <div className="journal-trace-filter">
           <span>
-            Trace <code>{filter.traceID}</code>
+            {tr('Trace')} <code>{filter.traceID}</code>
           </span>
           <IconButton
             icon="close"
-            label="Clear trace filter"
+            label={tr('Clear trace filter')}
             onClick={() => change({ ...filter, traceID: undefined })}
           />
         </div>
       )}
       {(error || snapshot.error) && (
         <p className="journal-error" role="alert">
-          {error || snapshot.error}
+          {trMessage(error) || trMessage(snapshot.error)}
         </p>
       )}
       {page && (page.status.state !== 'ready' || page.status.dropped > 0) && (
         <p className="journal-notice" role="status">
           {page.status.state === 'full'
-            ? 'Journal is full. Export its events, then move its history to the Trash to record again. '
+            ? tr(
+                'Journal is full. Export its events, then move its history to the Trash to record again. ',
+              )
             : page.status.state === 'unavailable'
-              ? 'Journal can’t record right now. Its history is kept, and everything else works. '
+              ? tr(
+                  'Journal can’t record right now. Its history is kept, and everything else works. ',
+                )
               : page.status.state === 'clearing'
-                ? 'Waiting for your choice about the history. '
+                ? tr('Waiting for your choice about the history. ')
                 : ''}
           {page.status.dropped > 0
-            ? `${plural(page.status.dropped, 'event')} ${page.status.dropped === 1 ? 'wasn’t' : 'weren’t'} recorded this session.`
+            ? page.status.dropped === 1
+              ? tr('{count} wasn’t recorded this session.', {
+                  count: plural(page.status.dropped, 'event'),
+                })
+              : tr('{count} weren’t recorded this session.', {
+                  count: plural(page.status.dropped, 'event'),
+                })
             : ''}
         </p>
       )}
@@ -391,12 +406,14 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
               icon="clock"
               title={
                 snapshot.loading && !page
-                  ? 'Loading Journal…'
+                  ? tr('Loading Journal…')
                   : Object.values(filter).some(Boolean)
-                    ? 'No matching events'
-                    : 'No activity recorded yet'
+                    ? tr('No matching events')
+                    : tr('No activity recorded yet')
               }
-              detail="File operations, Git, Chat, workspace saves and local server actions appear here."
+              detail={tr(
+                'File operations, Git, Chat, workspace saves and local server actions appear here.',
+              )}
             />
           )}
           {page?.nextBefore && (
@@ -408,7 +425,7 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
                 void session.older();
               }}
             >
-              Load Older Events
+              {tr('Load Older Events')}
             </button>
           )}
         </div>
@@ -430,8 +447,11 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
       <footer className="journal-footer">
         <span aria-live="polite">
           {page
-            ? `${page.records.length.toLocaleString()} of ${plural(page.matched, 'event')}`
-            : 'Opening local history'}
+            ? tr('{count} of {count2}', {
+                count: page.records.length.toLocaleString(currentLanguage()),
+                count2: plural(page.matched, 'event'),
+              })
+            : tr('Opening local history')}
         </span>
         <button
           type="button"
@@ -445,14 +465,14 @@ export default function JournalPlane({ pane, active }: { pane: Pane; active: boo
             });
           }}
         >
-          Move History to Trash…
+          {tr('Move History to Trash…')}
         </button>
       </footer>
       {preview && <ExportDialog preview={preview} onClose={() => setPreview(undefined)} />}
       {naming && (
         <NameDialog
-          title="Save Journal Filters"
-          action="Save"
+          title={tr('Save Journal Filters')}
+          action={tr('Save')}
           maxLength={80}
           onClose={() => setNaming(false)}
           onSubmit={(name) => {

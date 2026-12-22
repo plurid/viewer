@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CapturedTarget } from '@/domain/automation/actions';
 
 export const gitActionKinds = [
@@ -14,13 +15,13 @@ export type GitActionKind = (typeof gitActionKinds)[number];
 export const gitCommitMessageLimit = 16000;
 export const gitTerminalProfileID = '@viewer-git';
 export const gitActionLabels: Readonly<Record<GitActionKind, string>> = {
-  status: 'Status',
-  log: 'History',
-  'stage-selected': 'Stage selected',
-  'stage-all': 'Stage all in repository',
-  commit: 'Commit staged changes',
-  pull: 'Pull · Fast-forward only',
-  push: 'Push upstream',
+  status: tr('Status'),
+  log: tr('History'),
+  'stage-selected': tr('Stage selected'),
+  'stage-all': tr('Stage all in repository'),
+  commit: tr('Commit staged changes'),
+  pull: tr('Pull · Fast-forward only'),
+  push: tr('Push upstream'),
 };
 
 interface GitActionTarget {

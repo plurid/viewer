@@ -1,6 +1,7 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { sourceVersion } from '@/domain/files/inspection';
 import type { OptimizationOptions } from '@/domain/operations/optimization';
 import type {
@@ -123,7 +124,7 @@ export function useOptimizationSession(files: FileEntry[]) {
             options,
           });
           if (value?.kind !== 'prepared')
-            throw new Error("Viewer couldn't make a smaller copy. Try again.");
+            throw new Error(tr("Viewer couldn't make a smaller copy. Try again."));
           if (!active.live || active.generation !== generation) {
             release([value.id]);
             break;
@@ -138,7 +139,7 @@ export function useOptimizationSession(files: FileEntry[]) {
           });
         } catch (reason) {
           if (active.live && active.generation === generation)
-            update(row.file.path, { preparing: false, error: errorMessage(reason) });
+            update(row.file.path, { preparing: false, error: errorText(reason) });
         } finally {
           if (active.generation === generation) active.request = '';
         }
@@ -155,7 +156,7 @@ export function useOptimizationSession(files: FileEntry[]) {
     try {
       const value = await window.viewer.optimization({ kind: 'review', id: candidate.id });
       if (value?.kind !== 'review')
-        throw new Error('The comparison could not be opened. Try again.');
+        throw new Error(tr('The comparison could not be opened. Try again.'));
       if (!state.current.live || state.current.review !== sequence) {
         releaseComparison(value);
         return;
@@ -163,7 +164,7 @@ export function useOptimizationSession(files: FileEntry[]) {
       comparisonRef.current = value;
       setComparison(value);
     } catch (reason) {
-      if (state.current.live && state.current.review === sequence) setError(errorMessage(reason));
+      if (state.current.live && state.current.review === sequence) setError(errorText(reason));
     } finally {
       if (state.current.live && state.current.review === sequence) setReviewing('');
     }
@@ -179,7 +180,7 @@ export function useOptimizationSession(files: FileEntry[]) {
         sourceRoot,
         ids: rows.flatMap((row) => (row.selected && row.candidate ? [row.candidate.id] : [])),
       });
-      if (value?.kind !== 'exported') throw new Error('The export did not start. Try again.');
+      if (value?.kind !== 'exported') throw new Error(tr('The export did not start. Try again.'));
       value.jobs.forEach((id) => state.current.jobs.add(id));
       if (state.current.exportGeneration !== generation)
         await Promise.all(value.jobs.map((id) => window.viewer.cancelJob(id)));
@@ -194,7 +195,7 @@ export function useOptimizationSession(files: FileEntry[]) {
         );
       }
     } catch (reason) {
-      if (state.current.live) setError(errorMessage(reason));
+      if (state.current.live) setError(errorText(reason));
     } finally {
       if (state.current.live) setSaving(false);
     }

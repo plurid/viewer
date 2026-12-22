@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   lensGroupTree,
   type LensDocument,
@@ -70,11 +71,11 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
   const commands: CommandDefinition[] = [
     ...(actions.data()?.lenses ?? []).map((document): CommandDefinition => ({
       id: lensCommandID(document.lens.id),
-      label: `Group by “${document.lens.name}”`,
+      label: tr('Group by “{name}”', { name: document.lens.name }),
       group: 'View',
       icon: 'lens',
       aliases: ['lens', document.lens.name],
-      detail: document.local ? 'Lens kept on this Mac' : 'Lens',
+      detail: document.local ? tr('Lens kept on this Mac') : tr('Lens'),
       when: (context) => !!context.folder && !context.lensGroup,
       run: () =>
         updateFolderPresentation(actions.folder(), { group: 'lens', lens: document.lens.id }),
@@ -85,7 +86,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       group: 'Lens',
       icon: 'lens',
       aliases: ['lens', 'label', 'organize', 'groups', 'virtual folders'],
-      detail: 'Group this folder’s items without moving them',
+      detail: tr('Group this folder’s items without moving them'),
       when: plain,
       run: () => actions.prompt({ kind: 'new-lens', folder: actions.folder() }),
     },
@@ -95,7 +96,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       group: 'Lens',
       icon: 'lens',
       aliases: ['lens group', 'label', 'organize'],
-      detail: 'Puts the items in a lens group',
+      detail: tr('Puts the items in a lens group'),
       when: (context) =>
         plain(context) && children(context).length > 0 && (!actions.document() || !!editable()),
       run: (context) =>
@@ -141,7 +142,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
             name: entry.name,
             group: null,
           })),
-          'Move to Unsorted',
+          tr('Move to Unsorted'),
         ),
     },
     {
@@ -150,7 +151,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       group: 'Lens',
       icon: 'lens',
       aliases: ['reset place', 'rules'],
-      detail: 'Lets the lens rules and layout decide again',
+      detail: tr('Lets the lens rules and layout decide again'),
       when: (context) =>
         plain(context) &&
         !!editable() &&
@@ -160,7 +161,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
           actions.folder(),
           editable()!.file,
           children(context).map((entry): LensOp => ({ kind: 'forget', name: entry.name })),
-          'Place Automatically',
+          tr('Place Automatically'),
         ),
     },
     {
@@ -202,7 +203,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
           actions.folder(),
           lens.name + ' copy',
           ops,
-          'Duplicate Lens',
+          tr('Duplicate Lens'),
         );
         updateFolderPresentation(actions.folder(), { group: 'lens', lens: created.lens.id });
       },
@@ -212,7 +213,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       label: 'Store Lens in This Folder',
       group: 'Lens',
       icon: 'share',
-      detail: 'Saves it with the folder',
+      detail: tr('Saves it with the folder'),
       when: (context) => plain(context) && !!actions.document()?.local && !!actions.data()?.shared,
       run: () => shareLens(actions.folder(), actions.document()!.file),
     },
@@ -220,18 +221,18 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       id: 'lens.clean-missing',
       label: () => {
         const count = actions.resolved()?.missing.length ?? 0;
-        return `Clean Up ${plural(count, 'Missing Item')}`;
+        return tr('Clean Up {count}', { count: plural(count, 'Missing Item') });
       },
       group: 'Lens',
       icon: 'refresh',
-      detail: 'Forgets groups and places of items no longer in this folder',
+      detail: tr('Forgets groups and places of items no longer in this folder'),
       when: (context) => plain(context) && !!editable() && !!actions.resolved()?.missing.length,
       run: () =>
         editLens(
           actions.folder(),
           editable()!.file,
           actions.resolved()!.missing.map((name): LensOp => ({ kind: 'forget', name })),
-          'Clean Up Missing Items',
+          tr('Clean Up Missing Items'),
         ),
     },
     {
@@ -306,7 +307,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       label: 'Rules…',
       group: 'Lens',
       icon: 'settings',
-      detail: 'Fill this group automatically by name, type or date',
+      detail: tr('Fill this group automatically by name, type or date'),
       when: (context) => !!group(context) && !!editable(),
       run: (context) =>
         actions.prompt({
@@ -335,7 +336,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
       label: 'Delete Group',
       group: 'Lens',
       icon: 'close',
-      detail: 'Its items return to the parent group or Unsorted',
+      detail: tr('Its items return to the parent group or Unsorted'),
       when: (context) => !!group(context) && !!editable(),
       run: (context) => {
         const target = group(context)!;
@@ -343,7 +344,7 @@ export function lensCommands(actions: LensCommandActions): CommandDefinition[] {
           actions.folder(),
           editable()!.file,
           [{ kind: 'delete-group', id: target.id }],
-          `Delete Group “${target.name}”`,
+          tr('Delete Group “{name}”', { name: target.name }),
         );
       },
     },

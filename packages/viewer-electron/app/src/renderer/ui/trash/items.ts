@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { TrashItem } from '@/domain/files/trash';
 import type { IconName } from '@/renderer/ui/Icon';
@@ -24,9 +25,9 @@ export const asFile = (item: TrashItem): FileEntry => ({
   identity: item.id,
 });
 export const trashDate = (value?: string | number) => {
-  if (!value) return 'No date';
+  if (!value) return tr('No date');
   const time = new Date(value);
-  return Number.isNaN(time.valueOf()) ? 'No date' : time.toLocaleDateString();
+  return Number.isNaN(time.valueOf()) ? tr('No date') : time.toLocaleDateString();
 };
 export type MenuAction = {
   id: string;
@@ -35,5 +36,6 @@ export type MenuAction = {
   shortcut?: string;
   run(): void;
 };
-export const originUnavailable =
-  "Viewer doesn't know where this came from. Use Put Back To… to pick a folder.";
+export const originUnavailable = tr(
+  "Viewer doesn't know where this came from. Use Put Back To… to pick a folder.",
+);

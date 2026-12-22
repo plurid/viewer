@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /**
  * THE FABRICATION CHECK: a job folder or selection read as an inventory of opaque refs, one model
  * call at the `images` data level with the request's text, the drawings' pages and the photos as
@@ -181,11 +182,11 @@ const timedOut = (error: unknown) =>
   errorMessage(error) === 'The provider request timed out.';
 /** An answer that took too long, in words: the step, and the faster effort when there is one. */
 function timeoutText(provider: ModelProvider): string {
-  const faster =
-    providerPresets[provider.kind].efforts?.includes('minimal') && provider.effort !== 'minimal'
-      ? `, or choose Minimal under Reasoning effort for ${provider.name} in Settings → Models to answer faster`
-      : '';
-  return `${readerOf(provider)} timed out after ${checkLimits.answerTime / 1000} s reading the job, so nothing was graded. Run the check again${faster}.`;
+  const seconds = checkLimits.answerTime / 1000;
+  return providerPresets[provider.kind].efforts?.includes('minimal') &&
+    provider.effort !== 'minimal'
+    ? `${readerOf(provider)} timed out after ${seconds} s reading the job, so nothing was graded. Run the check again, or choose Minimal under Reasoning effort for ${provider.name} in Settings → Models to answer faster.`
+    : `${readerOf(provider)} timed out after ${seconds} s reading the job, so nothing was graded. Run the check again.`;
 }
 /** What the model reads: "the request, 2 drawing pages, 1 photo and 2 DXF parts". */
 function readingText(inputs: Prepared): string {
@@ -921,7 +922,7 @@ export class FabricationChecks {
       prepared = this.now();
       this.progress(check, {
         step: 'reading',
-        text: `${reader} is reading ${readingText(inputs)}`,
+        text: tr('{reader} is reading {inputs}', { reader, inputs: readingText(inputs) }),
       });
       const raw = await this.ports
         .generate(
@@ -1307,7 +1308,10 @@ export class FabricationChecks {
     if (outlining && features && segmenter.name)
       this.progress(check, {
         step: 'outlining',
-        text: `${segmenter.name} is outlining ${countText(features, 'feature')}`,
+        text: tr('{name} is outlining {features}', {
+          name: segmenter.name,
+          features: countText(features, 'feature'),
+        }),
       });
     const outlines = new Map<string, CheckOutline[]>();
     for (const mark of tour.marks) {

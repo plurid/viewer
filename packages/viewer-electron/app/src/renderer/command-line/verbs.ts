@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { commandName } from '@/renderer/commands/registry';
 import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
 import { namedLayout } from '@/domain/workspaces/layout-templates';
@@ -71,13 +72,13 @@ const statPath = async (path: string) => {
   try {
     return await window.viewer.stat(path);
   } catch {
-    throw new Error(`Nothing at ${path}.`);
+    throw new Error(tr('Nothing at {path}.', { path }));
   }
 };
 const activeID = (host: LineHost) => {
   const id = host.context().paneID;
   if (!id || !activeWorkspace().panes.some((pane) => pane.id === id))
-    throw new Error('No plane is active.');
+    throw new Error(tr('No plane is active.'));
   return id;
 };
 const closing = async (done: Promise<boolean>) => {
@@ -91,7 +92,7 @@ function workspaceBy(text: string): string {
   const workspaces = getState().saved.workspaces;
   if (/^\d+$/.test(text)) {
     const found = workspaces[Number(text) - 1];
-    if (!found) throw new Error(`There are ${workspaces.length} workspaces.`);
+    if (!found) throw new Error(tr('There are {count} workspaces.', { count: workspaces.length }));
     return found.id;
   }
   const lower = text.toLowerCase();
@@ -105,8 +106,11 @@ function workspaceBy(text: string): string {
   );
   throw new Error(
     starting.length
-      ? `“${text}” starts ${starting.length} workspaces’ names.`
-      : `No workspace “${text}”.${meant ? ` Did you mean ${meant}?` : ''}`,
+      ? tr('“{text}” starts {count} workspaces’ names.', { text, count: starting.length })
+      : tr('No workspace “{text}”.{value}', {
+          text,
+          value: meant ? tr(' Did you mean {meant}?', { meant }) : '',
+        }),
   );
 }
 /** A command of a family (`theme.`, `profile.`, `layout.`) by its id or its name. */
@@ -129,12 +133,18 @@ function familyCommand(host: LineHost, prefix: string, text: string, what: strin
     lower,
     members.map((command) => name(commandName(command))),
   );
-  throw new Error(`No ${what} “${text}”.${meant ? ` Did you mean ${meant}?` : ''}`);
+  throw new Error(
+    tr('No {what} “{text}”.{value}', {
+      what,
+      text,
+      value: meant ? tr(' Did you mean {meant}?', { meant }) : '',
+    }),
+  );
 }
 const defaultName = () => {
   const names = new Set(getState().saved.workspaces.map((space) => space.name));
   for (let index = names.size + 1; ; index++)
-    if (!names.has(`Workspace ${index}`)) return `Workspace ${index}`;
+    if (!names.has(tr('Workspace {index}', { index }))) return tr('Workspace {index}', { index });
 };
 /** `:set` and `:setlocal`: vim's forms over the catalog, the workspace's own for `local`. */
 async function setSettings(words: Word[], host: LineHost, local: boolean): Promise<string | void> {
@@ -146,7 +156,7 @@ async function setSettings(words: Word[], host: LineHost, local: boolean): Promi
     const path = definition.path;
     const name = settingShortName(path);
     if (local && !overridable(path))
-      throw new Error(`${name} is not a workspace’s own; :set it for all.`);
+      throw new Error(tr('{name} is not a workspace’s own; :set it for all.', { name }));
     const general = settingNow(path);
     const current = general;
     const inherited = settingValue(inheritedWindowPreferences(getState()), path);
@@ -157,7 +167,7 @@ async function setSettings(words: Word[], host: LineHost, local: boolean): Promi
     if (!local && !workspaceMayChange(path.split('.'))) {
       // what only Settings changes, Settings shows
       await window.viewer.openSettings(path);
-      messages.push(`${name} changes in Settings.`);
+      messages.push(tr('{name} changes in Settings.', { name }));
       continue;
     }
     let value: unknown;
@@ -213,11 +223,11 @@ export const verbRuns: Record<string, VerbRun> = {
   write: async ({ args }, host) => {
     const plane = editingPlane(activeID(host));
     if (args[0]) {
-      if (!plane?.saveAs) throw new Error('This plane has no text to save.');
+      if (!plane?.saveAs) throw new Error(tr('This plane has no text to save.'));
       if (!(await plane.saveAs(pathOf(args[0], host)))) throw new Stopped();
       return;
     }
-    if (!plane?.save) throw new Error('This plane is not being edited.');
+    if (!plane?.save) throw new Error(tr('This plane is not being edited.'));
     if (!(await plane.save())) throw new Stopped();
   },
   wall: async () => savedText(await saveAll()),
@@ -245,9 +255,9 @@ export const verbRuns: Record<string, VerbRun> = {
     const trash = openTrashWord(args[0], host);
     if (trash) return trash;
     const pane = activeWorkspace().panes.find((item) => item.id === host.context().paneID);
-    if (pane?.type !== 'folder') throw new Error(':cd needs a files plane.');
+    if (pane?.type !== 'folder') throw new Error(tr(':cd needs a files plane.'));
     const entry = await statPath(args[0] ? pathOf(args[0], host) : getState().bootstrap.home);
-    if (!entry.directory) throw new Error(`${entry.path} is not a folder.`);
+    if (!entry.directory) throw new Error(tr('{path} is not a folder.', { path: entry.path }));
     navigate(pane.id, entry.path);
   },
   pwd: async (_input, host) => places(host).folder,
@@ -259,8 +269,8 @@ export const verbRuns: Record<string, VerbRun> = {
   touch: async ({ args }, host) => create(host, 'mkfile', args[0]!.text),
   mv: async ({ args }, host) => {
     const selection = host.context().selection;
-    if (selection.length !== 1) throw new Error('Select one item to rename.');
-    if (args[0]!.text.includes('/')) throw new Error('A name, not a path.');
+    if (selection.length !== 1) throw new Error(tr('Select one item to rename.'));
+    if (args[0]!.text.includes('/')) throw new Error(tr('A name, not a path.'));
     await operationOutcome(
       await window.viewer.operate({
         kind: 'rename',
@@ -274,13 +284,13 @@ export const verbRuns: Record<string, VerbRun> = {
     const text = step.rest?.text ?? '';
     if (text) readQuery(text);
     const pane = activeWorkspace().panes.find((item) => item.id === host.context().paneID);
-    if (pane?.type !== 'folder') throw new Error(':filter needs a files plane.');
+    if (pane?.type !== 'folder') throw new Error(tr(':filter needs a files plane.'));
     browseSession(pane.id, pane.path);
     updateBrowseSession(pane.id, pane.path, { query: text, searchOpen: !!text, subtree: false });
   },
   find: async ({ step }, host) => {
     const text = step.rest?.text ?? '';
-    if (!text) throw new Error(':find needs a query.');
+    if (!text) throw new Error(tr(':find needs a query.'));
     readQuery(text);
     host.workspace.newSearch(text, undefined, places(host).folder, true, false);
   },
@@ -288,20 +298,20 @@ export const verbRuns: Record<string, VerbRun> = {
   select: async ({ step }, host) => choose(host, step.rest?.text ?? '', true),
   deselect: async ({ step }, host) => choose(host, step.rest?.text ?? '', false),
   // the Trash command itself: its confirmation, as Settings has it; `!` is not taken
-  trash: async (_input, host) => run(host, 'trash', 'Select something to move to the Trash.'),
+  trash: async (_input, host) => run(host, 'trash', tr('Select something to move to the Trash.')),
   tabnew: async ({ flags, args }, host) =>
     host.newWorkspace((typeof flags.n === 'string' ? flags.n : args[0]?.text) || defaultName()),
   tabnext: async ({ args }, host) => {
     if (args[0]) await host.switchWorkspace(workspaceBy(args[0].text));
-    else await run(host, 'next-workspace', 'There is no other workspace.');
+    else await run(host, 'next-workspace', tr('There is no other workspace.'));
   },
   tabprevious: async (_input, host) =>
-    run(host, 'previous-workspace', 'There is no other workspace.'),
+    run(host, 'previous-workspace', tr('There is no other workspace.')),
   'select-window': async ({ flags }, host) => {
-    if (typeof flags.t !== 'string') throw new Error('select-window needs -t and a name.');
+    if (typeof flags.t !== 'string') throw new Error(tr('select-window needs -t and a name.'));
     await host.switchWorkspace(workspaceBy(flags.t));
   },
-  tabclose: async (_input, host) => run(host, 'delete-workspace', 'This workspace stays.'),
+  tabclose: async (_input, host) => run(host, 'delete-workspace', tr('This workspace stays.')),
   'rename-window': async ({ args }) => renameWorkspace(args[0]!.text),
   set: async ({ args }, host) => {
     if (!args.length) {
@@ -312,18 +322,18 @@ export const verbRuns: Record<string, VerbRun> = {
   },
   setlocal: async ({ args }, host) => setSettings(args, host, true),
   colorscheme: async ({ args }, host) =>
-    run(host, familyCommand(host, 'theme.', args[0]!.text, 'theme'), 'That theme is not here.'),
+    run(host, familyCommand(host, 'theme.', args[0]!.text, 'theme'), tr('That theme is not here.')),
   profile: async ({ args }, host) =>
     run(
       host,
       familyCommand(host, 'profile.', args[0]!.text, 'profile'),
-      'That profile is not available.',
+      tr('That profile is not available.'),
     ),
   layout: async ({ args }, host) => {
     const name = args[0]!.text;
     if ((tileLayouts as readonly string[]).includes(name)) {
-      if (!activeWorkspace().tiling) await run(host, 'tile-visible', 'Nothing to tile.');
-      await run(host, `tile-layout-${name}`, 'Nothing is tiled.');
+      if (!activeWorkspace().tiling) await run(host, 'tile-visible', tr('Nothing to tile.'));
+      await run(host, `tile-layout-${name}`, tr('Nothing is tiled.'));
       return;
     }
     const layouts = getState().settings.settings.layouts;
@@ -333,15 +343,20 @@ export const verbRuns: Record<string, VerbRun> = {
         name,
         layouts.map((item) => item.name),
       );
-      throw new Error(`No layout “${name}”.${meant ? ` Did you mean ${meant}?` : ''}`);
+      throw new Error(
+        tr('No layout “{name}”.{value}', {
+          name,
+          value: meant ? tr(' Did you mean {meant}?', { meant }) : '',
+        }),
+      );
     }
-    await run(host, 'layout.' + layout.id, 'That layout cannot open.');
+    await run(host, 'layout.' + layout.id, tr('That layout cannot open.'));
   },
   'select-pane': async ({ flags }, host) => {
     const direction = (['L', 'R', 'U', 'D'] as const).find((letter) => flags[letter]);
-    if (!direction) throw new Error('select-pane needs -L, -R, -U or -D.');
+    if (!direction) throw new Error(tr('select-pane needs -L, -R, -U or -D.'));
     const id = { L: 'focus-left', R: 'focus-right', U: 'focus-up', D: 'focus-down' }[direction];
-    await run(host, id, 'No plane that way.');
+    await run(host, id, tr('No plane that way.'));
   },
   'resize-pane': async ({ flags, args }, host) => {
     const direction = flags.L
@@ -353,14 +368,14 @@ export const verbRuns: Record<string, VerbRun> = {
           : flags.D
             ? 'down'
             : undefined;
-    if (!direction) throw new Error('resize-pane needs -L, -R, -U or -D.');
+    if (!direction) throw new Error(tr('resize-pane needs -L, -R, -U or -D.'));
     const steps = Number(args[0]?.text ?? 1);
     if (!Number.isInteger(steps) || steps < 1 || steps > 12)
-      throw new Error('resize-pane takes 1 to 12 steps.');
+      throw new Error(tr('resize-pane takes 1 to 12 steps.'));
     for (let step = 0; step < steps; step++)
-      await run(host, `tile-resize-${direction}`, 'Nothing is tiled.');
+      await run(host, `tile-resize-${direction}`, tr('Nothing is tiled.'));
   },
-  'display-panes': async (_input, host) => run(host, 'plane-hints', 'No planes in view.'),
+  'display-panes': async (_input, host) => run(host, 'plane-hints', tr('No planes in view.')),
   'command-prompt': async (_input, host) => host.palette('line'),
   help: async ({ args }, host) => host.palette('line', args[0] ? `help ${args[0].text}` : 'help'),
   history: async (_input, host) => host.palette('line'),
@@ -372,53 +387,64 @@ export const verbRuns: Record<string, VerbRun> = {
     }
     if (enterKeyMode(name)) return;
     const meant = didYouMean(name, Object.keys(effectiveKeymap().modes));
-    throw new Error(`No mode “${name}”.${meant ? ` Did you mean ${meant}?` : ''}`);
+    throw new Error(
+      tr('No mode “{name}”.{value}', {
+        name,
+        value: meant ? tr(' Did you mean {meant}?', { meant }) : '',
+      }),
+    );
   },
   bind: async ({ step, flags, args }) => {
     const [keysWord] = args;
-    if (!keysWord || !step.rest) throw new Error(':bind needs keys, then a line.');
+    if (!keysWord || !step.rest) throw new Error(tr(':bind needs keys, then a line.'));
     const { table, keys } = bindingPlace(flags, keysWord);
     if (flags.r && (table !== 'prefix' || keys.length !== 1))
-      throw new Error('-r is for one prefix key.');
+      throw new Error(tr('-r is for one prefix key.'));
     const line = step.rest.text.slice(keysWord.end - step.rest.at).trim();
-    if (!line) throw new Error(':bind needs a line after the keys.');
+    if (!line) throw new Error(tr(':bind needs a line after the keys.'));
     parseCommandLine(line);
     await changeSession({ table, keys, line, ...(flags.r ? { repeat: true } : {}) });
-    return `${keys.map(keyGlyphs).join(' ')} runs “${line}” this session; Settings → Shortcuts keeps it.`;
+    return tr('{map} runs “{line}” this session; Settings → Shortcuts keeps it.', {
+      map: keys.map(keyGlyphs).join(' '),
+      line,
+    });
   },
   unbind: async ({ flags, args }) => {
     const { table, keys } = bindingPlace(flags, args[0]!);
     await changeSession({ table, keys, line: null });
-    return `${keys.map(keyGlyphs).join(' ')} unbound this session.`;
+    return tr('{map} unbound this session.', { map: keys.map(keyGlyphs).join(' ') });
   },
   alias: async ({ step, args }) => {
     const [nameWord] = args;
-    if (!nameWord || !step.rest) throw new Error(':command needs a Name, then a line.');
+    if (!nameWord || !step.rest) throw new Error(tr(':command needs a Name, then a line.'));
     if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(nameWord.text))
-      throw new Error('A command’s name starts with a capital: Dev, OpenDocs.');
+      throw new Error(tr('A command’s name starts with a capital: Dev, OpenDocs.'));
     const line = step.rest.text.slice(nameWord.end - step.rest.at).trim();
-    if (!line) throw new Error(`:command ${nameWord.text} needs a line.`);
+    if (!line) throw new Error(tr(':command {text} needs a line.', { text: nameWord.text }));
     parseCommandLine(line);
     await changeAliases({ name: nameWord.text, line });
-    return `:${nameWord.text} runs “${line}” this session; Settings → Shortcuts keeps it.`;
+    return tr(':{text} runs “{line}” this session; Settings → Shortcuts keeps it.', {
+      text: nameWord.text,
+      line,
+    });
   },
   unalias: async ({ args }) => {
     await changeAliases({ name: args[0]!.text, line: null });
-    return `:${args[0]!.text} forgotten this session.`;
+    return tr(':{text} forgotten this session.', { text: args[0]!.text });
   },
   // tmux's send-keys: words as text, key names as keys, into the active terminal plane
   'send-keys': async ({ args }, host) => {
     const pane = activeWorkspace().panes.find((item) => item.id === host.context().paneID);
-    if (pane?.type !== 'terminal') throw new Error(':send-keys types into a terminal plane.');
+    if (pane?.type !== 'terminal') throw new Error(tr(':send-keys types into a terminal plane.'));
     await window.viewer.terminalWrite(pane.id, args.map((word) => terminalInput(word)).join(''));
   },
 };
 /** The files plane's items matching a pattern, added to its selection or taken out. */
 async function choose(host: LineHost, text: string, adding: boolean): Promise<string> {
   const verb = adding ? 'select' : 'deselect';
-  if (!text) throw new Error(`:${verb} needs a pattern: *.md, or a query.`);
+  if (!text) throw new Error(tr(':{verb} needs a pattern: *.md, or a query.', { verb }));
   const handle = folderHandle(host.context().paneID);
-  if (!handle) throw new Error(`:${verb} works in a files plane.`);
+  if (!handle) throw new Error(tr(':{verb} works in a files plane.', { verb }));
   let query: FileQuery;
   try {
     query = parsePattern(text);
@@ -453,18 +479,18 @@ function readQuery(text: string): void {
 function bindingPlace(flags: BoundFlags, word: Word) {
   const table = flags.n ? 'root' : typeof flags.T === 'string' ? flags.T : 'prefix';
   if (!/^(prefix|root|[a-z][a-z0-9-]{0,30})$/.test(table))
-    throw new Error('A mode’s name is lowercase: resize, panes.');
+    throw new Error(tr('A mode’s name is lowercase: resize, panes.'));
   const keys = word.text
     .split(/\s+/)
     .filter(Boolean)
     .map((written) => {
       const key = canonicalKey(written);
-      if (!key) throw new Error(`“${written}” is not a key.`);
+      if (!key) throw new Error(tr('“{written}” is not a key.', { written }));
       return key;
     });
-  if (!keys.length || keys.length > 4) throw new Error('One to four keys, in turn.');
+  if (!keys.length || keys.length > 4) throw new Error(tr('One to four keys, in turn.'));
   if (table === 'root' && !rootKey(keys[0]!))
-    throw new Error('A key without the prefix needs ⌃, ⌥ or ⌘, or is an F-key.');
+    throw new Error(tr('A key without the prefix needs ⌃, ⌥ or ⌘, or is an F-key.'));
   return { table, keys };
 }
 /** One more named line of this session's. */
@@ -518,12 +544,14 @@ async function split(host: LineHost, direction: 'right' | 'down', word?: Word): 
         ? addRootFolder({ path: entry.path, workspaceID: activeWorkspace().id })?.id
         : addPane(entry.path, 'preview', true).id;
   }
-  if (!splitTile(host.workspace, direction, add)) throw new Error('No plane to split.');
+  if (!splitTile(host.workspace, direction, add)) throw new Error(tr('No plane to split.'));
 }
 async function create(host: LineHost, kind: 'mkdir' | 'mkfile', name: string): Promise<void> {
   const destination = host.context().directory;
   if (!destination)
-    throw new Error(`:${kind === 'mkdir' ? 'mkdir' : 'touch'} needs a files plane.`);
-  if (name.includes('/')) throw new Error('A name, not a path.');
+    throw new Error(
+      tr(':{value} needs a files plane.', { value: kind === 'mkdir' ? 'mkdir' : 'touch' }),
+    );
+  if (name.includes('/')) throw new Error(tr('A name, not a path.'));
   await operationOutcome(await window.viewer.operate({ kind, name, sources: [], destination }));
 }

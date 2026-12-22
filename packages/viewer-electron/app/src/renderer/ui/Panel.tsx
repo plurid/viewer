@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useId } from 'react';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { Icon } from './Icon';
@@ -22,7 +23,7 @@ export function Panel({
   onCollapsedChange,
   actions,
   onClose,
-  closeLabel = 'Close',
+  closeLabel = tr('Close'),
   footer,
   className = '',
   children,
@@ -72,7 +73,7 @@ export function Panel({
               className={part('toggle')}
               aria-expanded={!collapsed}
               aria-controls={body}
-              title={collapsed ? 'Show the whole panel' : 'Show only the title'}
+              title={collapsed ? tr('Show the whole panel') : tr('Show only the title')}
               onClick={() => onCollapsedChange(!collapsed)}
             >
               <Icon name={collapsed ? 'right' : 'down'} size={12} />

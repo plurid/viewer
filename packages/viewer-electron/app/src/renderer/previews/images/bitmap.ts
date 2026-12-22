@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 export interface PreviewBitmap {
   blob: Blob;
   width: number;
@@ -13,7 +14,7 @@ export async function picture(pixels: ImageData | VideoFrame): Promise<PreviewBi
     height = Math.max(1, Math.round(h * scale));
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('The image decoder returned an invalid preview.');
+  if (!context) throw new Error(tr('The image decoder returned an invalid preview.'));
   if ('displayWidth' in pixels) context.drawImage(pixels, 0, 0, width, height);
   else if (scale === 1) context.putImageData(pixels, 0, 0);
   else {
@@ -27,6 +28,6 @@ export async function picture(pixels: ImageData | VideoFrame): Promise<PreviewBi
   }
   const blob = await canvas.convertToBlob({ type: 'image/png' });
   if (blob.size > 32 * 1024 * 1024)
-    throw new Error('The derived preview exceeds its memory limit.');
+    throw new Error(tr('The derived preview exceeds its memory limit.'));
   return { blob, width, height };
 }

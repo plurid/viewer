@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo, useState } from 'react';
 import type { Mailbox } from '@/domain/previews/mail/mailbox';
 
@@ -16,7 +17,7 @@ export function useMailFilter({ messages }: Mailbox, selected: number) {
         label: path.split(' / ').at(-1) || path,
         detail: path.includes(' / ') ? path : undefined,
       }));
-    return [{ value: '', label: 'All folders' }, ...choices];
+    return [{ value: '', label: tr('All folders') }, ...choices];
   }, [messages]);
   const positions = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);

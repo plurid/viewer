@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { missingDefinitionCode } from '@/domain/definitions';
 import { projectDefinitionSchema, projectReference } from '@/domain/workspaces/project';
@@ -47,7 +48,7 @@ import { Dialog, NameDialog, PathField, tryAgainLabel } from '@/renderer/ui/prim
 import { DestinationField } from '@/renderer/ui/DestinationField';
 import { useHomeText } from '@/renderer/ui/PathLabel';
 import { useWorkspace } from './context';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { sendWindowEvent, useWindowEvent } from '@/renderer/app/window-events';
 
 export type ProjectCommand =
@@ -137,23 +138,23 @@ export function ProjectFileNotice() {
     <div className="bar project-file-notice" role="status">
       <span title={project.file}>
         {problem?.missing
-          ? 'The project file was moved or deleted. Your planes stay open.'
+          ? tr('The project file was moved or deleted. Your planes stay open.')
           : problem
-            ? 'Project file: ' + problem.message
-            : 'Project file changed on disk.'}
+            ? tr('Project file: {message}', { message: problem.message })
+            : tr('Project file changed on disk.')}
       </span>
       {!problem?.missing && (
         <button onClick={() => requestProject('reload')}>
-          {problem ? `${tryAgainLabel}…` : 'Review Updated Project…'}
+          {problem ? `${tryAgainLabel}…` : tr('Review Updated Project…')}
         </button>
       )}
-      <button onClick={() => requestProject('close')}>Close project</button>
+      <button onClick={() => requestProject('close')}>{tr('Close project')}</button>
       <button
         onClick={() => {
           setIgnored(noticeID);
         }}
       >
-        Dismiss
+        {tr('Dismiss')}
       </button>
     </div>
   );
@@ -221,7 +222,7 @@ export function projectBindings(
 }
 async function readProject(file: string): Promise<ProjectDocument> {
   const reply = await window.viewer.project({ kind: 'read', file });
-  if (!reply || typeof reply !== 'object') throw new Error('The project could not be opened.');
+  if (!reply || typeof reply !== 'object') throw new Error(tr('The project could not be opened.'));
   return reply;
 }
 function portableLayout(layout: ProjectLayout, known: ReadonlySet<string>): ProjectLayout {
@@ -499,7 +500,7 @@ export function ProjectControls() {
         revision: project.revision,
         definition: input,
       });
-      if (!reply || typeof reply !== 'object') throw new Error('The project was not saved.');
+      if (!reply || typeof reply !== 'object') throw new Error(tr('The project was not saved.'));
       if (isCurrent()) associateProject({ ...project, ...reply, dirty: false });
     })()
       .catch((error) => {
@@ -512,19 +513,21 @@ export function ProjectControls() {
   const project = space.project;
   if (reload)
     return (
-      <Dialog title="Reload project?" onClose={() => !busy && setReload(undefined)}>
+      <Dialog title={tr('Reload project?')} onClose={() => !busy && setReload(undefined)}>
         <div className="dialog-body">
           <p>
-            Replace this workspace's open planes, folder views and layout with the saved project?
+            {tr(
+              "Replace this workspace's open planes, folder views and layout with the saved project?",
+            )}
           </p>
           {project?.dirty && (
-            <p>This workspace has changes you haven’t saved to the project file.</p>
+            <p>{tr('This workspace has changes you haven’t saved to the project file.')}</p>
           )}
           <PathField className="muted" path={reload.file} />
         </div>
         <footer>
           <button disabled={busy} onClick={() => setReload(undefined)}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             className="primary"
@@ -537,7 +540,7 @@ export function ProjectControls() {
                 .finally(() => setBusy(false));
             }}
           >
-            Reload Project
+            {tr('Reload Project')}
           </button>
         </footer>
       </Dialog>
@@ -545,9 +548,9 @@ export function ProjectControls() {
   if (naming && project)
     return (
       <NameDialog
-        title="Save Arrangement"
+        title={tr('Save Arrangement')}
         initial=""
-        action="Save"
+        action={tr('Save')}
         onClose={() => setNaming(false)}
         onSubmit={(name) => {
           const layout = workspace.captureLayout();
@@ -572,26 +575,28 @@ export function ProjectControls() {
   if (!panel) return null;
   return (
     <Dialog
-      title={panel === 'bindings' ? 'Project Folders' : 'Saved Arrangements'}
+      title={panel === 'bindings' ? tr('Project Folders') : tr('Saved Arrangements')}
       onClose={() => !busy && setPanel(null)}
     >
       <div className="dialog-body project-controls dialog-form">
         {!project ? (
-          <p>Create or open a project first.</p>
+          <p>{tr('Create or open a project first.')}</p>
         ) : panel === 'bindings' ? (
           <>
             <p className="muted">
-              Folder choices are saved on this Mac. Choosing a folder gives Viewer access to it.
+              {tr(
+                'Folder choices are saved on this Mac. Choosing a folder gives Viewer access to it.',
+              )}
             </p>
             {project.definition.bindings.length === 0 && (
-              <p>All planes are inside the project folder.</p>
+              <p>{tr('All planes are inside the project folder.')}</p>
             )}
             {project.definition.bindings.map((binding) => (
               <DestinationField
                 key={binding.name}
                 label={binding.label}
                 path={project.bindings[binding.name] || ''}
-                empty="Not chosen. Planes in this folder stay closed."
+                empty={tr('Not chosen. Planes in this folder stay closed.')}
                 disabled={busy}
                 onChange={async (path) => {
                   setBusy(true);
@@ -650,13 +655,13 @@ export function ProjectControls() {
                   .finally(() => setBusy(false));
               }}
             >
-              Add External Folder…
+              {tr('Add External Folder…')}
             </button>
           </>
         ) : (
           <>
             {Object.keys(project.definition.arrangements).length === 0 && (
-              <p>No saved arrangements.</p>
+              <p>{tr('No saved arrangements.')}</p>
             )}
             {Object.keys(project.definition.arrangements).map((name) => (
               <div className="project-control-row" key={name}>
@@ -668,11 +673,11 @@ export function ProjectControls() {
                       if (layout) workspace.restoreLayout(layout);
                       setPanel(null);
                     } catch (error) {
-                      setError(errorMessage(error));
+                      setError(errorText(error));
                     }
                   }}
                 >
-                  Restore
+                  {tr('Restore')}
                 </button>
               </div>
             ))}
@@ -682,19 +687,19 @@ export function ProjectControls() {
                 setNaming(true);
               }}
             >
-              Save Current Arrangement…
+              {tr('Save Current Arrangement…')}
             </button>
           </>
         )}
         {error && (
           <p role="alert" className="error">
-            {shownError}
+            {trMessage(shownError)}
           </p>
         )}
       </div>
       <footer>
         <button disabled={busy} onClick={() => setPanel(null)}>
-          Done
+          {tr('Done')}
         </button>
       </footer>
     </Dialog>

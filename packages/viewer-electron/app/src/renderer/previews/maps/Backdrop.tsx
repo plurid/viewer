@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import topology from 'world-atlas/countries-110m.json';
 import { readMap, type projectMap } from '@/domain/previews/maps/geometry';
 
@@ -36,7 +37,7 @@ export function Backdrop({
       <svg
         className="map-locator"
         viewBox="-180 -90 360 180"
-        aria-label="Location on the world map"
+        aria-label={tr('Location on the world map')}
         role="img"
       >
         <path d={outlines} transform="scale(1,-1)" fillRule="evenodd" />

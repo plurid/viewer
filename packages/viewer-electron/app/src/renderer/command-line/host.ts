@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type {
   CommandContext,
   CommandInvocation,
@@ -36,7 +37,7 @@ export interface LineHost {
 /** A line stopped where the person chose to (Cancel in a question): nothing to report. */
 export class Stopped extends Error {
   constructor() {
-    super('Stopped.');
-    this.name = 'Stopped';
+    super(tr('Stopped.'));
+    this.name = tr('Stopped');
   }
 }

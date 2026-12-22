@@ -1,3 +1,4 @@
+import { countedText, currentLanguage } from '@/domain/language/text';
 import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { cellLimit, recordLimit, rowOf, type RecordTable } from './table';
 
@@ -66,7 +67,7 @@ export async function readDBF(source: PreviewBytes): Promise<RecordTable> {
     label: 'dBASE',
     headers: fields.map((f) => f.name),
     rows: [],
-    facts: [count.toLocaleString() + ' records', decoder.encoding],
+    facts: [countedText(count, '{count} record', '{count} records'), decoder.encoding],
   };
   let deleted = 0;
   for (let i = 0; i < rows; i++) {
@@ -94,8 +95,10 @@ export async function readDBF(source: PreviewBytes): Promise<RecordTable> {
     );
   }
   const notices = [
-    rows < count ? 'Showing the first ' + rows.toLocaleString() + ' records.' : '',
-    deleted ? deleted + ' deleted ' + (deleted === 1 ? 'record' : 'records') + ' omitted.' : '',
+    rows < count ? 'Showing the first ' + rows.toLocaleString(currentLanguage()) + ' records.' : '',
+    deleted
+      ? countedText(deleted, '{count} deleted record omitted.', '{count} deleted records omitted.')
+      : '',
     !codePage ? 'Unknown character set. Check the text against the original.' : '',
     other ? 'Memo and binary values are omitted.' : '',
   ].filter(Boolean);

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { SpeechModelsSnapshot } from './models';
 import { speechProviderRequestSchema, type SpeechProvidersSnapshot } from './providers';
@@ -9,26 +10,26 @@ import { recordingLimits } from './recordings';
 import type { SpeechRecordingStart } from './recordings';
 export { speechSampleRate, speechMaximumSeconds, speechMaximumBytes } from './audio-format';
 export const speechLanguages = [
-  ['auto', 'Detect language'],
+  ['auto', tr('Detect language')],
   ['en', 'English'],
-  ['ro', 'Romanian'],
-  ['de', 'German'],
-  ['fr', 'French'],
-  ['es', 'Spanish'],
-  ['it', 'Italian'],
-  ['pt', 'Portuguese'],
-  ['nl', 'Dutch'],
-  ['pl', 'Polish'],
-  ['uk', 'Ukrainian'],
-  ['ru', 'Russian'],
-  ['zh', 'Chinese'],
-  ['ja', 'Japanese'],
-  ['ko', 'Korean'],
-  ['ar', 'Arabic'],
-  ['hi', 'Hindi'],
-  ['tr', 'Turkish'],
-  ['el', 'Greek'],
-  ['hu', 'Hungarian'],
+  ['ro', tr('Romanian')],
+  ['de', tr('German')],
+  ['fr', tr('French')],
+  ['es', tr('Spanish')],
+  ['it', tr('Italian')],
+  ['pt', tr('Portuguese')],
+  ['nl', tr('Dutch')],
+  ['pl', tr('Polish')],
+  ['uk', tr('Ukrainian')],
+  ['ru', tr('Russian')],
+  ['zh', tr('Chinese')],
+  ['ja', tr('Japanese')],
+  ['ko', tr('Korean')],
+  ['ar', tr('Arabic')],
+  ['hi', tr('Hindi')],
+  ['tr', tr('Turkish')],
+  ['el', tr('Greek')],
+  ['hu', tr('Hungarian')],
 ] as const;
 export type SpeechLanguage = (typeof speechLanguages)[number][0];
 export const speechPreferencesSchema = z

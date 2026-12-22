@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import path from 'node:path';
 import { lstat } from 'node:fs/promises';
 import {
@@ -109,7 +110,7 @@ export async function saveOnce(
 ): Promise<string | undefined> {
   if (access.scoped && purpose === 'backup') {
     const result = await openDialog(window, {
-      title: 'Choose Backup Folder',
+      title: tr('Choose Backup Folder'),
       properties: ['openDirectory', 'createDirectory'],
       securityScopedBookmarks: true,
     });

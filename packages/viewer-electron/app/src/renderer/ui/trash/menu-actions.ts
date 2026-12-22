@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { checkTrashSelection } from '@/domain/files/trash';
 import type { TrashItem } from '@/domain/files/trash';
 import type { MenuAction } from './items';
@@ -24,7 +25,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'open-selection',
-                label: 'Open Folder',
+                label: tr('Open Folder'),
                 icon: 'folder' as const,
                 run: () => handlers.go(only.id),
               },
@@ -34,9 +35,9 @@ export function trashMenuActions(
           ? [
               {
                 id: 'quick-preview',
-                label: 'Quick Look',
+                label: tr('Quick Look'),
                 icon: 'eye' as const,
-                shortcut: 'Space',
+                shortcut: tr('Space'),
                 run: () => handlers.showPreview(ids),
               },
             ]
@@ -45,7 +46,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'restore',
-                label: 'Put Back',
+                label: tr('Put Back'),
                 icon: 'restore' as const,
                 run: () => handlers.act(() => handlers.restore(ids, 'original')),
               },
@@ -55,7 +56,7 @@ export function trashMenuActions(
           ? [
               {
                 id: 'restore-to',
-                label: 'Put Back To…',
+                label: tr('Put Back To…'),
                 icon: 'folder' as const,
                 run: () => handlers.act(() => handlers.restore(ids, 'choose')),
               },
@@ -63,7 +64,7 @@ export function trashMenuActions(
           : []),
         {
           id: 'copy-path',
-          label: items.length === 1 ? 'Copy Path' : 'Copy Paths',
+          label: items.length === 1 ? tr('Copy Path') : tr('Copy Paths'),
           icon: 'copy',
           run: () =>
             handlers.act(() => {
@@ -77,7 +78,7 @@ export function trashMenuActions(
                 ? [
                     {
                       id: 'open-original-folder',
-                      label: 'Show Original Folder',
+                      label: tr('Show Original Folder'),
                       icon: 'folder' as const,
                       run: () => handlers.act(() => handlers.openOriginal(only)),
                     },
@@ -85,7 +86,7 @@ export function trashMenuActions(
                 : []),
               {
                 id: 'info',
-                label: 'Get Info',
+                label: tr('Get Info'),
                 icon: 'info' as const,
                 run: () => handlers.information(only),
               },

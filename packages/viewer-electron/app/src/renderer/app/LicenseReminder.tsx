@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect } from 'react';
 import { getState, report, useViewer } from '@/renderer/state/store';
 import { update } from '@/renderer/state/core';
@@ -34,19 +35,19 @@ export function LicenseReminder() {
   if (status?.kind !== 'trial-ended' || status.reminderHidden) return null;
   return (
     <div className="bar project-file-notice" role="status">
-      <span>Your Viewer trial has ended. All features remain available.</span>
+      <span>{tr('Your Viewer trial has ended. All features remain available.')}</span>
       <button onClick={() => void window.viewer.license({ kind: 'buy' }).catch(report)}>
-        Buy Viewer
+        {tr('Buy Viewer')}
       </button>
       <button onClick={() => void window.viewer.openSettings('license').catch(report)}>
-        Enter license…
+        {tr('Enter license…')}
       </button>
       <button
         onClick={() => {
           void window.viewer.license({ kind: 'status', hideReminder: true }).catch(report);
         }}
       >
-        Hide
+        {tr('Hide')}
       </button>
     </div>
   );

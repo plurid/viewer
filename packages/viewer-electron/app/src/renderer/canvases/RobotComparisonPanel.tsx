@@ -1,16 +1,17 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type {
   ExperimentDocument as CanvasDocument,
   ExperimentAPI,
 } from '@/domain/robotics/experiment-canvases';
 import type { RobotComparisonReport, RobotComparisonSide } from '@/domain/robotics/task';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 
 const millimetres = (value: number) => (value * 1000).toFixed(3) + ' mm';
 function measured(side: RobotComparisonSide, targetID: string) {
   const pose = side.report.poses.find((pose) => pose.targetID === targetID)!;
-  return `${millimetres(pose.residual)} · ${pose.withinTolerance && !pose.violations.length ? 'Passed' : 'Needs review'}`;
+  return `${millimetres(pose.residual)} · ${pose.withinTolerance && !pose.violations.length ? tr('Passed') : tr('Needs review')}`;
 }
 
 export function RobotComparisonPanel({
@@ -62,7 +63,7 @@ export function RobotComparisonPanel({
         if (live) setResult({ key, report: reply.robotComparison });
       })
       .catch((error: unknown) => {
-        if (live) setResult({ key, error: errorMessage(error) });
+        if (live) setResult({ key, error: errorText(error) });
       });
     return () => {
       live = false;
@@ -72,7 +73,7 @@ export function RobotComparisonPanel({
   const report = current?.report;
   return (
     <section
-      aria-label="Base placement comparison"
+      aria-label={tr('Base placement comparison')}
       className="canvas-robot-comparison"
       data-state={report?.status ?? 'checking'}
     >
@@ -81,43 +82,51 @@ export function RobotComparisonPanel({
         className="canvas-inspector"
         group={group}
         closeOnEscape
-        summary="Compare base placements"
+        summary={tr('Compare base placements')}
       >
         <div className="canvas-robot-report">
           <header>
-            <strong>Base placements</strong>
+            <strong>{tr('Base placements')}</strong>
             <button disabled={busy || report?.status !== 'compared'} onClick={onSave}>
-              Save comparison JSON…
+              {tr('Save comparison JSON…')}
             </button>
           </header>
-          {!current && <p role="status">Comparing saved poses…</p>}
-          {current?.error && <p role="alert">{current.error}</p>}
-          {report?.status === 'unavailable' && <p>{report.reason}</p>}
+          {!current && <p role="status">{tr('Comparing saved poses…')}</p>}
+          {current?.error && <p role="alert">{trMessage(current.error)}</p>}
+          {report?.status === 'unavailable' && <p>{trMessage(report.reason)}</p>}
           {report?.status === 'compared' && (
             <>
               <p>
-                Same model, fixed world targets, tool point and tolerance. A miss does not prove
-                unreachability.
+                {tr(
+                  'Same model, fixed world targets, tool point and tolerance. A miss does not prove unreachability.',
+                )}
               </p>
               <table>
                 <caption>
-                  Endpoint error and joint limits only. Replay and movement between poses are
-                  unchecked.
+                  {tr(
+                    'Endpoint error and joint limits only. Replay and movement between poses are unchecked.',
+                  )}
                 </caption>
                 <thead>
                   <tr>
-                    <th>Target</th>
+                    <th>{tr('Target')}</th>
                     {(
                       [
-                        ['Original', report.original],
-                        ['This alternative', report.alternative],
+                        [tr('Original'), report.original],
+                        [tr('This alternative'), report.alternative],
                       ] as const
                     ).map(([label, side]) => (
                       <th key={side.id}>
                         {label}
-                        <small>Base {side.report.input.base.xyz.join(', ')} m</small>
+                        <small>
+                          {tr('Base {xyz} m', { xyz: side.report.input.base.xyz.join(', ') })}
+                        </small>
                         {side.report.input.base.rpy.some((value) => value !== 0) && (
-                          <small>Rotation {side.report.input.base.rpy.join(', ')} rad</small>
+                          <small>
+                            {tr('Rotation {rpy} rad', {
+                              rpy: side.report.input.base.rpy.join(', '),
+                            })}
+                          </small>
                         )}
                       </th>
                     ))}

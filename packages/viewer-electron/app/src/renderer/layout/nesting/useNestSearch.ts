@@ -2,6 +2,7 @@
  * The true-shape search in a worker, restarted shortly after the problem settles. Better layouts
  * arrive while it runs; Stop or a new problem closes the worker, which ends the search at once.
  */
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NestProblem } from '@/domain/layout/nesting/nest';
 import { better, type NestUpdate } from '@/domain/layout/nesting/search';
@@ -92,7 +93,7 @@ export function useNestSearch(
         setState((current) => ({
           ...current,
           status: 'failed',
-          error: 'Nesting stopped unexpectedly.',
+          error: tr('Nesting stopped unexpectedly.'),
         }));
         close();
       };

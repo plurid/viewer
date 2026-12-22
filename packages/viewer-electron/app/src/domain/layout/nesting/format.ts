@@ -1,10 +1,14 @@
 /** Nesting figures in words, the same in the panel, the report and the CSV. Values arrive in
  * millimetres and read in the unit chosen: millimetres and metres, or inches and feet. */
+import { currentLanguage } from '@/domain/language/text';
 import { millimetresPerInch, type LengthUnit } from './plan';
 import { plural } from '@/domain/plural';
 
 const number = (value: number, digits = 0) =>
-  value.toLocaleString('en', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  value.toLocaleString(currentLanguage(), {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: 0,
+  });
 const inches = (millimetres: number) => millimetres / millimetresPerInch;
 /** A length in the unit, as a plain number for a field or a CSV cell. */
 export const inUnit = (millimetres: number, units: LengthUnit) =>

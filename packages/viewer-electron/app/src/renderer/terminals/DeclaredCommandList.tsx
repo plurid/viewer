@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { DeclaredCommand } from '@/domain/terminals/declared-commands';
 import { declaredCommandLimits } from '@/domain/terminals/declared-commands';
@@ -47,7 +48,7 @@ export function DeclaredCommandList({
     groups.set(label, group);
   }
   return (
-    <section className="declared-commands" aria-label="Declared commands">
+    <section className="declared-commands" aria-label={tr('Declared commands')}>
       {[...groups].map(([file, items]) => (
         <section key={file} aria-label={file}>
           <h3>{file}</h3>
@@ -61,9 +62,9 @@ export function DeclaredCommandList({
             >
               <span className="declared-command-line">
                 <code>{item.line}</code>
-                {item.lastRun ? <span className="muted">Last run</span> : null}
+                {item.lastRun ? <span className="muted">{tr('Last run')}</span> : null}
               </span>
-              {item.detail ? <span className="muted">{item.detail}</span> : null}
+              {item.detail ? <span className="muted">{trMessage(item.detail)}</span> : null}
               {item.context ? <span className="muted">{item.context}</span> : null}
             </button>
           ))}

@@ -1,3 +1,5 @@
+import { trNodes } from '@/renderer/ui/tr-nodes';
+import { tr, trMessage } from '@/domain/language/text';
 import { modelDataLabels } from '@/domain/models/permissions';
 import type { ModelDataLevel } from '@/domain/models/permissions';
 import { relativePathLabel } from '@/domain/files/paths';
@@ -20,10 +22,10 @@ import { messageAuthor } from './presentation';
 
 // the button that gives the level the sentence above it names
 const allowLabels: Readonly<Record<ModelDataLevel, string>> = {
-  names: 'Allow Names',
-  excerpts: 'Allow Excerpts',
-  'full-text': 'Allow Full Text',
-  images: 'Allow Text and Pictures',
+  names: tr('Allow Names'),
+  excerpts: tr('Allow Excerpts'),
+  'full-text': tr('Allow Full Text'),
+  images: tr('Allow Text and Pictures'),
 };
 
 export default function ChatPlane({ pane }: { pane: Pane }) {
@@ -58,15 +60,15 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
   }, [document, pane.id, workspace]);
   if (!document)
     return error ? (
-      <Empty icon="warning" title="Can’t open this chat" detail={error} />
+      <Empty icon="warning" title={tr('Can’t open this chat')} detail={error} />
     ) : (
-      <Loading label="Opening Chat…" />
+      <Loading label={tr('Opening Chat…')} />
     );
   return (
     <section
       className="chat-plane"
       data-conversation-id={pane.conversationID}
-      aria-label="Conversation"
+      aria-label={tr('Conversation')}
       onDragOver={(event) => {
         if (acceptsDrop(event) && !running && !busy) event.preventDefault();
       }}
@@ -78,20 +80,20 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
     >
       <header
         className="chat-toolbar"
-        aria-label="Chat controls"
+        aria-label={tr('Chat controls')}
         data-viewer-overlay-protected="chat-toolbar"
       >
         <ChoiceButton
           className="chat-model"
-          label="Chat model"
+          label={tr('Chat model')}
           value={provider?.id ?? ''}
-          placeholder="Choose a model"
+          placeholder={tr('Choose a model')}
           choices={providers.map((item) => ({ value: item.id, label: item.name }))}
           onChoose={actions.selectProvider}
           disabled={busy || running || !providers.length}
         />
         <button type="button" disabled={busy || running} onClick={() => void actions.addFolder()}>
-          Add Folder…
+          {tr('Add Folder…')}
         </button>
         <button
           type="button"
@@ -104,12 +106,12 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
             })().catch(actions.reportError)
           }
         >
-          Canvas
+          {tr('Canvas')}
         </button>
         {/* one menu of the other conversations, filled as the plane opens: no second control
             appears beside the toolbar */}
         <MenuButton
-          label="Conversations"
+          label={tr('Conversations')}
           disabled={busy}
           items={recent
             .filter((item) => item.id !== pane.conversationID)
@@ -121,16 +123,16 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
           onChoose={(id) => void actions.open(id)}
         />
         <MenuButton
-          label="More"
+          label={tr('More')}
           disabled={busy}
           items={[
             {
               value: 'open-canvas',
-              label: 'Open Canvas…',
-              unavailable: running ? 'Wait for the reply to finish.' : undefined,
+              label: tr('Open Canvas…'),
+              unavailable: running ? tr('Wait for the reply to finish.') : undefined,
             },
-            { value: 'tool-library', label: 'Tool Library' },
-            { value: 'export', label: 'Export…' },
+            { value: 'tool-library', label: tr('Tool Library') },
+            { value: 'export', label: tr('Export…') },
           ]}
           onChoose={(value) => {
             if (value === 'open-canvas') void actions.importCanvas();
@@ -139,8 +141,8 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
           }}
         />
       </header>
-      <div className="chat-context" role="group" aria-label="Attached context">
-        <span className="chat-context-label">Context</span>
+      <div className="chat-context" role="group" aria-label={tr('Attached context')}>
+        <span className="chat-context-label">{tr('Context')}</span>
         {document.scopes.length ? (
           <ul className="chat-context-items">
             {document.scopes.map((scope) => {
@@ -150,7 +152,7 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
                   <button
                     type="button"
                     title={scope.path}
-                    aria-label={`Open ${label}`}
+                    aria-label={tr('Open {label}', { label })}
                     onClick={() =>
                       void workspace
                         .openPath(scope.path, {
@@ -169,7 +171,7 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
             })}
           </ul>
         ) : (
-          <p>Drop files or folders here to add context.</p>
+          <p>{tr('Drop files or folders here to add context.')}</p>
         )}
       </div>
       {document.branch && (
@@ -185,11 +187,11 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
                 .catch(actions.reportError)
             }
           >
-            Source Conversation
+            {tr('Source Conversation')}
           </button>
           <blockquote>{document.branch.quote}</blockquote>
-          <Disclosure variant="compact" summary="Inherited context">
-            <p>Taken from the quoted message; later messages aren’t included.</p>
+          <Disclosure variant="compact" summary={tr('Inherited context')}>
+            <p>{tr('Taken from the quoted message; later messages aren’t included.')}</p>
             {document.branch.context.map((message) => (
               <p key={message.id}>
                 {messageAuthor(message)}: {message.text}
@@ -225,28 +227,35 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
         {error && (
           <p className="chat-error" role="alert" id={errorID}>
             <Icon name="warning" size={16} />
-            <span>{error}</span>
+            <span>{trMessage(error)}</span>
           </p>
         )}
         {!provider ? (
           <div className="chat-setup">
-            <p>Choose a model to start a conversation.</p>
+            <p>{tr('Choose a model to start a conversation.')}</p>
             <button
               type="button"
               onClick={() => void window.viewer.openSettings('settings.providers').catch(report)}
             >
-              Add a Model in Settings
+              {tr('Add a Model in Settings')}
             </button>
           </div>
         ) : permission.loading ? (
           <p className="chat-permission-loading" role="status">
-            Checking data permission…
+            {tr('Checking data permission…')}
           </p>
         ) : !allowed ? (
           <div className="chat-permission">
             <p>
-              <span className="chat-endpoint">{provider.endpoint}</span> needs permission to receive{' '}
-              {level === 'names' ? 'file names and your request' : modelDataLabels[level]}.
+              {trNodes(
+                level === 'names'
+                  ? '{endpoint} needs permission to receive file names and your request.'
+                  : '{endpoint} needs permission to receive {data}.',
+                {
+                  endpoint: <span className="chat-endpoint">{provider.endpoint}</span>,
+                  data: modelDataLabels[level],
+                },
+              )}
             </p>
             <button type="button" disabled={busy} onClick={() => void actions.grantPermission()}>
               {allowLabels[level]}
@@ -262,11 +271,11 @@ export default function ChatPlane({ pane }: { pane: Pane }) {
           describedBy={error ? errorID : undefined}
           hint={
             !provider
-              ? 'Add a model in Settings to send a message.'
+              ? tr('Add a model in Settings to send a message.')
               : !allowed
-                ? 'You can write a message before allowing data access.'
+                ? tr('You can write a message before allowing data access.')
                 : running
-                  ? 'Reply in progress. You can write your next message.'
+                  ? tr('Reply in progress. You can write your next message.')
                   : undefined
           }
           onChange={actions.changed}

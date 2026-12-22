@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { RefObject } from 'react';
 import { pluridStateModules, type PluridApplicationHandle } from '@plurid/plurid-react';
 import type { PluridStack, TreePlane } from '@plurid/plurid-data';
@@ -173,13 +174,13 @@ export function spatialActions(
       const owner = activeWorkspace().id;
       const panes = [...new Set(ids)];
       if (panes.length < 2 || panes.length > 12)
-        throw new Error('Choose between two and twelve evidence planes to compare.');
+        throw new Error(tr('Choose between two and twelve evidence planes to compare.'));
       await waitForPlanes(panes, owner);
       const api = engine.current;
       if (!api || activeWorkspace().id !== owner)
-        throw new Error('The workspace changed. Open the comparison again.');
+        throw new Error(tr('The workspace changed. Open the comparison again.'));
       if (panes.some((id) => node(id)?.pinned))
-        throw new Error('Place the evidence planes in space before comparing them.');
+        throw new Error(tr('Place the evidence planes in space before comparing them.'));
       if (
         captureStacks(api).some(
           (stack) =>
@@ -187,7 +188,7 @@ export function spatialActions(
             stack.panes.some((id) => !panes.includes(id)),
         )
       )
-        throw new Error('Unstack the existing group before comparing only some of its planes.');
+        throw new Error(tr('Unstack the existing group before comparing only some of its planes.'));
       rememberTiling(api.tree.get(), activeWorkspace().tiling);
       api.store.dispatch(pluridStateModules.space.actions.historyBegin());
       try {

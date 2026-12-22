@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { projectMatch } from '@/domain/workspaces/ownership';
 import { learnedLayout, layoutProposal } from '@/desktop/workspaces/learned';
 import { shell } from 'electron';
@@ -344,7 +345,7 @@ export function createDefinitionHandlers(
           ports.fileAccess,
           window,
           {
-            title: 'Allow access to Project Manager',
+            title: tr('Allow access to Project Manager'),
             defaultPath: path.dirname(ports.definitions.snapshot().projectManager.path),
             properties: ['openDirectory'],
           },

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { canPause } from '@/domain/operations/jobs';
 import type { OperationJob } from '@/domain/contracts';
 import { titleCase } from '@/domain/title-case';
@@ -62,7 +63,8 @@ export function historyCommands({ windowScope }: WindowScopes): CommandDefinitio
     },
     {
       id: 'pause-operations',
-      label: () => (pausable().some((job) => !job.paused) ? 'Pause Copies' : 'Resume Copies'),
+      label: () =>
+        pausable().some((job) => !job.paused) ? tr('Pause Copies') : tr('Resume Copies'),
       group: 'Files',
       icon: 'pause',
       aliases: ['pause copy', 'resume copy', 'hold transfer', 'continue transfer'],
@@ -79,7 +81,9 @@ export function historyCommands({ windowScope }: WindowScopes): CommandDefinitio
       id: 'undo-file',
       label: () => {
         const action = latest('undo');
-        return action?.lens ? titleCase(`Undo ${action.lens.label}`) : 'Undo File Operation';
+        return action?.lens
+          ? titleCase(tr('Undo {label}', { label: action.lens.label }))
+          : tr('Undo File Operation');
       },
       group: 'Files',
       icon: 'left',
@@ -95,7 +99,9 @@ export function historyCommands({ windowScope }: WindowScopes): CommandDefinitio
       id: 'redo-file',
       label: () => {
         const action = latest('redo');
-        return action?.lens ? titleCase(`Redo ${action.lens.label}`) : 'Redo File Operation';
+        return action?.lens
+          ? titleCase(tr('Redo {label}', { label: action.lens.label }))
+          : tr('Redo File Operation');
       },
       group: 'Files',
       icon: 'right',

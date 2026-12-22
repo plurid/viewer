@@ -5,8 +5,9 @@ import {
   countedText,
   currentLanguage,
   inEnglish,
-  text,
+  tr,
   setCatalog,
+  trMessage,
 } from '@/domain/language/text';
 
 const romanian: Catalog = {
@@ -26,16 +27,17 @@ afterEach(() => setCatalog());
 describe('the interface’s text', () => {
   it('is the English of the code without a catalog', () => {
     expect(currentLanguage()).toBe('en-US');
-    expect(text('Open {name}', { name: 'notes.txt' })).toBe('Open notes.txt');
+    expect(tr('Open {name}', { name: 'notes.txt' })).toBe('Open notes.txt');
     expect([0, 1, 1200].map(files)).toEqual(['0 files', '1 file', '1,200 files']);
   });
 
   it('follows the catalog, and stays English where it has nothing', () => {
     setCatalog(romanian);
-    expect(text('Cancel')).toBe('Renunță');
-    expect(text('Open {name}', { name: 'notes.txt' })).toBe('Deschide notes.txt');
-    expect(text('Not translated')).toBe('Not translated');
-    expect(text('constructor')).toBe('constructor');
+    expect(tr('Cancel')).toBe('Renunță');
+    expect(tr('Open {name}', { name: 'notes.txt' })).toBe('Deschide notes.txt');
+    expect(tr('{width} px', { width: 2400 })).toBe('2400 px');
+    expect(tr('Not translated')).toBe('Not translated');
+    expect(tr('constructor')).toBe('constructor');
   });
 
   it('counts as Romanian does', () => {
@@ -52,18 +54,35 @@ describe('the interface’s text', () => {
   });
 
   it('leaves a file’s own name alone, whatever it holds', () => {
-    expect(text('Open {name}', { name: '{name} $& {count}' })).toBe('Open {name} $& {count}');
+    expect(tr('Open {name}', { name: '{name} $& {count}' })).toBe('Open {name} $& {count}');
+  });
+
+  it('translates a finished message where it is shown, with the names in it', () => {
+    const message = 'Could not read “a.txt”: The file is locked.';
+    expect(trMessage(message)).toBe(message);
+    setCatalog({
+      ...romanian,
+      texts: {
+        'The file is locked.': 'Fișierul este blocat.',
+        'Could not read “{name}”.': 'Nu s-a putut citi „{name}”.',
+        'Could not read “{name}”: {reason}': 'Nu s-a putut citi „{name}”: {reason}',
+      },
+    });
+    expect(trMessage('The file is locked.')).toBe('Fișierul este blocat.');
+    expect(trMessage('Could not read “a (1).txt”.')).toBe('Nu s-a putut citi „a (1).txt”.');
+    expect(trMessage(message)).toBe('Nu s-a putut citi „a.txt”: Fișierul este blocat.');
+    expect(trMessage('Something else')).toBe('Something else');
   });
 
   it('gives the English of one text, and the language back after it, even when it fails', () => {
     setCatalog(romanian);
-    expect(inEnglish(() => text('Cancel'))).toBe('Cancel');
+    expect(inEnglish(() => tr('Cancel'))).toBe('Cancel');
     expect(() =>
       inEnglish(() => {
         throw new Error('no label');
       }),
     ).toThrow('no label');
-    expect(text('Cancel')).toBe('Renunță');
+    expect(tr('Cancel')).toBe('Renunță');
   });
 
   it('finds translations that are empty, lack a form or lost a value', () => {

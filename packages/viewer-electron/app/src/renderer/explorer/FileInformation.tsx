@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { sameIdentity, temporalIdentity } from '@/domain/files/item-identity';
 import { sameCapturedItem } from '@/domain/files/entries';
 import { useEffect, useRef, useState } from 'react';
@@ -17,7 +18,7 @@ import { SelectionSize, calculateSize } from './sizes';
 import { sha256 } from './checksum';
 import { notDownloadedLabel } from './NotDownloadedMark';
 import { getState, report } from '@/renderer/state/store';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { NetworkSharingSection } from './NetworkSharing';
 
 /** A file's SHA-256, read when asked for: a large file takes a while, and Cancel stops it. */
@@ -37,7 +38,7 @@ function ChecksumRow({ path }: { path: string }) {
       const value = await sha256(path, abort.signal);
       if (!abort.signal.aborted) setHash(value);
     } catch (cause) {
-      if (!abort.signal.aborted) setError(errorMessage(cause));
+      if (!abort.signal.aborted) setError(errorText(cause));
     } finally {
       if (reading.current === abort) {
         reading.current = undefined;
@@ -52,30 +53,30 @@ function ChecksumRow({ path }: { path: string }) {
   };
   return (
     <>
-      <dt>SHA-256</dt>
+      <dt>{tr('SHA-256')}</dt>
       <dd className="information-checksum">
         {hash ? (
           <span className="path-field">
             <code className="path-text">{hash}</code>
-            <CopyButton copy={{ text: hash }} label="Copy SHA-256" />
+            <CopyButton copy={{ text: hash }} label={tr('Copy SHA-256')} />
           </span>
         ) : busy ? (
           <>
             <span className="muted" role="status">
-              Reading the file…
+              {tr('Reading the file…')}
             </span>
             <button type="button" onClick={cancel}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </>
         ) : (
           <button type="button" onClick={() => void calculate()}>
-            Calculate
+            {tr('Calculate')}
           </button>
         )}
         {error && (
           <span className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </span>
         )}
       </dd>
@@ -113,7 +114,7 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
           !sameCapturedItem(latest, { identity, kind, created, modified, size }) ||
           !sameIdentity(value.identity, latest.identity)
         )
-          throw new Error('This item was replaced. Close Get Info and select it again.');
+          throw new Error(tr('This item was replaced. Close Get Info and select it again.'));
         setOriginal(value);
         setDraft(value);
         setError('');
@@ -121,7 +122,7 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
         setReplaced(undefined);
       })
       .catch((cause: unknown) => {
-        if (active) setError(errorMessage(cause));
+        if (active) setError(errorText(cause));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -149,7 +150,7 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
       setReplaced(undoing ? undefined : from);
       setSaved(undoing ? 'undone' : 'saved');
     } catch (cause) {
-      setError(errorMessage(cause));
+      setError(errorText(cause));
     } finally {
       setBusy(false);
     }
@@ -158,11 +159,11 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
     const name = tagName.trim();
     if (!draft || !name || draft.tags.length >= 64) return;
     if (draft.tags.some((tag) => tag.name.normalize('NFC') === name.normalize('NFC'))) {
-      setError('That tag is already on this item.');
+      setError(tr('That tag is already on this item.'));
       return;
     }
     if (/[\u0000-\u001f\u007f]/.test(name)) {
-      setError('Use a tag name without control characters.');
+      setError(tr('Use a tag name without control characters.'));
       return;
     }
     change({ tags: [...draft.tags, { name, color: 0 }] });
@@ -180,7 +181,7 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
     >
       {loading && (
         <p className="muted" role="status">
-          Loading file information…
+          {tr('Loading file information…')}
         </p>
       )}
       {draft && (
@@ -189,16 +190,16 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
             {/* a folder's own entry on disk means nothing to people; its contents are its Size */}
             {!entry.directory && (
               <div>
-                <dt>On disk</dt>
+                <dt>{tr('On disk')}</dt>
                 <dd>{formatBytes(draft.allocatedSize)}</dd>
               </div>
             )}
             <div>
-              <dt>Owner</dt>
+              <dt>{tr('Owner')}</dt>
               <dd>{draft.owner}</dd>
             </div>
             <div>
-              <dt>Group</dt>
+              <dt>{tr('Group')}</dt>
               <dd>{draft.group}</dd>
             </div>
           </dl>
@@ -209,12 +210,12 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
                 checked={draft.locked}
                 onChange={(event) => change({ locked: event.target.checked })}
               />
-              Locked
+              {tr('Locked')}
             </label>
             <fieldset
               disabled={draft.locked || !draft.metadataSupported || !draft.metadataReadable}
             >
-              <legend>Tags</legend>
+              <legend>{tr('Tags')}</legend>
               <div className="information-tags">
                 {draft.tags.map((tag, index) => (
                   <div className="information-tag" key={index}>
@@ -223,7 +224,7 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
                       {tag.name}
                     </span>
                     <ChoiceButton
-                      label={'Color for ' + tag.name}
+                      label={tr('Color for {name}', { name: tag.name })}
                       value={String(tag.color)}
                       choices={tagColors.map((name, color) => ({
                         value: String(color),
@@ -239,15 +240,15 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
                     />
                     <IconButton
                       icon="close"
-                      label={'Remove tag ' + tag.name}
+                      label={tr('Remove tag {name}', { name: tag.name })}
                       onClick={() => change({ tags: draft.tags.filter((_, i) => i !== index) })}
                     />
                   </div>
                 ))}
                 <div className="information-tag-add">
                   <input
-                    aria-label="New tag name"
-                    placeholder="Add a tag"
+                    aria-label={tr('New tag name')}
+                    placeholder={tr('Add a tag')}
                     maxLength={80}
                     value={tagName}
                     disabled={draft.tags.length >= 64}
@@ -265,12 +266,12 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
                     disabled={!tagName.trim() || draft.tags.length >= 64}
                     onClick={addTag}
                   >
-                    Add
+                    {tr('Add')}
                   </button>
                 </div>
               </div>
               <label className="field-label information-comment">
-                Comments
+                {tr('Comments')}
                 <textarea
                   rows={3}
                   maxLength={8192}
@@ -279,19 +280,23 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
                 />
               </label>
             </fieldset>
-            <Disclosure variant="compact" className="information-permissions" summary="Permissions">
+            <Disclosure
+              variant="compact"
+              className="information-permissions"
+              summary={tr('Permissions')}
+            >
               <fieldset disabled={draft.locked}>
                 <table>
                   <thead>
                     <tr>
-                      <th scope="col">Who</th>
-                      <th scope="col">Read</th>
-                      <th scope="col">Write</th>
-                      <th scope="col">{entry.directory ? 'Traverse' : 'Execute'}</th>
+                      <th scope="col">{tr('Who')}</th>
+                      <th scope="col">{tr('Read')}</th>
+                      <th scope="col">{tr('Write')}</th>
+                      <th scope="col">{entry.directory ? tr('Traverse') : tr('Execute')}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {['Owner', 'Group', 'Everyone'].map((who, row) => (
+                    {[tr('Owner'), tr('Group'), tr('Everyone')].map((who, row) => (
                       <tr key={who}>
                         <th scope="row">{who}</th>
                         {[4, 2, 1].map((bit, column) => {
@@ -327,25 +332,29 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
             </Disclosure>
           </fieldset>
           {draft.readOnly ? (
-            <p className="muted">This volume is read-only.</p>
+            <p className="muted">{tr('This volume is read-only.')}</p>
           ) : !draft.canEdit ? (
-            <p className="muted">Only the owner can edit this item's information.</p>
+            <p className="muted">{tr("Only the owner can edit this item's information.")}</p>
           ) : !draft.metadataSupported ? (
-            <p className="muted">This filesystem does not support Finder tags or comments.</p>
+            <p className="muted">
+              {tr('This filesystem does not support Finder tags or comments.')}
+            </p>
           ) : !draft.metadataReadable ? (
-            <p className="muted">Enable Read permission to view this item's tags and comments.</p>
+            <p className="muted">
+              {tr("Enable Read permission to view this item's tags and comments.")}
+            </p>
           ) : null}
         </>
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       <div className="information-save">
         {saved && (
           <span className="muted" role="status">
-            {saved === 'saved' ? 'Saved' : 'Undone'}
+            {saved === 'saved' ? tr('Saved') : tr('Undone')}
           </span>
         )}
         {saved === 'saved' && original && replaced && (
@@ -354,12 +363,12 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
             disabled={busy}
             onClick={() => void save(original, informationChanges(original, replaced), true)}
           >
-            Undo
+            {tr('Undo')}
           </button>
         )}
         {!saved && dirty && (
           <span className="muted" role="status">
-            Unsaved changes
+            {tr('Unsaved changes')}
           </span>
         )}
         <button
@@ -367,11 +376,11 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
           disabled={busy || loading}
           onClick={() => setReload((value) => value + 1)}
         >
-          Reload
+          {tr('Reload')}
         </button>
         {draft?.canEdit && (
           <button className="primary" disabled={disabled || !dirty}>
-            {busy ? 'Saving…' : 'Save Changes'}
+            {busy ? tr('Saving…') : tr('Save Changes')}
           </button>
         )}
       </div>
@@ -385,7 +394,7 @@ function AdditionalInformation({ entry }: { entry: FileEntry }) {
     <Disclosure
       variant="compact"
       className="information-additional"
-      summary="Tags, comments and permissions"
+      summary={tr('Tags, comments and permissions')}
       open={open}
       onOpenChange={setOpen}
     >
@@ -398,8 +407,8 @@ export function FileInformation({ entries, onClose }: { entries: FileEntry[]; on
     <Dialog
       title={
         entries.length === 1
-          ? `“${entries[0]!.name}” Info`
-          : `Info for ${plural(entries.length, 'Item')}`
+          ? tr('“{name}” Info', { name: entries[0]!.name })
+          : tr('Info for {count}', { count: plural(entries.length, 'Item') })
       }
       onClose={onClose}
       closeOnBackdrop
@@ -412,39 +421,42 @@ export function FileInformation({ entries, onClose }: { entries: FileEntry[]; on
               <dd>
                 <PathField path={entry.path} />
               </dd>
-              <dt>Kind</dt>
+              <dt>{tr('Kind')}</dt>
               <dd>{kindLabel(entry)}</dd>
-              <dt>Size</dt>
+              <dt>{tr('Size')}</dt>
               <dd>
                 {entry.directory ? (
                   <SelectionSize entries={[entry]} />
                 ) : (
-                  `${formatBytes(entry.size)} (${entry.size.toLocaleString()} bytes)`
+                  tr('{formatBytes} ({size} bytes)', {
+                    formatBytes: formatBytes(entry.size),
+                    size: entry.size.toLocaleString(currentLanguage()),
+                  })
                 )}
               </dd>
-              <dt>Modified</dt>
+              <dt>{tr('Modified')}</dt>
               <dd>{entry.modified ? new Date(entry.modified).toLocaleString() : '--'}</dd>
-              <dt>Created</dt>
+              <dt>{tr('Created')}</dt>
               <dd>{entry.created ? new Date(entry.created).toLocaleString() : '--'}</dd>
               {entry.notDownloaded && (
                 <>
-                  <dt>Contents</dt>
+                  <dt>{tr('Contents')}</dt>
                   <dd>{notDownloadedLabel}</dd>
                 </>
               )}
               {entry.kind === 'file' && <ChecksumRow key={entry.path} path={entry.path} />}
               {entry.linkTarget && (
                 <>
-                  <dt>Target</dt>
+                  <dt>{tr('Target')}</dt>
                   <dd>
-                    <PathField path={entry.linkTarget} label="Copy target path" />
+                    <PathField path={entry.linkTarget} label={tr('Copy target path')} />
                   </dd>
                 </>
               )}
               {entry.error && (
                 // the whole row: a message never squeezes into the label column
                 <dd className="error" style={{ gridColumn: '1 / -1' }}>
-                  {entry.error}
+                  {trMessage(entry.error)}
                 </dd>
               )}
             </dl>
@@ -466,11 +478,11 @@ export function FileInformation({ entries, onClose }: { entries: FileEntry[]; on
               void calculateSize(entries).catch(report);
             }}
           >
-            Calculate Size
+            {tr('Calculate Size')}
           </button>
         )}
         {entries.length > 1 && <SelectionSize entries={entries} />}
-        <button onClick={onClose}>Done</button>
+        <button onClick={onClose}>{tr('Done')}</button>
       </footer>
     </Dialog>
   );

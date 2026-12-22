@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parentPath } from '@/domain/workspaces/planes';
 import type { Resource } from '@/domain/contracts';
@@ -32,7 +33,7 @@ function visibleBounds(host: HTMLElement) {
   const width = Math.floor(Math.min(innerWidth, bounds.right)) - x;
   const height = Math.floor(Math.min(innerHeight, bounds.bottom)) - y;
   if (width < 8 || height < 8)
-    throw new Error('Bring the preview into view before selecting a region.');
+    throw new Error(tr('Bring the preview into view before selecting a region.'));
   return { x, y, width, height };
 }
 function painted() {
@@ -86,7 +87,7 @@ export function usePreviewSelection(
           const file = await window.viewer.stat(entry.path);
           signal.throwIfAborted();
           if (!sameSourceVersion(sourceVersion(file), sourceVersion(entry)))
-            throw new Error('The preview changed. Select the current version again.');
+            throw new Error(tr('The preview changed. Select the current version again.'));
         };
         await check();
         await painted();
@@ -101,7 +102,7 @@ export function usePreviewSelection(
           const result = await window.viewer.observeRegion({ kind: 'plane', rect: viewport });
           if (result.kind !== 'frame') return;
           if (!node.isConnected || JSON.stringify(viewport) !== JSON.stringify(visibleBounds(node)))
-            throw new Error('The preview moved. Choose the region again.');
+            throw new Error(tr('The preview moved. Choose the region again.'));
           frame = { ...result.frame, name: entry.name };
           await check();
         }
@@ -119,7 +120,7 @@ export function usePreviewSelection(
         ? [
             {
               id: 'ask-selection',
-              label: 'Ask About Selection…',
+              label: tr('Ask About Selection…'),
               humanOnly: true,
               aliases: [
                 'ask agents',
@@ -131,7 +132,7 @@ export function usePreviewSelection(
             },
             {
               id: 'select-region',
-              label: 'Select Region…',
+              label: tr('Select Region…'),
               humanOnly: true,
               aliases: ['capture preview', 'screen region', 'crop snapshot', 'recognize text'],
               run: () => open(true),

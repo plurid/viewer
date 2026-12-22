@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LineError } from '@/domain/command-line/lex';
 import {
@@ -18,7 +19,7 @@ import type { LineHost } from './host';
 import { planLine, userCommands } from './run';
 import { clearPromptHistory, rememberPrompt } from './prompt-history';
 import { DictationButton } from '@/renderer/speech/DictationButton';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 const examples = [
   'sort by date modified, newest first',
@@ -123,7 +124,7 @@ export function PromptFinder({
           rememberPrompt({ prompt, line: answer.line, explanation: answer.explanation });
       }
     } catch (error) {
-      if (asking.current === id) setState({ kind: 'failed', message: errorMessage(error) });
+      if (asking.current === id) setState({ kind: 'failed', message: errorText(error) });
     } finally {
       if (asking.current === id) asking.current = undefined;
     }
@@ -145,8 +146,8 @@ export function PromptFinder({
     ? [
         {
           id: 'add-model',
-          label: 'Add a Model to Ask in Words',
-          detail: 'Settings → Models',
+          label: tr('Add a Model to Ask in Words'),
+          detail: tr('Settings → Models'),
           icon: 'settings',
           run: () => void window.viewer.openSettings('settings.providers').catch(() => {}),
         },
@@ -155,8 +156,11 @@ export function PromptFinder({
       ? [
           {
             id: 'allow',
-            label: `Let ${provider.name} receive file names`,
-            detail: `${provider.endpoint}: the request, this folder's path and the selected names; never contents`,
+            label: tr('Let {name} receive file names', { name: provider.name }),
+            detail: tr(
+              "{endpoint}: the request, this folder's path and the selected names; never contents",
+              { endpoint: provider.endpoint },
+            ),
             icon: 'check',
             run: () =>
               void window.viewer
@@ -168,7 +172,7 @@ export function PromptFinder({
         ? [
             {
               id: 'asking',
-              label: 'Thinking…',
+              label: tr('Thinking…'),
               detail: provider.name,
               icon: 'clock',
               run: () => {},
@@ -186,7 +190,7 @@ export function PromptFinder({
                 },
                 {
                   id: 'edit',
-                  label: 'Edit in the Command Line',
+                  label: tr('Edit in the Command Line'),
                   detail: 'Tab',
                   icon: 'rename',
                   run: () => onEdit(state.answer.line),
@@ -195,7 +199,8 @@ export function PromptFinder({
             : [
                 {
                   id: 'none',
-                  label: state.answer.problem || state.answer.explanation || 'No line for that.',
+                  label:
+                    state.answer.problem || state.answer.explanation || tr('No line for that.'),
                   icon: state.answer.problem ? 'warning' : 'info',
                   run: () => {},
                 },
@@ -206,7 +211,7 @@ export function PromptFinder({
               ? [
                   {
                     id: 'ask',
-                    label: `Ask: ${query.trim()}`,
+                    label: tr('Ask: {query}', { query: query.trim() }),
                     detail: provider.name,
                     icon: 'right',
                     run: () => void ask(),
@@ -215,7 +220,7 @@ export function PromptFinder({
               : examples.map((example, index) => ({
                   id: `example:${index}`,
                   label: example,
-                  detail: index ? undefined : 'For example',
+                  detail: index ? undefined : tr('For example'),
                   icon: 'info' as const,
                   run: () => setQuery(example),
                 }));
@@ -242,7 +247,7 @@ export function PromptFinder({
     label: row.label,
     detail: row.detail,
     icon: row.icon,
-    group: 'Prompt',
+    group: tr('Prompt'),
     aliases: [],
     primary: false,
     source: '',
@@ -261,13 +266,13 @@ export function PromptFinder({
         rows={resolved}
         recent={recentRows.map((row) => row.id)}
         onClearRecent={history?.length ? clearPromptHistory : undefined}
-        clearRecentLabel="Clear recent requests"
+        clearRecentLabel={tr('Clear recent requests')}
         onClose={() => {
           if (asking.current) void window.viewer.promptCancel(asking.current).catch(() => {});
           onBack();
         }}
         onEmptyBackspace={onBack}
-        label="Ask in words"
+        label={tr('Ask in words')}
         trailing={
           <DictationButton
             target={JSON.stringify([
@@ -277,7 +282,7 @@ export function PromptFinder({
               context.selection.map((item) => item.path),
               query,
             ])}
-            destination="Ask Viewer request"
+            destination={tr('Ask Viewer request')}
             disabled={state.kind === 'asking'}
             onUse={(text) => {
               setQuery(query ? query + ' ' + text : text);
@@ -285,10 +290,10 @@ export function PromptFinder({
             }}
           />
         }
-        placeholder="Ask Viewer…"
+        placeholder={tr('Ask Viewer…')}
         leading={
           <>
-            <IconButton icon="left" label="Back to commands" onClick={onBack} />
+            <IconButton icon="left" label={tr('Back to commands')} onClick={onBack} />
             <span className="line-prompt" aria-hidden="true">
               &gt;
             </span>
@@ -307,11 +312,13 @@ export function PromptFinder({
         <span>
           {provider
             ? answered && !answered.line
-              ? `${provider.name} · Try a different request`
-              : `${provider.name} · ↩ asks, then runs the line · ⇥ edits it`
-            : 'Ask in words with a model from Settings → Models'}
+              ? tr('{name} · Try a different request', { name: provider.name })
+              : tr('{name} · ↩ asks, then runs the line · ⇥ edits it', { name: provider.name })
+            : tr('Ask in words with a model from Settings → Models')}
         </span>
-        {!!query.trim() && <button onClick={() => onChat(query.trim())}>Continue in Chat</button>}
+        {!!query.trim() && (
+          <button onClick={() => onChat(query.trim())}>{tr('Continue in Chat')}</button>
+        )}
       </div>
     </div>
   );

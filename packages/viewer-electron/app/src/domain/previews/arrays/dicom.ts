@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, grid, limit, type GridSeries } from './grid';
@@ -80,7 +81,7 @@ export async function dicom(source: PreviewBytes): Promise<GridSeries[]> {
       check(length === size + (size % 2));
       return [
         grid(source, {
-          label: 'Image',
+          label: tr('Image'),
           format: 'DICOM',
           shape: [width, height, frames],
           width,

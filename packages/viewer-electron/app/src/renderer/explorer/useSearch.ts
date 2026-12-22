@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import { useIndexedSearch } from './useIndexedSearch';
@@ -62,7 +63,7 @@ export function useSearch(path: string, query: string, enabled: boolean, showHid
       setCoverage(batch);
       setSummary(
         batch.error ??
-          `${plural(batch.visited, 'item')} checked${batch.errors ? ` · ${plural(batch.errors, 'item')} not readable` : ''}${batch.truncated ? ' · stopped at the result limit' : ''}`,
+          `${tr('{count} checked', { count: plural(batch.visited, 'item') })}${batch.errors ? tr(' · {count} not readable', { count: plural(batch.errors, 'item') }) : ''}${batch.truncated ? tr(' · stopped at the result limit') : ''}`,
       );
     };
     const remove = window.viewer.onEvent((event) => {
@@ -110,10 +111,10 @@ export function useSearch(path: string, query: string, enabled: boolean, showHid
       : fallback
         ? summary
         : indexed.result?.more
-          ? 'More matches in a search plane'
+          ? tr('More matches in a search plane')
           : indexed.result?.status.running
-            ? 'Still indexing: some matches may be missing'
-            : 'Indexed search',
+            ? tr('Still indexing: some matches may be missing')
+            : tr('Indexed search'),
     cancel: () => {
       if (search.current) void window.viewer.cancelSearch(search.current).catch(report);
       setCancelled(true);

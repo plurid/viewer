@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HelpPane } from '@/domain/contracts';
 import { helpHome, helpLink, helpPicture, sourceAddress } from '@/domain/help/pages';
@@ -30,7 +31,7 @@ export function helpCommands(actions: {
   return [
     {
       id: 'back',
-      label: 'Back',
+      label: tr('Back'),
       group: 'Navigation',
       icon: 'left',
       when: (context) => mine(context) && actions.trail().back.length > 0,
@@ -38,7 +39,7 @@ export function helpCommands(actions: {
     },
     {
       id: 'forward',
-      label: 'Forward',
+      label: tr('Forward'),
       group: 'Navigation',
       icon: 'right',
       when: (context) => mine(context) && actions.trail().forward.length > 0,
@@ -46,7 +47,7 @@ export function helpCommands(actions: {
     },
     {
       id: 'help-contents',
-      label: 'Help Contents',
+      label: tr('Help Contents'),
       group: 'Help',
       icon: 'list',
       aliases: ['guides', 'index', 'table of contents'],
@@ -169,33 +170,33 @@ export default function HelpPlane({ pane }: { pane: HelpPane }) {
   );
 
   return (
-    <section className="help-plane" aria-label="Help">
+    <section className="help-plane" aria-label={tr('Help')}>
       <header className="help-toolbar">
         <IconButton
           icon="left"
-          label="Back"
+          label={tr('Back')}
           disabled={!trail.back.length}
           onClick={() => step(-1)}
         />
         <IconButton
           icon="right"
-          label="Forward"
+          label={tr('Forward')}
           disabled={!trail.forward.length}
           onClick={() => step(1)}
         />
         <Button variant="quiet" disabled={page === helpHome} onClick={contents}>
-          Contents
+          {tr('Contents')}
         </Button>
       </header>
       <div className="help-page" ref={scroller} tabIndex={0}>
         {text === undefined ? (
           <Empty
             icon="help"
-            title="This page is not in this version of Viewer"
-            detail="It may have been renamed or removed."
+            title={tr('This page is not in this version of Viewer')}
+            detail={tr('It may have been renamed or removed.')}
           >
             <Button variant="primary" onClick={contents}>
-              Contents
+              {tr('Contents')}
             </Button>
           </Empty>
         ) : (

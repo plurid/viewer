@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType } from 'react';
 import type { FileEntry, Resource } from '@/domain/contracts';
@@ -149,7 +150,7 @@ export function UnknownFile(context: PreviewContext) {
         headers: { Range: `bytes=${at}-${at + length - 1}` },
         signal,
       });
-      if (!response.ok) throw new Error('The file could not be read.');
+      if (!response.ok) throw new Error(tr('The file could not be read.'));
       return new Uint8Array(await response.arrayBuffer());
     };
     void read(0, identifyProbe)
@@ -188,7 +189,7 @@ export function UnknownFile(context: PreviewContext) {
           setRefusal(
             previewProblem(
               error,
-              "Viewer couldn't open this file in the chosen format.",
+              tr("Viewer couldn't open this file in the chosen format."),
               target.entry.extension,
             ),
           );
@@ -207,8 +208,10 @@ export function UnknownFile(context: PreviewContext) {
         const message = previewProblem(
           error,
           refused
-            ? 'Allow this provider to receive the selected data in Settings before asking it to identify this file.'
-            : "The model couldn't identify this file.",
+            ? tr(
+                'Allow this provider to receive the selected data in Settings before asking it to identify this file.',
+              )
+            : tr("The model couldn't identify this file."),
         );
         setGuess({ kind: refused ? 'refused' : 'failed', message });
       },
@@ -226,19 +229,21 @@ export function UnknownFile(context: PreviewContext) {
   const proposed =
     guess.kind === 'answered' && !part ? showAs(resource.entry, guess.guess.extension) : undefined;
   const named = part
-    ? splitArchiveAdvice
+    ? tr(splitArchiveAdvice)
     : identity?.extension && identity.extension !== resource.entry.extension && !own
-      ? `Viewer previews it when its name ends in .${identity.extension}.`
+      ? tr('Viewer previews it when its name ends in .{extension}.', {
+          extension: identity.extension,
+        })
       : undefined;
   return (
     <div className="unknown-file">
-      <section className="unknown-file-summary" aria-label="What the file holds">
+      <section className="unknown-file-summary" aria-label={tr('What the file holds')}>
         <strong>
           {part
             ? splitArchivePartLabel(part)
             : identity
-              ? `Looks like ${withArticle(identity.label)}`
-              : 'No preview for this kind of file'}
+              ? tr('Looks like {withArticle}', { withArticle: withArticle(identity.label) })
+              : tr('No preview for this kind of file')}
         </strong>
         {named && <p>{named}</p>}
         {details.length > 0 && (
@@ -253,7 +258,9 @@ export function UnknownFile(context: PreviewContext) {
         )}
         <div className="empty-actions">
           {identity && own && (
-            <button onClick={() => show(own)}>{titleCase(`Show as ${identity.label}`)}</button>
+            <button onClick={() => show(own)}>
+              {titleCase(tr('Show as {label}', { label: identity.label }))}
+            </button>
           )}
           {context.openInApp && getState().bootstrap.platform === 'darwin' && (
             <button
@@ -261,13 +268,17 @@ export function UnknownFile(context: PreviewContext) {
                 void window.viewer.nativeFilePanel('preview', [resource.entry.path]).catch(report);
               }}
             >
-              Quick Look in macOS
+              {tr('Quick Look in macOS')}
             </button>
           )}
-          {context.openInApp && <button onClick={context.openInApp}>Open in Default App</button>}
+          {context.openInApp && (
+            <button onClick={context.openInApp}>{tr('Open in Default App')}</button>
+          )}
           {context.openInApp && provider && (guess.kind === 'idle' || guess.kind === 'asking') && (
             <button disabled={guess.kind === 'asking'} onClick={ask}>
-              {guess.kind === 'asking' ? `Asking ${provider.name}…` : `Ask ${provider.name}`}
+              {guess.kind === 'asking'
+                ? tr('Asking {name}…', { name: provider.name })
+                : tr('Ask {name}', { name: provider.name })}
             </button>
           )}
         </div>
@@ -275,15 +286,19 @@ export function UnknownFile(context: PreviewContext) {
         {guess.kind === 'answered' && (
           <>
             <p role="status">
-              {guess.guess.provider} suggests: {guess.guess.kind}
+              {tr('{provider} suggests: {kind}', {
+                provider: guess.guess.provider,
+                kind: guess.guess.kind,
+              })}
               {guess.guess.extension && ` (.${guess.guess.extension})`}.
-              {guess.guess.apps.length > 0 && ` Opens in ${guess.guess.apps.join(', ')}.`}
+              {guess.guess.apps.length > 0 &&
+                tr(' Opens in {apps}.', { apps: guess.guess.apps.join(', ') })}
               {guess.guess.note && ` ${guess.guess.note}`}
             </p>
             {proposed && (
               <div className="empty-actions">
                 <button onClick={() => show(proposed)}>
-                  {titleCase(`Show as ${guess.guess.kind}`)}
+                  {titleCase(tr('Show as {kind}', { kind: guess.guess.kind }))}
                 </button>
               </div>
             )}
@@ -291,7 +306,7 @@ export function UnknownFile(context: PreviewContext) {
         )}
         {(guess.kind === 'refused' || guess.kind === 'failed') && (
           <>
-            <p role="alert">{guess.message}</p>
+            <p role="alert">{trMessage(guess.message)}</p>
             <div className="empty-actions">
               {guess.kind === 'refused' && (
                 <button
@@ -299,10 +314,10 @@ export function UnknownFile(context: PreviewContext) {
                     void window.viewer.openSettings('settings.providers').catch(report)
                   }
                 >
-                  Review in Settings
+                  {tr('Review in Settings')}
                 </button>
               )}
-              <button onClick={ask}>Ask Again</button>
+              <button onClick={ask}>{tr('Ask Again')}</button>
             </div>
           </>
         )}

@@ -1,9 +1,10 @@
+import { tr } from '@/domain/language/text';
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
 import { CommandRegistry, type CommandSource } from './registry';
 export const CommandsContext = createContext<CommandRegistry | null>(null);
 export function useCommands(): CommandRegistry {
   const registry = useContext(CommandsContext);
-  if (!registry) throw new Error('Command registry is missing.');
+  if (!registry) throw new Error(tr('Command registry is missing.'));
   return registry;
 }
 /** Re-renders when the commands for `paneID` (or any, without it) change; returns their revision. */

@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { baseName } from '@/domain/workspaces/planes';
 import { Button, CopyButton, Row } from './primitives';
 import { Icon } from './Icon';
@@ -15,8 +16,8 @@ import { PathLabel, useHomeText, usePathCopy, usePathText, usePathWhole } from '
 export function DestinationField({
   path,
   onChange,
-  label = 'Save in',
-  empty = 'Choose a folder',
+  label = tr('Save in'),
+  empty = tr('Choose a folder'),
   layout = 'field',
   disabled,
 }: {
@@ -44,7 +45,7 @@ export function DestinationField({
       const next = await window.viewer.chooseFolder(path || undefined);
       if (next) await onChange(next);
     } catch (reason) {
-      setError(errorMessage(reason));
+      setError(errorText(reason));
     } finally {
       setChoosing(false);
     }
@@ -52,7 +53,7 @@ export function DestinationField({
 
   const problem = error && (
     <p className="dialog-field-error" role="alert">
-      {shownError}
+      {trMessage(shownError)}
     </p>
   );
   if (layout === 'row')
@@ -67,7 +68,10 @@ export function DestinationField({
               type="button"
               className="choice-button destination-choice"
               title={path ? whole : undefined}
-              aria-label={`${label}: ${path ? whole : empty}. Choose another folder`}
+              aria-label={tr('{label}: {value}. Choose another folder', {
+                label,
+                value: path ? whole : empty,
+              })}
               disabled={disabled || choosing}
               onClick={() => void choose()}
             >
@@ -96,10 +100,10 @@ export function DestinationField({
               <PathLabel className="destination-path" path={path} tooltip={false} />
             )}
           </span>
-          {path && <CopyButton copy={copy} label="Copy folder path" />}
+          {path && <CopyButton copy={copy} label={tr('Copy folder path')} />}
         </div>
         <Button variant="secondary" disabled={disabled || choosing} onClick={() => void choose()}>
-          {choosing ? 'Choosing…' : 'Choose…'}
+          {choosing ? tr('Choosing…') : tr('Choose…')}
         </Button>
       </div>
       {problem}

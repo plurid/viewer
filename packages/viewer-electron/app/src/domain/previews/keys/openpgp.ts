@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type {
   KeyDescription,
   OpenPGPFacts,
@@ -122,7 +123,7 @@ function keyMaterial(body: Uint8Array): {
   const created = reader.number(4);
   if (version === 3) reader.number(2);
   const algorithm = reader.byte();
-  const type = algorithms[algorithm] ?? `Algorithm ${algorithm}`;
+  const type = algorithms[algorithm] ?? tr('Algorithm {algorithm}', { algorithm });
   if (version === 6 || version === 5) {
     const length = reader.number(4);
     const start = reader.at;

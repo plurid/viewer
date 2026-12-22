@@ -5,6 +5,7 @@
  * First viewport: Search and repository, checkout list, selected status, explicit open actions.
  * FORM: Operate-mode extension; inherited interface, no new visual identity.
  */
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CapturedTarget } from '@/domain/automation/actions';
 import type { GitSnapshot } from '@/domain/comparison/git';
@@ -13,7 +14,7 @@ import {
   type WorktreeCatalog,
   type WorktreeCreation,
 } from '@/domain/comparison/worktrees';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { WorkspaceController } from '@/renderer/workspace/context';
 import { getState, receiveSettings, useViewer } from '@/renderer/state/store';
 import { Dialog, IconButton, PathField } from '@/renderer/ui/primitives';
@@ -79,7 +80,7 @@ export function WorktreesDialog({
     const pane = space?.panes.find((pane) => pane.id === paneID);
     if (pane?.type !== 'folder' || getState().saved.activeWorkspace !== space?.id)
       throw new Error(
-        'The checkout was created, but its workspace changed. Open it from Worktrees.',
+        tr('The checkout was created, but its workspace changed. Open it from Worktrees.'),
       );
     const id = await workspace.newTaskArea(
       {
@@ -112,7 +113,8 @@ export function WorktreesDialog({
     void window.viewer
       .gitWorktrees({ kind: 'list', directory: target.directory })
       .then((reply) => {
-        if (reply.kind !== 'catalog') throw new Error('Viewer couldn’t read the worktree list.');
+        if (reply.kind !== 'catalog')
+          throw new Error(tr('Viewer couldn’t read the worktree list.'));
         if (cancelled) {
           void window.viewer
             .gitWorktrees({ kind: 'release', catalogID: reply.catalog.id })
@@ -134,7 +136,7 @@ export function WorktreesDialog({
             .catch(() => {});
       })
       .catch((error) => {
-        if (!cancelled) setError(errorMessage(error));
+        if (!cancelled) setError(errorText(error));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -154,11 +156,11 @@ export function WorktreesDialog({
         .gitWorktrees({ kind: 'inspect', catalogID: catalog.id, worktreeID: id })
         .then((reply) => {
           if (reply.kind !== 'status')
-            throw new Error('Viewer couldn’t read this checkout’s status.');
+            throw new Error(tr('Viewer couldn’t read this checkout’s status.'));
           if (!cancelled) setInspection({ id, snapshot: reply.snapshot });
         })
         .catch((error) => {
-          if (!cancelled) setInspection({ id, error: errorMessage(error) });
+          if (!cancelled) setInspection({ id, error: errorText(error) });
         });
     }, 120);
     return () => {
@@ -188,7 +190,7 @@ export function WorktreesDialog({
       if (taskMode) await finishTask(paneID);
       if (mounted.current) onClose();
     } catch (error) {
-      if (mounted.current) setError(errorMessage(error));
+      if (mounted.current) setError(errorText(error));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -203,10 +205,10 @@ export function WorktreesDialog({
     try {
       if (taskMode) {
         const space = getState().saved.workspaces.find((space) => space.id === target.workspaceID);
-        if (!taskName.trim()) throw new Error('Enter a task name.');
+        if (!taskName.trim()) throw new Error(tr('Enter a task name.'));
         if (!space || space.panes.length > 194 || (space.taskAreas?.length ?? 0) >= 50)
           throw new Error(
-            'Make room for a task and its four tool views before creating a checkout.',
+            tr('Make room for a task and its four tool views before creating a checkout.'),
           );
       }
       const result = await window.viewer.gitWorktrees({
@@ -216,7 +218,7 @@ export function WorktreesDialog({
         checkout,
         destination,
       });
-      if (result.kind !== 'created') throw new Error('Viewer couldn’t create the worktree.');
+      if (result.kind !== 'created') throw new Error(tr('Viewer couldn’t create the worktree.'));
       const previous = catalogRef.current;
       catalogRef.current = result.catalog;
       if (mounted.current) {
@@ -237,7 +239,7 @@ export function WorktreesDialog({
       else workspace.openGitChanges(result.entry.path, paneID);
       if (mounted.current) onClose();
     } catch (value) {
-      if (mounted.current) setError(errorMessage(value));
+      if (mounted.current) setError(errorText(value));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -258,7 +260,13 @@ export function WorktreesDialog({
   });
   return (
     <Dialog
-      title={taskMode ? 'New Task from Branch' : creating ? 'Create Worktree' : 'Open Worktree'}
+      title={
+        taskMode
+          ? tr('New Task from Branch')
+          : creating
+            ? tr('Create Worktree')
+            : tr('Open Worktree')
+      }
       wide
       className="worktrees-dialog"
       onClose={() => {
@@ -269,8 +277,8 @@ export function WorktreesDialog({
         <div className="worktrees-controls">
           <input
             type="search"
-            aria-label="Find worktree"
-            placeholder="Find branch or folder"
+            aria-label={tr('Find worktree')}
+            placeholder={tr('Find branch or folder')}
             data-autofocus
             maxLength={200}
             value={search}
@@ -278,7 +286,7 @@ export function WorktreesDialog({
           />
           <IconButton
             icon="refresh"
-            label="Refresh worktrees"
+            label={tr('Refresh worktrees')}
             disabled={loading || busy}
             onClick={() => {
               setLoading(true);
@@ -293,7 +301,7 @@ export function WorktreesDialog({
               setCreating(true);
             }}
           >
-            Create Worktree…
+            {tr('Create Worktree…')}
           </button>
         </div>
       )}
@@ -302,14 +310,15 @@ export function WorktreesDialog({
       </p>
       {error && (
         <p className="worktrees-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {partialTask && (
         <div className="worktree-create">
           <p>
-            The checkout and task were kept. Finish opening their tools without creating another
-            checkout.
+            {tr(
+              'The checkout and task were kept. Finish opening their tools without creating another checkout.',
+            )}
           </p>
           <button
             disabled={busy}
@@ -318,23 +327,23 @@ export function WorktreesDialog({
               void workspace
                 .setupTaskArea(partialTask)
                 .then(onClose)
-                .catch((value) => setError(errorMessage(value)))
+                .catch((value) => setError(errorText(value)))
                 .finally(() => setBusy(false));
             }}
           >
-            Finish Task Setup
+            {tr('Finish Task Setup')}
           </button>
         </div>
       )}
       {createdCheckout && !partialTask && (
         <div className="worktree-create">
-          <p>The checkout was created. Open it to finish setting up the task.</p>
+          <p>{tr('The checkout was created. Open it to finish setting up the task.')}</p>
           <footer>
             <button disabled={busy} onClick={onClose}>
-              Cancel
+              {tr('Cancel')}
             </button>
             <button disabled={busy} onClick={() => void open(false, createdCheckout)}>
-              Finish Task Setup
+              {tr('Finish Task Setup')}
             </button>
           </footer>
         </div>
@@ -342,10 +351,10 @@ export function WorktreesDialog({
       {!createdCheckout && !partialTask && creating && (!catalog || catalog.creationProblem) && (
         <>
           <p role="status" className="worktrees-creation-problem">
-            {loading ? 'Loading worktrees…' : catalog?.creationProblem}
+            {loading ? tr('Loading worktrees…') : trMessage(catalog?.creationProblem)}
           </p>
           <footer>
-            <button onClick={onClose}>Cancel</button>
+            <button onClick={onClose}>{tr('Cancel')}</button>
             <button
               disabled={loading}
               onClick={() => {
@@ -353,7 +362,7 @@ export function WorktreesDialog({
                 setReload((value) => value + 1);
               }}
             >
-              Try Again
+              {tr('Try Again')}
             </button>
           </footer>
         </>
@@ -381,13 +390,13 @@ export function WorktreesDialog({
         !creating && (
           <>
             {catalog?.creationProblem && (
-              <p className="worktrees-creation-problem">{catalog.creationProblem}</p>
+              <p className="worktrees-creation-problem">{trMessage(catalog.creationProblem)}</p>
             )}
             <div
               className="worktrees-list"
               ref={list}
               role="listbox"
-              aria-label="Repository worktrees"
+              aria-label={tr('Repository worktrees')}
               aria-busy={loading}
               tabIndex={0}
               aria-activedescendant={selected ? `worktree-${selected.id}` : undefined}
@@ -412,52 +421,61 @@ export function WorktreesDialog({
                   <PathLabel className="worktree-location" path={tree.path} />
                   <span className="worktree-state">
                     {tree.path === catalog?.currentPath
-                      ? 'Current checkout'
+                      ? tr('Current checkout')
                       : tree.bare
-                        ? 'Bare'
+                        ? tr('Bare')
                         : tree.prunable !== undefined
-                          ? 'Folder missing'
+                          ? tr('Folder missing')
                           : !tree.available
-                            ? 'Can’t open'
-                            : 'Checkout'}
-                    {tree.locked !== undefined ? ' · Locked' : ''}
+                            ? tr('Can’t open')
+                            : tr('Checkout')}
+                    {tree.locked !== undefined ? tr(' · Locked') : ''}
                   </span>
                 </button>
               ))}
               {!visible.length && (
                 <p className="worktrees-empty">
                   {loading
-                    ? 'Reading existing worktrees…'
+                    ? tr('Reading existing worktrees…')
                     : search
-                      ? 'No worktrees match.'
-                      : 'No registered checkouts found.'}
+                      ? tr('No worktrees match.')
+                      : tr('No registered checkouts found.')}
                 </p>
               )}
             </div>
             {selected && (
-              <section className="worktree-inspection" aria-label="Selected checkout">
+              <section className="worktree-inspection" aria-label={tr('Selected checkout')}>
                 <strong>{worktreeLabel(selected)}</strong>
                 <PathField className="worktree-inspection-path" path={selected.path} />
                 {!selected.available ? (
-                  <p>{selected.problem}</p>
+                  <p>{trMessage(selected.problem)}</p>
                 ) : status?.error ? (
                   <p className="worktrees-error" role="status">
-                    {status.error}
+                    {trMessage(status.error)}
                   </p>
                 ) : status?.snapshot ? (
                   <p role="status">
                     {status.snapshot.changes.length
                       ? plural(status.snapshot.changes.length, 'change')
-                      : 'Clean'}
-                    {status.snapshot.ahead ? ` · ${status.snapshot.ahead} ahead` : ''}
-                    {status.snapshot.behind ? ` · ${status.snapshot.behind} behind` : ''}
-                    {selected.commit ? ` · ${selected.commit.slice(0, 8)}` : ' · No commits yet'}
+                      : tr('Clean')}
+                    {status.snapshot.ahead
+                      ? tr(' · {ahead} ahead', { ahead: status.snapshot.ahead })
+                      : ''}
+                    {status.snapshot.behind
+                      ? tr(' · {behind} behind', { behind: status.snapshot.behind })
+                      : ''}
+                    {selected.commit
+                      ? ` · ${selected.commit.slice(0, 8)}`
+                      : tr(' · No commits yet')}
                   </p>
                 ) : (
-                  <p role="status">Reading checkout status…</p>
+                  <p role="status">{tr('Reading checkout status…')}</p>
                 )}
                 {selected.locked !== undefined && (
-                  <p>Locked{selected.locked ? `: ${selected.locked}` : ''}</p>
+                  <p>
+                    {tr('Locked')}
+                    {selected.locked ? `: ${selected.locked}` : ''}
+                  </p>
                 )}
               </section>
             )}
@@ -476,14 +494,16 @@ export function WorktreesDialog({
                       )
                       .then(receiveSettings)
                       .catch((error) => {
-                        if (mounted.current) setError(errorMessage(error));
+                        if (mounted.current) setError(errorText(error));
                       });
                   }}
                 />
-                Show Git status in files planes
+                {tr('Show Git status in files planes')}
               </label>
               <p>
-                Views of one checkout share files and staging. Each view keeps its own navigation.
+                {tr(
+                  'Views of one checkout share files and staging. Each view keeps its own navigation.',
+                )}
               </p>
             </div>
             <footer>
@@ -495,11 +515,11 @@ export function WorktreesDialog({
                     void open(true);
                   }}
                 >
-                  Another View Beside
+                  {tr('Another View Beside')}
                 </button>
               )}
               <button type="button" disabled={busy} onClick={onClose}>
-                Cancel
+                {tr('Cancel')}
               </button>
               <button
                 type="button"
@@ -509,7 +529,7 @@ export function WorktreesDialog({
                   void open();
                 }}
               >
-                {busy ? 'Opening…' : existing ? 'Show Existing Plane' : 'Open Beside'}
+                {busy ? tr('Opening…') : existing ? tr('Show Existing Plane') : tr('Open Beside')}
               </button>
             </footer>
           </>

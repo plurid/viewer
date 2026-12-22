@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ResolvedCommand } from './registry';
 import type { Suggestion } from './suggestions';
 import type { IconName } from '@/renderer/ui/Icon';
@@ -110,7 +111,7 @@ function branch(label: string, sections: MenuSection[]): MenuEntry {
   return {
     kind: 'submenu',
     id: 'menu.' + label,
-    label: label === 'Files' ? 'More file actions' : label,
+    label: label === 'Files' ? tr('More file actions') : tr(label),
     icon: icons[label] ?? 'command',
     sections: sections.filter((item) => item.entries.length),
   };
@@ -302,7 +303,7 @@ export function contextMenuSections(
   const applicableRecent = [...new Set(recent)].filter((id) => remaining.has(id)).slice(0, 2);
   if (applicableRecent.length)
     sections.push({
-      label: 'Recent',
+      label: tr('Recent'),
       // A recent shortcut is an additional placement of the same captured command.
       // Distinct row IDs keep keyboard focus separate from its normal menu placement.
       entries: applicableRecent.map((id) => ({ ...leaf(remaining.get(id)!), id: 'recent.' + id })),
@@ -313,7 +314,7 @@ export function contextMenuSections(
   );
   if (fitting.length && !focused)
     sections.push({
-      label: 'Suggested',
+      label: tr('Suggested'),
       entries: fitting.map((item) => ({
         ...leaf(remaining.get(item.command.id)!),
         id: 'suggested.' + item.command.id,
@@ -321,7 +322,7 @@ export function contextMenuSections(
       })),
     });
   const pinned = commands.filter((item) => item.id.startsWith('custom.') && item.primary);
-  if (pinned.length) sections.push(section(take(pinned.map((item) => item.id)), 'Pinned'));
+  if (pinned.length) sections.push(section(take(pinned.map((item) => item.id)), tr('Pinned')));
 
   // A view-button or column-header menu is already scoped: show its choices immediately.
   if (focused) {
@@ -335,7 +336,7 @@ export function contextMenuSections(
       sections.push(...layoutSections(items));
     else {
       const groups = groupCommands(items);
-      for (const [label, rows] of groups) sections.push(section(rows, label));
+      for (const [label, rows] of groups) sections.push(section(rows, tr(label)));
     }
     return sections.filter((item) => item.entries.length);
   }

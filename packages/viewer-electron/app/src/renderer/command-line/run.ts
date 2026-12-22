@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { LineError, type Step } from '@/domain/command-line/lex';
 import {
   bindStep,
@@ -33,7 +34,7 @@ export interface LineResult {
 }
 function checkAgentDeadline(agent?: LineDispatch): void {
   if (agent?.deadline !== undefined && Date.now() > agent.deadline)
-    throw new Error('The agent action timed out before finishing.');
+    throw new Error(tr('The agent action timed out before finishing.'));
 }
 /**
  * The person's commands: sequences named in Settings (`command`), and this session's
@@ -52,7 +53,7 @@ export function planLine(
   depth = 0,
   invocation = host.invocation,
 ): PlannedStep[] {
-  if (depth > 10) throw new LineError('Commands call each other too deeply.', 0);
+  if (depth > 10) throw new LineError(tr('Commands call each other too deeply.'), 0);
   const context = host.context();
   const steps = parseCommandLine(text);
   return steps.map((step): PlannedStep => {
@@ -70,18 +71,22 @@ export function planLine(
       if (name.verb.key === 'task-new') {
         if (getState().bootstrap.gitActionsAvailable === false)
           throw new LineError(
-            'Branch tasks require Git actions, which are unavailable in this edition.',
+            tr('Branch tasks require Git actions, which are unavailable in this edition.'),
             step.at,
           );
         if (depth !== 0 || steps.length !== 1 || step.count !== undefined)
           throw new LineError(
-            'Task requests must run alone, without a count or a named sequence.',
+            tr('Task requests must run alone, without a count or a named sequence.'),
             step.at,
           );
         taskLineDraft(step.words);
       }
       const run = verbRuns[name.verb.key];
-      if (!run) throw new LineError(`:${verbName(name.verb)} cannot run here.`, step.at);
+      if (!run)
+        throw new LineError(
+          tr(':{verbName} cannot run here.', { verbName: verbName(name.verb) }),
+          step.at,
+        );
       return {
         step,
         label: name.verb.help,
@@ -105,7 +110,10 @@ export function planLine(
       if (!lines) {
         const meant = didYouMean(name.name, commands.keys());
         throw new LineError(
-          `No command :${name.name}.${meant ? ` Did you mean :${meant}?` : ''}`,
+          tr('No command :{name}.{value}', {
+            name: name.name,
+            value: meant ? tr(' Did you mean {meant}?', { meant: ':' + meant }) : '',
+          }),
           step.at,
         );
       }
@@ -141,27 +149,30 @@ export function planLine(
     }
     if (depth && name.id === 'network-sharing')
       throw new LineError(
-        'Network sharing cannot run from a named command. Choose it directly.',
+        tr('Network sharing cannot run from a named command. Choose it directly.'),
         step.at,
       );
     const label = host.registry.label(name.id, context);
     if (label === undefined) {
       const meant = didYouMean(name.id, [...verbNames(), ...host.registry.ids()]);
       throw new LineError(
-        `Not a command: ${name.id}.${meant ? ` Did you mean ${meant}?` : ''}`,
+        tr('Not a command: {id}.{value}', {
+          id: name.id,
+          value: meant ? tr(' Did you mean {meant}?', { meant }) : '',
+        }),
         step.at,
       );
     }
-    if (step.bang) throw new LineError(`${name.id} does not take !.`, step.at);
+    if (step.bang) throw new LineError(tr('{id} does not take !.', { id: name.id }), step.at);
     if (step.words[0])
-      throw new LineError(`A command takes no words: ${name.id}.`, step.words[0].at);
+      throw new LineError(tr('A command takes no words: {id}.', { id: name.id }), step.words[0].at);
     return {
       step,
       label,
       run: async (live) => {
         checkAgentDeadline(live.agent);
         if (!(await live.invoke(name.id, false, live.agent, invocation)))
-          throw new Error(`“${label}” is not available here.`);
+          throw new Error(tr('“{label}” is not available here.', { label }));
       },
     };
   });

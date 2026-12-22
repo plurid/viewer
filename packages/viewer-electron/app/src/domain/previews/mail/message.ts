@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { MimeMessage, MimePart } from './mime';
 import type { SavedPage, SavedPagePart } from '@/domain/previews/saved-page';
 import {
@@ -156,7 +157,7 @@ function attachmentName(part: MimePart, index: number): string {
     if (subject?.[1]?.trim()) return mailHeader(subject[1]).slice(0, 200) + '.eml';
   }
   const extension = extensionNames[part.type] ?? partExtension(part.type) ?? 'bin';
-  return `Attachment ${index + 1}.${extension}`;
+  return tr('Attachment {value}.{extension}', { value: index + 1, extension });
 }
 
 export type ParsedMail = MimeMessage & Pick<MailMessage, 'attached' | 'warning'>;

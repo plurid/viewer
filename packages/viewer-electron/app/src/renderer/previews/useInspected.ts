@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
 import type { InspectedFile, InspectedKind } from '@/domain/previews/inspected';
@@ -6,9 +7,9 @@ import { inspectedLimits } from '@/domain/previews/inspected';
 import { formatBytes } from '@/domain/files/entries';
 
 const inspectionProblems: Record<InspectedKind, string> = {
-  keys: "Viewer couldn't read the certificate or key data in this file.",
-  provision: "Viewer couldn't read the provisioning profile in this file.",
-  torrent: "Viewer couldn't read the torrent information in this file.",
+  keys: tr("Viewer couldn't read the certificate or key data in this file."),
+  provision: tr("Viewer couldn't read the provisioning profile in this file."),
+  torrent: tr("Viewer couldn't read the torrent information in this file."),
 };
 export type Inspection<T> =
   { status: 'loading' } | { status: 'ready'; file: T } | { status: 'failed'; message: string };
@@ -31,7 +32,9 @@ export function useInspected<K extends InspectedKind>(
     if (resource.entry.size > limit) {
       setInspection({
         status: 'failed',
-        message: `Viewer reads files of this kind up to ${formatBytes(limit)}.`,
+        message: tr('Viewer reads files of this kind up to {formatBytes}.', {
+          formatBytes: formatBytes(limit),
+        }),
       });
       return;
     }
@@ -43,7 +46,7 @@ export function useInspected<K extends InspectedKind>(
         setInspection(
           file?.kind === kind
             ? { status: 'ready', file: file as File }
-            : { status: 'failed', message: 'Viewer could not read this file.' },
+            : { status: 'failed', message: tr('Viewer could not read this file.') },
         );
       },
       (error: unknown) => {

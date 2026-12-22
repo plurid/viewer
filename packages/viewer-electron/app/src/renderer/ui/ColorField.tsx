@@ -1,27 +1,28 @@
+import { tr } from '@/domain/language/text';
 import type { CSSProperties } from 'react';
 import type { Look } from '@/domain/contracts';
 
 /** Space colours that suit each appearance: quiet, so planes and their text stay the focus. */
 const spaceSwatches = {
   dark: [
-    ['Graphite', '#1e2024'],
-    ['Midnight', '#141a24'],
-    ['Ocean', '#0f2633'],
-    ['Forest', '#12241b'],
-    ['Plum', '#221a2c'],
-    ['Wine', '#2a161b'],
-    ['Umber', '#2a2219'],
-    ['Slate', '#262c33'],
+    [tr('Graphite'), '#1e2024'],
+    [tr('Midnight'), '#141a24'],
+    [tr('Ocean'), '#0f2633'],
+    [tr('Forest'), '#12241b'],
+    [tr('Plum'), '#221a2c'],
+    [tr('Wine'), '#2a161b'],
+    [tr('Umber'), '#2a2219'],
+    [tr('Slate'), '#262c33'],
   ],
   light: [
-    ['Paper', '#f7f5f0'],
-    ['Mist', '#eef2f5'],
-    ['Sky', '#e6f0f8'],
-    ['Mint', '#e8f4ec'],
-    ['Lavender', '#f0ecf7'],
-    ['Rose', '#f8ecee'],
-    ['Sand', '#f5efe4'],
-    ['Stone', '#ebebeb'],
+    [tr('Paper'), '#f7f5f0'],
+    [tr('Mist'), '#eef2f5'],
+    [tr('Sky'), '#e6f0f8'],
+    [tr('Mint'), '#e8f4ec'],
+    [tr('Lavender'), '#f0ecf7'],
+    [tr('Rose'), '#f8ecee'],
+    [tr('Sand'), '#f5efe4'],
+    [tr('Stone'), '#ebebeb'],
   ],
 } as const;
 /**
@@ -79,12 +80,12 @@ export function ColorField({
       <label
         className="color-swatch color-own"
         data-selected={own}
-        title={own ? `Your color (${value})` : 'A color of your own'}
+        title={own ? tr('Your color ({value})', { value }) : tr('A color of your own')}
         style={own ? swatch(value) : undefined}
       >
         <input
           type="color"
-          aria-label="Custom color"
+          aria-label={tr('Custom color')}
           value={value || automaticColor || '#272a30'}
           onChange={(event) => onPick(event.target.value.toLowerCase())}
         />

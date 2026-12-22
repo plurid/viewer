@@ -1,3 +1,4 @@
+import { countedText, tr } from '@/domain/language/text';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import type { DragEvent, HTMLAttributes, ReactNode, RefObject } from 'react';
 import type { FileEntry, FolderPane, ShownView } from '@/domain/contracts';
@@ -63,7 +64,12 @@ export function useFileMenu(): {
     open,
     close,
     content: menu && (
-      <ContextMenu position={menu} request={menu.request} label="File actions" onClose={close} />
+      <ContextMenu
+        position={menu}
+        request={menu.request}
+        label={tr('File actions')}
+        onClose={close}
+      />
     ),
   };
 }
@@ -430,7 +436,9 @@ export function FolderStatus({
     <footer className="folder-status">
       <span>
         {plural(entries.length, 'item')}
-        {selected.length ? ` · ${selected.length.toLocaleString('en-US')} selected` : ''}
+        {selected.length
+          ? ` · ${countedText(selected.length, '{count} selected', '{count} selected')}`
+          : ''}
       </span>
       {size ?? <SelectionSize entries={selected} fallback={fallback} />}
     </footer>

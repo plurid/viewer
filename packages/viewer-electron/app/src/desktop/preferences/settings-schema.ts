@@ -6,6 +6,7 @@ import {
   appearanceSchema,
   browsingSchema,
   editorSchema,
+  languageSchema,
   terminalFontSchema,
   tilingSchema,
   tourSchema,
@@ -131,6 +132,7 @@ export const settingsSchema = z
       })
       .strict()
       .default({ budgetBytes: 5_000_000_000 }),
+    language: languageSchema.default('system'),
     appearance: appearanceSchema,
     browsing: browsingSchema,
     folders: z.record(localPath, folderOverrideSchema).default({}),

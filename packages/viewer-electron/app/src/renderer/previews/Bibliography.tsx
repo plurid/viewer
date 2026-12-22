@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Reference } from '@/domain/previews/bibliography/reference';
 import {
@@ -118,7 +119,7 @@ export function BibliographyView({
 
   const local = current?.file.path === file?.path;
   return (
-    <section className="bibliography" aria-label="Bibliography">
+    <section className="bibliography" aria-label={tr('Bibliography')}>
       <ReferenceTools search={search} graph={graph}>
         {context.openEvidence &&
           (collection || (file?.kind === 'file' && !context.resource?.derivation)) && (
@@ -129,8 +130,8 @@ export function BibliographyView({
                   aria-pressed={folder}
                   title={
                     folder
-                      ? 'Show only this bibliography'
-                      : 'Include bibliographies in the selected folders'
+                      ? tr('Show only this bibliography')
+                      : tr('Include bibliographies in the selected folders')
                   }
                   onClick={() => {
                     setScope(folder ? 'local' : 'libraries');
@@ -139,7 +140,7 @@ export function BibliographyView({
                     setReview(false);
                   }}
                 >
-                  Folder Libraries
+                  {tr('Folder Libraries')}
                 </button>
               )}
               <button
@@ -147,20 +148,24 @@ export function BibliographyView({
                 aria-pressed={graph}
                 title={
                   graph
-                    ? 'Return to the reference list'
-                    : 'Explore connected references, people, manuscripts and PDFs in these folders'
+                    ? tr('Return to the reference list')
+                    : tr(
+                        'Explore connected references, people, manuscripts and PDFs in these folders',
+                      )
                 }
                 onClick={() => {
                   setScope('research');
                   setGraph(!graph);
                 }}
               >
-                {graph ? 'Reference List' : 'Citation Graph'}
+                {graph ? tr('Reference List') : tr('Citation Graph')}
               </button>
             </>
           )}
       </ReferenceTools>
-      {missing && <p className="inline-warning">The linked reference could not be found.</p>}
+      {missing && (
+        <p className="inline-warning">{tr('The linked reference could not be found.')}</p>
+      )}
       {folder && (
         <div className="reference-scope">
           <span role="status">
@@ -173,7 +178,7 @@ export function BibliographyView({
                 (scope === 'research'
                   ? ' · ' + plural(result.manuscripts.length, 'manuscript')
                   : '')
-              : 'Indexing folders…'}
+              : tr('Indexing folders…')}
           </span>
           <FolderControls context={context} folders={folders} change={setFolders} />
           <ResearchCollections
@@ -187,7 +192,7 @@ export function BibliographyView({
               setFolders(collectionFolders(item));
             }}
           />
-          {result && <button onClick={refresh}>Refresh</button>}
+          {result && <button onClick={refresh}>{tr('Refresh')}</button>}
           {!!result?.warnings.length && (
             <span className="reference-warning">{result.warnings.join(' ')}</span>
           )}
@@ -195,11 +200,11 @@ export function BibliographyView({
       )}
       {collection && !result ? (
         <p role="status" className="reference-empty">
-          Reading bibliographies…
+          {tr('Reading bibliographies…')}
         </p>
       ) : graph && !result ? (
         <p role="status" className="reference-empty">
-          Building citation graph…
+          {tr('Building citation graph…')}
         </p>
       ) : current && graph && result ? (
         <CitationGraph
@@ -272,7 +277,7 @@ export function BibliographyView({
         </div>
       ) : (
         <p className="reference-empty" role="status">
-          No matching references
+          {tr('No matching references')}
         </p>
       )}
     </section>

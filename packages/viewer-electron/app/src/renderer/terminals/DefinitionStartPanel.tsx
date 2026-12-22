@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useId, useRef, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Button, Empty, PathField } from '@/renderer/ui/primitives';
 import './definition-commands.css';
 
@@ -46,7 +47,7 @@ export function DefinitionStartPanel({
     try {
       await action();
     } catch (error) {
-      setFailure(errorMessage(error));
+      setFailure(errorText(error));
     } finally {
       busy.current = false;
       setStarting(false);
@@ -55,7 +56,11 @@ export function DefinitionStartPanel({
   return (
     <section
       className="definition-start-panel"
-      aria-label={`Command terminal ${plane + 1}: ${runLabel || (state === 'changed' ? 'Terminal changed' : 'No command to run')}`}
+      aria-label={tr('Command terminal {value}: {value2}', {
+        value: plane + 1,
+        value2:
+          runLabel || (state === 'changed' ? tr('Terminal changed') : tr('No command to run')),
+      })}
       aria-describedby={[command ? commandID : '', folderID].filter(Boolean).join(' ')}
       aria-busy={starting || pending}
     >
@@ -63,17 +68,19 @@ export function DefinitionStartPanel({
         icon="terminal"
         title={
           state === 'changed'
-            ? 'Terminal changed'
+            ? tr('Terminal changed')
             : state === 'folder-unavailable'
-              ? 'Terminal folder unavailable'
+              ? tr('Terminal folder unavailable')
               : state === 'checking'
-                ? 'Checking definition…'
+                ? tr('Checking definition…')
                 : command
-                  ? 'Command not started'
-                  : 'No command to run'
+                  ? tr('Command not started')
+                  : tr('No command to run')
         }
       >
-        {state === 'changed' ? <p role="status">This terminal changed in the definition.</p> : null}
+        {state === 'changed' ? (
+          <p role="status">{tr('This terminal changed in the definition.')}</p>
+        ) : null}
         {command ? (
           <code id={commandID} className="definition-command-line">
             {command}
@@ -84,12 +91,12 @@ export function DefinitionStartPanel({
         </div>
         {disabledReason ? (
           <p id={reasonID} role="status">
-            {disabledReason}
+            {trMessage(disabledReason)}
           </p>
         ) : null}
         {failure || actionFailure ? (
           <p className="definition-command-error" role="alert">
-            {failure || actionFailure}
+            {trMessage(failure) || trMessage(actionFailure)}
           </p>
         ) : null}
         <div className="empty-actions">
@@ -99,7 +106,7 @@ export function DefinitionStartPanel({
               disabled={starting || pending || Boolean(disabledReason)}
               onClick={onReset}
             >
-              Reset to Definition…
+              {tr('Reset to Definition…')}
             </Button>
           ) : (
             <Button
@@ -113,7 +120,7 @@ export function DefinitionStartPanel({
                 void start(onRun);
               }}
             >
-              <span>{command ? `Run ${runLabel}` : 'Run'}</span>
+              <span>{command ? tr('Run {runLabel}', { runLabel }) : tr('Run')}</span>
             </Button>
           )}
           <Button
@@ -123,7 +130,7 @@ export function DefinitionStartPanel({
               void start(onShellOnly);
             }}
           >
-            Shell only
+            {tr('Shell only')}
           </Button>
         </div>
       </Empty>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
 interface AssemblyNode {
   name: string;
@@ -58,9 +59,9 @@ function assemblyPaths(root?: AssemblyNode) {
 /** Validate converter output before allocating GPU geometry. A worker owns the converter's heap. */
 export function cadMeshes(result: ImportedCad): CadMesh[] {
   if (!result.success || !result.meshes?.length)
-    throw new Error('No geometry could be read from this CAD file.');
+    throw new Error(tr('No geometry could be read from this CAD file.'));
   if (result.meshes.length > 10000)
-    throw new Error('This CAD assembly has too many parts to preview.');
+    throw new Error(tr('This CAD assembly has too many parts to preview.'));
   let vertices = 0,
     triangles = 0;
   const paths = assemblyPaths(result.root);
@@ -71,7 +72,7 @@ export function cadMeshes(result: ImportedCad): CadMesh[] {
     vertices += positions.length / 3;
     triangles += indices.length / 3;
     if (vertices > 4000000 || triangles > 2000000)
-      throw new Error('This CAD model exceeds the geometry limit for previews.');
+      throw new Error(tr('This CAD model exceeds the geometry limit for previews.'));
     if (
       !positions.length ||
       positions.length % 3 ||
@@ -83,9 +84,9 @@ export function cadMeshes(result: ImportedCad): CadMesh[] {
       (normals &&
         (normals.length !== positions.length || normals.some((value) => !Number.isFinite(value))))
     )
-      throw new Error('This CAD file produced invalid geometry.');
+      throw new Error(tr('This CAD file produced invalid geometry.'));
     return {
-      name: mesh.name?.slice(0, 256) || paths.get(index)?.at(-1) || 'Part ' + (index + 1),
+      name: mesh.name?.slice(0, 256) || paths.get(index)?.at(-1) || tr('Part ') + (index + 1),
       path: paths.get(index),
       part: index + 1,
       color:

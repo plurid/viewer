@@ -34,12 +34,9 @@ export type RemoteAddress =
   SFTPAddress | ShareAddress | WebDAVAddress | SavedConnectionAddress | UnknownConnectionAddress;
 
 function passwordMessage(input: string): string {
-  const provider = /^(ssh|sftp):/i.test(input)
-    ? 'Viewer asks for the password when it connects'
-    : 'macOS asks for the password';
-  return (
-    'Viewer does not keep passwords in addresses. Enter the address without it; ' + provider + '.'
-  );
+  return /^(ssh|sftp):/i.test(input)
+    ? 'Viewer does not keep passwords in addresses. Enter the address without it; Viewer asks for the password when it connects.'
+    : 'Viewer does not keep passwords in addresses. Enter the address without it; macOS asks for the password.';
 }
 const urlSchemes = new Set([
   'file',

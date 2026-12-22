@@ -22,6 +22,7 @@ exports[`set > names settings that exist, each by one path, frozen 1`] = `
   "headers",
   "hidden",
   "imagepixels",
+  "language",
   "lineheight",
   "minimap",
   "minimapauto",

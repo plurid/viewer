@@ -1,8 +1,9 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatPane } from '@/domain/contracts';
 import type { ChatDocument, ChatMessage, ChatReply, ChatSummary } from '@/domain/models/chat';
 import { modelPermissionCovers } from '@/domain/models/permissions';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { report, useViewer } from '@/renderer/state/store';
 import { useModelPermission } from '@/renderer/ui/models/ModelDataPermission';
 import { reviewOperationPlan } from '@/renderer/ui/operations/OperationReview';
@@ -15,7 +16,7 @@ import { flushCanvasWrites } from '@/renderer/canvases/writes';
 const draftDelay = 250;
 
 function documentReply(reply: ChatReply): ChatDocument {
-  if (Array.isArray(reply)) throw new Error('Viewer couldn’t open this conversation.');
+  if (Array.isArray(reply)) throw new Error(tr('Viewer couldn’t open this conversation.'));
   return reply;
 }
 
@@ -80,7 +81,7 @@ export function useConversation(pane: ChatPane) {
         receive(next);
       })
       .catch((value: unknown) => {
-        if (live) setError(errorMessage(value));
+        if (live) setError(errorText(value));
       });
     return () => {
       live = false;
@@ -98,7 +99,7 @@ export function useConversation(pane: ChatPane) {
     try {
       await work();
     } catch (value) {
-      if (id === active.current) setError(errorMessage(value));
+      if (id === active.current) setError(errorText(value));
     } finally {
       pending.current--;
       if (id === active.current) setBusy(pending.current > 0);
@@ -115,7 +116,7 @@ export function useConversation(pane: ChatPane) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       void flushChatDraft(pane.conversationID).catch((value: unknown) =>
-        setError(errorMessage(value)),
+        setError(errorText(value)),
       );
     }, draftDelay);
   };
@@ -220,7 +221,7 @@ export function useConversation(pane: ChatPane) {
             await window.viewer.providerPermissionSet(provider.id, provider.endpoint, level);
         }),
       review,
-      reportError: (value: unknown) => setError(errorMessage(value)),
+      reportError: (value: unknown) => setError(errorText(value)),
     },
   };
 }

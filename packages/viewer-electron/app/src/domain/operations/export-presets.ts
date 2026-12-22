@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { transformableImage } from './image-conversions';
 import { imageTransformSchema, mediaFormats } from './transforms';
@@ -16,7 +17,7 @@ export const exportPresetCatalog = [
   {
     id: 'export.images-for-web',
     name: 'Images for web…',
-    description: 'WebP · quality 80 · maximum 2048 px · remove GPS',
+    description: tr('WebP · quality 80 · maximum 2048 px · remove GPS'),
     kind: 'image',
     preset: 'images-for-web',
     minimum: 1,
@@ -24,7 +25,7 @@ export const exportPresetCatalog = [
   {
     id: 'export.batch-convert',
     name: 'Batch convert images…',
-    description: 'Choose format, quality and dimensions for the selection',
+    description: tr('Choose format, quality and dimensions for the selection'),
     kind: 'image',
     preset: 'batch-convert',
     minimum: 2,
@@ -32,7 +33,7 @@ export const exportPresetCatalog = [
   {
     id: 'export.pdf-for-email',
     name: 'PDF for email…',
-    description: 'Smaller copies · compatible JPEG scans up to 1600 px',
+    description: tr('Smaller copies · compatible JPEG scans up to 1600 px'),
     kind: 'pdf',
     preset: 'pdf-for-email',
     minimum: 1,
@@ -40,7 +41,7 @@ export const exportPresetCatalog = [
   {
     id: 'export.extract-audio',
     name: 'Extract audio…',
-    description: 'Review an M4A export from your selected audio or video',
+    description: tr('Review an M4A export from your selected audio or video'),
     kind: 'media',
     preset: 'extract-audio',
     minimum: 1,

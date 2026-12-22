@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { Icon } from '@/renderer/ui/Icon';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ListColumn, SortKey, UIPreferences } from '@/domain/contracts';
@@ -164,12 +165,12 @@ export function FileTable({
                   type="button"
                   className="column-resizer"
                   role="separator"
-                  aria-label={`Resize ${definition.label} column`}
+                  aria-label={tr('Resize {label} column', { label: definition.label })}
                   aria-orientation="vertical"
                   aria-valuemin={columnMinimum(column)}
                   aria-valuemax={columnMaximum(column)}
                   aria-valuenow={preferences.widths[column] || undefined}
-                  title="Drag to resize; double-click to reset"
+                  title={tr('Drag to resize; double-click to reset')}
                   onClick={(event) => event.stopPropagation()}
                   onDoubleClick={() => save(column, definition.width)}
                   onKeyDown={(event) => {
@@ -241,7 +242,7 @@ export function FileTable({
           position={menu}
           request={{ paneID, ids: columnCommandIDs }}
           choiceList
-          label="List columns"
+          label={tr('List columns')}
           onClose={() => setMenu(undefined)}
         />
       )}

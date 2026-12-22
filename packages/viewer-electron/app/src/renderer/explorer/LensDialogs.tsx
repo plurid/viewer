@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useRef, useState } from 'react';
 import {
   lensGroupTree,
@@ -58,7 +59,7 @@ function showLens(folder: string, lens: string) {
 }
 /** The chosen items by name, or their count; `noun` is "Item" in a Title Case dialog title. */
 const items = (names: readonly string[], noun = 'item') =>
-  names.length === 1 ? `“${names[0]}”` : plural(names.length, noun);
+  names.length === 1 ? tr('“{name}”', { name: names[0] }) : plural(names.length, noun);
 
 function LensDialog({
   prompt,
@@ -72,11 +73,11 @@ function LensDialog({
   if (prompt.kind === 'new-lens')
     return (
       <NameDialog
-        title="New Lens"
-        label="Lens name"
-        action="Create"
+        title={tr('New Lens')}
+        label={tr('Lens name')}
+        action={tr('Create')}
         maxLength={100}
-        initial="By "
+        initial={tr('By ')}
         onClose={onClose}
         onSubmit={async (name) => {
           const created = await createLens(prompt.folder, name.trim());
@@ -87,9 +88,9 @@ function LensDialog({
   if (prompt.kind === 'rename-lens')
     return (
       <NameDialog
-        title="Rename Lens"
-        label="Lens name"
-        action="Rename"
+        title={tr('Rename Lens')}
+        label={tr('Lens name')}
+        action={tr('Rename')}
         maxLength={100}
         initial={prompt.document.lens.name}
         onClose={onClose}
@@ -98,7 +99,7 @@ function LensDialog({
             prompt.folder,
             prompt.document.file,
             [{ kind: 'set-lens', name: name.trim() }],
-            'Rename lens',
+            tr('Rename lens'),
           )
         }
       />
@@ -107,9 +108,11 @@ function LensDialog({
     const names = prompt.names ?? [];
     return (
       <NameDialog
-        title={names.length ? `Group ${items(names, 'Item')}` : 'New Group'}
-        label="Group name"
-        action={names.length ? 'Group' : 'Create'}
+        title={
+          names.length ? tr('Group {items}', { items: items(names, 'Item') }) : tr('New Group')
+        }
+        label={tr('Group name')}
+        action={names.length ? tr('Group') : tr('Create')}
         maxLength={100}
         onClose={onClose}
         onSubmit={async (name) => {
@@ -129,12 +132,14 @@ function LensDialog({
             },
             ...names.map((item): LensOp => ({ kind: 'place', name: item, group: id })),
           ];
-          const label = names.length ? `Group ${items(names)}` : `New group “${name.trim()}”`;
+          const label = names.length
+            ? tr('Group {items}', { items: items(names) })
+            : tr('New group “{name}”', { name: name.trim() });
           if (prompt.document) {
             editLens(prompt.folder, prompt.document.file, ops, label);
             showLens(prompt.folder, prompt.document.lens.id);
           } else {
-            const created = await createLens(prompt.folder, 'Groups', ops, label);
+            const created = await createLens(prompt.folder, tr('Groups'), ops, label);
             showLens(prompt.folder, created.lens.id);
           }
         }}
@@ -144,9 +149,9 @@ function LensDialog({
   if (prompt.kind === 'rename-group')
     return (
       <NameDialog
-        title="Rename Group"
-        label="Group name"
-        action="Rename"
+        title={tr('Rename Group')}
+        label={tr('Group name')}
+        action={tr('Rename')}
         maxLength={100}
         initial={prompt.group.name}
         onClose={onClose}
@@ -155,7 +160,7 @@ function LensDialog({
             prompt.folder,
             prompt.document.file,
             [{ kind: 'set-group', group: { ...prompt.group, name: name.trim() } }],
-            'Rename group',
+            tr('Rename group'),
           )
         }
       />
@@ -179,20 +184,21 @@ function MoveDialog({
       prompt.folder,
       prompt.document.file,
       prompt.names.map((name): LensOp => ({ kind: 'place', name, group })),
-      `Move to “${label}”`,
+      tr('Move to “{label}”', { label }),
     );
     onClose();
   };
   const tree = lensGroupTree(prompt.document.lens);
   return (
     <Dialog
-      title={`Move ${items(prompt.names, 'Item')} to Group`}
+      title={tr('Move {items} to Group', { items: items(prompt.names, 'Item') })}
       onClose={onClose}
       className="lens-move-dialog"
     >
       <p className="dialog-copy muted">
-        Groups organize this folder in the lens “{prompt.document.lens.name}”. Nothing moves on
-        disk.
+        {tr('Groups organize this folder in the lens “{name}”. Nothing moves on disk.', {
+          name: prompt.document.lens.name,
+        })}
       </p>
       <div className="lens-group-choices" role="list">
         {tree.map(({ group, depth }, index) => (
@@ -207,9 +213,9 @@ function MoveDialog({
             {group.name}
           </button>
         ))}
-        <button role="listitem" onClick={() => place(null, 'Unsorted')}>
+        <button role="listitem" onClick={() => place(null, tr('Unsorted'))}>
           <Icon name="list" size={14} />
-          {prompt.document.lens.unsorted?.name ?? 'Unsorted'}
+          {prompt.document.lens.unsorted?.name ?? tr('Unsorted')}
         </button>
       </div>
       <footer>
@@ -223,9 +229,9 @@ function MoveDialog({
             })
           }
         >
-          New Group…
+          {tr('New Group…')}
         </button>
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{tr('Cancel')}</button>
       </footer>
     </Dialog>
   );
@@ -268,17 +274,17 @@ function finish(value: DraftRule): unknown {
   };
 }
 const typeLabels: Record<(typeof lensTypes)[number], string> = {
-  folder: 'Folder',
-  file: 'Any file',
-  image: 'Image',
-  audio: 'Audio',
-  video: 'Video',
+  folder: tr('Folder'),
+  file: tr('Any file'),
+  image: tr('Image'),
+  audio: tr('Audio'),
+  video: tr('Video'),
   pdf: 'PDF',
-  drawing: 'Drawing',
-  model: '3D model',
-  archive: 'Archive',
-  data: 'Data',
-  code: 'Code',
+  drawing: tr('Drawing'),
+  model: tr('3D model'),
+  archive: tr('Archive'),
+  data: tr('Data'),
+  code: tr('Code'),
 };
 function RulesDialog({
   prompt,
@@ -302,10 +308,10 @@ function RulesDialog({
       if (!result.success) {
         setError(
           rule.kind === 'extension'
-            ? 'Use extensions such as step, stp or pdf.'
+            ? tr('Use extensions such as step, stp or pdf.')
             : rule.kind === 'created' || rule.kind === 'modified'
-              ? 'Use a year such as 2025, or a range of dates.'
-              : 'Check the highlighted rule.',
+              ? tr('Use a year such as 2025, or a range of dates.')
+              : tr('Check the highlighted rule.'),
         );
         return;
       }
@@ -325,27 +331,28 @@ function RulesDialog({
           },
         },
       ],
-      `Edit rules of “${prompt.group.name}”`,
+      tr('Edit rules of “{name}”', { name: prompt.group.name }),
     );
     onClose();
   };
   return (
     <Dialog
-      title={`Rules for “${prompt.group.name}”`}
+      title={tr('Rules for “{name}”', { name: prompt.group.name })}
       onClose={onClose}
       wide
       className="lens-rules-dialog"
     >
       <p className="dialog-copy muted">
-        Items you have not placed by hand join the most specific group whose rules they match. A
-        group without rules holds only what you put in it.
+        {tr(
+          'Items you have not placed by hand join the most specific group whose rules they match. A group without rules holds only what you put in it.',
+        )}
       </p>
       {rules.length > 1 && (
         <label className="lens-rule-match">
-          Items must match
+          {tr('Items must match')}
           {/* lowercase: the choice completes the sentence its label starts */}
           <ChoiceButton
-            label="Items must match"
+            label={tr('Items must match')}
             value={match}
             choices={[
               { value: 'all', label: 'every rule' },
@@ -359,61 +366,64 @@ function RulesDialog({
         {rules.map((rule, index) => (
           <li key={index}>
             <ChoiceButton
-              label="Rule"
+              label={tr('Rule')}
               value={rule.kind}
               choices={[
-                { value: 'name', label: 'Name matches' },
-                { value: 'extension', label: 'Extension is' },
-                { value: 'type', label: 'Type is' },
-                { value: 'created', label: 'Created' },
-                { value: 'modified', label: 'Modified' },
+                { value: 'name', label: tr('Name matches') },
+                { value: 'extension', label: tr('Extension is') },
+                { value: 'type', label: tr('Type is') },
+                { value: 'created', label: tr('Created') },
+                { value: 'modified', label: tr('Modified') },
               ]}
               onChoose={(kind) => change(index, { kind: kind as DraftRule['kind'] })}
             />
             {rule.kind === 'name' || rule.kind === 'extension' ? (
               <input
-                aria-label={rule.kind === 'name' ? 'Name pattern' : 'Extensions'}
-                placeholder={rule.kind === 'name' ? '2025-*  or  *bracket*' : 'step, stp, iges'}
+                aria-label={rule.kind === 'name' ? tr('Name pattern') : tr('Extensions')}
+                placeholder={
+                  rule.kind === 'name' ? tr('2025-*  or  *bracket*') : tr('step, stp, iges')
+                }
                 value={rule.text}
                 maxLength={200}
                 onChange={(event) => change(index, { text: event.target.value })}
               />
             ) : rule.kind === 'type' ? (
               <ChoiceButton
-                label="Type"
+                label={tr('Type')}
                 value={rule.type}
                 choices={lensTypes.map((type) => ({ value: type, label: typeLabels[type] }))}
                 onChoose={(type) => change(index, { type: type as DraftRule['type'] })}
               />
             ) : (
               <span className="lens-rule-dates">
-                in
+                {tr('in')}
                 <input
-                  aria-label="Year"
+                  className="lens-rule-year"
+                  aria-label={tr('Year')}
                   inputMode="numeric"
                   placeholder="2026"
                   value={rule.year}
                   maxLength={4}
                   onChange={(event) => change(index, { year: event.target.value })}
                 />
-                from
+                {tr('from')}
                 <input
                   type="date"
-                  aria-label="From"
+                  aria-label={tr('From')}
                   value={rule.from}
                   onChange={(event) => change(index, { from: event.target.value })}
                 />
-                to
+                {tr('to')}
                 <input
                   type="date"
-                  aria-label="To"
+                  aria-label={tr('To')}
                   value={rule.to}
                   onChange={(event) => change(index, { to: event.target.value })}
                 />
               </span>
             )}
             <button
-              aria-label="Remove rule"
+              aria-label={tr('Remove rule')}
               onClick={() => setRules((value) => value.filter((_, item) => item !== index))}
             >
               <Icon name="close" size={12} />
@@ -423,7 +433,7 @@ function RulesDialog({
       </ul>
       {error && (
         <p className="error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       <footer>
@@ -431,11 +441,11 @@ function RulesDialog({
           disabled={rules.length >= 16}
           onClick={() => setRules((value) => [...value, draft()])}
         >
-          Add Rule
+          {tr('Add Rule')}
         </button>
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{tr('Cancel')}</button>
         <button className="primary" onClick={save}>
-          Save
+          {tr('Save')}
         </button>
       </footer>
     </Dialog>
@@ -463,16 +473,22 @@ function TrashLensDialog({
     onClose();
   };
   return (
-    <Dialog title="Move this lens to the Trash?" onClose={onClose} className="trash-confirmation">
+    <Dialog
+      title={tr('Move this lens to the Trash?')}
+      onClose={onClose}
+      className="trash-confirmation"
+    >
       <p className="dialog-copy">
-        “{prompt.document.lens.name}” and its groups will be moved to the Trash. The files in this
-        folder aren't moved.
-        {prompt.document.local ? '' : ' Undo puts the lens back.'}
+        {tr(
+          "“{name}” and its groups will be moved to the Trash. The files in this folder aren't moved.",
+          { name: prompt.document.lens.name },
+        )}
+        {prompt.document.local ? '' : tr(' Undo puts the lens back.')}
       </p>
       <footer>
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{tr('Cancel')}</button>
         <button className="primary" data-autofocus onClick={confirm}>
-          Move to Trash
+          {tr('Move to Trash')}
         </button>
       </footer>
     </Dialog>

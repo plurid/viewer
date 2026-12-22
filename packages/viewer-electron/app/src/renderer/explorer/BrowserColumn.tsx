@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { FileName } from '@/renderer/ui/FileName';
 import { useRef, type ReactNode } from 'react';
 import type { FileEntry } from '@/domain/contracts';
@@ -44,7 +45,9 @@ export function BrowserColumn({
     <div
       ref={element}
       className={`file-column ${active ? 'is-active-column' : 'is-ancestor-column'}`}
-      aria-label={`${name}${active ? ', current column' : ', ancestor column'}`}
+      aria-label={
+        active ? tr('{name}, current column', { name }) : tr('{name}, ancestor column', { name })
+      }
       data-folder-path={path}
       style={{ width: preferences.columnWidth }}
       // On the click, never the press: another current column can take the preview away, and the
@@ -62,12 +65,12 @@ export function BrowserColumn({
       <button
         className="browser-column-resizer"
         role="separator"
-        aria-label={`Resize ${name} browsing column`}
+        aria-label={tr('Resize {name} browsing column', { name })}
         aria-orientation="vertical"
         aria-valuemin={160}
         aria-valuemax={1600}
         aria-valuenow={preferences.columnWidth}
-        title="Drag to resize, ⌥-drag to resize all columns, double-click to fit names"
+        title={tr('Drag to resize, ⌥-drag to resize all columns, double-click to fit names')}
         onClick={(event) => event.stopPropagation()}
         onDoubleClick={(event) => {
           const column = element.current!;

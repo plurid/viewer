@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { trashLocation } from '@/domain/files/trash';
 import { operateFrom } from './file-operation';
 import { useState } from 'react';
@@ -7,7 +8,7 @@ import { useViewer } from '@/renderer/state/store';
 import { Icon } from '@/renderer/ui/Icon';
 import { DestinationField } from '@/renderer/ui/DestinationField';
 import { useHomeText } from '@/renderer/ui/PathLabel';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { plural } from '@/domain/plural';
 
 /** Selection is captured before choosing a destination; confirmation runs the operation. */
@@ -25,10 +26,10 @@ export function DestinationDialog({
   const [busy, setBusy] = useState(false);
   const favorites = useViewer((state) => state.saved.favorites);
   const locations = useViewer((state) => state.bootstrap.locations);
-  const name = kind === 'copy' ? 'Copy' : 'Move';
+  const name = kind === 'copy' ? tr('Copy') : tr('Move');
   const shownError = useHomeText(error);
   return (
-    <Dialog title={`${name} to Folder`} onClose={onClose}>
+    <Dialog title={tr('{name} to Folder', { name })} onClose={onClose}>
       <form
         className="dialog-form"
         onSubmit={async (event) => {
@@ -37,14 +38,14 @@ export function DestinationDialog({
           setError('');
           try {
             const destination = await window.viewer.stat(path);
-            if (!destination.directory) throw new Error('Choose a folder.');
+            if (!destination.directory) throw new Error(tr('Choose a folder.'));
             await operateFrom(context, {
               kind,
               destination: destination.path,
             });
             onClose();
           } catch (error) {
-            setError(errorMessage(error));
+            setError(errorText(error));
             setBusy(false);
           }
         }}
@@ -54,9 +55,14 @@ export function DestinationDialog({
             ? (context.selection[0]?.name ?? '')
             : plural(context.selection.length, 'selected item')}
         </p>
-        <DestinationField label="Destination" path={path} onChange={setPath} disabled={busy} />
+        <DestinationField
+          label={tr('Destination')}
+          path={path}
+          onChange={setPath}
+          disabled={busy}
+        />
         <div className="destination-options">
-          {[...favorites, ...locations]
+          {[...favorites, ...locations.map((item) => ({ ...item, name: tr(item.name) }))]
             .filter(
               (item, index, all) =>
                 item.path !== trashLocation &&
@@ -77,12 +83,12 @@ export function DestinationDialog({
         </div>
         {error && (
           <p className="error" role="alert">
-            {shownError}
+            {trMessage(shownError)}
           </p>
         )}
         <footer>
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="primary" data-autofocus disabled={busy || !path.trim()}>
             {name}

@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { resourceStatusMessage } from '@/domain/previews/resource-status';
 import { fontLoadFailure as unloadable } from '@/domain/previews/reader-problem';
 import { previewProblem, reportPreviewProblem } from '@/renderer/previews/preview-problem';
@@ -26,9 +27,9 @@ type FontLoad =
 
 const sampleSizes = [16, 24, 36, 48, 72, 96];
 const defaultSize = 48;
-const pangram = 'The quick brown fox jumps over the lazy dog';
+const pangram = tr('The quick brown fox jumps over the lazy dog');
 const figures = '0123456789 .,:;!? &@#$%*+=/ ()[]{} \'"';
-const oversized = 'Viewer shows fonts up to 32 MB.';
+const oversized = tr('Viewer shows fonts up to 32 MB.');
 
 // Each face gets its own family, so two previews of different files never share a name.
 let families = 0;
@@ -55,7 +56,7 @@ export default function FontPreview(context: PreviewContext) {
           (info) => ({ info, unread: info.unread }),
           (error: unknown) => ({
             info: undefined,
-            unread: previewProblem(error, 'Its tables could not be read.'),
+            unread: previewProblem(error, tr('Its tables could not be read.')),
           }),
         );
         face = new FontFace(family, bytes);
@@ -87,7 +88,7 @@ export default function FontPreview(context: PreviewContext) {
       <PreviewFailure
         context={context}
         icon="text"
-        title="Font too large to show"
+        title={tr('Font too large to show')}
         detail={oversized}
       />
     );
@@ -98,35 +99,35 @@ export default function FontPreview(context: PreviewContext) {
       <PreviewFailure
         context={context}
         icon="text"
-        title="Can't load this font"
+        title={tr("Can't load this font")}
         detail={current.detail}
       />
     );
-  if (current?.status !== 'ready') return <Loading label="Loading font…" />;
+  if (current?.status !== 'ready') return <Loading label={tr('Loading font…')} />;
   const size = sampleSizes.includes(storedSize) ? storedSize : defaultSize;
   const fontStyle: CSSProperties = { fontFamily: `"${current.family}"` };
   const { info, unread } = current;
   const coverage = info?.coverage;
   const facts: FontFact[] = [
-    ['Family', info?.names.family],
-    ['Style', info?.names.style],
-    ['Full name', info?.names.fullName],
-    ['Version', info?.names.version],
-    ['Designer', info?.names.designer],
-    ['Manufacturer', info?.names.manufacturer],
-    ['Copyright', info?.names.copyright],
-    ['Glyphs', info?.glyphs?.toLocaleString()],
-    ['Format', info ? formatText(info) : resource.entry.extension.toUpperCase()],
+    [tr('Family'), info?.names.family],
+    [tr('Style'), info?.names.style],
+    [tr('Full name'), info?.names.fullName],
+    [tr('Version'), info?.names.version],
+    [tr('Designer'), info?.names.designer],
+    [tr('Manufacturer'), info?.names.manufacturer],
+    [tr('Copyright'), info?.names.copyright],
+    [tr('Glyphs'), info?.glyphs?.toLocaleString(currentLanguage())],
+    [tr('Format'), info ? formatText(info) : resource.entry.extension.toUpperCase()],
   ];
   return (
     <div className="font-viewer">
       <PreviewToolbar context={context}>
         <ChoiceButton
-          label="Sample size"
+          label={tr('Sample size')}
           value={String(size)}
           choices={sampleSizes.map((value) => ({
             value: String(value),
-            label: `${value} px`,
+            label: tr('{value} px', { value }),
           }))}
           onChoose={(value) => setSize(Number(value))}
         />
@@ -134,7 +135,7 @@ export default function FontPreview(context: PreviewContext) {
       <div className="font-scroll">
         <input
           className="font-sample-field"
-          aria-label="Sample text"
+          aria-label={tr('Sample text')}
           placeholder={pangram}
           maxLength={200}
           value={sample}
@@ -142,7 +143,7 @@ export default function FontPreview(context: PreviewContext) {
         />
         <section
           className="font-specimen"
-          aria-label="Specimen"
+          aria-label={tr('Specimen')}
           style={{ ...fontStyle, fontSize: size }}
         >
           <p>{sample || pangram}</p>
@@ -159,14 +160,21 @@ export default function FontPreview(context: PreviewContext) {
               ),
           )}
         </dl>
-        {unread && <p className="muted">Viewer can't read this font's details. {unread}</p>}
-        <section className="font-characters" aria-label="Characters">
+        {unread && (
+          <p className="muted">
+            {tr("Viewer can't read this font's details. {unread}", { unread })}
+          </p>
+        )}
+        <section className="font-characters" aria-label={tr('Characters')}>
           <h3>
-            Basic Latin and Latin-1
+            {tr('Basic Latin and Latin-1')}
             {coverage && (
               <span className="muted">
-                {' · '}
-                {coverage.size} of {specimenCharacters.length} in this font
+                {' '}
+                {tr('· {size} of {count} in this font', {
+                  size: coverage.size,
+                  count: specimenCharacters.length,
+                })}
               </span>
             )}
           </h3>
@@ -178,7 +186,7 @@ export default function FontPreview(context: PreviewContext) {
                 <li
                   key={code}
                   className={missing ? 'font-glyph is-missing' : 'font-glyph'}
-                  title={missing ? `U+${hex} is not in this font` : `U+${hex}`}
+                  title={missing ? tr('U+{hex} is not in this font', { hex }) : `U+${hex}`}
                 >
                   <span style={missing ? undefined : fontStyle}>{String.fromCodePoint(code)}</span>
                   <small>{hex}</small>
@@ -194,7 +202,7 @@ export default function FontPreview(context: PreviewContext) {
 
 function formatText({ format, faces }: FontInfo): string {
   const label = fontFormatLabels[format];
-  return faces > 1 ? `${label}, first of ${faces} faces` : label;
+  return faces > 1 ? tr('{label}, first of {faces} faces', { label, faces }) : label;
 }
 
 /** The file's bytes, refused past the preview limit even when it grew after it was listed. */
@@ -202,7 +210,7 @@ async function fontBytes(url: string, signal: AbortSignal): Promise<Uint8Array<A
   const response = await fetch(url, { signal });
   if (!response.ok || !response.body)
     throw new Error(
-      resourceStatusMessage(response.status) ?? "Viewer couldn't read the font file.",
+      resourceStatusMessage(response.status) ?? tr("Viewer couldn't read the font file."),
     );
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];

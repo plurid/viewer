@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from 'react';
 import type { PageViewport, PDFDocumentProxy } from 'pdfjs-dist';
 import { pdfFillProblem } from '@/domain/previews/documents/pdf-fill';
@@ -69,7 +70,7 @@ export function useFill(
         signed: !!info.IsSignaturesPresent && (await isSigned(resource.url, signal)),
       }) ??
       (info.IsXFAPresent && !info.IsAcroFormPresent
-        ? 'This form works only in Adobe Acrobat. Viewer can’t fill it in.'
+        ? tr('This form works only in Adobe Acrobat. Viewer can’t fill it in.')
         : undefined);
     if (signal.aborted) return;
     if (problem) announce(problem);

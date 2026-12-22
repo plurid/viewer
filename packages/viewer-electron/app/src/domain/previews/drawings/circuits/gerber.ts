@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { distance, type Point } from '@/domain/previews/drawings/dxf/math';
 import { aperture, flash } from './apertures';
 import { arc, complex, invalid, Plot } from './plot';
@@ -175,7 +176,14 @@ export function readGerber(text: string) {
       plot.warnings.add('Custom aperture macros are omitted.');
       continue;
     }
-    const style = { layer, color: '#c48929', clear, net, ref, description: 'Aperture D' + toolID };
+    const style = {
+      layer,
+      color: '#c48929',
+      clear,
+      net,
+      ref,
+      description: tr('Aperture D{toolID}', { toolID }),
+    };
     if (action === 3 && tool && !region) {
       plot.add({ type: 'Flash', ...style, ...flash(pos, tool) });
       continue;

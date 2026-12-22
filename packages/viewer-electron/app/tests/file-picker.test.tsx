@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { DesktopEvent, FileEntry, ViewerAPI } from '@/domain/contracts';
 import type { DialogReply, FileDialogPrompt, MessageDialogPrompt } from '@/domain/dialogs';
+import { loadCatalog } from '@/domain/language/languages';
+import { setCatalog } from '@/domain/language/text';
 import { PathHome } from '@/renderer/ui/PathLabel';
 import FilePicker from '@/renderer/dialogs/FilePicker';
 import { DialogHost } from '@/renderer/dialogs/DialogHost';
@@ -23,6 +25,7 @@ HTMLDialogElement.prototype.close ??= function () {
   this.removeAttribute('open');
 };
 afterEach(() => {
+  setCatalog();
   cleanup();
   vi.restoreAllMocks();
 });
@@ -67,6 +70,7 @@ const prompt = (changes: Partial<FileDialogPrompt> = {}): FileDialogPrompt => ({
   places: [],
   ...changes,
 });
+const catalog = await loadCatalog('ro');
 function setup(handler?: ViewerAPI['dialog'], entries = files) {
   const dialog = vi.fn<ViewerAPI['dialog']>(
     handler ??
@@ -314,4 +318,23 @@ it('jumps to a name by its letters, opens with ⌘↓ and goes up with ⌘↑, a
   await waitFor(() =>
     expect(dialog).toHaveBeenCalledWith(expect.objectContaining({ kind: 'browse', path: '/' })),
   );
+});
+
+it('lists the places under translated headings', () => {
+  setCatalog(catalog);
+  setup();
+  render(
+    <FilePicker
+      prompt={prompt({
+        places: [
+          { name: 'Home', path: '/fixture', group: 'Locations' },
+          { name: 'Plans', path: '/fixture/Plans', group: 'Favorites' },
+          { name: 'Notes', path: '/fixture/Notes', group: 'Recent' },
+        ],
+      })}
+    />,
+  );
+  expect(screen.getByRole('button', { name: 'Dosarul personal' })).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Favorite' }).textContent).toContain('Plans');
+  expect(screen.getByRole('region', { name: 'Recente' }).textContent).toContain('Notes');
 });

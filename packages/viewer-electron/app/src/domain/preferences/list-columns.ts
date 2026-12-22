@@ -1,12 +1,13 @@
+import { tr } from '@/domain/language/text';
 import type { ListColumn, UIPreferences } from '@/domain/contracts';
 
 export const listColumns: { id: ListColumn; label: string; width: number; visible: boolean }[] = [
-  { id: 'name', label: 'Name', width: 0, visible: true },
-  { id: 'modified', label: 'Date Modified', width: 190, visible: true },
-  { id: 'created', label: 'Date Created', width: 190, visible: false },
-  { id: 'kind', label: 'Kind', width: 96, visible: true },
-  { id: 'extension', label: 'Extension', width: 80, visible: false },
-  { id: 'size', label: 'Size', width: 95, visible: true },
+  { id: 'name', label: tr('Name'), width: 0, visible: true },
+  { id: 'modified', label: tr('Date Modified'), width: 190, visible: true },
+  { id: 'created', label: tr('Date Created'), width: 190, visible: false },
+  { id: 'kind', label: tr('Kind'), width: 96, visible: true },
+  { id: 'extension', label: tr('Extension'), width: 80, visible: false },
+  { id: 'size', label: tr('Size'), width: 95, visible: true },
   { id: 'git', label: 'Git', width: 80, visible: false },
 ];
 export const columnMinimum = (column: ListColumn) => (column === 'name' ? 120 : 60);

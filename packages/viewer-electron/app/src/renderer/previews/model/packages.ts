@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { unzipSync } from 'fflate';
 import type { Unzipped } from 'fflate';
 
@@ -14,7 +15,7 @@ export function unzipModelPackage(
     filter: (file) => {
       total += file.originalSize;
       if (++count > 4096 || total > 128_000_000 || file.originalSize > 64_000_000)
-        throw new Error(`This ${format} archive exceeds the preview limit.`);
+        throw new Error(tr('This {format} archive exceeds the preview limit.', { format }));
       return select(file.name);
     },
   });

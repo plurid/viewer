@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { confirmClose } from '@/renderer/editing/unsaved';
 import { closePlanes, otherPlanes, rootPlanes } from '@/renderer/commands/closing';
 import type { CommandDefinition } from '@/renderer/commands/registry';
@@ -10,10 +11,20 @@ import { resolvedShortcut, shortcutGlyphs, withShortcut } from '@/domain/prefere
 export function overviewUnavailable(docked: boolean): string {
   const settings = effectiveWindowSettings(getState());
   if (docked)
-    return `A docked plane fills the window. Choose ${withShortcut('Reveal Space', shortcutGlyphs(resolvedShortcut(settings, 'dock')))} first.`;
+    return tr('A docked plane fills the window. Choose {withShortcut} first.', {
+      withShortcut: withShortcut(
+        tr('Reveal Space'),
+        shortcutGlyphs(resolvedShortcut(settings, 'dock')),
+      ),
+    });
   const space = activeWorkspace();
-  if (!space.panes.length && !space.roots.length) return 'Open a plane first.';
-  return `Choose Overview in ${withShortcut('Commands', shortcutGlyphs(resolvedShortcut(settings, 'palette')))}.`;
+  if (!space.panes.length && !space.roots.length) return tr('Open a plane first.');
+  return tr('Choose Overview in {withShortcut}.', {
+    withShortcut: withShortcut(
+      tr('Commands'),
+      shortcutGlyphs(resolvedShortcut(settings, 'palette')),
+    ),
+  });
 }
 
 /** Framing, docking, closing and arranging planes in space. */
@@ -57,7 +68,7 @@ export function arrangementCommands({
     },
     ...(['previous', 'next'] as const).map((direction): CommandDefinition => ({
       id: direction + '-view',
-      label: direction === 'previous' ? 'Previous View' : 'Next View',
+      label: direction === 'previous' ? tr('Previous View') : tr('Next View'),
       group: 'Space',
       icon: 'frame',
       aliases: direction === 'previous' ? ['camera back'] : ['camera forward'],
@@ -82,7 +93,7 @@ export function arrangementCommands({
       group: 'Space',
       icon: 'copy',
       aliases: ['duplicates', 'repeated', 'clean previews'],
-      detail: 'Closes duplicate planes',
+      detail: tr('Closes duplicate planes'),
       when: (context) =>
         windowScope(context) && actions.ready && actions.workspace.hasRepeatedPreviews(),
       run: actions.workspace.consolidatePreviews,
@@ -125,13 +136,13 @@ export function arrangementCommands({
         const [entry] = context.selection;
         if (!entry) return;
         const id = actions.workspace.existingPaneID(context.paneID!, entry);
-        if (!id) throw new Error('This plane is no longer open.');
+        if (!id) throw new Error(tr('This plane is no longer open.'));
         actions.workspace.focusPane(id, { activate: true, jump: true });
       },
     },
     {
       id: 'dock',
-      label: actions.workspace.isDocked() ? 'Reveal Space' : 'Dock Plane',
+      label: actions.workspace.isDocked() ? tr('Reveal Space') : tr('Dock Plane'),
       group: 'Plane',
       icon: 'dock',
       aliases: ['dk'],
@@ -165,7 +176,7 @@ export function arrangementCommands({
         !actions.workspace.planePinState(context.paneID!).pinned,
       run: (context) => {
         if (!actions.workspace.pinPane(context.paneID!))
-          throw new Error('This plane cannot be pinned.');
+          throw new Error(tr('This plane cannot be pinned.'));
       },
     },
     {
@@ -178,7 +189,7 @@ export function arrangementCommands({
         paneScope(context) && actions.workspace.planePinState(context.paneID!).pinned,
       run: async (context) => {
         const result = await actions.workspace.placePane(context.paneID!);
-        if (result === 'refused') throw new Error('The plane could not be placed in space.');
+        if (result === 'refused') throw new Error(tr('The plane could not be placed in space.'));
       },
     },
     {
@@ -217,7 +228,7 @@ export function arrangementCommands({
         actions.workspace.selectedPaneIDs().length <= 12,
       run: () => {
         if (!actions.workspace.stackPanes(actions.workspace.selectedPaneIDs()))
-          throw new Error('Choose two to twelve unpinned planes to stack.');
+          throw new Error(tr('Choose two to twelve unpinned planes to stack.'));
       },
     },
     {
@@ -324,7 +335,7 @@ export function arrangementCommands({
   for (const tool of ['rotate', 'scale', 'translate'] as const)
     commands.push({
       id: `space-${tool}`,
-      label: `${tool.charAt(0).toUpperCase() + tool.slice(1)} Space`,
+      label: tr('{value} Space', { value: tr(tool.charAt(0).toUpperCase() + tool.slice(1)) }),
       group: 'Space',
       icon: tool === 'rotate' ? 'refresh' : tool === 'scale' ? 'resize' : 'move',
       when: (context) => windowScope(context) && actions.ready && space.panes.length > 0,

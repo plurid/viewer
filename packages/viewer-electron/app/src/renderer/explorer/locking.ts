@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { plural } from '@/domain/plural';
 import { announce } from '@/renderer/state/core';
@@ -16,7 +17,11 @@ async function setLock(paths: readonly string[], locked: boolean): Promise<strin
       const information = await window.viewer.fileInformation(path);
       if (information.locked === locked) continue;
       if (!information.canEdit)
-        throw new Error(`Only the owner can ${locked ? 'lock' : 'unlock'} “${nameOf(path)}”.`);
+        throw new Error(
+          tr(locked ? 'Only the owner can lock “{name}”.' : 'Only the owner can unlock “{name}”.', {
+            name: nameOf(path),
+          }),
+        );
       await window.viewer.fileInformationUpdate(path, information.revision, { locked });
       changed.push(path);
     }
@@ -30,8 +35,11 @@ async function setLock(paths: readonly string[], locked: boolean): Promise<strin
 const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
 function report(changed: readonly string[], locked: boolean): void {
-  const what = changed.length === 1 ? `“${nameOf(changed[0]!)}”` : plural(changed.length, 'item');
-  announce(`${locked ? 'Locked' : 'Unlocked'} ${what}.`, async () => {
+  const what =
+    changed.length === 1
+      ? tr('“{name}”', { name: nameOf(changed[0]!) })
+      : plural(changed.length, 'item');
+  announce(`${locked ? tr('Locked') : tr('Unlocked')} ${what}.`, async () => {
     await setLock(changed, !locked);
   });
 }
@@ -39,7 +47,14 @@ function report(changed: readonly string[], locked: boolean): void {
 /** Locks or unlocks the selected items, with Undo. */
 export async function lockItems(entries: readonly FileEntry[], locked: boolean): Promise<void> {
   if (entries.length > lockLimit)
-    throw new Error(`Select ${lockLimit} items or fewer to ${locked ? 'lock' : 'unlock'} at once.`);
+    throw new Error(
+      tr(
+        locked
+          ? 'Select {lockLimit} items or fewer to lock at once.'
+          : 'Select {lockLimit} items or fewer to unlock at once.',
+        { lockLimit },
+      ),
+    );
   const changed = await setLock(
     entries.map((entry) => entry.path),
     locked,
@@ -47,7 +62,7 @@ export async function lockItems(entries: readonly FileEntry[], locked: boolean):
   if (!changed.length)
     announce(
       entries.length === 1
-        ? `It is already ${locked ? 'locked' : 'unlocked'}.`
-        : `They are already ${locked ? 'locked' : 'unlocked'}.`,
+        ? tr(locked ? 'It is already locked.' : 'It is already unlocked.')
+        : tr(locked ? 'They are already locked.' : 'They are already unlocked.'),
     );
 }

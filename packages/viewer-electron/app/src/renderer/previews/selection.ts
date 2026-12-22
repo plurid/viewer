@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { WorkPlan } from '@/domain/agents/delegation';
 import type { Area } from '@/domain/agents/observation';
 import type { FileEntry } from '@/domain/contracts';
@@ -42,16 +43,15 @@ function project(part: SelectionPart, geometry?: RegionGeometry): SelectionPart 
   const box = projectRegion(geometry.viewport, part.target, geometry.area);
   if (!box) return;
   const { x, y, width, height } = box;
+  const percent = (share: number) => (share * 100).toFixed(2);
   const detail =
-    ' · Left ' +
-    (x * 100).toFixed(2) +
-    '%, top ' +
-    (y * 100).toFixed(2) +
-    '%, width ' +
-    (width * 100).toFixed(2) +
-    '%, height ' +
-    (height * 100).toFixed(2) +
-    '%';
+    ' · ' +
+    tr('Left {left}%, top {top}%, width {width}%, height {height}%', {
+      left: percent(x),
+      top: percent(y),
+      width: percent(width),
+      height: percent(height),
+    });
   if (anchor.kind === 'pdf')
     return {
       ...part,
@@ -103,7 +103,7 @@ export function collectSelection(
         part.name
           .replace(/[\u0000-\u001f]/gu, ' ')
           .trim()
-          .slice(0, 200) || 'Selection',
+          .slice(0, 200) || tr('Selection'),
       text: text.trim(),
       ...(source?.success ? { source: { ...source.data, quote: '' as const } } : {}),
     });
@@ -139,12 +139,12 @@ export function sourceSelection(host: Element): SelectionPart | undefined {
     const start = prefix.toString().length;
     const end = start + text.split('\n', 1)[0]!.length;
     return {
-      name: 'Selected code · Line ' + line,
+      name: tr('Selected code · Line ') + line,
       text,
       anchor: { kind: 'text', line, start, end },
     };
   }
-  return { name: 'Selected text', text };
+  return { name: tr('Selected text'), text };
 }
 
 export function cellSelection(
@@ -156,7 +156,7 @@ export function cellSelection(
     lines: string[] = [];
   let size = 0;
   const { fromColumn, fromRow, toColumn, toRow } = range;
-  const name = [sheet || 'Table', address].join(' · ');
+  const name = [sheet || tr('Table'), address].join(' · ');
   outer: for (const row of rows) {
     if (row.row < fromRow || row.row > toRow) continue;
     for (const cell of row.cells) {
@@ -173,10 +173,10 @@ export function cellSelection(
         columnName(cell.column) + row.row,
         value,
         cell.formatted && cell.formatted !== cell.value
-          ? 'Displayed ' + JSON.stringify(cell.formatted)
+          ? tr('Displayed ') + JSON.stringify(cell.formatted)
           : '',
         cell.formula !== undefined
-          ? 'Formula ' + JSON.stringify(cell.formula || '[Shared formula]')
+          ? tr('Formula ') + JSON.stringify(cell.formula || '[Shared formula]')
           : '',
       ]
         .filter(Boolean)

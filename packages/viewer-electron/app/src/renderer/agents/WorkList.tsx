@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useState } from 'react';
 import {
   activeWork,
@@ -11,14 +12,14 @@ import { Empty } from '@/renderer/ui/primitives';
 import { PathLabel } from '@/renderer/ui/PathLabel';
 
 export const states: Record<WorkState, string> = {
-  running: 'Running',
-  watching: 'Waiting for evidence',
-  completed: 'Complete',
-  question: 'Needs attention',
-  failed: 'Failed',
-  stopped: 'Stopped',
-  interrupted: 'Interrupted',
-  limit: 'Limit reached',
+  running: tr('Running'),
+  watching: tr('Waiting for evidence'),
+  completed: tr('Complete'),
+  question: tr('Needs attention'),
+  failed: tr('Failed'),
+  stopped: tr('Stopped'),
+  interrupted: tr('Interrupted'),
+  limit: tr('Limit reached'),
 };
 const order = (run: WorkSummary) =>
   activeWork(run.state)
@@ -30,10 +31,11 @@ const order = (run: WorkSummary) =>
 function Usage({ reports }: { reports: ProviderActivity[] }) {
   return (
     <details>
-      <summary>Provider Usage</summary>
+      <summary>{tr('Provider Usage')}</summary>
       <p>
-        Reported totals for the runs shown. Quotas reflect the last report and can change outside
-        Viewer.
+        {tr(
+          'Reported totals for the runs shown. Quotas reflect the last report and can change outside Viewer.',
+        )}
       </p>
       {reports.map((report) => {
         const {
@@ -50,29 +52,36 @@ function Usage({ reports }: { reports: ProviderActivity[] }) {
           resetAt,
         } = report;
         const tokens = [
-          inputTokens === undefined ? '' : inputTokens.toLocaleString() + ' in',
-          outputTokens === undefined ? '' : outputTokens.toLocaleString() + ' out',
+          inputTokens === undefined
+            ? ''
+            : tr('{tokens} in', { tokens: inputTokens.toLocaleString(currentLanguage()) }),
+          outputTokens === undefined
+            ? ''
+            : tr('{tokens} out', { tokens: outputTokens.toLocaleString(currentLanguage()) }),
           missing ? plural(missing, 'incomplete token report') : '',
         ];
         return (
           <section className="work-usage" key={report.key}>
             <strong>{name}</strong> · {plural(calls, 'request')}
-            {active > 0 && ' · ' + active + ' active'}
+            {active > 0 && tr(' · {active} active', { active })}
             <p>{tokens.filter(Boolean).join(' · ')}</p>
             <p>
               {cents === undefined
-                ? 'Cost unknown'
-                : 'US$' +
-                  (cents / 100).toFixed(2) +
-                  ' reported for ' +
-                  costs +
-                  ' of ' +
-                  plural(calls, 'request')}
+                ? tr('Cost unknown')
+                : tr('US${value} reported for {costs} of {count}', {
+                    value: (cents / 100).toFixed(2),
+                    costs,
+                    count: plural(calls, 'request'),
+                  })}
             </p>
             {remainingPercent !== undefined && measuredAt !== undefined && (
               <p>
-                {remainingPercent}% remaining as of {new Date(measuredAt).toLocaleString()}
-                {resetAt !== undefined && ' · Reported reset ' + new Date(resetAt).toLocaleString()}
+                {tr('{remainingPercent}% remaining as of {value}', {
+                  remainingPercent,
+                  value: new Date(measuredAt).toLocaleString(),
+                })}
+                {resetAt !== undefined &&
+                  tr(' · Reported reset {value}', { value: new Date(resetAt).toLocaleString() })}
               </p>
             )}
           </section>
@@ -97,8 +106,10 @@ export function WorkList({
   if (!runs.length)
     return (
       <Empty
-        title="No agent runs"
-        detail="Start a reviewed assignment or open Agent Sessions to see existing conversations."
+        title={tr('No agent runs')}
+        detail={tr(
+          'Start a reviewed assignment or open Agent Sessions to see existing conversations.',
+        )}
       />
     );
   const words = query.toLowerCase().trim().split(/\s+/u);
@@ -128,8 +139,8 @@ export function WorkList({
           {(runs.length > 1 || query) && (
             <input
               type="search"
-              aria-label="Filter runs"
-              placeholder="Find a goal, project, provider or status"
+              aria-label={tr('Filter runs')}
+              placeholder={tr('Find a goal, project, provider or status')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -139,27 +150,29 @@ export function WorkList({
               disabled={busy}
               onClick={() => submit({ kind: 'finish-batches', ids: finish.map((run) => run.id) })}
             >
-              {finish.length === 1 ? 'Finish Batch' : 'Finish ' + finish.length + ' Batches'}
+              {finish.length === 1
+                ? tr('Finish Batch')
+                : tr('Finish {count} Batches', { count: finish.length })}
             </button>
           )}
         </div>
       )}
       {!!usage.length && <Usage reports={usage} />}
-      {!visible.length && <p>No runs match this filter.</p>}
+      {!visible.length && <p>{tr('No runs match this filter.')}</p>}
       {visible.map((run) => (
         <section className="work-row" key={run.id}>
           <div>
             <strong>{run.goal}</strong>
             <PathLabel path={run.directory} />
             <small>
-              {run.finishing && activeWork(run.state) ? 'Finishing batch' : states[run.state]} ·{' '}
+              {run.finishing && activeWork(run.state) ? tr('Finishing batch') : states[run.state]} ·{' '}
               {plural(run.calls, 'request')} · {new Date(run.updated).toLocaleString()}
             </small>
             {!!run.activity?.length && (
               <small>{run.activity.map((item) => item.name).join(' · ')}</small>
             )}
           </div>
-          <button onClick={() => open(run.id)}>View</button>
+          <button onClick={() => open(run.id)}>{tr('Open')}</button>
         </section>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { PDFDraftPage, PDFInput } from '@/domain/operations/pdf-pages';
@@ -68,23 +69,23 @@ export function PDFPageOrder({
   return (
     <div className="pdf-tools-order">
       <div className="pdf-tools-order-actions">
-        <span>Output order</span>
+        <span>{tr('Output order')}</span>
         <span className="toolbar-spacer" />
         <IconButton
           icon="up"
-          label="Move page up"
+          label={tr('Move page up')}
           disabled={working || selectedIndex <= 0}
           onClick={() => move(active, { by: -1 })}
         />
         <IconButton
           icon="down"
-          label="Move page down"
+          label={tr('Move page down')}
           disabled={working || selectedIndex < 0 || selectedIndex >= pages.length - 1}
           onClick={() => move(active, { by: 1 })}
         />
         <IconButton
           icon="rotate"
-          label="Rotate page clockwise"
+          label={tr('Rotate page clockwise')}
           disabled={working || !selected}
           onClick={() =>
             selected &&
@@ -94,7 +95,7 @@ export function PDFPageOrder({
           }
         />
       </div>
-      <div className="pdf-tools-list" ref={scroll} role="list" aria-label="PDF output pages">
+      <div className="pdf-tools-list" ref={scroll} role="list" aria-label={tr('PDF output pages')}>
         <div style={{ height: rows.getTotalSize(), position: 'relative' }}>
           {rows.getVirtualItems().map((row) => {
             const page = pages[row.index]!,
@@ -140,7 +141,10 @@ export function PDFPageOrder({
                 {pages.length > 1 && <span className="pdf-page-grip" aria-hidden="true" />}
                 <input
                   type="checkbox"
-                  aria-label={`Include ${input.file.name} page ${page.page}`}
+                  aria-label={tr('Include {name} page {page}', {
+                    name: input.file.name,
+                    page: page.page,
+                  })}
                   checked={page.included}
                   disabled={working}
                   onChange={(event) => {
@@ -149,7 +153,7 @@ export function PDFPageOrder({
                   }}
                 />
                 <button
-                  title={`${input.file.path} · page ${page.page}`}
+                  title={tr('{path} · page {page}', { path: input.file.path, page: page.page })}
                   aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                   onKeyDown={(event) => {
                     if (working || !event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key))
@@ -163,7 +167,7 @@ export function PDFPageOrder({
                 >
                   <span>{input.file.name}</span>
                   <span className="muted">
-                    Page {page.page}
+                    {tr('Page {page}', { page: page.page })}
                     {page.rotate ? ` · +${page.rotate}°` : ''}
                   </span>
                 </button>

@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { manualCommandLimit } from '@/domain/automation/receipts';
 import type { CommandContext } from '@/renderer/commands/registry';
@@ -53,15 +54,15 @@ export function QuickCommand({
       }}
     >
       <div className="quick-command-context">
-        <IconButton icon="left" label="Back to commands" onClick={onBack} />
+        <IconButton icon="left" label={tr('Back to commands')} onClick={onBack} />
         <PathField path={directory} />
         <span className="muted">{profile}</span>
       </div>
       <textarea
         ref={input}
         data-autofocus
-        aria-label="Shell command"
-        placeholder="Enter a shell command…"
+        aria-label={tr('Shell command')}
+        placeholder={tr('Enter a shell command…')}
         value={current.draft}
         onChange={(event) => editQuickCommand(event.target.value)}
         rows={2}
@@ -81,17 +82,17 @@ export function QuickCommand({
         }}
       />
       <div className="quick-command-actions">
-        <span className="muted">↩ to run · ⇧↩ for a new line</span>
+        <span className="muted">{tr('↩ to run · ⇧↩ for a new line')}</span>
         {task?.status === 'running' ? (
           <button
             type="button"
             onClick={() => void window.viewer.executionCancel(task.id).catch(report)}
           >
-            Stop
+            {tr('Stop')}
           </button>
         ) : (
           <button type="submit" disabled={busy || !current.draft.trim()}>
-            {pending ? 'Starting…' : 'Run'}
+            {pending ? tr('Starting…') : tr('Run')}
           </button>
         )}
       </div>
@@ -104,19 +105,23 @@ export function QuickCommand({
           }}
         />
       )}
-      <p className="quick-command-note muted">Use a terminal for interactive programs.</p>
+      <p className="quick-command-note muted">{tr('Use a terminal for interactive programs.')}</p>
       {error && (
         <p role="alert" className="error">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {task && (
-        <section className="quick-command-output" aria-label="Command output">
+        <section className="quick-command-output" aria-label={tr('Command output')}>
           <div className="quick-command-actions">
             <span role="status">{processOutcome(task)}</span>
             <div>
               {!!task.output && (
-                <CopyButton appearance="text" label="Copy Output" copy={{ text: task.output }} />
+                <CopyButton
+                  appearance="text"
+                  label={tr('Copy Output')}
+                  copy={{ text: task.output }}
+                />
               )}
               <button
                 type="button"
@@ -125,19 +130,20 @@ export function QuickCommand({
                   workspace.openReceipt(task.id, task.directory);
                 }}
               >
-                Open Receipt
+                {tr('Open Receipt')}
               </button>
             </div>
           </div>
           {task.directory && task.directory !== directory && <PathField path={task.directory} />}
           {task.error && (
             <p role="alert" className="error">
-              {task.error}
+              {trMessage(task.error)}
             </p>
           )}
-          {task.truncated && <p className="muted">Showing the last 256 KiB of output.</p>}
+          {task.truncated && <p className="muted">{tr('Showing the last 256 KiB of output.')}</p>}
           <pre tabIndex={0}>
-            {task.output || (task.status === 'running' ? 'Waiting for output…' : 'No output.')}
+            {task.output ||
+              (task.status === 'running' ? tr('Waiting for output…') : tr('No output.'))}
           </pre>
         </section>
       )}

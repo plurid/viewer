@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, grid, limit, memorySource, type GridSeries, type Scalar } from './grid';
 
@@ -71,7 +72,7 @@ export async function nifti(source: PreviewBytes): Promise<GridSeries[]> {
   const apply = Number.isFinite(scale) && scale !== 0;
   return [
     grid(source, {
-      label: 'Volume',
+      label: tr('Volume'),
       format: 'NIfTI-' + (second ? 2 : 1),
       medical: true,
       shape,

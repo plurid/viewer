@@ -3,6 +3,11 @@
  * through every scene, captures each variant, runs the automatic checks and writes the review
  * sheet to out/review/<run>/index.html.
  */
+import {
+  interfaceLanguages,
+  loadCatalog,
+  type InterfaceLanguage,
+} from '@/domain/language/languages';
 import assert from 'node:assert/strict';
 import { lstat, mkdir, open, readFile, realpath, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -21,8 +26,10 @@ import { acceptRun, compareWithBaseline, hasAcceptedCaptures } from './baseline'
 import { checkSelectors, runChecks } from './checks';
 import { coverage, readCatalog } from './coverage';
 import { launchHidden, quit, readTemplate, RunStop } from './launch';
+import { leftInEnglish, shownTexts } from './left-in-english';
 import type { ReviewConnection } from './launch';
 import { NewerBuildNeeded, ReviewPage } from './page';
+import { setPageLanguage } from './page-language';
 import { writeProfile } from './profile';
 import type { ProfileTemplate } from './profile';
 import { reviewSheet } from './report';
@@ -70,6 +77,7 @@ interface Options {
   acceptRun?: string;
   list: boolean;
   parallel: number;
+  language: InterfaceLanguage;
 }
 
 function parseOptions(argv: string[]): Options {
@@ -83,6 +91,7 @@ function parseOptions(argv: string[]): Options {
     accept: false,
     list: false,
     parallel: maximumParallel,
+    language: 'en',
   };
   for (let index = 0; index < argv.length; index++) {
     const name = argv[index]!;
@@ -103,13 +112,20 @@ function parseOptions(argv: string[]): Options {
     else if (name === '--accept') options.accept = true;
     else if (name === '--accept-run') options.acceptRun = value();
     else if (name === '--list') options.list = true;
-    else if (name === '--parallel') {
+    else if (name === '--language') {
+      const chosen = value();
+      const language = interfaceLanguages.find((tag) => tag === chosen);
+      if (!language) throw new Error('--language takes ' + interfaceLanguages.join(' or ') + '.');
+      options.language = language;
+    } else if (name === '--parallel') {
       options.parallel = Number(value());
       if (!Number.isInteger(options.parallel) || options.parallel < 1)
         throw new Error('--parallel takes a whole number from 1 to ' + maximumParallel + '.');
       options.parallel = Math.min(options.parallel, maximumParallel);
     } else throw new Error('Unknown option ' + name + '. See docs/development/review.md.');
   }
+  if (options.accept && options.language !== 'en')
+    throw new Error('The accepted pictures are the English ones.');
   return options;
 }
 
@@ -195,6 +211,8 @@ interface RunContext {
   qaHooks: boolean;
   /** Every command the app listed during the run, by id. */
   commands: Map<string, string>;
+  /** With `--language`: each text the page showed, with the scenes that showed it. */
+  texts: Map<string, Set<string>>;
   /** The stand-in for ssh, built once for the scenes that show servers. */
   ssh?: Promise<FakeSSHFixture>;
 }
@@ -354,6 +372,11 @@ async function captureVariant(
         pageCall(() => (window as ReviewCommandsWindow).viewerReviewCommands?.() ?? []),
       );
       for (const command of listed) context.commands.set(command.id, command.label);
+      if (variant.language !== 'en')
+        for (const text of await page.evaluate(shownTexts())) {
+          const scenes = context.texts.get(text) ?? new Set();
+          context.texts.set(text, scenes.add(scene.id));
+        }
     }
   } catch (error) {
     capture.error = [capture.error, 'Capture: ' + (error as Error).message]
@@ -416,6 +439,7 @@ async function main(): Promise<void> {
   const info = await lstat(binary).catch(() => undefined);
   if (!info?.isFile()) throw new Error('No packaged app at ' + binary + '. Package it first.');
   const selected = selectScenes(options);
+  if (options.language) setPageLanguage(await loadCatalog(options.language));
   const run = runName();
   const release = await lock(run);
   const started = Date.now();
@@ -471,6 +495,7 @@ async function main(): Promise<void> {
       template: template.profile,
       qaHooks: template.qaHooks,
       commands: new Map(),
+      texts: new Map(),
     };
     const shared = context;
     let next = 0;
@@ -483,9 +508,9 @@ async function main(): Promise<void> {
           await say(`${scene.id}: not captured. ${scene.blocked}`);
           continue;
         }
-        const variants = (scene.variants ?? standardVariants).filter(
-          (item) => !options.variants.length || options.variants.includes(item.id),
-        );
+        const variants = (scene.variants ?? standardVariants)
+          .filter((item) => !options.variants.length || options.variants.includes(item.id))
+          .map((item) => ({ ...item, language: scene.language ?? options.language }));
         for (const variant of variants) {
           if (results.stopped) return;
           let capture: Capture;
@@ -529,6 +554,16 @@ async function main(): Promise<void> {
         .sort((a, b) => a.id.localeCompare(b.id));
     }
     results.coverage = coverage(catalog, results.scenes);
+    const translation = await loadCatalog(options.language);
+    if (context && translation) {
+      const left = leftInEnglish([...context.texts.keys()], translation).map(
+        (text) => `${text}\t${[...context!.texts.get(text)!].join(', ')}`,
+      );
+      await writeFile(path.join(runFolder, 'english.txt'), left.join('\n') + '\n', { flag: 'wx' });
+      console.log(
+        `${left.length} texts still look English: ${path.join(runFolder, 'english.txt')}`,
+      );
+    }
     await compareWithBaseline(reviewRoot, runFolder, results);
     await writeSheet(runFolder, results);
     await release('finished');
@@ -537,16 +572,19 @@ async function main(): Promise<void> {
     await acceptRun(reviewRoot, runFolder, results);
     console.log('Accepted this run as the baseline.');
   }
-  const problems = results.scenes
-    .flatMap((scene) => scene.captures)
-    .reduce((total, capture) => total + capture.findings.filter((item) => !item.allowed).length, 0);
+  const captures = results.scenes.flatMap((scene) => scene.captures);
+  const failed = captures.filter((capture) => capture.error).length;
+  const problems = captures.reduce(
+    (total, capture) => total + capture.findings.filter((item) => !item.allowed).length,
+    0,
+  );
   console.log(
     `Review sheet: ${path.join(runFolder, 'index.html')}\n` +
-      `${results.scenes.length} scenes, ${problems} open problems, ` +
+      `${results.scenes.length} scenes, ${problems} open problems, ${failed} failed, ` +
       `${Math.round(results.milliseconds / 1000)} s.`,
   );
   if (results.stopped) process.exitCode = 1;
-  await finishTestRun(cleanup, !results.stopped && !problems);
+  await finishTestRun(cleanup, !results.stopped && !problems && !failed);
 }
 
 await main();

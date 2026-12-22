@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import {
   delimitedPreview,
@@ -25,7 +26,7 @@ self.onmessage = (
       index = undefined;
       self.postMessage({ id: request.id, value: parsed });
     } else {
-      if (!parsed) throw new Error('Open the table before filtering it.');
+      if (!parsed) throw new Error(tr('Open the table before filtering it.'));
       index ??= tableSearchIndex(parsed.rows);
       const value = tableMatches(index, request.query!);
       self.postMessage({ id: request.id, value }, { transfer: [value.buffer] });

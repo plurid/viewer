@@ -1,3 +1,5 @@
+import { plural } from '@/domain/plural';
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { EditorView } from '@codemirror/view';
 import {
@@ -134,33 +136,45 @@ export function EditorFind({
     : status === undefined
       ? ''
       : !status
-        ? 'Invalid pattern'
+        ? tr('Invalid pattern')
         : !status.count
-          ? 'No matches'
+          ? tr('No matches')
           : status.index >= 0
             ? `${status.index + 1} / ${status.count}${status.capped ? '+' : ''}`
-            : `${status.count}${status.capped ? '+' : ''} ${status.count === 1 ? 'match' : 'matches'}`;
+            : status.capped
+              ? tr('{count}+ matches', { count: status.count })
+              : plural(status.count, 'match', 'matches');
   const found = !!status?.count;
-  const option = (label: string, title: string, on: boolean, set: (value: boolean) => void) => (
+  const option = (
+    sign: string,
+    label: string,
+    title: string,
+    on: boolean,
+    set: (value: boolean) => void,
+    word = false,
+  ) => (
     <button
       type="button"
-      className="editor-find-option"
+      className={'editor-find-option' + (word ? ' is-word' : '')}
       aria-label={label}
       aria-pressed={on}
       title={title}
       onClick={() => set(!on)}
     >
-      <span aria-hidden>
-        {label === 'Match case' ? 'Aa' : label === 'Whole word' ? 'ab' : '.*'}
-      </span>
+      <span aria-hidden>{sign}</span>
     </button>
   );
   return (
-    <div className="editor-find" role="search" aria-label="Find in text" onKeyDown={containerKeys}>
+    <div
+      className="editor-find"
+      role="search"
+      aria-label={tr('Find in text')}
+      onKeyDown={containerKeys}
+    >
       <IconButton
         className="editor-find-disclosure"
         icon={replacing ? 'down' : 'right'}
-        label={replacing ? 'Hide Replace' : 'Show Replace'}
+        label={replacing ? tr('Hide Replace') : tr('Show Replace')}
         aria-expanded={replacing}
         onClick={() => setReplacing((value) => !value)}
       />
@@ -169,35 +183,59 @@ export function EditorFind({
           <div className="editor-find-field">
             <input
               ref={field}
-              aria-label="Find"
-              placeholder="Find"
+              aria-label={tr('Find')}
+              placeholder={tr('Find')}
               spellCheck={false}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onKeyDown={(event) => inputKeys(event, () => step(!event.shiftKey))}
             />
-            {option('Match case', 'Match case (⌥C)', caseSensitive, setCaseSensitive)}
-            {option('Whole word', 'Whole word (⌥W)', wholeWord, setWholeWord)}
-            {option('Regular expression', 'Regular expression (⌥R)', regexp, setRegexp)}
+            {option(
+              tr('Aa'),
+              tr('Match case'),
+              tr('Match case (⌥C)'),
+              caseSensitive,
+              setCaseSensitive,
+            )}
+            {option(
+              tr('ab'),
+              tr('Whole word'),
+              tr('Whole word (⌥W)'),
+              wholeWord,
+              setWholeWord,
+              true,
+            )}
+            {option(
+              '.*',
+              tr('Regular expression'),
+              tr('Regular expression (⌥R)'),
+              regexp,
+              setRegexp,
+            )}
           </div>
           <span className={'editor-find-count' + (invalid ? ' is-invalid' : '')} aria-live="polite">
             {count}
           </span>
           <IconButton
             icon="up"
-            label="Previous match"
+            label={tr('Previous match')}
             disabled={!found}
             onClick={() => step(false)}
           />
-          <IconButton icon="down" label="Next match" disabled={!found} onClick={() => step(true)} />
-          <IconButton icon="close" label="Close find" onClick={onClose} />
+          <IconButton
+            icon="down"
+            label={tr('Next match')}
+            disabled={!found}
+            onClick={() => step(true)}
+          />
+          <IconButton icon="close" label={tr('Close find')} onClick={onClose} />
         </div>
         {replacing && (
           <div className="editor-find-row">
             <div className="editor-find-field">
               <input
-                aria-label="Replace"
-                placeholder="Replace"
+                aria-label={tr('Replace')}
+                placeholder={tr('Replace')}
                 spellCheck={false}
                 value={replacement}
                 onChange={(event) => setReplacement(event.target.value)}
@@ -215,20 +253,20 @@ export function EditorFind({
               type="button"
               className="button-secondary editor-find-action"
               disabled={!found}
-              title="Replace (↩)"
+              title={tr('Replace (↩)')}
               onClick={() => valid() && replaceNext(view)}
             >
-              Replace
+              {tr('Replace')}
             </button>
             <button
               type="button"
               className="button-secondary editor-find-action"
-              aria-label="Replace All"
+              aria-label={tr('Replace All')}
               disabled={!found}
-              title="Replace All (⌘↩)"
+              title={tr('Replace All (⌘↩)')}
               onClick={() => valid() && replaceAll(view)}
             >
-              All
+              {tr('All')}
             </button>
           </div>
         )}

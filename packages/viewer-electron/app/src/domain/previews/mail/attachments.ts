@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { mailListLimits } from './formats';
 
@@ -58,7 +59,7 @@ function shortened(name: string, fallback: string): string {
  * reserves gains an underscore; and a long name is shortened. A name left empty becomes
  * `fallback`. Applied twice, it changes nothing more.
  */
-export function savedAttachmentName(name: string, fallback = 'Attachment'): string {
+export function savedAttachmentName(name: string, fallback = tr('Attachment')): string {
   let safe = name
     .normalize('NFC')
     .replace(unsafeCharacters, '')

@@ -44,6 +44,7 @@
     "docs:media": "pnpm --filter viewer-electron docs:media",
     "review": "pnpm --filter viewer-electron review",
     "try": "pnpm --filter viewer-electron try",
-    "features": "pnpm --filter viewer-electron features"
+    "features": "pnpm --filter viewer-electron features",
+    "language": "pnpm --filter viewer-electron language"
   }
 }

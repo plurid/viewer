@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import {
   recordedShortcut,
@@ -75,17 +76,17 @@ export function KeyCapture({
       const chord = recordedShortcut(event);
       if (!chord) return;
       if (!event.ctrlKey && !event.metaKey && !(kind === 'global-shortcut' && event.altKey)) {
-        setMessage('Hold ⌃ or ⌘ with the key.');
+        setMessage(tr('Hold ⌃ or ⌘ with the key.'));
         return;
       }
       const valid = kind === 'global-shortcut' ? validGlobalShortcut : validShortcut;
       if (!valid(chord)) {
-        setMessage('Viewer cannot use this key for a shortcut.');
+        setMessage(tr('Viewer cannot use this key for a shortcut.'));
         return;
       }
       const taken = ownerRef.current?.(chord);
       if (taken) {
-        setMessage(`Used by ${taken}`);
+        setMessage(tr('Used by {taken}', { taken }));
         return;
       }
       finish(chord);
@@ -114,7 +115,7 @@ export function KeyCapture({
         type="button"
         aria-label={label}
         aria-pressed={listening}
-        title="Click, then press the keys. Esc keeps the current ones; ⌫ clears them."
+        title={tr('Click, then press the keys. Esc keeps the current ones; ⌫ clears them.')}
         onClick={(event) => {
           // inside a settings row's label, the click would reach this button twice
           event.preventDefault();
@@ -126,12 +127,12 @@ export function KeyCapture({
         {listening
           ? keys.length
             ? sequenceText(keys) + '…'
-            : 'Press keys…'
+            : tr('Press keys…')
           : value
             ? shown
-            : 'Off'}
+            : tr('Off')}
       </button>
-      {message && <small role="alert">{message}</small>}
+      {message && <small role="alert">{trMessage(message)}</small>}
     </span>
   );
 }

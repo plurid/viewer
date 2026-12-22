@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { createTaskLabel } from '@/domain/agents/review';
 import { useMemo, useState } from 'react';
 import {
@@ -9,7 +10,7 @@ import {
 import { pathFromInput, pathInputText } from '@/domain/files/path-label';
 import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export function CreateWorktree({
   catalog,
@@ -68,9 +69,9 @@ export function CreateWorktree({
       <div className="worktree-create-fields">
         {task && (
           <label>
-            Task name
+            {tr('Task name')}
             <input
-              aria-label="Branch task name"
+              aria-label={tr('Branch task name')}
               value={task.name}
               maxLength={100}
               required
@@ -79,14 +80,14 @@ export function CreateWorktree({
             />
           </label>
         )}
-        <div className="worktree-create-mode" role="group" aria-label="Worktree branch">
+        <div className="worktree-create-mode" role="group" aria-label={tr('Worktree branch')}>
           <button
             type="button"
             aria-pressed={mode === 'new'}
             disabled={busy}
             onClick={() => setMode('new')}
           >
-            New Branch
+            {tr('New Branch')}
           </button>
           <button
             type="button"
@@ -94,15 +95,15 @@ export function CreateWorktree({
             disabled={busy}
             onClick={() => setMode('existing')}
           >
-            Existing Branch
+            {tr('Existing Branch')}
           </button>
         </div>
         {mode === 'new' && (
           <label>
-            Branch name
+            {tr('Branch name')}
             <input
               autoFocus
-              aria-label="New branch name"
+              aria-label={tr('New branch name')}
               aria-invalid={invalidName || undefined}
               aria-describedby={invalidName ? 'worktree-branch-error' : undefined}
               value={name}
@@ -114,38 +115,38 @@ export function CreateWorktree({
         )}
         {existingName && (
           <p className="worktree-create-warning">
-            That branch already exists. Choose Existing Branch to use it.
+            {tr('That branch already exists. Choose Existing Branch to use it.')}
           </p>
         )}
         {invalidName && (
           <p className="worktree-create-warning" id="worktree-branch-error">
-            Remove spaces or unsupported symbols; for example, feature/my-task.
+            {tr('Remove spaces or unsupported symbols; for example, feature/my-task.')}
           </p>
         )}
         <label>
-          {mode === 'new' ? 'Start from' : 'Branch'}
+          {mode === 'new' ? tr('Start from') : tr('Branch')}
           <ChoiceButton
-            label={mode === 'new' ? 'Base branch' : 'Existing branch'}
+            label={mode === 'new' ? tr('Base branch') : tr('Existing branch')}
             value={mode === 'new' ? baseID : existingID}
             disabled={busy}
             choices={branches
               .filter((branch) => mode === 'new' || branch.branch)
               .map((branch) => ({
                 value: branch.id,
-                label: branch.name + (branch.worktreeID ? ' · checked out' : ''),
+                label: branch.name + (branch.worktreeID ? tr(' · checked out') : ''),
               }))}
             onChoose={mode === 'new' ? setBaseID : setExistingID}
           />
         </label>
         {selected && (
           <p className="worktree-create-revision">
-            {selected.commit.slice(0, 12)} · pinned revision
+            {tr('{commit} · pinned revision', { commit: selected.commit.slice(0, 12) })}
           </p>
         )}
         {occupied ? (
           <div className="worktree-create-occupied">
             <p>
-              This branch already has a checkout at{' '}
+              {tr('This branch already has a checkout at')}{' '}
               {occupiedPath && <PathLabel path={occupiedPath} />}
             </p>
             <button
@@ -153,16 +154,16 @@ export function CreateWorktree({
               disabled={busy || (!!task && !task.name.trim())}
               onClick={() => show(occupied)}
             >
-              {task ? 'Use Checkout for Task' : 'Show Worktree'}
+              {task ? tr('Use Checkout for Task') : tr('Show Worktree')}
             </button>
           </div>
         ) : (
           <>
             <label>
-              Destination
+              {tr('Destination')}
               <div className="worktree-create-destination">
                 <input
-                  aria-label="Worktree destination"
+                  aria-label={tr('Worktree destination')}
                   disabled={busy}
                   maxLength={32768}
                   value={destination}
@@ -184,37 +185,37 @@ export function CreateWorktree({
                             ),
                           );
                       })
-                      .catch((value) => setError(errorMessage(value)));
+                      .catch((value) => setError(errorText(value)));
                   }}
                 >
-                  Choose Parent…
+                  {tr('Choose Parent…')}
                 </button>
               </div>
             </label>
             <p className="worktree-create-hint">
               {task
-                ? 'Opens the checkout, notes, terminal and Git changes together. '
-                : 'Creates a separate checkout. '}
-              The destination must be a new folder.
+                ? tr('Opens the checkout, notes, terminal and Git changes together. ')
+                : tr('Creates a separate checkout. ')}
+              {tr('The destination must be a new folder.')}
             </p>
           </>
         )}
         {error && (
           <p role="alert" className="worktree-create-warning">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>
       <footer>
         <button type="button" disabled={busy} onClick={cancel}>
-          {task ? 'Cancel' : 'Back'}
+          {task ? tr('Cancel') : tr('Back')}
         </button>
         <button
           type="submit"
           className="primary"
           disabled={busy || !valid || !!occupied || (!!task && !task.name.trim())}
         >
-          {busy ? 'Creating…' : task ? createTaskLabel : 'Create and Open'}
+          {busy ? tr('Creating…') : task ? tr(createTaskLabel) : tr('Create and Open')}
         </button>
       </footer>
     </form>

@@ -3,6 +3,7 @@
  * page's top-left corner with y down. The renderer plans it; the desktop draws it as one PDF, or as
  * one PNG or JPEG image of a single page.
  */
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 
 export const pointsPerMillimetre = 72 / 25.4;
@@ -136,16 +137,16 @@ export const layoutTransformSchema = z
   .superRefine((plan, context) => {
     if (plan.format !== 'pdf') {
       if (plan.pages.length !== 1)
-        context.addIssue({ code: 'custom', message: 'An image output holds one page.' });
+        context.addIssue({ code: 'custom', message: tr('An image output holds one page.') });
       const page = plan.pages[0]!;
       const pixels = ((page.width * plan.dpi) / 72) * ((page.height * plan.dpi) / 72);
       if (pixels > layoutLimits.rasterPixels)
         context.addIssue({
           code: 'custom',
-          message: 'Choose a lower resolution: the image would exceed 100 megapixels.',
+          message: tr('Choose a lower resolution: the image would exceed 100 megapixels.'),
         });
       if (page.items.some((item) => item.kind === 'page'))
-        context.addIssue({ code: 'custom', message: 'PDF pages are laid out as a PDF.' });
+        context.addIssue({ code: 'custom', message: tr('PDF pages are laid out as a PDF.') });
     }
     const numbers = plan.pages.reduce(
       (total, page) =>
@@ -154,7 +155,7 @@ export const layoutTransformSchema = z
       0,
     );
     if (numbers > layoutLimits.pathNumbers)
-      context.addIssue({ code: 'custom', message: 'This layout has too many drawn points.' });
+      context.addIssue({ code: 'custom', message: tr('This layout has too many drawn points.') });
   });
 export type LayoutItem = z.infer<typeof layoutItemSchema>;
 export type LayoutPage = z.infer<typeof layoutPageSchema>;

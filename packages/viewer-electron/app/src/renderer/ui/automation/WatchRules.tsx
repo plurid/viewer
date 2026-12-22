@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { workflowUsesSelection, type WorkflowDocument } from '@/domain/automation/workflows';
 import type { WatchRule } from '@/domain/automation/watch-rules';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { PathField } from '@/renderer/ui/primitives';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 
@@ -57,7 +58,7 @@ export function WatchRuleControls({
       const reply = await window.viewer.watchRules({ kind: 'list' });
       if (Array.isArray(reply)) setRules(reply);
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -66,9 +67,9 @@ export function WatchRuleControls({
   const bound = document?.definition.bindings.every((binding) => !!bindings[binding.name]);
   const matching = !editing || editing.scope.file === document?.file;
   return (
-    <section aria-label="Watch rules" className="watch-rules">
-      <h3>Watch rules</h3>
-      {!rules.length && <p className="muted">No folders watched.</p>}
+    <section aria-label={tr('Watch rules')} className="watch-rules">
+      <h3>{tr('Watch rules')}</h3>
+      {!rules.length && <p className="muted">{tr('No folders watched.')}</p>}
       {rules.map((rule) => (
         <div className="watch-rule-row" key={rule.id}>
           <div className="project-control-row">
@@ -77,24 +78,24 @@ export function WatchRuleControls({
               <PathField
                 className="muted"
                 path={rule.scope.root}
-                onError={(error) => setError(errorMessage(error))}
+                onError={(error) => setError(errorText(error))}
               />
             </div>
             <span>
               {!rule.enabled
-                ? 'Paused'
+                ? tr('Paused')
                 : rule.runStatus === 'waiting-review'
-                  ? 'Needs review'
+                  ? tr('Needs review')
                   : rule.runStatus === 'running'
-                    ? 'Running'
-                    : 'Watching'}
+                    ? tr('Running')
+                    : tr('Watching')}
             </span>
           </div>
-          {rule.reason && <p className="muted">{rule.reason}</p>}
+          {rule.reason && <p className="muted">{trMessage(rule.reason)}</p>}
           <div className="settings-actions">
             {rule.runID && (
               <button disabled={blocked} onClick={() => openRun(rule.runID!)}>
-                Open Run
+                {tr('Open Run')}
               </button>
             )}
             {rule.enabled ? (
@@ -110,7 +111,7 @@ export function WatchRuleControls({
                   })
                 }
               >
-                Pause
+                {tr('Pause')}
               </button>
             ) : (
               <button
@@ -128,7 +129,7 @@ export function WatchRuleControls({
                   })
                 }
               >
-                Review and Enable…
+                {tr('Review and Enable…')}
               </button>
             )}
             {!rule.enabled && (
@@ -148,7 +149,7 @@ export function WatchRuleControls({
                   })
                 }
               >
-                Remove Rule
+                {tr('Remove Rule')}
               </button>
             )}
           </div>
@@ -157,7 +158,7 @@ export function WatchRuleControls({
       {document && (
         <Disclosure
           variant="compact"
-          summary={editing ? 'Review watch rule' : 'Watch a folder…'}
+          summary={editing ? tr('Review watch rule') : tr('Watch a folder…')}
           open={expanded}
           onOpenChange={setExpanded}
         >
@@ -189,27 +190,29 @@ export function WatchRuleControls({
             }}
           >
             <p>
-              <strong>{document.definition.name}</strong> will use new or changed files in the
-              chosen folder. Existing files are skipped when you enable the rule. Copies and renames
-              wait for your review.
+              <strong>{document.definition.name}</strong>{' '}
+              {tr(
+                'will use new or changed files in the chosen folder. Existing files are skipped when you enable the rule. Copies and renames wait for your review.',
+              )}
             </p>
             {!workflowUsesSelection(document.definition) && (
               <p className="error">
-                This workflow needs a selection reference. Choose an “Inspect selection” template or
-                edit its sources.
+                {tr(
+                  'This workflow needs a selection reference. Choose an “Inspect selection” template or edit its sources.',
+                )}
               </p>
             )}
             <div className="project-control-row">
               <span>
-                Watched folder
+                {tr('Watched folder')}
                 {root ? (
                   <PathField
                     className="muted"
                     path={root}
-                    onError={(error) => setError(errorMessage(error))}
+                    onError={(error) => setError(errorText(error))}
                   />
                 ) : (
-                  <small className="muted">Choose a folder</small>
+                  <small className="muted">{tr('Choose a folder')}</small>
                 )}
               </span>
               <button
@@ -222,13 +225,13 @@ export function WatchRuleControls({
                   })
                 }
               >
-                Choose Folder…
+                {tr('Choose Folder…')}
               </button>
             </div>
             <label className="field-label">
-              File extensions
+              {tr('File extensions')}
               <input
-                placeholder="All files, or pdf, dxf, csv…"
+                placeholder={tr('All files, or pdf, dxf, csv…')}
                 value={extensions}
                 disabled={blocked}
                 onChange={(event) => setExtensions(event.target.value)}
@@ -241,7 +244,7 @@ export function WatchRuleControls({
                 disabled={blocked}
                 onChange={(event) => setRecursive(event.target.checked)}
               />
-              <span>Include subfolders</span>
+              <span>{tr('Include subfolders')}</span>
             </label>
             <label className="review-checkpoint">
               <input
@@ -251,17 +254,18 @@ export function WatchRuleControls({
                 onChange={(event) => setContent(event.target.checked)}
               />
               <span>
-                Allow local content inspection
+                {tr('Allow local content inspection')}
                 <small>
-                  For this workflow’s inputs and outputs. May download cloud files. Model recipes
-                  run manually.
+                  {tr(
+                    'For this workflow’s inputs and outputs. May download cloud files. Model recipes run manually.',
+                  )}
                 </small>
               </span>
             </label>
             <label className="field-label">
-              Minimum time between runs
+              {tr('Minimum time between runs')}
               <ChoiceButton
-                label="Minimum time between runs"
+                label={tr('Minimum time between runs')}
                 value={String(cooldown)}
                 disabled={blocked}
                 choices={[
@@ -275,13 +279,15 @@ export function WatchRuleControls({
                   { value: '86400', label: '24 hours' },
                 ]}
                 // a configured rule may keep another interval
-                placeholder={`${cooldown} seconds`}
+                placeholder={tr('{cooldown} seconds', { cooldown })}
                 onChoose={(value) => setCooldown(Number(value))}
               />
             </label>
-            {!bound && <p className="muted">Choose the workflow’s folder bindings above first.</p>}
+            {!bound && (
+              <p className="muted">{tr('Choose the workflow’s folder bindings above first.')}</p>
+            )}
             {!matching && (
-              <p className="muted">Reopen the rule’s workflow to review this approval.</p>
+              <p className="muted">{tr('Reopen the rule’s workflow to review this approval.')}</p>
             )}
             <div className="settings-actions">
               <button
@@ -292,7 +298,7 @@ export function WatchRuleControls({
                   setEditing(undefined);
                 }}
               >
-                Cancel
+                {tr('Cancel')}
               </button>
               <button
                 type="submit"
@@ -305,7 +311,7 @@ export function WatchRuleControls({
                   !workflowUsesSelection(document.definition)
                 }
               >
-                Enable Watch Rule
+                {tr('Enable Watch Rule')}
               </button>
             </div>
           </form>
@@ -313,7 +319,7 @@ export function WatchRuleControls({
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
     </section>

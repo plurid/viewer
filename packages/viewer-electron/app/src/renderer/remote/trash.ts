@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { OperationJob } from '@/domain/contracts';
 import { plural } from '@/domain/plural';
 import {
@@ -19,7 +20,7 @@ export interface ServerTrashMove {
 
 /** What a move holds, as a line says it: “notes.txt”, or how many items. */
 export const movedItems = (move: Pick<ServerTrashMove, 'name' | 'count'>): string =>
-  move.count === 1 ? `“${move.name}”` : plural(move.count, 'item');
+  move.count === 1 ? tr('“{name}”', { name: move.name }) : plural(move.count, 'item');
 
 function onServer(job: OperationJob, connection: string): boolean {
   const source = job.sources[0];

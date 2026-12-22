@@ -136,7 +136,7 @@ export const commandScenes: ReviewArea = {
       title: 'What each prefix key does',
       mustBeTrue: 'Every key has its command beside it, on one line.',
       run: ['Show Key Sequences'],
-      waitFor: 'dialog[open]',
+      waitFor: '.which-key-list li',
     }),
     commandScene({
       id: 'scratch-plane',
@@ -205,7 +205,7 @@ export const commandScenes: ReviewArea = {
       title: 'The Tool Library',
       mustBeTrue: 'The library says it has no tools and how to make one.',
       run: ['Tool Library'],
-      waitFor: 'dialog[open], .plane',
+      waitFor: '.tool-library',
     }),
     commandScene({
       id: 'terminal-plane',

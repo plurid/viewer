@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { resourceStatusMessage } from '@/domain/previews/resource-status';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -157,6 +158,7 @@ export default function ModelPreview(context: PreviewContext) {
     cadFormats.includes(resource.entry.extension) ||
     resource.entry.extension === '3mf';
   const unit = physicalUnits ? 'mm' : assumedUnit;
+  const shownUnit = unit === 'units' ? tr('units') : unit;
   const [wire, setWire] = usePreviewState(context, 'model.wire', false);
   const [savedAppearance, saveAppearance] = usePreviewState<unknown>(
     context,
@@ -198,21 +200,24 @@ export default function ModelPreview(context: PreviewContext) {
       name: selected?.name ?? '3D model view',
       text: [
         info,
-        dimensions.length && 'Bounds ' + coords(dimensions) + ' ' + unit,
-        'Camera ' + coords(view.position) + ' · Target ' + coords(view.target),
+        dimensions.length && tr('Bounds ') + coords(dimensions) + ' ' + unit,
+        tr('Camera ') + coords(view.position) + ' · Target ' + coords(view.target),
         inspectionText(selected, inspection),
-        ...view.points.map((p, i) => 'Selected point ' + (i + 1) + ' · ' + coords(p) + ' ' + unit),
+        ...view.points.map(
+          (p, i) => tr('Selected point ') + (i + 1) + ' · ' + coords(p) + ' ' + unit,
+        ),
         surface &&
           [
-            'Latest surface',
+            tr('Latest surface'),
             surface.name,
-            surface.face !== undefined && 'Triangle index ' + surface.face,
+            surface.face !== undefined && tr('Triangle index ') + surface.face,
           ]
             .filter(Boolean)
             .join(' · '),
-        surface?.triangle && 'Vertices · ' + surface.triangle.map(coords).join(' / ') + ' ' + unit,
-        distance !== undefined && 'Measured distance ' + distance + ' ' + unit,
-        !physicalUnits && unit !== 'units' && 'Units assumed by the viewer.',
+        surface?.triangle &&
+          tr('Vertices · ') + surface.triangle.map(coords).join(' / ') + ' ' + unit,
+        distance !== undefined && tr('Measured distance ') + distance + ' ' + unit,
+        !physicalUnits && unit !== 'units' && tr('Units assumed by the viewer.'),
       ]
         .filter(Boolean)
         .join('\n'),
@@ -304,11 +309,11 @@ export default function ModelPreview(context: PreviewContext) {
     const size = resource.entry.size;
     const sizeProblem =
       size > maxModelMB * 1_000_000
-        ? 'This model exceeds the file limit in Settings.'
+        ? tr('This model exceeds the file limit in Settings.')
         : isMeshFormat(ext)
           ? meshSizeProblem(ext, size)
           : (cadFormats.includes(ext) || buildingFormats.includes(ext)) && size > cadConversionBytes
-            ? 'This CAD file exceeds the conversion limit (64 MB).'
+            ? tr('This CAD file exceeds the conversion limit (64 MB).')
             : undefined;
     if (sizeProblem) {
       setError(sizeProblem);
@@ -369,7 +374,9 @@ export default function ModelPreview(context: PreviewContext) {
     element.prepend(renderer.domElement);
     renderer.domElement.setAttribute(
       'aria-label',
-      'Interactive 3D model. Drag to rotate, right-drag or two-finger scroll to pan, mouse wheel or pinch to zoom. Arrow keys pan, Shift+arrows rotate, plus and minus zoom, Home resets the view.',
+      tr(
+        'Interactive 3D model. Drag to rotate, right-drag or two-finger scroll to pan, mouse wheel or pinch to zoom. Arrow keys pan, Shift+arrows rotate, plus and minus zoom, Home resets the view.',
+      ),
     );
     renderer.domElement.tabIndex = 0;
     const remembered = readModelCamera(resource.entry.extension, previewStore?.get('model.camera'));
@@ -549,7 +556,7 @@ export default function ModelPreview(context: PreviewContext) {
           viewCube.current?.update(camera);
         } catch (error) {
           graphicsFailed = true;
-          setError(previewProblem(error, "Viewer couldn't draw this model."));
+          setError(previewProblem(error, tr("Viewer couldn't draw this model.")));
           setLoading(false);
           return;
         }
@@ -618,7 +625,9 @@ export default function ModelPreview(context: PreviewContext) {
       const scope = new URL(resource.url);
       if (local.protocol !== scope.protocol || local.host !== scope.host)
         throw new Error(
-          "This model loads files from the internet, which Viewer doesn't do. Put its textures next to the model file.",
+          tr(
+            "This model loads files from the internet, which Viewer doesn't do. Put its textures next to the model file.",
+          ),
         );
       return local.href;
     });
@@ -651,7 +660,7 @@ export default function ModelPreview(context: PreviewContext) {
       if (!response.ok)
         throw new Error(
           resourceStatusMessage(response.status) ??
-            "Couldn't read this model file. Check that it's still there, then try again.",
+            tr("Couldn't read this model file. Check that it's still there, then try again."),
         );
       return response;
     };
@@ -706,7 +715,7 @@ export default function ModelPreview(context: PreviewContext) {
         clips = scene.clips;
         return { object: scene.object, notes: sceneNotices(scene) };
       }
-      throw new Error('This 3D format is not supported.');
+      throw new Error(tr('This 3D format is not supported.'));
     };
     const show = ({ object: loaded, notes, parsed }: LoadedModel) => {
       if (disposed || signal.aborted) {
@@ -726,15 +735,15 @@ export default function ModelPreview(context: PreviewContext) {
             (child.geometry.index?.count || child.geometry.attributes.position?.count || 0) / 3;
         }
       });
-      if (!meshes) throw new Error('No renderable geometry was found in this model.');
+      if (!meshes) throw new Error(tr('No renderable geometry was found in this model.'));
       if (vertices > meshVertexLimit || triangles > meshTriangleLimit)
-        throw new Error('This model exceeds the geometry limit for previews.');
+        throw new Error(tr('This model exceeds the geometry limit for previews.'));
       const bounds = new THREE.Box3().setFromObject(loaded);
       if (
         bounds.isEmpty() ||
         [...bounds.min.toArray(), ...bounds.max.toArray()].some((value) => !Number.isFinite(value))
       )
-        throw new Error('This model has invalid geometry.');
+        throw new Error(tr('This model has invalid geometry.'));
       setDimensions(bounds.getSize(new THREE.Vector3()).toArray());
       const assembly = assemblyParts(parsed);
       setAssembly(assembly);
@@ -764,7 +773,9 @@ export default function ModelPreview(context: PreviewContext) {
         ].join(' · '),
       );
       setNotices(notes);
-      setAnimations(clips.map((clip, index) => clip.name || `Animation ${index + 1}`));
+      setAnimations(
+        clips.map((clip, index) => clip.name || tr('Animation {value}', { value: index + 1 })),
+      );
       if (clips.length) mixer = new THREE.AnimationMixer(loaded);
       session.current = {
         camera: () => ({ ...controls.snapshot(), points: points.map((p) => p.toArray()) }),
@@ -868,7 +879,7 @@ export default function ModelPreview(context: PreviewContext) {
         setError(
           previewProblem(
             error,
-            "Viewer couldn't read the shapes in this model.",
+            tr("Viewer couldn't read the shapes in this model."),
             resource.entry.extension,
           ),
         );
@@ -933,13 +944,13 @@ export default function ModelPreview(context: PreviewContext) {
       () => [
         {
           id: 'model-measure',
-          label: measure ? 'Stop Measuring Model' : 'Measure Model Distance',
+          label: measure ? tr('Stop Measuring Model') : tr('Measure Model Distance'),
           available: !loading && !error,
           run: () => setMeasure((value) => !value),
         },
         {
           id: 'model-frame',
-          label: 'Frame Model',
+          label: tr('Frame Model'),
           aliases: ['fm', 'reset view', 'reset rotation'],
           primary: true,
           available: !loading && !error,
@@ -949,7 +960,7 @@ export default function ModelPreview(context: PreviewContext) {
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: 'Zoom In',
+          label: tr('Zoom In'),
           aliases: ['closer', 'magnify', 'enlarge'],
           available: !loading && !error,
           run: () => session.current?.zoom(zoomSteps),
@@ -957,48 +968,48 @@ export default function ModelPreview(context: PreviewContext) {
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: 'Zoom Out',
+          label: tr('Zoom Out'),
           aliases: ['farther', 'shrink'],
           available: !loading && !error,
           run: () => session.current?.zoom(-zoomSteps),
         },
         {
           id: 'model-rotation',
-          label: rotation === 'free' ? 'Use Turntable Rotation' : 'Use Free Rotation',
+          label: rotation === 'free' ? tr('Use Turntable Rotation') : tr('Use Free Rotation'),
           aliases: ['rotation', 'free', 'turntable', 'trackball', 'tumble'],
           available: !loading && !error,
           run: () => setRotation((value) => (value === 'free' ? 'turntable' : 'free')),
         },
         {
           id: 'model-wireframe',
-          label: wire ? 'Hide Wireframe' : 'Show Wireframe',
+          label: wire ? tr('Hide Wireframe') : tr('Show Wireframe'),
           aliases: ['wf'],
           available: !loading && !error,
           run: () => setWire((value) => !value),
         },
         {
           id: 'model-inspect',
-          label: inspector ? 'Hide Model Inspector' : 'Inspect Model…',
+          label: inspector ? tr('Hide Model Inspector') : tr('Inspect Model…'),
           aliases: ['assembly', 'parts', 'properties', 'section', 'clip', 'isolate', 'IFC'],
           available: !loading && !error,
           run: () => setInspector((open) => !open),
         },
         {
           id: 'model-shading',
-          label: shadingOpen ? 'Hide Shading Controls' : 'Model Shading…',
+          label: shadingOpen ? tr('Hide Shading Controls') : tr('Model Shading…'),
           aliases: ['lighting', 'clay', 'shadows', 'brightness'],
           available: !loading && !error,
           run: () => setShadingOpen((value) => !value),
         },
         {
           id: 'model-playback',
-          label: playing ? 'Pause Animation' : 'Play Animation',
+          label: playing ? tr('Pause Animation') : tr('Play Animation'),
           available: animations.length > 0 && !error,
           run: () => setPlaying((value) => !value),
         },
         ...animations.map((name, index) => ({
           id: `model-animation-${index}`,
-          label: `Play ${name}`,
+          label: tr('Play {name}', { name }),
           available: !error,
           run: () => {
             setAnimation(index);
@@ -1027,21 +1038,21 @@ export default function ModelPreview(context: PreviewContext) {
         <IconButton
           {...headerItem('fit', 3, ['preview.model-frame'])}
           icon="fit"
-          label="Frame model"
+          label={tr('Frame model')}
           disabled={loading || !!error}
           onClick={() => session.current?.frame()}
         />
         <IconButton
           {...headerItem('zoom-out', 4, ['preview.zoom-out'])}
           icon="zoom-out"
-          label="Zoom out"
+          label={tr('Zoom out')}
           disabled={loading || !!error}
           onClick={() => session.current?.zoom(-zoomSteps)}
         />
         <IconButton
           {...headerItem('zoom-in', 4, ['preview.zoom-in'])}
           icon="zoom-in"
-          label="Zoom in"
+          label={tr('Zoom in')}
           disabled={loading || !!error}
           onClick={() => session.current?.zoom(zoomSteps)}
         />
@@ -1052,7 +1063,7 @@ export default function ModelPreview(context: PreviewContext) {
           disabled={loading || !!error}
           onClick={() => setMeasure(!measure)}
         >
-          Measure
+          {tr('Measure')}
         </button>
         <button
           {...headerItem('inspect', 5, ['preview.model-inspect'])}
@@ -1062,7 +1073,7 @@ export default function ModelPreview(context: PreviewContext) {
           disabled={loading || !!error}
           onClick={() => setInspector(!inspector)}
         >
-          Inspect
+          {tr('Inspect')}
         </button>
         {/* Essential leaves Wireframe to "…" */}
         {context.toolbar !== 'essential' && (
@@ -1074,15 +1085,15 @@ export default function ModelPreview(context: PreviewContext) {
               disabled={loading || !!error}
               onClick={() => setWire(!wire)}
             >
-              Wireframe
+              {tr('Wireframe')}
             </button>
             <span {...headerItem('rotation', 8, ['preview.model-rotation'])}>
               <ChoiceButton
-                label="Rotation"
+                label={tr('Rotation')}
                 value={rotation}
                 choices={[
-                  { value: 'free', label: 'Free' },
-                  { value: 'turntable', label: 'Turntable' },
+                  { value: 'free', label: tr('Free') },
+                  { value: 'turntable', label: tr('Turntable') },
                 ]}
                 disabled={loading || !!error}
                 onChoose={(value) => setRotation(value === 'free' ? 'free' : 'turntable')}
@@ -1099,12 +1110,12 @@ export default function ModelPreview(context: PreviewContext) {
           disabled={loading || !!error}
           onClick={() => setShadingOpen((value) => !value)}
         >
-          Shading
+          {tr('Shading')}
         </button>
         {animations.length > 0 && (
           <>
             <ChoiceButton
-              label="Model animation"
+              label={tr('Model animation')}
               value={String(animation)}
               choices={animations.map((name, index) => ({ value: String(index), label: name }))}
               onChoose={(value) => setAnimation(Number(value))}
@@ -1112,7 +1123,7 @@ export default function ModelPreview(context: PreviewContext) {
             <IconButton
               {...headerItem('playback', 5, ['preview.model-playback'])}
               icon={playing ? 'pause' : 'play'}
-              label={playing ? 'Pause animation' : 'Play animation'}
+              label={playing ? tr('Pause animation') : tr('Play animation')}
               onClick={() => setPlaying(!playing)}
             />
           </>
@@ -1120,16 +1131,20 @@ export default function ModelPreview(context: PreviewContext) {
         <span className="toolbar-spacer" />
         {!physicalUnits && (
           // the button takes no title of its own: its wrapper shows the tooltip
-          <span title="This format does not declare physical units. Choose the units used when it was exported.">
+          <span
+            title={tr(
+              'This format does not declare physical units. Choose the units used when it was exported.',
+            )}
+          >
             <ChoiceButton
-              label="Assumed model units"
+              label={tr('Assumed model units')}
               value={assumedUnit}
               choices={[
-                { value: 'units', label: 'Model units' },
-                { value: 'mm', label: 'Millimeters' },
-                { value: 'cm', label: 'Centimeters' },
-                { value: 'm', label: 'Meters' },
-                { value: 'in', label: 'Inches' },
+                { value: 'units', label: tr('Model units') },
+                { value: 'mm', label: tr('Millimeters') },
+                { value: 'cm', label: tr('Centimeters') },
+                { value: 'm', label: tr('Meters') },
+                { value: 'in', label: tr('Inches') },
               ]}
               onChoose={setAssumedUnit}
             />
@@ -1164,7 +1179,7 @@ export default function ModelPreview(context: PreviewContext) {
           )}
           {loading && (
             <div className="preview-overlay">
-              <Loading label="Loading model…" />
+              <Loading label={tr('Loading model…')} />
             </div>
           )}
           {error && (
@@ -1172,7 +1187,7 @@ export default function ModelPreview(context: PreviewContext) {
               <PreviewFailure
                 context={context}
                 icon="model"
-                title="Can't show this model"
+                title={tr("Can't show this model")}
                 detail={error}
               />
             </div>
@@ -1193,41 +1208,49 @@ export default function ModelPreview(context: PreviewContext) {
       </div>
       {contextLost && (
         <p className="inline-warning" role="status">
-          The 3D view was paused to free graphics memory. Close other 3D previews or reopen this one
-          to show it again.
+          {tr(
+            'The 3D view was paused to free graphics memory. Close other 3D previews or reopen this one to show it again.',
+          )}
         </p>
       )}
       {warnings.length > 0 && (
-        <p className="inline-warning">Missing files next to the model: {warnings.join(', ')}</p>
+        <p className="inline-warning">
+          {tr('Missing files next to the model: {warnings}', { warnings: warnings.join(', ') })}
+        </p>
       )}
       {notices.map((notice) => (
         <p key={notice} className="inline-warning">
-          {notice}
+          {trMessage(notice)}
         </p>
       ))}
       <footer className="model-info">
         <span title={info} className="model-dimensions">
           {dimensions.length > 0 &&
-            `${dimensions.map((value) => value.toLocaleString(undefined, { maximumFractionDigits: 3 })).join(' × ')} ${unit}`}
+            `${dimensions.map((value) => value.toLocaleString(currentLanguage(), { maximumFractionDigits: 3 })).join(' × ')} ${shownUnit}`}
         </span>
         {measure ? (
           <span className="model-measurement" role="status">
             {distance === undefined
               ? surface
-                ? (surface.name || 'Surface selected') + ' · Pick the second point'
-                : 'Click two surface points · drag to rotate'
-              : `Distance: ${distance.toLocaleString(undefined, { maximumFractionDigits: 3 })} ${unit}`}
-            <button onClick={() => session.current?.clearMeasure()}>Clear</button>
+                ? tr('{value} · Pick the second point', {
+                    value: surface.name || tr('Surface selected'),
+                  })
+                : tr('Click two surface points · drag to rotate')
+              : tr('Distance: {distance} {unit}', {
+                  distance: distance.toLocaleString(undefined, { maximumFractionDigits: 3 }),
+                  unit: shownUnit,
+                })}
+            <button onClick={() => session.current?.clearMeasure()}>{tr('Clear')}</button>
           </span>
         ) : (
           <span className="model-statistics">
             {!inspector && (inspection.section || selected) ? (
               <button onClick={() => setInspector(true)}>
                 {[
-                  inspection.isolated && 'Isolated',
+                  inspection.isolated && tr('Isolated'),
                   selected?.name,
                   inspection.section &&
-                    'Section ' +
+                    tr('Section ') +
                       inspection.section.axis.toUpperCase() +
                       ' ' +
                       inspection.section.offset +

@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { useRef, Suspense, lazy } from 'react';
 import type { ResourceRead } from '@/domain/contracts';
 import type { Notebook, NotebookCell, NotebookOutput } from '@/domain/previews/data/notebook';
@@ -14,12 +15,12 @@ const SavedFormula = lazy(() => import('@/renderer/previews/math/Formula'));
 function readNotebook(read: ResourceRead): ParsedText<Notebook> {
   if (read.truncated)
     return {
-      notice: 'Notebooks over 4 MB show as text.',
+      notice: tr('Notebooks over 4 MB show as text.'),
     };
   const reading = parseNotebook(read.text);
   if (!reading.ok)
     return {
-      notice: `Viewer couldn't read this notebook. ${reading.reason}`,
+      notice: tr("Viewer couldn't read this notebook. {reason}", { reason: reading.reason }),
       diagnostic: reading.diagnostic,
     };
   const { notebook } = reading;
@@ -27,8 +28,12 @@ function readNotebook(read: ResourceRead): ParsedText<Notebook> {
     document: notebook,
     notice:
       notebook.total > notebookLimits.cells
-        ? `Showing the first ${plural(notebookLimits.cells, 'cell', 'cells')} of ` +
-          `${notebook.total.toLocaleString()}. Source has the whole notebook.`
+        ? tr('Showing the first {count} of ', {
+            count: plural(notebookLimits.cells, 'cell', 'cells'),
+          }) +
+          tr('{total}. Source has the whole notebook.', {
+            total: notebook.total.toLocaleString(currentLanguage()),
+          })
         : undefined,
   };
 }
@@ -38,7 +43,9 @@ function notebookSummary(notebook: Notebook): string {
   return notebook.kernel ? `${notebook.kernel} · ${cells}` : cells;
 }
 
-const shortened = `Shortened to its first ${notebookLimits.text.toLocaleString()} characters.`;
+const shortened = tr('Shortened to its first {text} characters.', {
+  text: notebookLimits.text.toLocaleString(currentLanguage()),
+});
 
 function Output({ output, context }: { output: NotebookOutput; context: PreviewContext }) {
   switch (output.kind) {
@@ -73,14 +80,14 @@ function Output({ output, context }: { output: NotebookOutput; context: PreviewC
     case 'image':
       return (
         <div className="notebook-output">
-          <img className="notebook-image" src={output.url} alt={output.alt || 'Cell output'} />
+          <img className="notebook-image" src={output.url} alt={output.alt || tr('Cell output')} />
         </div>
       );
     case 'html':
       return (
         <div className="notebook-output">
-          <p className="notebook-note">HTML output is not rendered.</p>
-          <Disclosure variant="compact" className="notebook-html" summary="HTML source">
+          <p className="notebook-note">{tr('HTML output is not rendered.')}</p>
+          <Disclosure variant="compact" className="notebook-html" summary={tr('HTML source')}>
             <pre>{output.source}</pre>
             {output.truncated && <p className="notebook-note">{shortened}</p>}
           </Disclosure>
@@ -100,7 +107,7 @@ function Output({ output, context }: { output: NotebookOutput; context: PreviewC
         </div>
       );
     case 'omitted':
-      return <p className="notebook-note">{output.reason}</p>;
+      return <p className="notebook-note">{trMessage(output.reason)}</p>;
   }
 }
 
@@ -141,7 +148,9 @@ function Cell({
         ))}
         {cell.omittedOutputs > 0 && (
           <p className="notebook-note">
-            {plural(cell.omittedOutputs, 'more output is', 'more outputs are')} not shown.
+            {tr('{count} not shown.', {
+              count: plural(cell.omittedOutputs, 'more output is', 'more outputs are'),
+            })}
           </p>
         )}
       </div>
@@ -155,12 +164,14 @@ function NotebookView({ context, notebook }: { context: PreviewContext; notebook
   // a kernel's language names its grammar (python, r, julia); its file extension is the fallback
   const language = (notebook.language ?? notebook.extension ?? 'text').toLowerCase();
   return (
-    <div className="notebook-scroll" ref={scroll} tabIndex={0} aria-label="Notebook cells">
+    <div className="notebook-scroll" ref={scroll} tabIndex={0} aria-label={tr('Notebook cells')}>
       <article className="notebook">
         {notebook.cells.map((cell, index) => (
           <Cell key={index} cell={cell} language={language} context={context} />
         ))}
-        {!notebook.cells.length && <p className="notebook-note">This notebook has no cells.</p>}
+        {!notebook.cells.length && (
+          <p className="notebook-note">{tr('This notebook has no cells.')}</p>
+        )}
       </article>
     </div>
   );
@@ -171,7 +182,7 @@ export default function NotebookPreview(context: PreviewContext) {
   return (
     <ParsedDocument
       context={context}
-      label="Notebook"
+      label={tr('Notebook')}
       parse={readNotebook}
       summary={notebookSummary}
     >

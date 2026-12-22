@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 
 export const licenseLimits = { key: 4096, email: 320, order: 256 } as const;
@@ -62,10 +63,12 @@ export function licenseLine(status: LicenseStatus | undefined): string | undefin
   if (!status) return undefined;
   switch (status.kind) {
     case 'licensed':
-      return `Licensed to ${status.email}`;
+      return tr('Licensed to {email}', { email: status.email });
     case 'trial':
-      return `Trial: ${status.daysLeft} ${status.daysLeft === 1 ? 'day' : 'days'} left`;
+      return status.daysLeft === 1
+        ? tr('Trial: {daysLeft} day left', { daysLeft: status.daysLeft })
+        : tr('Trial: {daysLeft} days left', { daysLeft: status.daysLeft });
     case 'trial-ended':
-      return 'Trial ended';
+      return tr('Trial ended');
   }
 }

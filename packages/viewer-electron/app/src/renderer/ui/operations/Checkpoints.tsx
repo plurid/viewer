@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useRef, useState } from 'react';
 import type { CheckpointRecord } from '@/domain/operations/change-plan';
 import { formatBytes } from '@/domain/files/entries';
 import { setOperationsOpen } from '@/renderer/state/store';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { useWindowEvent } from '@/renderer/app/window-events';
 export function CheckpointControls() {
@@ -17,15 +18,20 @@ export function CheckpointControls() {
     try {
       const reply = await window.viewer.checkpoints({ kind: 'list' });
       if (current !== revision.current) return;
-      if (!reply || !('records' in reply)) throw new Error('Couldn’t load the checkpoints.');
+      if (!reply || !('records' in reply)) throw new Error(tr('Couldn’t load the checkpoints.'));
       setRecords(reply.records);
-      setUsage(formatBytes(reply.usedBytes) + ' of ' + formatBytes(reply.budgetBytes));
+      setUsage(
+        tr('{used} of {total}', {
+          used: formatBytes(reply.usedBytes),
+          total: formatBytes(reply.budgetBytes),
+        }),
+      );
       setError(failure);
     } catch (reason) {
       if (current !== revision.current) return;
       setRecords(undefined);
       setUsage('');
-      setError([failure, errorMessage(reason)].filter(Boolean).join(' '));
+      setError([failure, errorText(reason)].filter(Boolean).join(' '));
     }
   };
   useWindowEvent('viewer:checkpoints', () => {
@@ -38,10 +44,11 @@ export function CheckpointControls() {
   });
   if (!open) return null;
   return (
-    <Dialog title="Content Checkpoints" onClose={() => !busy && setOpen(false)}>
+    <Dialog title={tr('Content Checkpoints')} onClose={() => !busy && setOpen(false)}>
       <div className="dialog-body project-controls">
         <p className="muted">
-          {usage && `${usage} used · `}Keeps contents and permissions, not Finder tags or ACLs.
+          {usage && tr('{usage} used · ', { usage })}
+          {tr('Keeps contents and permissions, not Finder tags or ACLs.')}
         </p>
         {!records ? (
           error ? (
@@ -52,13 +59,17 @@ export function CheckpointControls() {
                 void refresh();
               }}
             >
-              Try Again
+              {tr('Try Again')}
             </button>
           ) : (
             <Loading />
           )
         ) : records.length === 0 ? (
-          <p>No checkpoints. Choose Keep a copy of the originals when you review a batch change.</p>
+          <p>
+            {tr(
+              'No checkpoints. Choose Keep a copy of the originals when you review a batch change.',
+            )}
+          </p>
         ) : (
           records.map((record) => (
             <div className="project-control-row checkpoint-record" key={record.id}>
@@ -70,8 +81,10 @@ export function CheckpointControls() {
                 {record.status !== 'ready' && (
                   <small className="muted">
                     {record.roots.length
-                      ? 'Removal was interrupted. This copy can’t be restored. Try removing it again.'
-                      : 'This copy was not finished, so it can’t be restored. Remove it.'}
+                      ? tr(
+                          'Removal was interrupted. This copy can’t be restored. Try removing it again.',
+                        )
+                      : tr('This copy was not finished, so it can’t be restored. Remove it.')}
                   </small>
                 )}
               </div>
@@ -96,7 +109,7 @@ export function CheckpointControls() {
                     .finally(() => setBusy(false));
                 }}
               >
-                Restore to Folder…
+                {tr('Restore to Folder…')}
               </button>
               <button
                 disabled={busy}
@@ -107,25 +120,25 @@ export function CheckpointControls() {
                     .checkpoints({ kind: 'remove', id: record.id })
                     .then(
                       () => refresh(),
-                      (error) => refresh(errorMessage(error)),
+                      (error) => refresh(errorText(error)),
                     )
                     .finally(() => setBusy(false));
                 }}
               >
-                Remove
+                {tr('Remove')}
               </button>
             </div>
           ))
         )}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>
       <footer>
         <button disabled={busy} onClick={() => setOpen(false)}>
-          Done
+          {tr('Done')}
         </button>
       </footer>
     </Dialog>

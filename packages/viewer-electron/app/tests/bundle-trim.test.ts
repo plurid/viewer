@@ -64,8 +64,14 @@ describe('the packaged bundle', () => {
     expect(forge.packagerConfig?.ignore).toBe(outsideViteOutput);
   });
 
-  it('declares English only', () => {
-    for (const name of ['en.lproj', 'en_GB.lproj', 'en_FEMININE.lproj', 'en_GB_NEUTER.lproj'])
+  it('declares English and Romanian only', () => {
+    for (const name of [
+      'en.lproj',
+      'en_GB.lproj',
+      'en_FEMININE.lproj',
+      'en_GB_NEUTER.lproj',
+      'ro.lproj',
+    ])
       expect(keptLanguage(name)).toBe(true);
     for (const name of ['de.lproj', 'es_419.lproj', 'en_US_X.lproj', 'eng.lproj'])
       expect(keptLanguage(name)).toBe(false);

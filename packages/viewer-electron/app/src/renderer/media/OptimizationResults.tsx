@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useState } from 'react';
 import type { OperationJob } from '@/domain/contracts';
 import type { OptimizationOptions } from '@/domain/operations/optimization';
@@ -42,7 +43,7 @@ function OutcomeActions({
           disabled={saving || !!session.reviewing}
           onClick={() => void session.review(candidate)}
         >
-          Compare
+          {tr('Compare')}
         </button>
       )}
       {['failed', 'stopped'].includes(outcome.kind) && (
@@ -56,7 +57,7 @@ function OutcomeActions({
       )}
       {saved && (
         <button type="button" onClick={() => onOpen(saved)}>
-          Open
+          {tr('Open')}
         </button>
       )}
     </span>
@@ -79,20 +80,20 @@ export function OneOptimizationResult(props: ResultsProps) {
       ? formatOptimizationSize(candidate.outputBytes, candidate.targetSize?.bytes)
       : undefined;
   return (
-    <div className="optimize-result" role="status" aria-label="Result" data-outcome={kind}>
+    <div className="optimize-result" role="status" aria-label={tr('Result')} data-outcome={kind}>
       <div className="optimize-result-text">
         <strong className="optimize-sizes">
           {before}
           {after && (
             <>
               {' '}
-              <span aria-label="becomes">→</span> {after}
+              <span aria-label={tr('becomes')}>→</span> {after}
             </>
           )}
         </strong>
         <span className={kind === 'failed' ? 'error' : `optimize-outcome is-${kind}`}>
           {kind === 'working' && <span className="spinner" />}
-          {saved ? `Saved as ${baseName(saved)}` : homeText(text, home)}
+          {saved ? tr('Saved as {baseName}', { baseName: baseName(saved) }) : homeText(text, home)}
           {limit && <span className={limitClass(limit)}> · {limit.text}</span>}
         </span>
       </div>
@@ -121,18 +122,18 @@ export function OptimizationResults({
           <thead>
             <tr>
               <th scope="col">
-                <span className="visually-hidden">Save</span>
+                <span className="visually-hidden">{tr('Save')}</span>
               </th>
-              <th scope="col">File</th>
+              <th scope="col">{tr('File')}</th>
               <th scope="col" className="optimize-size">
-                Now
+                {tr('Now')}
               </th>
               <th scope="col" className="optimize-size">
-                After
+                {tr('After')}
               </th>
-              <th scope="col">Result</th>
+              <th scope="col">{tr('Result')}</th>
               <th scope="col">
-                <span className="visually-hidden">Actions</span>
+                <span className="visually-hidden">{tr('Actions')}</span>
               </th>
             </tr>
           </thead>
@@ -146,7 +147,7 @@ export function OptimizationResults({
                   <td>
                     <input
                       type="checkbox"
-                      aria-label={`Save ${file.name}`}
+                      aria-label={tr('Save {name}', { name: file.name })}
                       checked={row.selected}
                       disabled={saving || !savesSpace(candidate) || row.exported}
                       onChange={(event) => session.select(file.path, event.target.checked)}
@@ -188,13 +189,14 @@ export function OptimizationResults({
       {total > pageSize && (
         <div className="optimize-pages">
           <button disabled={page === 0} onClick={() => setPage(page - 1)}>
-            Previous Files
+            {tr('Previous Files')}
           </button>
           <span>
-            {first + 1}–{Math.min(total, first + pageSize)} of {total}
+            {first + 1}
+            {tr('–{min} of {total}', { min: Math.min(total, first + pageSize), total })}
           </span>
           <button disabled={first + pageSize >= total} onClick={() => setPage(page + 1)}>
-            Next Files
+            {tr('Next Files')}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import * as THREE from 'three';
 import type { CSSProperties } from 'react';
 import { defaultModelUp } from './navigation';
@@ -18,13 +19,22 @@ export interface CubeView {
   kind: CubeViewKind;
 }
 
+const sideNames: Readonly<Record<string, string>> = {
+  top: tr('top'),
+  bottom: tr('bottom'),
+  front: tr('front'),
+  back: tr('back'),
+  left: tr('left'),
+  right: tr('right'),
+};
+
 function cubeView(x: number, y: number, z: number): CubeView {
   const sides = [
     y > 0 ? 'top' : y < 0 ? 'bottom' : '',
     z > 0 ? 'front' : z < 0 ? 'back' : '',
     x > 0 ? 'right' : x < 0 ? 'left' : '',
   ].filter(Boolean);
-  const name = sides.join(' ');
+  const name = sides.map((side) => sideNames[side]).join(' ');
   return {
     id: sides.join('-'),
     label: name.charAt(0).toUpperCase() + name.slice(1),

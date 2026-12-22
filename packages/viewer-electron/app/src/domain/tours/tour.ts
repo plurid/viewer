@@ -1,3 +1,5 @@
+import { plural } from '@/domain/plural';
+import { currentLanguage, tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { FileEntry } from '@/domain/contracts';
 import {
@@ -90,9 +92,9 @@ export type TourStopSource = (typeof tourStopSources)[number];
 export const findingGrades = ['confirmed', 'refuted', 'unverified'] as const;
 export type FindingGrade = (typeof findingGrades)[number];
 export const findingGradeLabels: Record<FindingGrade, string> = {
-  confirmed: 'Confirmed',
-  refuted: 'Refuted',
-  unverified: 'Unverified',
+  confirmed: tr('Confirmed'),
+  refuted: tr('Refuted'),
+  unverified: tr('Unverified'),
 };
 /** Files up to 64 MiB are hashed when a stop is recorded and when it plays; larger ones are not. */
 export const tourHashLimit = 64 * 1024 * 1024;
@@ -155,7 +157,7 @@ export const tourDefinitionSchema = z
   .superRefine((tour, context) => {
     const ids = new Set(tour.stops.map((stop) => stop.id));
     if (ids.size !== tour.stops.length)
-      context.addIssue({ code: 'custom', message: 'Tour stop IDs must be unique.' });
+      context.addIssue({ code: 'custom', message: tr('Tour stop IDs must be unique.') });
   });
 export type TourDefinition = z.infer<typeof tourDefinitionSchema>;
 export type TourDocument = DefinitionDocument<TourDefinition>;
@@ -245,56 +247,49 @@ const clock = (seconds: number) => {
     ? `${hours}:${pad(minutes % 60)}:${pad(whole % 60)}`
     : `${minutes}:${pad(whole % 60)}`;
 };
-const count = (value: number, one: string, many: string) =>
-  `${value.toLocaleString()} ${value === 1 ? one : many}`;
 /** Where in its file an anchor points, as a reader says it: "the outline on page 2". */
 export function describeAnchor(anchor: EvidenceAnchor): string {
   switch (anchor.kind) {
     case 'reference':
-      return 'reference ' + anchor.key;
+      return tr('reference {key}', { key: anchor.key });
     case 'text':
-      return `line ${anchor.line.toLocaleString()}`;
+      return tr('line {line}', { line: anchor.line.toLocaleString(currentLanguage()) });
     case 'pdf':
       return anchor.region
-        ? `the outline on page ${anchor.page}`
+        ? tr('the outline on page {page}', { page: anchor.page })
         : anchor.marks
-          ? `the marked text on page ${anchor.page}`
-          : `page ${anchor.page}`;
+          ? tr('the marked text on page {page}', { page: anchor.page })
+          : tr('page {page}', { page: anchor.page });
     case 'epub':
-      return `chapter ${anchor.chapter + 1}`;
+      return tr('chapter {chapter}', { chapter: anchor.chapter + 1 });
     case 'document':
-      return `passage ${anchor.block + 1}`;
+      return tr('passage {passage}', { passage: anchor.block + 1 });
     case 'cells':
       return (anchor.sheet ? `${anchor.sheet} ` : '') + columnName(anchor.column) + anchor.row;
     case 'image':
-      return anchor.polygon ? 'the outlined region' : 'the marked region';
+      return anchor.polygon ? tr('the outlined region') : tr('the marked region');
     case 'array':
-      return (
-        'dataset ' +
-        (anchor.dataset + 1) +
-        ', slice ' +
-        (anchor.slice + 1) +
-        ' at (' +
-        anchor.x +
-        ', ' +
-        anchor.y +
-        ')'
-      );
+      return tr('dataset {dataset}, slice {slice} at ({x}, {y})', {
+        dataset: anchor.dataset + 1,
+        slice: anchor.slice + 1,
+        x: anchor.x,
+        y: anchor.y,
+      });
     case 'media':
       return clock(anchor.seconds);
     case 'dxf': {
       const parts = [
         anchor.entities.length
-          ? count(anchor.entities.length, 'highlighted entity', 'highlighted entities')
+          ? plural(anchor.entities.length, 'highlighted entity', 'highlighted entities')
           : anchor.view
-            ? 'the marked part of the drawing'
+            ? tr('the marked part of the drawing')
             : '',
-        anchor.measure?.length ? count(anchor.measure.length, 'measurement', 'measurements') : '',
+        anchor.measure?.length ? plural(anchor.measure.length, 'measurement') : '',
       ].filter(Boolean);
-      return parts.join(' and ') || 'the drawing';
+      return parts.join(tr(' and ')) || tr('the drawing');
     }
     case 'model':
-      return 'the recorded camera view';
+      return tr('the recorded camera view');
   }
 }
 /** The file's name and folder, from a stop path or a full path. */
@@ -302,7 +297,9 @@ export const fileName = (path: string) => path.split(/[\\/]/).at(-1) || path;
 
 /** A stop's file as its path names it, or its view by name: what a notice says the stop shows. */
 export function stopSubject(stop: TourStop): string {
-  return stop.target.kind === 'view' ? `The view “${stop.target.bookmark}”` : stop.target.path;
+  return stop.target.kind === 'view'
+    ? tr('The view “{bookmark}”', { bookmark: stop.target.bookmark })
+    : stop.target.path;
 }
 /**
  * What the tour bar says about a stop that is not as recorded: which file or view, and what that
@@ -317,17 +314,29 @@ export function stopNotice(
   if (state === 'ready') return;
   const target = stop.target;
   if (target.kind === 'view')
-    return `The view “${target.bookmark}” is not saved in this workspace. Skipping this stop.`;
+    return tr('The view “{bookmark}” is not saved in this workspace. Skipping this stop.', {
+      bookmark: target.bookmark,
+    });
   const name = target.path;
-  const place = folder ? `“${folder}”` : 'the tour’s folder';
-  if (state === 'missing') return `${name} is not in ${place}. Skipping this stop.`;
+  const place = folder ? tr('“{name}”', { name: folder }) : tr('the tour’s folder');
+  if (state === 'missing')
+    return tr('{name} is not in {place}. Skipping this stop.', { name, place });
   if (state === 'denied')
-    return `Viewer has no access to ${place}, so it cannot show ${name}. Allow the folder in the folder picker, then play the tour again.`;
+    return tr(
+      'Viewer has no access to {place}, so it cannot show {name}. Allow the folder in the folder picker, then play the tour again.',
+      { place, name },
+    );
   if (state === 'link')
-    return `${name} is reached through a link, and a tour shows only files stored in ${place}. Skipping this stop.`;
+    return tr(
+      '{name} is reached through a link, and a tour shows only files stored in {place}. Skipping this stop.',
+      { name, place },
+    );
   return target.anchor
-    ? `${fileName(name)} opens as it is now; this stop pointed at ${describeAnchor(target.anchor)}.`
-    : `${fileName(name)} opens as it is now.`;
+    ? tr('{fileName} opens as it is now; this stop pointed at {describeAnchor}.', {
+        fileName: fileName(name),
+        describeAnchor: describeAnchor(target.anchor),
+      })
+    : tr('{fileName} opens as it is now.', { fileName: fileName(name) });
 }
 
 /** The Tour settings: each view's dwell, each flight's duration, and whether it starts again. */

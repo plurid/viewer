@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   gitActionTarget,
   gitTerminalProfileID,
@@ -28,14 +29,14 @@ export async function runGitAction(
       scrollback,
       { readonly: true, processLabel: 'Git' },
     );
-    if (session.disposed) throw new Error('The Git terminal closed before launch.');
+    if (session.disposed) throw new Error(tr('The Git terminal closed before launch.'));
     const reply = await window.viewer.gitAction({
       ...request,
       target: gitActionTarget(request.kind, request.target),
     });
     if (session.disposed) {
       await window.viewer.terminalClose(request.id);
-      throw new Error('The Git terminal closed. Check the repository before running it again.');
+      throw new Error(tr('The Git terminal closed. Check the repository before running it again.'));
     }
     session.started = true;
     session.readonly = readOnlyGitAction(request.kind);

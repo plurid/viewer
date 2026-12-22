@@ -5,6 +5,7 @@
  * its stops pointed at those copies) and `Check record.json` (the check's evidence record). The plan
  * names the check by id: its tour and record stay in the desktop until the handoff writes them.
  */
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { RendererOperationRequest } from '@/domain/contracts';
 import type { SourceVersion } from '@/domain/files/inspection';
@@ -73,12 +74,15 @@ export function handoffProblem(plan: HandoffTransform, sources: number): string 
 export function handoffDescription(plan: HandoffTransform): string[] {
   const sheets = plan.nestings.reduce((sum, nesting) => sum + nesting.plan.sheets.length, 0);
   return [
-    'Handoff folder',
+    tr('Handoff folder'),
     plan.nestings.length
-      ? `${countText(plan.nestings.length, 'nesting')} with ${countText(sheets, 'cut sheet')}`
-      : 'no cut sheets',
-    `${countText(plan.evidence.length, 'file')} copied as evidence`,
-    'the tour and the check record',
+      ? tr('{countText} with {countText2}', {
+          countText: countText(plan.nestings.length, 'nesting'),
+          countText2: countText(sheets, 'cut sheet'),
+        })
+      : tr('no cut sheets'),
+    tr('{countText} copied as evidence', { countText: countText(plan.evidence.length, 'file') }),
+    tr('the tour and the check record'),
   ];
 }
 
@@ -114,7 +118,12 @@ export function handoffTour(
     }
     const copy = copies.get(resolveTourPath(root, stop.target.path));
     if (!copy) {
-      skipped.push(`${stop.caption}: ${fileName(stop.target.path)} is not in the handoff.`);
+      skipped.push(
+        tr('{caption}: {fileName} is not in the handoff.', {
+          caption: stop.caption,
+          fileName: fileName(stop.target.path),
+        }),
+      );
       continue;
     }
     stops.push({
@@ -164,7 +173,10 @@ export function chooseNestings(
       const stale = paths.find((file) => corrected.has(file));
       if (stale)
         notes.push(
-          `“${nesting.title}” nests ${fileName(stale)}, not its corrected copy, so it is left out.`,
+          tr('“{title}” nests {fileName}, not its corrected copy, so it is left out.', {
+            title: nesting.title,
+            fileName: fileName(stale),
+          }),
         );
       continue;
     }
@@ -189,10 +201,10 @@ export interface CutPart {
 /** What keeps a part from being nested for the export: what the job leaves to the person. */
 type HoldReason = 'open' | 'quantity' | 'thickness' | 'both';
 const holdTexts: Record<HoldReason, (names: string) => string> = {
-  open: (names) => `Review the cut values for ${names}`,
-  quantity: (names) => `Nothing in the job gives the quantity of ${names}`,
-  thickness: (names) => `Nothing in the job gives the thickness of ${names}`,
-  both: (names) => `Nothing in the job gives the quantity or thickness of ${names}`,
+  open: (names) => tr('Review the cut values for {names}', { names }),
+  quantity: (names) => tr('Nothing in the job gives the quantity of {names}', { names }),
+  thickness: (names) => tr('Nothing in the job gives the thickness of {names}', { names }),
+  both: (names) => tr('Nothing in the job gives the quantity or thickness of {names}', { names }),
 };
 function holdReason(part: CutPart, unknown: boolean): HoldReason | undefined {
   if (part.question) return 'open';
@@ -221,7 +233,10 @@ export function nestingHold(
   }
   if (!held.size) return undefined;
   const reasons = [...held].map(([reason, names]) => holdTexts[reason](listText(names)));
-  return `${reasons.join('. ')}. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.`;
+  return tr(
+    '{reasons}. Enter the missing values under Cut sheets, then choose Prepare Cut Sheets.',
+    { reasons: reasons.join('. ') },
+  );
 }
 
 /** The operation that saves a check's handoff in the job's folder, every file version-checked. */

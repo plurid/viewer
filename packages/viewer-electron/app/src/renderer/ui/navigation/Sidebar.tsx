@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useId, useRef, useState, type DragEvent } from 'react';
 import type { SidebarSection } from '@/domain/contracts';
 import { trashLocation } from '@/domain/files/trash';
@@ -286,7 +287,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
       className="location-sidebar"
       ref={element}
       // not "Locations": that names its first section
-      aria-label={paneID ? 'Plane navigation' : 'Sidebar'}
+      aria-label={paneID ? tr('Plane navigation') : tr('Sidebar')}
       style={{ width: paneID ? `min(${layout.width}px, 50%)` : layout.width }}
       onFocus={() => {
         if (paneID) setActivePane(paneID);
@@ -333,7 +334,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                 }
               >
                 <Icon name={sidebar.collapsed.includes(section) ? 'right' : 'down'} size={12} />
-                <span>{sidebarSectionTitles[section]}</span>
+                <span className="sidebar-section-name">{sidebarSectionTitles[section]}</span>
               </button>
               {section === 'recents' &&
                 // a folded section shows only its title: Clear acts on a list the person cannot see
@@ -342,7 +343,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                   <button
                     type="button"
                     className="sidebar-clear-recent"
-                    aria-label="Clear Recent Folders"
+                    aria-label={tr('Clear Recent Folders')}
                     disabled={!recents.length && !hasFolderHistory}
                     onClick={(event) => {
                       const heading =
@@ -353,17 +354,17 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                       heading?.focus();
                     }}
                   >
-                    Clear
+                    {tr('Clear')}
                   </button>
                 )}
               {section === 'files' && !sidebar.collapsed.includes(section) && (
                 <button
                   type="button"
                   className="sidebar-clear-recent"
-                  aria-label="Clear Recent Files"
+                  aria-label={tr('Clear Recent Files')}
                   onClick={clearRecentFiles}
                 >
-                  Clear
+                  {tr('Clear')}
                 </button>
               )}
             </div>
@@ -377,7 +378,9 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                     // the name says where it goes; two of one name say which folder each is in
                     title={
                       all.filter((other) => shownName(other) === shownName(item)).length > 1
-                        ? `In “${baseName(parentPath(item.path)) || parentPath(item.path)}”`
+                        ? tr('In “{value}”', {
+                            value: baseName(parentPath(item.path)) || parentPath(item.path),
+                          })
                         : undefined
                     }
                     draggable={item.path !== trashLocation && section !== 'files'}
@@ -435,12 +438,15 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                       }
                       size={16}
                     />
-                    <span>{sidebar.labels[item.path] || item.name}</span>
+                    <span>
+                      {sidebar.labels[item.path] ||
+                        (section === 'locations' ? tr(item.name) : item.name)}
+                    </span>
                     <SharedMark path={item.path} />
                   </button>
                 ))}
                 {section === 'favorites' && !favorites.length && (
-                  <p className="sidebar-hint">Drag a folder here.</p>
+                  <p className="sidebar-hint">{tr('Drag a folder here.')}</p>
                 )}
               </div>
             )}
@@ -451,7 +457,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
       <div
         className="sidebar-resizer"
         role="separator"
-        aria-label="Sidebar width"
+        aria-label={tr('Sidebar width')}
         aria-orientation="vertical"
         aria-valuenow={layout.width}
         aria-valuemin={160}
@@ -510,7 +516,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
         <ContextMenu
           position={menu}
           request={menu.request}
-          label="Sidebar actions"
+          label={tr('Sidebar actions')}
           // a server's row has a handful of commands: no field to search them
           choiceList={!!menu.request.ids}
           onClose={() => setMenu(null)}

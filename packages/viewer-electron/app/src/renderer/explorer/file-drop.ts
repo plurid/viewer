@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import { DragAutoScroll, SpringHover, type DragPoint } from './drag-navigation';
@@ -318,8 +319,9 @@ export function useFileDrop(
           sources.length > 10000 ||
           sources.some((path) => typeof path !== 'string')
         )
-          throw new Error("Viewer couldn't read the dragged files.");
-        if (sources.includes(destination)) throw new Error("A folder can't be moved into itself.");
+          throw new Error(tr("Viewer couldn't read the dragged files."));
+        if (sources.includes(destination))
+          throw new Error(tr("A folder can't be moved into itself."));
         const normalizedDestination =
           destination.length > 1 ? destination.replace(/[/\\]+$/, '') : destination;
         const parentOf = (file: string) => {

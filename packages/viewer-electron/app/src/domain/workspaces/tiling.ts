@@ -2,6 +2,7 @@
  * TILING: planes laid out face-on in the space's area as tmux lays out a window's panes,
  * by its layouts: even across, even down, a main plane beside or above the rest, or a grid.
  */
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 export type TileSplit =
   { pane: string } | { axis: 'x' | 'y'; ratio: number; first: TileSplit; second: TileSplit };
@@ -45,11 +46,11 @@ export const tileLayouts = [
 ] as const;
 export type TileLayout = (typeof tileLayouts)[number];
 export const tileLayoutLabels: Record<TileLayout, string> = {
-  'even-horizontal': 'Side by side',
-  'even-vertical': 'Stacked',
-  'main-vertical': 'Main beside the rest',
-  'main-horizontal': 'Main above the rest',
-  tiled: 'Grid',
+  'even-horizontal': tr('Side by side'),
+  'even-vertical': tr('Stacked'),
+  'main-vertical': tr('Main beside the rest'),
+  'main-horizontal': tr('Main above the rest'),
+  tiled: tr('Grid'),
 };
 /** A workspace's tiling: its planes in order, the layout, and the main plane's share. */
 export interface Tiling {

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   embeddedFactLimit,
   embeddedPictureLimits,
@@ -37,7 +38,7 @@ export async function readPage(
 ): Promise<LoadedPage> {
   const xml = await memberText(services, id, part, fixedPageLimit);
   signal.throwIfAborted();
-  if (!xml) throw new Error('This page is missing, unreadable or larger than 4 MB.');
+  if (!xml) throw new Error(tr('This page is missing, unreadable or larger than 4 MB.'));
   const page = fixedPage(part, xml);
   const resources = new Map<string, Resource>();
   signal.addEventListener(
@@ -75,6 +76,6 @@ export async function readPage(
   }
   if (page.pictures.size !== resources.size) page.partial = true;
   if (!page.marks.length && page.partial)
-    throw new Error('This page has no supported drawing or text.');
+    throw new Error(tr('This page has no supported drawing or text.'));
   return { ...page, resources };
 }

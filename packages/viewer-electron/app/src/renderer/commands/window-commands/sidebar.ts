@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   displayedSidebarLocations,
   moveSidebarLocation,
@@ -125,8 +126,8 @@ export function sidebarCommands({
       id: 'section-collapse',
       label: (context) =>
         state.saved.ui.sidebar.collapsed.includes(context.sidebar!.section)
-          ? 'Expand Section'
-          : 'Collapse Section',
+          ? tr('Expand Section')
+          : tr('Collapse Section'),
       group: 'Sidebar',
       icon: 'down',
       when: sidebar,
@@ -145,7 +146,7 @@ export function sidebarCommands({
   for (const direction of [-1, 1]) {
     commands.push({
       id: `section-${direction < 0 ? 'up' : 'down'}`,
-      label: `Move Section ${direction < 0 ? 'Up' : 'Down'}`,
+      label: tr('Move Section {value}', { value: direction < 0 ? tr('Up') : tr('Down') }),
       group: 'Sidebar',
       icon: direction < 0 ? 'up' : 'down',
       when: (context) =>
@@ -174,7 +175,7 @@ export function sidebarCommands({
           );
     commands.push({
       id: `shortcut-${direction < 0 ? 'up' : 'down'}`,
-      label: `Move Shortcut ${direction < 0 ? 'Up' : 'Down'}`,
+      label: tr('Move Shortcut {value}', { value: direction < 0 ? tr('Up') : tr('Down') }),
       group: 'Sidebar',
       icon: direction < 0 ? 'up' : 'down',
       when: (context) => {

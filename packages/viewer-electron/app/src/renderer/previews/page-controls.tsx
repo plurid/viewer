@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { IconButton } from '@/renderer/ui/primitives';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { NumberField } from '@/renderer/ui/NumberField';
@@ -24,14 +25,14 @@ export function pageNavigation({
       <IconButton
         {...headerItem('previous', 3, ['preview.' + id + '-previous'])}
         icon="left"
-        label="Previous page"
+        label={tr('Previous page')}
         disabled={page <= 1}
         onClick={() => setPage(page - 1)}
       />
       {/* typing "15" waits for the 5: the page changes on Return or when the field is left */}
       <NumberField
         className="page-number"
-        aria-label="Page number"
+        aria-label={tr('Page number')}
         min={1}
         max={pages}
         value={page}
@@ -41,7 +42,7 @@ export function pageNavigation({
       <IconButton
         {...headerItem('next', 3, ['preview.' + id + '-next'])}
         icon="right"
-        label="Next page"
+        label={tr('Next page')}
         disabled={page >= pages}
         onClick={() => setPage(page + 1)}
       />
@@ -55,12 +56,12 @@ export function pageControls({ name, page, pages, setPage, zoom, setZoom }: Page
     <>
       {pageNavigation({ id: name.toLowerCase(), page, pages, setPage })}
       <ChoiceButton
-        label={name + ' zoom'}
+        label={tr('{name} zoom', { name })}
         className="pdf-zoom-choice"
         value={String(zoom)}
         choices={[
-          { value: 'page', label: 'Fit Page' },
-          { value: 'width', label: 'Fit Width' },
+          { value: 'page', label: tr('Fit Page') },
+          { value: 'width', label: tr('Fit Width') },
           ...[
             ...new Set([
               0.25,

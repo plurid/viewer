@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import type { FolderSizeTask } from '@/domain/files/metadata';
@@ -68,8 +69,8 @@ function usePackageSize(entry: FileEntry): string | undefined {
   const total = totals.get(key) ?? finished;
   if (total) return formatBytes(total.bytes) + (total.skipped ? ' (partial)' : '');
   if (own?.failed || task?.status === 'failed' || task?.status === 'cancelled')
-    return 'Size not known';
-  return 'Calculating…';
+    return tr('Size not known');
+  return tr('Calculating…');
 }
 
 /** A previewed item's size: a file's, or a document package's total. */

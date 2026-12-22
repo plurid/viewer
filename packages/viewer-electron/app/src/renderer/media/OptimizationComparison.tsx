@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { NumberField } from '@/renderer/ui/NumberField';
 import { useEffect, useRef, useState } from 'react';
 import type {
@@ -58,51 +59,51 @@ export function OptimizationComparison({
     });
   };
   return (
-    <section ref={section} className="optimization-comparison" aria-label="Before and after">
+    <section ref={section} className="optimization-comparison" aria-label={tr('Before and after')}>
       <div className="optimization-review-toolbar">
         <strong>{candidate.source.name}</strong>
         <span className="toolbar-spacer" />
         {candidate.format === 'pdf' ? (
           <>
             <button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
-              Previous Page
+              {tr('Previous Page')}
             </button>
             <label>
-              Page{' '}
+              {tr('Page')}{' '}
               <NumberField
-                aria-label="Comparison page"
+                aria-label={tr('Comparison page')}
                 className="readout"
                 min={1}
                 max={review.pages ?? 1}
                 value={page}
                 onCommit={setPage}
               />{' '}
-              of {review.pages}
+              {tr('of')} {review.pages}
             </label>
             <button
               disabled={page >= (review.pages ?? 1)}
               onClick={() => setPage((value) => value + 1)}
             >
-              Next Page
+              {tr('Next Page')}
             </button>
           </>
         ) : (
           <button aria-pressed={actual} onClick={() => setActual((value) => !value)}>
-            {actual ? 'Fit Images' : 'Actual Size'}
+            {actual ? tr('Fit Images') : tr('Actual Size')}
           </button>
         )}
-        <button onClick={onClose}>Close Comparison</button>
+        <button onClick={onClose}>{tr('Close Comparison')}</button>
       </div>
       {error && (
         <p className="dialog-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       <div className={`optimization-review-panes ${actual ? 'actual-size' : ''}`}>
         {[review.original, review.candidate].map((resource, index) => (
           <figure key={resource.id}>
             <figcaption>
-              {index === 0 ? 'Original' : 'Optimized'}{' '}
+              {index === 0 ? tr('Original') : tr('Optimized')}{' '}
               <span>
                 {formatOptimizationSize(index === 0 ? candidate.inputBytes : candidate.outputBytes)}
               </span>
@@ -119,10 +120,10 @@ export function OptimizationComparison({
               ) : (
                 <img
                   src={resource.url}
-                  alt={`${index === 0 ? 'Original' : 'Optimized'} ${candidate.source.name}`}
+                  alt={`${index === 0 ? tr('Original') : tr('Optimized')} ${candidate.source.name}`}
                   onError={() =>
                     setError(
-                      'One of the pictures can’t be shown. Close the comparison and try again.',
+                      tr('One of the pictures can’t be shown. Close the comparison and try again.'),
                     )
                   }
                 />

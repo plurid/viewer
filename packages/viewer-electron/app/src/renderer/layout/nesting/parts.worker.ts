@@ -1,4 +1,5 @@
 /** Reads DXF drawings once and extracts their parts again whenever units or layers change. */
+import { tr } from '@/domain/language/text';
 import { readCutDrawing, type CutDrawing } from '@/domain/layout/nesting/drawing';
 import { extractParts, suggestedMarks } from '@/domain/layout/nesting/parts';
 import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
@@ -11,9 +12,9 @@ const post = (reply: PartsReply) => self.postMessage(reply);
 
 async function bytes(url: string): Promise<Uint8Array> {
   const response = await fetch(url);
-  if (!response.ok) throw new Error("Viewer couldn't read this drawing. Select it again.");
+  if (!response.ok) throw new Error(tr("Viewer couldn't read this drawing. Select it again."));
   const buffer = await response.arrayBuffer();
-  if (buffer.byteLength > DXF_MAX_BYTES) throw new Error('This drawing is larger than 32 MB.');
+  if (buffer.byteLength > DXF_MAX_BYTES) throw new Error(tr('This drawing is larger than 32 MB.'));
   return new Uint8Array(buffer);
 }
 
@@ -36,7 +37,7 @@ self.onmessage = async (event: MessageEvent<PartsRequest>) => {
       return;
     }
     const drawing = drawings.get(request.key);
-    if (!drawing) throw new Error('The drawing is no longer open. Select it again.');
+    if (!drawing) throw new Error(tr('The drawing is no longer open. Select it again.'));
     const { options } = request;
     const file = extractParts(
       drawing,

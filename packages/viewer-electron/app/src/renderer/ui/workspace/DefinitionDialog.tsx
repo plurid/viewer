@@ -1,3 +1,4 @@
+import { countedText, tr, trMessage } from '@/domain/language/text';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Workspace } from '@/domain/contracts';
 import type {
@@ -14,8 +15,9 @@ import {
 } from '@/renderer/state/definitions';
 import { linkedDefinition } from '@/domain/workspaces/catalog';
 import { getState, useViewer } from '@/renderer/state/store';
+import { FormField } from '@/renderer/ui/FormField';
 import { Dialog, tryAgainLabel } from '@/renderer/ui/primitives';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { flushState } from '@/renderer/state/persistence';
 
 export type DefinitionDialogKind = 'close' | 'reset' | 'save' | 'save-as';
@@ -49,7 +51,7 @@ export function DefinitionDialog({
         workspaceID: workspace.id,
       });
       if (info.kind !== 'close-info')
-        throw new Error('The workspace could not be prepared for closing.');
+        throw new Error(tr('The workspace could not be prepared for closing.'));
       const count = await workspaceShells(workspace);
       if (!alive()) return;
       setMemoryProblem(info.problem ?? '');
@@ -88,7 +90,8 @@ export function DefinitionDialog({
         order: workspace.panes.map((pane) => pane.id),
       }));
       if (!alive()) return;
-      if (result.kind !== 'proposal') throw new Error('A definition key could not be proposed.');
+      if (result.kind !== 'proposal')
+        throw new Error(tr('A definition key could not be proposed.'));
       setKey(result.key);
       setName(result.name);
     }
@@ -98,7 +101,7 @@ export function DefinitionDialog({
     let live = true;
     void prepare(() => live).catch((failure) => {
       if (live) {
-        setError(errorMessage(failure));
+        setError(errorText(failure));
         setReady(true);
       }
     });
@@ -114,14 +117,14 @@ export function DefinitionDialog({
   const confirmingSave = kind === 'save' && reply?.kind === 'needs-confirmation';
   const title =
     kind === 'close'
-      ? 'Close workspace?'
+      ? tr('Close workspace?')
       : kind === 'reset'
-        ? 'Reset to definition?'
+        ? tr('Reset to definition?')
         : kind === 'save-as'
-          ? 'Save as Definition'
+          ? tr('Save as Definition')
           : confirmingSave
-            ? 'Save over definition?'
-            : 'Save to Definition';
+            ? tr('Save over definition?')
+            : tr('Save to Definition');
   const submit = async () => {
     setBusy(true);
     setError('');
@@ -147,7 +150,9 @@ export function DefinitionDialog({
       } else {
         if (kind === 'save-as' && !definitionKeySchema.safeParse(key.trim()).success)
           throw new Error(
-            'Use a key with one to eight path segments containing letters, numbers, dots, underscores or hyphens. The segments "." and ".." are not allowed.',
+            tr(
+              'Use a key with one to eight path segments containing letters, numbers, dots, underscores or hyphens. The segments "." and ".." are not allowed.',
+            ),
           );
         const result = await saveDefinition(
           workspace.id,
@@ -158,12 +163,12 @@ export function DefinitionDialog({
           setReply(result);
           return;
         }
-        if (result.kind !== 'saved') throw new Error('The definition could not be saved.');
+        if (result.kind !== 'saved') throw new Error(tr('The definition could not be saved.'));
       }
       onClose();
     } catch (failure) {
       setReply(undefined);
-      setError(errorMessage(failure));
+      setError(errorText(failure));
     } finally {
       setBusy(false);
     }
@@ -183,70 +188,89 @@ export function DefinitionDialog({
         }}
       >
         <div className="dialog-copy">
-          {!ready && <p role="status">Preparing…</p>}
+          {!ready && <p role="status">{tr('Preparing…')}</p>}
           {ready && kind === 'close' && (workspace.definition || proposal || !error) && (
             <p>
-              Close “{workspace.name}”?{' '}
+              {tr('Close “{name}”?', { name: workspace.name })}{' '}
               {shells > 0 && (
-                <>
-                  Its {shells} {shells === 1 ? 'terminal stops' : 'terminals stop'}.{' '}
-                </>
+                <>{countedText(shells, 'Its terminal stops.', 'Its {count} terminals stop.')} </>
               )}
               {proposal ? (
                 <span>
-                  Remember {proposal.count} planes for “{proposal.name}” ({proposal.root}) on this
-                  Mac.
+                  {tr('Remember {count} planes for “{name}” ({root}) on this Mac.', {
+                    count: proposal.count,
+                    name: proposal.name,
+                    root: proposal.root,
+                  })}
                   {proposal.excluded.length > 0 && (
                     <>
-                      <strong> The following planes close without being remembered. </strong>
+                      <strong>
+                        {' '}
+                        {tr('The following planes close without being remembered.')}{' '}
+                      </strong>
                       {proposal.excluded.join(', ')}.
                       {getState().saved.activeWorkspace !== workspace.id &&
                         !workspace.layout &&
-                        ' Switch to this workspace before closing to keep the exact positions of the remaining planes.'}
+                        tr(
+                          ' Switch to this workspace before closing to keep the exact positions of the remaining planes.',
+                        )}
                     </>
                   )}
                 </span>
               ) : memoryProblem ? (
-                'Viewer can’t remember its planes: ' +
-                memoryProblem +
-                '. It opens from its definition next time.'
+                tr(
+                  'Viewer can’t remember its planes: {memoryProblem}. It opens from its definition next time.',
+                  { memoryProblem },
+                )
               ) : (
-                'Viewer remembers its planes for next time.'
+                tr('Viewer remembers its planes for next time.')
               )}
             </p>
           )}
           {kind === 'reset' && (
             <p>
-              {workspace.panes.length}{' '}
-              {workspace.panes.length === 1 ? 'plane closes' : 'planes close'};{' '}
-              {definition?.planes.length ?? 0} open from the definition.{' '}
+              {tr('{planes}; {opening} open from the definition.', {
+                planes: countedText(
+                  workspace.panes.length,
+                  '{count} plane closes',
+                  '{count} planes close',
+                ),
+                opening: definition?.planes.length ?? 0,
+              })}{' '}
               {shells > 0 && (
                 <>
-                  Its {shells} {shells === 1 ? 'running terminal stops' : 'running terminals stop'}
-                  .{' '}
+                  {countedText(
+                    shells,
+                    'Its running terminal stops.',
+                    'Its {count} running terminals stop.',
+                  )}{' '}
                 </>
               )}
               {terminals > 0 && (
                 <>
-                  {terminals} {terminals === 1 ? 'terminal will' : 'terminals will'} ask before
-                  running {terminals === 1 ? 'its command' : 'their command'}.
+                  {countedText(
+                    terminals,
+                    '{count} terminal will ask before running its command.',
+                    '{count} terminals will ask before running their command.',
+                  )}
                 </>
               )}
             </p>
           )}
           {kind === 'save' && reply?.kind === 'needs-confirmation' && (
             <p>
-              {reply.curated && 'This definition is curated. '}
+              {reply.curated && tr('This definition is curated. ')}
               {reply.changed &&
-                'The definition changed since this workspace opened. Planes present only in the file are kept, including planes closed here. '}
-              {reply.dropsCommands && 'This save removes a command from the definition. '}Save the
-              current supported planes over the definition?
+                tr(
+                  'The definition changed since this workspace opened. Planes present only in the file are kept, including planes closed here. ',
+                )}
+              {reply.dropsCommands && tr('This save removes a command from the definition. ')}
+              {tr('Save the current supported planes over the definition?')}
             </p>
           )}
           {kind === 'save-as' && (
-            <>
-              <label>
-                Key
+            <div className="dialog-form">
+              <FormField label={tr('Key')}>
                 <input
                   data-autofocus
                   value={key}
@@ -254,34 +278,36 @@ export function DefinitionDialog({
                   required
                   onChange={(event) => setKey(event.target.value)}
                 />
-              </label>
-              <label>
-                Name
+              </FormField>
+              <FormField label={tr('Name')}>
                 <input
                   value={name}
                   maxLength={100}
                   required
                   onChange={(event) => setName(event.target.value)}
                 />
-              </label>
+              </FormField>
               <p>
-                The definition records supported planes, their order and layout. Unsaved text stays
-                in Viewer.
+                {tr(
+                  'The definition records supported planes, their order and layout. Unsaved text stays in Viewer.',
+                )}
               </p>
-            </>
+            </div>
           )}
           {kind === 'reset' && ready && !definition && (
-            <p className="muted">Its definition was removed, so there is nothing to reset to.</p>
+            <p className="muted">
+              {tr('Its definition was removed, so there is nothing to reset to.')}
+            </p>
           )}
           {error && (
             <p className="error" role="alert">
-              {error}
+              {trMessage(error)}
             </p>
           )}
         </div>
         <footer>
           <button type="button" disabled={busy} onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             type="submit"
@@ -297,14 +323,14 @@ export function DefinitionDialog({
           >
             {kind === 'close'
               ? proposal
-                ? 'Remember and Close'
-                : 'Close Workspace'
+                ? tr('Remember and Close')
+                : tr('Close Workspace')
               : kind === 'reset'
-                ? 'Reset to Definition'
+                ? tr('Reset to Definition')
                 : kind === 'save-as'
-                  ? 'Save Definition'
+                  ? tr('Save Definition')
                   : confirmingSave
-                    ? 'Save over Definition'
+                    ? tr('Save over Definition')
                     : tryAgainLabel}
           </button>
         </footer>

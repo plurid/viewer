@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useState } from 'react';
 import type { HtmlPreview } from '@/domain/previews/web';
@@ -67,7 +68,7 @@ export function useHtmlPreview(
           release(preview);
           accept({
             status: 'error',
-            message: "Viewer can't show this page safely. View its source instead.",
+            message: tr("Viewer can't show this page safely. View its source instead."),
           });
           return;
         }
@@ -78,7 +79,7 @@ export function useHtmlPreview(
         if (!cancelled && !signal.aborted)
           accept({
             status: 'error',
-            message: previewProblem(error, "Viewer couldn't read this page."),
+            message: previewProblem(error, tr("Viewer couldn't read this page.")),
           });
       });
     return () => {

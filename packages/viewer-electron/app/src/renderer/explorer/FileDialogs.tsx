@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CommandContext } from '@/renderer/commands/registry';
@@ -47,9 +48,13 @@ export function TrashContents({ context }: { context: CommandContext }) {
   const task = size?.task;
   if (!folders) return null;
   const counted = task?.status === 'running' || task?.status === 'completed';
-  const counts =
-    counted &&
-    `${plural(task.files, 'file')} in ${plural(task.folders || folders, 'folder')}, ${formatBytes(task.bytes)}`;
+  const counts = !counted
+    ? ''
+    : tr('{files} in {folders}, {size}', {
+        files: plural(task.files, 'file'),
+        folders: plural(task.folders || folders, 'folder'),
+        size: formatBytes(task.bytes),
+      });
   // Two lines are kept from the start, so the count arriving or growing never moves the buttons
   // under the pointer.
   return (
@@ -57,8 +62,13 @@ export function TrashContents({ context }: { context: CommandContext }) {
       {!counted
         ? ''
         : task.status === 'running'
-          ? `Counting folder contents… ${counts}`
-          : `Including folder contents: ${counts}${task.skipped ? ` (${plural(task.skipped, 'item')} not readable)` : ''}.`}
+          ? tr('Counting folder contents… {counts}', { counts })
+          : tr('Including folder contents: {counts}{unread}.', {
+              counts,
+              unread: task.skipped
+                ? tr(' ({count} not readable)', { count: plural(task.skipped, 'item') })
+                : '',
+            })}
     </p>
   );
 }
@@ -73,7 +83,8 @@ export async function groupSelection(context: CommandContext, name: string): Pro
     }),
   );
   const folder = created.status === 'completed' ? created.completed[0]?.destination : undefined;
-  if (!folder) throw new Error(created.errors[0]?.message || "Viewer couldn't create the folder.");
+  if (!folder)
+    throw new Error(created.errors[0]?.message || tr("Viewer couldn't create the folder."));
   await operateFrom(context, { kind: 'move', destination: folder });
 }
 function TrashConfirmation({ context, onClose }: { context: CommandContext; onClose(): void }) {
@@ -86,7 +97,7 @@ function TrashConfirmation({ context, onClose }: { context: CommandContext; onCl
   };
   return (
     <Dialog
-      title="Move to Trash?"
+      title={tr('Move to Trash?')}
       onClose={onClose}
       className="trash-confirmation"
       onKeyDown={(event) => {
@@ -108,15 +119,19 @@ function TrashConfirmation({ context, onClose }: { context: CommandContext; onCl
       <div className="trash-confirmation-copy">
         <p className="dialog-copy">
           {context.selection.length === 1
-            ? `“${context.selection[0]?.name}” will be moved to the Trash.`
-            : `${plural(context.selection.length, 'item')} will be moved to the Trash.`}
+            ? tr('“{name}” will be moved to the Trash.', {
+                name: context.selection[0]?.name ?? '',
+              })
+            : tr('{count} will be moved to the Trash.', {
+                count: plural(context.selection.length, 'item'),
+              })}
         </p>
         <TrashContents context={context} />
       </div>
       {/* macOS dialogs show no keycaps: Esc cancels and Return confirms, as anywhere */}
       <footer>
         <button className="dialog-keyboard-action" aria-keyshortcuts="Escape" onClick={onClose}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button
           className="danger dialog-keyboard-action"
@@ -124,7 +139,7 @@ function TrashConfirmation({ context, onClose }: { context: CommandContext; onCl
           data-autofocus
           onClick={confirm}
         >
-          Move to Trash
+          {tr('Move to Trash')}
         </button>
       </footer>
     </Dialog>
@@ -210,32 +225,34 @@ export function useFileDialogs(): {
           <NameDialog
             title={
               name.kind === 'rename'
-                ? `Rename “${name.context.selection[0]?.name ?? ''}”`
+                ? tr('Rename “{value}”', { value: name.context.selection[0]?.name ?? '' })
                 : name.kind === 'mkdir'
-                  ? 'New Folder'
+                  ? tr('New Folder')
                   : name.kind === 'mkfile'
-                    ? 'New File'
+                    ? tr('New File')
                     : name.kind === 'group'
-                      ? `New Folder with ${plural(name.context.selection.length, 'Item')}`
-                      : 'Go to Folder'
+                      ? tr('New Folder with {count}', {
+                          count: plural(name.context.selection.length, 'Item'),
+                        })
+                      : tr('Go to Folder')
             }
-            label="Name"
+            label={tr('Name')}
             selection={name.kind === 'rename' ? 'stem' : 'all'}
             initial={
               name.kind === 'rename'
                 ? name.context.selection[0]?.name
                 : name.kind === 'group'
                   ? // Finder's own name for a folder made from a selection
-                    'New Folder With Items'
+                    tr('New Folder With Items')
                   : name.kind === 'mkfile'
                     ? untitledFileName(
                         effectiveWindowSettings(getState()).browsing.newFileExtension,
                       )
                     : // Finder's: a name to keep or type over, so Create is ready at once
-                      'untitled folder'
+                      tr('untitled folder')
             }
             maxLength={255}
-            action={name.kind === 'rename' ? 'Rename' : 'Create'}
+            action={name.kind === 'rename' ? tr('Rename') : tr('Create')}
             secondaryAction={
               name.kind === 'rename'
                 ? (busy) => (

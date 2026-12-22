@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { MediaDraft, MediaInfo } from './documents';
 import type { MediaTransform } from '@/domain/operations/transforms';
 
@@ -30,7 +31,9 @@ export function separateAudioProblem(plan: MediaTransform, sources: MediaDraft['
     return;
   const index = plan.segments.findIndex((segment) => !sources[segment.source]?.info.audio);
   if (index !== -1)
-    return `Segment ${index + 1} has no audio. Export the whole sequence or add an audio track.`;
+    return tr('Segment {value} has no audio. Export the whole sequence or add an audio track.', {
+      value: index + 1,
+    });
 }
 
 /** Keep an editable sequence exportable after an edit or a change to the audio track. */

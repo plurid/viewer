@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CommandContext } from '@/renderer/commands/registry';
 import { useCommands, useCommandRevision } from '@/renderer/commands/context';
 import { report, useViewer } from '@/renderer/state/store';
@@ -30,10 +31,10 @@ export function RenameActions({
     // an action menu: it always shows its placeholder, and a choice runs the action
     <ChoiceButton
       className="rename-action-select"
-      label="Rename actions"
+      label={tr('Rename actions')}
       disabled={disabled}
       value=""
-      placeholder="Rename Actions…"
+      placeholder={tr('Rename Actions…')}
       choices={ids.flatMap((id) => {
         const command = commands.find((command) => command.id === id);
         return command ? [{ value: id, label: command.label }] : [];
@@ -47,7 +48,8 @@ export function RenameActions({
           void registry
             .run(command)
             .then((ran) => {
-              if (!ran) report('That folder is no longer open. Open it again, then choose Rename.');
+              if (!ran)
+                report(tr('That folder is no longer open. Open it again, then choose Rename.'));
             })
             .catch(report);
         });

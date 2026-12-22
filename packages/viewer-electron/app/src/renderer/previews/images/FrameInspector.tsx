@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, type ReactNode } from 'react';
 import { IconButton, Loading } from '@/renderer/ui/primitives';
 import { usePreviewState } from '@/renderer/previews/state';
@@ -25,10 +26,10 @@ function Still({
     0,
     frame - 1,
     context.signal,
-    'Viewer couldn’t read this frame.',
+    tr('Viewer couldn’t read this frame.'),
   );
   const bitmap = result && 'data' in result ? result.data : undefined;
-  const label = 'Frame ' + frame + ' of ' + count;
+  const label = tr('Frame {frame} of {total}', { frame, total: count });
   const timing = bitmap
     ? bitmap.time.toFixed(3) +
       ' s' +
@@ -39,24 +40,24 @@ function Still({
       <div className="frame-tools">
         <IconButton
           icon="left"
-          label="Previous frame"
+          label={tr('Previous frame')}
           disabled={frame === 1}
           onClick={() => set(frame - 1)}
         />
         <span className="tabular">{label}</span>
         <IconButton
           icon="right"
-          label="Next frame"
+          label={tr('Next frame')}
           disabled={frame === count}
           onClick={() => set(frame + 1)}
         />
         {timing && <span className="muted tabular">{timing}</span>}
-        <button onClick={() => set(0)}>Show Animation</button>
+        <button onClick={() => set(0)}>{tr('Show Animation')}</button>
       </div>
       {!result ? (
-        <Loading label="Reading frame…" />
+        <Loading label={tr('Reading frame…')} />
       ) : 'error' in result ? (
-        <p className="inline-warning">{result.error}</p>
+        <p className="inline-warning">{trMessage(result.error)}</p>
       ) : (
         <BitmapView
           context={context}
@@ -71,7 +72,7 @@ function Still({
         max={count}
         step={1}
         value={frame}
-        aria-label="Frame"
+        aria-label={tr('Frame')}
         aria-valuetext={label}
         onChange={(event) => set(Number(event.target.value))}
       />
@@ -86,7 +87,7 @@ export function FrameInspector({
   context: PreviewContext;
   children: ReactNode;
 }) {
-  const opened = useSeries(context, openFrames, 'Viewer couldn’t read this animation.');
+  const opened = useSeries(context, openFrames, tr('Viewer couldn’t read this animation.'));
   const [stored, save] = usePreviewState(context, 'image.frame', 0);
   const target = context.evidence?.anchor;
   useEffect(() => {
@@ -102,8 +103,8 @@ export function FrameInspector({
     <div className="animation-view">
       {children}
       <div className="frame-tools">
-        <span className="muted">{count} frames</span>
-        <button onClick={() => save(1)}>Inspect Frames</button>
+        <span className="muted">{tr('{count} frames', { count })}</span>
+        <button onClick={() => save(1)}>{tr('Inspect Frames')}</button>
       </div>
     </div>
   );

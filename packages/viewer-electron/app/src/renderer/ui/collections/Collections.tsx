@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { readCollectionFiles } from '@/renderer/explorer/collection-files';
 import { PathLabel } from '@/renderer/ui/PathLabel';
 import { useRef, useState } from 'react';
@@ -13,7 +14,7 @@ import {
 import { useWorkspace } from '@/renderer/workspace/context';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { prepareOperationReview } from '@/renderer/ui/operations/OperationReview';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { maxQueryLength } from '@/domain/search/query';
 import { useWindowEvent } from '@/renderer/app/window-events';
 import { Disclosure } from '@/renderer/ui/Disclosure';
@@ -47,7 +48,7 @@ function BasketList({ paths, busy }: { paths: string[]; busy: boolean }) {
             >
               <PathLabel path={path} />
               <button disabled={busy} onClick={() => removeFromBasket([path])}>
-                Remove
+                {tr('Remove')}
               </button>
             </div>
           );
@@ -76,7 +77,7 @@ export function CollectionControls() {
     try {
       await work();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -94,15 +95,15 @@ export function CollectionControls() {
     setName('');
   };
   return (
-    <Dialog wide title="Collections and Basket" onClose={() => !busy && setOpen(false)}>
+    <Dialog wide title={tr('Collections and Basket')} onClose={() => !busy && setOpen(false)}>
       <div className="dialog-body collections-body">
         <div className="project-control-row">
-          <strong>Basket · {plural(basket.length, 'file')}</strong>
+          <strong>{tr('Basket · {count}', { count: plural(basket.length, 'file') })}</strong>
           <button
             disabled={busy || !basket.length}
             onClick={() => removeFromBasket(basket.map((item) => item.path))}
           >
-            Clear Basket
+            {tr('Clear Basket')}
           </button>
         </div>
         <BasketList paths={basket.map((item) => item.path)} busy={busy} />
@@ -113,7 +114,7 @@ export function CollectionControls() {
               void run(async () => {
                 const root = await window.viewer.chooseFolder();
                 if (!root) return;
-                await prepareOperationReview('Copy Basket Files', [
+                await prepareOperationReview(tr('Copy Basket Files'), [
                   {
                     kind: 'copy',
                     sources: basket.map((item) => item.path),
@@ -125,7 +126,7 @@ export function CollectionControls() {
               })
             }
           >
-            Review Copy…
+            {tr('Review Copy…')}
           </button>
           <button
             disabled={busy || !basket.length}
@@ -133,7 +134,7 @@ export function CollectionControls() {
               void run(async () => {
                 const root = await window.viewer.chooseFolder();
                 if (!root) return;
-                await prepareOperationReview('Move Basket Files', [
+                await prepareOperationReview(tr('Move Basket Files'), [
                   {
                     kind: 'move',
                     sources: basket.map((item) => item.path),
@@ -145,7 +146,7 @@ export function CollectionControls() {
               })
             }
           >
-            Review Move…
+            {tr('Review Move…')}
           </button>
           <button
             disabled={busy || !basket.length}
@@ -159,11 +160,11 @@ export function CollectionControls() {
               })
             }
           >
-            Check Files Again
+            {tr('Check Files Again')}
           </button>
         </div>
         <label className="field-label">
-          Collection name
+          {tr('Collection name')}
           <input value={name} maxLength={100} onChange={(event) => setName(event.target.value)} />
         </label>
         <div className="settings-actions">
@@ -173,17 +174,17 @@ export function CollectionControls() {
               try {
                 save('explicit');
               } catch (error) {
-                setError(errorMessage(error));
+                setError(errorText(error));
               }
             }}
           >
-            Save Basket as Collection
+            {tr('Save Basket as Collection')}
           </button>
         </div>
-        <Disclosure variant="compact" summary="New query collection">
+        <Disclosure variant="compact" summary={tr('New query collection')}>
           <div className="collections-query-form">
             <label className="field-label">
-              Query
+              {tr('Query')}
               <input
                 value={query}
                 maxLength={maxQueryLength}
@@ -191,7 +192,7 @@ export function CollectionControls() {
               />
             </label>
             <label className="field-label">
-              Folder
+              {tr('Folder')}
               <input value={queryRoot} onChange={(event) => setQueryRoot(event.target.value)} />
             </label>
             <button
@@ -203,7 +204,7 @@ export function CollectionControls() {
                 })
               }
             >
-              Choose Folder…
+              {tr('Choose Folder…')}
             </button>
             <label className="review-checkpoint">
               <input
@@ -211,7 +212,7 @@ export function CollectionControls() {
                 checked={content}
                 onChange={(event) => setContent(event.target.checked)}
               />
-              <span>Search indexed file contents</span>
+              <span>{tr('Search indexed file contents')}</span>
             </label>
             <button
               disabled={busy || !name.trim() || !query.trim() || !queryRoot}
@@ -219,27 +220,27 @@ export function CollectionControls() {
                 try {
                   save('query');
                 } catch (error) {
-                  setError(errorMessage(error));
+                  setError(errorText(error));
                 }
               }}
             >
-              Save Query Collection
+              {tr('Save Query Collection')}
             </button>
           </div>
         </Disclosure>
-        <h3>Named collections</h3>
+        <h3>{tr('Named collections')}</h3>
         {(space.collections ?? []).map((collection) => (
           <div className="project-control-row" key={collection.id}>
             <span>
               <strong>{collection.name}</strong>
               <small>
                 {collection.kind === 'zotero'
-                  ? 'Local Zotero library · Read only'
+                  ? tr('Local Zotero library · Read only')
                   : collection.kind === 'research'
                     ? [
-                        'Research',
+                        tr('Research'),
                         plural(collection.sources.length, 'folder'),
-                        collection.recursive && 'Subfolders',
+                        collection.recursive && tr('Subfolders'),
                         collection.query,
                       ]
                         .filter(Boolean)
@@ -247,7 +248,7 @@ export function CollectionControls() {
                     : collection.kind === 'explicit'
                       ? plural(collection.sources.length, 'file')
                       : collection.kind === 'tag'
-                        ? 'Tagged “' + collection.tag + '”'
+                        ? tr('Tagged “') + collection.tag + '”'
                         : collection.query}
               </small>
             </span>
@@ -259,7 +260,7 @@ export function CollectionControls() {
                   setOpen(false);
                 }}
               >
-                Open Plane
+                {tr('Open Plane')}
               </button>
               <button
                 disabled={busy}
@@ -286,7 +287,7 @@ export function CollectionControls() {
                   }));
                 }}
               >
-                Remove
+                {tr('Remove')}
               </button>
             </div>
           </div>
@@ -294,13 +295,13 @@ export function CollectionControls() {
         {busy && <Loading />}
         {error && (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>
       <footer>
         <button disabled={busy} onClick={() => setOpen(false)}>
-          Done
+          {tr('Done')}
         </button>
       </footer>
     </Dialog>

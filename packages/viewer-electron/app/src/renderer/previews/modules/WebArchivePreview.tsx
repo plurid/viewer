@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useMemo, useState } from 'react';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
@@ -17,7 +18,7 @@ export default function WebArchivePreview(context: PreviewContext) {
   usePreviewCommands(
     context,
     useMemo(
-      () => [{ id: 'reload-web-archive', label: 'Reload Saved Page', run: reload }],
+      () => [{ id: 'reload-web-archive', label: tr('Reload Saved Page'), run: reload }],
       [reload],
     ),
   );
@@ -31,17 +32,17 @@ export default function WebArchivePreview(context: PreviewContext) {
         <button
           className="html-preview-reload"
           type="button"
-          title="Reload the page from the archive"
+          title={tr('Reload the page from the archive')}
           disabled={capability.status === 'loading' || capability.status === 'closed'}
           onClick={reload}
         >
           <Icon name="refresh" />
-          Reload
+          {tr('Reload')}
         </button>
       </PreviewToolbar>
       {capability.status === 'ready' && !!capability.preview.blocked && (
         <p className="inline-warning" role="status">
-          Content not saved in the archive is not loaded.
+          {tr('Content not saved in the archive is not loaded.')}
         </p>
       )}
       <div className="html-preview-panel">
@@ -49,7 +50,7 @@ export default function WebArchivePreview(context: PreviewContext) {
           <iframe
             key={`${capability.preview.id}:${revision}`}
             className="html-preview-frame"
-            title={`Saved page ${context.resource.entry.name}`}
+            title={tr('Saved page {name}', { name: context.resource.entry.name })}
             src={capability.preview.url}
             sandbox=""
             referrerPolicy="no-referrer"
@@ -58,12 +59,14 @@ export default function WebArchivePreview(context: PreviewContext) {
             style={{ pointerEvents: context.interactive ? 'auto' : 'none' }}
           />
         ) : capability.status === 'loading' ? (
-          <Loading label="Opening saved page…" />
+          <Loading label={tr('Opening saved page…')} />
         ) : (
           <Failure
             icon="code"
-            title="Can't show this saved page"
-            detail={capability.status === 'error' ? capability.message : 'This preview is closed.'}
+            title={tr("Can't show this saved page")}
+            detail={
+              capability.status === 'error' ? capability.message : tr('This preview is closed.')
+            }
             onRetry={capability.status === 'error' ? reload : undefined}
           />
         )}

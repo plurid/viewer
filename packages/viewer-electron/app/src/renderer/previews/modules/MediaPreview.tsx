@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { SubtitleEditor } from '@/renderer/previews/media/SubtitleEditor';
 import { Transcript } from '@/renderer/previews/media/Transcript';
 import { useSubtitleDraft } from '@/renderer/previews/media/useSubtitleDraft';
@@ -74,7 +75,7 @@ export default function MediaPreview(context: PreviewContext) {
       })
       .catch((value: Error) => {
         if (live && pending.current === requestID)
-          setError(previewProblem(value, "Viewer couldn't convert this file for playback."));
+          setError(previewProblem(value, tr("Viewer couldn't convert this file for playback.")));
       });
     return () => {
       live = false;
@@ -103,11 +104,11 @@ export default function MediaPreview(context: PreviewContext) {
           title={
             cancelled
               ? isAudio
-                ? 'Audio conversion canceled'
-                : 'Video conversion canceled'
+                ? tr('Audio conversion canceled')
+                : tr('Video conversion canceled')
               : isAudio
-                ? "Can't convert this audio to play here"
-                : "Can't convert this video to play here"
+                ? tr("Can't convert this audio to play here")
+                : tr("Can't convert this video to play here")
           }
           detail={cancelled ? undefined : error}
           onRetry={() => {
@@ -118,13 +119,17 @@ export default function MediaPreview(context: PreviewContext) {
           }}
         >
           <NativeOpenActions path={resource.entry.path} />
-          {audioAvailable && <button onClick={() => setAudioOnly(true)}>Play Audio Only</button>}
+          {audioAvailable && (
+            <button onClick={() => setAudioOnly(true)}>{tr('Play Audio Only')}</button>
+          )}
         </Failure>
       );
     return (
       <div className="media-converting">
         <Loading
-          label={isAudio ? 'Converting audio to play here…' : 'Converting video to play here…'}
+          label={
+            isAudio ? tr('Converting audio to play here…') : tr('Converting video to play here…')
+          }
         />
         <button
           onClick={() => {
@@ -133,7 +138,7 @@ export default function MediaPreview(context: PreviewContext) {
             setCancelled(true);
           }}
         >
-          Cancel
+          {tr('Cancel')}
         </button>
       </div>
     );
@@ -221,7 +226,7 @@ function MediaPlayer(
             captions.push(cue.startTime.toFixed(2) + ' s · ' + cue.text.slice(0, 1000));
         }
       }
-    const label = mark === undefined ? 'Playback position' : 'Media range';
+    const label = mark === undefined ? tr('Playback position') : tr('Media range');
     return {
       name: label,
       text: [
@@ -323,7 +328,7 @@ function MediaPlayer(
       () => [
         {
           id: 'media-playback',
-          label: playing ? 'Pause' : 'Play',
+          label: playing ? tr('Pause') : tr('Play'),
           aliases: ['pl'],
           primary: true,
           available: ready && !error,
@@ -337,7 +342,7 @@ function MediaPlayer(
         },
         {
           id: 'media-mark-start',
-          label: mark === undefined ? 'Mark Range Start' : 'Clear Range Start',
+          label: mark === undefined ? tr('Mark Range Start') : tr('Clear Range Start'),
           available: ready && !error,
           aliases: ['select time range', 'mark video', 'mark audio'],
           run: () => {
@@ -346,14 +351,14 @@ function MediaPlayer(
         },
         {
           id: 'media-transcript',
-          label: showing ? 'Hide Transcript' : 'Show Transcript',
+          label: showing ? tr('Hide Transcript') : tr('Show Transcript'),
           aliases: ['search captions', 'lyrics', 'search transcript'],
           available: !draft && !!transcript?.length,
           run: () => toggleText(!showing),
         },
         {
           id: 'media-subtitles',
-          label: 'Make Subtitles',
+          label: tr('Make Subtitles'),
           aliases: ['transcribe', 'captions', 'speech to text', 'srt', 'vtt', 'write what is said'],
           humanOnly: true,
           available: !!maker && !draft && ready && !error,
@@ -361,7 +366,7 @@ function MediaPlayer(
         },
         {
           id: 'media-restart',
-          label: 'Restart Playback',
+          label: tr('Restart Playback'),
           available: ready && !error,
           run: () => {
             if (ref.current) ref.current.currentTime = 0;
@@ -375,7 +380,7 @@ function MediaPlayer(
     return (
       <Failure
         icon={audio ? 'audio' : 'video'}
-        title="Can't play this file"
+        title={tr("Can't play this file")}
         detail={error}
         onRetry={() => {
           setError('');
@@ -412,7 +417,7 @@ function MediaPlayer(
     onError: () =>
       onFallback
         ? onFallback()
-        : setError("Viewer can't play this format. Open it in another app."),
+        : setError(tr("Viewer can't play this format. Open it in another app.")),
   };
   const media =
     audio || pictureUnavailable ? (
@@ -434,15 +439,15 @@ function MediaPlayer(
         <PreviewToolbar context={context}>
           {context.compatible && (
             <span className="muted" {...headerItem('compatibility', 9, 'detail')}>
-              {audio ? 'Playing a compatible copy' : 'Playing a 720p copy'}
+              {audio ? tr('Playing a compatible copy') : tr('Playing a 720p copy')}
             </span>
           )}
           {!!subtitles?.files.length && (
             <ChoiceButton
-              label="Subtitles"
+              label={tr('Subtitles')}
               value={subtitles.chosen}
               choices={[
-                { value: '', label: 'Subtitles off' },
+                { value: '', label: tr('Subtitles off') },
                 ...subtitles.files.map((file) => ({ value: file.name, label: file.name })),
               ]}
               onChoose={subtitles.choose}
@@ -454,12 +459,12 @@ function MediaPlayer(
               aria-pressed={showing}
               onClick={() => toggleText(!showing)}
             >
-              Transcript
+              {tr('Transcript')}
             </button>
           )}
           {context.editMedia && (
             <button {...headerItem('edit-media', 5, ['edit-media'])} onClick={context.editMedia}>
-              Edit Media…
+              {tr('Edit Media…')}
             </button>
           )}
         </PreviewToolbar>
@@ -479,25 +484,27 @@ function MediaPlayer(
       <PhotoCompanions context={context} />
       {ready && pictureUnavailable && (
         <p className="inline-warning" role="status">
-          Viewer can't show this video's picture. Its sound plays.
+          {tr("Viewer can't show this video's picture. Its sound plays.")}
         </p>
       )}
       {subtitles?.problem && (
         <p className="inline-warning" role="status">
-          {subtitles.problem}
+          {trMessage(subtitles.problem)}
         </p>
       )}
       {subtitles?.track?.truncated && (
         <p className="inline-warning" role="status">
-          Showing the first {subtitles.track.cues.toLocaleString()} subtitles of{' '}
-          {subtitles.track.name}.
+          {tr('Showing the first {cues} subtitles of {name}.', {
+            cues: subtitles.track.cues.toLocaleString(currentLanguage()),
+            name: subtitles.track.name,
+          })}
         </p>
       )}
       {/* over the player, so the player keeps its full height; the ways to open it elsewhere
           show only once loading is slow, never as a flash on every video */}
       {!ready && (
         <div className="media-loading" role="status">
-          <span>{slow ? 'Media is taking longer to load.' : 'Loading media…'}</span>
+          <span>{slow ? tr('Media is taking longer to load.') : tr('Loading media…')}</span>
           {slow && <NativeOpenActions path={resource.entry.path} />}
         </div>
       )}

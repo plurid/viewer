@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { FileRelation, Passage } from '@/domain/files/relationships';
 import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { Paper } from '@/domain/previews/bibliography/papers';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { MetadataLookup } from '@/renderer/previews/MetadataLookup';
@@ -50,7 +51,7 @@ export function Research({
         if (live && reply && 'relations' in reply) setNotes(reply.relations);
       })
       .catch((error) => {
-        if (live) setProblem(errorMessage(error));
+        if (live) setProblem(errorText(error));
       });
     return () => {
       live = false;
@@ -140,7 +141,7 @@ export function Research({
             passage: { ...selection, key: linked ? reference?.key : undefined },
             note,
           });
-      if (!result || !('id' in result)) throw new Error('Could not save this highlight.');
+      if (!result || !('id' in result)) throw new Error(tr('Could not save this highlight.'));
       if (signal.aborted) return;
       setNotes((before) =>
         before.some((item) => item.id === result.id)
@@ -151,7 +152,7 @@ export function Research({
       setSelection(undefined);
       setNote('');
     } catch (error) {
-      setProblem(errorMessage(error));
+      setProblem(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -159,25 +160,28 @@ export function Research({
   if (!visible) return null;
   const long = !!selection && selection.quote.length > 2000;
   return (
-    <aside className="pdf-research" aria-label="PDF research">
-      <strong>Highlights and notes</strong>
+    <aside className="pdf-research" aria-label={tr('PDF research')}>
+      <strong>{tr('Highlights and notes')}</strong>
       {problem && (
         <p className="inline-warning" role="alert">
-          {problem}
+          {trMessage(problem)}
         </p>
       )}
       {selection ? (
         <>
           <blockquote>
-            Page {selection.page} · {selection.quote.slice(0, 2000)}
+            {tr('Page {page} · {quote}', {
+              page: selection.page,
+              quote: selection.quote.slice(0, 2000),
+            })}
           </blockquote>
-          {long && <p className="inline-warning">Select up to 2,000 characters.</p>}
+          {long && <p className="inline-warning">{tr('Select up to 2,000 characters.')}</p>}
           <textarea
-            aria-label="Research note"
+            aria-label={tr('Research note')}
             rows={3}
             maxLength={4000}
             value={note}
-            placeholder="Add a note (optional)"
+            placeholder={tr('Add a note (optional)')}
             disabled={busy}
             onChange={(event) => setNote(event.target.value)}
           />
@@ -188,12 +192,12 @@ export function Research({
                 checked={linked}
                 onChange={(e) => setLinked(e.target.checked)}
               />{' '}
-              Link to {reference.key} in {reference.path.split('/').at(-1)}
+              {tr('Link to {key} in', { key: reference.key })} {reference.path.split('/').at(-1)}
             </label>
           )}
           <div className="reference-actions">
             <button className="primary" onClick={() => void save()} disabled={long || busy}>
-              {editing ? 'Save Note' : 'Save Highlight'}
+              {editing ? tr('Save Note') : tr('Save Highlight')}
             </button>
             <button
               disabled={busy}
@@ -203,13 +207,13 @@ export function Research({
                 setNote('');
               }}
             >
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </>
       ) : (
         <span className="muted">
-          Select text on a page to highlight it and add a note. Saved in Viewer.
+          {tr('Select text on a page to highlight it and add a note. Saved in Viewer.')}
         </span>
       )}
       {notes.map((item) => {
@@ -226,7 +230,7 @@ export function Research({
                 onSelect(passage.page);
               }}
             >
-              Page {passage.page}
+              {tr('Page {page}', { page: passage.page })}
             </button>
             <button
               disabled={busy || !!selection}
@@ -237,9 +241,9 @@ export function Research({
                 event.currentTarget.closest('aside')?.scrollTo(0, 0);
               }}
             >
-              {item.note ? 'Edit Note' : 'Add Note'}
+              {item.note ? tr('Edit Note') : tr('Add Note')}
             </button>
-            {changed && <span className="muted"> Earlier version</span>}
+            {changed && <span className="muted"> {tr('Earlier version')}</span>}
             <blockquote>{passage.quote}</blockquote>
             {item.note && <p>{item.note}</p>}
             {passage.key && (
@@ -264,19 +268,19 @@ export function Research({
       })}
       {paper && (Object.values(paper).some(Boolean) || context.services.lookupMetadata) && (
         <article>
-          <strong>Paper details</strong>
+          <strong>{tr('Paper details')}</strong>
           {!Object.values(paper).some(Boolean) && (
-            <p className="muted">Enter a publication identifier to find this paper.</p>
+            <p className="muted">{tr('Enter a publication identifier to find this paper.')}</p>
           )}
           {paper.title && <p>{paper.title}</p>}
           {paper.authors && <p>{paper.authors}</p>}
-          {paper.doi && <p>DOI {paper.doi}</p>}
-          {paper.pmid && <p>PMID {paper.pmid}</p>}
-          {paper.arxiv && <p>arXiv {paper.arxiv}</p>}
-          {paper.isbn && <p>ISBN {paper.isbn}</p>}
+          {paper.doi && <p>{tr('DOI {doi}', { doi: paper.doi })}</p>}
+          {paper.pmid && <p>{tr('PMID {pmid}', { pmid: paper.pmid })}</p>}
+          {paper.arxiv && <p>{tr('arXiv {arxiv}', { arxiv: paper.arxiv })}</p>}
+          {paper.isbn && <p>{tr('ISBN {isbn}', { isbn: paper.isbn })}</p>}
           {paper.abstract && (
             <details>
-              <summary>Abstract</summary>
+              <summary>{tr('Abstract')}</summary>
               {paper.abstract}
             </details>
           )}

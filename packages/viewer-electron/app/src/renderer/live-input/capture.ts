@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import worklet from '@/renderer/speech/capture.worklet?worker&url';
 import { microphoneStartError } from '@/renderer/speech/capture';
 import { readMicrophones } from '@/renderer/speech/devices';
@@ -90,7 +91,7 @@ export async function captureLive(options: LiveCaptureOptions): Promise<LiveCapt
       track.onended = () => {
         stop();
         options.failed(
-          'The microphone disconnected. Choose an available microphone and start again.',
+          tr('The microphone disconnected. Choose an available microphone and start again.'),
         );
       };
     }

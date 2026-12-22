@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useContext, useSyncExternalStore } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import { WorkspaceContext } from './context';
@@ -20,8 +21,8 @@ export function LinkedPlaneButton({ paneID, entry }: { paneID?: string; entry: F
       className="linked-plane-marker"
       // inside a row the list owns the keys: the marker is not a Tab stop of its own
       tabIndex={-1}
-      aria-label={`View linked plane for ${entry.name}`}
-      title="View linked plane"
+      aria-label={tr('View linked plane for {name}', { name: entry.name })}
+      title={tr('View linked plane')}
       onPointerDown={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
       onClick={(event) => {

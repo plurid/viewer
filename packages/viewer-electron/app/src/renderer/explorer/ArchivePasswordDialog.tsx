@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { archivePasswordLimit, archiveWrongPasswordMessage } from '@/domain/operations/archives';
 import type { LockedArchive } from '@/renderer/commands/archives';
 import { extractWithPassword } from '@/renderer/commands/archives';
@@ -40,7 +41,7 @@ export function ArchivePasswordDialog({
   };
   return (
     <Dialog
-      title={`Password for “${archive.entry.name}”`}
+      title={tr('Password for “{name}”', { name: archive.entry.name })}
       onClose={onClose}
       className="name-dialog archive-dialog"
     >
@@ -51,13 +52,13 @@ export function ArchivePasswordDialog({
           setBusy(true);
           setError('');
           extract().catch((failure: unknown) => {
-            setError(errorMessage(failure));
+            setError(errorText(failure));
             setBusy(false);
           });
         }}
       >
         <label className="field-label">
-          Password
+          {tr('Password')}
           <input
             ref={input}
             data-autofocus
@@ -75,21 +76,24 @@ export function ArchivePasswordDialog({
         {/* one line in either case, so the buttons stay where they are */}
         {error ? (
           <p className="error" role="alert">
-            {error}
+            {trMessage(error)}
           </p>
         ) : (
           <p className="dialog-copy muted">
             {archives.length > 1
-              ? `Archive ${index + 1} of ${archives.length}. Viewer doesn’t save the password.`
-              : 'Viewer doesn’t save it.'}
+              ? tr('Archive {value} of {count}. Viewer doesn’t save the password.', {
+                  value: index + 1,
+                  count: archives.length,
+                })
+              : tr('Viewer doesn’t save it.')}
           </p>
         )}
         <footer>
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="primary" disabled={busy || !password}>
-            Extract
+            {tr('Extract')}
           </button>
         </footer>
       </form>

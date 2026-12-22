@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type {
   ExperimentDocument as CanvasDocument,
   ExperimentAPI,
 } from '@/domain/robotics/experiment-canvases';
 import type { PlacementReport, PlacementComparison } from '@/domain/robotics/placement';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 
 export function PlacementCheckPanel({
@@ -50,7 +51,7 @@ export function PlacementCheckPanel({
           });
       })
       .catch((error: unknown) => {
-        if (live) setResult({ key, error: errorMessage(error) });
+        if (live) setResult({ key, error: errorText(error) });
       });
     return () => {
       live = false;
@@ -60,12 +61,12 @@ export function PlacementCheckPanel({
   const report = current?.report;
   const checked = report?.status === 'checked' ? report : undefined;
   const label = !current
-    ? 'Checking…'
+    ? tr('Checking…')
     : !checked
-      ? 'Check again'
+      ? tr('Check again')
       : checked.recommended
-        ? 'Placements checked'
-        : 'No passing candidate';
+        ? tr('Placements checked')
+        : tr('No passing candidate');
   const comparison = current?.comparison;
   return (
     <Disclosure
@@ -73,31 +74,35 @@ export function PlacementCheckPanel({
       className="canvas-inspector"
       group={group}
       closeOnEscape
-      summary={`Station study · ${label}`}
+      summary={tr('Station study · {label}', { label })}
     >
       <div className="canvas-robot-report" data-placement-status={report?.status ?? 'loading'}>
         <header>
-          <strong>Checked by Viewer</strong>
+          <strong>{tr('Checked by Viewer')}</strong>
           <button disabled={busy} onClick={onCheck}>
-            Check placements
+            {tr('Check placements')}
           </button>
           <button disabled={busy || !checked} onClick={onSave}>
-            Save check JSON…
+            {tr('Save check JSON…')}
           </button>
         </header>
-        {current?.error && <p role="alert">{current.error}</p>}
-        {report?.status === 'stale' && <p>{report.reason}</p>}
+        {current?.error && <p role="alert">{trMessage(current.error)}</p>}
+        {report?.status === 'stale' && <p>{trMessage(report.reason)}</p>}
         {checked && (
           <>
             <table>
-              <caption>Position tolerance {(checked.brief.tolerance * 1000).toFixed(1)} mm</caption>
+              <caption>
+                {tr('Position tolerance {value} mm', {
+                  value: (checked.brief.tolerance * 1000).toFixed(1),
+                })}
+              </caption>
               <thead>
                 <tr>
-                  <th>Mounting point</th>
-                  <th>Passing targets</th>
-                  <th>Mounting allowed</th>
-                  <th>Maximum error</th>
-                  <th>Move from existing</th>
+                  <th>{tr('Mounting point')}</th>
+                  <th>{tr('Passing targets')}</th>
+                  <th>{tr('Mounting allowed')}</th>
+                  <th>{tr('Maximum error')}</th>
+                  <th>{tr('Move from existing')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -105,32 +110,38 @@ export function PlacementCheckPanel({
                   <tr key={c.id}>
                     <th scope="row">
                       {c.label}
-                      {checked.input.selected === c.id ? ' · Selected' : ''}
+                      {checked.input.selected === c.id ? tr(' · Selected') : ''}
                     </th>
                     <td>
                       {c.reached} / {c.total}
                     </td>
-                    <td>{c.allowed ? 'Yes' : 'No'}</td>
-                    <td>{(c.maximumError * 1000).toFixed(2)} mm</td>
-                    <td>{Math.round(c.distance * 1000)} mm</td>
+                    <td>{c.allowed ? tr('Yes') : tr('No')}</td>
+                    <td>{tr('{value} mm', { value: (c.maximumError * 1000).toFixed(2) })}</td>
+                    <td>{tr('{round} mm', { round: Math.round(c.distance * 1000) })}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <p>
               {checked.recommended
-                ? `Least movement among passing candidates: ${checked.candidates.find((c) => c.id === checked.recommended)!.label}.`
-                : 'These candidate poses do not establish an allowed placement.'}
+                ? tr('Least movement among passing candidates: {label}.', {
+                    label: checked.candidates.find((c) => c.id === checked.recommended)!.label,
+                  })
+                : tr('These candidate poses do not establish an allowed placement.')}
             </p>
             {comparison?.status === 'compared' && (
               <p>
-                Compared with {comparison.original.title}:{' '}
-                {comparison.original.report.input.selected ?? 'no selection'} →{' '}
-                {comparison.alternative.report.input.selected ?? 'no selection'}. Same robot,
-                targets and reserved areas.
+                {tr(
+                  'Compared with {title}: {before} → {after}. Same robot, targets and reserved areas.',
+                  {
+                    title: comparison.original.title,
+                    before: comparison.original.report.input.selected ?? tr('no selection'),
+                    after: comparison.alternative.report.input.selected ?? tr('no selection'),
+                  },
+                )}
               </p>
             )}
-            {comparison?.status === 'unavailable' && <p>{comparison.reason}</p>}
+            {comparison?.status === 'unavailable' && <p>{trMessage(comparison.reason)}</p>}
             <p className="canvas-robot-scope">{checked.scope}</p>
           </>
         )}

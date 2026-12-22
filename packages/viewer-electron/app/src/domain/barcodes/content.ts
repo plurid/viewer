@@ -2,6 +2,7 @@
  * WHAT A CODE HOLDS, read from its decoded text into fields a person can check. Nothing here opens
  * an address, joins a network or asks a server anything: a shortened link stays as it is written.
  */
+import { countedText, tr } from '@/domain/language/text';
 import type { CalendarTime } from '@/domain/previews/data/cards';
 import { parseCalendar, parseContacts } from '@/domain/previews/data/cards';
 import { shortcutFacts } from '@/domain/previews/data/shortcuts';
@@ -24,19 +25,19 @@ export const codeKinds = [
 export type CodeKind = (typeof codeKinds)[number];
 
 export const codeKindLabels: Readonly<Record<CodeKind, string>> = {
-  link: 'Web link',
-  email: 'Email address',
-  phone: 'Phone number',
-  message: 'Text message',
-  place: 'Place',
-  'app-link': 'App link',
-  wifi: 'Wi-Fi network',
-  contact: 'Contact',
-  event: 'Calendar event',
-  'one-time-password': 'Two-factor setup',
-  payment: 'Payment slip',
-  product: 'Product code',
-  text: 'Text',
+  link: tr('Web link'),
+  email: tr('Email address'),
+  phone: tr('Phone number'),
+  message: tr('Text message'),
+  place: tr('Place'),
+  'app-link': tr('App link'),
+  wifi: tr('Wi-Fi network'),
+  contact: tr('Contact'),
+  event: tr('Calendar event'),
+  'one-time-password': tr('Two-factor setup'),
+  payment: tr('Payment slip'),
+  product: tr('Product code'),
+  text: tr('Text'),
 };
 
 export interface CodeField {
@@ -60,8 +61,8 @@ export interface CodeContent {
 
 /** The decoder's names for the symbols it reads, as shown to a person. */
 const symbologyLabels: Readonly<Record<string, string>> = {
-  QR: 'QR code',
-  MicroQR: 'Micro QR code',
+  QR: tr('QR code'),
+  MicroQR: tr('Micro QR code'),
   Aztec: 'Aztec',
   DataMatrix: 'Data Matrix',
   PDF417: 'PDF417',
@@ -143,18 +144,20 @@ export function hostInLetters(host: string): string {
     .join('.');
 }
 const scripts: readonly [string, RegExp][] = [
-  ['Latin', /\p{Script=Latin}/u],
-  ['Cyrillic', /\p{Script=Cyrillic}/u],
-  ['Greek', /\p{Script=Greek}/u],
-  ['Armenian', /\p{Script=Armenian}/u],
-  ['Cherokee', /\p{Script=Cherokee}/u],
+  [tr('Latin'), /\p{Script=Latin}/u],
+  [tr('Cyrillic'), /\p{Script=Cyrillic}/u],
+  [tr('Greek'), /\p{Script=Greek}/u],
+  [tr('Armenian'), /\p{Script=Armenian}/u],
+  [tr('Cherokee'), /\p{Script=Cherokee}/u],
 ];
 /** A label that mixes alphabets whose letters look alike can imitate another address. */
 function mixedScripts(host: string): string | undefined {
   for (const label of host.split('.')) {
     const found = scripts.filter(([, pattern]) => pattern.test(label)).map(([name]) => name);
     if (found.length > 1)
-      return `The host mixes ${found.join(' and ')} letters, which can imitate another address.`;
+      return tr('The host mixes {found} letters, which can imitate another address.', {
+        found: found.join(' and '),
+      });
   }
   return undefined;
 }
@@ -170,11 +173,11 @@ function link(text: string, url: URL): CodeContent {
     kind: 'link',
     summary: letters + (url.pathname === '/' ? '' : url.pathname),
     fields: [
-      { label: 'Address', value: text },
-      ...field('Host', letters),
-      ...(letters !== url.hostname ? field('Host as sent', url.hostname) : []),
-      ...field('Path', url.pathname === '/' ? '' : url.pathname),
-      ...query.map(([name, value]) => ({ label: 'Query: ' + name, value })),
+      { label: tr('Address'), value: text },
+      ...field(tr('Host'), letters),
+      ...(letters !== url.hostname ? field(tr('Host as sent'), url.hostname) : []),
+      ...field(tr('Path'), url.pathname === '/' ? '' : url.pathname),
+      ...query.map(([name, value]) => ({ label: tr('Query: {name}', { name }), value })),
     ],
     ...(facts.refusal ? { refusal: facts.refusal } : { address: facts.url }),
     cautions,
@@ -197,7 +200,7 @@ function email(text: string, url: URL): CodeContent {
     summary: to,
     fields: [
       ...field('To', to),
-      ...field('Subject', url.searchParams.get('subject') ?? undefined),
+      ...field(tr('Subject'), url.searchParams.get('subject') ?? undefined),
       ...field('Message', url.searchParams.get('body') ?? undefined),
     ],
     ...(facts.refusal ? { refusal: facts.refusal } : { address: facts.url }),
@@ -205,14 +208,15 @@ function email(text: string, url: URL): CodeContent {
   };
 }
 
-const notOpened = (scheme: string) => `Viewer opens web and email addresses only, not ${scheme}.`;
+const notOpened = (scheme: string) =>
+  tr('Viewer opens web and email addresses only, not {scheme}.', { scheme });
 
 function phone(text: string): CodeContent {
   const number = decoded(text.slice(text.indexOf(':') + 1));
   return {
     kind: 'phone',
     summary: number,
-    fields: field('Number', number),
+    fields: field(tr('Number'), number),
     refusal: notOpened('phone numbers'),
     cautions: [],
   };
@@ -236,7 +240,7 @@ function message(text: string): CodeContent {
   return {
     kind: 'message',
     summary: number,
-    fields: [...field('Number', number), ...field('Message', body)],
+    fields: [...field(tr('Number'), number), ...field('Message', body)],
     refusal: notOpened('text messages'),
     cautions: [],
   };
@@ -254,10 +258,10 @@ function place(text: string): CodeContent | undefined {
     kind: 'place',
     summary: `${match[1]}, ${match[2]}`,
     fields: [
-      { label: 'Latitude', value: match[1]! },
-      { label: 'Longitude', value: match[2]! },
-      ...field('Altitude', match[3] ? match[3] + ' m' : undefined),
-      ...field('Label', label ?? undefined),
+      { label: tr('Latitude'), value: match[1]! },
+      { label: tr('Longitude'), value: match[2]! },
+      ...field(tr('Altitude'), match[3] ? match[3] + ' m' : undefined),
+      ...field(tr('Label'), label ?? undefined),
     ],
     refusal: notOpened('map coordinates'),
     cautions: [],
@@ -267,12 +271,14 @@ function place(text: string): CodeContent | undefined {
 function appLink(text: string, scheme: string): CodeContent {
   return {
     kind: 'app-link',
-    summary: scheme + ' link',
+    summary: tr('{scheme} link', { scheme }),
     fields: [
-      { label: 'Scheme', value: scheme },
-      { label: 'Link', value: text },
+      { label: tr('Scheme'), value: scheme },
+      { label: tr('Link'), value: text },
     ],
-    refusal: `This link belongs to an app (${scheme}). Viewer never opens app links.`,
+    refusal: tr('This link belongs to an app ({scheme}). Viewer never opens app links.', {
+      scheme,
+    }),
     cautions: [],
   };
 }
@@ -324,18 +330,18 @@ function wifi(text: string): CodeContent | undefined {
   const security = wifiSecurity[type] ?? type;
   const cautions: string[] = [];
   if (security === 'None')
-    cautions.push('This network has no password: others can read its traffic.');
+    cautions.push(tr('This network has no password: others can read its traffic.'));
   if (security === 'WEP')
-    cautions.push('WEP security is broken: others can read this network’s traffic.');
+    cautions.push(tr('WEP security is broken: others can read this network’s traffic.'));
   return {
     kind: 'wifi',
     summary: unquoted(name),
     fields: [
-      { label: 'Network name', value: unquoted(name) },
-      { label: 'Security', value: security },
-      ...(hidden ? [{ label: 'Hidden network', value: 'Yes' }] : []),
+      { label: tr('Network name'), value: unquoted(name) },
+      { label: tr('Security'), value: tr(security) },
+      ...(hidden ? [{ label: tr('Hidden network'), value: tr('Yes') }] : []),
       ...(password
-        ? [{ label: 'Password', value: unquoted(password), secret: true as const }]
+        ? [{ label: tr('Password'), value: unquoted(password), secret: true as const }]
         : []),
     ],
     cautions,
@@ -354,13 +360,13 @@ function mecard(text: string): CodeContent | undefined {
     .reverse()
     .join(' ');
   const fields: CodeField[] = [
-    ...field('Name', name),
-    ...field('Organization', all('ORG')[0]),
-    ...all('TEL').flatMap((value) => field('Phone', value)),
-    ...all('EMAIL').flatMap((value) => field('Email', value)),
+    ...field(tr('Name'), name),
+    ...field(tr('Organization'), all('ORG')[0]),
+    ...all('TEL').flatMap((value) => field(tr('Phone'), value)),
+    ...all('EMAIL').flatMap((value) => field(tr('Email'), value)),
     ...all('ADR').flatMap((value) =>
       field(
-        'Address',
+        tr('Address'),
         value
           .split(',')
           .map((part) => part.trim())
@@ -368,9 +374,9 @@ function mecard(text: string): CodeContent | undefined {
           .join(', '),
       ),
     ),
-    ...all('URL').flatMap((value) => field('Website', value)),
-    ...field('Birthday', all('BDAY')[0]),
-    ...field('Note', all('NOTE')[0]),
+    ...all('URL').flatMap((value) => field(tr('Website'), value)),
+    ...field(tr('Birthday'), all('BDAY')[0]),
+    ...field(tr('Note'), all('NOTE')[0]),
   ];
   if (!fields.length) return undefined;
   return { kind: 'contact', summary: name || fields[0]!.value, fields, cautions: [] };
@@ -385,13 +391,13 @@ function contact(text: string): CodeContent | undefined {
       value: item.value.replaceAll('\n', ', '),
     }));
   const fields: CodeField[] = [
-    ...field('Name', person.name),
-    ...field('Organization', person.organization),
-    ...field('Title', person.title),
-    ...typed('Phone', person.phones),
-    ...typed('Email', person.emails),
-    ...typed('Address', person.addresses),
-    ...field('Note', person.note),
+    ...field(tr('Name'), person.name),
+    ...field(tr('Organization'), person.organization),
+    ...field(tr('Title'), person.title),
+    ...typed(tr('Phone'), person.phones),
+    ...typed(tr('Email'), person.emails),
+    ...typed(tr('Address'), person.addresses),
+    ...field(tr('Note'), person.note),
   ];
   if (!fields.length) return undefined;
   return {
@@ -420,15 +426,15 @@ function event(text: string): CodeContent | undefined {
   if (!first) return undefined;
   return {
     kind: 'event',
-    summary: first.summary || 'Event',
+    summary: first.summary || tr('Event'),
     fields: [
-      ...field('Summary', first.summary),
-      ...field('Starts', writtenTime(first.start)),
-      ...field('Ends', writtenTime(first.end)),
-      ...field('Location', first.location),
-      ...field('Notes', first.description),
-      ...field('Organizer', first.organizer),
-      ...(first.repeats ? [{ label: 'Repeats', value: 'Yes' }] : []),
+      ...field(tr('Summary'), first.summary),
+      ...field(tr('Starts'), writtenTime(first.start)),
+      ...field(tr('Ends'), writtenTime(first.end)),
+      ...field(tr('Location'), first.location),
+      ...field(tr('Notes'), first.description),
+      ...field(tr('Organizer'), first.organizer),
+      ...(first.repeats ? [{ label: tr('Repeats'), value: tr('Yes') }] : []),
     ],
     cautions: [],
   };
@@ -446,20 +452,25 @@ function oneTimePassword(url: URL, text: string): CodeContent | undefined {
   const secret = url.searchParams.get('secret');
   return {
     kind: 'one-time-password',
-    summary: [issuer, account].filter(Boolean).join(': ') || 'Two-factor setup',
+    summary: [issuer, account].filter(Boolean).join(': ') || tr('Two-factor setup'),
     fields: [
-      { label: 'Type', value: type === 'totp' ? 'Time-based' : 'Counter-based' },
-      ...field('Issuer', issuer?.trim()),
-      ...field('Account', account),
-      { label: 'Algorithm', value: (url.searchParams.get('algorithm') ?? 'SHA1').toUpperCase() },
-      { label: 'Digits', value: url.searchParams.get('digits') ?? '6' },
+      { label: tr('Type'), value: type === 'totp' ? tr('Time-based') : tr('Counter-based') },
+      ...field(tr('Issuer'), issuer?.trim()),
+      ...field(tr('Account'), account),
+      {
+        label: tr('Algorithm'),
+        value: (url.searchParams.get('algorithm') ?? 'SHA1').toUpperCase(),
+      },
+      { label: tr('Digits'), value: url.searchParams.get('digits') ?? '6' },
       type === 'totp'
-        ? { label: 'Period', value: (url.searchParams.get('period') ?? '30') + ' s' }
-        : { label: 'Counter', value: url.searchParams.get('counter') ?? '0' },
-      ...(secret ? [{ label: 'Secret', value: secret, secret: true as const }] : []),
+        ? { label: tr('Period'), value: (url.searchParams.get('period') ?? '30') + ' s' }
+        : { label: tr('Counter'), value: url.searchParams.get('counter') ?? '0' },
+      ...(secret ? [{ label: tr('Secret'), value: secret, secret: true as const }] : []),
     ],
-    refusal: 'This sets up sign-in codes. Viewer shows it and opens nothing.',
-    cautions: ['Anyone who has this code can make your sign-in codes. Keep the picture private.'],
+    refusal: tr('This sets up sign-in codes. Viewer shows it and opens nothing.'),
+    cautions: [
+      tr('Anyone who has this code can make your sign-in codes. Keep the picture private.'),
+    ],
   };
 }
 
@@ -480,8 +491,10 @@ const groupedIBAN = (value: string) =>
     .toUpperCase()
     .replace(/(.{4})(?=.)/g, '$1 ');
 const ibanCaution = (iban: string) =>
-  iban && !validIBAN(iban) ? ['The IBAN’s check digits do not match its other characters.'] : [];
-const notVerified = 'These fields are read from the code. No bank has confirmed them.';
+  iban && !validIBAN(iban)
+    ? [tr('The IBAN’s check digits do not match its other characters.')]
+    : [];
+const notVerified = tr('These fields are read from the code. No bank has confirmed them.');
 
 /** The European Payments Council's credit transfer code: twelve lines at most. */
 function epcPayment(lines: string[]): CodeContent | undefined {
@@ -492,15 +505,15 @@ function epcPayment(lines: string[]): CodeContent | undefined {
     kind: 'payment',
     summary: [name, money ? `${money[2]} ${money[1]}` : ''].filter(Boolean).join(', '),
     fields: [
-      ...field('Beneficiary', name),
+      ...field(tr('Beneficiary'), name),
       ...field('IBAN', groupedIBAN(iban)),
       ...field('BIC', bic),
-      ...field('Amount', money ? money[2] : undefined),
-      ...field('Currency', money ? money[1] : undefined),
-      ...field('Purpose', purpose),
-      ...field('Reference', reference),
+      ...field(tr('Amount'), money ? money[2] : undefined),
+      ...field(tr('Currency'), money ? money[1] : undefined),
+      ...field(tr('Purpose'), purpose),
+      ...field(tr('Reference'), reference),
       ...field('Message', remittance),
-      ...field('Note', note),
+      ...field(tr('Note'), note),
     ],
     cautions: [...ibanCaution(iban), notVerified],
   };
@@ -523,12 +536,12 @@ function swissPayment(lines: string[]): CodeContent | undefined {
     kind: 'payment',
     summary: [lines[5]?.trim(), amount ? `${amount} ${currency}` : ''].filter(Boolean).join(', '),
     fields: [
-      ...field('Beneficiary', creditor),
+      ...field(tr('Beneficiary'), creditor),
       ...field('IBAN', groupedIBAN(iban)),
-      ...field('Amount', amount),
-      ...field('Currency', currency),
-      ...field('Payer', debtor),
-      ...field('Reference', lines[28]?.trim()),
+      ...field(tr('Amount'), amount),
+      ...field(tr('Currency'), currency),
+      ...field(tr('Payer'), debtor),
+      ...field(tr('Reference'), lines[28]?.trim()),
       ...field('Message', lines[29]?.trim()),
     ],
     cautions: [...ibanCaution(iban), notVerified],
@@ -545,18 +558,18 @@ export function validCheckDigit(digits: string): boolean {
 }
 
 const applicationIdentifiers: Readonly<Record<string, string>> = {
-  '00': 'Shipping container (SSCC)',
+  '00': tr('Shipping container (SSCC)'),
   '01': 'GTIN',
   '10': 'Batch',
-  '11': 'Produced',
-  '13': 'Packed',
-  '15': 'Best before',
-  '17': 'Expires',
-  '21': 'Serial number',
-  '30': 'Count',
-  '37': 'Units',
-  '400': 'Order number',
-  '414': 'Location (GLN)',
+  '11': tr('Produced'),
+  '13': tr('Packed'),
+  '15': tr('Best before'),
+  '17': tr('Expires'),
+  '21': tr('Serial number'),
+  '30': tr('Count'),
+  '37': tr('Units'),
+  '400': tr('Order number'),
+  '414': tr('Location (GLN)'),
 };
 const sixDigitDate = (value: string) =>
   /^\d{6}$/.test(value)
@@ -571,7 +584,7 @@ function gs1(text: string): CodeContent | undefined {
   const cautions: string[] = [];
   const fields = parts.map(([, identifier, value]) => {
     if ((identifier === '01' || identifier === '00') && !validCheckDigit(value!))
-      cautions.push(`The check digit of (${identifier}) does not match.`);
+      cautions.push(tr('The check digit of ({identifier}) does not match.', { identifier }));
     const dated = ['11', '13', '15', '17'].includes(identifier!);
     return {
       label: applicationIdentifiers[identifier!] ?? `(${identifier})`,
@@ -579,7 +592,12 @@ function gs1(text: string): CodeContent | undefined {
     };
   });
   const gtin = parts.find((part) => part[1] === '01')?.[2];
-  return { kind: 'product', summary: gtin ? 'GTIN ' + gtin : fields[0]!.value, fields, cautions };
+  return {
+    kind: 'product',
+    summary: gtin ? tr('GTIN {gtin}', { gtin }) : fields[0]!.value,
+    fields,
+    cautions,
+  };
 }
 
 const retailSymbologies: Readonly<Record<string, string>> = {
@@ -598,12 +616,12 @@ function retail(text: string, symbology: string | undefined): CodeContent | unde
     kind: 'product',
     summary: (book ? 'ISBN ' : name + ' ') + text,
     fields: [
-      { label: book ? 'ISBN' : 'Number', value: text },
-      { label: 'Symbology', value: name },
-      ...(book ? [{ label: 'Kind', value: 'Book' }] : []),
+      { label: book ? tr('ISBN') : tr('Number'), value: text },
+      { label: tr('Symbology'), value: name },
+      ...(book ? [{ label: tr('Kind'), value: 'Book' }] : []),
     ],
     cautions:
-      checked && !validCheckDigit(text) ? ['The check digit does not match the number.'] : [],
+      checked && !validCheckDigit(text) ? [tr('The check digit does not match the number.')] : [],
   };
 }
 
@@ -621,14 +639,14 @@ function plain(text: string): CodeContent {
   const firstLine = text.trim().split(/\r?\n/, 1)[0] ?? '';
   return {
     kind: 'text',
-    summary: firstLine.length > 80 ? firstLine.slice(0, 79) + '…' : firstLine || 'Empty',
+    summary: firstLine.length > 80 ? firstLine.slice(0, 79) + '…' : firstLine || tr('Empty'),
     fields: [
-      { label: json ? 'JSON' : 'Text', value: text },
+      { label: json ? tr('JSON') : tr('Text'), value: text },
       {
-        label: 'Length',
+        label: tr('Length'),
         value:
-          `${characters.toLocaleString('en-US')} ${characters === 1 ? 'character' : 'characters'}` +
-          (bytes !== characters ? `, ${bytes.toLocaleString('en-US')} bytes` : ''),
+          countedText(characters, '{count} character', '{count} characters') +
+          (bytes !== characters ? `, ${countedText(bytes, '{count} byte', '{count} bytes')}` : ''),
       },
     ],
     cautions: [],
@@ -694,9 +712,9 @@ const wifiEscaped = (value: string) => value.replace(/([\\;,:"])/g, '\\$1');
 export const wifiSecurities = ['WPA', 'WEP', 'nopass'] as const;
 export type WifiSecurity = (typeof wifiSecurities)[number];
 export const wifiSecurityLabels: Readonly<Record<WifiSecurity, string>> = {
-  WPA: 'WPA or WPA2',
+  WPA: tr('WPA or WPA2'),
   WEP: 'WEP',
-  nopass: 'No password',
+  nopass: tr('No password'),
 };
 export interface WifiCard {
   name: string;

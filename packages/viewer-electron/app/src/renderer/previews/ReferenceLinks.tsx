@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useMemo, useState } from 'react';
 import {
   citationTarget,
@@ -51,19 +52,22 @@ export function ReferenceLinks({
     (!context.resource || (context.resource.entry.kind === 'file' && !context.resource.derivation));
   if (!links.length && !canFind) return null;
   return (
-    <section className="reference-connections" aria-label="Reference links">
+    <section className="reference-connections" aria-label={tr('Reference links')}>
       {links.length > 0 && (
         <>
-          <h3>Linked references</h3>
+          <h3>{tr('Linked references')}</h3>
           {links.slice(0, 40).map(({ row, reason }) => (
             <button key={row.i} className="citation-link" onClick={() => follow(row)}>
               <strong>{row.entry.title || row.entry.key}</strong>
               <span>
-                {reason} · {row.entry.key} · {researchLabel(row.file, researchBase(context))}
+                {trMessage(reason)} · {row.entry.key} ·{' '}
+                {researchLabel(row.file, researchBase(context))}
               </span>
             </button>
           ))}
-          {links.length > 40 && <p>Showing 40 of {links.length} linked references.</p>}
+          {links.length > 40 && (
+            <p>{tr('Showing 40 of {count} linked references.', { count: links.length })}</p>
+          )}
         </>
       )}
       {canFind && (
@@ -72,21 +76,22 @@ export function ReferenceLinks({
             <button
               className="button-secondary"
               aria-pressed={enabled}
-              title="Check manuscripts in the selected folders for this key"
+              title={tr('Check manuscripts in the selected folders for this key')}
               onClick={() => setEnabled(!enabled)}
             >
-              {enabled ? 'Hide Citations' : 'Find Citations'}
+              {enabled ? tr('Hide Citations') : tr('Find Citations')}
             </button>
             {enabled && (
               <span role="status">
                 {result
-                  ? plural(hits.length, 'citation') +
-                    ' in ' +
-                    plural(result.manuscripts.length, 'manuscript')
-                  : 'Checking manuscripts…'}
+                  ? tr('{count} in {count2}', {
+                      count: plural(hits.length, 'citation'),
+                      count2: plural(result.manuscripts.length, 'manuscript'),
+                    })
+                  : tr('Checking manuscripts…')}
               </span>
             )}
-            {enabled && result && !research && <button onClick={refresh}>Refresh</button>}
+            {enabled && result && !research && <button onClick={refresh}>{tr('Refresh')}</button>}
           </div>
           {!research && result && !!result.warnings.length && (
             <p className="inline-warning">{result.warnings.join(' ')}</p>
@@ -98,12 +103,15 @@ export function ReferenceLinks({
               onClick={() => context.openEvidence?.(citationTarget(file, hit))}
             >
               <strong>
-                {researchLabel(file, researchBase(context))} · Line {hit.line}
+                {tr('{researchLabel} · Line {line}', {
+                  researchLabel: researchLabel(file, researchBase(context)),
+                  line: hit.line,
+                })}
               </strong>
               <span>{hit.excerpt}</span>
             </button>
           ))}
-          {hits.length > 40 && <p>Showing the first 40 citations.</p>}
+          {hits.length > 40 && <p>{tr('Showing the first 40 citations.')}</p>}
         </>
       )}
     </section>

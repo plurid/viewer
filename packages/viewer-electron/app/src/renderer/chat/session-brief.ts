@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { AgentSession, AgentSessionSummary } from '@/domain/agents/sessions';
 import type { WorkPlan } from '@/domain/agents/delegation';
 import { sessionState } from './session-state';
@@ -58,16 +59,17 @@ export async function collectBrief(
   remaining = 64000,
 ): Promise<WorkPlan['evidence']> {
   if (!selected.length || selected.length > briefLimit)
-    throw new Error('Choose up to 16 conversations.');
+    throw new Error(tr('Choose up to 16 conversations.'));
   const budget = Math.min(16000, Math.floor(remaining / selected.length));
-  if (budget < 1500) throw new Error('Shorten the existing evidence before adding conversations.');
+  if (budget < 1500)
+    throw new Error(tr('Shorten the existing evidence before adding conversations.'));
   const folders = [...new Set(selected.map((item) => item.directory))];
   const items: WorkPlan['evidence'] = [];
   for (const summary of selected) {
     signal.throwIfAborted();
     const reply = await window.viewer.agentSessions({ kind: 'read', id: summary.id });
     signal.throwIfAborted();
-    if (reply.kind !== 'session') throw new Error('Open the conversation again.');
+    if (reply.kind !== 'session') throw new Error(tr('Open the conversation again.'));
     const { session } = reply;
     const { directory, id, updated, sequence } = session;
     if (
@@ -77,7 +79,7 @@ export async function collectBrief(
       directory !== summary.directory ||
       session.clientID !== summary.clientID
     )
-      throw new Error('A conversation changed. Review the current selection again.');
+      throw new Error(tr('A conversation changed. Review the current selection again.'));
     // Include a short project label, never add the local directory or client identifier to the brief.
     const name = [projectLabel(directory, folders), session.clientName].join(' · ');
     items.push({

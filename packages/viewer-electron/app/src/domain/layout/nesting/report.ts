@@ -3,6 +3,7 @@
  * sheets tables and the estimate's assumptions, then each sheet drawn to scale with its part
  * numbers. A4 landscape throughout.
  */
+import { currentLanguage, tr } from '@/domain/language/text';
 import {
   layoutLimits,
   type LayoutItem,
@@ -212,19 +213,29 @@ function summaryPages(report: NestingReport): LayoutPage[] {
       'Material used',
       `${percentText(material ? area / material : 0)} of ${areaText(material, units)}`,
     ],
-    ['Parts placed', `${placed.toLocaleString('en')} of ${requested.toLocaleString('en')}`],
+    [
+      'Parts placed',
+      `${placed.toLocaleString(currentLanguage())} of ${requested.toLocaleString(currentLanguage())}`,
+    ],
     ['Cut length', lengthText(estimate.cutLength, units)],
-    ['Pierces', estimate.pierces.toLocaleString('en')],
+    ['Pierces', estimate.pierces.toLocaleString(currentLanguage())],
     ['Cutting time', durationText(estimate.minutes)],
     [
       'Cost',
-      `${moneyText(estimate.total, cutting.currency)} (sheets ${moneyText(estimate.material, cutting.currency)}, machine ${moneyText(estimate.machine, cutting.currency)})`,
+      tr('{moneyText} (sheets {moneyText2}, machine {moneyText3})', {
+        moneyText: moneyText(estimate.total, cutting.currency),
+        moneyText2: moneyText(estimate.material, cutting.currency),
+        moneyText3: moneyText(estimate.machine, cutting.currency),
+      }),
     ],
   ];
   if (cutting.density > 0 && cutting.thickness > 0)
     figures.push([
       'Weight',
-      `${weightText(estimate.partWeight, units)} of parts from ${weightText(estimate.sheetWeight, units)} of sheet`,
+      tr('{weightText} of parts from {weightText2} of sheet', {
+        weightText: weightText(estimate.partWeight, units),
+        weightText2: weightText(estimate.sheetWeight, units),
+      }),
     ]);
   for (const [label, value] of figures) {
     items.push(text(label, page.margin, y, { color: muted }));
@@ -242,22 +253,22 @@ function summaryPages(report: NestingReport): LayoutPage[] {
     offcutText(offcutOf(sheet.bounds, sheet.size, report.spacing), units),
   ]);
   const sheetColumns: Column[] = [
-    { title: 'Sheet', width: 50 },
-    { title: 'Format', width: 140 },
-    { title: 'Parts', width: 60, align: 'end' },
-    { title: 'Used', width: 60, align: 'end' },
-    { title: 'Offcut', width: 220 },
+    { title: tr('Sheet'), width: 50 },
+    { title: tr('Format'), width: 140 },
+    { title: tr('Parts'), width: 60, align: 'end' },
+    { title: tr('Used'), width: 60, align: 'end' },
+    { title: tr('Offcut'), width: 220 },
   ];
   const partColumns: Column[] = [
-    { title: 'No.', width: 34 },
-    { title: 'Part', width: 170 },
-    { title: 'File', width: 150 },
-    { title: 'Size', width: 120 },
-    { title: 'Requested', width: 62, align: 'end' },
-    { title: 'Placed', width: 50, align: 'end' },
-    { title: 'Area', width: 64, align: 'end' },
-    { title: 'Cut length', width: 62, align: 'end' },
-    { title: 'Pierces', width: 58, align: 'end' },
+    { title: tr('No.'), width: 34 },
+    { title: tr('Part'), width: 170 },
+    { title: tr('File'), width: 150 },
+    { title: tr('Size'), width: 120 },
+    { title: tr('Requested'), width: 62, align: 'end' },
+    { title: tr('Placed'), width: 50, align: 'end' },
+    { title: tr('Area'), width: 64, align: 'end' },
+    { title: tr('Cut length'), width: 62, align: 'end' },
+    { title: tr('Pierces'), width: 58, align: 'end' },
   ];
   const partRows = report.parts.map((part) => [
     String(part.number),
@@ -295,18 +306,38 @@ function summaryPages(report: NestingReport): LayoutPage[] {
     if (partsLeft.length) next();
   }
   const assumptions = [
-    `${cutting.material || 'Material'} ${cutting.thickness} mm, ${processLabels[cutting.process].toLowerCase()}: ${speedText(cutting.speed, units)}, ${cutting.pierce} s per pierce` +
-      (cutting.kerf ? `, kerf ${gapText(cutting.kerf, units)}` : '') +
-      `, machine ${moneyText(cutting.rate, cutting.currency)} an hour.`,
+    tr('{value} {thickness} mm, {toLowerCase}: {speedText}, {pierce} s per pierce', {
+      value: cutting.material ? tr(cutting.material) : tr('Material'),
+      thickness: cutting.thickness,
+      toLowerCase: processLabels[cutting.process].toLowerCase(),
+      speedText: speedText(cutting.speed, units),
+      pierce: cutting.pierce,
+    }) +
+      (cutting.kerf ? tr(', kerf {gapText}', { gapText: gapText(cutting.kerf, units) }) : '') +
+      tr(', machine {moneyText} an hour.', {
+        moneyText: moneyText(cutting.rate, cutting.currency),
+      }),
     'Cutting time is cut length divided by speed, plus the pierce time for every closed loop and open path.',
     'Rapid moves, lead-ins, marking and setup are not included. The speeds are typical values: check them against your machine.',
-    `Parts are at least ${gapText(report.spacing, units)} apart and ${gapText(report.margin, units)} from the sheet edge.` +
+    tr('Parts are at least {gapText} apart and {gapText2} from the sheet edge.', {
+      gapText: gapText(report.spacing, units),
+      gapText2: gapText(report.margin, units),
+    }) +
       (Number.isFinite(report.closest)
-        ? ` The exact check found the closest two ${gapText(report.closest, units)} apart.`
+        ? tr(' The exact check found the closest two {gapText} apart.', {
+            gapText: gapText(report.closest, units),
+          })
         : ''),
-    `An offcut is the largest piece one straight cut across the sheet takes off, the cut at the spacing from the parts; it is reusable when both its sides reach ${lengthText(reusableSide, units)}.`,
+    tr(
+      'An offcut is the largest piece one straight cut across the sheet takes off, the cut at the spacing from the parts; it is reusable when both its sides reach {lengthText}.',
+      { lengthText: lengthText(reusableSide, units) },
+    ),
     ...(estimate.markLength
-      ? [`Marking lines: ${lengthText(estimate.markLength, units)}, not timed.`]
+      ? [
+          tr('Marking lines: {lengthText}, not timed.', {
+            lengthText: lengthText(estimate.markLength, units),
+          }),
+        ]
       : []),
   ];
   if (y + 18 + assumptions.length * 13 > bottom) next();
@@ -333,7 +364,14 @@ function sheetPage(
     width = sheetWidth(sheet.size);
   items.push(
     text(
-      `Sheet ${index + 1} of ${report.sheets.length} · ${sheetName(sheet.size, report.units)} ${unitSymbol(report.units)} · ${percentText(sheet.area / (length * width))} used · ${countText(sheet.placements.length, 'part')}`,
+      tr('Sheet {value} of {count} · {sheetName} {unitSymbol} · {percentText} used · {countText}', {
+        value: index + 1,
+        count: report.sheets.length,
+        sheetName: sheetName(sheet.size, report.units),
+        unitSymbol: unitSymbol(report.units),
+        percentText: percentText(sheet.area / (length * width)),
+        countText: countText(sheet.placements.length, 'part'),
+      }),
       page.margin,
       page.margin + 12,
       { size: 12, bold: true },

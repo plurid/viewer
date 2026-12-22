@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { helpPages } from '@/domain/help/pages';
 import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from '@/renderer/commands/window-commands/scope';
@@ -13,7 +14,7 @@ export function helpWindowCommands({ actions, windowScope }: WindowScopes): Comm
       group: 'Help',
       icon: 'help',
       aliases: ['guides', 'manual', 'documentation', 'docs', 'how do i'],
-      detail: 'The guides and reference, read from this copy of Viewer.',
+      detail: tr('The guides and reference, read from this copy of Viewer.'),
       when,
       run: () => actions.workspace.openHelp(),
     },

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { findNodeAtLocation, parseTree } from 'jsonc-parser';
 import type { Node } from 'jsonc-parser';
 import type {
@@ -54,7 +55,11 @@ export function definitionLocations(text: string): {
         level: 'warning',
         key,
         line,
-        message: `“${key}” is defined at lines ${earlier} and ${line}. The later one is used.`,
+        message: tr('“{key}” is defined at lines {earlier} and {line}. The later one is used.', {
+          key,
+          earlier,
+          line,
+        }),
       });
     lines.set(key, line);
     const value = property.children?.[1];
@@ -182,7 +187,9 @@ export function resolveCatalog(input: CatalogInput): {
       key,
       message +
         (stubs.has(key)
-          ? `${/[.!?]$/.test(message) ? '' : '.'} The plain project stays in effect.`
+          ? tr('{value} The plain project stays in effect.', {
+              value: /[.!?]$/.test(message) ? '' : '.',
+            })
           : ''),
       'error',
       path,
@@ -232,7 +239,9 @@ export function resolveCatalog(input: CatalogInput): {
       const suggestion = suggested && originalKeys.get(suggested);
       problem(
         key,
-        `No VS Code project matches this key and the entry names no root.${suggestion ? ` Did you mean “${suggestion}”?` : ''}`,
+        tr('No VS Code project matches this key and the entry names no root.{value}', {
+          value: suggestion ? ` Did you mean “${suggestion}”?` : '',
+        }),
       );
       continue;
     }
@@ -244,8 +253,12 @@ export function resolveCatalog(input: CatalogInput): {
       level: 'note',
       message:
         input.projectManagerState === 'off'
-          ? `VS Code Project Manager is off; ${waiting} ${waiting === 1 ? 'override has' : 'overrides have'} no root.`
-          : `${waiting} ${waiting === 1 ? 'override waits' : 'overrides wait'} for VS Code Project Manager.`,
+          ? waiting === 1
+            ? tr('VS Code Project Manager is off; {waiting} override has no root.', { waiting })
+            : tr('VS Code Project Manager is off; {waiting} overrides have no root.', { waiting })
+          : waiting === 1
+            ? tr('{waiting} override waits for VS Code Project Manager.', { waiting })
+            : tr('{waiting} overrides wait for VS Code Project Manager.', { waiting }),
     });
   const names = new Map<string, string>();
   for (const project of projects) {
@@ -285,7 +298,9 @@ export function resolveCatalog(input: CatalogInput): {
       if (!project || !entry?.root) throw error;
       problem(
         key,
-        `Invalid override root: ${(error as Error).message} The plain project stays in effect.`,
+        tr('Invalid override root: {message} The plain project stays in effect.', {
+          message: (error as Error).message,
+        }),
         'error',
         ['root'],
       );
@@ -347,7 +362,7 @@ export function resolveCatalog(input: CatalogInput): {
         ) {
           problem(
             key,
-            `Plane ${index}: unknown terminal profile. The default profile is used.`,
+            tr('Plane {index}: unknown terminal profile. The default profile is used.', { index }),
             'warning',
             ['planes', index, 'profileID'],
           );
@@ -355,11 +370,12 @@ export function resolveCatalog(input: CatalogInput): {
         }
         return [{ index, plane: result }];
       } catch (error) {
-        problem(key, `Plane ${index} is left out: ${(error as Error).message}`, 'warning', [
-          'planes',
-          index,
-          plane.kind === 'search' ? 'root' : 'path',
-        ]);
+        problem(
+          key,
+          tr('Plane {index} is left out: {message}', { index, message: (error as Error).message }),
+          'warning',
+          ['planes', index, plane.kind === 'search' ? 'root' : 'path'],
+        );
         return [];
       }
     });

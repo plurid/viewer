@@ -88,6 +88,6 @@ it('shows Fit and Frame, and the Layout menu, with icons of their own', async ()
   ])
     expect(await source(file), file).not.toMatch(/icon="frame"/);
   const header = await source('workspace/PlaneHeader.tsx');
-  expect(header).toMatch(/icon="frame" label="Frame plane"/);
+  expect(header).toMatch(/icon="frame" label=\{tr\('Frame plane'\)\}/);
   expect(header).toMatch(/icon="arrange"/);
 });

@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
 import type { BackupRequest, BackupReview } from '@/domain/persistence/backup';
 import type { WorkspaceController } from '@/renderer/workspace/context';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { formatBytes } from '@/domain/files/entries';
 import { plural } from '@/domain/plural';
 import { Dialog, Loading, PathField } from '@/renderer/ui/primitives';
@@ -11,13 +12,13 @@ import './backup.css';
 
 /** A backup's document kinds as the review lists them. */
 const documentKinds: Readonly<Record<keyof BackupReview['documents'], string>> = {
-  notes: 'Notes and checklists',
-  drafts: 'Text drafts',
-  media: 'Media drafts',
-  conversations: 'Conversations',
-  canvases: 'Canvases',
-  receipts: 'Command records',
-  checks: 'Job checks',
+  notes: tr('Notes and checklists'),
+  drafts: tr('Text drafts'),
+  media: tr('Media drafts'),
+  conversations: tr('Conversations'),
+  canvases: tr('Canvases'),
+  receipts: tr('Command records'),
+  checks: tr('Job checks'),
 };
 
 export function BackupDialog({
@@ -74,7 +75,7 @@ export function BackupDialog({
         setReview(reply.review);
       } else if (reply.kind === 'written') {
         held.current = undefined;
-        announce('Backup saved: ' + reply.name);
+        announce(tr('Backup saved: {name}', { name: reply.name }));
         onClose();
       } else if (reply.kind === 'restored' && request.kind === 'restore') {
         setCopiesPrepared(true);
@@ -86,11 +87,11 @@ export function BackupDialog({
         } catch {
           // Workspace saving is complete. Unmount retries the idempotent release.
         }
-        announce('Restored workspaces added. Terminals and servers are stopped.');
+        announce(tr('Restored workspaces added. Terminals and servers are stopped.'));
         onClose();
       }
     } catch (error) {
-      if (alive.current) setError(errorMessage(error));
+      if (alive.current) setError(errorText(error));
     } finally {
       pending.current = false;
       if (alive.current) setBusy(false);
@@ -98,7 +99,7 @@ export function BackupDialog({
   };
   return (
     <Dialog
-      title="Backup and Restore"
+      title={tr('Backup and Restore')}
       wide
       className="backup-dialog"
       onClose={() => {
@@ -109,19 +110,21 @@ export function BackupDialog({
         {!review ? (
           <>
             <p>
-              Keep your workspaces, notes, checklists, unsaved text, reading positions and editing
-              decisions in a portable backup.
+              {tr(
+                'Keep your workspaces, notes, checklists, unsaved text, reading positions and editing decisions in a portable backup.',
+              )}
             </p>
             <p>
-              Import adds independent copies beside your current work. You can choose new locations
-              for source folders before restoring.
+              {tr(
+                'Import adds independent copies beside your current work. You can choose new locations for source folders before restoring.',
+              )}
             </p>
             <div className="backup-choices">
               <button onClick={() => void run({ kind: 'prepare-export' })} disabled={busy}>
-                Create Backup…
+                {tr('Create Backup…')}
               </button>
               <button onClick={() => void run({ kind: 'choose-import' })} disabled={busy}>
-                Open Backup…
+                {tr('Open Backup…')}
               </button>
             </div>
           </>
@@ -143,15 +146,17 @@ export function BackupDialog({
             {review.warnings.length > 0 && (
               <div className="backup-notices">
                 {review.warnings.map((warning) => (
-                  <p key={warning}>{warning}</p>
+                  <p key={warning}>{trMessage(warning)}</p>
                 ))}
               </div>
             )}
             {review.mode === 'import' && (
               <>
-                <h3>Source folders</h3>
+                <h3>{tr('Source folders')}</h3>
                 <p>
-                  Keep the original location, or choose the folder that now contains these files.
+                  {tr(
+                    'Keep the original location, or choose the folder that now contains these files.',
+                  )}
                 </p>
                 <ul className="backup-roots">
                   {review.roots.map((root) => (
@@ -159,17 +164,17 @@ export function BackupDialog({
                       <div>
                         <PathField
                           path={root.source}
-                          onError={(value) => setError(errorMessage(value))}
+                          onError={(value) => setError(errorText(value))}
                         />
                         <small>
                           {root.destination ? (
                             <PathField
                               path={root.destination}
-                              label="Copy new location"
-                              onError={(value) => setError(errorMessage(value))}
+                              label={tr('Copy new location')}
+                              onError={(value) => setError(errorText(value))}
                             />
                           ) : (
-                            'Keep original location'
+                            tr('Keep original location')
                           )}
                         </small>
                       </div>
@@ -179,7 +184,7 @@ export function BackupDialog({
                           void run({ kind: 'relink', id: review.id, root: root.source })
                         }
                       >
-                        Relink…
+                        {tr('Relink…')}
                       </button>
                     </li>
                   ))}
@@ -192,10 +197,11 @@ export function BackupDialog({
                     onChange={(event) => setPreferences(event.target.checked)}
                   />
                   <span>
-                    Also restore appearance, shortcuts, tools and recipes
+                    {tr('Also restore appearance, shortcuts, tools and recipes')}
                     <small>
-                      Replaces these personal preferences. File and model access must still be
-                      granted separately.
+                      {tr(
+                        'Replaces these personal preferences. File and model access must still be granted separately.',
+                      )}
                     </small>
                   </span>
                 </label>
@@ -205,18 +211,20 @@ export function BackupDialog({
         )}
         {busy && (
           <Loading
-            label={review?.mode === 'import' ? 'Preparing restored work…' : 'Preparing backup…'}
+            label={
+              review?.mode === 'import' ? tr('Preparing restored work…') : tr('Preparing backup…')
+            }
           />
         )}
         {error && (
           <p role="alert" className="error">
-            {error}
+            {trMessage(error)}
           </p>
         )}
       </div>
       <footer>
         <button disabled={busy} onClick={onClose}>
-          Cancel
+          {tr('Cancel')}
         </button>
         {review && (
           <button
@@ -230,7 +238,7 @@ export function BackupDialog({
               )
             }
           >
-            {review.mode === 'export' ? 'Save Backup…' : 'Restore Copies'}
+            {review.mode === 'export' ? tr('Save Backup…') : tr('Restore Copies')}
           </button>
         )}
       </footer>

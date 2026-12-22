@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { plural } from '@/domain/plural';
 import { archiveHeadState } from './archive-headers';
 
@@ -43,15 +44,39 @@ export function closedSummary(entries: readonly ListedEntry[]): string | undefin
   const parts: string[] = [];
   if (encrypted && encrypted === files.length)
     parts.push(
-      'This archive is encrypted. Its files open once extracted: Extract Here asks for the password.',
+      tr(
+        'This archive is encrypted. Its files open once extracted: Extract Here asks for the password.',
+      ),
     );
   else if (encrypted)
     parts.push(
-      `${encrypted.toLocaleString('en-US')} of ${plural(files.length, 'file')} ${encrypted === 1 ? 'is' : 'are'} encrypted. Extract Here asks for the password.`,
+      encrypted === 1
+        ? tr('{encrypted} of {count} is encrypted. Extract Here asks for the password.', {
+            encrypted: encrypted.toLocaleString(currentLanguage()),
+            count: plural(files.length, 'file'),
+          })
+        : tr('{encrypted} of {count} are encrypted. Extract Here asks for the password.', {
+            encrypted: encrypted.toLocaleString(currentLanguage()),
+            count: plural(files.length, 'file'),
+          }),
     );
   if (other)
     parts.push(
-      `${plural(other, 'file')} ${other === 1 ? 'is' : 'are'} outside what Viewer reads: ${other === 1 ? 'its row says' : 'their rows say'} why.`,
+      other === 1
+        ? other === 1
+          ? tr('{count} is outside what Viewer reads: its row says why.', {
+              count: plural(other, 'file'),
+            })
+          : tr('{count} is outside what Viewer reads: their rows say why.', {
+              count: plural(other, 'file'),
+            })
+        : other === 1
+          ? tr('{count} are outside what Viewer reads: its row says why.', {
+              count: plural(other, 'file'),
+            })
+          : tr('{count} are outside what Viewer reads: their rows say why.', {
+              count: plural(other, 'file'),
+            }),
     );
   return parts.length ? parts.join(' ') : undefined;
 }
@@ -123,8 +148,11 @@ export function splitArchivePart(name: string, head?: Uint8Array): SplitArchiveP
 
 /** "Part 2 of a split RAR archive", for the place a file's kind is said. */
 export function splitArchivePartLabel(part: SplitArchivePart): string {
-  const kind = part.format === 'archive' ? 'archive' : `${part.format} archive`;
-  return part.part ? `Part ${part.part} of a split ${kind}` : `Part of a split ${kind}`;
+  const kind =
+    part.format === 'archive' ? tr('archive') : tr('{format} archive', { format: part.format });
+  return part.part
+    ? tr('Part {part} of a split {kind}', { part: part.part, kind })
+    : tr('Part of a split {kind}', { kind });
 }
 
 /** What to do with a part, under its label. */

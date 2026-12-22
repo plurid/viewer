@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { app, shell } from 'electron';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,9 @@ export function installAboutPanel(release: InstalledRelease, line?: string): voi
     copyright: applicationCopyright,
     credits: [
       line,
-      'Viewer is built with Electron, React and other open-source software. Choose Viewer > Acknowledgments for their licenses.',
+      tr(
+        'Viewer is built with Electron, React and other open-source software. Choose Viewer > Acknowledgments for their licenses.',
+      ),
     ]
       .filter(Boolean)
       .join('\n\n'),

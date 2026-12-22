@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -108,7 +109,7 @@ export default function PDFPreview(
     canvas.current
       ? {
           name: 'PDF page ' + page,
-          text: 'Page ' + page + ' · Zoom ' + zoom,
+          text: tr('Page ') + page + ' · Zoom ' + zoom,
           anchor: { kind: 'pdf', page, zoom, search: false },
           target: canvas.current.getBoundingClientRect(),
         }
@@ -192,7 +193,7 @@ export default function PDFPreview(
             size: resource.entry.size,
             failed: (error) => {
               if (!signal.aborted)
-                setError(previewProblem(error, "Viewer couldn't read this PDF page."));
+                setError(previewProblem(error, tr("Viewer couldn't read this PDF page.")));
             },
           }
         : undefined,
@@ -211,7 +212,8 @@ export default function PDFPreview(
         setPDF(document);
       })
       .catch((error) => {
-        if (!signal.aborted) setError(previewProblem(error, "Viewer couldn't read this PDF page."));
+        if (!signal.aborted)
+          setError(previewProblem(error, tr("Viewer couldn't read this PDF page.")));
       });
     return () => {
       void task.destroy();
@@ -307,7 +309,7 @@ export default function PDFPreview(
       })
       .catch((error) => {
         if (!cancelled && error.name !== 'RenderingCancelledException')
-          setError(previewProblem(error, "Viewer couldn't read this PDF page."));
+          setError(previewProblem(error, tr("Viewer couldn't read this PDF page.")));
       });
     return () => {
       cancelled = true;
@@ -351,7 +353,7 @@ export default function PDFPreview(
         }
       })().catch((error) => {
         if (!cancelled) {
-          setError(previewProblem(error, "Viewer couldn't read this PDF page."));
+          setError(previewProblem(error, tr("Viewer couldn't read this PDF page.")));
           setSearching(false);
         }
       });
@@ -399,21 +401,21 @@ export default function PDFPreview(
       () => [
         {
           id: 'pdf-next',
-          label: 'Next PDF Page',
+          label: tr('Next PDF Page'),
           aliases: ['np'],
           available: !!pdf && page < pdf.numPages,
           run: () => setPage((value) => value + 1),
         },
         {
           id: 'pdf-previous',
-          label: 'Previous PDF Page',
+          label: tr('Previous PDF Page'),
           aliases: ['pp'],
           available: !!pdf && page > 1,
           run: () => setPage((value) => value - 1),
         },
         {
           id: 'pdf-search',
-          label: 'Find in PDF…',
+          label: tr('Find in PDF…'),
           aliases: ['sp', 'search pdf text'],
           primary: true,
           available: !!pdf,
@@ -421,40 +423,40 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-fit-page',
-          label: 'Fit PDF Page',
+          label: tr('Fit PDF Page'),
           available: !!pdf,
           run: () => setZoom('page'),
         },
         {
           id: 'pdf-fit-width',
-          label: 'Fit PDF Width',
+          label: tr('Fit PDF Width'),
           available: !!pdf,
           run: () => setZoom('width'),
         },
         {
           id: 'pdf-pages',
-          label: sidebar === 'pages' ? 'Hide PDF Pages' : 'Show PDF Pages',
+          label: sidebar === 'pages' ? tr('Hide PDF Pages') : tr('Show PDF Pages'),
           aliases: ['thumbnails'],
           available: !!pdf,
           run: () => setSidebar(sidebar === 'pages' ? 'none' : 'pages'),
         },
         {
           id: 'pdf-research',
-          label: sidebar === 'research' ? 'Hide PDF Research' : 'Show PDF Research',
+          label: sidebar === 'research' ? tr('Hide PDF Research') : tr('Show PDF Research'),
           aliases: ['highlight', 'research note', 'paper details'],
           available: !!pdf && research,
           run: () => setSidebar(sidebar === 'research' ? 'none' : 'research'),
         },
         {
           id: 'pdf-outline',
-          label: sidebar === 'outline' ? 'Hide PDF Outline' : 'Show PDF Outline',
+          label: sidebar === 'outline' ? tr('Hide PDF Outline') : tr('Show PDF Outline'),
           aliases: ['contents', 'table of contents', 'bookmarks'],
           available: !!pdf,
           run: () => setSidebar(sidebar === 'outline' ? 'none' : 'outline'),
         },
         {
           id: 'dark-pages',
-          label: dark ? 'Light Pages' : 'Dark Pages',
+          label: dark ? tr('Light Pages') : tr('Dark Pages'),
           // eslint-disable-next-line no-restricted-syntax -- British spelling finds it too
           aliases: ['dark mode', 'night', 'invert colours', 'invert colors'],
           available: !!pdf && !!pages,
@@ -462,7 +464,7 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-fill',
-          label: filling ? 'Done Filling In' : 'Fill and Sign',
+          label: filling ? tr('Done Filling In') : tr('Fill and Sign'),
           icon: 'pencil',
           aliases: ['fill form', 'sign pdf', 'signature', 'annotate', 'mark up', 'add text'],
           humanOnly: true,
@@ -471,15 +473,15 @@ export default function PDFPreview(
         },
         {
           id: 'pdf-fill-clear',
-          label: 'Clear What Was Filled In',
+          label: tr('Clear What Was Filled In'),
           humanOnly: true,
           available: filling && !!draft && !draft.blank,
-          unavailable: 'Fill in or mark this PDF first.',
+          unavailable: tr('Fill in or mark this PDF first.'),
           run: () => draft?.clear(),
         },
         {
           id: 'pdf-print',
-          label: 'Print PDF…',
+          label: tr('Print PDF…'),
           aliases: ['print'],
           available: !!pdf && printable,
           run: print,
@@ -487,14 +489,14 @@ export default function PDFPreview(
         {
           id: 'zoom-in',
           icon: 'zoom-in',
-          label: 'Zoom In',
+          label: tr('Zoom In'),
           available: !!pdf && scale < 4,
           run: () => setZoom(Math.min(4, Math.max(0.1, Math.round(scale * 1.25 * 100) / 100))),
         },
         {
           id: 'zoom-out',
           icon: 'zoom-out',
-          label: 'Zoom Out',
+          label: tr('Zoom Out'),
           available: !!pdf && scale > 0.1,
           run: () => setZoom(Math.max(0.1, Math.min(4, Math.round((scale / 1.25) * 100) / 100))),
         },
@@ -559,7 +561,12 @@ export default function PDFPreview(
   }, [pdf]);
   if (error)
     return (
-      <PreviewFailure context={context} icon="pdf" title="Can't show this PDF" detail={error} />
+      <PreviewFailure
+        context={context}
+        icon="pdf"
+        title={tr("Can't show this PDF")}
+        detail={error}
+      />
     );
   if (!pdf && unlock)
     return (
@@ -574,14 +581,16 @@ export default function PDFPreview(
       >
         <Empty
           icon="pdf"
-          title="Enter the password to open this PDF"
+          title={tr('Enter the password to open this PDF')}
           detail={
-            unlock.incorrect ? "That password isn't correct. Try again." : "Viewer doesn't save it."
+            unlock.incorrect
+              ? tr("That password isn't correct. Try again.")
+              : tr("Viewer doesn't save it.")
           }
         >
           <input
             type="password"
-            aria-label="PDF password"
+            aria-label={tr('PDF password')}
             autoComplete="off"
             // the prompt asks for one thing: the keys go to it at once
             autoFocus
@@ -589,12 +598,12 @@ export default function PDFPreview(
             onChange={(event) => setEntered(event.target.value)}
           />
           <button type="submit" className="primary" disabled={!entered}>
-            Open
+            {tr('Open')}
           </button>
         </Empty>
       </form>
     );
-  if (!pdf) return <Loading label="Opening PDF…" />;
+  if (!pdf) return <Loading label={tr('Opening PDF…')} />;
   // Essential turns pages, zooms and finds; the rest are commands, in "…" and ⌘K
   const every = context.toolbar !== 'essential';
   return (
@@ -604,44 +613,44 @@ export default function PDFPreview(
           <button
             {...headerItem('research', 5, ['preview.pdf-research'])}
             aria-pressed={sidebar === 'research'}
-            title="Highlights, notes and paper details"
+            title={tr('Highlights, notes and paper details')}
             onClick={() => setSidebar(sidebar === 'research' ? 'none' : 'research')}
           >
-            Research
+            {tr('Research')}
           </button>
         )}
         {draft && (
           <button
             {...headerItem('fill', 3, ['preview.pdf-fill'])}
             aria-pressed={filling}
-            title="Fill in the form, add text, draw, highlight and sign, in a copy"
+            title={tr('Fill in the form, add text, draw, highlight and sign, in a copy')}
             onClick={filling ? doneFilling : startFilling}
           >
-            Fill and Sign
+            {tr('Fill and Sign')}
           </button>
         )}
         {every && context.optimize && (
           <button {...headerItem('optimize', 8, ['optimize-files'])} onClick={context.optimize}>
-            Optimize…
+            {tr('Optimize…')}
           </button>
         )}
         {every && context.editPDF && (
           <button {...headerItem('pdf-tools', 5, ['pdf-tools'])} onClick={context.editPDF}>
-            PDF Tools…
+            {tr('PDF Tools…')}
           </button>
         )}
         {pageControls({ name: 'PDF', page, pages: pdf.numPages, setPage, zoom, setZoom })}
         <IconButton
           {...headerItem('search', 4, ['preview.pdf-search'])}
           icon="search"
-          label="Find"
+          label={tr('Find')}
           onClick={() => setSearchOpen(true)}
         />
         {every && (
           <IconButton
             {...headerItem('pages', 7, ['preview.pdf-pages'])}
             icon="pages"
-            label={sidebar === 'pages' ? 'Hide pages' : 'Show pages'}
+            label={sidebar === 'pages' ? tr('Hide pages') : tr('Show pages')}
             aria-pressed={sidebar === 'pages'}
             onClick={() => setSidebar(sidebar === 'pages' ? 'none' : 'pages')}
           />
@@ -650,7 +659,7 @@ export default function PDFPreview(
           <IconButton
             {...headerItem('outline', 7, ['preview.pdf-outline'])}
             icon="list"
-            label={sidebar === 'outline' ? 'Hide outline' : 'Show outline'}
+            label={sidebar === 'outline' ? tr('Hide outline') : tr('Show outline')}
             aria-pressed={sidebar === 'outline'}
             onClick={() => setSidebar(sidebar === 'outline' ? 'none' : 'outline')}
           />
@@ -659,7 +668,7 @@ export default function PDFPreview(
           <IconButton
             {...headerItem('dark-pages', 6, ['preview.dark-pages'])}
             icon="moon"
-            label="Dark pages"
+            label={tr('Dark pages')}
             aria-pressed={!!dark}
             onClick={pages.toggle}
           />
@@ -668,7 +677,7 @@ export default function PDFPreview(
           <IconButton
             {...headerItem('print', 8, ['preview.pdf-print'])}
             icon="print"
-            label="Print…"
+            label={tr('Print…')}
             onClick={print}
           />
         )}
@@ -702,8 +711,8 @@ export default function PDFPreview(
         <div className="search-row">
           <input
             ref={searchInput}
-            aria-label="Find text"
-            placeholder="Find"
+            aria-label={tr('Find text')}
+            placeholder={tr('Find')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -725,7 +734,7 @@ export default function PDFPreview(
           />
           <IconButton
             icon="close"
-            label="Close find"
+            label={tr('Close find')}
             onClick={() => {
               setSearchOpen(false);
               setQuery('');
@@ -736,8 +745,8 @@ export default function PDFPreview(
       {query && (
         <div className="pdf-search-results">
           {searching
-            ? 'Searching…'
-            : `${matches.length ? `Found on ${plural(matches.length, 'page')}` : 'Not found'}${pdf.numPages > 1000 ? ' in the first 1,000 pages' : ''}`}
+            ? tr('Searching…')
+            : `${matches.length ? tr('Found on {count}', { count: plural(matches.length, 'page') }) : tr('Not found')}${pdf.numPages > 1000 ? ' in the first 1,000 pages' : ''}`}
           {matches.slice(0, 100).map((index) => (
             <button
               className={page === index ? 'selected' : ''}
@@ -789,7 +798,7 @@ export default function PDFPreview(
               <EvidenceOverlay
                 region={anchor.region}
                 marks={anchor.marks}
-                label={`Outline on page ${page}`}
+                label={tr('Outline on page {page}', { page })}
               />
             )}
           </div>

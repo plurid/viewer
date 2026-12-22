@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import JSON5 from 'json5';
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { parseAllDocuments } from 'yaml';
@@ -76,7 +77,11 @@ export function inspectStructured(
       if (errors[0]) {
         const before = text.slice(0, errors[0].offset).split('\n');
         throw new Error(
-          `${printParseErrorCode(errors[0].error)} at line ${before.length}, column ${before.at(-1)!.length + 1}`,
+          tr('{problem} at line {line}, column {column}', {
+            problem: printParseErrorCode(errors[0].error),
+            line: before.length,
+            column: before.at(-1)!.length + 1,
+          }),
         );
       }
       values = [value];
@@ -86,7 +91,7 @@ export function inspectStructured(
       .map((value, index) => ({
         value,
         path: values.length === 1 ? '' : '/' + index,
-        name: values.length === 1 ? 'root' : `Document ${index + 1}`,
+        name: values.length === 1 ? 'root' : tr('Document {count}', { count: index + 1 }),
         depth: 0,
         parent: undefined as string | undefined,
       }))
@@ -113,9 +118,11 @@ export function inspectStructured(
       else if (object) {
         seen.set(item.value as object, item.path);
         const entries = Object.entries(item.value as Record<string, unknown>);
-        node.summary = `${entries.length} ${Array.isArray(item.value) ? 'items' : 'keys'}`;
+        node.summary = Array.isArray(item.value)
+          ? plural(entries.length, 'item')
+          : plural(entries.length, 'key');
         if (item.depth >= 64) {
-          node.summary += ' · depth limit';
+          node.summary += tr(' · depth limit');
           result.limited = true;
         } else {
           const bounded = entries.slice(
@@ -143,8 +150,13 @@ export function inspectStructured(
     } else {
       const location =
         /\bline (\d+),? column (\d+)\b/i.exec(message) ?? /\bat (\d+):(\d+)\b/.exec(message);
-      const at = location ? ` at line ${location[1]}, column ${location[2]}` : '';
-      result.error = `Invalid ${extension.toUpperCase()}${at}. Source is shown below.`;
+      const at = location
+        ? tr(' at line {value}, column {value2}', { value: location[1], value2: location[2] })
+        : '';
+      result.error = tr('Invalid {toUpperCase}{at}. Source is shown below.', {
+        toUpperCase: extension.toUpperCase(),
+        at,
+      });
       result.diagnostic = message;
     }
   }

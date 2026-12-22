@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useId } from 'react';
 import type { FileRelation } from '@/domain/files/relationships';
 import { relationshipBasis } from './relationship-labels';
@@ -48,7 +49,7 @@ export function RelationshipMap({
         height={height}
         viewBox={'0 0 900 ' + height}
         role="img"
-        aria-label="Related files diagram"
+        aria-label={tr('Related files diagram')}
       >
         <defs>
           <marker
@@ -104,7 +105,7 @@ export function RelationshipMap({
           </g>
         ))}
       </svg>
-      <ul className="relationship-map-links" aria-label="Diagram relationships">
+      <ul className="relationship-map-links" aria-label={tr('Diagram relationships')}>
         {links.map((relation) => (
           <li key={relation.id}>
             <div>
@@ -112,13 +113,17 @@ export function RelationshipMap({
               <span className="muted">{relationshipBasis[relation.basis]}</span>
             </div>
             <small>
-              From {parent(relation.from.path)}/{name(relation.from.path)} to{' '}
-              {parent(relation.to.path)}/{name(relation.to.path)}
+              {tr('From {parent}/{name} to {parent2}/{name2}', {
+                parent: parent(relation.from.path),
+                name: name(relation.from.path),
+                parent2: parent(relation.to.path),
+                name2: name(relation.to.path),
+              })}
             </small>
           </li>
         ))}
       </ul>
-      <div className="settings-actions" aria-label="Explore diagram files">
+      <div className="settings-actions" aria-label={tr('Explore diagram files')}>
         {others.map((path) => (
           <button key={path} title={path} onClick={() => select(path)}>
             {name(path)}
@@ -127,10 +132,12 @@ export function RelationshipMap({
         ))}
       </div>
       {relations.some((relation) => relation.basis === 'inferred') && (
-        <p className="muted">Dashed links are inferred.</p>
+        <p className="muted">{tr('Dashed links are inferred.')}</p>
       )}
       {others.length === 20 && (
-        <p className="muted">The diagram shows up to 20 related files; the list shows them all.</p>
+        <p className="muted">
+          {tr('The diagram shows up to 20 related files; the list shows them all.')}
+        </p>
       )}
     </div>
   );

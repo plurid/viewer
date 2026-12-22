@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CapturedTarget, ExecutionTask } from '@/domain/automation/actions';
 import type { Pane } from '@/domain/contracts';
 import {
@@ -17,7 +18,7 @@ export function changeTaskArea(id: string, change: (area: TaskArea) => TaskArea)
 }
 export function renameTaskArea(id: string, name: string): void {
   const title = name.trim().slice(0, 100);
-  if (!title) throw new Error('Give the task a name.');
+  if (!title) throw new Error(tr('Give the task a name.'));
   changeWorkspace((space) => ({
     ...space,
     taskAreas: space.taskAreas?.map((area) =>
@@ -31,7 +32,9 @@ export function renameTaskArea(id: string, name: string): void {
 export function attachTaskPlane(areaID: string, pane: Pane): void {
   const reference = taskReference(pane);
   if (!reference)
-    throw new Error('This plane has no durable task reference. Save scratch text as a note first.');
+    throw new Error(
+      tr('This plane has no durable task reference. Save scratch text as a note first.'),
+    );
   changeTaskArea(areaID, (area) => attachTaskMember(area, reference, taskPaneTitle(pane), pane.id));
 }
 export function attachTaskReference(

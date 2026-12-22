@@ -12,7 +12,7 @@ import {
   type Workspace,
 } from '@/domain/contracts';
 import type { SettingsSnapshot } from '@/domain/services';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { requestPersistence } from './persistence-request';
 
 export interface FolderRecovery {
@@ -81,7 +81,7 @@ export function useViewer<T>(selector: (state: ViewerState) => T): T {
 export function report(error: unknown): void {
   update({
     ...current,
-    notice: errorMessage(error),
+    notice: errorText(error),
     undoNotice: undefined,
     noticeKind: 'error',
     definitionNotice: undefined,

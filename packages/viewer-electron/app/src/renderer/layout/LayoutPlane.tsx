@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import type { LayoutPane } from '@/domain/contracts';
 import { layoutModes } from '@/domain/layout/modes';
@@ -20,7 +21,7 @@ import type { LayoutSource } from '@/domain/layout/sources';
 import { sourceVersion } from '@/domain/files/inspection';
 import { isActiveJob } from '@/domain/operations/jobs';
 import { baseName } from '@/domain/workspaces/planes';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { homeText } from '@/domain/files/path-label';
 import { useHome } from '@/renderer/ui/PathLabel';
 import { Empty, Failure, IconButton, Loading, Row } from '@/renderer/ui/primitives';
@@ -38,13 +39,13 @@ import type { ReadSelection } from './measure';
 import './layout.css';
 
 export const modeLabels: Record<LayoutMode, string> = {
-  collage: 'Collage',
-  'contact-sheet': 'Contact sheet',
+  collage: tr('Collage'),
+  'contact-sheet': tr('Contact sheet'),
   'n-up': 'N-up',
-  booklet: 'Booklet',
-  'step-repeat': 'Step and repeat',
-  poster: 'Poster',
-  nesting: 'Nesting',
+  booklet: tr('Booklet'),
+  'step-repeat': tr('Step and repeat'),
+  poster: tr('Poster'),
+  nesting: tr('Nesting'),
 };
 const formatLabels: Record<LayoutFormat, string> = { pdf: 'PDF', png: 'PNG', jpeg: 'JPEG' };
 
@@ -132,7 +133,7 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
         setSettings(initialSettings(value, suggestion.settings, modes, pane.mode));
       })
       .catch((reason) => {
-        if (!abort.signal.aborted) setFailure(errorMessage(reason));
+        if (!abort.signal.aborted) setFailure(errorText(reason));
       });
     return () => {
       abort.abort();
@@ -173,7 +174,7 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
   if (failure)
     return (
       <Failure
-        title="Can't read these files"
+        title={tr("Can't read these files")}
         detail={failure}
         onRetry={() => setAttempt((value) => value + 1)}
       />
@@ -184,8 +185,11 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
         <Loading
           label={
             progress.total > 1
-              ? `Reading ${progress.done} of ${progress.total} files…`
-              : 'Reading the file…'
+              ? tr('Reading {done} of {total} files…', {
+                  done: progress.done,
+                  total: progress.total,
+                })
+              : tr('Reading the file…')
           }
         />
       </div>
@@ -194,8 +198,8 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
     return (
       <Empty
         icon="image"
-        title="Nothing to lay out"
-        detail="Lay out photos, PDFs or DXF parts. The selected files are none of these."
+        title={tr('Nothing to lay out')}
+        detail={tr('Lay out photos, PDFs or DXF parts. The selected files are none of these.')}
       />
     );
 
@@ -232,7 +236,7 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
       });
       setIDs((previous) => [...previous, id]);
     } catch (reason) {
-      setSaveError(errorMessage(reason));
+      setSaveError(errorText(reason));
     } finally {
       setSaving(false);
     }
@@ -247,9 +251,9 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
 
   const summary = plan?.summary ?? (settings.mode === 'nesting' ? reasonOf('nesting') : '');
   return (
-    <section className="layout-plane" aria-label="Layout">
+    <section className="layout-plane" aria-label={tr('Layout')}>
       <div className="preview-toolbar layout-toolbar">
-        <div className="layout-modes" role="group" aria-label="Layout mode">
+        <div className="layout-modes" role="group" aria-label={tr('Layout mode')}>
           {modes.map((value) => (
             <button
               key={value}
@@ -269,7 +273,9 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
       </div>
       {read.skipped.length > 0 && (
         <p className="layout-notice">
-          Left out: {read.skipped.map((item) => `${item.name} (${item.reason})`).join(', ')}
+          {tr('Left out: {map}', {
+            map: read.skipped.map((item) => `${item.name} (${item.reason})`).join(', '),
+          })}
         </p>
       )}
       {settings.mode === 'nesting' ? (
@@ -285,7 +291,11 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
         <div className="layout-body">
           <div className="layout-main">
             {result && isProblem(result) ? (
-              <Empty icon="warning" title="This layout cannot be made" detail={result.problem} />
+              <Empty
+                icon="warning"
+                title={tr('This layout cannot be made')}
+                detail={trMessage(result.problem)}
+              />
             ) : (
               plan && (
                 <>
@@ -296,23 +306,23 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
                       sources={sheetSources(plan, read.sources)}
                       pictures={pictures}
                       size={plan.plan.pages[shown]!.items.length > 60 ? 'small' : 'large'}
-                      label={`Page ${shown + 1} of ${pages}`}
+                      label={tr('Page {value} of {pages}', { value: shown + 1, pages })}
                     />
                   </div>
                   {pages > 1 && (
                     <div className="layout-pager">
                       <IconButton
                         icon="left"
-                        label="Previous page"
+                        label={tr('Previous page')}
                         disabled={shown === 0}
                         onClick={() => setSheet(shown - 1)}
                       />
                       <span>
-                        Page {shown + 1} of {pages}
+                        {tr('Page')} {shown + 1} {tr('of {pages}', { pages })}
                       </span>
                       <IconButton
                         icon="right"
-                        label="Next page"
+                        label={tr('Next page')}
                         disabled={shown >= pages - 1}
                         onClick={() => setSheet(shown + 1)}
                       />
@@ -322,7 +332,7 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
               )
             )}
             {candidates.length > 1 && (
-              <div className="layout-candidates" role="group" aria-label="Suggested layouts">
+              <div className="layout-candidates" role="group" aria-label={tr('Suggested layouts')}>
                 {candidates.map((candidate) => (
                   <button
                     key={candidate.id}
@@ -345,13 +355,13 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
                       />
                     </span>
                     <strong>{candidate.label}</strong>
-                    <span className="muted">{candidate.result.reason}</span>
+                    <span className="muted">{trMessage(candidate.result.reason)}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
-          <aside className="layout-options" aria-label="Layout options">
+          <aside className="layout-options" aria-label={tr('Layout options')}>
             <div className="layout-options-choices">
               {planned && (
                 <LayoutOptions
@@ -379,7 +389,7 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
             <div className="layout-save" data-viewer-overlay-protected="layout-save">
               {plan && heavy && (
                 <p className="error">
-                  The PDFs in this layout are over 512 MB together. Choose fewer.
+                  {tr('The PDFs in this layout are over 512 MB together. Choose fewer.')}
                 </p>
               )}
               {plan && (
@@ -388,12 +398,14 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
                   disabled={working || heavy || !!invalid || !folder.trim()}
                   onClick={() => void save(plan)}
                 >
-                  {working ? 'Saving…' : `Save ${formatLabels[plan.plan.format]}`}
+                  {working
+                    ? tr('Saving…')
+                    : tr('Save {value}', { value: formatLabels[plan.plan.format] })}
                 </button>
               )}
               {(saveError || tracking.problem) && (
                 <p className="error" role="alert">
-                  {saveError || tracking.problem}
+                  {trMessage(saveError) || trMessage(tracking.problem)}
                 </p>
               )}
               {exports.map((job) => (
@@ -401,16 +413,16 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
                   <span role="status">
                     {homeText(
                       (isActiveJob(job)
-                        ? `${Math.round((job.progress ?? 0) * 100)}% · ${job.detail || 'Saving…'}`
+                        ? `${Math.round((job.progress ?? 0) * 100)}% · ${job.detail || tr('Saving…')}`
                         : job.status === 'completed'
-                          ? 'Saved'
+                          ? tr('Saved')
                           : job.status) + (job.errors[0] ? ` · ${job.errors[0].message}` : ''),
                       home,
                     )}
                   </span>
                   {isActiveJob(job) && (
                     <button onClick={() => void window.viewer.cancelJob(job.id).catch(report)}>
-                      Cancel
+                      {tr('Cancel')}
                     </button>
                   )}
                   {job.completed
@@ -428,7 +440,7 @@ export default function LayoutPlane({ pane }: { pane: LayoutPane }) {
                             .catch(report)
                         }
                       >
-                        Open {baseName(item.destination!)}
+                        {tr('Open {baseName}', { baseName: baseName(item.destination!) })}
                       </button>
                     ))}
                 </div>
@@ -466,13 +478,13 @@ function Output({
   const page = settings[mode].page;
   const paper = page.size !== 'fit' && !isScreenSize(page.size);
   return (
-    <section className="layout-section" aria-label="Save">
+    <section className="layout-section" aria-label={tr('Save')}>
       <Row
         as="div"
         compact
-        label="Save as"
+        label={tr('Save as')}
         control={
-          <div className="layout-segmented" role="group" aria-label="Format">
+          <div className="layout-segmented" role="group" aria-label={tr('Format')}>
             {(['pdf', 'png', 'jpeg'] as const).map((value) => (
               <button
                 key={value}
@@ -482,7 +494,7 @@ function Output({
                 title={
                   plan.formats.includes(value)
                     ? undefined
-                    : 'An image holds one page without PDF pages.'
+                    : tr('An image holds one page without PDF pages.')
                 }
                 onClick={() => onChange(changeMode(settings, mode, { format: value }))}
               >
@@ -495,18 +507,21 @@ function Output({
       {format !== 'pdf' && paper && (
         <Row
           compact
-          label="Resolution"
+          label={tr('Resolution')}
           control={
             <ChoiceButton
-              label="Resolution"
+              label={tr('Resolution')}
               value={String(settings.dpi)}
-              choices={[150, 300, 600].map((dpi) => ({ value: String(dpi), label: `${dpi} dpi` }))}
+              choices={[150, 300, 600].map((dpi) => ({
+                value: String(dpi),
+                label: tr('{dpi} dpi', { dpi }),
+              }))}
               onChoose={(value) => onChange({ ...settings, dpi: Number(value) })}
             />
           }
         />
       )}
-      {plan.note && <p className="layout-note">{plan.note}</p>}
+      {plan.note && <p className="layout-note">{trMessage(plan.note)}</p>}
       <FileNameField
         value={name}
         folder={folder}

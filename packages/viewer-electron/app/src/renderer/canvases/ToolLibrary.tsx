@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useEffect, useState } from 'react';
 import type { ToolLibraryPane } from '@/domain/contracts';
 import type { CanvasLibraryEntry, CanvasLibraryReply } from '@/domain/canvases/library';
 import { baseName } from '@/domain/workspaces/planes';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { Empty, Loading, PathField } from '@/renderer/ui/primitives';
 import './tools.css';
@@ -25,7 +26,7 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
         if (live) setLibrary(value);
       },
       (error: unknown) => {
-        if (live) setError(errorMessage(error));
+        if (live) setError(errorText(error));
       },
     );
     return () => {
@@ -40,7 +41,7 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
       await work();
       if (refresh) await load();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -62,44 +63,46 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
     `${entry.title} ${entry.path}`.toLocaleLowerCase().includes(needle),
   );
   return (
-    <section className="tool-library" aria-label="Tool library">
+    <section className="tool-library" aria-label={tr('Tool library')}>
       <header className="tool-library-toolbar" data-viewer-overlay-protected="tool-library-toolbar">
         <input
           type="search"
-          aria-label="Search tools"
-          placeholder="Search tools or projects…"
+          aria-label={tr('Search tools')}
+          placeholder={tr('Search tools or projects…')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <button disabled={busy} onClick={() => void act(load, false)}>
-          Refresh
+          {tr('Refresh')}
         </button>
         <button disabled={busy} onClick={() => void act(() => workspace.newChat([]))}>
-          New Tool…
+          {tr('New Tool…')}
         </button>
       </header>
       {error && (
         <p className="canvas-message" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       {!library && !error ? (
-        <Loading label="Opening tool library…" />
+        <Loading label={tr('Opening tool library…')} />
       ) : !library ? null : !library.entries.length ? (
         <Empty
-          title="Your tools live here"
-          detail="Ask an agent to build a tool in Chat. Its code, context and saved inputs appear here."
+          title={tr('Your tools live here')}
+          detail={tr(
+            'Ask an agent to build a tool in Chat. Its code, context and saved inputs appear here.',
+          )}
         />
       ) : (
         <div className="tool-library-content">
           <div className="tool-library-list">
             <table>
-              <caption className="visually-hidden">Saved project tools</caption>
+              <caption className="visually-hidden">{tr('Saved project tools')}</caption>
               <thead>
                 <tr>
-                  <th>Tool</th>
-                  <th>Project</th>
-                  <th>Status</th>
+                  <th>{tr('Tool')}</th>
+                  <th>{tr('Project')}</th>
+                  <th>{tr('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -114,34 +117,42 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
                         }}
                       >
                         {entry.title}
-                        <small>Revision {entry.revision}</small>
+                        <small>{tr('Revision {revision}', { revision: entry.revision })}</small>
                       </button>
                     </th>
                     <td title={entry.path}>{baseName(entry.path)}</td>
-                    <td>{entry.problem ?? (entry.enabled ? 'Enabled' : 'Disabled')}</td>
+                    <td>
+                      {trMessage(entry.problem) ?? (entry.enabled ? tr('Enabled') : tr('Disabled'))}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!rows?.length && <p className="tool-library-hint">No tools match “{query}”.</p>}
+            {!rows?.length && (
+              <p className="tool-library-hint">{tr('No tools match “{query}”.', { query })}</p>
+            )}
             {library.truncated && (
-              <p className="tool-library-hint">Showing up to 1,000 saved tools.</p>
+              <p className="tool-library-hint">{tr('Showing up to 1,000 saved tools.')}</p>
             )}
           </div>
           {selected ? (
-            <aside className="tool-library-details" aria-label="Selected tool">
+            <aside className="tool-library-details" aria-label={tr('Selected tool')}>
               <h2>{selected.title}</h2>
               <p>
-                {selected.sources} sources · {selected.assets} assets · Revision {selected.revision}
+                {tr('{sources} sources · {assets} assets · Revision {revision}', {
+                  sources: selected.sources,
+                  assets: selected.assets,
+                  revision: selected.revision,
+                })}
               </p>
               {selected.path && <PathField path={selected.path} />}
-              {selected.problem && <p role="status">{selected.problem}</p>}
+              {selected.problem && <p role="status">{trMessage(selected.problem)}</p>}
               <div className="tool-library-actions">
                 <button
                   disabled={busy || !selected.available}
                   onClick={() => void act(() => workspace.openCanvas(selected.id, pane.id))}
                 >
-                  Open Tool
+                  {tr('Open Tool')}
                 </button>
                 <button
                   disabled={busy || !selected.available}
@@ -155,7 +166,7 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
                     })
                   }
                 >
-                  Conversation
+                  {tr('Conversation')}
                 </button>
                 <button
                   disabled={busy || !selected.available}
@@ -170,7 +181,7 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
                     })
                   }
                 >
-                  Duplicate
+                  {tr('Duplicate')}
                 </button>
               </div>
               <form
@@ -180,7 +191,7 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
                 }}
               >
                 <label>
-                  Name
+                  {tr('Name')}
                   <input
                     value={name}
                     maxLength={200}
@@ -194,7 +205,7 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
                     busy || !selected.available || !name.trim() || name.trim() === selected.title
                   }
                 >
-                  Rename
+                  {tr('Rename')}
                 </button>
               </form>
               <label className="tool-library-enabled">
@@ -207,14 +218,14 @@ export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {
                     void act(() => configure(selected, selected.title, enabled));
                   }}
                 />
-                Enable Tool
+                {tr('Enable Tool')}
               </label>
               <p className="tool-library-hint">
-                Disabling stops the tool and prevents its actions from running.
+                {tr('Disabling stops the tool and prevents its actions from running.')}
               </p>
             </aside>
           ) : (
-            <p className="tool-library-hint">Select a tool to manage it.</p>
+            <p className="tool-library-hint">{tr('Select a tool to manage it.')}</p>
           )}
         </div>
       )}

@@ -1,5 +1,6 @@
 /* Private Markdown documents reuse Viewer's editor and reading surface. Closing
  * a plane detaches this view; the document and its pending write remain owned by Notes. */
+import { tr, trMessage } from '@/domain/language/text';
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import ReactMarkdown from 'react-markdown';
@@ -11,7 +12,7 @@ import {
   reorderChecklist,
   removeChecklistItem,
 } from '@/domain/editing/notes';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { report, updatePane, useViewer } from '@/renderer/state/store';
 import { registerEditingPlane, type EditorHandle } from '@/renderer/editing/planes';
@@ -32,7 +33,7 @@ import { DictationButton } from '@/renderer/speech/DictationButton';
 
 const TextEditor = lazy(() => import('@/renderer/previews/editor/TextEditor'));
 /** A note's save states, widest first: each is drawn, only the current one shown. */
-const saveStates = ['Not saved', 'Saving…', 'Saved'] as const;
+const saveStates = [tr('Not saved'), tr('Saving…'), tr('Saved')] as const;
 
 export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; visible: boolean }) {
   useSyncExternalStore(subscribeNotes, noteGeneration);
@@ -65,7 +66,7 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
   const exported = useRef(exportNote);
   exported.current = exportNote;
   useEffect(() => {
-    void loadNote(pane.id, pane.documentID, true).catch((error) => setError(errorMessage(error)));
+    void loadNote(pane.id, pane.documentID, true).catch((error) => setError(errorText(error)));
     const stop = window.viewer.onEvent((event) => {
       if (event.type === 'note-changed' && event.id === current.current?.document.id)
         void loadNote(pane.id, event.id, true).catch(report);
@@ -102,28 +103,32 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
   if (!session)
     return error ? (
       <Failure
-        title="Can’t open this note"
+        title={tr('Can’t open this note')}
         detail={error}
         onRetry={() => {
           setError('');
-          void loadNote(pane.id, pane.documentID).catch((error) => setError(errorMessage(error)));
+          void loadNote(pane.id, pane.documentID).catch((error) => setError(errorText(error)));
         }}
       />
     ) : (
-      <Loading label="Opening note…" />
+      <Loading label={tr('Opening note…')} />
     );
   const checklist = session.document.kind === 'checklist';
   const items = checklistItems(session.text);
   const changed =
     session.text !== session.document.text || session.title !== session.document.title;
-  const saveState = session.error ? 'Not saved' : changed || session.pending ? 'Saving…' : 'Saved';
+  const saveState = session.error
+    ? tr('Not saved')
+    : changed || session.pending
+      ? tr('Saving…')
+      : tr('Saved');
   const toolbar = (
     <div className="preview-toolbar">
       <button aria-pressed={!source} onClick={() => setSource(false)}>
-        {checklist ? 'Checklist' : 'Document'}
+        {checklist ? tr('Checklist') : tr('Document')}
       </button>
       <button aria-pressed={source} onClick={() => setSource(true)}>
-        Source
+        {tr('Source')}
       </button>
       {/* the three states share one width, so typing never resizes the header */}
       <span className="note-save-state muted" role="status">
@@ -137,7 +142,7 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
       <DictationButton
         compact
         target={JSON.stringify([pane.id, documentID, session.text])}
-        destination={`Append to ${session.title || 'note'}`}
+        destination={tr('Append to {value}', { value: session.title || tr('note') })}
         disabled={!visible || noteLocked(session.document.id)}
         onUse={(text) => {
           const note = current.current;
@@ -154,8 +159,12 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
           });
         }}
       />
-      <IconButton icon="share" label="Export…" onClick={() => void exportNote().catch(report)} />
-      <IconButton icon="trash" label="Move to Trash…" onClick={() => setTrashing(true)} />
+      <IconButton
+        icon="share"
+        label={tr('Export…')}
+        onClick={() => void exportNote().catch(report)}
+      />
+      <IconButton icon="trash" label={tr('Move to Trash…')} onClick={() => setTrashing(true)} />
     </div>
   );
   const markdown = (text: string) => (
@@ -164,7 +173,11 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
       skipHtml
       components={{
         a: ({ children }) => <span>{children}</span>,
-        img: ({ alt }) => <span className="muted">[Image: {alt || 'image'}]</span>,
+        img: ({ alt }) => (
+          <span className="muted">
+            {tr('[Image:')} {alt || tr('image')}]
+          </span>
+        ),
       }}
     >
       {text}
@@ -178,9 +191,9 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
     >
       {header ? createPortal(toolbar, header) : toolbar}
       <label className="note-title">
-        Title
+        {tr('Title')}
         <input
-          aria-label="Note title"
+          aria-label={tr('Note title')}
           maxLength={255}
           value={session.title}
           onChange={(event) => changeNote(pane.id, { title: event.target.value })}
@@ -188,22 +201,22 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
       </label>
       {session.document.recoveredFrom && (
         <p className="inline-warning">
-          Another view changed this note, so these edits were saved as a separate note.
+          {tr('Another view changed this note, so these edits were saved as a separate note.')}
         </p>
       )}
       {session.error && (
         <p className="error" role="alert">
-          {session.error}{' '}
+          {trMessage(session.error)}{' '}
           <button onClick={() => void flushNote(pane.id).catch(report)}>{tryAgainLabel}</button>
         </p>
       )}
       {source ? (
-        <Suspense fallback={<Loading label="Opening editor…" />}>
+        <Suspense fallback={<Loading label={tr('Opening editor…')} />}>
           <TextEditor
             key={session.editorKey}
             text={session.text}
             language="markdown"
-            label={`Edit ${session.title}`}
+            label={tr('Edit {title}', { title: session.title })}
             settings={{ ...settings.editor, fontSize: settings.previews.textFontSize }}
             onHandle={(handle) => {
               editor.current = handle;
@@ -216,13 +229,13 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
         </Suspense>
       ) : checklist ? (
         <div className="note-reading">
-          {items.length === 0 && <p className="muted">Add the first item below.</p>}
+          {items.length === 0 && <p className="muted">{tr('Add the first item below.')}</p>}
           <ol className="note-checklist">
             {items.map((row, index) => (
               <li key={row.line}>
                 <input
                   type="checkbox"
-                  aria-label={`Complete ${row.text}`}
+                  aria-label={tr('Complete {text}', { text: row.text })}
                   checked={row.checked}
                   onChange={(event) =>
                     changeNote(pane.id, {
@@ -233,7 +246,7 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
                   }
                 />
                 <input
-                  aria-label={`Item ${index + 1}`}
+                  aria-label={tr('Item {value}', { value: index + 1 })}
                   value={row.text}
                   onChange={(event) =>
                     changeNote(pane.id, {
@@ -243,29 +256,29 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
                 />
                 <button
                   disabled={index === 0}
-                  aria-label={`Move item ${index + 1} up`}
+                  aria-label={tr('Move item {value} up', { value: index + 1 })}
                   onClick={() =>
                     changeNote(pane.id, {
                       text: reorderChecklist(session.text, row.line, items[index - 1]!.line),
                     })
                   }
                 >
-                  Up
+                  {tr('Up')}
                 </button>
                 <button
                   disabled={index === items.length - 1}
-                  aria-label={`Move item ${index + 1} down`}
+                  aria-label={tr('Move item {value} down', { value: index + 1 })}
                   onClick={() =>
                     changeNote(pane.id, {
                       text: reorderChecklist(session.text, row.line, items[index + 1]!.line),
                     })
                   }
                 >
-                  Down
+                  {tr('Down')}
                 </button>
                 <IconButton
                   icon="close"
-                  label={`Remove item ${index + 1}`}
+                  label={tr('Remove item {value}', { value: index + 1 })}
                   onClick={() =>
                     changeNote(pane.id, { text: removeChecklistItem(session.text, row.line) })
                   }
@@ -291,12 +304,12 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
             }}
           >
             <input
-              aria-label="New checklist item"
+              aria-label={tr('New checklist item')}
               value={item}
               onChange={(event) => setItem(event.target.value)}
-              placeholder="New item"
+              placeholder={tr('New item')}
             />
-            <button disabled={!item.trim()}>Add</button>
+            <button disabled={!item.trim()}>{tr('Add')}</button>
           </form>
         </div>
       ) : (
@@ -304,11 +317,11 @@ export default function NotePlane({ pane, visible }: { pane: NotePaneRecord; vis
           {session.text ? (
             markdown(session.text)
           ) : (
-            <button onClick={() => setSource(true)}>Start writing</button>
+            <button onClick={() => setSource(true)}>{tr('Start writing')}</button>
           )}
         </article>
       )}
-      {!visible && <span className="sr-only">Note stays saved while out of view.</span>}
+      {!visible && <span className="sr-only">{tr('Note stays saved while out of view.')}</span>}
       {trashing && <TrashNoteDialog note={session.document} onClose={() => setTrashing(false)} />}
     </div>
   );

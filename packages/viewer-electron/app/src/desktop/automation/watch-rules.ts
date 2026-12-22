@@ -409,7 +409,9 @@ export class WatchRules {
       }
       if (result && ['failed', 'cancelled'].includes(result.status))
         throw new Error(
-          'The last run ' + result.status + '. Inspect its results, then enable the rule again.',
+          result.status === 'failed'
+            ? 'The last run failed. Inspect its results, then enable the rule again.'
+            : 'The last run was canceled. Inspect its results, then enable the rule again.',
         );
       const remaining = (rule.lastStarted ?? 0) + rule.scope.cooldownSeconds * 1000 - this.now();
       if (remaining > 0) {

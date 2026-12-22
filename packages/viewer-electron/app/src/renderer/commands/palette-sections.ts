@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { categories } from '@/domain/preferences/catalog';
 import type { DiscoverableCommand } from './registry';
 import {
@@ -86,10 +87,10 @@ export function workspaceRows(
     headings,
     note: searching
       ? matching.length > selected.length
-        ? `${matching.length - selected.length} more · keep typing`
+        ? tr('{value} more · keep typing', { value: matching.length - selected.length })
         : undefined
       : total
-        ? `${plural(total, 'defined workspace')} · type to search`
+        ? tr('{count} · type to search', { count: plural(total, 'defined workspace') })
         : undefined,
   };
 }
@@ -149,7 +150,7 @@ export function paletteRows(
     ? [
         {
           id: moreWorkspacesID,
-          label: `All ${plural(loose.length, 'Matching Workspace')}`,
+          label: tr('All {count}', { count: plural(loose.length, 'Matching Workspace') }),
           group: 'Workspaces',
           icon: 'dock',
           aliases: [],
@@ -338,7 +339,7 @@ function foldChoices(items: readonly Scored[], needle: string): Scored[] {
         icon: 'settings',
         setting: {
           name,
-          value: current.command.setting!.current ? current.command.setting!.choice : 'Custom',
+          value: current.command.setting!.current ? current.command.setting!.choice : tr('Custom'),
         },
       },
     });
@@ -399,7 +400,7 @@ function basePaletteRows(
       ? [
           {
             id: moreSettingsID,
-            label: `All ${plural(settings.length, 'Matching Setting')}`,
+            label: tr('All {count}', { count: plural(settings.length, 'Matching Setting') }),
             group: 'Settings',
             icon: 'settings',
             aliases: [],
@@ -455,7 +456,7 @@ export function unavailableRows(
 /** An on/off setting by its name beside its switch: "Sort folders first", not "Turn off: …". */
 const byName = (row: ResolvedCommand): ResolvedCommand =>
   typeof row.setting?.value === 'boolean'
-    ? { ...row, label: (row.setting.workspace ? 'This workspace › ' : '') + row.setting.name }
+    ? { ...row, label: (row.setting.workspace ? tr('This workspace › ') : '') + row.setting.name }
     : row;
 /** The recent files alone, the latest first; typing narrows them by name, then by folder. */
 export function recentFileRows(commands: readonly ResolvedCommand[], query: string): PaletteView {

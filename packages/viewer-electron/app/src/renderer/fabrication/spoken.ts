@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CheckSession } from './check';
 import { countText } from '@/domain/layout/nesting/format';
 import { modelPermissionCovers } from '@/domain/models/permissions';
@@ -20,9 +21,16 @@ export function gradedText(check: CheckSession): string {
   const findings = check.result?.findings ?? [];
   const confirmed = findings.filter((item) => item.grade.status === 'confirmed').length;
   const graded = findings.length
-    ? `${countText(findings.length, 'finding')}, ${confirmed} confirmed by Viewer`
+    ? tr('{countText}, {confirmed} confirmed by Viewer', {
+        countText: countText(findings.length, 'finding'),
+        confirmed,
+      })
     : 'no findings';
-  if (check.kept) return `Checked at ${clockText(check.checked ?? Date.now())}: ${graded}`;
+  if (check.kept)
+    return tr('Checked at {clockText}: {graded}', {
+      clockText: clockText(check.checked ?? Date.now()),
+      graded,
+    });
   return graded.charAt(0).toUpperCase() + graded.slice(1);
 }
 
@@ -37,14 +45,21 @@ async function start(
     (item) => item.id === check.providerID,
   );
   // the run button's own name, Title Case as a button is
-  const files = `Check ${countText(check.opening?.sources.length ?? 0, 'File')}`;
+  const files = tr('Check {countText}', {
+    countText: countText(check.opening?.sources.length ?? 0, 'File'),
+  });
   if (!provider?.model)
-    return progress(`Choose a model to check with in the check panel, then choose ${files}.`);
+    return progress(
+      tr('Choose a model to check with in the check panel, then choose {files}.', { files }),
+    );
   const permission = await window.viewer.providerPermissionGet(provider.id).catch(() => null);
   if (signal.aborted || checkSession() !== check) return;
   if (modelPermissionCovers(permission, provider, 'images')) return void runCheck();
   progress(
-    `${provider.name} may not receive pictures yet. Choose Allow pictures for ${provider.name} in the check panel, then ${files}.`,
+    tr(
+      '{name} may not receive pictures yet. Choose Allow pictures for {name} in the check panel, then {files}.',
+      { name: provider.name, files },
+    ),
   );
 }
 
@@ -73,21 +88,25 @@ export function gradedCheck(
     const follow = () => {
       const current = checkSession();
       if (!current || !sameJob(current.paths, paths))
-        return settle({ error: new Error('The check closed before it was graded.') });
+        return settle({ error: new Error(tr('The check closed before it was graded.')) });
       switch (current.phase) {
         case 'opening':
-          return progress('Listing the job’s files');
+          return progress(tr('Listing the job’s files'));
         case 'comparing':
-          return progress(`Comparing the job with the check at ${clockText(current.checked!)}`);
+          return progress(
+            tr('Comparing the job with the check at {clockText}', {
+              clockText: clockText(current.checked!),
+            }),
+          );
         case 'empty':
           return settle({
-            error: new Error(current.nothing?.text ?? 'There is nothing to check.'),
+            error: new Error(current.nothing?.text ?? tr('There is nothing to check.')),
           });
         case 'failed':
-          return settle({ error: new Error(current.error ?? 'The check did not finish.') });
+          return settle({ error: new Error(current.error ?? tr('The check did not finish.')) });
         case 'drawing':
         case 'asking':
-          return progress(current.progress ?? 'Checking');
+          return progress(current.progress ?? tr('Checking'));
         case 'checked':
           if (!current.stale) return settle({ check: current });
           break;

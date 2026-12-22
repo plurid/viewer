@@ -1,3 +1,5 @@
+import { plural } from '@/domain/plural';
+import { tr } from '@/domain/language/text';
 import { LineError, parseLine, type Step, type Word } from './lex';
 import { boundedEditDistance } from '@/domain/search/approximate';
 
@@ -51,19 +53,19 @@ export const verbs: readonly Verb[] = [
   {
     key: 'quit',
     names: ['q[uit]', 'kill-pane', 'killp'],
-    help: 'Close the plane',
+    help: tr('Close the plane'),
     bang: 'discards its unsaved text',
   },
   {
     key: 'qall',
     names: ['qa[ll]', 'quita[ll]'],
-    help: 'Close every plane in the workspace',
+    help: tr('Close every plane in the workspace'),
     bang: 'discards unsaved text',
   },
   {
     key: 'only',
     names: ['on[ly]'],
-    help: 'Close every other plane, keeping the ones this plane opened from',
+    help: tr('Close every other plane, keeping the ones this plane opened from'),
     bang: 'discards unsaved text',
   },
   {
@@ -72,18 +74,18 @@ export const verbs: readonly Verb[] = [
     usage: '[path]',
     args: [0, 1],
     complete: 'path',
-    help: 'Save; with a path, Save As there',
+    help: tr('Save; with a path, Save As there'),
   },
-  { key: 'wall', names: ['wa[ll]'], help: 'Save every edited file' },
-  { key: 'wq', names: ['wq'], help: 'Save, then close the plane' },
-  { key: 'xit', names: ['x[it]', 'exi[t]'], help: 'Save if changed, then close the plane' },
+  { key: 'wall', names: ['wa[ll]'], help: tr('Save every edited file') },
+  { key: 'wq', names: ['wq'], help: tr('Save, then close the plane') },
+  { key: 'xit', names: ['x[it]', 'exi[t]'], help: tr('Save if changed, then close the plane') },
   {
     key: 'edit',
     names: ['e[dit]'],
     usage: '{path}',
     args: [1, 1],
     complete: 'location',
-    help: 'Open a path as a plane, a text file for editing',
+    help: tr('Open a path as a plane, a text file for editing'),
   },
   {
     key: 'cd',
@@ -91,16 +93,16 @@ export const verbs: readonly Verb[] = [
     usage: '[path]',
     args: [0, 1],
     complete: 'location',
-    help: 'Show a folder in this files plane; home without one',
+    help: tr('Show a folder in this files plane; home without one'),
   },
-  { key: 'pwd', names: ['pw[d]'], help: 'Show this plane’s folder' },
+  { key: 'pwd', names: ['pw[d]'], help: tr('Show this plane’s folder') },
   {
     key: 'split',
     names: ['sp[lit]'],
     usage: '[path]',
     args: [0, 1],
     complete: 'location',
-    help: 'Split Down: a tile below, showing the path',
+    help: tr('Split Down: a tile below, showing the path'),
   },
   {
     key: 'vsplit',
@@ -108,7 +110,7 @@ export const verbs: readonly Verb[] = [
     usage: '[path]',
     args: [0, 1],
     complete: 'location',
-    help: 'Split Right: a tile beside, showing the path',
+    help: tr('Split Right: a tile beside, showing the path'),
   },
   {
     key: 'split-window',
@@ -116,7 +118,7 @@ export const verbs: readonly Verb[] = [
     usage: '[-h] [-c path]',
     flags: { h: 'switch', v: 'switch', c: 'path' },
     complete: 'location',
-    help: 'Split Down, or Split Right with -h',
+    help: tr('Split Down, or Split Right with -h'),
     tmux: true,
   },
   {
@@ -124,17 +126,19 @@ export const verbs: readonly Verb[] = [
     names: ['mkd[ir]'],
     usage: '{name}',
     args: [1, 1],
-    help: 'A new folder in this folder',
+    help: tr('A new folder in this folder'),
   },
-  { key: 'touch', names: ['touch'], usage: '{name}', args: [1, 1], help: 'A new file here' },
-  { key: 'mv', names: ['mv'], usage: '{name}', args: [1, 1], help: 'Rename the selected item' },
+  { key: 'touch', names: ['touch'], usage: '{name}', args: [1, 1], help: tr('A new file here') },
+  { key: 'mv', names: ['mv'], usage: '{name}', args: [1, 1], help: tr('Rename the selected item') },
   {
     key: 'filter',
     names: ['filter'],
     usage: '[query]',
     rest: true,
     complete: 'query',
-    help: 'Filter this files plane: words, ext:md, size>10mb, modified<7d, tag:red; none clears',
+    help: tr(
+      'Filter this files plane: words, ext:md, size>10mb, modified<7d, tag:red; none clears',
+    ),
   },
   {
     key: 'find',
@@ -142,7 +146,7 @@ export const verbs: readonly Verb[] = [
     usage: '{query}',
     rest: true,
     complete: 'query',
-    help: 'Search this folder and its subfolders; the results open as a plane',
+    help: tr('Search this folder and its subfolders; the results open as a plane'),
   },
   {
     key: 'select',
@@ -150,7 +154,7 @@ export const verbs: readonly Verb[] = [
     usage: '{glob|query}',
     rest: true,
     complete: 'query',
-    help: 'Add the items matching to the selection: *.md *.txt, or a query',
+    help: tr('Add the items matching to the selection: *.md *.txt, or a query'),
   },
   {
     key: 'deselect',
@@ -158,16 +162,16 @@ export const verbs: readonly Verb[] = [
     usage: '{glob|query}',
     rest: true,
     complete: 'query',
-    help: 'Take the items matching out of the selection',
+    help: tr('Take the items matching out of the selection'),
   },
-  { key: 'trash', names: ['trash'], help: 'Move the selection to the Trash' },
+  { key: 'trash', names: ['trash'], help: tr('Move the selection to the Trash') },
   {
     key: 'tabnew',
     names: ['tabnew', 'new-window', 'neww'],
     usage: '[name]',
     flags: { n: 'value' },
     args: [0, 1],
-    help: 'A new workspace',
+    help: tr('A new workspace'),
   },
   {
     key: 'tabnext',
@@ -175,12 +179,12 @@ export const verbs: readonly Verb[] = [
     usage: '[n|name]',
     args: [0, 1],
     complete: 'workspace',
-    help: 'The next workspace, or the one numbered or named',
+    help: tr('The next workspace, or the one numbered or named'),
   },
   {
     key: 'tabprevious',
     names: ['tabp[revious]', 'tabN[ext]', 'previous-window', 'prev'],
-    help: 'The previous workspace',
+    help: tr('The previous workspace'),
   },
   {
     key: 'select-window',
@@ -188,20 +192,20 @@ export const verbs: readonly Verb[] = [
     usage: '-t {name}',
     flags: { t: 'value' },
     complete: 'workspace',
-    help: 'The workspace named',
+    help: tr('The workspace named'),
     tmux: true,
   },
   {
     key: 'tabclose',
     names: ['tabc[lose]', 'kill-window', 'killw'],
-    help: 'Delete the workspace, after asking; Undo restores it',
+    help: tr('Delete the workspace, after asking; Undo restores it'),
   },
   {
     key: 'rename-window',
     names: ['rename-window', 'renamew'],
     usage: '{name}',
     args: [1, 1],
-    help: 'Rename the workspace',
+    help: tr('Rename the workspace'),
     tmux: true,
   },
   {
@@ -210,7 +214,7 @@ export const verbs: readonly Verb[] = [
     usage: '{setting}…',
     args: [0, 20],
     complete: 'setting',
-    help: 'Settings: grid, nogrid, grid!, grid?, grid&, opacity=60; none lists them',
+    help: tr('Settings: grid, nogrid, grid!, grid?, grid&, opacity=60; none lists them'),
   },
   {
     key: 'setlocal',
@@ -218,7 +222,7 @@ export const verbs: readonly Verb[] = [
     usage: '{setting}…',
     args: [1, 20],
     complete: 'local-setting',
-    help: 'This workspace’s own: minimap!, grid&',
+    help: tr('This workspace’s own: minimap!, grid&'),
   },
   {
     key: 'colorscheme',
@@ -226,7 +230,7 @@ export const verbs: readonly Verb[] = [
     usage: '{theme}',
     args: [1, 1],
     complete: 'theme',
-    help: 'The color theme for this appearance',
+    help: tr('The color theme for this appearance'),
   },
   {
     key: 'profile',
@@ -234,7 +238,7 @@ export const verbs: readonly Verb[] = [
     usage: '{profile}',
     args: [1, 1],
     complete: 'profile',
-    help: 'Apply a setting profile',
+    help: tr('Apply a setting profile'),
   },
   {
     key: 'layout',
@@ -242,14 +246,14 @@ export const verbs: readonly Verb[] = [
     usage: '{layout}',
     args: [1, 1],
     complete: 'layout',
-    help: 'A tiling layout or a layout template',
+    help: tr('A tiling layout or a layout template'),
   },
   {
     key: 'select-pane',
     names: ['select-pane', 'selectp'],
     usage: '-L|-R|-U|-D',
     flags: LRUD,
-    help: 'The plane left, right, up or down',
+    help: tr('The plane left, right, up or down'),
     tmux: true,
   },
   {
@@ -258,16 +262,16 @@ export const verbs: readonly Verb[] = [
     usage: '-L|-R|-U|-D [n]',
     flags: LRUD,
     args: [0, 1],
-    help: 'Grow the active tile toward a neighbor, n steps',
+    help: tr('Grow the active tile toward a neighbor, n steps'),
     tmux: true,
   },
   {
     key: 'display-panes',
     names: ['display-panes', 'displayp'],
-    help: 'Label the planes in view to jump to one',
+    help: tr('Label the planes in view to jump to one'),
     tmux: true,
   },
-  { key: 'command-prompt', names: ['command-prompt'], help: 'The command line', tmux: true },
+  { key: 'command-prompt', names: ['command-prompt'], help: tr('The command line'), tmux: true },
   {
     key: 'mode',
     names: ['mode', 'switch-client', 'switchc'],
@@ -275,7 +279,7 @@ export const verbs: readonly Verb[] = [
     flags: { T: 'value' },
     args: [0, 1],
     complete: 'mode',
-    help: 'Enter a key mode until Escape; none leaves it',
+    help: tr('Enter a key mode until Escape; none leaves it'),
   },
   {
     key: 'bind',
@@ -283,7 +287,7 @@ export const verbs: readonly Verb[] = [
     usage: '[-n|-r|-T mode] {keys} {line}',
     flags: { n: 'switch', r: 'switch', T: 'value' },
     rest: true,
-    help: 'Bind keys for this session: -n without the prefix, -r repeating, -T in a mode',
+    help: tr('Bind keys for this session: -n without the prefix, -r repeating, -T in a mode'),
   },
   {
     key: 'unbind',
@@ -291,28 +295,28 @@ export const verbs: readonly Verb[] = [
     usage: '[-n|-T mode] {keys}',
     flags: { n: 'switch', T: 'value' },
     args: [1, 1],
-    help: 'Unbind keys for this session',
+    help: tr('Unbind keys for this session'),
   },
   {
     key: 'alias',
     names: ['com[mand]', 'alias', 'command-alias'],
     usage: '{Name} {line}',
     rest: true,
-    help: 'Name a line for this session; :Name runs it, $1… and $* its words',
+    help: tr('Name a line for this session; :Name runs it, $1… and $* its words'),
   },
   {
     key: 'unalias',
     names: ['delc[ommand]', 'unalias'],
     usage: '{Name}',
     args: [1, 1],
-    help: 'Forget a named line of this session',
+    help: tr('Forget a named line of this session'),
   },
   {
     key: 'send-keys',
     names: ['send-keys', 'send'],
     usage: '{text|Key}…',
     args: [1, 50],
-    help: 'Type into the terminal plane: words as text, Enter, Tab, C-c as keys',
+    help: tr('Type into the terminal plane: words as text, Enter, Tab, C-c as keys'),
     tmux: true,
   },
   {
@@ -321,9 +325,9 @@ export const verbs: readonly Verb[] = [
     usage: '[topic]',
     args: [0, 1],
     complete: 'help',
-    help: 'This list, or one command’s or setting’s help',
+    help: tr('This list, or one command’s or setting’s help'),
   },
-  { key: 'history', names: ['his[tory]'], help: 'Recent lines' },
+  { key: 'history', names: ['his[tory]'], help: tr('Recent lines') },
 ];
 
 /** A name in vim's notation as the shortest form and the whole name. */
@@ -410,13 +414,13 @@ export function bindStep(step: Step, verb: Verb): BoundStep {
   if (!verb.rest && words.length > most)
     throw new LineError(
       most
-        ? `:${name} takes at most ${most} ${most === 1 ? 'word' : 'words'}.`
-        : `:${name} takes no words.`,
+        ? tr(':{name} takes at most {words}.', { name, words: plural(most, 'word') })
+        : tr(':{name} takes no words.', { name }),
       words[most]!.at,
     );
   if (!verb.rest && words.length < least)
     throw new LineError(
-      `:${name} needs ${verb.usage ?? 'a word'}.`,
+      tr(':{name} needs {usage}.', { name, usage: verb.usage ?? tr('a word') }),
       step.words.at(-1)?.end ?? step.at,
     );
   return { flags, args: words };

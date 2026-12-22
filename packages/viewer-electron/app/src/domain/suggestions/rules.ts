@@ -1,3 +1,5 @@
+import { countedText, tr } from '@/domain/language/text';
+import { plural } from '@/domain/plural';
 import { archiveFile } from '@/domain/operations/extract';
 import type { FileEntry } from '@/domain/contracts';
 import type { KnownRepository } from '@/domain/comparison/git';
@@ -57,9 +59,9 @@ export const copyName = (entry: FileEntry) =>
 const family = (name: string) => (entry: FileEntry) => fileFamily(entry) === name;
 const total = (entries: readonly FileEntry[]) =>
   entries.reduce((sum, entry) => sum + entry.size, 0);
-/** "a.pdf", "3 PDFs": one name, or a count of a kind. */
-const count = (entries: readonly FileEntry[], one: string, many: string) =>
-  entries.length === 1 ? one : `${entries.length} ${many}`;
+/** "PDF, 12 MB", "3 large PDFs": what one file is, or a count of a kind. */
+const count = (entries: readonly FileEntry[], one: string, many: (count: number) => string) =>
+  entries.length === 1 ? one : many(entries.length);
 
 export const suggestionRules: readonly SuggestionRule[] = [
   {
@@ -68,7 +70,11 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 100,
     reason: (input) =>
       everyFile(input, archive)
-        ? count(files(input), `${input.selection[0]!.extension.toUpperCase()} archive`, 'archives')
+        ? count(
+            files(input),
+            tr('{format} archive', { format: input.selection[0]!.extension.toUpperCase() }),
+            (n) => plural(n, 'archive'),
+          )
         : undefined,
   },
   {
@@ -77,7 +83,9 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 90,
     reason: (input) =>
       everyFile(input, (entry) => extension('pdf')(entry) && entry.size > 10 * megabytes)
-        ? count(files(input), `${formatBytes(total(files(input)))} PDF`, 'large PDFs')
+        ? count(files(input), tr('{size} PDF', { size: formatBytes(total(files(input))) }), (n) =>
+            plural(n, 'large PDF'),
+          )
         : undefined,
   },
   {
@@ -85,7 +93,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     commands: ['convert-jpeg'],
     weight: 85,
     reason: (input) =>
-      everyFile(input, extension('heic', 'heif')) ? 'HEIC opens in fewer apps' : undefined,
+      everyFile(input, extension('heic', 'heif')) ? tr('HEIC opens in fewer apps') : undefined,
   },
   {
     id: 'photo.large.web',
@@ -96,7 +104,9 @@ export const suggestionRules: readonly SuggestionRule[] = [
         input,
         (entry) => extension('jpg', 'jpeg', 'png')(entry) && entry.size > 3 * megabytes,
       )
-        ? count(files(input), `${formatBytes(total(files(input)))} image`, 'large images')
+        ? count(files(input), tr('{size} image', { size: formatBytes(total(files(input))) }), (n) =>
+            plural(n, 'large image'),
+          )
         : undefined,
   },
   {
@@ -106,7 +116,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     reason: (input) => {
       if (!everyFile(input, (entry) => oldInstaller(entry, input))) return undefined;
       const days = Math.floor((input.now - Math.max(...files(input).map((e) => e.modified))) / day);
-      return `Installer from ${days} days ago`;
+      return countedText(days, 'Installer from {count} day ago', 'Installer from {count} days ago');
     },
   },
   {
@@ -115,7 +125,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 70,
     reason: (input) =>
       input.selection.some((entry) => !entry.directory && copyName(entry))
-        ? 'Looks like a copy'
+        ? tr('Looks like a copy')
         : undefined,
   },
   {
@@ -124,7 +134,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 60,
     reason: (input) =>
       input.selection.length > 1 && everyFile(input, family('image'))
-        ? `${input.selection.length} images`
+        ? plural(input.selection.length, 'image')
         : undefined,
   },
   {
@@ -134,8 +144,12 @@ export const suggestionRules: readonly SuggestionRule[] = [
     reason: (input) => {
       if (input.selection.length < 2 || !everyFile(input, family('image'))) return undefined;
       return input.selection.length >= 10
-        ? `Contact sheet of ${input.selection.length}`
-        : `Collage of ${input.selection.length} photos`;
+        ? tr('Contact sheet of {count}', { count: input.selection.length })
+        : countedText(
+            input.selection.length,
+            'Collage of {count} photo',
+            'Collage of {count} photos',
+          );
     },
   },
   {
@@ -143,7 +157,9 @@ export const suggestionRules: readonly SuggestionRule[] = [
     commands: ['nest-parts'],
     weight: 70,
     reason: (input) =>
-      everyFile(input, extension('dxf')) ? count(files(input), 'DXF part', 'DXF parts') : undefined,
+      everyFile(input, extension('dxf'))
+        ? count(files(input), tr('DXF part'), (n) => plural(n, 'DXF part'))
+        : undefined,
   },
   {
     id: 'media.edit',
@@ -151,9 +167,9 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 60,
     reason: (input) =>
       everyFile(input, family('video'))
-        ? count(files(input), 'Video', 'videos')
+        ? count(files(input), tr('Video'), (n) => plural(n, 'video'))
         : everyFile(input, family('audio'))
-          ? count(files(input), 'Audio', 'recordings')
+          ? count(files(input), tr('Audio'), (n) => plural(n, 'recording'))
           : undefined,
   },
   {
@@ -161,7 +177,9 @@ export const suggestionRules: readonly SuggestionRule[] = [
     commands: ['edit-selected'],
     weight: 55,
     reason: (input) =>
-      input.selection.length === 1 && everyFile(input, input.editable) ? 'Text file' : undefined,
+      input.selection.length === 1 && everyFile(input, input.editable)
+        ? tr('Text file')
+        : undefined,
   },
   {
     id: 'office.pdf',
@@ -169,7 +187,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 50,
     reason: (input) =>
       everyFile(input, (entry) => isOfficeFormat((entry.extension ?? '').toLowerCase()))
-        ? 'A PDF opens anywhere'
+        ? tr('A PDF opens anywhere')
         : undefined,
   },
   {
@@ -178,7 +196,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 50,
     reason: (input) =>
       input.selection.length > 2 && everyFile(input, family('image'))
-        ? `${input.selection.length} photos`
+        ? tr('{count} photos', { count: input.selection.length })
         : undefined,
   },
   {
@@ -187,7 +205,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 45,
     reason: (input) =>
       input.modelReady && everyFile(input, extension('pdf', 'epub'))
-        ? 'Name it from the book itself'
+        ? tr('Name it from the book itself')
         : undefined,
   },
   {
@@ -206,9 +224,9 @@ export const suggestionRules: readonly SuggestionRule[] = [
         repository.changes === undefined
           ? ''
           : repository.changes
-            ? `${repository.changes} ${repository.changes === 1 ? 'change' : 'changes'}`
-            : 'Clean';
-      return [repository.branch, changes].filter(Boolean).join(' · ') || 'A repository';
+            ? plural(repository.changes, 'change')
+            : tr('Clean');
+      return [repository.branch, changes].filter(Boolean).join(' · ') || tr('A repository');
     },
   },
   {
@@ -217,7 +235,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 40,
     reason: (input) =>
       input.modelReady && input.selection.length === 1 && input.selection[0]!.directory
-        ? 'Ask the model what is here'
+        ? tr('Ask the model what is here')
         : undefined,
   },
   {
@@ -226,7 +244,7 @@ export const suggestionRules: readonly SuggestionRule[] = [
     weight: 40,
     reason: (input) =>
       input.selection.length === 1 && everyFile(input, family('video'))
-        ? 'Keep only the sound'
+        ? tr('Keep only the sound')
         : undefined,
   },
   {
@@ -234,13 +252,16 @@ export const suggestionRules: readonly SuggestionRule[] = [
     commands: ['calculate-size'],
     weight: 35,
     reason: (input) =>
-      input.selection.length === 1 && input.selection[0]!.directory ? 'Folder' : undefined,
+      input.selection.length === 1 && input.selection[0]!.directory ? tr('Folder') : undefined,
   },
   {
     id: 'items.compress',
     commands: ['compress'],
     weight: 30,
-    reason: (input) => (input.selection.length > 1 ? `${input.selection.length} items` : undefined),
+    reason: (input) =>
+      input.selection.length > 1
+        ? tr('{count} items', { count: input.selection.length })
+        : undefined,
   },
 ];
 

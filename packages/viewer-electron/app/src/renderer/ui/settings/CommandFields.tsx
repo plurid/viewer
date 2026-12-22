@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CustomAction, ActionInput, WorkflowStep } from '@/domain/automation/actions';
 import { Field } from './SettingField';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -21,12 +22,13 @@ export function CommandFields({
     <>
       <label className="settings-row">
         <span>
-          Palette folder<small>Separate nested folders with /.</small>
+          {tr('Palette folder')}
+          <small>{tr('Separate nested folders with /.')}</small>
         </span>
         <Field
-          label="Palette folder"
+          label={tr('Palette folder')}
           value={action.folder?.join(' / ') ?? ''}
-          placeholder="Development / Checks"
+          placeholder={tr('Development / Checks')}
           save={(value) =>
             change({
               folder: value
@@ -39,11 +41,13 @@ export function CommandFields({
       </label>
       <label className="settings-row">
         <span>
-          Only in folders
-          <small>One absolute path per line; includes subfolders. Empty means everywhere.</small>
+          {tr('Only in folders')}
+          <small>
+            {tr('One absolute path per line; includes subfolders. Empty means everywhere.')}
+          </small>
         </span>
         <Field
-          label="Command folders"
+          label={tr('Command folders')}
           multiline
           value={action.when.directories?.join('\n') ?? ''}
           save={(value) =>
@@ -61,34 +65,37 @@ export function CommandFields({
       </label>
       {['executable', 'shell', 'workflow'].includes(action.executor.kind) && (
         <section className="command-input-editor">
-          <h3>Parameters</h3>
+          <h3>{tr('Parameters')}</h3>
           <p className="settings-note">
-            Program arguments use {'{input:name}'}; shell scripts read $VIEWER_INPUT_NAME. Values
-            are passed as typed.
+            {tr(
+              'Program arguments use {input:name}; shell scripts read $VIEWER_INPUT_NAME. Values are passed as typed.',
+            )}
           </p>
           {action.inputs?.map((input, index) => (
             <fieldset key={index}>
-              <legend>Parameter {index + 1}</legend>
+              <legend>
+                {tr('Parameter')} {index + 1}
+              </legend>
               <label>
-                Name
+                {tr('Name')}
                 <Field
-                  label={`Parameter ${index + 1} name`}
+                  label={tr('Parameter {value} name', { value: index + 1 })}
                   value={input.name}
                   save={(name) => update(index, { name })}
                 />
               </label>
               <label>
-                Label
+                {tr('Label')}
                 <Field
-                  label={`Parameter ${index + 1} label`}
+                  label={tr('Parameter {value} label', { value: index + 1 })}
                   value={input.label}
                   save={(label) => update(index, { label })}
                 />
               </label>
               <label>
-                Type
+                {tr('Type')}
                 <ChoiceButton
-                  label={`Parameter ${index + 1} type`}
+                  label={tr('Parameter {value} type', { value: index + 1 })}
                   value={input.kind}
                   onChoose={(kind) =>
                     update(index, {
@@ -98,26 +105,26 @@ export function CommandFields({
                     })
                   }
                   choices={[
-                    { value: 'text', label: 'Text' },
-                    { value: 'number', label: 'Number' },
-                    { value: 'choice', label: 'Choice' },
-                    { value: 'boolean', label: 'Checkbox' },
+                    { value: 'text', label: tr('Text') },
+                    { value: 'number', label: tr('Number') },
+                    { value: 'choice', label: tr('Choice') },
+                    { value: 'boolean', label: tr('Checkbox') },
                   ]}
                 />
               </label>
               <label>
-                Default
+                {tr('Default')}
                 <Field
-                  label={`Parameter ${index + 1} default`}
+                  label={tr('Parameter {value} default', { value: index + 1 })}
                   value={input.initial ?? ''}
                   save={(initial) => update(index, { initial })}
                 />
               </label>
               {input.kind === 'choice' && (
                 <label>
-                  Choices
+                  {tr('Choices')}
                   <Field
-                    label={`Parameter ${index + 1} choices`}
+                    label={tr('Parameter {value} choices', { value: index + 1 })}
                     value={input.choices?.join('\n') ?? ''}
                     multiline
                     save={(value) => update(index, { choices: value.split('\n').filter(Boolean) })}
@@ -130,20 +137,22 @@ export function CommandFields({
                   checked={input.required}
                   onChange={(event) => update(index, { required: event.target.checked })}
                 />{' '}
-                Required
+                {tr('Required')}
               </label>
               <button
                 className="danger"
                 onClick={() =>
                   confirmation.ask({
-                    title: `Remove parameter ${index + 1}?`,
-                    detail: `The command no longer asks for “${input.label || input.name}”.`,
-                    action: 'Remove',
+                    title: tr('Remove parameter {value}?', { value: index + 1 }),
+                    detail: tr('The command no longer asks for “{value}”.', {
+                      value: input.label || input.name,
+                    }),
+                    action: tr('Remove'),
                     run: () => change({ inputs: action.inputs!.filter((_, row) => row !== index) }),
                   })
                 }
               >
-                Remove Parameter {index + 1}
+                {tr('Remove Parameter')} {index + 1}
               </button>
             </fieldset>
           ))}
@@ -155,7 +164,7 @@ export function CommandFields({
                   ...(action.inputs ?? []),
                   {
                     name: 'value' + ((action.inputs?.length ?? 0) + 1),
-                    label: 'Value',
+                    label: tr('Value'),
                     kind: 'text',
                     required: true,
                   },
@@ -163,10 +172,10 @@ export function CommandFields({
               })
             }
           >
-            Add Parameter
+            {tr('Add Parameter')}
           </button>
           {(action.inputs?.length ?? 0) >= 20 && (
-            <p className="settings-note">A command takes up to 20 parameters.</p>
+            <p className="settings-note">{tr('A command takes up to 20 parameters.')}</p>
           )}
         </section>
       )}
@@ -199,30 +208,33 @@ function WorkflowFields({
     change(steps.map((old, row) => (row === index ? step : old)));
   return (
     <section className="command-workflow-editor">
-      <h3>Workflow steps</h3>
+      <h3>{tr('Workflow steps')}</h3>
       <p className="settings-note">
-        Steps run in order. A failed or stopped process ends the workflow. Built-in command lines
-        can navigate or operate on files; dialogs still need your input.
+        {tr(
+          'Steps run in order. A failed or stopped process ends the workflow. Built-in command lines can navigate or operate on files; dialogs still need your input.',
+        )}
       </p>
       {steps.map((step, index) => (
         <fieldset key={index}>
-          <legend>Step {index + 1}</legend>
+          <legend>
+            {tr('Step')} {index + 1}
+          </legend>
           {step.kind === 'action' ? (
             <label>
-              Command
+              {tr('Command')}
               <ChoiceButton
-                label={`Workflow step ${index + 1}`}
+                label={tr('Workflow step {value}', { value: index + 1 })}
                 value={step.actionID}
-                placeholder="Choose a command…"
+                placeholder={tr('Choose a command…')}
                 onChoose={(actionID) => replace(index, { kind: 'action', actionID })}
                 choices={programs.map((item) => ({ value: item.id, label: item.name }))}
               />
             </label>
           ) : (
             <label>
-              Built-in command line
+              {tr('Built-in command line')}
               <Field
-                label={`Workflow line ${index + 1}`}
+                label={tr('Workflow line {value}', { value: index + 1 })}
                 value={step.line}
                 save={(line) => replace(index, { kind: 'command', line })}
               />
@@ -237,7 +249,7 @@ function WorkflowFields({
                 change(next);
               }}
             >
-              Move Step {index + 1} Up
+              {tr('Move Step {step} Up', { step: index + 1 })}
             </button>
             <button
               disabled={index === steps.length - 1}
@@ -247,13 +259,13 @@ function WorkflowFields({
                 change(next);
               }}
             >
-              Move Step {index + 1} Down
+              {tr('Move Step {step} Down', { step: index + 1 })}
             </button>
             <button
               disabled={steps.length === 1}
               onClick={() => change(steps.filter((_, row) => row !== index))}
             >
-              Remove Step {index + 1}
+              {tr('Remove Step {step}', { step: index + 1 })}
             </button>
           </div>
         </fieldset>
@@ -263,21 +275,21 @@ function WorkflowFields({
           disabled={!programs.length || steps.length >= 20}
           onClick={() => change([...steps, { kind: 'action', actionID: programs[0]!.id }])}
         >
-          Add Command Step
+          {tr('Add Command Step')}
         </button>
         <button
           disabled={steps.length >= 20}
           onClick={() => change([...steps, { kind: 'command', line: 'refresh' }])}
         >
-          Add Built-In Step
+          {tr('Add Built-In Step')}
         </button>
       </div>
       {steps.length >= 20 ? (
-        <p className="settings-note">A workflow takes up to 20 steps.</p>
+        <p className="settings-note">{tr('A workflow takes up to 20 steps.')}</p>
       ) : (
         !programs.length && (
           <p className="settings-note">
-            Add a shell or program command first; a command step runs one.
+            {tr('Add a shell or program command first; a command step runs one.')}
           </p>
         )
       )}

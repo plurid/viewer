@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 export interface OutlineEntry {
@@ -36,7 +37,7 @@ export async function resolveOutline(
       // A broken destination stays as a title.
     }
     entries.push({
-      title: String(item.title ?? '').slice(0, 300) || 'Untitled',
+      title: String(item.title ?? '').slice(0, 300) || tr('Untitled'),
       page,
       children: await resolveOutline(pdf, item.items ?? [], budget, depth + 1),
     });

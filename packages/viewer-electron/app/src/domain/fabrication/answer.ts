@@ -5,6 +5,7 @@
  * names a path. Viewer resolves each ref itself and grades every finding against its own
  * measurement (grade.ts, docs/reference/fabrication.md).
  */
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import type { SourceVersion } from '@/domain/files/inspection';
 import { pitchAxes } from './plan';
@@ -248,26 +249,43 @@ export function answerIssues(
     at?: { page: number | null; box: number[] | null },
   ) => {
     const item = byRef.get(ref);
-    if (!item) return void issues.push(`${where} names ${ref}, which is not in the inventory.`);
+    if (!item)
+      return void issues.push(
+        tr('{where} names {ref}, which is not in the inventory.', { where, ref }),
+      );
     if (!kinds.includes(item.kind))
-      issues.push(`${where} names ${ref}, a ${item.kind}, where it needs a ${kinds.join(' or ')}.`);
+      issues.push(
+        tr('{where} names {ref}, a {kind}, where it needs a {kinds}.', {
+          where,
+          ref,
+          kind: item.kind,
+          kinds: kinds.join(' or '),
+        }),
+      );
     if (at && at.page !== null && item.pages !== undefined && at.page > item.pages)
-      issues.push(`${where} names page ${at.page} of ${ref}, which has ${item.pages}.`);
+      issues.push(
+        tr('{where} names page {page} of {ref}, which has {pages}.', {
+          where,
+          page: at.page,
+          ref,
+          pages: item.pages,
+        }),
+      );
     if (at?.box && backwards(at.box))
-      issues.push(`${where} has a box whose sides are the wrong way round.`);
+      issues.push(tr('{where} has a box whose sides are the wrong way round.', { where }));
   };
   answer.request.forEach((part, index) => {
-    check(`Request part ${index + 1}`, part.ref, ['request']);
-    if (part.dxf) check(`Request part ${index + 1}`, part.dxf, ['dxf']);
+    check(tr('Request part {value}', { value: index + 1 }), part.ref, ['request']);
+    if (part.dxf) check(tr('Request part {value}', { value: index + 1 }), part.dxf, ['dxf']);
     if (part.drawing)
-      check(`Request part ${index + 1}`, part.drawing.ref, ['drawing'], {
+      check(tr('Request part {value}', { value: index + 1 }), part.drawing.ref, ['drawing'], {
         page: part.drawing.page,
         box: null,
       });
   });
   const ids = new Set<string>();
   for (const finding of answer.findings) {
-    if (ids.has(finding.id)) issues.push(`${finding.id} is used for two findings.`);
+    if (ids.has(finding.id)) issues.push(tr('{id} is used for two findings.', { id: finding.id }));
     ids.add(finding.id);
     if (finding.drawing)
       check(finding.id, finding.drawing.ref, ['drawing', 'request'], finding.drawing);
@@ -276,14 +294,21 @@ export function answerIssues(
       check(finding.id, finding.photo.ref, ['photo'], { page: null, ...finding.photo });
     for (const feature of [finding.drawing?.feature, finding.photo?.feature])
       if (feature && backwards(feature))
-        issues.push(`${finding.id} has a feature box whose sides are the wrong way round.`);
+        issues.push(
+          tr('{id} has a feature box whose sides are the wrong way round.', { id: finding.id }),
+        );
     if (finding.proposal && !finding.dxf)
-      issues.push(`${finding.id} proposes a change without naming its DXF.`);
+      issues.push(tr('{id} proposes a change without naming its DXF.', { id: finding.id }));
   }
   answer.tour.forEach((stop, index) => {
-    check(`Tour stop ${index + 1}`, stop.ref, inventoryKinds, stop);
+    check(tr('Tour stop {value}', { value: index + 1 }), stop.ref, inventoryKinds, stop);
     if (stop.finding && !ids.has(stop.finding))
-      issues.push(`Tour stop ${index + 1} names ${stop.finding}, which is not a finding.`);
+      issues.push(
+        tr('Tour stop {value} names {finding}, which is not a finding.', {
+          value: index + 1,
+          finding: stop.finding,
+        }),
+      );
   });
   return issues;
 }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 it('uses the canvas saved-file label in qualification and both recordings', () => {
-  const label = />(?:\s*)(Open Saved File)(?:\s*)<\/button>/.exec(
+  const label = />\s*\{tr\('(Open Saved File)'\)\}\s*<\/button>/.exec(
     readFileSync('src/renderer/canvases/CanvasPlane.tsx', 'utf8'),
   )?.[1];
   expect(label).toBe('Open Saved File');

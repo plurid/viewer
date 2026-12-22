@@ -1,3 +1,5 @@
+import { plural } from '@/domain/plural';
+import { tr, trMessage } from '@/domain/language/text';
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { describeAnchor, fileName, findingGradeLabels, type TourStop } from '@/domain/tours/tour';
@@ -17,7 +19,7 @@ import './tours.css';
 /** Where in the workspace a stop goes: its file and the place in it, or the saved view. */
 function stopPlace(stop: TourStop, changed: boolean): string {
   const target = stop.target;
-  if (target.kind === 'view') return `Saved view “${target.bookmark}”`;
+  if (target.kind === 'view') return tr('Saved view “{bookmark}”', { bookmark: target.bookmark });
   const name = fileName(target.path);
   return target.anchor && !changed ? `${name} · ${describeAnchor(target.anchor)}` : name;
 }
@@ -26,10 +28,12 @@ function summary({ tour, skipped }: TourPlayback): { title: string; detail: stri
   const total = tour.stops.length;
   const shown = total - skipped;
   return {
-    title: shown ? `End of “${tour.name}”` : `Nothing in “${tour.name}” could be shown`,
+    title: shown
+      ? tr('End of “{name}”', { name: tour.name })
+      : tr('Nothing in “{name}” could be shown', { name: tour.name }),
     detail: skipped
-      ? `${shown} of ${total} stops shown · ${skipped} skipped`
-      : `${total} ${total === 1 ? 'stop' : 'stops'}`,
+      ? tr('{shown} of {total} stops shown · {skipped} skipped', { shown, total, skipped })
+      : plural(total, 'stop'),
   };
 }
 /**
@@ -48,10 +52,11 @@ function announcement(playback: TourPlayback | null): string {
   }
   const stop = tour.stops[index];
   if (!stop || status === 'travelling') return '';
-  const place = `Stop ${index + 1} of ${tour.stops.length}`;
-  if (paused) return `Tour paused at ${place.toLowerCase()}.`;
-  if (status === 'skipping') return `${place} skipped. ${notice?.text ?? ''}`.trim();
-  const changed = notice?.state === 'changed' ? ' Changed since recorded.' : '';
+  const place = tr('Stop {value} of {count}', { value: index + 1, count: tour.stops.length });
+  if (paused) return tr('Tour paused at {toLowerCase}.', { toLowerCase: place.toLowerCase() });
+  if (status === 'skipping')
+    return tr('{place} skipped. {reason}', { place, reason: notice?.text ?? '' }).trim();
+  const changed = notice?.state === 'changed' ? ' ' + tr('Changed since recorded.') : '';
   return `${place}: ${stop.caption}.${changed}${notice ? ' ' + notice.text : ''}`;
 }
 function Ended({ playback, onEdit }: { playback: TourPlayback; onEdit?: () => void }) {
@@ -62,17 +67,17 @@ function Ended({ playback, onEdit }: { playback: TourPlayback; onEdit?: () => vo
     <section
       className="bar bar-floating tour-bar"
       data-status="ended"
-      aria-label={`Tour “${tour.name}”`}
+      aria-label={tr('Tour “{name}”', { name: tour.name })}
     >
       <div className="tour-bar-text">
         <strong>{title}</strong>
-        <span className="muted">{detail}</span>
+        <span className="muted">{trMessage(detail)}</span>
         {notice && <p className="tour-notice">{notice.text}</p>}
       </div>
       <div className="tour-bar-controls">
-        {onEdit && <button onClick={onEdit}>Edit Stops</button>}
-        {shown > 0 && <button onClick={tourControls.restart}>Play Again</button>}
-        <IconButton icon="close" label="Close tour (Esc)" onClick={stopTour} />
+        {onEdit && <button onClick={onEdit}>{tr('Edit Stops')}</button>}
+        {shown > 0 && <button onClick={tourControls.restart}>{tr('Play Again')}</button>}
+        <IconButton icon="close" label={tr('Close tour (Esc)')} onClick={stopTour} />
       </div>
     </section>
   );
@@ -89,7 +94,7 @@ function Running({ playback }: { playback: TourPlayback }) {
       className="bar bar-floating tour-bar"
       data-status={status}
       data-paused={paused || undefined}
-      aria-label={`Tour “${tour.name}”`}
+      aria-label={tr('Tour “{name}”', { name: tour.name })}
       aria-busy={status === 'travelling'}
     >
       <span className="tour-bar-count tabular" title={tour.name}>
@@ -105,13 +110,13 @@ function Running({ playback }: { playback: TourPlayback }) {
             </span>
           )}
           <span className="muted">
-            {status === 'skipping' ? 'Skipped' : stopPlace(stop, changed)}
-            {paused ? ' · Paused' : ''}
+            {status === 'skipping' ? tr('Skipped') : stopPlace(stop, changed)}
+            {paused ? tr(' · Paused') : ''}
           </span>
         </span>
         {notice && (
           <p className="tour-notice" data-state={notice.state}>
-            {changed && <strong>Changed since recorded. </strong>}
+            {changed && <strong>{tr('Changed since recorded.')} </strong>}
             {notice.text}
           </p>
         )}
@@ -119,27 +124,27 @@ function Running({ playback }: { playback: TourPlayback }) {
       <div className="tour-bar-controls">
         <IconButton
           icon="left"
-          label="Previous stop (←)"
+          label={tr('Previous stop (←)')}
           disabled={index === 0}
           onClick={tourControls.previous}
         />
         {paused ? (
-          <IconButton icon="play" label="Resume tour (Space)" onClick={tourControls.resume} />
+          <IconButton icon="play" label={tr('Resume tour (Space)')} onClick={tourControls.resume} />
         ) : (
-          <IconButton icon="pause" label="Pause tour (Space)" onClick={tourControls.pause} />
+          <IconButton icon="pause" label={tr('Pause tour (Space)')} onClick={tourControls.pause} />
         )}
         <IconButton
           icon="right"
           label={
             index < total - 1
-              ? 'Next stop (→)'
+              ? tr('Next stop (→)')
               : loop
-                ? 'Back to the first stop (→)'
-                : 'End tour (→)'
+                ? tr('Back to the first stop (→)')
+                : tr('End tour (→)')
           }
           onClick={tourControls.next}
         />
-        <IconButton icon="close" label="Stop tour (Esc)" onClick={stopTour} />
+        <IconButton icon="close" label={tr('Stop tour (Esc)')} onClick={stopTour} />
       </div>
     </section>
   );

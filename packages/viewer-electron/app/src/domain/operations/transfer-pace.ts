@@ -1,3 +1,4 @@
+import { countedText, tr } from '@/domain/language/text';
 /** How much of the last few seconds a transfer's speed is read from. */
 const speedWindow = 5_000;
 /** A speed read from less than this says more about the first packet than about the way. */
@@ -77,18 +78,19 @@ export class RoutePaces {
 
 /** A length of time as a person would say it, never to a second nobody can promise. */
 export function durationText(seconds: number): string {
-  if (seconds < 5) return 'a few seconds';
-  if (seconds < 57.5) return `${Math.round(seconds / 5) * 5} seconds`;
+  if (seconds < 5) return tr('a few seconds');
+  if (seconds < 57.5)
+    return countedText(Math.round(seconds / 5) * 5, '{count} second', '{count} seconds');
   if (seconds < 3570) {
     const minutes = Math.max(1, Math.round(seconds / 60));
-    return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+    return countedText(minutes, '{count} minute', '{count} minutes');
   }
   const minutes = Math.round(seconds / 300) * 5;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return (hours === 1 ? '1 hour' : `${hours} hours`) + (rest ? ` ${rest} min` : '');
+  return countedText(hours, '{count} hour', '{count} hours') + (rest ? ` ${rest} min` : '');
 }
 
 /** The same with “about” in front, but for what already says it is rough. */
 export const aboutDuration = (seconds: number): string =>
-  seconds < 5 ? durationText(seconds) : 'about ' + durationText(seconds);
+  seconds < 5 ? durationText(seconds) : tr('about {duration}', { duration: durationText(seconds) });

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { app, screen } from 'electron';
 import { execFile } from 'node:child_process';
 import { open, readdir, realpath } from 'node:fs/promises';
@@ -82,7 +83,7 @@ export function diagnosticReport(input: ReportInput): string {
   );
   if (unchecked.length)
     lines.push('Message text omitted: could not check ' + unchecked.join(', ') + '.', '');
-  if (input.log === undefined) lines.push('The diagnostic log could not be read.');
+  if (input.log === undefined) lines.push(tr('The diagnostic log could not be read.'));
   else {
     const entries: Record<string, unknown>[] = [];
     for (const line of input.log.split('\n')) {
@@ -140,7 +141,7 @@ export function diagnosticReport(input: ReportInput): string {
       }
       lines.push('');
     }
-    if (!recent.length) lines.push('No failures recorded.');
+    if (!recent.length) lines.push(tr('No failures recorded.'));
   }
   return lines.join('\n').trimEnd() + '\n';
 }

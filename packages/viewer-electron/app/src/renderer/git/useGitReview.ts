@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   ReviewBranch,
@@ -5,7 +6,7 @@ import type {
   ReviewSnapshot,
   ReviewState,
 } from '@/domain/comparison/review';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import {
   activeWorkspace,
   savePreviewValue,
@@ -61,7 +62,7 @@ export function useGitReview(path: string, paneID: string) {
         },
       })
       .then((result) => {
-        if (result.kind !== 'opened') throw new Error('Viewer couldn’t open the Git review.');
+        if (result.kind !== 'opened') throw new Error(tr('Viewer couldn’t open the Git review.'));
         id = result.reviewID;
         if (cancelled)
           void window.viewer.gitReview({ kind: 'release', reviewID: id }).catch(() => {});
@@ -69,7 +70,7 @@ export function useGitReview(path: string, paneID: string) {
       })
       .catch((value) => {
         if (!cancelled) {
-          setError(errorMessage(value));
+          setError(errorText(value));
           setReading(false);
         }
       });
@@ -102,11 +103,11 @@ export function useGitReview(path: string, paneID: string) {
       .then((result) => {
         if (cancelled) return;
         if (result.kind !== 'snapshot')
-          throw new Error('Viewer couldn’t read the changed files. Refresh to try again.');
+          throw new Error(tr('Viewer couldn’t read the changed files. Refresh to try again.'));
         setSnapshot(result.snapshot);
       })
       .catch((value) => {
-        if (!cancelled) setError(errorMessage(value));
+        if (!cancelled) setError(errorText(value));
       })
       .finally(() => {
         if (!cancelled) setReading(false);
@@ -127,7 +128,7 @@ export function useGitReview(path: string, paneID: string) {
         if (!cancelled && result.kind === 'file') setFile(result.file);
       })
       .catch((value) => {
-        if (!cancelled) setError(errorMessage(value));
+        if (!cancelled) setError(errorText(value));
       });
     return () => {
       cancelled = true;
@@ -181,7 +182,7 @@ export function useGitReview(path: string, paneID: string) {
         });
         if (mounted.current) reread((value) => value + 1);
       } catch (value) {
-        if (mounted.current) setError(errorMessage(value));
+        if (mounted.current) setError(errorText(value));
       } finally {
         if (mounted.current) setBusy(false);
       }

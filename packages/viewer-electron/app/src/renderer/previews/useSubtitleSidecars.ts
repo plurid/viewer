@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { PreviewContext } from './contracts';
 import { usePreviewState } from './state';
@@ -122,8 +123,8 @@ export function useSubtitleSidecars(context: PreviewContext): VideoSubtitles {
           setLoad({
             file: chosen,
             problem: text.truncated
-              ? `${name} is larger than the ${limit} subtitle limit.`
-              : `${name} has no timed subtitles.`,
+              ? tr('{name} is larger than the {limit} subtitle limit.', { name, limit })
+              : tr('{name} has no timed subtitles.', { name }),
           });
           return;
         }
@@ -146,7 +147,10 @@ export function useSubtitleSidecars(context: PreviewContext): VideoSubtitles {
       if (live)
         setLoad({
           file: chosen,
-          problem: previewProblem(error, `Viewer couldn't read the subtitles in ${name}.`),
+          problem: previewProblem(
+            error,
+            tr("Viewer couldn't read the subtitles in {name}.", { name }),
+          ),
         });
     });
     return () => {

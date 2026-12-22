@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from './preview-problem';
 import { createElement, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -140,7 +141,7 @@ export function readBookChapter(html: string): BookChapter {
           (element.getAttribute('id') || element.getAttribute('name') || '').slice(0, 512) ||
           undefined,
         source: tag === 'img' ? element.getAttribute('src') || undefined : undefined,
-        alt: tag === 'img' ? element.getAttribute('alt') || 'Book illustration' : undefined,
+        alt: tag === 'img' ? element.getAttribute('alt') || tr('Book illustration') : undefined,
         href: tag === 'a' ? element.getAttribute('href') || undefined : undefined,
         children,
       },
@@ -230,7 +231,9 @@ function BookImage({ part, alt, context }: { part: string; alt: string; context:
       },
       (error: unknown) => {
         if (live)
-          setError(previewProblem(error, "Viewer couldn't read this illustration in the book."));
+          setError(
+            previewProblem(error, tr("Viewer couldn't read this illustration in the book.")),
+          );
       },
     );
     return () => {
@@ -242,7 +245,7 @@ function BookImage({ part, alt, context }: { part: string; alt: string; context:
     <span ref={ref} className="epub-image">
       {error ? (
         <span role="img" aria-label={alt + '. ' + error}>
-          {alt} · {error}
+          {alt} · {trMessage(error)}
         </span>
       ) : resource && active && !signal.aborted ? (
         <img
@@ -251,7 +254,7 @@ function BookImage({ part, alt, context }: { part: string; alt: string; context:
           width={resource.dimensions?.width}
           height={resource.dimensions?.height}
           decoding="async"
-          onError={() => setError('Illustration could not be decoded.')}
+          onError={() => setError(tr('Illustration could not be decoded.'))}
         />
       ) : (
         <span className="muted">{alt}</span>
@@ -301,14 +304,14 @@ export function bookNodes(
       if (picture)
         return (
           <span key={node.key} className="epub-image">
-            <img src={picture} alt={node.alt || 'Book illustration'} decoding="async" />
+            <img src={picture} alt={node.alt || tr('Book illustration')} decoding="async" />
           </span>
         );
       return target && options.context && options.images?.has(target.path) ? (
         <BookImage
           key={node.key}
           part={target.path}
-          alt={node.alt || 'Book illustration'}
+          alt={node.alt || tr('Book illustration')}
           context={options.context}
         />
       ) : (

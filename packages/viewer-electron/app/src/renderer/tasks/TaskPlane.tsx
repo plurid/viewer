@@ -4,6 +4,7 @@
  * First viewport: Checkout identity, compact actions, durable tool rows and status.
  * FORM: Existing plane/dialog primitives; task-areas-v1, no new visual world.
  * FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance */
+import { tr, trMessage } from '@/domain/language/text';
 import { sessionState } from '@/renderer/chat/session-state';
 import { useEffect, useMemo, useState } from 'react';
 import type { Pane, TaskPane as Record } from '@/domain/contracts';
@@ -11,7 +12,7 @@ import type { LocalServer } from '@/domain/previews/web';
 import type { ReceiptSummary } from '@/domain/automation/receipts';
 import { taskReference, taskReferenceKey, taskPaneTitle } from '@/domain/workspaces/tasks';
 import type { TaskReference } from '@/domain/workspaces/tasks';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { activeWorkspace, useViewer } from '@/renderer/state/store';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -26,52 +27,52 @@ import { statusLabel } from '@/renderer/ui/status-labels';
 
 /** What a task's tool is, in words: never the stored kind, such as `git-changes`. */
 const referenceKinds: Readonly<{ [Kind in TaskReference['kind']]: string }> = {
-  folder: 'Folder',
-  preview: 'Preview',
-  note: 'Note',
-  chat: 'Conversation',
-  terminal: 'Terminal',
-  'git-changes': 'Git changes',
-  diff: 'Diff',
-  browser: 'Browser',
-  server: 'Local server',
-  receipt: 'Command receipt',
+  folder: tr('Folder'),
+  preview: tr('Preview'),
+  note: tr('Note'),
+  chat: tr('Conversation'),
+  terminal: tr('Terminal'),
+  'git-changes': tr('Git changes'),
+  diff: tr('Diff'),
+  browser: tr('Browser'),
+  server: tr('Local server'),
+  receipt: tr('Command receipt'),
 };
 /** A plane offered for attaching, by what it shows. */
 const paneKinds: Readonly<{ [Type in Pane['type']]: string }> = {
-  folder: 'Folder',
-  preview: 'Preview',
-  scratch: 'Scratch',
-  note: 'Note',
-  check: 'Check',
-  search: 'Search',
-  terminal: 'Terminal',
-  collection: 'Collection',
-  diff: 'Diff',
-  'git-changes': 'Git changes',
-  canvas: 'Canvas',
-  tools: 'Tool library',
-  chat: 'Conversation',
-  browser: 'Browser',
-  media: 'Media',
-  layout: 'Layout',
-  server: 'Local server',
-  journal: 'Journal',
-  overview: 'Overview',
-  help: 'Help',
-  transcript: 'Live transcript',
-  task: 'Task',
-  receipt: 'Command receipt',
+  folder: tr('Folder'),
+  preview: tr('Preview'),
+  scratch: tr('Scratch'),
+  note: tr('Note'),
+  check: tr('Check'),
+  search: tr('Search'),
+  terminal: tr('Terminal'),
+  collection: tr('Collection'),
+  diff: tr('Diff'),
+  'git-changes': tr('Git changes'),
+  canvas: tr('Canvas'),
+  tools: tr('Tool library'),
+  chat: tr('Conversation'),
+  browser: tr('Browser'),
+  media: tr('Media'),
+  layout: tr('Layout'),
+  server: tr('Local server'),
+  journal: tr('Journal'),
+  overview: tr('Overview'),
+  help: tr('Help'),
+  transcript: tr('Live transcript'),
+  task: tr('Task'),
+  receipt: tr('Command receipt'),
 };
 const toolNames = {
-  folder: 'Folder',
-  note: 'Note',
-  checklist: 'Checklist',
-  terminal: 'Terminal',
-  chat: 'Chat',
-  'git-changes': 'Changes',
-  server: 'Server',
-  browser: 'Browser',
+  folder: tr('Folder'),
+  note: tr('Note'),
+  checklist: tr('Checklist'),
+  terminal: tr('Terminal'),
+  chat: tr('Chat'),
+  'git-changes': tr('Changes'),
+  server: tr('Server'),
+  browser: tr('Browser'),
 } as const;
 export default function TaskPlane({ pane, active }: { pane: Record; active: boolean }) {
   const space = useViewer(activeWorkspace),
@@ -157,21 +158,24 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
     try {
       await work();
     } catch (value) {
-      setError(errorMessage(value));
+      setError(errorText(value));
     } finally {
       setBusy(false);
     }
   };
   if (!area)
     return (
-      <Empty title="This task area is gone" detail="Open Tasks… to choose a saved task area." />
+      <Empty
+        title={tr('This task area is gone')}
+        detail={tr('Open Tasks… to choose a saved task area.')}
+      />
     );
   return (
     <div className="task-plane">
       <header className="task-area-summary">
         <input
           key={area.name}
-          aria-label="Task name"
+          aria-label={tr('Task name')}
           defaultValue={area.name}
           maxLength={100}
           onBlur={(event) => {
@@ -179,7 +183,7 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
               renameTaskArea(area.id, event.target.value);
             } catch (value) {
               event.target.value = area.name;
-              setError(errorMessage(value));
+              setError(errorText(value));
             }
           }}
           onKeyDown={(event) => {
@@ -192,38 +196,38 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
         />
         <PathField className="task-checkout-path" path={area.checkout.path} />
         <p className="muted">
-          {area.checkout.branch ?? 'Folder task'}
-          {area.checkout.commit ? ' · ' + area.checkout.commit.slice(0, 12) : ''} · checked{' '}
-          {new Date(area.checkout.observed).toLocaleString()}
+          {area.checkout.branch ?? tr('Folder task')}
+          {area.checkout.commit ? ' · ' + area.checkout.commit.slice(0, 12) : ''}{' '}
+          {tr('· checked {value}', { value: new Date(area.checkout.observed).toLocaleString() })}
         </p>
         <div className="task-actions">
           <button
             disabled={busy}
             onClick={() => void run(() => workspace.refreshTaskArea(area.id))}
           >
-            Refresh Checkout
+            {tr('Refresh Checkout')}
           </button>
           <button disabled={busy} onClick={() => workspace.arrangeTaskArea(area.id)}>
-            Arrange Open Tools
+            {tr('Arrange Open Tools')}
           </button>
           <button disabled={busy} onClick={() => void run(() => workspace.runTaskCommand(area.id))}>
-            Run Command…
+            {tr('Run Command…')}
           </button>
           <button disabled={busy} onClick={() => setAttaching((value) => !value)}>
-            Attach Open Plane…
+            {tr('Attach Open Plane…')}
           </button>
           <button disabled={busy} onClick={() => setConversations(true)}>
-            Attach Conversation…
+            {tr('Attach Conversation…')}
           </button>
         </div>
       </header>
       {error && (
         <p className="inline-warning" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
       <div className="task-body">
-        <div className="task-add-tools" role="group" aria-label="Add task tool">
+        <div className="task-add-tools" role="group" aria-label={tr('Add task tool')}>
           {Object.entries(toolNames).map(([kind, label]) => (
             <button
               key={kind}
@@ -250,17 +254,17 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
             }}
           >
             <label>
-              Web address
+              {tr('Web address')}
               <input
-                aria-label="Task browser address"
+                aria-label={tr('Task browser address')}
                 value={url}
-                placeholder="https://example.com"
+                placeholder={tr('https://example.com')}
                 onChange={(event) => setURL(event.target.value)}
                 maxLength={8192}
               />
             </label>
             <button className="primary" disabled={busy || !url.trim()}>
-              Open Browser
+              {tr('Open Browser')}
             </button>
           </form>
         )}
@@ -276,18 +280,18 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
             }}
           >
             <ChoiceButton
-              label="Open plane to attach"
+              label={tr('Open plane to attach')}
               value={selected || attachable[0]?.id || ''}
               choices={attachable.map((value) => ({
                 value: value.id,
-                label: taskPaneTitle(value) + ' · ' + paneKinds[value.type],
+                label: tr(taskPaneTitle(value)) + ' · ' + paneKinds[value.type],
               }))}
               onChoose={setSelected}
             />
-            <button disabled={busy || !attachable.length}>Attach</button>
+            <button disabled={busy || !attachable.length}>{tr('Attach')}</button>
           </form>
         )}
-        <div className="task-tool-list" role="list" aria-label="Task tools">
+        <div className="task-tool-list" role="list" aria-label={tr('Task tools')}>
           {area.members.map((member) => {
             const ref = member.reference,
               key = taskReferenceKey(ref),
@@ -312,19 +316,19 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
                     );
                     return session
                       ? `${sessionState(session)} · ${new Date(session.updated).toLocaleTimeString()}`
-                      : 'Open to see its last report';
+                      : tr('Open to see its last report');
                   })()
                 : ref.kind === 'receipt'
                   ? receipt
                     ? receiptOutcome(receipt)
-                    : 'Open to see the receipt'
+                    : tr('Open to see the receipt')
                   : ref.kind === 'server'
                     ? server
                       ? statusLabel(server.state)
-                      : 'Open to see the server'
+                      : tr('Open to see the server')
                     : live
-                      ? 'Plane open'
-                      : 'Plane closed';
+                      ? tr('Plane open')
+                      : tr('Plane closed');
             return (
               <section className="task-tool-row" role="listitem" key={member.id}>
                 <div>
@@ -345,11 +349,11 @@ export default function TaskPlane({ pane, active }: { pane: Record; active: bool
                   </span>
                 </div>
                 <button
-                  aria-label={`${live ? 'Show' : 'Open'} ${live?.type === 'note' ? live.title : member.title}`}
+                  aria-label={`${live ? tr('Show') : tr('Open')} ${live?.type === 'note' ? live.title : member.title}`}
                   disabled={busy}
                   onClick={() => void run(() => workspace.openTaskMember(area.id, member.id))}
                 >
-                  {live ? 'Show' : 'Open'}
+                  {live ? tr('Show') : tr('Open')}
                 </button>
               </section>
             );

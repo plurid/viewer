@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import {
   Children,
   Fragment,
@@ -307,7 +308,7 @@ function PreviewOverflow({
   const { choices, run } = overflowChoices(toolbar, ids, registered, fileTools);
   return (
     <ChoiceMenu
-      label="More preview actions"
+      label={tr('More preview actions')}
       choices={choices}
       value=""
       anchor={anchor}
@@ -398,8 +399,8 @@ export function PreviewToolbar({
           type="button"
           className="icon-button"
           {...(rest.length ? headerMenu : spillMenu)}
-          title="More preview actions"
-          aria-label="More preview actions"
+          title={tr('More preview actions')}
+          aria-label={tr('More preview actions')}
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}

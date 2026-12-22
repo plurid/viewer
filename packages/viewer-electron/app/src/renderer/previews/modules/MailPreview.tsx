@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
@@ -39,21 +40,23 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 /** The message's HTML body, served from its own parts with no scripts and nothing remote. */
 function MessageFrame({ context, message }: { context: PreviewContext; message?: number }) {
   const capability = useHtmlPreview(context, 0, message);
-  if (capability.status === 'loading') return <Loading label="Opening message…" />;
+  if (capability.status === 'loading') return <Loading label={tr('Opening message…')} />;
   if (capability.status === 'closed') return null;
   if (capability.status === 'error')
-    return <Empty icon="warning" title="Can't show this message" detail={capability.message} />;
+    return (
+      <Empty icon="warning" title={tr("Can't show this message")} detail={capability.message} />
+    );
   return (
     <>
       {!!capability.preview.blocked && (
         <p className="inline-warning" role="status">
-          Remote images are blocked.
+          {tr('Remote images are blocked.')}
         </p>
       )}
       <iframe
         key={capability.preview.id}
         className="html-preview-frame mail-frame"
-        title="Message body"
+        title={tr('Message body')}
         src={capability.preview.url}
         sandbox=""
         referrerPolicy="no-referrer"
@@ -67,16 +70,16 @@ function MessageFrame({ context, message }: { context: PreviewContext; message?:
 
 // the MIME family when a name has no extension; MIME types themselves are not for people
 const mimeFamilies: Readonly<Record<string, string>> = {
-  image: 'Image',
-  audio: 'Audio',
-  video: 'Video',
-  text: 'Text',
+  image: tr('Image'),
+  audio: tr('Audio'),
+  video: tr('Video'),
+  text: tr('Text'),
 };
 /** An attachment's kind as the Kind column names a file: by its extension, else its MIME family. */
 function attachmentKind({ name, type }: MailAttachment): string {
   const extension = /\.([^./]+)$/.exec(name)?.[1];
   if (extension) return kindLabel({ directory: false, extension, kind: 'file' });
-  return mimeFamilies[type.split('/')[0] ?? ''] ?? 'File';
+  return mimeFamilies[type.split('/')[0] ?? ''] ?? tr('File');
 }
 
 /** A message's attachments, each saved beside the message or to a folder chosen, where the host
@@ -107,8 +110,10 @@ function Attachments({
   };
   const all = attachments.map((_attachment, part) => part);
   return (
-    <section className="mail-attachments" aria-label="Attachments">
-      {detailsOnly && <span className="muted">Attachment details only in Outlook mailboxes</span>}
+    <section className="mail-attachments" aria-label={tr('Attachments')}>
+      {detailsOnly && (
+        <span className="muted">{tr('Attachment details only in Outlook mailboxes')}</span>
+      )}
       <ul>
         {attachments.map((attachment, part) => (
           <li key={part}>
@@ -121,18 +126,18 @@ function Attachments({
                 <button
                   type="button"
                   disabled={saving}
-                  aria-label={`Save ${attachment.name}`}
+                  aria-label={tr('Save {name}', { name: attachment.name })}
                   onClick={() => run([part], 'beside')}
                 >
-                  Save
+                  {tr('Save')}
                 </button>
                 <button
                   type="button"
                   disabled={saving}
-                  aria-label={`Save ${attachment.name} to…`}
+                  aria-label={tr('Save {name} to…', { name: attachment.name })}
                   onClick={() => run([part], 'choose')}
                 >
-                  Save To…
+                  {tr('Save To…')}
                 </button>
               </span>
             )}
@@ -142,10 +147,10 @@ function Attachments({
       {save && attachments.length > 1 && (
         <div className="mail-attachments-all">
           <button type="button" disabled={saving} onClick={() => run(all, 'beside')}>
-            Save All
+            {tr('Save All')}
           </button>
           <button type="button" disabled={saving} onClick={() => run(all, 'choose')}>
-            Save All To…
+            {tr('Save All To…')}
           </button>
         </div>
       )}
@@ -211,13 +216,13 @@ function MessageView({
       () => [
         {
           id: 'mail-view',
-          label: html ? 'Show Plain Text' : 'Show HTML Message',
+          label: html ? tr('Show Plain Text') : tr('Show HTML Message'),
           available: mail.html && mail.text !== undefined,
           run: () => setView(html ? 'text' : 'html'),
         },
         {
           id: 'mail-save-attachments',
-          label: mail.attachments.length === 1 ? 'Save Attachment' : 'Save All Attachments',
+          label: mail.attachments.length === 1 ? tr('Save Attachment') : tr('Save All Attachments'),
           aliases: ['attachments', 'save attachments'],
           available: !!save && mail.attachments.length > 0,
           run: () =>
@@ -232,38 +237,38 @@ function MessageView({
     ),
   );
   return (
-    <article className="mail-message" aria-label={mail.subject || 'Message'}>
+    <article className="mail-message" aria-label={mail.subject || tr('Message')}>
       <header className="mail-header" data-expanded={expanded}>
         <div className="mail-heading">
-          <h2 className="mail-subject">{mail.subject || 'No subject'}</h2>
+          <h2 className="mail-subject">{mail.subject || tr('No subject')}</h2>
           {(mail.to || mail.cc || mail.from || mail.date) && (
             <button
               type="button"
               className="mail-details"
-              aria-label="Message details"
+              aria-label={tr('Message details')}
               aria-controls={fields}
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? 'Less' : 'Details'}
+              {expanded ? tr('Less') : tr('Details')}
             </button>
           )}
           {mail.html && mail.text !== undefined && (
-            <div className="html-preview-tabs" role="group" aria-label="Message view">
+            <div className="html-preview-tabs" role="group" aria-label={tr('Message view')}>
               <button type="button" aria-pressed={html} onClick={() => setView('html')}>
-                HTML
+                {tr('HTML')}
               </button>
               <button type="button" aria-pressed={!html} onClick={() => setView('text')}>
-                Plain text
+                {tr('Plain text')}
               </button>
             </div>
           )}
         </div>
         <dl className="card-fields" id={fields}>
-          {mail.from && <Field label="From">{mail.from}</Field>}
-          {mail.to && <Field label="To">{mail.to}</Field>}
-          {mail.cc && <Field label="Cc">{mail.cc}</Field>}
-          {mail.date && <Field label="Date">{shownDate(mail.date, mail.time)}</Field>}
+          {mail.from && <Field label={tr('From')}>{mail.from}</Field>}
+          {mail.to && <Field label={tr('To{recipient}', { recipient: '' })}>{mail.to}</Field>}
+          {mail.cc && <Field label={tr('Cc')}>{mail.cc}</Field>}
+          {mail.date && <Field label={tr('Date')}>{shownDate(mail.date, mail.time)}</Field>}
         </dl>
         {mail.attachments.length > 0 && (
           <Attachments
@@ -285,7 +290,7 @@ function MessageView({
       )}
       {mail.limited && (
         <p className="inline-warning">
-          {mail.warning || 'Parts of this message are past the reading limits.'}
+          {trMessage(mail.warning) || tr('Parts of this message are past the reading limits.')}
         </p>
       )}
     </article>
@@ -307,7 +312,10 @@ function useMailboxMessage(context: PreviewContext, message: number | undefined)
       },
       (error: Error) => {
         if (alive && !signal.aborted)
-          setResult({ key, error: previewProblem(error, "Viewer couldn't read this message.") });
+          setResult({
+            key,
+            error: previewProblem(error, tr("Viewer couldn't read this message.")),
+          });
       },
     );
     return () => {
@@ -389,7 +397,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
       () => [
         {
           id: 'mail-next',
-          label: 'Next Message',
+          label: tr('Next Message'),
           available: index < count - 1,
           run: () => {
             const next = Math.min(index + 1, count - 1);
@@ -399,7 +407,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
         },
         {
           id: 'mail-previous',
-          label: 'Previous Message',
+          label: tr('Previous Message'),
           available: index > 0,
           run: () => {
             const next = Math.max(index - 1, 0);
@@ -418,22 +426,23 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
     return (
       <Empty
         icon="mail"
-        title="No messages"
-        detail="Viewer found no messages in this mailbox file."
+        title={tr('No messages')}
+        detail={tr('Viewer found no messages in this mailbox file.')}
       />
     );
   return (
     <div className="mailbox">
       <PreviewToolbar context={context}>
         <span className="muted tabular">
-          {(count ? index + 1 : 0).toLocaleString()} / {count.toLocaleString()}
+          {(count ? index + 1 : 0).toLocaleString(currentLanguage())} /{' '}
+          {count.toLocaleString(currentLanguage())}
           {mailbox.truncated ? '+' : ''}
         </span>
       </PreviewToolbar>
       <div className="mailbox-filters">
         {folders.length > 1 && (
           <ChoiceButton
-            label="Mailbox folder"
+            label={tr('Mailbox folder')}
             choices={folders}
             value={filter.folder}
             onChoose={filter.setFolder}
@@ -443,27 +452,27 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
           type="search"
           value={filter.query}
           onChange={(event) => filter.setQuery(event.currentTarget.value)}
-          aria-label="Filter messages"
-          placeholder="Filter sender or subject"
+          aria-label={tr('Filter messages')}
+          placeholder={tr('Filter sender or subject')}
         />
         {(filter.query || filter.folder) && (
           <button type="button" onClick={filter.clear}>
-            Clear filters
+            {tr('Clear filters')}
           </button>
         )}
       </div>
       {!count ? (
         <Empty
           icon="mail"
-          title="No matching messages"
-          detail="Try another sender, subject or folder."
+          title={tr('No matching messages')}
+          detail={tr('Try another sender, subject or folder.')}
         />
       ) : (
         <div className="mailbox-layout">
           <div ref={list} className="mailbox-messages">
             <ol
               className="mailbox-list"
-              aria-label="Messages"
+              aria-label={tr('Messages')}
               onKeyDown={keydown}
               style={{ height: virtual.getTotalSize() }}
             >
@@ -482,9 +491,9 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
                       tabIndex={item.index === index ? 0 : -1}
                       onClick={() => choose(item.index)}
                     >
-                      <span className="mailbox-from">{row.from || 'Unknown sender'}</span>
+                      <span className="mailbox-from">{row.from || tr('Unknown sender')}</span>
                       <span className="muted tabular">{shownDate(row.date, row.time)}</span>
-                      <span className="mailbox-subject">{row.subject || 'No subject'}</span>
+                      <span className="mailbox-subject">{row.subject || tr('No subject')}</span>
                       {row.folder && (
                         <span className="mailbox-subject muted" title={row.folder}>
                           {row.folder}
@@ -498,10 +507,10 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
                     className="muted mail-notice"
                     style={{ height: item.size, transform: `translateY(${item.start}px)` }}
                   >
-                    {mailbox.warning ||
-                      'The first ' +
-                        mailboxLimits.messages.toLocaleString() +
-                        ' messages are listed.'}
+                    {trMessage(mailbox.warning) ||
+                      tr('The first {messages} messages are listed.', {
+                        messages: mailboxLimits.messages.toLocaleString(currentLanguage()),
+                      })}
                   </li>
                 );
               })}
@@ -509,9 +518,9 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
           </div>
           <div className="mailbox-message">
             {!message ? (
-              <Loading label="Reading message…" />
+              <Loading label={tr('Reading message…')} />
             ) : message.error ? (
-              <Empty icon="warning" title="Can't read this message" detail={message.error} />
+              <Empty icon="warning" title={tr("Can't read this message")} detail={message.error} />
             ) : message.data?.mail ? (
               <MessageView
                 key={selected}
@@ -520,7 +529,7 @@ function MailboxView({ context, mailbox }: { context: PreviewContext; mailbox: M
                 index={selected}
               />
             ) : (
-              <Empty icon="warning" title="Can't read this message" />
+              <Empty icon="warning" title={tr("Can't read this message")} />
             )}
           </div>
         </div>
@@ -542,23 +551,23 @@ function SingleMessage({ context, mail }: { context: PreviewContext; mail: MailM
   return (
     <div className="mail-single">
       {!!mail.attached?.length && (
-        <div className="mail-related" ref={links} role="group" aria-label="Attached messages">
+        <div className="mail-related" ref={links} role="group" aria-label={tr('Attached messages')}>
           {open ? (
             <button type="button" onClick={() => setSelected(undefined)}>
-              Back to original message
+              {tr('Back to original message')}
             </button>
           ) : (
             mail.attached.map((message, index) => {
-              const subject = message.subject || 'No subject';
+              const subject = message.subject || tr('No subject');
               return (
                 <button
                   type="button"
                   key={index}
                   onClick={() => setSelected(index)}
                   title={subject}
-                  aria-label={'Read attached message ' + subject}
+                  aria-label={tr('Read attached message {subject}', { subject })}
                 >
-                  <span className="muted">Attached message</span>
+                  <span className="muted">{tr('Attached message')}</span>
                   <span>{subject}</span>
                 </button>
               );
@@ -579,20 +588,20 @@ export default function MailPreview(context: PreviewContext) {
       <PreviewFailure
         context={context}
         icon="warning"
-        title="Can't read this email"
+        title={tr("Can't read this email")}
         detail={error}
         onRetry={context.retry ?? retry}
       />
     );
-  if (!document) return <Loading label="Reading email…" />;
+  if (!document) return <Loading label={tr('Reading email…')} />;
   if (document.mailbox) return <MailboxView context={context} mailbox={document.mailbox} />;
   if (document.mail) return <SingleMessage context={context} mail={document.mail} />;
   return (
     <PreviewFailure
       context={context}
       icon="warning"
-      title="No email message"
-      detail="Viewer found no email message in this file."
+      title={tr('No email message')}
+      detail={tr('Viewer found no email message in this file.')}
     />
   );
 }

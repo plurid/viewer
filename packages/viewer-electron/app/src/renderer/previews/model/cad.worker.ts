@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { readerProblemFields } from '@/domain/previews/reader-problem';
 import createOcct from 'occt-import-js';
 import wasmURL from 'occt-import-js/dist/occt-import-js.wasm?url';
@@ -26,7 +27,7 @@ function instantiated(module: WebAssembly.Module): Promise<Occt> {
 
 async function compiled(): Promise<Occt> {
   const response = await fetch(wasmURL);
-  if (!response.ok) throw new Error("The CAD converter couldn't load. Try again.");
+  if (!response.ok) throw new Error(tr("The CAD converter couldn't load. Try again."));
   return createOcct({ wasmBinary: await response.arrayBuffer() });
 }
 

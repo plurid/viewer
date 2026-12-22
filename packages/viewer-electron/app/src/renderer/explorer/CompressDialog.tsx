@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ArchiveFormat } from '@/domain/operations/archives';
 import {
@@ -9,7 +10,7 @@ import {
   archivePasswordLimit,
   archivePasswordProblem,
 } from '@/domain/operations/archives';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { plural } from '@/domain/plural';
 import { parentPath } from '@/domain/workspaces/planes';
 import { operateFrom } from '@/renderer/commands/file-operation';
@@ -21,9 +22,9 @@ const formatChoices = archiveFormats.map((value) => ({ value, label: archiveForm
 
 /** What a password protects, which differs by format. */
 const passwordNotes = {
-  zip: 'Without it the files don’t open, but their names can be read. Viewer doesn’t save it.',
-  '7z': 'Without it neither the files nor their names can be read. Viewer doesn’t save it.',
-  'tar.gz': 'Choose ZIP or 7-Zip to protect the archive with a password.',
+  zip: tr('Without it the files don’t open, but their names can be read. Viewer doesn’t save it.'),
+  '7z': tr('Without it neither the files nor their names can be read. Viewer doesn’t save it.'),
+  'tar.gz': tr('Choose ZIP or 7-Zip to protect the archive with a password.'),
 } as const satisfies Record<ArchiveFormat, string>;
 
 /**
@@ -33,7 +34,7 @@ const passwordNotes = {
 export function CompressDialog({ context, onClose }: { context: CommandContext; onClose(): void }) {
   const [first] = context.selection;
   const one = context.selection.length === 1;
-  const initial = (one ? first?.name : undefined) ?? 'Archive';
+  const initial = (one ? first?.name : undefined) ?? tr('Archive');
   const [name, setName] = useState(initial + archiveExtension('zip'));
   const [format, setFormat] = useState<ArchiveFormat>('zip');
   const [password, setPassword] = useState('');
@@ -56,7 +57,9 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
   return (
     <Dialog
       title={
-        one ? `Compress “${first.name}”` : `Compress ${plural(context.selection.length, 'Item')}`
+        one
+          ? tr('Compress “{name}”', { name: first.name })
+          : tr('Compress {count}', { count: plural(context.selection.length, 'Item') })
       }
       onClose={onClose}
       className="name-dialog archive-dialog"
@@ -66,7 +69,7 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
           event.preventDefault();
           if (busy || !file || problem) return;
           if (secret !== undefined && secret !== again) {
-            setError('The two passwords are not the same.');
+            setError(tr('The two passwords are not the same.'));
             return;
           }
           setBusy(true);
@@ -81,13 +84,13 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
             });
             onClose();
           } catch (failure) {
-            setError(errorMessage(failure));
+            setError(errorText(failure));
             setBusy(false);
           }
         }}
       >
         <label className="field-label">
-          Name
+          {tr('Name')}
           <input
             ref={input}
             data-autofocus
@@ -99,9 +102,9 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
           />
         </label>
         <div className="field-label">
-          Format
+          {tr('Format')}
           <SegmentedControl
-            label="Archive format"
+            label={tr('Archive format')}
             value={format}
             choices={formatChoices}
             onChoose={(value) => {
@@ -112,7 +115,7 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
             }}
           />
           <p id={noteID} className="archive-note">
-            {archiveFormatNotes[format]}
+            {tr(archiveFormatNotes[format])}
           </p>
         </div>
         <fieldset
@@ -121,7 +124,7 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
           aria-describedby={passwordNoteID}
         >
           <label className="field-label">
-            Password (optional)
+            {tr('Password (optional)')}
             <input
               type="password"
               autoComplete="new-password"
@@ -135,7 +138,7 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
             />
           </label>
           <label className="field-label">
-            Password again
+            {tr('Password again')}
             <input
               type="password"
               autoComplete="new-password"
@@ -153,19 +156,19 @@ export function CompressDialog({ context, onClose }: { context: CommandContext; 
             className={'archive-note' + (problem || error ? ' error' : '')}
             role={problem || error ? 'alert' : undefined}
           >
-            {error || problem || passwordNotes[format]}
+            {trMessage(error) || trMessage(problem) || passwordNotes[format]}
           </p>
         </fieldset>
         <footer>
           <button type="button" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             className="primary"
             disabled={busy || !file || !!problem || (secret !== undefined && !again)}
             aria-describedby={noteID}
           >
-            Compress
+            {tr('Compress')}
           </button>
         </footer>
       </form>

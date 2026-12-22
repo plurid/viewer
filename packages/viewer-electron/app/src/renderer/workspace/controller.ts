@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { keepBuffer } from '@/renderer/editing/buffers';
 import { viewNavigation } from './view-history';
 import { contentPlaneActions } from './content-planes';
@@ -120,7 +121,7 @@ export function useWorkspaceController({
         const attempt = () => {
           try {
             if (activeWorkspace().id !== workspaceID)
-              throw new Error('The workspace changed while opening the task.');
+              throw new Error(tr('The workspace changed while opening the task.'));
             const api = engine.current;
             const mounted = new Set(
               api && readyRef.current ? flattenTree(api.tree.get()).map(hostID) : [],
@@ -131,7 +132,7 @@ export function useWorkspaceController({
             }
             if (performance.now() >= deadline)
               throw new Error(
-                'The task’s planes didn’t finish opening. Open the task again from Tasks.',
+                tr('The task’s planes didn’t finish opening. Open the task again from Tasks.'),
               );
             requestAnimationFrame(attempt);
           } catch (error) {
@@ -151,7 +152,7 @@ export function useWorkspaceController({
           ? flattenTree(api.tree.get()).find((node) => hostID(node) === parentID)
           : undefined;
       if (parentID && !parent)
-        throw new Error('The source plane closed. Open the comparison again.');
+        throw new Error(tr('The source plane closed. Open the comparison again.'));
       const pending = pendingOwners.current.get(space.id) ?? new Map<string, string>();
       const root =
         parent && api
@@ -192,7 +193,7 @@ export function useWorkspaceController({
         await waitForPlanes([id], owner);
         if (!existing && !controller.pinPane(id, { width: 420 }))
           throw new Error(
-            'The check opened in space, but could not be pinned. Use Pin plane to try again.',
+            tr('The check opened in space, but could not be pinned. Use Pin plane to try again.'),
           );
         controller.focusPane(id, { activate: true, frame: false });
         return id;
@@ -218,14 +219,14 @@ export function useWorkspaceController({
             controller.rootID(pane.id) !== captured.rootID
           )
             throw new Error(
-              'The folder this started from changed or was closed. Open Worktrees again.',
+              tr('The folder this started from changed or was closed. Open Worktrees again.'),
             );
           return { space, pane };
         };
         origin();
         const result = await window.viewer.gitWorktrees({ kind: 'open', ...selection });
         const { space, pane } = origin();
-        if (result.kind !== 'folder') throw new Error('The worktree could not be opened.');
+        if (result.kind !== 'folder') throw new Error(tr('The worktree could not be opened.'));
         const existing = space.panes.find(
           (item) =>
             item.type === 'folder' &&
@@ -243,13 +244,13 @@ export function useWorkspaceController({
           result.entry.path,
         );
         const opened = activeWorkspace().panes.find((pane) => !before.has(pane.id));
-        if (!opened) throw new Error('The new worktree view could not open. Try again.');
+        if (!opened) throw new Error(tr('The new worktree view could not open. Try again.'));
         controller.focusPane(opened.id, { frame: false, activate: true });
         return opened.id;
       },
       present() {
         if (!presentTour(controller, effectiveWindowSettings(getState()).tour))
-          announce('Save a view or open a tour file to present.');
+          announce(tr('Save a view or open a tour file to present.'));
       },
       // Rows ask whether a linked plane exists; only tree changes can alter that, not
       // the camera updates the engine store also publishes every frame.
@@ -303,7 +304,7 @@ export function useWorkspaceController({
       },
       captureLayout() {
         const api = engine.current;
-        if (!api) throw new Error('Wait for the workspace to finish opening.');
+        if (!api) throw new Error(tr('Wait for the workspace to finish opening.'));
         const placements: PlanePlacement[] = [];
         const visit = (nodes: TreePlane[], parent?: string) => {
           for (const node of nodes) {
@@ -340,14 +341,16 @@ export function useWorkspaceController({
       },
       restoreLayout(layout) {
         const api = engine.current;
-        if (!api) throw new Error('Wait for the workspace to finish opening.');
+        if (!api) throw new Error(tr('Wait for the workspace to finish opening.'));
         const nodes = new Map(flattenTree(api.tree.get()).map((node) => [hostID(node), node]));
         const tree = new Map<string, TreePlane>();
         for (const placement of layout.placements) {
           const node = nodes.get(placement.id);
           if (!node)
             throw new Error(
-              'This arrangement needs a plane that is no longer open. Reload the saved project to restore it.',
+              tr(
+                'This arrangement needs a plane that is no longer open. Reload the saved project to restore it.',
+              ),
             );
           tree.set(placement.id, {
             ...node,
@@ -407,9 +410,9 @@ export function useWorkspaceController({
           : flattenTree(api.tree.get()).find((node) => hostID(node) === target.paneID);
         const origin = space.panes.find((pane) => pane.id === target.paneID);
         if (!rootTarget && (!parent || !origin || controller.rootID(origin.id) !== target.rootID))
-          throw new Error('The plane this started from was closed.');
+          throw new Error(tr('The plane this started from was closed.'));
         if (target.panePath !== undefined && origin?.path !== target.panePath)
-          throw new Error('The folder this started from changed.');
+          throw new Error(tr('The folder this started from changed.'));
         const pane = addTerminalPane(
           target.directory,
           profileID || getState().settings.settings.terminals.profileID,
@@ -437,9 +440,10 @@ export function useWorkspaceController({
             pane.path !== captured.panePath
           )
             throw new Error(
-              'The folder this started from changed or was closed. Choose the action again.',
+              tr('The folder this started from changed or was closed. Choose the action again.'),
             );
-          if (space.panes.length >= 200) throw new Error('Close a plane before opening another.');
+          if (space.panes.length >= 200)
+            throw new Error(tr('Close a plane before opening another.'));
           return { api, parent };
         };
         origin();
@@ -459,7 +463,9 @@ export function useWorkspaceController({
               frameWorkspace(engine, surface, [pane.id]);
             } catch (error) {
               throw new Error(
-                'Git started, but the folder it started from changed before the output could open. Check the repository before you run the action again.',
+                tr(
+                  'Git started, but the folder it started from changed before the output could open. Check the repository before you run the action again.',
+                ),
                 { cause: error },
               );
             }
@@ -491,7 +497,7 @@ export function useWorkspaceController({
             (captured.panePath !== undefined && captured.panePath !== pane.path)
           )
             throw new Error(
-              'The folder this started from changed or was closed. Start the server again.',
+              tr('The folder this started from changed or was closed. Start the server again.'),
             );
           return { api, space, pane, parent };
         };
@@ -503,13 +509,13 @@ export function useWorkspaceController({
             (selected && (!selected.directory || selected.path !== captured.directory)) ||
             (!selected && initial.pane.type !== 'folder')
           )
-            throw new Error('Choose one folder to serve.');
+            throw new Error(tr('Choose one folder to serve.'));
           const folder = await window.viewer.stat(captured.directory);
           if (folder.kind !== 'directory' || !folder.directory)
-            throw new Error('Choose a regular folder to serve.');
+            throw new Error(tr('Choose a regular folder to serve.'));
           if (selected && selected.identity !== folder.identity)
             throw new Error(
-              'The selected folder changed. Select it again before starting a server.',
+              tr('The selected folder changed. Select it again before starting a server.'),
             );
           const { api, space, parent } = origin();
           const nodes = flattenTree(api.tree.get());
@@ -539,7 +545,7 @@ export function useWorkspaceController({
             existing.sourceIdentity !== folder.identity
           )
             throw new Error(
-              'This folder was replaced. Close its old server plane and start again.',
+              tr('This folder was replaced. Close its old server plane and start again.'),
             );
           const pane =
             existing?.type === 'server'
@@ -623,9 +629,11 @@ export function useWorkspaceController({
           format: kind,
           directory: directory || getState().bootstrap.home,
         });
-        if (result.kind !== 'document') throw new Error('The note could not be created.');
+        if (result.kind !== 'document') throw new Error(tr('The note could not be created.'));
         if (activeWorkspace().id !== workspaceID)
-          throw new Error('The workspace changed. Your note was saved; reopen it through Notes.');
+          throw new Error(
+            tr('The workspace changed. Your note was saved; reopen it through Notes.'),
+          );
         const pane = {
           id: crypto.randomUUID(),
           type: 'note' as const,
@@ -648,9 +656,9 @@ export function useWorkspaceController({
           return;
         }
         const result = await window.viewer.notes({ kind: 'read', id });
-        if (result.kind !== 'document') throw new Error('The note could not be opened.');
+        if (result.kind !== 'document') throw new Error(tr('The note could not be opened.'));
         if (activeWorkspace().id !== space.id)
-          throw new Error('The workspace changed. Open the note again.');
+          throw new Error(tr('The workspace changed. Open the note again.'));
         const pane = {
           id: crypto.randomUUID(),
           type: 'note' as const,
@@ -687,12 +695,12 @@ export function useWorkspaceController({
           return;
         if (space.panes.length >= 200)
           throw new Error(
-            'This workspace has 200 planes. Close a plane or create another workspace.',
+            tr('This workspace has 200 planes. Close a plane or create another workspace.'),
           );
         const previous = api.tree.get();
         const nodes = flattenTree(previous);
         const source = nodes.find((node) => hostID(node) === folder.id);
-        if (!source) throw new Error('The files plane this started from was closed.');
+        if (!source) throw new Error(tr('The files plane this started from was closed.'));
         // Bring the pair in front of existing sheets, including a previous split.
         // Bound every rotated corner so an older plane cannot cover either half.
         const front = frontPlaneDepth(nodes);
@@ -728,7 +736,7 @@ export function useWorkspaceController({
             },
           });
           const added = api.tree.get().find((node) => hostID(node) === copy.id);
-          if (!added) throw new Error('The second files plane could not open. Try again.');
+          if (!added) throw new Error(tr('The second files plane could not open. Try again.'));
           const place = (node: TreePlane, location: TreePlaneLocation): TreePlane => ({
             ...node,
             width: geometry.width,
@@ -796,9 +804,11 @@ export function useWorkspaceController({
             .project({ kind: 'read', file: entry.path })
             .then((document) => {
               if (activeWorkspace().id !== workspaceID)
-                throw new Error('The workspace changed while the project opened. Open it again.');
+                throw new Error(
+                  tr('The workspace changed while the project opened. Open it again.'),
+                );
               if (!document || typeof document !== 'object')
-                throw new Error('The project could not be opened.');
+                throw new Error(tr('The project could not be opened.'));
               return installProject(document, undefined, workspaceID);
             });
           void opened.catch(report);
@@ -824,7 +834,7 @@ export function useWorkspaceController({
           pending.has(parentPaneID) &&
           space.panes.some((pane) => pane.id === parentPaneID);
         if (parentPaneID && !parent && !pendingParent)
-          throw new Error('The plane this started from was closed.');
+          throw new Error(tr('The plane this started from was closed.'));
         const type = options?.browse && entry.directory ? 'folder' : itemPlaneType(entry);
         const platform = getState().bootstrap.platform;
         const path = normalizedPanePath(entry.path, platform);
@@ -866,7 +876,7 @@ export function useWorkspaceController({
           if (options?.edit) editingPlane(existing.id)?.edit?.();
           return;
         }
-        if (parentPaneID && !parent) throw new Error('The plane this started from was closed.');
+        if (parentPaneID && !parent) throw new Error(tr('The plane this started from was closed.'));
         if (parent && options?.frame !== false) controller.rememberView();
         const linked = !!parent && !options?.another;
         const pane = addPane(entry.path, type, !linked, {
@@ -969,7 +979,7 @@ export function useWorkspaceController({
           space.id !== owner ||
           !surface.current
         )
-          throw new Error('The source plane is no longer available.');
+          throw new Error(tr('The source plane is no longer available.'));
         const platform = getState().bootstrap.platform;
         if (
           files.length < 2 ||
@@ -978,24 +988,26 @@ export function useWorkspaceController({
           new Set(files.map((file) => normalizedPanePath(file.path, platform))).size !==
             files.length
         )
-          throw new Error('Choose two to four different files.');
+          throw new Error(tr('Choose two to four different files.'));
         const root = controller.rootID(origin) ?? origin;
         const existing = files.map((file) => {
           const id = controller.existingPaneID(origin, file);
           return id && controller.rootID(id) === root ? id : undefined;
         });
         if (space.panes.length + existing.filter((id) => !id).length > 200)
-          throw new Error('Close some planes to make room for this group.');
+          throw new Error(tr('Close some planes to make room for this group.'));
         if (
           nodes.some((node) => node.pinned && existing.includes(hostID(node))) ||
           captureStacks(api).some((stack) => stack.panes.some((id) => existing.includes(id)))
         )
-          throw new Error('Place pinned previews in space and unstack grouped previews first.');
+          throw new Error(tr('Place pinned previews in space and unstack grouped previews first.'));
         if (
           space.tiling?.panes.some((id) => existing.includes(id)) &&
           space.tiling.panes.some((id) => !existing.includes(id))
         )
-          throw new Error('An existing preview belongs to another tiled group. Untile it first.');
+          throw new Error(
+            tr('An existing preview belongs to another tiled group. Untile it first.'),
+          );
         controller.rememberView();
         rememberTiling(api.tree.get(), space.tiling);
         cancelWorkspaceFraming(api);
@@ -1031,14 +1043,17 @@ export function useWorkspaceController({
         const pane = space.panes.find((item) => item.id === id);
         if (!api || !readyRef.current || pane?.type !== 'folder') return 0;
         const limit = Math.min(60, 200 - space.panes.length);
-        if (limit <= 0) throw new Error('This workspace has 200 planes. Close some first.');
+        if (limit <= 0) throw new Error(tr('This workspace has 200 planes. Close some first.'));
         const plan = await explodePlan(
           pane.path,
           depth,
           (path) => window.viewer.list(path).then((listing) => listing.entries),
           { limit, showHidden: pane.showHidden },
         );
-        if (!plan.length) throw new Error(`“${baseName(pane.path)}” has no subfolders to open.`);
+        if (!plan.length)
+          throw new Error(
+            tr('“{baseName}” has no subfolders to open.', { baseName: baseName(pane.path) }),
+          );
         // the workspace or the plane changed while the folders were read
         const root = flattenTree(api.tree.get()).find((node) => hostID(node) === id);
         if (activeWorkspace().id !== space.id || !root) return 0;

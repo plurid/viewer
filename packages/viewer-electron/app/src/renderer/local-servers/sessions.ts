@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ServerPane, ViewerAPI } from '@/domain/contracts';
 import type {
   LocalServer,
@@ -5,7 +6,7 @@ import type {
   LocalServerDetail,
   LocalServerLog,
 } from '@/domain/previews/web';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 type ServerAPI = Pick<
   ViewerAPI,
@@ -179,7 +180,7 @@ export class LocalServerSessions {
       (error) => {
         if (this.loading === work) this.loading = undefined;
         for (const session of this.sessions.values())
-          this.publish(session, { error: errorMessage(error) });
+          this.publish(session, { error: errorText(error) });
       },
     );
     return work;
@@ -233,7 +234,7 @@ export class LocalServerSessions {
     const session = this.require(paneID);
     return this.run(session, action, async () => {
       const server = session.snapshot.server;
-      if (!server) throw new Error('Start this server before using its controls.');
+      if (!server) throw new Error(tr('Start this server before using its controls.'));
       await this.api.localServerAction(server.id, action);
       if (['stop', 'restart', 'clear-log'].includes(action)) await this.inspect(session);
     });
@@ -262,7 +263,7 @@ export class LocalServerSessions {
       .then((detail: LocalServerDetail) => {
         if (!this.current(session) || session.revision !== revision) return;
         if (detail.server.id !== server.id || detail.server.paneID !== session.pane.id)
-          throw new Error('The server reply no longer belongs to this plane. Refresh again.');
+          throw new Error(tr('The server reply no longer belongs to this plane. Refresh again.'));
         const logs = detail.logs.slice(-200);
         const unchanged =
           logs.length === session.snapshot.logs.length &&
@@ -277,7 +278,7 @@ export class LocalServerSessions {
       })
       .catch((error: unknown) => {
         if (!this.current(session) || session.revision !== revision) return;
-        this.publish(session, { error: errorMessage(error) });
+        this.publish(session, { error: errorText(error) });
         throw error;
       })
       .finally(() => {
@@ -304,7 +305,7 @@ export class LocalServerSessions {
           return await run();
         } catch (error) {
           if (!this.current(session)) return;
-          this.publish(session, { error: errorMessage(error) });
+          this.publish(session, { error: errorText(error) });
           throw error;
         } finally {
           this.publish(session, { pending: null });
@@ -340,7 +341,7 @@ export class LocalServerSessions {
 
   private require(paneID: string): Session {
     const session = this.sessions.get(this.bindings.get(paneID) ?? paneID);
-    if (!session) throw new Error('This server plane has closed.');
+    if (!session) throw new Error(tr('This server plane has closed.'));
     return session;
   }
 

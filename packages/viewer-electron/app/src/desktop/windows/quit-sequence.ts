@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { UnsavedWork } from '@/domain/editing/unsaved-work';
 import { saveBeforeClose } from './save-before-close';
 import type { SaveFailureChoice } from './save-before-close';
@@ -189,7 +190,7 @@ export class QuitSequence {
       this.move(['stopping-guests'], 'closing-windows');
       this.host.quit();
     } catch (error) {
-      this.host.report('Viewer could not finish quitting', error);
+      this.host.report(tr('Viewer could not finish quitting'), error);
       if (!this.closingWindows())
         this.move(['finishing-exports', 'saving', 'stopping-guests'], 'running');
     }

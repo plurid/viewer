@@ -1,8 +1,9 @@
+import { tr } from '@/domain/language/text';
 import { settledJob } from '@/renderer/state/jobs';
 
 export class OperationCancelled extends Error {
   constructor() {
-    super('The file operation was canceled.');
+    super(tr('The file operation was canceled.'));
   }
 }
 
@@ -13,6 +14,6 @@ export async function operationOutcome(id: string): Promise<void> {
   if (job.status === 'cancelled') throw new OperationCancelled();
   if (job.status === 'failed')
     throw new Error(
-      job.errors.map((error) => error.message).join(' · ') || 'The file operation failed.',
+      job.errors.map((error) => error.message).join(' · ') || tr('The file operation failed.'),
     );
 }

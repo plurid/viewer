@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { resourceStatusMessage } from '@/domain/previews/resource-status';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useState } from 'react';
@@ -31,7 +32,7 @@ export default function ShortcutPreview(context: PreviewContext) {
     let live = true;
     const size = resource.entry.size;
     const read = async () => {
-      if (size > shortcutLimit) throw new Error('This file is too large to be a shortcut.');
+      if (size > shortcutLimit) throw new Error(tr('This file is too large to be a shortcut.'));
       if (!size) return new Uint8Array();
       const response = await fetch(resource.url, {
         headers: { Range: `bytes=0-${size - 1}` },
@@ -39,7 +40,7 @@ export default function ShortcutPreview(context: PreviewContext) {
       });
       if (!response.ok)
         throw new Error(
-          resourceStatusMessage(response.status) ?? 'The shortcut could not be read.',
+          resourceStatusMessage(response.status) ?? tr('The shortcut could not be read.'),
         );
       return new Uint8Array(await response.arrayBuffer()).slice(0, shortcutLimit);
     };
@@ -56,7 +57,10 @@ export default function ShortcutPreview(context: PreviewContext) {
         if (live && !signal.aborted)
           setReading({
             status: 'failed',
-            message: previewProblem(error, "Viewer couldn't read the address in this shortcut."),
+            message: previewProblem(
+              error,
+              tr("Viewer couldn't read the address in this shortcut."),
+            ),
           });
       });
     return () => {
@@ -78,14 +82,14 @@ export default function ShortcutPreview(context: PreviewContext) {
       () => [
         {
           id: 'open-address',
-          label: shortcut?.scheme === 'mailto' ? 'Open in Mail App' : 'Open in Browser',
+          label: shortcut?.scheme === 'mailto' ? tr('Open in Mail App') : tr('Open in Browser'),
           available: !!open,
           primary: true,
           run: () => open?.(),
         },
         {
           id: 'view-source',
-          label: source ? 'Show Shortcut' : 'Show Source',
+          label: source ? tr('Show Shortcut') : tr('Show Source'),
           aliases: ['vs'],
           available: textual,
           run: () => setSource((value) => !value),
@@ -94,14 +98,14 @@ export default function ShortcutPreview(context: PreviewContext) {
       [shortcut, open, source, textual, setSource],
     ),
   );
-  if (reading.status === 'loading') return <Loading label="Reading shortcut…" />;
+  if (reading.status === 'loading') return <Loading label={tr('Reading shortcut…')} />;
   if (reading.status === 'failed')
     return (
       <div className="inspection-viewer">
         <PreviewFailure
           context={context}
           icon="link"
-          title="Can't read this shortcut"
+          title={tr("Can't read this shortcut")}
           detail={reading.message}
         />
       </div>
@@ -119,7 +123,7 @@ export default function ShortcutPreview(context: PreviewContext) {
               className={source ? '' : 'selected'}
               onClick={() => setSource(false)}
             >
-              Shortcut
+              {tr('Shortcut')}
             </button>
             <button
               type="button"
@@ -127,7 +131,7 @@ export default function ShortcutPreview(context: PreviewContext) {
               className={source ? 'selected' : ''}
               onClick={() => setSource(true)}
             >
-              Source
+              {tr('Source')}
             </button>
           </>
         )}
@@ -136,7 +140,7 @@ export default function ShortcutPreview(context: PreviewContext) {
         <TextPreview {...context} commands={undefined} />
       ) : (
         <div className="inspection-scroll">
-          <article className="inspection-card" aria-label="Shortcut">
+          <article className="inspection-card" aria-label={tr('Shortcut')}>
             <header>
               <h3>{facts.host || facts.url}</h3>
               {facts.scheme && <span className="inspection-badge">{facts.scheme}</span>}
@@ -145,7 +149,7 @@ export default function ShortcutPreview(context: PreviewContext) {
             <dl className="inspection-facts">
               {facts.host && (
                 <div>
-                  <dt>{mail ? 'To' : 'Host'}</dt>
+                  <dt>{mail ? tr('To{recipient}', { recipient: '' }) : tr('Host')}</dt>
                   <dd>{facts.host}</dd>
                 </div>
               )}
@@ -155,11 +159,13 @@ export default function ShortcutPreview(context: PreviewContext) {
             ) : (
               <div className="shortcut-actions">
                 <button type="button" className="primary" onClick={open}>
-                  {mail ? 'Open in Mail App' : 'Open in Browser'}
+                  {mail ? tr('Open in Mail App') : tr('Open in Browser')}
                 </button>
               </div>
             )}
-            <p className="inspection-note">Viewer does not load the address to preview it.</p>
+            <p className="inspection-note">
+              {tr('Viewer does not load the address to preview it.')}
+            </p>
           </article>
         </div>
       )}

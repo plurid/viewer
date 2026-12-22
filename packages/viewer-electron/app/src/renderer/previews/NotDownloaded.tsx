@@ -1,5 +1,6 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { baseName } from '@/domain/workspaces/planes';
 import { download } from '@/renderer/explorer/downloads';
 import { Empty } from '@/renderer/ui/primitives';
@@ -20,7 +21,7 @@ export function NotDownloaded({ path, onDownloaded }: { path: string; onDownload
       await download([path], abort.signal);
       if (!abort.signal.aborted) onDownloaded();
     } catch (cause) {
-      if (!abort.signal.aborted) setError(errorMessage(cause));
+      if (!abort.signal.aborted) setError(errorText(cause));
     } finally {
       if (waiting.current === abort) setBusy(false);
     }
@@ -32,22 +33,28 @@ export function NotDownloaded({ path, onDownloaded }: { path: string; onDownload
   return (
     <Empty
       icon="cloud"
-      title={busy ? `Downloading “${baseName(path)}”…` : 'Not downloaded to this Mac'}
+      title={
+        busy
+          ? tr('Downloading “{baseName}”…', { baseName: baseName(path) })
+          : tr('Not downloaded to this Mac')
+      }
       detail={
         error ||
         (busy
-          ? 'The preview opens when the file is here.'
-          : 'The file is in iCloud or with another provider. Viewer downloads it only when you ask.')
+          ? tr('The preview opens when the file is here.')
+          : tr(
+              'The file is in iCloud or with another provider. Viewer downloads it only when you ask.',
+            ))
       }
     >
       <div className="empty-actions">
         {busy ? (
           <button type="button" onClick={stop}>
-            Cancel
+            {tr('Cancel')}
           </button>
         ) : (
           <button type="button" className="primary" onClick={() => void start()}>
-            Download Now
+            {tr('Download Now')}
           </button>
         )}
       </div>

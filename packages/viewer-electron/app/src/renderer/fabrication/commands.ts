@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import type { JobContents } from '@/domain/fabrication/job-files';
 import type { WorkspaceController } from '@/renderer/workspace/context';
@@ -82,13 +83,31 @@ function checkDetail(target: CheckTarget): string {
   const { job, dxf, dwg, drawing, photo } = contents;
   const selected = place === 'files';
   if (!dxf)
-    return `${countText(dwg, 'DWG file')}${selected ? ' selected' : ` in ${job}`} and no DXF: save ${dwg === 1 ? 'it' : 'them'} as DXF to check ${dwg === 1 ? 'it' : 'them'}`;
-  if (target.source === 'probed') return `Check the ${partsText(dxf)} in ${job}`;
+    return dwg === 1
+      ? tr(
+          selected
+            ? '{files} selected and no DXF: save it as DXF to check it'
+            : '{files} in {job} and no DXF: save it as DXF to check it',
+          { files: countText(dwg, 'DWG file'), job },
+        )
+      : tr(
+          selected
+            ? '{files} selected and no DXF: save them as DXF to check them'
+            : '{files} in {job} and no DXF: save them as DXF to check them',
+          { files: countText(dwg, 'DWG file'), job },
+        );
+  if (target.source === 'probed')
+    return tr('Check the {partsText} in {job}', { partsText: partsText(dxf), job });
   const photos = photo ? countText(photo, 'photo') : undefined;
   if (!contents.request && !drawing) {
     const what = listText([countText(dxf, 'DXF part'), ...(photos ? [photos] : [])]);
-    const checks = photo ? 'names, measurements and photos' : 'names and measurements only';
-    return `${what}${selected ? ' selected' : ` in ${job}`}, with no request or drawing: checks ${checks}`;
+    const checks = photo ? tr('names, measurements and photos') : tr('names and measurements only');
+    return tr(
+      selected
+        ? '{what} selected, with no request or drawing: checks {checks}'
+        : '{what} in {job}, with no request or drawing: checks {checks}',
+      { what, job, checks },
+    );
   }
   const compared = listText([
     ...(contents.request ? [requestText(contents)] : []),
@@ -96,8 +115,16 @@ function checkDetail(target: CheckTarget): string {
     ...(photos ? [photos] : []),
   ]);
   return selected
-    ? `Compare the selected ${compared} with ${dxf === 1 ? 'the DXF part' : `${dxf} DXF parts`}`
-    : `Compare ${job}’s ${compared} with its ${partsText(dxf)}${contents.partsIn ? ` in ${contents.partsIn}` : ''}`;
+    ? tr('Compare the selected {compared} with {value}', {
+        compared,
+        value: dxf === 1 ? tr('the DXF part') : countText(dxf, 'DXF part'),
+      })
+    : tr('Compare {job}’s {compared} with its {partsText}{value}', {
+        job,
+        compared,
+        partsText: partsText(dxf),
+        value: contents.partsIn ? ` in ${contents.partsIn}` : '',
+      });
 }
 /** "Show the check from 22:14: 3 findings, 2 confirmed by Viewer"; its grades are not given once
  * the job is known to have changed since. */
@@ -105,34 +132,44 @@ function keptText(paths: readonly string[]): string | undefined {
   const found = keptCheck(paths);
   const result = found?.result;
   if (!result || found.checked === undefined) return undefined;
-  if (found.stale) return `Show the check from ${clockText(found.checked)}, before the job changed`;
+  if (found.stale)
+    return tr('Show the check from {clockText}, before the job changed', {
+      clockText: clockText(found.checked),
+    });
   const confirmed = result.findings.filter((item) => item.grade.status === 'confirmed').length;
   const findings = result.findings.length
-    ? `${countText(result.findings.length, 'finding')}, ${confirmed} confirmed by Viewer`
+    ? tr('{countText}, {confirmed} confirmed by Viewer', {
+        countText: countText(result.findings.length, 'finding'),
+        confirmed,
+      })
     : 'no findings';
-  return `Show the check from ${clockText(found.checked)}: ${findings}`;
+  return tr('Show the check from {clockText}: {findings}', {
+    clockText: clockText(found.checked),
+    findings,
+  });
 }
 /** Why there is no check here, for discovery. */
 function unavailableText(context: CommandContext): string {
   const { selection } = context;
   const files = selection.filter((entry) => !entry.directory);
-  if (files.length > inventoryLimit) return `A check reads at most ${inventoryLimit} files.`;
+  if (files.length > inventoryLimit)
+    return tr('A check reads at most {inventoryLimit} files.', { inventoryLimit });
   if (!files.length && selection.length > 1)
-    return 'Select one job folder, or its files with a DXF part.';
-  if (!selection.length && !context.directory) return 'Open a job folder, or select its files.';
+    return tr('Select one job folder, or its files with a DXF part.');
+  if (!selection.length && !context.directory) return tr('Open a job folder, or select its files.');
   const target = reads(context);
   if (!target)
     return selection[0] && selection[0].kind !== 'directory'
-      ? 'A check reads the job folder itself, not a link to it.'
-      : 'Viewer is still counting the files here.';
+      ? tr('A check reads the job folder itself, not a link to it.')
+      : tr('Viewer is still counting the files here.');
   const { job, jobs } = target.contents;
   if (jobs.length)
     return jobs.length === 1
-      ? `${job} holds ${jobs[0]}: select it to check it.`
-      : `${job} holds ${listText(jobs)}: select one to check it.`;
+      ? tr('{job} holds {value}: select it to check it.', { job, value: jobs[0] })
+      : tr('{job} holds {listText}: select one to check it.', { job, listText: listText(jobs) });
   return target.place === 'files'
-    ? 'The selection holds no DXF or DWG file.'
-    : `${job} holds no DXF or DWG file.`;
+    ? tr('The selection holds no DXF or DWG file.')
+    : tr('{job} holds no DXF or DWG file.', { job });
 }
 
 export function checkCommands(workspace?: WorkspaceController): CommandDefinition[] {
@@ -165,7 +202,9 @@ export function checkCommands(workspace?: WorkspaceController): CommandDefinitio
           const target = checked(context);
           if (!target) return 'check the laser job';
           const { job } = target.contents;
-          return target.place === 'files' ? `check the selected files of ${job}` : `check ${job}`;
+          return target.place === 'files'
+            ? tr('check the selected files of {job}', { job })
+            : `check ${job}`;
         },
         subject: (context) => checked(context)?.contents.job,
         // spoken, "check this job" is graded before the plan goes on
@@ -197,8 +236,10 @@ const checkedJob = () => checkSession()?.opening?.job ?? 'the job';
 function notGraded(): string {
   const current = checkSession();
   return current?.stale
-    ? `${checkedJob()} changed since its check. Run the check again first.`
-    : 'Check a laser job first: this follows its check.';
+    ? tr('{checkedJob} changed since its check. Run the check again first.', {
+        checkedJob: checkedJob(),
+      })
+    : tr('Check a laser job first: this follows its check.');
 }
 /** The corrections the open check proposes that are not saved yet. */
 const unsaved = (jobs: CommandContext['jobs'] = getState().jobs) => {
@@ -259,25 +300,32 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       icon: 'drawing',
       aliases: ['cut sheets', 'nest', 'nest the parts', 'nesting'],
       detail: () =>
-        `Nest ${checkedJob()}’s ${countText(cuttingParts().length, 'part')} in a Layout plane, as the check reads them`,
+        tr('Nest {checkedJob}’s {countText} in a Layout plane, as the check reads them', {
+          checkedJob: checkedJob(),
+          countText: countText(cuttingParts().length, 'part'),
+        }),
       when: () => !!cuttingParts().length && !cuttingParts().some(needsCutValues),
       unavailable: () =>
         !graded()
           ? notGraded()
           : !cuttingParts().length
-            ? 'There are no pieces to cut.'
-            : 'Enter the missing values under Cut sheets in the check.',
+            ? tr('There are no pieces to cut.')
+            : tr('Enter the missing values under Cut sheets in the check.'),
       run: () => prepareCutSheets(workspace),
       spoken: {
         phrase: () =>
-          graded() ? `prepare ${checkedJob()}’s cut sheets` : 'prepare the cut sheets',
+          graded()
+            ? tr('prepare {checkedJob}’s cut sheets', { checkedJob: checkedJob() })
+            : 'prepare the cut sheets',
         follows: 'prepare its cut sheets',
         subject,
         after: afterCheck,
         run: async () => {
           const parts = cuttingParts().length;
           await prepareCutSheets(workspace);
-          return `Opened ${countText(parts, 'part')} in a Layout plane`;
+          return tr('Opened {countText} in a Layout plane', {
+            countText: countText(parts, 'part'),
+          });
         },
       },
     },
@@ -288,7 +336,10 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       icon: 'play',
       aliases: ['tour', 'play the tour', 'show the findings', 'walk through the findings'],
       detail: () =>
-        `${countText(graded()!.result!.tour.stops.length, 'stop')} through ${checkedJob()}’s files`,
+        tr('{countText} through {checkedJob}’s files', {
+          countText: countText(graded()!.result!.tour.stops.length, 'stop'),
+          checkedJob: checkedJob(),
+        }),
       when: () => !!graded()?.result?.tour.stops.length,
       unavailable: notGraded,
       run: () => playCheckTour(workspace),
@@ -306,15 +357,19 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       icon: 'drawing',
       aliases: ['save the corrections', 'correct the dxf', 'fix the pitch', 'fix the holes'],
       detail: () =>
-        `${listText(unsaved().map((item) => item.correction!.name))}, beside each original, which is kept`,
+        tr('{listText}, beside each original, which is kept', {
+          listText: listText(unsaved().map((item) => item.correction!.name)),
+        }),
       when: (context) => unsaved(context.jobs).length > 0,
-      unavailable: () => (graded() ? 'The check proposes no correction to save.' : notGraded()),
+      unavailable: () => (graded() ? tr('The check proposes no correction to save.') : notGraded()),
       run: async () => {
         for (const item of unsaved()) await saveCorrection(item);
       },
       spoken: {
         phrase: () =>
-          graded() ? `save ${checkedJob()}’s corrected copies` : 'save the corrected copies',
+          graded()
+            ? tr('save {checkedJob}’s corrected copies', { checkedJob: checkedJob() })
+            : 'save the corrected copies',
         follows: 'save its corrected copies',
         subject,
         after: afterCheck,
@@ -327,7 +382,12 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
       icon: 'share',
       aliases: ['handoff', 'export the job', 'export for the shop', 'send to the shop'],
       detail: (context) =>
-        `Save “${checkedJob()} handoff” in the job’s folder${handoffNestings(graded()!, context.jobs).missing.length ? ', nesting first what no Layout plane has' : ''}`,
+        handoffNestings(graded()!, context.jobs).missing.length
+          ? tr(
+              'Save “{checkedJob} handoff” in the job’s folder, nesting first what no Layout plane has',
+              { checkedJob: checkedJob() },
+            )
+          : tr('Save “{checkedJob} handoff” in the job’s folder', { checkedJob: checkedJob() }),
       when: (context) => {
         const current = graded();
         return (
@@ -347,8 +407,8 @@ export function checkResultCommands(workspace: WorkspaceController): CommandDefi
           current.handoff &&
           context.jobs.some((job) => job.id === current.handoff && job.status === 'completed')
         )
-          return 'The handoff is saved.';
-        return handoffNestings(current, context.jobs).hold ?? 'The handoff is being exported.';
+          return tr('The handoff is saved.');
+        return handoffNestings(current, context.jobs).hold ?? tr('The handoff is being exported.');
       },
       run: () => exportHandoff(),
       spoken: {

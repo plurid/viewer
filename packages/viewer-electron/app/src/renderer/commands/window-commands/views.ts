@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { getState } from '@/renderer/state/store';
 import { startTour, stopTour, tourActive } from '@/renderer/workspace/tour';
@@ -17,7 +18,9 @@ export function viewsCommands({ actions, windowScope }: WindowScopes): CommandDe
   return [
     ...slots.map((slot): CommandDefinition => ({
       id: `bookmark.save.${slot}`,
-      label: exists(String(slot)) ? `Replace View ${slot} with This One` : `Save View as ${slot}`,
+      label: exists(String(slot))
+        ? tr('Replace View {slot} with This One', { slot })
+        : tr('Save View as {slot}', { slot }),
       group: 'Space',
       icon: 'star',
       aliases: ['bookmark', 'view', 'camera', String(slot)],
@@ -26,7 +29,7 @@ export function viewsCommands({ actions, windowScope }: WindowScopes): CommandDe
     })),
     ...slots.map((slot): CommandDefinition => ({
       id: `bookmark.${slot}`,
-      label: `Go to View ${slot}`,
+      label: tr('Go to View {slot}', { slot }),
       group: 'Space',
       icon: 'eye',
       aliases: ['bookmark', 'view', 'camera', String(slot)],
@@ -39,7 +42,7 @@ export function viewsCommands({ actions, windowScope }: WindowScopes): CommandDe
       .filter((view) => !/^[1-9]$/.test(view.name))
       .map((view): CommandDefinition => ({
         id: `bookmark:${view.name}`,
-        label: `Go to View “${view.label}”`,
+        label: tr('Go to View “{label}”', { label: view.label }),
         group: 'Space',
         icon: 'eye',
         aliases: ['bookmark', 'view', 'camera', view.label],

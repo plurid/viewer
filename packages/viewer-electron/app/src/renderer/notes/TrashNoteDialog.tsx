@@ -1,6 +1,7 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { NoteDocument, NoteSummary } from '@/domain/editing/notes';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { flushNotes } from './sessions';
 
@@ -25,7 +26,7 @@ export function TrashNoteDialog({
         if (reply.kind === 'document' && live) setCurrent(reply.document);
       })
       .catch((error) => {
-        if (live) setError(errorMessage(error));
+        if (live) setError(errorText(error));
       });
     return () => {
       live = false;
@@ -42,11 +43,11 @@ export function TrashNoteDialog({
         revision: current.revision,
       });
       if (reply.kind !== 'trashed')
-        throw new Error('Viewer couldn’t move the note to the Trash. Try again.');
+        throw new Error(tr('Viewer couldn’t move the note to the Trash. Try again.'));
       onTrashed?.();
       onClose();
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorText(error));
       setCurrent(undefined);
     } finally {
       setBusy(false);
@@ -54,7 +55,7 @@ export function TrashNoteDialog({
   };
   return (
     <Dialog
-      title="Move to Trash?"
+      title={tr('Move to Trash?')}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -62,13 +63,14 @@ export function TrashNoteDialog({
       <div className="notes-library-body">
         <strong>{current?.title ?? note.title}</strong>
         <p>
-          This {note.kind === 'checklist' ? 'checklist' : 'note'} and its open views close, and it
-          moves to the Trash.
+          {note.kind === 'checklist'
+            ? tr('This checklist and its open views close, and it moves to the Trash.')
+            : tr('This note and its open views close, and it moves to the Trash.')}
         </p>
-        {!current && !error && <Loading label="Saving open drafts…" />}
+        {!current && !error && <Loading label={tr('Saving open drafts…')} />}
         {error && (
           <p role="alert" className="error">
-            {error}{' '}
+            {trMessage(error)}{' '}
             <button
               disabled={busy}
               onClick={() => {
@@ -76,17 +78,17 @@ export function TrashNoteDialog({
                 setRefresh((value) => value + 1);
               }}
             >
-              Review Latest
+              {tr('Review Latest')}
             </button>
           </p>
         )}
       </div>
       <footer>
         <button disabled={busy} data-autofocus onClick={onClose}>
-          Cancel
+          {tr('Cancel')}
         </button>
         <button className="danger" disabled={!current || busy} onClick={() => void trash()}>
-          {busy ? 'Moving…' : 'Move to Trash'}
+          {busy ? tr('Moving…') : tr('Move to Trash')}
         </button>
       </footer>
     </Dialog>

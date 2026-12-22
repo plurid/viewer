@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo } from 'react';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -11,15 +12,15 @@ import './photoshop.css';
 
 function describe(item: LayerInfo) {
   return [
-    ...(!item.visible ? ['Hidden'] : []),
+    ...(!item.visible ? [tr('Hidden')] : []),
     item.raster
       ? item.width + ' × ' + item.height + ' px'
       : item.section
-        ? 'Group'
-        : 'No saved pixels',
+        ? tr('Group')
+        : tr('No saved pixels'),
     Math.round((100 * item.opacity) / 255) + '%',
-    ...(item.mask ? ['Mask'] : []),
-    ...(item.clipped ? ['Clipping'] : []),
+    ...(item.mask ? [tr('Mask')] : []),
+    ...(item.clipped ? [tr('Clipping')] : []),
   ].join(' · ');
 }
 
@@ -34,9 +35,15 @@ function Raster({
   index: number;
   label: string;
 }) {
-  const item = useSeriesItem(session, 0, index, context.signal, 'Viewer couldn’t read this layer.');
-  if (!item) return <Loading label="Reading layer…" />;
-  if ('error' in item) return <p className="layer-message">{item.error}</p>;
+  const item = useSeriesItem(
+    session,
+    0,
+    index,
+    context.signal,
+    tr('Viewer couldn’t read this layer.'),
+  );
+  if (!item) return <Loading label={tr('Reading layer…')} />;
+  if ('error' in item) return <p className="layer-message">{trMessage(item.error)}</p>;
   return (
     <BitmapView
       context={context}
@@ -48,7 +55,7 @@ function Raster({
 }
 
 export function Photoshop({ context, children }: { context: PreviewContext; children: ReactNode }) {
-  const opened = useSeries(context, openLayers, 'Viewer couldn’t read these layers.');
+  const opened = useSeries(context, openLayers, tr('Viewer couldn’t read these layers.'));
   const layers = opened && 'info' in opened ? opened.info : undefined;
   const [stored, save] = usePreviewState(context, 'image.layer', 0);
   const target = context.evidence?.anchor;
@@ -57,9 +64,9 @@ export function Photoshop({ context, children }: { context: PreviewContext; chil
   }, [target, save]);
   const choices = useMemo(
     () => [
-      { label: 'Saved composite', value: '0' },
+      { label: tr('Saved composite'), value: '0' },
       ...(layers ?? []).map((item, index) => ({
-        label: item.name || 'Layer ' + (index + 1),
+        label: item.name || tr('Layer {value}', { value: index + 1 }),
         value: String(index + 1),
         detail: describe(item),
       })),
@@ -71,32 +78,34 @@ export function Photoshop({ context, children }: { context: PreviewContext; chil
   const label = choices[selected]!.label;
   return (
     <div className="photoshop-view" data-layer={selected}>
-      {opened && 'error' in opened && <p className="layer-message muted">{opened.error}</p>}
+      {opened && 'error' in opened && (
+        <p className="layer-message muted">{trMessage(opened.error)}</p>
+      )}
       {!!layers?.length && (
         <div className="layer-toolbar">
           <IconButton
             icon="left"
-            label="Previous layer"
+            label={tr('Previous layer')}
             disabled={!selected}
             onClick={() => save(selected - 1)}
           />
           <ChoiceButton
-            label="Layer"
+            label={tr('Layer')}
             value={String(selected)}
             choices={choices}
             onChoose={(value) => save(Number(value))}
           />
           <IconButton
             icon="right"
-            label="Next layer"
+            label={tr('Next layer')}
             disabled={selected >= layers.length}
             onClick={() => save(selected + 1)}
           />
           {layer ? (
-            <button onClick={() => save(0)}>Show Composite</button>
+            <button onClick={() => save(0)}>{tr('Show Composite')}</button>
           ) : (
             <span className="muted">
-              {layers.length === 1 ? '1 layer' : layers.length + ' layers'}
+              {layers.length === 1 ? tr('1 layer') : tr('{count} layers', { count: layers.length })}
             </span>
           )}
         </div>
@@ -105,17 +114,23 @@ export function Photoshop({ context, children }: { context: PreviewContext; chil
         <>
           <div className="layer-description muted">
             {describe(layer)}
-            {layer.raster && ' · Isolated pixels'}
+            {layer.raster && tr(' · Isolated pixels')}
           </div>
           {layer.raster ? (
             <Raster
               context={context}
               session={opened.session}
               index={selected - 1}
-              label={'Layer ' + selected + ' · ' + label + ' · ' + describe(layer)}
+              label={tr('Layer {selected} · {label} · {describe}', {
+                selected,
+                label,
+                describe: describe(layer),
+              })}
             />
           ) : (
-            <p className="layer-message">This layer has no saved pixels to show separately.</p>
+            <p className="layer-message">
+              {tr('This layer has no saved pixels to show separately.')}
+            </p>
           )}
         </>
       ) : (

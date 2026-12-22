@@ -1,3 +1,4 @@
+import { countedText, currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
@@ -49,10 +50,10 @@ const mono = (text: string | undefined) =>
   text ? <span className="inspection-mono">{text}</span> : undefined;
 const keyType = (key: KeyDescription) => (key.curve ? `${key.type} ${key.curve}` : key.type);
 const keySize = (key: KeyDescription | undefined) =>
-  key?.bits ? `${key.bits.toLocaleString()} bits` : undefined;
+  key?.bits ? countedText(key.bits, '{count} bit', '{count} bits') : undefined;
 /** "CERTIFICATE REQUEST" as "Certificate request". */
 const labelText = (label: string) => label.charAt(0) + label.slice(1).toLowerCase();
-const privateNote = 'This file holds a private key. Viewer shows only its type and size.';
+const privateNote = tr('This file holds a private key. Viewer shows only its type and size.');
 /** Scrolls to another card of the same file. */
 function CardLink({ to, children }: { to: string; children: ReactNode }) {
   return (
@@ -84,39 +85,47 @@ function CertificateCard({
       <header>
         <h3>{commonName(certificate.subject)}</h3>
         <span className={status === 'valid' ? 'inspection-badge' : 'inspection-badge warning'}>
-          {status === 'valid' ? 'Valid' : status === 'expired' ? 'Expired' : 'Not yet valid'}
+          {status === 'valid'
+            ? tr('Valid')
+            : status === 'expired'
+              ? tr('Expired')
+              : tr('Not yet valid')}
         </span>
-        {certificate.ca && <span className="inspection-badge">Certificate authority</span>}
-        {certificate.selfSigned && <span className="inspection-badge">Self-signed</span>}
+        {certificate.ca && <span className="inspection-badge">{tr('Certificate authority')}</span>}
+        {certificate.selfSigned && <span className="inspection-badge">{tr('Self-signed')}</span>}
       </header>
       {status === 'expired' && (
-        <p className="inspection-warning">Expired on {dateText(certificate.validTo)}.</p>
+        <p className="inspection-warning">
+          {tr('Expired on {dateText}.', { dateText: dateText(certificate.validTo) })}
+        </p>
       )}
       {status === 'not-yet-valid' && (
-        <p className="inspection-warning">Not valid until {dateText(certificate.validFrom)}.</p>
+        <p className="inspection-warning">
+          {tr('Not valid until {dateText}.', { dateText: dateText(certificate.validFrom) })}
+        </p>
       )}
       <Facts
         facts={[
-          ['Subject', nameText(certificate.subject)],
+          [tr('Subject'), nameText(certificate.subject)],
           [
-            'Issuer',
+            tr('Issuer'),
             <>
               {nameText(certificate.issuer)}
               {issuer && (
                 <>
                   {' '}
-                  <CardLink to={issuer}>In this file</CardLink>
+                  <CardLink to={issuer}>{tr('In this file')}</CardLink>
                 </>
               )}
             </>,
           ],
-          ['Serial number', mono(certificate.serial)],
-          ['Valid from', dateText(certificate.validFrom)],
-          ['Valid until', dateText(certificate.validTo)],
-          ['Key', keyType(certificate.key)],
-          ['Key size', keySize(certificate.key)],
+          [tr('Serial number'), mono(certificate.serial)],
+          [tr('Valid from'), dateText(certificate.validFrom)],
+          [tr('Valid until'), dateText(certificate.validTo)],
+          [tr('Key'), keyType(certificate.key)],
+          [tr('Key size'), keySize(certificate.key)],
           [
-            'Alternative names',
+            tr('Alternative names'),
             certificate.names.length ? (
               <ul>
                 {certificate.names.map((name) => (
@@ -125,7 +134,7 @@ function CertificateCard({
               </ul>
             ) : undefined,
           ],
-          ['Extended key usage', certificate.usages.join(', ')],
+          [tr('Extended key usage'), certificate.usages.map((usage) => tr(usage)).join(', ')],
           ['SHA-256', mono(certificate.sha256)],
           ['SHA-1', mono(certificate.sha1)],
         ]}
@@ -135,11 +144,11 @@ function CertificateCard({
 }
 
 const openPGPTitles: Readonly<Record<OpenPGPKind, string>> = {
-  'public-key': 'OpenPGP public key',
-  'private-key': 'OpenPGP private key',
-  signature: 'OpenPGP signature',
-  message: 'OpenPGP message',
-  'signed-message': 'Signed message',
+  'public-key': tr('OpenPGP public key'),
+  'private-key': tr('OpenPGP private key'),
+  signature: tr('OpenPGP signature'),
+  message: tr('OpenPGP message'),
+  'signed-message': tr('Signed message'),
 };
 function OpenPGPCard({ openpgp }: { openpgp: OpenPGPFacts }) {
   const secret = openpgp.kind === 'private-key';
@@ -153,7 +162,7 @@ function OpenPGPCard({ openpgp }: { openpgp: OpenPGPFacts }) {
         <Facts
           facts={[
             [
-              openpgp.users.length === 1 ? 'User ID' : 'User IDs',
+              openpgp.users.length === 1 ? tr('User ID') : tr('User IDs'),
               <ul>
                 {openpgp.users.map((user) => (
                   <li key={user}>{user}</li>
@@ -165,14 +174,14 @@ function OpenPGPCard({ openpgp }: { openpgp: OpenPGPFacts }) {
       )}
       {openpgp.keys.map((key, index) => (
         <section key={index}>
-          <h4>{key.role === 'primary' ? 'Primary key' : 'Subkey'}</h4>
+          <h4>{key.role === 'primary' ? tr('Primary key') : tr('Subkey')}</h4>
           <Facts
             facts={[
-              ['Type', keyType(key.key)],
-              ['Size', keySize(key.key)],
-              ['Created', dateText(key.created)],
-              ['Expires', dateText(key.expires)],
-              ['Fingerprint', mono(key.fingerprint?.toUpperCase())],
+              [tr('Type'), keyType(key.key)],
+              [tr('Size'), keySize(key.key)],
+              [tr('Created'), dateText(key.created)],
+              [tr('Expires'), dateText(key.expires)],
+              [tr('Fingerprint'), mono(key.fingerprint?.toUpperCase())],
             ]}
           />
         </section>
@@ -180,10 +189,10 @@ function OpenPGPCard({ openpgp }: { openpgp: OpenPGPFacts }) {
       {(openpgp.signer || openpgp.recipients.length > 0) && (
         <Facts
           facts={[
-            ['Signed by', mono(openpgp.signer?.toUpperCase())],
-            ['Signed', dateText(openpgp.signed)],
+            [tr('Signed by'), mono(openpgp.signer?.toUpperCase())],
+            [tr('Signed'), dateText(openpgp.signed)],
             [
-              'Encrypted for',
+              tr('Encrypted for'),
               openpgp.recipients
                 .map((recipient) =>
                   recipient === 'passphrase' ? 'A passphrase' : recipient.toUpperCase(),
@@ -194,7 +203,9 @@ function OpenPGPCard({ openpgp }: { openpgp: OpenPGPFacts }) {
         />
       )}
       {openpgp.kind === 'signed-message' && (
-        <p className="inspection-note">The signed text follows; its signature is the next block.</p>
+        <p className="inspection-note">
+          {tr('The signed text follows; its signature is the next block.')}
+        </p>
       )}
     </article>
   );
@@ -216,30 +227,32 @@ function BlockCard({
       return <CertificateCard certificate={block.certificate} id={id} issuer={issuer} now={now} />;
     case 'private-key':
       return (
-        <article className="inspection-card" aria-label="Private key">
+        <article className="inspection-card" aria-label={tr('Private key')}>
           <header>
-            <h3>Private key</h3>
-            {block.encrypted && <span className="inspection-badge">Protected by a passphrase</span>}
+            <h3>{tr('Private key')}</h3>
+            {block.encrypted && (
+              <span className="inspection-badge">{tr('Protected by a passphrase')}</span>
+            )}
           </header>
           <p className="inspection-note">{privateNote}</p>
           <Facts
             facts={[
-              ['Type', block.key ? keyType(block.key) : 'Not readable'],
-              ['Size', keySize(block.key)],
+              [tr('Type'), block.key ? keyType(block.key) : tr('Not readable')],
+              [tr('Size'), keySize(block.key)],
             ]}
           />
         </article>
       );
     case 'public-key':
       return (
-        <article className="inspection-card" aria-label="Public key">
+        <article className="inspection-card" aria-label={tr('Public key')}>
           <header>
-            <h3>Public key</h3>
+            <h3>{tr('Public key')}</h3>
           </header>
           <Facts
             facts={[
-              ['Type', keyType(block.key)],
-              ['Size', keySize(block.key)],
+              [tr('Type'), keyType(block.key)],
+              [tr('Size'), keySize(block.key)],
               ['SHA-256', mono(block.sha256)],
             ]}
           />
@@ -253,7 +266,7 @@ function BlockCard({
           <header>
             <h3>{labelText(block.label)}</h3>
           </header>
-          <p className="inspection-note">{block.reason}</p>
+          <p className="inspection-note">{trMessage(block.reason)}</p>
           {block.text && <pre className="inspection-text">{block.text}</pre>}
         </article>
       );
@@ -304,7 +317,7 @@ function HandedOn(context: PreviewContext) {
       },
       (error: unknown) => {
         if (live)
-          setFailed(previewProblem(error, "Viewer couldn't load the preview for this file."));
+          setFailed(previewProblem(error, tr("Viewer couldn't load the preview for this file.")));
       },
     );
     return () => {
@@ -316,7 +329,7 @@ function HandedOn(context: PreviewContext) {
       <PreviewFailure
         context={context}
         icon="warning"
-        title="Can't show this file"
+        title={tr("Can't show this file")}
         detail={failed}
       />
     );
@@ -347,14 +360,14 @@ export default function CertificatePreview(context: PreviewContext) {
       () => [
         {
           id: 'view-source',
-          label: source ? 'Show Certificates' : 'Show Source',
+          label: source ? tr('Show Certificates') : tr('Show Source'),
           aliases: ['vs'],
           available: textual,
           run: () => setSource((value) => !value),
         },
         {
           id: 'hex',
-          label: 'Show as Hex',
+          label: tr('Show as Hex'),
           aliases: ['hex', 'bytes'],
           available: bytes && !!showHex,
           run: () => showHex?.(),
@@ -363,14 +376,14 @@ export default function CertificatePreview(context: PreviewContext) {
       [source, textual, bytes, showHex, setSource],
     ),
   );
-  if (inspection.status === 'loading') return <Loading label="Reading certificate…" />;
+  if (inspection.status === 'loading') return <Loading label={tr('Reading certificate…')} />;
   // a file Viewer could not read may hold a private key, so its failure offers no bytes
   if (inspection.status === 'failed')
     return (
       <PreviewFailure
         context={{ openInApp: context.openInApp, retry: context.retry }}
         icon="warning"
-        title="Can't read this file"
+        title={tr("Can't read this file")}
         detail={inspection.message}
       />
     );
@@ -391,10 +404,17 @@ export default function CertificatePreview(context: PreviewContext) {
             : 'other block';
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  const summary = [...counts]
-    .map(([name, count]) =>
-      plural(count, name, name === 'other block' ? 'other blocks' : `${name}s`),
-    )
+  const countIf = (name: string, text: (count: number) => string) => {
+    const count = counts.get(name);
+    return count ? text(count) : '';
+  };
+  const summary = [
+    countIf('certificate', (count) => plural(count, 'certificate')),
+    countIf('private key', (count) => plural(count, 'private key')),
+    countIf('public key', (count) => plural(count, 'public key')),
+    countIf('other block', (count) => plural(count, 'other block')),
+  ]
+    .filter(Boolean)
     .join(' · ');
   const found = chains(read.blocks).filter((chain) => chain.length > 1);
   const cardID = (index: number) => `${anchor}-${index}`;
@@ -409,7 +429,7 @@ export default function CertificatePreview(context: PreviewContext) {
               className={source ? '' : 'selected'}
               onClick={() => setSource(false)}
             >
-              Certificates
+              {tr('Certificates')}
             </button>
             <button
               type="button"
@@ -417,13 +437,13 @@ export default function CertificatePreview(context: PreviewContext) {
               className={source ? 'selected' : ''}
               onClick={() => setSource(true)}
             >
-              Source
+              {tr('Source')}
             </button>
           </>
         )}
         {bytes && showHex && (
           <button type="button" onClick={showHex}>
-            Show as Hex
+            {tr('Show as Hex')}
           </button>
         )}
         <span className="toolbar-spacer" />
@@ -435,13 +455,15 @@ export default function CertificatePreview(context: PreviewContext) {
         <div className="inspection-scroll">
           {read.truncated && (
             <p className="inspection-note">
-              Showing the first {keyLimits.blocks.toLocaleString()} blocks.
+              {tr('Showing the first {blocks} blocks.', {
+                blocks: keyLimits.blocks.toLocaleString(currentLanguage()),
+              })}
             </p>
           )}
           {found.map((chain) => {
             const last = certificateOf(read.blocks, chain.at(-1)!);
             return (
-              <section key={chain[0]} aria-label="Certificate chain">
+              <section key={chain[0]} aria-label={tr('Certificate chain')}>
                 <ol className="inspection-chain">
                   {chain.map((index) => (
                     <li key={index}>
@@ -451,7 +473,11 @@ export default function CertificatePreview(context: PreviewContext) {
                     </li>
                   ))}
                   {last && !last.selfSigned && (
-                    <li className="muted">{commonName(last.issuer)}, not in this file</li>
+                    <li className="muted">
+                      {tr('{commonName}, not in this file', {
+                        commonName: commonName(last.issuer),
+                      })}
+                    </li>
                   )}
                 </ol>
               </section>

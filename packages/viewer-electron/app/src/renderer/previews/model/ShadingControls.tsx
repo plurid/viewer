@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useRef } from 'react';
 import { IconButton } from '@/renderer/ui/primitives';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
@@ -24,7 +25,7 @@ export function ShadingControls({
     <section
       className="model-shading-panel"
       id={id}
-      aria-label="Model shading"
+      aria-label={tr('Model shading')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -36,19 +37,19 @@ export function ShadingControls({
       onWheel={(event) => event.stopPropagation()}
     >
       <header>
-        <strong>Shading</strong>
-        <IconButton icon="close" label="Close shading controls" onClick={close} />
+        <strong>{tr('Shading')}</strong>
+        <IconButton icon="close" label={tr('Close shading controls')} onClick={close} />
       </header>
       <div className="model-shading-fields" ref={fields}>
         <label>
-          <span>Surface</span>
+          <span>{tr('Surface')}</span>
           <ChoiceButton
-            label="Model surface"
+            label={tr('Model surface')}
             value={value.shading}
             choices={[
-              { value: 'shaded', label: 'Original materials' },
-              { value: 'clay', label: 'Clay' },
-              { value: 'normals', label: 'Normals' },
+              { value: 'shaded', label: tr('Original materials') },
+              { value: 'clay', label: tr('Clay') },
+              { value: 'normals', label: tr('Normals') },
             ]}
             onChoose={(shading) =>
               change({ ...value, shading: shading as ModelAppearance['shading'] })
@@ -56,15 +57,15 @@ export function ShadingControls({
           />
         </label>
         <label>
-          <span>Lighting</span>
+          <span>{tr('Lighting')}</span>
           <ChoiceButton
-            label="Model lighting"
+            label={tr('Model lighting')}
             value={value.lighting}
             disabled={unlit}
             choices={[
-              { value: 'studio', label: 'Studio' },
-              { value: 'contrast', label: 'Contrast' },
-              { value: 'soft', label: 'Soft' },
+              { value: 'studio', label: tr('Studio') },
+              { value: 'contrast', label: tr('Contrast') },
+              { value: 'soft', label: tr('Soft') },
             ]}
             onChoose={(lighting) =>
               change({ ...value, lighting: lighting as ModelAppearance['lighting'] })
@@ -73,10 +74,10 @@ export function ShadingControls({
         </label>
         <label className="model-brightness">
           <span>
-            Brightness <output>{Math.round(value.exposure * 100)}%</output>
+            {tr('Brightness')} <output>{Math.round(value.exposure * 100)}%</output>
           </span>
           <input
-            aria-label="Model brightness"
+            aria-label={tr('Model brightness')}
             type="range"
             min="0.4"
             max="1.6"
@@ -87,7 +88,7 @@ export function ShadingControls({
           />
         </label>
         <label className="model-shading-toggle">
-          <span>Show edges</span>
+          <span>{tr('Show edges')}</span>
           <input
             type="checkbox"
             checked={value.edges}
@@ -95,7 +96,7 @@ export function ShadingControls({
           />
         </label>
         <label className="model-shading-toggle">
-          <span>Shadows</span>
+          <span>{tr('Shadows')}</span>
           <input
             type="checkbox"
             checked={value.shadows}
@@ -105,10 +106,10 @@ export function ShadingControls({
         </label>
         {hasDeformingMeshes && value.edges && (
           <p className="muted">
-            Edges are shown on rigid meshes. Use Wireframe for animated surfaces.
+            {tr('Edges are shown on rigid meshes. Use Wireframe for animated surfaces.')}
           </p>
         )}
-        <button onClick={() => change({ ...defaultModelAppearance })}>Reset shading</button>
+        <button onClick={() => change({ ...defaultModelAppearance })}>{tr('Reset shading')}</button>
       </div>
     </section>
   );

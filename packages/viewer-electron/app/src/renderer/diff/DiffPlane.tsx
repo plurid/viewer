@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { useMemo, useRef, useState } from 'react';
 import type { DiffPane as DiffRecord } from '@/domain/contracts';
@@ -24,7 +25,9 @@ function SourceName({ source }: { source: DiffSource }) {
     // the name gives way before the commit, which keeps its place at the end
     <span className="diff-source-version" style={{ display: 'flex', gap: 4, minWidth: 0 }}>
       <FileName name={name} />
-      <span style={{ flex: 'none' }}>· HEAD {source.commit.slice(0, 8)}</span>
+      <span style={{ flex: 'none' }}>
+        {tr('· HEAD {commit}', { commit: source.commit.slice(0, 8) })}
+      </span>
     </span>
   );
 }
@@ -52,20 +55,22 @@ export default function DiffPlane({ pane }: { pane: DiffRecord }) {
   if (session.status === 'failed')
     return (
       <Failure
-        title="Can't compare these files"
+        title={tr("Can't compare these files")}
         detail={session.error}
         onRetry={() => setGeneration((value) => value + 1)}
       />
     );
-  if (!loaded) return <Loading label="Opening comparison…" />;
+  if (!loaded) return <Loading label={tr('Opening comparison…')} />;
   const modes = loaded.image ? imageComparisonModes : textComparisonModes;
   const readOnly = (reason?: string) => (
     <>
-      {reason && <p className="inline-warning editing-bar">Read-only: {reason}</p>}
+      {reason && (
+        <p className="inline-warning editing-bar">{tr('Read-only: {reason}', { reason })}</p>
+      )}
       <MergeContext.Provider value={{ ...context, editable: false }}>
         <MergeEditor
           text={loaded.text}
-          label="Read-only comparison"
+          label={tr('Read-only comparison')}
           settings={editorSettings}
           onChange={() => {}}
           onHandle={() => {}}
@@ -78,18 +83,18 @@ export default function DiffPlane({ pane }: { pane: DiffRecord }) {
     <div className="diff-plane">
       <div className="diff-toolbar">
         {!editing && !loaded.image && pane.right.kind === 'file' && (
-          <button onClick={() => setEditing(true)}>Edit Right File</button>
+          <button onClick={() => setEditing(true)}>{tr('Edit Right File')}</button>
         )}
         <ChoiceButton
-          label="Comparison mode"
+          label={tr('Comparison mode')}
           value={loaded.image ? imageComparisonMode(pane.mode) : mode}
           onChoose={(value) => updatePane(pane.id, { mode: value as DiffRecord['mode'] })}
           choices={modes}
         />
         {!loaded.image && (
           <>
-            <button onClick={() => navigation.current?.previous()}>Previous Change</button>
-            <button onClick={() => navigation.current?.next()}>Next Change</button>
+            <button onClick={() => navigation.current?.previous()}>{tr('Previous Change')}</button>
+            <button onClick={() => navigation.current?.next()}>{tr('Next Change')}</button>
           </>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { builtInProfiles, profilePaths, type SettingProfile } from '@/domain/preferences/profiles';
 import type { JSONValue } from '@/domain/workspaces/project';
 import { getState, receiveSettings } from '@/renderer/state/store';
@@ -19,7 +20,7 @@ const profiles = () => presentationProfiles(getState().settings.settings.profile
 /** Selects a window-local overlay; canonical configuration remains untouched. */
 export async function applyProfile(profile: SettingProfile): Promise<void> {
   if (!profiles().some((item) => item.id === profile.id))
-    throw new Error(`The profile “${profile.id}” was deleted.`);
+    throw new Error(tr('The profile “{id}” was deleted.', { id: profile.id }));
   stopTour();
   savePatch({ profile: { id: profile.id, previous: {} } });
   const issues = effectiveWindowPreferences(getState()).diagnostics;
@@ -68,7 +69,7 @@ export function profileCommands({
   return [
     {
       id: 'focus-mode',
-      label: active?.id === 'focus' ? 'Leave Focus Mode' : 'Focus Mode',
+      label: active?.id === 'focus' ? tr('Leave Focus Mode') : tr('Focus Mode'),
       group: 'View',
       icon: 'eye',
       shortcut: '⇧⌘F',
@@ -78,7 +79,7 @@ export function profileCommands({
     },
     ...profiles().map((profile): CommandDefinition => ({
       id: `profile.${profile.id}`,
-      label: `Profile: ${profile.name}`,
+      label: tr('Profile: {name}', { name: tr(profile.name) }),
       group: 'View',
       icon: active?.id === profile.id ? 'check' : 'settings',
       aliases: ['profile', 'mode', profile.name],
@@ -90,7 +91,7 @@ export function profileCommands({
     })),
     {
       id: 'profile-restore',
-      label: name ? `Leave Profile ${name}` : 'Leave Profile',
+      label: name ? tr('Leave Profile {name}', { name }) : tr('Leave Profile'),
       group: 'View',
       icon: 'restore',
       aliases: ['profile', 'restore', 'back'],
@@ -104,7 +105,7 @@ export function profileCommands({
         const chosen = (settings.theme[look] || builtInTheme(look).id) === theme.id;
         return {
           id: `theme.${theme.id}`,
-          label: `Theme: ${theme.name}`,
+          label: tr('Theme: {name}', { name: theme.name }),
           group: 'View',
           icon: chosen ? 'check' : 'sun',
           // eslint-disable-next-line no-restricted-syntax -- British spelling finds it too

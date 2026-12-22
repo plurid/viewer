@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
 import { showsColumns } from '@/domain/preferences/folder-presentation';
 import { sameCapturedItem } from '@/domain/files/entries';
@@ -20,7 +21,7 @@ export async function executeAgentNavigation(
 ): Promise<void> {
   const checkDeadline = () => {
     if (deadline !== undefined && Date.now() > deadline)
-      throw new Error('The agent action timed out before finishing.');
+      throw new Error(tr('The agent action timed out before finishing.'));
   };
   checkDeadline();
   const origin = () => {
@@ -39,13 +40,15 @@ export async function executeAgentNavigation(
       (target.panePath && pane.path !== target.panePath) ||
       controller.rootID(pane.id) !== target.rootID
     )
-      throw new Error('The plane or folder this request was for has changed. Ask the agent again.');
+      throw new Error(
+        tr('The plane or folder this request was for has changed. Ask the agent again.'),
+      );
     if (
       pane.type === 'folder' &&
       (showsColumns(pane) ? browseSession(pane.id, pane.path).columnDirectory : pane.path) !==
         target.directory
     )
-      throw new Error('The folder this request was for has changed. Ask the agent again.');
+      throw new Error(tr('The folder this request was for has changed. Ask the agent again.'));
     return pane;
   };
   const pane = origin();
@@ -57,7 +60,7 @@ export async function executeAgentNavigation(
       destination.type !== request.pane.type ||
       (destination.type === 'search' && destination.allLocations !== request.pane.allLocations)
     )
-      throw new Error('The plane to open into has changed. Ask the agent again.');
+      throw new Error(tr('The plane to open into has changed. Ask the agent again.'));
     if (destination.type === 'terminal') deferTerminalStart([destination.id]);
     controller.focusPane(destination.id);
     return;
@@ -80,7 +83,7 @@ export async function executeAgentNavigation(
           ),
       )
     )
-      throw new Error('The workspace to open into has changed. Ask the agent again.');
+      throw new Error(tr('The workspace to open into has changed. Ask the agent again.'));
     deferTerminalStart(
       destination.panes.filter((pane) => pane.type === 'terminal').map((pane) => pane.id),
     );
@@ -93,7 +96,7 @@ export async function executeAgentNavigation(
     const entry = await withAgentDispatch(dispatchID, () => window.viewer.stat(request.path));
     checkDeadline();
     origin();
-    if (!pane && request.placement === 'linked') throw new Error('Focus a files plane first.');
+    if (!pane && request.placement === 'linked') throw new Error(tr('Focus a files plane first.'));
     if (request.placement === 'current' && entry.directory && pane?.type === 'folder') {
       navigate(pane.id, entry.path);
       controller.focusPane(pane.id);
@@ -105,7 +108,7 @@ export async function executeAgentNavigation(
     }
     return;
   }
-  if (pane?.type !== 'folder') throw new Error('Focus a files plane before selecting files.');
+  if (pane?.type !== 'folder') throw new Error(tr('Focus a files plane before selecting files.'));
   const entries = [];
   for (const expected of request.files) {
     checkDeadline();
@@ -114,7 +117,7 @@ export async function executeAgentNavigation(
     origin();
     if (!sameCapturedItem(actual, expected) || actual.parent !== expected.parent)
       throw new Error(
-        'A file the agent chose has changed or is outside its folder. Ask the agent again.',
+        tr('A file the agent chose has changed or is outside its folder. Ask the agent again.'),
       );
     entries.push(actual);
   }

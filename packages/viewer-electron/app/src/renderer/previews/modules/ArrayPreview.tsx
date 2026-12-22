@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useMemo, useState } from 'react';
 import type { GridInfo, GridSlice } from '@/domain/previews/arrays/grid';
@@ -36,16 +37,13 @@ function Value({
     name: info.format + ' · ' + info.label,
     text: [
       info.format + ' · ' + info.label + ' · ' + info.type + ' · ' + info.shape.join(' × '),
-      'Slice ' +
-        (position.slice + 1) +
-        ' of ' +
-        info.frames +
-        ', x = ' +
-        x +
-        ', y = ' +
-        y +
-        ' (zero-based coordinates)',
-      'Value = ' + value + ' ' + (info.units ?? ''),
+      tr('Slice {slice} of {total}, x = {x}, y = {y} (counted from 0)', {
+        slice: position.slice + 1,
+        total: info.frames,
+        x,
+        y,
+      }),
+      tr('Value = {value}', { value: [value, info.units].filter(Boolean).join(' ') }),
     ].join('\n'),
     anchor: { kind: 'array', ...position },
   }));
@@ -53,20 +51,20 @@ function Value({
     high = info.inverted ? data.min : data.max;
   return (
     <div className="array-values tabular">
-      <output aria-label="Selected value">
+      <output aria-label={tr('Selected value')}>
         <span className="muted">
           x {x} · y {y}
         </span>
         <strong>{value}</strong> {info.units}
       </output>
       {data.finite ? (
-        <span className="array-range" aria-label="Slice range">
+        <span className="array-range" aria-label={tr('Slice range')}>
           {valueLabel(low)}
           <span className={'array-scale ' + palette.toLowerCase()} />
           {valueLabel(high)}
         </span>
       ) : (
-        <span>No finite values</span>
+        <span>{tr('No finite values')}</span>
       )}
     </div>
   );
@@ -108,13 +106,13 @@ function ArrayView({
       () => [
         {
           id: 'array-previous',
-          label: 'Previous Slice',
+          label: tr('Previous Slice'),
           available: slice > 0,
           run: () => save((view) => ({ ...view, slice: slice - 1 })),
         },
         {
           id: 'array-next',
-          label: 'Next Slice',
+          label: tr('Next Slice'),
           available: slice + 1 < info.frames,
           run: () => save((view) => ({ ...view, slice: slice + 1 })),
         },
@@ -123,11 +121,11 @@ function ArrayView({
     ),
   );
   return (
-    <section className="array-reader" aria-label="Numeric array">
+    <section className="array-reader" aria-label={tr('Numeric array')}>
       <PreviewToolbar context={context}>
         {fields.length > 1 && (
           <ChoiceButton
-            label="Dataset"
+            label={tr('Dataset')}
             value={String(dataset)}
             choices={fields.map((field, index) => ({ value: String(index), label: field.label }))}
             onChoose={(value) => save({ ...initial, dataset: Number(value) })}
@@ -136,23 +134,23 @@ function ArrayView({
         {info.frames > 1 && (
           <>
             <button
-              aria-label="Previous slice"
-              title="Previous slice"
+              aria-label={tr('Previous slice')}
+              title={tr('Previous slice')}
               disabled={!slice}
               onClick={() => change(slice - 1)}
             >
-              Previous
+              {tr('Previous')}
             </button>
             <span className="array-current tabular">
-              Slice {slice + 1} / {info.frames}
+              {tr('Slice')} {slice + 1} / {info.frames}
             </span>
             <button
-              aria-label="Next slice"
-              title="Next slice"
+              aria-label={tr('Next slice')}
+              title={tr('Next slice')}
               disabled={slice + 1 >= info.frames}
               onClick={() => change(slice + 1)}
             >
-              Next
+              {tr('Next')}
             </button>
           </>
         )}
@@ -161,7 +159,7 @@ function ArrayView({
             aria-pressed={palette === 'Grayscale'}
             onClick={() => setColor(palette === 'Grayscale' ? 'Color' : 'Grayscale')}
           >
-            Grayscale
+            {tr('Grayscale')}
           </button>
         )}
         <span data-header-detail="">
@@ -170,8 +168,9 @@ function ArrayView({
       </PreviewToolbar>
       {info.medical && (
         <p className="inline-warning">
-          For reference only. Unsuitable for diagnosis. Stored pixel order, automatic contrast.
-          Pixels may contain identifiers.
+          {tr(
+            'For reference only. Unsuitable for diagnosis. Stored pixel order, automatic contrast. Pixels may contain identifiers.',
+          )}
         </p>
       )}
       <div className="array-heading">
@@ -183,9 +182,9 @@ function ArrayView({
         </span>
       </div>
       {!result ? (
-        <Loading label="Reading slice…" />
+        <Loading label={tr('Reading slice…')} />
       ) : 'error' in result ? (
-        <PreviewFailure context={context} title="Can’t read slice" detail={result.error} />
+        <PreviewFailure context={context} title={tr('Can’t read slice')} detail={result.error} />
       ) : (
         <>
           <Field
@@ -206,7 +205,7 @@ function ArrayView({
           max={info.frames}
           step={1}
           value={slice + 1}
-          aria-label="Slice"
+          aria-label={tr('Slice')}
           onChange={(event) => change(Number(event.target.value) - 1)}
         />
       )}
@@ -215,9 +214,11 @@ function ArrayView({
 }
 export default function ArrayPreview(context: PreviewContext) {
   const opened = useArrays(context);
-  if (!opened) return <Loading label="Reading array…" />;
+  if (!opened) return <Loading label={tr('Reading array…')} />;
   if ('error' in opened)
-    return <PreviewFailure context={context} title="Can’t read array" detail={opened.error} />;
+    return (
+      <PreviewFailure context={context} title={tr('Can’t read array')} detail={opened.error} />
+    );
   return (
     <ArrayView key={opened.id} context={context} fields={opened.info} session={opened.session} />
   );

@@ -2,10 +2,11 @@
  * The selected drawings, each read once by the parts worker and extracted again whenever its
  * units, marked layers or grouping change.
  */
+import { tr } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FileEntry, Resource } from '@/domain/contracts';
 import { sourceVersion, type SourceVersion } from '@/domain/files/inspection';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { unitInfo } from '@/domain/previews/drawings/dxf/units';
 import type {
   DrawingFacts,
@@ -50,10 +51,14 @@ export class PartsClient {
     };
     this.worker.onerror = (event) => {
       event.preventDefault();
-      this.close(new Error('The drawing reader stopped unexpectedly. Open the drawings again.'));
+      this.close(
+        new Error(tr('The drawing reader stopped unexpectedly. Open the drawings again.')),
+      );
     };
     this.worker.onmessageerror = () =>
-      this.close(new Error('Viewer couldn’t read the drawing response. Open the drawings again.'));
+      this.close(
+        new Error(tr('Viewer couldn’t read the drawing response. Open the drawings again.')),
+      );
   }
   private ask(question: PartsQuestion): Promise<PartsReply> {
     if (this.stopped) return Promise.reject(this.stopped);
@@ -71,19 +76,19 @@ export class PartsClient {
   async read(key: string, url: string): Promise<DrawingFacts> {
     const reply = await this.ask({ kind: 'read', key, url });
     if (reply.kind === 'error') throw new Error(reply.error);
-    if (reply.kind !== 'read') throw new Error('The drawing reader answered out of turn.');
+    if (reply.kind !== 'read') throw new Error(tr('The drawing reader answered out of turn.'));
     return reply.drawing;
   }
   async parts(key: string, options: PartsOptions): Promise<FilePartsView> {
     const reply = await this.ask({ kind: 'parts', key, options });
     if (reply.kind === 'error') throw new Error(reply.error);
-    if (reply.kind !== 'parts') throw new Error('The drawing reader answered out of turn.');
+    if (reply.kind !== 'parts') throw new Error(tr('The drawing reader answered out of turn.'));
     return reply.parts;
   }
   forget(key: string) {
     if (!this.stopped) this.worker.postMessage({ kind: 'forget', key } satisfies PartsRequest);
   }
-  close(error = new Error('The drawing reader closed.')) {
+  close(error = new Error(tr('The drawing reader closed.'))) {
     if (this.stopped) return;
     this.stopped = error;
     this.worker.terminate();
@@ -127,7 +132,7 @@ export function useNestingFiles(entries: readonly FileEntry[]) {
         })
         .catch((error: unknown) => {
           if (client.current === reader && asked.current.get(file.key) === ticket)
-            change(file.key, { status: 'failed', error: errorMessage(error) });
+            change(file.key, { status: 'failed', error: errorText(error) });
         });
     },
     [change],
@@ -169,7 +174,7 @@ export function useNestingFiles(entries: readonly FileEntry[]) {
           change(file.key, ready);
           extract(ready, ready);
         } catch (error) {
-          if (live) change(file.key, { status: 'failed', error: errorMessage(error) });
+          if (live) change(file.key, { status: 'failed', error: errorText(error) });
         } finally {
           pending.delete(request);
           if (resource) void window.viewer.release(resource.id).catch(() => {});

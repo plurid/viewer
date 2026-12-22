@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { rememberFile } from '@/renderer/state/recent-files';
 import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import {
@@ -316,17 +317,19 @@ export function FileEditor({
     return unavailable(refusal.reason);
   if (refusal)
     return (
-      <Failure icon="warning" title="Can't edit this file here" detail={refusal.reason}>
+      <Failure icon="warning" title={tr("Can't edit this file here")} detail={refusal.reason}>
         {refusal.folder && (
           <FolderAccessButton folder={refusal.folder} onGranted={() => void open(true)} />
         )}
         {buffer.current && (
-          <button onClick={() => void saveAs().catch(report)}>Save Unsaved Edits As…</button>
+          <button onClick={() => void saveAs().catch(report)}>
+            {tr('Save Unsaved Edits As…')}
+          </button>
         )}
-        <button onClick={onClose}>Back to Preview</button>
+        <button onClick={onClose}>{tr('Back to Preview')}</button>
       </Failure>
     );
-  if (!loaded) return <Loading label="Opening for editing…" />;
+  if (!loaded) return <Loading label={tr('Opening for editing…')} />;
   const toolbar = (
     // Save is always there, dimmed with nothing unsaved, so the first keystroke moves nothing in
     // the header; Save As and Revert are in the plane's ⋯ menu, and ⇧⌘S and ⌘Z
@@ -334,13 +337,13 @@ export function FileEditor({
       <button
         className="primary"
         disabled={!dirty || saving}
-        title={withShortcut('Save', saveKeys)}
+        title={withShortcut(tr('Save'), saveKeys)}
         onClick={() => void save()}
       >
-        Save
+        {tr('Save')}
       </button>
-      <button title="Done editing" onClick={() => void done().catch(report)}>
-        Done
+      <button title={tr('Done editing')} onClick={() => void done().catch(report)}>
+        {tr('Done')}
       </button>
     </div>
   );
@@ -349,16 +352,18 @@ export function FileEditor({
       {header ? createPortal(toolbar, header) : toolbar}
       {conflict === 'changed' && (
         <p className="inline-warning editing-bar" role="alert">
-          {name} changed on disk since it was opened.
-          <button onClick={() => void reload().catch(report)}>Reload</button>
-          <button onClick={() => void saveOver().catch(report)}>Save Over It</button>
-          <button onClick={() => setConflict(null)}>Cancel</button>
+          {tr('{name} changed on disk since it was opened.', { name })}
+          <button onClick={() => void reload().catch(report)}>{tr('Reload')}</button>
+          <button onClick={() => void saveOver().catch(report)}>{tr('Save Over It')}</button>
+          <button onClick={() => setConflict(null)}>{tr('Cancel')}</button>
         </p>
       )}
       {conflict === 'restored' && (
         <p className="inline-warning editing-bar" role="alert">
-          {name} changed on disk after these unsaved edits were made. Saving them moves the version
-          on disk to the Trash.
+          {tr(
+            '{name} changed on disk after these unsaved edits were made. Saving them moves the version on disk to the Trash.',
+            { name },
+          )}
           <button
             onClick={() => {
               setConflict(null);
@@ -366,17 +371,17 @@ export function FileEditor({
               keep(editor.current?.text() ?? loaded.text);
             }}
           >
-            Keep My Edits
+            {tr('Keep My Edits')}
           </button>
-          <button onClick={() => void reload().catch(report)}>Use the File on Disk</button>
+          <button onClick={() => void reload().catch(report)}>{tr('Use the File on Disk')}</button>
         </p>
       )}
-      <Suspense fallback={<Loading label="Opening the editor…" />}>
+      <Suspense fallback={<Loading label={tr('Opening the editor…')} />}>
         <Editor
           key={loaded.generation}
           text={loaded.text}
           language={language?.id}
-          label={`Edit ${name}`}
+          label={tr('Edit {name}', { name })}
           settings={settings}
           onChange={changed}
           onFinal={final}

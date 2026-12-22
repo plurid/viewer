@@ -1,10 +1,11 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type {
   ExperimentDocument as CanvasDocument,
   ExperimentAPI,
 } from '@/domain/robotics/experiment-canvases';
 import type { RobotCheckReport } from '@/domain/robotics/task';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { Disclosure } from '@/renderer/ui/Disclosure';
 import { RobotComparisonPanel } from './RobotComparisonPanel';
 
@@ -42,7 +43,7 @@ export function RobotCheckPanel({
         if (live) setResult({ key, report: reply.robotReport });
       })
       .catch((error: unknown) => {
-        if (live) setResult({ key, error: errorMessage(error) });
+        if (live) setResult({ key, error: errorText(error) });
       });
     return () => {
       live = false;
@@ -58,47 +59,56 @@ export function RobotCheckPanel({
         : 'failed'
       : 'stale';
   const label = {
-    checking: 'Checking…',
-    passed: 'Passed',
-    failed: 'Needs review',
-    stale: 'Check again',
+    checking: tr('Checking…'),
+    passed: tr('Passed'),
+    failed: tr('Needs review'),
+    stale: tr('Check again'),
   }[state];
   const millimetres = (value: number) => (value * 1000).toFixed(3) + ' mm';
   return (
-    <section className="canvas-robot-check" aria-label="Robot check" data-state={state}>
+    <section className="canvas-robot-check" aria-label={tr('Robot check')} data-state={state}>
       <Disclosure
         variant="compact"
         className="canvas-inspector"
         group={group}
         closeOnEscape
-        summary={`Robot check · ${label}`}
+        summary={tr('Robot check · {label}', { label })}
       >
         <div className="canvas-robot-report">
           <header>
-            <strong>Checked by Viewer</strong>
+            <strong>{tr('Checked by Viewer')}</strong>
             <button disabled={busy || state === 'checking'} onClick={onCheck}>
-              Check poses
+              {tr('Check poses')}
             </button>
             <button disabled={busy || report?.status !== 'checked'} onClick={onSave}>
-              Save check JSON…
+              {tr('Save check JSON…')}
             </button>
           </header>
-          {!current && <p role="status">Checking saved poses…</p>}
-          {current?.error && <p role="alert">{current.error}</p>}
-          {report?.status === 'stale' && <p>{report.reason}</p>}
+          {!current && <p role="status">{tr('Checking saved poses…')}</p>}
+          {current?.error && <p role="alert">{trMessage(current.error)}</p>}
+          {report?.status === 'stale' && <p>{trMessage(report.reason)}</p>}
           {report?.status === 'checked' && (
             <>
               <p>
-                {report.passed ? 'Every target pose meets' : 'Some target poses do not meet'} the{' '}
-                {millimetres(report.input.tolerance)} position tolerance and hard joint limits.
+                {report.passed
+                  ? tr(
+                      'Every target pose meets the {tolerance} position tolerance and hard joint limits.',
+                      { tolerance: millimetres(report.input.tolerance) },
+                    )
+                  : tr(
+                      'Some target poses do not meet the {tolerance} position tolerance and hard joint limits.',
+                      { tolerance: millimetres(report.input.tolerance) },
+                    )}
               </p>
               <table>
-                <caption>World-frame targets in meters; position error in millimeters</caption>
+                <caption>
+                  {tr('World-frame targets in meters; position error in millimeters')}
+                </caption>
                 <thead>
                   <tr>
-                    <th>Target (X, Y, Z)</th>
-                    <th>Error</th>
-                    <th>Result</th>
+                    <th>{tr('Target (X, Y, Z)')}</th>
+                    <th>{tr('Error')}</th>
+                    <th>{tr('Result')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -116,17 +126,24 @@ export function RobotCheckPanel({
                       <td>{millimetres(pose.residual)}</td>
                       <td>
                         {pose.withinTolerance && !pose.violations.length ? (
-                          'Passed'
+                          tr('Passed')
                         ) : (
                           <>
-                            {!pose.withinTolerance && <span>Position outside tolerance</span>}
+                            {!pose.withinTolerance && (
+                              <span>{tr('Position outside tolerance')}</span>
+                            )}
                             {pose.violations.map((v) => (
                               <button
                                 key={v.joint}
                                 onClick={() => onDefinition(binding.sourceID, v.joint)}
                               >
-                                {v.joint}: {v.value.toFixed(3)} {v.unit}, limit {v.lower.toFixed(3)}{' '}
-                                to {v.upper.toFixed(3)}
+                                {tr('{joint}: {value} {unit}, limit {lower} to {upper}', {
+                                  joint: v.joint,
+                                  value: v.value.toFixed(3),
+                                  unit: v.unit,
+                                  lower: v.lower.toFixed(3),
+                                  upper: v.upper.toFixed(3),
+                                })}
                               </button>
                             ))}
                           </>
@@ -137,13 +154,17 @@ export function RobotCheckPanel({
                 </tbody>
               </table>
               <p>
-                Tool: {report.input.tool.link} · offset {report.input.tool.point.join(', ')} m.
-                Base: {report.input.base.xyz.join(', ')} m; rotation{' '}
-                {report.input.base.rpy.join(', ')} rad.
+                {tr('Tool: {link} · offset {point} m. Base: {xyz} m; rotation {rpy} rad.', {
+                  link: report.input.tool.link,
+                  point: report.input.tool.point.join(', '),
+                  xyz: report.input.base.xyz.join(', '),
+                  rpy: report.input.base.rpy.join(', '),
+                })}
               </p>
               <p className="canvas-robot-scope">
-                Endpoint positions and hard joint limits only. Orientation, movement between poses,
-                collision and physical operation are not checked.
+                {tr(
+                  'Endpoint positions and hard joint limits only. Orientation, movement between poses, collision and physical operation are not checked.',
+                )}
               </p>
             </>
           )}

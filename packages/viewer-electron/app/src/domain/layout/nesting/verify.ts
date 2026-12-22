@@ -3,6 +3,7 @@
  * at least the spacing from every other and inside the sheet's margin. Flattened curves may stray
  * up to `tolerance` from the drawing, so polygons are held that much further apart and in.
  */
+import { tr } from '@/domain/language/text';
 import { insideRings, placementMatrix, segmentDistance } from './geometry';
 import { sheetLength, sheetWidth } from './nest';
 import type { Placement, SheetSize } from './plan';
@@ -50,7 +51,12 @@ export function verifyNest(
     const placed = sheet.placements.map((placement) => place(problem, placement));
     placed.forEach((item, index) => {
       if (item.x0 < inset || item.y0 < inset || item.x1 > length - inset || item.y1 > width - inset)
-        problems.push(`Sheet ${number + 1}: part ${index + 1} crosses the margin.`);
+        problems.push(
+          tr('Sheet {value}: part {value2} crosses the margin.', {
+            value: number + 1,
+            value2: index + 1,
+          }),
+        );
     });
     // Sweep along x: only parts whose boxes come within the spacing are compared.
     const order = placed.map((_, index) => index).sort((a, b) => placed[a]!.x0 - placed[b]!.x0);
@@ -63,7 +69,12 @@ export function verifyNest(
         const distance = gap(a, b, need);
         closest = Math.min(closest, distance);
         if (distance < need)
-          problems.push(`Sheet ${number + 1}: two parts are ${distance.toFixed(2)} mm apart.`);
+          problems.push(
+            tr('Sheet {value}: two parts are {distance} mm apart.', {
+              value: number + 1,
+              distance: distance.toFixed(2),
+            }),
+          );
       }
     }
   });

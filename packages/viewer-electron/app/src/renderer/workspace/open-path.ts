@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
@@ -55,12 +56,12 @@ export async function openWorkspacePath(
       !sameSourceVersion(sourceVersion(library), sourceVersion(origin))
     )
       throw new Error(
-        'The paper or its library changed. Refresh the index before opening the PDF.',
+        tr('The paper or its library changed. Refresh the index before opening the PDF.'),
       );
   }
   const pane = activeWorkspace().panes.find((pane) => pane.id === paneID);
   if (target?.referenceKey && (entry.kind !== 'file' || entry.extension.toLowerCase() !== 'pdf'))
-    throw new Error('The matching PDF changed. Reopen the bibliography and try again.');
+    throw new Error(tr('The matching PDF changed. Reopen the bibliography and try again.'));
   if (entry.directory && pane?.type === 'folder' && !target?.linked && !target?.another) {
     navigate(pane.id, entry.path);
     controller.focusPane(pane.id);

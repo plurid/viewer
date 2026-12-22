@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { Resource } from '@/domain/contracts';
 import { previewSeries } from '@/renderer/previews/binary/series';
 import type { PreviewBitmap } from './bitmap';
@@ -11,7 +12,7 @@ export function openFrames(resource: Resource) {
   const session = previewSeries<number, Frame>(
     resource,
     () => new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' }),
-    'Frame reader',
+    tr('Frame reader'),
   );
   return {
     ...session,

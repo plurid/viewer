@@ -1,4 +1,5 @@
 /** CODES FOUND IN A PICTURE, and the request for a new code file. */
+import { currentLanguage, tr } from '@/domain/language/text';
 import type { CodeContent } from './content';
 import { readCodeContent } from './content';
 import type { CodeFormat } from './drawing';
@@ -116,8 +117,10 @@ export function foundCodes(
             : {
                 kind: 'text',
                 summary: bytes
-                  ? `${bytes.length.toLocaleString('en-US')} bytes that are not text`
-                  : 'Content that is not text',
+                  ? tr('{count} bytes that are not text', {
+                      count: bytes.length.toLocaleString(currentLanguage()),
+                    })
+                  : tr('Content that is not text'),
                 fields: [],
                 cautions: [],
               },
@@ -160,19 +163,25 @@ export function newCodeProblem(request: NewCodeRequest): string | undefined {
   if (!qrCorrections.includes(request.correction)) return 'Choose an error correction level.';
   if (!codeFormats.includes(request.format)) return 'Choose SVG, PDF or PNG.';
   if (!request.name.toLowerCase().endsWith('.' + request.format) || request.name.length < 5)
-    return `Enter a name that ends in .${request.format}.`;
+    return tr('Enter a name that ends in .{format}.', { format: request.format });
   if (request.format === 'png') {
     if (
       !Number.isInteger(request.scale) ||
       request.scale < codeScaleLimits.minimum ||
       request.scale > codeScaleLimits.maximum
     )
-      return `Choose ${codeScaleLimits.minimum} to ${codeScaleLimits.maximum} pixels a module.`;
+      return tr('Choose {minimum} to {maximum} pixels a module.', {
+        minimum: codeScaleLimits.minimum,
+        maximum: codeScaleLimits.maximum,
+      });
   } else if (
     !Number.isFinite(request.width) ||
     request.width < codeWidthLimits.minimum ||
     request.width > codeWidthLimits.maximum
   )
-    return `Choose a width from ${codeWidthLimits.minimum} to ${codeWidthLimits.maximum} mm.`;
+    return tr('Choose a width from {minimum} to {maximum} mm.', {
+      minimum: codeWidthLimits.minimum,
+      maximum: codeWidthLimits.maximum,
+    });
   return undefined;
 }

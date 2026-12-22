@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { Menu, app, BrowserWindow, shell } from 'electron';
 import { showViewerMessage } from '@/desktop/native/native-confirmation';
 import type { MenuItemConstructorOptions } from 'electron';
@@ -33,7 +34,7 @@ export function menuChrome(ui: UIPreferences | undefined): MenuChrome | undefine
 }
 const defaultChrome = menuChrome(normalizePreferences())!;
 // a Mac menu says what choosing the item does: Hide Sidebar while it shows, Show Sidebar while not
-const showOrHide = (shown: boolean, name: string) => `${shown ? 'Hide' : 'Show'} ${name}`;
+const showOrHide = (shown: boolean, hide: string, show: string) => (shown ? hide : show);
 
 /**
  * Build native menus from the same command IDs and shortcuts as the renderer. `quit` learns
@@ -53,7 +54,7 @@ export function installApplicationMenu(
   const keyOf = (id: string) =>
     accelerator(settings ? resolvedShortcut(settings, id) : shortcutFor(undefined, id));
   const quitItem: MenuItemConstructorOptions = {
-    label: 'Quit Viewer',
+    label: tr('Quit Viewer'),
     accelerator: 'CmdOrCtrl+Q',
     click: (_item, _window, event) => quit(!!event.triggeredByAccelerator),
   };
@@ -64,27 +65,27 @@ export function installApplicationMenu(
             {
               role: 'appMenu' as const,
               submenu: [
-                { role: 'about' as const },
-                { label: 'Acknowledgments', click: command('acknowledgements') },
+                { role: 'about' as const, label: tr('About Viewer') },
+                { label: tr('Acknowledgments'), click: command('acknowledgements') },
                 // the App Store updates its edition
                 ...(process.mas
                   ? []
-                  : [{ label: 'Check for Updates…', click: command('check-for-updates') }]),
+                  : [{ label: tr('Check for Updates…'), click: command('check-for-updates') }]),
                 ...(licenseVisible && !process.mas
-                  ? [{ label: 'License Key…', click: command('license-key') }]
+                  ? [{ label: tr('License Key…'), click: command('license-key') }]
                   : []),
                 { type: 'separator' as const },
                 {
-                  label: 'Settings…',
+                  label: tr('Settings…'),
                   accelerator: keyOf('settings'),
                   click: command('settings'),
                 },
                 { type: 'separator' as const },
-                { role: 'services' as const },
+                { role: 'services' as const, label: tr('Services') },
                 { type: 'separator' as const },
-                { role: 'hide' as const },
-                { role: 'hideOthers' as const },
-                { role: 'unhide' as const },
+                { role: 'hide' as const, label: tr('Hide Viewer') },
+                { role: 'hideOthers' as const, label: tr('Hide Others') },
+                { role: 'unhide' as const, label: tr('Show All') },
                 { type: 'separator' as const },
                 quitItem,
               ],
@@ -92,252 +93,282 @@ export function installApplicationMenu(
           ]
         : []),
       {
-        label: 'File',
+        label: tr('File'),
         submenu: [
           {
-            label: 'New Window',
+            label: tr('New Window'),
             accelerator: keyOf('new-native-window'),
             click: command('new-native-window'),
           },
           {
-            label: 'New Files Plane',
+            label: tr('New Files Plane'),
             accelerator: keyOf('new-root-folder'),
             click: command('new-root-folder'),
           },
           {
-            label: 'New Scratch Plane',
+            label: tr('New Scratch Plane'),
             accelerator: keyOf('new-scratch-plane'),
             click: command('new-scratch-plane'),
           },
           {
-            label: 'New Terminal Plane',
+            label: tr('New Terminal Plane'),
             accelerator: keyOf('new-terminal-plane'),
             click: command('new-terminal-plane'),
           },
-          { label: 'Start Local Server', click: command('start-local-server') },
+          { label: tr('Start Local Server'), click: command('start-local-server') },
           {
-            label: 'Open Folder…',
+            label: tr('Open Folder…'),
             accelerator: keyOf('choose-folder'),
             click: command('choose-folder'),
           },
-          { label: 'Open Recent…', click: command('recent-files') },
+          { label: tr('Open Recent…'), click: command('recent-files') },
           {
-            label: 'New Folder…',
+            label: tr('New Folder…'),
             accelerator: keyOf('new-folder'),
             click: command('new-folder'),
           },
           {
-            label: 'Open Selection',
+            label: tr('Open Selection'),
             accelerator: keyOf('open-selection'),
             click: command('open-selection'),
           },
-          { label: 'Open in Default App', click: command('open-default') },
-          { label: 'Open With…', click: command('open-with') },
-          { label: 'Quick Preview', click: command('quick-preview') },
+          { label: tr('Open in Default App'), click: command('open-default') },
+          { label: tr('Open With…'), click: command('open-with') },
+          { label: tr('Quick Preview'), click: command('quick-preview') },
           {
-            label: 'Get Info…',
+            label: tr('Get Info…'),
             accelerator: keyOf('info'),
             click: command('info'),
           },
-          { label: 'Calculate Size', click: command('calculate-size') },
+          { label: tr('Calculate Size'), click: command('calculate-size') },
           { type: 'separator' },
           {
-            label: 'Edit Text',
+            label: tr('Edit Text'),
             accelerator: keyOf('edit-file'),
             click: command('edit-file'),
           },
           {
-            label: 'Save',
+            label: tr('Save'),
             accelerator: keyOf('save-file'),
             click: command('save-file'),
           },
           {
-            label: 'Save As…',
+            label: tr('Save As…'),
             accelerator: keyOf('save-file-as'),
             click: command('save-file-as'),
           },
-          { label: 'Revert to Saved…', click: command('revert-file') },
+          { label: tr('Revert to Saved…'), click: command('revert-file') },
           { type: 'separator' },
-          { label: 'Create Project…', click: command('project-create') },
-          { label: 'Workflows…', click: command('workflows') },
-          { label: 'Open Project…', click: command('project-open') },
-          { label: 'Save Project', click: command('project-save') },
-          { label: 'Reload Project…', click: command('project-reload') },
+          { label: tr('Create Project…'), click: command('project-create') },
+          { label: tr('Workflows…'), click: command('workflows') },
+          { label: tr('Open Project…'), click: command('project-open') },
+          { label: tr('Save Project'), click: command('project-save') },
+          { label: tr('Reload Project…'), click: command('project-reload') },
           { type: 'separator' },
           {
-            label: 'Duplicate',
+            label: tr('Duplicate'),
             accelerator: keyOf('duplicate'),
             click: command('duplicate'),
           },
-          { label: 'Copy To…', click: command('copy-to') },
-          { label: 'Move To…', click: command('move-to') },
+          { label: tr('Copy To…'), click: command('copy-to') },
+          { label: tr('Move To…'), click: command('move-to') },
           {
-            label: settings?.browsing.confirmTrash === false ? 'Move to Trash' : 'Move to Trash…',
+            label:
+              settings?.browsing.confirmTrash === false
+                ? tr('Move to Trash')
+                : tr('Move to Trash…'),
             accelerator: keyOf('trash'),
             click: command('trash'),
           },
           { type: 'separator' },
-          { label: 'File Operations', click: command('recent-operations') },
+          { label: tr('File Operations'), click: command('recent-operations') },
           { type: 'separator' },
-          { role: 'close' },
+          { role: 'close', label: tr('Close Window') },
         ],
       },
       {
-        label: 'Edit',
+        label: tr('Edit'),
         submenu: [
           {
-            label: 'Undo',
+            label: tr('Undo'),
             accelerator: keyOf('undo-file'),
             click: command('undo-file'),
           },
           {
-            label: 'Redo',
+            label: tr('Redo'),
             accelerator: keyOf('redo-file'),
             click: command('redo-file'),
           },
           { type: 'separator' },
           {
-            label: 'Cut',
+            label: tr('Cut'),
             accelerator: keyOf('cut'),
             click: command('cut'),
           },
           {
-            label: 'Copy',
+            label: tr('Copy'),
             accelerator: keyOf('copy'),
             click: command('copy'),
           },
           {
-            label: 'Paste',
+            label: tr('Paste'),
             accelerator: keyOf('paste'),
             click: command('paste'),
           },
           {
-            label: 'Move Copied Items Here',
+            label: tr('Move Copied Items Here'),
             accelerator: keyOf('paste-move'),
             click: command('paste-move'),
           },
           {
-            label: 'Select All',
+            label: tr('Select All'),
             accelerator: keyOf('select-all'),
             click: command('select-all'),
           },
         ],
       },
       {
-        label: 'View',
+        label: tr('View'),
         submenu: [
           {
-            label: 'Commands…',
+            label: tr('Commands…'),
             accelerator: keyOf('palette'),
             click: command('palette'),
           },
           {
-            label: 'Overview',
+            label: tr('Overview'),
             click: command('overview'),
           },
           {
-            label: 'Find File…',
+            label: tr('Find File…'),
             accelerator: keyOf('find-file'),
             click: command('find-file'),
           },
           {
-            label: 'Go to Folder…',
+            label: tr('Go to Folder…'),
             accelerator: keyOf('go-to'),
             click: command('go-to'),
           },
           {
-            label: showOrHide((chrome ?? defaultChrome).windowNavigation, 'Window Navigation'),
+            label: showOrHide(
+              (chrome ?? defaultChrome).windowNavigation,
+              tr('Hide Window Navigation'),
+              tr('Show Window Navigation'),
+            ),
             accelerator: keyOf('toggle-sidebar'),
             click: command('toggle-sidebar'),
           },
           {
-            label: showOrHide((chrome ?? defaultChrome).titleBar, 'Title Bar'),
+            label: showOrHide(
+              (chrome ?? defaultChrome).titleBar,
+              tr('Hide Title Bar'),
+              tr('Show Title Bar'),
+            ),
             accelerator: keyOf('toggle-titlebar'),
             click: command('toggle-titlebar'),
           },
           // every setting is a command: the space's own chrome, here too
           {
-            label: showOrHide((chrome ?? defaultChrome).spaceToolbar, 'Space Toolbar'),
+            label: showOrHide(
+              (chrome ?? defaultChrome).spaceToolbar,
+              tr('Hide Space Toolbar'),
+              tr('Show Space Toolbar'),
+            ),
             accelerator: keyOf('setting.ui.space.toolbar'),
             click: command('setting.ui.space.toolbar'),
           },
           {
-            label: showOrHide((chrome ?? defaultChrome).minimap, 'Minimap'),
+            label: showOrHide(
+              (chrome ?? defaultChrome).minimap,
+              tr('Hide Minimap'),
+              tr('Show Minimap'),
+            ),
             accelerator: keyOf('setting.ui.space.minimap'),
             click: command('setting.ui.space.minimap'),
           },
           {
-            label: showOrHide((chrome ?? defaultChrome).viewcube, 'Viewcube'),
+            label: showOrHide(
+              (chrome ?? defaultChrome).viewcube,
+              tr('Hide Viewcube'),
+              tr('Show Viewcube'),
+            ),
             accelerator: keyOf('setting.ui.space.viewcube'),
             click: command('setting.ui.space.viewcube'),
           },
           {
-            label: showOrHide((chrome ?? defaultChrome).grid, 'Background Grid'),
+            label: showOrHide(
+              (chrome ?? defaultChrome).grid,
+              tr('Hide Background Grid'),
+              tr('Show Background Grid'),
+            ),
             accelerator: keyOf('setting.ui.space.grid'),
             click: command('setting.ui.space.grid'),
           },
           // a plane's and a folder's own state lives in the window: the menu names both ways
-          { label: 'Show or Hide Plane Navigation', click: command('plane-sidebar') },
-          { label: 'View Side by Side', click: command('view-side-by-side') },
-          { label: 'View Stacked', click: command('view-stacked') },
+          { label: tr('Show or Hide Plane Navigation'), click: command('plane-sidebar') },
+          { label: tr('View Side by Side'), click: command('view-side-by-side') },
+          { label: tr('View Stacked'), click: command('view-stacked') },
           {
-            label: 'Size & Position',
+            label: tr('Size & Position'),
             submenu: [
-              { label: 'Move Plane', click: command('plane-move') },
-              { label: 'Resize Plane', click: command('plane-resize') },
-              { label: 'Fill Workspace', click: command('plane-fill') },
+              { label: tr('Move Plane'), click: command('plane-move') },
+              { label: tr('Resize Plane'), click: command('plane-resize') },
+              { label: tr('Fill Workspace'), click: command('plane-fill') },
               { type: 'separator' },
               ...(['width', 'height'] as const).map((axis) => ({
-                label: axis === 'width' ? 'Width' : 'Height',
+                label: axis === 'width' ? tr('Width') : tr('Height'),
                 submenu: planeSizePresets.map((preset) => ({
-                  label: `${preset.label} ${axis === 'width' ? 'Width' : 'Height'}`,
+                  label:
+                    axis === 'width'
+                      ? tr('{size} Width', { size: tr(preset.label) })
+                      : tr('{size} Height', { size: tr(preset.label) }),
                   click: command(`plane-${axis}-${preset.id}`),
                 })),
               })),
               {
-                label: 'Position',
+                label: tr('Position'),
                 submenu: planeAlignments.map((alignment) => ({
-                  label: alignment.label,
+                  label: tr(alignment.label),
                   click: command(`plane-align-${alignment.id}`),
                 })),
               },
             ],
           },
           {
-            label: 'Show or Hide Hidden Files',
+            label: tr('Show or Hide Hidden Files'),
             accelerator: keyOf('toggle-hidden'),
             click: command('hidden'),
           },
           { type: 'separator' },
           {
-            label: 'Frame All Planes',
+            label: tr('Frame All Planes'),
             accelerator: keyOf('frame-all'),
             click: command('frame-all'),
           },
           {
-            label: 'Dock Plane or Reveal Space',
+            label: tr('Dock Plane or Reveal Space'),
             accelerator: keyOf('dock'),
             click: command('dock'),
           },
           {
-            label: 'Undo Arrangement',
+            label: tr('Undo Arrangement'),
             accelerator: keyOf('undo-arrangement'),
             click: command('undo-arrangement'),
           },
           {
-            label: 'Redo Arrangement',
+            label: tr('Redo Arrangement'),
             accelerator: keyOf('redo-arrangement'),
             click: command('redo-arrangement'),
           },
-          { label: 'Arrange Planes Horizontally', click: command('arrange-horizontal') },
-          { label: 'Arrange Planes Vertically', click: command('arrange-vertical') },
+          { label: tr('Arrange Planes Horizontally'), click: command('arrange-horizontal') },
+          { label: tr('Arrange Planes Vertically'), click: command('arrange-vertical') },
           { type: 'separator' },
           ...(app.isPackaged ? [] : [{ role: 'toggleDevTools' as const }]),
-          { role: 'togglefullscreen' },
+          { role: 'togglefullscreen', label: tr('Toggle Full Screen') },
         ],
       },
       {
-        label: 'Actions',
+        label: tr('Actions'),
         submenu: [
           ...(settings?.customActions || [])
             .toSorted((a, b) => a.order - b.order)
@@ -352,73 +383,77 @@ export function installApplicationMenu(
             click: command('recipe.' + recipe.id),
           })),
           { type: 'separator' as const },
-          { label: 'Action Tasks…', click: command('tasks') },
+          { label: tr('Action Tasks…'), click: command('tasks') },
         ],
       },
       {
-        label: 'Workspace',
+        label: tr('Workspace'),
         submenu: [
-          { label: 'Change Workspace…', click: command('change-workspace') },
-          { label: 'New Workspace…', click: command('new-workspace') },
-          { label: 'Close Workspace', click: command('close-workspace') },
-          { label: 'Reset to Definition…', click: command('reset-workspace') },
-          { label: 'Save to Definition', click: command('save-workspace-definition') },
-          { label: 'Save as Definition…', click: command('save-workspace-as-definition') },
-          { label: 'Edit Workspace Definitions', click: command('edit-workspace-definitions') },
-          { label: 'Rename Workspace…', click: command('rename-workspace') },
-          { label: 'Delete Workspace…', click: command('delete-workspace') },
-          { label: 'Undo Workspace Deletion', click: command('restore-workspace') },
+          { label: tr('Change Workspace…'), click: command('change-workspace') },
+          { label: tr('New Workspace…'), click: command('new-workspace') },
+          { label: tr('Close Workspace'), click: command('close-workspace') },
+          { label: tr('Reset to Definition…'), click: command('reset-workspace') },
+          { label: tr('Save to Definition'), click: command('save-workspace-definition') },
+          { label: tr('Save as Definition…'), click: command('save-workspace-as-definition') },
+          { label: tr('Edit Workspace Definitions'), click: command('edit-workspace-definitions') },
+          { label: tr('Rename Workspace…'), click: command('rename-workspace') },
+          { label: tr('Delete Workspace…'), click: command('delete-workspace') },
+          { label: tr('Undo Workspace Deletion'), click: command('restore-workspace') },
           { type: 'separator' },
-          { label: 'Backup and Restore…', click: command('personal-backup') },
+          { label: tr('Backup and Restore…'), click: command('personal-backup') },
         ],
       },
-      { role: 'windowMenu' },
+      { role: 'windowMenu', label: tr('Window') },
       {
         role: 'help',
+        label: tr('Help'),
         submenu: [
-          { label: 'Viewer Help', click: command('help') },
-          { label: 'What Can I Do Here?', click: command('capabilities') },
-          { label: 'Commands…', click: command('palette') },
+          { label: tr('Viewer Help'), click: command('help') },
+          { label: tr('What Can I Do Here?'), click: command('capabilities') },
+          { label: tr('Commands…'), click: command('palette') },
           { type: 'separator' },
           // the pages ship with Viewer and open in a Help plane: no network
-          { label: 'Getting Started', click: command('help-getting-started') },
-          { label: 'Keyboard Shortcuts', click: command('help-keyboard-shortcuts') },
+          { label: tr('Getting Started'), click: command('help-getting-started') },
+          { label: tr('Keyboard Shortcuts'), click: command('help-keyboard-shortcuts') },
           { type: 'separator' },
-          { label: 'Copy Report…', click: copyReport },
+          { label: tr('Copy Report…'), click: copyReport },
           {
-            label: 'Report an Issue…',
+            label: tr('Report an Issue…'),
             click: () => void shell.openExternal('https://github.com/plurid/viewer/issues'),
           },
           {
-            label: 'Viewer Website',
+            label: tr('Viewer Website'),
             click: () => void shell.openExternal('https://plurid.com/viewer'),
           },
           { type: 'separator' },
           {
             // A local file the person can attach to a support request if they choose.
-            label: 'Show Diagnostic Log',
+            label: tr('Show Diagnostic Log'),
             click: () => {
               if (existsSync(diagnosticFile)) shell.showItemInFolder(diagnosticFile);
               else
                 void showViewerMessage(BrowserWindow.getFocusedWindow() ?? undefined, {
                   type: 'info',
-                  message: 'No problems have been recorded.',
-                  detail: 'Viewer keeps a local log of errors here for support. It is never sent.',
+                  message: tr('No problems have been recorded.'),
+                  detail: tr(
+                    'Viewer keeps a local log of errors here for support. It is never sent.',
+                  ),
                 });
             },
           },
           {
             // Native crash reports stay on this Mac: the reporter never uploads them.
-            label: 'Show Crash Reports',
+            label: tr('Show Crash Reports'),
             click: () => {
               const folder = app.getPath('crashDumps');
               if (crashReported(folder)) void shell.openPath(folder);
               else
                 void showViewerMessage(BrowserWindow.getFocusedWindow() ?? undefined, {
                   type: 'info',
-                  message: 'No crash reports have been recorded.',
-                  detail:
+                  message: tr('No crash reports have been recorded.'),
+                  detail: tr(
                     'Viewer keeps reports of native crashes on this Mac. They are never sent.',
+                  ),
                 });
             },
           },

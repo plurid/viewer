@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { XMLNode } from '@/domain/previews/data/xml';
 import type { EPUBChapter } from './epub';
 import type { ReadingBook, BookImage } from './reading-book';
@@ -170,7 +171,7 @@ export function readFictionBook(bytes: Uint8Array): FictionBook {
     }
     chapterNumber++;
     planned.push({
-      title: titleText(child(item, 'title')) || `Chapter ${chapterNumber}`,
+      title: titleText(child(item, 'title')) || tr('Chapter {chapterNumber}', { chapterNumber }),
       path: `chapter-${chapterNumber}`,
       nodes: [item],
       level: 1,
@@ -182,7 +183,9 @@ export function readFictionBook(bytes: Uint8Array): FictionBook {
       planned.push({
         title:
           titleText(child(body, 'title')) ||
-          (attribute(body, 'name') === 'notes' ? 'Notes' : 'Notes ' + (index + 1)),
+          (attribute(body, 'name') === 'notes'
+            ? tr('Notes')
+            : tr('Notes {value}', { value: index + 1 })),
         path: `notes-${index + 1}`,
         nodes: elements(body),
         level: 1,
@@ -274,7 +277,7 @@ export function readFictionBook(bytes: Uint8Array): FictionBook {
 
   const coverImage = child(child(info, 'coverpage'), 'image');
   const cover = coverImage && picture(attribute(coverImage, 'href'));
-  const title = metadata.title ?? 'Untitled book';
+  const title = metadata.title ?? tr('Untitled book');
   const titlePage = [
     cover ? `<figure><img src="${cover}" alt="Cover"></figure>` : '',
     `<h1>${escapeHtml(title)}</h1>`,

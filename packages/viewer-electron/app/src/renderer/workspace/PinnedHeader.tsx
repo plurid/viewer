@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { usePluridApi } from '@plurid/plurid-react';
 import type { PluridPinnedChromeContext } from '@plurid/plurid-data';
 import { paneTitle } from '@/domain/workspaces/planes';
@@ -27,27 +28,28 @@ export function PinnedHeader({ context }: { context: PluridPinnedChromeContext }
       </span>
       <IconButton
         icon={context.collapsed ? 'down' : 'up'}
-        label={context.collapsed ? 'Expand pinned plane' : 'Collapse pinned plane'}
+        label={context.collapsed ? tr('Expand pinned plane') : tr('Collapse pinned plane')}
         aria-expanded={!context.collapsed}
         data-plurid-control="pinned-collapse"
         onClick={() => context.collapse()}
       />
       <IconButton
         icon="planes"
-        label="Place plane in space"
+        label={tr('Place plane in space')}
         data-plurid-control="pinned-place"
         onClick={() => {
           void workspace
             .placePane(id)
             .then((result) => {
-              if (result === 'refused') throw new Error('The plane could not be placed in space.');
+              if (result === 'refused')
+                throw new Error(tr('The plane could not be placed in space.'));
             })
             .catch(report);
         }}
       />
       <IconButton
         icon="close"
-        label="Close plane"
+        label={tr('Close plane')}
         data-plurid-control="pinned-close"
         onClick={() => {
           try {

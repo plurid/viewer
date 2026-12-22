@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
 import type { SettingsChange } from '@/renderer/ui/settings/settings-edits';
 
@@ -52,7 +53,7 @@ export class SettingsEditQueue {
       .then(async () => {
         while (this.pending.length) {
           const snapshot = this.writer.current();
-          if (!snapshot) throw new Error('Settings have not finished loading.');
+          if (!snapshot) throw new Error(tr('Settings have not finished loading.'));
           try {
             const patches = this.pending[0]!(snapshot);
             if (patches.length)

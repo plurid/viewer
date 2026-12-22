@@ -1,4 +1,5 @@
 // File operation jobs as reported by the desktop service.
+import { tr } from '@/domain/language/text';
 import type { OperationJob, OperationProgress } from '@/domain/contracts';
 import { getState, report, subscribe, update, type ViewerState } from './core';
 import { isActiveJob } from '@/domain/operations/jobs';
@@ -135,9 +136,11 @@ export function receiveJob(job: OperationJob): void {
  * button alone does not say that what was just asked for did not happen, or why.
  */
 function failureNotice(job: OperationJob): string {
-  const said = job.errors[0]?.message ?? 'The file operation failed.';
+  const said = job.errors[0]?.message ?? tr('The file operation failed.');
   const others = Math.max(job.errorCount ?? 0, job.errors.length) - 1;
-  return others > 0 ? `${said} File Operations lists ${plural(others, 'more problem')}.` : said;
+  return others > 0
+    ? tr('{said} File Operations lists {count}.', { said, count: plural(others, 'more problem') })
+    : said;
 }
 /** False asks the caller for an authoritative snapshot after an unknown/missed revision. */
 export function receiveProgress(progress: OperationProgress): boolean {

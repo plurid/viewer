@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type {
   PaneSidebar,
   SidebarSection,
@@ -30,10 +31,10 @@ export const minimapCorners = [
 export const sidebarSections: SidebarSection[] = ['locations', 'favorites', 'recents', 'files'];
 /** A sidebar section's heading, and its name in Settings. */
 export const sidebarSectionTitles: Readonly<Record<SidebarSection, string>> = {
-  locations: 'Locations',
-  favorites: 'Favorites',
-  recents: 'Recent Folders',
-  files: 'Recent Files',
+  locations: tr('Locations'),
+  favorites: tr('Favorites'),
+  recents: tr('Recent Folders'),
+  files: tr('Recent Files'),
 };
 /** An order saved before a section existed, with that section at its end. */
 export const wholeSidebarOrder = (order: readonly SidebarSection[]): SidebarSection[] => [

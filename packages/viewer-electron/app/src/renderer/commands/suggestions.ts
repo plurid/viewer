@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { selectionKind, suggestionRules, type SuggestionInput } from '@/domain/suggestions/rules';
 import type { ModelPick } from '@/domain/suggestions/model';
@@ -63,7 +64,12 @@ export function rankSuggestions(
     if (weight <= 0 || !usable(id)) return;
     const suggestion = scored.get(id);
     if (suggestion) suggestion.score += weight;
-    else scored.set(id, { command: commands.get(id)!, reason: 'Your usual choice', score: weight });
+    else
+      scored.set(id, {
+        command: commands.get(id)!,
+        reason: tr('Your usual choice'),
+        score: weight,
+      });
   });
   return [...scored.values()]
     .sort((a, b) => b.score - a.score)
@@ -112,7 +118,7 @@ export function suggestionsFor(
       command.context.sidebar?.section === 'favorites' &&
       command.context.sidebar.path,
   );
-  if (removeFavorite) return [{ command: removeFavorite, reason: 'Favorite shortcut' }];
+  if (removeFavorite) return [{ command: removeFavorite, reason: tr('Favorite shortcut') }];
   if (!selection.length) return [];
   // suggestions decorate a menu: a rule that fails on an unusual entry leaves the menu as it was
   try {

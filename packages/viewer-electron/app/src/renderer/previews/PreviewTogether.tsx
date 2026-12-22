@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useMemo, useState } from 'react';
 import { baseName } from '@/domain/workspaces/planes';
 import { getState, quickPreview } from '@/renderer/state/store';
@@ -29,7 +30,7 @@ export function PreviewTogether({ session }: { session: Session }) {
       .then((entries) => {
         if (!current) return;
         if (entries.some((file) => file.kind !== 'file'))
-          throw new Error('Choose regular files to keep in space.');
+          throw new Error(tr('Choose regular files to keep in space.'));
         setFiles(entries);
       })
       .catch((reason) => {
@@ -62,7 +63,7 @@ export function PreviewTogether({ session }: { session: Session }) {
             file.size !== files[i]?.size,
         )
       )
-        throw new Error('A file changed. Select the files again.');
+        throw new Error(tr('A file changed. Select the files again.'));
       window.dispatchEvent(new Event('viewer-preview-flush'));
       const id = workspace.keepTogether(paneID, session.workspaceID, latest, views.positions());
       close();
@@ -77,7 +78,7 @@ export function PreviewTogether({ session }: { session: Session }) {
     <Dialog
       wide
       className="quick-preview-dialog comparison-dialog"
-      title="Preview Together"
+      title={tr('Preview Together')}
       onClose={close}
     >
       <div className="comparison-grid">
@@ -104,7 +105,7 @@ export function PreviewTogether({ session }: { session: Session }) {
       </div>
       <footer>
         {compatible.length > 0 && (
-          <label title="Match pages, image zoom and pan, or 3D orientation">
+          <label title={tr('Match pages, image zoom and pan, or 3D orientation')}>
             <input
               type="checkbox"
               checked={linked}
@@ -113,17 +114,17 @@ export function PreviewTogether({ session }: { session: Session }) {
                 setLinked(event.target.checked);
               }}
             />{' '}
-            Sync views
+            {tr('Sync views')}
           </label>
         )}
-        {error && <span role="alert">{error}</span>}
-        <button onClick={close}>Done</button>
+        {error && <span role="alert">{trMessage(error)}</span>}
+        <button onClick={close}>{tr('Done')}</button>
         <button
           className="primary"
           disabled={busy || !paneID || files.length !== paths.length}
           onClick={() => void keep()}
         >
-          Keep in Space
+          {tr('Keep in Space')}
         </button>
       </footer>
     </Dialog>

@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import { plural } from '@/domain/plural';
 import { parseFileQuery, QueryError } from '@/domain/search/query';
@@ -54,7 +55,7 @@ export function remoteSearchQuery(text: string, now = Date.now()): FileQuery {
   return query;
 }
 
-const count = (value: number) => value.toLocaleString('en-US');
+const count = (value: number) => value.toLocaleString(currentLanguage());
 
 function duration(milliseconds: number): string {
   const seconds = Math.round(milliseconds / 1000);
@@ -67,13 +68,13 @@ function duration(milliseconds: number): string {
 export function remoteSearchStop(stopped: NonNullable<RemoteSearchBatch['stopped']>): string {
   switch (stopped.bound) {
     case 'items':
-      return `Stopped after ${plural(stopped.value, 'item')}.`;
+      return tr('Stopped after {count}.', { count: plural(stopped.value, 'item') });
     case 'folders':
-      return `Stopped after ${plural(stopped.value, 'folder')}.`;
+      return tr('Stopped after {count}.', { count: plural(stopped.value, 'folder') });
     case 'results':
-      return `Stopped after ${plural(stopped.value, 'match', 'matches')}.`;
+      return tr('Stopped after {count}.', { count: plural(stopped.value, 'match', 'matches') });
     case 'time':
-      return `Stopped after ${duration(stopped.value)}.`;
+      return tr('Stopped after {duration}.', { duration: duration(stopped.value) });
   }
 }
 
@@ -94,31 +95,45 @@ export function remoteSearchPartial(batch: RemoteSearchBatch): boolean {
  * has ended, the bound or failure that ended it, or whether it read everything.
  */
 export function remoteSearchState(batch: RemoteSearchBatch | undefined, cancelled = false): string {
-  if (cancelled) return 'Search stopped';
-  if (!batch?.done) return `Searching folders… ${plural(batch?.visited ?? 0, 'item')} checked`;
+  if (cancelled) return tr('Search stopped');
+  if (!batch?.done)
+    return tr('Searching folders… {count} checked', { count: plural(batch?.visited ?? 0, 'item') });
   if (batch.error) return batch.error;
   if (batch.stopped) return remoteSearchStop(batch.stopped);
-  return remoteSearchPartial(batch) ? 'Partial coverage' : 'Search finished';
+  return remoteSearchPartial(batch) ? tr('Partial coverage') : tr('Search finished');
 }
 
 /** Everything a search says of what it read and left out, a sentence each. */
 export function remoteSearchNotes(batch: RemoteSearchBatch): string[] {
-  const notes = [`${plural(batch.visited, 'item')} checked in ${plural(batch.folders, 'folder')}.`];
+  const notes = [
+    tr('{count} checked in {count2}.', {
+      count: plural(batch.visited, 'item'),
+      count2: plural(batch.folders, 'folder'),
+    }),
+  ];
   if (batch.stopped) notes.push(remoteSearchStop(batch.stopped));
   if (batch.deeper)
     notes.push(
-      `Folders more than ${plural(batch.deeper, 'level')} below this one were not searched.`,
+      tr('Folders more than {count} below this one were not searched.', {
+        count: plural(batch.deeper, 'level'),
+      }),
     );
   if (batch.cut)
     notes.push(
-      `Only the first ${count(remoteLimits.listingEntries)} items of ${plural(batch.cut, 'folder')} were searched.`,
+      tr('Only the first {count} items of {count2} were searched.', {
+        count: count(remoteLimits.listingEntries),
+        count2: plural(batch.cut, 'folder'),
+      }),
     );
-  if (batch.skipped) notes.push(`${plural(batch.skipped, 'folder')} could not be read.`);
+  if (batch.skipped)
+    notes.push(tr('{count} could not be read.', { count: plural(batch.skipped, 'folder') }));
   if (batch.unreadable)
     notes.push(
       batch.unreadable === 1
         ? '1 item is not shown: its name is not text Viewer can read.'
-        : `${count(batch.unreadable)} items are not shown: their names are not text Viewer can read.`,
+        : tr('{count} items are not shown: their names are not text Viewer can read.', {
+            count: count(batch.unreadable),
+          }),
     );
   if (batch.trash) notes.push('The Trash of your account on the server is not searched.');
   if (batch.error) notes.push(batch.error);

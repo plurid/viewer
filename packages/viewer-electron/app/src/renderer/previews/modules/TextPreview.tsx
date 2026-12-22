@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { bibliographyBytes, bibliographyFile } from '@/domain/previews/bibliography/formats';
 import { previewTextLimit } from '@/domain/files/read-limits';
 import { resourceStatusMessage } from '@/domain/previews/resource-status';
@@ -36,7 +37,7 @@ import { isStructured, inspectStructured } from '@/domain/previews/data/structur
 import type { ApplicationSettings } from '@/domain/services';
 
 const invoiceView = {
-  name: 'Invoice',
+  name: tr('Invoice'),
   Body: lazy(() => import('@/renderer/previews/records/RecordBody')),
 };
 function xmlView(text: string, extension: string) {
@@ -89,7 +90,7 @@ function Code({
       className={`code-scroll ${wordWrap ? 'is-wrapped' : ''}`}
       ref={scroll}
       tabIndex={0}
-      aria-label="File text"
+      aria-label={tr('File text')}
       // the gutter holds the last line's number at any text size: past line 9,999 it widens
       style={
         {
@@ -169,14 +170,14 @@ export interface TextPreviewProps extends PreviewContext {
 /** A binary property list's values as JSON; it must fit in 8 MB. */
 const plistLimit = 8 * 1024 * 1024;
 async function binaryPlist(url: string, size: number, signal: AbortSignal) {
-  if (size > plistLimit) throw new Error('The property list is too large.');
+  if (size > plistLimit) throw new Error(tr('The property list is too large.'));
   const response = await fetch(url, { signal });
   if (!response.ok)
     throw new Error(
-      resourceStatusMessage(response.status) ?? "Viewer couldn't read the text in this file.",
+      resourceStatusMessage(response.status) ?? tr("Viewer couldn't read the text in this file."),
     );
   const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length > plistLimit) throw new Error('The property list is too large.');
+  if (bytes.length > plistLimit) throw new Error(tr('The property list is too large.'));
   return JSON.stringify(decodeBinaryPlist(bytes), null, 2);
 }
 
@@ -251,7 +252,7 @@ export default function TextPreview(context: TextPreviewProps) {
       })
       .catch((error) => {
         if (!signal.aborted)
-          setError(previewProblem(error, "Viewer couldn't read the text in this file."));
+          setError(previewProblem(error, tr("Viewer couldn't read the text in this file.")));
       });
   }, [resource.id, resource.url, resource.entry, services, signal, readRevision]);
   const editable =
@@ -328,7 +329,7 @@ export default function TextPreview(context: TextPreviewProps) {
           ? [
               {
                 id: 'check-citations',
-                label: showCitations ? 'Close Citation Check' : 'Check Citations',
+                label: showCitations ? tr('Close Citation Check') : tr('Check Citations'),
                 aliases: ['bibliography', 'references'],
                 available: !editing,
                 run: () => setChecking((value) => !value),
@@ -340,11 +341,13 @@ export default function TextPreview(context: TextPreviewProps) {
           label:
             raw && !showCitations
               ? references && !(preferTree && canChooseTree)
-                ? 'Show References'
+                ? tr('Show References')
                 : reading
-                  ? 'Show ' + (preferTree && canChooseTree ? 'Tree' : reading.name)
-                  : 'Show Document'
-              : 'Show Source',
+                  ? tr('Show {value}', {
+                      value: preferTree && canChooseTree ? tr('Tree') : reading.name,
+                    })
+                  : tr('Show Document')
+              : tr('Show Source'),
           aliases: ['vs'],
           available:
             !editing &&
@@ -367,10 +370,10 @@ export default function TextPreview(context: TextPreviewProps) {
                 id: reading ? 'reading-view' : 'bibliography-view',
                 label:
                   showReferences || showReading
-                    ? 'Show Tree'
+                    ? tr('Show Tree')
                     : reading
-                      ? 'Show ' + reading.name
-                      : 'Show References',
+                      ? tr('Show {name}', { name: reading.name })
+                      : tr('Show References'),
                 available: !editing,
                 run: () => {
                   setRaw(false);
@@ -382,28 +385,28 @@ export default function TextPreview(context: TextPreviewProps) {
         // the header's size and wrap buttons, which Essential leaves here
         {
           id: 'text-smaller',
-          label: 'Smaller Preview Text',
+          label: tr('Smaller Preview Text'),
           aliases: ['zoom out', 'font size'],
           available: !editing && !!data && !data.binary && textControls && scale > 0.6,
           run: () => setScale((value) => Math.max(0.6, value - 0.1)),
         },
         {
           id: 'text-larger',
-          label: 'Larger Preview Text',
+          label: tr('Larger Preview Text'),
           aliases: ['zoom in', 'font size'],
           available: !editing && !!data && !data.binary && textControls && scale < 2.5,
           run: () => setScale((value) => Math.min(2.5, value + 0.1)),
         },
         {
           id: 'text-size-reset',
-          label: 'Reset Preview Text Size',
+          label: tr('Reset Preview Text Size'),
           aliases: ['actual size', 'font size'],
           available: !editing && !!data && !data.binary && textControls && scale !== 1,
           run: () => setScale(1),
         },
         {
           id: 'text-wrap',
-          label: wrap ? 'Stop Wrapping Lines' : 'Wrap Lines',
+          label: wrap ? tr('Stop Wrapping Lines') : tr('Wrap Lines'),
           aliases: ['wrap', 'word wrap'],
           available: !editing && !!data && !data.binary && textControls,
           run: () => setWrap((value) => !value),
@@ -452,7 +455,7 @@ export default function TextPreview(context: TextPreviewProps) {
       <PreviewFailure
         context={context}
         icon="warning"
-        title="Can't read this file"
+        title={tr("Can't read this file")}
         detail={error}
       />
     );
@@ -461,7 +464,7 @@ export default function TextPreview(context: TextPreviewProps) {
   const ext = resource.entry.extension;
   const markdown = ['md', 'markdown', 'mdx'].includes(ext);
   const language = languageFor(resource.entry)?.prism;
-  if (bibliography === null && !raw) return <Loading label="Reading references…" />;
+  if (bibliography === null && !raw) return <Loading label={tr('Reading references…')} />;
   // The view switch stands last in its toolbar, here and in the tree's. A plane header packs the
   // toolbar against the plane's own buttons, so what stands last keeps its place when a view's
   // own tools come and go before it: Tree and Source stay under the pointer.
@@ -488,10 +491,10 @@ export default function TextPreview(context: TextPreviewProps) {
           {...headerItem('citations', 5, ['preview.check-citations'])}
           aria-pressed={showCitations}
           className={showCitations ? 'selected' : ''}
-          title="Check citations against bibliography files or a local Zotero library"
+          title={tr('Check citations against bibliography files or a local Zotero library')}
           onClick={() => setChecking((value) => !value)}
         >
-          Citations
+          {tr('Citations')}
         </button>
       )}
       {references && (
@@ -506,7 +509,7 @@ export default function TextPreview(context: TextPreviewProps) {
             setRaw(false);
           }}
         >
-          References
+          {tr('References')}
         </button>
       )}
       {(markdown ||
@@ -527,7 +530,7 @@ export default function TextPreview(context: TextPreviewProps) {
             setRaw(false);
           }}
         >
-          {markdown ? 'Document' : 'Tree'}
+          {markdown ? tr('Document') : tr('Tree')}
         </button>
       )}
       {(references ||
@@ -545,16 +548,16 @@ export default function TextPreview(context: TextPreviewProps) {
             setRaw(true);
           }}
         >
-          Source
+          {tr('Source')}
         </button>
       )}
       {editable && (
         <button
           {...headerItem('edit', 3, ['edit-file'])}
-          title={withShortcut('Edit Text', editKeys)}
+          title={withShortcut(tr('Edit Text'), editKeys)}
           onClick={startEditing}
         >
-          Edit
+          {tr('Edit')}
         </button>
       )}
     </>
@@ -569,7 +572,7 @@ export default function TextPreview(context: TextPreviewProps) {
             <>
               <button
                 {...headerItem('smaller', 8, ['preview.text-smaller'])}
-                aria-label="Smaller preview text"
+                aria-label={tr('Smaller preview text')}
                 disabled={scale <= 0.6}
                 onClick={() => setScale((value) => Math.max(0.6, value - 0.1))}
               >
@@ -577,14 +580,14 @@ export default function TextPreview(context: TextPreviewProps) {
               </button>
               <button
                 {...headerItem('size', 8, ['preview.text-size-reset'])}
-                title="Reset preview text size"
+                title={tr('Reset preview text size')}
                 onClick={() => setScale(1)}
               >
-                {Math.round(textSettings.fontSize)} px
+                {tr('{round} px', { round: Math.round(textSettings.fontSize) })}
               </button>
               <button
                 {...headerItem('larger', 8, ['preview.text-larger'])}
-                aria-label="Larger preview text"
+                aria-label={tr('Larger preview text')}
                 disabled={scale >= 2.5}
                 onClick={() => setScale((value) => Math.min(2.5, value + 0.1))}
               >
@@ -598,7 +601,7 @@ export default function TextPreview(context: TextPreviewProps) {
               aria-pressed={wrap}
               onClick={() => setWrap((value) => !value)}
             >
-              Wrap
+              {tr('Wrap')}
             </button>
           )}
           {viewControls}
@@ -606,11 +609,11 @@ export default function TextPreview(context: TextPreviewProps) {
       )}
       {data.truncated && (
         <p className="inline-warning">
-          Showing the first 4 MB. Open in another app to read the entire file.
+          {tr('Showing the first 4 MB. Open in another app to read the entire file.')}
         </p>
       )}
       {bibliography?.notice && !raw && !tree && (
-        <p className="inline-warning">{bibliography.notice}</p>
+        <p className="inline-warning">{trMessage(bibliography.notice)}</p>
       )}
       {references && (
         <Activity mode={showReferences ? 'visible' : 'hidden'}>
@@ -677,7 +680,7 @@ export default function TextPreview(context: TextPreviewProps) {
           {structured?.error && !raw && (
             <p className="inline-warning">
               {/* a file too large for the tree says so alone; a broken one says where */}
-              {structured.error}
+              {trMessage(structured.error)}
             </p>
           )}
           <Code

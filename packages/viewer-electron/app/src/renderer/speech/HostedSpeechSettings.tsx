@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useState } from 'react';
 import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
 import {
@@ -27,7 +28,7 @@ function ProviderEditor({
   return (
     <form
       className="speech-provider-editor"
-      aria-label="Speech provider setup"
+      aria-label={tr('Speech provider setup')}
       onSubmit={(event) => {
         event.preventDefault();
         save();
@@ -35,9 +36,9 @@ function ProviderEditor({
     >
       <fieldset disabled={busy}>
         <div className="settings-row">
-          <span>Provider</span>
+          <span>{tr('Provider')}</span>
           <ChoiceButton
-            label="Speech provider type"
+            label={tr('Speech provider type')}
             value={draft.kind}
             choices={speechProviderKinds.map((value) => ({
               value,
@@ -58,9 +59,9 @@ function ProviderEditor({
         {/* a short value: a row, its field at the shared edge; the address and model ID are long
             and take the whole row under their labels */}
         <label className="settings-row">
-          <span>Name</span>
+          <span>{tr('Name')}</span>
           <input
-            aria-label="Speech provider name"
+            aria-label={tr('Speech provider name')}
             value={draft.name}
             maxLength={200}
             required
@@ -68,9 +69,9 @@ function ProviderEditor({
           />
         </label>
         <label className="field-label">
-          API base URL
+          {tr('API base URL')}
           <input
-            aria-label="Speech provider endpoint"
+            aria-label={tr('Speech provider endpoint')}
             value={draft.endpoint}
             maxLength={4000}
             required
@@ -81,9 +82,9 @@ function ProviderEditor({
           />
         </label>
         <label className="field-label">
-          Model ID
+          {tr('Model ID')}
           <input
-            aria-label="Speech provider model"
+            aria-label={tr('Speech provider model')}
             value={draft.model}
             maxLength={200}
             required
@@ -91,17 +92,17 @@ function ProviderEditor({
             onChange={(event) => change({ ...draft, model: event.target.value })}
           />
         </label>
-        <p className="settings-note">{speechProviderPresets[draft.kind].note}</p>
+        <p className="settings-note">{trMessage(speechProviderPresets[draft.kind].note)}</p>
         <div className="speech-model-actions">
           <button type="button" onClick={cancel}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             type="submit"
             className="primary"
             disabled={!draft.name.trim() || !draft.model.trim() || !draft.endpoint.trim()}
           >
-            Save Provider
+            {tr('Save Provider')}
           </button>
         </div>
       </fieldset>
@@ -133,15 +134,15 @@ export function HostedSpeechSettings({
     select(draft.id);
   };
   return (
-    <section className="speech-hosted" aria-label="Hosted speech providers">
-      <h2>Hosted provider</h2>
-      <p className="settings-note">Recordings are sent to this provider to transcribe.</p>
+    <section className="speech-hosted" aria-label={tr('Hosted speech providers')}>
+      <h2>{tr('Hosted provider')}</h2>
+      <p className="settings-note">{tr('Recordings are sent to this provider to transcribe.')}</p>
       <div className="settings-row">
-        <span>Use provider</span>
+        <span>{tr('Use provider')}</span>
         <ChoiceButton
-          label="Hosted speech provider"
+          label={tr('Hosted speech provider')}
           value={selectedID ?? ''}
-          placeholder="Choose a provider"
+          placeholder={tr('Choose a provider')}
           disabled={busy || !!draft || !snapshot.providers.length}
           choices={snapshot.providers.map((provider) => ({
             value: provider.id,
@@ -157,11 +158,13 @@ export function HostedSpeechSettings({
           disabled={busy || snapshot.providers.length >= 8}
           onClick={() => setDraft(newSpeechProvider('meta', crypto.randomUUID()))}
         >
-          Add Speech Provider
+          {tr('Add Speech Provider')}
         </button>
       )}
       {!draft && snapshot.providers.length >= 8 && (
-        <p className="settings-note">Viewer keeps up to 8 speech providers. Remove one first.</p>
+        <p className="settings-note">
+          {tr('Viewer keeps up to 8 speech providers. Remove one first.')}
+        </p>
       )}
       {draft ? (
         <ProviderEditor
@@ -193,7 +196,7 @@ export function HostedSpeechSettings({
                     })
                   }
                 >
-                  Edit Provider
+                  {tr('Edit Provider')}
                 </button>
                 <button
                   type="button"
@@ -201,28 +204,30 @@ export function HostedSpeechSettings({
                   disabled={busy}
                   onClick={() =>
                     confirmation.ask({
-                      title: `Remove the speech provider “${selected.name}”?`,
-                      detail: 'Its saved key and its permission to receive recordings go with it.',
-                      action: 'Remove',
+                      title: tr('Remove the speech provider “{name}”?', { name: selected.name }),
+                      detail: tr(
+                        'Its saved key and its permission to receive recordings go with it.',
+                      ),
+                      action: tr('Remove'),
                       run: () =>
                         void request({ kind: 'provider-remove', id: selected.id }).catch(() => {}),
                     })
                   }
                 >
-                  Remove Provider
+                  {tr('Remove Provider')}
                 </button>
               </div>
             </div>
             <label className="field-label speech-provider-key">
-              API key
+              {tr('API key')}
               <input
-                aria-label="Speech provider API key"
+                aria-label={tr('Speech provider API key')}
                 type="password"
                 autoComplete="off"
                 spellCheck={false}
                 maxLength={20000}
                 value={key?.id === selected.id ? key.value : ''}
-                placeholder={selected.hasKey ? 'Saved' : 'Enter API key'}
+                placeholder={selected.hasKey ? tr('Saved') : tr('Enter API key')}
                 disabled={busy}
                 onChange={(event) => setKey({ id: selected.id, value: event.target.value })}
               />
@@ -239,7 +244,7 @@ export function HostedSpeechSettings({
                     .catch(() => {})
                 }
               >
-                Save Key
+                {tr('Save Key')}
               </button>
               {selected.hasKey && (
                 <button
@@ -249,11 +254,11 @@ export function HostedSpeechSettings({
                     void request({ kind: 'provider-key', id: selected.id, key: '' }).catch(() => {})
                   }
                 >
-                  Clear Key
+                  {tr('Clear Key')}
                 </button>
               )}
             </div>
-            <h3>Connection and model</h3>
+            <h3>{tr('Connection and model')}</h3>
             <p
               className={
                 selected.check && !['available', 'unverified'].includes(selected.check.outcome)
@@ -264,10 +269,10 @@ export function HostedSpeechSettings({
               aria-live="polite"
             >
               {checking
-                ? 'Checking the key and model…'
+                ? tr('Checking the key and model…')
                 : selected.check
                   ? `${selected.check.detail}${selected.check.httpStatus ? ` (HTTP ${selected.check.httpStatus})` : ''}`
-                  : 'Not checked yet. Check it before your first recording.'}
+                  : tr('Not checked yet. Check it before your first recording.')}
             </p>
             <div className="speech-model-actions">
               <button
@@ -280,21 +285,25 @@ export function HostedSpeechSettings({
                   );
                 }}
               >
-                {checking ? 'Checking…' : 'Check connection and model'}
+                {checking ? tr('Checking…') : tr('Check connection and model')}
               </button>
             </div>
-            {!selected.hasKey && <p className="settings-note">Save an API key above first.</p>}
+            {!selected.hasKey && (
+              <p className="settings-note">{tr('Save an API key above first.')}</p>
+            )}
             <p className="settings-note">
-              Asks the provider about the model with your key and sends no audio. It doesn’t confirm
-              transcription quality or remaining credit.
+              {tr(
+                'Asks the provider about the model with your key and sends no audio. It doesn’t confirm transcription quality or remaining credit.',
+              )}
             </p>
-            <h3>Audio access</h3>
+            <h3>{tr('Audio access')}</h3>
             <p className="settings-note" role="status">
               {selected.allowed
-                ? 'Recordings are allowed for this saved endpoint and model.'
-                : 'Recordings are not allowed yet.'}{' '}
-              Changing the endpoint or model turns this off and stops recordings in progress; a new
-              endpoint needs its own key.
+                ? tr('Recordings are allowed for this saved endpoint and model.')
+                : tr('Recordings are not allowed yet.')}{' '}
+              {tr(
+                'Changing the endpoint or model turns this off and stops recordings in progress; a new endpoint needs its own key.',
+              )}
             </p>
             <div className="speech-model-actions">
               <button
@@ -308,7 +317,7 @@ export function HostedSpeechSettings({
                   }).catch(() => {})
                 }
               >
-                {selected.allowed ? 'Revoke Audio Access' : 'Allow Recordings…'}
+                {selected.allowed ? tr('Revoke Audio Access') : tr('Allow Recordings…')}
               </button>
             </div>
           </>

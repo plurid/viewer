@@ -1,8 +1,9 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { createTaskLabel } from '@/domain/agents/review';
 import { useEffect, useRef, useState } from 'react';
 import { taskWorkflowInputSchema, type AgentTaskResult } from '@/domain/agents/task-workflow';
 import type { TaskWorkflowDraft } from '@/domain/command-line/task';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { Dialog, PathField } from '@/renderer/ui/primitives';
 import { announce, useViewer } from '@/renderer/state/store';
@@ -67,14 +68,14 @@ export function TaskRequestDialog({
       const result = await window.viewer.createTask(valid.data);
       if (!mounted.current) return;
       if (result.kind === 'created') {
-        announce(`Created task “${valid.data.name}”. Its terminal is stopped.`);
+        announce(tr('Created task “{name}”. Its terminal is stopped.', { name: valid.data.name }));
         onClose();
       } else if (result.kind === 'failed') {
         setError(result.error);
         setPartial(result.result);
-      } else setError('Canceled. Your choices are still here to edit.');
+      } else setError(tr('Canceled. Your choices are still here to edit.'));
     } catch (error) {
-      if (mounted.current) setError(errorMessage(error));
+      if (mounted.current) setError(errorText(error));
     } finally {
       submitting.current = false;
       if (mounted.current) setBusy(false);
@@ -83,7 +84,7 @@ export function TaskRequestDialog({
   if (busy)
     return (
       <p className="task-request-progress" role="status">
-        Preparing the task… Confirm in the dialog to continue.
+        {tr('Preparing the task… Confirm in the dialog to continue.')}
       </p>
     );
   const choices: { value: string; label: string; detail?: string }[] = workspaces.map((space) => ({
@@ -93,11 +94,11 @@ export function TaskRequestDialog({
   if (draft.workspace && !workspaces.some((space) => space.id === draft.workspace))
     choices.unshift({
       value: draft.workspace,
-      label: 'Workspace not found',
-      detail: 'Choose another workspace',
+      label: tr('Workspace not found'),
+      detail: tr('Choose another workspace'),
     });
   return (
-    <Dialog title="Create Branch Task" onClose={onClose} className="task-request-dialog">
+    <Dialog title={tr('Create Branch Task')} onClose={onClose} className="task-request-dialog">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -106,14 +107,15 @@ export function TaskRequestDialog({
       >
         <div className="task-request-fields">
           <p className="muted">
-            Check these, then Viewer creates a worktree with its folder, note, terminal and Git
-            changes.
+            {tr(
+              'Check these, then Viewer creates a worktree with its folder, note, terminal and Git changes.',
+            )}
           </p>
           <label className="field-label">
-            Task name
+            {tr('Task name')}
             <input
               data-autofocus
-              aria-label="Task name"
+              aria-label={tr('Task name')}
               value={draft.name ?? ''}
               maxLength={100}
               required
@@ -122,9 +124,9 @@ export function TaskRequestDialog({
             />
           </label>
           <label className="field-label">
-            Repository
+            {tr('Repository')}
             <input
-              aria-label="Task repository"
+              aria-label={tr('Task repository')}
               value={draft.repo ?? ''}
               maxLength={32768}
               required
@@ -134,23 +136,23 @@ export function TaskRequestDialog({
             />
           </label>
           <div className="field-label">
-            <span>Workspace</span>
+            <span>{tr('Workspace')}</span>
             <ChoiceButton
-              label="Task workspace"
+              label={tr('Task workspace')}
               value={draft.workspace ?? ''}
               choices={choices}
               disabled={!!partial}
               onChoose={(workspace) => change({ workspace })}
             />
           </div>
-          <div className="task-actions" role="group" aria-label="Task branch mode">
+          <div className="task-actions" role="group" aria-label={tr('Task branch mode')}>
             <button
               type="button"
               aria-pressed={!draft.existing}
               disabled={!!partial}
               onClick={() => change({ existing: false })}
             >
-              New Branch
+              {tr('New Branch')}
             </button>
             <button
               type="button"
@@ -158,13 +160,13 @@ export function TaskRequestDialog({
               disabled={!!partial}
               onClick={() => change({ existing: true, base: undefined })}
             >
-              Existing Branch
+              {tr('Existing Branch')}
             </button>
           </div>
           <label className="field-label">
-            {draft.existing ? 'Existing branch name' : 'New branch name'}
+            {draft.existing ? tr('Existing branch name') : tr('New branch name')}
             <input
-              aria-label="Task branch"
+              aria-label={tr('Task branch')}
               value={draft.branch ?? ''}
               maxLength={1024}
               required
@@ -175,25 +177,27 @@ export function TaskRequestDialog({
           </label>
           {!draft.existing && (
             <label className="field-label">
-              Base branch
+              {tr('Base branch')}
               <input
-                aria-label="Task base branch"
+                aria-label={tr('Task base branch')}
                 value={draft.base ?? ''}
-                placeholder="HEAD"
+                placeholder={tr('HEAD')}
                 maxLength={1024}
                 spellCheck={false}
                 disabled={!!partial}
                 onChange={(event) => change({ base: event.target.value || undefined })}
               />
               <small className="muted">
-                Leave empty to use the repository’s current revision. Choose a local branch by name.
+                {tr(
+                  'Leave empty to use the repository’s current revision. Choose a local branch by name.',
+                )}
               </small>
             </label>
           )}
           <label className="field-label">
-            New worktree folder
+            {tr('New worktree folder')}
             <input
-              aria-label="Task worktree folder"
+              aria-label={tr('Task worktree folder')}
               value={draft.path ?? ''}
               maxLength={32768}
               required
@@ -202,16 +206,17 @@ export function TaskRequestDialog({
               onChange={(event) => change({ path: event.target.value })}
             />
             <small className="muted">
-              Use an absolute path to a new folder inside an existing parent.
+              {tr('Use an absolute path to a new folder inside an existing parent.')}
             </small>
           </label>
           <p className="muted">
-            The terminal stays stopped until you start it. Creating the task doesn’t run the
-            repository’s hooks or filters.
+            {tr(
+              'The terminal stays stopped until you start it. Creating the task doesn’t run the repository’s hooks or filters.',
+            )}
           </p>
           {error && (
             <p className="error" role="alert">
-              {error}
+              {trMessage(error)}
             </p>
           )}
           {!error && validation && (
@@ -221,21 +226,21 @@ export function TaskRequestDialog({
           )}
           {partial && (
             <div className="task-request-recovery">
-              <strong>Check the worktree Viewer kept before you try again</strong>
+              <strong>{tr('Check the worktree Viewer kept before you try again')}</strong>
               <PathField path={partial.path} />
               <p>
-                Setup stopped at{' '}
                 {partial.stage === 'worktree-created'
-                  ? 'opening the task'
-                  : 'creating the worktree'}
-                . Viewer keeps any files already created.
+                  ? tr('Setup stopped at opening the task. Viewer keeps any files already created.')
+                  : tr(
+                      'Setup stopped at creating the worktree. Viewer keeps any files already created.',
+                    )}
               </p>
             </div>
           )}
         </div>
         <footer>
           <button type="button" onClick={onClose}>
-            {partial ? 'Close' : 'Cancel'}
+            {partial ? tr('Close') : tr('Cancel')}
           </button>
           {partial?.stage === 'worktree-created' ? (
             <button
@@ -243,15 +248,15 @@ export function TaskRequestDialog({
               onClick={() =>
                 void openFolder(partial.path)
                   .then(onClose)
-                  .catch((error: unknown) => setError(errorMessage(error)))
+                  .catch((error: unknown) => setError(errorText(error)))
               }
             >
-              Open Worktree Folder
+              {tr('Open Worktree Folder')}
             </button>
           ) : (
             !partial && (
               <button type="submit" className="primary" disabled={!valid.success}>
-                {createTaskLabel}…
+                {tr(createTaskLabel)}…
               </button>
             )
           )}

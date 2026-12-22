@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FileEntry, FolderPane, OperationJob } from '@/domain/contracts';
@@ -64,7 +65,7 @@ import './server-folder.css';
 
 const checkedName = (name: string): string => {
   if (!remoteName.safeParse(name).success)
-    throw new Error('Enter a name the server can use: without “/”, and not “.” or “..”.');
+    throw new Error(tr('Enter a name the server can use: without “/”, and not “.” or “..”.'));
   return name;
 };
 
@@ -351,8 +352,8 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     },
     [pane, selected, entries, searchOpen, results, moves[0]?.job, snapshot?.state],
   );
-  if (!pane) return <Empty title="This files plane is no longer open" />;
-  const name = snapshot?.connection.name ?? 'Server';
+  if (!pane) return <Empty title={tr('This files plane is no longer open')} />;
+  const name = snapshot?.connection.name ?? tr('Server');
   let ancestry: string[] = [];
   try {
     ancestry = remoteAncestry(path);
@@ -376,10 +377,10 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       case 'rename':
         return (
           <NameDialog
-            title={`Rename “${asking.entry.name}” on ${name}`}
+            title={tr('Rename “{name}” on {name2}', { name: asking.entry.name, name2: name })}
             initial={asking.entry.name}
             selection="stem"
-            action="Rename"
+            action={tr('Rename')}
             onClose={asked}
             onSubmit={(value) => rename(asking.entry, value)}
           />
@@ -387,9 +388,9 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       case 'new-folder':
         return (
           <NameDialog
-            title={`New Folder on ${name}`}
-            initial="untitled folder"
-            action="Create"
+            title={tr('New Folder on {name}', { name })}
+            initial={tr('untitled folder')}
+            action={tr('Create')}
             onClose={asked}
             onSubmit={(value) => newFolder(asking.directory, value)}
           />
@@ -418,12 +419,12 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
     <div
       className="folder-explorer server-folder"
       ref={surface}
-      aria-label={`Server folder ${address}`}
+      aria-label={tr('Server folder {address}', { address })}
       {...browser.surfaceProps}
       onDragEnd={endServerDrag}
     >
       <div className="breadcrumb-row">
-        <nav className="breadcrumbs" aria-label="Server folder path">
+        <nav className="breadcrumbs" aria-label={tr('Server folder path')}>
           <span className="server-crumb">
             <Icon name="network" size={14} />
             <button
@@ -455,11 +456,11 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           <Icon name="search" size={16} />
           <input
             ref={input}
-            aria-label="Find files"
+            aria-label={tr('Find files')}
             placeholder={
               subtree
-                ? 'Search subfolders by name, or ext:pdf size>10mb…'
-                : 'Filter by name, or ext:pdf size>10mb…'
+                ? tr('Search subfolders by name, or ext:pdf size>10mb…')
+                : tr('Filter by name, or ext:pdf size>10mb…')
             }
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -468,17 +469,19 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
             className={subtree ? 'selected' : ''}
             aria-pressed={subtree}
             onClick={() => setSubtree(!subtree)}
-            title="Include subfolders"
+            title={tr('Include subfolders')}
           >
-            Subfolders
+            {tr('Subfolders')}
           </button>
-          <IconButton icon="close" label="Close search" onClick={closeSearch} />
-          {search.running && <IconButton icon="stop" label="Cancel search" onClick={search.stop} />}
+          <IconButton icon="close" label={tr('Close search')} onClick={closeSearch} />
+          {search.running && (
+            <IconButton icon="stop" label={tr('Cancel search')} onClick={search.stop} />
+          )}
         </div>
       )}
       {searchOpen && query && filter.problem && (
         <p className="search-problem" role="status">
-          {filter.problem}
+          {trMessage(filter.problem)}
         </p>
       )}
       {results && usable && (
@@ -493,23 +496,28 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       )}
       {usable && snapshot?.state === 'slow' && (
         <p className="server-note" role="status">
-          {name} is answering slowly.
+          {tr('{name} is answering slowly.', { name })}
         </p>
       )}
       {offered && (
         <p className="server-note server-moved" role="status">
           <span>
-            {movedItems(offered)} {offered.count === 1 ? 'is' : 'are'} in the Trash on {name}.
+            {tr(
+              offered.count === 1
+                ? '{items} is in the Trash on {name}.'
+                : '{items} are in the Trash on {name}.',
+              { items: movedItems(offered), name },
+            )}
           </span>
           <Button variant="secondary" onClick={() => void undo(offered).catch(report)}>
-            Undo
+            {tr('Undo')}
           </Button>
         </p>
       )}
       {usable && listing.error && !listing.unavailable && (
         <div className="folder-error" role="alert">
           <Icon name="warning" />
-          <span>{listing.error}</span>
+          <span>{trMessage(listing.error)}</span>
           <button type="button" onClick={listing.refresh}>
             {tryAgainLabel}
           </button>
@@ -517,15 +525,18 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
       )}
       {complete && listing.truncated && (
         <p className="server-note" role="status">
-          The first {listing.entries.length.toLocaleString()} items are shown. This folder holds
-          more.
+          {tr('The first {count} items are shown. This folder holds more.', {
+            count: listing.entries.length.toLocaleString(currentLanguage()),
+          })}
         </p>
       )}
       {complete && !!listing.unreadable && (
         <p className="server-note" role="status">
           {listing.unreadable === 1
-            ? '1 item is not shown: its name is not text Viewer can read.'
-            : `${listing.unreadable.toLocaleString()} items are not shown: their names are not text Viewer can read.`}
+            ? tr('1 item is not shown: its name is not text Viewer can read.')
+            : tr('{unreadable} items are not shown: their names are not text Viewer can read.', {
+                unreadable: listing.unreadable.toLocaleString(currentLanguage()),
+              })}
         </p>
       )}
       <div className="folder-content">
@@ -539,16 +550,16 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
           {!usable ? (
             <ServerState snapshot={snapshot} loaded={servers.loaded} />
           ) : listing.loading && !results ? (
-            <Loading label="Reading folder…" />
+            <Loading label={tr('Reading folder…')} />
           ) : listing.unavailable ? (
             <Failure
-              title="Can’t open this folder"
+              title={tr('Can’t open this folder')}
               detail={folderProblem(path, listing.error, listing.errorCode)}
               onRetry={listing.refresh}
             >
               {remoteParent(path) !== path && (
                 <button type="button" onClick={() => navigate(id, remoteParent(path))}>
-                  Go to Parent Folder
+                  {tr('Go to Parent Folder')}
                 </button>
               )}
             </Failure>
@@ -560,29 +571,35 @@ export const ServerFolder = memo(function ServerFolder({ id }: { id: string }) {
               title={
                 query.trim()
                   ? search.running
-                    ? 'Searching…'
+                    ? tr('Searching…')
                     : results && search.partial
-                      ? 'No matches in the folders searched so far'
-                      : 'No matching files'
+                      ? tr('No matches in the folders searched so far')
+                      : tr('No matching files')
                   : hiddenCount
-                    ? 'Only hidden items here'
-                    : 'This folder is empty'
+                    ? tr('Only hidden items here')
+                    : tr('This folder is empty')
               }
               detail={
                 query.trim()
                   ? subtree
-                    ? 'Try a different name.'
-                    : 'Try a different name, or turn on Subfolders.'
+                    ? tr('Try a different name.')
+                    : tr('Try a different name, or turn on Subfolders.')
                   : hiddenCount
-                    ? `${hiddenCount.toLocaleString()} hidden ${hiddenCount === 1 ? 'item' : 'items'}. Show Hidden Files lists them.`
-                    : 'Create a folder or drop files here.'
+                    ? hiddenCount === 1
+                      ? tr('{hiddenCount} hidden item. Show Hidden Files lists them.', {
+                          hiddenCount: hiddenCount.toLocaleString(currentLanguage()),
+                        })
+                      : tr('{hiddenCount} hidden items. Show Hidden Files lists them.', {
+                          hiddenCount: hiddenCount.toLocaleString(currentLanguage()),
+                        })
+                    : tr('Create a folder or drop files here.')
               }
             />
           )}
         </FileTable>
       </div>
       {listed && (
-        <FolderStatus browser={browser} fallback={showHidden ? 'Hidden files shown' : ''} />
+        <FolderStatus browser={browser} fallback={showHidden ? tr('Hidden files shown') : ''} />
       )}
       {menu.content}
       {dialog()}

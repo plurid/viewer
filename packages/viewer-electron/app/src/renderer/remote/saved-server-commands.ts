@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
 import { serverSettingsFocus } from '@/domain/remote/settings-focus';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
@@ -27,11 +28,11 @@ export const serverRowCommandIDs = [
  * alone may remove one (ADR 0023) and asks first.
  */
 export function savedServerCommands(find: FindServer): CommandDefinition[] {
-  const name = (context: CommandContext) => find(context)?.connection.name ?? 'Server';
+  const name = (context: CommandContext) => find(context)?.connection.name ?? tr('Server');
   return [
     {
       id: 'server-connect',
-      label: (context) => `Connect to ${name(context)}`,
+      label: (context) => tr('Connect to {name}', { name: name(context) }),
       group: 'Server',
       icon: 'network',
       servers: true,
@@ -45,7 +46,7 @@ export function savedServerCommands(find: FindServer): CommandDefinition[] {
     },
     {
       id: 'server-disconnect',
-      label: (context) => `Disconnect from ${name(context)}`,
+      label: (context) => tr('Disconnect from {name}', { name: name(context) }),
       group: 'Server',
       icon: 'network',
       servers: true,
@@ -59,7 +60,7 @@ export function savedServerCommands(find: FindServer): CommandDefinition[] {
     },
     {
       id: 'server-remove',
-      label: (context) => `Remove ${name(context)}…`,
+      label: (context) => tr('Remove {name}…', { name: name(context) }),
       group: 'Server',
       icon: 'close',
       aliases: ['remove server', 'delete server', 'forget server'],
@@ -91,7 +92,7 @@ export function serverWindowCommands(): CommandDefinition[] {
     disconnect!,
     {
       id: 'server-settings',
-      label: 'Server Settings…',
+      label: tr('Server Settings…'),
       group: 'Server',
       icon: 'settings',
       aliases: ['add server', 'edit server', 'remove server', 'saved servers', 'ssh servers'],

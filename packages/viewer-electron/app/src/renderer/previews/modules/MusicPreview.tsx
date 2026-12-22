@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useMemo, useState } from 'react';
 import { plural } from '@/domain/plural';
 import type { Score } from '@/domain/previews/music/timeline';
@@ -15,7 +16,7 @@ import '@/renderer/previews/music/music.css';
 
 const load = binaryLoader<Score>(
   () => new Worker(new URL('../music/score.worker.ts', import.meta.url), { type: 'module' }),
-  'Score reader',
+  tr('Score reader'),
 );
 
 function Player({ score, context }: { score: Score; context: PreviewContext }) {
@@ -24,11 +25,11 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
   const track = Number.isInteger(selected) && score.tracks[selected] ? selected : -1;
   const choices = useMemo(
     () => [
-      { label: 'All parts', value: '-1' },
+      { label: tr('All parts'), value: '-1' },
       ...score.tracks.map((label, index) => ({
         label,
         value: String(index),
-        detail: 'Part ' + (index + 1),
+        detail: tr('Part {value}', { value: index + 1 }),
       })),
     ],
     [score],
@@ -48,7 +49,7 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
   const bpm = tempo ? Math.round(tempo.bpm * 10) / 10 + ' BPM' : '';
   const title = score.title || context.resource.entry.name;
   const part = choices[track + 1]!.label;
-  const toggle = playing ? 'Pause' : 'Play';
+  const toggle = playing ? tr('Pause') : tr('Play');
   useSelectionReader(() => ({
     name: 'Score position',
     text: [
@@ -65,17 +66,17 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
           note.end.toFixed(3) +
           ' s',
       ),
-      ...(!current.length ? ['Rest'] : []),
+      ...(!current.length ? [tr('Rest')] : []),
     ].join('\n'),
     anchor: { kind: 'media', seconds: position },
   }));
   return (
-    <section className="music-viewer" aria-label="Score">
+    <section className="music-viewer" aria-label={tr('Score')}>
       <div className="music-tools">
         <strong title={title}>{title}</strong>
         {score.tracks.length > 1 ? (
           <ChoiceButton
-            label="Part"
+            label={tr('Part')}
             value={String(track)}
             choices={choices}
             onChoose={(value) => {
@@ -88,15 +89,15 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
         )}
         {score.duration > 12 && (
           <button aria-pressed={!zoom} onClick={() => setZoom(!zoom)}>
-            Full score
+            {tr('Full score')}
           </button>
         )}
       </div>
       <div className="music-facts tabular">
         <span>{plural(notes.length, 'note', 'notes')}</span>
         <span>{bpm}</span>
-        <strong aria-label="Sounding notes">
-          {current.length ? current.map((note) => pitchName(note.pitch)).join('  ') : 'Rest'}
+        <strong aria-label={tr('Sounding notes')}>
+          {current.length ? current.map((note) => pitchName(note.pitch)).join('  ') : tr('Rest')}
         </strong>
       </div>
       <PianoRoll
@@ -108,8 +109,8 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
       />
       <div className="music-transport">
         <button
-          aria-label="Previous note"
-          title="Previous note"
+          aria-label={tr('Previous note')}
+          title={tr('Previous note')}
           disabled={previous === undefined}
           onClick={() => seek(previous ?? 0)}
         >
@@ -117,15 +118,15 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
         </button>
         <button
           aria-label={toggle}
-          title={toggle + ' synthesized notes'}
+          title={tr('{toggle} synthesized notes', { toggle })}
           disabled={!context.interactive}
           onClick={playing ? pause : play}
         >
           <Icon name={playing ? 'pause' : 'play'} />
         </button>
         <button
-          aria-label="Next note"
-          title="Next note"
+          aria-label={tr('Next note')}
+          title={tr('Next note')}
           disabled={next === undefined}
           onClick={() => seek(next ?? 0)}
         >
@@ -136,7 +137,7 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
           min={0}
           max={score.duration}
           step={0.01}
-          aria-label="Score position"
+          aria-label={tr('Score position')}
           aria-valuetext={clock(position)}
           value={position}
           onChange={(event) => seek(Number(event.target.value))}
@@ -147,7 +148,7 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
       </div>
       {error && (
         <div role="alert" className="inline-warning">
-          Audio playback failed. Check your sound output and try again.
+          {tr('Audio playback failed. Check your sound output and try again.')}
         </div>
       )}
     </section>
@@ -156,7 +157,7 @@ function Player({ score, context }: { score: Score; context: PreviewContext }) {
 
 export default function MusicPreview(context: PreviewContext) {
   return (
-    <BinaryDocument context={context} label="score" load={load}>
+    <BinaryDocument context={context} label={tr('score')} load={load}>
       {(score) => <Player key={context.resource.id} score={score} context={context} />}
     </BinaryDocument>
   );

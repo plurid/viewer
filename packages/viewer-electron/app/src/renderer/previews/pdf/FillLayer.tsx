@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
 import type { PageViewport } from 'pdfjs-dist';
@@ -365,11 +366,11 @@ function Field({
         className="fill-field fill-sign"
         style={place(box)}
         disabled={!!field.readOnly}
-        title="Draw a signature here"
-        aria-label="Sign"
+        title={tr('Draw a signature here')}
+        aria-label={tr('Sign')}
         onClick={() => onSign(box)}
       >
-        {signed ? null : 'Sign'}
+        {signed ? null : tr('Sign')}
       </button>
     );
   if (field.fieldType === 'Tx') {
@@ -437,7 +438,7 @@ function Field({
         <ChoiceButton
           label={label}
           value={values[0] ?? ''}
-          choices={[{ value: '', label: 'No choice' }, ...choices]}
+          choices={[{ value: '', label: tr('No choice') }, ...choices]}
           placeholder={values[0]}
           disabled={!!field.readOnly}
           onChoose={(value) => choose([value])}
@@ -477,7 +478,7 @@ const textStyle = (
   const [left, top] = toScreen(viewport, mark.x, mark.y);
   return { left, top, fontSize: mark.size * viewport.scale, color: mark.color };
 };
-const markNames = { text: 'Text', ink: 'Drawing', highlight: 'Highlight' } as const;
+const markNames = { text: tr('Text'), ink: tr('Drawing'), highlight: tr('Highlight') } as const;
 
 /** A mark's own area: pressed to choose and move it, and reached with Tab. */
 function Mark({
@@ -509,7 +510,9 @@ function Mark({
       className={'fill-mark fill-mark-' + mark.kind}
       role="button"
       tabIndex={0}
-      aria-label={mark.kind === 'text' ? `Text: ${mark.text}` : markNames[mark.kind]}
+      aria-label={
+        mark.kind === 'text' ? tr('Text: {text}', { text: mark.text }) : markNames[mark.kind]
+      }
       aria-pressed={selected}
       style={style}
       onPointerDown={onHold}
@@ -565,8 +568,8 @@ function Handles({
       <button
         type="button"
         className="fill-remove"
-        aria-label={`Remove ${markNames[mark.kind].toLowerCase()}`}
-        title="Remove (Delete)"
+        aria-label={tr('Remove {toLowerCase}', { toLowerCase: markNames[mark.kind].toLowerCase() })}
+        title={tr('Remove (Delete)')}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={onRemove}
       >
@@ -609,8 +612,8 @@ function Writer({
     <textarea
       ref={input}
       className="fill-writer"
-      aria-label="Text on the page"
-      placeholder="Type here"
+      aria-label={tr('Text on the page')}
+      placeholder={tr('Type here')}
       rows={writing.text.split('\n').length}
       style={textStyle(writing, viewport)}
       value={writing.text}

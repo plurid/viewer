@@ -3,6 +3,7 @@
  * cutting assumptions behind its estimate. The desktop reads the drawings again, checks the
  * placements and writes one DXF per sheet, a PDF report and a CSV (docs/reference/nesting.md).
  */
+import { tr, currentLanguage } from '@/domain/language/text';
 import { z } from 'zod';
 
 export const nestingLimits = {
@@ -28,11 +29,11 @@ export function nestingSizeProblem(parts: number, pieces: number) {
 export const rotationModes = ['none', 'quarter', 'eighth', 'fine', 'free'] as const;
 export type RotationMode = (typeof rotationModes)[number];
 export const rotationLabels: Record<RotationMode, string> = {
-  none: 'As drawn',
-  quarter: '90° steps',
-  eighth: '45° steps',
-  fine: '15° steps',
-  free: 'Free (5° steps)',
+  none: tr('As drawn'),
+  quarter: tr('90° steps'),
+  eighth: tr('45° steps'),
+  fine: tr('15° steps'),
+  free: tr('Free (5° steps)'),
 };
 const rotationSteps: Record<RotationMode, number> = {
   none: 360,
@@ -96,7 +97,7 @@ export const sheetName = (size: SheetSize, units: LengthUnit = 'mm') =>
     ? `${inchNumber(size.width)} × ${inchNumber(size.height)}`
     : `${size.width} × ${size.height}`;
 const inchNumber = (millimetres: number) =>
-  Number((millimetres / millimetresPerInch).toFixed(2)).toLocaleString('en');
+  Number((millimetres / millimetresPerInch).toFixed(2)).toLocaleString(currentLanguage());
 export const nestingDefaults = { margin: 10, spacing: 5, sheet: sheetPresets[1]! } as const;
 
 /**
@@ -107,18 +108,18 @@ export const nestingDefaults = { margin: 10, spacing: 5, sheet: sheetPresets[1]!
 export const nestDirections = ['compact', 'length', 'width'] as const;
 export type NestDirection = (typeof nestDirections)[number];
 export const directionLabels: Record<NestDirection, string> = {
-  compact: 'Compact block',
-  length: 'Along the length',
-  width: 'Along the width',
+  compact: tr('Compact block'),
+  length: tr('Along the length'),
+  width: tr('Along the width'),
 };
 
 export const cuttingProcesses = ['fiber', 'co2', 'plasma', 'waterjet'] as const;
 export type CuttingProcess = (typeof cuttingProcesses)[number];
 export const processLabels: Record<CuttingProcess, string> = {
-  fiber: 'Fiber laser',
-  co2: 'CO2 laser',
-  plasma: 'Plasma',
-  waterjet: 'Water jet',
+  fiber: tr('Fiber laser'),
+  co2: tr('CO2 laser'),
+  plasma: tr('Plasma'),
+  waterjet: tr('Water jet'),
 };
 export interface CuttingPreset {
   material: string;
@@ -214,7 +215,7 @@ export const cuttingPresets: readonly CuttingPreset[] = [
   ]),
 ];
 export const presetName = (preset: CuttingPreset) =>
-  `${preset.material} ${preset.thickness} mm · ${processLabels[preset.process]}`;
+  `${tr(preset.material)} ${preset.thickness} mm · ${processLabels[preset.process]}`;
 /** The preset for a process: the same material at the nearest thickness, thicker on a tie, or
  * else the process's nearest thickness in any material. */
 export function presetFor(process: CuttingProcess, material: string, thickness: number): number {

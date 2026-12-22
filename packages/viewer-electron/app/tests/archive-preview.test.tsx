@@ -13,6 +13,8 @@ import { CommandsContext } from '@/renderer/commands/context';
 import { CommandRegistry } from '@/renderer/commands/registry';
 import { initialize } from '@/renderer/state/store';
 import type { ArchiveEntry } from '@/domain/contracts';
+import { encryptedArchiveMessage } from '@/domain/files/archive-limits';
+import { setCatalog } from '@/domain/language/text';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({ count, estimateSize }: { count: number; estimateSize(): number }) => ({
@@ -49,6 +51,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  setCatalog();
 });
 
 it('keeps the opened archive entry name visible in footer details or toolbar', async () => {
@@ -240,4 +243,40 @@ it('adds no line above an archive that opens in full', async () => {
   const { summary, rows } = await listed([entry('plan.txt'), entry('costs.csv')]);
   expect(summary).toBeUndefined();
   expect(rows.every((row) => !row.disabled)).toBe(true);
+});
+
+it('still asks for the password of a sealed archive in another language', async () => {
+  setCatalog({
+    language: 'ro',
+    texts: {
+      [encryptedArchiveMessage]: 'Lista este criptată.',
+      'This archive needs a password': 'Arhiva are nevoie de o parolă',
+    },
+    counted: {},
+  });
+  const context = {
+    resource: {
+      id: 'sealed',
+      url: 'viewer-resource://sealed/asset/papers.7z',
+      entry: { path: '/fixtures/papers.7z', name: 'papers.7z', extension: '7z', kind: 'file' },
+    },
+    active: true,
+    interactive: true,
+    look: 'dark',
+    signal: new AbortController().signal,
+    openInApp: vi.fn(),
+    services: {
+      archive: async () => {
+        throw new Error(encryptedArchiveMessage);
+      },
+      release: async () => {},
+    },
+  } as unknown as PreviewContext;
+  const view = render(
+    <CommandsContext.Provider value={new CommandRegistry()}>
+      <ArchivePreview {...context} />
+    </CommandsContext.Provider>,
+  );
+  expect(await view.findByText('Arhiva are nevoie de o parolă')).toBeTruthy();
+  expect(view.getByRole('button', { name: 'Extract Here…' })).toBeTruthy();
 });

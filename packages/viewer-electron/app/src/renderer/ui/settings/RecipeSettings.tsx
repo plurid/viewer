@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { mergeImportedRecipes, recipeListSchema } from '@/domain/automation/recipes';
 import { KeyCapture } from './KeyCapture';
 import { shortcutOwner } from '@/domain/preferences/shortcuts';
@@ -27,32 +28,33 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
     save(({ settings }) => [{ path: 'settings.recipes', value: change(settings) }]);
   return (
     <>
-      <h2>Recipes</h2>
+      <h2>{tr('Recipes')}</h2>
       <p className="settings-note">
-        Recipes appear in Commands and file menus. Viewer shows each change for review before it
-        applies.
+        {tr(
+          'Recipes appear in Commands and file menus. Viewer shows each change for review before it applies.',
+        )}
       </p>
       {settings.recipes.map((recipe) => (
         <Disclosure
           variant="row"
           className="settings-recipe"
           key={recipe.id}
-          summary={recipe.name}
+          summary={tr(recipe.name)}
           meta={recipe.kind}
         >
           <div className="settings-editor">
             <label>
-              Name
+              {tr('Name')}
               <Field
-                label="Recipe name"
+                label={tr('Recipe name')}
                 value={recipe.name}
                 save={(name) => recipePatch(recipe.id, { name })}
               />
             </label>
             <label>
-              Action type
+              {tr('Action type')}
               <ChoiceButton
-                label="Action type"
+                label={tr('Action type')}
                 value={recipe.kind}
                 choices={builtInRecipes.map((item) => ({ value: item.kind, label: item.name }))}
                 onChoose={(kind) =>
@@ -64,10 +66,10 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
               />
             </label>
             <label>
-              Formats
+              {tr('Formats')}
               <Field
-                label="Recipe formats"
-                placeholder="Empty means all files"
+                label={tr('Recipe formats')}
+                placeholder={tr('Empty means all files')}
                 value={recipe.formats.join(', ')}
                 save={(value) =>
                   recipePatch(recipe.id, {
@@ -80,7 +82,7 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
               />
             </label>
             <label className="settings-row">
-              <span>Include subfolders</span>
+              <span>{tr('Include subfolders')}</span>
               <input
                 type="checkbox"
                 checked={recipe.recursive}
@@ -89,33 +91,33 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
             </label>
             {['book-name', 'batch-rename'].includes(recipe.kind) && (
               <label>
-                Filename template
+                {tr('Filename template')}
                 <Field
-                  label="Filename template"
+                  label={tr('Filename template')}
                   value={recipe.template}
                   save={(template) => recipePatch(recipe.id, { template })}
                 />
               </label>
             )}
             <label>
-              Instructions
+              {tr('Instructions')}
               <Field
                 multiline
-                label="Recipe instructions"
+                label={tr('Recipe instructions')}
                 value={recipe.instructions}
                 save={(instructions) => recipePatch(recipe.id, { instructions })}
               />
             </label>
             <label>
-              Model provider
+              {tr('Model provider')}
               <ChoiceButton
-                label="Model provider"
+                label={tr('Model provider')}
                 value={recipe.providerID || ''}
                 choices={[
-                  { value: '', label: 'Local metadata / no model' },
+                  { value: '', label: tr('Local metadata / no model') },
                   ...settings.providers.map((provider) => ({
                     value: provider.id,
-                    label: `${provider.name} · ${provider.model || 'Choose model'}`,
+                    label: `${provider.name} · ${provider.model || tr('Choose model')}`,
                   })),
                 ]}
                 onChoose={(providerID) =>
@@ -124,22 +126,22 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
               />
             </label>
             <label>
-              Permitted data
+              {tr('Permitted data')}
               <ChoiceButton
-                label="Permitted data"
+                label={tr('Permitted data')}
                 value={recipe.data}
                 choices={[
-                  { value: 'names', label: 'Filenames only' },
-                  { value: 'excerpts', label: 'Metadata and excerpts' },
-                  { value: 'full-text', label: 'Extracted text' },
+                  { value: 'names', label: tr('Filenames only') },
+                  { value: 'excerpts', label: tr('Metadata and excerpts') },
+                  { value: 'full-text', label: tr('Extracted text') },
                 ]}
                 onChoose={(data) => recipePatch(recipe.id, { data: data as ActionRecipe['data'] })}
               />
             </label>
             <label>
-              Shortcut
+              {tr('Shortcut')}
               <KeyCapture
-                label="Recipe shortcut"
+                label={tr('Recipe shortcut')}
                 kind="shortcut"
                 value={recipe.shortcut || ''}
                 owner={(value) => shortcutOwner(settings, value, 'recipe.' + recipe.id)}
@@ -165,11 +167,11 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
                   })
                 }
               >
-                Duplicate Recipe
+                {tr('Duplicate Recipe')}
               </button>
               {!builtInRecipes.some((item) => item.id === recipe.id) && (
                 <ReferencedRemove
-                  name={`the recipe “${recipe.name}”`}
+                  name={tr('the recipe “{name}”', { name: tr(recipe.name) })}
                   users={referencesTo(settings, 'recipe', recipe.id)}
                   onRemove={() =>
                     changeRecipes((current) =>
@@ -177,7 +179,7 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
                     )
                   }
                 >
-                  Remove Recipe
+                  {tr('Remove Recipe')}
                 </ReferencedRemove>
               )}
             </div>
@@ -189,11 +191,11 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
           onClick={() =>
             changeRecipes((current) => [
               ...current.recipes,
-              { ...builtInRecipes[2]!, id: crypto.randomUUID(), name: 'New action' },
+              { ...builtInRecipes[2]!, id: crypto.randomUUID(), name: tr('New action') },
             ])
           }
         >
-          New Recipe
+          {tr('New Recipe')}
         </button>
         <button
           onClick={() => {
@@ -207,10 +209,10 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
             URL.revokeObjectURL(url);
           }}
         >
-          Export Recipes
+          {tr('Export Recipes')}
         </button>
         <label className="button-label">
-          Import Recipes
+          {tr('Import Recipes')}
           <input
             type="file"
             accept="application/json,.json"
@@ -225,7 +227,7 @@ export function RecipeSettings({ editor }: { editor: SettingsEditor }) {
                     const result = recipeListSchema.safeParse(value);
                     if (!result.success)
                       throw new Error(
-                        'That file isn’t a list of valid recipes. Choose one Viewer exported.',
+                        tr('That file isn’t a list of valid recipes. Choose one Viewer exported.'),
                       );
                     changeRecipes((current) => mergeImportedRecipes(current, result.data));
                   })

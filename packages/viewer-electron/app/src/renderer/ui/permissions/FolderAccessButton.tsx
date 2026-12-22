@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import {
   folderPrivacyPane,
@@ -81,11 +82,11 @@ export function FolderAccessButton({
   return (
     <>
       <button type="button" disabled={busy !== null} onClick={() => void choose()}>
-        {busy === 'choose' ? 'Choosing folder…' : 'Allow Folder Access…'}
+        {busy === 'choose' ? tr('Choosing folder…') : tr('Allow Folder Access…')}
       </button>
       {showPrivacy && (
         <button type="button" disabled={busy !== null} onClick={() => void openPrivacy()}>
-          {busy === 'privacy' ? 'Opening Privacy Settings…' : 'Open Privacy Settings…'}
+          {busy === 'privacy' ? tr('Opening Privacy Settings…') : tr('Open Privacy Settings…')}
         </button>
       )}
       {showPrivacy && (

@@ -1,8 +1,9 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewContext } from '@/renderer/previews/contracts';
 import { useSeries, useSeriesItem } from '@/renderer/previews/binary/use-series';
 import { openArrays, type ArraySession } from './session';
 
-const problem = 'Viewer could not read this array within the preview limits.';
+const problem = tr('Viewer could not read this array within the preview limits.');
 export function useArrays(context: PreviewContext) {
   return useSeries(context, openArrays, problem);
 }

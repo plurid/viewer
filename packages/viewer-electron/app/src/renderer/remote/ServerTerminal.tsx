@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { TerminalStart } from '@/domain/automation/actions';
 import type { TerminalPane } from '@/domain/contracts';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
 import { displayLocation } from '@/domain/remote/location';
 import { serverTerminalEnded } from '@/domain/remote/terminal';
@@ -26,7 +27,7 @@ const LazyTerminalPlane = lazy(() =>
 /** Connects first when the server is not connected: the click is what lets it ask for a password. */
 async function connected(location: string): Promise<RemoteConnectionSnapshot> {
   const before = serverOf(location, serversSnapshot().connections);
-  if (!before) throw new Error('This server is no longer saved. Add it again in Settings.');
+  if (!before) throw new Error(tr('This server is no longer saved. Add it again in Settings.'));
   if (serverUsable(before.state)) return before;
   const reply = await serverRequest({ type: 'connect', id: before.connection.id });
   const after = serverOf(location, reply.connections);
@@ -78,7 +79,7 @@ export function ServerTerminal({ pane }: { pane: TerminalPane }) {
       }
       setRunning(true);
     } catch (error) {
-      setProblem(errorMessage(error));
+      setProblem(errorText(error));
     } finally {
       working.current = false;
       setBusy(false);
@@ -87,21 +88,27 @@ export function ServerTerminal({ pane }: { pane: TerminalPane }) {
   const where = snapshot ? displayLocation(pane.path, snapshot.connection) : pane.path;
   const failure = problem && (
     <p className="server-state-problem" role="alert">
-      {problem}
+      {trMessage(problem)}
     </p>
   );
   if (!running) {
     return (
-      <section className="stopped-terminal" aria-label="Terminal not started" aria-busy={busy}>
+      <section
+        className="stopped-terminal"
+        aria-label={tr('Terminal not started')}
+        aria-busy={busy}
+      >
         <Empty
           icon="terminal"
-          title={`Terminal on ${name}`}
-          detail="Its shell starts in this folder on the server when you choose Start Terminal."
+          title={tr('Terminal on {name}', { name })}
+          detail={tr(
+            'Its shell starts in this folder on the server when you choose Start Terminal.',
+          )}
         >
-          <PathField path={where} label="Copy server path" />
+          <PathField path={where} label={tr('Copy server path')} />
           <div className="empty-actions">
             <Button variant="primary" disabled={busy} onClick={() => void begin(false)}>
-              Start Terminal
+              {tr('Start Terminal')}
             </Button>
           </div>
           {failure}
@@ -113,13 +120,13 @@ export function ServerTerminal({ pane }: { pane: TerminalPane }) {
     window.viewer.remoteTerminal(serverTerminalRequest(pane, request));
   return (
     <div className="server-terminal">
-      <Suspense fallback={<Loading label="Opening terminal…" />}>
+      <Suspense fallback={<Loading label={tr('Opening terminal…')} />}>
         <LazyTerminalPlane key={generation} pane={pane} start={start} />
       </Suspense>
       {ended && (
         <div className="server-terminal-ended" aria-busy={busy}>
           <Button variant="secondary" disabled={busy} onClick={() => void begin(true)}>
-            {`Connect to ${name}`}
+            {tr('Connect to {name}', { name })}
           </Button>
           {failure}
         </div>

@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -47,7 +48,7 @@ function Files({ torrent, context }: { torrent: TorrentFacts; context: PreviewCo
   });
   usePreviewScroll(context.state, scroll, 'torrent');
   return (
-    <div className="torrent-files" ref={scroll} role="list" aria-label="Files" tabIndex={0}>
+    <div className="torrent-files" ref={scroll} role="list" aria-label={tr('Files')} tabIndex={0}>
       <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
         {virtual.getVirtualItems().map((item) => {
           const file = torrent.files[item.index]!;
@@ -86,13 +87,13 @@ function Files({ torrent, context }: { torrent: TorrentFacts; context: PreviewCo
  */
 export default function TorrentPreview(context: PreviewContext) {
   const inspection = useInspected(context, 'torrent');
-  if (inspection.status === 'loading') return <Loading label="Reading torrent…" />;
+  if (inspection.status === 'loading') return <Loading label={tr('Reading torrent…')} />;
   if (inspection.status === 'failed')
     return (
       <PreviewFailure
         context={context}
         icon="warning"
-        title="Can't read this torrent"
+        title={tr("Can't read this torrent")}
         detail={inspection.message}
       />
     );
@@ -116,28 +117,31 @@ export default function TorrentPreview(context: PreviewContext) {
         </span>
       </PreviewToolbar>
       <div className="inspection-scroll torrent-summary">
-        <article className="inspection-card" aria-label="Torrent">
+        <article className="inspection-card" aria-label={tr('Torrent')}>
           <header>
-            <h3>{torrent.name || 'Untitled torrent'}</h3>
-            {torrent.private && <span className="inspection-badge">Private</span>}
+            <h3>{torrent.name || tr('Untitled torrent')}</h3>
+            {torrent.private && <span className="inspection-badge">{tr('Private')}</span>}
           </header>
           <Facts
             facts={[
               [
-                'Total size',
-                `${formatBytes(torrent.size)} (${torrent.size.toLocaleString()} bytes)`,
+                tr('Total size'),
+                tr('{formatBytes} ({size} bytes)', {
+                  formatBytes: formatBytes(torrent.size),
+                  size: torrent.size.toLocaleString(currentLanguage()),
+                }),
               ],
               [
-                'Piece size',
+                tr('Piece size'),
                 torrent.pieceSize
                   ? `${formatBytes(torrent.pieceSize)}${torrent.pieces ? `, ${plural(torrent.pieces, 'piece', 'pieces')}` : ''}`
                   : undefined,
               ],
-              ['Files', torrent.fileCount.toLocaleString()],
-              ['Format', versions[torrent.version]],
-              ['Created', dateText(torrent.created)],
-              ['Created by', torrent.createdBy],
-              ['Comment', torrent.comment],
+              [tr('Files'), torrent.fileCount.toLocaleString(currentLanguage())],
+              [tr('Format'), versions[torrent.version]],
+              [tr('Created'), dateText(torrent.created)],
+              [tr('Created by'), torrent.createdBy],
+              [tr('Comment'), torrent.comment],
               [
                 'Info-hash',
                 torrent.infoHash && <span className="inspection-mono">{torrent.infoHash}</span>,
@@ -146,15 +150,19 @@ export default function TorrentPreview(context: PreviewContext) {
                 'Info-hash (v2)',
                 torrent.infoHashV2 && <span className="inspection-mono">{torrent.infoHashV2}</span>,
               ],
-              ['Trackers', addresses(torrent.trackers)],
-              ['Web seeds', addresses(torrent.seeds)],
+              [tr('Trackers'), addresses(torrent.trackers)],
+              [tr('Web seeds'), addresses(torrent.seeds)],
             ]}
           />
-          <p className="inspection-note">Viewer does not contact the trackers or web seeds.</p>
+          <p className="inspection-note">
+            {tr('Viewer does not contact the trackers or web seeds.')}
+          </p>
         </article>
         {torrent.fileCount > torrent.files.length && (
           <p className="inspection-note">
-            Showing the first {torrent.files.length.toLocaleString()} files.
+            {tr('Showing the first {count} files.', {
+              count: torrent.files.length.toLocaleString(currentLanguage()),
+            })}
           </p>
         )}
       </div>

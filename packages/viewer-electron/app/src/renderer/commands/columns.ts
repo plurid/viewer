@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { listColumns } from '@/domain/preferences/list-columns';
 import { titleCase } from '@/domain/title-case';
 import { normalizePreferences } from '@/domain/preferences/ui';
@@ -67,8 +68,8 @@ export function columnCommands(): CommandDefinition[] {
       id: 'group.' + group,
       label:
         group === 'none'
-          ? 'Ungroup Files'
-          : 'Group by ' + (group === 'kind' ? 'Kind' : 'Date Modified'),
+          ? tr('Ungroup Files')
+          : tr('Group by {value}', { value: group === 'kind' ? tr('Kind') : tr('Date Modified') }),
       group: 'View',
       icon: group === 'modified' ? 'clock' : group === 'kind' ? 'data' : 'list',
       when: (context) => !!context.folder,
@@ -82,8 +83,11 @@ export function columnCommands(): CommandDefinition[] {
         const view =
           context.folder && folderPresentation(folderCommandPath(context)!, context.paneID);
         return view?.sort === key
-          ? `Sort by ${titleCase(sortLabels[key])}, ${view.descending ? 'Ascending' : 'Descending'}`
-          : `Sort by ${titleCase(sortLabels[key])}`;
+          ? tr('Sort by {titleCase}, {value}', {
+              titleCase: tr(titleCase(sortLabels[key])),
+              value: view.descending ? tr('Ascending') : tr('Descending'),
+            })
+          : tr('Sort by {titleCase}', { titleCase: tr(titleCase(sortLabels[key])) });
       },
       group: 'View',
       icon: key === 'modified' || key === 'created' ? 'clock' : key === 'size' ? 'info' : 'list',
@@ -112,7 +116,10 @@ export function columnCommands(): CommandDefinition[] {
         return {
           id: 'column.' + id,
           label: (context) =>
-            `${list(context).visible[id] ? 'Hide' : 'Show'} ${titleCase(column.label)} Column`,
+            tr('{value} {titleCase} Column', {
+              value: list(context).visible[id] ? tr('Hide') : tr('Show'),
+              titleCase: titleCase(column.label),
+            }),
           group: 'View',
           icon: id === 'modified' || id === 'created' ? 'clock' : id === 'size' ? 'info' : 'file',
           aliases: ['columns', column.label],
@@ -127,7 +134,7 @@ export function columnCommands(): CommandDefinition[] {
     {
       id: 'wrap-file-names',
       label: (context) =>
-        list(context).wrapNames ? 'Keep Filenames on One Line' : 'Wrap Long Filenames',
+        list(context).wrapNames ? tr('Keep Filenames on One Line') : tr('Wrap Long Filenames'),
       group: 'View',
       icon: 'rename',
       aliases: ['long names', 'wrap'],

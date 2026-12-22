@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /**
  * Writes a job's handoff folder into `output`, which must not exist yet: each evidence file copied
  * from the handle the transform service holds, its date kept so the tour finds it unchanged; the
@@ -95,7 +96,7 @@ export async function writeHandoff(
   const names = evidenceNames(plan.evidence.map((index) => path.basename(requested[index]!)));
   const copies = new Map<string, string>();
   for (const [order, index] of plan.evidence.entries()) {
-    progress((0.4 * order) / plan.evidence.length, `Copying ${names[order]}`);
+    progress((0.4 * order) / plan.evidence.length, tr('Copying {name}', { name: names[order]! }));
     await copyInput(inputs[index]!, path.join(evidence, names[order]!), signal);
     copies.set(requested[index]!, names[order]!);
   }
@@ -124,6 +125,10 @@ export async function writeHandoff(
   await syncFolder(output);
   progress(
     1,
-    `${countText(plan.evidence.length, 'file')}${plan.nestings.length ? `, ${countText(plan.nestings.length, 'nesting')}` : ''}, the tour and the check record ready`,
+    tr('{contents}, the tour and the check record ready', {
+      contents:
+        countText(plan.evidence.length, 'file') +
+        (plan.nestings.length ? `, ${countText(plan.nestings.length, 'nesting')}` : ''),
+    }),
   );
 }

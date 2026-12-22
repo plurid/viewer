@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import { getState, report, update } from '@/renderer/state/core';
 
@@ -30,7 +31,7 @@ export function personChose(context: CommandContext): boolean {
 const noAgent = (context: CommandContext) => !context.modelRequest && !context.agentDispatchID;
 
 const refusedHere = () =>
-  new Error('Only you can copy and paste items on a server. Choose the command yourself.');
+  new Error(tr('Only you can copy and paste items on a server. Choose the command yourself.'));
 
 /** Asks the desktop what is copied on a server; nothing at all in a build without servers. */
 export async function refreshServerCopy(): Promise<void> {
@@ -109,7 +110,7 @@ export function serverClipboardCommands(actions: {
   return [
     {
       id: 'copy',
-      label: 'Copy',
+      label: tr('Copy'),
       group: 'Files',
       icon: 'copy',
       aliases: ['cp'],
@@ -139,7 +140,7 @@ export function serverClipboardCommands(actions: {
     },
     {
       id: 'paste',
-      label: 'Paste Here',
+      label: tr('Paste Here'),
       group: 'Files',
       icon: 'copy',
       aliases: ['ps'],
@@ -157,7 +158,7 @@ export function serverClipboardCommands(actions: {
     },
     {
       id: 'paste-move',
-      label: 'Move Copied Items Here',
+      label: tr('Move Copied Items Here'),
       group: 'Files',
       icon: 'move',
       shortcut: '⌥⌘V',

@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { OperationJob } from '@/domain/contracts';
 import type {
   CheckFinding,
@@ -20,7 +21,7 @@ import { changesText } from '@/domain/fabrication/job-files';
 import { listText } from '@/domain/fabrication/plan';
 import { sourceVersion } from '@/domain/files/inspection';
 import { isActiveJob } from '@/domain/operations/jobs';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { activeWorkspace, getState, updatePane } from '@/renderer/state/store';
 import { subscribe as subscribeState } from '@/renderer/state/core';
 import { preparedNestings } from '@/renderer/layout/nesting/prepared';
@@ -325,7 +326,7 @@ export async function loadCheck(
   }
   const reply = await ask({ kind: 'read', id });
   if (!stillCurrent()) return;
-  if (reply.kind !== 'saved') throw new Error("Viewer couldn't open the saved check.");
+  if (reply.kind !== 'saved') throw new Error(tr("Viewer couldn't open the saved check."));
   const found = sessions.get(key);
   // A local page-rendering step may precede the desktop run. Its existing request owns completion.
   const preparing = drawing.has(id) && found && ['drawing', 'asking'].includes(found.phase);
@@ -343,12 +344,12 @@ export async function loadCheck(
         : reply.status === 'running'
           ? 'asking'
           : 'failed',
-    progress: reply.status === 'running' ? 'The check is running' : undefined,
+    progress: reply.status === 'running' ? tr('The check is running') : undefined,
     result: reply.result,
     error:
       reply.error ??
       (reply.status === 'interrupted'
-        ? 'The previous run was interrupted. Run again when you are ready.'
+        ? tr('The previous run was interrupted. Run again when you are ready.')
         : undefined),
     problems: [],
     corrections: reply.corrections ?? {},
@@ -393,7 +394,7 @@ async function reopen(
   change(comparing);
   try {
     const reply = await ask({ kind: 'changes', id: found.opening!.id });
-    if (reply.kind !== 'changes') throw new Error('The job could not be compared.');
+    if (reply.kind !== 'changes') throw new Error(tr('The job could not be compared.'));
     if (session === comparing)
       change({
         ...comparing,
@@ -443,7 +444,7 @@ async function listCheck(
       if (session === listing) change({ ...listing, phase: 'empty', nothing: reply });
       return undefined;
     }
-    if (reply.kind !== 'opened') throw new Error('The job could not be listed.');
+    if (reply.kind !== 'opened') throw new Error(tr('The job could not be listed.'));
     if (session !== listing || activeWorkspace().id !== workspaceID) {
       if (session === listing) change(previous ?? null);
       void ask({ kind: 'close', id: reply.id }).catch(() => {});
@@ -456,7 +457,7 @@ async function listCheck(
     change(ready);
     return ready;
   } catch (error) {
-    if (session === listing) change({ ...listing, phase: 'failed', error: errorMessage(error) });
+    if (session === listing) change({ ...listing, phase: 'failed', error: errorText(error) });
     return undefined;
   }
 }
@@ -495,7 +496,7 @@ export async function runCheck(current = session): Promise<void> {
   const running: CheckSession = {
     ...current,
     phase: 'drawing',
-    progress: 'Drawing the drawings’ pages',
+    progress: tr('Drawing the drawings’ pages'),
     since: Date.now(),
     error: undefined,
     result: undefined,
@@ -521,11 +522,14 @@ export async function runCheck(current = session): Promise<void> {
     update(running, {
       phase: 'asking',
       problems,
-      progress: `Preparing the job for ${provider?.name ?? 'the model'}${provider?.model ? ` (${provider.model})` : ''}`,
+      progress: tr('Preparing the job for {value}{value2}', {
+        value: provider?.name ?? tr('the model'),
+        value2: provider?.model ? ` (${provider.model})` : '',
+      }),
       since: Date.now(),
     });
     const reply = await ask({ kind: 'run', id: opening.id, providerID, pages });
-    if (reply.kind !== 'result') throw new Error('The check did not answer.');
+    if (reply.kind !== 'result') throw new Error(tr('The check did not answer.'));
     update(running, {
       phase: 'checked',
       result: reply,
@@ -539,8 +543,8 @@ export async function runCheck(current = session): Promise<void> {
       progress: undefined,
       since: undefined,
       error: abort.signal.aborted
-        ? 'The check was canceled. Nothing was graded.'
-        : errorMessage(error),
+        ? tr('The check was canceled. Nothing was graded.')
+        : errorText(error),
     });
   } finally {
     stop();
@@ -575,7 +579,7 @@ export async function saveCorrection(finding: CheckFinding, current = session): 
     id: current.opening!.id,
     finding: finding.finding.id,
   });
-  if (reply.kind !== 'operation') throw new Error('The correction could not be started.');
+  if (reply.kind !== 'operation') throw new Error(tr('The correction could not be started.'));
   const id = reply.id;
   const latest = checkSession(current.opening!.id, current.workspaceID) ?? current;
   if (latest.result === current.result)
@@ -589,9 +593,9 @@ export async function confirmRequirement(
   unit: RequirementUnit,
 ): Promise<void> {
   if (!current.opening || current.stale)
-    throw new Error('Check the current source before confirming its requirement.');
+    throw new Error(tr('Check the current source before confirming its requirement.'));
   const reply = await ask({ kind: 'confirm', id: current.opening.id, key, value, unit });
-  if (reply.kind !== 'result') throw new Error('The requirement could not be confirmed.');
+  if (reply.kind !== 'result') throw new Error(tr('The requirement could not be confirmed.'));
   update(current, { result: reply });
 }
 
@@ -670,7 +674,7 @@ export async function reviewEvidence(
   const root = parent && workspace.rootID(parent);
   const valid = () => {
     if (reviewing.get(key) !== request)
-      throw new Error('A newer evidence review replaced this one.');
+      throw new Error(tr('A newer evidence review replaced this one.'));
     if (
       activeWorkspace().id !== owner ||
       (parent &&
@@ -678,12 +682,14 @@ export async function reviewEvidence(
           workspace.rootID(parent) !== root))
     )
       throw new Error(
-        'The workspace or folder this check started from changed. Open the evidence there again.',
+        tr(
+          'The workspace or folder this check started from changed. Open the evidence there again.',
+        ),
       );
   };
   valid();
   const changes = await ask({ kind: 'changes', id: current.opening.id });
-  if (changes.kind !== 'changes') throw new Error('The evidence could not be checked.');
+  if (changes.kind !== 'changes') throw new Error(tr('The evidence could not be checked.'));
   if (changes.changes.length) {
     const stale = changesText(changes.changes, clockText(current.checked ?? Date.now()));
     update(current, { stale });
@@ -696,7 +702,7 @@ export async function reviewEvidence(
   }
   valid();
   if (ids.length < 2)
-    throw new Error('Comparing needs at least two of this finding’s sources open.');
+    throw new Error(tr('Comparing needs at least two of this finding’s sources open.'));
   await workspace.whenPanesReady(ids);
   valid();
   const captured = workspace.captureLayout();
@@ -727,9 +733,11 @@ export async function reviewEvidence(
 export function stackEvidence(workspace: WorkspaceController, current: CheckSession): void {
   if (!current.evidencePaneIDs?.length) return;
   if (activeWorkspace().id !== current.workspaceID)
-    throw new Error('Return to the check’s workspace to arrange its evidence.');
+    throw new Error(tr('Return to the check’s workspace to arrange its evidence.'));
   if (!workspace.stackPanes(current.evidencePaneIDs))
-    throw new Error('The evidence could not be stacked. Place any pinned evidence in space first.');
+    throw new Error(
+      tr('The evidence could not be stacked. Place any pinned evidence in space first.'),
+    );
 }
 
 export function restoreEvidenceArrangement(
@@ -786,14 +794,14 @@ export async function prepareCutSheets(
 ): Promise<void> {
   if (!current?.result || current.stale) return;
   if (activeWorkspace().id !== current.workspaceID)
-    throw new Error('This check belongs to another workspace. Check the job here again.');
+    throw new Error(tr('This check belongs to another workspace. Check the job here again.'));
   const id = current.opening!.id;
   const verified = await ask(
     choices.length ? { kind: 'prepare', id, choices } : { kind: 'validate', id },
   );
-  if (verified.kind !== 'result') throw new Error('The check could not be validated.');
+  if (verified.kind !== 'result') throw new Error(tr('The check could not be validated.'));
   if (activeWorkspace().id !== current.workspaceID)
-    throw new Error('The workspace changed. Open the cut sheets again.');
+    throw new Error(tr('The workspace changed. Open the cut sheets again.'));
   if (choices.length)
     update(current, { result: verified, handoff: undefined, handoffError: undefined });
   current = { ...current, result: verified };
@@ -898,7 +906,7 @@ export function handoffNestings(
   const hold =
     nestingHold(parts, chosen.missing) ??
     (parts.some(needsCutValues)
-      ? 'Fill in the missing values under Cut sheets before exporting.'
+      ? tr('Fill in the missing values under Cut sheets before exporting.')
       : undefined);
   return hold ? { ...chosen, hold } : chosen;
 }
@@ -911,11 +919,11 @@ export async function exportHandoff(current = session): Promise<void> {
   exporting = true;
   try {
     const verified = await ask({ kind: 'validate', id: current.opening.id });
-    if (verified.kind !== 'result') throw new Error('The check could not be validated.');
+    if (verified.kind !== 'result') throw new Error(tr('The check could not be validated.'));
     current = { ...current, result: verified };
     await saveHandoff(current);
   } catch (error) {
-    update(current, { handoffError: errorMessage(error) });
+    update(current, { handoffError: errorText(error) });
   } finally {
     exporting = false;
   }
@@ -929,7 +937,9 @@ async function saveHandoff(current: CheckSession): Promise<void> {
   const { nestings, missing } = handoffNestings(current, jobs);
   if (missing.length)
     return update(current, {
-      handoffError: `${listText(missing.map((group) => group.label))} could not be nested. Nothing was exported.`,
+      handoffError: tr('{listText} could not be nested. Nothing was exported.', {
+        listText: listText(missing.map((group) => group.label)),
+      }),
     });
   const { opening } = current;
   try {
@@ -951,7 +961,7 @@ async function saveHandoff(current: CheckSession): Promise<void> {
     );
     update(current, { handoff: id, handoffError: undefined });
   } catch (error) {
-    update(current, { handoffError: errorMessage(error) });
+    update(current, { handoffError: errorText(error) });
   }
 }
 /**
@@ -970,7 +980,7 @@ async function nestMissing(
   const step = (text: string) =>
     update(current, { handoffProgress: text, handoffSince: Date.now() });
   update(current, { handoffError: undefined });
-  step(`Nesting ${listText(missing.map((group) => group.label))}…`);
+  step(tr('Nesting {listText}…', { listText: listText(missing.map((group) => group.label)) }));
   try {
     await nestWithoutPlane(
       parts.map((part) => part.cut),
@@ -986,8 +996,8 @@ async function nestMissing(
       handoffProgress: undefined,
       handoffSince: undefined,
       handoffError: abort.signal.aborted
-        ? 'The nesting was canceled. Nothing was exported.'
-        : `${errorMessage(error)} Nothing was exported.`,
+        ? tr('The nesting was canceled. Nothing was exported.')
+        : tr('{errorMessage} Nothing was exported.', { errorMessage: errorText(error) }),
     });
     return false;
   } finally {

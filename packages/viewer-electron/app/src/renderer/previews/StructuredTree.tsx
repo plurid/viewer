@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -69,10 +70,15 @@ export function StructuredTree({
     context,
     useMemo(
       () => [
-        { id: 'tree-expand', label: 'Expand All', aliases: ['open all'], run: () => expand(true) },
+        {
+          id: 'tree-expand',
+          label: tr('Expand All'),
+          aliases: ['open all'],
+          run: () => expand(true),
+        },
         {
           id: 'tree-collapse',
-          label: 'Collapse All',
+          label: tr('Collapse All'),
           aliases: ['close all'],
           run: () => expand(false),
         },
@@ -94,29 +100,29 @@ export function StructuredTree({
           buttons giving way into "…" rather than hiding by width */}
       <PreviewToolbar context={context}>
         <button {...headerItem('expand', 7, ['preview.tree-expand'])} onClick={() => expand(true)}>
-          Expand All
+          {tr('Expand All')}
         </button>
         <button
           {...headerItem('collapse', 7, ['preview.tree-collapse'])}
           onClick={() => expand(false)}
         >
-          Collapse All
+          {tr('Collapse All')}
         </button>
         <input
           type="search"
-          aria-label="Search data"
-          placeholder="Search keys and values"
+          aria-label={tr('Search data')}
+          placeholder={tr('Search keys and values')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <span className="toolbar-spacer" />
         {/* always here, so choosing a row moves no control; it copies the row chosen */}
         <MenuButton
-          label="Copy"
+          label={tr('Copy')}
           disabled={!node}
           items={[
-            { value: 'path', label: 'Copy Path' },
-            { value: 'value', label: 'Copy Value' },
+            { value: 'path', label: tr('Copy Path') },
+            { value: 'value', label: tr('Copy Value') },
           ]}
           onChoose={(action) => {
             if (action === 'path' && node) copy(node.path || '/');
@@ -128,14 +134,14 @@ export function StructuredTree({
       </PreviewToolbar>
       {data.limited && (
         <p className="inline-warning">
-          Tree limit reached. The complete readable text remains in Source.
+          {tr('Tree limit reached. The complete readable text remains in Source.')}
         </p>
       )}
       <div
         className="json-scroll structured-scroll"
         ref={scroll}
         role="tree"
-        aria-label="Data tree"
+        aria-label={tr('Data tree')}
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       >
         <div
@@ -223,7 +229,7 @@ export function StructuredTree({
                 }}
               >
                 <button
-                  aria-label={`${open ? 'Collapse' : 'Expand'} ${node.name}`}
+                  aria-label={`${open ? tr('Collapse') : tr('Expand')} ${node.name}`}
                   tabIndex={-1}
                   disabled={!node.children.length}
                   onClick={(event) => {
@@ -244,7 +250,10 @@ export function StructuredTree({
         </div>
       </div>
       <div className="structured-status muted">
-        {rows.length.toLocaleString()} of {data.nodes.length.toLocaleString()} nodes
+        {tr('{count} of {count2} nodes', {
+          count: rows.length.toLocaleString(currentLanguage()),
+          count2: data.nodes.length.toLocaleString(currentLanguage()),
+        })}
         {node ? ` · ${node.path || '/'}` : ''}
       </div>
     </div>

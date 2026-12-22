@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { formatBytes } from '@/domain/files/entries';
@@ -31,14 +32,16 @@ export function ServerItemPreview({
     return (
       <Empty
         icon="eye"
-        title="Preview not read yet"
-        detail={`This file is ${formatBytes(bytes)} on the server.`}
+        title={tr('Preview not read yet')}
+        detail={tr('This file is {formatBytes} on the server.', {
+          formatBytes: formatBytes(bytes),
+        })}
       >
         <Button variant="secondary" onClick={() => setAsked(true)}>
-          Show Preview
+          {tr('Show Preview')}
         </Button>
       </Empty>
     );
-  if (!rested) return <Loading label="Reading preview…" />;
+  if (!rested) return <Loading label={tr('Reading preview…')} />;
   return <ServerPreview {...props} />;
 }

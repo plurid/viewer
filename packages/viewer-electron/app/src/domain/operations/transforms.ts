@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { optimizationTargetSchema } from './optimization-target';
 import { layoutLimits, layoutTransformSchema } from '@/domain/layout/plan';
@@ -259,6 +260,16 @@ export function validateTransform(value: unknown, sources: number): TransformPla
 export function transformDescription(plan: TransformPlan): string {
   return transformParts(plan).join(' · ');
 }
+const imageCompression = {
+  balanced: 'balanced image compression',
+  small: 'small image compression',
+};
+const audioModes = {
+  keep: 'audio keep',
+  mute: 'audio mute',
+  replace: 'audio replace',
+  mix: 'audio mix',
+};
 function transformParts(plan: TransformPlan): string[] {
   if (plan.kind === 'pdf-pages') {
     const pages = plan.pages.map(
@@ -266,79 +277,93 @@ function transformParts(plan: TransformPlan): string[] {
     );
     return [
       'PDF',
-      `${plural(plan.pages.length, 'page')} in order: ${pages.join(', ')}`,
-      'creates a new document; bookmarks, forms and document tags are not kept',
+      tr('{count} in order: {pages}', {
+        count: plural(plan.pages.length, 'page'),
+        pages: pages.join(', '),
+      }),
+      tr('creates a new document; bookmarks, forms and document tags are not kept'),
     ];
   }
   if (plan.kind === 'pdf-fill')
     return [
-      'Filled PDF',
+      tr('Filled PDF'),
       ...(plan.fields ? [plural(plan.fields, 'field')] : []),
       ...(plan.marks ? [plural(plan.marks, 'mark')] : []),
-      'saved as a copy',
+      tr('saved as a copy'),
     ];
   if (plan.kind === 'pdf')
     return [
-      'Optimize PDF',
+      tr('Optimize PDF'),
       plan.preset === 'lossless'
-        ? 'lossless structure compression'
-        : plan.preset + ' image compression',
+        ? tr('lossless structure compression')
+        : tr(imageCompression[plan.preset]),
       ...(plan.recompressImages
-        ? [`recompress compatible JPEG scans, maximum edge ${plan.maxImageEdge}px`]
+        ? [
+            tr('recompress compatible JPEG scans, maximum edge {maxImageEdge}px', {
+              maxImageEdge: plan.maxImageEdge,
+            }),
+          ]
         : []),
-      'preserve searchable text and vector pages',
-      'save only if smaller',
+      tr('preserve searchable text and vector pages'),
+      tr('save only if smaller'),
     ];
   if (plan.kind === 'image')
     return [
       plan.format.toUpperCase(),
       [plan.width, plan.height].some(Boolean)
-        ? `${plan.width || 'auto'} × ${plan.height || 'auto'}`
-        : 'original size',
-      ...(plan.crop
-        ? [`crop ${plan.crop.width} × ${plan.crop.height} at ${plan.crop.x}, ${plan.crop.y}`]
-        : []),
-      ...(plan.rotate ? [`rotate ${plan.rotate}°`] : []),
+        ? `${plan.width || tr('auto')} × ${plan.height || tr('auto')}`
+        : tr('original size'),
+      ...(plan.crop ? [tr('crop {width} × {height} at {x}, {y}', plan.crop)] : []),
+      ...(plan.rotate ? [tr('rotate {degrees}°', { degrees: plan.rotate })] : []),
       plan.metadata === 'safe'
-        ? 'keep color and credit, remove GPS'
+        ? tr('keep color and credit, remove GPS')
         : plan.metadata === 'strip'
-          ? 'remove metadata'
-          : 'keep all metadata including location',
+          ? tr('remove metadata')
+          : tr('keep all metadata including location'),
     ];
   if (plan.kind === 'layout')
     return [
       plan.format.toUpperCase(),
-      plan.pages.length === 1 ? '1 page' : `${plan.pages.length} pages`,
+      plural(plan.pages.length, 'page'),
       ...(plan.format === 'pdf' ? [] : [`${plan.dpi} dpi`]),
     ];
   if (plan.kind === 'nesting')
     return [
-      'Nesting',
-      `${plan.parts.length === 1 ? '1 part' : `${plan.parts.length} parts`} on ${plan.sheets.length === 1 ? '1 sheet' : `${plan.sheets.length} sheets`}`,
-      'a DXF per sheet, a PDF report and a CSV parts list',
+      tr('Nesting'),
+      tr('{parts} on {sheets}', {
+        parts: plural(plan.parts.length, 'part'),
+        sheets: plural(plan.sheets.length, 'sheet'),
+      }),
+      tr('a DXF per sheet, a PDF report and a CSV parts list'),
     ];
   if (plan.kind === 'dxf-correction') return correctionDescription(plan);
   if (plan.kind === 'fabrication-handoff') return handoffDescription(plan);
   if (plan.kind === 'mail-attachment')
     return [
-      'Save attachment',
-      ...(plan.message === undefined ? [] : [`message ${plan.message + 1}`]),
-      `attachment ${plan.part + 1}`,
-      'marked as downloaded',
+      tr('Save attachment'),
+      ...(plan.message === undefined ? [] : [tr('message {number}', { number: plan.message + 1 })]),
+      tr('attachment {number}', { number: plan.part + 1 }),
+      tr('marked as downloaded'),
     ];
-  const segments = plan.segments.map(
-    (segment) =>
-      `source ${segment.source + 1}: ${mediaTime(segment.start)}–${mediaTime(segment.end)}`,
+  const segments = plan.segments.map((segment) =>
+    tr('source {number}: {range}', {
+      number: segment.source + 1,
+      range: `${mediaTime(segment.start)}–${mediaTime(segment.end)}`,
+    }),
   );
   const audioSource =
     plan.audio.source === undefined
       ? ''
-      : ` from source ${plan.audio.source + 1}, offset ${plan.audio.offset}s, gain ${plan.audio.gain}`;
+      : tr(' from source {value}, offset {offset}s, gain {gain}', {
+          value: plan.audio.source + 1,
+          offset: plan.audio.offset,
+          gain: plan.audio.gain,
+        });
   return [
     plan.format.toUpperCase(),
     segments.join(', '),
-    plan.cut === 'exact' ? 'exact cuts' : 'fast keyframe cuts',
-    `audio ${plan.audio.mode}${audioSource}`,
+    plan.cut === 'exact' ? tr('exact cuts') : tr('fast keyframe cuts'),
+    tr(audioModes[plan.audio.mode]) + audioSource,
   ];
 }
 /** A plan that encodes its output in a format it names; a saved attachment keeps its own. */

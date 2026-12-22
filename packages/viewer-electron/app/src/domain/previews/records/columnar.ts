@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { plural } from '@/domain/plural';
 import { rowOf, type RecordTable } from './table';
@@ -62,23 +63,22 @@ export async function readColumnar(
   const facts = [format, plural(count, 'row', 'rows'), plural(fields.length, 'column', 'columns')];
   const notice = [
     rows.length < count || selected.length < fields.length
-      ? 'Showing the first ' +
-        rows.length +
-        ' rows and ' +
-        selected.length +
-        ' columns. Counts refer to these rows.'
+      ? tr('Showing the first {rows} and {columns}. Counts refer to these rows.', {
+          rows: plural(rows.length, 'row'),
+          columns: plural(selected.length, 'column'),
+        })
       : '',
-    truncated ? 'Long text is shortened.' : '',
+    truncated ? tr('Long text is shortened.') : '',
   ]
     .filter(Boolean)
     .join(' ');
   return {
-    table: { label: 'Data', facts, rows, headers: selected.map((x) => x.name), notice },
+    table: { label: tr('Data'), facts, rows, headers: selected.map((x) => x.name), notice },
     schema: {
-      label: 'Schema',
+      label: tr('Schema'),
       facts,
       notice,
-      headers: ['Field', 'Type', 'Nulls in preview'],
+      headers: [tr('Field'), tr('Type'), tr('Nulls in preview')],
       rows: fields.map((field, i) =>
         rowOf(i + 1, [field.name, field.type, nulls[i]?.toString() ?? '']),
       ),

@@ -441,6 +441,14 @@ button.column-label {
   color: var(--muted);
   font-size: var(--text-label);
 }
+/* long file names stop at two lines, so a card never pushes the files down; the rest is its title */
+.folder-insight-text > .folder-insight-detail {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
 .folder-insight > button:not(.icon-button) {
   flex-shrink: 0;
   padding: var(--gap-tight) var(--gap-inline);

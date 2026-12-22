@@ -1,3 +1,4 @@
+import { currentLanguage, tr, trMessage } from '@/domain/language/text';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { WorkbookRow } from '@/domain/previews/documents/office';
@@ -35,20 +36,29 @@ const FilePreview = lazy(() => import('./TextPreview'));
 type SQLiteView = 'rows' | 'schema';
 
 const tablesRequest: SQLiteRequest = { kind: 'tables' };
+// a saved query, not the View menu
+const databaseView = tr('View{query}', { query: '' });
 const kindLabels: Record<SQLiteObjectKind, string> = {
-  table: 'Table',
-  virtual: 'Virtual table',
-  view: 'View',
+  table: tr('Table'),
+  virtual: tr('Virtual table'),
+  view: databaseView,
 };
 const uncountedLabels: Record<SQLiteUncounted, string> = {
-  view: 'View',
-  time: 'Not counted',
-  unreadable: 'Unreadable',
+  view: databaseView,
+  time: tr('Not counted'),
+  unreadable: tr('Unreadable'),
 };
-const schemaHeaders = ['Column', 'Type', 'Not null', 'Primary key', 'Default', 'Generated'];
+const schemaHeaders = [
+  tr('Column'),
+  tr('Type'),
+  tr('Not null'),
+  tr('Primary key'),
+  tr('Default'),
+  tr('Generated'),
+];
 const viewNotRun = [
-  'A view runs a query stored in the database.',
-  'Viewer shows its columns and definition instead.',
+  tr('A view runs a query stored in the database.'),
+  tr('Viewer shows its columns and definition instead.'),
 ].join(' ');
 
 export default function SQLitePreview(context: PreviewContext) {
@@ -60,12 +70,12 @@ export default function SQLitePreview(context: PreviewContext) {
     return (
       <Unavailable
         context={context}
-        title="Can't read this database"
+        title={tr("Can't read this database")}
         detail={listing.error}
         retry={reload}
       />
     );
-  if (listing.loading || !reply) return <Loading label="Reading database…" />;
+  if (listing.loading || !reply) return <Loading label={tr('Reading database…')} />;
   if (reply.kind === 'unreadable') {
     if (reply.reason === 'not-sqlite' && context.resource.entry.extension === 'db')
       return (
@@ -86,8 +96,8 @@ export default function SQLitePreview(context: PreviewContext) {
     return (
       <Unavailable
         context={context}
-        title="Can't read this database"
-        detail="Viewer couldn't read this database's tables."
+        title={tr("Can't read this database")}
+        detail={tr("Viewer couldn't read this database's tables.")}
         retry={reload}
       />
     );
@@ -97,9 +107,9 @@ export default function SQLitePreview(context: PreviewContext) {
 function unreadableTitle(reply: SQLiteUnreadable): string {
   switch (reply.reason) {
     case 'not-sqlite':
-      return 'Not a readable SQLite database';
+      return tr('Not a readable SQLite database');
     case 'too-large':
-      return 'Database too large to show';
+      return tr('Database too large to show');
     case 'damaged':
       return "Can't read this database";
   }
@@ -170,7 +180,7 @@ function SQLiteDatabase({
       () => [
         {
           id: 'sqlite-preview-view',
-          label: view === 'schema' ? 'Show Table Rows' : 'Show Table Schema',
+          label: view === 'schema' ? tr('Show Table Rows') : tr('Show Table Schema'),
           aliases: ['database', 'sqlite', 'columns'],
           available: Boolean(selected),
           run: () => setView(view === 'schema' ? 'rows' : 'schema'),
@@ -183,18 +193,20 @@ function SQLiteDatabase({
     <div className="sqlite-viewer">
       <PreviewToolbar context={context}>
         <button aria-pressed={view === 'rows'} onClick={() => setView('rows')}>
-          Rows
+          {tr('Rows')}
         </button>
         <button aria-pressed={view === 'schema'} onClick={() => setView('schema')}>
-          Schema
+          {tr('Schema')}
         </button>
         <span className="toolbar-spacer" />
         <span className="muted">{objectsLabel(database)}</span>
       </PreviewToolbar>
-      {database.wal && <p className="inline-warning">Recent changes may not appear yet.</p>}
+      {database.wal && <p className="inline-warning">{tr('Recent changes may not appear yet.')}</p>}
       {database.limited && (
         <p className="inline-warning">
-          Showing the first {sqliteLimits.objects.toLocaleString()} tables and views.
+          {tr('Showing the first {objects} tables and views.', {
+            objects: sqliteLimits.objects.toLocaleString(currentLanguage()),
+          })}
         </p>
       )}
       {selected ? (
@@ -216,16 +228,22 @@ function SQLiteDatabase({
             ) : (
               <Empty
                 icon="data"
-                title={selected.kind === 'view' ? 'Views are not run' : "Can't read these rows"}
+                title={
+                  selected.kind === 'view' ? tr('Views are not run') : tr("Can't read these rows")
+                }
                 detail={selected.problem ?? viewNotRun}
               >
-                <button onClick={() => setView('schema')}>Show Schema</button>
+                <button onClick={() => setView('schema')}>{tr('Show Schema')}</button>
               </Empty>
             )}
           </section>
         </div>
       ) : (
-        <Empty icon="data" title="No tables" detail="This database has no tables or views." />
+        <Empty
+          icon="data"
+          title={tr('No tables')}
+          detail={tr('This database has no tables or views.')}
+        />
       )}
     </div>
   );
@@ -246,7 +264,7 @@ function countLabel(count: SQLiteRowCount): string {
     case 'at-least':
       return count.estimate
         ? `about ${plural(count.estimate, 'row', 'rows')}`
-        : `${count.rows.toLocaleString()}+ rows`;
+        : `${count.rows.toLocaleString(currentLanguage())}+ rows`;
     case 'not-counted':
       return uncountedLabels[count.reason];
   }
@@ -268,7 +286,7 @@ function ObjectList({
   choose(name: string): void;
 }) {
   return (
-    <nav className="sqlite-objects" aria-label="Tables and views">
+    <nav className="sqlite-objects" aria-label={tr('Tables and views')}>
       {objects.map((object) => (
         <button
           key={object.name}
@@ -292,8 +310,8 @@ function rowControls(controls: TableControls): ReactNode {
     <PreviewToolbar context={standaloneToolbar}>
       <input
         type="search"
-        aria-label="Filter rows on this page"
-        placeholder="Filter this page"
+        aria-label={tr('Filter rows on this page')}
+        placeholder={tr('Filter this page')}
         value={controls.query}
         onChange={(event) => controls.setQuery(event.target.value)}
       />
@@ -310,8 +328,8 @@ function schemaControls(controls: TableControls): ReactNode {
     <PreviewToolbar context={standaloneToolbar}>
       <input
         type="search"
-        aria-label="Filter columns"
-        placeholder="Filter columns"
+        aria-label={tr('Filter columns')}
+        placeholder={tr('Filter columns')}
         value={controls.query}
         onChange={(event) => controls.setQuery(event.target.value)}
       />
@@ -333,20 +351,22 @@ function tableRows(page: SQLiteRows): WorkbookRow[] {
 
 function rangeLabel(page: SQLiteRows, count: SQLiteRowCount): string {
   if (!page.rows.length)
-    return page.offset ? `No rows after row ${page.offset.toLocaleString()}` : 'No rows';
-  const first = (page.offset + 1).toLocaleString();
-  const last = (page.offset + page.rows.length).toLocaleString();
-  return `Rows ${first}–${last}${totalLabel(count)}`;
+    return page.offset
+      ? tr('No rows after row {offset}', { offset: page.offset.toLocaleString(currentLanguage()) })
+      : tr('No rows');
+  const first = (page.offset + 1).toLocaleString(currentLanguage());
+  const last = (page.offset + page.rows.length).toLocaleString(currentLanguage());
+  return tr('Rows {first}–{last}{totalLabel}', { first, last, totalLabel: totalLabel(count) });
 }
 
 function totalLabel(count: SQLiteRowCount): string {
   switch (count.kind) {
     case 'exact':
-      return ` of ${count.rows.toLocaleString()}`;
+      return tr(' of {total}', { total: count.rows.toLocaleString(currentLanguage()) });
     case 'at-least':
       return count.estimate
-        ? ` of about ${count.estimate.toLocaleString()}`
-        : ` of ${count.rows.toLocaleString()}+`;
+        ? tr(' of about {estimate}', { estimate: count.estimate.toLocaleString(currentLanguage()) })
+        : tr(' of {total}', { total: count.rows.toLocaleString(currentLanguage()) + '+' });
     case 'not-counted':
       return '';
   }
@@ -380,9 +400,14 @@ function RowsView({
   const retry = () => setAttempt((value) => value + 1);
   if (load.error)
     return (
-      <Failure icon="data" title="Can't read these rows" detail={load.error} onRetry={retry} />
+      <Failure
+        icon="data"
+        title={tr("Can't read these rows")}
+        detail={load.error}
+        onRetry={retry}
+      />
     );
-  if (load.loading || !load.reply) return <Loading label="Reading rows…" />;
+  if (load.loading || !load.reply) return <Loading label={tr('Reading rows…')} />;
   if (load.reply.kind === 'unreadable')
     return (
       <Failure
@@ -396,8 +421,8 @@ function RowsView({
     return (
       <Failure
         icon="data"
-        title="Can't read these rows"
-        detail="Viewer couldn't read this table."
+        title={tr("Can't read these rows")}
+        detail={tr("Viewer couldn't read this table.")}
         onRetry={retry}
       />
     );
@@ -407,14 +432,16 @@ function RowsView({
     <>
       {page.version !== version && (
         <p className="inline-warning">
-          The database changed since its tables were listed.{' '}
-          <button onClick={reload}>Reload</button>
+          {tr('The database changed since its tables were listed.')}{' '}
+          <button onClick={reload}>{tr('Reload')}</button>
         </p>
       )}
       {page.columnCount > page.columns.length && (
         <p className="inline-warning">
-          Showing the first {page.columns.length.toLocaleString()} of{' '}
-          {page.columnCount.toLocaleString()} columns.
+          {tr('Showing the first {count} of {columnCount} columns.', {
+            count: page.columns.length.toLocaleString(currentLanguage()),
+            columnCount: page.columnCount.toLocaleString(currentLanguage()),
+          })}
         </p>
       )}
       <DataTable
@@ -426,7 +453,7 @@ function RowsView({
         paged
         renderControls={rowControls}
       />
-      <nav className="worksheet-navigation" aria-label="Table rows">
+      <nav className="worksheet-navigation" aria-label={tr('Table rows')}>
         <button
           disabled={page.offset === 0}
           onClick={() => {
@@ -434,7 +461,7 @@ function RowsView({
             setHistory((previous) => previous.slice(0, -1));
           }}
         >
-          Previous
+          {tr('Previous')}
         </button>
         <span className="muted tabular" role="status">
           {rangeLabel(page, object.count)}
@@ -446,11 +473,13 @@ function RowsView({
             setOffset(next);
           }}
         >
-          Next
+          {tr('Next')}
         </button>
         {beyond && (
           <span className="muted">
-            Rows after {sqliteLimits.offset.toLocaleString()} aren't shown.
+            {tr("Rows after {offset} aren't shown.", {
+              offset: sqliteLimits.offset.toLocaleString(currentLanguage()),
+            })}
           </span>
         )}
       </nav>
@@ -463,10 +492,10 @@ function schemaRows(object: SQLiteObject): WorkbookRow[] {
     const values = [
       column.name,
       column.type,
-      column.notNull ? 'Yes' : '',
+      column.notNull ? tr('Yes') : '',
       column.primaryKey ? String(column.primaryKey) : '',
       column.defaultValue ?? '',
-      column.generated === 'virtual' ? 'Virtual, not computed' : (column.generated ?? ''),
+      column.generated === 'virtual' ? tr('Virtual, not computed') : (column.generated ?? ''),
     ];
     return {
       row: index + 2,
@@ -479,26 +508,28 @@ function SchemaView({ context, object }: { context: PreviewContext; object: SQLi
   const rows = useMemo(() => schemaRows(object), [object]);
   return (
     <>
-      {object.problem && <p className="inline-warning">{object.problem}</p>}
+      {object.problem && <p className="inline-warning">{trMessage(object.problem)}</p>}
       {object.columnCount > object.columns.length && (
         <p className="inline-warning">
-          Showing the first {object.columns.length.toLocaleString()} of{' '}
-          {object.columnCount.toLocaleString()} columns.
+          {tr('Showing the first {count} of {columnCount} columns.', {
+            count: object.columns.length.toLocaleString(currentLanguage()),
+            columnCount: object.columnCount.toLocaleString(currentLanguage()),
+          })}
         </p>
       )}
       {rows.length ? (
         <DataTable
           state={context.state}
-          label={`${object.name} schema`}
+          label={tr('{name} schema', { name: object.name })}
           rows={rows}
           headers={schemaHeaders}
           renderControls={schemaControls}
         />
       ) : (
-        <p className="sqlite-note muted">Viewer couldn't read any columns.</p>
+        <p className="sqlite-note muted">{tr("Viewer couldn't read any columns.")}</p>
       )}
       {object.definition && (
-        <Disclosure variant="compact" className="sqlite-definition" summary="Definition">
+        <Disclosure variant="compact" className="sqlite-definition" summary={tr('Definition')}>
           <pre>{object.definition}</pre>
         </Disclosure>
       )}

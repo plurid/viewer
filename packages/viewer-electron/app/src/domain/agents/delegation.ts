@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { z } from 'zod';
 import { providerActivity, type ProviderActivity } from './work-activity';
 import { evidenceNavigationSchema } from '@/domain/files/inspection';
@@ -20,6 +21,13 @@ const label = z
   .refine((v) => !/[\u0000-\u001f]/u.test(v));
 const provider = z.string().trim().min(1).max(240);
 export const modes = ['observe', 'assist', 'batch', 'autonomous', 'steward'] as const;
+export const modeLabels: Record<(typeof modes)[number], string> = {
+  observe: tr('Observe'),
+  assist: tr('Assist'),
+  batch: tr('Batch'),
+  autonomous: tr('Autonomous'),
+  steward: tr('Steward'),
+};
 export const modeDescriptions: Record<(typeof modes)[number], string> = {
   observe: 'Read existing reports and history. Nothing is sent.',
   assist: 'Ask one provider for a suggested next step.',

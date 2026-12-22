@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { plural } from '@/domain/plural';
 import { activeWorkspace, announce, getState } from '@/renderer/state/store';
 import type { CommandDefinition } from '@/renderer/commands/registry';
@@ -26,17 +27,17 @@ export function explodeCommands({ actions, windowScope }: WindowScopes): Command
   return [
     ...([1, 2, 3] as const).map((depth): CommandDefinition => ({
       id: depth === 1 ? 'explode-folder' : `explode-folder.${depth}`,
-      label: depth === 1 ? 'Explode Folder' : `Explode Folder, ${depth} Levels`,
+      label: depth === 1 ? tr('Explode Folder') : tr('Explode Folder, {depth} Levels', { depth }),
       group: 'Folder',
       icon: 'folder',
-      detail: 'Its subfolders as linked planes',
+      detail: tr('Its subfolders as linked planes'),
       aliases: ['explode', 'expand', 'tree', 'subfolders', 'spread'],
       when: folder,
       run: async () => {
         const { active } = current();
         if (active?.type !== 'folder') return;
         const opened = await actions.workspace.explode(active.id, depth);
-        if (opened) announce(`Opened ${plural(opened, 'folder')} as planes.`);
+        if (opened) announce(tr('Opened {count} as planes.', { count: plural(opened, 'folder') }));
       },
     })),
     {

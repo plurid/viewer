@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type {
   ApplicationSettings,
   IndexedQuery,
@@ -60,20 +61,21 @@ export function indexedCoverage(
     const scans = result.status.scans;
     if (scanned && scans?.waiting)
       reasons.push(
-        `${plural(scans.waiting, 'scan or photo', 'scans and photos')} still to be read` +
-          (scans.state === 'paused' ? '; reading is paused.' : '.'),
+        tr('{count} still to be read', {
+          count: plural(scans.waiting, 'scan or photo', 'scans and photos'),
+        }) + (scans.state === 'paused' ? '; reading is paused.' : '.'),
       );
   }
   const state = unavailable ? 'unavailable' : reasons.length ? 'partial' : 'complete';
   return {
     state,
     summary: unavailable
-      ? 'Location not indexed'
+      ? tr('Location not indexed')
       : roots.some((root) => root.status === 'indexing')
-        ? 'Indexing in progress'
+        ? tr('Indexing in progress')
         : state === 'partial'
-          ? 'Partial coverage'
-          : 'Search finished',
+          ? tr('Partial coverage')
+          : tr('Search finished'),
     roots,
     reasons: [...new Set(reasons)],
   };

@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import type { FileEntry } from '@/domain/contracts';
 import type { SearchPattern } from './pattern';
 import { searchPattern, globPattern } from './pattern';
@@ -40,8 +41,10 @@ export const maxQueryLength = 1000;
 /** What to shorten in a query longer than `maxQueryLength`; none when it fits. */
 export const queryTooLong = (text: string): string | undefined =>
   text.length > maxQueryLength
-    ? `A query is at most ${maxQueryLength.toLocaleString('en-US')} characters; ` +
-      `shorten this one by ${(text.length - maxQueryLength).toLocaleString('en-US')}.`
+    ? `A query is at most ${maxQueryLength.toLocaleString(currentLanguage())} characters; ` +
+      tr('shorten this one by {value}.', {
+        value: (text.length - maxQueryLength).toLocaleString(currentLanguage()),
+      })
     : undefined;
 export const queryTypes = [
   'file',

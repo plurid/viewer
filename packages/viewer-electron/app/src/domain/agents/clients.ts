@@ -1,3 +1,4 @@
+import { currentLanguage } from '@/domain/language/text';
 import { z } from 'zod';
 import type { FinalProposalStatus } from './requests';
 export const agentCapabilities = [
@@ -34,8 +35,8 @@ export const maxAgentReplyBytes = 2 * maxAgentReadBytes + mebibyte;
 export const agentClientLimit = 100;
 const size = (bytes: number) =>
   bytes < mebibyte
-    ? `${Math.ceil(bytes / 1024).toLocaleString('en-US')} KiB`
-    : `${(Math.ceil((bytes / mebibyte) * 10) / 10).toLocaleString('en-US')} MiB`;
+    ? `${Math.ceil(bytes / 1024).toLocaleString(currentLanguage())} KiB`
+    : `${(Math.ceil((bytes / mebibyte) * 10) / 10).toLocaleString(currentLanguage())} MiB`;
 /** What to ask for instead of a result that is too large, by tool. */
 const smaller: Record<string, string> = {
   query_table: 'Read fewer rows with a smaller limit, or page through them with offset',
@@ -64,7 +65,7 @@ export function readBudgetError(
   // sizes that round alike are given exactly: 5 KiB over 5 KiB says nothing
   const [result, limit] =
     size(bytes) === size(budget)
-      ? [bytes, budget].map((value) => `${value.toLocaleString('en-US')} bytes`)
+      ? [bytes, budget].map((value) => `${value.toLocaleString(currentLanguage())} bytes`)
       : [size(bytes), size(budget)];
   return new Error(
     `The ${tool} result is ${result}, over ${owner} read budget of ${limit}. ${instead}. ${raise}`,

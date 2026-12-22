@@ -1,3 +1,4 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useCallback, useSyncExternalStore } from 'react';
 import type { FileEntry } from '@/domain/contracts';
 import { gitBadge, type GitResult, type GitStatus } from '@/domain/comparison/git';
@@ -5,20 +6,20 @@ import type { GitSnapshot, KnownRepository } from '@/domain/comparison/git';
 import { useViewer } from '@/renderer/state/store';
 import { useWorkspace } from '@/renderer/workspace/context';
 import { pathContains } from '@/domain/files/paths';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { baseName, parentPath } from '@/domain/workspaces/planes';
 import { listedEntries } from '@/renderer/explorer/useFolder';
 import { plural } from '@/domain/plural';
 
 /** A change's Git state in words, as the badge's name and the Git column show it. */
 export const gitStatusLabels: Readonly<Record<GitStatus, string>> = {
-  modified: 'Modified',
-  added: 'Added',
-  deleted: 'Deleted',
-  untracked: 'Untracked',
-  conflict: 'Conflict',
-  renamed: 'Renamed',
-  copied: 'Copied',
+  modified: tr('Modified'),
+  added: tr('Added'),
+  deleted: tr('Deleted'),
+  untracked: tr('Untracked'),
+  conflict: tr('Conflict'),
+  renamed: tr('Renamed'),
+  copied: tr('Copied'),
 };
 
 interface GitView {
@@ -110,7 +111,7 @@ async function refresh(path: string, subscription: Subscription): Promise<void> 
     if (!subscription.listeners.size) return;
     subscription.signature = '';
     subscription.value = {
-      result: { kind: 'unavailable', message: errorMessage(error) },
+      result: { kind: 'unavailable', message: errorText(error) },
       statuses: new Map(),
     };
     for (const listener of subscription.listeners) listener();
@@ -173,8 +174,8 @@ export function GitBadge({ entry }: { entry: FileEntry }) {
   return (
     <span
       className={`git-badge git-${status}`}
-      title={`Git: ${gitStatusLabels[status]}`}
-      aria-label={`Git: ${gitStatusLabels[status]}`}
+      title={tr('Git: {value}', { value: gitStatusLabels[status] })}
+      aria-label={tr('Git: {value}', { value: gitStatusLabels[status] })}
     >
       {gitBadge[status]}
     </span>
@@ -194,8 +195,8 @@ export function GitBranch({ path, paneID }: { path: string; paneID?: string }) {
   if (view.result.kind !== 'ready')
     return (
       // the reason, such as a repository too large to read, is in the tooltip
-      <span className="git-unavailable" title={view.result.message}>
-        {view.result.kind === 'limited' ? 'Git status limited' : 'No Git status'}
+      <span className="git-unavailable" title={trMessage(view.result.message)}>
+        {view.result.kind === 'limited' ? tr('Git status limited') : tr('No Git status')}
       </span>
     );
   const { snapshot } = view.result;
@@ -207,11 +208,11 @@ export function GitBranch({ path, paneID }: { path: string; paneID?: string }) {
     .filter(Boolean)
     .join(' ');
   const count = snapshot.changes.length;
-  const changes = count ? plural(count, 'change') : 'Clean';
+  const changes = count ? plural(count, 'change') : tr('Clean');
   return (
     <button
       className="git-branch"
-      title={`Git changes · ${label} · ${changes}`}
+      title={tr('Git changes · {label} · {changes}', { label, changes })}
       onClick={() => workspace.openGitChanges(snapshot.root, paneID)}
     >
       {label} · {changes}

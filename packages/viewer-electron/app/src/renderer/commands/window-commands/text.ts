@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { plural } from '@/domain/plural';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import { editingPlane } from '@/renderer/editing/planes';
@@ -8,10 +9,14 @@ import { announce } from '@/renderer/state/store';
 /** What Save all did, said briefly. */
 export function savedText(result: { saved: number; failed: number; unnamed: number }): string {
   const parts = [
-    result.saved ? `Saved ${plural(result.saved, 'file')}` : 'Nothing to save',
-    result.failed ? `${result.failed} not saved` : '',
+    result.saved
+      ? tr('Saved {count}', { count: plural(result.saved, 'file') })
+      : tr('Nothing to save'),
+    result.failed ? tr('{failed} not saved', { failed: result.failed }) : '',
     result.unnamed
-      ? `${result.unnamed} scratch ${result.unnamed === 1 ? 'plane has' : 'planes have'} no file yet`
+      ? result.unnamed === 1
+        ? tr('{unnamed} scratch plane has no file yet', { unnamed: result.unnamed })
+        : tr('{unnamed} scratch planes have no file yet', { unnamed: result.unnamed })
       : '',
   ].filter(Boolean);
   return parts.join(' · ') + '.';
@@ -45,7 +50,7 @@ export function textCommands({
     },
     {
       id: 'edit-file',
-      unavailable: 'Open a text preview that supports editing.',
+      unavailable: tr('Open a text preview that supports editing.'),
       label: 'Edit Text',
       group: 'Text',
       icon: 'pencil',
@@ -56,7 +61,7 @@ export function textCommands({
     },
     {
       id: 'save-file',
-      unavailable: 'Open a text editor with changes to save.',
+      unavailable: tr('Open a text editor with changes to save.'),
       label: 'Save',
       group: 'Text',
       icon: 'check',

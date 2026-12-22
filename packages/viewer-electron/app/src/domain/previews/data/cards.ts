@@ -1,3 +1,4 @@
+import { currentLanguage } from '@/domain/language/text';
 /**
  * iCalendar (RFC 5545) and vCard (RFC 6350, and the 2.1 and 3.0 forms still exported) read for
  * preview. Content lines are unfolded, then split into group, name, parameters and value; each
@@ -298,7 +299,7 @@ const zoneFormats = new Map<string, Intl.DateTimeFormat>();
 function zoneFormat(zone: string): Intl.DateTimeFormat {
   let format = zoneFormats.get(zone);
   if (!format) {
-    format = new Intl.DateTimeFormat('en-US', {
+    format = new Intl.DateTimeFormat(currentLanguage(), {
       timeZone: zone,
       hourCycle: 'h23',
       year: 'numeric',

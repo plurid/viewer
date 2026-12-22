@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { ResourceRead } from '@/domain/contracts';
@@ -44,20 +45,22 @@ function readCardDocument(read: ResourceRead): ParsedText<Cards> {
       return {};
     case 'unknown':
       return {
-        notice: 'No calendar or contact entries were found, so the file is shown as text.',
+        notice: tr('No calendar or contact entries were found, so the file is shown as text.'),
       };
     case 'calendar':
     case 'contacts': {
       const limited = document.truncated
-        ? `Showing the first ${cardLimits.entries.toLocaleString()} entries.`
+        ? tr('Showing the first {entries} entries.', {
+            entries: cardLimits.entries.toLocaleString(currentLanguage()),
+          })
         : '';
-      const partial = read.truncated ? 'Only the first 4 MB of this file is read.' : '';
+      const partial = read.truncated ? tr('Only the first 4 MB of this file is read.') : '';
       return { document, notice: [partial, limited].filter(Boolean).join(' ') || undefined };
     }
   }
 }
 
-const cardsLabel = (cards: Cards) => (cards.kind === 'calendar' ? 'Calendar' : 'Contacts');
+const cardsLabel = (cards: Cards) => (cards.kind === 'calendar' ? tr('Calendar') : tr('Contacts'));
 
 function cardsSummary(cards: Cards): string {
   if (cards.kind === 'contacts') return plural(cards.contacts.length, 'contact', 'contacts');
@@ -85,7 +88,7 @@ const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 /** The day or days an event takes, and its times. */
 function eventWhen(event: CalendarEvent): { date: string; time: string } {
   const { start, end } = event;
-  if (!start) return { date: 'No date', time: '' };
+  if (!start) return { date: tr('No date'), time: '' };
   const from = localDate(start);
   if (event.allDay) {
     // an all-day event ends as the day after it starts: its last day is a moment earlier
@@ -95,7 +98,7 @@ function eventWhen(event: CalendarEvent): { date: string; time: string } {
       date: days
         ? `${dateFormat.format(from)} – ${dateFormat.format(last)}`
         : dateFormat.format(from),
-      time: 'All day',
+      time: tr('All day'),
     };
   }
   const until = end ? localDate(end) : undefined;
@@ -122,9 +125,9 @@ function CalendarView({ calendar }: { calendar: Calendar }) {
   return (
     <>
       {calendar.name && <h2 className="cards-title">{calendar.name}</h2>}
-      <section aria-label="Events">
-        <h3 className="cards-heading">Events</h3>
-        {!calendar.events.length && <p className="muted">This calendar has no events.</p>}
+      <section aria-label={tr('Events')}>
+        <h3 className="cards-heading">{tr('Events')}</h3>
+        {!calendar.events.length && <p className="muted">{tr('This calendar has no events.')}</p>}
         <ol className="calendar-events">
           {calendar.events.map((event, index) => {
             const when = eventWhen(event);
@@ -137,14 +140,14 @@ function CalendarView({ calendar }: { calendar: Calendar }) {
                 </div>
                 <div className="calendar-what">
                   <strong className={status === 'CANCELLED' ? 'is-cancelled' : ''}>
-                    {event.summary || 'Untitled event'}
+                    {event.summary || tr('Untitled event')}
                   </strong>
                   <dl className="card-fields">
-                    {event.location && <Field label="Location">{event.location}</Field>}
-                    {event.organizer && <Field label="Organizer">{event.organizer}</Field>}
-                    {event.repeats && <Field label="Repeats">From this date</Field>}
+                    {event.location && <Field label={tr('Location')}>{event.location}</Field>}
+                    {event.organizer && <Field label={tr('Organizer')}>{event.organizer}</Field>}
+                    {event.repeats && <Field label={tr('Repeats')}>{tr('From this date')}</Field>}
                     {status && status !== 'CONFIRMED' && (
-                      <Field label="Status">{titleCase(status)}</Field>
+                      <Field label={tr('Status')}>{titleCase(status)}</Field>
                     )}
                   </dl>
                   {event.description && <p className="calendar-description">{event.description}</p>}
@@ -155,18 +158,18 @@ function CalendarView({ calendar }: { calendar: Calendar }) {
         </ol>
       </section>
       {calendar.todos.length > 0 && (
-        <section aria-label="Tasks">
-          <h3 className="cards-heading">Tasks</h3>
+        <section aria-label={tr('Tasks')}>
+          <h3 className="cards-heading">{tr('Tasks')}</h3>
           <ul className="calendar-tasks">
             {calendar.todos.map((todo, index) => (
               <li key={index}>
-                <span className="muted">{todo.completed ? 'Done' : 'Open'}</span>
+                <span className="muted">{todo.completed ? tr('Done') : tr('Open')}</span>
                 <span className={todo.completed ? 'is-done' : ''}>
-                  {todo.summary || 'Untitled task'}
+                  {todo.summary || tr('Untitled task')}
                 </span>
                 {todo.due && (
                   <span className="muted tabular">
-                    Due {dateFormat.format(localDate(todo.due))}
+                    {tr('Due {format}', { format: dateFormat.format(localDate(todo.due)) })}
                   </span>
                 )}
               </li>
@@ -204,7 +207,7 @@ function ContactValues({ label, values }: { label: string; values: ContactValue[
 
 function ContactCard({ contact }: { contact: Contact }) {
   const name =
-    contact.name ?? contact.organization ?? contact.emails[0]?.value ?? 'Unnamed contact';
+    contact.name ?? contact.organization ?? contact.emails[0]?.value ?? tr('Unnamed contact');
   const role = [contact.title, contact.name ? contact.organization : undefined]
     .filter(Boolean)
     .join(', ');
@@ -215,11 +218,11 @@ function ContactCard({ contact }: { contact: Contact }) {
         <h3 className="contact-name">{name}</h3>
         {role && <p className="muted">{role}</p>}
         <dl className="card-fields">
-          <ContactValues label="Email" values={contact.emails} />
-          <ContactValues label="Phone" values={contact.phones} />
-          <ContactValues label="Address" values={contact.addresses} />
-          {contact.birthday && <Field label="Birthday">{birthday(contact.birthday)}</Field>}
-          {contact.note && <Field label="Note">{contact.note}</Field>}
+          <ContactValues label={tr('Email')} values={contact.emails} />
+          <ContactValues label={tr('Phone')} values={contact.phones} />
+          <ContactValues label={tr('Address')} values={contact.addresses} />
+          {contact.birthday && <Field label={tr('Birthday')}>{birthday(contact.birthday)}</Field>}
+          {contact.note && <Field label={tr('Note')}>{contact.note}</Field>}
         </dl>
       </div>
     </article>
@@ -234,7 +237,7 @@ function CardsView({ context, cards }: { context: PreviewContext; cards: Cards }
       className="cards-scroll"
       ref={scroll}
       tabIndex={0}
-      aria-label={cards.kind === 'calendar' ? 'Calendar entries' : 'Contacts'}
+      aria-label={cards.kind === 'calendar' ? tr('Calendar entries') : tr('Contacts')}
     >
       <div className="cards">
         {cards.kind === 'calendar' ? (
@@ -242,7 +245,7 @@ function CardsView({ context, cards }: { context: PreviewContext; cards: Cards }
         ) : cards.contacts.length ? (
           cards.contacts.map((contact, index) => <ContactCard key={index} contact={contact} />)
         ) : (
-          <p className="muted">This file has no complete contacts.</p>
+          <p className="muted">{tr('This file has no complete contacts.')}</p>
         )}
       </div>
     </div>

@@ -110,6 +110,7 @@ controls.
 
 | Setting                                    | Default       | Values                                                                                                                                     | Settings label                                                            |
 | ------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `settings.language`                        | `system`      | `system`, `en`, `ro`; a change shows the next time Viewer opens                                                                            | **Language**                                                              |
 | `settings.appearance`                      | `system`      | `system`, `dark`, `light`                                                                                                                  | **Appearance**                                                            |
 | `settings.browsing.mode`                   | `list`        | `list`, `grid`, `columns`, `gallery`; Map is chosen per folder                                                                             | **Default folder view**                                                   |
 | `settings.browsing.sort`                   | `name`        | `name`, `modified`, `created`, `kind`, `extension`, `size`                                                                                 | None                                                                      |
@@ -142,6 +143,17 @@ uses the active folder, terminal folder or preview's folder, then Home. `emptyWo
 applies when the workspace has no planes. With `warnShortcut` on, the first **⌘Q** shows "Press ⌘Q
 again to quit" and a second press within 2.5 seconds quits. **Quit Viewer** in the menu, the Dock
 and logging out quit at once. `quit` and `updates` change only in Settings or the file.
+
+### Language
+
+`system` takes the first of your languages in macOS that Viewer has, and English when it has none.
+The change shows the next time Viewer opens.
+
+Menus, buttons, dialogs and messages are translated. File names, folder names on disk, the content
+of files, command ids and lines of the command language stay as they are, so a definition or a
+custom action works in every language. In the command palette you can search for a command by its
+name in your language or in English. These are in English in every language: Help, the messages an
+agent reads, and the PDF report of a nesting.
 
 ## Folder views
 

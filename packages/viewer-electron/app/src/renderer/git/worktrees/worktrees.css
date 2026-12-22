@@ -104,6 +104,10 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+/* first in the dialog, with no controls above it to keep it off the header */
+.worktrees-dialog > header + .worktrees-repository {
+  padding-top: var(--gap-content);
+}
 .worktrees-list {
   max-height: min(36vh, 340px);
   overflow: auto;

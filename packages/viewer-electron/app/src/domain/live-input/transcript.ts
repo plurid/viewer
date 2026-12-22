@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 /**
  * What a live session heard, as it is shown and saved (docs/research/media-inputs.md). Times are
  * seconds of audio from the start of the transcript.
@@ -87,7 +88,10 @@ export function transcriptText(entries: readonly TranscriptEntry[]): string {
 }
 
 const gapNote = (gap: TranscriptGap) =>
-  `${clockTime(gap.start)} to ${clockTime(gap.end)} was not transcribed: recognition was behind live audio.`;
+  tr('{clockTime} to {clockTime2} was not transcribed: recognition was behind live audio.', {
+    clockTime: clockTime(gap.start),
+    clockTime2: clockTime(gap.end),
+  });
 
 /** In Markdown these characters would start a list, a heading or emphasis at a line's start. */
 const escaped = (text: string) => text.replace(/([\\`*_[\]<>#])/g, '\\$1');
@@ -101,7 +105,7 @@ export function transcriptMarkdown(
   about: { title: string; started?: string },
 ): string {
   const parts = [`# ${escaped(about.title)}`];
-  if (about.started) parts.push(`Started ${about.started}.`);
+  if (about.started) parts.push(tr('Started {started}.', { started: about.started }));
   let paragraph: { start: number; text: string } | undefined;
   const close = () => {
     if (paragraph) parts.push(`**${clockTime(paragraph.start)}** ${escaped(paragraph.text)}`);
@@ -148,9 +152,9 @@ export function transcriptVTT(entries: readonly TranscriptEntry[]): string {
 }
 
 export const transcriptFormats = [
-  { id: 'markdown', label: 'Markdown', extension: 'md' },
-  { id: 'srt', label: 'SubRip subtitles', extension: 'srt' },
-  { id: 'vtt', label: 'WebVTT subtitles', extension: 'vtt' },
+  { id: 'markdown', label: tr('Markdown'), extension: 'md' },
+  { id: 'srt', label: tr('SubRip subtitles'), extension: 'srt' },
+  { id: 'vtt', label: tr('WebVTT subtitles'), extension: 'vtt' },
 ] as const;
 export type TranscriptFormat = (typeof transcriptFormats)[number]['id'];
 

@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PDFPageOrder } from './PDFPageOrder';
 import type { FileEntry } from '@/domain/contracts';
@@ -16,7 +17,7 @@ import { useWorkspace } from '@/renderer/workspace/context';
 import { PDFPagePreview } from './PDFPagePreview';
 import './pdf-tools.css';
 import { statusLabel } from '@/renderer/ui/status-labels';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { homeText } from '@/domain/files/path-label';
 
 const initialPages = (values: PDFInput[], offset = 0): PDFDraftPage[] =>
@@ -51,7 +52,7 @@ export function PDFToolsDialog({
     [separate, setSeparate] = useState(false);
   const [folder, setFolder] = useState(files[0]!.parent),
     [name, setName] = useState(
-      files.length > 1 ? 'Merged' : files[0]!.name.replace(/\.pdf$/i, '') + ' edited',
+      files.length > 1 ? tr('Merged') : files[0]!.name.replace(/\.pdf$/i, '') + ' edited',
     );
   const [busy, setBusy] = useState(false),
     [ids, setIDs] = useState<string[]>([]);
@@ -64,10 +65,12 @@ export function PDFToolsDialog({
     const result = [...previous];
     for (const file of entries) {
       if (result.some((input) => input.file.path === file.path)) continue;
-      if (result.length >= 16) throw new Error('PDF Tools takes up to 16 PDFs at once.');
+      if (result.length >= 16) throw new Error(tr('PDF Tools takes up to 16 PDFs at once.'));
       const value = await window.viewer.pdfInspect(file.path);
       if (result.reduce((total, input) => total + input.pages, value.pages) > 1000)
-        throw new Error('PDF Tools takes up to 1,000 pages at once. Choose a smaller document.');
+        throw new Error(
+          tr('PDF Tools takes up to 1,000 pages at once. Choose a smaller document.'),
+        );
       result.push({ file, ...value });
     }
     return result;
@@ -109,7 +112,7 @@ export function PDFToolsDialog({
   const working = busy || tracking.working;
   const splitProblem =
     separate && included.length > 100
-      ? 'Split up to 100 pages at once. Choose a smaller range.'
+      ? tr('Split up to 100 pages at once. Choose a smaller range.')
       : '';
   const applyRange = () => {
     try {
@@ -133,7 +136,7 @@ export function PDFToolsDialog({
       setActive(changed[0]!.id);
       setError('');
     } catch (reason) {
-      setError(String(errorMessage(reason) || reason));
+      setError(String(errorText(reason) || reason));
     }
   };
   const add = async () => {
@@ -150,7 +153,7 @@ export function PDFToolsDialog({
         setPages((pages) => [...pages, ...initialPages(next.slice(inputs.length), inputs.length)]);
       }
     } catch (reason) {
-      setError(String(errorMessage(reason) || reason));
+      setError(String(errorText(reason) || reason));
     } finally {
       setLoading(false);
     }
@@ -183,7 +186,7 @@ export function PDFToolsDialog({
         if (current.cancelled) await window.viewer.cancelJob(id);
       }
     } catch (reason) {
-      setError(String(errorMessage(reason) || reason));
+      setError(String(errorText(reason) || reason));
     } finally {
       setBusy(false);
     }
@@ -193,34 +196,37 @@ export function PDFToolsDialog({
     await Promise.all(run.current.ids.map((id) => window.viewer.cancelJob(id)));
   };
   return (
-    <Dialog wide title="PDF Tools" className="pdf-tools-dialog" onClose={onClose}>
+    <Dialog wide title={tr('PDF Tools')} className="pdf-tools-dialog" onClose={onClose}>
       <div className="pdf-tools-toolbar">
         <button disabled={loading || working} onClick={() => void add()}>
-          Add PDFs…
+          {tr('Add PDFs…')}
         </button>
         <span className="muted">
-          {plural(inputs.length, 'PDF')} · {included.length.toLocaleString('en-US')} of{' '}
-          {plural(pages.length, 'page')} included
+          {tr('{count} · {count2} of {count3} included', {
+            count: plural(inputs.length, 'PDF'),
+            count2: included.length.toLocaleString(currentLanguage()),
+            count3: plural(pages.length, 'page'),
+          })}
         </span>
         <span className="toolbar-spacer" />
         <button
           disabled={!pages.length || working}
           onClick={() => setPages((pages) => pages.map((page) => ({ ...page, included: true })))}
         >
-          Include All
+          {tr('Include All')}
         </button>
         <button
           disabled={!included.length || working}
           onClick={() => setPages((pages) => pages.map((page) => ({ ...page, included: false })))}
         >
-          Exclude All
+          {tr('Exclude All')}
         </button>
       </div>
       {inputs.length > 0 && (
         <div className="pdf-tools-range">
-          <FormField label="Source PDF">
+          <FormField label={tr('Source PDF')}>
             <ChoiceButton
-              label="Source PDF"
+              label={tr('Source PDF')}
               value={String(source)}
               choices={inputs.map((input, index) => ({
                 value: String(index),
@@ -233,9 +239,9 @@ export function PDFToolsDialog({
               }}
             />
           </FormField>
-          <FormField label="Pages to include">
+          <FormField label={tr('Pages to include')}>
             <input
-              aria-label="PDF page range"
+              aria-label={tr('PDF page range')}
               value={range}
               placeholder="1-3, 8, 5"
               disabled={working}
@@ -246,7 +252,7 @@ export function PDFToolsDialog({
             />
           </FormField>
           <button disabled={working || loading} onClick={applyRange}>
-            Apply Range
+            {tr('Apply Range')}
           </button>
         </div>
       )}
@@ -263,7 +269,10 @@ export function PDFToolsDialog({
           {selected && inputs[selected.source] ? (
             <>
               <div className="pdf-tools-page-label">
-                {inputs[selected.source]!.file.name} · Page {selected.page}
+                {tr('{name} · Page {page}', {
+                  name: inputs[selected.source]!.file.name,
+                  page: selected.page,
+                })}
                 {selected.rotate ? ` · +${selected.rotate}°` : ''}
               </div>
               <PDFPagePreview
@@ -273,12 +282,12 @@ export function PDFToolsDialog({
               />
             </>
           ) : loading ? (
-            <Loading label="Reading PDFs…" />
+            <Loading label={tr('Reading PDFs…')} />
           ) : (
             <Failure
               icon="pdf"
-              title="No PDF pages loaded"
-              detail="Try again, or add another PDF."
+              title={tr('No PDF pages loaded')}
+              detail={tr('Try again, or add another PDF.')}
               onRetry={() => setAttempt((value) => value + 1)}
             />
           )}
@@ -301,12 +310,14 @@ export function PDFToolsDialog({
             disabled={working}
             onChange={(event) => setSeparate(event.target.checked)}
           />
-          Save each included page separately
+          {tr('Save each included page separately')}
         </label>
         <p className="muted">
-          Originals are kept. Exported PDFs lose bookmarks, forms and accessibility tags.
+          {tr('Originals are kept. Exported PDFs lose bookmarks, forms and accessibility tags.')}
         </p>
-        {separate && <p className="muted">File names start with {name} 001.pdf.</p>}
+        {separate && (
+          <p className="muted">{tr('File names start with {name} 001.pdf.', { name })}</p>
+        )}
         {(error || tracking.problem || splitProblem) && (
           <p className="dialog-error" role="alert">
             {homeText(error || tracking.problem || splitProblem, home)}
@@ -319,7 +330,7 @@ export function PDFToolsDialog({
                 <span>
                   {homeText(
                     (job.status === 'running'
-                      ? `${Math.round((job.progress || 0) * 100)}% · ${job.detail || 'Exporting…'}`
+                      ? `${Math.round((job.progress || 0) * 100)}% · ${job.detail || tr('Exporting…')}`
                       : statusLabel(job.status)) +
                       (job.errors[0] ? ` · ${job.errors[0].message}` : ''),
                     home,
@@ -337,7 +348,7 @@ export function PDFToolsDialog({
                           .catch(report)
                       }
                     >
-                      Open {item.destination!.split('/').pop()}
+                      {tr('Open')} {item.destination!.split('/').pop()}
                     </button>
                   ))}
               </div>
@@ -348,17 +359,17 @@ export function PDFToolsDialog({
       <footer>
         <span className="muted">
           {outputs.length
-            ? `${plural(outputs.length, 'PDF')} saved`
+            ? tr('{count} saved', { count: plural(outputs.length, 'PDF') })
             : !included.length
-              ? 'Include a page to save a PDF.'
+              ? tr('Include a page to save a PDF.')
               : separate
                 ? `${plural(included.length, 'numbered PDF')}`
-                : `${plural(included.length, 'page')} → one PDF`}
+                : tr('{count} → one PDF', { count: plural(included.length, 'page') })}
         </span>
         <span className="toolbar-spacer" />
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>{tr('Close')}</button>
         {working ? (
-          <button onClick={() => void cancel().catch(report)}>Cancel Export</button>
+          <button onClick={() => void cancel().catch(report)}>{tr('Cancel Export')}</button>
         ) : (
           <button
             className="primary"
@@ -371,7 +382,7 @@ export function PDFToolsDialog({
             }
             onClick={() => void start()}
           >
-            {separate ? 'Split Pages' : 'Save PDF'}
+            {separate ? tr('Split Pages') : tr('Save PDF')}
           </button>
         )}
       </footer>

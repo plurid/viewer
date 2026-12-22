@@ -1,7 +1,8 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import type { ChatPane } from '@/domain/contracts';
 import type { AgentSession } from '@/domain/agents/sessions';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { sourceVersion } from '@/domain/files/inspection';
 import { activeWorkspace } from '@/renderer/state/store';
 import { useWorkspace } from '@/renderer/workspace/context';
@@ -41,7 +42,7 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
         }
       } catch (error) {
         if (live && current === generation) {
-          setError(errorMessage(error));
+          setError(errorText(error));
           setSession(undefined);
         }
       }
@@ -66,23 +67,23 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
   }, [pane.externalSessionID]);
   if (!session)
     return error ? (
-      <Empty title="Can’t open this agent session" detail={error} />
+      <Empty title={tr('Can’t open this agent session')} detail={error} />
     ) : (
-      <Loading label="Opening agent session…" />
+      <Loading label={tr('Opening agent session…')} />
     );
   return (
-    <section className="chat-plane" aria-label="Agent session">
+    <section className="chat-plane" aria-label={tr('Agent session')}>
       <header className="chat-toolbar">
         <strong className="session-title" title={session.title}>
           {session.title}
         </strong>
         <span>{session.clientName}</span>
-        {session.work && <button onClick={() => setReview(true)}>View Run…</button>}
+        {session.work && <button onClick={() => setReview(true)}>{tr('View Run…')}</button>}
         {session.history && (
-          <CopyButton copy={{ text: session.externalID }} label="Copy Session ID" />
+          <CopyButton copy={{ text: session.externalID }} label={tr('Copy Session ID')} />
         )}
         {!!session.entries.length && (
-          <button onClick={() => setBrief(handoff(session))}>Prepare Handoff…</button>
+          <button onClick={() => setBrief(handoff(session))}>{tr('Prepare Handoff…')}</button>
         )}
       </header>
       {review && session.work && (
@@ -105,23 +106,23 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
           ? ''
           : session.history
             ? session.partial
-              ? ' · Latest messages only'
+              ? tr(' · Latest messages only')
               : ''
-            : ' · report ' + session.sequence}
+            : tr(' · report {sequence}', { sequence: session.sequence })}
       </p>
       {error && (
         <p className="chat-error" role="alert">
-          {error}
+          {trMessage(error)}
         </p>
       )}
-      <div className="chat-transcript" role="log" aria-label="Agent transcript" tabIndex={0}>
+      <div className="chat-transcript" role="log" aria-label={tr('Agent transcript')} tabIndex={0}>
         {session.entries.map((entry) => (
           <article className="chat-message" data-role={entry.role} key={entry.id}>
             <strong>
               {entry.role === 'user'
-                ? 'You'
+                ? tr('You')
                 : entry.role === 'tool'
-                  ? 'Tool report'
+                  ? tr('Tool report')
                   : session.clientName}
             </strong>
             <p>{entry.text}</p>
@@ -143,7 +144,9 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
                             !activeWorkspace().panes.some((value) => value.id === pane.id)
                           )
                             throw new Error(
-                              'This session’s workspace changed. Open the file again from its link.',
+                              tr(
+                                'This session’s workspace changed. Open the file again from its link.',
+                              ),
                             );
                           await workspace.open(file, pane.id, {
                             activate: true,
@@ -159,10 +162,10 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
                               : {}),
                           });
                         }
-                      })().catch((value) => setError(errorMessage(value)));
+                      })().catch((value) => setError(errorText(value)));
                     }}
                   >
-                    {link.kind === 'git-diff' ? 'Show Changes to “' : 'Open “'}
+                    {link.kind === 'git-diff' ? tr('Show Changes to “') : tr('Open “')}
                     {link.path.split('/').at(-1)}
                     {link.line ? ':' + link.line : ''}”
                   </button>
@@ -173,11 +176,11 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
         ))}
         {!session.entries.length && (
           <Empty
-            title={session.history ? 'No messages in this excerpt' : 'No messages reported'}
+            title={session.history ? tr('No messages in this excerpt') : tr('No messages reported')}
             detail={
               session.history
-                ? 'Open the original conversation for its full history.'
-                : 'The agent reported its status only.'
+                ? tr('Open the original conversation for its full history.')
+                : tr('The agent reported its status only.')
             }
           />
         )}
@@ -185,11 +188,11 @@ export default function SessionPlane({ pane }: { pane: ChatPane }) {
       <footer className="session-retention">
         {session.work
           ? session.workSaved
-            ? 'Saved locally. View Run shows the approved brief and results.'
-            : 'In memory. Copy the results before quitting.'
+            ? tr('Saved locally. View Run shows the approved brief and results.')
+            : tr('In memory. Copy the results before quitting.')
           : session.history
-            ? 'Local history. Refresh from Agent Sessions to see changes.'
-            : 'Reports from the agent. Opening this never starts or resumes it.'}
+            ? tr('Local history. Refresh from Agent Sessions to see changes.')
+            : tr('Reports from the agent. Opening this never starts or resumes it.')}
       </footer>
     </section>
   );

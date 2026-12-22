@@ -1,3 +1,4 @@
+import { currentLanguage, tr } from '@/domain/language/text';
 import { useCallback, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Workspace } from '@/domain/contracts';
@@ -6,10 +7,10 @@ import { baseName } from '@/domain/workspaces/planes';
 
 export function journalPlaneName(space: Workspace | undefined, id: string | undefined): string {
   const pane = space?.panes.find((pane) => pane.id === id);
-  if (!pane) return id ? 'Closed plane' : '';
-  if (pane.type === 'journal') return 'Journal';
-  if (pane.type === 'chat') return 'Chat';
-  if (pane.type === 'scratch') return pane.title ?? 'Untitled';
+  if (!pane) return id ? tr('Closed plane') : '';
+  if (pane.type === 'journal') return tr('Journal');
+  if (pane.type === 'chat') return tr('Chat');
+  if (pane.type === 'scratch') return pane.title ?? tr('Untitled');
   return baseName(pane.path);
 }
 
@@ -41,7 +42,7 @@ export function JournalEvents({
       className="journal-viewport"
       ref={viewport}
       role="grid"
-      aria-label="Journal events"
+      aria-label={tr('Journal events')}
       aria-rowcount={records.length + 1}
       aria-colcount={7}
       tabIndex={0}
@@ -68,7 +69,15 @@ export function JournalEvents({
       }}
     >
       <div className="journal-columns journal-table-heading" role="row" aria-rowindex={1}>
-        {['Time', 'Level', 'Source', 'Event', 'Duration', 'Workspace', 'Plane'].map((label) => (
+        {[
+          tr('Time'),
+          tr('Level'),
+          tr('Source'),
+          tr('Event'),
+          tr('Duration'),
+          tr('Workspace'),
+          tr('Plane'),
+        ].map((label) => (
           <span key={label} role="columnheader">
             {label}
           </span>
@@ -102,10 +111,10 @@ export function JournalEvents({
                 {new Date(record.at).toLocaleTimeString([], { hour12: false })}
               </time>
               <span role="gridcell" className="journal-level">
-                {record.level}
+                {tr(record.level)}
               </span>
               <span role="gridcell" className="journal-source">
-                {record.source}
+                {tr(record.source)}
               </span>
               <span role="gridcell" title={journalSummary(record)}>
                 {journalSummary(record)}
@@ -113,10 +122,12 @@ export function JournalEvents({
               <span role="gridcell">
                 {record.durationMs === undefined
                   ? ''
-                  : `${Math.round(record.durationMs).toLocaleString()} ms`}
+                  : tr('{round} ms', {
+                      round: Math.round(record.durationMs).toLocaleString(currentLanguage()),
+                    })}
               </span>
               <span role="gridcell" title={record.origin.workspaceID}>
-                {space?.name ?? (record.origin.workspaceID ? 'Closed workspace' : '')}
+                {space?.name ?? (record.origin.workspaceID ? tr('Closed workspace') : '')}
               </span>
               <span role="gridcell" title={record.origin.planeID}>
                 {journalPlaneName(space, record.origin.planeID)}

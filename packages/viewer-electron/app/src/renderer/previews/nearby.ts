@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { useEffect, useState } from 'react';
 import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { previewTextLimit } from '@/domain/files/read-limits';
@@ -36,7 +37,7 @@ export async function parseManuscript(text: string, extension: string, signal: A
   if (text.length <= 65536) return readManuscript(text, extension);
   const worker = new PreviewWorker(
     () => new Worker(new URL('./bibliography.worker.ts', import.meta.url), { type: 'module' }),
-    'Citation check',
+    tr('Citation check'),
   );
   try {
     return await worker.request<Manuscript>({ text, extension, manuscript: true }, signal);
@@ -148,7 +149,7 @@ async function readFiles(
   signal.throwIfAborted();
   if (skipped)
     found.warnings.push(
-      'Skipped ' + plural(skipped, 'file') + ' because of read limits, changes or access.',
+      tr('Skipped ') + plural(skipped, 'file') + ' because of read limits, changes or access.',
     );
 }
 export function useNearby(
@@ -178,14 +179,14 @@ export function useNearby(
     const off = services.observeFolders?.(watched, () => {
       if (active.aborted) return;
       controller.abort();
-      warn('A folder changed. Refresh to check it again.');
+      warn(tr('A folder changed. Refresh to check it again.'));
     });
     void scanNearby(services, source, scope, active, folders, (path) => watched.add(path))
       .then((result) => {
         if (!active.aborted) show(result);
       })
       .catch(() => {
-        if (!active.aborted) warn('Could not read this folder.');
+        if (!active.aborted) warn(tr('Could not read this folder.'));
       });
     return () => {
       off?.();

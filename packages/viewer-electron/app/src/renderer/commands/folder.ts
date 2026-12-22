@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { openInApp } from '@/renderer/state/recent-files';
 import { actionCommands } from '@/renderer/actions/commands';
 import { columnCommands } from './columns';
@@ -7,7 +8,7 @@ import { calculateSize } from '@/renderer/explorer/sizes';
 import { reloadFolder } from '@/renderer/explorer/useFolder';
 import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
 import { showsColumns } from '@/domain/preferences/folder-presentation';
-import type { FileEntry, ViewMode } from '@/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { parentPath, baseName } from '@/domain/workspaces/planes';
 import { convertibleImage, inConversionFormat } from '@/domain/operations/image-conversions';
 import {
@@ -85,17 +86,27 @@ const colorTagLimit = 500;
  */
 async function toggleColorTag(selection: readonly FileEntry[], tag: FileTag): Promise<void> {
   if (selection.length > colorTagLimit)
-    throw new Error(`Select ${colorTagLimit} items or fewer to tag at once.`);
+    throw new Error(tr('Select {colorTagLimit} items or fewer to tag at once.', { colorTagLimit }));
   const present = !allTagged(selection, tag);
   for (const entry of selection) {
     const information = await window.viewer.fileInformation(entry.path);
-    if (!information.canEdit) throw new Error(`The tags of “${entry.name}” can’t be changed here.`);
+    if (!information.canEdit)
+      throw new Error(tr('The tags of “{name}” can’t be changed here.', { name: entry.name }));
     const tags = tagsWith(information.tags, tag, present);
     // already as asked, such as an item tagged in Finder since the folder was listed
     if (!informationChanges(information, { tags }).tags) continue;
     await window.viewer.fileInformationUpdate(entry.path, information.revision, { tags });
   }
 }
+
+/** Each view's command, whole: a translated one is not the view's name with a word around it. */
+const viewCommandLabels = {
+  list: 'List View',
+  grid: 'Grid View',
+  columns: 'Columns View',
+  gallery: 'Gallery View',
+  map: 'Map View',
+} as const;
 
 export function folderCommands(actions: FolderActions): CommandDefinition[] {
   const folder = (context: CommandContext) =>
@@ -127,7 +138,9 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     ...colorTags.map((tag): CommandDefinition => ({
       id: colorTagID(tag),
       label: (context) =>
-        allTagged(context.selection, tag) ? `Remove ${tag.name} Tag` : `Add ${tag.name} Tag`,
+        allTagged(context.selection, tag)
+          ? tr('Remove {name} Tag', { name: tr(tag.name) })
+          : tr('Add {name} Tag', { name: tr(tag.name) }),
       group: 'Files',
       icon: 'tag',
       aliases: ['tag', 'label', 'color', tag.name.toLowerCase()],
@@ -164,8 +177,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       id: 'network-sharing',
       label: (context) =>
         sharedFolder(context.selection[0]?.path ?? '')
-          ? 'Network Sharing…'
-          : 'Share on the Network…',
+          ? tr('Network Sharing…')
+          : tr('Share on the Network…'),
       group: 'Files',
       icon: 'network',
       aliases: ['smb', 'windows file sharing', 'stop sharing folder'],
@@ -206,7 +219,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
         const [entry] = context.selection;
         if (!entry) return;
         const info = await window.viewer.fileInformation(entry.path);
-        if (!info.package) throw new Error('This folder is not a macOS package.');
+        if (!info.package) throw new Error(tr('This folder is not a macOS package.'));
         // Open starts an application now (nativeOpening): browse into it, or show it in a plane
         if (actions.contents) actions.contents(entry);
         else actions.open([entry], true);
@@ -228,7 +241,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
           name:
             context.selection.length === 1 && context.selection[0]
               ? context.selection[0].name + '.zip'
-              : 'Archive.zip',
+              : tr('Archive.zip'),
         });
       },
     },
@@ -315,7 +328,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       aliases: ['pdf', 'combine images', 'make pdf'],
       when: (context) => images(context) && !!context.directory,
       run: async (context) => {
-        const first = (context.selection[0]?.name ?? 'Images').replace(/\.[^.]+$/, '');
+        const first = (context.selection[0]?.name ?? tr('Images')).replace(/\.[^.]+$/, '');
         await window.viewer.operate({
           kind: 'convert',
           conversion: 'pdf',
@@ -428,7 +441,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       group: 'Files',
       icon: 'eye',
       aliases: ['qp', 'preview'],
-      shortcut: 'Space',
+      shortcut: tr('Space'),
       primary: true,
       when: selected,
       run: (context) => previewSelection(context.selection, context),
@@ -456,14 +469,14 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       label: 'Open in Another Plane',
       group: 'Files',
       icon: 'planes',
-      detail: 'New files plane',
+      detail: tr('New files plane'),
       aliases: ['another', 'copy plane', 'root plane', 'independent plane'],
       when: selected,
       run: (context) => actions.open(context.selection, true, true),
     },
     {
       id: 'rename',
-      unavailable: 'Select exactly one file or folder.',
+      unavailable: tr('Select exactly one file or folder.'),
       label: 'Rename…',
       group: 'Files',
       icon: 'rename',
@@ -485,7 +498,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     },
     ...([true, false] as const).map((locked): CommandDefinition => ({
       id: locked ? 'lock' : 'unlock',
-      label: locked ? 'Lock' : 'Unlock',
+      label: locked ? tr('Lock') : tr('Unlock'),
       group: 'Files',
       icon: locked ? 'lock' : 'unlock',
       aliases: locked
@@ -638,7 +651,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     },
     {
       id: 'new-folder',
-      unavailable: 'Open a files plane to create a folder inside it.',
+      unavailable: tr('Open a files plane to create a folder inside it.'),
       label: 'New Folder…',
       group: 'Folder',
       icon: 'folder-plus',
@@ -687,8 +700,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       id: 'favorite',
       label: (context) =>
         getState().saved.favorites.some((item) => item.path === context.directory)
-          ? 'Remove Folder from Favorites'
-          : 'Add Folder to Favorites',
+          ? tr('Remove Folder from Favorites')
+          : tr('Add Folder to Favorites'),
       group: 'Folder',
       icon: 'star',
       aliases: ['fav', 'star'],
@@ -702,8 +715,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       id: 'hidden',
       label: (context) =>
         context.folder && folderPresentation(folderCommandPath(context)!, context.paneID).showHidden
-          ? 'Hide Hidden Files'
-          : 'Show Hidden Files',
+          ? tr('Hide Hidden Files')
+          : tr('Show Hidden Files'),
       group: 'Folder',
       icon: 'eye',
       aliases: ['hf'],
@@ -727,7 +740,9 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     {
       id: 'trash',
       label: () =>
-        getState().settings.settings.browsing.confirmTrash ? 'Move to Trash…' : 'Move to Trash',
+        getState().settings.settings.browsing.confirmTrash
+          ? tr('Move to Trash…')
+          : tr('Move to Trash'),
       group: 'Files',
       icon: 'trash',
       aliases: ['tr'],
@@ -749,7 +764,8 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
     },
     {
       id: 'search',
-      label: (context) => (context.searchOpen ? 'Close Folder Search' : 'Search This Folder…'),
+      label: (context) =>
+        context.searchOpen ? tr('Close Folder Search') : tr('Search This Folder…'),
       group: 'Navigation',
       icon: 'search',
       aliases: ['sf', 'filter'],
@@ -812,10 +828,10 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       run: actions.selectAll,
     },
   ];
-  for (const mode of ['list', 'grid', 'columns', 'gallery', 'map'] as ViewMode[])
+  for (const mode of ['list', 'grid', 'columns', 'gallery', 'map'] as const)
     commands.push({
       id: `view-${mode}`,
-      label: `${mode.charAt(0).toUpperCase()}${mode.slice(1)} View`,
+      label: viewCommandLabels[mode],
       group: 'View',
       icon: mode,
       when: folder,

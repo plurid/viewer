@@ -221,6 +221,14 @@
   white-space: nowrap;
   font-size: var(--text-compact);
 }
+/* in a plane's header the address gives way, so Reload stays in reach */
+.plane-module-controls .preview-toolbar:has(> .saved-page-address) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.plane-module-controls .preview-toolbar > .saved-page-address {
+  flex: 0 1 auto;
+}
 @container message (max-height: 480px) {
   .mail-header {
     max-height: 50%;

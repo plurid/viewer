@@ -1,4 +1,5 @@
 /** The shapes a review run shares between its scenes, the runner, the checks and the report. */
+import type { InterfaceLanguage } from '@/domain/language/languages';
 import type { Look, ViewMode } from '@/domain/contracts';
 import type { CustomAction } from '@/domain/automation/actions';
 import type { ReviewPage } from './page';
@@ -47,6 +48,8 @@ export interface Finding {
 
 /** A window size and appearance a scene is captured in. */
 export interface Variant {
+  /** The interface's language; English without one. */
+  language?: InterfaceLanguage;
   id: string;
   label: string;
   width: number;
@@ -139,6 +142,8 @@ export interface Scene {
   steps(page: ReviewPage, variant: Variant): Promise<void>;
   /** The variants to capture; the four standard ones when absent. */
   variants?: readonly Variant[];
+  /** The interface's language, whatever the run's: its steps name no control in English. */
+  language?: InterfaceLanguage;
   covers?: SceneCoverage;
   /** Features it shows though its steps run another command: command ids, as `pnpm features` and
    * docs/reference/capabilities.md name them. */

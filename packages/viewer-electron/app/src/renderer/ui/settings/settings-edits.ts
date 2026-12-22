@@ -1,6 +1,6 @@
 import type { CustomAction, TerminalProfile } from '@/domain/automation/actions';
 import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 
 export type SettingsChange = (snapshot: SettingsSnapshot) => SettingsPatch[];
 
@@ -29,11 +29,11 @@ export function saveSettingsChange(
       try {
         writer.accept(await writer.write(patches, current.revision));
       } catch (error) {
-        writer.error(errorMessage(error));
+        writer.error(errorText(error));
         writer.accept(await writer.refresh());
       }
     })
-    .catch((error) => writer.error(errorMessage(error)));
+    .catch((error) => writer.error(errorText(error)));
 }
 
 export function customActionEdit(

@@ -1,5 +1,6 @@
+import { tr, trMessage } from '@/domain/language/text';
 import { Fragment, useEffect, useState } from 'react';
-import { errorMessage } from '@/domain/errors';
+import { errorText } from '@/renderer/ui/error-text';
 import { historyNames } from '@/domain/agents/sessions';
 import type { NoticeRequest, NoticeState, WatchedSource } from '@/domain/agents/notices';
 import { latestReplies } from '@/renderer/state/requests';
@@ -24,9 +25,7 @@ export function AgentNoticesDetail({ editor }: { editor: SettingsEditor }) {
   const [request] = useState(latestReplies);
   const [ask] = useState(
     () => (wanted: NoticeRequest) =>
-      request(window.viewer.agentNotices(wanted), setState, (error) =>
-        setError(errorMessage(error)),
-      ),
+      request(window.viewer.agentNotices(wanted), setState, (error) => setError(errorText(error))),
   );
   useEffect(() => {
     ask({ kind: 'state' });
@@ -45,11 +44,17 @@ export function AgentNoticesDetail({ editor }: { editor: SettingsEditor }) {
             <Row
               className="settings-row"
               data-watch-source={source}
-              label={`Watch ${historyNames[source]} conversations`}
+              label={tr('Watch {value} conversations', { value: historyNames[source] })}
               detail={
-                `Tells you when a turn ends in a conversation you run in ${historyNames[source]}, ` +
-                `from the end of each conversation under ${folders[source]}. ` +
-                (on || watched ? 'A system dialog asks you to confirm.' : 'Needs notifications on.')
+                tr('Tells you when a turn ends in a conversation you run in {value}, ', {
+                  value: historyNames[source],
+                }) +
+                tr('from the end of each conversation under {value}. ', {
+                  value: folders[source],
+                }) +
+                (on || watched
+                  ? tr('A system dialog asks you to confirm.')
+                  : tr('Needs notifications on.'))
               }
               control={
                 <input
@@ -65,23 +70,23 @@ export function AgentNoticesDetail({ editor }: { editor: SettingsEditor }) {
             />
             {problem && (
               <p className="settings-note" role="status">
-                {problem}
+                {trMessage(problem)}
               </p>
             )}
           </Fragment>
         );
       })}
       {!state.notifications && (
-        <p className="settings-note">This version of Viewer shows no notifications.</p>
+        <p className="settings-note">{tr('This version of Viewer shows no notifications.')}</p>
       )}
       {state.notifications && !state.speech && spoken && (
         <p className="settings-note">
-          This version of Viewer shows notifications without the spoken line.
+          {tr('This version of Viewer shows notifications without the spoken line.')}
         </p>
       )}
       {state.failure && (
         <p className="settings-error" role="alert">
-          {state.failure}
+          {trMessage(state.failure)}
         </p>
       )}
       <div className="settings-actions" data-notice-actions>
@@ -90,7 +95,7 @@ export function AgentNoticesDetail({ editor }: { editor: SettingsEditor }) {
           disabled={!on || !state.notifications}
           onClick={() => ask({ kind: 'test' })}
         >
-          Send Test Notification
+          {tr('Send Test Notification')}
         </Button>
       </div>
     </>

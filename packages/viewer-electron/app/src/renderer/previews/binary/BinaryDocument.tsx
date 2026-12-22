@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import type { FileEntry } from '@/domain/contracts';
@@ -38,15 +39,22 @@ export function BinaryDocument<T>({
             id: resource.id,
             error: previewProblem(
               reason,
-              'The file may be incomplete, unsupported or larger than the preview limit.',
+              tr('The file may be incomplete, unsupported or larger than the preview limit.'),
             ),
           });
       },
     );
     return () => owned.abort();
   }, [resource.id, resource.url, resource.entry, signal, load]);
-  if (!result || result.id !== resource.id) return <Loading label={'Reading ' + label + '…'} />;
+  if (!result || result.id !== resource.id)
+    return <Loading label={tr('Reading {label}…', { label })} />;
   if ('error' in result)
-    return <PreviewFailure context={context} title={'Can’t read ' + label} detail={result.error} />;
+    return (
+      <PreviewFailure
+        context={context}
+        title={tr('Can’t read {label}', { label })}
+        detail={result.error}
+      />
+    );
   return children(result.data, result.source);
 }

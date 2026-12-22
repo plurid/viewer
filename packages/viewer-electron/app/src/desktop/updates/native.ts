@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { BrowserWindow, shell } from 'electron';
 import { showViewerMessage } from '@/desktop/native/native-confirmation';
 import path from 'node:path';
@@ -12,7 +13,7 @@ async function presentNotice(notice: UpdateNotice): Promise<boolean | undefined>
     type: 'info' as const,
     message: notice.message,
     detail: notice.detail,
-    buttons: notice.download ? ['Download', 'Later'] : ['OK'],
+    buttons: notice.download ? [tr('Download'), tr('Later')] : ['OK'],
     defaultId: 0,
     cancelId: notice.download ? 1 : 0,
   };

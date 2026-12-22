@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { hasRemoteLocationScheme, remoteBaseName } from '@/domain/remote/location';
 import { baseName } from '@/domain/workspaces/planes';
 import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
@@ -50,7 +51,7 @@ export async function startTransfer(
   }
 }
 
-const labels = { copy: 'Copy', move: 'Move' } as const;
+const labels = { copy: tr('Copy'), move: tr('Move') } as const;
 
 /**
  * Copy and Move to the other plane of a pair, from a plane of this Mac to a server's. Not the
@@ -74,7 +75,11 @@ export function macToServerCommands(
   };
   return (['copy', 'move'] as const).map((kind): CommandDefinition => ({
     id: `${kind}-to-server-pair`,
-    label: (context) => `${labels[kind]} to ${placeName(partner(context)?.path ?? '')}`,
+    label: (context) =>
+      tr('{value} to {placeName}', {
+        value: labels[kind],
+        placeName: placeName(partner(context)?.path ?? ''),
+      }),
     group: 'Pair',
     icon: kind,
     aliases: [`${kind} to server`, 'upload', 'commander'],
@@ -115,7 +120,11 @@ export function serverToPairCommands(actions: {
   return (['copy', 'move'] as const).map((kind): CommandDefinition => ({
     // not `copy-to-pair`: that one is for this Mac's files, and an agent may ask for it
     id: `server-${kind}-to-pair`,
-    label: (context) => `${labels[kind]} to ${placeName(partner(context.paneID)?.path ?? '')}`,
+    label: (context) =>
+      tr('{value} to {placeName}', {
+        value: labels[kind],
+        placeName: placeName(partner(context.paneID)?.path ?? ''),
+      }),
     group: 'Files',
     icon: kind,
     aliases:

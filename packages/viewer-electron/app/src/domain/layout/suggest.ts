@@ -4,6 +4,7 @@
  * print several to a sheet, card-sized ones repeat, large ones tile, and four pages or more can
  * fold into a booklet. DXF parts nest. A mixed selection follows its largest kind.
  */
+import { tr } from '@/domain/language/text';
 import { millimetres } from './plan';
 import { plural } from '@/domain/plural';
 import type { Size } from './geometry';
@@ -79,17 +80,17 @@ export function suggestLayout(
         size: photo!.width * photo!.height > 24e6 ? 'a1' : 'a2',
       });
       return [
-        { mode: 'step-repeat', reason: 'Prints of one photo' },
-        ...(large ? [{ mode: 'poster' as const, reason: 'Large enough for a poster' }] : []),
+        { mode: 'step-repeat', reason: tr('Prints of one photo') },
+        ...(large ? [{ mode: 'poster' as const, reason: tr('Large enough for a poster') }] : []),
       ];
     }
     const collage: ModeSuggestion = {
       mode: 'collage',
-      reason: `${plural(count, 'photo')} on one page`,
+      reason: tr('{count} on one page', { count: plural(count, 'photo') }),
     };
     const sheet: ModeSuggestion = {
       mode: 'contact-sheet',
-      reason: `${plural(count, 'photo')} with their names`,
+      reason: tr('{count} with their names', { count: plural(count, 'photo') }),
     };
     if (count <= 9) return [collage, sheet];
     return count <= collageLimit ? [sheet, collage] : [sheet];
@@ -103,10 +104,15 @@ export function suggestLayout(
     const first = pages[classes.indexOf(kind)]!;
     const booklet: ModeSuggestion[] =
       pages.length >= 4
-        ? [{ mode: 'booklet', reason: `${plural(pages.length, 'page')} fold into a booklet` }]
+        ? [
+            {
+              mode: 'booklet',
+              reason: tr('{count} fold into a booklet', { count: plural(pages.length, 'page') }),
+            },
+          ]
         : [];
     const sheet: ModeSuggestion[] =
-      pages.length >= 2 ? [{ mode: 'contact-sheet', reason: 'Every page on a sheet' }] : [];
+      pages.length >= 2 ? [{ mode: 'contact-sheet', reason: tr('Every page on a sheet') }] : [];
     switch (kind) {
       case 'card':
         settings = changeMode(settings, 'step-repeat', {
@@ -116,8 +122,8 @@ export function suggestLayout(
           page: { ...settings['step-repeat'].page, gap: 0 },
         });
         return [
-          { mode: 'step-repeat', reason: 'Card-sized pages repeat on a sheet' },
-          { mode: 'n-up', reason: 'Several pages to a sheet' },
+          { mode: 'step-repeat', reason: tr('Card-sized pages repeat on a sheet') },
+          { mode: 'n-up', reason: tr('Several pages to a sheet') },
           ...sheet,
         ];
       case 'small': {
@@ -127,7 +133,10 @@ export function suggestLayout(
         return [
           {
             mode: 'n-up',
-            reason: `${presetOf(first)?.label ?? 'Small'} pages print ${perSheet} on A4`,
+            reason: tr('{value} pages print {perSheet} on A4', {
+              value: presetOf(first)?.label ?? tr('Small'),
+              perSheet,
+            }),
           },
           ...booklet,
           ...sheet,
@@ -136,23 +145,33 @@ export function suggestLayout(
       case 'large':
         settings = changeMode(settings, 'poster', { target: 'scale', scale: 100 });
         return [
-          { mode: 'poster', reason: `${presetOf(first)?.label ?? 'Large'} page tiles onto A4` },
-          { mode: 'n-up', reason: 'Scaled onto A4 sheets' },
+          {
+            mode: 'poster',
+            reason: tr('{value} page tiles onto A4', {
+              value: presetOf(first)?.label ?? tr('Large'),
+            }),
+          },
+          { mode: 'n-up', reason: tr('Scaled onto A4 sheets') },
           ...sheet,
         ];
       case 'document':
         if (pages.length === 1) {
           settings = changeMode(settings, 'poster', { target: 'size', size: 'a2' });
           return [
-            { mode: 'poster', reason: 'Enlarged across A4 sheets' },
-            { mode: 'step-repeat', reason: 'Copies on a sheet' },
+            { mode: 'poster', reason: tr('Enlarged across A4 sheets') },
+            { mode: 'step-repeat', reason: tr('Copies on a sheet') },
           ];
         }
         return [{ mode: 'n-up', reason: '2 pages to a sheet' }, ...booklet, ...sheet];
     }
   };
   const nesting: ModeSuggestion[] = selection.drawings
-    ? [{ mode: 'nesting', reason: `${plural(selection.drawings, 'DXF part')} to nest` }]
+    ? [
+        {
+          mode: 'nesting',
+          reason: tr('{count} to nest', { count: plural(selection.drawings, 'DXF part') }),
+        },
+      ]
     : [];
   const kinds = [
     { count: images.length, modes: photoModes() },

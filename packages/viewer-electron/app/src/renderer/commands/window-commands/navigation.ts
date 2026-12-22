@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { effectiveWindowUI } from '@/renderer/state/effective-ui';
 import { changeSetting } from './settings';
 import { activeWorkspace, announce, changeWorkspace, getState } from '@/renderer/state/store';
@@ -241,19 +242,23 @@ export function navigationCommands({
       run: async () => {
         const status = await window.viewer.shellCommand('install');
         if (status.problem) throw new Error(status.problem);
-        if (!status.installed) throw new Error('The Viewer CLI could not be installed.');
+        if (!status.installed) throw new Error(tr('The Viewer CLI could not be installed.'));
         if (status.executable === false)
           throw new Error(
-            'The Viewer CLI exists but is not executable. Open Settings → Navigation to review it.',
+            tr(
+              'The Viewer CLI exists but is not executable. Open Settings → Navigation to review it.',
+            ),
           );
         announce(
-          'Viewer CLI is ready. Run viewer . in your terminal, or ~/.local/bin/viewer . if it is not on PATH.',
+          tr(
+            'Viewer CLI is ready. Run viewer . in your terminal, or ~/.local/bin/viewer . if it is not on PATH.',
+          ),
         );
       },
     },
     {
       id: 'toggle-sidebar',
-      label: ui.sidebar.visible ? 'Hide Window Navigation' : 'Show Window Navigation',
+      label: ui.sidebar.visible ? tr('Hide Window Navigation') : tr('Show Window Navigation'),
       group: 'View',
       icon: 'sidebar',
       aliases: ['sb', 'window sidebar'],
@@ -264,7 +269,7 @@ export function navigationCommands({
     },
     {
       id: 'toggle-titlebar',
-      label: ui.titlebar.visible ? 'Hide Title Bar' : 'Show Title Bar',
+      label: ui.titlebar.visible ? tr('Hide Title Bar') : tr('Show Title Bar'),
       group: 'View',
       icon: 'titlebar',
       aliases: ['title bar', 'titlebar', 'chrome', 'toolbar', 'tb'],
@@ -277,8 +282,8 @@ export function navigationCommands({
       id: 'plane-sidebar',
       label: (context) =>
         context.folder?.sidebar?.visible !== false
-          ? 'Hide Plane Navigation'
-          : 'Show Plane Navigation',
+          ? tr('Hide Plane Navigation')
+          : tr('Show Plane Navigation'),
       group: 'Plane',
       icon: 'sidebar',
       aliases: ['ps', 'sidebar', 'navigation'],

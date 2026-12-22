@@ -1,3 +1,4 @@
+import { tr } from '@/domain/language/text';
 import { parseXML, type XMLNode } from '@/domain/previews/data/xml';
 import { decimalSum, equalDecimal } from './decimal';
 import { rowOf, type RecordTable } from './table';
@@ -154,16 +155,16 @@ export function readStatement(text: string, extension: string): RecordTable {
   if (data.split) notes.push('The table shows parent transactions. See Source for split details.');
   if (data.ignored) notes.push('Other QIF sections remain in Source.');
   return {
-    label: 'Transactions',
+    label: tr('Transactions'),
     headers: [
-      'Date',
-      'Name',
-      'Amount',
-      'Currency',
-      'Type',
-      'Memo',
-      qif ? 'Category' : 'Check',
-      qif ? 'Number' : 'Transaction ID',
+      tr('Date'),
+      tr('Name'),
+      tr('Amount'),
+      tr('Currency'),
+      tr('Type'),
+      tr('Memo'),
+      qif ? tr('Category') : tr('Check{number}', { number: '' }),
+      qif ? tr('Number') : tr('Transaction ID'),
     ],
     rows: data.transactions.map((row, i) => rowOf(i + 1, row)),
     facts: data.incomplete ? [] : facts,
@@ -207,8 +208,11 @@ export function readInvoice(text: string): RecordTable {
   else if (!equalDecimal(sum, value(expected)))
     warnings.push('The line amounts differ from the stated line total.');
   const facts = [field(root, 'ID'), field(root, 'IssueDate')].filter(Boolean);
-  if (sameCurrency && sum) facts.push('Lines ' + currency + ' ' + sum);
-  if (pay) facts.push('Payable ' + (pay.attributes.currencyID ?? '') + ' ' + value(pay));
+  if (sameCurrency && sum) facts.push(tr('Lines {amount}', { amount: currency + ' ' + sum }));
+  if (pay)
+    facts.push(
+      tr('Payable {amount}', { amount: (pay.attributes.currencyID ?? '') + ' ' + value(pay) }),
+    );
   const rows = lines.map((line, i) => {
     const quantity = one(line, credit ? 'CreditedQuantity' : 'InvoicedQuantity');
     const item = one(line, 'Item');
@@ -223,8 +227,16 @@ export function readInvoice(text: string): RecordTable {
     ]);
   });
   return {
-    label: credit ? 'Credit note' : 'Invoice',
-    headers: ['Line', 'Item', 'Quantity', 'Unit', 'Unit price', 'Amount', 'Currency'],
+    label: credit ? tr('Credit note') : tr('Invoice'),
+    headers: [
+      tr('Line'),
+      tr('Item'),
+      tr('Quantity'),
+      tr('Unit'),
+      tr('Unit price'),
+      tr('Amount'),
+      tr('Currency'),
+    ],
     rows,
     facts,
     notice: warnings.join(' ') || undefined,
