@@ -12,12 +12,12 @@ import type {
   FileEntry,
   Resource,
   ResourceRead,
-} from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import EmbeddedPreview from '../src/renderer/previews/modules/EmbeddedPreview';
-import { choosePreview, previewModules } from '../src/renderer/previews/registry';
+} from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import EmbeddedPreview from '@/renderer/previews/modules/EmbeddedPreview';
+import { choosePreview, previewModules } from '@/renderer/previews/registry';
 
-vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
+vi.mock('@/renderer/previews/modules/PDFPreview', () => ({
   default: (props: PreviewContext & { printable?: boolean }) => (
     <p>
       {props.resource.entry.name}{' '}
@@ -25,7 +25,7 @@ vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
     </p>
   ),
 }));
-vi.mock('../src/renderer/ui/navigation/NativeOpenActions', () => ({
+vi.mock('@/renderer/ui/navigation/NativeOpenActions', () => ({
   NativeOpenActions: ({ path }: { path: string }) => <p>Open {path} in its app</p>,
 }));
 beforeEach(() => {

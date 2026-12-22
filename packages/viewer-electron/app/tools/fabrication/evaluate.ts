@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * The fabrication evaluation over the generated evaluation set (tools/playground/samples/
  * fabrication.ts): names read, drawings measured, findings graded and corrections made, then a
@@ -10,23 +10,23 @@ import { temporalIdentity } from '../../src/domain/files/item-identity';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import type { Finding, InventoryItem, InventorySource } from '../../src/domain/fabrication/answer';
-import type { FindingGrade } from '../../src/domain/tours/tour';
-import type { Hole, MeasureOutcome, Measurement } from '../../src/domain/fabrication/measure';
-import type { EvaluationPart } from '../playground/samples/fabrication';
-import { correctDrawing, correctionFor } from '../../src/domain/fabrication/correction';
-import { gradeFinding } from '../../src/domain/fabrication/grade';
-import { measureDrawing, measureTolerances } from '../../src/domain/fabrication/measure';
-import { groupByThickness, readJobName } from '../../src/domain/fabrication/names';
-import { readCutDrawing } from '../../src/domain/layout/nesting/drawing';
-import { countText } from '../../src/domain/layout/nesting/format';
-import { extractParts } from '../../src/domain/layout/nesting/parts';
-import { nestingDefaults } from '../../src/domain/layout/nesting/plan';
-import { nestProblem } from '../../src/domain/layout/nesting/problem';
-import { nestSearch } from '../../src/domain/layout/nesting/search';
-import type { NestUpdate } from '../../src/domain/layout/nesting/search';
-import { parseDrawing } from '../../src/domain/previews/drawings/dxf/geometry';
-import { evaluationParts } from '../playground/samples/fabrication';
+import type { Finding, InventoryItem, InventorySource } from '@/domain/fabrication/answer';
+import type { FindingGrade } from '@/domain/tours/tour';
+import type { Hole, MeasureOutcome, Measurement } from '@/domain/fabrication/measure';
+import type { EvaluationPart } from '@tools/playground/samples/fabrication';
+import { correctDrawing, correctionFor } from '@/domain/fabrication/correction';
+import { gradeFinding } from '@/domain/fabrication/grade';
+import { measureDrawing, measureTolerances } from '@/domain/fabrication/measure';
+import { groupByThickness, readJobName } from '@/domain/fabrication/names';
+import { readCutDrawing } from '@/domain/layout/nesting/drawing';
+import { countText } from '@/domain/layout/nesting/format';
+import { extractParts } from '@/domain/layout/nesting/parts';
+import { nestingDefaults } from '@/domain/layout/nesting/plan';
+import { nestProblem } from '@/domain/layout/nesting/problem';
+import { nestSearch } from '@/domain/layout/nesting/search';
+import type { NestUpdate } from '@/domain/layout/nesting/search';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { evaluationParts } from '@tools/playground/samples/fabrication';
 
 export interface Tally {
   correct: number;

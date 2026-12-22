@@ -8,9 +8,9 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { EditorView } from '@codemirror/view';
-import TextEditor from '../src/renderer/previews/editor/TextEditor';
-import type { EditorHandle } from '../src/renderer/editing/planes';
-import { defaultSettings } from '../src/domain/services';
+import TextEditor from '@/renderer/previews/editor/TextEditor';
+import type { EditorHandle } from '@/renderer/editing/planes';
+import { defaultSettings } from '@/domain/services';
 
 beforeAll(() => {
   // CodeMirror measures text through ranges, which jsdom does not lay out

@@ -1,6 +1,6 @@
 import type { EventEmitter } from 'node:events';
 import type { Readable, Writable } from 'node:stream';
-import { WorkProblem, type WorkTurn } from '../work-adapter';
+import { WorkProblem, type WorkTurn } from '@/desktop/agents/work-adapter';
 import { HarnessProtocol, type HarnessKind } from './protocol';
 import type { Protocol } from './wire';
 

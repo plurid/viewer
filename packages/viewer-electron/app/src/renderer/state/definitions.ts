@@ -2,23 +2,23 @@ import type {
   DefinitionCatalog,
   WorkspaceDefinition,
   WorkspaceDefinitionReply,
-} from '../../domain/workspaces/definitions/schema';
-import type { ProjectLayout } from '../../domain/workspaces/project';
-import type { Workspace } from '../../domain/contracts';
-import { plural } from '../../domain/plural';
-import type { WorkspaceController } from '../workspace/context';
-import { closePlanes, rootPlanes } from '../commands/closing';
-import { prepareClose } from '../editing/unsaved';
-import { closeTerminal } from '../terminals/sessions';
-import { buildDefinition } from '../../domain/workspaces/definitions/build';
+} from '@/domain/workspaces/definitions/schema';
+import type { ProjectLayout } from '@/domain/workspaces/project';
+import type { Workspace } from '@/domain/contracts';
+import { plural } from '@/domain/plural';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { closePlanes, rootPlanes } from '@/renderer/commands/closing';
+import { prepareClose } from '@/renderer/editing/unsaved';
+import { closeTerminal } from '@/renderer/terminals/sessions';
+import { buildDefinition } from '@/domain/workspaces/definitions/build';
 import {
   isPristineWorkspace,
   maximumWorkspaces,
   mergeWorkspaceVisits,
   withDefinitionOrigins,
-} from '../../domain/workspaces/catalog';
-import { scratchPaneRecord } from '../../domain/workspaces/pane-records';
-import { languageFor } from '../../domain/editing/languages';
+} from '@/domain/workspaces/catalog';
+import { scratchPaneRecord } from '@/domain/workspaces/pane-records';
+import { languageFor } from '@/domain/editing/languages';
 import { scopedPanePresentation } from './folder-presentation';
 import {
   activeWorkspace,
@@ -33,8 +33,8 @@ import { adapters, closedPanes, flushState } from './persistence';
 import { folderPane } from './panes';
 import { switchWorkspace } from './workspaces';
 import { effectiveWindowSettings } from './effective-ui';
-import { stopTour } from '../workspace/tour';
-import { newPlaneFolder } from '../../domain/services';
+import { stopTour } from '@/renderer/workspace/tour';
+import { newPlaneFolder } from '@/domain/services';
 
 export function receiveDefinitions(catalog: DefinitionCatalog): void {
   if ((getState().bootstrap.definitions?.revision ?? -1) > catalog.revision) return;

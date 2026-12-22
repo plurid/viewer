@@ -1,18 +1,18 @@
-import { sameCapturedItem } from '../../domain/files/entries';
+import { sameCapturedItem } from '@/domain/files/entries';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { mkdir, open, opendir, readFile, realpath, rename } from 'node:fs/promises';
 import { z } from 'zod';
-import { fileEntrySchema } from '../schemas';
-import { recipeReadsContent, requestActors } from '../../domain/services';
-import { absolute, entry, entryForScan, exists, validName } from '../files/filesystem';
-import { HiddenPaths } from '../files/hidden-paths';
-import { DocumentStore } from '../persistence/document-store';
-import { renameNames } from '../../domain/operations/batch-rename';
-import { fileCoordination } from '../files/file-coordination';
-import { errorMessage } from '../../domain/errors';
-import { removePrivateData } from '../operations/removal';
-import { containsPath } from '../files/containment';
+import { fileEntrySchema } from '@/desktop/schemas';
+import { recipeReadsContent, requestActors } from '@/domain/services';
+import { absolute, entry, entryForScan, exists, validName } from '@/desktop/files/filesystem';
+import { HiddenPaths } from '@/desktop/files/hidden-paths';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { renameNames } from '@/domain/operations/batch-rename';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { errorMessage } from '@/domain/errors';
+import { removePrivateData } from '@/desktop/operations/removal';
+import { containsPath } from '@/desktop/files/containment';
 import {
   localPublication,
   mergeApproval,
@@ -22,7 +22,7 @@ import {
   reviewModelRows,
   stoppedStatus,
 } from './proposals';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type {
   ActionApproval,
   ActionPlan,
@@ -33,10 +33,10 @@ import type {
   ModelProvider,
   ProposedChange,
   RequestActor,
-} from '../../domain/services';
-import type { FileChange } from '../../domain/files/changes';
-import type { RenameInput } from '../../domain/operations/batch-rename';
-import type { Operations } from '../operations/operations';
+} from '@/domain/services';
+import type { FileChange } from '@/domain/files/changes';
+import type { RenameInput } from '@/domain/operations/batch-rename';
+import type { Operations } from '@/desktop/operations/operations';
 const same = (a: FileEntry, b: FileEntry) =>
   sameCapturedItem(a, b) && a.size === b.size && a.modified === b.modified;
 interface Dependencies {

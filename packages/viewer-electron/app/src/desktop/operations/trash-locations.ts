@@ -1,7 +1,7 @@
 import path from 'node:path';
-import type { DesktopPlatform } from '../../domain/files/trash';
-import { containsPath } from '../files/containment';
-import { realHome } from '../native/home';
+import type { DesktopPlatform } from '@/domain/files/trash';
+import { containsPath } from '@/desktop/files/containment';
+import { realHome } from '@/desktop/native/home';
 
 /** Use a resolved path so a folder shortcut cannot turn a move into a Trash operation. */
 export function inSystemTrash(actual: string) {

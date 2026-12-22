@@ -9,7 +9,7 @@ import {
   splitValue,
   unescapeText,
   unfoldContentLines,
-} from '../src/domain/previews/data/cards';
+} from '@/domain/previews/data/cards';
 
 const crlf = (lines: string[]) => lines.join('\r\n') + '\r\n';
 

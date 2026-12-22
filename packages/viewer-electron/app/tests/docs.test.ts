@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkDocuments, markdownFacts } from '../tools/docs/markdown';
+import { checkDocuments, markdownFacts } from '@tools/docs/markdown';
 
 describe('documentation links', () => {
   const check = (source: string, target = '# Two views\n\n## Same\n\n## Same\n') =>

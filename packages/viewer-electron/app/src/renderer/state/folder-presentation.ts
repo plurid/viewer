@@ -1,13 +1,13 @@
 // Pure folder presentation: safe to use during bootstrap and configuration updates.
-import type { FolderPane, UIPreferences, Workspace, Look } from '../../domain/contracts';
-import type { ApplicationSettings } from '../../domain/services';
+import type { FolderPane, UIPreferences, Workspace, Look } from '@/domain/contracts';
+import type { ApplicationSettings } from '@/domain/services';
 import {
   panePresentation,
   resolveFolderPresentation,
   type FolderPresentation,
-} from '../../domain/preferences/folder-presentation';
-import { resolveWindowPreferences } from '../../domain/preferences/presentation/resolver';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+} from '@/domain/preferences/folder-presentation';
+import { resolveWindowPreferences } from '@/domain/preferences/presentation/resolver';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 
 interface PresentationOptions {
   profileID?: string;

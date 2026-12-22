@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import type { EvidenceMark, EvidenceRegion } from '../../domain/files/inspection';
-import { regionPoints } from '../../domain/files/regions';
-import { subscribeTour, tourAtRest } from '../workspace/tour';
+import type { EvidenceMark, EvidenceRegion } from '@/domain/files/inspection';
+import { regionPoints } from '@/domain/files/regions';
+import { subscribeTour, tourAtRest } from '@/renderer/workspace/tour';
 
 /**
  * Outlines over a page or picture: the region a stop is about and its marks, such as the text a

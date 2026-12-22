@@ -3,7 +3,7 @@ import type {
   CustomAction,
   ActionValues,
   ExecutionTask,
-} from '../../domain/automation/actions';
+} from '@/domain/automation/actions';
 
 /** Subscribe before admission: a short process may finish before its ID reply arrives. */
 export async function executeAction(

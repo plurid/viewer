@@ -1,21 +1,21 @@
 import { useMemo } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import type { FolderPresentation } from '../../domain/preferences/folder-presentation';
-import { baseName, parentPath } from '../../domain/workspaces/planes';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderPresentation } from '@/domain/preferences/folder-presentation';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
 import {
   resolveLens,
   type LensDocument,
   type LensOp,
   type ResolvedLens,
-} from '../../domain/files/lenses';
+} from '@/domain/files/lenses';
 import {
   activeLens,
   editLens,
   setCollapsedGroups,
   useLenses,
   type LensView,
-} from '../state/lenses';
-import { report } from '../state/store';
+} from '@/renderer/state/lenses';
+import { report } from '@/renderer/state/store';
 import { lensSections, type ViewSections } from './sections';
 
 /** Names of the dropped items that sit directly inside `folder`; lenses group only those. */

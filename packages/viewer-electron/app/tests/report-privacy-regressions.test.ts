@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DiagnosticLog } from '../src/desktop/diagnostics/diagnostics';
-import { diagnosticReport } from '../src/desktop/diagnostics/report';
-import { redactReport } from '../src/domain/diagnostics/report-redaction';
-import { redactSecrets } from '../src/desktop/diagnostics/failures';
-import { diagnosticFailure } from '../src/domain/diagnostics/failure';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { createWindowHandlers } from '../src/desktop/ipc/window-handlers';
+import { DiagnosticLog } from '@/desktop/diagnostics/diagnostics';
+import { diagnosticReport } from '@/desktop/diagnostics/report';
+import { redactReport } from '@/domain/diagnostics/report-redaction';
+import { redactSecrets } from '@/desktop/diagnostics/failures';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import { schemas } from '@/desktop/ipc/schemas';
+import { createWindowHandlers } from '@/desktop/ipc/window-handlers';
 import { reportFixture } from './support/report-fixtures';
-import { temporaryRoot } from '../tools/temporary';
-import type { ReportPrivateValue } from '../src/domain/diagnostics/report-redaction';
+import { temporaryRoot } from '@tools/temporary';
+import type { ReportPrivateValue } from '@/domain/diagnostics/report-redaction';
 
 vi.mock('electron', () => ({ app: {}, screen: {} }));
 

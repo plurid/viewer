@@ -22,8 +22,9 @@ to your own Trash. The terminal says so first. What you give decides where it op
   scene in `tools/review/scenes` works.
 - **A command** opens in the first scene that shows it. A command no scene shows is found for you in
   **⌘K**, over the sample files.
-- **A check** of [Qualify server planes at the screen](server-checks.md) opens where the check
-  starts. The terminal prints its steps and what you must see.
+- **A check** of [everyday work](everyday-checks.md), 101 to 126, or of
+  [server planes](server-checks.md), 1 to 83, opens where the check starts. The terminal prints its
+  steps and what you must see.
 
 The window shows a sample home folder, never yours. For a check or a command, its Desktop,
 Documents, Downloads, Movies, Music and Pictures hold a few sample files.
@@ -64,13 +65,14 @@ open packages/viewer-electron/app/out/features/index.html
 
 The page is made from what the repository already keeps, so there is no second list to maintain:
 
-| On the page                              | Comes from                                                      |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| Features, keys, commands, menus          | [Features and where to find them](../reference/capabilities.md) |
-| Features behind a switch, marked **Off** | `tools/features/behind.ts`                                      |
-| Pictures                                 | The newest `pnpm review` run that has each scene                |
-| Checks and their steps                   | [Qualify server planes at the screen](server-checks.md)         |
-| Passed and failed                        | Your answers to `pnpm try`                                      |
+| On the page                              | Comes from                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| Features, keys, commands, menus          | [Features and where to find them](../reference/capabilities.md)          |
+| Features behind a switch, marked **Off** | `tools/features/behind.ts`                                               |
+| Pictures                                 | The newest `pnpm review` run that has each scene                         |
+| Checks and their steps                   | [Server checks](server-checks.md), [everyday checks](everyday-checks.md) |
+| Features marked **Not built**            | [File-manager gaps](../research/file-manager-gaps.md)                    |
+| Passed and failed                        | Your answers to `pnpm try`                                               |
 
 Search looks in everything a feature holds, its commands and check steps included. **Has a problem**
 shows what failed, in a check or in a review; **To check** shows what nobody has checked yet. Each
@@ -88,8 +90,9 @@ its label and id: **Lay Out…** `lay-out`. While a switch keeps the feature off
 while a command is in neither.
 
 A scene is matched to a feature by the commands its steps run. When it shows a feature another way,
-it names the command in `shows`; see [Add a scene](review.md#add-a-scene). A new numbered check
-becomes something to try through `tools/try/situations.ts`.
+it names the command in `shows`, or `tools/features/linked-scenes.ts` names both when the feature
+has no command; see [Add a scene](review.md#add-a-scene). A new numbered check becomes something to
+try through `tools/try/situations.ts`.
 
 ## Kept files
 

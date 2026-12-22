@@ -1,16 +1,16 @@
 import { readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { entry, absolute } from '../files/filesystem';
-import { fileCoordination } from '../files/file-coordination';
-import { contentHash } from '../files/content-hash';
+import { entry, absolute } from '@/desktop/files/filesystem';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { contentHash } from '@/desktop/files/content-hash';
 import {
   compareEntries,
   type ComparisonResult,
   type ComparisonRow,
-} from '../../domain/comparison/folders';
-import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
-import type { FileEntry } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/comparison/folders';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
+import type { FileEntry } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
 /** Bounded traversal never follows child symlinks or presents offline paths as equal. */
 export class Comparisons {
   private running = new Map<string, AbortController>();

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { ResourceRead } from '../../../domain/contracts';
+import type { ResourceRead } from '@/domain/contracts';
 import type {
   Calendar,
   CalendarEvent,
@@ -9,13 +9,13 @@ import type {
   Contact,
   ContactDate,
   ContactValue,
-} from '../../../domain/previews/data/cards';
-import type { PreviewContext } from '../contracts';
-import type { ParsedText, SourceReader } from '../ParsedDocument';
-import { cardLimits, decodeFoldedText, readCards } from '../../../domain/previews/data/cards';
-import { plural } from '../../../domain/plural';
-import { ParsedDocument } from '../ParsedDocument';
-import { usePreviewScroll } from '../scroll';
+} from '@/domain/previews/data/cards';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { ParsedText, SourceReader } from '@/renderer/previews/ParsedDocument';
+import { cardLimits, decodeFoldedText, readCards } from '@/domain/previews/data/cards';
+import { plural } from '@/domain/plural';
+import { ParsedDocument } from '@/renderer/previews/ParsedDocument';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
 
 type Cards = Calendar | ContactBook;
 

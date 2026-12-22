@@ -1,10 +1,10 @@
 import type { BrowserWindow } from 'electron';
-import type { DesktopEvent } from '../../domain/contracts';
+import type { DesktopEvent } from '@/domain/contracts';
 import type { ApiHandlers } from './schemas';
-import type { Notes } from '../editing/notes';
-import type { ReviewedFile } from '../native/reviewed-file';
-import type { CommandReceipts } from '../actions/receipts';
-import type { WindowFlushRequests } from '../windows/flush-requests';
+import type { Notes } from '@/desktop/editing/notes';
+import type { ReviewedFile } from '@/desktop/native/reviewed-file';
+import type { CommandReceipts } from '@/desktop/actions/receipts';
+import type { WindowFlushRequests } from '@/desktop/windows/flush-requests';
 import { sendEvent } from './events';
 
 type NoteHandlers = Pick<ApiHandlers, 'notes' | 'receipts'>;

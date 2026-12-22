@@ -8,24 +8,20 @@
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { LineHost } from '../src/renderer/command-line/host';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { quickPreviewRequest } from '../src/renderer/commands/quick-preview';
-import {
-  CommandRegistry,
-  quickPreviewSource,
-  rankCommands,
-} from '../src/renderer/commands/registry';
+import type { FileEntry } from '@/domain/contracts';
+import type { LineHost } from '@/renderer/command-line/host';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import { quickPreviewRequest } from '@/renderer/commands/quick-preview';
+import { CommandRegistry, quickPreviewSource, rankCommands } from '@/renderer/commands/registry';
 import type {
   CommandContext,
   CommandDefinition,
   ResolvedCommand,
-} from '../src/renderer/commands/registry';
-import { QuickPreview } from '../src/renderer/previews/QuickPreview';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
+} from '@/renderer/commands/registry';
+import { QuickPreview } from '@/renderer/previews/QuickPreview';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   flushState,
@@ -33,9 +29,9 @@ import {
   initialize,
   quickPreview,
   useViewer,
-} from '../src/renderer/state/store';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
-import { addPane } from '../src/renderer/state/panes';
+} from '@/renderer/state/store';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
+import { addPane } from '@/renderer/state/panes';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

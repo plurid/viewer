@@ -1,4 +1,4 @@
-import type { SFTPRequest } from '../src/desktop/remote/sftp/codec';
+import type { SFTPRequest } from '@/desktop/remote/sftp/codec';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   decodeClientPacket,
@@ -8,13 +8,13 @@ import {
   framed,
   sftpBounds,
   SFTPWriter,
-} from '../src/desktop/remote/sftp/codec';
+} from '@/desktop/remote/sftp/codec';
 import { assertSafeSFTPAfterEach } from './support/fake-sftp-server';
 import { sftpFixture, sftpTurn } from './support/sftp-fixture';
-import { pread, pwrite, SFTPStreamLifetime } from '../src/desktop/remote/sftp/streams';
-import { SFTPProtocolError, sftpStatusError } from '../src/desktop/remote/sftp/errors';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { encodeReply } from '../src/desktop/remote/sftp/codec';
+import { pread, pwrite, SFTPStreamLifetime } from '@/desktop/remote/sftp/streams';
+import { SFTPProtocolError, sftpStatusError } from '@/desktop/remote/sftp/errors';
+import { remoteLimits } from '@/domain/remote/limits';
+import { encodeReply } from '@/desktop/remote/sftp/codec';
 
 assertSafeSFTPAfterEach();
 afterEach(() => vi.useRealTimers());

@@ -170,8 +170,8 @@ export async function writeProfile(
   }
   if (setup.workReport) {
     const retry = setup.workReport === 'retry';
-    const { WorkRecords } = await import('../../src/desktop/agents/work-records');
-    const { defaultPolicy } = await import('../../src/domain/agents/delegation');
+    const { WorkRecords } = await import('@/desktop/agents/work-records');
+    const { defaultPolicy } = await import('@/domain/agents/delegation');
     const { randomUUID } = await import('node:crypto');
     const goal = 'Compare quantities in the delivery and the purchase order';
     const started = Date.UTC(2026, 10, 9, 10);
@@ -244,7 +244,7 @@ export async function writeProfile(
     });
   }
   if (setup.reportedSessions) {
-    const { AgentSessions } = await import('../../src/desktop/agents/sessions');
+    const { AgentSessions } = await import('@/desktop/agents/sessions');
     const { realpath } = await import('node:fs/promises');
     const sessions = new AgentSessions(directory, () => {});
     for (const [status, title, name] of [
@@ -285,7 +285,7 @@ export async function writeProfile(
     }
   }
   if (setup.commandReceipt) {
-    const { CommandReceipts } = await import('../../src/desktop/actions/receipts');
+    const { CommandReceipts } = await import('@/desktop/actions/receipts');
     const history = new CommandReceipts(directory);
     await history.record({
       id: randomUUID(),
@@ -394,6 +394,9 @@ export async function writeProfile(
     ui,
     favorites: [],
     recents: (setup.recents ?? []).map((relative) => path.join(home, relative)),
+    ...(setup.recentFiles
+      ? { recentFiles: setup.recentFiles.map((relative) => path.join(home, relative)) }
+      : {}),
     activeWorkspace: 'review',
     workspaces,
   };

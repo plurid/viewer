@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { errorMessage } from '../../domain/errors';
-import { baseName } from '../../domain/workspaces/planes';
+import { errorMessage } from '@/domain/errors';
+import { baseName } from '@/domain/workspaces/planes';
 import { Button, CopyButton, Row } from './primitives';
 import { Icon } from './Icon';
 import { FormField } from './FormField';

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Watchers } from '../src/desktop/files/watchers';
-import { createFileHandlers } from '../src/desktop/ipc/file-handlers';
+import { Watchers } from '@/desktop/files/watchers';
+import { createFileHandlers } from '@/desktop/ipc/file-handlers';
 
 const watch = vi.hoisted(() => vi.fn());
-vi.mock('../src/desktop/files/directory-watch', () => ({ watchDirectory: watch }));
+vi.mock('@/desktop/files/directory-watch', () => ({ watchDirectory: watch }));
 vi.mock('electron', () => ({
   shell: { showItemInFolder: vi.fn(), openPath: vi.fn(), openExternal: vi.fn() },
 }));
@@ -172,6 +172,8 @@ describe('shared watcher recovery', () => {
         sizeGet: vi.fn(),
         sizeCancel: vi.fn(),
       },
+      checksums: { sha256: vi.fn(), cancel: vi.fn() },
+      downloads: { download: vi.fn(), cancel: vi.fn() },
       information: { get: vi.fn(), update: vi.fn() },
       watchers,
       ownerAlive: (owner) => alive.has(owner),

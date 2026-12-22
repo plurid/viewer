@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { zipSync } from 'fflate';
 import { sample, zip } from './documents';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 
 const points = [
   [-50, -30, -20],

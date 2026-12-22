@@ -1,4 +1,4 @@
-import { trashLocation } from '../files/trash';
+import { trashLocation } from '@/domain/files/trash';
 import { reorder } from './ui';
 
 interface SidebarLocations {

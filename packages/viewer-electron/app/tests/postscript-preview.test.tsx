@@ -2,36 +2,36 @@
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { Resource } from '../src/domain/contracts';
+import type { Resource } from '@/domain/contracts';
 import type {
   PostScriptInspection,
   GhostscriptStatus,
-} from '../src/domain/previews/documents/postscript';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { inspectPostScript, epsCropMessage } from '../src/domain/previews/documents/postscript';
+} from '@/domain/previews/documents/postscript';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { inspectPostScript, epsCropMessage } from '@/domain/previews/documents/postscript';
 import { postscriptSample } from './support/postscript';
-import PostScriptPreview from '../src/renderer/previews/modules/PostScriptPreview';
+import PostScriptPreview from '@/renderer/previews/modules/PostScriptPreview';
 
 const children = vi.hoisted(() => ({ text: vi.fn(), image: vi.fn(), pdf: vi.fn() }));
-vi.mock('../src/renderer/previews/modules/TextPreview', () => ({
+vi.mock('@/renderer/previews/modules/TextPreview', () => ({
   default: (context: PreviewContext) => {
     children.text(context);
     return <div>Existing text viewer</div>;
   },
 }));
-vi.mock('../src/renderer/previews/modules/ImagePreview', () => ({
+vi.mock('@/renderer/previews/modules/ImagePreview', () => ({
   default: (context: PreviewContext) => {
     children.image(context);
     return <div>Existing image viewer</div>;
   },
 }));
-vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
+vi.mock('@/renderer/previews/modules/PDFPreview', () => ({
   default: (context: PreviewContext) => {
     children.pdf(context);
     return <div>Existing PDF viewer</div>;
   },
 }));
-vi.mock('../src/renderer/previews/HexView', () => ({ HexView: () => <div>File bytes</div> }));
+vi.mock('@/renderer/previews/HexView', () => ({ HexView: () => <div>File bytes</div> }));
 afterEach(cleanup);
 
 const child = (extension: string): Resource =>

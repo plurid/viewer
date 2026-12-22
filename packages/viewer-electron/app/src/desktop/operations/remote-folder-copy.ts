@@ -1,10 +1,10 @@
-import { serverDuplicateProblems } from '../../domain/remote/duplicate';
-import { remoteLimits } from '../../domain/remote/limits';
-import { serverItemKind } from '../../domain/remote/trash';
-import type { TrashProof, TrashProofEntry } from '../../domain/remote/trash';
-import type { Server } from '../remote/server';
-import { codeOf, failure } from '../remote/server';
-import type { SFTPAttributes } from '../remote/sftp/codec';
+import { serverDuplicateProblems } from '@/domain/remote/duplicate';
+import { remoteLimits } from '@/domain/remote/limits';
+import { serverItemKind } from '@/domain/remote/trash';
+import type { TrashProof, TrashProofEntry } from '@/domain/remote/trash';
+import type { Server } from '@/desktop/remote/server';
+import { codeOf, failure } from '@/desktop/remote/server';
+import type { SFTPAttributes } from '@/desktop/remote/sftp/codec';
 
 /** One item of a folder on a server, as a walk of the folder found it. */
 export interface WalkedItem {

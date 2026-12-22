@@ -137,16 +137,17 @@ marks the column. A folder filter keeps its last valid query while you correct i
 
 **Settings → Search** controls the index:
 
-| Control                                  | Effect                                                         |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| **Indexed locations**, **Add Location…** | Folders to index; the default is your Home folder; at most 100 |
-| **Contents** beside a location           | Also extracts document text there; off by default              |
-| **Rebuild Index**                        | Reads every location again                                     |
-| **Index size limit**                     | Soft limit for the local index. Set to 0 for no limit          |
-| **Pause background indexing**            | Stops indexing; results may be incomplete while paused         |
-| **Saved searches**                       | Lists saved searches; remove one here                          |
-| **Excluded names and paths**             | One name or absolute path per line; at most 200                |
-| **Add Common Exclusions**                | Adds the list below without replacing your rules               |
+| Control                                  | Effect                                                          |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| **Indexed locations**, **Add Location…** | Folders to index; the default is your Home folder; at most 100  |
+| **Contents** beside a location           | Also extracts document text there; off by default               |
+| **Rebuild Index**                        | Reads every location again                                      |
+| **Index size limit**                     | Soft limit for the local index. Set to 0 for no limit           |
+| **Find files Git ignores**               | Off by default. On also finds what `.gitignore` files leave out |
+| **Pause background indexing**            | Stops indexing; results may be incomplete while paused          |
+| **Saved searches**                       | Lists saved searches; remove one here                           |
+| **Excluded names and paths**             | One name or absolute path per line; at most 200                 |
+| **Add Common Exclusions**                | Adds the list below without replacing your rules                |
 
 The index stores each file's name, path, extension, kind, size and modification time, locally.
 Indexing never runs OCR and never sends data to a model. Offline drives keep their last results.
@@ -183,6 +184,22 @@ New configurations exclude `~/Library` and these names: `.git`, `node_modules`, 
 `.gradle`, `.m2`, `.cargo`, `.rustup`, `.opam`, `.nvm`, `.pyenv`, `site-packages`, `target` and
 `out`. Existing lists are kept; **Add Common Exclusions** adds the names a list lacks. Rebuild the
 index to pick up content that a removed rule skipped.
+
+### Files Git ignores
+
+Inside a Git repository, a search leaves out what its `.gitignore` files and `.git/info/exclude`
+ignore, such as build output. This holds for the index, subfolder searches and Spotlight-assisted
+results; the files still show in their folders.
+
+- A search that starts in an ignored folder, or inside one, finds the files there. The index keeps
+  their names for this, and none of their text.
+- A repository inside another is read by its own rules.
+- A repository at your home folder, or above it, is not used: it commonly ignores everything but
+  settings files.
+- Your global Git ignore file is not read, and searches on a server do not read any.
+
+A saved change to a `.gitignore` applies to the index within a moment. Turn on **Find files Git
+ignores** in **Settings → Search** to find these files too.
 
 ## Document text
 

@@ -3,13 +3,13 @@ import { mkdtempSync, mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { errorMessage } from '../../src/domain/errors';
+import { errorMessage } from '@/domain/errors';
 import {
   configuredEvaluationProvider,
   inspectEvaluationProviders,
   readEvaluationProviders,
-} from '../../src/desktop/fabrication/evaluation';
-import { Credentials } from '../../src/desktop/models/providers';
+} from '@/desktop/fabrication/evaluation';
+import { Credentials } from '@/desktop/models/providers';
 import { profileEvaluationOptions } from './profile-options';
 
 // This entry opens no renderer, IPC endpoint or model key export. Electron keeps OS key access here.

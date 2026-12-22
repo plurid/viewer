@@ -9,7 +9,7 @@ import {
   replaceNext,
   setSearchQuery,
 } from '@codemirror/search';
-import { IconButton } from '../../ui/primitives';
+import { IconButton } from '@/renderer/ui/primitives';
 import { findStatus, selectFrom, showFind, type FindStatus } from './find';
 
 /** What opened find: ⌘F (or ⌥⌘F, with Replace), and the selected text to find, if any. */

@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import type { ComponentType } from 'react';
-import type { FileEntry, ResourceRead } from '../../src/domain/contracts';
-import type { PreviewContext } from '../../src/renderer/previews/contracts';
-import { initialize } from '../../src/renderer/state/store';
+import type { FileEntry, ResourceRead } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { initialize } from '@/renderer/state/store';
 import { mockElementBox } from './layout';
 import { PreviewFrameFixture } from './preview-frame';
 

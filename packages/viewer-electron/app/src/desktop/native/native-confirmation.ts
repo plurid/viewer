@@ -1,7 +1,7 @@
 import { dialog, type BrowserWindow, type MessageBoxOptions } from 'electron';
-import type { AgentProposal } from '../../domain/agents/requests';
-import { proposalRequester, reviewButton } from '../../domain/agents/review';
-import { sharedClientID } from '../../domain/agents/clients';
+import type { AgentProposal } from '@/domain/agents/requests';
+import { proposalRequester, reviewButton } from '@/domain/agents/review';
+import { sharedClientID } from '@/domain/agents/clients';
 import { windowDialogs } from './window-dialogs';
 
 const maxConfirmationDetail = 6000;

@@ -3,8 +3,8 @@ import {
   copyXMLValue,
   inspectStructured,
   visibleDataRows,
-} from '../src/domain/previews/data/structured';
-import { parseXML } from '../src/domain/previews/data/xml';
+} from '@/domain/previews/data/structured';
+import { parseXML } from '@/domain/previews/data/xml';
 
 it('retains qualified names, attributes, repeated elements and mixed text in source order', () => {
   const source =

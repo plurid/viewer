@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { DefinitionDialogKind } from './DefinitionDialog';
-import type { WorkspaceDefinition } from '../../../domain/workspaces/definitions/schema';
-import { rankWorkspaceChoices } from '../../../domain/workspaces/definitions/query';
-import { canRememberLayout } from '../../../domain/workspaces/ownership';
-import { canCaptureDefinition } from '../../../domain/workspaces/definitions/capture';
-import { openDefinition, receiveDefinitions } from '../../state/definitions';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { rankWorkspaceChoices } from '@/domain/workspaces/definitions/query';
+import { canRememberLayout } from '@/domain/workspaces/ownership';
+import { canCaptureDefinition } from '@/domain/workspaces/definitions/capture';
+import { openDefinition, receiveDefinitions } from '@/renderer/state/definitions';
 import { ProjectManagerOffer } from './ProjectManagerOffer';
 import {
   definitionLinkMatches,
@@ -16,14 +16,14 @@ import {
   orderedWorkspaces,
   richDefinition,
   richSummary,
-} from '../../../domain/workspaces/catalog';
-import { plural } from '../../../domain/plural';
-import { announce, report, useViewer } from '../../state/store';
-import { Dialog, IconButton } from '../primitives';
-import { Icon } from '../Icon';
-import { PathLabel } from '../PathLabel';
-import { ChoiceButton } from '../ChoiceMenu';
-import { Disclosure } from '../Disclosure';
+} from '@/domain/workspaces/catalog';
+import { plural } from '@/domain/plural';
+import { announce, report, useViewer } from '@/renderer/state/store';
+import { Dialog, IconButton } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import './workspaces.css';
 
 const pageSize = 25;

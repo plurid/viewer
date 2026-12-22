@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { projectPathSchema } from '../workspaces/project';
-import { sourceVersionSchema } from '../files/inspection';
-import type { DefinitionDocument } from '../definitions';
-import type { ActionContext } from '../services';
-import { transformPlanSchema } from '../operations/transforms';
-import { requestActors } from '../services';
+import { projectPathSchema } from '@/domain/workspaces/project';
+import { sourceVersionSchema } from '@/domain/files/inspection';
+import type { DefinitionDocument } from '@/domain/definitions';
+import type { ActionContext } from '@/domain/services';
+import { transformPlanSchema } from '@/domain/operations/transforms';
+import { requestActors } from '@/domain/services';
 const id = z
   .string()
   .min(1)

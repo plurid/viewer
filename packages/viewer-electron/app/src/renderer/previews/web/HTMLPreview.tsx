@@ -1,12 +1,12 @@
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import type { PreviewContext } from '../contracts';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import TextPreview from '../modules/TextPreview';
-import { editingPlane } from '../../editing/planes';
-import { Failure, Loading } from '../../ui/primitives';
-import { Icon } from '../../ui/Icon';
-import { report } from '../../state/core';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import TextPreview from '@/renderer/previews/modules/TextPreview';
+import { editingPlane } from '@/renderer/editing/planes';
+import { Failure, Loading } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { report } from '@/renderer/state/core';
 import { useHtmlPreview } from './useHtmlPreview';
 
 type HtmlTab = 'preview' | 'source';

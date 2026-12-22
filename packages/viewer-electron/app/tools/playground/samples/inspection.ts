@@ -1,8 +1,15 @@
 import { createHash } from 'node:crypto';
-import type { Sample } from '../types';
-import type { DistinguishedName } from '../keys';
+import type { Sample } from '@tools/playground/types';
+import type { DistinguishedName } from '@tools/playground/keys';
 import { sample } from './documents';
-import { certificate, openPGPPublicKey, pem, publicP256, signedData, signingKey } from '../keys';
+import {
+  certificate,
+  openPGPPublicKey,
+  pem,
+  publicP256,
+  signedData,
+  signingKey,
+} from '@tools/playground/keys';
 
 /**
  * Certificates and keys, shortcuts, a torrent, a provisioning profile and binaries for the hex

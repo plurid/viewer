@@ -1,11 +1,11 @@
 import { useCallback, useContext, useRef, useState } from 'react';
-import { CommandsContext, useCommandRevision } from '../commands/context';
-import { isPreviewCommand, quickPreviewSource } from '../commands/registry';
-import type { CommandRegistry, CommandRequest } from '../commands/registry';
-import { quickPreviewRequest, runOverQuickPreview } from '../commands/quick-preview';
-import { headerMenu, useHeaderOverflow } from '../workspace/header-overflow';
-import { ContextMenu } from '../ui/ContextMenu';
-import { IconButton } from '../ui/primitives';
+import { CommandsContext, useCommandRevision } from '@/renderer/commands/context';
+import { isPreviewCommand, quickPreviewSource } from '@/renderer/commands/registry';
+import type { CommandRegistry, CommandRequest } from '@/renderer/commands/registry';
+import { quickPreviewRequest, runOverQuickPreview } from '@/renderer/commands/quick-preview';
+import { headerMenu, useHeaderOverflow } from '@/renderer/workspace/header-overflow';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { IconButton } from '@/renderer/ui/primitives';
 import { setPreviewControlsSlot } from './controls';
 
 /** What "…" offers for the file itself, beside its preview's own commands, where they apply. */

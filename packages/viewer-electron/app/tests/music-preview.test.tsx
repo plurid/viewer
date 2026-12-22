@@ -2,10 +2,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { context } from './support/readers';
-import MusicPreview from '../src/renderer/previews/modules/MusicPreview';
-import { PreviewFrameContext } from '../src/renderer/previews/controls';
-import type { SelectionReader } from '../src/renderer/previews/selection';
-import type { Score } from '../src/domain/previews/music/timeline';
+import MusicPreview from '@/renderer/previews/modules/MusicPreview';
+import { PreviewFrameContext } from '@/renderer/previews/controls';
+import type { SelectionReader } from '@/renderer/previews/selection';
+import type { Score } from '@/domain/previews/music/timeline';
 
 const score: Score = {
   title: 'Crossing',

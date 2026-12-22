@@ -1,7 +1,7 @@
-import { hasRemoteLocationScheme } from '../../../domain/remote/location';
-import { baseName } from '../../../domain/workspaces/planes';
-import { macToServerCommands } from '../../remote/transfer-commands';
-import { startPlaneHints } from '../../keys/PlaneHints';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { baseName } from '@/domain/workspaces/planes';
+import { macToServerCommands } from '@/renderer/remote/transfer-commands';
+import { startPlaneHints } from '@/renderer/keys/PlaneHints';
 import {
   activeWorkspace,
   announce,
@@ -10,8 +10,8 @@ import {
   pairPanes,
   setPairSync,
   unpairPane,
-} from '../../state/store';
-import type { CommandContext, CommandDefinition } from '../registry';
+} from '@/renderer/state/store';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /**

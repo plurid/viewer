@@ -1,10 +1,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { inspectImports } from '../tools/architecture/imports';
-import { inspectStatIdentity } from '../tools/architecture/file-identity';
+import { inspectImports } from '@tools/architecture/imports';
+import { inspectStatIdentity } from '@tools/architecture/file-identity';
 
 // These read every source file through the TypeScript compiler: about 25 seconds on a hosted
 // runner, past the suite's 15 second default.
@@ -41,7 +41,7 @@ describe('application module seams', () => {
     const file = path.join(app, 'src/desktop/actions/executions.ts');
     const source = [
       "import fs, { lstat, open } from 'node:fs/promises';",
-      "import { itemIdentity, sameDevice } from '../../domain/files/item-identity';",
+      "import { itemIdentity, sameDevice } from '@/domain/files/item-identity';",
       'export async function probe(file: string) {',
       '  const first = await fs.stat(file);',
       '  itemIdentity(first);',

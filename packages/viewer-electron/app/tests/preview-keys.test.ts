@@ -2,14 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createElement, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import type { FileEntry } from '../src/domain/contracts';
-import { defaultSettings } from '../src/domain/services';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
+import type { FileEntry } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
 import { panelDrawing } from './dxf-fixtures';
 
 // A preview with what answers keys in one: a focusable drawing, an image that answers none, and a
 // panel that closes on Escape itself, as the model shading panel does.
-vi.mock('../src/renderer/previews/PreviewHost', async () => {
+vi.mock('@/renderer/previews/PreviewHost', async () => {
   const { createElement } = await import('react');
   return {
     PreviewHost: ({ path }: { path: string }) =>
@@ -30,14 +30,14 @@ vi.mock('../src/renderer/previews/PreviewHost', async () => {
       ),
   };
 });
-vi.mock('../src/renderer/workspace/LinkedPlaneButton', () => ({ LinkedPlaneButton: () => null }));
+vi.mock('@/renderer/workspace/LinkedPlaneButton', () => ({ LinkedPlaneButton: () => null }));
 
-import { GalleryView, type FileViewProps } from '../src/renderer/explorer/views';
-import { routeExplorerInput } from '../src/renderer/explorer/input';
-import { QuickPreview } from '../src/renderer/previews/QuickPreview';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { createDrawingCanvas } from '../src/renderer/previews/dxf/canvas';
-import { getState, initialize, quickPreview } from '../src/renderer/state/store';
+import { GalleryView, type FileViewProps } from '@/renderer/explorer/views';
+import { routeExplorerInput } from '@/renderer/explorer/input';
+import { QuickPreview } from '@/renderer/previews/QuickPreview';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { createDrawingCanvas } from '@/renderer/previews/dxf/canvas';
+import { getState, initialize, quickPreview } from '@/renderer/state/store';
 
 // jsdom has no modal dialogs; opening one only needs the `open` attribute here.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

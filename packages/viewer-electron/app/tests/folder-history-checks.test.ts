@@ -1,17 +1,17 @@
-import { Desktop } from '../src/desktop/bridge';
+import { Desktop } from '@/desktop/bridge';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { BackgroundFolderHistory } from '../src/desktop/files/folder-history';
-import type { SavedState } from '../src/domain/contracts';
-import type { FolderVisitSave } from '../src/domain/files/folder-visit-changes';
+import type { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { BackgroundFolderHistory } from '@/desktop/files/folder-history';
+import type { SavedState } from '@/domain/contracts';
+import type { FolderVisitSave } from '@/domain/files/folder-visit-changes';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CheckedFolder } from '../src/domain/files/folder-checks';
-import { FolderHistoryChecks } from '../src/desktop/windows/folder-history-checks';
-import { checkFolderCandidates } from '../src/domain/files/folder-checks';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
+import { FolderHistoryChecks } from '@/desktop/windows/folder-history-checks';
+import { checkFolderCandidates } from '@/domain/files/folder-checks';
 
 const workers = vi.hoisted(
   () =>
@@ -28,7 +28,7 @@ const workerControls = vi.hoisted(() => ({
   failNextSend: undefined as Error | undefined,
   terminateNext: undefined as (() => Promise<void>) | undefined,
 }));
-vi.mock('../src/desktop/workers/utility-client', () => ({
+vi.mock('@/desktop/workers/utility-client', () => ({
   launchWorker: vi.fn(() => {
     const terminateImpl = workerControls.terminateNext;
     workerControls.terminateNext = undefined;

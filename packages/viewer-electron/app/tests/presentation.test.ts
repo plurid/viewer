@@ -1,24 +1,24 @@
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import type { Workspace } from '../src/domain/contracts';
-import { scopedPresentation } from '../src/renderer/state/folder-presentation';
-import type { JSONValue } from '../src/domain/workspaces/project';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import type { Workspace } from '@/domain/contracts';
+import { scopedPresentation } from '@/renderer/state/folder-presentation';
+import type { JSONValue } from '@/domain/workspaces/project';
 import { describe, expect, it } from 'vitest';
-import { minimapCorners, normalizePreferences } from '../src/domain/preferences/ui';
-import { defaultSettings } from '../src/domain/services';
-import { settingValue } from '../src/domain/preferences/catalog';
-import { tileLayouts } from '../src/domain/workspaces/tiling';
-import type { PresentationValues } from '../src/domain/preferences/presentation/profile-fields';
+import { minimapCorners, normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
+import { settingValue } from '@/domain/preferences/catalog';
+import { tileLayouts } from '@/domain/workspaces/tiling';
+import type { PresentationValues } from '@/domain/preferences/presentation/profile-fields';
 import {
   compilePresentationValues,
   presentationFields,
-} from '../src/domain/preferences/presentation/profile-fields';
-import type { WindowPreferencesInput } from '../src/domain/preferences/presentation/resolver';
+} from '@/domain/preferences/presentation/profile-fields';
+import type { WindowPreferencesInput } from '@/domain/preferences/presentation/resolver';
 import {
   createWindowPreferencesResolver,
   profileDiagnostics,
   resolveWindowPreferences,
-} from '../src/domain/preferences/presentation/resolver';
-import { profileSchema } from '../src/desktop/preferences/settings-schema';
+} from '@/domain/preferences/presentation/resolver';
+import { profileSchema } from '@/desktop/preferences/settings-schema';
 
 function input(values: Record<string, JSONValue> = {}): WindowPreferencesInput {
   return {

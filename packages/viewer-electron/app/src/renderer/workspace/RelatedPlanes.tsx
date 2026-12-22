@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { activeWorkspace, useViewer } from '../state/store';
-import { paneTitle } from '../../domain/workspaces/planes';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { activeWorkspace, useViewer } from '@/renderer/state/store';
+import { paneTitle } from '@/domain/workspaces/planes';
 import { useWorkspace } from './context';
 
 /**

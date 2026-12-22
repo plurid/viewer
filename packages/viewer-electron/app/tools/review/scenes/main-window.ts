@@ -1,6 +1,6 @@
 /** The main window: each folder view, the sidebar and the title bar. */
-import { deepFolder, longName, sampleFiles, sampleFolders } from '../samples';
-import type { ReviewArea, Scene } from '../types';
+import { deepFolder, longName, sampleFiles, sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
 
 const samples = sampleFolders.samples;
 
@@ -102,6 +102,38 @@ const recentUnfolded: Scene = {
     recents: [sampleFolders.projects, samples, 'Documents'],
   },
   async steps() {},
+};
+
+const recentFiles = [
+  `${samples}/${sampleFiles.picture}`,
+  `${samples}/${sampleFiles.text}`,
+  `${samples}/${sampleFiles.pdf}`,
+];
+
+const recentFilesSidebar: Scene = {
+  id: 'sidebar-recent-files',
+  title: 'Sidebar with recent files',
+  shows: ['clear-recent-files'],
+  mustBeTrue: [
+    'Recent Folders and Recent Files are two sections, each with its own Clear.',
+    'Each file shows the icon of its kind and its name on one line.',
+  ],
+  setup: { folder: samples, view: 'list', sidebar: true, recents: [samples], recentFiles },
+  async steps(page) {
+    await page.waitFor('section[aria-label="Recent Files"] .location', recentFiles.length);
+  },
+};
+
+const recentFilesPalette: Scene = {
+  id: 'recent-files',
+  title: 'The recent files list',
+  shows: ['recent-files'],
+  mustBeTrue: ['The files are listed latest first, each with its folder, and Clear is below them.'],
+  setup: { folder: samples, view: 'list', recentFiles },
+  async steps(page) {
+    await page.palette('Recent Files…');
+    await page.waitFor('.command-palette .command-result', recentFiles.length);
+  },
 };
 
 const recentFolded: Scene = {
@@ -214,6 +246,8 @@ export const mainWindow: ReviewArea = {
     gridView,
     galleryView,
     recentUnfolded,
+    recentFilesSidebar,
+    recentFilesPalette,
     recentFolded,
     titlebarHidden,
     insights,

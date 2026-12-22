@@ -1,9 +1,9 @@
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { pathText } from '../../domain/files/path-label';
-import type { GitActionKind } from '../../domain/comparison/git-actions';
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import type { WindowScopes } from '../commands/window-commands/scope';
-import { captureTarget } from '../commands/target';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { pathText } from '@/domain/files/path-label';
+import type { GitActionKind } from '@/domain/comparison/git-actions';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import type { WindowScopes } from '@/renderer/commands/window-commands/scope';
+import { captureTarget } from '@/renderer/commands/target';
 
 export interface GitCommandActions {
   start(kind: Exclude<GitActionKind, 'commit'>, target: CapturedTarget): void | Promise<void>;

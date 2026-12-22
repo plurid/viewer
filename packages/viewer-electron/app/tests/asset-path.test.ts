@@ -30,7 +30,7 @@ function runAs(processType: string, launch: string[] = []) {
 describe('asset paths', () => {
   it('come from the source tree in development and Resources when packaged', async () => {
     resourcesAt('/Viewer.app/Contents/Resources');
-    const development = await import('../src/desktop/native/assets');
+    const development = await import('@/desktop/native/assets');
     development.setAssetRoot(false, '/Source/app');
     expect(development.assetPath('viewer-ocr')).toBe('/Source/app/assets/viewer-ocr');
     development.setAssetRoot(true, '/Source/app');
@@ -39,12 +39,12 @@ describe('asset paths', () => {
 
   it('use Resources in a utility process, and the source tree in plain Node', async () => {
     resourcesAt('/Viewer.app/Contents/Resources');
-    expect((await import('../src/desktop/native/assets')).assetPath('helper')).toBe(
+    expect((await import('@/desktop/native/assets')).assetPath('helper')).toBe(
       '/Viewer.app/Contents/Resources/helper',
     );
     vi.resetModules();
     resourcesAt(undefined);
-    expect((await import('../src/desktop/native/assets')).assetPath('helper')).toBe(
+    expect((await import('@/desktop/native/assets')).assetPath('helper')).toBe(
       path.resolve('assets/helper'),
     );
   });
@@ -53,13 +53,13 @@ describe('asset paths', () => {
     // Electron's own bundle: what a development utility process has as its Resources folder
     resourcesAt('/Source/node_modules/electron/dist/Electron.app/Contents/Resources');
     runAs('browser');
-    const main = await import('../src/desktop/native/assets');
+    const main = await import('@/desktop/native/assets');
     main.setAssetRoot(false, '/Source/app');
     const launch = main.assetRootArguments();
     expect(launch).toEqual(['--viewer-asset-root=/Source/app/assets']);
     vi.resetModules();
     runAs('utility', launch);
-    const worker = await import('../src/desktop/native/assets');
+    const worker = await import('@/desktop/native/assets');
     expect(worker.assetPath('viewer-macos-files.node')).toBe(
       '/Source/app/assets/viewer-macos-files.node',
     );
@@ -73,7 +73,7 @@ describe('asset paths', () => {
   it('never come from an argument given to the main process', async () => {
     resourcesAt('/Viewer.app/Contents/Resources');
     runAs('browser', ['--viewer-asset-root=/Elsewhere']);
-    const main = await import('../src/desktop/native/assets');
+    const main = await import('@/desktop/native/assets');
     expect(main.assetPath('viewer-macos-files.node')).toBe(
       '/Viewer.app/Contents/Resources/viewer-macos-files.node',
     );
@@ -81,7 +81,7 @@ describe('asset paths', () => {
     // nor from a relative one, in a worker
     vi.resetModules();
     runAs('utility', ['--viewer-asset-root=assets']);
-    expect((await import('../src/desktop/native/assets')).assetPath('helper')).toBe(
+    expect((await import('@/desktop/native/assets')).assetPath('helper')).toBe(
       '/Viewer.app/Contents/Resources/helper',
     );
   });

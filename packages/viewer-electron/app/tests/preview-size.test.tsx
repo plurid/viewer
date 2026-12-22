@@ -5,10 +5,10 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { FolderSizeTask } from '../src/domain/files/metadata';
-import { PreviewSize } from '../src/renderer/previews/PreviewSize';
-import { receiveFolderSize } from '../src/renderer/explorer/sizes';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { PreviewSize } from '@/renderer/previews/PreviewSize';
+import { receiveFolderSize } from '@/renderer/explorer/sizes';
 
 const start = vi.fn<ViewerAPI['folderSizeStart']>();
 const cancel = vi.fn<ViewerAPI['folderSizeCancel']>();

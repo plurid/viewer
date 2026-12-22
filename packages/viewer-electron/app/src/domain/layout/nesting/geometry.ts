@@ -1,5 +1,5 @@
 /** Plane geometry for nesting, in millimetres with y up, as DXF drawings are. */
-import type { Bounds, Point } from '../../previews/drawings/dxf/math';
+import type { Bounds, Point } from '@/domain/previews/drawings/dxf/math';
 
 export type { Bounds, Point };
 /** An affine map: x' = a x + c y + e, y' = b x + d y + f. */

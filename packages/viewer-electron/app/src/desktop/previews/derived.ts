@@ -1,20 +1,20 @@
-import { sameVersionItem } from '../files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { PostScriptStageError } from './postscript-stage';
-import { versionIdentity } from '../../domain/files/item-identity';
-import { lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
 import { constants } from 'node:fs';
 import { open, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import { fileCoordination } from '../files/file-coordination';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { previewContains } from './preview-work';
-import { runProcessor } from '../transforms/process';
+import { runProcessor } from '@/desktop/transforms/process';
 import { imageDimensions } from './image-dimensions';
-import { PreviewDerivation, type PreviewDerivationKind } from '../../domain/previews/derivations';
-import { OfficeLayoutError } from '../../domain/previews/documents/layout';
+import { PreviewDerivation, type PreviewDerivationKind } from '@/domain/previews/derivations';
+import { OfficeLayoutError } from '@/domain/previews/documents/layout';
 import { officeInputLimit, officeOutputLimit } from './office-runtime-manifest';
-import type { OfficeLayoutMetadata } from '../../domain/previews/documents/layout';
+import type { OfficeLayoutMetadata } from '@/domain/previews/documents/layout';
 import { Slots } from './slots';
 
 export type DerivedMode = PreviewDerivationKind;

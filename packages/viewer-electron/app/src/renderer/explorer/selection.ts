@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { FileEntry, SortKey } from '../../domain/contracts';
-import { entryOrder } from '../../domain/files/entries';
-import type { BrowseSession } from '../workspace/sessions';
+import type { FileEntry, SortKey } from '@/domain/contracts';
+import { entryOrder } from '@/domain/files/entries';
+import type { BrowseSession } from '@/renderer/workspace/sessions';
 
 export type FileModifiers = { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean };
 export type FileKey = Pick<
@@ -74,7 +74,6 @@ export function keepPreviewKeys(element: HTMLElement | null): (() => void) | und
   return () => element.removeEventListener('keydown', keydown);
 }
 
-/** The moving cursor is independent of the fixed range anchor and the ordered selected paths. */
 /** Every order a view sorts by, the default first. */
 const sortKeys: readonly SortKey[] = ['name', 'modified', 'created', 'size', 'kind', 'extension'];
 const orders = [true, false].flatMap((foldersFirst) =>
@@ -240,6 +239,7 @@ export class FileSelection {
     if (next.length !== this.session.selection.length) this.commit(next);
   }
 }
+/** The moving cursor is independent of the fixed range anchor and the ordered selected paths. */
 export function useFileSelection(session: BrowseSession, commit: (paths: string[]) => void) {
   return useMemo(() => new FileSelection(session, commit), [session, commit]);
 }

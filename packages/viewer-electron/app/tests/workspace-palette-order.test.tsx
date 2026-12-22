@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
-import { CommandResults } from '../src/renderer/commands/CommandResults';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { CommandResults } from '@/renderer/commands/CommandResults';
 
 afterEach(cleanup);
 const context = {

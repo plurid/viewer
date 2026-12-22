@@ -2,15 +2,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
-import type { JournalPane as Pane, ViewerAPI } from '../src/domain/contracts';
-import type { JournalRecord } from '../src/domain/journal/events';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import JournalPlane from '../src/renderer/journal/JournalPlane';
-import { journalCommands } from '../src/renderer/journal/commands';
-import { windowScopes, type WindowActions } from '../src/renderer/commands/window-commands/scope';
+import type { JournalPane as Pane, ViewerAPI } from '@/domain/contracts';
+import type { JournalRecord } from '@/domain/journal/events';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import JournalPlane from '@/renderer/journal/JournalPlane';
+import { journalCommands } from '@/renderer/journal/commands';
+import { windowScopes, type WindowActions } from '@/renderer/commands/window-commands/scope';
 import { mockElementBox } from './support/layout';
 
 let pane: Pane;

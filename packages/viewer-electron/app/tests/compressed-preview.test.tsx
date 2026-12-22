@@ -5,14 +5,14 @@
  */
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import type { ArchiveEntry, FileEntry, Resource, ResourceRead } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import CompressedPreview from '../src/renderer/previews/modules/CompressedPreview';
+import type { ArchiveEntry, FileEntry, Resource, ResourceRead } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import CompressedPreview from '@/renderer/previews/modules/CompressedPreview';
 import { PreviewFrameFixture } from './support/preview-frame';
-import { initialize } from '../src/renderer/state/store';
+import { initialize } from '@/renderer/state/store';
 import { mockElementBox } from './support/layout';
 
-vi.mock('../src/renderer/ui/navigation/NativeOpenActions', () => ({
+vi.mock('@/renderer/ui/navigation/NativeOpenActions', () => ({
   NativeOpenActions: () => null,
 }));
 beforeAll(() => {

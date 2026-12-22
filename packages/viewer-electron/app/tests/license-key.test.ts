@@ -5,13 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
-import { readLicenseKey } from '../src/desktop/license/signature';
-import { feedPublicKey } from '../src/desktop/updates/signature';
-import { releaseLicenseConfiguration } from '../tools/direct-release';
-import { execRelease, releaseEnvironment, spawnRelease } from '../tools/release-environment';
-import { issueLicenseKey, licenseKeyCommand } from '../tools/license-key';
-import { createSigningKeys, signingKey } from '../tools/update-feed';
-import { temporaryRoot } from '../tools/temporary';
+import { readLicenseKey } from '@/desktop/license/signature';
+import { feedPublicKey } from '@/desktop/updates/signature';
+import { releaseLicenseConfiguration } from '@tools/direct-release';
+import { execRelease, releaseEnvironment, spawnRelease } from '@tools/release-environment';
+import { issueLicenseKey, licenseKeyCommand } from '@tools/license-key';
+import { createSigningKeys, signingKey } from '@tools/update-feed';
+import { temporaryRoot } from '@tools/temporary';
 
 const emptyConfiguration = { publicKey: '', purchaseURL: '' };
 

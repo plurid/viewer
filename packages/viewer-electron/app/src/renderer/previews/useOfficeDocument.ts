@@ -1,7 +1,7 @@
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
-import type { DocumentData } from '../../domain/services';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
+import type { DocumentData } from '@/domain/services';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
 import type { PreviewContext } from './contracts';
 
 /** A page transition keeps sheet choices available while withholding old cells.

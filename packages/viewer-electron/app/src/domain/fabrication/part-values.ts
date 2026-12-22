@@ -3,7 +3,7 @@
  * each comes from (reconcile.ts decides them).
  */
 import type { PartPlan, PartQuantity, ValueSource } from './reconcile';
-import { countText } from '../layout/nesting/format';
+import { countText } from '@/domain/layout/nesting/format';
 import { thicknessText } from './names';
 
 export const valueSourceLabels: Record<ValueSource, string> = {

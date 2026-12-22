@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { settingCatalog } from '../src/domain/preferences/catalog';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
-import { CatalogSettings } from '../src/renderer/ui/settings/CatalogSettings';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { settingCatalog } from '@/domain/preferences/catalog';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
+import { CatalogSettings } from '@/renderer/ui/settings/CatalogSettings';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 
 const directory = '/fixtures/Long job name with spaces and diacritics Șurub/drawings (final)';
 const copyPaths = vi.fn<ViewerAPI['copyPaths']>(async () => {});

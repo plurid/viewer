@@ -1,11 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { MenuEntry, MenuSection } from '../commands/menu';
-import type { ResolvedCommand } from '../commands/registry';
-import { contextMenuSections } from '../commands/menu';
-import { rankCommands } from '../commands/registry';
-import type { Suggestion } from '../commands/suggestions';
-import type { HeaderLead } from '../workspace/header-overflow';
+import type { MenuEntry, MenuSection } from '@/renderer/commands/menu';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import { rankCommands } from '@/renderer/commands/registry';
+import type { Suggestion } from '@/renderer/commands/suggestions';
+import type { HeaderLead } from '@/renderer/workspace/header-overflow';
 import { nextPrefix, typeAheadIndex, typeAheadPause } from './useListKeys';
 import { Icon } from './Icon';
 import { layerCoordinates } from './Popover';

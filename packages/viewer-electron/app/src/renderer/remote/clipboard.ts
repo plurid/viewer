@@ -1,5 +1,5 @@
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import { getState, report, update } from '../state/core';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { getState, report, update } from '@/renderer/state/core';
 
 /**
  * What the person copied on a server, as the desktop last said: places on one server, or null.

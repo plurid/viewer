@@ -1,7 +1,7 @@
-import type { CommandContext } from '../commands/registry';
-import { useCommands, useCommandRevision } from '../commands/context';
-import { report, useViewer } from '../state/store';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { useCommands, useCommandRevision } from '@/renderer/commands/context';
+import { report, useViewer } from '@/renderer/state/store';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 
 /** Reuse captured command targets and the normal proposal/review flow from manual rename. */
 export function RenameActions({

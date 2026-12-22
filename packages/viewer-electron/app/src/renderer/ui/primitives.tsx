@@ -17,12 +17,12 @@ import { Icon, type IconName } from './Icon';
 import { PathLabel, usePathCopy } from './PathLabel';
 import { FileName } from './FileName';
 import type { PathLabelLayout } from './PathLabel';
-import { errorMessage } from '../../domain/errors';
-import { knownPreviewProblem } from '../../domain/previews/reader-problem';
-import { diagnosticFailure } from '../../domain/diagnostics/failure';
-import { boundedDiagnosticInput } from '../../domain/diagnostics/license-key';
-import { getState, report } from '../state/core';
-import { copyPaths, copyText } from '../state/ui';
+import { errorMessage } from '@/domain/errors';
+import { knownPreviewProblem } from '@/domain/previews/reader-problem';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import { boundedDiagnosticInput } from '@/domain/diagnostics/license-key';
+import { getState, report } from '@/renderer/state/core';
+import { copyPaths, copyText } from '@/renderer/state/ui';
 
 export function IconButton({
   icon,

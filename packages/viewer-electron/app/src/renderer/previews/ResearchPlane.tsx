@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { ResearchCollection } from '../../domain/workspaces/collections';
-import { report } from '../state/store';
-import { useWorkspace } from '../workspace/context';
-import { PathLabel } from '../ui/PathLabel';
-import { Icon } from '../ui/Icon';
+import type { ResearchCollection } from '@/domain/workspaces/collections';
+import { report } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Icon } from '@/renderer/ui/Icon';
 import { BibliographyView } from './Bibliography';
 import { researchServices } from './research-services';
 import type { ResearchContext } from './research-files';

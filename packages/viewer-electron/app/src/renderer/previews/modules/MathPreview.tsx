@@ -1,14 +1,14 @@
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useMemo, useState } from 'react';
-import { compileCurve } from '../../../domain/previews/math/curve';
-import { readMath, type MathDocument } from '../../../domain/previews/math/document';
-import { copyText, report } from '../../state/store';
-import type { PreviewContext } from '../contracts';
-import { useSelectionReader } from '../controls';
-import { usePreviewState } from '../state';
-import { plural } from '../../../domain/plural';
-import { Formula } from '../math/Formula';
-import { Plot } from '../math/Plot';
+import { compileCurve } from '@/domain/previews/math/curve';
+import { readMath, type MathDocument } from '@/domain/previews/math/document';
+import { copyText, report } from '@/renderer/state/store';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { useSelectionReader } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { plural } from '@/domain/plural';
+import { Formula } from '@/renderer/previews/math/Formula';
+import { Plot } from '@/renderer/previews/math/Plot';
 import TextPreview from './TextPreview';
 
 interface MathProps {

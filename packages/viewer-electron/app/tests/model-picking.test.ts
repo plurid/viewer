@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { pickModelSurface, pickModelDetail } from '../src/renderer/previews/model/pick-surface';
+import { pickModelSurface, pickModelDetail } from '@/renderer/previews/model/pick-surface';
 
 const rect = { left: 0, top: 0, width: 800, height: 600 };
 const pointer = { clientX: 400, clientY: 300 };

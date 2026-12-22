@@ -18,12 +18,12 @@ import { execFile } from 'node:child_process';
 import type * as FileSystem from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as review from '../src/desktop/native/reviewed-file';
-import * as directorySync from '../src/desktop/persistence/directory-sync';
+import * as review from '@/desktop/native/reviewed-file';
+import * as directorySync from '@/desktop/persistence/directory-sync';
 import { deferred } from './support/deferred';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
-import { PermissionStore } from '../src/desktop/persistence/permission-store';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { PermissionStore } from '@/desktop/persistence/permission-store';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const fs = await importOriginal<typeof FileSystem>();

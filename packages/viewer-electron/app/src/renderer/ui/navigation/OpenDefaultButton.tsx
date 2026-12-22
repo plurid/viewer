@@ -1,5 +1,6 @@
+import { openInApp } from '@/renderer/state/recent-files';
 import { useEffect, useState } from 'react';
-import { report } from '../../state/store';
+import { report } from '@/renderer/state/store';
 
 const names = new Map<string, { until: number; promise: Promise<string | undefined> }>();
 function applicationName(path: string): Promise<string | undefined> {
@@ -52,8 +53,7 @@ export function OpenDefaultButton({
       onClick={() => {
         onOpen?.();
         setBusy(true);
-        void window.viewer
-          .openExternal(path)
+        void openInApp(path)
           .catch(onError)
           .finally(() => setBusy(false));
       }}

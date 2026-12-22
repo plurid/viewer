@@ -2,10 +2,10 @@ import { mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { vi } from 'vitest';
-import { RemoteConnections } from '../../src/desktop/remote/connections';
-import type { RemoteCaller } from '../../src/desktop/remote/connections';
-import { remoteScheme } from '../../src/domain/remote/location';
-import { temporaryRoot } from '../../tools/temporary';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { remoteScheme } from '@/domain/remote/location';
+import { temporaryRoot } from '@tools/temporary';
 import type { LoopbackSSHD } from './loopback-sshd';
 
 /** The window that connects: a file window of the person's. */

@@ -1,7 +1,7 @@
-import { imagePixelLimit } from '../../domain/operations/transforms';
+import { imagePixelLimit } from '@/domain/operations/transforms';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import type { ImageTransform } from '../../domain/operations/transforms';
+import type { ImageTransform } from '@/domain/operations/transforms';
 
 interface Metadata {
   width?: number;

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
-import { temporaryRoot, trashFixtureEntry } from '../tools/temporary';
+import { temporaryRoot, trashFixtureEntry } from '@tools/temporary';
 
 afterEach(() => vi.unstubAllEnvs());
 

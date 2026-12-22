@@ -46,8 +46,8 @@ import {
 import { printedSize, sourcePieces } from './sources';
 import type { LayoutPiece, LayoutSource } from './sources';
 import type { LayoutSettings, PageSetup, PlannedMode } from './settings';
-import { baseName, parentPath } from '../workspaces/planes';
-import { plural } from '../plural';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
+import { plural } from '@/domain/plural';
 
 export interface LayoutResult {
   plan: LayoutTransform;

@@ -2,13 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { previewModules } from '../src/renderer/previews/registry';
-import { localSamples, remoteSamples } from '../tools/playground/catalog';
-import { downloadSample } from '../tools/playground/camera-raw';
-import { maximumSampleBytes, openPlayground, sha256 } from '../tools/playground/files';
-import { generatePlayground } from '../tools/playground/generate';
-import { defaultPlaygroundDirectory, parseArguments } from '../tools/playground/main';
-import { temporaryRoot } from '../tools/temporary';
+import { previewModules } from '@/renderer/previews/registry';
+import { localSamples, remoteSamples } from '@tools/playground/catalog';
+import { downloadSample } from '@tools/playground/camera-raw';
+import { maximumSampleBytes, openPlayground, sha256 } from '@tools/playground/files';
+import { generatePlayground } from '@tools/playground/generate';
+import { defaultPlaygroundDirectory, parseArguments } from '@tools/playground/main';
+import { temporaryRoot } from '@tools/temporary';
 
 const root = () => temporaryRoot('viewer-playground-test-');
 const git = (directory: string, args: string[]) =>

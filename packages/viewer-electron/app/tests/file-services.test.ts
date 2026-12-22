@@ -1,9 +1,9 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FileServices } from '../src/desktop/files/file-services';
-import { defaultSettings } from '../src/domain/services';
-import { FileAccessRequired } from '../src/desktop/files/file-access';
-import { fileCoordination } from '../src/desktop/files/file-coordination';
+import { FileServices } from '@/desktop/files/file-services';
+import { defaultSettings } from '@/domain/services';
+import { FileAccessRequired } from '@/desktop/files/file-access';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 
 const fork = vi.hoisted(() => vi.fn());
 vi.mock('electron', () => ({ utilityProcess: { fork } }));

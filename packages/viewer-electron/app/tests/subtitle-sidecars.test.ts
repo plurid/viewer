@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { sidecarLimits, subtitleSidecars } from '../src/domain/previews/data/subtitle-sidecars';
-import { subtitlesToVTT, subtitleTrack } from '../src/domain/previews/data/subtitles';
+import type { FileEntry } from '@/domain/contracts';
+import { sidecarLimits, subtitleSidecars } from '@/domain/previews/data/subtitle-sidecars';
+import { subtitlesToVTT, subtitleTrack } from '@/domain/previews/data/subtitles';
 
 const file = (name: string, size = 100, mime = 'text/plain'): FileEntry => ({
   path: `/Movies/${name}`,

@@ -1,4 +1,4 @@
-import type { Passage } from '../../../domain/files/relationships';
+import type { Passage } from '@/domain/files/relationships';
 
 export function selectedPassage(layer: HTMLElement, page: number): Passage | undefined {
   const selection = layer.ownerDocument.getSelection();

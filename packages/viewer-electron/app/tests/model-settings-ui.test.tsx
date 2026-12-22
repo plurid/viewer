@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { ModelSettings } from '../src/renderer/ui/models/ModelSettings';
-import { defaultSettings } from '../src/domain/services';
-import type { SettingsSnapshot } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { newModelProvider } from '../src/domain/models/providers';
-import type { SettingsChange } from '../src/renderer/ui/settings/settings-edits';
+import { ModelSettings } from '@/renderer/ui/models/ModelSettings';
+import { defaultSettings } from '@/domain/services';
+import type { SettingsSnapshot } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { newModelProvider } from '@/domain/models/providers';
+import type { SettingsChange } from '@/renderer/ui/settings/settings-edits';
 
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({
   ChoiceButton: ({
     label,
     value,

@@ -1,5 +1,5 @@
-import { cadConversionBytes } from '../../../domain/previews/models/formats';
-import { restoreReaderError } from '../../../domain/previews/reader-problem';
+import { cadConversionBytes } from '@/domain/previews/models/formats';
+import { restoreReaderError } from '@/domain/previews/reader-problem';
 import * as THREE from 'three';
 import wasmURL from 'occt-import-js/dist/occt-import-js.wasm?url';
 import { cadMaterial } from './appearance';

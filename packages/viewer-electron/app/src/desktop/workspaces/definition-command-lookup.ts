@@ -1,5 +1,5 @@
-import type { Workspace } from '../../domain/contracts';
-import type { WorkspaceDefinition } from '../../domain/workspaces/definitions/schema';
+import type { Workspace } from '@/domain/contracts';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
 import type { DefinitionCommandLookup } from './definition-commands';
 
 interface LookupPorts {

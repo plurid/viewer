@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { getState, initialize } from '../src/renderer/state/store';
+import { temporaryRoot } from '@tools/temporary';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { getState, initialize } from '@/renderer/state/store';
 import {
   flushPreferences,
   pendingPreferences,
   queuePreference,
   receiveSettings,
   resetPreferences,
-} from '../src/renderer/state/preferences';
-import { receiveFileChanges } from '../src/renderer/state/file-changes';
-import { resetPersistence } from '../src/renderer/state/persistence';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
+} from '@/renderer/state/preferences';
+import { receiveFileChanges } from '@/renderer/state/file-changes';
+import { resetPersistence } from '@/renderer/state/persistence';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
 
 const write = vi.fn();
 

@@ -1,8 +1,8 @@
-import { errorMessage } from '../../domain/errors';
-import { identityKind } from '../../domain/files/item-identity';
-import type { FolderSizeTask } from '../../domain/files/metadata';
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation, remoteContains } from '../../domain/remote/location';
+import { errorMessage } from '@/domain/errors';
+import { identityKind } from '@/domain/files/item-identity';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation, remoteContains } from '@/domain/remote/location';
 import type { RemoteConnections } from './connections';
 import { failure, join, replyOf, unreadable } from './server';
 import type { RemotePrimitive } from './session';

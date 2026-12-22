@@ -3,14 +3,14 @@
  * plane do. A name starts from the query, cut to fit. A refusal says what to change.
  */
 import { describe, expect, it } from 'vitest';
-import { maxQueryLength, parseFileQuery } from '../src/domain/search/query';
+import { maxQueryLength, parseFileQuery } from '@/domain/search/query';
 import {
   savedSearchCount,
   savedSearchProblem,
   searchName,
   searchNameLength,
-} from '../src/domain/search/saved';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
+} from '@/domain/search/saved';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 
 /** A query of `length` characters, words of the file query language. */
 const queryOf = (length: number) => 'ext:md ' + 'draft '.repeat(length).slice(0, length - 7);

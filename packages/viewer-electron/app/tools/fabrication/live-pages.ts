@@ -11,14 +11,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { getDocument, version } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
-import type { CheckSource, RenderedPage } from '../../src/domain/fabrication/check';
-import { checkLimits } from '../../src/domain/fabrication/check';
-import {
-  pagePictureQuality,
-  pageScale,
-  pageTextRuns,
-} from '../../src/domain/fabrication/page-text';
-import { errorMessage } from '../../src/domain/errors';
+import type { CheckSource, RenderedPage } from '@/domain/fabrication/check';
+import { checkLimits } from '@/domain/fabrication/check';
+import { pagePictureQuality, pageScale, pageTextRuns } from '@/domain/fabrication/page-text';
+import { errorMessage } from '@/domain/errors';
 
 interface NodeCanvas {
   width: number;

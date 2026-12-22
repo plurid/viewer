@@ -1,15 +1,15 @@
-import { readerProblemFields } from '../../domain/previews/reader-problem';
-import { errorMessage } from '../../domain/errors';
-import type { ArchiveListing } from '../../domain/contracts';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
-import type { SQLiteReply, SQLiteRequest } from '../../domain/previews/data/sqlite';
-import type { DocumentData } from '../../domain/services';
-import type { SavedPage } from '../../domain/previews/saved-page';
-import { Archives, readArchiveEntryText } from '../previews/archives';
-import type { ArchiveEntryText } from '../previews/archives';
-import { DocumentCache } from '../previews/document-cache';
-import { readSQLite } from '../previews/sqlite';
-import { readSavedPage } from '../previews/saved-pages';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
+import { errorMessage } from '@/domain/errors';
+import type { ArchiveListing } from '@/domain/contracts';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
+import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
+import type { DocumentData } from '@/domain/services';
+import type { SavedPage } from '@/domain/previews/saved-page';
+import { Archives, readArchiveEntryText } from '@/desktop/previews/archives';
+import type { ArchiveEntryText } from '@/desktop/previews/archives';
+import { DocumentCache } from '@/desktop/previews/document-cache';
+import { readSQLite } from '@/desktop/previews/sqlite';
+import { readSavedPage } from '@/desktop/previews/saved-pages';
 import type { ClientMethods, WorkerRequest } from './utility-client';
 import { workerPort } from './worker-port';
 

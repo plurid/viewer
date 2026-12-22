@@ -1,7 +1,7 @@
 import { inflateSync } from 'node:zlib';
 import { expect, it, vi } from 'vitest';
-import { openArray } from '../src/domain/previews/arrays/open';
-import { numericFile } from '../tools/playground/samples/hdf';
+import { openArray } from '@/domain/previews/arrays/open';
+import { numericFile } from '@tools/playground/samples/hdf';
 import { byteSource } from './support/byte-source';
 
 // h5py encodings with a cycle, an extra large sibling, and a MATLAB user block.

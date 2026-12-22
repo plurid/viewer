@@ -7,18 +7,18 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { journalSummary } from '../src/domain/journal/events';
-import { plural, pluralWord } from '../src/domain/plural';
-import { titleCase } from '../src/domain/title-case';
+import { journalSummary } from '@/domain/journal/events';
+import { plural, pluralWord } from '@/domain/plural';
+import { titleCase } from '@/domain/title-case';
 import {
   defaultShortcuts,
   shortcutFor,
   shortcutGlyphs,
   withShortcut,
-} from '../src/domain/preferences/shortcuts';
-import { keyGlyphs } from '../src/domain/preferences/keymap';
-import { capabilityLabel, operationLabel, statusLabel } from '../src/renderer/ui/status-labels';
-import { Failure, tryAgainLabel } from '../src/renderer/ui/primitives';
+} from '@/domain/preferences/shortcuts';
+import { keyGlyphs } from '@/domain/preferences/keymap';
+import { capabilityLabel, operationLabel, statusLabel } from '@/renderer/ui/status-labels';
+import { Failure, tryAgainLabel } from '@/renderer/ui/primitives';
 
 afterEach(cleanup);
 

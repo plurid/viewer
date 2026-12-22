@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import type { SpeechProvider, SpeechProviderCheck } from '../../domain/speech/providers';
-import { validSpeechEndpoint } from '../../domain/speech/providers';
+import type { SpeechProvider, SpeechProviderCheck } from '@/domain/speech/providers';
+import { validSpeechEndpoint } from '@/domain/speech/providers';
 import {
   ProviderResponseError,
   providerAbort,
   providerResponseJSON,
   requestProvider,
   waitForProvider,
-} from '../models/provider-response';
+} from '@/desktop/models/provider-response';
 
 const modelName = z.string().min(1).max(512);
 const catalog = z.object({ data: z.array(z.object({ id: modelName })).max(5000) });

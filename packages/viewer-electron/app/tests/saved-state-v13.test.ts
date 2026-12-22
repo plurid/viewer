@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { CURRENT_STATE_VERSION } from '../src/domain/contracts';
-import type { SavedState } from '../src/domain/contracts';
-import { Storage, stateSchema } from '../src/desktop/persistence/storage';
-import { backupIdentityMap, restoreBackupState } from '../src/desktop/persistence/backup-state';
+import { temporaryRoot } from '@tools/temporary';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import { Storage, stateSchema } from '@/desktop/persistence/storage';
+import { backupIdentityMap, restoreBackupState } from '@/desktop/persistence/backup-state';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 const saved = (): SavedState => ({

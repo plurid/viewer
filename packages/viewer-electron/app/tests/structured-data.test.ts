@@ -3,7 +3,7 @@ import {
   copyDataValue,
   inspectStructured,
   visibleDataRows,
-} from '../src/domain/previews/data/structured';
+} from '@/domain/previews/data/structured';
 
 it('shares tree navigation across JSON, JSONC, JSON5 and multi-document YAML', () => {
   for (const [extension, text] of [

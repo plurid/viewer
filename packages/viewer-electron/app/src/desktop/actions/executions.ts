@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
-import { sameJSON } from '../../domain/json';
-import { sameCapturedItem } from '../../domain/files/entries';
-import { itemIdentity } from '../../domain/files/item-identity';
-import { sameItem } from '../files/item-identity';
-import { stat } from '../files/stats';
+import { sameJSON } from '@/domain/json';
+import { sameCapturedItem } from '@/domain/files/entries';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { sameItem } from '@/desktop/files/item-identity';
+import { stat } from '@/desktop/files/stats';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 import fs from 'node:fs/promises';
@@ -15,16 +15,16 @@ import type {
   ExecutionTask,
   TerminalProfile,
   ActionValues,
-} from '../../domain/automation/actions';
-import { actionArguments, actionAvailable, actionValues } from '../../domain/automation/actions';
-import type { ApplicationSettings } from '../../domain/services';
-import { entry, absolute } from '../files/filesystem';
-import { executablePath } from '../terminals/terminal-launch';
-import { manualCommandLimit } from '../../domain/automation/receipts';
-import { childEnvironment, shellExecutable } from '../terminals/process-environment';
-import { errorMessage } from '../../domain/errors';
-import { containsPath } from '../files/containment';
-import type { RunTerminalCommand } from '../terminals/terminal-commands';
+} from '@/domain/automation/actions';
+import { actionArguments, actionAvailable, actionValues } from '@/domain/automation/actions';
+import type { ApplicationSettings } from '@/domain/services';
+import { entry, absolute } from '@/desktop/files/filesystem';
+import { executablePath } from '@/desktop/terminals/terminal-launch';
+import { manualCommandLimit } from '@/domain/automation/receipts';
+import { childEnvironment, shellExecutable } from '@/desktop/terminals/process-environment';
+import { errorMessage } from '@/domain/errors';
+import { containsPath } from '@/desktop/files/containment';
+import type { RunTerminalCommand } from '@/desktop/terminals/terminal-commands';
 /** Keeps the last `limit` bytes on a UTF-8 code-point boundary so truncation never emits U+FFFD. */
 function tailUtf8(bytes: Buffer, limit: number): string {
   if (bytes.length <= limit) return bytes.toString('utf8');

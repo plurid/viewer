@@ -4,24 +4,24 @@ import { mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { Credentials } from '../../src/desktop/models/providers';
+import { Credentials } from '@/desktop/models/providers';
 import {
   configuredEvaluationProvider,
   readEvaluationProviders,
-} from '../../src/desktop/fabrication/evaluation';
-import { setAssetRoot } from '../../src/desktop/native/assets';
-import { inspectFile } from '../../src/desktop/files/inspection';
-import { Chats } from '../../src/desktop/chat/service';
-import { ChatDocumentStore } from '../../src/desktop/chat/documents';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import type { ChatReply, ChatDocument } from '../../src/domain/models/chat';
-import type { CanvasDocument } from '../../src/domain/canvases/document';
-import { Storage } from '../../src/desktop/persistence/storage';
-import { temporaryRoot } from '../temporary';
+} from '@/desktop/fabrication/evaluation';
+import { setAssetRoot } from '@/desktop/native/assets';
+import { inspectFile } from '@/desktop/files/inspection';
+import { Chats } from '@/desktop/chat/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { Canvases } from '@/desktop/canvases/service';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import type { ChatReply, ChatDocument } from '@/domain/models/chat';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { Storage } from '@/desktop/persistence/storage';
+import { temporaryRoot } from '@tools/temporary';
 import {
   RobotRehearsalLedger,
   prepareRobotRehearsal,
@@ -33,8 +33,8 @@ import {
   fingerprint,
   digest,
   robotRepairSchema,
-} from '../robotics/rehearsal';
-import { recordRobotRequests } from '../robotics/rehearsal-transport';
+} from '@tools/robotics/rehearsal';
+import { recordRobotRequests } from '@tools/robotics/rehearsal-transport';
 import { mountingBrief, mountingPrompt, comparisonPrompt } from './prompts';
 
 const { values } = parseArgs({

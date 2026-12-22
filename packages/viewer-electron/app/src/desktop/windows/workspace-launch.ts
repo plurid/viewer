@@ -1,12 +1,12 @@
 import { writeSync } from 'node:fs';
-import type { LaunchRequest } from '../../domain/workspaces/launch';
-import type { WorkspaceQueryResult } from '../../domain/workspaces/definitions/query';
-import { resolveWorkspaceQuery } from '../../domain/workspaces/definitions/query';
-import type { Workspace } from '../../domain/contracts';
+import type { LaunchRequest } from '@/domain/workspaces/launch';
+import type { WorkspaceQueryResult } from '@/domain/workspaces/definitions/query';
+import { resolveWorkspaceQuery } from '@/domain/workspaces/definitions/query';
+import type { Workspace } from '@/domain/contracts';
 import type {
   WorkspaceDefinition,
   DefinitionRootState,
-} from '../../domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 
 export async function resolveWorkspaceLaunchQuery(
   open: readonly Workspace[],

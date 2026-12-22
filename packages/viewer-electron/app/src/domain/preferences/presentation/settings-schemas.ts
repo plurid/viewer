@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { portablePath as localPath } from '../../schemas';
-import { tileLayouts } from '../../workspaces/tiling';
+import { portablePath as localPath } from '@/domain/schemas';
+import { tileLayouts } from '@/domain/workspaces/tiling';
 
 export const appearanceSchema = z.enum(['system', 'dark', 'light']);
 export const themeChoiceSchema = z

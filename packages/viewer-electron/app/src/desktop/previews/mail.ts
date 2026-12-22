@@ -1,14 +1,14 @@
-import { versionIdentity } from '../../domain/files/item-identity';
-import type { FileStats as Stats } from '../files/stats';
-import { fileStat } from '../files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import type { FileStats as Stats } from '@/desktop/files/stats';
+import { fileStat } from '@/desktop/files/stats';
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 
-import type { DocumentData } from '../../domain/services';
-import type { Mailbox, MailboxRow, MailboxSpan } from '../../domain/previews/mail/mailbox';
-import type { SavedPage } from '../../domain/previews/saved-page';
-import { fileCoordination } from '../files/file-coordination';
+import type { DocumentData } from '@/domain/services';
+import type { Mailbox, MailboxRow, MailboxSpan } from '@/domain/previews/mail/mailbox';
+import type { SavedPage } from '@/domain/previews/saved-page';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { documentBytes } from './formats';
 import {
   emlxMessage,
@@ -16,17 +16,17 @@ import {
   messagePage,
   messageText,
   readMessage,
-} from '../../domain/previews/mail/message';
+} from '@/domain/previews/mail/message';
 import {
   MailboxScanner,
   mailboxLimits,
   mailboxMessage,
   mailboxRow,
-} from '../../domain/previews/mail/mailbox';
-import { outlookStoreFormats } from '../../domain/previews/mail/formats';
-import type { ParsedMail } from '../../domain/previews/mail/message';
-import { parseMime } from '../../domain/previews/mail/mime';
-import { outlookMessage } from '../../domain/previews/mail/outlook';
+} from '@/domain/previews/mail/mailbox';
+import { outlookStoreFormats } from '@/domain/previews/mail/formats';
+import type { ParsedMail } from '@/domain/previews/mail/message';
+import { parseMime } from '@/domain/previews/mail/mime';
+import { outlookMessage } from '@/domain/previews/mail/outlook';
 
 export const parseMail = (bytes: Uint8Array, format: string) =>
   format === 'msg' ? outlookMessage(bytes) : parseMime(bytes);

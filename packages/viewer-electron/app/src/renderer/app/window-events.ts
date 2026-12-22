@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { TaskWorkflowDraft } from '../../domain/command-line/task';
-import type { OperationPlan } from '../../domain/operations/operation-plan';
-import type { CommandContext } from '../commands/registry';
-import type { ProjectCommand } from '../workspace/projects';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { TaskWorkflowDraft } from '@/domain/command-line/task';
+import type { OperationPlan } from '@/domain/operations/operation-plan';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { ProjectCommand } from '@/renderer/workspace/projects';
 
 /**
  * Requests between parts of one renderer window: each DOM event name and the detail it carries.

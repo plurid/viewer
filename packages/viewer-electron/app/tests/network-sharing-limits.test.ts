@@ -1,12 +1,12 @@
 import { expect, it, vi } from 'vitest';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SharingRunner } from '../src/desktop/files/network-sharing';
-import { NetworkSharing, sharingFolder } from '../src/desktop/files/network-sharing';
-import { SharingMetadata } from '../src/desktop/files/sharing-metadata';
-import { createNetworkSharingHandlers } from '../src/desktop/ipc/network-sharing-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { temporaryRoot } from '../tools/temporary';
+import type { SharingRunner } from '@/desktop/files/network-sharing';
+import { NetworkSharing, sharingFolder } from '@/desktop/files/network-sharing';
+import { SharingMetadata } from '@/desktop/files/sharing-metadata';
+import { createNetworkSharingHandlers } from '@/desktop/ipc/network-sharing-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { temporaryRoot } from '@tools/temporary';
 
 it('starts a new forced read after an older in-flight forced read', async () => {
   const root = await temporaryRoot('viewer-sharing-inflight-');

@@ -1,8 +1,8 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useId } from 'react';
-import type { Placement } from '../../../domain/layout/nesting/plan';
-import type { BoxPlacement } from '../../../domain/layout/nesting/rectangles';
-import { placementMatrix } from '../../../domain/layout/nesting/geometry';
+import type { Placement } from '@/domain/layout/nesting/plan';
+import type { BoxPlacement } from '@/domain/layout/nesting/rectangles';
+import { placementMatrix } from '@/domain/layout/nesting/geometry';
 import type { PartView } from './protocol';
 
 /** SVG path data for x, y pairs. */

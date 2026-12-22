@@ -1,8 +1,8 @@
 import { nativeImage, type BrowserWindow, type NativeImage } from 'electron';
 import { z } from 'zod';
-import { modelImageLimits, type ModelImage } from '../../domain/models/images';
-import { insidePixels, type Area } from '../../domain/agents/observation';
-import type { Surface, ObservationWindowKey } from '../agents/observation';
+import { modelImageLimits, type ModelImage } from '@/domain/models/images';
+import { insidePixels, type Area } from '@/domain/agents/observation';
+import type { Surface, ObservationWindowKey } from '@/desktop/agents/observation';
 import { macFiles } from './macos-files';
 
 const windowKey = z.strictObject({

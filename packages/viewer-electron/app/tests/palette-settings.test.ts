@@ -12,18 +12,18 @@ import {
   paletteRows,
   paletteSuggestions,
   settingRows,
-} from '../src/renderer/commands/palette-sections';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import type { PaletteMode } from '../src/renderer/commands/palette-modes';
-import { CommandsContext } from '../src/renderer/commands/context';
+} from '@/renderer/commands/palette-sections';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import type { PaletteMode } from '@/renderer/commands/palette-modes';
+import { CommandsContext } from '@/renderer/commands/context';
 import {
   CommandRegistry,
   type CommandContext,
   type CommandDefinition,
   type ResolvedCommand,
-} from '../src/renderer/commands/registry';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
+} from '@/renderer/commands/registry';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
 
 const context = {} as CommandContext;
 

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { circuitIndex, insidePlot } from '../src/domain/previews/drawings/circuits/inspect';
-import { readCircuit } from '../src/domain/previews/drawings/circuits/read';
+import { circuitIndex, insidePlot } from '@/domain/previews/drawings/circuits/inspect';
+import { readCircuit } from '@/domain/previews/drawings/circuits/read';
 
 it('keeps KiCad pads, footprint transforms, nets, vias and board outlines in millimetres', () => {
   const board = readCircuit(
@@ -193,7 +193,7 @@ M30`;
 });
 
 it('opens every circuit sample with non-empty shapes and visible geometry', async () => {
-  const { circuitSamples } = await import('../tools/playground/samples/circuits');
+  const { circuitSamples } = await import('@tools/playground/samples/circuits');
   for (const sample of circuitSamples()) {
     const drawing = readCircuit(String(sample.bytes), sample.formats[0]!);
     expect(drawing.entities.length, sample.path).toBeGreaterThan(0);

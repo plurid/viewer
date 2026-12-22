@@ -1,13 +1,13 @@
-import type { CapturedTarget, ExecutionTask } from '../../domain/automation/actions';
-import type { Pane } from '../../domain/contracts';
+import type { CapturedTarget, ExecutionTask } from '@/domain/automation/actions';
+import type { Pane } from '@/domain/contracts';
 import {
   attachTaskMember,
   taskReference,
   taskPaneTitle,
   type TaskArea,
   type TaskReference,
-} from '../../domain/workspaces/tasks';
-import { changeWorkspace, getState, update } from '../state/core';
+} from '@/domain/workspaces/tasks';
+import { changeWorkspace, getState, update } from '@/renderer/state/core';
 
 export function changeTaskArea(id: string, change: (area: TaskArea) => TaskArea): void {
   changeWorkspace((space) => ({

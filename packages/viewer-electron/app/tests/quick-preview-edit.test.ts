@@ -6,11 +6,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { PreviewModule } from '../src/renderer/previews/contracts';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { PreviewModule } from '@/renderer/previews/contracts';
 
-vi.mock('../src/renderer/previews/PreviewHost', async () => {
-  const { choosePreview } = await import('../src/renderer/previews/registry');
+vi.mock('@/renderer/previews/PreviewHost', async () => {
+  const { choosePreview } = await import('@/renderer/previews/registry');
   return {
     PreviewHost: ({
       path,
@@ -40,9 +40,9 @@ vi.mock('../src/renderer/previews/PreviewHost', async () => {
     },
   };
 });
-import { QuickPreview, quickPreviewEdit } from '../src/renderer/previews/QuickPreview';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { getState, initialize, quickPreview, receiveSettings } from '../src/renderer/state/store';
+import { QuickPreview, quickPreviewEdit } from '@/renderer/previews/QuickPreview';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { getState, initialize, quickPreview, receiveSettings } from '@/renderer/state/store';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MAX_TEXT_BYTES } from '../../domain/editing/documents';
-import { errorMessage } from '../../domain/errors';
-import type { matchCitations } from '../../domain/previews/bibliography/catalog';
-import { citedReferences } from '../../domain/previews/bibliography/catalog';
-import type { Reference } from '../../domain/previews/bibliography/reference';
+import { MAX_TEXT_BYTES } from '@/domain/editing/documents';
+import { errorMessage } from '@/domain/errors';
+import type { matchCitations } from '@/domain/previews/bibliography/catalog';
+import { citedReferences } from '@/domain/previews/bibliography/catalog';
+import type { Reference } from '@/domain/previews/bibliography/reference';
 import { formatReferences } from './format-references';
-import { plural } from '../../domain/plural';
-import { copyText } from '../state/store';
-import { Dialog } from '../ui/primitives';
+import { plural } from '@/domain/plural';
+import { copyText } from '@/renderer/state/store';
+import { Dialog } from '@/renderer/ui/primitives';
 
 const previewLimit = 16384;
 const formats = {

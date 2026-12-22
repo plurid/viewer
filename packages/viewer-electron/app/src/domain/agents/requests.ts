@@ -1,8 +1,8 @@
-import type { CapturedTarget, ExecutionTask } from '../automation/actions';
-import type { SettingsPatch } from '../services';
-import type { Pane, ViewMode, FileEntry, OperationJob } from '../contracts';
-import type { TransformPlan } from '../operations/transforms';
-import type { SpeechSetup } from '../speech/models';
+import type { CapturedTarget, ExecutionTask } from '@/domain/automation/actions';
+import type { SettingsPatch } from '@/domain/services';
+import type { Pane, ViewMode, FileEntry, OperationJob } from '@/domain/contracts';
+import type { TransformPlan } from '@/domain/operations/transforms';
+import type { SpeechSetup } from '@/domain/speech/models';
 import type { AgentTaskSetup, AgentTaskResult } from './task-workflow';
 
 /** What a terminal read grant shows an agent: the last characters each terminal showed. */

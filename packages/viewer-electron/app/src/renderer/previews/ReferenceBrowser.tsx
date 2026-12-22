@@ -1,16 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { Reference } from '../../domain/previews/bibliography/reference';
-import { referenceQuery, type SearchRow } from '../../domain/previews/bibliography/catalog';
+import type { Reference } from '@/domain/previews/bibliography/reference';
+import { referenceQuery, type SearchRow } from '@/domain/previews/bibliography/catalog';
 import type { ResearchContext } from './research-files';
 import { MetadataLookup } from './MetadataLookup';
-import { plural } from '../../domain/plural';
-import { copyText, report } from '../state/store';
+import { plural } from '@/domain/plural';
+import { copyText, report } from '@/renderer/state/store';
 import { formatReferences } from './format-references';
-import { styles, conversions } from '../../domain/previews/bibliography/convert';
-import { ChoiceButton, MenuButton } from '../ui/ChoiceMenu';
-import { referenceQueryLimit } from '../../domain/workspaces/collections';
+import { styles, conversions } from '@/domain/previews/bibliography/convert';
+import { ChoiceButton, MenuButton } from '@/renderer/ui/ChoiceMenu';
+import { referenceQueryLimit } from '@/domain/workspaces/collections';
 import { usePreviewState } from './state';
 
 const sorts = [

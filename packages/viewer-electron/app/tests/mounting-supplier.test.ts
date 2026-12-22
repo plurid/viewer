@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { startSupplier } from '../tools/mounting/supplier';
-import { partDXF } from '../src/domain/layout/nesting/dxf-writer';
-import { temporaryRoot } from '../tools/temporary';
+import { startSupplier } from '@tools/mounting/supplier';
+import { partDXF } from '@/domain/layout/nesting/dxf-writer';
+import { temporaryRoot } from '@tools/temporary';
 
 const content = partDXF({
   units: 4,

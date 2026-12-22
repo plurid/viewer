@@ -1,10 +1,10 @@
-import type { Pane, Workspace } from '../../domain/contracts';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { isEmptyAgentOrigin } from '../../domain/agents/origin';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { agentCatalog } from '../commands/agent-catalog';
-import type { CommandContext, CommandRegistry } from '../commands/registry';
-import type { WorkspaceController } from '../workspace/context';
+import type { Pane, Workspace } from '@/domain/contracts';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { isEmptyAgentOrigin } from '@/domain/agents/origin';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
+import type { CommandContext, CommandRegistry } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 export type AgentOrigin = { empty: true; pane?: undefined } | { empty: false; pane: Pane };
 

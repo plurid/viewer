@@ -1,7 +1,8 @@
-import type { RemoteConnection } from '../../domain/remote/connections';
+import type { PauseSwitch } from '@/domain/operations/pause';
+import type { RemoteConnection } from '@/domain/remote/connections';
 import type { SFTPAttributes, SFTPListingName, SFTPStatVFS } from './sftp/codec';
-import { UtilityClient } from '../workers/utility-client';
-import type { WorkerBackend } from '../workers/utility-client';
+import { UtilityClient } from '@/desktop/workers/utility-client';
+import type { WorkerBackend } from '@/desktop/workers/utility-client';
 import type { RemoteLane } from './lanes';
 
 export type { RemoteLane } from './lanes';
@@ -123,6 +124,7 @@ export interface RemoteSessionPort {
     signal?: AbortSignal,
     thumbnail?: boolean,
     progress?: RemoteProgress,
+    pause?: PauseSwitch,
   ): Promise<RemotePrimitiveReply>;
   release(id: string): Promise<void>;
   disconnect(id: string): Promise<void>;
@@ -173,6 +175,7 @@ export class RemoteSessions implements RemoteSessionPort {
     signal?: AbortSignal,
     thumbnail = false,
     progress?: RemoteProgress,
+    pause?: PauseSwitch,
   ): Promise<RemotePrimitiveReply> {
     // a transfer has no deadline of its own: it ends once it stops reporting bytes
     const heard = progress
@@ -180,7 +183,7 @@ export class RemoteSessions implements RemoteSessionPort {
           if (typeof value === 'number') progress(value);
         }
       : undefined;
-    return this.client.call('request', [id, lane, request, thumbnail], signal, heard);
+    return this.client.call('request', [id, lane, request, thumbnail], signal, heard, pause);
   }
 
   async release(id: string): Promise<void> {

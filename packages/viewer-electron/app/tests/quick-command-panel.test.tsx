@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { DesktopEvent } from '../src/domain/contracts';
-import type { ExecutionTask } from '../src/domain/automation/actions';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import { QuickCommand } from '../src/renderer/terminals/QuickCommand';
-import { ExecutionPanel } from '../src/renderer/terminals/ExecutionPanel';
+import type { DesktopEvent } from '@/domain/contracts';
+import type { ExecutionTask } from '@/domain/automation/actions';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import { QuickCommand } from '@/renderer/terminals/QuickCommand';
+import { ExecutionPanel } from '@/renderer/terminals/ExecutionPanel';
 
 afterEach(cleanup);
 it('runs once, streams inline, and reconnects after closing without cancelling or resubmitting', async () => {

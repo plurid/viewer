@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SavedState } from '../src/domain/contracts';
-import type { TrashItem } from '../src/domain/files/trash';
+import type { SavedState } from '@/domain/contracts';
+import type { TrashItem } from '@/domain/files/trash';
 import { ownedApp, until } from './owned-app';
 import {
   click as syntheticClick,
@@ -17,7 +17,7 @@ import {
 } from './native/runtime/page';
 import type { PageExpression } from './native/runtime/page-function';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 const root = await temporaryRoot('viewer-trash-browser-');
 const profile = path.join(root, 'Profile'),

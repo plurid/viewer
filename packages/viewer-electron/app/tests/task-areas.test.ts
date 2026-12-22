@@ -2,17 +2,17 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { FileEntry, Pane, SavedState } from '../src/domain/contracts';
-import { CURRENT_STATE_VERSION } from '../src/domain/contracts';
-import { Storage } from '../src/desktop/persistence/storage';
+import type { FileEntry, Pane, SavedState } from '@/domain/contracts';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import { Storage } from '@/desktop/persistence/storage';
 import {
   attachTaskMember,
   taskReference,
   taskReferenceKey,
   type TaskArea,
-} from '../src/domain/workspaces/tasks';
-import { taskController } from '../src/renderer/tasks/controller';
-import { attachCommandReceipt, attachTaskReference } from '../src/renderer/tasks/state';
+} from '@/domain/workspaces/tasks';
+import { taskController } from '@/renderer/tasks/controller';
+import { attachCommandReceipt, attachTaskReference } from '@/renderer/tasks/state';
 import {
   initialize,
   activeWorkspace,
@@ -20,14 +20,14 @@ import {
   flushState,
   removePanes,
   updatePane,
-} from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { temporaryRoot } from '../tools/temporary';
-import { terminalStartDeferred } from '../src/renderer/terminals/sessions';
-import { definitionRunReason } from '../src/renderer/terminals/start-authority';
-import type { AgentTaskBundle } from '../src/domain/agents/task-workflow';
-import { loadNote, noteSession } from '../src/renderer/notes/sessions';
+} from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { temporaryRoot } from '@tools/temporary';
+import { terminalStartDeferred } from '@/renderer/terminals/sessions';
+import { definitionRunReason } from '@/renderer/terminals/start-authority';
+import type { AgentTaskBundle } from '@/domain/agents/task-workflow';
+import { loadNote, noteSession } from '@/renderer/notes/sessions';
 afterEach(async () => {
   await flushState(false);
   vi.unstubAllGlobals();

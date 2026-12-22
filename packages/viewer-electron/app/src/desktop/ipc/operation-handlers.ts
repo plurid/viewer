@@ -1,8 +1,8 @@
 import type { ApiHandlers } from './schemas';
-import type { Operations } from '../operations/operations';
-import type { OperationPlans } from '../operations/operation-plans';
-import type { Checkpoints } from '../operations/checkpoints';
-import type { OperationRequest } from '../../domain/contracts';
+import type { Operations } from '@/desktop/operations/operations';
+import type { OperationPlans } from '@/desktop/operations/operation-plans';
+import type { Checkpoints } from '@/desktop/operations/checkpoints';
+import type { OperationRequest } from '@/domain/contracts';
 
 type OperationHandlers = Pick<
   ApiHandlers,
@@ -10,6 +10,7 @@ type OperationHandlers = Pick<
   | 'jobs'
   | 'dismissJobs'
   | 'cancelJob'
+  | 'pauseJob'
   | 'resolveCollision'
   | 'undo'
   | 'redo'
@@ -19,7 +20,7 @@ type OperationHandlers = Pick<
 interface OperationPorts {
   operations: Pick<
     Operations,
-    'start' | 'load' | 'all' | 'dismiss' | 'cancel' | 'resolve' | 'undo' | 'redo'
+    'start' | 'load' | 'all' | 'dismiss' | 'cancel' | 'pause' | 'resolve' | 'undo' | 'redo'
   >;
   plans: Pick<OperationPlans, 'request'>;
   checkpoints: Pick<Checkpoints, 'list' | 'estimate' | 'remove' | 'restore'>;
@@ -51,6 +52,7 @@ export function createOperationHandlers(ports: OperationPorts): OperationHandler
     },
     dismissJobs: ([ids]) => ports.operations.dismiss(ids),
     cancelJob: ([id]) => ports.operations.cancel(id),
+    pauseJob: ([id, paused]) => ports.operations.pause(id, paused),
     resolveCollision: ([id, decision, applyAll, revision], owner) => {
       requirePerson(owner);
       return ports.operations.resolve(id, decision, applyAll, revision);

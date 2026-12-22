@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { actionValues } from '../../domain/automation/actions';
-import type { ActionInput, ActionValues } from '../../domain/automation/actions';
-import { errorMessage } from '../../domain/errors';
-import { Dialog } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { FormField } from '../ui/FormField';
+import { actionValues } from '@/domain/automation/actions';
+import type { ActionInput, ActionValues } from '@/domain/automation/actions';
+import { errorMessage } from '@/domain/errors';
+import { Dialog } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { FormField } from '@/renderer/ui/FormField';
 
 interface Request {
   title: string;

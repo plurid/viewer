@@ -11,19 +11,19 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
-import type { ApplicationSettings, DocumentData, ModelProvider } from '../../domain/services';
-import type { FileEntry, OperationJob, OperationRequest } from '../../domain/contracts';
-import type { ModelDataPermission } from '../../domain/models/permissions';
-import type { ModelImage } from '../../domain/models/images';
-import type { SegmentationPicture } from '../../domain/models/segmentation';
+import type { ApplicationSettings, DocumentData, ModelProvider } from '@/domain/services';
+import type { FileEntry, OperationJob, OperationRequest } from '@/domain/contracts';
+import type { ModelDataPermission } from '@/domain/models/permissions';
+import type { ModelImage } from '@/domain/models/images';
+import type { SegmentationPicture } from '@/domain/models/segmentation';
 import type {
   InventoryFile,
   InventorySource,
   FabricationAnswer,
-} from '../../domain/fabrication/answer';
-import type { GradeJob } from '../../domain/fabrication/grade';
-import type { MeasureOutcome, Measurement } from '../../domain/fabrication/measure';
-import type { CheckChange, JobContents, JobFolder } from '../../domain/fabrication/job-files';
+} from '@/domain/fabrication/answer';
+import type { GradeJob } from '@/domain/fabrication/grade';
+import type { MeasureOutcome, Measurement } from '@/domain/fabrication/measure';
+import type { CheckChange, JobContents, JobFolder } from '@/domain/fabrication/job-files';
 import type {
   CheckChanges,
   CheckFinding,
@@ -43,27 +43,27 @@ import type {
   RecordInput,
   RecordPicture,
   RenderedPage,
-} from '../../domain/fabrication/check';
+} from '@/domain/fabrication/check';
 import type {
   CheckInputDXF,
   CheckInputDrawing,
   CheckInputPhoto,
   CheckInputRequest,
-} from '../../domain/fabrication/prompt';
-import type { StopMark } from '../../domain/fabrication/tour';
-import type { EvidenceAnchor, EvidenceRegion } from '../../domain/files/inspection';
-import type { TourStop } from '../../domain/tours/tour';
-import type { Providers } from '../models/providers';
-import type { Segmenter } from '../models/segmentation';
+} from '@/domain/fabrication/prompt';
+import type { StopMark } from '@/domain/fabrication/tour';
+import type { EvidenceAnchor, EvidenceRegion } from '@/domain/files/inspection';
+import type { TourStop } from '@/domain/tours/tour';
+import type { Providers } from '@/desktop/models/providers';
+import type { Segmenter } from '@/desktop/models/segmentation';
 import type { HandoffCheck } from './handoff';
-import type { CheckDocument } from '../../domain/fabrication/check-document';
-import type { DXFCorrection } from '../../domain/fabrication/plan';
-import type { HandoffTransform } from '../../domain/fabrication/handoff';
+import type { CheckDocument } from '@/domain/fabrication/check-document';
+import type { DXFCorrection } from '@/domain/fabrication/plan';
+import type { HandoffTransform } from '@/domain/fabrication/handoff';
 import {
   enumerateRequirements,
   requirementConfirmationSchema,
   verifyRequirement,
-} from '../../domain/fabrication/requirements';
+} from '@/domain/fabrication/requirements';
 import { CheckStore } from './check-store';
 import type { PhotoEncoder, PhotoRenderer } from './inputs';
 import {
@@ -71,17 +71,17 @@ import {
   buildInventory,
   fabricationAnswerSchema,
   modelInventory,
-} from '../../domain/fabrication/answer';
+} from '@/domain/fabrication/answer';
 import {
   cutChoicesSchema,
   needsCutValues,
   toCut,
   withCutChoices,
-} from '../../domain/fabrication/cut-choices';
-import { checkFileKind, checkLimits, pageTextLabel } from '../../domain/fabrication/check';
-import { checkAnswerSchema, checkInput, checkInstructions } from '../../domain/fabrication/prompt';
-import { correctedName, listText } from '../../domain/fabrication/plan';
-import { readJobName } from '../../domain/fabrication/names';
+} from '@/domain/fabrication/cut-choices';
+import { checkFileKind, checkLimits, pageTextLabel } from '@/domain/fabrication/check';
+import { checkAnswerSchema, checkInput, checkInstructions } from '@/domain/fabrication/prompt';
+import { correctedName, listText } from '@/domain/fabrication/plan';
+import { readJobName } from '@/domain/fabrication/names';
 import {
   correctedCopy,
   folderContents,
@@ -91,28 +91,20 @@ import {
   jobFolders,
   jobLimits,
   nothingText,
-} from '../../domain/fabrication/job-files';
-import { modelImageLimits } from '../../domain/models/images';
-import {
-  modelDataLabels,
-  modelEndpoint,
-  modelPermissionCovers,
-} from '../../domain/models/permissions';
-import {
-  providerModelID,
-  providerPresets,
-  providerTakesImages,
-} from '../../domain/models/providers';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { commonFolder, tourDefinitionSchema } from '../../domain/tours/tour';
-import { boxRegion } from '../../domain/files/regions';
-import { modelBoxLabel } from '../../domain/models/segmentation';
-import { countText } from '../../domain/layout/nesting/format';
-import { pageQuoteMatcher } from '../../domain/fabrication/quotes';
-import { errorMessage } from '../../domain/errors';
-import { DXF_MAX_BYTES } from '../../domain/previews/drawings/dxf/math';
-import { absolute, entry, list } from '../files/filesystem';
-import { boxSegmenter } from '../models/segmentation';
+} from '@/domain/fabrication/job-files';
+import { modelImageLimits } from '@/domain/models/images';
+import { modelDataLabels, modelEndpoint, modelPermissionCovers } from '@/domain/models/permissions';
+import { providerModelID, providerPresets, providerTakesImages } from '@/domain/models/providers';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { commonFolder, tourDefinitionSchema } from '@/domain/tours/tour';
+import { boxRegion } from '@/domain/files/regions';
+import { modelBoxLabel } from '@/domain/models/segmentation';
+import { countText } from '@/domain/layout/nesting/format';
+import { pageQuoteMatcher } from '@/domain/fabrication/quotes';
+import { errorMessage } from '@/domain/errors';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
+import { absolute, entry, list } from '@/desktop/files/filesystem';
+import { boxSegmenter } from '@/desktop/models/segmentation';
 import {
   hashListed,
   pagePicture,
@@ -464,9 +456,9 @@ export class FabricationChecks {
       notSent: check.result.notSent,
     };
     const [{ decodeDXF }, { parseDrawing }, { measureDrawing }] = await Promise.all([
-      import('../../domain/previews/drawings/dxf/decode'),
-      import('../../domain/previews/drawings/dxf/geometry'),
-      import('../../domain/fabrication/measure'),
+      import('@/domain/previews/drawings/dxf/decode'),
+      import('@/domain/previews/drawings/dxf/geometry'),
+      import('@/domain/fabrication/measure'),
     ]);
     for (const source of check.sources.filter((source) => source.kind === 'dxf')) {
       const bytes = await readListed(source.path, source.version, this.ports.access, DXF_MAX_BYTES);
@@ -1081,7 +1073,7 @@ export class FabricationChecks {
           extracted = this.ports.extract
             ? await this.ports.extract(source.path, signal)
             : await (
-                await import('../previews/formats')
+                await import('@/desktop/previews/formats')
               ).extractDocument(source.path, {
                 pages: 64,
                 signal,
@@ -1196,9 +1188,9 @@ export class FabricationChecks {
       } else {
         const [{ decodeDXF }, { parseDrawing }, { measureDrawing, measurementSummary }] =
           await Promise.all([
-            import('../../domain/previews/drawings/dxf/decode'),
-            import('../../domain/previews/drawings/dxf/geometry'),
-            import('../../domain/fabrication/measure'),
+            import('@/domain/previews/drawings/dxf/decode'),
+            import('@/domain/previews/drawings/dxf/geometry'),
+            import('@/domain/fabrication/measure'),
           ]);
         let outcome: MeasureOutcome;
         try {
@@ -1255,11 +1247,11 @@ export class FabricationChecks {
     };
     const [{ gradeFinding }, { reconcileJob }, { checkTour }, { correctionFor }, { sharedCauses }] =
       await Promise.all([
-        import('../../domain/fabrication/grade'),
-        import('../../domain/fabrication/reconcile'),
-        import('../../domain/fabrication/tour'),
-        import('../../domain/fabrication/correction'),
-        import('../../domain/fabrication/causes'),
+        import('@/domain/fabrication/grade'),
+        import('@/domain/fabrication/reconcile'),
+        import('@/domain/fabrication/tour'),
+        import('@/domain/fabrication/correction'),
+        import('@/domain/fabrication/causes'),
       ]);
     const grades = answer.findings.map((finding) => gradeFinding(finding, job));
     const measurement = (ref: string): Measurement | undefined => {

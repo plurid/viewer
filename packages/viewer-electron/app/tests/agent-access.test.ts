@@ -7,9 +7,9 @@ import {
   type AgentAccessChange,
   type AgentAccessReview,
   type RequestedAgentAccess,
-} from '../src/desktop/agents/agent-access';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
+} from '@/desktop/agents/agent-access';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 const canonicalOverrides = vi.hoisted(() => new Map<string, string>());
 vi.mock('node:fs/promises', async (original) => {

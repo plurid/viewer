@@ -7,25 +7,25 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parse } from 'jsonc-parser';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { ChatDocumentStore } from '../../src/desktop/chat/documents';
-import { inspectFile } from '../../src/desktop/files/inspection';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import type { CanvasDocument } from '../../src/domain/canvases/document';
-import type { ChatDocument, ChatReply } from '../../src/domain/models/chat';
-import { defaultSettings } from '../../src/domain/services';
-import type { ApplicationSettings, ModelProvider } from '../../src/domain/services';
-import { modelPermissionCovers } from '../../src/domain/models/permissions';
-import type { ModelDataPermission } from '../../src/domain/models/permissions';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { ownedApp, until } from '../../tests/owned-app';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { canvasFrame } from '../../tests/native/runtime/canvas';
-import { buildRoboticsPlugin } from '../plugins/robotics/build';
-import { screenshot } from '../docs/record';
-import { temporaryRoot, adoptRetainedNativeFixture } from '../temporary';
-import { hashFile } from '../qualification/source';
+import { Canvases } from '@/desktop/canvases/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { inspectFile } from '@/desktop/files/inspection';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import type { ChatDocument, ChatReply } from '@/domain/models/chat';
+import { defaultSettings } from '@/domain/services';
+import type { ApplicationSettings, ModelProvider } from '@/domain/services';
+import { modelPermissionCovers } from '@/domain/models/permissions';
+import type { ModelDataPermission } from '@/domain/models/permissions';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { ownedApp, until } from '@tests/owned-app';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { canvasFrame } from '@tests/native/runtime/canvas';
+import { buildRoboticsPlugin } from '@tools/plugins/robotics/build';
+import { screenshot } from '@tools/docs/record';
+import { temporaryRoot, adoptRetainedNativeFixture } from '@tools/temporary';
+import { hashFile } from '@tools/qualification/source';
 import {
   RobotRehearsalLedger,
   digest,
@@ -37,7 +37,7 @@ import {
 import type { RobotStage } from './rehearsal';
 import { stationPrompts as prompts, stationStudySchema } from './station-contract';
 import { reviewStationPlugin } from './station-review';
-import type { CanvasActionInput } from '../../src/domain/canvases/actions';
+import type { CanvasActionInput } from '@/domain/canvases/actions';
 import { authorizeStationRun, stationAuthorization } from './station-authorization';
 import { readQualifiedStation } from './station-evidence';
 

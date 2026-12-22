@@ -1,10 +1,10 @@
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { dropHint, refusedHint } from '../../domain/operations/drop-hint';
-import type { DropPlan, DropRefusal } from '../../domain/operations/drop-hint';
-import { placeName } from '../remote/transfer-commands';
-import { serverOf, serversSnapshot } from '../remote/servers';
-import { transferEnd, transferSeconds } from '../state/transfer-pace';
-import { dismissNotice, getState, report } from '../state/core';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { dropHint, refusedHint } from '@/domain/operations/drop-hint';
+import type { DropPlan, DropRefusal } from '@/domain/operations/drop-hint';
+import { placeName } from '@/renderer/remote/transfer-commands';
+import { serverOf, serversSnapshot } from '@/renderer/remote/servers';
+import { transferEnd, transferSeconds } from '@/renderer/state/transfer-pace';
+import { dismissNotice, getState, report } from '@/renderer/state/core';
 import { draggedFrom, draggedHolds, draggedLoad, draggedOver } from './dragged';
 
 export interface DropHintState {

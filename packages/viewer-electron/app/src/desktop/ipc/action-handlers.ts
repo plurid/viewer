@@ -1,5 +1,5 @@
 import type { ApiHandlers } from './schemas';
-import type { ActionPlanner } from '../actions/planner';
+import type { ActionPlanner } from '@/desktop/actions/planner';
 
 type ActionHandlers = Pick<
   ApiHandlers,

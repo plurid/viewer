@@ -3,12 +3,16 @@ import { constants } from 'node:fs';
 import { link, lstat, mkdir, open, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { versionIdentity } from '../../domain/files/item-identity';
-import { fileStat } from '../files/stats';
-import type { FileStats } from '../files/stats';
-import { discardOwnTemporaryFile } from '../operations/removal';
-import { inspectReviewedFile, sameReviewedFile, verifyReviewedFile } from '../native/reviewed-file';
-import type { InspectedFile, ReviewedFile } from '../native/reviewed-file';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { fileStat } from '@/desktop/files/stats';
+import type { FileStats } from '@/desktop/files/stats';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
+import {
+  inspectReviewedFile,
+  sameReviewedFile,
+  verifyReviewedFile,
+} from '@/desktop/native/reviewed-file';
+import type { InspectedFile, ReviewedFile } from '@/desktop/native/reviewed-file';
 import { syncParentDirectory } from './directory-sync';
 
 const pending = new Map<string, Promise<unknown>>();

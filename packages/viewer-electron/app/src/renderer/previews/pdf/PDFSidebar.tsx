@@ -3,9 +3,9 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { resolveOutline, type OutlineEntry } from './outline';
 import { drawPage, type PageDrawing } from './darken';
-import { Loading } from '../../ui/primitives';
-import type { PageColors } from '../../../domain/previews/documents/dark-pages';
-import { useListKeys } from '../../ui/useListKeys';
+import { Loading } from '@/renderer/ui/primitives';
+import type { PageColors } from '@/domain/previews/documents/dark-pages';
+import { useListKeys } from '@/renderer/ui/useListKeys';
 
 /** A page thumbnail, rendered only while its row is in view, dark as its page is. */
 function Thumbnail({

@@ -1,5 +1,5 @@
-import { restoreReaderError } from '../../domain/previews/reader-problem';
-import type { ReaderProblemFields } from '../../domain/previews/reader-problem';
+import { restoreReaderError } from '@/domain/previews/reader-problem';
+import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
 /** One view owns its worker. Late replies cannot complete a cancelled request. */
 export class PreviewWorker {
   private worker: Worker;

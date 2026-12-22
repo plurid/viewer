@@ -1,4 +1,4 @@
-import type { Workspace } from '../contracts';
+import type { Workspace } from '@/domain/contracts';
 import type { WorkspaceDefinition } from './definitions/schema';
 import { searchableDefinition } from './definitions/query';
 import { definitionLinkMatches, richDefinition } from './catalog';

@@ -6,14 +6,14 @@
  */
 import { mkdir, open } from 'node:fs/promises';
 import path from 'node:path';
-import type { HandoffTransform } from '../../domain/fabrication/handoff';
-import type { TourDefinition } from '../../domain/tours/tour';
-import type { DrawReport, NestingInput } from '../transforms/nesting';
-import { evidenceNames, handoffNames, handoffTour } from '../../domain/fabrication/handoff';
-import { countText } from '../../domain/layout/nesting/format';
-import { validName } from '../files/filesystem';
-import { writeNesting } from '../transforms/nesting';
-import { tourText } from '../workspaces/tours';
+import type { HandoffTransform } from '@/domain/fabrication/handoff';
+import type { TourDefinition } from '@/domain/tours/tour';
+import type { DrawReport, NestingInput } from '@/desktop/transforms/nesting';
+import { evidenceNames, handoffNames, handoffTour } from '@/domain/fabrication/handoff';
+import { countText } from '@/domain/layout/nesting/format';
+import { validName } from '@/desktop/files/filesystem';
+import { writeNesting } from '@/desktop/transforms/nesting';
+import { tourText } from '@/desktop/workspaces/tours';
 
 export interface HandoffInput extends NestingInput {
   modified: number;

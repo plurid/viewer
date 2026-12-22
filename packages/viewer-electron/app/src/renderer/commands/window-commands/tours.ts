@@ -1,4 +1,4 @@
-import { fileName, tourFileName } from '../../../domain/tours/tour';
+import { fileName, tourFileName } from '@/domain/tours/tour';
 import {
   openedTour,
   playableTour,
@@ -6,9 +6,9 @@ import {
   tourActive,
   tourControls,
   tourPlayback,
-} from '../../workspace/tour';
-import { editTour, recordStop, tourDraft } from '../../workspace/tours/recorder';
-import type { CommandDefinition } from '../registry';
+} from '@/renderer/workspace/tour';
+import { editTour, recordStop, tourDraft } from '@/renderer/workspace/tours/recorder';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /**

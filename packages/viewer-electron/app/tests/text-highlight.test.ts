@@ -6,10 +6,10 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, ResourceRead } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import TextPreview from '../src/renderer/previews/modules/TextPreview';
-import { initialize } from '../src/renderer/state/store';
+import type { FileEntry, ResourceRead } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import TextPreview from '@/renderer/previews/modules/TextPreview';
+import { initialize } from '@/renderer/state/store';
 import { mockElementBox } from './support/layout';
 
 beforeAll(() => {

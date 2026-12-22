@@ -1,8 +1,8 @@
 import { realpath } from 'node:fs/promises';
-import { itemIdentity } from '../../domain/files/item-identity';
-import { lstat } from '../files/stats';
-import { absolute, entryForScan } from '../files/filesystem';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { absolute, entryForScan } from '@/desktop/files/filesystem';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import {
   activeWork,
   validatePlan,
@@ -14,15 +14,11 @@ import {
   type WorkRequest,
   type WorkStatus,
   type WorkSummary,
-} from '../../domain/agents/delegation';
-import { recoveryPlan } from '../../domain/agents/recovery';
+} from '@/domain/agents/delegation';
+import { recoveryPlan } from '@/domain/agents/recovery';
 import { consent } from './work-consent';
 import { workSession, workSessionSummary } from './work-session';
-import {
-  observationEvidence,
-  watchSchema,
-  type WatchOptions,
-} from '../../domain/agents/observation';
+import { observationEvidence, watchSchema, type WatchOptions } from '@/domain/agents/observation';
 import type { Sharing } from './observation';
 import { AgentRun } from './agent-run';
 import { WorkRecords, type ProjectKey } from './work-records';

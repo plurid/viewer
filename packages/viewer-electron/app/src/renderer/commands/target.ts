@@ -1,6 +1,6 @@
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { FileEntry } from '../../domain/contracts';
-import type { WorkspaceController } from '../workspace/context';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { FileEntry } from '@/domain/contracts';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import type { CommandContext } from './registry';
 
 /** What a file tool acts on: the selection, else the file the plane previews. */

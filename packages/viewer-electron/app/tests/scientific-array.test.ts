@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { zipSync } from 'fflate';
 import { byteSource } from './support/byte-source';
-import { numpy, numpyArchive } from '../src/domain/previews/arrays/numpy';
-import { npy } from '../tools/playground/samples/arrays';
+import { numpy, numpyArchive } from '@/domain/previews/arrays/numpy';
+import { npy } from '@tools/playground/samples/arrays';
 
 it('reads just a header and the requested slice of a NumPy cube', async () => {
   const data = npy(

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nestingLimits } from '../layout/nesting/plan';
+import { nestingLimits } from '@/domain/layout/nesting/plan';
 import { inventoryRefSchema } from './answer';
 import type { PartPlan } from './reconcile';
 

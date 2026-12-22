@@ -6,9 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { hashFile } from '../../../tools/filesystem/fingerprints';
-import type { NativeScenarioHarness } from '../runtime/harness';
-import { pageCall } from '../runtime/page-function';
+import { hashFile } from '@tools/filesystem/fingerprints';
+import type { NativeScenarioHarness } from '@tests/native/runtime/harness';
+import { pageCall } from '@tests/native/runtime/page-function';
 
 export const performanceSampleCount = 5;
 export const performanceWorkloadVersion = 1;

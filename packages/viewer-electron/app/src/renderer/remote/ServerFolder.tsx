@@ -1,13 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { FileEntry, FolderPane, OperationJob } from '../../domain/contracts';
-import { groupEntries, sortEntries } from '../../domain/files/entries';
-import { panePresentation } from '../../domain/preferences/folder-presentation';
-import {
-  remoteSearchFolder,
-  remoteSearchNotes,
-  remoteSearchState,
-} from '../../domain/remote/search';
+import type { FileEntry, FolderPane, OperationJob } from '@/domain/contracts';
+import { groupEntries, sortEntries } from '@/domain/files/entries';
+import { panePresentation } from '@/domain/preferences/folder-presentation';
+import { remoteSearchFolder, remoteSearchNotes, remoteSearchState } from '@/domain/remote/search';
 import {
   displayLocation,
   parseRemoteLocation,
@@ -16,20 +12,20 @@ import {
   remoteJoin,
   remoteName,
   remoteParent,
-} from '../../domain/remote/location';
-import { matchesQuery } from '../../domain/search/query';
-import { useCommandSource } from '../commands/context';
-import { folderCommandPath } from '../commands/folder-target';
-import { revealFile } from '../explorer/anchors';
+} from '@/domain/remote/location';
+import { matchesQuery } from '@/domain/search/query';
+import { useCommandSource } from '@/renderer/commands/context';
+import { folderCommandPath } from '@/renderer/commands/folder-target';
+import { revealFile } from '@/renderer/explorer/anchors';
 import {
   FileBrowserView,
   FolderStatus,
   useFileBrowser,
   useFileMenu,
-} from '../explorer/file-browser';
-import { FileTable } from '../explorer/FileTable';
-import { SearchCoverage } from '../explorer/SearchCoverage';
-import { refreshFolder, reloadFolder, useFolder } from '../explorer/useFolder';
+} from '@/renderer/explorer/file-browser';
+import { FileTable } from '@/renderer/explorer/FileTable';
+import { SearchCoverage } from '@/renderer/explorer/SearchCoverage';
+import { refreshFolder, reloadFolder, useFolder } from '@/renderer/explorer/useFolder';
 import {
   activeWorkspace,
   getState,
@@ -39,8 +35,8 @@ import {
   updatePane,
   useFolderPresentation,
   useViewer,
-} from '../state/store';
-import { Icon } from '../ui/Icon';
+} from '@/renderer/state/store';
+import { Icon } from '@/renderer/ui/Icon';
 import {
   Button,
   Empty,
@@ -49,9 +45,9 @@ import {
   Loading,
   NameDialog,
   tryAgainLabel,
-} from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
-import { browseSession, updateBrowseSession, useBrowseField } from '../workspace/sessions';
+} from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { browseSession, updateBrowseSession, useBrowseField } from '@/renderer/workspace/sessions';
 import { folderProblem } from './folder-problem';
 import { confirmsServerTrash, serverFolderCommands } from './folder-commands';
 import { opensAsServerFile } from './open';

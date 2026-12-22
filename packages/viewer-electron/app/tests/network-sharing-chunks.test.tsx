@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
-import type { ViewerAPI } from '../src/domain/contracts';
-import { initialize } from '../src/renderer/state/store';
-import { readNetworkSharing, sharedFolder } from '../src/renderer/explorer/network-sharing-state';
-import { schemas } from '../src/desktop/ipc/schemas';
-import type { NetworkSharingSnapshot } from '../src/domain/files/network-sharing';
+import type { ViewerAPI } from '@/domain/contracts';
+import { initialize } from '@/renderer/state/store';
+import { readNetworkSharing, sharedFolder } from '@/renderer/explorer/network-sharing-state';
+import { schemas } from '@/desktop/ipc/schemas';
+import type { NetworkSharingSnapshot } from '@/domain/files/network-sharing';
 
 it('queues a fresh forced response for a new action instead of reusing an older in-flight result', async () => {
   const path = '/fixtures/In flight';

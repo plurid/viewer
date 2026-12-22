@@ -21,9 +21,9 @@ import {
   initialize,
   setActivePane,
   storageAdapter,
-} from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { flattenTree, hostID, paneRoute } from '../src/renderer/workspace/tree';
+} from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { flattenTree, hostID, paneRoute } from '@/renderer/workspace/tree';
 
 let rendered: RenderedPlurid | undefined;
 let clock: ReturnType<typeof installFrameClock> | undefined;

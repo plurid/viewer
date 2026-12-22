@@ -9,13 +9,13 @@ import {
   type SpeechProviderRequest,
   type SpeechProvidersSnapshot,
   type SpeechProviderCheck,
-} from '../../domain/speech/providers';
-import type { SpeechLanguage, SpeechTranscript } from '../../domain/speech/recognition';
-import { DocumentStore } from '../persistence/document-store';
-import type { Credentials } from '../models/providers';
+} from '@/domain/speech/providers';
+import type { SpeechLanguage, SpeechTranscript } from '@/domain/speech/recognition';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import type { Credentials } from '@/desktop/models/providers';
 import { HostedTranscription } from './transcription';
 import { SpeechProviderChecks } from './provider-check';
-import { providerAbort, waitForProvider } from '../models/provider-response';
+import { providerAbort, waitForProvider } from '@/desktop/models/provider-response';
 
 const documentSchema = z
   .object({

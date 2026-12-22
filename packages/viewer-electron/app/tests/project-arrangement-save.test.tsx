@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Pane } from '../src/domain/contracts';
-import type { ProjectDefinition, ProjectLayout } from '../src/domain/workspaces/project';
-import { initialize, activeWorkspace } from '../src/renderer/state/store';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { ProjectControls, requestProject } from '../src/renderer/workspace/projects';
+import type { Pane } from '@/domain/contracts';
+import type { ProjectDefinition, ProjectLayout } from '@/domain/workspaces/project';
+import { initialize, activeWorkspace } from '@/renderer/state/store';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { ProjectControls, requestProject } from '@/renderer/workspace/projects';
 
 const placement = (id: string) => ({
   id,

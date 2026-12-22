@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
-import { animationType, maybeAnimated } from '../src/domain/previews/images/sequence';
+import { animationType, maybeAnimated } from '@/domain/previews/images/sequence';
 import { byteSource } from './support/byte-source';
-import { assetBytes } from '../tools/playground/files';
+import { assetBytes } from '@tools/playground/files';
 
 it('distinguishes animated PNG, WebP and AVIF headers without decoding ordinary pictures', async () => {
   const animated = await assetBytes('study.apng');

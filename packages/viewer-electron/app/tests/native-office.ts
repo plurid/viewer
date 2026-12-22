@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { SavedState } from '../src/domain/contracts';
-import type { EvidenceAnchor } from '../src/domain/files/inspection';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { entry } from '../src/desktop/files/filesystem';
+import type { SavedState } from '@/domain/contracts';
+import type { EvidenceAnchor } from '@/domain/files/inspection';
+import { sourceVersion } from '@/domain/files/inspection';
+import { entry } from '@/desktop/files/filesystem';
 import { ownedApp, until } from './owned-app';
 import { officeFixture, workbookSheet } from './office-fixtures';
 import {
@@ -20,7 +20,7 @@ import {
 } from './native/runtime/page';
 import type { PageExpression } from './native/runtime/page-function';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const root = await temporaryRoot('viewer-native-office-');
 const output = path.join(root, 'acceptance');

@@ -1,4 +1,4 @@
-import { remoteLimits } from '../../../domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 
 export type SFTPErrorCode =
   | 'ENOENT'

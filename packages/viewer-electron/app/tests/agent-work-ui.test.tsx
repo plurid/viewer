@@ -8,11 +8,11 @@ import {
   type WorkRequest,
   type WorkReply,
   type WorkRecord,
-} from '../src/domain/agents/delegation';
-import { WorkList } from '../src/renderer/agents/WorkList';
-import { WorkResults } from '../src/renderer/agents/WorkResults';
-import { WorkDialog } from '../src/renderer/agents/WorkDialog';
-import { initialize } from '../src/renderer/state/store';
+} from '@/domain/agents/delegation';
+import { WorkList } from '@/renderer/agents/WorkList';
+import { WorkResults } from '@/renderer/agents/WorkResults';
+import { WorkDialog } from '@/renderer/agents/WorkDialog';
+import { initialize } from '@/renderer/state/store';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

@@ -2,13 +2,13 @@
  * Folders on SSH servers (ADR 0023), as the build that connects to servers shows them. The scenes
  * run against a stand-in for ssh that serves a sample folder: no server and no network.
  */
-import { pageCall } from '../../../tests/native/runtime/page-function';
+import { pageCall } from '@tests/native/runtime/page-function';
 import path from 'node:path';
-import { planeInView } from '../checks';
-import { sampleFiles, sampleFolders, transferSamples } from '../samples';
-import type { ReviewPage } from '../page';
-import type { ReviewArea, Scene, SceneSetup } from '../types';
-import { coverageVariants, standardVariants } from '../variants';
+import { planeInView } from '@tools/review/checks';
+import { sampleFiles, sampleFolders, transferSamples } from '@tools/review/samples';
+import type { ReviewPage } from '@tools/review/page';
+import type { ReviewArea, Scene, SceneSetup } from '@tools/review/types';
+import { coverageVariants, standardVariants } from '@tools/review/variants';
 
 const setup: SceneSetup = {
   folder: sampleFolders.samples,

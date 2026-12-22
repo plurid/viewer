@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { projectedLocalX, type Point } from '../src/renderer/ui/projectedResize';
+import { projectedLocalX, type Point } from '@/renderer/ui/projectedResize';
 
 describe('sidebar resize in plane coordinates', () => {
   it('keeps the same local drag under scale, rotation and perspective', () => {

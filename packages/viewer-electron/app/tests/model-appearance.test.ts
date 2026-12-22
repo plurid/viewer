@@ -4,8 +4,8 @@ import {
   defaultModelAppearance,
   modelLighting,
   normalizeModelAppearance,
-} from '../src/renderer/previews/model/appearance';
-import { modelSurfaceAppearance } from '../src/renderer/previews/model/surface-appearance';
+} from '@/renderer/previews/model/appearance';
+import { modelSurfaceAppearance } from '@/renderer/previews/model/surface-appearance';
 
 it('recovers invalid retained shading values and bounds exposure', () => {
   expect(

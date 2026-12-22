@@ -1,4 +1,4 @@
-import type { Drawing } from '../../src/domain/previews/drawings/dxf/math';
+import type { Drawing } from '@/domain/previews/drawings/dxf/math';
 
 interface PageData {
   attachment: { name: string; widthMm: number; heightMm: number; holes: number };

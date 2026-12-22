@@ -1,18 +1,18 @@
 import type { DragEvent } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   dropTransfer,
   serverClipboardProblems,
   serverDragFrom,
   serverDragFromType,
   serverDragType,
-} from '../../domain/remote/clipboard';
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation } from '../../domain/remote/location';
-import { endDragged, startDragged } from '../explorer/dragged';
-import { getState, report } from '../state/core';
-import { expectBytes } from '../state/transfer-pace';
-import { showDragLabel } from '../ui/DragLabel';
+} from '@/domain/remote/clipboard';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation } from '@/domain/remote/location';
+import { endDragged, startDragged } from '@/renderer/explorer/dragged';
+import { getState, report } from '@/renderer/state/core';
+import { expectBytes } from '@/renderer/state/transfer-pace';
+import { showDragLabel } from '@/renderer/ui/DragLabel';
 
 // the drag types of this Mac's files, as `explorer/file-drop.ts` names them
 const fileDrag = 'application/x-viewer-files';

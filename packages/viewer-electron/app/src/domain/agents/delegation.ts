@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { providerActivity, type ProviderActivity } from './work-activity';
-import { evidenceNavigationSchema } from '../files/inspection';
-import { modelImageLimits, modelImageTypes } from '../models/images';
+import { evidenceNavigationSchema } from '@/domain/files/inspection';
+import { modelImageLimits, modelImageTypes } from '@/domain/models/images';
 
 const directory = z
   .string()

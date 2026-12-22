@@ -5,8 +5,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { watchDirectory, type DirectoryWatch } from '../src/desktop/files/directory-watch';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { watchDirectory, type DirectoryWatch } from '@/desktop/files/directory-watch';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let watch: DirectoryWatch | undefined;

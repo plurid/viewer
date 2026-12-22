@@ -4,16 +4,16 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { sourceVersion, type EvidenceAnchor } from '../../src/domain/files/inspection';
-import { entry } from '../../src/desktop/files/filesystem';
-import { officeFixture } from '../office-fixtures';
-import { defaultPlaygroundDirectory } from '../../tools/playground/main';
-import { qualificationSamples } from '../../tools/playground/qualification-samples';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { sourceVersion, type EvidenceAnchor } from '@/domain/files/inspection';
+import { entry } from '@/desktop/files/filesystem';
+import { officeFixture } from '@tests/office-fixtures';
+import { defaultPlaygroundDirectory } from '@tools/playground/main';
+import { qualificationSamples } from '@tools/playground/qualification-samples';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import {
   attributeOf,
   buttonState,

@@ -1,18 +1,18 @@
-import type { CanvasActionInput } from '../../src/domain/canvases/actions';
+import type { CanvasActionInput } from '@/domain/canvases/actions';
 /** Film retained Meta decisions through native Viewer actions, without a cloud request. */
 import assert from 'node:assert/strict';
 import { readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import type { ChatMessage } from '../../src/domain/models/chat';
-import { ownedApp, until } from '../../tests/owned-app';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { filmControls } from '../docs/film-controls';
-import { sessionReplay } from '../docs/session-replay';
-import { screenshot } from '../docs/record';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import type { ChatMessage } from '@/domain/models/chat';
+import { ownedApp, until } from '@tests/owned-app';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { filmControls } from '@tools/docs/film-controls';
+import { sessionReplay } from '@tools/docs/session-replay';
+import { screenshot } from '@tools/docs/record';
 import { digest, saveEvidence } from './rehearsal';
 import { stationFilmSession } from './station-film-session';
 import { stationStudySchema } from './station-contract';

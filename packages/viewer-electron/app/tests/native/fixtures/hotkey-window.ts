@@ -5,9 +5,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import { app, BrowserWindow, screen } from 'electron';
-import { HotkeyWindow, type WindowBounds } from '../../../src/desktop/windows/hotkey-window';
-import { activateApplication } from '../../../src/desktop/windows/application-dispatch';
-import type { FullscreenPhase } from '../../../src/desktop/windows/fullscreen-transition';
+import { HotkeyWindow, type WindowBounds } from '@/desktop/windows/hotkey-window';
+import { activateApplication } from '@/desktop/windows/application-dispatch';
+import type { FullscreenPhase } from '@/desktop/windows/fullscreen-transition';
 
 interface WindowEvidence {
   id: number;

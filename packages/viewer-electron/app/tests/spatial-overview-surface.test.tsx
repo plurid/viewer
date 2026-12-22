@@ -10,15 +10,15 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import { installMatchMedia, installPointerEvents } from '@plurid/plurid-react/testing';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
-import { viewNavigation, frameTargets } from '../src/renderer/workspace/view-history';
-import { WorkspaceSurface } from '../src/renderer/workspace/WorkspaceSurface';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { SpatialOverviewHandle } from '../src/renderer/workspace/overlays/useSpatialOverview';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
+import { viewNavigation, frameTargets } from '@/renderer/workspace/view-history';
+import { WorkspaceSurface } from '@/renderer/workspace/WorkspaceSurface';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { SpatialOverviewHandle } from '@/renderer/workspace/overlays/useSpatialOverview';
 
 function memoryStorage(): Storage {
   const items = new Map<string, string>();

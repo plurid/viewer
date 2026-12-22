@@ -1,4 +1,4 @@
-import type { PlotStyle, Point } from '../dxf/math';
+import type { PlotStyle, Point } from '@/domain/previews/drawings/dxf/math';
 import { complex, degrees, Plot, polygon, rectangle, transform } from './plot';
 import { atom, child, children, tag, type Form } from './sexpr';
 import { position, shape, value } from './kicad-geometry';

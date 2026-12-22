@@ -1,9 +1,9 @@
 import type { DragEvent, MouseEvent } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { fileGroup } from '../../domain/files/entries';
-import { lensGroupTree, type Lens, type ResolvedLens } from '../../domain/files/lenses';
+import type { FileEntry } from '@/domain/contracts';
+import { fileGroup } from '@/domain/files/entries';
+import { lensGroupTree, type Lens, type ResolvedLens } from '@/domain/files/lenses';
 import { FILE_DRAG } from './file-drop';
-import type { FileGrouping } from '../../domain/files/entries';
+import type { FileGrouping } from '@/domain/files/entries';
 
 /** A heading in a grouped view: a kind or date group, or a lens group. */
 export interface ViewSection {

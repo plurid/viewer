@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { extractDocument } from '../src/desktop/previews/formats';
+import { extractDocument } from '@/desktop/previews/formats';
 import { officeFixture } from './office-fixtures';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

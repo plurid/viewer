@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { realpath } from 'node:fs/promises';
 import type { Canvases } from './service';
-import type { ExperimentSource as CanvasSource } from '../../domain/robotics/experiment-canvases';
-import { canvasLimits } from '../../domain/canvases/document';
+import type { ExperimentSource as CanvasSource } from '@/domain/robotics/experiment-canvases';
+import { canvasLimits } from '@/domain/canvases/document';
 
 /** Resolve inert relative names without reading a companion before authorization. */
 export async function robotMeshPaths(

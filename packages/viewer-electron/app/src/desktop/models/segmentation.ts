@@ -8,12 +8,12 @@ import type {
   Segmentation,
   SegmentationPicture,
   SegmentationPrompt,
-} from '../../domain/models/segmentation';
-import { boxRegion } from '../../domain/files/regions';
-import { maskPolygon } from '../../domain/models/mask-polygon';
-import { pixelBox, samBoxPrompt, samRecord } from '../../domain/models/sam';
-import { modelBoxLabel, samLabel, samName } from '../../domain/models/segmentation';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/models/segmentation';
+import { boxRegion } from '@/domain/files/regions';
+import { maskPolygon } from '@/domain/models/mask-polygon';
+import { pixelBox, samBoxPrompt, samRecord } from '@/domain/models/sam';
+import { modelBoxLabel, samLabel, samName } from '@/domain/models/segmentation';
+import { errorMessage } from '@/domain/errors';
 import { decodeOneBitMask } from './sam-mask';
 
 export interface Segmenter {

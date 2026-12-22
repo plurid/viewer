@@ -15,12 +15,12 @@ import {
   tagColors,
   tagsLabel,
   tagsWith,
-} from '../src/domain/files/information';
-import type { FileTag } from '../src/domain/files/information';
-import { FileInformationService } from '../src/desktop/files/file-information';
-import { list } from '../src/desktop/files/filesystem';
-import { createFolderTags } from '../src/desktop/files/folder-tags';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/files/information';
+import type { FileTag } from '@/domain/files/information';
+import { FileInformationService } from '@/desktop/files/file-information';
+import { list } from '@/desktop/files/filesystem';
+import { createFolderTags } from '@/desktop/files/folder-tags';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const red: FileTag = { name: 'Red', color: 6 };
 const blue: FileTag = { name: 'Blue', color: 4 };

@@ -1,15 +1,15 @@
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import type { ActiveFolderScope, FileAccess } from '../files/file-access';
-import { launchWorker } from '../workers/utility-client';
-import type { OwnedWorker } from '../workers/utility-client';
-import type { CheckedFolder } from '../../domain/files/folder-checks';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import type { ActiveFolderScope, FileAccess } from '@/desktop/files/file-access';
+import { launchWorker } from '@/desktop/workers/utility-client';
+import type { OwnedWorker } from '@/desktop/workers/utility-client';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
 import {
   FolderCheckPool,
   FolderCheckTimeout,
   folderVolume,
   folderCheckOutstandingLimit,
-} from '../../domain/files/folder-checks';
+} from '@/domain/files/folder-checks';
 
 interface Slot {
   worker: OwnedWorker<{ value: CheckedFolder }>;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { WorkspaceController } from '../../workspace/context';
-import { Dialog } from '../primitives';
-import { useShortcutGlyphs } from '../../keys/hints';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { Dialog } from '@/renderer/ui/primitives';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
 
 /**
  * VIEWS: the space's saved camera positions, to fly to, rename or remove. Views 1–9

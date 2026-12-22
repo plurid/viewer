@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { DuplicateResult } from '../src/domain/comparison/duplicates';
-import { DuplicateControls } from '../src/renderer/ui/comparison/Duplicates';
-import { sendWindowEvent } from '../src/renderer/app/window-events';
-import { flushState, initialize } from '../src/renderer/state/store';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { DuplicateResult } from '@/domain/comparison/duplicates';
+import { DuplicateControls } from '@/renderer/ui/comparison/Duplicates';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { flushState, initialize } from '@/renderer/state/store';
 import { measurePathLabels } from './support/path-label-room';
 import type { PathLabelRoom } from './support/path-label-room';
 

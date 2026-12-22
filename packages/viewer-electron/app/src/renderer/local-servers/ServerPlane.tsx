@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { ServerPane as Pane } from '../../domain/contracts';
-import type { LocalServerAction } from '../../domain/previews/web';
-import { formatBytes } from '../../domain/files/entries';
-import { IconButton } from '../ui/primitives';
-import { PathLabel } from '../ui/PathLabel';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import type { ServerPane as Pane } from '@/domain/contracts';
+import type { LocalServerAction } from '@/domain/previews/web';
+import { formatBytes } from '@/domain/files/entries';
+import { IconButton } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { connectLocalServers, localServerSessions } from './runtime';
 import { filterServerLogs, type LogStatus } from './logs';
 import './server-plane.css';
-import { useWorkspace } from '../workspace/context';
-import { plural } from '../../domain/plural';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { plural } from '@/domain/plural';
 
 const timestamp = (value: number) => new Date(value).toLocaleTimeString();
 

@@ -1,14 +1,14 @@
-import { remapKnownFolders } from '../explorer/folder-availability';
+import { remapKnownFolders } from '@/renderer/explorer/folder-availability';
 // Path changes from file operations applied to saved state, sessions and preferences.
-import { remapSessions } from '../workspace/sessions';
-import { pathMapper, type FileChange } from '../../domain/files/changes';
+import { remapSessions } from '@/renderer/workspace/sessions';
+import { pathMapper, type FileChange } from '@/domain/files/changes';
 import { getState, replaceState, update } from './core';
 import { remapPendingPreferences } from './preferences';
-import type { FileEntry } from '../../domain/contracts';
-import { baseName, parentPath } from '../../domain/workspaces/planes';
-import type { DiffSource } from '../../domain/comparison/diff';
+import type { FileEntry } from '@/domain/contracts';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
+import type { DiffSource } from '@/domain/comparison/diff';
 import { requestRefresh } from './refresh';
-import { remapFolderVisits } from '../../domain/files/folder-visits';
+import { remapFolderVisits } from '@/domain/files/folder-visits';
 import { folderVisitSync } from './folder-visits';
 
 export function receiveFileChanges(changes: FileChange[], historyRevision?: number): void {
@@ -84,6 +84,7 @@ export function receiveFileChanges(changes: FileChange[], historyRevision?: numb
         })),
         favorites: saved.favorites.map((item) => ({ ...item, path: map(item.path) })),
         recents: saved.recents.map(map),
+        recentFiles: saved.recentFiles?.map(map),
         visits: saved.visits && remapFolderVisits(saved.visits, changes),
         ui: {
           ...saved.ui,

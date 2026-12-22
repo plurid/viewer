@@ -1,8 +1,8 @@
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useRef, useState } from 'react';
 import { ProjectConversations } from './ProjectConversations';
-import { namedProjects } from '../../domain/agents/named-projects';
-import { suggestAssignments } from '../../domain/agents/assignment-suggestion';
+import { namedProjects } from '@/domain/agents/named-projects';
+import { suggestAssignments } from '@/domain/agents/assignment-suggestion';
 import {
   defaultBrief,
   destinations,
@@ -17,12 +17,12 @@ import {
   type WorkRequest,
   type WorkRecord,
   type WorkStatus,
-} from '../../domain/agents/delegation';
-import type { ModelImage } from '../../domain/models/images';
-import { PathLabel } from '../ui/PathLabel';
-import { CopyButton } from '../ui/primitives';
-import { DictationButton } from '../speech/DictationButton';
-import { report } from '../state/store';
+} from '@/domain/agents/delegation';
+import type { ModelImage } from '@/domain/models/images';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { CopyButton } from '@/renderer/ui/primitives';
+import { DictationButton } from '@/renderer/speech/DictationButton';
+import { report } from '@/renderer/state/store';
 import { EvidenceEditor } from './EvidenceEditor';
 import { ProjectNotes, WorkerSelect, WorkLimits } from './WorkControls';
 

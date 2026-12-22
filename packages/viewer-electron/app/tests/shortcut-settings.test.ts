@@ -6,12 +6,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { createElement } from 'react';
-import { receiveSessionKeys } from '../src/renderer/keys/session';
-import { ShortcutSettings } from '../src/renderer/ui/settings/ShortcutSettings';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
-import { defaultSettings, type SettingsSnapshot } from '../src/domain/services';
-import type { ApplicationSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
+import { receiveSessionKeys } from '@/renderer/keys/session';
+import { ShortcutSettings } from '@/renderer/ui/settings/ShortcutSettings';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
+import { defaultSettings, type SettingsSnapshot } from '@/domain/services';
+import type { ApplicationSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
 
 afterEach(cleanup);
 const press = (key: string, init: KeyboardEventInit = {}) =>
@@ -123,7 +123,7 @@ it('sets the prefix by pressing it', () => {
   );
 });
 it('is found by searching Settings for “shortcut”', async () => {
-  const { settingsDiscovery } = await import('../src/renderer/ui/settings/discovery');
+  const { settingsDiscovery } = await import('@/renderer/ui/settings/discovery');
   const settings = defaultSettings('/fixtures');
   for (const query of ['shortcut', 'Shortcuts', 'prefix', 'tmux'])
     expect(

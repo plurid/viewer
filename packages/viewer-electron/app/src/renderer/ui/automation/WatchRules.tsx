@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { workflowUsesSelection, type WorkflowDocument } from '../../../domain/automation/workflows';
-import type { WatchRule } from '../../../domain/automation/watch-rules';
-import { ChoiceButton } from '../ChoiceMenu';
-import { errorMessage } from '../../../domain/errors';
-import { PathField } from '../primitives';
-import { Disclosure } from '../Disclosure';
+import { workflowUsesSelection, type WorkflowDocument } from '@/domain/automation/workflows';
+import type { WatchRule } from '@/domain/automation/watch-rules';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { errorMessage } from '@/domain/errors';
+import { PathField } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 export function WatchRuleControls({
   document,

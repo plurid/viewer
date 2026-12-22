@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { TaskWorkflowInput, TaskWorkflowReply } from '../src/domain/agents/task-workflow';
-import { TaskRequestDialog } from '../src/renderer/tasks/TaskRequestDialog';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
+import type { TaskWorkflowInput, TaskWorkflowReply } from '@/domain/agents/task-workflow';
+import { TaskRequestDialog } from '@/renderer/tasks/TaskRequestDialog';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
 
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({
   ChoiceButton: ({
     label,
     value,

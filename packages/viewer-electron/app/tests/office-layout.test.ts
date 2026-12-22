@@ -1,24 +1,24 @@
 import { expect, it, vi } from 'vitest';
 import { open, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Resources } from '../src/desktop/previews/resources';
-import { DerivedPreviews, type Decoder } from '../src/desktop/previews/derived';
-import { temporaryRoot } from '../tools/temporary';
-import { fileStat } from '../src/desktop/files/stats';
-import { extractOffice } from '../src/desktop/previews/office';
+import { Resources } from '@/desktop/previews/resources';
+import { DerivedPreviews, type Decoder } from '@/desktop/previews/derived';
+import { temporaryRoot } from '@tools/temporary';
+import { fileStat } from '@/desktop/files/stats';
+import { extractOffice } from '@/desktop/previews/office';
 import {
   officeLayoutRecovery,
   officeLayoutRequestSchema,
-} from '../src/domain/previews/documents/layout';
-import { officeRequestAllowed } from '../src/desktop/previews/office-renderer';
-import { officeMain, officeThread } from '../src/desktop/previews/office-page';
-import { defaultSettings } from '../src/domain/services';
-import { nativeOpening } from '../src/renderer/explorer/opening';
-import { officeFormats } from '../src/domain/previews/documents/layout';
-import { documentTypes } from '../tools/document-types';
-import type { FileEntry } from '../src/domain/contracts';
-import type { Source } from '../src/desktop/previews/derived';
-import { officeInput } from '../src/desktop/previews/office-input';
+} from '@/domain/previews/documents/layout';
+import { officeRequestAllowed } from '@/desktop/previews/office-renderer';
+import { officeMain, officeThread } from '@/desktop/previews/office-page';
+import { defaultSettings } from '@/domain/services';
+import { nativeOpening } from '@/renderer/explorer/opening';
+import { officeFormats } from '@/domain/previews/documents/layout';
+import { documentTypes } from '@tools/document-types';
+import type { FileEntry } from '@/domain/contracts';
+import type { Source } from '@/desktop/previews/derived';
+import { officeInput } from '@/desktop/previews/office-input';
 
 vi.mock('electron', () => ({ BrowserWindow: vi.fn(), session: {} }));
 

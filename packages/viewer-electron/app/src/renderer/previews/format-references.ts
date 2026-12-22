@@ -1,10 +1,6 @@
-import {
-  checkedCitationText,
-  conversions,
-  convert,
-} from '../../domain/previews/bibliography/convert';
-import { exportRecords } from '../../domain/previews/bibliography/keys';
-import type { Reference } from '../../domain/previews/bibliography/reference';
+import { checkedCitationText, conversions, convert } from '@/domain/previews/bibliography/convert';
+import { exportRecords } from '@/domain/previews/bibliography/keys';
+import type { Reference } from '@/domain/previews/bibliography/reference';
 import { PreviewWorker } from './worker-client';
 
 export async function formatReferences(entries: Reference[], format: string, signal: AbortSignal) {

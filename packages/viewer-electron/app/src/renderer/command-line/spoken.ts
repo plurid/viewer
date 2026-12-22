@@ -1,22 +1,22 @@
-import type { CommandContext, CommandRegistry } from '../commands/registry';
+import type { CommandContext, CommandRegistry } from '@/renderer/commands/registry';
 import type {
   SpokenCommand,
   SpokenOffer,
   SpokenPlan,
   SpokenSteps,
-} from '../../domain/command-line/spoken';
-import type { ModelProvider } from '../../domain/services';
+} from '@/domain/command-line/spoken';
+import type { ModelProvider } from '@/domain/services';
 import {
   labelPhrase,
   matchSpoken,
   spokenPlan,
   spokenRun,
   spokenRunsAlone,
-} from '../../domain/command-line/spoken';
-import { modelPermissionCovers } from '../../domain/models/permissions';
-import { providerPresets } from '../../domain/models/providers';
-import { errorMessage } from '../../domain/errors';
-import { getState } from '../state/store';
+} from '@/domain/command-line/spoken';
+import { modelPermissionCovers } from '@/domain/models/permissions';
+import { providerPresets } from '@/domain/models/providers';
+import { errorMessage } from '@/domain/errors';
+import { getState } from '@/renderer/state/store';
 
 /**
  * ASK VIEWER BY VOICE, in the window: the transcript is read into a plan (domain/command-line/

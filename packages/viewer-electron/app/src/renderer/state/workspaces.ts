@@ -1,37 +1,34 @@
+import { maximumRecentFiles } from '@/domain/files/recent-files';
 import {
   definitionWasRemoved,
   isPristineWorkspace,
   maximumWorkspaces,
   mergeWorkspaceVisits,
-} from '../../domain/workspaces/catalog';
-import { mergeFolderVisits } from '../../domain/files/folder-visits';
+} from '@/domain/workspaces/catalog';
+import { mergeFolderVisits } from '@/domain/files/folder-visits';
 import {
   resetKnownFolders,
   acceptKnownFolders,
   forgetKnownFolders,
-} from '../explorer/folder-availability';
+} from '@/renderer/explorer/folder-availability';
 import { folderVisitSync } from './folder-visits';
-import { presentationValue } from '../../domain/preferences/presentation/profile-fields';
+import { presentationValue } from '@/domain/preferences/presentation/profile-fields';
 // Workspace lifecycle: startup, switching, creation, deletion and restoring.
-import { overridable, type WorkspaceOverrides } from '../../domain/preferences/overrides';
-import type { Tiling } from '../../domain/workspaces/tiling';
+import { overridable, type WorkspaceOverrides } from '@/domain/preferences/overrides';
+import type { Tiling } from '@/domain/workspaces/tiling';
 import {
   CURRENT_STATE_VERSION,
   type Bootstrap,
   type SavedState,
   type Workspace,
-} from '../../domain/contracts';
-import {
-  migratePlaneNavigation,
-  normalizePreferences,
-  spaceColor,
-} from '../../domain/preferences/ui';
-import { clearSessions } from '../workspace/sessions';
-import { defaultSettings, newPlaneFolder } from '../../domain/services';
+} from '@/domain/contracts';
+import { migratePlaneNavigation, normalizePreferences, spaceColor } from '@/domain/preferences/ui';
+import { clearSessions } from '@/renderer/workspace/sessions';
+import { defaultSettings, newPlaneFolder } from '@/domain/services';
 import {
   panePresentation,
   resolveFolderPresentation,
-} from '../../domain/preferences/folder-presentation';
+} from '@/domain/preferences/folder-presentation';
 import {
   type ViewerState,
   activeWorkspace,
@@ -52,12 +49,13 @@ import {
   flushWorkspace,
   mergeSharedFavorites,
   mergeSharedLineHistory,
+  mergeSharedRecentFiles,
   resetPersistence,
   resetSharedLists,
 } from './persistence';
 import { resetPreferences } from './preferences';
 import { scopedPanePresentation } from './folder-presentation';
-import { stopTour } from '../workspace/tour';
+import { stopTour } from '@/renderer/workspace/tour';
 
 export function initialize(bootstrap: Bootstrap): void {
   resetPersistence();
@@ -124,7 +122,7 @@ export function initialize(bootstrap: Bootstrap): void {
     bootstrap.folderHistoryRevision,
     bootstrap.folderClearRevision,
   );
-  resetSharedLists(saved.favorites, saved.lineHistory);
+  resetSharedLists(saved);
   resetKnownFolders(bootstrap.checkedFolders);
   saved.workspaceVisits = mergeWorkspaceVisits(saved.workspaces, saved.workspaceVisits, {
     [active.id]: Date.now(),
@@ -201,6 +199,7 @@ export function receiveWorkspaces(
   if (!workspaces.some((space) => space.id === active.id)) workspaces.push(active);
   const favorites = mergeSharedFavorites(current.saved.favorites, saved.favorites);
   const lineHistory = mergeSharedLineHistory(current.saved.lineHistory, saved.lineHistory);
+  const recentFiles = mergeSharedRecentFiles(current.saved.recentFiles, saved.recentFiles);
   const workspaceVisits = mergeWorkspaceVisits(
     workspaces,
     current.saved.workspaceVisits,
@@ -214,6 +213,7 @@ export function receiveWorkspaces(
       recents,
       visits,
       lineHistory,
+      recentFiles,
       workspaceVisits,
       saved.openWindows,
     ]) ===
@@ -223,6 +223,7 @@ export function receiveWorkspaces(
       current.saved.recents,
       current.saved.visits,
       current.saved.lineHistory,
+      current.saved.recentFiles,
       current.saved.workspaceVisits,
       current.saved.openWindows,
     ]);
@@ -242,6 +243,7 @@ export function receiveWorkspaces(
       recents,
       visits,
       lineHistory,
+      recentFiles,
     },
   });
 }
@@ -300,6 +302,9 @@ export async function appendRestoredWorkspaces(imported: SavedState): Promise<vo
     previewHistory: { ...current.previewHistory, ...imported.previewHistory },
     favorites: favorites.slice(0, 200),
     recents: [...new Set([...current.recents, ...imported.recents])].slice(0, 50),
+    recentFiles: [
+      ...new Set([...(current.recentFiles ?? []), ...(imported.recentFiles ?? [])]),
+    ].slice(0, maximumRecentFiles),
     visits: mergeFolderVisits(current.visits ?? {}, imported.visits ?? {}, Date.now()),
   });
   await flushWorkspace(false);

@@ -10,27 +10,27 @@ import { createElement } from 'react';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import type { UIPreferences } from '../src/domain/contracts';
-import type { FirstRunHint } from '../src/domain/preferences/first-run';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
-import { defaultSettings } from '../src/domain/services';
+import type { UIPreferences } from '@/domain/contracts';
+import type { FirstRunHint } from '@/domain/preferences/first-run';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import { defaultSettings } from '@/domain/services';
 import {
   firstRunHintAfter,
   firstRunStepsLeft,
   normalizeFirstRunHint,
-} from '../src/domain/preferences/first-run';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import type { LineHost } from '../src/renderer/command-line/host';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { FolderInsights } from '../src/renderer/explorer/FolderInsights';
+} from '@/domain/preferences/first-run';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import type { LineHost } from '@/renderer/command-line/host';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { FolderInsights } from '@/renderer/explorer/FolderInsights';
 import {
   activeWorkspace,
   addPane,
@@ -39,9 +39,9 @@ import {
   initialize,
   quickPreview,
   noteFirstRunStep,
-} from '../src/renderer/state/store';
-import { savePatch, update } from '../src/renderer/state/core';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
+} from '@/renderer/state/store';
+import { savePatch, update } from '@/renderer/state/core';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

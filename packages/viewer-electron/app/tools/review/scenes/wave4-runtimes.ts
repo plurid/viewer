@@ -1,7 +1,7 @@
-import { pageCall } from '../../../tests/native/runtime/page-function';
-import { branchSample, sampleFolders, serviceSample } from '../samples';
-import type { ReviewArea } from '../types';
-import { coverageVariants } from '../variants';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { branchSample, sampleFolders, serviceSample } from '@tools/review/samples';
+import type { ReviewArea } from '@tools/review/types';
+import { coverageVariants } from '@tools/review/variants';
 
 const setup = { folder: branchSample };
 export const runtimeScenes: ReviewArea = {

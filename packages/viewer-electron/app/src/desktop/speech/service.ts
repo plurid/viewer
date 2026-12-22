@@ -11,13 +11,13 @@ import {
   type SpeechSetupTask,
   type SpeechStatus,
   type SpeechCaptureStart,
-} from '../../domain/speech/recognition';
-import type { SpeechLiveEvent, SpeechLiveStart } from '../../domain/speech/live';
+} from '@/domain/speech/recognition';
+import type { SpeechLiveEvent, SpeechLiveStart } from '@/domain/speech/live';
 import { LiveTranscript } from './live-transcript';
 import type { SpeechModels } from './models';
 import type { SpeechRuntime } from './runtime';
-import { DocumentStore } from '../persistence/document-store';
-import { errorMessage } from '../../domain/errors';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { errorMessage } from '@/domain/errors';
 import type { SpeechProviders, SpeechProviderLease } from './providers';
 
 interface Session {

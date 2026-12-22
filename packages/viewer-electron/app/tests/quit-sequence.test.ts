@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { QuitSequence } from '../src/desktop/windows/quit-sequence';
+import { QuitSequence } from '@/desktop/windows/quit-sequence';
 import type {
   QuitChoice,
   QuitHost,
   QuitPhase,
   QuitRetryStep,
-} from '../src/desktop/windows/quit-sequence';
-import type { SaveFailureChoice } from '../src/desktop/windows/save-before-close';
+} from '@/desktop/windows/quit-sequence';
+import type { SaveFailureChoice } from '@/desktop/windows/save-before-close';
 
 type QuitInput = 'before-quit' | 'will-quit' | 'exit-headless';
 

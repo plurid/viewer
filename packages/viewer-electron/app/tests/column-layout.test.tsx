@@ -3,19 +3,19 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { ColumnNavigation } from '../src/renderer/explorer/column-navigation';
-import type { FileViewProps } from '../src/renderer/explorer/views';
-import { ColumnsView } from '../src/renderer/explorer/views';
+import type { FileEntry } from '@/domain/contracts';
+import type { ColumnNavigation } from '@/renderer/explorer/column-navigation';
+import type { FileViewProps } from '@/renderer/explorer/views';
+import { ColumnsView } from '@/renderer/explorer/views';
 import {
   activeWorkspace,
   getState,
   initialize,
   quickPreview,
   updatePane,
-} from '../src/renderer/state/store';
-import { addPane } from '../src/renderer/state/panes';
-import { folderOverrideSchema } from '../src/domain/workspaces/project';
+} from '@/renderer/state/store';
+import { addPane } from '@/renderer/state/panes';
+import { folderOverrideSchema } from '@/domain/workspaces/project';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({
@@ -37,10 +37,10 @@ vi.mock('@tanstack/react-virtual', () => ({
       })),
   }),
 }));
-vi.mock('../src/renderer/previews/HeldPreview', () => ({
+vi.mock('@/renderer/previews/HeldPreview', () => ({
   HeldPreview: ({ path }: { path: string }) => <div className="held-preview">{path}</div>,
 }));
-vi.mock('../src/renderer/ui/projectedResize', () => ({
+vi.mock('@/renderer/ui/projectedResize', () => ({
   measureLocalX:
     () =>
     ({ x }: { x: number }) =>

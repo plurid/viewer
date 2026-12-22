@@ -1,19 +1,19 @@
-import { schemas } from '../src/desktop/ipc/schemas';
-import { smartRowID } from '../src/renderer/commands/smart-palette';
+import { schemas } from '@/desktop/ipc/schemas';
+import { smartRowID } from '@/renderer/commands/smart-palette';
 import { describe, expect, it } from 'vitest';
-import type { FolderVisits } from '../src/domain/files/folder-visits';
+import type { FolderVisits } from '@/domain/files/folder-visits';
 import {
   boundFolderVisits,
   frecencyScore,
   mergeFolderVisits,
   rankFrecent,
   recordVisit,
-} from '../src/domain/files/folder-visits';
-import { WorkspaceSessions, mergeChanged } from '../src/desktop/windows/workspace-sessions';
-import { restoreBackupState } from '../src/desktop/persistence/backup-state';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { agentCommandID } from '../src/domain/agents/safety';
-import type { SavedState } from '../src/domain/contracts';
+} from '@/domain/files/folder-visits';
+import { WorkspaceSessions, mergeChanged } from '@/desktop/windows/workspace-sessions';
+import { restoreBackupState } from '@/desktop/persistence/backup-state';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { agentCommandID } from '@/domain/agents/safety';
+import type { SavedState } from '@/domain/contracts';
 
 function visitSaver(sessions: WorkspaceSessions) {
   const baselines = new Map<number, FolderVisits>();

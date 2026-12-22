@@ -1,10 +1,10 @@
-import type { ProjectLayout } from '../project';
+import type { ProjectLayout } from '@/domain/workspaces/project';
 import { z } from 'zod';
-import { validTerminalCommand, terminalCommandProblem } from '../../terminals/command-text';
-import type { SavedState, Workspace } from '../../contracts';
-import { templatePlaneSchema } from '../layout-templates';
-import { tileLayouts } from '../tiling';
-import { presentationValuesSchema } from '../../preferences/presentation/profile-fields';
+import { validTerminalCommand, terminalCommandProblem } from '@/domain/terminals/command-text';
+import type { SavedState, Workspace } from '@/domain/contracts';
+import { templatePlaneSchema } from '@/domain/workspaces/layout-templates';
+import { tileLayouts } from '@/domain/workspaces/tiling';
+import { presentationValuesSchema } from '@/domain/preferences/presentation/profile-fields';
 
 export const definitionLimits = {
   file: 4 * 1024 * 1024,

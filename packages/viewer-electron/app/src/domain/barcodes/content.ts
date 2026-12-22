@@ -2,9 +2,9 @@
  * WHAT A CODE HOLDS, read from its decoded text into fields a person can check. Nothing here opens
  * an address, joins a network or asks a server anything: a shortened link stays as it is written.
  */
-import type { CalendarTime } from '../previews/data/cards';
-import { parseCalendar, parseContacts } from '../previews/data/cards';
-import { shortcutFacts } from '../previews/data/shortcuts';
+import type { CalendarTime } from '@/domain/previews/data/cards';
+import { parseCalendar, parseContacts } from '@/domain/previews/data/cards';
+import { shortcutFacts } from '@/domain/previews/data/shortcuts';
 
 export const codeKinds = [
   'link',

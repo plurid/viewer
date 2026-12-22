@@ -1,7 +1,7 @@
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { PreviewModule } from './contracts';
-import type { BuiltInPreviewKind } from '../../domain/previews/formats';
-import { chooseFilePreview, filePreviewModules } from '../../domain/previews/formats';
+import type { BuiltInPreviewKind } from '@/domain/previews/formats';
+import { chooseFilePreview, filePreviewModules } from '@/domain/previews/formats';
 
 const loaders: Record<BuiltInPreviewKind, PreviewModule['load']> = {
   html: () => import('./web/HTMLPreview'),

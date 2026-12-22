@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { pdfProcessor } from '../src/desktop/transforms/pdf';
+import { pdfProcessor } from '@/desktop/transforms/pdf';
 
 it.each([
   '/Applications/Viewer.app/Contents/Resources',

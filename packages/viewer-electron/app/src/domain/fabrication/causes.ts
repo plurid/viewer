@@ -8,7 +8,7 @@ import type { Finding } from './answer';
 import type { Grade } from './grade';
 import type { Hole, Measurement } from './measure';
 import type { DXFCorrection } from './plan';
-import type { Point } from '../previews/drawings/dxf/math';
+import type { Point } from '@/domain/previews/drawings/dxf/math';
 import { plannedMove } from './correction';
 import { lengthText } from './grade';
 import { listText, millimetreText } from './plan';

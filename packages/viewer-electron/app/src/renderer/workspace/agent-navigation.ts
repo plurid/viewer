@@ -1,12 +1,12 @@
-import { trashLocation, trashPersonOnly } from '../../domain/files/trash';
-import { sameCapturedItem } from '../../domain/files/entries';
-import type { AgentNavigation } from '../../domain/agents/requests';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { activeWorkspace, getState, navigate } from '../state/store';
+import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
+import { sameCapturedItem } from '@/domain/files/entries';
+import type { AgentNavigation } from '@/domain/agents/requests';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { activeWorkspace, getState, navigate } from '@/renderer/state/store';
 import { browseSession, updateBrowseSession } from './sessions';
 import type { WorkspaceController } from './context';
-import { deferTerminalStart } from '../terminals/sessions';
-import { withAgentDispatch } from '../app/agent-dispatch';
+import { deferTerminalStart } from '@/renderer/terminals/sessions';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
 
 /** Uses the same host records as the UI. This path never requests an OS grant. */
 export async function executeAgentNavigation(

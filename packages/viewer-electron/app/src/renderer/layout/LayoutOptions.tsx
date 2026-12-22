@@ -1,20 +1,20 @@
 import type { ReactNode } from 'react';
-import { NumberField } from '../ui/NumberField';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import type { Choice } from '../ui/ChoiceMenu';
-import { Row } from '../ui/primitives';
-import { toMillimetres, millimetres } from '../../domain/layout/plan';
-import { collageStyleAvailable, collageStyles } from '../../domain/layout/collage';
-import { collageStyleLabel, itemLabel } from '../../domain/layout/candidates';
-import { cropAnchors } from '../../domain/layout/geometry';
-import { contactColumnChoices } from '../../domain/layout/contact-sheet';
-import { nUpCounts } from '../../domain/layout/n-up';
-import { isScreenSize, itemPresets, pageLabel, pagePresets } from '../../domain/layout/pages';
-import type { ItemSizeID, PageOrientation, PageSizeID } from '../../domain/layout/pages';
-import { sourcePieces } from '../../domain/layout/sources';
-import type { LayoutSource } from '../../domain/layout/sources';
-import { changeMode, changePage } from '../../domain/layout/settings';
-import type { LayoutSettings, PageSetup, PlannedMode } from '../../domain/layout/settings';
+import { NumberField } from '@/renderer/ui/NumberField';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import type { Choice } from '@/renderer/ui/ChoiceMenu';
+import { Row } from '@/renderer/ui/primitives';
+import { toMillimetres, millimetres } from '@/domain/layout/plan';
+import { collageStyleAvailable, collageStyles } from '@/domain/layout/collage';
+import { collageStyleLabel, itemLabel } from '@/domain/layout/candidates';
+import { cropAnchors } from '@/domain/layout/geometry';
+import { contactColumnChoices } from '@/domain/layout/contact-sheet';
+import { nUpCounts } from '@/domain/layout/n-up';
+import { isScreenSize, itemPresets, pageLabel, pagePresets } from '@/domain/layout/pages';
+import type { ItemSizeID, PageOrientation, PageSizeID } from '@/domain/layout/pages';
+import { sourcePieces } from '@/domain/layout/sources';
+import type { LayoutSource } from '@/domain/layout/sources';
+import { changeMode, changePage } from '@/domain/layout/settings';
+import type { LayoutSettings, PageSetup, PlannedMode } from '@/domain/layout/settings';
 
 interface Segment<Value extends string> {
   value: Value;

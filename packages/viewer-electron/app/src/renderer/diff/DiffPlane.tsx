@@ -1,18 +1,18 @@
-import { effectiveWindowSettings } from '../state/effective-ui';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { useMemo, useRef, useState } from 'react';
-import type { DiffPane as DiffRecord } from '../../domain/contracts';
-import type { DiffSource } from '../../domain/comparison/diff';
-import { FileEditor } from '../editing/FileEditor';
-import { Failure, Loading } from '../ui/primitives';
-import { updatePane } from '../state/store';
+import type { DiffPane as DiffRecord } from '@/domain/contracts';
+import type { DiffSource } from '@/domain/comparison/diff';
+import { FileEditor } from '@/renderer/editing/FileEditor';
+import { Failure, Loading } from '@/renderer/ui/primitives';
+import { updatePane } from '@/renderer/state/store';
 import MergeEditor, { MergeContext, type DiffNavigation } from './MergeEditor';
 import ImageDiff from './ImageDiff';
 import { useComparisonSession } from './useComparisonSession';
 import { imageComparisonMode, imageComparisonModes, textComparisonModes } from './modes';
-import { useViewer } from '../state/store';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { FileName } from '../ui/FileName';
-import { PathLabel } from '../ui/PathLabel';
+import { useViewer } from '@/renderer/state/store';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { FileName } from '@/renderer/ui/FileName';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 
 /** A side's source: a file as its path label, keeping its own name; a Git version by its name,
  * cut in its middle, and the commit; an empty side by what it stands for. */

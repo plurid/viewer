@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample } from './documents';
 
 const notes = `Field notes

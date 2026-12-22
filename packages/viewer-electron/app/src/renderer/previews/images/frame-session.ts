@@ -1,5 +1,5 @@
-import type { Resource } from '../../../domain/contracts';
-import { previewSeries } from '../binary/series';
+import type { Resource } from '@/domain/contracts';
+import { previewSeries } from '@/renderer/previews/binary/series';
 import type { PreviewBitmap } from './bitmap';
 
 export interface Frame extends PreviewBitmap {

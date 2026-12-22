@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
 import {
   maximumWorkspaces,
   mergeWorkspaceVisits,
   recentWorkspaceIDs,
-} from '../src/domain/workspaces/catalog';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import type { SavedState } from '../src/domain/contracts';
+} from '@/domain/workspaces/catalog';
+import { stateSchema } from '@/desktop/persistence/storage';
+import type { SavedState } from '@/domain/contracts';
 
 const catalog: SavedState = {
   version: 11,

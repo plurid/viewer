@@ -1,20 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { serviceInputs } from './service-catalog';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { AgentCapability } from '../../domain/agents/clients';
-import type { AgentWorkspaceSnapshot, CommandDescriptor } from '../../domain/agents/requests';
-import { agentCommandID } from '../../domain/agents/safety';
-import { workflowRunSchema, type WorkflowRun } from '../../domain/automation/workflows';
-import { resolveProjectPath } from '../../domain/workspaces/project';
-import type { ApplicationSettings } from '../../domain/services';
-import type { SpeechSetup } from '../../domain/speech/models';
-import type { GitReader } from '../comparison/git';
-import type { Workflows } from '../automation/workflows';
-import type { SpeechModels } from '../speech/models';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { AgentCapability } from '@/domain/agents/clients';
+import type { AgentWorkspaceSnapshot, CommandDescriptor } from '@/domain/agents/requests';
+import { agentCommandID } from '@/domain/agents/safety';
+import { workflowRunSchema, type WorkflowRun } from '@/domain/automation/workflows';
+import { resolveProjectPath } from '@/domain/workspaces/project';
+import type { ApplicationSettings } from '@/domain/services';
+import type { SpeechSetup } from '@/domain/speech/models';
+import type { GitReader } from '@/desktop/comparison/git';
+import type { Workflows } from '@/desktop/automation/workflows';
+import type { SpeechModels } from '@/desktop/speech/models';
 import type { AgentRequests } from './agent-requests';
-import { answerPrompt } from '../models/prompts';
-import { selectAgentWorkspace } from '../../domain/agents/task-workflow';
+import { answerPrompt } from '@/desktop/models/prompts';
+import { selectAgentWorkspace } from '@/domain/agents/task-workflow';
 import type { AgentTaskWorkflows } from './task-workflow';
 
 export interface AgentServiceContext {

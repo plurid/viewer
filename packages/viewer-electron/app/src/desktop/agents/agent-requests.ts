@@ -1,42 +1,46 @@
-import { asAgent } from '../operations/actor';
-import { sameCapturedItem } from '../../domain/files/entries';
+import { asAgent } from '@/desktop/operations/actor';
+import { sameCapturedItem } from '@/domain/files/entries';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import type { AgentNavigation, AgentProposal, ExecutionGrant } from '../../domain/agents/requests';
+import type { AgentNavigation, AgentProposal, ExecutionGrant } from '@/domain/agents/requests';
 import {
   isFinalProposalStatus,
   executionCapabilities,
   needsNativeConfirmation,
   agentPlaneCopy,
   agentWorkspaceCopy,
-} from '../../domain/agents/requests';
-import type { CapturedTarget, ExecutionTask } from '../../domain/automation/actions';
-import type { ApplicationSettings, SettingsPatch } from '../../domain/services';
-import { DocumentStore } from '../persistence/document-store';
-import type { SettingsService } from '../preferences/settings';
-import { entry, absolute } from '../files/filesystem';
-import { agentCommandID, agentConfigurationPath } from '../../domain/agents/safety';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import type { OperationJob, UIPreferences } from '../../domain/contracts';
-import { formatBytes } from '../../domain/files/entries';
-import { outputEvidence, outputProof, outputProofLimit } from '../operations/operation-journal';
-import { errorMessage } from '../../domain/errors';
-import { sharedClientID, storedClientID } from '../../domain/agents/clients';
+} from '@/domain/agents/requests';
+import type { CapturedTarget, ExecutionTask } from '@/domain/automation/actions';
+import type { ApplicationSettings, SettingsPatch } from '@/domain/services';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import type { SettingsService } from '@/desktop/preferences/settings';
+import { entry, absolute } from '@/desktop/files/filesystem';
+import { agentCommandID, agentConfigurationPath } from '@/domain/agents/safety';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import type { OperationJob, UIPreferences } from '@/domain/contracts';
+import { formatBytes } from '@/domain/files/entries';
+import {
+  outputEvidence,
+  outputProof,
+  outputProofLimit,
+} from '@/desktop/operations/operation-journal';
+import { errorMessage } from '@/domain/errors';
+import { sharedClientID, storedClientID } from '@/domain/agents/clients';
 import {
   validateTransform,
   combinedTransform,
   transformDescription,
   transformExtension,
-} from '../../domain/operations/transforms';
+} from '@/domain/operations/transforms';
 import { requireReviewableTransform } from './transform-proposals';
-import type { TransformPlan } from '../../domain/operations/transforms';
-import { speechSetupSchema, type SpeechSetup } from '../../domain/speech/models';
-import { validName } from '../files/filesystem';
-import type { AgentTaskSetup, AgentTaskResult } from '../../domain/agents/task-workflow';
-import { taskWorkflowReviewDetail } from '../../domain/agents/task-workflow';
-import { containsPath } from '../files/containment';
+import type { TransformPlan } from '@/domain/operations/transforms';
+import { speechSetupSchema, type SpeechSetup } from '@/domain/speech/models';
+import { validName } from '@/desktop/files/filesystem';
+import type { AgentTaskSetup, AgentTaskResult } from '@/domain/agents/task-workflow';
+import { taskWorkflowReviewDetail } from '@/domain/agents/task-workflow';
+import { containsPath } from '@/desktop/files/containment';
 const fingerprint = (value: unknown) =>
   createHash('sha256')
     .update(JSON.stringify(value ?? null))

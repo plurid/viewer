@@ -1,11 +1,11 @@
-import { NumberField } from '../ui/NumberField';
+import { NumberField } from '@/renderer/ui/NumberField';
 import { useEffect, useRef, useState } from 'react';
 import type {
   OptimizationCandidate,
   OptimizationComparison as Comparison,
-} from '../../domain/operations/optimization-review';
-import { formatOptimizationSize } from '../../domain/operations/optimization';
-import { PDFPagePreview } from '../pdf-tools/PDFPagePreview';
+} from '@/domain/operations/optimization-review';
+import { formatOptimizationSize } from '@/domain/operations/optimization';
+import { PDFPagePreview } from '@/renderer/pdf-tools/PDFPagePreview';
 
 /** Both panes share a PDF page or image scale, and pan together for pixel inspection. */
 export function OptimizationComparison({

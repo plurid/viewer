@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { knownPreviewProblem, readerProblemFields } from '../src/domain/previews/reader-problem';
-import { previewProblem } from '../src/renderer/previews/preview-problem';
+import { knownPreviewProblem, readerProblemFields } from '@/domain/previews/reader-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 
 afterEach(() => vi.unstubAllGlobals());
 

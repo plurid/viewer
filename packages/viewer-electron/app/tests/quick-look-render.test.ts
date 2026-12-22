@@ -1,9 +1,9 @@
 import { gzipSync } from 'node:zlib';
 import { beforeEach, expect, it, vi } from 'vitest';
 const processor = vi.hoisted(() => vi.fn());
-vi.mock('../src/desktop/transforms/process', () => ({ runProcessor: processor }));
-import { imageDecoder } from '../src/desktop/native/quick-look-render';
-import type { Source } from '../src/desktop/previews/derived';
+vi.mock('@/desktop/transforms/process', () => ({ runProcessor: processor }));
+import { imageDecoder } from '@/desktop/native/quick-look-render';
+import type { Source } from '@/desktop/previews/derived';
 
 const source = {
   file: '/fixture/image.tiff',

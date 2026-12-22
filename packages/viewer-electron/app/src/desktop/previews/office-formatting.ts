@@ -1,6 +1,6 @@
 import SSF from '../../../assets/vendor/ssf-0.11.2.mjs';
 import { attribute, child, children, type XMLNode } from './office-xml';
-import type { WorkbookCell } from '../../domain/previews/documents/office';
+import type { WorkbookCell } from '@/domain/previews/documents/office';
 
 export type CellFormatter = (
   raw: string,

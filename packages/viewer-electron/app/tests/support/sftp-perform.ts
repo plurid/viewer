@@ -1,11 +1,8 @@
-import type { SFTPClient } from '../../src/desktop/remote/sftp/client';
-import type { RemoteConnections } from '../../src/desktop/remote/connections';
-import type { RemotePrimitive } from '../../src/desktop/remote/session';
-import { remotePrimitive, RemoteRequestError } from '../../src/desktop/remote/primitives';
-import {
-  isTransferPrimitive,
-  transferPrimitive,
-} from '../../src/desktop/remote/transfer-primitives';
+import type { SFTPClient } from '@/desktop/remote/sftp/client';
+import type { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemotePrimitive } from '@/desktop/remote/session';
+import { remotePrimitive, RemoteRequestError } from '@/desktop/remote/primitives';
+import { isTransferPrimitive, transferPrimitive } from '@/desktop/remote/transfer-primitives';
 
 export interface PerformedRequests {
   perform: RemoteConnections['perform'];
@@ -22,7 +19,7 @@ export interface PerformedRequests {
 export function performOn(client: SFTPClient, home?: string): PerformedRequests {
   const performed: PerformedRequests = {
     requests: [],
-    perform: async (_id, _lane, request, signal, _thumbnail, progress) => {
+    perform: async (_id, _lane, request, signal, _thumbnail, progress, pause) => {
       performed.requests.push(request);
       await performed.before?.(request);
       if (home && request.type === 'home') return { type: 'path', path: home };
@@ -31,8 +28,15 @@ export function performOn(client: SFTPClient, home?: string): PerformedRequests 
           client,
           signal ?? new AbortController().signal,
           progress ?? (() => {}),
+          undefined,
+          pause,
         );
-      return remotePrimitive(request)(client, signal ?? new AbortController().signal, progress);
+      return remotePrimitive(request)(
+        client,
+        signal ?? new AbortController().signal,
+        progress,
+        pause,
+      );
     },
   };
   return performed;
@@ -47,7 +51,7 @@ export function performOnServers(
 ): PerformedRequests {
   const performed: PerformedRequests = {
     requests: [],
-    perform: async (id, _lane, request, signal, _thumbnail, progress) => {
+    perform: async (id, _lane, request, signal, _thumbnail, progress, pause) => {
       performed.requests.push(request);
       await performed.before?.(request);
       const server = servers.get(id);
@@ -67,9 +71,10 @@ export function performOnServers(
           aborted,
           progress ?? (() => {}),
           source?.client,
+          pause,
         );
       }
-      return remotePrimitive(request)(server.client, aborted, progress);
+      return remotePrimitive(request)(server.client, aborted, progress, pause);
     },
   };
   return performed;

@@ -1,27 +1,27 @@
 import type { Ref } from 'react';
 import { Fragment, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
-import type { SettingDefinition } from '../../../domain/preferences/catalog';
-import { planeToolbar, settingUnit, settingValue } from '../../../domain/preferences/catalog';
-import type { HeaderControl, HeaderPresetName } from '../../../domain/preferences/header';
+import type { SettingDefinition } from '@/domain/preferences/catalog';
+import { planeToolbar, settingUnit, settingValue } from '@/domain/preferences/catalog';
+import type { HeaderControl, HeaderPresetName } from '@/domain/preferences/header';
 import {
   headerPreset,
   headerPresetLabels,
   headerPresetNames,
   headerPresetPatches,
-} from '../../../domain/preferences/header';
-import { Icon, type IconName } from '../Icon';
+} from '@/domain/preferences/header';
+import { Icon, type IconName } from '@/renderer/ui/Icon';
 import type { SettingsEditor } from './editor';
-import { ChoiceButton } from '../ChoiceMenu';
-import type { RowElement } from '../primitives';
-import { Button, PathField, Row } from '../primitives';
-import { ColorField } from '../ColorField';
-import { NumberField } from '../NumberField';
-import { looks } from '../../workspace/look';
-import { errorMessage } from '../../../domain/errors';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import type { RowElement } from '@/renderer/ui/primitives';
+import { Button, PathField, Row } from '@/renderer/ui/primitives';
+import { ColorField } from '@/renderer/ui/ColorField';
+import { NumberField } from '@/renderer/ui/NumberField';
+import { looks } from '@/renderer/workspace/look';
+import { errorMessage } from '@/domain/errors';
 import { DarkPagesDetail } from './DarkPagesSettings';
 import { FoundWorkspacesDetail } from './FoundWorkspacesSettings';
 import { AgentNoticesDetail } from './AgentNoticesSettings';
-import { baseName } from '../../../domain/workspaces/planes';
+import { baseName } from '@/domain/workspaces/planes';
 
 /** The start-folder menus' last row: it picks a folder, and is never a value of its own. */
 const otherFolder = 'other';
@@ -43,7 +43,6 @@ const toolbarIcons: Record<HeaderControl, IconName> = {
   close: 'close',
 };
 const headerControlsPath = 'ui.space.headerControls';
-/** The generic rows for catalogued settings, in one category or across search results. */
 /**
  * A number setting's field. It shows the unit beside the number, and a larger unit where the
  * stored one reads badly: seconds for stored milliseconds, megapixels for stored pixels.
@@ -78,6 +77,7 @@ function SettingNumber({
     </span>
   );
 }
+/** The generic rows for catalogued settings, in one category or across search results. */
 export function CatalogSettings({
   editor,
   definitions,

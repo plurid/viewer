@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { parseDelimited } from '../src/domain/previews/data/delimited';
+import { parseDelimited } from '@/domain/previews/data/delimited';
 import {
   delimitedPreview,
   delimitedRows,
   tableMatches,
   tableSearchIndex,
-} from '../src/renderer/previews/table-data';
+} from '@/renderer/previews/table-data';
 
 it('bounds retained records/cells and still detects malformed quoted content in the omitted suffix', () => {
   const parsed = parseDelimited('name,note\nfirst,complete\nsecond,"unfinished', ',', {

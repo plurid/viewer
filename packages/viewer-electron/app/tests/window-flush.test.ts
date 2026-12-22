@@ -1,6 +1,6 @@
-import { failedFlush } from '../src/domain/persistence/flush';
+import { failedFlush } from '@/domain/persistence/flush';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FLUSH_TIMEOUT_MS, WindowFlushRequests } from '../src/desktop/windows/flush-requests';
+import { FLUSH_TIMEOUT_MS, WindowFlushRequests } from '@/desktop/windows/flush-requests';
 
 afterEach(() => vi.useRealTimers());
 

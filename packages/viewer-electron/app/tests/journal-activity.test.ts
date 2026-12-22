@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import { JournalActivity } from '../src/desktop/journal/activity';
-import { JournalStore } from '../src/desktop/journal/store';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { OperationJob } from '@/domain/contracts';
+import { JournalActivity } from '@/desktop/journal/activity';
+import { JournalStore } from '@/desktop/journal/store';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const job = (status: OperationJob['status']): OperationJob => ({
   id: 'job-one',

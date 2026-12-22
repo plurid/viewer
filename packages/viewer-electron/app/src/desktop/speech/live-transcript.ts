@@ -1,15 +1,15 @@
-import { UtteranceBacklog } from '../../domain/live-input/backlog';
-import { SpeechSegmenter } from '../../domain/live-input/segmenter';
-import type { SpeechUtterance } from '../../domain/live-input/segmenter';
-import { spokenText, transcriptLimits, transcriptRoom } from '../../domain/live-input/transcript';
+import { UtteranceBacklog } from '@/domain/live-input/backlog';
+import { SpeechSegmenter } from '@/domain/live-input/segmenter';
+import type { SpeechUtterance } from '@/domain/live-input/segmenter';
+import { spokenText, transcriptLimits, transcriptRoom } from '@/domain/live-input/transcript';
 import type {
   TranscriptEntry,
   TranscriptGap,
   TranscriptLimits,
-} from '../../domain/live-input/transcript';
-import { errorMessage } from '../../domain/errors';
-import { speechSampleRate } from '../../domain/speech/audio-format';
-import type { LiveRecognitionState, SpeechLiveEvent } from '../../domain/speech/live';
+} from '@/domain/live-input/transcript';
+import { errorMessage } from '@/domain/errors';
+import { speechSampleRate } from '@/domain/speech/audio-format';
+import type { LiveRecognitionState, SpeechLiveEvent } from '@/domain/speech/live';
 import type { RecognizerSession } from './recognizer-session';
 
 export const liveTranscriptFull =

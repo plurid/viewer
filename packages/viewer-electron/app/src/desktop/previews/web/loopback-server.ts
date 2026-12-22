@@ -3,7 +3,7 @@ import type { Socket } from 'node:net';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import type { LocalServerLog } from '../../../domain/previews/web';
+import type { LocalServerLog } from '@/domain/previews/web';
 import { errorResponse, webLimits, WebPreviewError } from './policy';
 import type { StaticRoot } from './static-root';
 

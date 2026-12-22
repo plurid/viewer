@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { OfficeXMLStream, officeXML, type XMLNode } from '../src/desktop/previews/office-xml';
+import { OfficeXMLStream, officeXML, type XMLNode } from '@/desktop/previews/office-xml';
 
 function chunked(bytes: Uint8Array, size: number, maximumNodes?: number): XMLNode {
   let root: XMLNode | undefined;

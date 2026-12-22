@@ -1,8 +1,8 @@
-import { readCutDrawing, primitivePoints } from '../layout/nesting/drawing';
-import { partDXF } from '../layout/nesting/dxf-writer';
-import { extractParts } from '../layout/nesting/parts';
-import { parseDrawing } from '../previews/drawings/dxf/geometry';
-import { measureDrawing } from '../fabrication/measure';
+import { readCutDrawing, primitivePoints } from '@/domain/layout/nesting/drawing';
+import { partDXF } from '@/domain/layout/nesting/dxf-writer';
+import { extractParts } from '@/domain/layout/nesting/parts';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { measureDrawing } from '@/domain/fabrication/measure';
 
 const entityTypes = new Set([
   'LINE',

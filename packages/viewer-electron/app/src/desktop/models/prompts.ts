@@ -7,26 +7,26 @@ import {
   promptAnswer,
   type PromptAnswer,
   type PromptRequest,
-} from '../../domain/command-line/prompt';
-import type { SpokenAnswer, SpokenRequest } from '../../domain/command-line/spoken';
+} from '@/domain/command-line/prompt';
+import type { SpokenAnswer, SpokenRequest } from '@/domain/command-line/spoken';
 import {
   boundedSpokenAnswer,
   spokenAnswerSchema,
   spokenInput,
   spokenInstructions,
   spokenSchema,
-} from '../../domain/command-line/spoken';
+} from '@/domain/command-line/spoken';
 import { z } from 'zod';
-import type { ModelDataLevel } from '../../domain/models/permissions';
-import { providerPresets } from '../../domain/models/providers';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import { providerPresets } from '@/domain/models/providers';
 import {
   modelPicks,
   modelSuggestionAnswerSchema,
   modelSuggestionInstructions,
   type ModelSuggestionRequest,
   type ModelSuggestions,
-} from '../../domain/suggestions/model';
-import type { ApplicationSettings, ModelProvider, RequestActor } from '../../domain/services';
+} from '@/domain/suggestions/model';
+import type { ApplicationSettings, ModelProvider, RequestActor } from '@/domain/services';
 
 type Generate = (
   provider: ModelProvider,

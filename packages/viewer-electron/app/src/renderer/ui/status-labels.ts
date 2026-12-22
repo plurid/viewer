@@ -1,9 +1,9 @@
-import type { OperationKind } from '../../domain/contracts';
-import type { ExecutionCapability, ProposalStatus } from '../../domain/agents/requests';
-import type { ChangePlanStatus } from '../../domain/operations/change-plan';
-import type { JobStatus } from '../../domain/operations/jobs';
-import type { IndexStatus } from '../../domain/services';
-import type { AgentSession } from '../../domain/agents/sessions';
+import type { OperationKind } from '@/domain/contracts';
+import type { ExecutionCapability, ProposalStatus } from '@/domain/agents/requests';
+import type { ChangePlanStatus } from '@/domain/operations/change-plan';
+import type { JobStatus } from '@/domain/operations/jobs';
+import type { IndexStatus } from '@/domain/services';
+import type { AgentSession } from '@/domain/agents/sessions';
 
 /** A lifecycle state Viewer shows: of a file operation, a reviewed plan, an agent's proposal, a
  * workflow, an index root or a running tool. */

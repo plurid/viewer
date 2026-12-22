@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import type { TerminalPane, Workspace } from '../../domain/contracts';
-import type { TerminalStart } from '../../domain/automation/actions';
+import type { TerminalPane, Workspace } from '@/domain/contracts';
+import type { TerminalStart } from '@/domain/automation/actions';
 import type {
   DefinitionCommandReference,
   DefinitionCommandOutcome,
   DefinitionCommandPresentation,
-} from '../../domain/terminals/definition-commands';
-import { errorMessage } from '../../domain/errors';
-import { getState } from '../state/core';
+} from '@/domain/terminals/definition-commands';
+import { errorMessage } from '@/domain/errors';
+import { getState } from '@/renderer/state/core';
 import { terminalSession, terminalStarted } from './sessions';
 import { allowTerminalStart, definitionRunReason } from './start-authority';
 
@@ -113,7 +113,7 @@ export function checkDefinitionTerminal(
 
 async function refreshCommands(): Promise<void> {
   const catalog = await window.viewer.workspaceDefinitionFile({ kind: 'catalog' });
-  const { receiveDefinitions } = await import('../state/definitions');
+  const { receiveDefinitions } = await import('@/renderer/state/definitions');
   receiveDefinitions(catalog);
 }
 export function waitingDefinitionPanes(workspace: Workspace): TerminalPane[] {
@@ -199,7 +199,7 @@ export function checkDefinitionCommand(
   if (existing) return existing;
   const check = (async () => {
     // A newly opened pane must reach desktop persistence before its folder can be checked there.
-    const { flushState } = await import('../state/persistence');
+    const { flushState } = await import('@/renderer/state/persistence');
     await flushState();
     return window.viewer.terminalDefinitionCommand(request, command.reference);
   })()
@@ -254,7 +254,7 @@ export async function chooseDefinitionTerminals(
   const started = new Set<string>();
   try {
     // Desktop lookup sees these exact persisted panes before any request can start a PTY.
-    const { flushState } = await import('../state/persistence');
+    const { flushState } = await import('@/renderer/state/persistence');
     await flushState();
     const prepared = await Promise.all(
       ready.map(async (item) => {

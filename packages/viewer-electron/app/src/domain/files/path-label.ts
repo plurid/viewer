@@ -1,5 +1,9 @@
-import { displayLocation, hasRemoteLocationScheme, parseRemoteLocation } from '../remote/location';
-import type { RemoteDisplayConnection } from '../remote/location';
+import {
+  displayLocation,
+  hasRemoteLocationScheme,
+  parseRemoteLocation,
+} from '@/domain/remote/location';
+import type { RemoteDisplayConnection } from '@/domain/remote/location';
 import { pathAncestry, relativePathLabel } from './paths';
 
 /** The separator a path is written with: Windows paths keep their backslashes. */

@@ -1,14 +1,14 @@
 import fs from 'node:fs/promises';
-import { stat } from '../files/stats';
-import { watchFileChanges } from '../persistence/watch-file';
+import { stat } from '@/desktop/files/stats';
+import { watchFileChanges } from '@/desktop/persistence/watch-file';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { documentConfiguration } from './configuration-comments';
 import { applyConfigEdits, configEdits } from './configuration-edits';
-import { discardOwnTemporaryFile } from '../operations/removal';
-import { errorMessage } from '../../domain/errors';
-import { syncParentDirectory } from '../persistence/directory-sync';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
+import { errorMessage } from '@/domain/errors';
+import { syncParentDirectory } from '@/desktop/persistence/directory-sync';
 
 export interface ConfigChange {
   keys: string[];

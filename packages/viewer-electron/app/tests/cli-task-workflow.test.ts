@@ -1,26 +1,26 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { addAgentWorktree, validateCheckoutLinks } from '../src/desktop/comparison/agent-worktree';
+import { addAgentWorktree, validateCheckoutLinks } from '@/desktop/comparison/agent-worktree';
 import { mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
-import { AgentTaskWorkflows } from '../src/desktop/agents/task-workflow';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import type { AgentServiceContext } from '../src/desktop/agents/service-tools';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { Notes } from '../src/desktop/editing/notes';
-import { temporaryRoot } from '../tools/temporary';
-import { parseCLI } from '../src/domain/cli/arguments';
+import { AgentTaskWorkflows } from '@/desktop/agents/task-workflow';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import type { AgentServiceContext } from '@/desktop/agents/service-tools';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { Notes } from '@/desktop/editing/notes';
+import { temporaryRoot } from '@tools/temporary';
+import { parseCLI } from '@/domain/cli/arguments';
 import {
   selectAgentWorkspace,
   type AgentTaskBundle,
   type AgentTaskResult,
-} from '../src/domain/agents/task-workflow';
-import type { AgentWorkspaceSnapshot } from '../src/domain/agents/requests';
-import { gitBlobs } from '../src/desktop/comparison/git-blobs';
-import { TaskRequests } from '../src/desktop/workspaces/task-requests';
-import { taskWorkflowInputSchema } from '../src/domain/agents/task-workflow';
+} from '@/domain/agents/task-workflow';
+import type { AgentWorkspaceSnapshot } from '@/domain/agents/requests';
+import { gitBlobs } from '@/desktop/comparison/git-blobs';
+import { TaskRequests } from '@/desktop/workspaces/task-requests';
+import { taskWorkflowInputSchema } from '@/domain/agents/task-workflow';
 
 const execute = promisify(execFile);
 const services: AgentTaskWorkflows[] = [];

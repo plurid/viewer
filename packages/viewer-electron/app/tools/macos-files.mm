@@ -28,6 +28,11 @@
 static napi_value text(napi_env env, NSString *value) {
   napi_value output; napi_create_string_utf8(env, (value ?: @"").UTF8String, NAPI_AUTO_LENGTH, &output); return output;
 }
+static napi_value texts(napi_env env, NSArray<NSString *> *values) {
+  napi_value output; napi_create_array(env, &output); uint32_t index = 0;
+  for (NSString *value in values) napi_set_element(env, output, index++, text(env, value));
+  return output;
+}
 static napi_value number(napi_env env, double value) {
   napi_value output; napi_create_double(env, value, &output); return output;
 }
@@ -143,7 +148,7 @@ static napi_value clipboardWrite(napi_env env, napi_callback_info info) {
   }
 }
 
-enum class Kind { Metadata, LinkMetadata, Rename, Trash, Volumes, Eject, Alias, DatesAdded, Clone, HiddenFolder, HiddenFile, GuestACL, FolderTags };
+enum class Kind { Metadata, LinkMetadata, Rename, Trash, Volumes, Eject, Alias, DatesAdded, Clone, FolderFlags, FileFlags, GuestACL, FolderTags };
 struct Work {
   napi_async_work work; napi_deferred deferred; Kind kind;
   int source = -1, target = -1;
@@ -156,21 +161,33 @@ struct Work {
   NSString *bookmark = nil;
   bool directory = false;
   bool hidden = false;
+  bool notDownloaded = false;
   bool allowReservation = false;
   bool deferRestrictions = false;
   bool cloneDeferred = false;
   viewer_rename::Result renameResult;
   NSArray<NSDictionary *> *volumes = nil;
   NSArray<NSString *> *files = nil;
+  NSArray<NSString *> *undownloaded = nil;
   NSArray<NSArray<NSString *> *> *tagged = nil;
   NSArray<NSDictionary *> *dates = nil;
   std::optional<ReviewedFileVersion> reviewed;
 };
-// One bulk walk avoids a second per-item syscall from JavaScript during a large listing.
-static NSArray<NSString *> *hiddenNames(NSString *folder, int *failure) {
+// One bulk walk avoids a second per-item syscall from JavaScript during a large listing. It answers
+// two flags: hidden, and dataless, an item whose contents iCloud or another provider still holds.
+// Reading a flag never downloads the item.
+static bool folderFlags(NSString *folder, NSArray<NSString *> **hidden, NSArray<NSString *> **undownloaded, int *failure) {
   NSMutableArray<NSString *> *names = [NSMutableArray array];
+  NSMutableArray<NSString *> *absent = [NSMutableArray array];
+  auto note = [&](uint32_t flags, const char *name, size_t length) {
+    if (!(flags & (UF_HIDDEN | SF_DATALESS))) return;
+    NSString *value = [NSFileManager.defaultManager stringWithFileSystemRepresentation:name length:length];
+    if (!value) return;
+    if (flags & UF_HIDDEN) [names addObject:value];
+    if (flags & SF_DATALESS) [absent addObject:value];
+  };
   int descriptor = open(folder.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-  if (descriptor < 0) { *failure = errno; return nil; }
+  if (descriptor < 0) { *failure = errno; return false; }
   struct attrlist attributes{};
   attributes.bitmapcount = ATTR_BIT_MAP_COUNT;
   attributes.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_NAME | ATTR_CMN_FLAGS;
@@ -210,10 +227,7 @@ static NSArray<NSString *> *hiddenNames(NSString *folder, int *failure) {
         }
         flags = info.st_flags;
       }
-      if (flags & UF_HIDDEN) {
-        NSString *value = [NSFileManager.defaultManager stringWithFileSystemRepresentation:name length:nameLength - 1];
-        if (value) [names addObject:value];
-      }
+      note(flags, name, nameLength - 1);
       offset += record->length;
     }
     if (*failure) break;
@@ -222,8 +236,9 @@ static NSArray<NSString *> *hiddenNames(NSString *folder, int *failure) {
     // Filesystems without bulk attributes still use the flag, never a filename guess.
     close(descriptor);
     DIR *directory = opendir(folder.fileSystemRepresentation);
-    if (!directory) { *failure = errno; return nil; }
+    if (!directory) { *failure = errno; return false; }
     [names removeAllObjects];
+    [absent removeAllObjects];
     for (;;) {
       errno = 0;
       struct dirent *item = readdir(directory);
@@ -233,14 +248,14 @@ static NSArray<NSString *> *hiddenNames(NSString *folder, int *failure) {
       if (fstatat(dirfd(directory), item->d_name, &info, AT_SYMLINK_NOFOLLOW) != 0) {
         continue;
       }
-      if (info.st_flags & UF_HIDDEN) {
-        NSString *value = [NSFileManager.defaultManager stringWithFileSystemRepresentation:item->d_name length:strlen(item->d_name)];
-        if (value) [names addObject:value];
-      }
+      note(info.st_flags, item->d_name, strlen(item->d_name));
     }
     closedir(directory);
   } else close(descriptor);
-  return *failure ? nil : names;
+  if (*failure) return false;
+  *hidden = names;
+  *undownloaded = absent;
+  return true;
 }
 // The Finder tags of a folder's items, as Finder stores them ("Name\n6"): one array for each tagged
 // item, its name first. A volume on a server answers every attribute over the network, so only a
@@ -286,17 +301,22 @@ static void execute(napi_env, void *data) {
     NSError *error = nil;
     if (task->kind == Kind::GuestACL) {
       task->result = guestACLState(task->file);
-    } else if (task->kind == Kind::HiddenFolder) {
-      task->files = hiddenNames(task->file, &task->errorNumber);
-      if (!task->files) task->error = @"Could not read hidden file flags.";
+    } else if (task->kind == Kind::FolderFlags) {
+      NSArray<NSString *> *hidden = nil, *undownloaded = nil;
+      if (folderFlags(task->file, &hidden, &undownloaded, &task->errorNumber)) {
+        task->files = hidden; task->undownloaded = undownloaded;
+      } else task->error = @"Could not read the folder's file flags.";
     } else if (task->kind == Kind::FolderTags) {
       task->tagged = folderTags(task->file, &task->errorNumber);
       if (!task->tagged) task->error = @"Could not read the folder's Finder tags.";
-    } else if (task->kind == Kind::HiddenFile) {
+    } else if (task->kind == Kind::FileFlags) {
       struct stat info{};
       if (lstat(task->file.fileSystemRepresentation, &info) != 0) {
-        task->errorNumber = errno; task->error = @"Could not read the hidden file flag.";
-      } else task->hidden = (info.st_flags & UF_HIDDEN) != 0;
+        task->errorNumber = errno; task->error = @"Could not read the file's flags.";
+      } else {
+        task->hidden = (info.st_flags & UF_HIDDEN) != 0;
+        task->notDownloaded = (info.st_flags & SF_DATALESS) != 0;
+      }
     } else if (task->kind == Kind::DatesAdded) {
       NSMutableArray *dates = [NSMutableArray array];
       for (NSString *file in task->files) {
@@ -569,11 +589,16 @@ static void complete(napi_env env, napi_status status, void *data) {
         napi_set_element(env, result, index++, item);
       }
     }
-    if (task->kind == Kind::HiddenFile) result = boolean(env, task->hidden);
+    if (task->kind == Kind::FileFlags) {
+      napi_create_object(env, &result);
+      property(env, result, "hidden", boolean(env, task->hidden));
+      property(env, result, "notDownloaded", boolean(env, task->notDownloaded));
+    }
     if (task->kind == Kind::GuestACL) result = text(env, task->result);
-    if (task->kind == Kind::HiddenFolder) {
-      napi_create_array(env, &result); uint32_t index = 0;
-      for (NSString *name in task->files) napi_set_element(env, result, index++, text(env, name));
+    if (task->kind == Kind::FolderFlags) {
+      napi_create_object(env, &result);
+      property(env, result, "hidden", texts(env, task->files));
+      property(env, result, "notDownloaded", texts(env, task->undownloaded));
     }
     if (task->kind == Kind::FolderTags) {
       napi_create_array(env, &result); uint32_t index = 0;
@@ -655,8 +680,8 @@ static napi_value linkMetadata(napi_env env, napi_callback_info info) { return p
 static napi_value renameExclusive(napi_env env, napi_callback_info info) { return pairWork(env, info, Kind::Rename); }
 static napi_value alias(napi_env env, napi_callback_info info) { return pairWork(env, info, Kind::Alias); }
 static napi_value eject(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::Eject); }
-static napi_value hiddenEntries(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::HiddenFolder); }
-static napi_value fileHidden(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::HiddenFile); }
+static napi_value folderFlagsWork(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::FolderFlags); }
+static napi_value fileFlags(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::FileFlags); }
 static napi_value folderTagsWork(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::FolderTags); }
 static napi_value guestACL(napi_env env, napi_callback_info info) { return fileWork(env, info, Kind::GuestACL); }
 static napi_value datesAdded(napi_env env, napi_callback_info info) {
@@ -733,8 +758,8 @@ static napi_value init(napi_env env, napi_value exports) {
     {"trash", nullptr, trash, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"volumes", nullptr, volumes, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"datesAdded", nullptr, datesAdded, nullptr, nullptr, nullptr, napi_default, nullptr},
-    {"hiddenEntries", nullptr, hiddenEntries, nullptr, nullptr, nullptr, napi_default, nullptr},
-    {"fileHidden", nullptr, fileHidden, nullptr, nullptr, nullptr, napi_default, nullptr},
+    {"folderFlags", nullptr, folderFlagsWork, nullptr, nullptr, nullptr, napi_default, nullptr},
+    {"fileFlags", nullptr, fileFlags, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"folderTags", nullptr, folderTagsWork, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"guestACL", nullptr, guestACL, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"sharingMounts", nullptr, sharingMounts, nullptr, nullptr, nullptr, napi_default, nullptr},

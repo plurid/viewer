@@ -1,15 +1,15 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { readFile, writeFile, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Canvases } from '../src/desktop/canvases/service';
-import { sourceSnapshot } from '../src/desktop/canvases/sources';
-import { CanvasObservations } from '../src/desktop/canvases/observations';
-import { canvasDocumentSchema } from '../src/domain/canvases/document';
-import { canvasResultSchema } from '../src/domain/canvases/results';
-import type { InspectionResult } from '../src/domain/files/inspection';
-import { temporaryRoot } from '../tools/temporary';
+import { Canvases } from '@/desktop/canvases/service';
+import { sourceSnapshot } from '@/desktop/canvases/sources';
+import { CanvasObservations } from '@/desktop/canvases/observations';
+import { canvasDocumentSchema } from '@/domain/canvases/document';
+import { canvasResultSchema } from '@/domain/canvases/results';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { temporaryRoot } from '@tools/temporary';
 
 let root: string;
 let canvases: Canvases;

@@ -1,11 +1,11 @@
-import * as directory from '../src/desktop/persistence/directory-sync';
+import * as directory from '@/desktop/persistence/directory-sync';
 import { chmodSync } from 'node:fs';
 import { chmod, mkdir, readFile, rename, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { Operations } from '../src/desktop/operations/operations';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { FileAccess } from '@/desktop/files/file-access';
+import { Operations } from '@/desktop/operations/operations';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let data: string;

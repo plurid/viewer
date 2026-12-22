@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { fetchBytes, ffmpeg, prepareProcessors, processorPackages } from '../tools/processors';
+import { fetchBytes, ffmpeg, prepareProcessors, processorPackages } from '@tools/processors';
 import type * as fs from 'node:fs/promises';
 import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 const readFile = vi.hoisted(() => vi.fn());
 vi.mock('node:fs/promises', async (importOriginal) => ({

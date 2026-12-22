@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode } from 'react';
-import { IconButton, Loading } from '../../ui/primitives';
-import { usePreviewState } from '../state';
-import type { PreviewContext } from '../contracts';
-import { useSeries, useSeriesItem } from '../binary/use-series';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { usePreviewState } from '@/renderer/previews/state';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { useSeries, useSeriesItem } from '@/renderer/previews/binary/use-series';
 import { openFrames } from './frame-session';
 import { BitmapView } from './BitmapView';
 import './frames.css';

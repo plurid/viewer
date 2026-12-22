@@ -4,9 +4,9 @@ import { once } from 'node:events';
 import { createWriteStream } from 'node:fs';
 import os from 'node:os';
 import { Duplex } from 'node:stream';
-import type { SFTPRequest } from '../../src/desktop/remote/sftp/codec';
-import { SFTPClient } from '../../src/desktop/remote/sftp/client';
-import { decodeClientPacket, decodeReply, SFTPFramer } from '../../src/desktop/remote/sftp/codec';
+import type { SFTPRequest } from '@/desktop/remote/sftp/codec';
+import { SFTPClient } from '@/desktop/remote/sftp/client';
+import { decodeClientPacket, decodeReply, SFTPFramer } from '@/desktop/remote/sftp/codec';
 
 // What the remote-planes spikes of ADR 0023 share: the machine they ran on, a plain table, and an
 // SFTP channel to a child process (the system's own sftp-server over pipes, or ssh).

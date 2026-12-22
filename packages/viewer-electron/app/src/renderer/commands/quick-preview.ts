@@ -1,4 +1,4 @@
-import { getState, quickPreview, report } from '../state/store';
+import { getState, quickPreview, report } from '@/renderer/state/store';
 import { quickPreviewSource } from './registry';
 import type { CommandRegistry, CommandRequest, ResolvedCommand } from './registry';
 

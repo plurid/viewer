@@ -1,13 +1,13 @@
-import { workspaceLookPaths } from '../../../domain/preferences/overrides';
-import { settingCatalog, settingValue } from '../../../domain/preferences/catalog';
-import { activeWorkspace, changeWorkspace, useViewer } from '../../state/store';
-import { presentationProfiles } from '../../../domain/preferences/presentation/resolver';
-import { effectiveWindowLook, inheritedWindowPreferences } from '../../state/effective-ui';
-import { setWorkspaceOverride, setWorkspaceSpaceColor } from '../../state/workspaces';
-import { looks } from '../../workspace/look';
-import { ChoiceButton } from '../ChoiceMenu';
-import { ColorField } from '../ColorField';
-import { Dialog } from '../primitives';
+import { workspaceLookPaths } from '@/domain/preferences/overrides';
+import { settingCatalog, settingValue } from '@/domain/preferences/catalog';
+import { activeWorkspace, changeWorkspace, useViewer } from '@/renderer/state/store';
+import { presentationProfiles } from '@/domain/preferences/presentation/resolver';
+import { effectiveWindowLook, inheritedWindowPreferences } from '@/renderer/state/effective-ui';
+import { setWorkspaceOverride, setWorkspaceSpaceColor } from '@/renderer/state/workspaces';
+import { looks } from '@/renderer/workspace/look';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { ColorField } from '@/renderer/ui/ColorField';
+import { Dialog } from '@/renderer/ui/primitives';
 
 /**
  * A WORKSPACE'S LOOK: its space colour and its own chrome over the general settings:

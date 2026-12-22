@@ -1,14 +1,14 @@
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
-import type { DesktopEvent } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
+import type { DesktopEvent } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
 import type { ApiHandlers } from './schemas';
-import type { FileAccess } from '../files/file-access';
-import type { Resources } from '../previews/resources';
-import type { TextFiles } from '../editing/text-files';
-import type { TextBuffers } from '../editing/text-buffers';
-import { showViewerMessage } from '../native/native-confirmation';
-import { saveDialog } from '../native/dialogs';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { Resources } from '@/desktop/previews/resources';
+import type { TextFiles } from '@/desktop/editing/text-files';
+import type { TextBuffers } from '@/desktop/editing/text-buffers';
+import { showViewerMessage } from '@/desktop/native/native-confirmation';
+import { saveDialog } from '@/desktop/native/dialogs';
 
 type EditingHandlers = Pick<
   ApiHandlers,

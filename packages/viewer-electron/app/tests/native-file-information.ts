@@ -7,9 +7,9 @@ import { ownedApp, until } from './owned-app';
 import { click, exists, textOf } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
 import type { PageExpression } from './native/runtime/page-function';
-import type { FileInformationPatch } from '../src/domain/files/information';
-import type { RendererOperationRequest, SavedState } from '../src/domain/contracts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { FileInformationPatch } from '@/domain/files/information';
+import type { RendererOperationRequest, SavedState } from '@/domain/contracts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 const binary =
   process.env.VIEWER_TEST_BINARY ||
   path.resolve('out/Viewer-darwin-arm64/Viewer.app/Contents/MacOS/Viewer');

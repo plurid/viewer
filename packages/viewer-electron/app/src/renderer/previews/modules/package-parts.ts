@@ -2,10 +2,10 @@ import {
   embeddedFactLimit,
   embeddedPictureLimits,
   fixedPageLimit,
-} from '../../../domain/previews/documents/embedded';
-import { fixedPage, type FixedPage } from '../../../domain/previews/documents/fixed-page';
-import type { Resource } from '../../../domain/contracts';
-import type { PreviewContext } from '../contracts';
+} from '@/domain/previews/documents/embedded';
+import { fixedPage, type FixedPage } from '@/domain/previews/documents/fixed-page';
+import type { Resource } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 
 /** A member's text through its own resource, released once read. */
 export async function memberText(

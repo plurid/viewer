@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { mediaTime } from '../../domain/operations/transforms';
+import { mediaTime } from '@/domain/operations/transforms';
 export function Timecode({
   label,
   value,

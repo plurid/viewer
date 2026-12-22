@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 import {
   identifier,
   providers,
   recordIdentifiers,
-} from '../../domain/previews/bibliography/identifiers';
-import { convert } from '../../domain/previews/bibliography/convert';
-import type { Reference } from '../../domain/previews/bibliography/reference';
-import { copyText } from '../state/store';
-import { Dialog } from '../ui/primitives';
+} from '@/domain/previews/bibliography/identifiers';
+import { convert } from '@/domain/previews/bibliography/convert';
+import type { Reference } from '@/domain/previews/bibliography/reference';
+import { copyText } from '@/renderer/state/store';
+import { Dialog } from '@/renderer/ui/primitives';
 import type { ResearchContext } from './research-files';
 
 const fields = [

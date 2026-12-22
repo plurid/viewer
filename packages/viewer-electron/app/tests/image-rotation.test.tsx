@@ -6,9 +6,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import ImagePreview from '../src/renderer/previews/modules/ImagePreview';
+import type { FileEntry } from '@/domain/contracts';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import ImagePreview from '@/renderer/previews/modules/ImagePreview';
 import {
   containedSize,
   nearestTurn,
@@ -17,15 +17,15 @@ import {
   savedTurn,
   turnPoint,
   turnedFit,
-} from '../src/renderer/previews/rotation';
+} from '@/renderer/previews/rotation';
 import {
   conversionTurns,
   rotatableImage,
   turnConversion,
-} from '../src/domain/operations/image-conversions';
-import { conversionOutput } from '../src/desktop/operations/image-convert';
-import { fitRegion } from '../src/domain/files/regions';
-import { fileViewValues } from '../src/domain/previews/history';
+} from '@/domain/operations/image-conversions';
+import { conversionOutput } from '@/desktop/operations/image-convert';
+import { fitRegion } from '@/domain/files/regions';
+import { fileViewValues } from '@/domain/previews/history';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 describe('turning a view', () => {

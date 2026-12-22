@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Resources } from '../src/desktop/previews/resources';
-import { createWebHandlers } from '../src/desktop/ipc/web-handlers';
-import type { LocalServer } from '../src/domain/previews/web';
-import { schemas } from '../src/desktop/ipc/schemas';
-import type { SavedPage } from '../src/domain/previews/saved-page';
+import { Resources } from '@/desktop/previews/resources';
+import { createWebHandlers } from '@/desktop/ipc/web-handlers';
+import type { LocalServer } from '@/domain/previews/web';
+import { schemas } from '@/desktop/ipc/schemas';
+import type { SavedPage } from '@/domain/previews/saved-page';
 
 const owner = 41;
 const id = '11111111-1111-4111-8111-111111111111';

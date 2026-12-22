@@ -1,9 +1,9 @@
-import { ReaderRefusal } from '../../../domain/previews/reader-problem';
-import { sameVersionItem } from '../../files/item-identity';
-import { lstat, fileStat } from '../../files/stats';
-import type { FileStats as Stats } from '../../files/stats';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import { sameVersionItem } from '@/desktop/files/item-identity';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { itemIdentity } from '../../../domain/files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { constants } from 'node:fs';
 import { open, opendir, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,7 +19,7 @@ import {
   webLimits,
   WebPreviewError,
 } from './policy';
-import { containsPath } from '../../files/containment';
+import { containsPath } from '@/desktop/files/containment';
 
 export type WebAccess = (files: readonly string[]) => Promise<void>;
 export interface ReadBudget {

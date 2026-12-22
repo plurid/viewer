@@ -1,4 +1,4 @@
-import type { LocalServerLog } from '../../domain/previews/web';
+import type { LocalServerLog } from '@/domain/previews/web';
 
 export type LogStatus = 'all' | 'success' | 'redirect' | 'client-error' | 'server-error';
 

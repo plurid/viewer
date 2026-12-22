@@ -1,5 +1,5 @@
-import { ReaderRefusal } from '../reader-problem';
-import { asView, type PreviewBytes } from '../data/bytes';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, dimensions, grid, limit, readNumber, type GridSeries, type Scalar } from './grid';
 
 const types: Record<number, Scalar> = { 1: 'i1', 2: 'u1', 3: 'i2', 4: 'i4', 5: 'f4', 6: 'f8' };

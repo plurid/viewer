@@ -1,13 +1,13 @@
 /** Every preview kind, each on its playground sample in its own plane. */
-import { selectRow } from '../../../tests/native/runtime/select-row';
-import { pageCall } from '../../../tests/native/runtime/page-function';
-import { buttonState, countOf } from '../../../tests/native/runtime/page';
-import { filePreviewModules } from '../../../src/domain/previews/formats';
-import type { BuiltInPreviewKind } from '../../../src/domain/previews/formats';
-import { planeInView } from '../checks';
-import { kindSamples, sampleFiles, sampleFolders } from '../samples';
-import type { ReviewArea, Scene } from '../types';
-import { coverageVariants } from '../variants';
+import { selectRow } from '@tests/native/runtime/select-row';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { buttonState, countOf } from '@tests/native/runtime/page';
+import { filePreviewModules } from '@/domain/previews/formats';
+import type { BuiltInPreviewKind } from '@/domain/previews/formats';
+import { planeInView } from '@tools/review/checks';
+import { kindSamples, sampleFiles, sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
+import { coverageVariants } from '@tools/review/variants';
 
 /** What every preview keeps, whatever its kind. */
 const previewRules = [

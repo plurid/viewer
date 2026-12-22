@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { animationType, maybeAnimated } from '../../../domain/previews/images/sequence';
-import { FrameInspector } from '../images/FrameInspector';
-import { sourceBytes } from '../binary/source';
-import type { PreviewContext } from '../contracts';
+import { animationType, maybeAnimated } from '@/domain/previews/images/sequence';
+import { FrameInspector } from '@/renderer/previews/images/FrameInspector';
+import { sourceBytes } from '@/renderer/previews/binary/source';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import ImagePreview from './ImagePreview';
 
 export default function PicturePreview(context: PreviewContext) {

@@ -3,8 +3,8 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { expect, it } from 'vitest';
-import { copyPDFRuntime } from '../tools/pdf-runtime';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { copyPDFRuntime } from '@tools/pdf-runtime';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { pdfFixture } from './fixtures';
 
 it('extracts a PDF from the packaged ESM and native dependencies without the workspace', async () => {

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { Dialog } from '../src/renderer/ui/primitives';
-import { editable } from '../src/renderer/commands/editing';
+import { Dialog } from '@/renderer/ui/primitives';
+import { editable } from '@/renderer/commands/editing';
 
 HTMLDialogElement.prototype.showModal ??= function () {
   this.setAttribute('open', '');

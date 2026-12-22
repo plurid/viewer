@@ -4,8 +4,8 @@ import {
   readOnlyGitAction,
   type GitActionReply,
   type GitActionRequest,
-} from '../../domain/comparison/git-actions';
-import { closeTerminal, retainTerminal, terminalSession } from '../terminals/sessions';
+} from '@/domain/comparison/git-actions';
+import { closeTerminal, retainTerminal, terminalSession } from '@/renderer/terminals/sessions';
 
 /** Subscribe before launching: even a very short Git command retains its first output and exit. */
 export async function runGitAction(

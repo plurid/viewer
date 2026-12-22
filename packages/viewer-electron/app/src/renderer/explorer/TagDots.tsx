@@ -1,5 +1,5 @@
-import { shownTagLimit, tagsLabel } from '../../domain/files/information';
-import type { FileTag } from '../../domain/files/information';
+import { shownTagLimit, tagsLabel } from '@/domain/files/information';
+import type { FileTag } from '@/domain/files/information';
 
 /**
  * An item's Finder tags as dots, three at most: the label names them all. A tag without a color

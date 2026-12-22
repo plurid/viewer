@@ -1,8 +1,8 @@
-import { versionIdentity } from '../../domain/files/item-identity';
-import { stat, lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { stat, lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { sameItem } from '../files/item-identity';
+import { sameItem } from '@/desktop/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 
@@ -11,59 +11,61 @@ import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { lookup } from 'mime-types';
-import { mediaDemuxer } from '../transforms/media';
+import { mediaDemuxer } from '@/desktop/transforms/media';
 import {
   recordingFormat,
   transportStreamContent,
   transportStreamExtensions,
   transportStreamProbe,
-} from '../../domain/media/transport-stream';
-import type { FileEntry, Resource, ResourceRead } from '../../domain/contracts';
-import { absolute, entry } from '../files/filesystem';
+} from '@/domain/media/transport-stream';
+import type { FileEntry, Resource, ResourceRead } from '@/domain/contracts';
+import { absolute, entry } from '@/desktop/files/filesystem';
 import { imageDimensions, readImageDimensions } from './image-dimensions';
-import { epubImagePath, epubImageLimit } from '../../domain/previews/documents/epub';
+import { epubImagePath, epubImageLimit } from '@/domain/previews/documents/epub';
 import { Archives } from './archives';
 import { PreviewWork, previewContains, type PreviewScope } from './preview-work';
-import { fileCoordination } from '../files/file-coordination';
-import { modelFormats, selfContainedModelFormats } from '../../domain/previews/models/formats';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { modelFormats, selfContainedModelFormats } from '@/domain/previews/models/formats';
 import {
   cameraRawFormats,
   isTIFF,
   maxImagePages,
   type ImageRenditionRequest,
-} from '../../domain/previews/images/rendered';
+} from '@/domain/previews/images/rendered';
 import type { DerivedPreviews, DerivedMode, DerivedLease } from './derived';
 import {
   carriesThumbnail,
   isOfficeFormat,
   openDocumentThumbnail,
   type OfficeLayoutRequest,
-} from '../../domain/previews/documents/layout';
-import { gzipLimits, gzipMember } from '../../domain/files/containers';
-import { xmlEncoding } from '../../domain/previews/data/xml';
-import type { SQLiteReply, SQLiteRequest } from '../../domain/previews/data/sqlite';
+} from '@/domain/previews/documents/layout';
+import { gzipLimits, gzipMember } from '@/domain/files/containers';
+import { xmlEncoding } from '@/domain/previews/data/xml';
+import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
 import {
   confirmedFormats,
   confirms,
   directoryProbe,
   identifyBytes,
   identifyProbe,
-} from '../../domain/files/signatures';
+} from '@/domain/files/signatures';
 import { byteRange, WebPreviewError } from './web/policy';
 import { readSQLite } from './sqlite';
-import { embeddedFormat, embeddedPackage } from '../../domain/previews/documents/embedded';
+import { embeddedFormat, embeddedPackage } from '@/domain/previews/documents/embedded';
 import { embeddedListing, readEmbedded } from './embedded';
 import type { Ghostscript } from './postscript-renderer';
-import type { PostScriptInspection } from '../../domain/previews/documents/postscript';
-import { postscriptFormats } from '../../domain/previews/documents/postscript';
-import { bibliographyFile, bibliographyBytes } from '../../domain/previews/bibliography/formats';
-import { previewTextLimit } from '../../domain/files/read-limits';
+import type { PostScriptInspection } from '@/domain/previews/documents/postscript';
+import { postscriptFormats } from '@/domain/previews/documents/postscript';
+import { bibliographyFile, bibliographyBytes } from '@/domain/previews/bibliography/formats';
+import { previewTextLimit } from '@/domain/files/read-limits';
 import { readPostScript } from './postscript';
-import { needsFolderAccess } from '../../domain/files/access';
-import { hasFilePreview } from '../../domain/previews/formats';
-import { assertLocalPath } from '../files/local-path';
-import { remoteLimits } from '../../domain/remote/limits';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { needsFolderAccess } from '@/domain/files/access';
+import { hasFilePreview } from '@/domain/previews/formats';
+import { assertLocalPath } from '@/desktop/files/local-path';
+import { fileVisibility } from '@/desktop/files/visibility';
+import { NotDownloaded } from '@/domain/files/downloads';
+import { remoteLimits } from '@/domain/remote/limits';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 
 interface Grant {
   dispose?(): void;
@@ -450,6 +452,9 @@ export class Resources {
     const info = await stat(actual);
     if (!info.isFile() && !documentPackage(actual, info))
       throw new Error('Choose a regular file to preview.');
+    // the coordinated read below is what makes a provider download the file
+    if ((await fileVisibility.fileFlags(actual)).notDownloaded)
+      throw new NotDownloaded(path.basename(file));
     return fileCoordination.run(
       [{ path: actual, mode: 'read' }],
       async (signal) => {

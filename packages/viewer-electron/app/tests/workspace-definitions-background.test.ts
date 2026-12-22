@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { folderCheckTimeout } from '../src/domain/files/folder-checks';
-import type { CheckedFolder } from '../src/domain/files/folder-checks';
-import type { WorkspaceDefinitionsPorts } from '../src/desktop/workspaces/definitions';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+import { folderCheckTimeout } from '@/domain/files/folder-checks';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
+import type { WorkspaceDefinitionsPorts } from '@/desktop/workspaces/definitions';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 
 const services: WorkspaceDefinitions[] = [];
 afterEach(async () => {

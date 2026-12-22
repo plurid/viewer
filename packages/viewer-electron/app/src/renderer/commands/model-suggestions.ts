@@ -1,11 +1,11 @@
-import type { FileEntry } from '../../domain/contracts';
-import { selectionKind, suggestionRules } from '../../domain/suggestions/rules';
+import type { FileEntry } from '@/domain/contracts';
+import { selectionKind, suggestionRules } from '@/domain/suggestions/rules';
 import type {
   ModelPick,
   ModelSuggestionRequest,
   ModelSuggestions,
-} from '../../domain/suggestions/model';
-import { getState } from '../state/core';
+} from '@/domain/suggestions/model';
+import { getState } from '@/renderer/state/core';
 import type { CommandRegistry, ResolvedCommand } from './registry';
 
 type Answer = ModelSuggestions | 'pending' | 'failed';

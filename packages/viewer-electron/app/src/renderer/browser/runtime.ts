@@ -1,5 +1,5 @@
-import { getState, subscribe } from '../state/core';
-import { report } from '../state/store';
+import { getState, subscribe } from '@/renderer/state/core';
+import { report } from '@/renderer/state/store';
 let connected: unknown;
 let disconnect: (() => void) | undefined;
 export function connectBrowsers() {

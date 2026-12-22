@@ -6,26 +6,26 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry, FolderPane, Pane } from '../src/domain/contracts';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
+import type { FileEntry, FolderPane, Pane } from '@/domain/contracts';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
 import type {
   DefinitionCatalog,
   WorkspaceDefinition,
-} from '../src/domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 import { sampleDefinition } from './workspace-definition-fixtures';
-import { offerFor } from '../src/renderer/workspace/workspace-offer';
-import { FolderExplorer } from '../src/renderer/explorer/FolderExplorer';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import { programCommands } from '../src/renderer/commands/programs';
-import { windowCommands, type WindowActions } from '../src/renderer/commands/window';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { onWindowEvent } from '../src/renderer/app/window-events';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { savePatch, update } from '../src/renderer/state/core';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
-import { browseSession, updateBrowseSession } from '../src/renderer/workspace/sessions';
-import { refreshFolder } from '../src/renderer/explorer/useFolder';
+import { offerFor } from '@/renderer/workspace/workspace-offer';
+import { FolderExplorer } from '@/renderer/explorer/FolderExplorer';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import { programCommands } from '@/renderer/commands/programs';
+import { windowCommands, type WindowActions } from '@/renderer/commands/window';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { onWindowEvent } from '@/renderer/app/window-events';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { savePatch, update } from '@/renderer/state/core';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
+import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
+import { refreshFolder } from '@/renderer/explorer/useFolder';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

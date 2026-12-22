@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Reference } from '../../domain/previews/bibliography/reference';
+import type { Reference } from '@/domain/previews/bibliography/reference';
 import {
   libraryIndex,
   referenceTarget,
   type ReferenceRow,
-} from '../../domain/previews/bibliography/catalog';
+} from '@/domain/previews/bibliography/catalog';
 import {
   ReferenceDetails,
   ReferenceList,
@@ -23,9 +23,9 @@ import {
 import { ResearchCollections, collectionFolders } from './ResearchCollections';
 import { FolderControls } from './ResearchFolders';
 import { CitationGraph } from './CitationGraph';
-import { plural } from '../../domain/plural';
+import { plural } from '@/domain/plural';
 import { LocalPapers } from './LocalPapers';
-import type { ResearchCollection } from '../../domain/workspaces/collections';
+import type { ResearchCollection } from '@/domain/workspaces/collections';
 import { usePreviewState } from './state';
 
 const noEntries: Reference[] = [];

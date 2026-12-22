@@ -2,11 +2,11 @@ import { constants } from 'node:fs';
 import { open, realpath, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { remoteHost } from '../../domain/remote/connections';
-import { remoteLimits } from '../../domain/remote/limits';
-import { containsPath } from '../files/containment';
-import { fileStat, lstat } from '../files/stats';
-import { itemIdentity, sameIdentity } from '../../domain/files/item-identity';
+import { remoteHost } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { containsPath } from '@/desktop/files/containment';
+import { fileStat, lstat } from '@/desktop/files/stats';
+import { itemIdentity, sameIdentity } from '@/domain/files/item-identity';
 
 /** ssh_config words: whitespace or `=` separate them, quotes group them. */
 function words(line: string): string[] {

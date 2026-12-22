@@ -1,6 +1,6 @@
-import { serverClipboardProblems } from '../../domain/remote/clipboard';
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation } from '../../domain/remote/location';
+import { serverClipboardProblems } from '@/domain/remote/clipboard';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation } from '@/domain/remote/location';
 
 const refused = (message: string) =>
   Object.assign(new Error(message), { code: 'VIEWER_REMOTE_TRANSFER_REFUSED' });

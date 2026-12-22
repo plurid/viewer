@@ -1,31 +1,31 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, readFile, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { AgentNavigation, AgentWorkspaceSnapshot } from '../src/domain/agents/requests';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import { AgentBroker } from '../src/desktop/agents/agent-broker';
-import { AgentSessions } from '../src/desktop/agents/sessions';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import type { AgentAccessChange } from '../src/desktop/agents/agent-access';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
-import type { ActionPlan, ActionRequest } from '../src/domain/services';
-import type { FileRelation } from '../src/domain/files/relationships';
-import { readDrawingGeometry } from '../src/desktop/previews/drawing-geometry';
-import { CheckStore } from '../src/desktop/fabrication/check-store';
-import type { CheckDocument } from '../src/domain/fabrication/check-document';
+import type { AgentNavigation, AgentWorkspaceSnapshot } from '@/domain/agents/requests';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { AgentBroker } from '@/desktop/agents/agent-broker';
+import { AgentSessions } from '@/desktop/agents/sessions';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import type { AgentAccessChange } from '@/desktop/agents/agent-access';
+import { SettingsService } from '@/desktop/preferences/settings';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import type { ActionPlan, ActionRequest } from '@/domain/services';
+import type { FileRelation } from '@/domain/files/relationships';
+import { readDrawingGeometry } from '@/desktop/previews/drawing-geometry';
+import { CheckStore } from '@/desktop/fabrication/check-store';
+import type { CheckDocument } from '@/domain/fabrication/check-document';
 import { panelDrawing } from './dxf-fixtures';
 import { officeFixture } from './office-fixtures';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import type * as Coordination from '../src/desktop/files/file-coordination';
-import { entry } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
+import { extractDocument } from '@/desktop/previews/formats';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import type * as Coordination from '@/desktop/files/file-coordination';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
 
 // These service regressions exercise authorization, real readers and parsers. Native provider
 // coordination has its own acceptance; an OS prompt must not decide the broker's unit results.
-vi.mock('../src/desktop/files/file-coordination', async (importOriginal) => {
+vi.mock('@/desktop/files/file-coordination', async (importOriginal) => {
   const original = await importOriginal<typeof Coordination>();
   return {
     ...original,

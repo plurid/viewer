@@ -1,14 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { SavedState } from '../src/domain/contracts';
-import type { FolderVisitSave } from '../src/domain/files/folder-visit-changes';
-import type { FileChange } from '../src/domain/files/changes';
-import {
-  mergeFolderVisits,
-  recordVisit,
-  remapFolderVisits,
-} from '../src/domain/files/folder-visits';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { FolderVisitSync } from '../src/renderer/state/folder-visits';
+import type { SavedState } from '@/domain/contracts';
+import type { FolderVisitSave } from '@/domain/files/folder-visit-changes';
+import type { FileChange } from '@/domain/files/changes';
+import { mergeFolderVisits, recordVisit, remapFolderVisits } from '@/domain/files/folder-visits';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { FolderVisitSync } from '@/renderer/state/folder-visits';
 
 const now = Date.UTC(2026, 10, 1, 12);
 const path = '/fixtures/daily';

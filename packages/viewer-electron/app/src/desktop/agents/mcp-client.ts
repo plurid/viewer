@@ -3,12 +3,12 @@ import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
-import type { AgentConnection, AgentConnectionFailure } from '../../domain/agents/clients';
+import type { AgentConnection, AgentConnectionFailure } from '@/domain/agents/clients';
 import {
   agentConnectionAdvice,
   agentConnectionSchema,
   maxAgentReplyBytes,
-} from '../../domain/agents/clients';
+} from '@/domain/agents/clients';
 interface Transport {
   input: Readable;
   output: Writable;

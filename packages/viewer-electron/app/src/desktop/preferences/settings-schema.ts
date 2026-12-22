@@ -1,7 +1,7 @@
-import { recipeListSchema } from '../../domain/automation/recipes';
-import { presentationValuesSchema } from '../../domain/preferences/presentation/profile-fields';
-import { toolbarsSchema } from '../../domain/preferences/toolbars';
-import { builtInProfileIDs, type SettingProfile } from '../../domain/preferences/profiles';
+import { recipeListSchema } from '@/domain/automation/recipes';
+import { presentationValuesSchema } from '@/domain/preferences/presentation/profile-fields';
+import { toolbarsSchema } from '@/domain/preferences/toolbars';
+import { builtInProfileIDs, type SettingProfile } from '@/domain/preferences/profiles';
 import {
   appearanceSchema,
   browsingSchema,
@@ -10,17 +10,13 @@ import {
   tilingSchema,
   tourSchema,
   themeChoiceSchema,
-} from '../../domain/preferences/presentation/settings-schemas';
+} from '@/domain/preferences/presentation/settings-schemas';
 import { keymapSchema } from './keymap-schema';
-import { tileLayouts } from '../../domain/workspaces/tiling';
-import { shellTokens, syntaxTokens, terminalTokens } from '../../domain/preferences/themes';
+import { tileLayouts } from '@/domain/workspaces/tiling';
+import { shellTokens, syntaxTokens, terminalTokens } from '@/domain/preferences/themes';
 import { z } from 'zod';
-import { sameJSON } from '../../domain/json';
-import {
-  providerKinds,
-  providerTakesEffort,
-  reasoningEfforts,
-} from '../../domain/models/providers';
+import { sameJSON } from '@/domain/json';
+import { providerKinds, providerTakesEffort, reasoningEfforts } from '@/domain/models/providers';
 import {
   resolvedAlternateShortcuts,
   defaultShortcuts,
@@ -30,24 +26,20 @@ import {
   shortcutClash,
   validShortcut,
   validGlobalShortcut,
-} from '../../domain/preferences/shortcuts';
+} from '@/domain/preferences/shortcuts';
 import {
   terminalProfileSchema,
   customActionSchema,
   folderOverrideSchema,
-} from '../actions/automation-schema';
-import { localPath, id } from '../schemas';
-import { modelScrollDevices } from '../../domain/previews/models/scroll-device';
-import { optimizationRecipeSchema } from '../../domain/operations/optimization';
-import { defaultFileOpening } from '../../domain/services';
-import { maxQueryLength } from '../../domain/search/query';
-import { templatePlaneSchema } from '../../domain/workspaces/layout-templates';
-import { savedSearchCount, searchNameLength } from '../../domain/search/saved';
-import {
-  clockTime,
-  darkPageDefaults,
-  darkPageModes,
-} from '../../domain/previews/documents/dark-pages';
+} from '@/desktop/actions/automation-schema';
+import { localPath, id } from '@/desktop/schemas';
+import { modelScrollDevices } from '@/domain/previews/models/scroll-device';
+import { optimizationRecipeSchema } from '@/domain/operations/optimization';
+import { defaultFileOpening } from '@/domain/services';
+import { maxQueryLength } from '@/domain/search/query';
+import { templatePlaneSchema } from '@/domain/workspaces/layout-templates';
+import { savedSearchCount, searchNameLength } from '@/domain/search/saved';
+import { clockTime, darkPageDefaults, darkPageModes } from '@/domain/previews/documents/dark-pages';
 const templatePath = z
   .string()
   .max(4096)
@@ -259,6 +251,7 @@ export const settingsSchema = z
         roots: z.array(localPath).max(100),
         exclusions: z.array(z.string().min(1).max(32768)).max(200),
         contentRoots: z.array(localPath).max(100),
+        includeIgnored: z.boolean().default(false),
         indexLimitMB: z.number().int().min(0).max(1000000).default(0),
         paused: z.boolean(),
       })

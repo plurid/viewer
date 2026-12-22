@@ -3,15 +3,15 @@ import { connect } from 'node:net';
 import type { Socket } from 'node:net';
 import { mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { AskpassRelay, UnexpectedQuestionError } from '../src/desktop/remote/askpass';
-import type { RemotePrompt } from '../src/desktop/remote/askpass';
-import { remoteEnvironment } from '../src/desktop/remote/environment';
-import { describePrompt, remotePromptText, secretPlaceholder } from '../src/domain/remote/prompts';
-import { privateSocketFolder } from '../src/desktop/remote/socket-folder';
-import { validateControlPath } from '../src/domain/remote/ssh-arguments';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { redactCredentials } from '../src/domain/diagnostics/secrets';
-import { temporaryRoot } from '../tools/temporary';
+import { AskpassRelay, UnexpectedQuestionError } from '@/desktop/remote/askpass';
+import type { RemotePrompt } from '@/desktop/remote/askpass';
+import { remoteEnvironment } from '@/desktop/remote/environment';
+import { describePrompt, remotePromptText, secretPlaceholder } from '@/domain/remote/prompts';
+import { privateSocketFolder } from '@/desktop/remote/socket-folder';
+import { validateControlPath } from '@/domain/remote/ssh-arguments';
+import { remoteLimits } from '@/domain/remote/limits';
+import { redactCredentials } from '@/domain/diagnostics/secrets';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ dialog: {} }));
 

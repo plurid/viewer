@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
-import { releaseColumnRoom, useColumnStrip } from '../src/renderer/explorer/column-strip';
+import { releaseColumnRoom, useColumnStrip } from '@/renderer/explorer/column-strip';
 
 /** A strip laid out as Chromium lays it out: 280 px columns, then the preview's room. */
 const columnWidth = 280;

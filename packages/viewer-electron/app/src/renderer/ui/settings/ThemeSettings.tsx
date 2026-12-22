@@ -7,16 +7,16 @@ import {
   terminalTokens,
   themeColor,
   type Theme,
-} from '../../../domain/preferences/themes';
-import { importItermColors, importVSCodeTheme } from '../../../domain/preferences/theme-import';
-import { ChoiceButton } from '../ChoiceMenu';
+} from '@/domain/preferences/themes';
+import { importItermColors, importVSCodeTheme } from '@/domain/preferences/theme-import';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { Field } from './SettingField';
 import type { SettingsEditor } from './editor';
-import type { SettingsPatch, SettingsSnapshot } from '../../../domain/services';
-import type { Look } from '../../../domain/contracts';
-import { errorMessage } from '../../../domain/errors';
-import { CopyButton } from '../primitives';
-import { Disclosure } from '../Disclosure';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import type { Look } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import { CopyButton } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 const words: Record<string, string> = {
   space: 'Space',

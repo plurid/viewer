@@ -6,11 +6,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import { ThemeSettings } from '../src/renderer/ui/settings/ThemeSettings';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
-import { defaultSettings, type SettingsSnapshot } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { builtInThemes, type Theme } from '../src/domain/preferences/themes';
+import { ThemeSettings } from '@/renderer/ui/settings/ThemeSettings';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
+import { defaultSettings, type SettingsSnapshot } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { builtInThemes, type Theme } from '@/domain/preferences/themes';
 
 afterEach(cleanup);
 const show = (themes: Theme[] = []) => {

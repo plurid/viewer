@@ -1,8 +1,8 @@
-import { portablePath } from '../schemas';
+import { portablePath } from '@/domain/schemas';
 import type { FileChange } from './changes';
 import { pathMapper } from './changes';
-import { normalize, scoreLabel } from '../search/name-score';
-import { typoScore } from '../search/approximate';
+import { normalize, scoreLabel } from '@/domain/search/name-score';
+import { typoScore } from '@/domain/search/approximate';
 
 export interface Visit {
   count: number;

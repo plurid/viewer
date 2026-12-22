@@ -1,10 +1,10 @@
 import { deferred } from './support/deferred';
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { expect, it, vi } from 'vitest';
-import type { ViewerAPI } from '../src/domain/contracts';
-import type { MediaDraft } from '../src/domain/media/documents';
-import { mediaDraftSchema } from '../src/domain/media/documents';
-import { mediaSession } from '../src/renderer/media/drafts';
+import type { ViewerAPI } from '@/domain/contracts';
+import type { MediaDraft } from '@/domain/media/documents';
+import { mediaDraftSchema } from '@/domain/media/documents';
+import { mediaSession } from '@/renderer/media/drafts';
 
 function fixture() {
   let saved = mediaDraftSchema.parse({

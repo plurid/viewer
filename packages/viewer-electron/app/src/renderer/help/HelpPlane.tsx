@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { HelpPane } from '../../domain/contracts';
-import { helpHome, helpLink, helpPicture, sourceAddress } from '../../domain/help/pages';
-import { useCommandSource } from '../commands/context';
-import type { CommandDefinition } from '../commands/registry';
-import { MarkdownContent } from '../previews/Markdown';
-import type { MarkdownLink } from '../previews/Markdown';
-import { activeWorkspace, report, updatePane, useViewer } from '../state/store';
-import { Button, Empty, IconButton } from '../ui/primitives';
+import type { HelpPane } from '@/domain/contracts';
+import { helpHome, helpLink, helpPicture, sourceAddress } from '@/domain/help/pages';
+import { useCommandSource } from '@/renderer/commands/context';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import { MarkdownContent } from '@/renderer/previews/Markdown';
+import type { MarkdownLink } from '@/renderer/previews/Markdown';
+import { activeWorkspace, report, updatePane, useViewer } from '@/renderer/state/store';
+import { Button, Empty, IconButton } from '@/renderer/ui/primitives';
 import { helpPictureAddress, helpText, helpTitle } from './pages';
 import './help.css';
 

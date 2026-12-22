@@ -2,24 +2,24 @@
  * Saving an email's attachments: the name each is saved under, the part read from a message or a
  * mailbox's message, and the file operation that writes it, refuses a changed message and undoes.
  */
-import type * as MacFilesModule from '../src/desktop/native/macos-files';
-import type { OperationJob, OperationRequest } from '../src/domain/contracts';
-import type { MailAttachmentPlan } from '../src/domain/previews/mail/attachments';
+import type * as MacFilesModule from '@/desktop/native/macos-files';
+import type { OperationJob, OperationRequest } from '@/domain/contracts';
+import type { MailAttachmentPlan } from '@/domain/previews/mail/attachments';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { outlookSample } from '../tools/playground/samples/outlook';
-import { savedAttachmentName } from '../src/domain/previews/mail/attachments';
-import { messageAttachment, readMessage } from '../src/domain/previews/mail/message';
-import { transformDescription, validateTransform } from '../src/domain/operations/transforms';
-import type { SourceVersion } from '../src/domain/files/inspection';
-import { sourceVersion } from '../src/domain/files/inspection';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { outlookSample } from '@tools/playground/samples/outlook';
+import { savedAttachmentName } from '@/domain/previews/mail/attachments';
+import { messageAttachment, readMessage } from '@/domain/previews/mail/message';
+import { transformDescription, validateTransform } from '@/domain/operations/transforms';
+import type { SourceVersion } from '@/domain/files/inspection';
+import { sourceVersion } from '@/domain/files/inspection';
 
 /** Files marked as downloaded, in the order they were marked. */
 const marked = vi.hoisted(() => [] as string[]);
 // The packaged binding marks through Launch Services; here the mark is recorded.
-vi.mock('../src/desktop/native/macos-files', async (original) => {
+vi.mock('@/desktop/native/macos-files', async (original) => {
   const actual = await original<typeof MacFilesModule>();
   return {
     ...actual,
@@ -29,9 +29,9 @@ vi.mock('../src/desktop/native/macos-files', async (original) => {
       }),
   };
 });
-import { Operations } from '../src/desktop/operations/operations';
-import { Transforms } from '../src/desktop/transforms/transforms';
-import { entry } from '../src/desktop/files/filesystem';
+import { Operations } from '@/desktop/operations/operations';
+import { Transforms } from '@/desktop/transforms/transforms';
+import { entry } from '@/desktop/files/filesystem';
 
 interface Attachment {
   name: string;

@@ -1,7 +1,7 @@
 /** Nesting figures in words, the same in the panel, the report and the CSV. Values arrive in
  * millimetres and read in the unit chosen: millimetres and metres, or inches and feet. */
 import { millimetresPerInch, type LengthUnit } from './plan';
-import { plural } from '../../plural';
+import { plural } from '@/domain/plural';
 
 const number = (value: number, digits = 0) =>
   value.toLocaleString('en', { maximumFractionDigits: digits, minimumFractionDigits: 0 });

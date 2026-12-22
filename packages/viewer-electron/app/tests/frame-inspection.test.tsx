@@ -2,9 +2,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { context } from './support/readers';
-import { FrameInspector } from '../src/renderer/previews/images/FrameInspector';
-import { PreviewFrameContext } from '../src/renderer/previews/controls';
-import type { SelectionReader } from '../src/renderer/previews/selection';
+import { FrameInspector } from '@/renderer/previews/images/FrameInspector';
+import { PreviewFrameContext } from '@/renderer/previews/controls';
+import type { SelectionReader } from '@/renderer/previews/selection';
 
 const worker = vi.hoisted(() => ({
   info: vi.fn(async () => 3),
@@ -17,7 +17,7 @@ const worker = vi.hoisted(() => ({
   })),
   close: vi.fn(),
 }));
-vi.mock('../src/renderer/previews/images/frame-session', () => ({ openFrames: () => worker }));
+vi.mock('@/renderer/previews/images/frame-session', () => ({ openFrames: () => worker }));
 
 it('inspects one frame at a time, saves its position and returns to the original animation', async () => {
   const view = context('Sketch.apng', '');

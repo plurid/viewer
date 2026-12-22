@@ -9,18 +9,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { strToU8, zipSync } from 'fflate';
-import type { FileIdentity } from '../src/domain/files/signatures';
+import type { FileIdentity } from '@/domain/files/signatures';
 import {
   compoundKind,
   confirms,
   directoryProbe,
   identifyBytes,
   identifyProbe,
-} from '../src/domain/files/signatures';
-import { Resources } from '../src/desktop/previews/resources';
-import { cameraRawSamples } from '../tools/playground/camera-raw';
-import { officeLayoutSamples } from '../tools/playground/office-layout';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/files/signatures';
+import { Resources } from '@/desktop/previews/resources';
+import { cameraRawSamples } from '@tools/playground/camera-raw';
+import { officeLayoutSamples } from '@tools/playground/office-layout';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import type { DirectoryEntry } from './support/compound-file';
 import {
   compoundFile,

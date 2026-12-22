@@ -6,19 +6,19 @@ import type {
   DefinitionCatalog,
   ProjectManagerReadState,
   WorkspaceDefinitionFileRequest,
-} from '../src/domain/workspaces/definitions/schema';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import type { WindowDialog } from '../src/renderer/app/WindowDialogs';
-import { WindowDialogs } from '../src/renderer/app/WindowDialogs';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { WorkspacesDialog } from '../src/renderer/ui/workspace/WorkspacesDialog';
-import { WorkspaceDefinitionsSettings } from '../src/renderer/ui/settings/WorkspaceDefinitionsSettings';
-import { projectManagerConsentText } from '../src/renderer/ui/workspace/ProjectManagerOffer';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { flushState } from '../src/renderer/state/persistence';
+} from '@/domain/workspaces/definitions/schema';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { WindowDialog } from '@/renderer/app/WindowDialogs';
+import { WindowDialogs } from '@/renderer/app/WindowDialogs';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { WorkspacesDialog } from '@/renderer/ui/workspace/WorkspacesDialog';
+import { WorkspaceDefinitionsSettings } from '@/renderer/ui/settings/WorkspaceDefinitionsSettings';
+import { projectManagerConsentText } from '@/renderer/ui/workspace/ProjectManagerOffer';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { flushState } from '@/renderer/state/persistence';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 function catalog(state: ProjectManagerReadState): DefinitionCatalog {

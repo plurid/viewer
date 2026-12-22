@@ -1,5 +1,5 @@
-import * as fileSystem from '../src/desktop/files/filesystem';
-import { itemIdentity } from '../src/domain/files/item-identity';
+import * as fileSystem from '@/desktop/files/filesystem';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -9,21 +9,21 @@ import {
   ExternalTerminals,
   shellQuote,
   type ExternalTerminalAdapter,
-} from '../src/desktop/terminals/terminal-launch';
-import { Terminals } from '../src/desktop/terminals/terminals';
-import { Executions } from '../src/desktop/actions/executions';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { defaultSettings } from '../src/domain/services';
+} from '@/desktop/terminals/terminal-launch';
+import { Terminals } from '@/desktop/terminals/terminals';
+import { Executions } from '@/desktop/actions/executions';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { defaultSettings } from '@/domain/services';
 import {
   actionArguments,
   actionAvailable,
   terminalDirectory,
   type CapturedTarget,
   type CustomAction,
-} from '../src/domain/automation/actions';
-import { entry } from '../src/desktop/files/filesystem';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/automation/actions';
+import { entry } from '@/desktop/files/filesystem';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 let root: string;
 let config: ReturnType<typeof defaultSettings>;

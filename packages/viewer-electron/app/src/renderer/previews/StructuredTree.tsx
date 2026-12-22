@@ -9,11 +9,11 @@ import {
   visibleDataRows,
   type StructuredData,
   type TreeExpansion,
-} from '../../domain/previews/data/structured';
-import { copyText, report } from '../state/store';
-import { MenuButton } from '../ui/ChoiceMenu';
+} from '@/domain/previews/data/structured';
+import { copyText, report } from '@/renderer/state/store';
+import { MenuButton } from '@/renderer/ui/ChoiceMenu';
 import { PreviewToolbar, usePreviewCommands } from './controls';
-import { headerItem } from '../workspace/header-overflow';
+import { headerItem } from '@/renderer/workspace/header-overflow';
 
 export function StructuredTree({
   context,

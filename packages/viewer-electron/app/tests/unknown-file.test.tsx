@@ -17,24 +17,24 @@ import {
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { FileGuess } from '../src/domain/files/file-guess';
-import type { SQLiteReply, SQLiteRequest } from '../src/domain/previews/data/sqlite';
-import type { OfficeLayoutRequest } from '../src/domain/previews/documents/layout';
-import type { ImageRenditionRequest } from '../src/domain/previews/images/rendered';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { Decoder } from '../src/desktop/previews/derived';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import TextPreview from '../src/renderer/previews/modules/TextPreview';
-import { getState, initialize, receiveSettings } from '../src/renderer/state/store';
-import { newModelProvider } from '../src/domain/models/providers';
-import { Resources } from '../src/desktop/previews/resources';
-import { DerivedPreviews } from '../src/desktop/previews/derived';
-import { DocumentCache } from '../src/desktop/previews/document-cache';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { documentSamples, office } from '../tools/playground/samples/documents';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { FileGuess } from '@/domain/files/file-guess';
+import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
+import type { OfficeLayoutRequest } from '@/domain/previews/documents/layout';
+import type { ImageRenditionRequest } from '@/domain/previews/images/rendered';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { Decoder } from '@/desktop/previews/derived';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import TextPreview from '@/renderer/previews/modules/TextPreview';
+import { getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { newModelProvider } from '@/domain/models/providers';
+import { Resources } from '@/desktop/previews/resources';
+import { DerivedPreviews } from '@/desktop/previews/derived';
+import { DocumentCache } from '@/desktop/previews/document-cache';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { documentSamples, office } from '@tools/playground/samples/documents';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { compoundFile, wordDirectory } from './support/compound-file';
 import { mockElementBox } from './support/layout';
 import { closedArchives } from './support/closed-archives';
@@ -65,7 +65,7 @@ vi.mock('@tanstack/react-virtual', () => ({
   }),
 }));
 // an Office layout is a PDF, which the PDF module paints
-vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
+vi.mock('@/renderer/previews/modules/PDFPreview', () => ({
   default: ({ resource }: PreviewContext) => <div>Rendered {resource.id}</div>,
 }));
 

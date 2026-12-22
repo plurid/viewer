@@ -1,11 +1,11 @@
 import { access, mkdir, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { expect, it } from 'vitest';
-import { prepareFolderHistory, checkHistoryFolder } from '../src/desktop/files/folder-history';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
+import { prepareFolderHistory, checkHistoryFolder } from '@/desktop/files/folder-history';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
 
 it('merges slash and filesystem case aliases, drops legacy file visits and keeps offline folders', async () => {
   const history = {

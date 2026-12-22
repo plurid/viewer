@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { FolderPane } from '../src/domain/contracts';
-import { buildDefinition } from '../src/domain/workspaces/definitions/build';
-import { scratchPaneRecord } from '../src/domain/workspaces/pane-records';
+import type { FolderPane } from '@/domain/contracts';
+import { buildDefinition } from '@/domain/workspaces/definitions/build';
+import { scratchPaneRecord } from '@/domain/workspaces/pane-records';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 function builders() {

@@ -7,23 +7,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry } from '../src/domain/contracts';
-import {
-  browsable,
-  fileGroup,
-  groupEntries,
-  kindLabel,
-  sortEntries,
-} from '../src/domain/files/entries';
-import { defaultSettings } from '../src/domain/services';
-import { nativeOpening } from '../src/renderer/explorer/opening';
-import { folderCommands, type FolderActions } from '../src/renderer/commands/folder';
-import { FileRow } from '../src/renderer/explorer/views';
-import { useColumnNavigation } from '../src/renderer/explorer/column-navigation';
-import type { FileSelection } from '../src/renderer/explorer/selection';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import type { CommandContext, ResolvedCommand } from '../src/renderer/commands/registry';
-import { contextMenuSections } from '../src/renderer/commands/menu';
+import type { FileEntry } from '@/domain/contracts';
+import { browsable, fileGroup, groupEntries, kindLabel, sortEntries } from '@/domain/files/entries';
+import { defaultSettings } from '@/domain/services';
+import { nativeOpening } from '@/renderer/explorer/opening';
+import { folderCommands, type FolderActions } from '@/renderer/commands/folder';
+import { FileRow } from '@/renderer/explorer/views';
+import { useColumnNavigation } from '@/renderer/explorer/column-navigation';
+import type { FileSelection } from '@/renderer/explorer/selection';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import type { CommandContext, ResolvedCommand } from '@/renderer/commands/registry';
+import { contextMenuSections } from '@/renderer/commands/menu';
 
 const entry = (name: string, directory: boolean): FileEntry => ({
   path: `/fixtures/${name}`,

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { sortEntries } from '../../domain/files/entries';
-import { browseSession, useBrowseField } from '../workspace/sessions';
-import { folderPresentation } from '../state/store';
+import type { FileEntry } from '@/domain/contracts';
+import { sortEntries } from '@/domain/files/entries';
+import { browseSession, useBrowseField } from '@/renderer/workspace/sessions';
+import { folderPresentation } from '@/renderer/state/store';
 import { useFolder } from './useFolder';
 function Branch({
   path,

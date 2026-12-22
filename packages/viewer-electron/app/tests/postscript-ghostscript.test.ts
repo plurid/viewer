@@ -1,4 +1,4 @@
-import { fileStat } from '../src/desktop/files/stats';
+import { fileStat } from '@/desktop/files/stats';
 import { existsSync } from 'node:fs';
 import { open, readFile, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -6,8 +6,8 @@ import os from 'node:os';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import { describe, expect, it } from 'vitest';
-import { Ghostscript } from '../src/desktop/previews/postscript-renderer';
-import { temporaryRoot } from '../tools/temporary';
+import { Ghostscript } from '@/desktop/previews/postscript-renderer';
+import { temporaryRoot } from '@tools/temporary';
 import { postscriptSample, unusableEPSBoxes, epsCropSample } from './support/postscript';
 import { recordingPostScriptStage } from './support/postscript-runtime';
 

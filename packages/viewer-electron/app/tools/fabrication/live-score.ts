@@ -14,11 +14,11 @@ import type {
   FindingOrigin,
   PageText,
   UnreadValue,
-} from '../../src/domain/fabrication/check';
-import type { FindingKind, InventoryKind } from '../../src/domain/fabrication/answer';
-import type { EvidenceMarkKind } from '../../src/domain/files/inspection';
-import type { FindingGrade } from '../../src/domain/tours/tour';
-import type { UnitBox } from '../../src/domain/files/regions';
+} from '@/domain/fabrication/check';
+import type { FindingKind, InventoryKind } from '@/domain/fabrication/answer';
+import type { EvidenceMarkKind } from '@/domain/files/inspection';
+import type { FindingGrade } from '@/domain/tours/tour';
+import type { UnitBox } from '@/domain/files/regions';
 import type {
   FractionBox,
   LiveJobTruth,
@@ -26,9 +26,9 @@ import type {
   PlantedProblem,
   TruthRegionKind,
   TruthShape,
-} from '../playground/samples/fabrication-jobs';
-import { quoteOn } from '../../src/domain/fabrication/quotes';
-import { plantedKinds, plantedLabels } from '../playground/samples/fabrication-jobs';
+} from '@tools/playground/samples/fabrication-jobs';
+import { quoteOn } from '@/domain/fabrication/quotes';
+import { plantedKinds, plantedLabels } from '@tools/playground/samples/fabrication-jobs';
 
 /** Who a call went to: the reading model, or SAM. */
 export type CallRoute = 'model' | 'segmentation';

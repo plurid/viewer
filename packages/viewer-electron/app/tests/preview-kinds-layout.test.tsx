@@ -11,16 +11,16 @@ import type { ComponentType } from 'react';
 import type * as ThreeModule from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { initialize } from '../src/renderer/state/store';
-import { useHeaderOverflow } from '../src/renderer/workspace/header-overflow';
-import ImagePreview from '../src/renderer/previews/modules/ImagePreview';
-import PDFPreview from '../src/renderer/previews/modules/PDFPreview';
-import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
-import MediaPreview from '../src/renderer/previews/modules/MediaPreview';
-import TextPreview from '../src/renderer/previews/modules/TextPreview';
-import ArchivePreview from '../src/renderer/previews/modules/ArchivePreview';
-import { UnknownFile } from '../src/renderer/previews/UnknownFile';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { initialize } from '@/renderer/state/store';
+import { useHeaderOverflow } from '@/renderer/workspace/header-overflow';
+import ImagePreview from '@/renderer/previews/modules/ImagePreview';
+import PDFPreview from '@/renderer/previews/modules/PDFPreview';
+import ModelPreview from '@/renderer/previews/modules/ModelPreview';
+import MediaPreview from '@/renderer/previews/modules/MediaPreview';
+import TextPreview from '@/renderer/previews/modules/TextPreview';
+import ArchivePreview from '@/renderer/previews/modules/ArchivePreview';
+import { UnknownFile } from '@/renderer/previews/UnknownFile';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 vi.mock('three', async (original) => ({
@@ -35,7 +35,7 @@ vi.mock('three', async (original) => ({
     forceContextLoss() {}
   },
 }));
-vi.mock('../src/renderer/previews/model/mesh', async () => {
+vi.mock('@/renderer/previews/model/mesh', async () => {
   const THREE = await import('three');
   return {
     importMesh: vi.fn(async () => undefined),

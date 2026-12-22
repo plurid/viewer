@@ -5,24 +5,18 @@
  */
 import { X509Certificate, createHash, generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import type { KeyBlock, KeyFile } from '../src/domain/previews/keys/certificates';
-import { inspectedText, readKeyFile } from '../src/desktop/previews/inspected';
+import type { KeyBlock, KeyFile } from '@/domain/previews/keys/certificates';
+import { inspectedText, readKeyFile } from '@/desktop/previews/inspected';
 import {
   alternativeNames,
   certificateStatus,
   holdsPEM,
   holdsPrivateKey,
   pemBlocks,
-} from '../src/domain/previews/keys/certificates';
-import { readArmor } from '../src/domain/previews/keys/openpgp';
-import {
-  certificate,
-  openPGPPublicKey,
-  pem,
-  publicP256,
-  signingKey,
-} from '../tools/playground/keys';
-import { sampleCertificates } from '../tools/playground/samples/inspection';
+} from '@/domain/previews/keys/certificates';
+import { readArmor } from '@/domain/previews/keys/openpgp';
+import { certificate, openPGPPublicKey, pem, publicP256, signingKey } from '@tools/playground/keys';
+import { sampleCertificates } from '@tools/playground/samples/inspection';
 
 const text = (value: string) => new TextEncoder().encode(value);
 const read = (value: string | Uint8Array) =>
@@ -208,7 +202,7 @@ describe('private keys', () => {
   });
 
   it('reads a key named as OpenSSH names its own, without an extension', async () => {
-    const { previewModules, choosePreview } = await import('../src/renderer/previews/registry');
+    const { previewModules, choosePreview } = await import('@/renderer/previews/registry');
     const entry = (name: string, extension: string) =>
       ({ name, extension, directory: false, mime: 'application/octet-stream' }) as never;
     expect(choosePreview(entry('id_ed25519', '')).id).toBe('certificate');

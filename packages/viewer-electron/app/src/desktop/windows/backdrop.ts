@@ -1,4 +1,4 @@
-import type { UIPreferences, Look } from '../../domain/contracts';
+import type { UIPreferences, Look } from '@/domain/contracts';
 
 type Backdrop = UIPreferences['space']['backdrop'];
 

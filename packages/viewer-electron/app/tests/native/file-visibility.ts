@@ -5,15 +5,15 @@ import { chmod, mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import type { FileVisibility } from '../../src/desktop/files/visibility';
-import { entryWithVisibility as entry, list } from '../../src/desktop/files/filesystem';
-import { temporaryRoot } from '../../tools/temporary';
-import { needsFolderAccess } from '../../src/domain/files/access';
-import type { GuestACL } from '../../src/desktop/files/network-sharing';
-import type { NativeSharingMount } from '../../src/desktop/native/macos-files';
-import { NetworkSharing, sharingFolder } from '../../src/desktop/files/network-sharing';
-import { fileVisibility } from '../../src/desktop/files/visibility';
-import { entry as singleEntry, entryForScan } from '../../src/desktop/files/filesystem';
+import type { FileVisibility } from '@/desktop/files/visibility';
+import { entryWithVisibility as entry, list } from '@/desktop/files/filesystem';
+import { temporaryRoot } from '@tools/temporary';
+import { needsFolderAccess } from '@/domain/files/access';
+import type { GuestACL } from '@/desktop/files/network-sharing';
+import type { NativeSharingMount } from '@/desktop/native/macos-files';
+import { NetworkSharing, sharingFolder } from '@/desktop/files/network-sharing';
+import { fileVisibility } from '@/desktop/files/visibility';
+import { entry as singleEntry, entryForScan } from '@/desktop/files/filesystem';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
@@ -53,12 +53,15 @@ await mkdir(folder);
 for (const name of ['hidden by flag.txt', '.dot-file', 'Thumbs.db', 'visible 日本.txt'])
   await writeFile(path.join(folder, name), 'fixture', { flag: 'wx' });
 execFileSync('/usr/bin/chflags', ['hidden', path.join(folder, 'hidden by flag.txt')]);
-assert.equal(await visibility.fileHidden(path.join(folder, 'hidden by flag.txt')), true);
-fileVisibility.fileHidden = (file) => visibility.fileHidden(file);
+assert.equal((await visibility.fileFlags(path.join(folder, 'hidden by flag.txt'))).hidden, true);
+fileVisibility.fileFlags = (file) => visibility.fileFlags(file);
 assert.equal((await singleEntry(path.join(folder, 'hidden by flag.txt'))).hidden, true);
 assert.equal((await entryForScan(path.join(folder, 'hidden by flag.txt'))).hidden, false);
-assert.equal(await visibility.fileHidden(path.join(folder, 'Thumbs.db')), false);
-assert.deepEqual(await visibility.hiddenEntries(folder), ['hidden by flag.txt']);
+assert.equal((await visibility.fileFlags(path.join(folder, 'Thumbs.db'))).hidden, false);
+assert.deepEqual(await visibility.folderFlags(folder), {
+  hidden: ['hidden by flag.txt'],
+  notDownloaded: [],
+});
 assert.equal((await entry(path.join(folder, 'hidden by flag.txt'), visibility)).hidden, true);
 const listing = await list(folder, visibility);
 assert.equal(listing.entries.find((item) => item.name === '.dot-file')?.hidden, true);
@@ -73,8 +76,8 @@ assert.deepEqual(
 assert.equal(listing.entries.length, 4);
 execFileSync('/usr/bin/chflags', ['nohidden', path.join(folder, 'hidden by flag.txt')]);
 assert.equal((await entry(path.join(folder, 'hidden by flag.txt'), visibility)).hidden, false);
-assert.deepEqual(await visibility.hiddenEntries(folder), []);
-await assert.rejects(visibility.hiddenEntries(path.join(root, 'Missing')));
+assert.deepEqual(await visibility.folderFlags(folder), { hidden: [], notDownloaded: [] });
+await assert.rejects(visibility.folderFlags(path.join(root, 'Missing')));
 for (const system of ['/Library/Caches', '/private/var/db']) {
   try {
     await readdir(system);
@@ -95,7 +98,7 @@ await chmod(denied, 0);
 await assert.rejects(list(denied, visibility), (error: NodeJS.ErrnoException) =>
   needsFolderAccess(error.code),
 );
-await assert.rejects(visibility.hiddenEntries(denied), (error: NodeJS.ErrnoException) =>
+await assert.rejects(visibility.folderFlags(denied), (error: NodeJS.ErrnoException) =>
   needsFolderAccess(error.code),
 );
 await chmod(denied, 0o700);

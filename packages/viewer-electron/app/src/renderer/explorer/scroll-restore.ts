@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
-import type { FolderPane } from '../../domain/contracts';
-import type { BrowseSession } from '../workspace/sessions';
+import type { FolderPane } from '@/domain/contracts';
+import type { BrowseSession } from '@/renderer/workspace/sessions';
 
 /**
  * Where a folder's views were scrolled. Each mode keeps its own offset and each column in Columns

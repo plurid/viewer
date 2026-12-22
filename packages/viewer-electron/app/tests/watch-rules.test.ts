@@ -2,25 +2,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, realpath, writeFile, readFile, readdir, rename, symlink } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import path from 'node:path';
-import { Workflows } from '../src/desktop/automation/workflows';
-import { WatchRules } from '../src/desktop/automation/watch-rules';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
-import { Operations } from '../src/desktop/operations/operations';
-import { OperationPlans } from '../src/desktop/operations/operation-plans';
-import { Checkpoints } from '../src/desktop/operations/checkpoints';
-import { Comparisons } from '../src/desktop/comparison/comparison';
-import { ActionPlanner } from '../src/desktop/actions/planner';
-import { inspectFile } from '../src/desktop/files/inspection';
+import { Workflows } from '@/desktop/automation/workflows';
+import { WatchRules } from '@/desktop/automation/watch-rules';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { Operations } from '@/desktop/operations/operations';
+import { OperationPlans } from '@/desktop/operations/operation-plans';
+import { Checkpoints } from '@/desktop/operations/checkpoints';
+import { Comparisons } from '@/desktop/comparison/comparison';
+import { ActionPlanner } from '@/desktop/actions/planner';
+import { inspectFile } from '@/desktop/files/inspection';
 import {
   workflowDefinitionSchema,
   type WorkflowRun,
   type WorkflowDocument,
-} from '../src/domain/automation/workflows';
-import type { WatchRule, WatchRuleScope } from '../src/domain/automation/watch-rules';
-import type { ActionRecipe } from '../src/domain/services';
-import type { OperationPlan } from '../src/domain/operations/operation-plan';
-import type { DirectoryWatch, watchDirectory } from '../src/desktop/files/directory-watch';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/automation/workflows';
+import type { WatchRule, WatchRuleScope } from '@/domain/automation/watch-rules';
+import type { ActionRecipe } from '@/domain/services';
+import type { OperationPlan } from '@/domain/operations/operation-plan';
+import type { DirectoryWatch, watchDirectory } from '@/desktop/files/directory-watch';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 async function settle<T>(read: () => Promise<T>, accept: (value: T) => boolean): Promise<T> {
   for (let i = 0; i < 100; i++) {

@@ -3,17 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import {
-  activeWorkspace,
-  addPane,
-  flushState,
-  getState,
-  initialize,
-} from '../src/renderer/state/store';
-import { replaceState } from '../src/renderer/state/core';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import { activeWorkspace, addPane, flushState, getState, initialize } from '@/renderer/state/store';
+import { replaceState } from '@/renderer/state/core';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
 
 const stat = vi.fn<ViewerAPI['stat']>();
 const publish = vi.fn();

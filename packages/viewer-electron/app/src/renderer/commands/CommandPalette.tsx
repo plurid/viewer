@@ -1,14 +1,11 @@
-import { knownFolderIdentity } from '../explorer/folder-availability';
-import {
-  rankWorkspaceChoices,
-  searchableDefinition,
-} from '../../domain/workspaces/definitions/query';
-import { errorMessage } from '../../domain/errors';
-import { trashLocation } from '../../domain/files/trash';
-import { homeText, pathInputText } from '../../domain/files/path-label';
-import { matchesQuery, topWords, withoutTopWords } from '../../domain/search/query';
-import { savedSearchProblem, searchName, searchNameLength } from '../../domain/search/saved';
-import { useFileQuery } from '../explorer/useFileQuery';
+import { knownFolderIdentity } from '@/renderer/explorer/folder-availability';
+import { rankWorkspaceChoices, searchableDefinition } from '@/domain/workspaces/definitions/query';
+import { errorMessage } from '@/domain/errors';
+import { trashLocation } from '@/domain/files/trash';
+import { homeText, pathInputText } from '@/domain/files/path-label';
+import { matchesQuery, topWords, withoutTopWords } from '@/domain/search/query';
+import { savedSearchProblem, searchName, searchNameLength } from '@/domain/search/saved';
+import { useFileQuery } from '@/renderer/explorer/useFileQuery';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { CommandResults } from './CommandResults';
 import { useCommands, useCommandRevision, useCommandSource } from './context';
@@ -28,24 +25,24 @@ import {
   noteFirstRunStep,
   report,
   useViewer,
-} from '../state/store';
-import { Dialog, IconButton, NameDialog, PathField } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { FileName } from '../ui/FileName';
-import { useFolder } from '../explorer/useFolder';
-import { useSearch } from '../explorer/useSearch';
-import { useIndexedSearch } from '../explorer/useIndexedSearch';
-import { useWorkspace } from '../workspace/context';
-import { focusPlane } from '../workspace/sessions';
-import type { FileEntry } from '../../domain/contracts';
+} from '@/renderer/state/store';
+import { Dialog, IconButton, NameDialog, PathField } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { FileName } from '@/renderer/ui/FileName';
+import { useFolder } from '@/renderer/explorer/useFolder';
+import { useSearch } from '@/renderer/explorer/useSearch';
+import { useIndexedSearch } from '@/renderer/explorer/useIndexedSearch';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { focusPlane } from '@/renderer/workspace/sessions';
+import type { FileEntry } from '@/domain/contracts';
 import { calculate, paletteIntent, smartRowID } from './smart-palette';
-import { useFolderSuggestions } from '../explorer/useFolderSuggestions';
-import { LineFinder } from '../command-line/LineFinder';
-import { PromptFinder } from '../command-line/PromptFinder';
-import { QuickCommand } from '../terminals/QuickCommand';
-import { lineHint } from '../command-line/hints';
-import { escapeWord, quoteWord } from '../../domain/command-line/lex';
-import type { LineHost } from '../command-line/host';
+import { useFolderSuggestions } from '@/renderer/explorer/useFolderSuggestions';
+import { LineFinder } from '@/renderer/command-line/LineFinder';
+import { PromptFinder } from '@/renderer/command-line/PromptFinder';
+import { QuickCommand } from '@/renderer/terminals/QuickCommand';
+import { lineHint } from '@/renderer/command-line/hints';
+import { escapeWord, quoteWord } from '@/domain/command-line/lex';
+import type { LineHost } from '@/renderer/command-line/host';
 import {
   choicesPrefix,
   moreSettingsID,
@@ -53,6 +50,7 @@ import {
   workspaceRows,
   paletteRows,
   paletteSuggestions,
+  recentFileRows,
   settingRows,
   unavailableRows,
   withPreview,
@@ -61,12 +59,13 @@ import {
 } from './palette-sections';
 import { palettePrefixes, type PaletteMode } from './palette-modes';
 import { clearRecentCommands } from './history';
+import { clearRecentFiles } from '@/renderer/state/recent-files';
 import { commandFolders } from './folders';
 import { toolFiles } from './target';
 import { paletteSuggested } from './suggestions';
-import { offerToForgetFolder } from '../state/places';
-import { useShortcutGlyphs } from '../keys/hints';
-import { useWorkspaceOffer } from '../workspace/workspace-offer';
+import { offerToForgetFolder } from '@/renderer/state/places';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
+import { useWorkspaceOffer } from '@/renderer/workspace/workspace-offer';
 
 /**
  * A command chosen in the palette acts on the workspace, so focus returns there, not to the title
@@ -133,17 +132,19 @@ export function CommandPalette({
       title={
         mode === 'files'
           ? 'Find File'
-          : mode === 'workspaces'
-            ? 'Change Workspace'
-            : mode === 'settings'
-              ? 'Settings'
-              : mode === 'line'
-                ? 'Command Line'
-                : mode === 'shell'
-                  ? 'Quick Command'
-                  : mode === 'prompt'
-                    ? 'Ask in Words'
-                    : 'Commands'
+          : mode === 'recent-files'
+            ? 'Recent Files'
+            : mode === 'workspaces'
+              ? 'Change Workspace'
+              : mode === 'settings'
+                ? 'Settings'
+                : mode === 'line'
+                  ? 'Command Line'
+                  : mode === 'shell'
+                    ? 'Quick Command'
+                    : mode === 'prompt'
+                      ? 'Ask in Words'
+                      : 'Commands'
       }
       onClose={onClose}
       className="command-palette"
@@ -268,7 +269,8 @@ function CommandFinder({
   const [folder, setFolder] = useState<string[]>([]);
   const workspaces = mode === 'workspaces';
   const settings = mode === 'settings';
-  const nested = workspaces || settings;
+  const recentFiles = mode === 'recent-files';
+  const nested = workspaces || settings || recentFiles;
   const onCommands = () => onMode('commands');
   const smart = useSmartRows(nested || folder.length ? '' : query, context, directory, onDelegate);
   // Listing evaluates every command. The window's and this plane's commands change with their
@@ -304,19 +306,21 @@ function CommandFinder({
         definitions?.definitions.filter(searchableDefinition).length ?? 0,
         definitions?.definitions,
       )
-    : settings
-      ? settingRows(commands, query)
-      : !query.trim()
-        ? withPreview(
-            withSuggested(
-              paletteRows(commands, query, recent, workspaceChoices),
-              paletteSuggested(commands, toolFiles(context), offer),
+    : recentFiles
+      ? recentFileRows(commands, query)
+      : settings
+        ? settingRows(commands, query)
+        : !query.trim()
+          ? withPreview(
+              withSuggested(
+                paletteRows(commands, query, recent, workspaceChoices),
+                paletteSuggested(commands, toolFiles(context), offer),
+                recent,
+              ),
+              commands,
               recent,
-            ),
-            commands,
-            recent,
-          )
-        : paletteRows(commands, query, recent, workspaceChoices);
+            )
+          : paletteRows(commands, query, recent, workspaceChoices);
   const projectManagerOfferID = 'palette:project-manager';
   if (workspaces && onManageDefinitions && definitions?.projectManager.state === 'undecided') {
     commandView.rows.push({
@@ -395,25 +399,33 @@ function CommandFinder({
             ? `Search ${folder.join(' / ')}`
             : workspaces
               ? 'Search workspaces'
-              : settings
-                ? 'Search settings'
-                : 'Search commands'
+              : recentFiles
+                ? 'Search recent files'
+                : settings
+                  ? 'Search settings'
+                  : 'Search commands'
         }
         placeholder={
           workspaces
             ? 'Type a workspace name…'
-            : settings
-              ? 'Search settings…'
-              : 'Search commands, workspaces and places…'
+            : recentFiles
+              ? 'Type a file name…'
+              : settings
+                ? 'Search settings…'
+                : 'Search commands, workspaces and places…'
         }
         empty={
           workspaces
             ? query.trim()
               ? `No workspace named “${query.trim()}”.`
               : 'Type a workspace name.'
-            : settings
-              ? 'No matching settings'
-              : undefined
+            : recentFiles
+              ? query.trim()
+                ? 'No recent file by that name.'
+                : 'No recent files.'
+              : settings
+                ? 'No matching settings'
+                : undefined
         }
         leading={
           nested || folder.length ? (
@@ -425,13 +437,13 @@ function CommandFinder({
           ) : undefined
         }
         recent={
-          settings
+          settings || recentFiles
             ? []
             : recent
                 .filter((id) => rows.some((row) => row.id === id && !isPreviewCommand(row)))
                 .slice(0, 2)
         }
-        onClearRecent={!settings && recent.length ? clearRecentCommands : undefined}
+        onClearRecent={!settings && !recentFiles && recent.length ? clearRecentCommands : undefined}
         clearRecentLabel="Clear recent commands"
         onSelect={(command) => {
           if (command.id === projectManagerOfferID) {
@@ -478,6 +490,19 @@ function CommandFinder({
           <span>Current workspace: {activeWorkspace().name}</span>
         ) : settings ? (
           <span>{settingsKey ? `${settingsKey} opens Settings` : ''}</span>
+        ) : recentFiles ? (
+          <>
+            <span className="palette-note">Files you opened or saved, kept on this Mac</span>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                clearRecentFiles();
+              }}
+            >
+              Clear Recent Files
+            </button>
+          </>
         ) : (
           <>
             {previewed ? (

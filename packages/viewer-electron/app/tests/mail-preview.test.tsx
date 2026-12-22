@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import MailPreview from '../src/renderer/previews/modules/MailPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { DocumentData } from '../src/domain/services';
-import type { MailMessage } from '../src/domain/previews/mail/message';
-import type { DocumentRequest } from '../src/domain/previews/documents/requests';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import { saveAttachments } from '../src/renderer/previews/attachments';
+import MailPreview from '@/renderer/previews/modules/MailPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { DocumentData } from '@/domain/services';
+import type { MailMessage } from '@/domain/previews/mail/message';
+import type { DocumentRequest } from '@/domain/previews/documents/requests';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import { saveAttachments } from '@/renderer/previews/attachments';
 
 afterEach(cleanup);
 

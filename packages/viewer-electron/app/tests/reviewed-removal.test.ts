@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { open, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Operations } from '../src/desktop/operations/operations';
+import { Operations } from '@/desktop/operations/operations';
 import {
   inspectReviewedFile,
   reviewFileDigest,
   verifyReviewedFile,
-} from '../src/desktop/native/reviewed-file';
-import { fileCoordination } from '../src/desktop/files/file-coordination';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/native/reviewed-file';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { temporaryRoot } from '@tools/temporary';
 
 it('streams a reviewed download beyond 64 MiB with the same digest and identity checks', async () => {
   const root = await realpath(await temporaryRoot('viewer-reviewed-download-'));

@@ -1,6 +1,6 @@
-import { activeWorkspace } from '../state/store';
-import { prepareClose, discardUnsaved } from '../editing/unsaved';
-import type { WorkspaceController } from '../workspace/context';
+import { activeWorkspace } from '@/renderer/state/store';
+import { prepareClose, discardUnsaved } from '@/renderer/editing/unsaved';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 /**
  * CLOSING MANY PLANES, for `:q`, `:qa` and `:only`: each plane given closes with the

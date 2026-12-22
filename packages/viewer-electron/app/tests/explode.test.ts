@@ -3,8 +3,8 @@
  * breadth first, at most 60, without hidden folders, bundles or links.
  */
 import { expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { explodePlan } from '../src/domain/workspaces/explode';
+import type { FileEntry } from '@/domain/contracts';
+import { explodePlan } from '@/domain/workspaces/explode';
 
 const folder = (path: string, extra: Partial<FileEntry> = {}): FileEntry =>
   ({

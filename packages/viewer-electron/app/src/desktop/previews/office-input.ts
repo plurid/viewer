@@ -1,5 +1,5 @@
 import type { Source } from './derived';
-import { OfficeLayoutError } from '../../domain/previews/documents/layout';
+import { OfficeLayoutError } from '@/domain/previews/documents/layout';
 import { officeInputLimit } from './office-runtime-manifest';
 
 /** Read only the captured size, even if another application grows the file.

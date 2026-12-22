@@ -100,7 +100,7 @@ vi.mock('electron', () => ({
   },
   sharedTexture: undefined,
 }));
-import { BrowserPlanes } from '../src/desktop/browser/browser-planes';
+import { BrowserPlanes } from '@/desktop/browser/browser-planes';
 import type { BrowserWindow } from 'electron';
 
 beforeEach(() => {

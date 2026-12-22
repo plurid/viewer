@@ -1,10 +1,10 @@
-import type { AgentCapability } from '../../domain/agents/clients';
+import type { AgentCapability } from '@/domain/agents/clients';
 import { z } from 'zod';
-import { sessionReportSchema } from '../../domain/agents/sessions';
+import { sessionReportSchema } from '@/domain/agents/sessions';
 import { proposedTransformSchema, requireReviewableTransform } from './transform-proposals';
-import { drawingGeometryOptionsSchema } from '../../domain/previews/drawings/geometry';
-import { sqliteLimits } from '../../domain/previews/data/sqlite';
-import { maxQueryLength } from '../../domain/search/query';
+import { drawingGeometryOptionsSchema } from '@/domain/previews/drawings/geometry';
+import { sqliteLimits } from '@/domain/previews/data/sqlite';
+import { maxQueryLength } from '@/domain/search/query';
 
 interface AgentTool {
   description: string;

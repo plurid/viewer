@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import {
   EditorView,
@@ -36,11 +36,12 @@ import {
 } from '@codemirror/search';
 import type { Command } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
-import type { EditorHandle } from '../../editing/planes';
-import type { ApplicationSettings } from '../../../domain/services';
-import { useSelectionReader } from '../controls';
+import type { EditorHandle } from '@/renderer/editing/planes';
+import type { ApplicationSettings } from '@/domain/services';
+import { useSelectionReader } from '@/renderer/previews/controls';
+import { useMeasuredAtRest } from './measure';
 import { editorLanguages } from './languages';
-import { editorFont } from '../../editing/font';
+import { editorFont } from '@/renderer/editing/font';
 import { findMarks, findOpen, showFind } from './find';
 import { EditorFind, type FindRequest } from './EditorFind';
 
@@ -138,6 +139,7 @@ export default function TextEditor({
   });
   // Viewer's find over the text (EditorFind), opened by ⌘F, ⌥⌘F or the handle
   const [editorView, setEditorView] = useState<EditorView | null>(null);
+  useMeasuredAtRest(useMemo(() => (editorView ? [editorView] : []), [editorView]));
   const [find, setFind] = useState<FindRequest | null>(null);
   const findListeners = useRef(new Set<() => void>());
   const subscribe = useCallback((listener: () => void) => {

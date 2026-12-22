@@ -4,13 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
-import {
-  authenticate,
-  locate,
-  type InstallationKind,
-} from '../../src/desktop/agents/harness/installation';
-import { launchProfile, scratch } from '../../src/desktop/agents/harness/mac';
-import { codexRestrictions } from '../../src/desktop/agents/harness/codex';
+import { authenticate, locate, type InstallationKind } from '@/desktop/agents/harness/installation';
+import { launchProfile, scratch } from '@/desktop/agents/harness/mac';
+import { codexRestrictions } from '@/desktop/agents/harness/codex';
 
 async function check(kind: InstallationKind) {
   const item = await locate(kind);

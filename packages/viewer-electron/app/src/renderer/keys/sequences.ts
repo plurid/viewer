@@ -1,9 +1,9 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { KeySequence, keyName, type KeymapBinding } from '../../domain/preferences/keymap';
-import { canStartKeyBinding, matchesShortcut } from '../../domain/preferences/shortcuts';
-import { editable } from '../commands/editing';
-import { overlayOpen } from '../ui/modal';
-import { getState, report } from '../state/store';
+import { KeySequence, keyName, type KeymapBinding } from '@/domain/preferences/keymap';
+import { canStartKeyBinding, matchesShortcut } from '@/domain/preferences/shortcuts';
+import { editable } from '@/renderer/commands/editing';
+import { overlayOpen } from '@/renderer/ui/modal';
+import { getState, report } from '@/renderer/state/store';
 import { effectiveKeymap } from './session';
 
 /** What which-key shows: the keys pressed so far and the chord they reached. */

@@ -6,8 +6,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { unzipSync } from 'fflate';
 import { expect, it, vi } from 'vitest';
-import { demoArchiveCommand } from '../tools/demo-archive';
-import { temporaryRoot } from '../tools/temporary';
+import { demoArchiveCommand } from '@tools/demo-archive';
+import { temporaryRoot } from '@tools/temporary';
 
 const exec = promisify(execFile);
 

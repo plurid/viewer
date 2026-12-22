@@ -1,5 +1,5 @@
-import { plural } from '../../../plural';
-import type { Drawing, DrawingEntity, Point } from '../dxf/math';
+import { plural } from '@/domain/plural';
+import type { Drawing, DrawingEntity, Point } from '@/domain/previews/drawings/dxf/math';
 
 function contains(path: Point[], point: Point) {
   let inside = false;

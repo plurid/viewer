@@ -1,15 +1,15 @@
-import type { FileEntry } from '../../domain/contracts';
-import { formatBytes } from '../../domain/files/entries';
-import { chooseFilePreview, filePreviewModules } from '../../domain/previews/formats';
+import type { FileEntry } from '@/domain/contracts';
+import { formatBytes } from '@/domain/files/entries';
+import { chooseFilePreview, filePreviewModules } from '@/domain/previews/formats';
 import {
   copyExtension,
   serverCopiedOnRequest,
   serverCopiedWhenLarge,
   serverCopyReaders,
-} from '../../domain/remote/copies';
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation } from '../../domain/remote/location';
-import { officeInputLimit } from '../previews/office-runtime-manifest';
+} from '@/domain/remote/copies';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation } from '@/domain/remote/location';
+import { officeInputLimit } from '@/desktop/previews/office-runtime-manifest';
 import type { CachedCopy, RemoteCache } from './cache';
 import type { RemoteConnections } from './connections';
 import { remoteEntry } from './folders';

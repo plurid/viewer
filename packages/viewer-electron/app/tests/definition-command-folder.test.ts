@@ -1,8 +1,8 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { temporaryRoot } from '../tools/temporary';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { temporaryRoot } from '@tools/temporary';
 
 const makeCommands = (cwd: string) =>
   new DefinitionCommands({

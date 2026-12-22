@@ -1,18 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { DiskImageFormat } from '../../domain/operations/disk-images';
+import type { DiskImageFormat } from '@/domain/operations/disk-images';
 import {
   diskImageFileName,
   diskImageFormatLabels,
   diskImageFormatNotes,
   diskImageFormats,
   diskImageNameFor,
-} from '../../domain/operations/disk-images';
-import { errorMessage } from '../../domain/errors';
-import { parentPath } from '../../domain/workspaces/planes';
-import type { CommandContext } from '../commands/registry';
-import { operateFrom } from '../commands/file-operation';
-import { SegmentedControl } from '../ui/ChoiceMenu';
-import { Dialog } from '../ui/primitives';
+} from '@/domain/operations/disk-images';
+import { errorMessage } from '@/domain/errors';
+import { parentPath } from '@/domain/workspaces/planes';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { operateFrom } from '@/renderer/commands/file-operation';
+import { SegmentedControl } from '@/renderer/ui/ChoiceMenu';
+import { Dialog } from '@/renderer/ui/primitives';
 
 const formatChoices = diskImageFormats.map((value) => ({
   value,

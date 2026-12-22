@@ -1,21 +1,25 @@
-import { actionCommands } from '../actions/commands';
+import { openInApp } from '@/renderer/state/recent-files';
+import { actionCommands } from '@/renderer/actions/commands';
 import { columnCommands } from './columns';
 import { folderCommandPath } from './folder-target';
 import { copyPathCommand } from './copy-path';
-import { calculateSize } from '../explorer/sizes';
-import { reloadFolder } from '../explorer/useFolder';
-import { browseSession, updateBrowseSession } from '../workspace/sessions';
-import type { FileEntry, ViewMode } from '../../domain/contracts';
-import { parentPath, baseName } from '../../domain/workspaces/planes';
-import { convertibleImage, inConversionFormat } from '../../domain/operations/image-conversions';
+import { calculateSize } from '@/renderer/explorer/sizes';
+import { reloadFolder } from '@/renderer/explorer/useFolder';
+import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
+import type { FileEntry, ViewMode } from '@/domain/contracts';
+import { parentPath, baseName } from '@/domain/workspaces/planes';
+import { convertibleImage, inConversionFormat } from '@/domain/operations/image-conversions';
 import {
   allTagged,
   colorTagID,
   colorTags,
   informationChanges,
   tagsWith,
-} from '../../domain/files/information';
-import type { FileTag } from '../../domain/files/information';
+} from '@/domain/files/information';
+import type { FileTag } from '@/domain/files/information';
+import { copyChecksums } from '@/renderer/explorer/checksum';
+import { downloadItems } from '@/renderer/explorer/downloads';
+import { lockItems } from '@/renderer/explorer/locking';
 import {
   favorite,
   getState,
@@ -31,14 +35,14 @@ import {
   updateFolderPresentation,
   updatePane,
   writeFileClipboard,
-} from '../state/store';
+} from '@/renderer/state/store';
 import type { CommandContext, CommandDefinition } from './registry';
-import { choosePreview } from '../previews/registry';
-import { isOfficeFormat } from '../../domain/previews/documents/layout';
-import { networkSharingEnabled, sharedFolder } from '../explorer/network-sharing-state';
-import { withAgentDispatch } from '../app/agent-dispatch';
-import { pasteServerCopy, serverCopyOffered } from '../remote/clipboard';
-export { parentPath } from '../../domain/workspaces/planes';
+import { choosePreview } from '@/renderer/previews/registry';
+import { isOfficeFormat } from '@/domain/previews/documents/layout';
+import { networkSharingEnabled, sharedFolder } from '@/renderer/explorer/network-sharing-state';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
+import { pasteServerCopy, serverCopyOffered } from '@/renderer/remote/clipboard';
+export { parentPath } from '@/domain/workspaces/planes';
 
 export interface FolderActions {
   open(entries: readonly FileEntry[], linked: boolean, another?: boolean): void;
@@ -342,7 +346,7 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       when: selected,
       run: async (context) => {
         for (const path of paths(context))
-          await withAgentDispatch(context.agentDispatchID, () => window.viewer.openExternal(path));
+          await withAgentDispatch(context.agentDispatchID, () => openInApp(path));
       },
     },
     {
@@ -353,6 +357,17 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       aliases: ['ow', 'application'],
       when: selected,
       run: actions.openWith,
+    },
+    {
+      id: 'download-now',
+      label: 'Download Now',
+      group: 'Files',
+      icon: 'cloud',
+      aliases: ['icloud', 'dropbox', 'fetch', 'offline', 'keep on this mac'],
+      humanOnly: true,
+      when: (context) =>
+        selected(context) && context.selection.some((entry) => entry.notDownloaded),
+      run: (context) => downloadItems(context.selection),
     },
     {
       id: 'calculate-size',
@@ -444,6 +459,29 @@ export function folderCommands(actions: FolderActions): CommandDefinition[] {
       shortcut: '⌘I',
       when: selected,
       run: actions.info,
+    },
+    ...([true, false] as const).map((locked): CommandDefinition => ({
+      id: locked ? 'lock' : 'unlock',
+      label: locked ? 'Lock' : 'Unlock',
+      group: 'Files',
+      icon: locked ? 'lock' : 'unlock',
+      aliases: locked
+        ? ['protect', 'locked', 'read only', 'immutable']
+        : ['unprotect', 'locked', 'editable'],
+      humanOnly: true,
+      when: (context) => selected(context) && getState().bootstrap.platform === 'darwin',
+      run: (context) => lockItems(context.selection, locked),
+    })),
+    {
+      id: 'copy-sha256',
+      label: 'Copy SHA-256',
+      group: 'Files',
+      icon: 'copy',
+      aliases: ['checksum', 'hash', 'sha256', 'shasum', 'digest', 'verify download'],
+      humanOnly: true,
+      when: (context) =>
+        selected(context) && context.selection.every((entry) => entry.kind === 'file'),
+      run: (context) => copyChecksums(context.selection),
     },
     {
       id: 'copy',

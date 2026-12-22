@@ -1,13 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { open } from 'node:fs/promises';
-import type { ApiHandlers } from '../ipc/schemas';
-import type {
-  JournalExportPreview,
-  JournalQuery,
-  JournalRecord,
-} from '../../domain/journal/events';
+import type { ApiHandlers } from '@/desktop/ipc/schemas';
+import type { JournalExportPreview, JournalQuery, JournalRecord } from '@/domain/journal/events';
 import type { JournalStore } from './store';
-import { inspectReviewedFile, type ReviewedFile } from '../native/reviewed-file';
+import { inspectReviewedFile, type ReviewedFile } from '@/desktop/native/reviewed-file';
 
 interface JournalPorts {
   store: JournalStore;

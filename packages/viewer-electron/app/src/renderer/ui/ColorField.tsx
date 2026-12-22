@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Look } from '../../domain/contracts';
+import type { Look } from '@/domain/contracts';
 
 /** Space colours that suit each appearance: quiet, so planes and their text stay the focus. */
 const spaceSwatches = {

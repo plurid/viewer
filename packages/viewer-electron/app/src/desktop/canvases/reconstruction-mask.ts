@@ -1,6 +1,6 @@
 import { crc32, deflateSync } from 'node:zlib';
-import { samRecord } from '../../domain/models/sam';
-import { decodeOneBitMask } from '../models/sam-mask';
+import { samRecord } from '@/domain/models/sam';
+import { decodeOneBitMask } from '@/desktop/models/sam-mask';
 
 /** Expand SAM's box-relative mask onto exactly the re-encoded source image's pixel grid. */
 export function reconstructionMask(text: string, width: number, height: number): Buffer {

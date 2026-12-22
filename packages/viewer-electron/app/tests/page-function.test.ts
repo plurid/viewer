@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { pageScopeProblems } from '../tools/architecture/page-functions';
+import { pageScopeProblems } from '@tools/architecture/page-functions';
 import type { NativeScenarioHarness } from './native/runtime/harness';
 import type { PageExpression } from './native/runtime/page-function';
 import { pageCall } from './native/runtime/page-function';

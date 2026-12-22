@@ -1,23 +1,19 @@
-import {
-  builtInProfiles,
-  profilePaths,
-  type SettingProfile,
-} from '../../../domain/preferences/profiles';
-import type { JSONValue } from '../../../domain/workspaces/project';
-import { getState, receiveSettings } from '../../state/store';
-import { report, savePatch } from '../../state/core';
+import { builtInProfiles, profilePaths, type SettingProfile } from '@/domain/preferences/profiles';
+import type { JSONValue } from '@/domain/workspaces/project';
+import { getState, receiveSettings } from '@/renderer/state/store';
+import { report, savePatch } from '@/renderer/state/core';
 import {
   effectiveWindowLook,
   effectiveWindowPreferences,
   effectiveWindowSettings,
-} from '../../state/effective-ui';
-import { presentationProfiles } from '../../../domain/preferences/presentation/resolver';
-import type { CommandDefinition } from '../registry';
+} from '@/renderer/state/effective-ui';
+import { presentationProfiles } from '@/domain/preferences/presentation/resolver';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 import { changeSetting, settingNow } from './settings';
-import { builtInTheme } from '../../../domain/preferences/themes';
-import { stopTour } from '../../workspace/tour';
-import { slugID } from '../../../domain/ids';
+import { builtInTheme } from '@/domain/preferences/themes';
+import { stopTour } from '@/renderer/workspace/tour';
+import { slugID } from '@/domain/ids';
 
 const profiles = () => presentationProfiles(getState().settings.settings.profiles);
 /** Selects a window-local overlay; canonical configuration remains untouched. */

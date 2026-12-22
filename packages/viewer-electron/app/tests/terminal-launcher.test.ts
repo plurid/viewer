@@ -4,14 +4,10 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import {
-  ExternalTerminals,
-  launcherScript,
-  shellQuote,
-} from '../src/desktop/terminals/terminal-launch';
-import type { Launcher } from '../src/desktop/terminals/terminal-launch';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { ExternalTerminals, launcherScript, shellQuote } from '@/desktop/terminals/terminal-launch';
+import type { Launcher } from '@/desktop/terminals/terminal-launch';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const exec = promisify(execFile);
 let root: string;

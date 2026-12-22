@@ -1,24 +1,24 @@
 import { expect, it, vi } from 'vitest';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import {
   imageTransformSchema,
   mediaTransformSchema,
   validateTransform,
-} from '../src/domain/operations/transforms';
-import { compileMedia, mediaDemuxer } from '../src/desktop/transforms/media';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { entry } from '../src/desktop/files/filesystem';
-import { Operations } from '../src/desktop/operations/operations';
-import { OperationPlans } from '../src/desktop/operations/operation-plans';
-import { Checkpoints } from '../src/desktop/operations/checkpoints';
-import { MediaDocuments } from '../src/desktop/transforms/media-documents';
-import type { Transforms } from '../src/desktop/transforms/transforms';
-import type { Resources } from '../src/desktop/previews/resources';
-import type { OperationPlan } from '../src/domain/operations/operation-plan';
-import type { MediaDraft } from '../src/domain/media/documents';
-import type { OperationRequest } from '../src/domain/contracts';
+} from '@/domain/operations/transforms';
+import { compileMedia, mediaDemuxer } from '@/desktop/transforms/media';
+import { sourceVersion } from '@/domain/files/inspection';
+import { entry } from '@/desktop/files/filesystem';
+import { Operations } from '@/desktop/operations/operations';
+import { OperationPlans } from '@/desktop/operations/operation-plans';
+import { Checkpoints } from '@/desktop/operations/checkpoints';
+import { MediaDocuments } from '@/desktop/transforms/media-documents';
+import type { Transforms } from '@/desktop/transforms/transforms';
+import type { Resources } from '@/desktop/previews/resources';
+import type { OperationPlan } from '@/domain/operations/operation-plan';
+import type { MediaDraft } from '@/domain/media/documents';
+import type { OperationRequest } from '@/domain/contracts';
 
 it('records size savings, skips larger candidates and cancels an in-flight export without touching its source', async () => {
   const root = await temporaryRoot('viewer-optimization-publication-'),

@@ -1,6 +1,6 @@
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import type { WorkspaceController } from '../workspace/context';
-import { captureTarget } from '../commands/target';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { captureTarget } from '@/renderer/commands/target';
 
 export function localServerCommands(
   workspace: Pick<WorkspaceController, 'newServer' | 'rootID'>,

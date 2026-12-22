@@ -1,14 +1,14 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { ExecutionTask } from '../../domain/automation/actions';
-import { report } from '../state/store';
-import { followSnapshot } from '../state/requests';
-import type { DesktopEvent } from '../../domain/contracts';
-import { Panel, PanelSection } from '../ui/Panel';
-import { Button, CopyButton, PathField } from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
-import { useWindowEvent } from '../app/window-events';
-import { plural } from '../../domain/plural';
-import { processOutcome } from '../ui/status-labels';
+import type { ExecutionTask } from '@/domain/automation/actions';
+import { report } from '@/renderer/state/store';
+import { followSnapshot } from '@/renderer/state/requests';
+import type { DesktopEvent } from '@/domain/contracts';
+import { Panel, PanelSection } from '@/renderer/ui/Panel';
+import { Button, CopyButton, PathField } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { useWindowEvent } from '@/renderer/app/window-events';
+import { plural } from '@/domain/plural';
+import { processOutcome } from '@/renderer/ui/status-labels';
 import { observeQuickCommands, quickCommandSnapshot, subscribeQuickCommand } from './quick-command';
 export function ExecutionPanel() {
   const workspace = useWorkspace();

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parse } from 'jsonc-parser';
-import type { WorkspaceProject } from '../src/domain/workspaces/definitions/schema';
+import type { WorkspaceProject } from '@/domain/workspaces/definitions/schema';
 import {
   definitionEntrySchema,
   workspacesFileSchema,
-} from '../src/domain/workspaces/definitions/schema';
-import { resolveCatalog } from '../src/domain/workspaces/definitions/catalog';
-import { decodeProjects } from '../src/desktop/workspaces/project-manager';
+} from '@/domain/workspaces/definitions/schema';
+import { resolveCatalog } from '@/domain/workspaces/definitions/catalog';
+import { decodeProjects } from '@/desktop/workspaces/project-manager';
 import { hashDefinition, sampleProject } from './workspace-definition-fixtures';
 
 const catalog = (

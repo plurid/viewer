@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { settleAll } from '../src/domain/settle';
+import { settleAll } from '@/domain/settle';
 
 const source = (file: string) =>
   readFileSync(new URL(`../src/desktop/${file}`, import.meta.url), 'utf8');

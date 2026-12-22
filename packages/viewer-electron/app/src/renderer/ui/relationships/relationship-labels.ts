@@ -1,4 +1,4 @@
-import type { FileRelation } from '../../../domain/files/relationships';
+import type { FileRelation } from '@/domain/files/relationships';
 export const relationshipBasis: Record<FileRelation['basis'], string> = {
   observed: 'Recorded operation',
   declared: 'Declared link',

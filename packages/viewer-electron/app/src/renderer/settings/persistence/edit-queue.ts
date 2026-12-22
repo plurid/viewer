@@ -1,5 +1,5 @@
-import type { SettingsPatch, SettingsSnapshot } from '../../../domain/services';
-import type { SettingsChange } from '../../ui/settings/settings-edits';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import type { SettingsChange } from '@/renderer/ui/settings/settings-edits';
 
 interface SettingsWriter {
   current(): SettingsSnapshot | undefined;

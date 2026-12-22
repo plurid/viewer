@@ -5,8 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import { createInterface } from 'node:readline/promises';
-import type { AgentAccessRequest, AgentAccessState } from '../../../src/domain/agents/clients';
-import { until } from '../../owned-app';
+import type { AgentAccessRequest, AgentAccessState } from '@/domain/agents/clients';
+import { until } from '@tests/owned-app';
 import type { NativeScenarioHarness } from './harness';
 import { patchSettings } from './page';
 import { pageCall } from './page-function';

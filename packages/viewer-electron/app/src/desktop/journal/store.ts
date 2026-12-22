@@ -1,8 +1,8 @@
-import type { TemporalIdentity } from '../../domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
 import { journalFile } from './location';
-import { lstat, fileStat } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
-import { versionIdentity, matchesVersionIdentity } from '../../domain/files/item-identity';
+import { versionIdentity, matchesVersionIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { mkdir, open, realpath, type FileHandle } from 'node:fs/promises';
@@ -15,7 +15,7 @@ import {
   type JournalQuery,
   type JournalRecord,
   type JournalStatus,
-} from '../../domain/journal/events';
+} from '@/domain/journal/events';
 
 type EventInput = Omit<
   JournalRecord,

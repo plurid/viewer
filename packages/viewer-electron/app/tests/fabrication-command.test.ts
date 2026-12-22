@@ -4,18 +4,18 @@
  * probe of a folder no plane shows, and saying what its check compares there.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry, FileKind } from '../src/domain/contracts';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type * as Check from '../src/renderer/fabrication/check';
-import { checkCommands } from '../src/renderer/fabrication/commands';
-import { openCheck } from '../src/renderer/fabrication/check';
-import { subscribeJobContents } from '../src/renderer/fabrication/contents';
+import type { FileEntry, FileKind } from '@/domain/contracts';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type * as Check from '@/renderer/fabrication/check';
+import { checkCommands } from '@/renderer/fabrication/commands';
+import { openCheck } from '@/renderer/fabrication/check';
+import { subscribeJobContents } from '@/renderer/fabrication/contents';
 
 const { shown } = vi.hoisted(() => ({ shown: new Map<string, FileEntry[]>() }));
-vi.mock('../src/renderer/explorer/useFolder', () => ({
+vi.mock('@/renderer/explorer/useFolder', () => ({
   shownEntries: (path: string) => shown.get(path),
 }));
-vi.mock('../src/renderer/fabrication/check', async (original) => ({
+vi.mock('@/renderer/fabrication/check', async (original) => ({
   ...(await original<typeof Check>()),
   openCheck: vi.fn(),
 }));

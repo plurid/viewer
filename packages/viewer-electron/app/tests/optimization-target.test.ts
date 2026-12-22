@@ -2,11 +2,11 @@ import { expect, it, vi } from 'vitest';
 import {
   optimizationAttemptLimit,
   optimizationTargetSchema,
-} from '../src/domain/operations/optimization-target';
-import { encodeToTarget } from '../src/desktop/transforms/target-size';
-import { optimizationPlan, formatOptimizationSize } from '../src/domain/operations/optimization';
-import { validateTransform } from '../src/domain/operations/transforms';
-import { formatBytes } from '../src/domain/files/entries';
+} from '@/domain/operations/optimization-target';
+import { encodeToTarget } from '@/desktop/transforms/target-size';
+import { optimizationPlan, formatOptimizationSize } from '@/domain/operations/optimization';
+import { validateTransform } from '@/domain/operations/transforms';
+import { formatBytes } from '@/domain/files/entries';
 
 it('accepts a long-edge ceiling without treating it as a square output', () => {
   const plan = optimizationPlan(

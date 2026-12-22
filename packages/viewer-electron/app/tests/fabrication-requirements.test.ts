@@ -1,26 +1,23 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { describe, expect, it } from 'vitest';
 import type {
   FabricationAnswer,
   Finding,
   InventorySource,
   RequestPart,
-} from '../src/domain/fabrication/answer';
-import type {
-  RequirementClaim,
-  RequirementConfirmation,
-} from '../src/domain/fabrication/requirements';
+} from '@/domain/fabrication/answer';
+import type { RequirementClaim, RequirementConfirmation } from '@/domain/fabrication/requirements';
 import {
   findingRequirement,
   requestRequirement,
   verifyRequirement,
-} from '../src/domain/fabrication/requirements';
-import { gradeFinding } from '../src/domain/fabrication/grade';
-import { correctionFor } from '../src/domain/fabrication/correction';
-import { reconcileJob } from '../src/domain/fabrication/reconcile';
-import { measureDrawing } from '../src/domain/fabrication/measure';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
-import { autocadDXF, jobParts } from '../tools/playground/samples/fabrication';
+} from '@/domain/fabrication/requirements';
+import { gradeFinding } from '@/domain/fabrication/grade';
+import { correctionFor } from '@/domain/fabrication/correction';
+import { reconcileJob } from '@/domain/fabrication/reconcile';
+import { measureDrawing } from '@/domain/fabrication/measure';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { autocadDXF, jobParts } from '@tools/playground/samples/fabrication';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1, size: 100 };
 const drawing: InventorySource = {

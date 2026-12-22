@@ -1,8 +1,8 @@
 import { FolderSizes } from './folder-sizes';
-import { workerPort } from '../workers/worker-port';
-import { errorMessage } from '../../domain/errors';
-import type { FolderSizeTask } from '../../domain/files/metadata';
-import type { ClientMethods, WorkerRequest } from '../workers/utility-client';
+import { workerPort } from '@/desktop/workers/worker-port';
+import { errorMessage } from '@/domain/errors';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import type { ClientMethods, WorkerRequest } from '@/desktop/workers/utility-client';
 
 export type FolderSizeMethods = {
   'size-start': { args: [paths: string[]]; reply: FolderSizeTask };

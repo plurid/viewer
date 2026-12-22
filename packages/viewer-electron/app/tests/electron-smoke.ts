@@ -1,6 +1,6 @@
 /** Runs the actual packaged macOS application against disposable synthetic files. */
-import type { FolderSizeTask } from '../src/domain/files/metadata';
-import type { SettingsPatch } from '../src/domain/services';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import type { SettingsPatch } from '@/domain/services';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { PageExpression } from './native/runtime/page-function';
 import assert from 'node:assert/strict';
@@ -13,12 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { repeatedPreviewFixture } from './workspace-fixtures';
-import { formatBytes } from '../src/domain/files/entries';
-import { tileTree } from '../src/domain/workspaces/tiling';
-import { uiPreferencesVersion } from '../src/domain/preferences/ui';
+import { formatBytes } from '@/domain/files/entries';
+import { tileTree } from '@/domain/workspaces/tiling';
+import { uiPreferencesVersion } from '@/domain/preferences/ui';
 import { reactCommitProbe } from './react-commits';
-import type { OperationJob, RendererOperationRequest, SavedState } from '../src/domain/contracts';
-import { trashTemporary } from '../tools/temporary';
+import type { OperationJob, RendererOperationRequest, SavedState } from '@/domain/contracts';
+import { trashTemporary } from '@tools/temporary';
 import { prepareOwnedApplication } from './native/runtime/owned-application';
 import { restoreClipboard } from './native/runtime/clipboard';
 import {
@@ -6976,7 +6976,7 @@ async function verifyNavigation(untouched: string[]): Promise<void> {
         ),
       ),
     ),
-    ['Favorites', 'Locations', 'Recent'],
+    ['Favorites', 'Locations', 'Recent Folders'],
   );
   await evaluate(
     pageCall(

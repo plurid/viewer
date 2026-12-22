@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { until } from '../../tests/owned-app';
-import { pageCall } from '../../tests/native/runtime/page-function';
+import { until } from '@tests/owned-app';
+import { pageCall } from '@tests/native/runtime/page-function';
 import { recordFrames } from './record';
 import type { Connection } from './record';
 import { inputOverlay } from './input-overlay';
-import { presentationControls } from '../robotics/presentation-controls';
+import { presentationControls } from '@tools/robotics/presentation-controls';
 
 /** One native capture owns its pointer cues, timing marks and unscaled source frames. */
 export async function filmControls(

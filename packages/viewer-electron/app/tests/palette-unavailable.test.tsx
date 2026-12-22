@@ -11,16 +11,16 @@ import type {
   CommandContext,
   CommandDefinition,
   DiscoverableCommand,
-} from '../src/renderer/commands/registry';
-import type { LineHost } from '../src/renderer/command-line/host';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { unavailableRows } from '../src/renderer/commands/palette-sections';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
+} from '@/renderer/commands/registry';
+import type { LineHost } from '@/renderer/command-line/host';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { unavailableRows } from '@/renderer/commands/palette-sections';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

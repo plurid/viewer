@@ -1,12 +1,12 @@
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import type {
   Assignment,
   ProjectMemory,
   WorkProvider,
   WorkPolicy,
-} from '../../domain/agents/delegation';
-import { defaultBrief } from '../../domain/agents/delegation';
-import { NumberField } from '../ui/NumberField';
+} from '@/domain/agents/delegation';
+import { defaultBrief } from '@/domain/agents/delegation';
+import { NumberField } from '@/renderer/ui/NumberField';
 
 export function WorkLimits({
   policy,

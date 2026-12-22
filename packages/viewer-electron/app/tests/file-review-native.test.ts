@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /** Production native review checks with a recording OS Trash selector. Fixtures stay on disk. */
 import { expect, it } from 'vitest';
 import { createRequire } from 'node:module';
@@ -13,10 +13,10 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { inspectReviewedFile, reviewFileDigest } from '../src/desktop/native/reviewed-file';
-import type { MacFiles } from '../src/desktop/native/macos-files';
-import { temporaryRoot } from '../tools/temporary';
-import { guardNativeTestRemovals } from '../src/desktop/native/test-removal-policy';
+import { inspectReviewedFile, reviewFileDigest } from '@/desktop/native/reviewed-file';
+import type { MacFiles } from '@/desktop/native/macos-files';
+import { temporaryRoot } from '@tools/temporary';
+import { guardNativeTestRemovals } from '@/desktop/native/test-removal-policy';
 
 interface RecordingFiles extends MacFiles {
   readonly recordingTrash: boolean;

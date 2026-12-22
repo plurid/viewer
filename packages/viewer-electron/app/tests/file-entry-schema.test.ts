@@ -5,9 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { fileEntrySchema } from '../src/desktop/schemas';
-import { schemas } from '../src/desktop/ipc/schemas';
+import type { FileEntry } from '@/domain/contracts';
+import { fileEntrySchema } from '@/desktop/schemas';
+import { schemas } from '@/desktop/ipc/schemas';
 
 const entry: FileEntry = {
   path: '/Users/me/Notes.md',
@@ -52,7 +52,7 @@ describe('a file entry crossing a boundary', () => {
       new URL('../src/desktop/actions/planner.ts', import.meta.url),
       'utf8',
     );
-    expect(planner).toContain("import { fileEntrySchema } from '../schemas';");
+    expect(planner).toContain("import { fileEntrySchema } from '@/desktop/schemas';");
     expect(planner).not.toMatch(/identity: z\.string\(\)/);
   });
 });

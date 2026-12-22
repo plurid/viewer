@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * PLAYING A TOUR: each stop's file opened at its anchor and brought into view, then held for its
  * dwell. A missing stop shows its card and is skipped; a changed one opens without its anchor and
  * says so. Paused, nothing moves on. The tour only opens files and moves the camera: nothing runs.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { SourceVersion } from '../src/domain/files/inspection';
-import type { TourLookup, TourRequest, TourStop } from '../src/domain/tours/tour';
+import type { FileEntry } from '@/domain/contracts';
+import type { SourceVersion } from '@/domain/files/inspection';
+import type { TourLookup, TourRequest, TourStop } from '@/domain/tours/tour';
 import {
   TourPlayer,
   skipDelay,
   type PlayableTour,
   type TourPorts,
-} from '../src/renderer/workspace/tours/player';
+} from '@/renderer/workspace/tours/player';
 import {
   workspaceStage,
   type StageDestination,
   type TourStage,
-} from '../src/renderer/workspace/tours/stage';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/renderer/workspace/tours/stage';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   addPane,
@@ -30,8 +30,8 @@ import {
   newWorkspace,
   removePanes,
   setActivePane,
-} from '../src/renderer/state/store';
-import { playTour, stopTour, tourPlayback } from '../src/renderer/workspace/tour';
+} from '@/renderer/state/store';
+import { playTour, stopTour, tourPlayback } from '@/renderer/workspace/tour';
 
 const recorded: SourceVersion = {
   identity: temporalIdentity('1:10'),

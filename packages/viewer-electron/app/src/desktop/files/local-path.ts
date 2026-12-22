@@ -1,5 +1,5 @@
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { localPath } from '../schemas';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { localPath } from '@/desktop/schemas';
 
 export class InvalidLocalPath extends Error {
   readonly code = 'VIEWER_INVALID_LOCAL_PATH';

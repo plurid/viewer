@@ -1,6 +1,6 @@
-import { defaultSettings, type SettingsPatch } from '../../../domain/services';
-import { normalizePreferences } from '../../../domain/preferences/ui';
-import { settingValue } from '../../../domain/preferences/catalog';
+import { defaultSettings, type SettingsPatch } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { settingValue } from '@/domain/preferences/catalog';
 
 interface PageReset {
   paths: readonly string[];

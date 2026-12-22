@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import type { IndexStatus } from '../../../domain/services';
+import type { IndexStatus } from '@/domain/services';
 import { Field } from './SettingField';
-import { IconButton, PathField } from '../primitives';
-import { useHome } from '../PathLabel';
-import { pathFromInput, pathInputText, pathText } from '../../../domain/files/path-label';
+import { IconButton, PathField } from '@/renderer/ui/primitives';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { pathFromInput, pathInputText, pathText } from '@/domain/files/path-label';
 import type { SettingsEditor } from './editor';
-import { commonSearchExclusions } from '../../../domain/search/exclusions';
-import type { DesktopEvent } from '../../../domain/contracts';
-import { errorMessage } from '../../../domain/errors';
-import { followSnapshot } from '../../state/requests';
-import { plural } from '../../../domain/plural';
-import { formatBytes } from '../../../domain/files/entries';
-import { statusLabel } from '../status-labels';
+import { commonSearchExclusions } from '@/domain/search/exclusions';
+import type { DesktopEvent } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import { followSnapshot } from '@/renderer/state/requests';
+import { plural } from '@/domain/plural';
+import { formatBytes } from '@/domain/files/entries';
+import { statusLabel } from '@/renderer/ui/status-labels';
 
 /** From this size on, the index is worth making smaller: Settings says how. */
 const largeIndexBytes = 1_000_000_000;

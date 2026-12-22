@@ -1,7 +1,7 @@
-import type { FileEntry } from '../../domain/contracts';
-import { embeddedPackage } from '../../domain/previews/documents/embedded';
-import { compatibilityReport } from '../../domain/previews/compatibility';
-import { sameCapturedItem } from '../../domain/files/entries';
+import type { FileEntry } from '@/domain/contracts';
+import { embeddedPackage } from '@/domain/previews/documents/embedded';
+import { compatibilityReport } from '@/domain/previews/compatibility';
+import { sameCapturedItem } from '@/domain/files/entries';
 
 const limit = 10000;
 const folderLimit = 250;

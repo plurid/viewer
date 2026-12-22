@@ -1,95 +1,88 @@
-import { codeFormats, codeScaleLimits, codeWidthLimits } from '../../domain/barcodes/drawing';
-import { newCodeTextLimit } from '../../domain/barcodes/found';
-import { qrCorrections } from '../../domain/barcodes/qr';
-import { customActionSchema } from '../actions/automation-schema';
-import { trashSelectionLimit } from '../../domain/files/trash';
-import { readItemIdentity } from '../../domain/files/item-identity';
+import { codeFormats, codeScaleLimits, codeWidthLimits } from '@/domain/barcodes/drawing';
+import { downloadLimit } from '@/domain/files/downloads';
+import { newCodeTextLimit } from '@/domain/barcodes/found';
+import { qrCorrections } from '@/domain/barcodes/qr';
+import { customActionSchema } from '@/desktop/actions/automation-schema';
+import { trashSelectionLimit } from '@/domain/files/trash';
+import { readItemIdentity } from '@/domain/files/item-identity';
 import {
   remoteOperationRequest,
   remoteRequest,
   remoteTrashRequest,
   remoteInformationRequest,
   remoteSearchRequest,
-} from '../../domain/remote/contracts';
-import { remoteTerminalRequest } from '../../domain/remote/terminal';
-import { webdavMountRequest } from '../../domain/remote/webdav';
-import { dragPicture } from '../../domain/files/drag-picture';
-import { remoteClipboardRequest, remoteDragRequest } from '../../domain/remote/clipboard';
-import { reconstructionRequestSchema } from '../../domain/canvases/reconstruction';
-import { licenseLimits } from '../../domain/license/license';
-import { dialogRequestSchema } from '../../domain/dialogs';
-import { canvasRequestSchema } from '../../domain/canvases/document';
-import { canvasLibraryRequestSchema } from '../../domain/canvases/library';
-import { maximumWorkspaces } from '../../domain/workspaces/catalog';
-import { definitionKeySchema, definitionLimits } from '../../domain/workspaces/definitions/schema';
+} from '@/domain/remote/contracts';
+import { remoteTerminalRequest } from '@/domain/remote/terminal';
+import { webdavMountRequest } from '@/domain/remote/webdav';
+import { dragPicture } from '@/domain/files/drag-picture';
+import { remoteClipboardRequest, remoteDragRequest } from '@/domain/remote/clipboard';
+import { reconstructionRequestSchema } from '@/domain/canvases/reconstruction';
+import { licenseLimits } from '@/domain/license/license';
+import { dialogRequestSchema } from '@/domain/dialogs';
+import { canvasRequestSchema } from '@/domain/canvases/document';
+import { canvasLibraryRequestSchema } from '@/domain/canvases/library';
+import { maximumWorkspaces } from '@/domain/workspaces/catalog';
+import { definitionKeySchema, definitionLimits } from '@/domain/workspaces/definitions/schema';
 /** Argument schemas for every IPC method. The bridge validates each call against these
  * before it reaches a handler, and `ApiCall` carries the inferred argument types. */
 import { z } from 'zod';
-import { maxImagePages } from '../../domain/previews/images/rendered';
-import { observationSchema } from '../../domain/agents/observation';
-import { workRequestSchema } from '../../domain/agents/delegation';
-import { historySourceSchema } from '../../domain/agents/sessions';
-import { noticeRequestSchema } from '../../domain/agents/notices';
-import { zoteroRequestSchema } from '../../domain/previews/bibliography/zotero';
-import { identifier } from '../../domain/previews/bibliography/identifiers';
-import { backupRequestSchema } from '../../domain/persistence/backup';
-import { officeLayoutRequestSchema } from '../../domain/previews/documents/layout';
-import type { ApiMethod, DesktopEvent, ViewerAPI } from '../../domain/contracts';
-import {
-  imageConversions,
-  paneTypes,
-  rendererOperationKinds,
-  viewModes,
-} from '../../domain/contracts';
-import { modelDataLevels } from '../../domain/models/permissions';
-import { operationPlanRequestSchema } from '../../domain/operations/operation-plan';
-import { passageSchema } from '../../domain/files/relationships';
-import { sourceVersionSchema } from '../../domain/files/inspection';
-import { agentCapabilities, agentClientInputSchema } from '../../domain/agents/clients';
-import { watchRuleRequestSchema } from '../../domain/automation/watch-rules';
-import { workflowDefinitionSchema } from '../../domain/automation/workflows';
-import { projectDefinitionSchema, layoutSchema } from '../../domain/workspaces/project';
-import { tourDefinitionSchema, tourPathSchema } from '../../domain/tours/tour';
-import { fabricationRequestSchema } from '../../domain/fabrication/check';
-import { lensGroupIDSchema, lensOpSchema } from '../../domain/files/lenses';
-import { maxQueryLength } from '../../domain/search/query';
-import { rootKey, validKeymapKey } from '../../domain/preferences/keymap';
-import { lineSchema } from '../preferences/keymap-schema';
-import { gitSourceSchema, commitPattern } from '../../domain/comparison/git';
-import { gitActionKinds, gitCommitMessageLimit } from '../../domain/comparison/git-actions';
-import { manualCommandLimit, receiptRequestSchema } from '../../domain/automation/receipts';
-import { chatRequestSchema } from '../../domain/models/chat';
-import { modelSuggestionRequestSchema } from '../../domain/suggestions/model';
-import { providerCheckKinds } from '../../domain/models/provider-checks';
-import { flushResultSchema } from '../../domain/persistence/flush';
-import { journalQuerySchema } from '../../domain/journal/events';
-import { browserRequestSchema } from '../../domain/previews/browser';
-import { transformPlanSchema } from '../../domain/operations/transforms';
-import { mediaRequestSchema } from '../../domain/media/documents';
-import { optimizationRequestSchema } from '../../domain/operations/optimization-review';
-import {
-  documentRequestSchema,
-  mailboxMessageSchema,
-} from '../../domain/previews/documents/requests';
-import { sqliteRequestSchema } from '../../domain/previews/data/sqlite';
-import { noteRequestSchema } from '../../domain/editing/notes';
-import { speechRequestSchema } from '../../domain/speech/recognition';
-import { taskWorkflowInputSchema } from '../../domain/agents/task-workflow';
-import { stateSchema } from '../persistence/storage';
-import { informationPatchSchema } from '../files/file-information';
+import { maxImagePages } from '@/domain/previews/images/rendered';
+import { observationSchema } from '@/domain/agents/observation';
+import { workRequestSchema } from '@/domain/agents/delegation';
+import { historySourceSchema } from '@/domain/agents/sessions';
+import { noticeRequestSchema } from '@/domain/agents/notices';
+import { zoteroRequestSchema } from '@/domain/previews/bibliography/zotero';
+import { identifier } from '@/domain/previews/bibliography/identifiers';
+import { backupRequestSchema } from '@/domain/persistence/backup';
+import { officeLayoutRequestSchema } from '@/domain/previews/documents/layout';
+import type { ApiMethod, DesktopEvent, ViewerAPI } from '@/domain/contracts';
+import { imageConversions, paneTypes, rendererOperationKinds, viewModes } from '@/domain/contracts';
+import { modelDataLevels } from '@/domain/models/permissions';
+import { operationPlanRequestSchema } from '@/domain/operations/operation-plan';
+import { passageSchema } from '@/domain/files/relationships';
+import { sourceVersionSchema } from '@/domain/files/inspection';
+import { agentCapabilities, agentClientInputSchema } from '@/domain/agents/clients';
+import { watchRuleRequestSchema } from '@/domain/automation/watch-rules';
+import { workflowDefinitionSchema } from '@/domain/automation/workflows';
+import { projectDefinitionSchema, layoutSchema } from '@/domain/workspaces/project';
+import { tourDefinitionSchema, tourPathSchema } from '@/domain/tours/tour';
+import { fabricationRequestSchema } from '@/domain/fabrication/check';
+import { lensGroupIDSchema, lensOpSchema } from '@/domain/files/lenses';
+import { maxQueryLength } from '@/domain/search/query';
+import { rootKey, validKeymapKey } from '@/domain/preferences/keymap';
+import { lineSchema } from '@/desktop/preferences/keymap-schema';
+import { gitSourceSchema, commitPattern } from '@/domain/comparison/git';
+import { gitActionKinds, gitCommitMessageLimit } from '@/domain/comparison/git-actions';
+import { manualCommandLimit, receiptRequestSchema } from '@/domain/automation/receipts';
+import { chatRequestSchema } from '@/domain/models/chat';
+import { modelSuggestionRequestSchema } from '@/domain/suggestions/model';
+import { providerCheckKinds } from '@/domain/models/provider-checks';
+import { flushResultSchema } from '@/domain/persistence/flush';
+import { journalQuerySchema } from '@/domain/journal/events';
+import { browserRequestSchema } from '@/domain/previews/browser';
+import { transformPlanSchema } from '@/domain/operations/transforms';
+import { mediaRequestSchema } from '@/domain/media/documents';
+import { optimizationRequestSchema } from '@/domain/operations/optimization-review';
+import { documentRequestSchema, mailboxMessageSchema } from '@/domain/previews/documents/requests';
+import { sqliteRequestSchema } from '@/domain/previews/data/sqlite';
+import { noteRequestSchema } from '@/domain/editing/notes';
+import { speechRequestSchema } from '@/domain/speech/recognition';
+import { taskWorkflowInputSchema } from '@/domain/agents/task-workflow';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { informationPatchSchema } from '@/desktop/files/file-information';
 import {
   declaredStartReferenceSchema,
   desktopPlanePath,
   fileEntrySchema,
   localPath,
   id,
-} from '../schemas';
-import { diskImageFormats } from '../../domain/operations/disk-images';
-import { textBufferSchema } from '../editing/text-buffers';
-import { MAX_TEXT_BYTES, textVersionSchema } from '../../domain/editing/documents';
-import { executionCapabilities } from '../../domain/agents/requests';
-import { requestActors } from '../../domain/services';
-import { reviewModes } from '../../domain/comparison/review';
+} from '@/desktop/schemas';
+import { diskImageFormats } from '@/domain/operations/disk-images';
+import { textBufferSchema } from '@/desktop/editing/text-buffers';
+import { MAX_TEXT_BYTES, textVersionSchema } from '@/domain/editing/documents';
+import { executionCapabilities } from '@/domain/agents/requests';
+import { requestActors } from '@/domain/services';
+import { reviewModes } from '@/domain/comparison/review';
 
 const terminalStartSchema = z.object({
   id,
@@ -929,6 +922,10 @@ export const schemas = {
   reveal: z.tuple([localPath]),
   openExternal: z.tuple([localPath]),
   openAddress: z.tuple([z.string().min(1).max(8192)]),
+  checksum: z.tuple([localPath, z.uuid()]),
+  checksumCancel: z.tuple([z.uuid()]),
+  download: z.tuple([z.array(localPath).min(1).max(downloadLimit), z.uuid()]),
+  downloadCancel: z.tuple([z.uuid()]),
   fileIdentity: z.tuple([localPath]),
   connectServer: z.tuple([z.string().min(3).max(2048)]),
   remoteMount: z.tuple([webdavMountRequest]),
@@ -941,6 +938,7 @@ export const schemas = {
   windowButtons: z.tuple([z.boolean()]),
   chooseApplication: z.tuple([]),
   openWith: z.tuple([z.array(localPath).min(1).max(2000), id]),
+  alwaysOpenWith: z.tuple([z.array(localPath).min(1).max(2000), id]),
   folderSizeStart: z.tuple([z.array(desktopPlanePath).min(1).max(10000)]),
   folderSizeGet: z.tuple([id]),
   folderSizeCancel: z.tuple([id]),
@@ -973,6 +971,7 @@ export const schemas = {
   jobs: z.tuple([]),
   dismissJobs: z.tuple([z.array(id).max(100)]),
   cancelJob: z.tuple([id]),
+  pauseJob: z.tuple([id, z.boolean()]),
   resolveCollision: z.tuple([
     id,
     z.enum(['skip', 'keep-both', 'replace', 'cancel']),
@@ -1273,6 +1272,10 @@ export const methodWindows = {
   reveal: 'viewer',
   openExternal: 'viewer',
   openAddress: 'viewer',
+  checksum: 'viewer',
+  checksumCancel: 'viewer',
+  download: 'viewer',
+  downloadCancel: 'viewer',
   fileIdentity: 'viewer',
   connectServer: 'viewer',
   remoteMount: 'viewer',
@@ -1285,6 +1288,7 @@ export const methodWindows = {
   windowButtons: 'viewer',
   chooseApplication: 'viewer',
   openWith: 'viewer',
+  alwaysOpenWith: 'viewer',
   folderSizeStart: 'viewer',
   folderSizeGet: 'viewer',
   folderSizeCancel: 'viewer',
@@ -1296,6 +1300,7 @@ export const methodWindows = {
   jobs: 'viewer',
   dismissJobs: 'viewer',
   cancelJob: 'viewer',
+  pauseJob: 'viewer',
   resolveCollision: 'viewer',
   undo: 'viewer',
   redo: 'viewer',

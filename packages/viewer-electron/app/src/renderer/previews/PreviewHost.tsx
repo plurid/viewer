@@ -1,3 +1,4 @@
+import { openInApp } from '@/renderer/state/recent-files';
 import {
   memo,
   lazy,
@@ -10,14 +11,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { WorkspaceContext } from '../workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 import {
   effectiveWindowLook,
   effectiveWindowSettings,
   effectiveWindowUI,
-} from '../state/effective-ui';
-import type { FileEntry, Resource } from '../../domain/contracts';
-import { Empty, ErrorBoundary, IconButton, Loading } from '../ui/primitives';
+} from '@/renderer/state/effective-ui';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import { Empty, ErrorBoundary, IconButton, Loading } from '@/renderer/ui/primitives';
 import {
   activeWorkspace,
   getState,
@@ -25,9 +26,9 @@ import {
   report,
   useViewer,
   updatePane,
-} from '../state/store';
-import { useCommands } from '../commands/context';
-import { quickPreviewSource, shownPreviewSource } from '../commands/registry';
+} from '@/renderer/state/store';
+import { useCommands } from '@/renderer/commands/context';
+import { quickPreviewSource, shownPreviewSource } from '@/renderer/commands/registry';
 import { PreviewCommandList, PreviewFrameContext, usePreviewControlsSlot } from './controls';
 import type { PreviewFileTool, PreviewFrame } from './controls';
 import { HeldPreviewHiddenContext } from './held-context';
@@ -41,26 +42,31 @@ import type {
 import { usePreviewSelection } from './PreviewSelection';
 import { previewState } from './state';
 import { choosePreview } from './registry';
-import { FolderAccessButton, needsFolderAccess } from '../ui/permissions/FolderAccessButton';
+import {
+  FolderAccessButton,
+  needsFolderAccess,
+} from '@/renderer/ui/permissions/FolderAccessButton';
 import {
   sameSourceVersion,
   sourceVersion,
   type EvidenceNavigation,
   type SourceVersion,
-} from '../../domain/files/inspection';
-import { parentPath } from '../../domain/workspaces/planes';
-import { editingPlane } from '../editing/planes';
+} from '@/domain/files/inspection';
+import { parentPath } from '@/domain/workspaces/planes';
+import { editingPlane } from '@/renderer/editing/planes';
 import { researchServices } from './research-services';
 import { useResource } from './useResource';
 import { PreviewRecovery } from './PreviewRecovery';
 import { documentServices } from './document-cache';
 import { PreviewFileInfo } from './PreviewFileInfo';
 import { rotatedCopyRequest } from './rotation';
-import { rotatableImage, transformableImage } from '../../domain/operations/image-conversions';
-import { optimizable } from '../../domain/operations/optimization';
-import { editableMedia } from '../../domain/operations/transforms';
-import { kindLabel } from '../../domain/files/entries';
-import { pictureShortcuts } from '../../domain/preferences/shortcuts';
+import { rotatableImage, transformableImage } from '@/domain/operations/image-conversions';
+import { optimizable } from '@/domain/operations/optimization';
+import { editableMedia } from '@/domain/operations/transforms';
+import { kindLabel } from '@/domain/files/entries';
+import { notDownloadedCode } from '@/domain/files/downloads';
+import { NotDownloaded } from './NotDownloaded';
+import { pictureShortcuts } from '@/domain/preferences/shortcuts';
 import { saveAttachments } from './attachments';
 import { loadedPreviewModule, preloadPreviewModule } from './module-loading';
 import { useDarkPages } from './dark-pages';
@@ -285,6 +291,7 @@ export const PreviewHost = memo(function PreviewHost({
   const [current, setCurrent] = useState<FileEntry | undefined>(undefined);
   const [sourceIssue, setSourceIssue] = useState<{ path: string; detail: string }>();
   const [recheck, setRecheck] = useState(0);
+  const absent = errorCode === notDownloadedCode;
   useEffect(() => {
     seen.current = entry ? sourceVersion(entry) : undefined;
     setCurrent(undefined);
@@ -301,6 +308,8 @@ export const PreviewHost = memo(function PreviewHost({
       const latest = await window.viewer.stat(path);
       if (!live) return;
       setSourceIssue(undefined);
+      // downloaded by another app, or by Download Now in the folder
+      if (absent && !latest.notDownloaded) return setRetry((value) => value + 1);
       const version = sourceVersion(latest);
       if (!seen.current || sameSourceVersion(version, seen.current)) return;
       seen.current = version;
@@ -346,7 +355,7 @@ export const PreviewHost = memo(function PreviewHost({
       window.removeEventListener('focus', changed);
       void window.viewer.unwatch(subscriber).catch(() => {});
     };
-  }, [paneID, path, supplied, activated, subscriber, recheck]);
+  }, [paneID, path, supplied, activated, subscriber, recheck, absent]);
   const viewState = useMemo(
     () => comparison ?? previewState(paneID || path || supplied?.id || 'temporary', entry),
     [comparison, paneID, path, supplied?.id, entry],
@@ -529,6 +538,8 @@ export const PreviewHost = memo(function PreviewHost({
           }
         }
       : undefined;
+  if (absent && path)
+    return <NotDownloaded path={path} onDownloaded={() => setRetry((value) => value + 1)} />;
   if (error)
     return (
       <Empty icon="warning" title="Can’t show this file" detail={error}>
@@ -543,9 +554,7 @@ export const PreviewHost = memo(function PreviewHost({
             />
           )}
           {path && (
-            <button onClick={() => void window.viewer.openExternal(path).catch(report)}>
-              Open in Default App
-            </button>
+            <button onClick={() => void openInApp(path).catch(report)}>Open in Default App</button>
           )}
           {path && needsFolderAccess(errorCode) && (
             <FolderAccessButton
@@ -645,9 +654,7 @@ export const PreviewHost = memo(function PreviewHost({
                 showHex={() => setHexFor(resource.id)}
                 allowHex={allowHex}
                 openInApp={
-                  !supplied
-                    ? () => void window.viewer.openExternal(resource.entry.path).catch(report)
-                    : undefined
+                  !supplied ? () => void openInApp(resource.entry.path).catch(report) : undefined
                 }
                 saveAttachments={saveMessageAttachments}
               />
@@ -671,7 +678,7 @@ export const PreviewHost = memo(function PreviewHost({
               icon="external"
               label="Open file in default app"
               onClick={() => {
-                void window.viewer.openExternal(resource.entry.path).catch(report);
+                void openInApp(resource.entry.path).catch(report);
               }}
             />
           )}

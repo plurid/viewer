@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useConfirmation } from '../ui/settings/ConfirmAction';
+import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
 import {
   newSpeechProvider,
   speechProviderKinds,
@@ -7,9 +7,9 @@ import {
   type SpeechProvider,
   type SpeechProviderKind,
   type SpeechProvidersSnapshot,
-} from '../../domain/speech/providers';
-import type { SpeechRequest } from '../../domain/speech/recognition';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+} from '@/domain/speech/providers';
+import type { SpeechRequest } from '@/domain/speech/recognition';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 
 function ProviderEditor({
   draft,

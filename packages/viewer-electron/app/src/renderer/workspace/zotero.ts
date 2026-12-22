@@ -1,4 +1,4 @@
-import { activeWorkspace, saveCollection } from '../state/store';
+import { activeWorkspace, saveCollection } from '@/renderer/state/store';
 import type { WorkspaceController } from './context';
 
 export function openZotero(workspace: Pick<WorkspaceController, 'openCollection' | 'focusPane'>) {

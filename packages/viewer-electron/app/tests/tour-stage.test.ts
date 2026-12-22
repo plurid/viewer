@@ -16,8 +16,8 @@ import {
   type AnchorCamera,
   type StagePanes,
   type StageWorkspace,
-} from '../src/renderer/workspace/tours/stage';
-import { whenWorkspaceAtRest } from '../src/renderer/workspace/framing';
+} from '@/renderer/workspace/tours/stage';
+import { whenWorkspaceAtRest } from '@/renderer/workspace/framing';
 
 const motion = { duration: 600, reduced: false };
 const live = () => new AbortController().signal;

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { ContextMenu } from '../src/renderer/ui/ContextMenu';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { flushState } from '../src/renderer/state/persistence';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { flushState } from '@/renderer/state/persistence';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 afterEach(async () => {

@@ -1,12 +1,13 @@
-import { panePresentation } from '../../domain/preferences/folder-presentation';
+import { openInApp } from '@/renderer/state/recent-files';
+import { panePresentation } from '@/domain/preferences/folder-presentation';
 import { registerFolderHandle } from './folder-handles';
-import { matchesQuery } from '../../domain/search/query';
+import { matchesQuery } from '@/domain/search/query';
 import { useFileQuery } from './useFileQuery';
 import { chooseOpening } from './opening';
 import { SearchCoverage } from './SearchCoverage';
 import { FolderInsights } from './FolderInsights';
-import { askModelAboutFolder, sampleCommands } from '../commands/model-suggestions';
-import { markStartup } from '../app/startup';
+import { askModelAboutFolder, sampleCommands } from '@/renderer/commands/model-suggestions';
+import { markStartup } from '@/renderer/app/startup';
 import {
   memo,
   useCallback,
@@ -18,8 +19,8 @@ import {
   type DragEvent,
   type MouseEvent,
 } from 'react';
-import type { FileEntry, FolderPane } from '../../domain/contracts';
-import { groupEntries, sortEntries } from '../../domain/files/entries';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import { groupEntries, sortEntries } from '@/domain/files/entries';
 import {
   activeWorkspace,
   getState,
@@ -29,19 +30,22 @@ import {
   updatePane,
   useViewer,
   useFolderPresentation,
-} from '../state/store';
-import { browseSession, updateBrowseSession, useBrowseField } from '../workspace/sessions';
-import { useWorkspace } from '../workspace/context';
-import { IconButton, Empty, Failure, Loading, tryAgainLabel } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
-import { dragPicture, showDragLabel } from '../ui/DragLabel';
-import { FolderAccessButton, needsFolderAccess } from '../ui/permissions/FolderAccessButton';
+} from '@/renderer/state/store';
+import { browseSession, updateBrowseSession, useBrowseField } from '@/renderer/workspace/sessions';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { IconButton, Empty, Failure, Loading, tryAgainLabel } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { dragPicture, showDragLabel } from '@/renderer/ui/DragLabel';
+import {
+  FolderAccessButton,
+  needsFolderAccess,
+} from '@/renderer/ui/permissions/FolderAccessButton';
 import { FileBrowserView, FolderStatus, useFileBrowser, useFileMenu } from './file-browser';
 import { refreshFolder, useFolder } from './useFolder';
-import { folderCommandPath } from '../commands/folder-target';
+import { folderCommandPath } from '@/renderer/commands/folder-target';
 import { useSearch } from './useSearch';
-import { useCommands, useCommandSource } from '../commands/context';
-import { folderCommands } from '../commands/folder';
+import { useCommands, useCommandSource } from '@/renderer/commands/context';
+import { folderCommands } from '@/renderer/commands/folder';
 import { revealFile } from './anchors';
 import { useFileDialogs } from './FileDialogs';
 import { FileTable } from './FileTable';
@@ -49,12 +53,12 @@ import { FILE_DRAG, rememberDrag } from './file-drop';
 import { useContextPublish } from './context-publish';
 import { useLensGrouping } from './folder-sections';
 import type { ViewSection } from './sections';
-import { lensCommands, lensGroupMenuIDs } from '../commands/lenses';
+import { lensCommands, lensGroupMenuIDs } from '@/renderer/commands/lenses';
 import { useLensDialogs } from './LensDialogs';
 import { MapView, type MapControls } from './map/MapView';
-import { activeLens } from '../state/lenses';
-import { resolveLens } from '../../domain/files/lenses';
-import { preloadPreviewModulesWhenIdle } from '../previews/module-loading';
+import { activeLens } from '@/renderer/state/lenses';
+import { resolveLens } from '@/domain/files/lenses';
+import { preloadPreviewModulesWhenIdle } from '@/renderer/previews/module-loading';
 
 /** Drags files of this Mac: the system's own drag, so other apps take them too. */
 function dragFiles(entries: FileEntry[], event: DragEvent): void {
@@ -193,7 +197,7 @@ export const FolderExplorer = memo(function FolderExplorer({ id }: { id: string 
         entry,
         opening,
         linked,
-        () => void window.viewer.openExternal(entry.path).catch(report),
+        () => void openInApp(entry.path).catch(report),
         () => {
           if (entry.directory && !linked) return navigate(id, entry.path);
           const origin = activeWorkspace().id;

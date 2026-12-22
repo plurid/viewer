@@ -1,13 +1,13 @@
-import { ReaderRefusal } from '../../domain/previews/reader-problem';
-import { fileStat } from '../files/stats';
-import { sameVersionItem } from '../files/item-identity';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import { fileStat } from '@/desktop/files/stats';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import path from 'node:path';
-import { runProcessor } from '../transforms/process';
-import { mediaDemuxer, mediaInfo } from '../transforms/media';
+import { runProcessor } from '@/desktop/transforms/process';
+import { mediaDemuxer, mediaInfo } from '@/desktop/transforms/media';
 import type { Decoder, DerivedRendition, Source } from './derived';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 export const videoPreviewLimit = 64_000_000;
 

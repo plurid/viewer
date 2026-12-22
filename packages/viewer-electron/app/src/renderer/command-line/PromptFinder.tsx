@@ -1,24 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LineError } from '../../domain/command-line/lex';
+import { LineError } from '@/domain/command-line/lex';
 import {
   promptAnswer,
   promptLineProblem,
   type PromptAnswer,
   type PromptContext,
-} from '../../domain/command-line/prompt';
-import { modelPermissionCovers } from '../../domain/models/permissions';
-import { CommandResults } from '../commands/CommandResults';
-import type { ResolvedCommand } from '../commands/registry';
-import { modelCommandLabel } from '../../domain/files/network-sharing';
-import { activeWorkspace, getState, rememberLine, useViewer } from '../state/store';
-import { IconButton } from '../ui/primitives';
-import type { IconName } from '../ui/Icon';
-import { useModelPermission } from '../ui/models/ModelDataPermission';
+} from '@/domain/command-line/prompt';
+import { modelPermissionCovers } from '@/domain/models/permissions';
+import { CommandResults } from '@/renderer/commands/CommandResults';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { modelCommandLabel } from '@/domain/files/network-sharing';
+import { activeWorkspace, getState, rememberLine, useViewer } from '@/renderer/state/store';
+import { IconButton } from '@/renderer/ui/primitives';
+import type { IconName } from '@/renderer/ui/Icon';
+import { useModelPermission } from '@/renderer/ui/models/ModelDataPermission';
 import type { LineHost } from './host';
 import { planLine, userCommands } from './run';
 import { clearPromptHistory, rememberPrompt } from './prompt-history';
-import { DictationButton } from '../speech/DictationButton';
-import { errorMessage } from '../../domain/errors';
+import { DictationButton } from '@/renderer/speech/DictationButton';
+import { errorMessage } from '@/domain/errors';
 
 const examples = [
   'sort by date modified, newest first',

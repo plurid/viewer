@@ -7,20 +7,20 @@ import type {
   DeclaredCommand,
   DeclaredCommandReference,
   DeclaredCommandsReply,
-} from '../../domain/terminals/declared-commands';
+} from '@/domain/terminals/declared-commands';
 import {
   declaredCommandFiles,
   declaredCommandLimits,
   declaredCommandName,
   parseDeclaredCommands,
-} from '../../domain/terminals/declared-commands';
-import type { FolderProbe, FolderProbeResult } from '../../domain/workspaces/folder-facts';
-import type { FolderFacts } from '../workspaces/folder-facts';
-import { containsPath } from '../files/containment';
-import { DocumentStore } from '../persistence/document-store';
-import type { ActiveFolderScope } from '../files/file-access';
-import { lstat } from '../files/stats';
-import { validTerminalCommand } from '../../domain/terminals/command-text';
+} from '@/domain/terminals/declared-commands';
+import type { FolderProbe, FolderProbeResult } from '@/domain/workspaces/folder-facts';
+import type { FolderFacts } from '@/desktop/workspaces/folder-facts';
+import { containsPath } from '@/desktop/files/containment';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import type { ActiveFolderScope } from '@/desktop/files/file-access';
+import { lstat } from '@/desktop/files/stats';
+import { validTerminalCommand } from '@/domain/terminals/command-text';
 
 const reference = z
   .object({

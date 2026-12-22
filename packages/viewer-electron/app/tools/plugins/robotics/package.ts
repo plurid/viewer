@@ -4,12 +4,12 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { Canvases } from '../../../src/desktop/canvases/service';
-import { inspectFile } from '../../../src/desktop/files/inspection';
+import { Canvases } from '@/desktop/canvases/service';
+import { inspectFile } from '@/desktop/files/inspection';
 import { buildRoboticsPlugin } from './build';
-import { loadCanvasLibraries } from '../../canvas-libraries';
-import { temporaryRoot } from '../../temporary';
-import { digest, saveEvidence } from '../../robotics/rehearsal';
+import { loadCanvasLibraries } from '@tools/canvas-libraries';
+import { temporaryRoot } from '@tools/temporary';
+import { digest, saveEvidence } from '@tools/robotics/rehearsal';
 
 const { values } = parseArgs({ options: { corpus: { type: 'string' } } });
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import { landDrop, showDropHint } from '../src/renderer/explorer/drop-hint';
-import { jobFraction, progressLine } from '../src/renderer/operations/OperationsPanel';
-import { OperationsRing } from '../src/renderer/operations/OperationsRing';
-import { useArrivals } from '../src/renderer/operations/useArrivals';
-import { getState, update } from '../src/renderer/state/core';
-import { expectBytes, followPace } from '../src/renderer/state/transfer-pace';
+import type { OperationJob } from '@/domain/contracts';
+import { landDrop, showDropHint } from '@/renderer/explorer/drop-hint';
+import { jobFraction, progressLine } from '@/renderer/operations/OperationsPanel';
+import { OperationsRing } from '@/renderer/operations/OperationsRing';
+import { useArrivals } from '@/renderer/operations/useArrivals';
+import { getState, update } from '@/renderer/state/core';
+import { expectBytes, followPace } from '@/renderer/state/transfer-pace';
 
 const job = (changes: Partial<OperationJob> = {}): OperationJob => ({
   id: 'copy-1',

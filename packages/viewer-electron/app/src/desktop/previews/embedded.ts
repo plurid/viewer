@@ -1,10 +1,10 @@
-import { lstat, fileStat } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
-import { sameVersionItem } from '../files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import type { ArchiveEntry, ArchiveListing } from '../../domain/contracts';
+import type { ArchiveEntry, ArchiveListing } from '@/domain/contracts';
 import {
   embeddedFactLimit,
   embeddedFormats,
@@ -14,9 +14,9 @@ import {
   embeddedPDFLimit,
   iWorkPDF,
   fixedPageLimit,
-} from '../../domain/previews/documents/embedded';
-import type { EmbeddedFormat, EmbeddedMember } from '../../domain/previews/documents/embedded';
-import { fileCoordination } from '../files/file-coordination';
+} from '@/domain/previews/documents/embedded';
+import type { EmbeddedFormat, EmbeddedMember } from '@/domain/previews/documents/embedded';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import type { Archives } from './archives';
 import { imageDimensions } from './image-dimensions';
 

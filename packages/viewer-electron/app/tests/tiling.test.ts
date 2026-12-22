@@ -10,7 +10,7 @@ import {
   tileTree,
   tileLayouts,
   type TileLayout,
-} from '../src/domain/workspaces/tiling';
+} from '@/domain/workspaces/tiling';
 
 const area = { width: 1212, height: 812 };
 const round = (rects: { x: number; y: number; width: number; height: number }[]) =>

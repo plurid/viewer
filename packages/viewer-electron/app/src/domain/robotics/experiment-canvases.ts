@@ -1,8 +1,8 @@
 /** Offline experiment protocol. The Viewer bridge does not expose these operations. */
 import { z } from 'zod';
-import { canvasDocumentSchema, canvasRequestSchema } from '../canvases/document';
-import type { CanvasReply } from '../canvases/document';
-import { canvasSourceSchema, canvasSourceDataSchema } from '../canvases/sources';
+import { canvasDocumentSchema, canvasRequestSchema } from '@/domain/canvases/document';
+import type { CanvasReply } from '@/domain/canvases/document';
+import { canvasSourceSchema, canvasSourceDataSchema } from '@/domain/canvases/sources';
 import { robotModelSchema } from './model';
 import { robotCheckBindingSchema } from './task';
 import type { RobotCheckReport, RobotComparisonReport } from './task';

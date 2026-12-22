@@ -1,4 +1,4 @@
-import { ReaderRefusal } from '../../reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import { coordinate, invalid } from './plot';
 
 export const badFormat = () =>

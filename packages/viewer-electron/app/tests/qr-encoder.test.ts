@@ -9,8 +9,8 @@ import {
   qrMode,
   qrSize,
   qrVersionFor,
-} from '../src/domain/barcodes/qr';
-import type { QRCorrection } from '../src/domain/barcodes/qr';
+} from '@/domain/barcodes/qr';
+import type { QRCorrection } from '@/domain/barcodes/qr';
 import blocks from './fixtures/qr-blocks.json';
 import reference from './fixtures/qr-reference.json';
 import { readQR } from './support/qr-reader';

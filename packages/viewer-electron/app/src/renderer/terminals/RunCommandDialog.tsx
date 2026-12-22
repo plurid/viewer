@@ -1,11 +1,11 @@
 /* Existing Viewer command prompt: captured folder, explicit Run, background output. */
 import { useRef, useState } from 'react';
-import { manualCommandLimit } from '../../domain/automation/receipts';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { errorMessage } from '../../domain/errors';
-import { Dialog, PathField } from '../ui/primitives';
-import { attachCommandReceipt } from '../tasks/state';
-import { report } from '../state/store';
+import { manualCommandLimit } from '@/domain/automation/receipts';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { errorMessage } from '@/domain/errors';
+import { Dialog, PathField } from '@/renderer/ui/primitives';
+import { attachCommandReceipt } from '@/renderer/tasks/state';
+import { report } from '@/renderer/state/store';
 import './run-command.css';
 import { DeclaredCommandList } from './DeclaredCommandList';
 

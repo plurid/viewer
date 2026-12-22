@@ -3,8 +3,8 @@ import { createReadStream } from 'node:fs';
 import { cp, lstat, mkdir, mkdtemp, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { containsPath } from '../src/desktop/files/containment';
-import { createArchive } from '../src/desktop/operations/archive-jobs';
+import { containsPath } from '@/desktop/files/containment';
+import { createArchive } from '@/desktop/operations/archive-jobs';
 
 interface DemoArchive {
   archive: string;

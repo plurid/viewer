@@ -9,27 +9,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FolderAccessButton,
   resetFolderAccessAttempts,
-} from '../src/renderer/ui/permissions/FolderAccessButton';
-import { PersonalBackups, backupSchema } from '../src/desktop/persistence/backup';
-import { getState } from '../src/renderer/state/core';
-import { publishExclusiveFile } from '../src/desktop/persistence/exclusive-file';
-import * as publication from '../src/desktop/operations/rename-exclusive';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { chooseRemembered, saveOnce } from '../src/desktop/native/dialogs';
-import {
-  attachWindowDialogs,
-  WindowDialogs,
-  windowDialogs,
-} from '../src/desktop/native/window-dialogs';
+} from '@/renderer/ui/permissions/FolderAccessButton';
+import { PersonalBackups, backupSchema } from '@/desktop/persistence/backup';
+import { getState } from '@/renderer/state/core';
+import { publishExclusiveFile } from '@/desktop/persistence/exclusive-file';
+import * as publication from '@/desktop/operations/rename-exclusive';
+import { FileAccess } from '@/desktop/files/file-access';
+import { chooseRemembered, saveOnce } from '@/desktop/native/dialogs';
+import { attachWindowDialogs, WindowDialogs, windowDialogs } from '@/desktop/native/window-dialogs';
 import {
   createAccessHandlers,
   openPrivacySettings,
   privacySettingsURLs,
-} from '../src/desktop/ipc/access-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { initialize } from '../src/renderer/state/workspaces';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/ipc/access-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { initialize } from '@/renderer/state/workspaces';
+import type { DesktopEvent } from '@/domain/contracts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const electronMock = vi.hoisted(() => ({
   dialog: { showOpenDialog: vi.fn(), showSaveDialog: vi.fn() },

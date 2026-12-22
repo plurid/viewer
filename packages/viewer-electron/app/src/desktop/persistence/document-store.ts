@@ -2,7 +2,7 @@ import { mkdir, open, rename } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { discardOwnTemporaryFile } from '../operations/removal';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
 import { coordinateMetadata, publishMetadata, recoverMetadata } from './metadata-publication';
 import { syncParentDirectory } from './directory-sync';
 /** Publishes complete application-owned documents. Revision-bound writers retain displaced

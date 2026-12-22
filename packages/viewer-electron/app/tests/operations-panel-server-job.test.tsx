@@ -5,12 +5,12 @@
  */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { DesktopEvent, OperationJob } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { OperationsPanel } from '../src/renderer/operations/OperationsPanel';
-import { startServers } from '../src/renderer/remote/servers';
-import { initialize, receiveJob, setOperationsOpen } from '../src/renderer/state/store';
+import type { DesktopEvent, OperationJob } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import { OperationsPanel } from '@/renderer/operations/OperationsPanel';
+import { startServers } from '@/renderer/remote/servers';
+import { initialize, receiveJob, setOperationsOpen } from '@/renderer/state/store';
 
 const at = (file: string) => 'viewer-sftp://server01' + file;
 const saved: RemoteConnectionSnapshot[] = [

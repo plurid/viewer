@@ -1,4 +1,4 @@
-import type { ReportInput } from '../../src/desktop/diagnostics/report';
+import type { ReportInput } from '@/desktop/diagnostics/report';
 
 export const hostileMessages = [
   "ENOENT: no such file or directory, open 'Documents/Medical Records/Diagnosis.pdf'",

@@ -1,5 +1,5 @@
-import type { AgentSessionSummary, AgentSession } from '../../domain/agents/sessions';
-import type { WorkSummary, WorkRecord } from '../../domain/agents/delegation';
+import type { AgentSessionSummary, AgentSession } from '@/domain/agents/sessions';
+import type { WorkSummary, WorkRecord } from '@/domain/agents/delegation';
 
 export function workSessionSummary(run: WorkSummary): AgentSessionSummary {
   const status: AgentSession['status'] =

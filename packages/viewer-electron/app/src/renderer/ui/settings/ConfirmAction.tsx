@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, Dialog } from '../primitives';
+import { Button, Dialog } from '@/renderer/ui/primitives';
 
 /** What a removal or reset asks before it acts: its question, what it changes, and its button. */
 export interface Confirmation {

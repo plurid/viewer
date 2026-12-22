@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { Icon } from '../ui/Icon';
+import { Icon } from '@/renderer/ui/Icon';
 import { dropHintPoint, followDropHint, shownDropHint, subscribeDropHint } from './drop-hint';
 import './drop-hint.css';
 

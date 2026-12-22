@@ -9,8 +9,8 @@ import {
   codeSVG,
   qrQuietZone,
   storedDeflate,
-} from '../src/domain/barcodes/drawing';
-import { encodeQR } from '../src/domain/barcodes/qr';
+} from '@/domain/barcodes/drawing';
+import { encodeQR } from '@/domain/barcodes/qr';
 import { readQR } from './support/qr-reader';
 
 (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = pdfWorker;

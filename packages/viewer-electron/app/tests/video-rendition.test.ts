@@ -1,10 +1,10 @@
-import { fileStat } from '../src/desktop/files/stats';
+import { fileStat } from '@/desktop/files/stats';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { writeFile, open, type FileHandle, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { videoDecoder, videoPreviewLimit } from '../src/desktop/previews/video-rendition';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import type { runProcessor } from '../src/desktop/transforms/process';
+import { videoDecoder, videoPreviewLimit } from '@/desktop/previews/video-rendition';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import type { runProcessor } from '@/desktop/transforms/process';
 let root: string, file: string, handle: FileHandle;
 beforeEach(async () => {
   root = await temporaryRoot('viewer-video-copy-');

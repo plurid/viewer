@@ -1,14 +1,14 @@
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { AgentServiceTools, type AgentServiceContext } from '../src/desktop/agents/service-tools';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { defaultSettings } from '../src/domain/services';
-import { newModelProvider } from '../src/domain/models/providers';
-import { workflowDefinitionSchema, workflowRunSchema } from '../src/domain/automation/workflows';
-import type { AgentCapability } from '../src/domain/agents/clients';
-import type { AgentProposal } from '../src/domain/agents/requests';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { AgentServiceTools, type AgentServiceContext } from '@/desktop/agents/service-tools';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { defaultSettings } from '@/domain/services';
+import { newModelProvider } from '@/domain/models/providers';
+import { workflowDefinitionSchema, workflowRunSchema } from '@/domain/automation/workflows';
+import type { AgentCapability } from '@/domain/agents/clients';
+import type { AgentProposal } from '@/domain/agents/requests';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const definition = workflowDefinitionSchema.parse({
   version: 1,

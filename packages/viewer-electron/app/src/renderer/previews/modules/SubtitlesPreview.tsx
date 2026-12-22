@@ -1,20 +1,20 @@
 import { useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { FileEntry, ResourceRead } from '../../../domain/contracts';
-import type { SubtitleCue, Subtitles } from '../../../domain/previews/data/subtitles';
-import { plural } from '../../../domain/plural';
-import type { PreviewContext } from '../contracts';
-import type { ParsedText } from '../ParsedDocument';
+import type { FileEntry, ResourceRead } from '@/domain/contracts';
+import type { SubtitleCue, Subtitles } from '@/domain/previews/data/subtitles';
+import { plural } from '@/domain/plural';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { ParsedText } from '@/renderer/previews/ParsedDocument';
 import {
   formatSubtitleDuration,
   formatSubtitleTime,
   parseSubtitles,
   subtitleFormat,
   subtitleLimits,
-} from '../../../domain/previews/data/subtitles';
-import { ParsedDocument } from '../ParsedDocument';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
+} from '@/domain/previews/data/subtitles';
+import { ParsedDocument } from '@/renderer/previews/ParsedDocument';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
 
 function readSubtitles(read: ResourceRead, entry: FileEntry): ParsedText<Subtitles> {
   const format = subtitleFormat(entry.extension, read.text);

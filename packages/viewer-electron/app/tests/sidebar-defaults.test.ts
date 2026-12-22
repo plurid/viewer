@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSidebarLocations } from '../src/desktop/files/sidebar-locations';
-import { sidebarLocationOrder } from '../src/domain/preferences/sidebar-locations';
+import { defaultSidebarLocations } from '@/desktop/files/sidebar-locations';
+import { sidebarLocationOrder } from '@/domain/preferences/sidebar-locations';
 
 describe('native sidebar defaults', () => {
   it('puts Home after Applications and before Volumes on macOS', () => {

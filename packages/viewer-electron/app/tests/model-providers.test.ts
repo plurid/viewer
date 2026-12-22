@@ -5,19 +5,19 @@ import {
   ProviderOutputLimit,
   Providers,
   providerBinding,
-} from '../src/desktop/models/providers';
-import { chatStepSchema } from '../src/domain/models/chat';
+} from '@/desktop/models/providers';
+import { chatStepSchema } from '@/domain/models/chat';
 import {
   newModelProvider,
   providerKinds,
   providerPresets,
   providerSegmentation,
   validProviderEndpoint,
-} from '../src/domain/models/providers';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { ModelPermissions } from '../src/desktop/models/model-permissions';
-import type { ModelProvider } from '../src/domain/services';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/models/providers';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { ModelPermissions } from '@/desktop/models/model-permissions';
+import type { ModelProvider } from '@/domain/services';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let credentials: Credentials;

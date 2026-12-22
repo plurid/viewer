@@ -5,7 +5,7 @@ import {
   nextTrigger,
   wholeArea,
   regionFromPoints,
-} from '../src/domain/agents/observation';
+} from '@/domain/agents/observation';
 
 const id = crypto.randomUUID();
 const watch = {

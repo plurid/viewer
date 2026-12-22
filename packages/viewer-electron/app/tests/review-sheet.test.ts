@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { reviewSheet } from '../tools/review/report';
-import { reviewSheetScript } from '../tools/review/sheet-script';
-import type { Finding, RunResults } from '../tools/review/types';
-import { across } from '../tools/review/variants';
+import { reviewSheet } from '@tools/review/report';
+import { reviewSheetScript } from '@tools/review/sheet-script';
+import type { Finding, RunResults } from '@tools/review/types';
+import { across } from '@tools/review/variants';
 
 describe('review sheet', () => {
   const variants = across('name', ['short']).slice(0, 2);

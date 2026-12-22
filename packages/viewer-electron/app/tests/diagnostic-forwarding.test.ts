@@ -1,18 +1,18 @@
 import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
-import { Desktop } from '../src/desktop/bridge';
-import { OptimizationReviews } from '../src/desktop/transforms/optimization-reviews';
-import { reportFailure } from '../src/domain/diagnostics/report-failure';
+import { Desktop } from '@/desktop/bridge';
+import { OptimizationReviews } from '@/desktop/transforms/optimization-reviews';
+import { reportFailure } from '@/domain/diagnostics/report-failure';
 import type { BrowserWindow } from 'electron';
-import type { OperationJob } from '../src/domain/contracts';
-import type { DiagnosticErrorFields } from '../src/domain/diagnostics/failure';
+import type { OperationJob } from '@/domain/contracts';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
 
 vi.mock('electron', () => ({ app: {} }));
-vi.mock('../src/desktop/native/window-dialogs', () => ({
+vi.mock('@/desktop/native/window-dialogs', () => ({
   attachWindowDialogs: vi.fn(),
   WindowDialogs: class {},
 }));
-vi.mock('../src/desktop/preferences/profile-migration', () => ({
+vi.mock('@/desktop/preferences/profile-migration', () => ({
   planLegacyProfileRestoration: (state: unknown) => ({
     state,
     patches: [{ path: 'ui.space.grid', value: true }],

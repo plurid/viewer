@@ -1,6 +1,6 @@
-import { UtilityClient } from '../workers/utility-client';
-import type { RenameInput } from '../../domain/operations/batch-rename';
-import type { WorkerBackend } from '../workers/utility-client';
+import { UtilityClient } from '@/desktop/workers/utility-client';
+import type { RenameInput } from '@/domain/operations/batch-rename';
+import type { WorkerBackend } from '@/desktop/workers/utility-client';
 import type { RenameMethods } from './rename-worker';
 /** A fresh isolated worker gets two seconds. Timeout/cancel terminates that worker. */
 export async function boundedRename(

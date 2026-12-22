@@ -1,5 +1,5 @@
-import { deepFolder, longName, sampleFiles, sampleFolders } from '../samples';
-import type { ReviewArea, Scene } from '../types';
+import { deepFolder, longName, sampleFiles, sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
 
 const samples = { folder: sampleFolders.samples } as const;
 

@@ -7,7 +7,7 @@ import {
   IFCRELDEFINESBYTYPE,
   type IfcAPI,
 } from 'web-ifc';
-import type { Building, ModelPart, PartDetail } from '../../../domain/previews/models/parts';
+import type { Building, ModelPart, PartDetail } from '@/domain/previews/models/parts';
 
 type Line = Record<string, unknown>;
 function field(source: unknown): unknown {

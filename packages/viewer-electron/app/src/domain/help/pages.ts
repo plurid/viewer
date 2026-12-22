@@ -1,4 +1,4 @@
-import type { InstalledRelease } from '../updates/feed';
+import type { InstalledRelease } from '@/domain/updates/feed';
 
 /** The guides and the reference, which ship inside Viewer: `guides/files.md`. */
 const pagePattern = /^(guides|reference)\/[A-Za-z0-9][A-Za-z0-9-]*\.md$/;

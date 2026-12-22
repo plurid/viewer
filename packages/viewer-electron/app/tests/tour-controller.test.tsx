@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
-import { itemIdentity, temporalIdentity } from '../src/domain/files/item-identity';
+import { itemIdentity, temporalIdentity } from '@/domain/files/item-identity';
 /**
  * A TOUR THROUGH THE REAL CONTROLLER: a stop's evidence replaces the last one even when it has
  * none, the stop it leaves loses its mark, a tour or project file never opens, and on Plurid's
  * anchors a stop's plane opens without framing, so nothing races the stage's one anchored move.
  */
-import type * as FramingModule from '../src/renderer/workspace/framing';
+import type * as FramingModule from '@/renderer/workspace/framing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
-import type { FileEntry, Pane } from '../src/domain/contracts';
-import type { EvidenceNavigation } from '../src/domain/files/inspection';
-import type { TourRequest, TourStop } from '../src/domain/tours/tour';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { frameWorkspace } from '../src/renderer/workspace/framing';
-import { executeAgentNavigation } from '../src/renderer/workspace/agent-navigation';
-import { playTour, stopTour, tourPlayback } from '../src/renderer/workspace/tour';
+import type { FileEntry, Pane } from '@/domain/contracts';
+import type { EvidenceNavigation } from '@/domain/files/inspection';
+import type { TourRequest, TourStop } from '@/domain/tours/tour';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { frameWorkspace } from '@/renderer/workspace/framing';
+import { executeAgentNavigation } from '@/renderer/workspace/agent-navigation';
+import { playTour, stopTour, tourPlayback } from '@/renderer/workspace/tour';
 
-vi.mock('../src/renderer/workspace/framing', async (original) => ({
+vi.mock('@/renderer/workspace/framing', async (original) => ({
   ...(await original<typeof FramingModule>()),
   frameWorkspace: vi.fn(),
 }));

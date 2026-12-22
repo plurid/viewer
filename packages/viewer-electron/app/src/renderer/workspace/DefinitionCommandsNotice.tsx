@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button } from '../ui/primitives';
+import { Button } from '@/renderer/ui/primitives';
 import './definition-commands-notice.css';
 
 interface DefinitionCommandsNoticeProps {

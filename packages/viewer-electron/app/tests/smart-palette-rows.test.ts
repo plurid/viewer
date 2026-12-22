@@ -3,20 +3,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import { expandPath } from '../src/domain/command-line/lex';
-import { parseCommandLine } from '../src/domain/command-line/verbs';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import type { CommandContext, CommandDefinition } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import { getState, savePatch, update } from '../src/renderer/state/core';
-import type { FileEntry } from '../src/domain/contracts';
+import { expandPath } from '@/domain/command-line/lex';
+import { parseCommandLine } from '@/domain/command-line/verbs';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import { getState, savePatch, update } from '@/renderer/state/core';
+import type { FileEntry } from '@/domain/contracts';
 import type {
   DefinitionCatalog,
   WorkspaceDefinition,
-} from '../src/domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

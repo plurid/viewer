@@ -2,18 +2,18 @@ import type { FileHandle } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { constants, zstdDecompress } from 'node:zlib';
 import { promisify } from 'node:util';
-import { assetPath } from '../native/assets';
-import { runProcessor } from '../transforms/process';
+import { assetPath } from '@/desktop/native/assets';
+import { runProcessor } from '@/desktop/transforms/process';
 import {
   compressedMember,
   gzipLimits,
   packedArchive,
   streamCompression,
-} from '../../domain/files/containers';
-import type { ArchiveEntry } from '../../domain/contracts';
-import { isRAR5, rarBlock, rarBlockTypes, rarFirstBlock } from '../../domain/files/archive-headers';
-import { archiveEntryLimit } from '../../domain/files/archive-limits';
-import type { ArchiveClosed } from '../../domain/files/archive-limits';
+} from '@/domain/files/containers';
+import type { ArchiveEntry } from '@/domain/contracts';
+import { isRAR5, rarBlock, rarBlockTypes, rarFirstBlock } from '@/domain/files/archive-headers';
+import { archiveEntryLimit } from '@/domain/files/archive-limits';
+import type { ArchiveClosed } from '@/domain/files/archive-limits';
 
 const profile = [
   '(version 1)(deny default)(import "dyld-support.sb")',

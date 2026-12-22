@@ -1,4 +1,4 @@
-import { parseXML, type XMLNode } from '../data/xml';
+import { parseXML, type XMLNode } from '@/domain/previews/data/xml';
 import { embeddedMember, xpsPart } from './embedded';
 
 interface Shape {

@@ -2,7 +2,7 @@
  * Page expressions for the reads and actions a scenario makes on one selector. Reads answer even
  * when nothing matches, so `until` can wait on them; actions refuse a missing element.
  */
-import type { SettingsPatch } from '../../../src/domain/services';
+import type { SettingsPatch } from '@/domain/services';
 import { pageCall } from './page-function';
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;

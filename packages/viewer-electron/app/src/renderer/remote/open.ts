@@ -1,7 +1,7 @@
-import type { FileEntry } from '../../domain/contracts';
-import { remoteBaseName, remoteParent } from '../../domain/remote/location';
-import { activeWorkspace, getState, navigate } from '../state/store';
-import type { WorkspaceController } from '../workspace/context';
+import type { FileEntry } from '@/domain/contracts';
+import { remoteBaseName, remoteParent } from '@/domain/remote/location';
+import { activeWorkspace, getState, navigate } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 /** A server folder as an entry to open: only its place is known before it is listed. */
 export function serverFolderEntry(location: string): FileEntry {

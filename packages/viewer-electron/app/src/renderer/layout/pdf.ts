@@ -1,10 +1,10 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
-import type { FileEntry } from '../../domain/contracts';
-import type { Size } from '../../domain/layout/geometry';
-import type { PageText } from '../../domain/fabrication/check';
-import { pagePictureQuality, pageScale, pageTextRuns } from '../../domain/fabrication/page-text';
+import type { FileEntry } from '@/domain/contracts';
+import type { Size } from '@/domain/layout/geometry';
+import type { PageText } from '@/domain/fabrication/check';
+import { pagePictureQuality, pageScale, pageTextRuns } from '@/domain/fabrication/page-text';
 GlobalWorkerOptions.workerSrc = workerURL;
 
 /** An open PDF: its page sizes as displayed, and page pictures for the preview. */

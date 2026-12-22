@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { Resource } from '../contracts';
-import { portablePath } from '../schemas';
-import { sourceVersionSchema } from '../files/inspection';
-import { mediaTransformSchema } from '../operations/transforms';
+import type { Resource } from '@/domain/contracts';
+import { portablePath } from '@/domain/schemas';
+import { sourceVersionSchema } from '@/domain/files/inspection';
+import { mediaTransformSchema } from '@/domain/operations/transforms';
 
 export const mediaInfoSchema = z
   .object({

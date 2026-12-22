@@ -1,11 +1,11 @@
-import type { XMLNode } from '../data/xml';
+import type { XMLNode } from '@/domain/previews/data/xml';
 import type { EPUBChapter } from './epub';
 import type { ReadingBook, BookImage } from './reading-book';
 import { bookPicture } from './reading-book';
-import { XMLStream } from '../data/xml';
+import { XMLStream } from '@/domain/previews/data/xml';
 import { epubImageLimit } from './epub';
-import { decodeBase64, decodeText } from '../mail/mime';
-import { escapeHtml } from '../saved-page';
+import { decodeBase64, decodeText } from '@/domain/previews/mail/mime';
+import { escapeHtml } from '@/domain/previews/saved-page';
 
 export const fictionBookLimits = {
   bytes: 32_000_000,

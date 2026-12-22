@@ -1,4 +1,5 @@
-import type { CommandDefinition } from '../registry';
+import { openInApp } from '@/renderer/state/recent-files';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /** Preview plane commands. */
@@ -12,8 +13,7 @@ export function previewsCommands({ actions, space, paneScope }: WindowScopes): C
       when: (context) =>
         paneScope(context) &&
         space.panes.find((pane) => pane.id === context.paneID)?.type === 'preview',
-      run: (context) =>
-        window.viewer.openExternal(space.panes.find((pane) => pane.id === context.paneID)!.path),
+      run: (context) => openInApp(space.panes.find((pane) => pane.id === context.paneID)!.path),
     },
     {
       id: 'open-with',

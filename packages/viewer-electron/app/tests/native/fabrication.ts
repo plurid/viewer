@@ -23,29 +23,23 @@ import type { PluridStack, TreePlane } from '@plurid/plurid-data';
 import DxfParser from 'dxf-parser';
 import type { ICircleEntity } from 'dxf-parser';
 import { parse as parseJSONC } from 'jsonc-parser';
-import type {
-  FolderPane,
-  Pane,
-  PreviewPane,
-  SavedState,
-  Workspace,
-} from '../../src/domain/contracts';
-import type { CheckRecord } from '../../src/domain/fabrication/check';
-import type { CheckInput } from '../../src/domain/fabrication/prompt';
-import type { ApplicationSettings, ModelProvider } from '../../src/domain/services';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import { fabricationAnswerSchema } from '../../src/domain/fabrication/answer';
-import { checkSendingLabels } from '../../src/domain/fabrication/check';
-import { checkDocumentSchema } from '../../src/domain/fabrication/check-document';
-import { checkAnswerSchema, checkInstructions } from '../../src/domain/fabrication/prompt';
-import { modelDataLabels, modelEndpoint } from '../../src/domain/models/permissions';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { defaultSettings } from '../../src/domain/services';
-import { tourDefinitionSchema } from '../../src/domain/tours/tour';
-import { fabricationSamples, jobMismatch } from '../../tools/playground/samples/fabrication';
-import { temporaryRoot } from '../../tools/temporary';
-import { jobAnswer, refOf, samReply } from '../fabrication-fixtures';
-import { ownedApp, until } from '../owned-app';
+import type { FolderPane, Pane, PreviewPane, SavedState, Workspace } from '@/domain/contracts';
+import type { CheckRecord } from '@/domain/fabrication/check';
+import type { CheckInput } from '@/domain/fabrication/prompt';
+import type { ApplicationSettings, ModelProvider } from '@/domain/services';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import { fabricationAnswerSchema } from '@/domain/fabrication/answer';
+import { checkSendingLabels } from '@/domain/fabrication/check';
+import { checkDocumentSchema } from '@/domain/fabrication/check-document';
+import { checkAnswerSchema, checkInstructions } from '@/domain/fabrication/prompt';
+import { modelDataLabels, modelEndpoint } from '@/domain/models/permissions';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
+import { tourDefinitionSchema } from '@/domain/tours/tour';
+import { fabricationSamples, jobMismatch } from '@tools/playground/samples/fabrication';
+import { temporaryRoot } from '@tools/temporary';
+import { jobAnswer, refOf, samReply } from '@tests/fabrication-fixtures';
+import { ownedApp, until } from '@tests/owned-app';
 import { NativeInteractions } from './runtime/interactions';
 import { animationFrames, buttonState, click, countOf, exists, pressButton } from './runtime/page';
 import { pageCall } from './runtime/page-function';

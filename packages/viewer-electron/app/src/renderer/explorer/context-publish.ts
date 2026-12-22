@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { activeWorkspace, report, useViewer } from '../state/store';
-import { useWorkspace } from '../workspace/context';
+import type { FileEntry } from '@/domain/contracts';
+import { activeWorkspace, report, useViewer } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
 
 /** The desktop accepts at most this many published sources. A larger selection is
  * not described at all, rather than as a misleading partial list. */

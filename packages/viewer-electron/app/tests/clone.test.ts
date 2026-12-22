@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { lstat, mkdir, readFile, readlink, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { assertOutsideSeed, cloneTree, cloneWithSpeechRuntime } from '../tools/clone';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { assertOutsideSeed, cloneTree, cloneWithSpeechRuntime } from '@tools/clone';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

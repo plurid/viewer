@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lstat, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { privateStage } from '../src/desktop/operations/staging';
-import * as removal from '../src/desktop/operations/removal';
-import { temporaryRoot } from '../tools/temporary';
+import { privateStage } from '@/desktop/operations/staging';
+import * as removal from '@/desktop/operations/removal';
+import { temporaryRoot } from '@tools/temporary';
 
 afterEach(() => {
   vi.unstubAllEnvs();

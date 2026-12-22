@@ -1,9 +1,9 @@
-import { versionIdentity } from '../../domain/files/item-identity';
-import type { TemporalIdentity } from '../../domain/files/item-identity';
-import { lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { sameItem, sameVersionItem } from '../files/item-identity';
+import { sameItem, sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
 import {
@@ -18,15 +18,15 @@ import {
   utimes,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { copyEnding, splitName } from '../../domain/files/copy-name';
-import { suffixedName } from '../../domain/files/name-length';
-import { exists } from '../files/filesystem';
-import { macFiles } from '../native/macos-files';
+import { copyEnding, splitName } from '@/domain/files/copy-name';
+import { suffixedName } from '@/domain/files/name-length';
+import { exists } from '@/desktop/files/filesystem';
+import { macFiles } from '@/desktop/native/macos-files';
 import { renameExclusive } from './rename-exclusive';
-import { fileCoordination } from '../files/file-coordination';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { agentOperation, requirePersonForRemoval } from './actor';
 import { removeEmptyDirectory, unlinkVerified } from './removal';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 export type Access = (files: readonly string[]) => Promise<void>;
 /** What a transfer needs from the job that runs it. */
@@ -34,6 +34,8 @@ export interface TransferJob {
   /** Throws once the job is cancelled. */
   check(): void;
   signal: AbortSignal;
+  /** Waits while the job is paused. */
+  rest(signal?: AbortSignal): Promise<void>;
   /** A file started copying; its size counts toward the job's total. */
   started(file: string, bytes: number): void;
   copied(bytes: number): void;
@@ -228,7 +230,7 @@ export async function copyTree(
   durability: CopyDurability = 'flushed',
   deferred?: DeferredMetadata,
 ): Promise<void> {
-  job.check();
+  await job.rest();
   // Content coordination can hydrate a placeholder. Capture its fingerprint
   // after acquisition, before copying, rather than retaining placeholder size.
   if ((await lstat(source)).isFile()) {
@@ -493,7 +495,7 @@ async function streamFile(
   let total = 0;
   while (total < info.size) {
     signal?.throwIfAborted();
-    job?.check();
+    await job?.rest(signal);
     const { bytesRead } = await input.read(
       buffer,
       0,

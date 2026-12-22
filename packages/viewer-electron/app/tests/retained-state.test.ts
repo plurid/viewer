@@ -1,9 +1,9 @@
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { Storage } from '../src/desktop/persistence/storage';
-import { CURRENT_STATE_VERSION } from '../src/domain/contracts';
-import { temporaryRoot } from '../tools/temporary';
+import { Storage } from '@/desktop/persistence/storage';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import { temporaryRoot } from '@tools/temporary';
 
 describe('unmovable saved workspace recovery', () => {
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(

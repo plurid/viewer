@@ -1,10 +1,10 @@
 import { appendFile, mkdir, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { claudeTurnEnd, codexTurnEnd } from '../src/desktop/agents/history-turns';
-import { HistoryWatch } from '../src/desktop/agents/history-watch';
-import type { AgentNotice } from '../src/domain/agents/notices';
-import { temporaryRoot } from '../tools/temporary';
+import { claudeTurnEnd, codexTurnEnd } from '@/desktop/agents/history-turns';
+import { HistoryWatch } from '@/desktop/agents/history-watch';
+import type { AgentNotice } from '@/domain/agents/notices';
+import { temporaryRoot } from '@tools/temporary';
 
 const lines = (rows: unknown[]) => rows.map((row) => JSON.stringify(row));
 const at = (seconds: number) => new Date(Date.UTC(2026, 9, 12, 9, 0, seconds)).toISOString();

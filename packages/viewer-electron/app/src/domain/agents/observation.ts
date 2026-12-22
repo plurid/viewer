@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ModelImage } from '../models/images';
+import type { ModelImage } from '@/domain/models/images';
 
 const unit = z.number().min(0).max(1);
 export const areaSchema = z

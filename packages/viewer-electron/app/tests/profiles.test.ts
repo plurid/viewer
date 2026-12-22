@@ -6,25 +6,20 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import { captureTemplate } from '../src/domain/workspaces/layout-templates';
-import { builtInProfiles, profilePaths } from '../src/domain/preferences/profiles';
-import { headerPresets } from '../src/domain/preferences/header';
-import { defaultShortcuts } from '../src/domain/preferences/shortcuts';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { profileSchema, settingsSchema } from '../src/desktop/preferences/settings-schema';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import {
-  activeWorkspace,
-  getState,
-  initialize,
-  switchWorkspace,
-} from '../src/renderer/state/store';
-import { effectiveWindowSettings, effectiveWindowUI } from '../src/renderer/state/effective-ui';
-import { changeWorkspace, replaceState, savePatch } from '../src/renderer/state/core';
-import { folderPresentation } from '../src/renderer/state/presentation';
-import { applyProfile, captureProfile } from '../src/renderer/commands/window-commands/profiles';
+import { captureTemplate } from '@/domain/workspaces/layout-templates';
+import { builtInProfiles, profilePaths } from '@/domain/preferences/profiles';
+import { headerPresets } from '@/domain/preferences/header';
+import { defaultShortcuts } from '@/domain/preferences/shortcuts';
+import { agentCommandID } from '@/domain/agents/safety';
+import { profileSchema, settingsSchema } from '@/desktop/preferences/settings-schema';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { activeWorkspace, getState, initialize, switchWorkspace } from '@/renderer/state/store';
+import { effectiveWindowSettings, effectiveWindowUI } from '@/renderer/state/effective-ui';
+import { changeWorkspace, replaceState, savePatch } from '@/renderer/state/core';
+import { folderPresentation } from '@/renderer/state/presentation';
+import { applyProfile, captureProfile } from '@/renderer/commands/window-commands/profiles';
 
 const settingsPatch = vi.fn(async () => getState().settings);
 beforeEach(() => {

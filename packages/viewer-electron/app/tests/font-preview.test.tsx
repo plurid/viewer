@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import FontPreview from '../src/renderer/previews/modules/FontPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import FontPreview from '@/renderer/previews/modules/FontPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import { Writer, fixtureFont } from './font-fixtures';
 import { choiceLabel } from './support/choice-button';
 

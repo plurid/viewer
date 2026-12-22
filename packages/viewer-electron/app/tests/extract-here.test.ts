@@ -4,10 +4,10 @@
  * them failed with "Choose a destination folder"; each archive now extracts beside itself.
  */
 import { afterEach, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { folderCommands, type FolderActions } from '../src/renderer/commands/folder';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { initialize } from '../src/renderer/state/store';
+import type { FileEntry } from '@/domain/contracts';
+import { folderCommands, type FolderActions } from '@/renderer/commands/folder';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { initialize } from '@/renderer/state/store';
 
 const archive = (parent: string, name: string): FileEntry => ({
   path: parent + '/' + name,

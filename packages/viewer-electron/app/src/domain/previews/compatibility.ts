@@ -1,6 +1,6 @@
-import type { FileEntry } from '../contracts';
-import { gzipLimits, packedFormats, tarVariants, zipContainers } from '../files/containers';
-import { previewTextLimit } from '../files/read-limits';
+import type { FileEntry } from '@/domain/contracts';
+import { gzipLimits, packedFormats, tarVariants, zipContainers } from '@/domain/files/containers';
+import { previewTextLimit } from '@/domain/files/read-limits';
 import { embeddedPackage } from './documents/embedded';
 import { chooseFilePreview, filePreviewModules } from './formats';
 import { outlookStoreFormats } from './mail/formats';

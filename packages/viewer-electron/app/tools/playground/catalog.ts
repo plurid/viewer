@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { textLanguages } from '../../src/domain/editing/languages';
+import { textLanguages } from '@/domain/editing/languages';
 import { cameraRawSamples, moreCameraRawSamples } from './camera-raw';
 import { assetBytes } from './files';
 import { documentSamples, sample } from './samples/documents';

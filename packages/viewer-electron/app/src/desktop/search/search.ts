@@ -1,19 +1,19 @@
 import path from 'node:path';
 import { opendir } from 'node:fs/promises';
 import { spotlightAvailable, spotlightNames, spotlightTagged } from './spotlight';
-import type { SearchRequest, SearchBatch, FileEntry } from '../../domain/contracts';
+import type { SearchRequest, SearchBatch, FileEntry } from '@/domain/contracts';
 import {
   matchesQuery,
   parseFileQuery,
   QueryError,
   type FileQuery,
   type QueryEntry,
-} from '../../domain/search/query';
-import { absolute, entryForScan as entry } from '../files/filesystem';
-import { HiddenPaths } from '../files/hidden-paths';
+} from '@/domain/search/query';
+import { absolute, entryForScan as entry } from '@/desktop/files/filesystem';
+import { HiddenPaths } from '@/desktop/files/hidden-paths';
 import { searchExclusions } from './exclusions';
-import { commonSearchExclusions } from '../../domain/search/exclusions';
-import { assertLocalPath } from '../files/local-path';
+import { commonSearchExclusions } from '@/domain/search/exclusions';
+import { assertLocalPath } from '@/desktop/files/local-path';
 
 export class Search {
   private requests = new Map<string, AbortController>();
@@ -33,6 +33,8 @@ export class Search {
     ) => Promise<string[]> = spotlightTagged,
     private authorize: (file: string) => Promise<void> = async () => {},
     private exclusions: () => readonly string[] = () => commonSearchExclusions,
+    /** Whether to find what a repository's `.gitignore` leaves out too. */
+    private includeIgnored: () => boolean = () => false,
   ) {}
   cancel(id: string): void {
     this.requests.get(id)?.abort();
@@ -111,6 +113,14 @@ export class Search {
       return;
     }
     const facts = { tagged: (tag: string) => tags.get(tag) };
+    const everything = this.includeIgnored();
+    // a search that starts inside an ignored folder is for what is in it
+    const start = everything ? undefined : await visibility.ignores.ignoredRoot(request.root, true);
+    const ignored = async (file: string, directory: boolean) => {
+      if (everything) return false;
+      const root = await visibility.ignores.ignoredRoot(file, directory);
+      return root !== undefined && root !== start;
+    };
     const hiddenPart = (relative: string) =>
       !request.showHidden && relative.split(path.sep).some((part) => part.startsWith('.'));
     // Spotlight answers indexed folders almost at once, by a word of the name; the walk below
@@ -132,6 +142,7 @@ export class Search {
             const item = await entry(file);
             item.hidden ||= hidden;
             if (!request.showHidden && item.hidden) continue;
+            if (await ignored(file, item.kind === 'directory')) continue;
             if (!matchesQuery(query, item, facts)) continue;
             entries.push(item);
             shown.add(file);
@@ -162,7 +173,7 @@ export class Search {
             if (!request.showHidden && childHidden) continue;
             visited++;
             const file = path.join(folder, child.name);
-            if (excluded(file)) continue;
+            if (excluded(file) || (await ignored(file, child.isDirectory()))) continue;
             // Do not recurse through symlinks (cycles and unintended external trees).
             if (child.isDirectory()) queue.push({ path: file, hidden: childHidden });
             if (!shown.has(file)) {

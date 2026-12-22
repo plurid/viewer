@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { chatDraftLimit } from '../../domain/models/chat';
-import { errorMessage } from '../../domain/errors';
-import { CopyButton, Dialog } from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
-import { WorkDialog } from '../agents/WorkDialog';
+import { chatDraftLimit } from '@/domain/models/chat';
+import { errorMessage } from '@/domain/errors';
+import { CopyButton, Dialog } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { WorkDialog } from '@/renderer/agents/WorkDialog';
 import './chat.css';
 
 export function BriefDialog({

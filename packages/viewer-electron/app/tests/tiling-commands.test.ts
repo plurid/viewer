@@ -6,10 +6,10 @@
  */
 import { beforeEach, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { activeWorkspace, getState, initialize, setActivePane } from '../src/renderer/state/store';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { activeWorkspace, getState, initialize, setActivePane } from '@/renderer/state/store';
 
 const retile = vi.fn();
 const controller: Record<string, unknown> = {
@@ -59,7 +59,7 @@ it('splits down into a stack, and adds what Settings names', async () => {
   const snapshot = structuredClone(getState().settings);
   snapshot.settings.tiling = { ...snapshot.settings.tiling, splitWith: 'scratch' };
   snapshot.revision++;
-  const { receiveSettings } = await import('../src/renderer/state/store');
+  const { receiveSettings } = await import('@/renderer/state/store');
   act(() => receiveSettings(snapshot));
   await run('tile-split-down');
   expect(activeWorkspace().tiling!.layout).toBe('even-vertical');

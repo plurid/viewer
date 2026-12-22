@@ -1,4 +1,4 @@
-import { fileStat } from '../files/stats';
+import { fileStat } from '@/desktop/files/stats';
 /**
  * LAYOUT WRITER: draws a resolved layout plan (src/domain/layout/plan.ts) as one PDF that keeps
  * source PDF pages as vectors, or as one PNG or JPEG image. docs/reference/layout.md describes
@@ -8,12 +8,12 @@ import { open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import type { z } from 'zod';
-import { layoutTransformSchema } from '../../domain/layout/plan';
-import type { LayoutFormat, LayoutTransform } from '../../domain/layout/plan';
-import { identifyBytes, identifyProbe } from '../../domain/files/signatures';
-import { cameraRawFormats } from '../../domain/previews/images/rendered';
-import { imageDecoder } from '../native/quick-look-render';
-import { rawDecoder } from '../previews/derived';
+import { layoutTransformSchema } from '@/domain/layout/plan';
+import type { LayoutFormat, LayoutTransform } from '@/domain/layout/plan';
+import { identifyBytes, identifyProbe } from '@/domain/files/signatures';
+import { cameraRawFormats } from '@/domain/previews/images/rendered';
+import { imageDecoder } from '@/desktop/native/quick-look-render';
+import { rawDecoder } from '@/desktop/previews/derived';
 import { inspectPDF, writeBuffer } from './pdf';
 import { writeLayoutPDF } from './layout-pdf';
 import type { LayoutImaging, LayoutMark } from './layout-image';

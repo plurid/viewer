@@ -14,10 +14,10 @@ import type {
   FolderRead,
   FolderProbeResult,
   FolderGitMarker,
-} from '../../domain/workspaces/folder-facts';
-import { folderFactsLimits, folderMarkerNames } from '../../domain/workspaces/folder-facts';
-import { exactIdentityParts, itemIdentity } from '../../domain/files/item-identity';
-import { containsPath } from '../files/containment';
+} from '@/domain/workspaces/folder-facts';
+import { folderFactsLimits, folderMarkerNames } from '@/domain/workspaces/folder-facts';
+import { exactIdentityParts, itemIdentity } from '@/domain/files/item-identity';
+import { containsPath } from '@/desktop/files/containment';
 
 function failure(error: unknown): FolderFactsFailure {
   const code = (error as NodeJS.ErrnoException).code;

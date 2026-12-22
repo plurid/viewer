@@ -1,7 +1,7 @@
 import { dialog } from 'electron';
 import type { BrowserWindow, MessageBoxOptions } from 'electron';
 import { randomUUID } from 'node:crypto';
-import { macFiles } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
 import type { PromptAnswer, RemotePrompt } from './askpass';
 
 /** Cancel is first and the default: Return or Esc never trusts a key or confirms anything. */

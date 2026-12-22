@@ -1,4 +1,4 @@
-import type { ReaderProblemFields } from '../../../domain/previews/reader-problem';
+import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
 /** Messages between the DjVu preview and its decoding worker. */
 export type DjVuRequest =
   | { kind: 'open'; id: number; url: string }

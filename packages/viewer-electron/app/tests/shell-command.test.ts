@@ -1,13 +1,13 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { chmod, readFile, realpath, stat, symlink, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ShellCommand, type ReviewedFile } from '../src/desktop/windows/shell-command';
-import * as reviewedFiles from '../src/desktop/native/reviewed-file';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { ShellCommand, type ReviewedFile } from '@/desktop/windows/shell-command';
+import * as reviewedFiles from '@/desktop/native/reviewed-file';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const roots: string[] = [];
 async function home(): Promise<string> {

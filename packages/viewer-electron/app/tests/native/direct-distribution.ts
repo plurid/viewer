@@ -6,11 +6,11 @@ import { lstat, mkdir, open, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { FuseState, FuseV1Options, FuseVersion, getCurrentFuseWire } from '@electron/fuses';
-import { hashFile } from '../../tools/qualification/source';
-import { temporaryRoot } from '../../tools/temporary';
-import { verifyOfficeRuntime } from '../../src/desktop/previews/office-assets';
-import { officeRuntimeName } from '../../src/desktop/previews/office-runtime-manifest';
-import { storeConfiguration } from '../../tools/mas-configuration';
+import { hashFile } from '@tools/qualification/source';
+import { temporaryRoot } from '@tools/temporary';
+import { verifyOfficeRuntime } from '@/desktop/previews/office-assets';
+import { officeRuntimeName } from '@/desktop/previews/office-runtime-manifest';
+import { storeConfiguration } from '@tools/mas-configuration';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');

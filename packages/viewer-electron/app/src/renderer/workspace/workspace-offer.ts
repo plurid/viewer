@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import type { Workspace } from '../../domain/contracts';
-import type { WorkspaceDefinition } from '../../domain/workspaces/definitions/schema';
-import type { WorkspaceInsight } from '../../domain/suggestions/insights';
-import { workspaceInsight } from '../../domain/suggestions/insights';
-import { workspaceOffer } from '../../domain/workspaces/offer';
-import { activeWorkspace, getState, useViewer } from '../state/core';
-import { receiveDefinitions } from '../state/definitions';
+import type { Workspace } from '@/domain/contracts';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import type { WorkspaceInsight } from '@/domain/suggestions/insights';
+import { workspaceInsight } from '@/domain/suggestions/insights';
+import { workspaceOffer } from '@/domain/workspaces/offer';
+import { activeWorkspace, getState, useViewer } from '@/renderer/state/core';
+import { receiveDefinitions } from '@/renderer/state/definitions';
 
 /** The offer for a folder in the current workspace, unless the person dismissed it for its root. */
 export function offerFor(

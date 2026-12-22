@@ -1,8 +1,8 @@
-import type { CheckSource, RenderedPage } from '../../domain/fabrication/check';
-import { checkLimits } from '../../domain/fabrication/check';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { errorMessage } from '../../domain/errors';
-import { openLayoutDocument } from '../layout/pdf';
+import type { CheckSource, RenderedPage } from '@/domain/fabrication/check';
+import { checkLimits } from '@/domain/fabrication/check';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { errorMessage } from '@/domain/errors';
+import type { LayoutDocument } from '@/renderer/layout/pdf';
 
 /**
  * A CHECK'S DRAWING PAGES: each drawing of the job drawn with pdf.js, as the Layout plane draws its
@@ -17,6 +17,8 @@ export async function drawCheckPages(
   const pages: RenderedPage[] = [];
   const problems: string[] = [];
   let left: number = checkLimits.pages;
+  // PDF.js loads with the first check, not with the window
+  const { openLayoutDocument } = await import('@/renderer/layout/pdf');
   for (const source of sources) {
     if (source.kind !== 'drawing') continue;
     if (!left) {
@@ -25,7 +27,7 @@ export async function drawCheckPages(
     }
     signal.throwIfAborted();
     progress(`Reading ${source.name}`);
-    let opened: Awaited<ReturnType<typeof openLayoutDocument>>;
+    let opened: LayoutDocument;
     try {
       opened = await openLayoutDocument(source.path, signal);
     } catch (error) {

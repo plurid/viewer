@@ -5,18 +5,18 @@
 import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { backlogLimits } from '../src/domain/live-input/backlog';
-import { transcriptLimits } from '../src/domain/live-input/transcript';
-import type { TranscriptEntry, TranscriptLimits } from '../src/domain/live-input/transcript';
-import { liveChunkBytes } from '../src/domain/speech/live';
-import type { SpeechLiveEvent } from '../src/domain/speech/live';
-import type { SpeechModelsSnapshot, SpeechSetup } from '../src/domain/speech/models';
-import { speechRequestSchema } from '../src/domain/speech/recognition';
-import type { SpeechSessionEvent, SpeechStatus } from '../src/domain/speech/recognition';
-import { LiveTranscript, liveTranscriptFull } from '../src/desktop/speech/live-transcript';
-import type { RecognizerSession } from '../src/desktop/speech/recognizer-session';
-import { Speech } from '../src/desktop/speech/service';
-import { temporaryRoot } from '../tools/temporary';
+import { backlogLimits } from '@/domain/live-input/backlog';
+import { transcriptLimits } from '@/domain/live-input/transcript';
+import type { TranscriptEntry, TranscriptLimits } from '@/domain/live-input/transcript';
+import { liveChunkBytes } from '@/domain/speech/live';
+import type { SpeechLiveEvent } from '@/domain/speech/live';
+import type { SpeechModelsSnapshot, SpeechSetup } from '@/domain/speech/models';
+import { speechRequestSchema } from '@/domain/speech/recognition';
+import type { SpeechSessionEvent, SpeechStatus } from '@/domain/speech/recognition';
+import { LiveTranscript, liveTranscriptFull } from '@/desktop/speech/live-transcript';
+import type { RecognizerSession } from '@/desktop/speech/recognizer-session';
+import { Speech } from '@/desktop/speech/service';
+import { temporaryRoot } from '@tools/temporary';
 import { room, speech, stream } from './support/live-signals';
 
 function deferred<Type>() {

@@ -5,22 +5,17 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import type { Pane } from '../src/domain/contracts';
+import type { Pane } from '@/domain/contracts';
 import {
   captureTemplate,
   templatePath,
   type LayoutTemplate,
-} from '../src/domain/workspaces/layout-templates';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import {
-  activeWorkspace,
-  getState,
-  initialize,
-  receiveSettings,
-} from '../src/renderer/state/store';
-import { layoutTemplateSchema } from '../src/desktop/preferences/settings-schema';
+} from '@/domain/workspaces/layout-templates';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { activeWorkspace, getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { layoutTemplateSchema } from '@/desktop/preferences/settings-schema';
 
 describe('a template', () => {
   const panes = [

@@ -8,16 +8,12 @@
 import { chmod, mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RemoteSearch } from '../src/desktop/remote/search';
-import type { RemoteSearchBounds } from '../src/desktop/remote/search';
-import type { RemoteLane } from '../src/desktop/remote/session';
-import type { FileEntry } from '../src/domain/contracts';
-import {
-  remoteSearchFolder,
-  remoteSearchNotes,
-  remoteSearchState,
-} from '../src/domain/remote/search';
-import type { RemoteSearchBatch } from '../src/domain/remote/search';
+import { RemoteSearch } from '@/desktop/remote/search';
+import type { RemoteSearchBounds } from '@/desktop/remote/search';
+import type { RemoteLane } from '@/desktop/remote/session';
+import type { FileEntry } from '@/domain/contracts';
+import { remoteSearchFolder, remoteSearchNotes, remoteSearchState } from '@/domain/remote/search';
+import type { RemoteSearchBatch } from '@/domain/remote/search';
 import { connectLoopback, loopbackOwner } from './support/loopback-remote';
 import type { LoopbackConnection } from './support/loopback-remote';
 import { startLoopbackSSHD } from './support/loopback-sshd';

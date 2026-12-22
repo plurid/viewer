@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { MetadataLookups } from '../src/desktop/previews/metadata';
-import { identifier, recordIdentifiers } from '../src/domain/previews/bibliography/identifiers';
-import { paperInfo } from '../src/domain/previews/bibliography/papers';
-import { readBibliography } from '../src/domain/previews/bibliography/read';
-import { convert } from '../src/domain/previews/bibliography/convert';
-import { referenceQuery, libraryIndex } from '../src/domain/previews/bibliography/catalog';
-import type { FileEntry } from '../src/domain/contracts';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { MetadataLookups } from '@/desktop/previews/metadata';
+import { identifier, recordIdentifiers } from '@/domain/previews/bibliography/identifiers';
+import { paperInfo } from '@/domain/previews/bibliography/papers';
+import { readBibliography } from '@/domain/previews/bibliography/read';
+import { convert } from '@/domain/previews/bibliography/convert';
+import { referenceQuery, libraryIndex } from '@/domain/previews/bibliography/catalog';
+import type { FileEntry } from '@/domain/contracts';
 
 const token = crypto.randomUUID();
 const atom =

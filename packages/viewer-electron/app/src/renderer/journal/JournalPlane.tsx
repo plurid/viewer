@@ -8,7 +8,7 @@
  * the verdict, DESIGN.md, and every shipping raster carrying its provenance.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { JournalPane as Pane } from '../../domain/contracts';
+import type { JournalPane as Pane } from '@/domain/contracts';
 import {
   journalFilterSchema,
   journalWindow,
@@ -16,8 +16,8 @@ import {
   type JournalExportPreview,
   type JournalFilter,
   type JournalRecord,
-} from '../../domain/journal/events';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/journal/events';
+import { errorMessage } from '@/domain/errors';
 import {
   activeWorkspace,
   copyText,
@@ -25,15 +25,15 @@ import {
   switchWorkspace,
   updatePane,
   useViewer,
-} from '../state/store';
-import { useWorkspace } from '../workspace/context';
-import { ChoiceButton, MenuButton } from '../ui/ChoiceMenu';
-import { Empty, IconButton, NameDialog } from '../ui/primitives';
+} from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { ChoiceButton, MenuButton } from '@/renderer/ui/ChoiceMenu';
+import { Empty, IconButton, NameDialog } from '@/renderer/ui/primitives';
 import { JournalSession } from './session';
 import { JournalEvents, journalPlaneName } from './JournalEvents';
 import { EventDetails } from './EventDetails';
 import { ExportDialog } from './ExportDialog';
-import { plural } from '../../domain/plural';
+import { plural } from '@/domain/plural';
 import './journal.css';
 
 const presets: { value: string; label: string; filter: JournalFilter }[] = [

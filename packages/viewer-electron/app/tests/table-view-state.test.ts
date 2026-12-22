@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { rememberTableView } from '../src/renderer/previews/DataTable';
+import { rememberTableView } from '@/renderer/previews/DataTable';
 
 it('retains independent sheet addresses and filters in a bounded history', () => {
   let views = rememberTableView({}, 'Materials', { row: 3, column: 4 });

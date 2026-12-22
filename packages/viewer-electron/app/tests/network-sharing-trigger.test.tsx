@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ViewerAPI } from '../src/domain/contracts';
-import { initialize } from '../src/renderer/state/store';
-import { useFolder } from '../src/renderer/explorer/useFolder';
-import { sendWindowEvent } from '../src/renderer/app/window-events';
+import type { ViewerAPI } from '@/domain/contracts';
+import { initialize } from '@/renderer/state/store';
+import { useFolder } from '@/renderer/explorer/useFolder';
+import { sendWindowEvent } from '@/renderer/app/window-events';
 
 it('refreshes sharing when a folder opens, on return and on request, but not on listing events', async () => {
   const path = '/fixtures/Sharing trigger';

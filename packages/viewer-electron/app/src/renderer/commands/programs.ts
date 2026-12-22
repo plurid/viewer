@@ -1,41 +1,41 @@
-import { effectiveWindowSettings } from '../state/effective-ui';
-import { parseCommandLine, plainCommandID, resolveName } from '../../domain/command-line/verbs';
-import { modelLineCommandProblem } from '../../domain/agents/safety';
-import { sameJSON } from '../../domain/json';
-import { withArguments } from '../../domain/command-line/lex';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { parseCommandLine, plainCommandID, resolveName } from '@/domain/command-line/verbs';
+import { modelLineCommandProblem } from '@/domain/agents/safety';
+import { sameJSON } from '@/domain/json';
+import { withArguments } from '@/domain/command-line/lex';
 import type { CommandContext, CommandDefinition } from './registry';
 import {
   actionAvailable,
   actionInputs,
   terminalDirectory,
   workflowProgram,
-} from '../../domain/automation/actions';
+} from '@/domain/automation/actions';
 import { requestParameters } from './ActionParameters';
 import { executeAction } from './execute-action';
-import { activeWorkspace, getState } from '../state/store';
-import { newPlaneFolder } from '../../domain/services';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import type { WorkspaceController } from '../workspace/context';
-import { requestAction } from '../actions/commands';
-import type { IconName } from '../ui/Icon';
+import { activeWorkspace, getState } from '@/renderer/state/store';
+import { newPlaneFolder } from '@/domain/services';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { requestAction } from '@/renderer/actions/commands';
+import type { IconName } from '@/renderer/ui/Icon';
 import { captureTarget, toolFiles } from './target';
-import { localServerCommands } from '../local-servers/commands';
-import { layoutCommands } from '../layout/commands';
-import { checkCommands, checkResultCommands } from '../fabrication/commands';
-import { editableMedia } from '../../domain/operations/transforms';
-import { transformableImage } from '../../domain/operations/image-conversions';
-import { optimizable } from '../../domain/operations/optimization';
-import type { FileEntry } from '../../domain/contracts';
+import { localServerCommands } from '@/renderer/local-servers/commands';
+import { layoutCommands } from '@/renderer/layout/commands';
+import { checkCommands, checkResultCommands } from '@/renderer/fabrication/commands';
+import { editableMedia } from '@/domain/operations/transforms';
+import { transformableImage } from '@/domain/operations/image-conversions';
+import { optimizable } from '@/domain/operations/optimization';
+import type { FileEntry } from '@/domain/contracts';
 import {
   exportPresetCatalog,
   exportPresetAvailable,
   type ImageExportPreset,
   type PDFExportPreset,
-} from '../../domain/operations/export-presets';
-import { sendWindowEvent } from '../app/window-events';
-import { withAgentDispatch } from '../app/agent-dispatch';
-import { runLine } from '../command-line/run';
-import type { LineDispatch, LineHost } from '../command-line/host';
+} from '@/domain/operations/export-presets';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
+import { runLine } from '@/renderer/command-line/run';
+import type { LineDispatch, LineHost } from '@/renderer/command-line/host';
 export { captureTarget } from './target';
 export interface ProgramTools {
   showTasks?(target?: ReturnType<typeof captureTarget>): void;

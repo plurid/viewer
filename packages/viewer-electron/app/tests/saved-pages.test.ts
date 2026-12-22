@@ -1,15 +1,15 @@
 import { readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { messageSamples } from '../tools/playground/samples/messages';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { DocumentCache } from '../src/desktop/previews/document-cache';
-import { readSavedPage } from '../src/desktop/previews/saved-pages';
-import { WebPreviews } from '../src/desktop/previews/web/service';
-import { rendererRequestAllowed } from '../src/desktop/windows/web-content-policy';
-import { htmlCapability } from '../src/domain/previews/html-address';
-import { savedPageLimits } from '../src/domain/previews/saved-page';
+import { temporaryRoot } from '@tools/temporary';
+import { messageSamples } from '@tools/playground/samples/messages';
+import { extractDocument } from '@/desktop/previews/formats';
+import { DocumentCache } from '@/desktop/previews/document-cache';
+import { readSavedPage } from '@/desktop/previews/saved-pages';
+import { WebPreviews } from '@/desktop/previews/web/service';
+import { rendererRequestAllowed } from '@/desktop/windows/web-content-policy';
+import { htmlCapability } from '@/domain/previews/html-address';
+import { savedPageLimits } from '@/domain/previews/saved-page';
 
 const image = readFile(
   path.join(import.meta.dirname, '../tools/playground/assets/study-small.png'),

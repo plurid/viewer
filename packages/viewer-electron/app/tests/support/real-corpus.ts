@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { RemoteSample } from '../../tools/playground/types';
-import { defaultPlaygroundDirectory } from '../../tools/playground/main';
-import { sha256 } from '../../tools/playground/files';
-import { cloneTree } from '../../tools/clone';
+import type { RemoteSample } from '@tools/playground/types';
+import { defaultPlaygroundDirectory } from '@tools/playground/main';
+import { sha256 } from '@tools/playground/files';
+import { cloneTree } from '@tools/clone';
 
 export const sampleCache = path.resolve('out/test-samples');
 

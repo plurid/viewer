@@ -1,5 +1,5 @@
-import { layerPixels, photoshopLayers } from '../../../domain/previews/images/photoshop';
-import { receiveSeries } from '../binary/receive-series';
+import { layerPixels, photoshopLayers } from '@/domain/previews/images/photoshop';
+import { receiveSeries } from '@/renderer/previews/binary/receive-series';
 import { picture } from './bitmap';
 
 receiveSeries(async (source) => {

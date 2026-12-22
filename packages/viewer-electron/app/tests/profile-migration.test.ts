@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CURRENT_STATE_VERSION, type SavedState } from '../src/domain/contracts';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { defaultSettings, type SettingsSnapshot } from '../src/domain/services';
-import { planLegacyProfileRestoration } from '../src/desktop/preferences/profile-migration';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings, type SettingsSnapshot } from '@/domain/services';
+import { planLegacyProfileRestoration } from '@/desktop/preferences/profile-migration';
 
 function fixture(): { state: SavedState; snapshot: SettingsSnapshot } {
   return {

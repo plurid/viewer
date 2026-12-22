@@ -1,6 +1,10 @@
-import type { UIPreferences, Workspace, Look } from '../../contracts';
-import type { ApplicationSettings } from '../../services';
-import { builtInProfileIDs, builtInProfiles, type SettingProfile } from '../profiles';
+import type { UIPreferences, Workspace, Look } from '@/domain/contracts';
+import type { ApplicationSettings } from '@/domain/services';
+import {
+  builtInProfileIDs,
+  builtInProfiles,
+  type SettingProfile,
+} from '@/domain/preferences/profiles';
 import {
   compilePresentationValues,
   type CompiledPresentation,

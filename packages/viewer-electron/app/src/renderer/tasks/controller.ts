@@ -1,24 +1,24 @@
 import type { RefObject } from 'react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
-import type { Pane } from '../../domain/contracts';
-import type { CapturedTarget } from '../../domain/automation/actions';
+import type { Pane } from '@/domain/contracts';
+import type { CapturedTarget } from '@/domain/automation/actions';
 import {
   taskReference,
   taskReferenceKey,
   type TaskArea,
   type TaskReference,
-} from '../../domain/workspaces/tasks';
-import { activeWorkspace, changeWorkspace, getState } from '../state/store';
-import { folderPane } from '../state/panes';
-import { setTiling } from '../state/workspaces';
-import { applyTiling } from '../workspace/tiling';
-import { allowTerminalStart, deferTerminalStart } from '../terminals/sessions';
-import { localServerSessions } from '../local-servers/runtime';
-import type { WorkspaceController } from '../workspace/context';
-import { browserAddress } from '../../domain/previews/browser';
+} from '@/domain/workspaces/tasks';
+import { activeWorkspace, changeWorkspace, getState } from '@/renderer/state/store';
+import { folderPane } from '@/renderer/state/panes';
+import { setTiling } from '@/renderer/state/workspaces';
+import { applyTiling } from '@/renderer/workspace/tiling';
+import { allowTerminalStart, deferTerminalStart } from '@/renderer/terminals/sessions';
+import { localServerSessions } from '@/renderer/local-servers/runtime';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { browserAddress } from '@/domain/previews/browser';
 import { attachTaskPlane, attachTaskReference, changeTaskArea } from './state';
-import { initializeTaskNote } from '../notes/sessions';
-import { sendWindowEvent } from '../app/window-events';
+import { initializeTaskNote } from '@/renderer/notes/sessions';
+import { sendWindowEvent } from '@/renderer/app/window-events';
 
 type Methods = Pick<
   WorkspaceController,

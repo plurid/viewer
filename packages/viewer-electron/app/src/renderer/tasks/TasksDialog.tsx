@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { ReceiptSummary } from '../../domain/automation/receipts';
-import { errorMessage } from '../../domain/errors';
-import { activeWorkspace, useViewer } from '../state/store';
-import type { WorkspaceController } from '../workspace/context';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { Dialog } from '../ui/primitives';
-import { PathLabel, useHome } from '../ui/PathLabel';
-import { pathText } from '../../domain/files/path-label';
-import { baseName } from '../../domain/workspaces/planes';
-import { plural } from '../../domain/plural';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { ReceiptSummary } from '@/domain/automation/receipts';
+import { errorMessage } from '@/domain/errors';
+import { activeWorkspace, useViewer } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Dialog } from '@/renderer/ui/primitives';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
+import { pathText } from '@/domain/files/path-label';
+import { baseName } from '@/domain/workspaces/planes';
+import { plural } from '@/domain/plural';
 import { receiptOutcome } from './ReceiptPlane';
 import './tasks.css';
 export function TasksDialog({

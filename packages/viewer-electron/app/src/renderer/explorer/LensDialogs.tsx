@@ -9,13 +9,13 @@ import {
   type LensOp,
   type LensRect,
   type LensRule,
-} from '../../domain/files/lenses';
-import { createLens, editLens, trashLens } from '../state/lenses';
-import { folderPresentation, report, updateFolderPresentation } from '../state/store';
-import { Dialog, NameDialog } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { plural } from '../../domain/plural';
+} from '@/domain/files/lenses';
+import { createLens, editLens, trashLens } from '@/renderer/state/lenses';
+import { folderPresentation, report, updateFolderPresentation } from '@/renderer/state/store';
+import { Dialog, NameDialog } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { plural } from '@/domain/plural';
 
 export type LensPrompt =
   | { kind: 'new-lens'; folder: string }

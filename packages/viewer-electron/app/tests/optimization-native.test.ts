@@ -3,12 +3,12 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { open, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { localSamples } from '../tools/playground/catalog';
-import { imageTransformSchema, transformPlanSchema } from '../src/domain/operations/transforms';
-import { imageCaptureTime, transformImage } from '../src/desktop/transforms/image';
-import { Transforms } from '../src/desktop/transforms/transforms';
-import { runProcessor } from '../src/desktop/transforms/process';
+import { temporaryRoot } from '@tools/temporary';
+import { localSamples } from '@tools/playground/catalog';
+import { imageTransformSchema, transformPlanSchema } from '@/domain/operations/transforms';
+import { imageCaptureTime, transformImage } from '@/desktop/transforms/image';
+import { Transforms } from '@/desktop/transforms/transforms';
+import { runProcessor } from '@/desktop/transforms/process';
 const processors = path.resolve('assets', `viewer-processors-${process.platform}-${process.arch}`),
   optimizer = path.resolve('assets', `viewer-optimizers-${process.platform}-${process.arch}`);
 const ready = process.platform === 'darwin' && existsSync(path.join(optimizer, 'manifest.json'));

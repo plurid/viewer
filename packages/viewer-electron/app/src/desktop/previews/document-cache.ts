@@ -1,10 +1,10 @@
 import path from 'node:path';
-import { entry } from '../files/filesystem';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import { entry } from '@/desktop/files/filesystem';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { extractDocument } from './formats';
 import { previewContains } from './preview-work';
-import type { DocumentData } from '../../domain/services';
-import { worksheetPageSchema, type WorksheetWindow } from '../../domain/previews/documents/office';
+import type { DocumentData } from '@/domain/services';
+import { worksheetPageSchema, type WorksheetWindow } from '@/domain/previews/documents/office';
 
 interface Pending {
   file: string;

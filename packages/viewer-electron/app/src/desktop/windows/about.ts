@@ -1,10 +1,10 @@
 import { app, shell } from 'electron';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { bundleBuild } from '../../domain/updates/feed';
-import type { InstalledRelease } from '../../domain/updates/feed';
-import { assetPath } from '../native/assets';
-import { applicationCopyright } from '../release';
+import { bundleBuild } from '@/domain/updates/feed';
+import type { InstalledRelease } from '@/domain/updates/feed';
+import { assetPath } from '@/desktop/native/assets';
+import { applicationCopyright } from '@/desktop/release';
 
 /** CFBundleVersion from an XML Info.plist, as the packager writes it. */
 export function plistBundleVersion(text: string): string | undefined {

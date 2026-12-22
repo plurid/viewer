@@ -1,19 +1,19 @@
-import { versionIdentity } from '../../domain/files/item-identity';
-import { stat } from '../files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { stat } from '@/desktop/files/stats';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { Decoder } from './derived';
 import type { PostScriptStageOptions } from './postscript-stage';
-import type { GhostscriptStatus } from '../../domain/previews/documents/postscript';
-import { binaryEPS, epsHeader, postscriptOffset } from '../../domain/previews/documents/postscript';
-import { errorMessage } from '../../domain/errors';
-import { diagnosticFailure } from '../../domain/diagnostics/failure';
-import type { DiagnosticErrorFields } from '../../domain/diagnostics/failure';
+import type { GhostscriptStatus } from '@/domain/previews/documents/postscript';
+import { binaryEPS, epsHeader, postscriptOffset } from '@/domain/previews/documents/postscript';
+import { errorMessage } from '@/domain/errors';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
 import { previewInput } from './input-copy';
 import { PostScriptStageError, withPostScriptStage } from './postscript-stage';
-import { runProcessor } from '../transforms/process';
+import { runProcessor } from '@/desktop/transforms/process';
 import { readPostScript } from './postscript';
 
 export const ghostscriptLocations = [

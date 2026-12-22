@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
-import { defaultSettings } from '../src/domain/services';
-import { SettingsEditQueue } from '../src/renderer/settings/persistence/edit-queue';
+import { temporaryRoot } from '@tools/temporary';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import { defaultSettings } from '@/domain/services';
+import { SettingsEditQueue } from '@/renderer/settings/persistence/edit-queue';
 
 function fixture() {
   let current: SettingsSnapshot = {

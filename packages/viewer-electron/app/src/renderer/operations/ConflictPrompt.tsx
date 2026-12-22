@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { Collision, CollisionDecision, OperationJob } from '../../domain/contracts';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { baseName } from '../../domain/workspaces/planes';
-import { report, useViewer } from '../state/store';
-import { PathLabel } from '../ui/PathLabel';
-import { Dialog, Loading } from '../ui/primitives';
-import { operationLabel } from '../ui/status-labels';
+import type { Collision, CollisionDecision, OperationJob } from '@/domain/contracts';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { baseName } from '@/domain/workspaces/planes';
+import { report, useViewer } from '@/renderer/state/store';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
+import { operationLabel } from '@/renderer/ui/status-labels';
 
 /** A modal can cover File Operations while its own request waits in the same queue. */
 export function OperationWait({ label }: { label: string }) {

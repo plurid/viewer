@@ -1,16 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { parseRobotURDF } from '../src/domain/robotics/urdf';
-import { forwardKinematics } from '../src/domain/robotics/kinematics';
-import { solvePosition } from '../src/domain/robotics/solver';
-import { placementBriefSchema } from '../src/domain/robotics/placement';
-import type { CanvasActionInput } from '../src/domain/canvases/actions';
-import { reviewStationPlugin } from '../tools/robotics/station-review';
-import { stationPrompts } from '../tools/robotics/station-contract';
-import type { StationStudy } from '../tools/robotics/station-contract';
-import { qualifiedStationArtifact } from '../tools/robotics/station-evidence';
-import { digest } from '../tools/robotics/rehearsal';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
+import { forwardKinematics } from '@/domain/robotics/kinematics';
+import { solvePosition } from '@/domain/robotics/solver';
+import { placementBriefSchema } from '@/domain/robotics/placement';
+import type { CanvasActionInput } from '@/domain/canvases/actions';
+import { reviewStationPlugin } from '@tools/robotics/station-review';
+import { stationPrompts } from '@tools/robotics/station-contract';
+import type { StationStudy } from '@tools/robotics/station-contract';
+import { qualifiedStationArtifact } from '@tools/robotics/station-evidence';
+import { digest } from '@tools/robotics/rehearsal';
 
 describe('saved artifact acceptance', () => {
   const canvas = {

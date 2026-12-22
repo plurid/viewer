@@ -2,9 +2,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { context } from './support/readers';
-import RenderedImagePreview from '../src/renderer/previews/modules/RenderedImagePreview';
-import { PreviewFrameContext } from '../src/renderer/previews/controls';
-import type { SelectionReader } from '../src/renderer/previews/selection';
+import RenderedImagePreview from '@/renderer/previews/modules/RenderedImagePreview';
+import { PreviewFrameContext } from '@/renderer/previews/controls';
+import type { SelectionReader } from '@/renderer/previews/selection';
 
 const worker = vi.hoisted(() => ({
   info: vi.fn(async () => [
@@ -45,7 +45,7 @@ const worker = vi.hoisted(() => ({
   read: vi.fn(async () => ({ blob: new Blob(['image']), width: 40, height: 50 })),
   close: vi.fn(),
 }));
-vi.mock('../src/renderer/previews/images/layer-session', () => ({ openLayers: () => worker }));
+vi.mock('@/renderer/previews/images/layer-session', () => ({ openLayers: () => worker }));
 
 function setup() {
   const view = context('Poster.psd', '');

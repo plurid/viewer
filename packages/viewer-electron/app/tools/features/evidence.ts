@@ -1,7 +1,7 @@
 /** What the review runs left: each scene's newest picture, and the commands its steps ran. */
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import type { RunResults, Scene } from '../review/types';
+import type { RunResults, Scene } from '@tools/review/types';
 
 export interface ScenePicture {
   scene: string;

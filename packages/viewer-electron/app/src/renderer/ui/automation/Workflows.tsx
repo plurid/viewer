@@ -6,22 +6,22 @@ import {
   type WorkflowDocument,
   type WorkflowReply,
   type WorkflowRun,
-} from '../../../domain/automation/workflows';
-import type { ActionContext } from '../../../domain/services';
-import { activeWorkspace } from '../../state/store';
-import { useWorkspace } from '../../workspace/context';
-import { Dialog, Loading, PathField } from '../primitives';
-import { baseName } from '../../../domain/workspaces/planes';
-import { Disclosure } from '../Disclosure';
-import { reviewOperationPlan } from '../operations/OperationReview';
+} from '@/domain/automation/workflows';
+import type { ActionContext } from '@/domain/services';
+import { activeWorkspace } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Dialog, Loading, PathField } from '@/renderer/ui/primitives';
+import { baseName } from '@/domain/workspaces/planes';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { reviewOperationPlan } from '@/renderer/ui/operations/OperationReview';
 import { WorkflowArtifact } from './WorkflowArtifact';
 import { WatchRuleControls } from './WatchRules';
-import { ChoiceButton } from '../ChoiceMenu';
-import type { WatchRule } from '../../../domain/automation/watch-rules';
-import { errorMessage } from '../../../domain/errors';
-import { sendWindowEvent, useWindowEvent } from '../../app/window-events';
-import { statusLabel } from '../status-labels';
-import { plural } from '../../../domain/plural';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import type { WatchRule } from '@/domain/automation/watch-rules';
+import { errorMessage } from '@/domain/errors';
+import { sendWindowEvent, useWindowEvent } from '@/renderer/app/window-events';
+import { statusLabel } from '@/renderer/ui/status-labels';
+import { plural } from '@/domain/plural';
 
 function documentReply(reply: WorkflowReply): WorkflowDocument {
   if (!reply || typeof reply !== 'object' || Array.isArray(reply) || !('root' in reply))

@@ -2,11 +2,11 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { flushState, initialize } from '../src/renderer/state/store';
-import { ContextMenu } from '../src/renderer/ui/ContextMenu';
-import type { LayerPoint } from '../src/renderer/ui/Popover';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { flushState, initialize } from '@/renderer/state/store';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import type { LayerPoint } from '@/renderer/ui/Popover';
 
 let menuHeight: number;
 

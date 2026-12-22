@@ -6,8 +6,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { TextBuffers, type TextBuffer } from '../src/desktop/editing/text-buffers';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { TextBuffers, type TextBuffer } from '@/desktop/editing/text-buffers';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 
 let root: string, buffers: TextBuffers;

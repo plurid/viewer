@@ -1,12 +1,12 @@
-import type { FileEntry, Pane, Workspace } from '../contracts';
-import { gitActionLabels } from '../comparison/git-actions';
-import { previewsAsFile } from '../previews/documents/embedded';
+import type { FileEntry, Pane, Workspace } from '@/domain/contracts';
+import { gitActionLabels } from '@/domain/comparison/git-actions';
+import { previewsAsFile } from '@/domain/previews/documents/embedded';
 import {
   hasRemoteLocationScheme,
   remoteBaseName,
   parseRemoteLocation,
   remoteParent,
-} from '../remote/location';
+} from '@/domain/remote/location';
 
 /** The planes a file system item opens in. */
 export type ItemPlaneType = Extract<Pane['type'], 'folder' | 'preview'>;

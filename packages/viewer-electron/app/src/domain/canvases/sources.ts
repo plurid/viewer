@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { inspectionResultSchema, sourceVersionSchema } from '../files/inspection';
+import { inspectionResultSchema, sourceVersionSchema } from '@/domain/files/inspection';
 
 export const canvasSourceLimits = { count: 12, bytes: 64_000, totalBytes: 128_000 } as const;
 export const canvasSourceDataSchema = inspectionResultSchema

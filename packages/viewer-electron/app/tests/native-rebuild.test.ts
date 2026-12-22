@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { bindRebuildHeaders } from '../tools/native-build/rebuild';
+import { bindRebuildHeaders } from '@tools/native-build/rebuild';
 
 const run = promisify(execFile);
 

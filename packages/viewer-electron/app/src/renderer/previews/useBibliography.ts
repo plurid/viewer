@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FileEntry, ResourceRead } from '../../domain/contracts';
-import { bibliographyFile } from '../../domain/previews/bibliography/formats';
-import { looksLikeCSL } from '../../domain/previews/bibliography/csl';
-import { readBibliography } from '../../domain/previews/bibliography/read';
-import type { Bibliography } from '../../domain/previews/bibliography/read';
+import type { FileEntry, ResourceRead } from '@/domain/contracts';
+import { bibliographyFile } from '@/domain/previews/bibliography/formats';
+import { looksLikeCSL } from '@/domain/previews/bibliography/csl';
+import { readBibliography } from '@/domain/previews/bibliography/read';
+import type { Bibliography } from '@/domain/previews/bibliography/read';
 import { PreviewWorker } from './worker-client';
 import { reportPreviewProblem } from './preview-problem';
 

@@ -2,9 +2,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildRoboticsPlugin } from '../tools/plugins/robotics/build';
-import type { createWorkbench } from '../tools/plugins/robotics/library';
-import { temporaryRoot } from '../tools/temporary';
+import { buildRoboticsPlugin } from '@tools/plugins/robotics/build';
+import type { createWorkbench } from '@tools/plugins/robotics/library';
+import { temporaryRoot } from '@tools/temporary';
 
 describe('reusable robotics plugin', () => {
   it('runs the existing calculations from its portable module and rechecks saved results', async () => {

@@ -1,8 +1,8 @@
-import type { OperationJob } from '../../domain/contracts';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { formatOptimizationSize } from '../../domain/operations/optimization';
-import type { OptimizationCandidate } from '../../domain/operations/optimization-review';
-import { statusLabel } from '../ui/status-labels';
+import type { OperationJob } from '@/domain/contracts';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { formatOptimizationSize } from '@/domain/operations/optimization';
+import type { OptimizationCandidate } from '@/domain/operations/optimization-review';
+import { statusLabel } from '@/renderer/ui/status-labels';
 import type { OptimizationRow } from './useOptimizationSession';
 
 /** What became of one file, in the words its row or its line says. */

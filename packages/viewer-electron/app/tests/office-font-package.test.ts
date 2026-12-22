@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { appendOfficeData, officeFontMetadata } from '../tools/office-font-package';
-import { temporaryRoot } from '../tools/temporary';
-import { prepareOfficeRuntime } from '../tools/office-runtime';
-import { officeEngineName } from '../src/desktop/previews/office-runtime-manifest';
-import { officeFontConfiguration } from '../src/desktop/previews/office-font-manifest';
+import { appendOfficeData, officeFontMetadata } from '@tools/office-font-package';
+import { temporaryRoot } from '@tools/temporary';
+import { prepareOfficeRuntime } from '@tools/office-runtime';
+import { officeEngineName } from '@/desktop/previews/office-runtime-manifest';
+import { officeFontConfiguration } from '@/desktop/previews/office-font-manifest';
 
 const base = { files: [{ filename: '/engine', start: 0, end: 4 }], remote_package_size: 4 };
 const font = { virtualPath: '/instdir/share/fonts/truetype/Example.ttc', bytes: 3 };

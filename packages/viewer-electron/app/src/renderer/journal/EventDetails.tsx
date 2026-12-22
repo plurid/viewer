@@ -1,6 +1,6 @@
-import { journalSummary, type JournalRecord } from '../../domain/journal/events';
-import type { Workspace } from '../../domain/contracts';
-import { IconButton } from '../ui/primitives';
+import { journalSummary, type JournalRecord } from '@/domain/journal/events';
+import type { Workspace } from '@/domain/contracts';
+import { IconButton } from '@/renderer/ui/primitives';
 import { journalPlaneName } from './JournalEvents';
 
 export function EventDetails({

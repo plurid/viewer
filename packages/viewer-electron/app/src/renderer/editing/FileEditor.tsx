@@ -1,4 +1,5 @@
-import { effectiveWindowSettings } from '../state/effective-ui';
+import { rememberFile } from '@/renderer/state/recent-files';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import {
   lazy,
   Suspense,
@@ -11,25 +12,25 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { TextDocument, TextVersion } from '../../domain/editing/documents';
+import type { TextDocument, TextVersion } from '@/domain/editing/documents';
 import {
   sameTextVersion,
   textChangedCode,
   trimTrailingWhitespace,
-} from '../../domain/editing/documents';
-import { languageFor } from '../../domain/editing/languages';
-import { baseName } from '../../domain/workspaces/planes';
-import { Failure, Loading } from '../ui/primitives';
-import { useShortcutGlyphs } from '../keys/hints';
-import { withShortcut } from '../../domain/preferences/shortcuts';
-import { FolderAccessButton } from '../ui/permissions/FolderAccessButton';
-import { report, updatePane, useViewer } from '../state/store';
+} from '@/domain/editing/documents';
+import { languageFor } from '@/domain/editing/languages';
+import { baseName } from '@/domain/workspaces/planes';
+import { Failure, Loading } from '@/renderer/ui/primitives';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
+import { withShortcut } from '@/domain/preferences/shortcuts';
+import { FolderAccessButton } from '@/renderer/ui/permissions/FolderAccessButton';
+import { report, updatePane, useViewer } from '@/renderer/state/store';
 import { discardBuffer, keepBuffer, readBuffer } from './buffers';
 import { registerEditingPlane, type EditorHandle } from './planes';
 import { continueEditing, sessionContinues, takeSession } from './sessions';
-import type { TextEditorProps } from '../previews/editor/TextEditor';
+import type { TextEditorProps } from '@/renderer/previews/editor/TextEditor';
 
-const TextEditor = lazy(() => import('../previews/editor/TextEditor'));
+const TextEditor = lazy(() => import('@/renderer/previews/editor/TextEditor'));
 
 /**
  * Editing a previewed file. The file opens for editing where it is, when the desktop
@@ -202,6 +203,7 @@ export function FileEditor({
         document.bom,
       );
       setConflict(null);
+      rememberFile(document.file);
       await forget();
       saved.current = text;
       // text typed while the save was written stays unsaved
@@ -249,6 +251,7 @@ export function FileEditor({
     }
     const result = await window.viewer.textSaveAs(text, fileName, session);
     if (!result) return false;
+    rememberFile(result.file);
     await forget();
     // the plane shows the new file, still edited in this session
     continueEditing(paneID, session);

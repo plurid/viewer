@@ -1,13 +1,13 @@
-import { lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { sameVersionItem } from '../files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { chmod, mkdir, open, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
-import { Archives, archiveFingerprint } from '../previews/archives';
-import { fileCoordination } from '../files/file-coordination';
+import { Archives, archiveFingerprint } from '@/desktop/previews/archives';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 
 export interface ArchiveWork {
   signal: AbortSignal;

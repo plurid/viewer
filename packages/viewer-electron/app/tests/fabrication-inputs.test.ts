@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * WHAT A CHECK READS: files only as the version listed, rendered pages checked and bounded, photos
  * re-encoded small and without their metadata, and a request read without its addresses.
@@ -8,11 +8,11 @@ import { createRequire } from 'node:module';
 import { utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { RenderedPage } from '../src/domain/fabrication/check';
-import { renderedPageSchema } from '../src/domain/fabrication/check';
-import { entry } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { transformImage } from '../src/desktop/transforms/image';
+import type { RenderedPage } from '@/domain/fabrication/check';
+import { renderedPageSchema } from '@/domain/fabrication/check';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
+import { transformImage } from '@/desktop/transforms/image';
 import {
   pagePicture,
   photoPlan,
@@ -20,9 +20,9 @@ import {
   readListed,
   requestInput,
   requestText,
-} from '../src/desktop/fabrication/inputs';
-import { jobDrawing, jobRequest } from '../tools/playground/samples/fabrication';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/fabrication/inputs';
+import { jobDrawing, jobRequest } from '@tools/playground/samples/fabrication';
+import { temporaryRoot } from '@tools/temporary';
 import { jpeg } from './fabrication-fixtures';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1, size: 1 };

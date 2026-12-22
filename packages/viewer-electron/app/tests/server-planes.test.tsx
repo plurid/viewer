@@ -10,49 +10,46 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { schemas } from '../src/desktop/ipc/schemas';
+import { schemas } from '@/desktop/ipc/schemas';
 import type {
   DesktopEvent,
   FileEntry,
   FolderListing,
   FolderPane,
   ViewerAPI,
-} from '../src/domain/contracts';
+} from '@/domain/contracts';
 import type {
   RemoteConnectionSnapshot,
   RemoteReply,
   RemoteRequest,
-} from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { readServerSettingsFocus, serverSettingsFocus } from '../src/domain/remote/settings-focus';
-import { resolveAgentOrigin } from '../src/renderer/app/agent-origin';
-import { useAgentCatalog } from '../src/renderer/app/useAgentCatalog';
-import { agentCatalog } from '../src/renderer/commands/agent-catalog';
-import { CommandsContext } from '../src/renderer/commands/context';
-import type { FolderActions } from '../src/renderer/commands/folder';
-import { folderCommands } from '../src/renderer/commands/folder';
+} from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { readServerSettingsFocus, serverSettingsFocus } from '@/domain/remote/settings-focus';
+import { resolveAgentOrigin } from '@/renderer/app/agent-origin';
+import { useAgentCatalog } from '@/renderer/app/useAgentCatalog';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
+import { CommandsContext } from '@/renderer/commands/context';
+import type { FolderActions } from '@/renderer/commands/folder';
+import { folderCommands } from '@/renderer/commands/folder';
 import {
   CommandRegistry,
   contextFor,
   namesServer,
   rankCommands,
-} from '../src/renderer/commands/registry';
-import { navigationCommands } from '../src/renderer/commands/window-commands/navigation';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext, CommandDefinition } from '../src/renderer/commands/registry';
-import { connectToServer, savedServerFor } from '../src/renderer/remote/connect';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { ServersGroup } from '../src/renderer/remote/ServersGroup';
-import {
-  serverRowCommandIDs,
-  serverWindowCommands,
-} from '../src/renderer/remote/saved-server-commands';
-import { startServers } from '../src/renderer/remote/servers';
-import { update } from '../src/renderer/state/core';
+} from '@/renderer/commands/registry';
+import { navigationCommands } from '@/renderer/commands/window-commands/navigation';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { connectToServer, savedServerFor } from '@/renderer/remote/connect';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { ServersGroup } from '@/renderer/remote/ServersGroup';
+import { serverRowCommandIDs, serverWindowCommands } from '@/renderer/remote/saved-server-commands';
+import { startServers } from '@/renderer/remote/servers';
+import { update } from '@/renderer/state/core';
 import {
   addPane,
   historyNavigate,
@@ -60,20 +57,20 @@ import {
   setActivePane,
   setPairSync,
   updatePane,
-} from '../src/renderer/state/panes';
+} from '@/renderer/state/panes';
 import {
   activeWorkspace,
   getState,
   initialize,
   navigate,
   receiveSettings,
-} from '../src/renderer/state/store';
-import { ServerSettings, serverRecord } from '../src/renderer/ui/settings/ServerSettings';
+} from '@/renderer/state/store';
+import { ServerSettings, serverRecord } from '@/renderer/ui/settings/ServerSettings';
 import { stubListLayout } from './support/list-layout';
 
 const open = vi.fn(async () => {});
 const focusPane = vi.fn();
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined, open, focusPane }),
 }));
@@ -1251,7 +1248,7 @@ describe('the saved servers a window knows', () => {
       async () => undefined as unknown as RemoteReply,
     ]) {
       vi.resetModules();
-      const fresh = await import('../src/renderer/remote/servers');
+      const fresh = await import('@/renderer/remote/servers');
       const remoteOnce = vi.fn(answerWith);
       Object.assign(window, { viewer: { ...viewer, remote: remoteOnce } });
       fresh.startServers();

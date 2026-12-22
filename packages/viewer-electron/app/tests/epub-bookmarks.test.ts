@@ -1,8 +1,5 @@
 import { expect, it } from 'vitest';
-import {
-  readEPUBBookmarks,
-  saveEPUBBookmark,
-} from '../src/domain/previews/documents/epub-bookmarks';
+import { readEPUBBookmarks, saveEPUBBookmark } from '@/domain/previews/documents/epub-bookmarks';
 
 const bookmark = {
   id: 'one',

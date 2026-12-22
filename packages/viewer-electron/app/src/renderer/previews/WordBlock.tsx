@@ -1,6 +1,6 @@
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
-import type { WordInline, WordParagraph, WordTable } from '../../domain/previews/documents/office';
-import type { Resource } from '../../domain/contracts';
+import type { WordInline, WordParagraph, WordTable } from '@/domain/previews/documents/office';
+import type { Resource } from '@/domain/contracts';
 import type { PreviewContext } from './contracts';
 import { previewProblem } from './preview-problem';
 type Image = Extract<WordInline, { kind: 'image' }>;

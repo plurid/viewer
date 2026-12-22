@@ -6,7 +6,7 @@
  */
 
 /** The bytes read from the start of a file to identify it. */
-import { postscriptSignature } from '../previews/documents/postscript';
+import { postscriptSignature } from '@/domain/previews/documents/postscript';
 
 export const identifyProbe = 4096;
 

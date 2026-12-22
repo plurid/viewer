@@ -1,6 +1,6 @@
 import { ReconstructionSettings } from './ReconstructionSettings';
 import { useRef, useState } from 'react';
-import type { ModelProvider, SettingsSnapshot } from '../../../domain/services';
+import type { ModelProvider, SettingsSnapshot } from '@/domain/services';
 import {
   newModelProvider,
   providerKinds,
@@ -9,16 +9,16 @@ import {
   reasoningEffortLabels,
   type ProviderKind,
   type ReasoningEffort,
-} from '../../../domain/models/providers';
-import type { SettingsChange } from '../settings/settings-edits';
-import { Field } from '../settings/SettingField';
-import { IconButton } from '../primitives';
-import { ChoiceButton } from '../ChoiceMenu';
-import { referencesTo } from '../../../domain/automation/references';
+} from '@/domain/models/providers';
+import type { SettingsChange } from '@/renderer/ui/settings/settings-edits';
+import { Field } from '@/renderer/ui/settings/SettingField';
+import { IconButton } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { referencesTo } from '@/domain/automation/references';
 import { ProviderDataPermission } from './ModelDataPermission';
 import { ProviderCheck } from './ProviderCheck';
-import { Disclosure } from '../Disclosure';
-import { plural } from '../../../domain/plural';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { plural } from '@/domain/plural';
 
 interface ConnectionResult {
   identity: string;

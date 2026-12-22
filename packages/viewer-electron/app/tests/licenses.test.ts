@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { noticeFile, noticesSource, reviewedLicense } from '../tools/licenses';
+import { noticeFile, noticesSource, reviewedLicense } from '@tools/licenses';
 
 it('links generated notices to the manifest release without needing a build', () => {
   expect(noticesSource('0.1.0-0')).toBe(

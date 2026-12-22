@@ -7,17 +7,17 @@ import {
   officeRuntimeName,
   officeEngineFiles,
   officeEngineName,
-} from '../src/desktop/previews/office-runtime-manifest';
-import type { OfficeAssetPin } from '../src/desktop/previews/office-runtime-manifest';
-import { verifyOfficeRuntime, verifyOfficeEngine } from '../src/desktop/previews/office-assets';
+} from '@/desktop/previews/office-runtime-manifest';
+import type { OfficeAssetPin } from '@/desktop/previews/office-runtime-manifest';
+import { verifyOfficeRuntime, verifyOfficeEngine } from '@/desktop/previews/office-assets';
 import {
   officeFontCache,
   officeFonts,
   officeFontConfiguration,
-} from '../src/desktop/previews/office-font-manifest';
+} from '@/desktop/previews/office-font-manifest';
 import { appendOfficeData, officeFontMetadata } from './office-font-package';
 import { hashFile } from './qualification/source';
-export { verifyOfficeRuntime } from '../src/desktop/previews/office-assets';
+export { verifyOfficeRuntime } from '@/desktop/previews/office-assets';
 
 /** Build time only. Nothing is fetched by the installed application. Existing
  * outputs are verified, never replaced or removed, including partial downloads. */

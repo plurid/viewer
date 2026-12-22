@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { reconstructionCredentialID } from '../../../domain/canvases/reconstruction';
-import type { SettingsSnapshot } from '../../../domain/services';
-import { errorMessage } from '../../../domain/errors';
-import { Disclosure } from '../Disclosure';
+import { reconstructionCredentialID } from '@/domain/canvases/reconstruction';
+import type { SettingsSnapshot } from '@/domain/services';
+import { errorMessage } from '@/domain/errors';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 export function ReconstructionSettings({
   snapshot,

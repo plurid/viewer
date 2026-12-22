@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
-import type { ExperimentDocument as CanvasDocument } from '../../domain/robotics/experiment-canvases';
-import type { CanvasSource } from '../../domain/canvases/sources';
-import { placementBriefSchema, placementStudySchema } from '../../domain/robotics/placement';
+import type { ExperimentDocument as CanvasDocument } from '@/domain/robotics/experiment-canvases';
+import type { CanvasSource } from '@/domain/canvases/sources';
+import { placementBriefSchema, placementStudySchema } from '@/domain/robotics/placement';
 import type {
   PlacementStudy,
   PlacementReport,
   PlacementComparison,
-} from '../../domain/robotics/placement';
-import { checkPlacements } from '../robotics/placement';
+} from '@/domain/robotics/placement';
+import { checkPlacements } from '@/desktop/robotics/placement';
 
 export function placementInputHash(input: PlacementStudy): string {
   return createHash('sha256')

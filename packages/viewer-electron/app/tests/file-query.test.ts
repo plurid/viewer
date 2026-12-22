@@ -3,12 +3,7 @@
  * dates, relative and absolute; tags looked up before; errors with their column.
  */
 import { describe, expect, it } from 'vitest';
-import {
-  matchesQuery,
-  parseFileQuery,
-  QueryError,
-  type QueryEntry,
-} from '../src/domain/search/query';
+import { matchesQuery, parseFileQuery, QueryError, type QueryEntry } from '@/domain/search/query';
 
 const now = new Date(2026, 9, 24, 12).getTime();
 const day = 86_400_000;

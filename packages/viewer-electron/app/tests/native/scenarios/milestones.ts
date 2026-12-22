@@ -4,10 +4,17 @@ import { execFile } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { SavedState } from '../../../src/domain/contracts';
-import type { NativeScenarioHarness } from '../runtime/harness';
-import { buttonState, countOf, exists, pressButton, textOf, valueOf } from '../runtime/page';
-import { pageCall } from '../runtime/page-function';
+import type { SavedState } from '@/domain/contracts';
+import type { NativeScenarioHarness } from '@tests/native/runtime/harness';
+import {
+  buttonState,
+  countOf,
+  exists,
+  pressButton,
+  textOf,
+  valueOf,
+} from '@tests/native/runtime/page';
+import { pageCall } from '@tests/native/runtime/page-function';
 
 export interface MilestonesContext {
   files: string;

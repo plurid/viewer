@@ -1,26 +1,26 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * EVIDENCE ANCHORS: a place in a file that a search hit, an inspection or a tour stop opens at.
  * New anchors (regions, drawings, models) are additive, so evidence saved before them still opens.
  */
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   anchoredLine,
   evidenceAnchorSchema,
   evidenceNavigationSchema,
   searchEvidence,
-} from '../src/domain/files/inspection';
-import { anchorFromPreviewState } from '../src/domain/tours/record';
+} from '@/domain/files/inspection';
+import { anchorFromPreviewState } from '@/domain/tours/record';
 import {
   boxRegion,
   fitRegion,
   regionBounds,
   regionPoints,
   regionScale,
-} from '../src/domain/files/regions';
-import { focusBounds, focusFill, framedView } from '../src/renderer/previews/dxf/canvas';
-import type { Drawing, DrawingEntity } from '../src/domain/previews/drawings/dxf/math';
+} from '@/domain/files/regions';
+import { focusBounds, focusFill, framedView } from '@/renderer/previews/dxf/canvas';
+import type { Drawing, DrawingEntity } from '@/domain/previews/drawings/dxf/math';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1_700_000_000_000, size: 4096 };
 

@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { Readable, Writable } from 'node:stream';
-import { runCLI } from '../src/desktop/cli/run';
+import { runCLI } from '@/desktop/cli/run';
 import path from 'node:path';
-import type { CapturedTarget } from '../src/domain/automation/actions';
+import type { CapturedTarget } from '@/domain/automation/actions';
 import type {
   AgentProposal,
   AgentWorkspaceSnapshot,
   CommandDescriptor,
-} from '../src/domain/agents/requests';
-import { AgentBroker } from '../src/desktop/agents/agent-broker';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import type { AgentAccessChange } from '../src/desktop/agents/agent-access';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { entry } from '../src/desktop/files/filesystem';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/agents/requests';
+import { AgentBroker } from '@/desktop/agents/agent-broker';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import type { AgentAccessChange } from '@/desktop/agents/agent-access';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { entry } from '@/desktop/files/filesystem';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let directory: string;
 let allowed: string;

@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
-import { redactReport } from '../src/domain/diagnostics/report-redaction';
-import { redactCredentials } from '../src/domain/diagnostics/secrets';
-import type { ReportPrivateValue } from '../src/domain/diagnostics/report-redaction';
+import { redactReport } from '@/domain/diagnostics/report-redaction';
+import { redactCredentials } from '@/domain/diagnostics/secrets';
+import type { ReportPrivateValue } from '@/domain/diagnostics/report-redaction';
 
 const values: ReportPrivateValue[] = [
   { kind: 'home', value: '/Home/Example' },

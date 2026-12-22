@@ -1,11 +1,11 @@
-import { errorMessage } from '../../../domain/errors';
-import { ReaderRefusal, readerProblemFields } from '../../../domain/previews/reader-problem';
-import type { ReaderProblemFields } from '../../../domain/previews/reader-problem';
-import { resourceStatusMessage } from '../../../domain/previews/resource-status';
-import { readCircuit } from '../../../domain/previews/drawings/circuits/read';
-import { parseDrawing } from '../../../domain/previews/drawings/dxf/geometry';
-import { DXF_MAX_BYTES, type Drawing } from '../../../domain/previews/drawings/dxf/math';
-import { decodeDXF } from '../../../domain/previews/drawings/dxf/decode';
+import { errorMessage } from '@/domain/errors';
+import { ReaderRefusal, readerProblemFields } from '@/domain/previews/reader-problem';
+import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
+import { resourceStatusMessage } from '@/domain/previews/resource-status';
+import { readCircuit } from '@/domain/previews/drawings/circuits/read';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { DXF_MAX_BYTES, type Drawing } from '@/domain/previews/drawings/dxf/math';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
 export type DrawingResult =
   | { kind: 'drawing'; drawing: Drawing }
   | ({ kind: 'failed'; message: string } & ReaderProblemFields);

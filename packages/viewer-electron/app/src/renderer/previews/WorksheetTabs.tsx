@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 
 interface Sheet {
   name: string;

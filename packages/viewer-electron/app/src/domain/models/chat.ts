@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { sessionLinkSchema } from '../agents/sessions';
-import { canvasLimits } from '../canvases/document';
+import { sessionLinkSchema } from '@/domain/agents/sessions';
+import { canvasLimits } from '@/domain/canvases/document';
 
 export const chatDraftLimit = 16_000;
 

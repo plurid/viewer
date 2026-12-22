@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { pdfPageRange, pdfOutput, type PDFInput } from '../src/domain/operations/pdf-pages';
-import { validateTransform, combinedTransform } from '../src/domain/operations/transforms';
-import { optimizationPlan } from '../src/domain/operations/optimization';
+import { pdfPageRange, pdfOutput, type PDFInput } from '@/domain/operations/pdf-pages';
+import { validateTransform, combinedTransform } from '@/domain/operations/transforms';
+import { optimizationPlan } from '@/domain/operations/optimization';
 it('preserves range order, supports reverse ranges and rejects executable syntax and oversized selections', () => {
   expect(pdfPageRange('3-1, 5, 2', 8)).toEqual([3, 2, 1, 5]);
   for (const value of ['0', '9', '1-z', '1; --replace-input', '1,,2', ''])

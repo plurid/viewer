@@ -1,13 +1,13 @@
-import { pathMapper } from '../../domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { FolderVisits, Visit } from '../../domain/files/folder-visits';
-import { rankFrecent, rankFolderJump } from '../../domain/files/folder-visits';
-import { useViewer } from '../state/core';
+import type { FolderVisits, Visit } from '@/domain/files/folder-visits';
+import { rankFrecent, rankFolderJump } from '@/domain/files/folder-visits';
+import { useViewer } from '@/renderer/state/core';
 import {
   checkFolderCandidates,
   folderCheckLimit,
   FolderCheckPool,
-} from '../../domain/files/folder-checks';
+} from '@/domain/files/folder-checks';
 import {
   knowFolder,
   knownFolderPaths,

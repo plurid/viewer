@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import type { CheckpointRecord } from '../../../domain/operations/change-plan';
-import { formatBytes } from '../../../domain/files/entries';
-import { setOperationsOpen } from '../../state/store';
-import { errorMessage } from '../../../domain/errors';
-import { Dialog, Loading } from '../primitives';
-import { useWindowEvent } from '../../app/window-events';
+import type { CheckpointRecord } from '@/domain/operations/change-plan';
+import { formatBytes } from '@/domain/files/entries';
+import { setOperationsOpen } from '@/renderer/state/store';
+import { errorMessage } from '@/domain/errors';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
+import { useWindowEvent } from '@/renderer/app/window-events';
 export function CheckpointControls() {
   const [open, setOpen] = useState(false);
   const [records, setRecords] = useState<CheckpointRecord[]>();

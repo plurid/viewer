@@ -4,28 +4,28 @@ import type * as ThreeModule from 'three';
 import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { CadMesh, CadResponse } from '../src/renderer/previews/model/cad-data';
-import type { MeshResult } from '../src/renderer/previews/model/mesh-data';
+import ModelPreview from '@/renderer/previews/modules/ModelPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { CadMesh, CadResponse } from '@/renderer/previews/model/cad-data';
+import type { MeshResult } from '@/renderer/previews/model/mesh-data';
 import {
   ModelGeometryCache,
   modelCacheKey,
   modelGeometryCache,
   parsedModelBytes,
-} from '../src/renderer/previews/model/cache';
-import type { ParsedModel } from '../src/renderer/previews/model/cache';
+} from '@/renderer/previews/model/cache';
+import type { ParsedModel } from '@/renderer/previews/model/cache';
 import {
   cadObject,
   importCad,
   retainCadWorker,
   WarmCadWorker,
-} from '../src/renderer/previews/model/cad';
-import { importMesh } from '../src/renderer/previews/model/mesh';
-import { assertModelMemory, releaseModelMemory } from '../src/renderer/previews/model/memory';
-import type * as CadModule from '../src/renderer/previews/model/cad';
-import type * as MeshModule from '../src/renderer/previews/model/mesh';
+} from '@/renderer/previews/model/cad';
+import { importMesh } from '@/renderer/previews/model/mesh';
+import { assertModelMemory, releaseModelMemory } from '@/renderer/previews/model/memory';
+import type * as CadModule from '@/renderer/previews/model/cad';
+import type * as MeshModule from '@/renderer/previews/model/mesh';
 
 const graphics = vi.hoisted(() => ({
   camera: undefined as ThreeModule.PerspectiveCamera | undefined,
@@ -49,12 +49,12 @@ vi.mock('three', async (original) => ({
   },
 }));
 
-vi.mock('../src/renderer/previews/model/mesh', async (original) => ({
+vi.mock('@/renderer/previews/model/mesh', async (original) => ({
   ...(await original<typeof MeshModule>()),
   importMesh: vi.fn(),
 }));
 
-vi.mock('../src/renderer/previews/model/cad', async (original) => ({
+vi.mock('@/renderer/previews/model/cad', async (original) => ({
   ...(await original<typeof CadModule>()),
   importCad: vi.fn(),
   retainCadWorker: vi.fn(() => graphics.release),

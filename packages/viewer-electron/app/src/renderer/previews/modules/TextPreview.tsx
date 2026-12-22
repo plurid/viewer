@@ -1,41 +1,44 @@
-import { bibliographyBytes, bibliographyFile } from '../../../domain/previews/bibliography/formats';
-import { previewTextLimit } from '../../../domain/files/read-limits';
-import { resourceStatusMessage } from '../../../domain/previews/resource-status';
-import { previewProblem, reportPreviewProblem } from '../preview-problem';
-import { effectiveWindowSettings } from '../../state/effective-ui';
+import { bibliographyBytes, bibliographyFile } from '@/domain/previews/bibliography/formats';
+import { previewTextLimit } from '@/domain/files/read-limits';
+import { resourceStatusMessage } from '@/domain/previews/resource-status';
+import { previewProblem, reportPreviewProblem } from '@/renderer/previews/preview-problem';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { Activity, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ComponentType } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import Prism from 'prismjs';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import type { PreviewContext } from '../contracts';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { useShortcutGlyphs } from '../../keys/hints';
-import { withShortcut } from '../../../domain/preferences/shortcuts';
-import { DelimitedTable } from '../DataTable';
-import { activeWorkspace, useViewer } from '../../state/store';
-import { FileEditor } from '../../editing/FileEditor';
-import { registerEditingPlane } from '../../editing/planes';
-import { continuesEditing } from '../../editing/sessions';
-import { editorFont } from '../../editing/font';
-import { highlightedLines } from '../highlight';
-import { languageFor, loadPrismGrammar } from '../languages';
-import { MarkdownContent, usePrismGrammar } from '../Markdown';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
-import { manuscriptFormats } from '../../../domain/previews/bibliography/manuscript';
-import { ManuscriptCitations } from '../ManuscriptCitations';
-import { BibliographyView } from '../Bibliography';
-import { useBibliography } from '../useBibliography';
-import { StructuredTree } from '../StructuredTree';
-import { UnknownFile } from '../UnknownFile';
-import { decodeBinaryPlist } from '../../../domain/previews/data/plist';
-import { isStructured, inspectStructured } from '../../../domain/previews/data/structured';
-import type { ApplicationSettings } from '../../../domain/services';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
+import { withShortcut } from '@/domain/preferences/shortcuts';
+import { DelimitedTable } from '@/renderer/previews/DataTable';
+import { activeWorkspace, useViewer } from '@/renderer/state/store';
+import { FileEditor } from '@/renderer/editing/FileEditor';
+import { registerEditingPlane } from '@/renderer/editing/planes';
+import { continuesEditing } from '@/renderer/editing/sessions';
+import { editorFont } from '@/renderer/editing/font';
+import { highlightedLines } from '@/renderer/previews/highlight';
+import { languageFor, loadPrismGrammar } from '@/renderer/previews/languages';
+import { MarkdownContent, usePrismGrammar } from '@/renderer/previews/Markdown';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import { manuscriptFormats } from '@/domain/previews/bibliography/manuscript';
+import { ManuscriptCitations } from '@/renderer/previews/ManuscriptCitations';
+import { BibliographyView } from '@/renderer/previews/Bibliography';
+import { useBibliography } from '@/renderer/previews/useBibliography';
+import { StructuredTree } from '@/renderer/previews/StructuredTree';
+import { UnknownFile } from '@/renderer/previews/UnknownFile';
+import { decodeBinaryPlist } from '@/domain/previews/data/plist';
+import { isStructured, inspectStructured } from '@/domain/previews/data/structured';
+import type { ApplicationSettings } from '@/domain/services';
 
-const invoiceView = { name: 'Invoice', Body: lazy(() => import('../records/RecordBody')) };
+const invoiceView = {
+  name: 'Invoice',
+  Body: lazy(() => import('@/renderer/previews/records/RecordBody')),
+};
 function xmlView(text: string, extension: string) {
   return extension === 'xml' &&
     /<(?:[\w.-]+:)?(?:Invoice|CreditNote)\b[^>]*urn:oasis:names:specification:ubl:schema:/i.test(

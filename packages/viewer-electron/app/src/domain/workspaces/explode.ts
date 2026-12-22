@@ -1,5 +1,5 @@
-import type { FileEntry } from '../contracts';
-import { isPackage } from '../files/entries';
+import type { FileEntry } from '@/domain/contracts';
+import { isPackage } from '@/domain/files/entries';
 
 /**
  * Explode folder: which subfolders open as linked planes, each under its parent's plane:

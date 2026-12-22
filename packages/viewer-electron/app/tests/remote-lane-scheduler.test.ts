@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LaneScheduler } from '../src/desktop/remote/lane-scheduler';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { LaneScheduler } from '@/desktop/remote/lane-scheduler';
+import { remoteLimits } from '@/domain/remote/limits';
 
 interface Gate {
   open(): void;

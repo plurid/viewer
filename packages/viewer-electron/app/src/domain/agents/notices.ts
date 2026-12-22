@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseName } from '../workspaces/planes';
+import { baseName } from '@/domain/workspaces/planes';
 import type { WorkState, WorkSummary } from './delegation';
 import { historyNames } from './sessions';
 import type { AgentSession, AgentSessionSummary } from './sessions';

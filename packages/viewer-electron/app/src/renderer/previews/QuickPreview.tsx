@@ -1,23 +1,23 @@
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import type { Resource } from '../../domain/contracts';
+import type { Resource } from '@/domain/contracts';
 import {
   followQuickPreview,
   getState,
   quickPreview,
   report,
   stepQuickPreview,
-} from '../state/store';
-import { CommandsContext } from '../commands/context';
-import { editable } from '../commands/editing';
-import { openPreviewed } from '../commands/quick-preview';
-import { useWorkspace } from '../workspace/context';
-import { selectedFiles, selectionCursor, setSelectionCursor } from '../workspace/sessions';
-import { hasFileKeyboard, routeFileKeyboard } from '../explorer/selection';
-import { useShortcutGlyphs } from '../keys/hints';
-import { withShortcut } from '../../domain/preferences/shortcuts';
-import { Dialog, IconButton } from '../ui/primitives';
-import { OpenDefaultButton } from '../ui/navigation/OpenDefaultButton';
+} from '@/renderer/state/store';
+import { CommandsContext } from '@/renderer/commands/context';
+import { editable } from '@/renderer/commands/editing';
+import { openPreviewed } from '@/renderer/commands/quick-preview';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { selectedFiles, selectionCursor, setSelectionCursor } from '@/renderer/workspace/sessions';
+import { hasFileKeyboard, routeFileKeyboard } from '@/renderer/explorer/selection';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
+import { withShortcut } from '@/domain/preferences/shortcuts';
+import { Dialog, IconButton } from '@/renderer/ui/primitives';
+import { OpenDefaultButton } from '@/renderer/ui/navigation/OpenDefaultButton';
 import { PreviewTogether } from './PreviewTogether';
 import { FolderCard } from './FolderCard';
 import { HeldPreview } from './HeldPreview';
@@ -26,10 +26,10 @@ import { QuickPreviewTools } from './QuickPreviewTools';
 import { PreviewFacts, PreviewFileInfo } from './PreviewFileInfo';
 import type { PreviewModule } from './contracts';
 import type { HexToggle } from './PreviewHost';
-import { baseName } from '../../domain/workspaces/planes';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { MAX_TEXT_BYTES } from '../../domain/editing/documents';
-import { kindLabel } from '../../domain/files/entries';
+import { baseName } from '@/domain/workspaces/planes';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { MAX_TEXT_BYTES } from '@/domain/editing/documents';
+import { kindLabel } from '@/domain/files/entries';
 
 const arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 

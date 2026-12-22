@@ -1,4 +1,4 @@
-import type { FileEntry } from '../../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { connections, type ReferenceRow } from './catalog';
 import type { Citation, Manuscript } from './manuscript';
 import { paperMatcher } from './papers';

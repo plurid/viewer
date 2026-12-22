@@ -1,7 +1,7 @@
-import { finderTags } from '../../domain/files/information';
-import type { FileTag } from '../../domain/files/information';
-import { macFiles } from '../native/macos-files';
-import type { MacFiles } from '../native/macos-files';
+import { finderTags } from '@/domain/files/information';
+import type { FileTag } from '@/domain/files/information';
+import { macFiles } from '@/desktop/native/macos-files';
+import type { MacFiles } from '@/desktop/native/macos-files';
 
 export interface FolderTags {
   /** The tags of a folder's tagged items, by item name. Empty where tags cannot be read. */

@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
 import { open, type FileHandle } from 'node:fs/promises';
-import { macFiles } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
 
 /** A saved file keeps its Finder tags, comments, extended attributes and mode. */
 export async function keepMetadata(file: string, output: FileHandle): Promise<void> {

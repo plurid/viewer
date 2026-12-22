@@ -1,11 +1,11 @@
 import type { DragEvent } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import type { DragPicture } from '../../domain/files/drag-picture';
-import { dragPictureLimits } from '../../domain/files/drag-picture';
-import { fileFamily, formatBytes } from '../../domain/files/entries';
-import { middleName } from '../../domain/files/path-label';
-import { plural } from '../../domain/plural';
-import { loadOf } from '../explorer/dragged';
+import type { FileEntry } from '@/domain/contracts';
+import type { DragPicture } from '@/domain/files/drag-picture';
+import { dragPictureLimits } from '@/domain/files/drag-picture';
+import { fileFamily, formatBytes } from '@/domain/files/entries';
+import { middleName } from '@/domain/files/path-label';
+import { plural } from '@/domain/plural';
+import { loadOf } from '@/renderer/explorer/dragged';
 import { iconPath } from './Icon';
 import type { IconName } from './Icon';
 import { measurerFor } from './text-fit';

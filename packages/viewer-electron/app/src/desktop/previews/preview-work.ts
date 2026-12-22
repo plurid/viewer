@@ -1,7 +1,7 @@
 import { WebPreviewError } from './web/policy';
 import path from 'node:path';
 import { realpath } from 'node:fs/promises';
-import { assertLocalPath } from '../files/local-path';
+import { assertLocalPath } from '@/desktop/files/local-path';
 
 const resolvedLocalPath = (file: string) => {
   assertLocalPath(file);

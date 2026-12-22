@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * The Layout plane: it reads the selection, opens in the mode the files suggest with the best
  * layout, offers other modes and candidates, and saves exactly the plan its preview draws.
@@ -7,36 +7,36 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, LayoutPane, ViewerAPI } from '../src/domain/contracts';
-import type { InspectionResult } from '../src/domain/files/inspection';
-import { layoutTransformSchema, millimetres as mm } from '../src/domain/layout/plan';
-import type { LayoutTransform } from '../src/domain/layout/plan';
-import { paneTitle } from '../src/domain/workspaces/planes';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { FileEntry, LayoutPane, ViewerAPI } from '@/domain/contracts';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { layoutTransformSchema, millimetres as mm } from '@/domain/layout/plan';
+import type { LayoutTransform } from '@/domain/layout/plan';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   flushState,
   getState,
   initialize,
   receiveJob,
-} from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { pngSize, readSelection } from '../src/renderer/layout/measure';
-import LayoutPlane from '../src/renderer/layout/LayoutPlane';
-import { LayoutSheet } from '../src/renderer/layout/LayoutSheet';
-import { LayoutPictures } from '../src/renderer/layout/pictures';
-import type { LayoutPage } from '../src/domain/layout/plan';
-import { fitHelvetica } from '../src/domain/layout/helvetica';
+} from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { pngSize, readSelection } from '@/renderer/layout/measure';
+import LayoutPlane from '@/renderer/layout/LayoutPlane';
+import { LayoutSheet } from '@/renderer/layout/LayoutSheet';
+import { LayoutPictures } from '@/renderer/layout/pictures';
+import type { LayoutPage } from '@/domain/layout/plan';
+import { fitHelvetica } from '@/domain/layout/helvetica';
 import { choiceLabel } from './support/choice-button';
 
 // the nesting helper's panel is tested on its own; here it only has to be the one mounted
-vi.mock('../src/renderer/layout/nesting/NestingPanel', () => ({
+vi.mock('@/renderer/layout/nesting/NestingPanel', () => ({
   NestingPanel: ({ files }: { files: FileEntry[] }) =>
     createElement('p', { 'data-nesting': files.map((file) => file.name).join(',') }),
 }));
-vi.mock('../src/renderer/layout/pdf', () => ({
+vi.mock('@/renderer/layout/pdf', () => ({
   openLayoutDocument: vi.fn(async (path: string) => ({
     // an A5 zine of six pages
     pages: Array.from({ length: path.includes('Zine') ? 6 : 1 }, () => ({

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { parse } from 'jsonc-parser';
-import { applyConfigEdits, configEdits } from '../src/desktop/preferences/configuration-edits';
+import { applyConfigEdits, configEdits } from '@/desktop/preferences/configuration-edits';
 
 it('matches nested object values independently of property order and keeps their comments', () => {
   const text =

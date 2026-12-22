@@ -9,9 +9,9 @@ import { createFixtures } from './fixtures';
 import { ownedApp, until } from './owned-app';
 import { attributeOf, exists } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { defaultSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { trashTemporary } from '../tools/temporary';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { trashTemporary } from '@tools/temporary';
 
 const binary = process.env.VIEWER_TEST_BINARY!,
   evidence = process.env.VIEWER_ADVERSE_EVIDENCE!;

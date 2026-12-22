@@ -83,17 +83,17 @@ export function numberFromText(
   return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, whole));
 }
 
+/** A field that must hold a number, or one where empty means none, such as "Original" size. */
+type NumberValue =
+  | { value: number; onCommit(value: number): void; empty?: false }
+  | { value: number | undefined; onCommit(value: number | undefined): void; empty: true };
+
 /**
  * A NUMBER FIELD as a Mac's: a text field with no spin arrows that takes what is typed as a draft,
  * applies it on Return or when it loses focus, clamped once to its limits, and goes back to its
  * value on Escape or when the text is not a number. ↑ and ↓ step it. Typing "50" into a field
  * whose minimum is 10 is never cut to 10 at the "5".
  */
-/** A field that must hold a number, or one where empty means none, such as "Original" size. */
-type NumberValue =
-  | { value: number; onCommit(value: number): void; empty?: false }
-  | { value: number | undefined; onCommit(value: number | undefined): void; empty: true };
-
 export function NumberField({
   value,
   onCommit,

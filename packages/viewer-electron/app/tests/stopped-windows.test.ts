@@ -4,17 +4,17 @@
  */
 import path from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
-import { Storage } from '../src/desktop/persistence/storage';
-import { temporaryRoot } from '../tools/temporary';
+import { Storage } from '@/desktop/persistence/storage';
+import { temporaryRoot } from '@tools/temporary';
 import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 import type { BrowserWindow } from 'electron';
-import { Desktop } from '../src/desktop/bridge';
-import { createSettingHandlers } from '../src/desktop/ipc/setting-handlers';
-import { WindowFlushRequests } from '../src/desktop/windows/flush-requests';
+import { Desktop } from '@/desktop/bridge';
+import { createSettingHandlers } from '@/desktop/ipc/setting-handlers';
+import { WindowFlushRequests } from '@/desktop/windows/flush-requests';
 
 vi.mock('electron', () => ({ ipcMain: { removeHandler: vi.fn() } }));
-vi.mock('../src/desktop/native/window-dialogs', () => ({
+vi.mock('@/desktop/native/window-dialogs', () => ({
   attachWindowDialogs: vi.fn(),
   WindowDialogs: class {},
 }));

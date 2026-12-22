@@ -12,7 +12,7 @@ import type {
   SFTPStatVFS,
   SFTPUsersGroups,
 } from './codec';
-import { remoteLimits } from '../../../domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 import {
   decodeLimits,
   decodeReply,
@@ -39,7 +39,10 @@ export interface SFTPClientOptions {
   metadataTimeoutMs?: number;
 }
 
-export type SFTPCopyOptions = Pick<SFTPStreamOptions, 'signal' | 'stallTimeoutMs' | 'onProgress'>;
+export type SFTPCopyOptions = Pick<
+  SFTPStreamOptions,
+  'signal' | 'stallTimeoutMs' | 'onProgress' | 'pause'
+>;
 
 type ClientState = 'disconnected' | 'negotiating' | 'ready' | 'closed';
 type RequestReply = Exclude<SFTPReply, { kind: 'version' }>;
@@ -879,6 +882,7 @@ export class SFTPClient {
           'Server-side copy writes only at or past the end of the destination.',
         );
       while (copied < length) {
+        await options.pause?.wait(options.signal);
         lifetime.check();
         const remaining = length - copied;
         const block =

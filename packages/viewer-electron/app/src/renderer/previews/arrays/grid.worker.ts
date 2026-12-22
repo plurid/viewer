@@ -1,5 +1,5 @@
-import { openArray } from '../../../domain/previews/arrays/open';
-import { receiveSeries } from '../binary/receive-series';
+import { openArray } from '@/domain/previews/arrays/open';
+import { receiveSeries } from '@/renderer/previews/binary/receive-series';
 
 receiveSeries(
   async (source, extension) => {

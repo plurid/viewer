@@ -1,7 +1,7 @@
 import net from 'node:net';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { assertOwnedFixtureDirectory } from '../../../tools/temporary';
+import { assertOwnedFixtureDirectory } from '@tools/temporary';
 
 /** Actual packaged stdio client, scoped to a profile created by this acceptance process. */
 export function packagedAgentClient(binary: string, profile: string, token: string) {

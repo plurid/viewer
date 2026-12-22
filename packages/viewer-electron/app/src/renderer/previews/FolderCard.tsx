@@ -1,22 +1,27 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { browsable, formatBytes, listDate, sortEntries } from '../../domain/files/entries';
-import type { FolderSizeTask } from '../../domain/files/metadata';
-import { pathContains } from '../../domain/files/paths';
-import { plural } from '../../domain/plural';
-import { hasRemoteLocationScheme, parseRemoteLocation } from '../../domain/remote/location';
-import { parentPath } from '../../domain/workspaces/planes';
-import { CommandsContext } from '../commands/context';
-import { quickPreviewSource } from '../commands/registry';
-import { AppIcon, hasBundleIcon } from '../explorer/app-icon';
-import { calculateSize, measuredSize, measuredTotal, useShownFolderSize } from '../explorer/sizes';
-import { listedEntries, useFolder } from '../explorer/useFolder';
-import { FileIcon } from '../explorer/views';
-import { activeWorkspace, getState, report, useViewer } from '../state/store';
-import { FileName } from '../ui/FileName';
-import { Icon } from '../ui/Icon';
-import { PathField } from '../ui/primitives';
+import type { FileEntry } from '@/domain/contracts';
+import { browsable, formatBytes, listDate, sortEntries } from '@/domain/files/entries';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { pathContains } from '@/domain/files/paths';
+import { plural } from '@/domain/plural';
+import { hasRemoteLocationScheme, parseRemoteLocation } from '@/domain/remote/location';
+import { parentPath } from '@/domain/workspaces/planes';
+import { CommandsContext } from '@/renderer/commands/context';
+import { quickPreviewSource } from '@/renderer/commands/registry';
+import { AppIcon, hasBundleIcon } from '@/renderer/explorer/app-icon';
+import {
+  calculateSize,
+  measuredSize,
+  measuredTotal,
+  useShownFolderSize,
+} from '@/renderer/explorer/sizes';
+import { listedEntries, useFolder } from '@/renderer/explorer/useFolder';
+import { FileIcon } from '@/renderer/explorer/views';
+import { activeWorkspace, getState, report, useViewer } from '@/renderer/state/store';
+import { FileName } from '@/renderer/ui/FileName';
+import { Icon } from '@/renderer/ui/Icon';
+import { PathField } from '@/renderer/ui/primitives';
 import './folder-card.css';
 
 /** The items a card lists by name; the rest are counted. */

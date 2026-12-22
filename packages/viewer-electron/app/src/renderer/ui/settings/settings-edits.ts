@@ -1,6 +1,6 @@
-import type { CustomAction, TerminalProfile } from '../../../domain/automation/actions';
-import type { SettingsPatch, SettingsSnapshot } from '../../../domain/services';
-import { errorMessage } from '../../../domain/errors';
+import type { CustomAction, TerminalProfile } from '@/domain/automation/actions';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import { errorMessage } from '@/domain/errors';
 
 export type SettingsChange = (snapshot: SettingsSnapshot) => SettingsPatch[];
 

@@ -1,9 +1,9 @@
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { GitTargetWindow } from '../comparison/git-target';
-import { containsPath } from '../files/containment';
-import { assertLocalPath } from '../files/local-path';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { GitTargetWindow } from '@/desktop/comparison/git-target';
+import { containsPath } from '@/desktop/files/containment';
+import { assertLocalPath } from '@/desktop/files/local-path';
 
 /** Manual commands capture an owned view or the workspace's Home context, never an arbitrary cwd. */
 export async function validateManualTarget(

@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { restoreAlphaVersion } from '../tools/bundle-version';
-import { nextManifestVersion } from '../tools/next-version';
-import { temporaryRoot } from '../tools/temporary';
+import { restoreAlphaVersion } from '@tools/bundle-version';
+import { nextManifestVersion } from '@tools/next-version';
+import { temporaryRoot } from '@tools/temporary';
 
 it('prepares the next release by changing only the manifest version', async () => {
   const root = await temporaryRoot('viewer-next-version-');

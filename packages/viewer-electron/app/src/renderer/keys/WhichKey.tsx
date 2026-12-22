@@ -1,6 +1,6 @@
-import { bindingChoices, keyGlyphs, type KeymapBinding } from '../../domain/preferences/keymap';
-import { getState } from '../state/store';
-import { plainCommandID } from '../../domain/command-line/verbs';
+import { bindingChoices, keyGlyphs, type KeymapBinding } from '@/domain/preferences/keymap';
+import { getState } from '@/renderer/state/store';
+import { plainCommandID } from '@/domain/command-line/verbs';
 import { useSequenceView } from './sequences';
 
 /** A command id read as words, for a command not available here: `new-terminal-plane` → "new terminal plane". */

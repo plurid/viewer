@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import type { PreviewContext } from '../contracts';
-import { readLines, readRequests } from '../../../domain/previews/records/events';
-import { readStatement, readInvoice } from '../../../domain/previews/records/statements';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { readLines, readRequests } from '@/domain/previews/records/events';
+import { readStatement, readInvoice } from '@/domain/previews/records/statements';
 import { RecordGrid } from './RecordGrid';
 
 function parse(text: string, extension: string) {

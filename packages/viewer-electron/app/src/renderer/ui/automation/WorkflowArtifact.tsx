@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { inspectionResultSchema } from '../../../domain/files/inspection';
-import { factLabel } from '../../../domain/files/fact-labels';
-import { workflowArtifactSchema } from '../../../domain/automation/workflows';
-import { useWorkspace } from '../../workspace/context';
-import { report } from '../../state/store';
-import { PathField } from '../primitives';
-import { Disclosure } from '../Disclosure';
+import { inspectionResultSchema } from '@/domain/files/inspection';
+import { factLabel } from '@/domain/files/fact-labels';
+import { workflowArtifactSchema } from '@/domain/automation/workflows';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { report } from '@/renderer/state/store';
+import { PathField } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 const inspections = z.object({
   kind: z.literal('inspection'),

@@ -1,20 +1,20 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
-import type { DesktopEvent, FolderPane } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { RemoteConnections } from '../src/desktop/remote/connections';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { RemoteFolders, listingSignature, remoteEntry } from '../src/desktop/remote/folders';
-import type { RemotePrimitive, RemotePrimitiveReply } from '../src/desktop/remote/session';
-import type { SFTPAttributes, SFTPListingName } from '../src/desktop/remote/sftp/codec';
-import { createFileHandlers } from '../src/desktop/ipc/file-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { DesktopEvent, FolderPane } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { RemoteFolders, listingSignature, remoteEntry } from '@/desktop/remote/folders';
+import type { RemotePrimitive, RemotePrimitiveReply } from '@/desktop/remote/session';
+import type { SFTPAttributes, SFTPListingName } from '@/desktop/remote/sftp/codec';
+import { createFileHandlers } from '@/desktop/ipc/file-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { stateSchema } from '@/desktop/persistence/storage';
 import { buildFakeSSH, fakeSSHExecutable } from './support/remote-transport';
 import type { FakeSSHFixture } from './support/remote-transport';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() }, shell: {} }));
@@ -593,6 +593,8 @@ describe('routes from a window to server folders', () => {
     const handlers = createFileHandlers({
       fileAccess: { require: requireAccess },
       files: { inspect: vi.fn(), sizeStart: vi.fn(), sizeGet: vi.fn(), sizeCancel: vi.fn() },
+      checksums: { sha256: vi.fn(), cancel: vi.fn() },
+      downloads: { download: vi.fn(), cancel: vi.fn() },
       information: { get: vi.fn(), update: vi.fn() },
       watchers,
       remote: {

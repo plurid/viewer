@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
-import type { OperationIntent, OperationPlan } from '../../../domain/operations/operation-plan';
-import { OperationWait } from '../../operations/ConflictPrompt';
-import { Dialog } from '../primitives';
-import { reviewNameEditable, reviewProblem } from '../../../domain/operations/operation-plan';
-import { getState, report, setOperationsOpen } from '../../state/store';
-import { useHome } from '../PathLabel';
-import { homeText, pathInputText, pathFromInput } from '../../../domain/files/path-label';
-import { transformDescription } from '../../../domain/operations/transforms';
-import { sendWindowEvent, useWindowEvent } from '../../app/window-events';
-import { plural } from '../../../domain/plural';
-import { operationLabel } from '../status-labels';
+import type { OperationIntent, OperationPlan } from '@/domain/operations/operation-plan';
+import { OperationWait } from '@/renderer/operations/ConflictPrompt';
+import { Dialog } from '@/renderer/ui/primitives';
+import { reviewNameEditable, reviewProblem } from '@/domain/operations/operation-plan';
+import { getState, report, setOperationsOpen } from '@/renderer/state/store';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { homeText, pathInputText, pathFromInput } from '@/domain/files/path-label';
+import { transformDescription } from '@/domain/operations/transforms';
+import { sendWindowEvent, useWindowEvent } from '@/renderer/app/window-events';
+import { plural } from '@/domain/plural';
+import { operationLabel } from '@/renderer/ui/status-labels';
 export function reviewOperationPlan(plan: OperationPlan) {
   sendWindowEvent('viewer:operation-plan', plan);
 }

@@ -1,33 +1,28 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * THE TOUR BAR: this stop's caption and where it is, how far along, the finding's grade, what is
  * not as recorded, and Previous, Pause, Next and Stop with their keys.
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { TourDocument, TourRequest, TourStop } from '../src/domain/tours/tour';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { TourStops } from '../src/renderer/workspace/tours/TourStops';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { TourBar } from '../src/renderer/workspace/tours/TourBar';
-import { activeWorkspace, addPane, initialize, setActivePane } from '../src/renderer/state/store';
+import type { FileEntry } from '@/domain/contracts';
+import type { TourDocument, TourRequest, TourStop } from '@/domain/tours/tour';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { TourStops } from '@/renderer/workspace/tours/TourStops';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { TourBar } from '@/renderer/workspace/tours/TourBar';
+import { activeWorkspace, addPane, initialize, setActivePane } from '@/renderer/state/store';
 import {
   playableTour,
   playTour,
   rememberTour,
   stopTour,
   tourPlayback,
-} from '../src/renderer/workspace/tour';
-import { skipDelay } from '../src/renderer/workspace/tours/player';
-import { workspaceStage } from '../src/renderer/workspace/tours/stage';
-import {
-  changeDraft,
-  closeDraft,
-  editTour,
-  tourDraft,
-} from '../src/renderer/workspace/tours/recorder';
+} from '@/renderer/workspace/tour';
+import { skipDelay } from '@/renderer/workspace/tours/player';
+import { workspaceStage } from '@/renderer/workspace/tours/stage';
+import { changeDraft, closeDraft, editTour, tourDraft } from '@/renderer/workspace/tours/recorder';
 
 const version = { identity: temporalIdentity('1:10'), modified: 1_761_800_000_000, size: 1000 };
 const file = (path: string, size = 1000): FileEntry => ({

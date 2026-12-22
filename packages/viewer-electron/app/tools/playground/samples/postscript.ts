@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { pdf, sample } from './documents';
 
 const eps = `%!PS-Adobe-3.0 EPSF-3.0

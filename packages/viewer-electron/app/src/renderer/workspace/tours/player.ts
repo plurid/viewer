@@ -1,6 +1,6 @@
-import type { FileEntry } from '../../../domain/contracts';
-import { sourceVersion, type EvidenceNavigation } from '../../../domain/files/inspection';
-import { errorMessage } from '../../../domain/errors';
+import type { FileEntry } from '@/domain/contracts';
+import { sourceVersion, type EvidenceNavigation } from '@/domain/files/inspection';
+import { errorMessage } from '@/domain/errors';
 import {
   fileName,
   isDefinitionFile,
@@ -13,7 +13,7 @@ import {
   type TourStop,
   type TourStopState,
   type TourTiming,
-} from '../../../domain/tours/tour';
+} from '@/domain/tours/tour';
 import type { StageMotion, TourStage } from './stage';
 
 /** A tour to play: one read from a file, or one made of the workspace's saved views. */

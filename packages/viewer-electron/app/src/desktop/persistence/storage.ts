@@ -1,50 +1,51 @@
-import { readItemIdentity } from '../../domain/files/item-identity';
-import { maximumWorkspaces, uniqueDefinitionLinks } from '../../domain/workspaces/catalog';
+import { maximumRecentFiles } from '@/domain/files/recent-files';
+import { readItemIdentity } from '@/domain/files/item-identity';
+import { maximumWorkspaces, uniqueDefinitionLinks } from '@/domain/workspaces/catalog';
 import {
   definitionKeySchema,
   workspaceDefinitionSourceSchema,
-} from '../../domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 import { syncParentDirectory } from './directory-sync';
 import {
   compilePresentationValues,
   presentationValuesSchema,
-} from '../../domain/preferences/presentation/profile-fields';
-import { tileLayouts, tileSplitSchema } from '../../domain/workspaces/tiling';
+} from '@/domain/preferences/presentation/profile-fields';
+import { tileLayouts, tileSplitSchema } from '@/domain/workspaces/tiling';
 import { mkdir, open, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { gitActionKinds } from '../../domain/comparison/git-actions';
-import { promptHistoryEntrySchema } from '../../domain/command-line/prompt';
-import { reviewStateSchema } from '../../domain/comparison/review';
-import { CURRENT_STATE_VERSION, type SavedState, viewModes } from '../../domain/contracts';
-import { collectionSchema, basketItemSchema } from '../../domain/workspaces/collections';
-import { evidenceNavigationSchema } from '../../domain/files/inspection';
+import { gitActionKinds } from '@/domain/comparison/git-actions';
+import { promptHistoryEntrySchema } from '@/domain/command-line/prompt';
+import { reviewStateSchema } from '@/domain/comparison/review';
+import { CURRENT_STATE_VERSION, type SavedState, viewModes } from '@/domain/contracts';
+import { collectionSchema, basketItemSchema } from '@/domain/workspaces/collections';
+import { evidenceNavigationSchema } from '@/domain/files/inspection';
 import {
   folderOverrideSchema,
   layoutSchema,
   projectDefinitionSchema,
   previewValuesSchema,
-} from '../../domain/workspaces/project';
+} from '@/domain/workspaces/project';
 import {
   migratePlaneNavigation,
   needsNavigationMigration,
   normalizePaneSidebar,
   normalizePreferences,
-} from '../../domain/preferences/ui';
-import { discardOwnTemporaryFile } from '../operations/removal';
-import { declaredStartReferenceSchema, desktopPlanePath, localPath, id } from '../schemas';
-import { maxQueryLength } from '../../domain/search/query';
-import { searchNameLength } from '../../domain/search/saved';
-import { diffModes, diffSourceSchema } from '../../domain/comparison/diff';
-import { journalFilterSchema } from '../../domain/journal/events';
-import { taskAreaSchema } from '../../domain/workspaces/tasks';
-import { previewHistorySchema } from '../../domain/previews/history';
-import { layoutLimits } from '../../domain/layout/plan';
-import { nestingLimits } from '../../domain/layout/nesting/plan';
-import { thicknessRange } from '../../domain/fabrication/names';
-import { layoutModes } from '../../domain/layout/modes';
-import { isHelpPage } from '../../domain/help/pages';
+} from '@/domain/preferences/ui';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
+import { declaredStartReferenceSchema, desktopPlanePath, localPath, id } from '@/desktop/schemas';
+import { maxQueryLength } from '@/domain/search/query';
+import { searchNameLength } from '@/domain/search/saved';
+import { diffModes, diffSourceSchema } from '@/domain/comparison/diff';
+import { journalFilterSchema } from '@/domain/journal/events';
+import { taskAreaSchema } from '@/domain/workspaces/tasks';
+import { previewHistorySchema } from '@/domain/previews/history';
+import { layoutLimits } from '@/domain/layout/plan';
+import { nestingLimits } from '@/domain/layout/nesting/plan';
+import { thicknessRange } from '@/domain/fabrication/names';
+import { layoutModes } from '@/domain/layout/modes';
+import { isHelpPage } from '@/domain/help/pages';
 
 const pane = z.discriminatedUnion('type', [
   z
@@ -363,6 +364,7 @@ const savedStateSchema = z
       .optional(),
     favorites: z.array(z.object({ name: z.string().max(200), path: localPath })).max(200),
     recents: z.array(localPath).max(50),
+    recentFiles: z.array(localPath).max(maximumRecentFiles).optional(),
     profile: z
       .object({
         id: z.string().max(100),

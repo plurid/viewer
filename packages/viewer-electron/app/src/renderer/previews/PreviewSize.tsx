@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import type { FolderSizeTask } from '../../domain/files/metadata';
-import { formatBytes } from '../../domain/files/entries';
-import { embeddedPackage } from '../../domain/previews/documents/embedded';
-import { receiveFolderSize, useFolderSize } from '../explorer/sizes';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { formatBytes } from '@/domain/files/entries';
+import { embeddedPackage } from '@/domain/previews/documents/embedded';
+import { receiveFolderSize, useFolderSize } from '@/renderer/explorer/sizes';
 
 /** A package's measured total, by its path and version. */
 const totals = new Map<string, FolderSizeTask>();

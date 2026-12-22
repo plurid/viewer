@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createOfficeJob, officeFileName } from '../src/desktop/previews/office-job';
+import { createOfficeJob, officeFileName } from '@/desktop/previews/office-job';
 
 it('preserves a basename without interpreting URL punctuation, Unicode or script text', () => {
   for (const name of [

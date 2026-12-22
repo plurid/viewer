@@ -55,6 +55,14 @@ const pageCode = {
     '[arguments.0.type=/^(Literal|TemplateLiteral|TaggedTemplateExpression|BinaryExpression)$/]',
   message: 'Pass page code to evaluate through pageCall or tests/native/runtime/page.ts.',
 };
+// One way to name a module: `./` for the same folder and below, `@/`, `@tests/` and `@tools/` above
+// it. Electron Forge loads its configuration, and what that imports, without tsconfig.json's paths.
+const parentImport = {
+  selector:
+    ':matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression)' +
+    '[source.value=/^(\\.\\.\\u002F)+(?!\\.\\.|assets\\u002F|package\\.json|mac-app-store|forge\\.config|vite)/]',
+  message: 'Import from @/ (src), @tests/ or @tools/ instead of a parent folder.',
+};
 const typedPageFiles = ['tests/**/*.ts', 'tools/**/*.ts'];
 export default tseslint.config(
   { ignores: ['.vite/**', 'out/**', 'node_modules/**'] },
@@ -66,6 +74,7 @@ export default tseslint.config(
         'error',
         importType,
         importsFirst,
+        parentImport,
         ...noEmDash,
         ...noFiller,
         ...usSpelling,
@@ -75,11 +84,13 @@ export default tseslint.config(
   },
   {
     files: ['tests/**/*.ts', 'tests/**/*.tsx', 'tools/**/*.ts', '*.ts'],
-    rules: { 'no-restricted-syntax': ['error', importType, ...removal] },
+    rules: { 'no-restricted-syntax': ['error', importType, parentImport, ...removal] },
   },
   {
     files: typedPageFiles,
-    rules: { 'no-restricted-syntax': ['error', importType, ...removal, pageCode] },
+    rules: {
+      'no-restricted-syntax': ['error', importType, parentImport, ...removal, pageCode],
+    },
   },
   {
     files: ['src/renderer/**/*.ts', 'src/renderer/**/*.tsx', 'src/renderer.tsx'],
@@ -115,7 +126,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: '^(?!electron$|electron/(renderer|common)$|\\.)',
+              regex: '^(?!electron$|electron/(renderer|common)$|\\.|@/)',
               allowTypeImports: true,
               message:
                 'A sandboxed preload can require only electron, electron/renderer and electron/common.',
@@ -131,6 +142,25 @@ export default tseslint.config(
         })),
       ],
     },
+  },
+  {
+    // Electron Forge loads these with its configuration, before any path alias exists.
+    files: ['src/domain/previews/data/provision.ts', 'src/domain/previews/documents/embedded.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        importType,
+        importsFirst,
+        ...noEmDash,
+        ...noFiller,
+        ...usSpelling,
+        ...removal,
+      ],
+    },
+  },
+  {
+    files: ['tools/bundle-version.ts', 'tools/document-types.ts', 'tools/native-build/headers.ts'],
+    rules: { 'no-restricted-syntax': ['error', importType, ...removal, pageCode] },
   },
   {
     files: ['src/desktop/operations/removal.ts'],

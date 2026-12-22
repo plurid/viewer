@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { DesktopEvent } from '../src/domain/contracts';
-import type { NoticeRequest, NoticeState } from '../src/domain/agents/notices';
-import { settingCatalog } from '../src/domain/preferences/catalog';
-import { defaultSettings } from '../src/domain/services';
-import type { SettingsSnapshot } from '../src/domain/services';
-import { AgentNoticesDetail } from '../src/renderer/ui/settings/AgentNoticesSettings';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
+import type { DesktopEvent } from '@/domain/contracts';
+import type { NoticeRequest, NoticeState } from '@/domain/agents/notices';
+import { settingCatalog } from '@/domain/preferences/catalog';
+import { defaultSettings } from '@/domain/services';
+import type { SettingsSnapshot } from '@/domain/services';
+import { AgentNoticesDetail } from '@/renderer/ui/settings/AgentNoticesSettings';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
 
 afterEach(cleanup);
 

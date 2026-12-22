@@ -1,4 +1,4 @@
-import type { RemoteSample } from '../../tools/playground/types';
+import type { RemoteSample } from '@tools/playground/types';
 
 const whisper =
   'https://raw.githubusercontent.com/ggml-org/whisper.cpp/d1be6fde11ac6e0407606b4e42fe72d34add8037/';

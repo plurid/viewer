@@ -1,5 +1,5 @@
-import type { ApplicationSettings } from '../services';
-import type { Look } from '../contracts';
+import type { ApplicationSettings } from '@/domain/services';
+import type { Look } from '@/domain/contracts';
 
 export const shellTokens = [
   'space',

@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * THE HANDOFF: a checked job saved for the shop through File operations, staged and undoable:
  * `Evidence/` copies with their dates, the tour pointed at them, the check record, and each
@@ -9,33 +9,33 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CheckOpening } from '../src/domain/fabrication/check';
-import type { HandoffNesting } from '../src/domain/fabrication/handoff';
-import type { NestingTransform } from '../src/domain/layout/nesting/plan';
-import type { OperationJob } from '../src/domain/contracts';
-import { FabricationChecks } from '../src/desktop/fabrication/service';
-import { Operations } from '../src/desktop/operations/operations';
-import { Transforms } from '../src/desktop/transforms/transforms';
-import { entry } from '../src/desktop/files/filesystem';
-import { tourDefinitionSchema, sameRecordedFile, stopState } from '../src/domain/tours/tour';
-import { Tours } from '../src/desktop/workspaces/tours';
-import { sourceVersion } from '../src/domain/files/inspection';
+import type { CheckOpening } from '@/domain/fabrication/check';
+import type { HandoffNesting } from '@/domain/fabrication/handoff';
+import type { NestingTransform } from '@/domain/layout/nesting/plan';
+import type { OperationJob } from '@/domain/contracts';
+import { FabricationChecks } from '@/desktop/fabrication/service';
+import { Operations } from '@/desktop/operations/operations';
+import { Transforms } from '@/desktop/transforms/transforms';
+import { entry } from '@/desktop/files/filesystem';
+import { tourDefinitionSchema, sameRecordedFile, stopState } from '@/domain/tours/tour';
+import { Tours } from '@/desktop/workspaces/tours';
+import { sourceVersion } from '@/domain/files/inspection';
 import {
   chooseNestings,
   evidenceNames,
   handoffOperation,
   handoffTour,
   nestingHold,
-} from '../src/domain/fabrication/handoff';
-import { transformDescription, validateTransform } from '../src/domain/operations/transforms';
-import { readCutDrawing } from '../src/domain/layout/nesting/drawing';
-import { extractParts } from '../src/domain/layout/nesting/parts';
-import { cuttingPresets, nestingDefaults } from '../src/domain/layout/nesting/plan';
-import { nestProblem } from '../src/domain/layout/nesting/problem';
-import { nestSearch } from '../src/domain/layout/nesting/search';
-import { decodeDefinition } from '../src/desktop/persistence/definition-files';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/fabrication/handoff';
+import { transformDescription, validateTransform } from '@/domain/operations/transforms';
+import { readCutDrawing } from '@/domain/layout/nesting/drawing';
+import { extractParts } from '@/domain/layout/nesting/parts';
+import { cuttingPresets, nestingDefaults } from '@/domain/layout/nesting/plan';
+import { nestProblem } from '@/domain/layout/nesting/problem';
+import { nestSearch } from '@/domain/layout/nesting/search';
+import { decodeDefinition } from '@/desktop/persistence/definition-files';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 import { allowed, drawingPage, jobAnswer, jpeg, meta, writeJob } from './fabrication-fixtures';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1_761_800_000_000, size: 10 };

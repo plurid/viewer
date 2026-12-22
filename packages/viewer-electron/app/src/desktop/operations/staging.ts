@@ -1,10 +1,10 @@
-import { lstat } from '../files/stats';
-import { sameItem } from '../files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { sameItem } from '@/desktop/files/item-identity';
 import { mkdtemp, readdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { NativeRenameFailure } from '../native/macos-files';
-import { errorMessage } from '../../domain/errors';
+import type { NativeRenameFailure } from '@/desktop/native/macos-files';
+import { errorMessage } from '@/domain/errors';
 import { renameExclusive } from './rename-exclusive';
 import { removeEmptyDirectory } from './removal';
 import { agentOperation } from './actor';

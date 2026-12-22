@@ -1,12 +1,12 @@
-import type { IndexedQuery, IndexedResult } from '../../domain/services';
-import { indexedCoverage } from '../../domain/search/coverage';
-import { useViewer, report } from '../state/store';
-import type { SearchBatch } from '../../domain/contracts';
-import { Disclosure } from '../ui/Disclosure';
-import { useHome } from '../ui/PathLabel';
-import { pathText } from '../../domain/files/path-label';
-import { plural } from '../../domain/plural';
-import { statusLabel } from '../ui/status-labels';
+import type { IndexedQuery, IndexedResult } from '@/domain/services';
+import { indexedCoverage } from '@/domain/search/coverage';
+import { useViewer, report } from '@/renderer/state/store';
+import type { SearchBatch } from '@/domain/contracts';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { pathText } from '@/domain/files/path-label';
+import { plural } from '@/domain/plural';
+import { statusLabel } from '@/renderer/ui/status-labels';
 
 /** How a search of a folder on a server stands, in its own words (domain/remote/search.ts). */
 export interface ServerSearchCoverage {
@@ -94,6 +94,9 @@ export function SearchCoverage({
               ? `Excluded names and paths: ${settings.exclusions.join(', ')}`
               : 'No configured exclusions.'}
         </p>
+        {!server && !settings.includeIgnored && (
+          <p>Files a repository’s .gitignore names are left out.</p>
+        )}
         <button onClick={() => void window.viewer.openSettings('search').catch(report)}>
           Search Settings…
         </button>

@@ -1,16 +1,16 @@
 import { lstat, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { DocumentStore } from '../persistence/document-store';
-import { assertDirectRemovalAllowed } from '../operations/removal';
-import { inspectReviewedFile, type ReviewedFile } from '../native/reviewed-file';
-import { localPath } from '../schemas';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { assertDirectRemovalAllowed } from '@/desktop/operations/removal';
+import { inspectReviewedFile, type ReviewedFile } from '@/desktop/native/reviewed-file';
+import { localPath } from '@/desktop/schemas';
 
-import { MAX_TEXT_BYTES, textVersionSchema } from '../../domain/editing/documents';
-import type { TextBuffer, TextBufferSummary } from '../../domain/editing/documents';
-import { errorMessage } from '../../domain/errors';
+import { MAX_TEXT_BYTES, textVersionSchema } from '@/domain/editing/documents';
+import type { TextBuffer, TextBufferSummary } from '@/domain/editing/documents';
+import { errorMessage } from '@/domain/errors';
 
-export type { TextBuffer, TextBufferSummary } from '../../domain/editing/documents';
+export type { TextBuffer, TextBufferSummary } from '@/domain/editing/documents';
 
 export const textBufferSchema = z
   .object({

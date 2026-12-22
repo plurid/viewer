@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { TerminalStart } from '../../domain/automation/actions';
-import type { TerminalPane } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { displayLocation } from '../../domain/remote/location';
-import { serverTerminalEnded } from '../../domain/remote/terminal';
-import { closeTerminal } from '../terminals/sessions';
-import { Button, Empty, Loading, PathField } from '../ui/primitives';
+import type { TerminalStart } from '@/domain/automation/actions';
+import type { TerminalPane } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { displayLocation } from '@/domain/remote/location';
+import { serverTerminalEnded } from '@/domain/remote/terminal';
+import { closeTerminal } from '@/renderer/terminals/sessions';
+import { Button, Empty, Loading, PathField } from '@/renderer/ui/primitives';
 import {
   serverStartFailure,
   serverTerminalRequest,
@@ -14,11 +14,13 @@ import {
   startServerTerminal,
 } from './server-terminals';
 import { serverOf, serverRequest, serversSnapshot, serverUsable, useServers } from './servers';
-import '../terminals/stopped-terminal.css';
+import '@/renderer/terminals/stopped-terminal.css';
 import './server-terminal.css';
 
 const LazyTerminalPlane = lazy(() =>
-  import('../terminals/TerminalPlane').then((module) => ({ default: module.TerminalPlane })),
+  import('@/renderer/terminals/TerminalPlane').then((module) => ({
+    default: module.TerminalPlane,
+  })),
 );
 
 /** Connects first when the server is not connected: the click is what lets it ask for a password. */

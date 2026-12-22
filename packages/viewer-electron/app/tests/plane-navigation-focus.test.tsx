@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { focusFiles, focusPlane } from '../src/renderer/workspace/sessions';
+import { focusFiles, focusPlane } from '@/renderer/workspace/sessions';
 
 function mountPlane(id: string, innerClass: string) {
   const plane = document.createElement('div');

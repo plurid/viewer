@@ -3,18 +3,18 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DiagnosticLog } from '../src/desktop/diagnostics/diagnostics';
+import { DiagnosticLog } from '@/desktop/diagnostics/diagnostics';
 import {
   DiagnosticBudget,
   MainFailures,
   WorkerOutput,
   recordConsoleErrors,
-} from '../src/desktop/diagnostics/failures';
-import { readLicenseKey } from '../src/desktop/license/signature';
-import { shellQuote } from '../src/desktop/terminals/terminal-launch';
-import { cliCommands, cliGlobalOptions } from '../src/domain/cli/catalog';
-import { issueLicenseKey } from '../tools/license-key';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/diagnostics/failures';
+import { readLicenseKey } from '@/desktop/license/signature';
+import { shellQuote } from '@/desktop/terminals/terminal-launch';
+import { cliCommands, cliGlobalOptions } from '@/domain/cli/catalog';
+import { issueLicenseKey } from '@tools/license-key';
+import { temporaryRoot } from '@tools/temporary';
 
 type Route = 'direct' | 'service' | 'worker' | 'named-worker';
 const routes: Route[] = ['direct', 'service', 'worker', 'named-worker'];

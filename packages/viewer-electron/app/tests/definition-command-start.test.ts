@@ -5,18 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   DefinitionCommandApproval,
   DefinitionCommandConfirmation,
-} from '../src/desktop/actions/execution-confirmations';
-import { definitionCommandFingerprint } from '../src/desktop/actions/execution-confirmations';
-import type { TerminalStartOptions } from '../src/desktop/terminals/terminals';
-import type { TerminalProfile, TerminalStart } from '../src/domain/automation/actions';
+} from '@/desktop/actions/execution-confirmations';
+import { definitionCommandFingerprint } from '@/desktop/actions/execution-confirmations';
+import type { TerminalStartOptions } from '@/desktop/terminals/terminals';
+import type { TerminalProfile, TerminalStart } from '@/domain/automation/actions';
 import type {
   DefinitionCommand,
   DefinitionCommandStart,
   DefinitionCommandLookup,
-} from '../src/desktop/workspaces/definition-commands';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/workspaces/definition-commands';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { schemas } from '@/desktop/ipc/schemas';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let other: string;

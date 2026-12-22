@@ -2,9 +2,9 @@ import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { crc32, deflateSync, gzipSync } from 'node:zlib';
 import { zipSync, strToU8 } from 'fflate';
-import type { SavedState } from '../src/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
 import { audioFixture, imageFixture, videoFixture } from './media-fixtures';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { binaryEPSSample, epsiSample, postscriptSample } from './support/postscript';
 
 export function pdfFixture(): Buffer {

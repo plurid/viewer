@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { prepareCanvasDrawing } from '../../domain/canvases/drawing';
+import { prepareCanvasDrawing } from '@/domain/canvases/drawing';
 
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
 

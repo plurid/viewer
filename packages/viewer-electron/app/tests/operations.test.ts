@@ -1,12 +1,12 @@
 import { answerConflict } from './support/conflict';
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import type * as FileSystemModule from 'node:fs/promises';
-import type * as MacFilesModule from '../src/desktop/native/macos-files';
-import type * as OperationJournalModule from '../src/desktop/operations/operation-journal';
-import type { FileChange } from '../src/domain/files/changes';
-import type { ImageConverter } from '../src/desktop/operations/image-convert';
-import type { OperationReceipt } from '../src/desktop/operations/operation-journal';
-import type { TransformExecutor } from '../src/desktop/transforms/transforms';
+import type * as MacFilesModule from '@/desktop/native/macos-files';
+import type * as OperationJournalModule from '@/desktop/operations/operation-journal';
+import type { FileChange } from '@/domain/files/changes';
+import type { ImageConverter } from '@/desktop/operations/image-convert';
+import type { OperationReceipt } from '@/desktop/operations/operation-journal';
+import type { TransformExecutor } from '@/desktop/transforms/transforms';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -25,8 +25,8 @@ import type { Stats } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
-import type { OperationJob, OperationProgress, OperationRequest } from '../src/domain/contracts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { OperationJob, OperationProgress, OperationRequest } from '@/domain/contracts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 const exdev = vi.hoisted(() => ({ source: '', race: '', noLinks: false, foreign: '' }));
 vi.mock('node:fs/promises', async (original) => {
@@ -71,7 +71,7 @@ vi.mock('node:fs/promises', async (original) => {
 });
 // Publication uses renameatx_np on macOS. Inject failures at that same boundary
 // so collision and cross-volume tests still exercise the native path.
-vi.mock('../src/desktop/native/macos-files', async (original) => {
+vi.mock('@/desktop/native/macos-files', async (original) => {
   const actual = await original<typeof MacFilesModule>();
   const spelling = (file: string) => file.replace(/^\/private\/var\//, '/var/').normalize('NFC');
   return {
@@ -95,7 +95,7 @@ vi.mock('../src/desktop/native/macos-files', async (original) => {
   };
 });
 // A folder named "many items" is over the proof's 10,000-item limit, without writing them all.
-vi.mock('../src/desktop/operations/operation-journal', async (original) => {
+vi.mock('@/desktop/operations/operation-journal', async (original) => {
   const actual = await original<typeof OperationJournalModule>();
   const paths = await import('node:path');
   return {
@@ -108,18 +108,18 @@ vi.mock('../src/desktop/operations/operation-journal', async (original) => {
         : actual.outputEvidence(file),
   };
 });
-import { Operations } from '../src/desktop/operations/operations';
-import { ProtectedPaths } from '../src/desktop/files/protected-paths';
+import { Operations } from '@/desktop/operations/operations';
+import { ProtectedPaths } from '@/desktop/files/protected-paths';
 import {
   OperationLog,
   operationJournal,
   outputProof,
-} from '../src/desktop/operations/operation-journal';
-import { entry } from '../src/desktop/files/filesystem';
-import { FileCoordination, fileCoordination } from '../src/desktop/files/file-coordination';
-import { asAgent } from '../src/desktop/operations/actor';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { transformPlanSchema } from '../src/domain/operations/transforms';
+} from '@/desktop/operations/operation-journal';
+import { entry } from '@/desktop/files/filesystem';
+import { FileCoordination, fileCoordination } from '@/desktop/files/file-coordination';
+import { asAgent } from '@/desktop/operations/actor';
+import { sourceVersion } from '@/domain/files/inspection';
+import { transformPlanSchema } from '@/domain/operations/transforms';
 let root: string, destination: string, trash: string, operations: Operations;
 beforeEach(async () => {
   root = await temporaryRoot('viewer-ops-');
@@ -1032,7 +1032,7 @@ describe('file operation queue', () => {
   });
   it('throttles small-file progress across the whole job and sends authoritative lifecycle snapshots', async () => {
     let time = 0;
-    vi.spyOn(performance, 'now').mockImplementation(() => (time += 20));
+    vi.spyOn(performance, 'now').mockImplementation(() => (time += 10));
     const snapshots: OperationJob[] = [];
     const updates: { progress: OperationProgress; time: number }[] = [];
     const revisions: number[] = [];

@@ -1,5 +1,5 @@
-import type { AgentSessionSummary } from '../../domain/agents/sessions';
-import { statusLabel } from '../ui/status-labels';
+import type { AgentSessionSummary } from '@/domain/agents/sessions';
+import { statusLabel } from '@/renderer/ui/status-labels';
 
 export function sessionState(session: AgentSessionSummary) {
   if (session.workState) {

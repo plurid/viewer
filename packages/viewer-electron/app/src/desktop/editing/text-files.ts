@@ -1,6 +1,6 @@
-import { lstat, fileStat } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
-import { versionIdentity } from '../../domain/files/item-identity';
+import { versionIdentity } from '@/domain/files/item-identity';
 import { constants } from 'node:fs';
 import { access as permitted, open, rename } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
@@ -11,12 +11,12 @@ import {
   textChangedCode,
   type TextOpening,
   type TextVersion,
-} from '../../domain/editing/documents';
-import { fileCoordination } from '../files/file-coordination';
-import { keepMetadata } from '../files/file-metadata';
-import { discardOwnTemporaryFile } from '../operations/removal';
-import type { Operations } from '../operations/operations';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/editing/documents';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { keepMetadata } from '@/desktop/files/file-metadata';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
+import type { Operations } from '@/desktop/operations/operations';
+import { errorMessage } from '@/domain/errors';
 
 /** Why a file is not edited where it is: shown beside the preview, never as a failure. */
 class NotEditable extends Error {}

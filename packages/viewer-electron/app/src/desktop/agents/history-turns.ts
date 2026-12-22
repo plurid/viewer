@@ -1,4 +1,4 @@
-import type { WatchedSource } from '../../domain/agents/notices';
+import type { WatchedSource } from '@/domain/agents/notices';
 
 /** When the latest turn in a conversation's last lines ended, and whether it ended in an error. */
 export interface TurnEnd {

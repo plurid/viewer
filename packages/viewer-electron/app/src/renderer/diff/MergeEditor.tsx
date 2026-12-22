@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { EditorSelection, EditorState, StateEffect, Transaction } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import {
@@ -12,13 +12,14 @@ import {
 } from '@codemirror/commands';
 import { search, openSearchPanel } from '@codemirror/search';
 import { MergeView, goToNextChunk, goToPreviousChunk, unifiedMergeView } from '@codemirror/merge';
-import type { TextEditorProps } from '../previews/editor/TextEditor';
-import { editorPresentation, editorTokens } from '../previews/editor/TextEditor';
+import type { TextEditorProps } from '@/renderer/previews/editor/TextEditor';
+import { editorPresentation, editorTokens } from '@/renderer/previews/editor/TextEditor';
 import { syntaxHighlighting } from '@codemirror/language';
-import { editorFont } from '../editing/font';
-import { editorLanguages } from '../previews/editor/languages';
-import { trimTrailingWhitespace } from '../../domain/editing/documents';
-import { report } from '../state/store';
+import { editorFont } from '@/renderer/editing/font';
+import { useMeasuredAtRest } from '@/renderer/previews/editor/measure';
+import { editorLanguages } from '@/renderer/previews/editor/languages';
+import { trimTrailingWhitespace } from '@/domain/editing/documents';
+import { report } from '@/renderer/state/store';
 
 export interface DiffNavigation {
   next(): void;
@@ -36,6 +37,8 @@ export const MergeContext = createContext<{
 export default function MergeEditor(props: TextEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const previous = useRef<EditorState | undefined>(undefined);
+  const [views, setViews] = useState<readonly EditorView[]>([]);
+  useMeasuredAtRest(views);
   const callbacks = useRef(props);
   callbacks.current = props;
   const { original, mode, editable, navigation } = useContext(MergeContext);
@@ -87,6 +90,7 @@ export default function MergeEditor(props: TextEditorProps) {
         }),
       });
     }
+    setViews(merged ? [merged.a, view] : [view]);
     let live = true;
     if (props.language) {
       void editorLanguages[props.language]?.()
@@ -134,6 +138,7 @@ export default function MergeEditor(props: TextEditorProps) {
     });
     return () => {
       live = false;
+      setViews([]);
       previous.current = view.state;
       callbacks.current.onFinal?.(view.state.sliceDoc());
       callbacks.current.onHandle(null);

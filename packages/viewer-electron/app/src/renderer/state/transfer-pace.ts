@@ -1,11 +1,13 @@
 // How fast this window's copies and moves go, for the time they have left and for the next one.
-import type { OperationJob } from '../../domain/contracts';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { RoutePaces, TransferMeter } from '../../domain/operations/transfer-pace';
-import type { TransferLoad } from '../../domain/operations/transfer-pace';
-import { hasRemoteLocationScheme, parseRemoteLocation } from '../../domain/remote/location';
+import type { OperationJob } from '@/domain/contracts';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { RoutePaces, TransferMeter } from '@/domain/operations/transfer-pace';
+import type { TransferLoad } from '@/domain/operations/transfer-pace';
+import { hasRemoteLocationScheme, parseRemoteLocation } from '@/domain/remote/location';
 
 const meters = new Map<string, TransferMeter>();
+/** Jobs that were paused: their whole time is not what their way takes. */
+const held = new Set<string>();
 const routes = new RoutePaces();
 /** What a drop carried, by the job it started: a job learns each item's size as it reaches it. */
 const expected = new Map<string, number>();
@@ -37,18 +39,28 @@ const routeOf = (from: string, to: string) => `${from}>${to}`;
 /** Follows a job's progress, and keeps what its way took once it has all arrived. */
 export function followPace(job: OperationJob, now = performance.now()): void {
   if (job.kind !== 'copy' && job.kind !== 'move') return;
+  if (job.paused) {
+    // its speed is measured anew once it goes on
+    held.add(job.id);
+    meters.delete(job.id);
+    return;
+  }
   if (job.status === 'running') {
     const meter = meters.get(job.id) ?? new TransferMeter(now);
     meters.set(job.id, meter);
     meter.sample(now, job.bytesDone);
     return;
   }
-  if (!isActiveJob(job)) expected.delete(job.id);
+  const wasHeld = held.has(job.id);
+  if (!isActiveJob(job)) {
+    expected.delete(job.id);
+    held.delete(job.id);
+  }
   const meter = meters.get(job.id);
   if (!meter) return;
   meters.delete(job.id);
   // a job stopped on a name collision waits for the person: its time is not the way's
-  if (job.status !== 'completed') return;
+  if (job.status !== 'completed' || wasHeld) return;
   const from = transferEnd(job.sources[0] ?? '');
   // a move within one disk or server only renames: it says nothing of how fast bytes go
   if (!job.destination || job.bytesDone <= 0) return;
@@ -64,7 +76,8 @@ export function jobPace(
   job: OperationJob,
   now = performance.now(),
 ): { speed: number; secondsLeft?: number } | undefined {
-  const speed = job.status === 'running' ? meters.get(job.id)?.speed(now) : undefined;
+  const speed =
+    job.status === 'running' && !job.paused ? meters.get(job.id)?.speed(now) : undefined;
   if (!speed) return undefined;
   const whole = wholeSize(job);
   return {

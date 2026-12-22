@@ -1,4 +1,4 @@
-import { remoteLimits } from '../../domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 
 interface Job {
   thumbnail: boolean;

@@ -1,10 +1,10 @@
 import { deflateSync } from 'node:zlib';
 import type { CodeDetector } from './detector';
-import { codePDF, codePNG, codeSVG } from '../../domain/barcodes/drawing';
-import type { FoundCodes, NewCodeRequest } from '../../domain/barcodes/found';
-import { detectedBytes, foundCodes, newCodeProblem } from '../../domain/barcodes/found';
-import type { QRCode } from '../../domain/barcodes/qr';
-import { encodeQR } from '../../domain/barcodes/qr';
+import { codePDF, codePNG, codeSVG } from '@/domain/barcodes/drawing';
+import type { FoundCodes, NewCodeRequest } from '@/domain/barcodes/found';
+import { detectedBytes, foundCodes, newCodeProblem } from '@/domain/barcodes/found';
+import type { QRCode } from '@/domain/barcodes/qr';
+import { encodeQR } from '@/domain/barcodes/qr';
 
 /** A picture as PNG bytes, held until `release`. */
 export interface PictureLease {

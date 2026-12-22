@@ -7,15 +7,15 @@ import type {
   ReconstructionRequest,
   ReconstructionReply,
   ReconstructionSummary,
-} from '../../domain/canvases/reconstruction';
-import { reconstructionJobSchema, reconstructionModel } from '../../domain/canvases/reconstruction';
-import type { SegmentationPicture } from '../../domain/models/segmentation';
-import { errorMessage } from '../../domain/errors';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/canvases/reconstruction';
+import { reconstructionJobSchema, reconstructionModel } from '@/domain/canvases/reconstruction';
+import type { SegmentationPicture } from '@/domain/models/segmentation';
+import { errorMessage } from '@/domain/errors';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import type { Canvases } from './service';
 import { reconstructionMask } from './reconstruction-mask';
 import { validateReconstructedGLB } from './glb';
-import { providerResponseJSON, requestProvider } from '../models/provider-response';
+import { providerResponseJSON, requestProvider } from '@/desktop/models/provider-response';
 
 const apiRoot = 'https://queue.fal.run/fal-ai/sam-3';
 const requestID = z.string().regex(/^[a-zA-Z0-9_-]{1,200}$/);

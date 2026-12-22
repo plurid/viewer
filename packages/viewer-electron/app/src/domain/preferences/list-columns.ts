@@ -1,4 +1,4 @@
-import type { ListColumn, UIPreferences } from '../contracts';
+import type { ListColumn, UIPreferences } from '@/domain/contracts';
 
 export const listColumns: { id: ListColumn; label: string; width: number; visible: boolean }[] = [
   { id: 'name', label: 'Name', width: 0, visible: true },

@@ -1,7 +1,7 @@
-import type { OperationRequest } from '../src/domain/contracts';
+import type { OperationRequest } from '@/domain/contracts';
 import { describe, expect, it } from 'vitest';
-import { outputName, singleOutput } from '../src/desktop/operations/destinations';
-import { transformPlanSchema } from '../src/domain/operations/transforms';
+import { outputName, singleOutput } from '@/desktop/operations/destinations';
+import { transformPlanSchema } from '@/domain/operations/transforms';
 
 const photo = '/Work/Photo.jpg';
 const transform = (plan: object) => transformPlanSchema.parse(plan);

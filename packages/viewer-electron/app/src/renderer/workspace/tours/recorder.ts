@@ -1,14 +1,10 @@
-import {
-  sameSourceVersion,
-  sourceVersion,
-  type EvidenceAnchor,
-} from '../../../domain/files/inspection';
+import { sameSourceVersion, sourceVersion, type EvidenceAnchor } from '@/domain/files/inspection';
 import {
   anchorFromPreviewState,
   recordedCaption,
   stateAnchored,
   type PreviewMeasures,
-} from '../../../domain/tours/record';
+} from '@/domain/tours/record';
 import {
   commonFolder,
   fileName,
@@ -20,12 +16,12 @@ import {
   type RecordedVersion,
   type TourDocument,
   type TourStop,
-} from '../../../domain/tours/tour';
-import { slugID } from '../../../domain/ids';
-import { activeWorkspace, getState, previewValues } from '../../state/store';
-import { choosePreview } from '../../previews/registry';
-import type { WorkspaceController } from '../context';
-import { rememberTour } from '../tour';
+} from '@/domain/tours/tour';
+import { slugID } from '@/domain/ids';
+import { activeWorkspace, getState, previewValues } from '@/renderer/state/store';
+import { choosePreview } from '@/renderer/previews/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { rememberTour } from '@/renderer/workspace/tour';
 import type { PlayableTour } from './player';
 
 /** A stop while it is edited: its file by full path, until the tour is saved beside it. */

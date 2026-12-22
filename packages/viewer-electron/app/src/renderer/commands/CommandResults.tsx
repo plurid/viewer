@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Icon } from '../ui/Icon';
-import { PathLabel } from '../ui/PathLabel';
-import { FileName } from '../ui/FileName';
+import { Icon } from '@/renderer/ui/Icon';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { FileName } from '@/renderer/ui/FileName';
 import type { DiscoverableCommand, ResolvedCommand } from './registry';
 
 interface ResultOrder {

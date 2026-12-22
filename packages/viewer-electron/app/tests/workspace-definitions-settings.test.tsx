@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { DesktopEvent } from '../src/domain/contracts';
-import type { DefinitionCatalog } from '../src/domain/workspaces/definitions/schema';
-import { WorkspaceDefinitionsSettings } from '../src/renderer/ui/settings/WorkspaceDefinitionsSettings';
+import type { DesktopEvent } from '@/domain/contracts';
+import type { DefinitionCatalog } from '@/domain/workspaces/definitions/schema';
+import { WorkspaceDefinitionsSettings } from '@/renderer/ui/settings/WorkspaceDefinitionsSettings';
 
 const catalog: DefinitionCatalog = {
   revision: 1,

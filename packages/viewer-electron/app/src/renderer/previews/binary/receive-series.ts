@@ -1,6 +1,6 @@
-import type { PreviewBytes } from '../../../domain/previews/data/bytes';
-import { errorMessage } from '../../../domain/errors';
-import { readerProblemFields } from '../../../domain/previews/reader-problem';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
+import { errorMessage } from '@/domain/errors';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { sourceBytes } from './source';
 import type { BinaryRequest } from './reader';
 

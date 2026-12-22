@@ -2,10 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
-import type { ExecutionGrant } from '../src/domain/agents/requests';
-import { terminalReadCharacters } from '../src/domain/agents/requests';
-import { defaultSettings } from '../src/domain/services';
-import { AgentGrants } from '../src/renderer/ui/agents/AgentGrants';
+import type { ExecutionGrant } from '@/domain/agents/requests';
+import { terminalReadCharacters } from '@/domain/agents/requests';
+import { defaultSettings } from '@/domain/services';
+import { AgentGrants } from '@/renderer/ui/agents/AgentGrants';
 
 afterEach(cleanup);
 

@@ -1,6 +1,8 @@
 import { previewProblem } from './preview-problem';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Resource } from '../../domain/contracts';
+import type { Resource } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import { notDownloadedCode } from '@/domain/files/downloads';
 
 interface Load {
   resource?: Resource;
@@ -59,7 +61,11 @@ export function useResource(
           if (!abort.signal.aborted)
             setLoad({
               signal: abort.signal,
-              error: previewProblem(error, "Viewer couldn't open this file for preview."),
+              // not a failure: the preview offers Download Now
+              error:
+                error?.code === notDownloadedCode
+                  ? errorMessage(error)
+                  : previewProblem(error, "Viewer couldn't open this file for preview."),
               code: error?.code || '',
             });
         })

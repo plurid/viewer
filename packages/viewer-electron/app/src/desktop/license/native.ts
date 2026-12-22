@@ -1,8 +1,8 @@
 import { shell } from 'electron';
 import path from 'node:path';
-import { browserAddress } from '../../domain/previews/browser';
-import type { LicenseStatus } from '../../domain/license/license';
-import { licenseConfiguration } from '../release';
+import { browserAddress } from '@/domain/previews/browser';
+import type { LicenseStatus } from '@/domain/license/license';
+import { licenseConfiguration } from '@/desktop/release';
 import { License } from './license';
 
 async function openPurchase(url: string): Promise<void> {

@@ -2,12 +2,12 @@ import { expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { workbenchPDF } from './pdf-fixtures';
-import { validateTransform } from '../src/domain/operations/transforms';
-import { Transforms } from '../src/desktop/transforms/transforms';
-import { transformImage } from '../src/desktop/transforms/image';
-import { runProcessor } from '../src/desktop/transforms/process';
+import { validateTransform } from '@/domain/operations/transforms';
+import { Transforms } from '@/desktop/transforms/transforms';
+import { transformImage } from '@/desktop/transforms/image';
+import { runProcessor } from '@/desktop/transforms/process';
 
 const rootProcessors = path.resolve(
   'assets',

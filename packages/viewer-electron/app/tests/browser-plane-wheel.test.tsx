@@ -15,16 +15,16 @@ import {
   renderPlurid,
 } from '@plurid/plurid-react/testing';
 import type { RenderedPlurid } from '@plurid/plurid-react/testing';
-import BrowserPlane from '../src/renderer/browser/BrowserPlane';
-import { CURRENT_STATE_VERSION } from '../src/domain/contracts';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import type { BrowserRequest } from '../src/domain/previews/browser';
-import { flushState, initialize } from '../src/renderer/state/store';
-import { surfaceConfiguration } from '../src/renderer/workspace/surface-configuration';
+import BrowserPlane from '@/renderer/browser/BrowserPlane';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import type { BrowserRequest } from '@/domain/previews/browser';
+import { flushState, initialize } from '@/renderer/state/store';
+import { surfaceConfiguration } from '@/renderer/workspace/surface-configuration';
 
-vi.mock('../src/renderer/browser/runtime', () => ({ connectBrowsers() {} }));
-vi.mock('../src/renderer/browser/frames', () => ({ browserFrames: () => () => {} }));
-vi.mock('../src/renderer/local-servers/runtime', () => ({
+vi.mock('@/renderer/browser/runtime', () => ({ connectBrowsers() {} }));
+vi.mock('@/renderer/browser/frames', () => ({ browserFrames: () => () => {} }));
+vi.mock('@/renderer/local-servers/runtime', () => ({
   localServerSessions: () => ({
     subscribeAll: () => () => {},
     generation: () => 0,

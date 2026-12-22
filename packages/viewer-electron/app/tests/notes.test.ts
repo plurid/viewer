@@ -2,15 +2,15 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Notes } from '../src/desktop/editing/notes';
+import { Notes } from '@/desktop/editing/notes';
 import {
   noteRequestSchema,
   checklistItems,
   editChecklist,
   reorderChecklist,
   removeChecklistItem,
-} from '../src/domain/editing/notes';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/editing/notes';
+import { temporaryRoot } from '@tools/temporary';
 import {
   changeNote,
   finishNoteTrash,
@@ -20,10 +20,10 @@ import {
   noteSession,
   prepareNoteTrash,
   trimNoteSessions,
-} from '../src/renderer/notes/sessions';
-import { initialize } from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
-import { confirmClose } from '../src/renderer/editing/unsaved';
+} from '@/renderer/notes/sessions';
+import { initialize } from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
+import { confirmClose } from '@/renderer/editing/unsaved';
 
 afterEach(() => vi.unstubAllGlobals());
 it('bounds retained note views while preserving dirty sessions and in-flight saves', async () => {

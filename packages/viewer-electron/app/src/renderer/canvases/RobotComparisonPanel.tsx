@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import type {
   ExperimentDocument as CanvasDocument,
   ExperimentAPI,
-} from '../../domain/robotics/experiment-canvases';
-import type { RobotComparisonReport, RobotComparisonSide } from '../../domain/robotics/task';
-import { errorMessage } from '../../domain/errors';
-import { Disclosure } from '../ui/Disclosure';
+} from '@/domain/robotics/experiment-canvases';
+import type { RobotComparisonReport, RobotComparisonSide } from '@/domain/robotics/task';
+import { errorMessage } from '@/domain/errors';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 const millimetres = (value: number) => (value * 1000).toFixed(3) + ' mm';
 function measured(side: RobotComparisonSide, targetID: string) {

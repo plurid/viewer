@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { itemIdentity, temporalIdentity } from '../src/domain/files/item-identity';
+import { itemIdentity, temporalIdentity } from '@/domain/files/item-identity';
 /**
  * A TOUR ON THE REAL ENGINE: Plurid's application (0.0.0-43) mounted as the workspace surface
  * mounts it, its roots from the workspace and placed by `placeRoots`, and Viewer's controller and
@@ -18,19 +18,19 @@ import {
   installMatchMedia,
   installPointerEvents,
 } from '@plurid/plurid-react/testing';
-import type { FileEntry } from '../src/domain/contracts';
-import type { TourRequest, TourStop } from '../src/domain/tours/tour';
+import type { FileEntry } from '@/domain/contracts';
+import type { TourRequest, TourStop } from '@/domain/tours/tour';
 import {
   activeWorkspace,
   flushState,
   initialize,
   storageAdapter,
   useViewer,
-} from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { placeRoots } from '../src/renderer/workspace/root-placement';
-import { playTour, stopTour, subscribeTour, tourPlayback } from '../src/renderer/workspace/tour';
-import { flattenTree, hostID, surfaceRoutes } from '../src/renderer/workspace/tree';
+} from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { placeRoots } from '@/renderer/workspace/root-placement';
+import { playTour, stopTour, subscribeTour, tourPlayback } from '@/renderer/workspace/tour';
+import { flattenTree, hostID, surfaceRoutes } from '@/renderer/workspace/tree';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1_761_800_000_000, size: 100 };
 const file = (path: string): FileEntry => ({

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nextAlphaVersion } from '../src/domain/updates/version';
+import { nextAlphaVersion } from '@/domain/updates/version';
 
 export async function nextManifestVersion(file: string): Promise<string> {
   const manifest = JSON.parse(await readFile(file, 'utf8'));

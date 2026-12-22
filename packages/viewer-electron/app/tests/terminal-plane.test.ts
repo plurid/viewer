@@ -7,18 +7,18 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { TerminalPane } from '../src/domain/contracts';
+import type { TerminalPane } from '@/domain/contracts';
 
 const fake = vi.hoisted(() => ({ session: undefined as unknown as Record<string, unknown> }));
-vi.mock('../src/renderer/terminals/sessions', () => ({
+vi.mock('@/renderer/terminals/sessions', () => ({
   terminalSession: async () => fake.session,
   trimTerminals: () => {},
 }));
-import { TerminalPlane } from '../src/renderer/terminals/TerminalPlane';
-import { openTerminalFind } from '../src/renderer/terminals/find';
-import { setPreviewControlsSlot } from '../src/renderer/previews/controls';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { getState, initialize, receiveSettings } from '../src/renderer/state/store';
+import { TerminalPlane } from '@/renderer/terminals/TerminalPlane';
+import { openTerminalFind } from '@/renderer/terminals/find';
+import { setPreviewControlsSlot } from '@/renderer/previews/controls';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { getState, initialize, receiveSettings } from '@/renderer/state/store';
 
 let results: ((event: { resultIndex: number; resultCount: number }) => void) | undefined;
 beforeEach(() => {

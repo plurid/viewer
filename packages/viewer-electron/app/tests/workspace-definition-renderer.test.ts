@@ -1,21 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SavedState } from '../src/domain/contracts';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { SavedState } from '@/domain/contracts';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   closeDefinedWorkspace,
   openDefinition,
   resetDefinition,
   saveDefinition,
-} from '../src/renderer/state/definitions';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { removePanes } from '../src/renderer/state/panes';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
-import { savePatch, update } from '../src/renderer/state/core';
-import { flushState } from '../src/renderer/state/persistence';
+} from '@/renderer/state/definitions';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { removePanes } from '@/renderer/state/panes';
+import { activeWorkspace, getState, initialize, navigate } from '@/renderer/state/store';
+import { savePatch, update } from '@/renderer/state/core';
+import { flushState } from '@/renderer/state/persistence';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 const unsaved = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
-vi.mock('../src/renderer/editing/unsaved', () => ({
+vi.mock('@/renderer/editing/unsaved', () => ({
   confirmClose: unsaved.confirm,
   prepareClose: async () => ((await unsaved.confirm()) ? async () => {} : undefined),
   discardUnsaved: vi.fn(),

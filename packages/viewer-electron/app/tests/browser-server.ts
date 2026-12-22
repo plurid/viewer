@@ -1,78 +1,78 @@
-import type { ComparisonRequest } from '../src/domain/comparison/folders';
-import type { GitRequest } from '../src/domain/comparison/git';
-import type { TerminalStart } from '../src/domain/automation/actions';
-import { GitReader } from '../src/desktop/comparison/git';
-import { GitWorktrees } from '../src/desktop/comparison/worktrees';
-import { JournalStore } from '../src/desktop/journal/store';
-import { JournalActivity } from '../src/desktop/journal/activity';
-import { createJournalHandlers } from '../src/desktop/journal/handlers';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { definitionCommandLookup } from '../src/desktop/workspaces/definition-command-lookup';
-import { ExecutionConfirmations } from '../src/desktop/actions/execution-confirmations';
-import { schemas } from '../src/desktop/ipc/schemas';
-import type { OperationPlanRequest } from '../src/domain/operations/operation-plan';
-import type { FileInformationPatch } from '../src/domain/files/information';
-import type { AgentClientRequest } from '../src/domain/agents/clients';
+import type { ComparisonRequest } from '@/domain/comparison/folders';
+import type { GitRequest } from '@/domain/comparison/git';
+import type { TerminalStart } from '@/domain/automation/actions';
+import { GitReader } from '@/desktop/comparison/git';
+import { GitWorktrees } from '@/desktop/comparison/worktrees';
+import { JournalStore } from '@/desktop/journal/store';
+import { JournalActivity } from '@/desktop/journal/activity';
+import { createJournalHandlers } from '@/desktop/journal/handlers';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { definitionCommandLookup } from '@/desktop/workspaces/definition-command-lookup';
+import { ExecutionConfirmations } from '@/desktop/actions/execution-confirmations';
+import { schemas } from '@/desktop/ipc/schemas';
+import type { OperationPlanRequest } from '@/domain/operations/operation-plan';
+import type { FileInformationPatch } from '@/domain/files/information';
+import type { AgentClientRequest } from '@/domain/agents/clients';
 import type { ReadableStream } from 'node:stream/web';
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import type { FileVisibility } from '../src/desktop/files/visibility';
-import { rename, mkdir, realpath, writeFile } from 'node:fs/promises';
+import type { FileVisibility } from '@/desktop/files/visibility';
+import { readFile, rename, mkdir, realpath, writeFile } from 'node:fs/promises';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { License } from '../src/desktop/license/license';
-import { issueLicenseKey } from '../tools/license-key';
+import { License } from '@/desktop/license/license';
+import { issueLicenseKey } from '@tools/license-key';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import type { ServerResponse } from 'node:http';
 import rendererConfig from '../vite.renderer.config';
 import { createFixtures } from './fixtures';
-import { Resources } from '../src/desktop/previews/resources';
-import { WebPreviews } from '../src/desktop/previews/web/service';
-import type { LocalServerAction } from '../src/domain/previews/web';
-import { Operations } from '../src/desktop/operations/operations';
-import { TextFiles } from '../src/desktop/editing/text-files';
-import { TextBuffers, type TextBuffer } from '../src/desktop/editing/text-buffers';
-import type { TextVersion } from '../src/domain/editing/documents';
-import { Watchers } from '../src/desktop/files/watchers';
-import { FolderSizes } from '../src/desktop/files/folder-sizes';
-import { Search } from '../src/desktop/search/search';
-import { Storage } from '../src/desktop/persistence/storage';
-import { Projects } from '../src/desktop/workspaces/projects';
-import { Tours } from '../src/desktop/workspaces/tours';
-import { Workflows } from '../src/desktop/automation/workflows';
-import { WatchRules } from '../src/desktop/automation/watch-rules';
-import type { WatchRuleRequest } from '../src/domain/automation/watch-rules';
-import { Relationships } from '../src/desktop/workspaces/relationships';
-import type { RelationshipsRequest } from '../src/domain/files/relationships';
-import { inspectFile } from '../src/desktop/files/inspection';
-import type { WorkflowRequest } from '../src/domain/automation/workflows';
-import { Checkpoints } from '../src/desktop/operations/checkpoints';
-import { AgentClients } from '../src/desktop/agents/agent-clients';
-import { Comparisons } from '../src/desktop/comparison/comparison';
-import { OperationPlans } from '../src/desktop/operations/operation-plans';
-import type { CheckpointRequest } from '../src/domain/operations/change-plan';
-import type { ProjectRequest } from '../src/domain/workspaces/project';
-import type { TourRequest } from '../src/domain/tours/tour';
-import { entry, list } from '../src/desktop/files/filesystem';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { checkHistoryFolder } from '../src/desktop/files/folder-history';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { FileInformationService } from '../src/desktop/files/file-information';
-import { FileIndex } from '../src/desktop/search/index-core';
-import { ActionPlanner } from '../src/desktop/actions/planner';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { newModelProvider } from '../src/domain/models/providers';
-import { localSamples } from '../tools/playground/catalog';
-import { emptySessionKeys } from '../src/domain/preferences/session-keys';
+import { Resources } from '@/desktop/previews/resources';
+import { WebPreviews } from '@/desktop/previews/web/service';
+import type { LocalServerAction } from '@/domain/previews/web';
+import { Operations } from '@/desktop/operations/operations';
+import { TextFiles } from '@/desktop/editing/text-files';
+import { TextBuffers, type TextBuffer } from '@/desktop/editing/text-buffers';
+import type { TextVersion } from '@/domain/editing/documents';
+import { Watchers } from '@/desktop/files/watchers';
+import { FolderSizes } from '@/desktop/files/folder-sizes';
+import { Search } from '@/desktop/search/search';
+import { Storage } from '@/desktop/persistence/storage';
+import { Projects } from '@/desktop/workspaces/projects';
+import { Tours } from '@/desktop/workspaces/tours';
+import { Workflows } from '@/desktop/automation/workflows';
+import { WatchRules } from '@/desktop/automation/watch-rules';
+import type { WatchRuleRequest } from '@/domain/automation/watch-rules';
+import { Relationships } from '@/desktop/workspaces/relationships';
+import type { RelationshipsRequest } from '@/domain/files/relationships';
+import { inspectFile } from '@/desktop/files/inspection';
+import type { WorkflowRequest } from '@/domain/automation/workflows';
+import { Checkpoints } from '@/desktop/operations/checkpoints';
+import { AgentClients } from '@/desktop/agents/agent-clients';
+import { Comparisons } from '@/desktop/comparison/comparison';
+import { OperationPlans } from '@/desktop/operations/operation-plans';
+import type { CheckpointRequest } from '@/domain/operations/change-plan';
+import type { ProjectRequest } from '@/domain/workspaces/project';
+import type { TourRequest } from '@/domain/tours/tour';
+import { entry, list } from '@/desktop/files/filesystem';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { checkHistoryFolder } from '@/desktop/files/folder-history';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { FileInformationService } from '@/desktop/files/file-information';
+import { FileIndex } from '@/desktop/search/index-core';
+import { ActionPlanner } from '@/desktop/actions/planner';
+import { extractDocument } from '@/desktop/previews/formats';
+import { newModelProvider } from '@/domain/models/providers';
+import { localSamples } from '@tools/playground/catalog';
+import { emptySessionKeys } from '@/domain/preferences/session-keys';
 import type {
   SettingsPatch,
   IndexedQuery,
   ActionRequest,
   ActionApproval,
   SettingsSnapshot,
-} from '../src/domain/services';
+} from '@/domain/services';
 import type {
   ApiMethod,
   DesktopEvent,
@@ -80,7 +80,7 @@ import type {
   SavedState,
   SearchRequest,
   Resource,
-} from '../src/domain/contracts';
+} from '@/domain/contracts';
 
 const fixturePort = Number(process.env.VIEWER_TEST_PORT ?? 4173);
 if (!Number.isInteger(fixturePort) || fixturePort < 1024 || fixturePort > 65535)
@@ -948,6 +948,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       return null;
     case 'openWith':
       return;
+    case 'alwaysOpenWith':
+      return null;
     case 'folderSizeStart':
       return sizes.start((args[0] as string[]).map(scoped));
     case 'folderSizeGet':
@@ -997,6 +999,8 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       return operations.all();
     case 'cancelJob':
       return operations.cancel(args[0] as string);
+    case 'pauseJob':
+      return operations.pause(args[0] as string, args[1] as boolean);
     case 'resolveCollision':
       return operations.resolve(
         args[0] as string,
@@ -1085,6 +1089,14 @@ async function invoke(method: ApiMethod, args: unknown[]): Promise<unknown> {
       return;
     case 'fileIdentity':
       return null;
+    case 'checksum':
+      return createHash('sha256')
+        .update(await readFile(scoped(args[0] as string)))
+        .digest('hex');
+    case 'checksumCancel':
+    case 'download':
+    case 'downloadCancel':
+      return;
   }
 }
 const server = await createServer({

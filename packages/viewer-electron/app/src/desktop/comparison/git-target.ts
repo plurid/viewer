@@ -1,9 +1,9 @@
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { AgentWorkspaceSnapshot } from '../../domain/agents/requests';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { AgentWorkspaceSnapshot } from '@/domain/agents/requests';
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { containsPath } from '../files/containment';
-import { assertLocalPath } from '../files/local-path';
+import { containsPath } from '@/desktop/files/containment';
+import { assertLocalPath } from '@/desktop/files/local-path';
 
 export interface GitTargetWindow {
   originID: string;

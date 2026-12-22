@@ -1,7 +1,7 @@
-import type { SavedState, Workspace } from '../contracts';
+import type { SavedState, Workspace } from '@/domain/contracts';
 import type { DefinitionCatalog, WorkspaceDefinition } from './definitions/schema';
 import type { FoundKeyChange } from './found/catalog';
-import { plural } from '../plural';
+import { plural } from '@/domain/plural';
 
 export function rekeyFoundLinks(
   workspaces: Workspace[],

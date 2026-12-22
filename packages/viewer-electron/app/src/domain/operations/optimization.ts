@@ -1,9 +1,9 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { z } from 'zod';
 import type { ImageTransform, PDFTransform } from './transforms';
 import { imageTransformSchema, pdfTransformSchema } from './transforms';
 import { optimizationTargetSchema } from './optimization-target';
-import { formatBytes } from '../files/entries';
+import { formatBytes } from '@/domain/files/entries';
 export const optimizationOptionsSchema = z
   .object({
     preset: z.enum(['lossless', 'balanced', 'small']),

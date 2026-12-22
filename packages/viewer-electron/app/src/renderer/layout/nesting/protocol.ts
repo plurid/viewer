@@ -1,8 +1,8 @@
 /** Messages between the nesting panel and its two workers: one reads drawings, one nests. */
-import type { DrawingLayer } from '../../../domain/layout/nesting/drawing';
-import type { NestProblem } from '../../../domain/layout/nesting/nest';
-import type { FileParts, Part } from '../../../domain/layout/nesting/parts';
-import type { NestUpdate } from '../../../domain/layout/nesting/search';
+import type { DrawingLayer } from '@/domain/layout/nesting/drawing';
+import type { NestProblem } from '@/domain/layout/nesting/nest';
+import type { FileParts, Part } from '@/domain/layout/nesting/parts';
+import type { NestUpdate } from '@/domain/layout/nesting/search';
 
 /** A part as the panel shows it: its entities stay with the desktop writer. */
 export type PartView = Omit<Part, 'entities'>;

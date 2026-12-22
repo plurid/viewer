@@ -1,10 +1,11 @@
+import type { PauseSwitch } from '@/domain/operations/pause';
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import { itemIdentity, readItemIdentity } from '../../domain/files/item-identity';
-import { remoteLimits } from '../../domain/remote/limits';
-import { connectionID, remotePath } from '../../domain/remote/location';
+import { itemIdentity, readItemIdentity } from '@/domain/files/item-identity';
+import { remoteLimits } from '@/domain/remote/limits';
+import { connectionID, remotePath } from '@/domain/remote/location';
 import { RemoteRequestError } from './primitives';
 import type { SFTPClient } from './sftp/client';
 import { SFTPError } from './sftp/errors';
@@ -35,6 +36,7 @@ export type TransferRun = (
   signal: AbortSignal,
   progress: RemoteProgress,
   source?: SFTPClient,
+  pause?: PauseSwitch,
 ) => Promise<RemotePrimitiveReply>;
 
 /** The bytes read from a file of this Mac at a time, as a local copy streams them. */
@@ -115,11 +117,13 @@ async function* readLocal(
   input: FileHandle,
   size: number,
   signal: AbortSignal,
+  pause?: PauseSwitch,
 ): AsyncGenerator<Buffer> {
   const buffer = Buffer.allocUnsafe(Math.min(localBlockBytes, Math.max(size, 1)));
   let offset = 0;
   while (offset < size) {
     signal.throwIfAborted();
+    await pause?.wait(signal);
     const length = Math.min(buffer.length, size - offset);
     const { bytesRead } = await onMac(() => input.read(buffer, 0, length, offset));
     if (!bytesRead) throw changed('The file on this Mac became shorter while it was sent.');
@@ -190,6 +194,7 @@ async function upload(
   request: Extract<RemotePrimitive, { type: 'upload' }>,
   signal: AbortSignal,
   progress: RemoteProgress,
+  pause?: PauseSwitch,
 ): Promise<RemotePrimitiveReply> {
   // the item itself: a link put in its place is refused, never followed
   const input = await onMac(() =>
@@ -205,7 +210,7 @@ async function upload(
     const handle = await client.open(target, 'create', { permissions: 0o600 }, { signal });
     let closed = false;
     try {
-      const sent = await pwrite(client, handle, readLocal(input, before.size, signal), {
+      const sent = await pwrite(client, handle, readLocal(input, before.size, signal, pause), {
         signal,
         onProgress: (bytes) => progress(Number(bytes)),
       });
@@ -237,6 +242,7 @@ async function download(
   request: Extract<RemotePrimitive, { type: 'download' }>,
   signal: AbortSignal,
   progress: RemoteProgress,
+  pause?: PauseSwitch,
 ): Promise<RemotePrimitiveReply> {
   // the item itself, not what a link points to. A FIFO would block the whole channel on OPEN.
   if (!regularFile((await client.lstat(file, { signal })).permissions)) {
@@ -261,7 +267,7 @@ async function download(
     );
     try {
       let written = 0;
-      for await (const chunk of pread(client, source, { signal, length: before.size })) {
+      for await (const chunk of pread(client, source, { signal, length: before.size, pause })) {
         await writeLocal(output, chunk, written);
         written += chunk.length;
         progress(written);
@@ -292,6 +298,7 @@ async function relay(
   to: Buffer,
   signal: AbortSignal,
   progress: RemoteProgress,
+  pause?: PauseSwitch,
 ): Promise<RemotePrimitiveReply> {
   if (!regularFile((await source.lstat(from, { signal })).permissions)) {
     throw new RemoteRequestError(
@@ -309,7 +316,7 @@ async function relay(
     let closed = false;
     try {
       // one channel's reads are the other's writes: each waits for the other's room
-      const bytes = pread(source, input, { signal, length: before.size });
+      const bytes = pread(source, input, { signal, length: before.size, pause });
       const sent = await pwrite(target, output, bytes, {
         signal,
         onProgress: (done) => progress(Number(done)),
@@ -354,22 +361,24 @@ export function transferPrimitive(request: RemoteTransferPrimitive): TransferRun
           'A file of this Mac is sent only as it was seen.',
         );
       }
-      return (client, signal, progress) => upload(client, file, request, signal, progress);
+      return (client, signal, progress, _source, pause) =>
+        upload(client, file, request, signal, progress, pause);
     }
     case 'download':
       localPath(request.to);
-      return (client, signal, progress) => download(client, file, request, signal, progress);
+      return (client, signal, progress, _source, pause) =>
+        download(client, file, request, signal, progress, pause);
     case 'relay': {
       connectionID.parse(request.connection);
       const to = Buffer.from(remotePath.parse(request.to));
-      return (client, signal, progress, source) => {
+      return (client, signal, progress, source, pause) => {
         if (!source) {
           throw new RemoteRequestError(
             'VIEWER_REMOTE_DISCONNECTED',
             'Connect to both servers first.',
           );
         }
-        return relay(source, client, file, to, signal, progress);
+        return relay(source, client, file, to, signal, progress, pause);
       };
     }
   }

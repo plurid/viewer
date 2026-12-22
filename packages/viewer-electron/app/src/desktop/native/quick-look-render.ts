@@ -1,10 +1,10 @@
-import { maxImagePages } from '../../domain/previews/images/rendered';
+import { maxImagePages } from '@/domain/previews/images/rendered';
 import { gunzipSync } from 'node:zlib';
-import { runProcessor } from '../transforms/process';
-import { imageDimensions } from '../previews/image-dimensions';
-import type { Decoder } from '../previews/derived';
-import { binaryEPS, epsHeader } from '../../domain/previews/documents/postscript';
-import { previewBytes } from '../previews/input-copy';
+import { runProcessor } from '@/desktop/transforms/process';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
+import type { Decoder } from '@/desktop/previews/derived';
+import { binaryEPS, epsHeader } from '@/domain/previews/documents/postscript';
+import { previewBytes } from '@/desktop/previews/input-copy';
 
 /** The longest edge of a rendered preview. */
 const renditionSize = 4096;

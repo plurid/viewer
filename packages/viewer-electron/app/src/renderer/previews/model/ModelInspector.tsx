@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { IconButton } from '../../ui/primitives';
-import { plural } from '../../../domain/plural';
-import type { ModelInspection, ModelPart } from '../../../domain/previews/models/parts';
+import { IconButton } from '@/renderer/ui/primitives';
+import { plural } from '@/domain/plural';
+import type { ModelInspection, ModelPart } from '@/domain/previews/models/parts';
 import { partMatches, type Assembly } from './inspection';
 import './inspection.css';
 

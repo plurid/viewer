@@ -3,7 +3,7 @@ import {
   buildVersionMinimum,
   compatibleMacOSMinimum,
   macOSMinimum,
-} from '../tools/native-build/macos-target';
+} from '@tools/native-build/macos-target';
 
 it.each([
   ['12.0.0', '13.0', true],

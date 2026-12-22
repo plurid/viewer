@@ -6,9 +6,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { DesktopEvent, FileEntry, Resource } from '../src/domain/contracts';
+import type { DesktopEvent, FileEntry, Resource } from '@/domain/contracts';
 
-vi.mock('../src/renderer/previews/registry', () => ({
+vi.mock('@/renderer/previews/registry', () => ({
   choosePreview: () => ({
     id: 'probe',
     label: 'Probe',
@@ -17,12 +17,12 @@ vi.mock('../src/renderer/previews/registry', () => ({
     load: async () => ({ default: () => null }),
   }),
 }));
-import { PreviewHost } from '../src/renderer/previews/PreviewHost';
-import { registerEditingPlane } from '../src/renderer/editing/planes';
-import { initialize } from '../src/renderer/state/store';
-import { formatBytes } from '../src/domain/files/entries';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
+import { PreviewHost } from '@/renderer/previews/PreviewHost';
+import { registerEditingPlane } from '@/renderer/editing/planes';
+import { initialize } from '@/renderer/state/store';
+import { formatBytes } from '@/domain/files/entries';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
 
 const entry = (modified: number, size = 4): FileEntry =>
   ({

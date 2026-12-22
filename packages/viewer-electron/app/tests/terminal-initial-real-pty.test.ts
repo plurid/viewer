@@ -5,12 +5,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { realPty } from './support/real-pty';
 import type * as NativePty from 'node-pty';
 import type { Terminal } from '@xterm/xterm';
-import { terminalWindowOptions } from '../src/domain/terminals/window-options';
+import { terminalWindowOptions } from '@/domain/terminals/window-options';
 import type {
   TerminalWorkerReply,
   TerminalWorkerRequest,
-} from '../src/desktop/terminals/terminal-protocol';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/terminals/terminal-protocol';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const fake = vi.hoisted(() => ({
   native: undefined as typeof NativePty | undefined,
@@ -18,7 +18,7 @@ const fake = vi.hoisted(() => ({
   postMessage: vi.fn<(event: TerminalWorkerReply) => void>(),
   writes: [] as string[],
 }));
-vi.mock('../src/desktop/workers/worker-port', () => ({
+vi.mock('@/desktop/workers/worker-port', () => ({
   workerPort: {
     postMessage: fake.postMessage,
     on: (_type: string, receive: typeof fake.receive) => {
@@ -74,7 +74,7 @@ describe('initial input through a real zsh worker', () => {
     fake.postMessage.mockReset().mockImplementation((event) => {
       events.push(event);
     });
-    await import('../src/desktop/terminals/terminal-worker');
+    await import('@/desktop/terminals/terminal-worker');
   });
   afterEach(async () => {
     if (unavailable) return;

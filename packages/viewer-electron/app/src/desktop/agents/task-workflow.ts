@@ -1,20 +1,20 @@
 import path from 'node:path';
 import { lstat, realpath } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import type { FileEntry } from '../../domain/contracts';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { AgentWorkspaceSnapshot } from '../../domain/agents/requests';
+import type { FileEntry } from '@/domain/contracts';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { AgentWorkspaceSnapshot } from '@/domain/agents/requests';
 import type {
   AgentTaskSetup,
   AgentTaskResult,
   AgentTaskBundle,
   TaskWorkflowInput,
-} from '../../domain/agents/task-workflow';
-import { selectAgentWorkspace, taskWorkflowInputSchema } from '../../domain/agents/task-workflow';
-import type { NoteDocument } from '../../domain/editing/notes';
-import type { GitRunner } from '../comparison/git';
-import { GitWorktrees } from '../comparison/worktrees';
-import { addAgentWorktree, assertAgentCheckoutSafe } from '../comparison/agent-worktree';
+} from '@/domain/agents/task-workflow';
+import { selectAgentWorkspace, taskWorkflowInputSchema } from '@/domain/agents/task-workflow';
+import type { NoteDocument } from '@/domain/editing/notes';
+import type { GitRunner } from '@/desktop/comparison/git';
+import { GitWorktrees } from '@/desktop/comparison/worktrees';
+import { addAgentWorktree, assertAgentCheckoutSafe } from '@/desktop/comparison/agent-worktree';
 
 export interface TaskWorkflowContext {
   signal: AbortSignal;

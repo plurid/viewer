@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TerminalWorkerRequest } from '../src/desktop/terminals/terminal-protocol';
+import type { TerminalWorkerRequest } from '@/desktop/terminals/terminal-protocol';
 
 const fake = vi.hoisted(() => ({
   receive: undefined as ((event: { data: unknown }) => void) | undefined,
   postMessage: vi.fn(),
   spawn: vi.fn(),
 }));
-vi.mock('../src/desktop/workers/worker-port', () => ({
+vi.mock('@/desktop/workers/worker-port', () => ({
   workerPort: {
     postMessage: fake.postMessage,
     on: (_type: string, receive: typeof fake.receive) => {
@@ -15,7 +15,7 @@ vi.mock('../src/desktop/workers/worker-port', () => ({
   },
 }));
 vi.mock('node-pty', () => ({ spawn: fake.spawn }));
-import '../src/desktop/terminals/terminal-worker';
+import '@/desktop/terminals/terminal-worker';
 
 const processes: ReturnType<typeof processStub>[] = [];
 let nextID = 0;

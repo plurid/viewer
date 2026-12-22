@@ -6,18 +6,18 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { BrowserPane as Pane } from '../../domain/contracts';
-import type { BrowserRequest, BrowserSnapshot } from '../../domain/previews/browser';
-import { browserAddress } from '../../domain/previews/browser';
-import { IconButton, tryAgainLabel } from '../ui/primitives';
-import { measureLocalPoint, type Point } from '../ui/projectedResize';
-import { activeWorkspace, getState, updatePane } from '../state/store';
-import { connectLocalServers, localServerSessions } from '../local-servers/runtime';
+import type { BrowserPane as Pane } from '@/domain/contracts';
+import type { BrowserRequest, BrowserSnapshot } from '@/domain/previews/browser';
+import { browserAddress } from '@/domain/previews/browser';
+import { IconButton, tryAgainLabel } from '@/renderer/ui/primitives';
+import { measureLocalPoint, type Point } from '@/renderer/ui/projectedResize';
+import { activeWorkspace, getState, updatePane } from '@/renderer/state/store';
+import { connectLocalServers, localServerSessions } from '@/renderer/local-servers/runtime';
 import { browserFrames } from './frames';
 import { connectBrowsers } from './runtime';
-import { WorkspaceContext } from '../workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 import './browser.css';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 const modifiers = (event: {
   altKey: boolean;

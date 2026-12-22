@@ -1,31 +1,27 @@
 import fs from 'node:fs/promises';
-import { launchWorker, type OwnedWorker } from '../workers/utility-client';
-import type {
-  TerminalEvent,
-  TerminalProfile,
-  TerminalStart,
-} from '../../domain/automation/actions';
-import type { ApplicationSettings } from '../../domain/services';
-import { terminalReadCharacters } from '../../domain/agents/requests';
-import { absolute } from '../files/filesystem';
+import { launchWorker, type OwnedWorker } from '@/desktop/workers/utility-client';
+import type { TerminalEvent, TerminalProfile, TerminalStart } from '@/domain/automation/actions';
+import type { ApplicationSettings } from '@/domain/services';
+import { terminalReadCharacters } from '@/domain/agents/requests';
+import { absolute } from '@/desktop/files/filesystem';
 import { executablePath } from './terminal-launch';
 import { terminateTerminalGroup } from './terminal-groups';
 import { childEnvironment, shellExecutable } from './process-environment';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 import {
   gitTerminalProfileID,
   readOnlyGitAction,
   type GitActionKind,
-} from '../../domain/comparison/git-actions';
-import type { GitTerminalLaunch } from '../comparison/git-actions';
+} from '@/domain/comparison/git-actions';
+import type { GitTerminalLaunch } from '@/desktop/comparison/git-actions';
 import type { TerminalWorkerReply, TerminalWorkerRequest } from './terminal-protocol';
 import { validInitialInput } from './terminal-protocol';
-import { terminalConfirmation } from '../actions/execution-confirmations';
-import { containsPath } from '../files/containment';
+import { terminalConfirmation } from '@/desktop/actions/execution-confirmations';
+import { containsPath } from '@/desktop/files/containment';
 import { TerminalCommands, type RunTerminalCommand } from './terminal-commands';
-import type { TerminalStatus } from '../../domain/terminals/status';
-import { assertLocalPath } from '../files/local-path';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { TerminalStatus } from '@/domain/terminals/status';
+import { assertLocalPath } from '@/desktop/files/local-path';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 
 export interface TerminalStartOptions {
   initialInput?: string;

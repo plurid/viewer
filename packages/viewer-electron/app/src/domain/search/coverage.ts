@@ -1,5 +1,5 @@
-import type { IndexedQuery, IndexedResult, IndexStatus } from '../services';
-import { pathContains } from '../files/paths';
+import type { IndexedQuery, IndexedResult, IndexStatus } from '@/domain/services';
+import { pathContains } from '@/domain/files/paths';
 
 export interface SearchCoverage {
   state: 'complete' | 'partial' | 'unavailable';

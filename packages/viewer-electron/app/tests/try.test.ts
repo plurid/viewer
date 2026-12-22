@@ -1,17 +1,18 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { readChecks } from '../tools/features/catalog';
-import type { Feature } from '../tools/features/catalog';
-import { reviewAreas } from '../tools/review/scenes';
-import type { Scene } from '../tools/review/types';
-import { findTrial } from '../tools/try/find';
-import { fillHome, homeFiles } from '../tools/try/home';
-import { lastResults, recordResult } from '../tools/try/results';
-import { clientConfiguration } from '../tools/try/server';
-import { dragVerdict, situations } from '../tools/try/situations';
-import type { DragObservation } from '../tools/try/situations';
-import { temporaryRoot } from '../tools/temporary';
+import type { Feature } from '@tools/features/catalog';
+import { allChecks } from '@tools/features/map';
+import { reviewAreas } from '@tools/review/scenes';
+import type { Scene } from '@tools/review/types';
+import { findTrial } from '@tools/try/find';
+import { fillHome, homeFiles } from '@tools/try/home';
+import { lastResults, recordResult } from '@tools/try/results';
+import { clientConfiguration } from '@tools/try/server';
+import { dragVerdict, situations } from '@tools/try/situations';
+import type { DragObservation } from '@tools/try/situations';
+import { temporaryRoot } from '@tools/temporary';
 
 const scene = (id: string, title: string, blocked?: string) =>
   ({ id, title, blocked }) as unknown as Scene;
@@ -63,11 +64,8 @@ describe('what to try', () => {
     expect(new Set(names).size).toBe(names.length);
     const sceneNames = new Set(reviewAreas.flatMap((area) => area.scenes.map((item) => item.id)));
     expect(names.filter((name) => sceneNames.has(name))).toEqual([]);
-    const text = await readFile(
-      new URL('../../../../docs/development/server-checks.md', import.meta.url),
-      'utf8',
-    );
-    const known = new Set(readChecks(text).map((check) => check.number));
+    const documents = fileURLToPath(new URL('../../../../docs', import.meta.url));
+    const known = new Set((await allChecks(documents)).map((check) => check.number));
     const asked = situations.flatMap((item) => item.checks);
     expect(asked.filter((number) => !known.has(number))).toEqual([]);
     expect(new Set(asked).size).toBe(asked.length);

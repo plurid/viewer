@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
-import { formatBytes, kindLabel } from '../../domain/files/entries';
-import type { RemoteConnection } from '../../domain/remote/connections';
-import type { RemoteInformation } from '../../domain/remote/contracts';
-import { displayLocation } from '../../domain/remote/location';
-import { Dialog, PathField } from '../ui/primitives';
+import type { FileEntry } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import { formatBytes, kindLabel } from '@/domain/files/entries';
+import type { RemoteConnection } from '@/domain/remote/connections';
+import type { RemoteInformation } from '@/domain/remote/contracts';
+import { displayLocation } from '@/domain/remote/location';
+import { Dialog, PathField } from '@/renderer/ui/primitives';
 
 /** Permission bits as `ls -l` writes them, with their number: `rwxr-xr-x (755)`. */
 export function permissionText(bits: number): string {

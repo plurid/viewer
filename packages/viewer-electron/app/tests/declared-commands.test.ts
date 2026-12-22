@@ -3,9 +3,9 @@ import {
   parseDeclaredCommands,
   packageManager,
   declaredCommandLimits,
-} from '../src/domain/terminals/declared-commands';
-import type { DeclaredCommandFile } from '../src/domain/terminals/declared-commands';
-import { validTerminalCommand, terminalCommandProblem } from '../src/domain/terminals/command-text';
+} from '@/domain/terminals/declared-commands';
+import type { DeclaredCommandFile } from '@/domain/terminals/declared-commands';
+import { validTerminalCommand, terminalCommandProblem } from '@/domain/terminals/command-text';
 
 describe('declared commands second round', () => {
   it('splits comma attributes outside quoted text', () => {

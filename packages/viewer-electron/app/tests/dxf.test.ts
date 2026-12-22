@@ -5,20 +5,12 @@ import {
   distance,
   parseDrawing,
   polygonArea,
-} from '../src/domain/previews/drawings/dxf/geometry';
-import {
-  convertUnits,
-  measurementValue,
-  unitInfo,
-} from '../src/domain/previews/drawings/dxf/units';
+} from '@/domain/previews/drawings/dxf/geometry';
+import { convertUnits, measurementValue, unitInfo } from '@/domain/previews/drawings/dxf/units';
 import { dxf, entity, panelDrawing } from './dxf-fixtures';
-import {
-  primitiveLength,
-  primitivePoints,
-  readCutDrawing,
-} from '../src/domain/layout/nesting/drawing';
-import { decodeDXF } from '../src/domain/previews/drawings/dxf/decode';
-import { gridLines } from '../src/renderer/previews/dxf/canvas';
+import { primitiveLength, primitivePoints, readCutDrawing } from '@/domain/layout/nesting/drawing';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
+import { gridLines } from '@/renderer/previews/dxf/canvas';
 
 describe('DXF geometry and measurements', () => {
   it('loads a millimetre drawing and computes geometry bounds instead of stale header bounds', () => {

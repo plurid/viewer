@@ -1,26 +1,27 @@
+import type { PauseSwitch } from '@/domain/operations/pause';
 import path from 'node:path';
 import { access, rename } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { remoteConnection } from '../../domain/remote/connections';
-import type { RemoteConnection } from '../../domain/remote/connections';
-import { parseRemoteAddress } from '../../domain/remote/address';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnection } from '@/domain/remote/connections';
+import { parseRemoteAddress } from '@/domain/remote/address';
 import type {
   RemoteConnectionSnapshot,
   RemoteReply,
   RemoteRequest,
-} from '../../domain/remote/contracts';
-import { remoteRequest } from '../../domain/remote/contracts';
-import { remoteFeatureEnabled } from '../../domain/remote/feature';
-import { connectionID, remoteScheme } from '../../domain/remote/location';
-import { remoteLimits } from '../../domain/remote/limits';
-import type { RemoteConnectionState } from '../../domain/remote/status';
-import { SSHConnectionError } from '../../domain/remote/ssh-errors';
-import type { SSHHostKey } from '../../domain/remote/ssh-errors';
-import { DocumentStore } from '../persistence/document-store';
-import { stat } from '../files/stats';
-import type { WorkerBackend } from '../workers/utility-client';
+} from '@/domain/remote/contracts';
+import { remoteRequest } from '@/domain/remote/contracts';
+import { remoteFeatureEnabled } from '@/domain/remote/feature';
+import { connectionID, remoteScheme } from '@/domain/remote/location';
+import { remoteLimits } from '@/domain/remote/limits';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import { SSHConnectionError } from '@/domain/remote/ssh-errors';
+import type { SSHHostKey } from '@/domain/remote/ssh-errors';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { stat } from '@/desktop/files/stats';
+import type { WorkerBackend } from '@/desktop/workers/utility-client';
 import { AskpassRelay, UnexpectedQuestionError } from './askpass';
 import type { AskpassAttempt, PromptAnswer } from './askpass';
 import { RemoteControl } from './control';
@@ -734,6 +735,7 @@ export class RemoteConnections {
     signal?: AbortSignal,
     thumbnail = false,
     progress?: RemoteProgress,
+    pause?: PauseSwitch,
   ): Promise<RemotePrimitiveReply> {
     this.requireEnabled();
     const live = this.live.get(id);
@@ -765,7 +767,7 @@ export class RemoteConnections {
           }
         }, remoteLimits.metadataSlowMs).unref();
       }
-      return await this.sessions.request(id, lane, request, signal, thumbnail, progress);
+      return await this.sessions.request(id, lane, request, signal, thumbnail, progress, pause);
     } finally {
       clearTimeout(timer);
       release();

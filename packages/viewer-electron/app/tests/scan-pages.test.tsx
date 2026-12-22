@@ -2,10 +2,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { context } from './support/readers';
-import RenderedImagePreview from '../src/renderer/previews/modules/RenderedImagePreview';
-import { PreviewFrameContext } from '../src/renderer/previews/controls';
-import { collectSelection, type SelectionReader } from '../src/renderer/previews/selection';
-import type { ImageRenditionRequest } from '../src/domain/previews/images/rendered';
+import RenderedImagePreview from '@/renderer/previews/modules/RenderedImagePreview';
+import { PreviewFrameContext } from '@/renderer/previews/controls';
+import { collectSelection, type SelectionReader } from '@/renderer/previews/selection';
+import type { ImageRenditionRequest } from '@/domain/previews/images/rendered';
 
 function setup(badPage = 0) {
   const view = context('Statement.tiff', '');

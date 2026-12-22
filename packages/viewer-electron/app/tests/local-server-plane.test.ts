@@ -2,13 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
-import type { DesktopEvent, ServerPane as Pane, ViewerAPI } from '../src/domain/contracts';
-import type { LocalServer, LocalServerLog } from '../src/domain/previews/web';
-import ServerPlane from '../src/renderer/local-servers/ServerPlane';
-import { addServerPane, removePanes } from '../src/renderer/state/panes';
-import { initialize, flushState } from '../src/renderer/state/store';
+import type { DesktopEvent, ServerPane as Pane, ViewerAPI } from '@/domain/contracts';
+import type { LocalServer, LocalServerLog } from '@/domain/previews/web';
+import ServerPlane from '@/renderer/local-servers/ServerPlane';
+import { addServerPane, removePanes } from '@/renderer/state/panes';
+import { initialize, flushState } from '@/renderer/state/store';
 import { choiceLabel } from './support/choice-button';
-vi.mock('../src/renderer/workspace/context', () => ({
+vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openBrowser: vi.fn() }),
 }));
 

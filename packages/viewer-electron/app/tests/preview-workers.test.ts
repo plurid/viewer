@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { PreviewWorker } from '../src/renderer/previews/worker-client';
+import { PreviewWorker } from '@/renderer/previews/worker-client';
 
 class ControlledWorker {
   onmessage?: (event: MessageEvent) => void;

@@ -12,12 +12,12 @@ import {
 import path from 'node:path';
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import {
   bundledElectronVersion,
   electronRuntimeDistribution,
   ensureElectronRuntime,
-} from '../tools/native-build/runtime';
+} from '@tools/native-build/runtime';
 
 const version = '44.7.0';
 const name = `electron-v${version}-darwin-arm64.zip`;

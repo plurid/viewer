@@ -2,10 +2,10 @@
  * New themes, layouts, profiles and macros get readable IDs from their names. Two made in the
  * same millisecond once shared one; an ID already taken now gets a counter.
  */
-import { importVSCodeTheme } from '../src/domain/preferences/theme-import';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
+import { importVSCodeTheme } from '@/domain/preferences/theme-import';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 import { expect, it } from 'vitest';
-import { slugID, slugOf } from '../src/domain/ids';
+import { slugID, slugOf } from '@/domain/ids';
 
 it('slugs a name, or falls back when nothing is left', () => {
   expect(slugOf('Night Owl (2)', 'theme')).toBe('night-owl-2');

@@ -6,14 +6,14 @@
  * names the check by id: its tour and record stay in the desktop until the handoff writes them.
  */
 import { z } from 'zod';
-import type { RendererOperationRequest } from '../contracts';
-import type { SourceVersion } from '../files/inspection';
-import type { NestingTransform } from '../layout/nesting/plan';
-import type { TourDefinition, TourStop } from '../tours/tour';
+import type { RendererOperationRequest } from '@/domain/contracts';
+import type { SourceVersion } from '@/domain/files/inspection';
+import type { NestingTransform } from '@/domain/layout/nesting/plan';
+import type { TourDefinition, TourStop } from '@/domain/tours/tour';
 import type { ThicknessGroup } from './names';
-import { nestingLimits, nestingTransformSchema } from '../layout/nesting/plan';
-import { countText } from '../layout/nesting/format';
-import { fileName, resolveTourPath } from '../tours/tour';
+import { nestingLimits, nestingTransformSchema } from '@/domain/layout/nesting/plan';
+import { countText } from '@/domain/layout/nesting/format';
+import { fileName, resolveTourPath } from '@/domain/tours/tour';
 import { groupByThickness } from './names';
 import { listText } from './plan';
 

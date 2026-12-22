@@ -6,7 +6,7 @@ import {
   removePrivateData,
   removePrivateFile,
   unlinkVerified,
-} from '../src/desktop/operations/removal';
+} from '@/desktop/operations/removal';
 
 vi.mock('node:fs/promises', () => ({
   rm: vi.fn(async () => {}),
@@ -44,7 +44,7 @@ describe('preserved validation filesystem', () => {
   it('protects all five cleanup paths across awaits without restricting a parallel user operation', async () => {
     vi.stubEnv('VIEWER_TEST_NO_REMOVAL', '0');
     vi.stubEnv('VIEWER_TEST_PRESERVE', '0');
-    const { asAgent } = await import('../src/desktop/operations/actor');
+    const { asAgent } = await import('@/desktop/operations/actor');
     const agent = asAgent(async () => {
       await Promise.resolve();
       for (const [, remove] of attempts)

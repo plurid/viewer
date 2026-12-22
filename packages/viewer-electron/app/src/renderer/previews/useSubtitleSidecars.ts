@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import type { PreviewContext } from './contracts';
 import { usePreviewState } from './state';
 import { previewProblem } from './preview-problem';
-import type { FileEntry } from '../../domain/contracts';
-import { formatBytes, sameCapturedItem } from '../../domain/files/entries';
-import { baseName, parentPath } from '../../domain/workspaces/planes';
+import type { FileEntry } from '@/domain/contracts';
+import { formatBytes, sameCapturedItem } from '@/domain/files/entries';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
 import {
   sidecarLimits,
   subtitleSidecars,
   type SubtitleSidecar,
-} from '../../domain/previews/data/subtitle-sidecars';
-import { subtitleFormat, timedTrack, type SubtitleCue } from '../../domain/previews/data/subtitles';
+} from '@/domain/previews/data/subtitle-sidecars';
+import { subtitleFormat, timedTrack, type SubtitleCue } from '@/domain/previews/data/subtitles';
 
 export interface SubtitleTrackSource {
   name: string;

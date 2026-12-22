@@ -5,7 +5,7 @@
  * fold into a booklet. DXF parts nest. A mixed selection follows its largest kind.
  */
 import { millimetres } from './plan';
-import { plural } from '../plural';
+import { plural } from '@/domain/plural';
 import type { Size } from './geometry';
 import type { LayoutMode } from './modes';
 import { nUpArrangement } from './n-up';

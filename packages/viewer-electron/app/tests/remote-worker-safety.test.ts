@@ -1,11 +1,11 @@
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
-import { RemoteSessions } from '../src/desktop/remote/session';
-import { remoteConnection } from '../src/domain/remote/connections';
+import { RemoteSessions } from '@/desktop/remote/session';
+import { remoteConnection } from '@/domain/remote/connections';
 import { buildFakeSSH, fakeSSHExecutable } from './support/remote-transport';
 import type { FakeSSHFixture } from './support/remote-transport';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ utilityProcess: {} }));
 

@@ -1,8 +1,8 @@
 import { lstatSync, realpathSync, statSync } from 'node:fs';
-import type { CheckedFolder } from '../../domain/files/folder-checks';
-import type { FolderVisits, Visit } from '../../domain/files/folder-visits';
-import { boundFolderVisits, folderPath, remembersFolder } from '../../domain/files/folder-visits';
-import { checkFolderCandidates, FolderCheckPool } from '../../domain/files/folder-checks';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
+import type { FolderVisits, Visit } from '@/domain/files/folder-visits';
+import { boundFolderVisits, folderPath, remembersFolder } from '@/domain/files/folder-visits';
+import { checkFolderCandidates, FolderCheckPool } from '@/domain/files/folder-checks';
 
 /** History alone resolves filesystem spelling; a dangling link is unknown, never a file. */
 export function checkHistoryFolder(path: string): CheckedFolder {

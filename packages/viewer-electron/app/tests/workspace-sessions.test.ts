@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { SavedState } from '../src/domain/contracts';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
+import type { SavedState } from '@/domain/contracts';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
 
 describe('native workspace ownership', () => {
   it('merges recent workspace use across windows without rewinding newer visits', () => {

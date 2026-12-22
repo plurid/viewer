@@ -1,5 +1,5 @@
-import { canvasStateSchema } from '../../domain/canvases/document';
-import type { CanvasState } from '../../domain/canvases/document';
+import { canvasStateSchema } from '@/domain/canvases/document';
+import type { CanvasState } from '@/domain/canvases/document';
 
 const pending = new Set<Promise<void>>();
 

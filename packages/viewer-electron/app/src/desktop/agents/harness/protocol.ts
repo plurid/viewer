@@ -1,5 +1,5 @@
-import type { WorkProvider } from '../../../domain/agents/delegation';
-import { WorkProblem, type WorkTurn } from '../work-adapter';
+import type { WorkProvider } from '@/domain/agents/delegation';
+import { WorkProblem, type WorkTurn } from '@/desktop/agents/work-adapter';
 import { ClaudeProtocol } from './claude';
 import { AcpProtocol } from './acp';
 import { CodexProtocol } from './codex';

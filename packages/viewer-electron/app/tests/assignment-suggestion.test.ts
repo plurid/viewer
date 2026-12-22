@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
-import { suggestAssignments } from '../src/domain/agents/assignment-suggestion';
-import type { WorkProvider } from '../src/domain/agents/delegation';
+import { suggestAssignments } from '@/domain/agents/assignment-suggestion';
+import type { WorkProvider } from '@/domain/agents/delegation';
 const workers: WorkProvider[] = (['codex', 'claude', 'agy', 'model'] as const).map((kind) => ({
   id: 'worker:' + kind,
   kind,

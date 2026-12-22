@@ -1,6 +1,6 @@
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useMemo, useState } from 'react';
-import { plotCurve, type Curve } from '../../../domain/previews/math/curve';
+import { plotCurve, type Curve } from '@/domain/previews/math/curve';
 
 const number = (n: number) => (Number.isFinite(n) ? String(Number(n.toPrecision(5))) : 'undefined');
 export function Plot({ curve }: { curve: Curve }) {

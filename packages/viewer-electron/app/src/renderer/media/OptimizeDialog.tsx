@@ -1,28 +1,28 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   formatOptimizationSize,
   optimizationOptionsSchema,
-} from '../../domain/operations/optimization';
+} from '@/domain/operations/optimization';
 import type {
   OptimizationOptions,
   OptimizationPreset,
   OptimizationRecipe,
-} from '../../domain/operations/optimization';
-import { pdfEmailPreset } from '../../domain/operations/export-presets';
-import type { PDFExportPreset } from '../../domain/operations/export-presets';
-import { optimizationTargetBytes } from '../../domain/operations/optimization-target';
-import { pathContains } from '../../domain/files/paths';
-import { baseName } from '../../domain/workspaces/planes';
-import { formatBytes } from '../../domain/files/entries';
-import { Button, Dialog, Loading, Row, tryAgainLabel } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { DestinationField } from '../ui/DestinationField';
-import { NumberField } from '../ui/NumberField';
-import { useHomeText } from '../ui/PathLabel';
-import { useExportJobs } from '../operations/useExportJobs';
-import { report } from '../state/store';
-import { useWorkspace } from '../workspace/context';
+} from '@/domain/operations/optimization';
+import { pdfEmailPreset } from '@/domain/operations/export-presets';
+import type { PDFExportPreset } from '@/domain/operations/export-presets';
+import { optimizationTargetBytes } from '@/domain/operations/optimization-target';
+import { pathContains } from '@/domain/files/paths';
+import { baseName } from '@/domain/workspaces/planes';
+import { formatBytes } from '@/domain/files/entries';
+import { Button, Dialog, Loading, Row, tryAgainLabel } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { DestinationField } from '@/renderer/ui/DestinationField';
+import { NumberField } from '@/renderer/ui/NumberField';
+import { useHomeText } from '@/renderer/ui/PathLabel';
+import { useExportJobs } from '@/renderer/operations/useExportJobs';
+import { report } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { useOptimizationSession } from './useOptimizationSession';
 import { LimitChoice } from './LimitChoice';
 import { OptimizationComparison } from './OptimizationComparison';

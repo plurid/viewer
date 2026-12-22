@@ -5,14 +5,14 @@ import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { AgentProposal, AgentWorkspace } from '../src/domain/agents/requests';
-import type { SavedState } from '../src/domain/contracts';
+import type { AgentProposal, AgentWorkspace } from '@/domain/agents/requests';
+import type { SavedState } from '@/domain/contracts';
 import { ownedApp, until } from './owned-app';
 import { grantAgentAccess, operatorSession } from './native/runtime/agent-access';
 import { countOf, exists } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
 import type { PageExpression } from './native/runtime/page-function';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 operatorSession('native-agent-navigation');
 const binary =

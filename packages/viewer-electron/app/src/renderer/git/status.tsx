@@ -1,14 +1,14 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { gitBadge, type GitResult, type GitStatus } from '../../domain/comparison/git';
-import type { GitSnapshot, KnownRepository } from '../../domain/comparison/git';
-import { useViewer } from '../state/store';
-import { useWorkspace } from '../workspace/context';
-import { pathContains } from '../../domain/files/paths';
-import { errorMessage } from '../../domain/errors';
-import { baseName, parentPath } from '../../domain/workspaces/planes';
-import { listedEntries } from '../explorer/useFolder';
-import { plural } from '../../domain/plural';
+import type { FileEntry } from '@/domain/contracts';
+import { gitBadge, type GitResult, type GitStatus } from '@/domain/comparison/git';
+import type { GitSnapshot, KnownRepository } from '@/domain/comparison/git';
+import { useViewer } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { pathContains } from '@/domain/files/paths';
+import { errorMessage } from '@/domain/errors';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
+import { listedEntries } from '@/renderer/explorer/useFolder';
+import { plural } from '@/domain/plural';
 
 /** A change's Git state in words, as the badge's name and the Git column show it. */
 export const gitStatusLabels: Readonly<Record<GitStatus, string>> = {

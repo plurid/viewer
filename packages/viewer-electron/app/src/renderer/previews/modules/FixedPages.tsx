@@ -1,13 +1,17 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Empty, Loading } from '../../ui/primitives';
-import { NativeOpenActions } from '../../ui/navigation/NativeOpenActions';
-import type { PageMark } from '../../../domain/previews/documents/fixed-page';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { pageControls } from '../page-controls';
-import { pdfZoom, type PDFZoom } from '../pdf-viewport';
-import type { PreviewContext } from '../contracts';
+import { Empty, Loading } from '@/renderer/ui/primitives';
+import { NativeOpenActions } from '@/renderer/ui/navigation/NativeOpenActions';
+import type { PageMark } from '@/domain/previews/documents/fixed-page';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { pageControls } from '@/renderer/previews/page-controls';
+import { pdfZoom, type PDFZoom } from '@/renderer/previews/pdf-viewport';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import { readPage, type LoadedPage } from './package-parts';
 import './fixed-pages.css';
 

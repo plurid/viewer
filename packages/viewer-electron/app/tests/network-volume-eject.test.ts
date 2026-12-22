@@ -4,9 +4,9 @@
  * holds it, so the kernel's list of mounts says which volumes are on a server.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { createAccessHandlers } from '../src/desktop/ipc/access-handlers';
-import type { NativeSharingMount, NativeVolume } from '../src/desktop/native/macos-files';
-import { unmountableVolumes } from '../src/domain/files/volumes';
+import { createAccessHandlers } from '@/desktop/ipc/access-handlers';
+import type { NativeSharingMount, NativeVolume } from '@/desktop/native/macos-files';
+import { unmountableVolumes } from '@/domain/files/volumes';
 
 const volume = (path: string, ejectable = false): NativeVolume => ({
   path,
@@ -20,7 +20,7 @@ const volume = (path: string, ejectable = false): NativeVolume => ({
 let volumes: NativeVolume[] = [];
 let mounts: NativeSharingMount[] | undefined = [];
 const eject = vi.fn(async (_root: string) => {});
-vi.mock('../src/desktop/native/macos-files', () => ({
+vi.mock('@/desktop/native/macos-files', () => ({
   macFiles: () => ({
     volumes: async () => volumes,
     sharingMounts: () => mounts,

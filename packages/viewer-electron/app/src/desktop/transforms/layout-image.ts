@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { deflate } from 'node:zlib';
-import type { LayoutItem } from '../../domain/layout/plan';
+import type { LayoutItem } from '@/domain/layout/plan';
 import { jpegFrame } from './pdf';
 import { plainText } from './layout-text';
 import type { TextItem } from './layout-text';

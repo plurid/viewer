@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ViewerAPI } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
-import type { ZoteroCollection, ZoteroReply } from '../../domain/previews/bibliography/zotero';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { Icon } from '../ui/Icon';
+import type { ViewerAPI } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import type { ZoteroCollection, ZoteroReply } from '@/domain/previews/bibliography/zotero';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Icon } from '@/renderer/ui/Icon';
 
 type Collections = Extract<ZoteroReply, { kind: 'collections' }>;
 type Results = Extract<ZoteroReply, { kind: 'references' }>;

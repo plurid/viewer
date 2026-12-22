@@ -1,4 +1,4 @@
-import type { UIPreferences } from '../contracts';
+import type { UIPreferences } from '@/domain/contracts';
 import {
   compilePresentationValues,
   presentationPath,

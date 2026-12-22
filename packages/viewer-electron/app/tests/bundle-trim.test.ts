@@ -7,8 +7,8 @@ import {
   outsideViteOutput,
   trimElectronTemplate,
   withoutPlistStrings,
-} from '../tools/bundle-trim';
-import { temporaryRoot } from '../tools/temporary';
+} from '@tools/bundle-trim';
+import { temporaryRoot } from '@tools/temporary';
 
 const plist = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { MeasurementSummary } from '../../fabrication/measure';
-import type { SourceVersion } from '../../files/inspection';
+import type { MeasurementSummary } from '@/domain/fabrication/measure';
+import type { SourceVersion } from '@/domain/files/inspection';
 import type { Bounds, Drawing, DrawingEntity, Point } from './dxf/math';
 import { unitInfo } from './dxf/units';
 

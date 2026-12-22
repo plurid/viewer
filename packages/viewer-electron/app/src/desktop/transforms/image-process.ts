@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { ImageTransform } from '../../domain/operations/transforms';
-import { launchWorker } from '../workers/utility-client';
+import type { ImageTransform } from '@/domain/operations/transforms';
+import { launchWorker } from '@/desktop/workers/utility-client';
 import type { ImageInspection } from './image';
 import type { LayoutImageReply, LayoutImageRequest, LayoutImaging } from './layout-image';
-import type { OwnedWorker, WorkerBackend } from '../workers/utility-client';
+import type { OwnedWorker, WorkerBackend } from '@/desktop/workers/utility-client';
 
 /** One bounded utility process per conversion. Cancelling terminates libvips work,
  * rather than merely discarding a reply while the decoder keeps consuming CPU. */

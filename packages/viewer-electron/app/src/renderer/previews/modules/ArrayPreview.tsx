@@ -1,15 +1,19 @@
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useMemo, useState } from 'react';
-import type { GridInfo, GridSlice } from '../../../domain/previews/arrays/grid';
-import type { PreviewContext } from '../contracts';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { usePreviewState } from '../state';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { Field, type Palette } from '../arrays/Field';
-import type { ArraySession } from '../arrays/session';
-import { useArrays, useSlice } from '../arrays/use-arrays';
-import '../arrays/array.css';
+import type { GridInfo, GridSlice } from '@/domain/previews/arrays/grid';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { Field, type Palette } from '@/renderer/previews/arrays/Field';
+import type { ArraySession } from '@/renderer/previews/arrays/session';
+import { useArrays, useSlice } from '@/renderer/previews/arrays/use-arrays';
+import '@/renderer/previews/arrays/array.css';
 
 const initial = { dataset: 0, slice: 0, x: 0, y: 0 };
 type Position = typeof initial;

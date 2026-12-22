@@ -3,13 +3,13 @@
  * mount starts (ADR 0023, package 13). Agents and the windows they drive cannot mount.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createRemoteMountHandlers } from '../src/desktop/ipc/webdav-handlers';
-import { requestActions } from '../src/desktop/ipc/request-actions';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { WebDAVMounts } from '../src/desktop/remote/webdav';
-import type { WebDAVHelperReply, WebDAVMounter } from '../src/desktop/remote/webdav';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { createRemoteMountHandlers } from '@/desktop/ipc/webdav-handlers';
+import { requestActions } from '@/desktop/ipc/request-actions';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { WebDAVMounts } from '@/desktop/remote/webdav';
+import type { WebDAVHelperReply, WebDAVMounter } from '@/desktop/remote/webdav';
+import { remoteLimits } from '@/domain/remote/limits';
 
 const person: RemoteCaller = { owner: 7, role: 'viewer', agentDriven: false };
 const mount = { type: 'mount', address: 'https://files.example.com/team' } as const;

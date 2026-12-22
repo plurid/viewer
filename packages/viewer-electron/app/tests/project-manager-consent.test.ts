@@ -1,18 +1,18 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
-import * as fileStats from '../src/desktop/files/stats';
+import * as fileStats from '@/desktop/files/stats';
 import * as fileIO from 'node:fs/promises';
-import { schemas } from '../src/desktop/ipc/schemas';
+import { schemas } from '@/desktop/ipc/schemas';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import { workspacesFileSchema } from '../src/domain/workspaces/definitions/schema';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import * as projectManager from '../src/desktop/workspaces/project-manager';
-import * as watches from '../src/desktop/persistence/watch-file';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
-import { definitionWasRemoved } from '../src/domain/workspaces/catalog';
-import type { Workspace } from '../src/domain/contracts';
+import { workspacesFileSchema } from '@/domain/workspaces/definitions/schema';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import * as projectManager from '@/desktop/workspaces/project-manager';
+import * as watches from '@/desktop/persistence/watch-file';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
+import { definitionWasRemoved } from '@/domain/workspaces/catalog';
+import type { Workspace } from '@/domain/contracts';
 
 vi.mock('node:fs/promises', { spy: true });
 

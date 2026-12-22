@@ -1,6 +1,6 @@
-import type { SFTPAttributes, SFTPReply, SFTPRequest } from '../src/desktop/remote/sftp/codec';
+import type { SFTPAttributes, SFTPReply, SFTPRequest } from '@/desktop/remote/sftp/codec';
 import { describe, expect, it, vi } from 'vitest';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 import {
   decodeClientPacket,
   decodeLimits,
@@ -16,8 +16,8 @@ import {
   SFTPFramer,
   SFTPReader,
   SFTPWriter,
-} from '../src/desktop/remote/sftp/codec';
-import { SFTPProtocolError } from '../src/desktop/remote/sftp/errors';
+} from '@/desktop/remote/sftp/codec';
+import { SFTPProtocolError } from '@/desktop/remote/sftp/errors';
 import { assertSafeSFTPAfterEach } from './support/fake-sftp-server';
 
 assertSafeSFTPAfterEach();

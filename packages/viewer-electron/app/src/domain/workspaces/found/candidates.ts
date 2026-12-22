@@ -1,7 +1,7 @@
-import type { SavedState, Workspace } from '../../contracts';
-import type { FolderVisits } from '../../files/folder-visits';
-import { frecencyScore } from '../../files/folder-visits';
-import { isPristineWorkspace } from '../catalog';
+import type { SavedState, Workspace } from '@/domain/contracts';
+import type { FolderVisits } from '@/domain/files/folder-visits';
+import { frecencyScore } from '@/domain/files/folder-visits';
+import { isPristineWorkspace } from '@/domain/workspaces/catalog';
 import { insideRoot, parentFolder } from './roots';
 
 export const foundRecentAge = 90 * 86_400_000;

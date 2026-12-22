@@ -1,6 +1,6 @@
 import type { TerminalWorkerReply, TerminalWorkerRequest } from './terminal-protocol';
 import { terminateTerminalGroup } from './terminal-groups';
-import { containsPath } from '../files/containment';
+import { containsPath } from '@/desktop/files/containment';
 import { CommandOutput } from './command-output';
 
 /** Private launch after Executions validates the person's command and captured folder. */

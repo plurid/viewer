@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readBibliography } from '../src/domain/previews/bibliography/read';
-import { looksLikeCSL } from '../src/domain/previews/bibliography/csl';
-import { paperInfo, paperMatcher } from '../src/domain/previews/bibliography/papers';
-import { convert, conversions, styles } from '../src/domain/previews/bibliography/convert';
-import { citations } from '../src/domain/previews/bibliography/citations';
-import { referenceLimit } from '../src/domain/previews/bibliography/reference';
+import { readBibliography } from '@/domain/previews/bibliography/read';
+import { looksLikeCSL } from '@/domain/previews/bibliography/csl';
+import { paperInfo, paperMatcher } from '@/domain/previews/bibliography/papers';
+import { convert, conversions, styles } from '@/domain/previews/bibliography/convert';
+import { citations } from '@/domain/previews/bibliography/citations';
+import { referenceLimit } from '@/domain/previews/bibliography/reference';
 
 describe('bibliography readers', () => {
   it('reads both BibTeX delimiter styles, protected capitals, escapes, strings and dates', () => {

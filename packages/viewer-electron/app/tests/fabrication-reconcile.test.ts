@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * RECONCILING A JOB: the request first, a drawing's title block next, the file name last.
  * Disagreements become findings Viewer grades with the exact quotes; a drawing of several separate
@@ -6,14 +6,10 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
  * leaves unread in the request is said, part by part, with no number of Viewer's own.
  */
 import { describe, expect, it } from 'vitest';
-import type {
-  FabricationAnswer,
-  InventorySource,
-  RequestPart,
-} from '../src/domain/fabrication/answer';
-import type { GradeJob } from '../src/domain/fabrication/grade';
-import { reconcileJob } from '../src/domain/fabrication/reconcile';
-import { partValuesText } from '../src/domain/fabrication/part-values';
+import type { FabricationAnswer, InventorySource, RequestPart } from '@/domain/fabrication/answer';
+import type { GradeJob } from '@/domain/fabrication/grade';
+import { reconcileJob } from '@/domain/fabrication/reconcile';
+import { partValuesText } from '@/domain/fabrication/part-values';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1, size: 1 };
 const sources: InventorySource[] = [

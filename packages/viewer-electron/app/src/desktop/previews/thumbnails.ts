@@ -1,13 +1,13 @@
 import { nativeImage } from 'electron';
-import { thumbnailByteLimit } from '../../domain/previews/images/thumbnails';
+import { thumbnailByteLimit } from '@/domain/previews/images/thumbnails';
 import { realpath } from 'node:fs/promises';
-import { entry } from '../files/filesystem';
+import { entry } from '@/desktop/files/filesystem';
 import { PreviewWork, previewContains, type PreviewScope } from './preview-work';
 import path from 'node:path';
-import { cameraRawFormats } from '../../domain/previews/images/rendered';
+import { cameraRawFormats } from '@/domain/previews/images/rendered';
 import type { DerivedPreviews } from './derived';
 import { Slots } from './slots';
-import { assertLocalPath } from '../files/local-path';
+import { assertLocalPath } from '@/desktop/files/local-path';
 /** Cache bounded, resized PNGs, never original decoded images. */
 export class Thumbnails {
   private cache = new Map<string, { file: string; source: string; value: string }>();
@@ -69,6 +69,8 @@ export class Thumbnails {
   private async read(file: string, size: number, scope: PreviewScope): Promise<string> {
     const item = await entry(file);
     if (item.directory || item.kind !== 'file' || item.size > thumbnailByteLimit) return '';
+    // a picture of it would download it
+    if (item.notDownloaded) return '';
     const actual = await realpath(file);
     scope.add(actual);
     const key = actual + ':' + item.identity + ':' + item.modified + ':' + size;

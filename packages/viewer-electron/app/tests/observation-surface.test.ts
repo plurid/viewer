@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest';
 import type { NativeImage } from 'electron';
-import { surfaceFor, planeBounds } from '../src/desktop/native/window-observation';
+import { surfaceFor, planeBounds } from '@/desktop/native/window-observation';
 vi.mock('electron', () => ({ nativeImage: {} }));
 
 it('captures only the requested visible area at the current zoom', () => {

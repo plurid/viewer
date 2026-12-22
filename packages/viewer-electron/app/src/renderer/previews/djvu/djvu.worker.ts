@@ -1,9 +1,9 @@
 /// <reference lib="webworker" />
-import { readerProblemFields } from '../../../domain/previews/reader-problem';
-import { resourceStatusMessage } from '../../../domain/previews/resource-status';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
+import { resourceStatusMessage } from '@/domain/previews/resource-status';
 import init, { WasmDocument } from 'djvu-rs';
 import { djvuLimits, type DjVuReply, type DjVuRequest } from './protocol';
-import { errorMessage } from '../../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 // The decoder is memory-safe Rust compiled to WebAssembly, running in this worker of the
 // sandboxed renderer. The preview terminates the worker when it closes.

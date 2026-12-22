@@ -1,7 +1,7 @@
-import { slugID } from '../ids';
+import { slugID } from '@/domain/ids';
 import { canonicalKey } from './keymap';
 import type { Keymap, KeymapBinding } from './keymap';
-import type { CustomAction } from '../automation/actions';
+import type { CustomAction } from '@/domain/automation/actions';
 
 /**
  * Session keys: what `:bind`, `:unbind` and `:alias` change, kept until Viewer quits,

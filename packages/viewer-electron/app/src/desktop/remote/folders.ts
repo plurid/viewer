@@ -1,20 +1,20 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { lookup } from 'mime-types';
-import type { DesktopEvent, FileEntry, FolderListing } from '../../domain/contracts';
-import { identityKind } from '../../domain/files/item-identity';
-import type { IdentityKind } from '../../domain/files/item-identity';
-import type { Digest } from '../../domain/previews/digest';
-import type { RemoteConnectionSnapshot, RemoteInformation } from '../../domain/remote/contracts';
-import { remoteIdentity, remoteTimestamps } from '../../domain/remote/identity';
-import { remoteLimits } from '../../domain/remote/limits';
+import type { DesktopEvent, FileEntry, FolderListing } from '@/domain/contracts';
+import { identityKind } from '@/domain/files/item-identity';
+import type { IdentityKind } from '@/domain/files/item-identity';
+import type { Digest } from '@/domain/previews/digest';
+import type { RemoteConnectionSnapshot, RemoteInformation } from '@/domain/remote/contracts';
+import { remoteIdentity, remoteTimestamps } from '@/domain/remote/identity';
+import { remoteLimits } from '@/domain/remote/limits';
 import {
   parseRemoteLocation,
   remoteBaseName,
   remoteJoin,
   remoteParent,
-} from '../../domain/remote/location';
-import type { RemoteConnectionState } from '../../domain/remote/status';
+} from '@/domain/remote/location';
+import type { RemoteConnectionState } from '@/domain/remote/status';
 import type { RemoteConnections } from './connections';
 import type { SFTPAttributes, SFTPListingName } from './sftp/codec';
 

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { fireEvent, screen, render } from '@testing-library/react';
-import { sourceVersion } from '../src/domain/files/inspection';
+import { sourceVersion } from '@/domain/files/inspection';
 import { context, show } from './support/readers';
 import { PreviewFrameFixture } from './support/preview-frame';
-import ArrayPreview from '../src/renderer/previews/modules/ArrayPreview';
-import { summarize } from '../src/domain/previews/arrays/grid';
+import ArrayPreview from '@/renderer/previews/modules/ArrayPreview';
+import { summarize } from '@/domain/previews/arrays/grid';
 
 const closed = vi.fn();
-vi.mock('../src/renderer/previews/arrays/session', () => ({
+vi.mock('@/renderer/previews/arrays/session', () => ({
   openArrays: ({ entry }: { entry: { extension: string } }) => ({
     info: async () => [
       {

@@ -6,7 +6,7 @@ import {
   type OpenDialogOptions,
   type SaveDialogOptions,
 } from 'electron';
-import type { FileAccess } from '../files/file-access';
+import type { FileAccess } from '@/desktop/files/file-access';
 import { windowDialogs } from './window-dialogs';
 
 /** OS panels remain the source of sandbox bookmarks and an explicit escape hatch. */

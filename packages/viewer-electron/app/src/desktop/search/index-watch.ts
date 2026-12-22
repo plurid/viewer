@@ -1,7 +1,7 @@
-import type { ApplicationSettings } from '../../domain/services';
-import { watchDirectory, type DirectoryWatch } from '../files/directory-watch';
+import type { ApplicationSettings } from '@/domain/services';
+import { watchDirectory, type DirectoryWatch } from '@/desktop/files/directory-watch';
 import { searchExclusions } from './exclusions';
-import { containsPath } from '../files/containment';
+import { containsPath } from '@/desktop/files/containment';
 
 /** Coalesce event bursts into bounded, serial index reconciliations. */
 export class IndexWatcher {

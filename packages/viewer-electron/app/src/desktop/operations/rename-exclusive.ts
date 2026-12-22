@@ -1,5 +1,5 @@
-import { macFiles } from '../native/macos-files';
-import type { NativeRenameFailure } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
+import type { NativeRenameFailure } from '@/desktop/native/macos-files';
 import { disposeRenameRecovery } from './removal';
 
 /** Keep reservation publication inside the native coordinator, including its move notifications. */

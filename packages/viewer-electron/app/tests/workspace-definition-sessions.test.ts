@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 afterEach(() => vi.restoreAllMocks());

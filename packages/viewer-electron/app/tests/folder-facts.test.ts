@@ -11,13 +11,13 @@ import type {
   FolderFactsRequest,
   FolderFactsReply,
   FolderFactsMessage,
-} from '../src/domain/workspaces/folder-facts';
-import type { OwnedWorker } from '../src/desktop/workers/utility-client';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { readFolderFile, probeFolder } from '../src/desktop/workspaces/folder-facts-io';
-import { FolderFacts } from '../src/desktop/workspaces/folder-facts';
+} from '@/domain/workspaces/folder-facts';
+import type { OwnedWorker } from '@/desktop/workers/utility-client';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { readFolderFile, probeFolder } from '@/desktop/workspaces/folder-facts-io';
+import { FolderFacts } from '@/desktop/workspaces/folder-facts';
 
-vi.mock('../src/desktop/workers/utility-client', () => ({ launchWorker: vi.fn() }));
+vi.mock('@/desktop/workers/utility-client', () => ({ launchWorker: vi.fn() }));
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof NodeFs>();
   return { ...fs, opendirSync: vi.fn(fs.opendirSync), openSync: vi.fn(fs.openSync) };

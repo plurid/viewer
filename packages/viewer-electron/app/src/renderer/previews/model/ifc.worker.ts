@@ -1,6 +1,6 @@
 import wasmURL from 'web-ifc/web-ifc.wasm?url';
-import { errorMessage } from '../../../domain/errors';
-import { readerProblemFields } from '../../../domain/previews/reader-problem';
+import { errorMessage } from '@/domain/errors';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { readBuilding } from './ifc-build';
 
 self.onmessage = async (

@@ -1,6 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
-import { isIsolatedDataDirectory } from '../windows/test-integration';
+import { isIsolatedDataDirectory } from '@/desktop/windows/test-integration';
 
 let configuredDefaultUserData: string | undefined;
 

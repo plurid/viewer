@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { namedProjects, projectChoices } from '../src/domain/agents/named-projects';
-import type { AgentSessionSummary } from '../src/domain/agents/sessions';
+import { namedProjects, projectChoices } from '@/domain/agents/named-projects';
+import type { AgentSessionSummary } from '@/domain/agents/sessions';
 
 it('recognizes explicit project lists without reading assignment terms as folders', () => {
   expect(

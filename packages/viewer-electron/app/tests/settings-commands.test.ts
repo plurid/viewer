@@ -8,17 +8,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { SettingsWindow } from '../src/renderer/ui/settings/Settings';
-import { settingCatalog } from '../src/domain/preferences/catalog';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { getState, initialize } from '../src/renderer/state/store';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { paletteRows, settingRows } from '../src/renderer/commands/palette-sections';
-import { minimapCorners } from '../src/domain/preferences/ui';
+import type { DesktopEvent } from '@/domain/contracts';
+import { SettingsWindow } from '@/renderer/ui/settings/Settings';
+import { settingCatalog } from '@/domain/preferences/catalog';
+import { agentCommandID } from '@/domain/agents/safety';
+import { getState, initialize } from '@/renderer/state/store';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { paletteRows, settingRows } from '@/renderer/commands/palette-sections';
+import { minimapCorners } from '@/domain/preferences/ui';
 
 const settingsPatch = vi.fn(async (patches: { path: string; value: unknown }[]) => {
   const snapshot = structuredClone(getState().settings);

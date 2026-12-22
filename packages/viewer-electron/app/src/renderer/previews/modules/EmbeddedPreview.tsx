@@ -1,12 +1,12 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
-import type { Resource } from '../../../domain/contracts';
-import type { PreviewContext } from '../contracts';
-import { choosePreview, previewModules } from '../registry';
-import { preloadPreviewModule } from '../module-loading';
-import { Empty, Failure, Loading } from '../../ui/primitives';
-import { NativeOpenActions } from '../../ui/navigation/NativeOpenActions';
+import type { Resource } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { choosePreview, previewModules } from '@/renderer/previews/registry';
+import { preloadPreviewModule } from '@/renderer/previews/module-loading';
+import { Empty, Failure, Loading } from '@/renderer/ui/primitives';
+import { NativeOpenActions } from '@/renderer/ui/navigation/NativeOpenActions';
 import {
   embeddedFacts,
   embeddedFormat,
@@ -14,8 +14,8 @@ import {
   embeddedSummary,
   embeddedPDFLimit,
   iWorkPDF,
-} from '../../../domain/previews/documents/embedded';
-import type { EmbeddedFacts, EmbeddedFormat } from '../../../domain/previews/documents/embedded';
+} from '@/domain/previews/documents/embedded';
+import type { EmbeddedFacts, EmbeddedFormat } from '@/domain/previews/documents/embedded';
 import ImagePreview from './ImagePreview';
 import { memberText } from './package-parts';
 import FixedPages from './FixedPages';

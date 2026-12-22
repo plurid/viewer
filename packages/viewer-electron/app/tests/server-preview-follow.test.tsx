@@ -7,27 +7,21 @@
  */
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type {
-  DesktopEvent,
-  FileEntry,
-  OperationJob,
-  Pane,
-  Resource,
-} from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot, RemoteReply } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { serverRenameMoves } from '../src/domain/remote/follow';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { ServerPreview } from '../src/renderer/remote/ServerPreview';
-import { startServers } from '../src/renderer/remote/servers';
-import { useViewer } from '../src/renderer/state/core';
-import { receiveJob } from '../src/renderer/state/jobs';
-import { addPane } from '../src/renderer/state/panes';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
+import type { DesktopEvent, FileEntry, OperationJob, Pane, Resource } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteReply } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import { serverRenameMoves } from '@/domain/remote/follow';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { ServerPreview } from '@/renderer/remote/ServerPreview';
+import { startServers } from '@/renderer/remote/servers';
+import { useViewer } from '@/renderer/state/core';
+import { receiveJob } from '@/renderer/state/jobs';
+import { addPane } from '@/renderer/state/panes';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
 
 // the host that shows the bytes is not under test: it says what it was given
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: (props: { resource: Resource }) => (
     <div data-testid="shown" data-url={props.resource.url}>
       {props.resource.entry.name}
@@ -313,7 +307,8 @@ describe('a server file’s preview plane, after a change on the server', () => 
     await waitFor(() => expect(said()).toContain('It is no longer on the server.'));
     expect(shown()).toBeNull();
     expect(viewer.release).toHaveBeenCalledOnce();
-    expect(viewer.unwatch).toHaveBeenCalledOnce();
+    // the watch ends in the effect after the notice shows
+    await waitFor(() => expect(viewer.unwatch).toHaveBeenCalledOnce());
   });
 
   it('keeps showing the file when the server could not be asked', async () => {

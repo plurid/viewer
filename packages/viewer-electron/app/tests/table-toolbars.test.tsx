@@ -6,10 +6,10 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import OfficePreview from '../src/renderer/previews/modules/OfficePreview';
-import { DataTable } from '../src/renderer/previews/DataTable';
-import type { DocumentData } from '../src/domain/services';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import OfficePreview from '@/renderer/previews/modules/OfficePreview';
+import { DataTable } from '@/renderer/previews/DataTable';
+import type { DocumentData } from '@/domain/services';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 beforeEach(() => {

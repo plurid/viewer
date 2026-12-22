@@ -2,12 +2,12 @@ import { createHash } from 'node:crypto';
 import { lstat, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import type { CanvasDocument } from '../../domain/canvases/document';
-import { canvasLimits } from '../../domain/canvases/document';
-import { inspectReviewedFile } from '../native/reviewed-file';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { canvasLimits } from '@/domain/canvases/document';
+import { inspectReviewedFile } from '@/desktop/native/reviewed-file';
 import { syncParentDirectory } from './directory-sync';
 import { publishExclusiveFile } from './exclusive-file';
-import { sourceHash } from '../canvases/sources';
+import { sourceHash } from '@/desktop/canvases/sources';
 
 export const canvasBackupAssetSchema = z
   .object({

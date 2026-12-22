@@ -5,12 +5,12 @@
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import { QuickPreview, quickPreviewEdit } from '../src/renderer/previews/QuickPreview';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { initialize } from '../src/renderer/state/store';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import { QuickPreview, quickPreviewEdit } from '@/renderer/previews/QuickPreview';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { initialize } from '@/renderer/state/store';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({ count, estimateSize }: { count: number; estimateSize(): number }) => ({

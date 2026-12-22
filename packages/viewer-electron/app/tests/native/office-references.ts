@@ -5,11 +5,11 @@ import { randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { temporaryRoot } from '../../tools/temporary';
-import { hashFile } from '../../tools/qualification/source';
-import { officeLayoutSamples } from '../../tools/playground/office-layout';
-import { qualificationSamples } from '../../tools/playground/qualification-samples';
-import { defaultPlaygroundDirectory } from '../../tools/playground/main';
+import { temporaryRoot } from '@tools/temporary';
+import { hashFile } from '@tools/qualification/source';
+import { officeLayoutSamples } from '@tools/playground/office-layout';
+import { qualificationSamples } from '@tools/playground/qualification-samples';
+import { defaultPlaygroundDirectory } from '@tools/playground/main';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');

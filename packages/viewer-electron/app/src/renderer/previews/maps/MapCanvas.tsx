@@ -1,7 +1,7 @@
 import { Backdrop } from './Backdrop';
 import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import type { MapFeature, MapPoint, projectMap } from '../../../domain/previews/maps/geometry';
+import type { MapFeature, MapPoint, projectMap } from '@/domain/previews/maps/geometry';
 
 interface View {
   x: number;

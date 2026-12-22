@@ -1,14 +1,14 @@
 // Two-way sync of settings and interface preferences with the desktop configuration.
-import type { FileEntry, UIPreferences, Look } from '../../domain/contracts';
-import type { SettingsSnapshot } from '../../domain/services';
-import { recentCommandLimit } from '../../domain/preferences/ui';
+import type { FileEntry, UIPreferences, Look } from '@/domain/contracts';
+import type { SettingsSnapshot } from '@/domain/services';
+import { recentCommandLimit } from '@/domain/preferences/ui';
 import { getState, report, savePatch, update } from './core';
 import { scopedPanePresentation } from './folder-presentation';
-import { sameJSON } from '../../domain/json';
-import { rememberSuggestion, selectionKind } from '../../domain/suggestions/rules';
-import { rememberDismissal } from '../../domain/suggestions/insights';
-import type { FirstRunStep } from '../../domain/preferences/first-run';
-import { firstRunHintAfter } from '../../domain/preferences/first-run';
+import { sameJSON } from '@/domain/json';
+import { rememberSuggestion, selectionKind } from '@/domain/suggestions/rules';
+import { rememberDismissal } from '@/domain/suggestions/insights';
+import type { FirstRunStep } from '@/domain/preferences/first-run';
+import { firstRunHintAfter } from '@/domain/preferences/first-run';
 
 let preferenceTimer: ReturnType<typeof setTimeout> | undefined;
 export const pendingPreferences = new Map<string, unknown>();

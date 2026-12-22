@@ -3,9 +3,9 @@
  * lists the last 100 jobs; the times of older ones were kept for the whole session.
  */
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import { getState, initialize } from '../src/renderer/state/store';
-import { receiveJob, undoableTime } from '../src/renderer/state/jobs';
+import type { OperationJob } from '@/domain/contracts';
+import { getState, initialize } from '@/renderer/state/store';
+import { receiveJob, undoableTime } from '@/renderer/state/jobs';
 
 beforeEach(() => {
   vi.stubGlobal('window', { dispatchEvent: vi.fn(), viewer: { save: vi.fn(async () => {}) } });

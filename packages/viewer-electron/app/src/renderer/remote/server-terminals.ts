@@ -1,11 +1,10 @@
-import type { TerminalPane } from '../../domain/contracts';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { serverTerminalProfileID } from '../../domain/remote/terminal';
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import { captureTarget } from '../commands/target';
-import { activeWorkspace } from '../state/store';
-import type { WorkspaceController } from '../workspace/context';
+import type { TerminalPane } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { serverTerminalProfileID } from '@/domain/remote/terminal';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { captureTarget } from '@/renderer/commands/target';
+import { activeWorkspace } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import { serverOf, serversSnapshot, serverUsable } from './servers';
 
 /**
@@ -20,11 +19,6 @@ export const serverTerminalStarted = (id: string): boolean => started.has(id);
 /** The person chose to start this plane's shell. */
 export function startServerTerminal(id: string): void {
   started.add(id);
-}
-
-/** Whether a plane is a terminal on a server. */
-export function isServerTerminal(pane: { type: string; path: string } | undefined): boolean {
-  return pane?.type === 'terminal' && hasRemoteLocationScheme(pane.path);
 }
 
 /**

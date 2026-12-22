@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { dbfSample } from '../tools/playground/samples/records';
-import { readDBF } from '../src/domain/previews/records/dbf';
-import { sourceBytes } from '../src/renderer/previews/binary/source';
+import { dbfSample } from '@tools/playground/samples/records';
+import { readDBF } from '@/domain/previews/records/dbf';
+import { sourceBytes } from '@/renderer/previews/binary/source';
 
 it('reads fixed-width dBASE rows, omits deleted rows and keeps exact amounts', async () => {
   const data = dbfSample();

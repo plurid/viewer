@@ -1,7 +1,7 @@
 /** Help: the guides and the reference, read from the build in a plane of their own. */
-import { planeInView } from '../checks';
-import { sampleFolders } from '../samples';
-import type { ReviewArea, Scene, SceneSetup } from '../types';
+import { planeInView } from '@tools/review/checks';
+import { sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene, SceneSetup } from '@tools/review/types';
 
 const setup: SceneSetup = { folder: sampleFolders.samples, view: 'list' };
 

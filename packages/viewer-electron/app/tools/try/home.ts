@@ -2,7 +2,7 @@
 import { constants } from 'node:fs';
 import { copyFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sampleFiles, sampleFolders } from '../review/samples';
+import { sampleFiles, sampleFolders } from '@tools/review/samples';
 
 const { samples, kinds } = sampleFolders;
 

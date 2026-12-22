@@ -52,11 +52,13 @@ const readerPage =
 /** Words that pad a sentence without telling the reader anything. */
 const filler =
   /\b(?:simply|useful|familiar|rather than|seamless(?:ly)?|effortless(?:ly)?|leverage|delve|unlock|empower|worth noting|in order to|feel free)\b/i;
-/** The prose of a page: fenced code and inline code quote output, so they are left out. */
+/** The prose of a page. Fenced and inline code quote output, and **Unlock** is a command's name, so
+ * they are left out. */
 const proseLines = (text: string) =>
   text
     .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (block) => block.replace(/[^\n]/g, ''))
     .replace(/`[^`\n]*`/g, '')
+    .replaceAll('**Unlock**', '')
     .split('\n');
 const textOf = (node: MarkdownNode): string =>
   node.value ?? node.children?.map(textOf).join('') ?? '';

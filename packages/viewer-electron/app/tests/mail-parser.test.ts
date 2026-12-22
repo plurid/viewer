@@ -7,22 +7,22 @@ import {
   fieldParameters,
   mimeLimits,
   parseMime,
-} from '../src/domain/previews/mail/mime';
+} from '@/domain/previews/mail/mime';
 import {
   addressList,
   emlxMessage,
   mailLimits,
   messagePage,
   readMessage,
-} from '../src/domain/previews/mail/message';
+} from '@/domain/previews/mail/message';
 import {
   MailboxScanner,
   mailboxMessage,
   mailboxRow,
   mailboxMessageRequestSchema,
-} from '../src/domain/previews/mail/mailbox';
-import { documentRequestSchema } from '../src/domain/previews/documents/requests';
-import { rewritePage, savedPageLimits } from '../src/domain/previews/saved-page';
+} from '@/domain/previews/mail/mailbox';
+import { documentRequestSchema } from '@/domain/previews/documents/requests';
+import { rewritePage, savedPageLimits } from '@/domain/previews/saved-page';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const crlf = (text: string) => bytes(text.replace(/\r?\n/g, '\r\n'));

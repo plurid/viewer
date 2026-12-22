@@ -21,11 +21,11 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import { Operations } from '../src/desktop/operations/operations';
-import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
-import { ServerTrash } from '../src/desktop/remote/server-trash';
-import { temporaryRoot } from '../tools/temporary';
+import type { OperationJob } from '@/domain/contracts';
+import { Operations } from '@/desktop/operations/operations';
+import { RemoteExecutor } from '@/desktop/operations/remote-executor';
+import { ServerTrash } from '@/desktop/remote/server-trash';
+import { temporaryRoot } from '@tools/temporary';
 import { sftpInterop } from './support/sftp-interop';
 import type { SFTPInterop } from './support/sftp-interop';
 import { performOnServers } from './support/sftp-perform';

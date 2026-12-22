@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { WorkProblem, RetryableRequest, type WorkTurn } from '../work-adapter';
+import { WorkProblem, RetryableRequest, type WorkTurn } from '@/desktop/agents/work-adapter';
 import {
   amount,
   fail,

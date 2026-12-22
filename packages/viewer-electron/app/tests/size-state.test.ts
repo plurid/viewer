@@ -1,7 +1,7 @@
 import type * as ReactModule from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { FolderSizeTask } from '../src/domain/files/metadata';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderSizeTask } from '@/domain/files/metadata';
 
 // the hooks are read outside a component: each returns what one render would
 vi.mock('react', async (original) => ({
@@ -10,7 +10,7 @@ vi.mock('react', async (original) => ({
   useMemo: <T>(factory: () => T) => factory(),
   useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot(),
 }));
-vi.mock('../src/renderer/state/store', () => ({
+vi.mock('@/renderer/state/store', () => ({
   getState: () => ({ bootstrap: { platform: 'darwin' } }),
   report: vi.fn(),
 }));
@@ -38,7 +38,7 @@ it('publishes calculating state while the native start request is still pending'
         finish = resolve;
       }),
   );
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   const calculation = sizes.calculateSize([folder]);
   expect(sizes.useFolderSize([folder.path])?.task.status).toBe('running');
   finish(completed);
@@ -54,7 +54,7 @@ it('retains an early completed event when the start response arrives later', asy
         finish = resolve;
       }),
   );
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   const calculation = sizes.calculateSize([folder]);
   sizes.receiveFolderSize(completed);
   finish({ ...completed, status: 'running', bytes: 0 });
@@ -66,7 +66,7 @@ it('publishes failure instead of reverting to an uncalculated selection', async 
   window.viewer.folderSizeStart = vi.fn(async () => {
     throw new Error('Worker unavailable');
   });
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   await expect(sizes.calculateSize([folder])).rejects.toThrow('Worker unavailable');
   expect(sizes.useFolderSize([folder.path])?.task).toMatchObject({
     status: 'failed',
@@ -84,7 +84,7 @@ it('deduplicates starts and honours cancellation before the native acknowledgeme
       }),
   );
   window.viewer.folderSizeCancel = vi.fn(async () => {});
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   const calculation = sizes.calculateSize([folder]);
   expect(sizes.calculateSize([folder])).toBe(calculation);
   const cancellation = sizes.cancelFolderSize([folder.path]);
@@ -103,7 +103,7 @@ it('deduplicates starts and honours cancellation before the native acknowledgeme
 });
 
 it('reuses a measured folder in a larger selection without counting descendants twice', async () => {
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   sizes.receiveFolderSize(completed);
   const file = { path: '/fixtures/note.txt', directory: false, size: 42 } as FileEntry;
   expect(sizes.selectionSize([folder, file]).label).toBe('1.3 KB');
@@ -114,7 +114,7 @@ it('reuses a measured folder in a larger selection without counting descendants 
 });
 
 it('shows each batch-measured folder independently, including a genuinely empty folder', async () => {
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   const empty = { ...folder, path: '/fixtures/empty' };
   sizes.receiveFolderSize({
     ...completed,
@@ -129,7 +129,7 @@ it('shows each batch-measured folder independently, including a genuinely empty 
 });
 
 it('shows the known bytes and nothing for a folder nobody measured, as Finder does', async () => {
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   sizes.receiveFolderSize(completed);
   const unknown = { ...folder, path: '/fixtures/unknown' };
   expect(sizes.selectionSize([folder, unknown]).label).toBe('1.2 KB');
@@ -137,7 +137,7 @@ it('shows the known bytes and nothing for a folder nobody measured, as Finder do
 });
 
 it('invalidates totals after a descendant change and uses the refreshed individual measurement', async () => {
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   sizes.receiveFolderSize(completed);
   sizes.invalidateFolderSizes(folder.path + '/nested.txt');
   expect(sizes.selectionSize([folder]).label).toBe('Size out of date');
@@ -147,7 +147,7 @@ it('invalidates totals after a descendant change and uses the refreshed individu
 });
 
 it('preserves partial and unreadable results when composing selections', async () => {
-  const sizes = await import('../src/renderer/explorer/sizes');
+  const sizes = await import('@/renderer/explorer/sizes');
   sizes.receiveFolderSize({ ...completed, skipped: 1 });
   const file = { path: '/fixtures/note.txt', directory: false, size: 42 } as FileEntry;
   expect(sizes.selectionSize([folder, file]).label).toContain('1 item not readable');

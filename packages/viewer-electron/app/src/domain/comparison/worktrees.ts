@@ -1,6 +1,6 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { GitSnapshot } from './git';
-import type { CapturedTarget } from '../automation/actions';
+import type { CapturedTarget } from '@/domain/automation/actions';
 import { commitPattern } from './git';
 
 export const maximumWorktrees = 256;

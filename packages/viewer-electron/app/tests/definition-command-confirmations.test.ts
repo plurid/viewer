@@ -4,13 +4,13 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import type { BrowserWindow } from 'electron';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DefinitionCommandConfirmation } from '../src/desktop/actions/execution-confirmations';
+import type { DefinitionCommandConfirmation } from '@/desktop/actions/execution-confirmations';
 import {
   ExecutionConfirmations,
   definitionCommandFingerprint,
-} from '../src/desktop/actions/execution-confirmations';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/actions/execution-confirmations';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let cwd: string;

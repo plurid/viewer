@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
-import { WorkspaceContext } from '../workspace/context';
-import { errorMessage } from '../../domain/errors';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { errorMessage } from '@/domain/errors';
 import { EvidenceEditor } from './EvidenceEditor';
 import {
   activeWork,
@@ -11,11 +11,11 @@ import {
   type WorkRecord,
   type WorkRequest,
   type WorkUsage,
-} from '../../domain/agents/delegation';
-import { reusableAnswers } from '../../domain/agents/recovery';
-import { PathLabel } from '../ui/PathLabel';
+} from '@/domain/agents/delegation';
+import { reusableAnswers } from '@/domain/agents/recovery';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 import { states } from './WorkList';
-import { CopyButton } from '../ui/primitives';
+import { CopyButton } from '@/renderer/ui/primitives';
 import type { WorkDraft } from './WorkEditor';
 
 function usage(info?: WorkUsage) {

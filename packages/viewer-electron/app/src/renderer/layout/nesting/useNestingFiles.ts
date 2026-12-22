@@ -3,10 +3,10 @@
  * units, marked layers or grouping change.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FileEntry, Resource } from '../../../domain/contracts';
-import { sourceVersion, type SourceVersion } from '../../../domain/files/inspection';
-import { errorMessage } from '../../../domain/errors';
-import { unitInfo } from '../../../domain/previews/drawings/dxf/units';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import { sourceVersion, type SourceVersion } from '@/domain/files/inspection';
+import { errorMessage } from '@/domain/errors';
+import { unitInfo } from '@/domain/previews/drawings/dxf/units';
 import type {
   DrawingFacts,
   FilePartsView,

@@ -4,50 +4,37 @@
  * nothing overlaps and every crop stays inside its picture.
  */
 import { describe, expect, it } from 'vitest';
-import { millimetres as mm } from '../src/domain/layout/plan';
-import {
-  aspect,
-  fillCrop,
-  fitInside,
-  overlaps,
-  pageBox,
-  inset,
-} from '../src/domain/layout/geometry';
-import type { Rect, Size } from '../src/domain/layout/geometry';
+import { millimetres as mm } from '@/domain/layout/plan';
+import { aspect, fillCrop, fitInside, overlaps, pageBox, inset } from '@/domain/layout/geometry';
+import type { Rect, Size } from '@/domain/layout/geometry';
 import {
   balancedRows,
   collage,
   collageStyleAvailable,
   featuredPhoto,
-} from '../src/domain/layout/collage';
-import type { CollageOptions, CollagePhoto } from '../src/domain/layout/collage';
-import { contactSheetGrid, smallestPicture } from '../src/domain/layout/contact-sheet';
-import { nUpArrangement, nUpCells, pageRotation } from '../src/domain/layout/n-up';
-import { bookletPlacement, bookletSides } from '../src/domain/layout/booklet';
-import type { BookletSide } from '../src/domain/layout/booklet';
-import { labelCells, repeatCells, repeatCopies } from '../src/domain/layout/step-repeat';
-import { posterTiling, rowLabel, tilesAlong } from '../src/domain/layout/poster';
-import { cropMarks, cutTicks } from '../src/domain/layout/marks';
+} from '@/domain/layout/collage';
+import type { CollageOptions, CollagePhoto } from '@/domain/layout/collage';
+import { contactSheetGrid, smallestPicture } from '@/domain/layout/contact-sheet';
+import { nUpArrangement, nUpCells, pageRotation } from '@/domain/layout/n-up';
+import { bookletPlacement, bookletSides } from '@/domain/layout/booklet';
+import type { BookletSide } from '@/domain/layout/booklet';
+import { labelCells, repeatCells, repeatCopies } from '@/domain/layout/step-repeat';
+import { posterTiling, rowLabel, tilesAlong } from '@/domain/layout/poster';
+import { cropMarks, cutTicks } from '@/domain/layout/marks';
 import {
   fitHelvetica,
   helveticaWidth,
   inWinAnsi,
   plainText,
   winAnsiExtras,
-} from '../src/domain/layout/helvetica';
+} from '@/domain/layout/helvetica';
 import {
   fitWinAnsi,
   plainText as writerPlainText,
   winAnsi,
   winAnsiWidth,
-} from '../src/desktop/transforms/layout-text';
-import {
-  itemPreset,
-  oriented,
-  pageChoices,
-  pagePreset,
-  sizeName,
-} from '../src/domain/layout/pages';
+} from '@/desktop/transforms/layout-text';
+import { itemPreset, oriented, pageChoices, pagePreset, sizeName } from '@/domain/layout/pages';
 
 const a4 = oriented(pagePreset('a4'), 'portrait');
 const a4Landscape = oriented(pagePreset('a4'), 'landscape');

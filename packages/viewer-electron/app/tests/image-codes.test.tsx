@@ -6,13 +6,13 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { CodeCorners, FoundCodes } from '../src/domain/barcodes/found';
-import { foundCodes } from '../src/domain/barcodes/found';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import ImagePreview from '../src/renderer/previews/modules/ImagePreview';
-import { getState, initialize } from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
+import type { FileEntry } from '@/domain/contracts';
+import type { CodeCorners, FoundCodes } from '@/domain/barcodes/found';
+import { foundCodes } from '@/domain/barcodes/found';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import ImagePreview from '@/renderer/previews/modules/ImagePreview';
+import { getState, initialize } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 const entry: FileEntry = {

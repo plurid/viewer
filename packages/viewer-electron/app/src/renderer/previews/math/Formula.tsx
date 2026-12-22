@@ -1,7 +1,7 @@
 import { createElement, useMemo, type ReactNode } from 'react';
-import { mathTree } from '../../../domain/previews/math/notation';
-import type { XMLNode } from '../../../domain/previews/data/xml';
-import { readMath, type Equation } from '../../../domain/previews/math/document';
+import { mathTree } from '@/domain/previews/math/notation';
+import type { XMLNode } from '@/domain/previews/data/xml';
+import { readMath, type Equation } from '@/domain/previews/math/document';
 import 'temml/dist/Temml-Local.css';
 import './math.css';
 

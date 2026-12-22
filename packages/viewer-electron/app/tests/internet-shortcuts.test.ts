@@ -3,14 +3,14 @@
  * email addresses to the person's apps, and the desktop service checks the scheme again.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { linkAddress, readShortcut, shortcutFacts } from '../src/domain/previews/data/shortcuts';
-import { binaryWebloc } from '../tools/playground/samples/inspection';
+import { linkAddress, readShortcut, shortcutFacts } from '@/domain/previews/data/shortcuts';
+import { binaryWebloc } from '@tools/playground/samples/inspection';
 
 const opened = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('electron', () => ({
   shell: { openExternal: opened, openPath: vi.fn(), showItemInFolder: vi.fn() },
 }));
-const { createFileHandlers } = await import('../src/desktop/ipc/file-handlers');
+const { createFileHandlers } = await import('@/desktop/ipc/file-handlers');
 
 const text = (value: string) => new TextEncoder().encode(value);
 

@@ -3,19 +3,19 @@
  * one way such a job starts, a rename or a move to the server's Trash (ADR 0023, packages 7 and 8).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   createRemoteInformationHandlers,
   createRemoteOperationHandlers,
-} from '../src/desktop/ipc/remote-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { Operations } from '../src/desktop/operations/operations';
-import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import type { RemoteOperationRequest } from '../src/domain/remote/contracts';
-import { ServerTrash } from '../src/desktop/remote/server-trash';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/ipc/remote-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { Operations } from '@/desktop/operations/operations';
+import { RemoteExecutor } from '@/desktop/operations/remote-executor';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import type { RemoteOperationRequest } from '@/domain/remote/contracts';
+import { ServerTrash } from '@/desktop/remote/server-trash';
+import { agentCommandID } from '@/domain/agents/safety';
+import { temporaryRoot } from '@tools/temporary';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';

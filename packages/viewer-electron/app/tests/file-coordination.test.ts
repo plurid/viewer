@@ -3,11 +3,11 @@ import { mkdir, open, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import type { FileAccessIntent } from '../src/desktop/native/macos-files';
-import { FileCoordination, fileCoordination } from '../src/desktop/files/file-coordination';
-import { contentHash } from '../src/desktop/files/content-hash';
-import { entry } from '../src/desktop/files/filesystem';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { FileAccessIntent } from '@/desktop/native/macos-files';
+import { FileCoordination, fileCoordination } from '@/desktop/files/file-coordination';
+import { contentHash } from '@/desktop/files/content-hash';
+import { entry } from '@/desktop/files/filesystem';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const singletonNative = vi.hoisted(() => ({
   coordinateStart: vi.fn(
@@ -18,7 +18,7 @@ const singletonNative = vi.hoisted(() => ({
   coordinateEnd: vi.fn(async (_id: string) => {}),
   coordinateSameItem: vi.fn((_original: string, _returned: string) => false),
 }));
-vi.mock('../src/desktop/native/macos-files', () => ({
+vi.mock('@/desktop/native/macos-files', () => ({
   macFiles: () => singletonNative,
 }));
 

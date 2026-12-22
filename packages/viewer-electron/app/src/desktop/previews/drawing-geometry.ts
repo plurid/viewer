@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto';
-import { entry } from '../files/filesystem';
+import { entry } from '@/desktop/files/filesystem';
 import { documentBytes } from './formats';
-import { fileCoordination } from '../files/file-coordination';
-import { decodeDXF } from '../../domain/previews/drawings/dxf/decode';
-import { DXF_MAX_BYTES } from '../../domain/previews/drawings/dxf/math';
-import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
 import {
   drawingGeometryPage,
   drawingGeometryOptionsSchema,
   type DrawingGeometryOptions,
   type DrawingGeometryPage,
-} from '../../domain/previews/drawings/geometry';
+} from '@/domain/previews/drawings/geometry';
 
 export async function readDrawingGeometry(
   file: string,
@@ -26,12 +26,11 @@ export async function readDrawingGeometry(
     async (coordinated) => {
       coordinated?.throwIfAborted();
       const bytes = await documentBytes(file, DXF_MAX_BYTES);
-      const { parseDrawing } = await import('../../domain/previews/drawings/dxf/geometry');
+      const { parseDrawing } = await import('@/domain/previews/drawings/dxf/geometry');
       const drawing = parseDrawing(decodeDXF(bytes));
       let measurements: DrawingGeometryPage['measurements'];
       if (input.measurements) {
-        const { measureDrawing, measurementSummary } =
-          await import('../../domain/fabrication/measure');
+        const { measureDrawing, measurementSummary } = await import('@/domain/fabrication/measure');
         coordinated?.throwIfAborted();
         const result = measureDrawing(drawing);
         measurements =

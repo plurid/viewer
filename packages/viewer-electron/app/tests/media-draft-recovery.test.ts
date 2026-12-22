@@ -1,12 +1,12 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { MediaDocuments } from '../src/desktop/transforms/media-documents';
-import type { Transforms } from '../src/desktop/transforms/transforms';
-import { mediaDraftSchema } from '../src/domain/media/documents';
-import { temporaryRoot } from '../tools/temporary';
+import { MediaDocuments } from '@/desktop/transforms/media-documents';
+import type { Transforms } from '@/desktop/transforms/transforms';
+import { mediaDraftSchema } from '@/domain/media/documents';
+import { temporaryRoot } from '@tools/temporary';
 
 it('reapplies saved editing decisions to current authorized media in a new draft', async () => {
   const root = await temporaryRoot('viewer-media-draft-recovery-');

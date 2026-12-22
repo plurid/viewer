@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { zipSync, strToU8 } from 'fflate';
-import { Resources } from '../src/desktop/previews/resources';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Resources } from '@/desktop/previews/resources';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { readerBookFixture } from './fixtures/reader-book';
-import { extractDocument } from '../src/desktop/previews/formats';
+import { extractDocument } from '@/desktop/previews/formats';
 let root: string, resources: Resources;
 beforeEach(async () => {
   root = await temporaryRoot('viewer-resources-');
@@ -573,7 +573,7 @@ describe('rendered image previews', () => {
     expect(Buffer.from(await response.arrayBuffer())).toEqual(png);
   });
   it('serves officeLayout derived PDFs for filenames containing backslashes over viewer-resource://', async () => {
-    const { DerivedPreviews } = await import('../src/desktop/previews/derived');
+    const { DerivedPreviews } = await import('@/desktop/previews/derived');
     const pdf = Buffer.from('%PDF-1.4\n%%EOF\n');
     const office = new DerivedPreviews(
       async () => {},

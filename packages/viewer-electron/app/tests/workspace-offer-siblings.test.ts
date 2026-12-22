@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { FolderPane, Workspace } from '../src/domain/contracts';
-import type { WorkspaceDefinition } from '../src/domain/workspaces/definitions/schema';
-import { workspaceOffer } from '../src/domain/workspaces/offer';
+import type { FolderPane, Workspace } from '@/domain/contracts';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { workspaceOffer } from '@/domain/workspaces/offer';
 
 const root = '/Users/sample/Projects/acme';
 const folder = (id: string, p: string): FolderPane => ({

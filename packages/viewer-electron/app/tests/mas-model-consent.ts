@@ -7,14 +7,14 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createFixtures } from './fixtures';
-import { defaultSettings } from '../src/domain/services';
-import type { ActionRequest, SettingsPatch } from '../src/domain/services';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import { normalizePreferences } from '../src/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
+import type { ActionRequest, SettingsPatch } from '@/domain/services';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import { normalizePreferences } from '@/domain/preferences/ui';
 import { ownedApp, until } from './owned-app';
 import { patchSettings } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { trashTemporary } from '../tools/temporary';
+import { trashTemporary } from '@tools/temporary';
 
 const bundle = process.env.VIEWER_TEST_MAS_BUNDLE!,
   evidence = process.env.VIEWER_MODEL_EVIDENCE!;

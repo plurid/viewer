@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { SpeechModel } from '../../domain/speech/models';
+import type { SpeechModel } from '@/domain/speech/models';
 import {
   speechLanguages,
   type SpeechPreferences,
   type SpeechRequest,
   type SpeechStatus,
-} from '../../domain/speech/recognition';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/speech/recognition';
+import { errorMessage } from '@/domain/errors';
 import { DictationDialog } from './DictationDialog';
-import { statusLabel } from '../ui/status-labels';
-import { Loading, tryAgainLabel } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { defaultShortcuts, shortcutGlyphs } from '../../domain/preferences/shortcuts';
+import { statusLabel } from '@/renderer/ui/status-labels';
+import { Loading, tryAgainLabel } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { defaultShortcuts, shortcutGlyphs } from '@/domain/preferences/shortcuts';
 import { useMicrophones } from './devices';
-import { formatBytes } from '../../domain/files/entries';
+import { formatBytes } from '@/domain/files/entries';
 import './speech.css';
 import { HostedSpeechSettings } from './HostedSpeechSettings';
 

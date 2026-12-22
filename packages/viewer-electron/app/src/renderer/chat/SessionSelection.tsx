@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { errorMessage } from '../../domain/errors';
-import type { AgentSessionSummary } from '../../domain/agents/sessions';
-import type { WorkPlan } from '../../domain/agents/delegation';
-import { plural } from '../../domain/plural';
-import { pathText } from '../../domain/files/path-label';
-import { useHome } from '../ui/PathLabel';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { WorkDialog } from '../agents/WorkDialog';
+import { errorMessage } from '@/domain/errors';
+import type { AgentSessionSummary } from '@/domain/agents/sessions';
+import type { WorkPlan } from '@/domain/agents/delegation';
+import { plural } from '@/domain/plural';
+import { pathText } from '@/domain/files/path-label';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { WorkDialog } from '@/renderer/agents/WorkDialog';
 import { briefLimit, catchUpGoal, collectBrief, projectLabel } from './session-brief';
 
 export function useSessionSelection(

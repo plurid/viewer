@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { moveTableCell, parseCellAddress } from '../src/domain/previews/documents/table-navigation';
+import { moveTableCell, parseCellAddress } from '@/domain/previews/documents/table-navigation';
 
 it('parses bounded A1 addresses, including absolute and lowercase references', () => {
   expect(parseCellAddress(' $ab$42 ', 100)).toEqual({ row: 42, column: 28 });

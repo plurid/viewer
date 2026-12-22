@@ -1,10 +1,10 @@
-import type { FileEntry } from '../../domain/contracts';
-import type { FileIdentity } from '../../domain/files/signatures';
-import type { ApplicationSettings } from '../../domain/services';
-import { isPackage } from '../../domain/files/entries';
-import { embeddedFormat } from '../../domain/previews/documents/embedded';
-import { choosePreview } from '../previews/registry';
-import { postscriptFormats } from '../../domain/previews/documents/postscript';
+import type { FileEntry } from '@/domain/contracts';
+import type { FileIdentity } from '@/domain/files/signatures';
+import type { ApplicationSettings } from '@/domain/services';
+import { isPackage } from '@/domain/files/entries';
+import { embeddedFormat } from '@/domain/previews/documents/embedded';
+import { choosePreview } from '@/renderer/previews/registry';
+import { postscriptFormats } from '@/domain/previews/documents/postscript';
 /** Opening policy is shared by folder and search explorers; explicit linked-open always wins. */
 export function nativeOpening(
   entry: FileEntry,

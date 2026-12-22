@@ -28,9 +28,9 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { cloneTree } from '../clone';
-import { macOSMinimum } from '../native-build/macos-target';
-import { temporaryRoot } from '../temporary';
+import { cloneTree } from '@tools/clone';
+import { macOSMinimum } from '@tools/native-build/macos-target';
+import { temporaryRoot } from '@tools/temporary';
 import { load, machine, median, milliseconds, percentile, table } from './common';
 
 interface Timing {

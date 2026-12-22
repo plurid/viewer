@@ -4,12 +4,12 @@ import {
   type WorkRecord,
   type WorkRequest,
   type WorkStatus,
-} from '../../domain/agents/delegation';
-import { recoveryPlan, reusableAnswers } from '../../domain/agents/recovery';
-import { errorMessage } from '../../domain/errors';
-import { plural } from '../../domain/plural';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { PathLabel } from '../ui/PathLabel';
+} from '@/domain/agents/delegation';
+import { recoveryPlan, reusableAnswers } from '@/domain/agents/recovery';
+import { errorMessage } from '@/domain/errors';
+import { plural } from '@/domain/plural';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 import { providerChoices } from './WorkControls';
 
 export function RecoverWork({

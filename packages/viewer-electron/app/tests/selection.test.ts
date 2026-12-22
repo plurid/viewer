@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FileSelection } from '../src/renderer/explorer/selection';
-import { browseSession, clearSessions } from '../src/renderer/workspace/sessions';
-import type { FileEntry } from '../src/domain/contracts';
+import { FileSelection } from '@/renderer/explorer/selection';
+import { browseSession, clearSessions } from '@/renderer/workspace/sessions';
+import type { FileEntry } from '@/domain/contracts';
 const entries: FileEntry[] = Array.from({ length: 9 }, (_, i) => ({
   path: `/files/${i}`,
   parent: '/files',

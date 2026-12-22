@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applicationCSP } from '../src/desktop/windows/application-csp';
+import { applicationCSP } from '@/desktop/windows/application-csp';
 
 describe('application content security policy', () => {
   it('decodes embedded model texture bytes without admitting remote connections or scripts', () => {

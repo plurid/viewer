@@ -12,27 +12,27 @@ import type {
   FolderListing,
   FolderPane,
   OperationJob,
-} from '../src/domain/contracts';
-import { stateSchema } from '../src/desktop/persistence/storage';
+} from '@/domain/contracts';
+import { stateSchema } from '@/desktop/persistence/storage';
 import type {
   RemoteConnectionSnapshot,
   RemoteInformation,
   RemoteOperationRequest,
-} from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { permissionText } from '../src/renderer/remote/ServerInformation';
-import { ServerItemPreview } from '../src/renderer/remote/ServerItemPreview';
-import { startServers } from '../src/renderer/remote/servers';
-import { receiveJob } from '../src/renderer/state/jobs';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
+} from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { permissionText } from '@/renderer/remote/ServerInformation';
+import { ServerItemPreview } from '@/renderer/remote/ServerItemPreview';
+import { startServers } from '@/renderer/remote/servers';
+import { receiveJob } from '@/renderer/state/jobs';
+import { activeWorkspace, getState, initialize, navigate } from '@/renderer/state/store';
 import { stubListLayout } from './support/list-layout';
 
 const open = vi.fn(async () => {});
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined, open, focusPane: vi.fn() }),
 }));

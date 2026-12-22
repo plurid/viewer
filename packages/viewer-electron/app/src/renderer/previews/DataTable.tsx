@@ -4,38 +4,34 @@ import {
   moveTableCell,
   parseCellAddress,
   resolveTableCell,
-} from '../../domain/previews/documents/table-navigation';
+} from '@/domain/previews/documents/table-navigation';
 import type {
   TableAddress,
   TableCellSelection,
-} from '../../domain/previews/documents/table-navigation';
+} from '@/domain/previews/documents/table-navigation';
 import { useVirtualizer, defaultRangeExtractor } from '@tanstack/react-virtual';
-import type { EvidenceAnchor } from '../../domain/files/inspection';
-import type {
-  WorkbookCell,
-  WorkbookRow,
-  WorkbookMerge,
-} from '../../domain/previews/documents/office';
-import { columnName } from '../../domain/previews/documents/office';
-import type { TableBounds } from '../../domain/previews/documents/table-selection';
+import type { EvidenceAnchor } from '@/domain/files/inspection';
+import type { WorkbookCell, WorkbookRow, WorkbookMerge } from '@/domain/previews/documents/office';
+import { columnName } from '@/domain/previews/documents/office';
+import type { TableBounds } from '@/domain/previews/documents/table-selection';
 import {
   tableBounds,
   rangesIntersect,
   rangeLabel,
   tableTSV,
-} from '../../domain/previews/documents/table-selection';
+} from '@/domain/previews/documents/table-selection';
 import { createTableSession } from './table-session';
 import { delimitedRows, type DelimitedPreview } from './table-data';
-import { copyFeedbackDuration, Failure, Loading, tryAgainLabel } from '../ui/primitives';
-import { plural } from '../../domain/plural';
-import { copyText } from '../state/store';
+import { copyFeedbackDuration, Failure, Loading, tryAgainLabel } from '@/renderer/ui/primitives';
+import { plural } from '@/domain/plural';
+import { copyText } from '@/renderer/state/store';
 import type { PreviewContext } from './contracts';
 import { usePreviewScroll } from './scroll';
 import { cellSelection } from './selection';
 import { PreviewToolbar, standaloneToolbar, useSelectionReader } from './controls';
-import { headerItem } from '../workspace/header-overflow';
+import { headerItem } from '@/renderer/workspace/header-overflow';
 import { usePreviewState } from './state';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 type CellAnchor = Extract<EvidenceAnchor, { kind: 'cells' }>;
 const noMerges: readonly WorkbookMerge[] = [];
 

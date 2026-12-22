@@ -1,4 +1,4 @@
-import { ReaderRefusal } from '../../reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import {
   distance,
   pathLength,
@@ -7,7 +7,7 @@ import {
   type DrawingEntity,
   type PlotStyle,
   type Point,
-} from '../dxf/math';
+} from '@/domain/previews/drawings/dxf/math';
 
 export const complex = () => new ReaderRefusal('This circuit drawing is too complex to preview.');
 export const invalid = () =>

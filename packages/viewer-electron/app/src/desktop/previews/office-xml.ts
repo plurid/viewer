@@ -1,6 +1,6 @@
-import { ReaderRefusal } from '../../domain/previews/reader-problem';
-import { XMLStream, type XMLEvents, type XMLNode } from '../../domain/previews/data/xml';
-export type { XMLNode } from '../../domain/previews/data/xml';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import { XMLStream, type XMLEvents, type XMLNode } from '@/domain/previews/data/xml';
+export type { XMLNode } from '@/domain/previews/data/xml';
 const fail = () => new Error('Malformed or unsupported Office XML.');
 const officeError = (error: unknown) =>
   error instanceof ReaderRefusal

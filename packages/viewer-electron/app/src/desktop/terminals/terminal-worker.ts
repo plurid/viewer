@@ -1,8 +1,8 @@
 import * as pty from 'node-pty';
 import path from 'node:path';
-import type { TerminalEvent } from '../../domain/automation/actions';
-import { workerPort } from '../workers/worker-port';
-import { errorMessage } from '../../domain/errors';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { workerPort } from '@/desktop/workers/worker-port';
+import { errorMessage } from '@/domain/errors';
 import type { TerminalWorkerReply, TerminalWorkerRequest } from './terminal-protocol';
 import { validInitialInput } from './terminal-protocol';
 import { TerminalOutputBudget } from './terminal-output';

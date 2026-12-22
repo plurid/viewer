@@ -1,6 +1,6 @@
-import { Icon } from '../ui/Icon';
+import { Icon } from '@/renderer/ui/Icon';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { ListColumn, SortKey, UIPreferences } from '../../domain/contracts';
+import type { ListColumn, SortKey, UIPreferences } from '@/domain/contracts';
 import {
   columnMaximum,
   columnMinimum,
@@ -8,17 +8,17 @@ import {
   listColumns,
   listLayout,
   visibleListColumns,
-} from '../../domain/preferences/list-columns';
-import { columnCommandIDs } from '../commands/columns';
+} from '@/domain/preferences/list-columns';
+import { columnCommandIDs } from '@/renderer/commands/columns';
 import {
   activeWorkspace,
   updateFolderPresentation,
   useFolderPresentation,
   changePreferences,
   useViewer,
-} from '../state/store';
-import { ContextMenu } from '../ui/ContextMenu';
-import { measureLocalX, type Point } from '../ui/projectedResize';
+} from '@/renderer/state/store';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { measureLocalX, type Point } from '@/renderer/ui/projectedResize';
 
 /** One grid and horizontal viewport for headers and virtualized folder/search rows. */
 export function FileTable({

@@ -1,7 +1,7 @@
 import { watchDirectory, type DirectoryWatch } from './directory-watch';
 import { absolute } from './filesystem';
-import type { DesktopEvent } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
+import type { DesktopEvent } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
 import { assertLocalPath } from './local-path';
 import { watchVolumeChanges } from './sharing-volumes';
 

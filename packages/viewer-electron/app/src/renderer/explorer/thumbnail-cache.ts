@@ -1,5 +1,5 @@
-import type { FileEntry } from '../../domain/contracts';
-import { pathContains } from '../../domain/files/paths';
+import type { FileEntry } from '@/domain/contracts';
+import { pathContains } from '@/domain/files/paths';
 
 /**
  * Thumbnails this window has received, so a tile scrolled back into view shows its picture at

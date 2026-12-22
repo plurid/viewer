@@ -6,7 +6,7 @@ import {
   licenseLimits,
   licensePayloadSchema,
   licenseSignatureLength,
-} from '../license/license';
+} from '@/domain/license/license';
 
 const signature = /^[A-Za-z0-9_-]{85}[AQgw]$/;
 

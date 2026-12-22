@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readCompound } from '../src/domain/previews/data/compound';
-import { sampleCompound } from '../tools/playground/samples/compound';
+import { readCompound } from '@/domain/previews/data/compound';
+import { sampleCompound } from '@tools/playground/samples/compound';
 
 describe('compound document streams', () => {
   it('keeps storage scopes and reads both allocation tables, including the 4 KiB boundary', () => {

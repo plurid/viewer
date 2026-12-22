@@ -1,6 +1,6 @@
 /** The feature page: one file, no network, everything in it as text the browser finds. */
-import { runScript } from '../review/report';
-import type { TryResult } from '../try/results';
+import { runScript } from '@tools/review/report';
+import type { TryResult } from '@tools/try/results';
 import type { ManualCheck } from './catalog';
 import type { ScenePicture } from './evidence';
 
@@ -25,6 +25,7 @@ export interface PageRow {
   menu: string;
   learn: string;
   behind?: string;
+  planned?: { today: string; proposal: string };
   scenes: readonly PageScene[];
   checks: readonly PageCheck[];
   /** What to give `pnpm try` for it, when something shows it. */
@@ -113,6 +114,7 @@ function rowHTML(row: PageRow): string {
   const pictured = row.scenes.filter((scene) => scene.picture).length;
   const facts = [
     row.behind ? `<span class="tag">Off · <code>${escaped(row.behind)}</code></span>` : '',
+    row.planned ? '<span class="tag">Not built</span>' : '',
     failed ? '<span class="tag fail">Has a problem</span>' : '',
     pictured
       ? `<span class="tag">${pictured} ${pictured === 1 ? 'picture' : 'pictures'}</span>`
@@ -126,14 +128,17 @@ function rowHTML(row: PageRow): string {
     )
     .join(', ');
   const line = (name: string, html: string) => (html ? `<dt>${name}</dt><dd>${html}</dd>` : '');
-  return `<details class="feature"${row.behind ? ' data-behind' : ''}${failed ? ' data-failed' : ''}${
-    pictured ? '' : ' data-unpictured'
+  return `<details class="feature"${row.behind ? ' data-behind' : ''}${failed ? ' data-failed' : ''}${row.planned ? ' data-planned' : ''}${
+    pictured || row.planned ? '' : ' data-unpictured'
   }${waiting ? ' data-waiting' : ''}><summary><span class="name">${inline(row.name)}</span><span class="key">${inline(
     row.key,
   )}</span><span class="facts">${facts}</span></summary><div class="body"><dl>${line('⌘K', commands)}${line(
     'Menu',
     inline(row.menu),
-  )}${line('Learn', inline(row.learn))}${line(
+  )}${line('Learn', inline(row.learn))}${line('Today', inline(row.planned?.today ?? ''))}${line(
+    'Plan',
+    inline(row.planned?.proposal ?? ''),
+  )}${line(
     'Try',
     row.attempt ? copyButton(row.attempt) : '',
   )}</dl>${row.checks.length ? `<ol class="checks">${row.checks.map(checkItem).join('')}</ol>` : ''}${
@@ -209,7 +214,12 @@ export function featurePage(page: FeaturePage, styles: string): string {
     ['failed', 'Has a problem', total((row) => rowHTML(row).includes(' data-failed'))],
     ['waiting', 'To check', total((row) => row.checks.some((check) => !check.result))],
     ['behind', 'Off', total((row) => row.behind)],
-    ['unpictured', 'No picture', total((row) => !row.scenes.some((scene) => scene.picture))],
+    ['planned', 'Not built', total((row) => row.planned)],
+    [
+      'unpictured',
+      'No picture',
+      total((row) => !row.planned && !row.scenes.some((scene) => scene.picture)),
+    ],
   ];
   const unnamed = page.unnamed.length
     ? `<p class="unnamed">Not in the map yet: ${page.unnamed

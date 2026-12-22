@@ -6,8 +6,8 @@ import {
   keepBothName,
   numberedName,
   previousName,
-} from '../src/desktop/operations/file-transfer';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/operations/file-transfer';
+import { temporaryRoot } from '@tools/temporary';
 
 it('fits collision suffixes into one component, preserving extensions and whole characters', async () => {
   const folder = await temporaryRoot('viewer-names-');

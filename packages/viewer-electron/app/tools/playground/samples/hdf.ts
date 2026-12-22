@@ -1,5 +1,5 @@
 import { inflateSync } from 'node:zlib';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample } from './documents';
 
 // Independent files made with h5py and SciPy. Each holds a small numeric matrix or cube.

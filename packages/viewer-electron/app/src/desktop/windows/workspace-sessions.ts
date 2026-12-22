@@ -3,22 +3,19 @@ import {
   mergeWorkspaceVisits,
   uniqueDefinitionLinks,
   rekeyFoundLinks,
-} from '../../domain/workspaces/catalog';
-import type { FoundKeyChange } from '../../domain/workspaces/found/catalog';
-import type { FolderVisitSave } from '../../domain/files/folder-visit-changes';
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import type { FolderVisits } from '../../domain/files/folder-visits';
-import { remapFolderVisits } from '../../domain/files/folder-visits';
-import { FolderHistoryRemaps } from '../../domain/files/folder-history-remaps';
-import {
-  applyFolderVisitChanges,
-  folderVisitChanges,
-} from '../../domain/files/folder-visit-changes';
+} from '@/domain/workspaces/catalog';
+import type { FoundKeyChange } from '@/domain/workspaces/found/catalog';
+import type { FolderVisitSave } from '@/domain/files/folder-visit-changes';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import type { FolderVisits } from '@/domain/files/folder-visits';
+import { remapFolderVisits } from '@/domain/files/folder-visits';
+import { FolderHistoryRemaps } from '@/domain/files/folder-history-remaps';
+import { applyFolderVisitChanges, folderVisitChanges } from '@/domain/files/folder-visit-changes';
 import { randomUUID } from 'node:crypto';
-import { boundPreviewHistory } from '../../domain/previews/history';
-import { CURRENT_STATE_VERSION, type SavedState, type Workspace } from '../../domain/contracts';
-import { sameJSON } from '../../domain/json';
+import { boundPreviewHistory } from '@/domain/previews/history';
+import { CURRENT_STATE_VERSION, type SavedState, type Workspace } from '@/domain/contracts';
+import { sameJSON } from '@/domain/json';
 
 interface Session {
   workspaceID: string;
@@ -33,6 +30,7 @@ const shared = (state: SavedState) => ({
   workspaces: state.workspaces,
   favorites: state.favorites,
   recents: state.recents,
+  recentFiles: state.recentFiles,
   visits: state.visits,
   lineHistory: state.lineHistory,
   workspaceVisits: state.workspaceVisits,
@@ -519,7 +517,7 @@ export class WorkspaceSessions {
       input.workspaceVisits,
     );
     // Shared lists merge only this window's changes, retaining unrelated additions and removals.
-    for (const key of ['favorites', 'recents', 'lineHistory'] as const) {
+    for (const key of ['favorites', 'recents', 'recentFiles', 'lineHistory'] as const) {
       if (key === 'recents' && staleHistory) continue;
       if (key === 'recents' && visitSave?.clear) {
         merged.recents = input.recents.slice(0, 50);
@@ -539,7 +537,7 @@ export class WorkspaceSessions {
         seen.add(id);
         return true;
       });
-      const maximum = key === 'lineHistory' ? 200 : key === 'recents' ? 50 : 200;
+      const maximum = key === 'recents' || key === 'recentFiles' ? 50 : 200;
       Object.assign(merged, { [key]: values.slice(0, maximum) });
     }
     if (!staleHistory)

@@ -2,14 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { createElement, useRef } from 'react';
-import type { FileEntry } from '../src/domain/contracts';
-import {
-  rowsUnder,
-  tilesUnder,
-  useMarquee,
-  type MarqueeSelect,
-} from '../src/renderer/explorer/marquee';
-import { FileSelection } from '../src/renderer/explorer/selection';
+import type { FileEntry } from '@/domain/contracts';
+import { rowsUnder, tilesUnder, useMarquee, type MarqueeSelect } from '@/renderer/explorer/marquee';
+import { FileSelection } from '@/renderer/explorer/selection';
 
 const entry = (name: string) => ({ path: '/fixtures/' + name, name }) as FileEntry;
 const rows = Array.from({ length: 10 }, (_, index) => ({

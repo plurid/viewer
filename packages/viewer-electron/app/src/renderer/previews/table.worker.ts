@@ -1,11 +1,11 @@
-import { readerProblemFields } from '../../domain/previews/reader-problem';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
 import {
   delimitedPreview,
   tableMatches,
   tableSearchIndex,
   type DelimitedPreview,
 } from './table-data';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 let parsed: DelimitedPreview | undefined;
 let index: string[][] | undefined;

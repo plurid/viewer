@@ -14,7 +14,7 @@ import { prepareOfficeRuntime } from './office-runtime';
 import { downloadSample } from './playground/camera-raw';
 import { officeDrawingSamples, officeLayoutSamples } from './playground/office-layout';
 import { qualificationSamples } from './playground/qualification-samples';
-import { officeFontFixture } from '../tests/fixtures/office-fonts';
+import { officeFontFixture } from '@tests/fixtures/office-fonts';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { officeSamples } from './playground/samples/office';
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { serverThumbnail } from '../../domain/remote/thumbnails';
-import { getState } from '../state/store';
+import type { FileEntry } from '@/domain/contracts';
+import { serverThumbnail } from '@/domain/remote/thumbnails';
+import { getState } from '@/renderer/state/store';
 import { cachedServerThumbnail, requestServerThumbnail } from './server-thumbnails';
 
 /**

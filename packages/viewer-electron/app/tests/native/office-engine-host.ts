@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { appendFileSync } from 'node:fs';
 import path from 'node:path';
-import { renderOffice } from '../../src/desktop/previews/office-renderer';
-import { verifyOfficeRuntime } from '../../src/desktop/previews/office-assets';
+import { renderOffice } from '@/desktop/previews/office-renderer';
+import { verifyOfficeRuntime } from '@/desktop/previews/office-assets';
 
 const root = process.argv[2];
 // Qualification failures must be retained without Electron's native error dialog.

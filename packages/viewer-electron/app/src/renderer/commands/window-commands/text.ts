@@ -1,9 +1,9 @@
-import { plural } from '../../../domain/plural';
-import type { CommandContext, CommandDefinition } from '../registry';
-import { editingPlane } from '../../editing/planes';
+import { plural } from '@/domain/plural';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { editingPlane } from '@/renderer/editing/planes';
 import type { WindowScopes } from './scope';
-import { saveAll } from '../../editing/unsaved';
-import { announce } from '../../state/store';
+import { saveAll } from '@/renderer/editing/unsaved';
+import { announce } from '@/renderer/state/store';
 
 /** What Save all did, said briefly. */
 export function savedText(result: { saved: number; failed: number; unnamed: number }): string {

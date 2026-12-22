@@ -2,11 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement, useState } from 'react';
-import { gitCommitMessageLimit } from '../src/domain/comparison/git-actions';
-import { CommitDialog } from '../src/renderer/git/CommitDialog';
-import { WindowDialogs, type WindowDialog } from '../src/renderer/app/WindowDialogs';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { initialize } from '../src/renderer/state/store';
+import { gitCommitMessageLimit } from '@/domain/comparison/git-actions';
+import { CommitDialog } from '@/renderer/git/CommitDialog';
+import { WindowDialogs, type WindowDialog } from '@/renderer/app/WindowDialogs';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { initialize } from '@/renderer/state/store';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

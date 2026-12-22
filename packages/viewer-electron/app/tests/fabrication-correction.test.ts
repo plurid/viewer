@@ -1,13 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import type { DXFCorrection } from '../src/domain/fabrication/plan';
-import { measureDrawing, rowPitches } from '../src/domain/fabrication/measure';
-import { correctedName } from '../src/domain/fabrication/plan';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
-import { Transforms } from '../src/desktop/transforms/transforms';
-import { autocadDXF, jobMismatch, jobParts } from '../tools/playground/samples/fabrication';
-import { temporaryRoot } from '../tools/temporary';
+import type { DXFCorrection } from '@/domain/fabrication/plan';
+import { measureDrawing, rowPitches } from '@/domain/fabrication/measure';
+import { correctedName } from '@/domain/fabrication/plan';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { Transforms } from '@/desktop/transforms/transforms';
+import { autocadDXF, jobMismatch, jobParts } from '@tools/playground/samples/fabrication';
+import { temporaryRoot } from '@tools/temporary';
 
 const plan: DXFCorrection = {
   kind: 'dxf-correction',

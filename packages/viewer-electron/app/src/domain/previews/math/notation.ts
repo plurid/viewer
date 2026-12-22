@@ -1,5 +1,5 @@
 import temml from 'temml';
-import { parseXML, type XMLNode } from '../data/xml';
+import { parseXML, type XMLNode } from '@/domain/previews/data/xml';
 
 const names = new Set(
   (

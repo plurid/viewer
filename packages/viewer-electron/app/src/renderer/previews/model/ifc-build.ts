@@ -1,8 +1,8 @@
 import { unzipSync } from 'fflate';
 import { Matrix3, Matrix4, Vector3 } from 'three';
 import { IfcAPI, GEOM_TRIANGLES, LogLevel, type PlacedGeometry } from 'web-ifc';
-import { cadConversionBytes } from '../../../domain/previews/models/formats';
-import type { Building } from '../../../domain/previews/models/parts';
+import { cadConversionBytes } from '@/domain/previews/models/formats';
+import type { Building } from '@/domain/previews/models/parts';
 import type { CadMesh } from './cad-data';
 import { buildingProperties } from './ifc-properties';
 

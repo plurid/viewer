@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { PDFDraftPage, PDFInput } from '../../domain/operations/pdf-pages';
-import { IconButton } from '../ui/primitives';
+import type { PDFDraftPage, PDFInput } from '@/domain/operations/pdf-pages';
+import { IconButton } from '@/renderer/ui/primitives';
 
 /** Dragging and the keyboard both move the same page, including its rotation and inclusion. */
 export function PDFPageOrder({

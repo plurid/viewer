@@ -1,4 +1,4 @@
-import type { CapturedTarget } from '../automation/actions';
+import type { CapturedTarget } from '@/domain/automation/actions';
 
 export const gitActionKinds = [
   'status',

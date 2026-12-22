@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { pdf, sample, zip } from './documents';
 
 /** The study images each container carries as the picture its app saved. */

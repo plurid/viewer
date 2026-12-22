@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import { WorkProblem, type WorkAdapter } from '../work-adapter';
+import { WorkProblem, type WorkAdapter } from '@/desktop/agents/work-adapter';
 import { authenticate, locate, type Installation } from './installation';
 import { checkCodexHome, launchProfile, scratch } from './mac';
 import { exchange } from './runner';

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { InspectionResult } from '../../../domain/files/inspection';
-import { factLabel } from '../../../domain/files/fact-labels';
-import { activeWorkspace, previewValues, report, savePreviewValue } from '../../state/store';
-import { useWorkspace } from '../../workspace/context';
-import { Dialog, Loading, PathField } from '../primitives';
-import { useWindowEvent } from '../../app/window-events';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { factLabel } from '@/domain/files/fact-labels';
+import { activeWorkspace, previewValues, report, savePreviewValue } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Dialog, Loading, PathField } from '@/renderer/ui/primitives';
+import { useWindowEvent } from '@/renderer/app/window-events';
 export function InspectionControls() {
   const workspace = useWorkspace();
   const [file, setFile] = useState<string>();

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { Resource } from '../../domain/contracts';
-import type { MediaDraft } from '../../domain/media/documents';
-import { mediaTime } from '../../domain/operations/transforms';
-import { tryAgainLabel } from '../ui/primitives';
+import type { Resource } from '@/domain/contracts';
+import type { MediaDraft } from '@/domain/media/documents';
+import { mediaTime } from '@/domain/operations/transforms';
+import { tryAgainLabel } from '@/renderer/ui/primitives';
 
 export function SourceStrip({
   draft,

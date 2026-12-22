@@ -1,6 +1,6 @@
-import { versionIdentity, matchesVersionIdentity } from '../../domain/files/item-identity';
-import type { TemporalIdentity } from '../../domain/files/item-identity';
-import { lstat, stat } from '../files/stats';
+import { versionIdentity, matchesVersionIdentity } from '@/domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
+import { lstat, stat } from '@/desktop/files/stats';
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,10 +19,10 @@ import type {
   DialogReply,
   DialogRequest,
   FileDialogPrompt,
-} from '../../domain/dialogs';
-import { matchesDialogFilter } from '../../domain/dialogs';
-import { absolute, list, validName } from '../files/filesystem';
-import { packageExtensions } from '../../domain/files/entries';
+} from '@/domain/dialogs';
+import { matchesDialogFilter } from '@/domain/dialogs';
+import { absolute, list, validName } from '@/desktop/files/filesystem';
+import { packageExtensions } from '@/domain/files/entries';
 
 type Answer = { paths: string[]; button: number; system?: boolean; interrupted?: true };
 interface FileStamp {

@@ -1,8 +1,8 @@
 import type { AgentToolInput } from './tool-catalog';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { CheckStore } from '../fabrication/check-store';
-import { hashListed } from '../fabrication/inputs';
-import { absolute, entry } from '../files/filesystem';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { CheckStore } from '@/desktop/fabrication/check-store';
+import { hashListed } from '@/desktop/fabrication/inputs';
+import { absolute, entry } from '@/desktop/files/filesystem';
 
 const unavailable = () => new Error('No current fabrication check is available for that path.');
 

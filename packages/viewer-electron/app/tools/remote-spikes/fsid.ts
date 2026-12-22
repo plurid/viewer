@@ -25,8 +25,8 @@ import { realpath } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import type { SFTPAttributes, SFTPRequest, SFTPStatVFS } from '../../src/desktop/remote/sftp/codec';
-import { temporaryRoot } from '../temporary';
+import type { SFTPAttributes, SFTPRequest, SFTPStatVFS } from '@/desktop/remote/sftp/codec';
+import { temporaryRoot } from '@tools/temporary';
 import type { Channel } from './common';
 import { count, machine, sftpChannel, systemSFTPServer, table } from './common';
 

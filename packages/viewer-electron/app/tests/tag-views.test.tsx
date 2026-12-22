@@ -5,23 +5,23 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { FileInformation, FileTag } from '../src/domain/files/information';
-import { colorTagID, colorTags } from '../src/domain/files/information';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { folderCommands } from '../src/renderer/commands/folder';
-import type { FolderActions } from '../src/renderer/commands/folder';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import type { MenuSection } from '../src/renderer/commands/menu';
-import { paletteRows } from '../src/renderer/commands/palette-sections';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { ColumnNavigation } from '../src/renderer/explorer/column-navigation';
-import { TagDots } from '../src/renderer/explorer/TagDots';
-import { ColumnsView, GridView, ListView } from '../src/renderer/explorer/views';
-import type { FileViewProps } from '../src/renderer/explorer/views';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import { ContextMenuResults } from '../src/renderer/ui/ContextMenuResults';
+import type { FileEntry } from '@/domain/contracts';
+import type { FileInformation, FileTag } from '@/domain/files/information';
+import { colorTagID, colorTags } from '@/domain/files/information';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { folderCommands } from '@/renderer/commands/folder';
+import type { FolderActions } from '@/renderer/commands/folder';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import type { MenuSection } from '@/renderer/commands/menu';
+import { paletteRows } from '@/renderer/commands/palette-sections';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { ColumnNavigation } from '@/renderer/explorer/column-navigation';
+import { TagDots } from '@/renderer/explorer/TagDots';
+import { ColumnsView, GridView, ListView } from '@/renderer/explorer/views';
+import type { FileViewProps } from '@/renderer/explorer/views';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import { ContextMenuResults } from '@/renderer/ui/ContextMenuResults';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({
@@ -43,7 +43,7 @@ vi.mock('@tanstack/react-virtual', () => ({
       })),
   }),
 }));
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined }),
 }));

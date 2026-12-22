@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { modelInspectionSchema } from '../previews/models/parts';
+import { modelInspectionSchema } from '@/domain/previews/models/parts';
 import { sameTemporalIdentity, temporalIdentity } from './item-identity';
 import type { TemporalIdentity } from './item-identity';
-import type { FileEntry } from '../contracts';
-import type { DocumentData, DocumentEvidence } from '../services';
+import type { FileEntry } from '@/domain/contracts';
+import type { DocumentData, DocumentEvidence } from '@/domain/services';
 export const sourceVersionSchema = z
   .object({
     identity: z

@@ -1,5 +1,5 @@
-import type { SavedPage } from '../../../domain/previews/saved-page';
-import { savedPageLimits, savedPageName } from '../../../domain/previews/saved-page';
+import type { SavedPage } from '@/domain/previews/saved-page';
+import { savedPageLimits, savedPageName } from '@/domain/previews/saved-page';
 import { requestPath, responseHeaders, WebPreviewError } from './policy';
 
 /** A page made from a file's own parts, held in memory and served under one capability with the

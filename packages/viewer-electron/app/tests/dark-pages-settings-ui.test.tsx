@@ -7,11 +7,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
-import type { DarkPageSettings } from '../src/domain/previews/documents/dark-pages';
-import { atNight } from '../src/domain/previews/documents/dark-pages';
-import { SettingsWindow } from '../src/renderer/ui/settings/Settings';
-import { getState, initialize } from '../src/renderer/state/store';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import type { DarkPageSettings } from '@/domain/previews/documents/dark-pages';
+import { atNight } from '@/domain/previews/documents/dark-pages';
+import { SettingsWindow } from '@/renderer/ui/settings/Settings';
+import { getState, initialize } from '@/renderer/state/store';
 
 let snapshot: SettingsSnapshot;
 const settingsPatch = vi.fn(async (patches: SettingsPatch[]) => {

@@ -1,7 +1,7 @@
-import { effectiveWindowSettings } from '../../state/effective-ui';
-import { getState } from '../../state/store';
-import { startTour, stopTour, tourActive } from '../../workspace/tour';
-import type { CommandDefinition } from '../registry';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { getState } from '@/renderer/state/store';
+import { startTour, stopTour, tourActive } from '@/renderer/workspace/tour';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 const slots = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;

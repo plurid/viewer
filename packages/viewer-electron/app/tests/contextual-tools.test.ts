@@ -1,20 +1,16 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { CommandRegistry, rankCommands } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { FileEntry, Pane } from '../src/domain/contracts';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { programCommands } from '../src/renderer/commands/programs';
-import { toolFiles } from '../src/renderer/commands/target';
-import { initialize } from '../src/renderer/state/store';
-import {
-  toolbarsSchema,
-  toolbarCommands,
-  moveToolbarCommand,
-} from '../src/domain/preferences/toolbars';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
-import { defaultSettings } from '../src/domain/services';
-import { workspaceMayChange } from '../src/domain/preferences/catalog';
-import { toolbarRequest } from '../src/renderer/commands/toolbar';
+import { CommandRegistry, rankCommands } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { FileEntry, Pane } from '@/domain/contracts';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { programCommands } from '@/renderer/commands/programs';
+import { toolFiles } from '@/renderer/commands/target';
+import { initialize } from '@/renderer/state/store';
+import { toolbarsSchema, toolbarCommands, moveToolbarCommand } from '@/domain/preferences/toolbars';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
+import { defaultSettings } from '@/domain/services';
+import { workspaceMayChange } from '@/domain/preferences/catalog';
+import { toolbarRequest } from '@/renderer/commands/toolbar';
 
 it('does not borrow another plane’s folder, resource or selection for an inactive toolbar', () => {
   const context: CommandContext = {

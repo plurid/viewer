@@ -1,8 +1,8 @@
-import type { extractDocument } from '../src/desktop/previews/formats';
+import type { extractDocument } from '@/desktop/previews/formats';
 import { expect, it, vi } from 'vitest';
-import { DocumentCache } from '../src/desktop/previews/document-cache';
-import type { DocumentData } from '../src/domain/services';
-import type { FileEntry } from '../src/domain/contracts';
+import { DocumentCache } from '@/desktop/previews/document-cache';
+import type { DocumentData } from '@/domain/services';
+import type { FileEntry } from '@/domain/contracts';
 const value = { text: 'Shared document', truncated: false } as DocumentData;
 const inspect = async () => ({ identity: '1:2', modified: 1, size: 10 }) as FileEntry;
 it('shares concurrent extraction without allowing one closed view to cancel another', async () => {

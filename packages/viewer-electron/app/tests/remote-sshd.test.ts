@@ -16,20 +16,20 @@ import {
 } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { Operations } from '../src/desktop/operations/operations';
-import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
-import { RemoteConnections } from '../src/desktop/remote/connections';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import type { RemotePrompt } from '../src/desktop/remote/askpass';
-import { RemoteFiles } from '../src/desktop/remote/files';
-import { RemoteFolders } from '../src/desktop/remote/folders';
-import { ServerTrash } from '../src/desktop/remote/server-trash';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type { RemoteConnection } from '../src/domain/remote/connections';
+import { Operations } from '@/desktop/operations/operations';
+import { RemoteExecutor } from '@/desktop/operations/remote-executor';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import type { RemotePrompt } from '@/desktop/remote/askpass';
+import { RemoteFiles } from '@/desktop/remote/files';
+import { RemoteFolders } from '@/desktop/remote/folders';
+import { ServerTrash } from '@/desktop/remote/server-trash';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type { RemoteConnection } from '@/domain/remote/connections';
 import { buildFakeSSH } from './support/remote-transport';
 import { startLoopbackSSHD } from './support/loopback-sshd';
 import type { LoopbackSSHD } from './support/loopback-sshd';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 // Qualification against a real OpenSSH server on loopback (design: tests/remote-sshd.test.ts).
 // Opt in with VIEWER_TEST_SSHD=1. Everything is scratch: host and user keys from ssh-keygen, a

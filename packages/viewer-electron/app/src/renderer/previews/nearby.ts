@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { previewTextLimit } from '../../domain/files/read-limits';
-import type { FileEntry } from '../../domain/contracts';
-import type { Library } from '../../domain/previews/bibliography/catalog';
-import { bibliographyBytes } from '../../domain/previews/bibliography/formats';
-import { readManuscript, type Manuscript } from '../../domain/previews/bibliography/manuscript';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { previewTextLimit } from '@/domain/files/read-limits';
+import type { FileEntry } from '@/domain/contracts';
+import type { Library } from '@/domain/previews/bibliography/catalog';
+import { bibliographyBytes } from '@/domain/previews/bibliography/formats';
+import { readManuscript, type Manuscript } from '@/domain/previews/bibliography/manuscript';
 import {
   researchFiles,
   localFolder,
   type ResearchFolders,
   type ResearchContext,
 } from './research-files';
-import { readBibliography } from '../../domain/previews/bibliography/read';
-import { plural } from '../../domain/plural';
+import { readBibliography } from '@/domain/previews/bibliography/read';
+import { plural } from '@/domain/plural';
 import { parseLarge } from './useBibliography';
 import { PreviewWorker } from './worker-client';
 

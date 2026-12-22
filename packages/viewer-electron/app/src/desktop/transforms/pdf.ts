@@ -1,5 +1,5 @@
-import { fileStat } from '../files/stats';
-import { sameItem } from '../files/item-identity';
+import { fileStat } from '@/desktop/files/stats';
+import { sameItem } from '@/desktop/files/item-identity';
 import { open, type FileHandle } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
@@ -9,15 +9,15 @@ import {
   imageTransformSchema,
   type ImageTransform,
   type TransformPlan,
-} from '../../domain/operations/transforms';
+} from '@/domain/operations/transforms';
 import { jpegMetadata } from './jpeg-metadata';
 import { runProcessor as nativeProcessor } from './process';
 import { encodeToTarget } from './target-size';
-import { optimizationAttemptLimit } from '../../domain/operations/optimization-target';
+import { optimizationAttemptLimit } from '@/domain/operations/optimization-target';
 import type {
   OptimizationOutcome,
   OptimizationStatistics,
-} from '../../domain/operations/optimization-target';
+} from '@/domain/operations/optimization-target';
 
 const runProcessor: typeof nativeProcessor = (...args) =>
   nativeProcessor(...args).catch((error: Error) => {

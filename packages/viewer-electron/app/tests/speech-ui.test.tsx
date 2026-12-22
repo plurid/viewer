@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { SpeechReply, SpeechRequest, SpeechStatus } from '../src/domain/speech/recognition';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { DictationButton } from '../src/renderer/speech/DictationButton';
-import { DictationDialog } from '../src/renderer/speech/DictationDialog';
-import { SpeechSettings } from '../src/renderer/speech/SpeechSettings';
-import { HostedSpeechSettings } from '../src/renderer/speech/HostedSpeechSettings';
-import { newSpeechProvider, speechProviderSchema } from '../src/domain/speech/providers';
+import type { SpeechReply, SpeechRequest, SpeechStatus } from '@/domain/speech/recognition';
+import type { DesktopEvent } from '@/domain/contracts';
+import { DictationButton } from '@/renderer/speech/DictationButton';
+import { DictationDialog } from '@/renderer/speech/DictationDialog';
+import { SpeechSettings } from '@/renderer/speech/SpeechSettings';
+import { HostedSpeechSettings } from '@/renderer/speech/HostedSpeechSettings';
+import { newSpeechProvider, speechProviderSchema } from '@/domain/speech/providers';
 
 const audio = vi.hoisted(() => ({ capture: vi.fn(), finish: vi.fn(), cancel: vi.fn() }));
-vi.mock('../src/renderer/speech/capture', () => ({ captureAudio: audio.capture }));
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({
+vi.mock('@/renderer/speech/capture', () => ({ captureAudio: audio.capture }));
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({
   ChoiceButton: ({
     label,
     value,

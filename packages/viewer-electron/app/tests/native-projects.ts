@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION, type SavedState } from '../src/domain/contracts';
-import type { ProjectDefinition, ProjectDocument } from '../src/domain/workspaces/project';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import type { ProjectDefinition, ProjectDocument } from '@/domain/workspaces/project';
 import { ownedApp, until } from './owned-app';
 import {
   click as clickElement,
@@ -14,8 +14,8 @@ import {
   textOf,
 } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { decodeProject } from '../src/desktop/workspaces/projects';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { decodeProject } from '@/desktop/workspaces/projects';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 const root = await temporaryRoot('viewer-native-project-');
 const profile = path.join(root, 'profile'),
   directory = path.join(root, 'Project'),

@@ -1,34 +1,34 @@
-import type { TemporalIdentity } from '../../domain/files/item-identity';
-import { lstat, fileStat } from '../files/stats';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
-import { versionIdentity, matchesVersionIdentity } from '../../domain/files/item-identity';
+import { versionIdentity, matchesVersionIdentity } from '@/domain/files/item-identity';
 import { constants } from 'node:fs';
 import { open, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import { validateTransform, type TransformPlan } from '../../domain/operations/transforms';
-import type { MediaInfo } from '../../domain/media/documents';
-import { fileCoordination } from '../files/file-coordination';
-import { PreviewWork, type PreviewScope } from '../previews/preview-work';
+import { validateTransform, type TransformPlan } from '@/domain/operations/transforms';
+import type { MediaInfo } from '@/domain/media/documents';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { PreviewWork, type PreviewScope } from '@/desktop/previews/preview-work';
 import { runProcessor } from './process';
 import { compileMedia, mediaDemuxer, mediaInfo } from './media';
 import type { ImageInspection } from './image';
 import { renderLayout } from './layout';
 import { writeNesting } from './nesting';
 import { writeCorrection } from './correction';
-import { writeHandoff } from '../fabrication/handoff';
+import { writeHandoff } from '@/desktop/fabrication/handoff';
 import type { LayoutTools } from './layout';
 import { inspectPDF, pdfProcessor, transformPDF } from './pdf';
 import { jpegMetadata } from './jpeg-metadata';
 import { optimizerDirectory } from './processor-paths';
 import { encodeToTarget } from './target-size';
 import { saveAttachment } from './mail-attachment';
-import { optimizationAttemptLimit } from '../../domain/operations/optimization-target';
+import { optimizationAttemptLimit } from '@/domain/operations/optimization-target';
 import type {
   OptimizationOutcome,
   OptimizationStatistics,
-} from '../../domain/operations/optimization-target';
-import type { CorrectionReport, DXFCorrection } from '../../domain/fabrication/plan';
-import type { HandoffChecks } from '../fabrication/handoff';
+} from '@/domain/operations/optimization-target';
+import type { CorrectionReport, DXFCorrection } from '@/domain/fabrication/plan';
+import type { HandoffChecks } from '@/desktop/fabrication/handoff';
 
 interface Source {
   file: string;

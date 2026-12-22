@@ -1,19 +1,19 @@
-import type { ModelProvider } from '../../domain/services';
-import type { WorkUsage } from '../../domain/agents/delegation';
-import { modelPermissionCovers } from '../../domain/models/permissions';
+import type { ModelProvider } from '@/domain/services';
+import type { WorkUsage } from '@/domain/agents/delegation';
+import { modelPermissionCovers } from '@/domain/models/permissions';
 import {
   providerModelID,
   providerTakesImages,
   validProviderEndpoint,
-} from '../../domain/models/providers';
-import { ModelPermissionRequired, type ModelPermissions } from '../models/model-permissions';
-import { ProviderHTTPError } from '../models/provider-errors';
+} from '@/domain/models/providers';
+import { ModelPermissionRequired, type ModelPermissions } from '@/desktop/models/model-permissions';
+import { ProviderHTTPError } from '@/desktop/models/provider-errors';
 import {
   generateOutputTokens,
   generateTimeout,
   ProviderOutputLimit,
   type Providers,
-} from '../models/providers';
+} from '@/desktop/models/providers';
 import {
   answerShape,
   RetryableRequest,

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { parseFileQuery, QueryError } from '../src/domain/search/query';
-import { useSearch } from '../src/renderer/explorer/useSearch';
+import { parseFileQuery, QueryError } from '@/domain/search/query';
+import { useSearch } from '@/renderer/explorer/useSearch';
 
 const viewer = {
   indexedQuery: vi.fn(),

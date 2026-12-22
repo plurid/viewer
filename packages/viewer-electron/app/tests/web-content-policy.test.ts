@@ -3,8 +3,8 @@ import {
   frameLocationURLs,
   frameNavigationAllowed,
   rendererRequestAllowed,
-} from '../src/desktop/windows/web-content-policy';
-import { htmlCapability } from '../src/domain/previews/html-address';
+} from '@/desktop/windows/web-content-policy';
+import { htmlCapability } from '@/domain/previews/html-address';
 
 const application = 'viewer-app://app/index.html';
 const page = 'viewer-html://11111111-1111-4111-8111-111111111111/index.html';

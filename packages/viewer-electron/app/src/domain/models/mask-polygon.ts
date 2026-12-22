@@ -3,7 +3,7 @@
  * along its cells' sides, simplified, and placed on the picture as fractions of its width and
  * height, as a PDF page's `region` or a photo's `polygon` takes it.
  */
-import type { EvidenceRegion } from '../files/inspection';
+import type { EvidenceRegion } from '@/domain/files/inspection';
 import type { PixelBox } from './sam';
 
 /** Where the mask's cells lie: the source pixels they cover, on a picture of `frame` size. */

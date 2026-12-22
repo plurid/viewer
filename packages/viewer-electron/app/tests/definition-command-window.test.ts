@@ -2,14 +2,14 @@ import { EventEmitter } from 'node:events';
 import { readFile, realpath } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserWindow } from 'electron';
-import type { CustomAction } from '../src/domain/automation/actions';
-import { ExecutionConfirmations } from '../src/desktop/actions/execution-confirmations';
-import { Desktop } from '../src/desktop/bridge';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { CustomAction } from '@/domain/automation/actions';
+import { ExecutionConfirmations } from '@/desktop/actions/execution-confirmations';
+import { Desktop } from '@/desktop/bridge';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const native = vi.hoisted(() => ({ ask: vi.fn(async () => true) }));
 vi.mock('electron', () => ({ app: {} }));
-vi.mock('../src/desktop/native/native-confirmation', () => ({
+vi.mock('@/desktop/native/native-confirmation', () => ({
   confirmNatively: native.ask,
 }));
 

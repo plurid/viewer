@@ -5,7 +5,7 @@
  * found, and a mask raster of H × W cells laid over that box (its half-open pixel bounds), in the
  * `!` one_bit encoding that desktop/models/sam-mask.ts decodes.
  */
-import type { UnitBox } from '../files/regions';
+import type { UnitBox } from '@/domain/files/regions';
 
 /** The SAM model the `meta` provider's Responses route segments with. */
 export const samModel = 'sam-3.1';

@@ -1,17 +1,22 @@
 import type { BrowserWindow } from 'electron';
-import { isPackage } from '../../domain/files/entries';
+import { isPackage } from '@/domain/files/entries';
 import type { ApiHandlers } from './schemas';
-import type { Applications } from '../native/applications';
-import type { AppIcons } from '../native/app-icons';
-import { entry } from '../files/filesystem';
-import { chooseRemembered, type DialogAccess } from '../native/dialogs';
+import type { Applications } from '@/desktop/native/applications';
+import type { AppIcons } from '@/desktop/native/app-icons';
+import { entry } from '@/desktop/files/filesystem';
+import { chooseRemembered, type DialogAccess } from '@/desktop/native/dialogs';
 
 type ApplicationHandlers = Pick<
   ApiHandlers,
-  'applications' | 'openWith' | 'applicationIcon' | 'chooseApplication' | 'appIcon'
+  | 'applications'
+  | 'openWith'
+  | 'alwaysOpenWith'
+  | 'applicationIcon'
+  | 'chooseApplication'
+  | 'appIcon'
 >;
 interface ApplicationPorts {
-  applications: Pick<Applications, 'list' | 'open' | 'location' | 'register'>;
+  applications: Pick<Applications, 'list' | 'open' | 'setDefault' | 'location' | 'register'>;
   icons: Pick<AppIcons, 'get'>;
   fileAccess: DialogAccess;
   requireWindow(owner: number): BrowserWindow;
@@ -27,6 +32,10 @@ export function createApplicationHandlers(ports: ApplicationPorts): ApplicationH
     openWith: async ([paths, id]) => {
       await ports.fileAccess.require(paths);
       return ports.applications.open(paths, id);
+    },
+    alwaysOpenWith: async ([paths, id]) => {
+      await ports.fileAccess.require(paths);
+      return ports.applications.setDefault(paths, id);
     },
     // the path comes from Launch Services' own listing, never from the renderer
     applicationIcon: async ([id]) => {

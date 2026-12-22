@@ -2,8 +2,8 @@ import { Stats } from 'node:fs';
 import { lstat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { fileStats } from '../src/desktop/files/stats';
-import { temporaryRoot } from '../tools/temporary';
+import { fileStats } from '@/desktop/files/stats';
+import { temporaryRoot } from '@tools/temporary';
 
 const times = [
   [-8640000000000n, 0n],

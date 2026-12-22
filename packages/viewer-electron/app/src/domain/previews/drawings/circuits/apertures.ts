@@ -1,4 +1,4 @@
-import type { Point } from '../dxf/math';
+import type { Point } from '@/domain/previews/drawings/dxf/math';
 import { badFormat } from './plot-format';
 import { degrees, dimension, invalid, polygon, rectangle } from './plot';
 

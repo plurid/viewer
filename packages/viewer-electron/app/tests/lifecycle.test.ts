@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { QUIT_AGAIN_MS } from '../src/desktop/windows/quit-shortcut';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { QUIT_AGAIN_MS } from '@/desktop/windows/quit-shortcut';
 
 const native = vi.hoisted(() => ({
   flush: vi.fn<() => Promise<void>>(),
@@ -159,9 +159,9 @@ vi.mock('electron', () => ({
     },
   },
 }));
-vi.mock('../src/desktop/agents/mcp-client', () => ({ runMCPClient: native.mcp }));
-vi.mock('../src/desktop/cli/run', () => ({ runCLI: native.cli }));
-vi.mock('../src/desktop/bridge', () => ({
+vi.mock('@/desktop/agents/mcp-client', () => ({ runMCPClient: native.mcp }));
+vi.mock('@/desktop/cli/run', () => ({ runCLI: native.cli }));
+vi.mock('@/desktop/bridge', () => ({
   Desktop: class {
     settings = {
       snapshot: () => ({
@@ -244,7 +244,7 @@ beforeEach(async () => {
 });
 /** Starts Viewer with its first workspace window open and its own launch request delivered. */
 async function launch() {
-  await import('../src/main');
+  await import('@/main');
   await vi.waitFor(() => expect(TestWindow.windows).toHaveLength(1));
   await vi.waitFor(() => expect(native.launchIn).toHaveBeenCalledOnce());
   native.launchIn.mockClear();
@@ -839,7 +839,7 @@ describe('Quit before Desktop exists', () => {
   it('terminates without opening a window or stopping services', async () => {
     const ready = gate();
     native.ready = ready.promise;
-    await import('../src/main');
+    await import('@/main');
     application.quit();
     await vi.waitFor(() => expect(application.terminated).toBe(true));
     ready.resolve();
@@ -876,7 +876,7 @@ describe('headless exit', () => {
   /** Starts Viewer as `viewer <args>` from a terminal. */
   async function run(...args: string[]) {
     process.argv = [argv[0]!, argv[1]!, ...args];
-    await import('../src/main');
+    await import('@/main');
     await vi.waitFor(() => expect(application.terminated).toBe(true));
   }
   it('reports a failed agent server, flushes both streams, then exits with 1', async () => {

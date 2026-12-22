@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { newSpeechProvider, type SpeechProviderKind } from '../src/domain/speech/providers';
-import { SpeechProviderChecks } from '../src/desktop/speech/provider-check';
+import { newSpeechProvider, type SpeechProviderKind } from '@/domain/speech/providers';
+import { SpeechProviderChecks } from '@/desktop/speech/provider-check';
 
 const secret = 'GENERATED_CHECK_SECRET';
 const signal = () => new AbortController().signal;

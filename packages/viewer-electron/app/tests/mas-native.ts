@@ -9,20 +9,15 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import store from '../mac-app-store.json' with { type: 'json' };
-import type { Bootstrap, RendererOperationRequest, SavedState } from '../src/domain/contracts';
-import type { TerminalEvent, TerminalStart } from '../src/domain/automation/actions';
+import type { Bootstrap, RendererOperationRequest, SavedState } from '@/domain/contracts';
+import type { TerminalEvent, TerminalStart } from '@/domain/automation/actions';
 import { AwakeClock, QualificationInterrupted } from './awake-clock';
 import { click, exists, focus, patchSettings, pressButton } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
 import type { PageExpression } from './native/runtime/page-function';
-import {
-  ownedDirectory,
-  temporaryRoot,
-  trashTemporary,
-  trashFixtureEntry,
-} from '../tools/temporary';
-import { terminalConfirmation } from '../src/desktop/actions/execution-confirmations';
-import { speechRuntimeName } from '../src/desktop/speech/runtime-manifest';
+import { ownedDirectory, temporaryRoot, trashTemporary, trashFixtureEntry } from '@tools/temporary';
+import { terminalConfirmation } from '@/desktop/actions/execution-confirmations';
+import { speechRuntimeName } from '@/desktop/speech/runtime-manifest';
 
 assert.equal(process.platform, 'darwin', 'The signed MAS check requires macOS.');
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

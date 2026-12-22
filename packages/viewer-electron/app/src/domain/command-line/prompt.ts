@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { LayoutTemplate } from '../workspaces/layout-templates';
-import { modelLineCommandProblem, modelLayoutVerbProblem } from '../agents/safety';
-import type { CustomAction } from '../automation/actions';
-import { queryTypes } from '../search/query';
+import type { LayoutTemplate } from '@/domain/workspaces/layout-templates';
+import { modelLineCommandProblem, modelLayoutVerbProblem } from '@/domain/agents/safety';
+import type { CustomAction } from '@/domain/automation/actions';
+import { queryTypes } from '@/domain/search/query';
 import { LineError, withArguments } from './lex';
 import { settingByName, settingNames } from './set';
 import { bindStep, parseCommandLine, resolveName, verbName, verbs } from './verbs';

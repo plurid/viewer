@@ -8,9 +8,9 @@ import {
   reportUpdateChannel,
   reportShownChannel,
   reportReadyChannel,
-} from '../../domain/diagnostics/report-window';
-import type { ReportSnapshot, ReportUpdate } from '../../domain/diagnostics/report-window';
-import { boundedReport } from '../../domain/diagnostics/text';
+} from '@/domain/diagnostics/report-window';
+import type { ReportSnapshot, ReportUpdate } from '@/domain/diagnostics/report-window';
+import { boundedReport } from '@/domain/diagnostics/text';
 import { isolatedContent } from './web-content-policy';
 
 export type ReportLook = 'light' | 'dark';

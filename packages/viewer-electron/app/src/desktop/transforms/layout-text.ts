@@ -2,13 +2,13 @@
  * Layout text in a PDF's standard Helvetica: WinAnsi codes and the widths that align and shorten
  * a line. Text WinAnsi cannot hold is drawn as a picture instead (layout-image.ts).
  */
-import type { LayoutItem } from '../../domain/layout/plan';
-import type { TextWeight } from '../../domain/layout/helvetica';
+import type { LayoutItem } from '@/domain/layout/plan';
+import type { TextWeight } from '@/domain/layout/helvetica';
 import {
   helveticaWidths as widths,
   plainText,
   winAnsiExtras as extras,
-} from '../../domain/layout/helvetica';
+} from '@/domain/layout/helvetica';
 
 export type TextItem = Extract<LayoutItem, { kind: 'text' }>;
 export type { TextWeight };

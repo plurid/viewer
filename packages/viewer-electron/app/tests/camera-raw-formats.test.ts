@@ -6,14 +6,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FileEntry } from '../src/domain/contracts';
-import { fileFamily } from '../src/domain/files/entries';
-import { cameraRawFormats } from '../src/domain/previews/images/rendered';
-import { DerivedPreviews, rawDecoder } from '../src/desktop/previews/derived';
-import { imageDimensions } from '../src/desktop/previews/image-dimensions';
-import { choosePreview } from '../src/renderer/previews/registry';
-import { moreCameraRawSamples } from '../tools/playground/camera-raw';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { FileEntry } from '@/domain/contracts';
+import { fileFamily } from '@/domain/files/entries';
+import { cameraRawFormats } from '@/domain/previews/images/rendered';
+import { DerivedPreviews, rawDecoder } from '@/desktop/previews/derived';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
+import { choosePreview } from '@/renderer/previews/registry';
+import { moreCameraRawSamples } from '@tools/playground/camera-raw';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { holds, placePinned } from './support/real-corpus';
 
 const helper = fileURLToPath(

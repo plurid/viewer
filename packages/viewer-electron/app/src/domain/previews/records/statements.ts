@@ -1,4 +1,4 @@
-import { parseXML, type XMLNode } from '../data/xml';
+import { parseXML, type XMLNode } from '@/domain/previews/data/xml';
 import { decimalSum, equalDecimal } from './decimal';
 import { rowOf, type RecordTable } from './table';
 

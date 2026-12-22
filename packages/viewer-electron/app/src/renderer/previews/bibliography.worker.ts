@@ -1,5 +1,5 @@
-import { readManuscript } from '../../domain/previews/bibliography/manuscript';
-import { readBibliography } from '../../domain/previews/bibliography/read';
+import { readManuscript } from '@/domain/previews/bibliography/manuscript';
+import { readBibliography } from '@/domain/previews/bibliography/read';
 
 self.onmessage = (
   event: MessageEvent<{ id: number; text: string; extension: string; manuscript?: boolean }>,

@@ -1,5 +1,5 @@
-import type { PageExpression } from '../../tests/native/runtime/page-function';
-import { pageCall } from '../../tests/native/runtime/page-function';
+import type { PageExpression } from '@tests/native/runtime/page-function';
+import { pageCall } from '@tests/native/runtime/page-function';
 
 export interface VisibleLabel {
   element: Element;

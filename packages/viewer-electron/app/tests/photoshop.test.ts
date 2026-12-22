@@ -1,13 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { unzlibSync, zlibSync } from 'fflate';
-import {
-  photoshopLayers,
-  layerPixels,
-  channelPixels,
-} from '../src/domain/previews/images/photoshop';
-import { layeredPoster } from '../tools/playground/samples/photoshop';
+import { photoshopLayers, layerPixels, channelPixels } from '@/domain/previews/images/photoshop';
+import { layeredPoster } from '@tools/playground/samples/photoshop';
 import { byteSource } from './support/byte-source';
-import { assetBytes } from '../tools/playground/files';
+import { assetBytes } from '@tools/playground/files';
 
 it('lists layers from front to back without decoding hidden pixels or losing the composite', async () => {
   const input = byteSource(layeredPoster());

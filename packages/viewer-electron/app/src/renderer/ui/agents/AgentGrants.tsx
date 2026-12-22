@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import { baseName } from '../../../domain/workspaces/planes';
-import { useConfirmation } from '../settings/ConfirmAction';
-import { latestReplies } from '../../state/requests';
-import { errorMessage } from '../../../domain/errors';
-import type { ExecutionGrant } from '../../../domain/agents/requests';
-import { terminalReadCharacters } from '../../../domain/agents/requests';
-import type { ApplicationSettings } from '../../../domain/services';
-import { sharedClientID } from '../../../domain/agents/clients';
-import { ChoiceButton } from '../ChoiceMenu';
-import { Disclosure } from '../Disclosure';
-import { PathLabel, useHome } from '../PathLabel';
-import { pathText } from '../../../domain/files/path-label';
-import { capabilityLabel } from '../status-labels';
+import { baseName } from '@/domain/workspaces/planes';
+import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
+import { latestReplies } from '@/renderer/state/requests';
+import { errorMessage } from '@/domain/errors';
+import type { ExecutionGrant } from '@/domain/agents/requests';
+import { terminalReadCharacters } from '@/domain/agents/requests';
+import type { ApplicationSettings } from '@/domain/services';
+import { sharedClientID } from '@/domain/agents/clients';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
+import { pathText } from '@/domain/files/path-label';
+import { capabilityLabel } from '@/renderer/ui/status-labels';
 export function AgentGrants({
   settings,
   clientID = sharedClientID,

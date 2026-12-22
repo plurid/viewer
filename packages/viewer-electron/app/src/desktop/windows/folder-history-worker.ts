@@ -1,5 +1,5 @@
-import { checkHistoryFolder } from '../files/folder-history';
-import { workerPort } from '../workers/worker-port';
+import { checkHistoryFolder } from '@/desktop/files/folder-history';
+import { workerPort } from '@/desktop/workers/worker-port';
 
 workerPort.on('message', (event) => {
   const path = event.data as string;

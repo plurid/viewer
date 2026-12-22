@@ -1,1 +1,1 @@
-export * from '../../../tools/plugins/robotics/core/replay';
+export * from '@tools/plugins/robotics/core/replay';

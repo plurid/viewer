@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
-import { sourceVersion } from '../../domain/files/inspection';
-import type { OptimizationOptions } from '../../domain/operations/optimization';
+import type { FileEntry } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import { sourceVersion } from '@/domain/files/inspection';
+import type { OptimizationOptions } from '@/domain/operations/optimization';
 import type {
   OptimizationCandidate,
   OptimizationComparison,
-} from '../../domain/operations/optimization-review';
+} from '@/domain/operations/optimization-review';
 import { savesSpace } from './optimization-outcome';
-import { report } from '../state/store';
+import { report } from '@/renderer/state/store';
 
 export interface OptimizationRow {
   file: FileEntry;

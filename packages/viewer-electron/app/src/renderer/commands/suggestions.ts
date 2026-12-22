@@ -1,15 +1,11 @@
-import type { FileEntry } from '../../domain/contracts';
-import {
-  selectionKind,
-  suggestionRules,
-  type SuggestionInput,
-} from '../../domain/suggestions/rules';
-import type { ModelPick } from '../../domain/suggestions/model';
-import type { WorkspaceInsight } from '../../domain/suggestions/insights';
+import type { FileEntry } from '@/domain/contracts';
+import { selectionKind, suggestionRules, type SuggestionInput } from '@/domain/suggestions/rules';
+import type { ModelPick } from '@/domain/suggestions/model';
+import type { WorkspaceInsight } from '@/domain/suggestions/insights';
 import { modelPicksFor } from './model-suggestions';
-import { choosePreview } from '../previews/registry';
-import { knownRepository } from '../git/status';
-import { getState } from '../state/core';
+import { choosePreview } from '@/renderer/previews/registry';
+import { knownRepository } from '@/renderer/git/status';
+import { getState } from '@/renderer/state/core';
 import type { ResolvedCommand } from './registry';
 
 export interface Suggestion {

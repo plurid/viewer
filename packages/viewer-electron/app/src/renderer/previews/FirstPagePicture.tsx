@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Resource } from '../../domain/contracts';
+import type { Resource } from '@/domain/contracts';
 import type { PreviewContext } from './contracts';
 import { pdfScale, pdfZoom } from './pdf-viewport';
-import { carriesThumbnail, openDocumentThumbnail } from '../../domain/previews/documents/layout';
-import type { PageColors } from '../../domain/previews/documents/dark-pages';
+import { carriesThumbnail, openDocumentThumbnail } from '@/domain/previews/documents/layout';
+import type { PageColors } from '@/domain/previews/documents/dark-pages';
 import { darkPageFilter, darkSheetStyle } from './pdf/darken';
 
 interface Size {

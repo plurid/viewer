@@ -1,13 +1,13 @@
 import { layoutFailures, officeLayoutRecovery } from './documents/layout';
 import { resourceStatusMessage, resourceStatusMessages } from './resource-status';
-import { errorMessage } from '../errors';
-import { needsFolderAccess } from '../files/access';
+import { errorMessage } from '@/domain/errors';
+import { needsFolderAccess } from '@/domain/files/access';
 import {
   closedEntryDetails,
   closedEntryMessage,
   encryptedArchiveMessage,
   splitArchiveMessage,
-} from '../files/archive-limits';
+} from '@/domain/files/archive-limits';
 
 export const fontLoadFailure = "This font may be damaged, or in a format Viewer can't show.";
 const fontTableProblems = [

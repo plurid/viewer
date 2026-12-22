@@ -7,33 +7,29 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import { withArguments, LineError, quoteWord } from '../src/domain/command-line/lex';
-import {
-  keepAliases,
-  emptySessionKeys,
-  type SessionKeys,
-} from '../src/domain/preferences/session-keys';
-import { runLine } from '../src/renderer/command-line/run';
-import type { LineHost } from '../src/renderer/command-line/host';
-import { lineHint } from '../src/renderer/command-line/hints';
-import { commandName } from '../src/renderer/command-line/names';
-import { receiveSessionKeys } from '../src/renderer/keys/session';
+import { withArguments, LineError, quoteWord } from '@/domain/command-line/lex';
+import { keepAliases, emptySessionKeys, type SessionKeys } from '@/domain/preferences/session-keys';
+import { runLine } from '@/renderer/command-line/run';
+import type { LineHost } from '@/renderer/command-line/host';
+import { lineHint } from '@/renderer/command-line/hints';
+import { commandName } from '@/renderer/command-line/names';
+import { receiveSessionKeys } from '@/renderer/keys/session';
 import {
   CommandRegistry,
   type CommandContext,
   type ResolvedCommand,
-} from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   addTerminalPane,
   getState,
   initialize,
   receiveSettings,
-} from '../src/renderer/state/store';
-import { importChanges } from '../src/desktop/preferences/import-changes';
-import { defaultSettings } from '../src/domain/services';
-import type { CustomAction } from '../src/domain/automation/actions';
+} from '@/renderer/state/store';
+import { importChanges } from '@/desktop/preferences/import-changes';
+import { defaultSettings } from '@/domain/services';
+import type { CustomAction } from '@/domain/automation/actions';
 
 let session: SessionKeys;
 const viewer = {

@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent, Ref } from 'react';
 import type * as THREE from 'three';
-import { IconButton } from '../../ui/primitives';
+import { IconButton } from '@/renderer/ui/primitives';
 import {
   cubeHeading,
   cubePatch,

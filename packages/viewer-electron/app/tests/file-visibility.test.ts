@@ -6,21 +6,24 @@ import {
   entryForScan,
   entryWithVisibility as entry,
   list,
-} from '../src/desktop/files/filesystem';
-import { createFileVisibility, fileVisibility } from '../src/desktop/files/visibility';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/files/filesystem';
+import { createFileVisibility, fileVisibility } from '@/desktop/files/visibility';
+import { temporaryRoot } from '@tools/temporary';
 
 it('reads flags once for the folder and keeps dot files and flagged files hidden, without name patterns', async () => {
   const folder = await temporaryRoot('viewer-visibility-');
   for (const name of ['desktop.ini', 'Thumbs.db', '.dot-file', 'hidden.txt'])
     await writeFile(path.join(folder, name), 'fixture');
   const visibility = {
-    hiddenEntries: vi.fn(async () => ['desktop.ini', 'hidden.txt']),
-    fileHidden: vi.fn(async () => true),
+    folderFlags: vi.fn(async () => ({
+      hidden: ['desktop.ini', 'hidden.txt'],
+      notDownloaded: ['Thumbs.db'],
+    })),
+    fileFlags: vi.fn(async () => ({ hidden: true, notDownloaded: false })),
   };
   const listing = await list(folder, visibility);
-  expect(visibility.hiddenEntries).toHaveBeenCalledExactlyOnceWith(folder);
-  expect(visibility.fileHidden).not.toHaveBeenCalled();
+  expect(visibility.folderFlags).toHaveBeenCalledExactlyOnceWith(folder);
+  expect(visibility.fileFlags).not.toHaveBeenCalled();
   expect(
     listing.entries
       .filter((item) => item.hidden)
@@ -28,8 +31,11 @@ it('reads flags once for the folder and keeps dot files and flagged files hidden
       .sort(),
   ).toEqual(['.dot-file', 'desktop.ini', 'hidden.txt']);
   expect(listing.entries.find((item) => item.name === 'Thumbs.db')?.hidden).toBe(false);
+  expect(listing.entries.filter((item) => item.notDownloaded).map((item) => item.name)).toEqual([
+    'Thumbs.db',
+  ]);
   expect((await entry(path.join(folder, 'hidden.txt'), visibility)).hidden).toBe(true);
-  expect(visibility.fileHidden).toHaveBeenCalledExactlyOnceWith(path.join(folder, 'hidden.txt'));
+  expect(visibility.fileFlags).toHaveBeenCalledExactlyOnceWith(path.join(folder, 'hidden.txt'));
 });
 
 it('lists with an old or missing helper, reads single-item flags and keeps them out of scans', async () => {
@@ -44,11 +50,14 @@ it('lists with an old or missing helper, reads single-item flags and keeps them 
   ]) {
     expect((await list(folder, createFileVisibility(binding))).entries).toHaveLength(1);
   }
-  const native = vi.spyOn(fileVisibility, 'fileHidden').mockResolvedValue(true);
+  const native = vi.spyOn(fileVisibility, 'fileFlags').mockResolvedValue({
+    hidden: true,
+    notDownloaded: true,
+  });
   for (let index = 0; index < 20; index++)
     expect((await entryForScan(file)).name).toBe('visible.txt');
   expect(native).not.toHaveBeenCalled();
-  expect((await ordinaryEntry(file)).hidden).toBe(true);
+  expect(await ordinaryEntry(file)).toMatchObject({ hidden: true, notDownloaded: true });
   expect(native).toHaveBeenCalledExactlyOnceWith(file);
   native.mockRestore();
 });
@@ -59,10 +68,10 @@ it('keeps the listing permission code when optional flags fail earlier', async (
   try {
     await expect(
       list(folder, {
-        hiddenEntries: async () => {
+        folderFlags: async () => {
           throw Object.assign(new Error('flags'), { code: 'EIO' });
         },
-        fileHidden: vi.fn(),
+        fileFlags: vi.fn(),
       }),
     ).rejects.toMatchObject({ code: 'EACCES' });
   } finally {
@@ -73,10 +82,10 @@ it('keeps the listing permission code when optional flags fail earlier', async (
 it('keeps a readable listing when its optional flag read fails', async () => {
   const folder = await temporaryRoot('viewer-visibility-error-');
   const visibility = {
-    hiddenEntries: vi.fn(async () => {
+    folderFlags: vi.fn(async () => {
       throw new Error('Flag read failed');
     }),
-    fileHidden: vi.fn(),
+    fileFlags: vi.fn(),
   };
   await writeFile(path.join(folder, 'visible.txt'), 'fixture');
   await writeFile(path.join(folder, '.dot-file'), 'fixture');

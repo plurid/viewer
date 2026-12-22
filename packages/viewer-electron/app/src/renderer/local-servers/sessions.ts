@@ -1,11 +1,11 @@
-import type { ServerPane, ViewerAPI } from '../../domain/contracts';
+import type { ServerPane, ViewerAPI } from '@/domain/contracts';
 import type {
   LocalServer,
   LocalServerAction,
   LocalServerDetail,
   LocalServerLog,
-} from '../../domain/previews/web';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/previews/web';
+import { errorMessage } from '@/domain/errors';
 
 type ServerAPI = Pick<
   ViewerAPI,

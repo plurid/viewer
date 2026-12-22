@@ -7,14 +7,14 @@ import {
   speechProviderSchema,
   validSpeechEndpoint,
   type SpeechProviderKind,
-} from '../src/domain/speech/providers';
-import { HostedTranscription, speechWAV } from '../src/desktop/speech/transcription';
-import { SpeechProviders } from '../src/desktop/speech/providers';
-import { SpeechProviderChecks } from '../src/desktop/speech/provider-check';
-import { Credentials } from '../src/desktop/models/providers';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
-import { temporaryRoot } from '../tools/temporary';
-import { Speech } from '../src/desktop/speech/service';
+} from '@/domain/speech/providers';
+import { HostedTranscription, speechWAV } from '@/desktop/speech/transcription';
+import { SpeechProviders } from '@/desktop/speech/providers';
+import { SpeechProviderChecks } from '@/desktop/speech/provider-check';
+import { Credentials } from '@/desktop/models/providers';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { temporaryRoot } from '@tools/temporary';
+import { Speech } from '@/desktop/speech/service';
 
 const pcm = new Uint8Array(32000),
   secret = 'GENERATED_PRIVATE_TEST_KEY';

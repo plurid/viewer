@@ -2,9 +2,9 @@ import { previewProblem } from './preview-problem';
 import { createElement, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { PreviewContext } from './contracts';
-import type { Resource } from '../../domain/contracts';
-import type { EPUBChapter, EPUBReference } from '../../domain/previews/documents/epub';
-import { epubReference } from '../../domain/previews/documents/epub';
+import type { Resource } from '@/domain/contracts';
+import type { EPUBChapter, EPUBReference } from '@/domain/previews/documents/epub';
+import { epubReference } from '@/domain/previews/documents/epub';
 
 const allowed = new Set([
   'h1',

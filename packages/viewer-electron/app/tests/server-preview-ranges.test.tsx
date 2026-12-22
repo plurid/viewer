@@ -6,18 +6,18 @@
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, Resource } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot, RemoteReply } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { ServerPreview } from '../src/renderer/remote/ServerPreview';
-import { startServers } from '../src/renderer/remote/servers';
-import { initialize } from '../src/renderer/state/store';
+import type { DesktopEvent, FileEntry, Resource } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteReply } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { ServerPreview } from '@/renderer/remote/ServerPreview';
+import { startServers } from '@/renderer/remote/servers';
+import { initialize } from '@/renderer/state/store';
 
 // the host that shows the bytes is not under test: it says what it was given
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: (props: { resource?: Resource }) => (
     <div data-testid="shown">{props.resource?.entry.name}</div>
   ),

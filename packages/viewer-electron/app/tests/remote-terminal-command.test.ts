@@ -3,17 +3,17 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { sshArguments } from '../src/domain/remote/ssh-arguments';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { sshArguments } from '@/domain/remote/ssh-arguments';
 import {
   printfWord,
   serverTerminalCommand,
   serverTerminalMissingFolder,
   serverTerminalScript,
   serverTerminalTitle,
-} from '../src/domain/remote/terminal';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/remote/terminal';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 /** Folder names a server may hold, each chosen to break a quoting that misses its case. */
 const names = [

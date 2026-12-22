@@ -2,9 +2,9 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { chatStepSchema } from '../../src/domain/models/chat';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { ChatDocumentStore } from '../../src/desktop/chat/documents';
+import { chatStepSchema } from '@/domain/models/chat';
+import { Canvases } from '@/desktop/canvases/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
 import {
   digest,
   fingerprint,

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * ASK VIEWER BY VOICE, in the window: "Check this job and prepare the cut sheets" spoken over Job
  * 1042 is transcribed through the Speech settings' provider, shown, planned by Ask Viewer's model,
@@ -10,49 +10,49 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { SpokenAnswer, SpokenRequest } from '../src/domain/command-line/spoken';
-import type { DesktopEvent, FileEntry } from '../src/domain/contracts';
-import type { CheckOpening, CheckResult } from '../src/domain/fabrication/check';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import type { ModelProvider } from '../src/domain/services';
-import type { SpeechReply, SpeechRequest } from '../src/domain/speech/recognition';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import type * as Check from '../src/renderer/fabrication/check';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CheckPanel } from '../src/renderer/fabrication/CheckPanel';
-import { closeCheck, forgetChecks, openCheck, runCheck } from '../src/renderer/fabrication/check';
-import { checkCommands, checkResultCommands } from '../src/renderer/fabrication/commands';
-import { SpeechControls } from '../src/renderer/speech/SpeechControls';
-import { sendWindowEvent } from '../src/renderer/app/window-events';
-import { customActionSchema } from '../src/desktop/actions/automation-schema';
+import type { SpokenAnswer, SpokenRequest } from '@/domain/command-line/spoken';
+import type { DesktopEvent, FileEntry } from '@/domain/contracts';
+import type { CheckOpening, CheckResult } from '@/domain/fabrication/check';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import type { ModelProvider } from '@/domain/services';
+import type { SpeechReply, SpeechRequest } from '@/domain/speech/recognition';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type * as Check from '@/renderer/fabrication/check';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CheckPanel } from '@/renderer/fabrication/CheckPanel';
+import { closeCheck, forgetChecks, openCheck, runCheck } from '@/renderer/fabrication/check';
+import { checkCommands, checkResultCommands } from '@/renderer/fabrication/commands';
+import { SpeechControls } from '@/renderer/speech/SpeechControls';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { customActionSchema } from '@/desktop/actions/automation-schema';
 import {
   askSpoken,
   closeSpoken,
   pressSpoken,
   runOffered,
   spokenSession,
-} from '../src/renderer/command-line/spoken';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
-import { spokenRun } from '../src/domain/command-line/spoken';
-import { jobFolderCommands } from '../tools/speech/transcribe-live';
+} from '@/renderer/command-line/spoken';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
+import { spokenRun } from '@/domain/command-line/spoken';
+import { jobFolderCommands } from '@tools/speech/transcribe-live';
 
 const { shown, audio } = vi.hoisted(() => ({
   shown: new Map<string, FileEntry[]>(),
   audio: { capture: vi.fn(), finish: vi.fn(), cancel: vi.fn() },
 }));
-vi.mock('../src/renderer/explorer/useFolder', () => ({
+vi.mock('@/renderer/explorer/useFolder', () => ({
   shownEntries: (path: string) => shown.get(path),
 }));
-vi.mock('../src/renderer/speech/capture', () => ({ captureAudio: audio.capture }));
-vi.mock('../src/renderer/fabrication/pages', () => ({
+vi.mock('@/renderer/speech/capture', () => ({ captureAudio: audio.capture }));
+vi.mock('@/renderer/fabrication/pages', () => ({
   drawCheckPages: vi.fn(async () => ({ pages: [], problems: [] })),
 }));
 // the check store itself runs; these two are watched
-vi.mock('../src/renderer/fabrication/check', async (original) => {
+vi.mock('@/renderer/fabrication/check', async (original) => {
   const actual = await original<typeof Check>();
   return { ...actual, openCheck: vi.fn(actual.openCheck), runCheck: vi.fn(actual.runCheck) };
 });

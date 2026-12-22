@@ -3,11 +3,11 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as gitModule from '../src/desktop/comparison/git';
-import { GitReviews, textPatchHeader } from '../src/desktop/comparison/review';
-import { gitEnvironment, gitSafeOptions } from '../src/desktop/comparison/git';
-import { parseReviewPatch, type ReviewMode } from '../src/domain/comparison/review';
-import { temporaryRoot } from '../tools/temporary';
+import * as gitModule from '@/desktop/comparison/git';
+import { GitReviews, textPatchHeader } from '@/desktop/comparison/review';
+import { gitEnvironment, gitSafeOptions } from '@/desktop/comparison/git';
+import { parseReviewPatch, type ReviewMode } from '@/domain/comparison/review';
+import { temporaryRoot } from '@tools/temporary';
 
 const execute = promisify(execFile);
 const services: GitReviews[] = [];

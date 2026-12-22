@@ -1,8 +1,8 @@
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { AttachmentSave } from './contracts';
-import { sourceVersion } from '../../domain/files/inspection';
-import { savedAttachmentName } from '../../domain/previews/mail/attachments';
-import { parentPath } from '../../domain/workspaces/planes';
+import { sourceVersion } from '@/domain/files/inspection';
+import { savedAttachmentName } from '@/domain/previews/mail/attachments';
+import { parentPath } from '@/domain/workspaces/planes';
 
 /**
  * Saves attachments of the message `entry`, each as a file operation of its own, so it is named,

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { GitReader, gitSafeOptions, gitEnvironment } from '../src/desktop/comparison/git';
-import { runGitInspection } from '../src/desktop/comparison/git-inspection';
-import { assertNoGitFilters } from '../src/desktop/comparison/git-filters';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { GitReader, gitSafeOptions, gitEnvironment } from '@/desktop/comparison/git';
+import { runGitInspection } from '@/desktop/comparison/git-inspection';
+import { assertNoGitFilters } from '@/desktop/comparison/git-filters';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string, repo: string, marker: string, script: string;
 const signal = () => AbortSignal.timeout(10000);

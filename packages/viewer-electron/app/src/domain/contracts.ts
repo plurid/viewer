@@ -193,6 +193,8 @@ export interface FileEntry {
   identity: ObservedIdentity;
   linkTarget?: string;
   error?: string;
+  /** Its contents are with iCloud or another provider, not on this Mac: opening it downloads it. */
+  notDownloaded?: boolean;
   /** The item's Finder tags, when a folder on this Mac lists it and it has any. */
   tags?: FileTag[];
 }
@@ -530,6 +532,8 @@ export interface SavedState {
   openWindows?: string[];
   favorites: { name: string; path: string }[];
   recents: string[];
+  /** Files opened or saved in Viewer, the latest first; never told to an agent. */
+  recentFiles?: string[];
   /** The profile applied, and the values it replaced, to leave it again. */
   profile?: { id: string; previous: Record<string, JSONValue> };
   /** Explicit presentation choices restored only in their owning workspace window. */
@@ -543,7 +547,7 @@ export interface SavedState {
   look: Look;
   ui?: UIPreferences;
 }
-export type SidebarSection = 'locations' | 'favorites' | 'recents';
+export type SidebarSection = 'locations' | 'favorites' | 'recents' | 'files';
 export type MinimapCorner = 'automatic' | 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
 
 export interface UIPreferences {
@@ -734,6 +738,8 @@ export interface Collision {
   requiresTrashReview?: boolean;
 }
 export interface OperationJob {
+  /** Asked to stand still; it stops after the block it is at, and Resume goes on from there. */
+  paused?: boolean;
   /** Hidden from the operations panel; its receipt and Undo remain available. */
   dismissed?: boolean;
   progress?: number;
@@ -1136,6 +1142,12 @@ export interface ViewerAPI {
   /** Opens a web or email address in the person's browser or mail app; other schemes are refused. */
   openAddress(address: string): Promise<void>;
   /** What a file's first bytes are, by signature; null for text or an unknown signature. */
+  /** The file's SHA-256 in hexadecimal; `checksumCancel` with the same ID stops the read. */
+  checksum(path: string, requestID: string): Promise<string>;
+  checksumCancel(requestID: string): Promise<void>;
+  /** Download Now: resolves when iCloud, or another provider, has put every file on this Mac. */
+  download(paths: string[], requestID: string): Promise<void>;
+  downloadCancel(requestID: string): Promise<void>;
   fileIdentity(path: string): Promise<FileIdentity | null>;
   /** Asks macOS to mount a network share; it shows its own sign-in. */
   connectServer(address: string): Promise<void>;
@@ -1161,6 +1173,8 @@ export interface ViewerAPI {
   /** Shows or hides the window's close, minimise and zoom buttons, with a hidden title bar. */
   windowButtons(visible: boolean): Promise<void>;
   openWith(paths: string[], applicationID: string): Promise<void>;
+  /** The app macOS opens this kind of file with from now on; resolves with the one it replaced. */
+  alwaysOpenWith(paths: string[], applicationID: string): Promise<NativeApplication | null>;
   folderSizeStart(paths: string[]): Promise<FolderSizeTask>;
   folderSizeGet(id: string): Promise<FolderSizeTask>;
   folderSizeCancel(id: string): Promise<void>;
@@ -1172,6 +1186,8 @@ export interface ViewerAPI {
   jobs(): Promise<OperationJob[]>;
   dismissJobs(ids: string[]): Promise<void>;
   cancelJob(id: string): Promise<void>;
+  /** Holds a copy or a move where it is, or lets it go on. */
+  pauseJob(id: string, paused: boolean): Promise<void>;
   resolveCollision(
     id: string,
     decision: CollisionDecision,

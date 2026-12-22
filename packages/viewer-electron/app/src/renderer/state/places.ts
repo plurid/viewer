@@ -5,13 +5,13 @@ import {
   remembersFolder,
   remapFolderVisits,
   boundFolderVisits,
-} from '../../domain/files/folder-visits';
-import { reorder } from '../../domain/preferences/ui';
+} from '@/domain/files/folder-visits';
+import { reorder } from '@/domain/preferences/ui';
 import { getState, savePatch, report, update } from './core';
 import { changePreferences } from './preferences';
 import { folderVisitSync } from './folder-visits';
 import { flushState } from './persistence';
-import { knowFolder, forgetKnownFolders } from '../explorer/folder-availability';
+import { knowFolder, forgetKnownFolders } from '@/renderer/explorer/folder-availability';
 
 export function addFavorite(path: string, name: string, before?: string): void {
   if (

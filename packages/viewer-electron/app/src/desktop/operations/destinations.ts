@@ -1,13 +1,13 @@
-import type { OperationRequest } from '../../domain/contracts';
-import type { TransformPlan } from '../../domain/operations/transforms';
+import type { OperationRequest } from '@/domain/contracts';
+import type { TransformPlan } from '@/domain/operations/transforms';
 import { realpath } from 'node:fs/promises';
-import { lstat } from '../files/stats';
+import { lstat } from '@/desktop/files/stats';
 import path from 'node:path';
-import { extractedFolderName } from '../../domain/operations/extract';
-import { savedAttachmentName } from '../../domain/previews/mail/attachments';
-import { combinedTransform, transformExtension } from '../../domain/operations/transforms';
-import { validName } from '../files/filesystem';
-import { sameItem } from '../files/item-identity';
+import { extractedFolderName } from '@/domain/operations/extract';
+import { savedAttachmentName } from '@/domain/previews/mail/attachments';
+import { combinedTransform, transformExtension } from '@/domain/operations/transforms';
+import { validName } from '@/desktop/files/filesystem';
+import { sameItem } from '@/desktop/files/item-identity';
 import { conversionOutput } from './image-convert';
 
 /** Whether a request makes one output from all its sources: a new folder or file, an archive, a

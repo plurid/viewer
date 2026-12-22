@@ -1,16 +1,16 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { FabricationAnswer } from '../src/domain/fabrication/answer';
+import type { FabricationAnswer } from '@/domain/fabrication/answer';
 import {
   configuredEvaluationProvider,
   inspectEvaluationProviders,
   readEvaluationProviders,
-} from '../src/desktop/fabrication/evaluation';
-import { Credentials, providerBinding } from '../src/desktop/models/providers';
-import { evaluateLive } from '../tools/fabrication/evaluate-live';
-import { profileEvaluationOptions } from '../tools/fabrication/profile-options';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/fabrication/evaluation';
+import { Credentials, providerBinding } from '@/desktop/models/providers';
+import { evaluateLive } from '@tools/fabrication/evaluate-live';
+import { profileEvaluationOptions } from '@tools/fabrication/profile-options';
+import { temporaryRoot } from '@tools/temporary';
 import { meta } from './fabrication-fixtures';
 
 describe('configured fabrication evaluation', () => {

@@ -21,5 +21,7 @@ export interface NativeApplication {
 export interface ApplicationChoices {
   applications: NativeApplication[];
   defaultName?: string;
+  /** The kind every file shares, as macOS names it, when one app can be the default for it. */
+  kind?: string;
   supported: boolean;
 }

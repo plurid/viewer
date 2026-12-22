@@ -1,10 +1,10 @@
 import { chatSelection } from './selection';
 import type { ChatSelection } from './selection';
 import { memo, useEffect, useRef, useState } from 'react';
-import type { ChatMessage } from '../../domain/models/chat';
-import type { ChatPane } from '../../domain/contracts';
+import type { ChatMessage } from '@/domain/models/chat';
+import type { ChatPane } from '@/domain/contracts';
 import { messageAuthor } from './presentation';
-import { Disclosure } from '../ui/Disclosure';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 const followDistance = 40;
 

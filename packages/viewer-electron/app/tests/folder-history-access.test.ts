@@ -1,14 +1,14 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { createFolderHistoryChecks } from '../src/desktop/windows/folder-history-checks';
-import type { CheckedFolder } from '../src/domain/files/folder-checks';
+import { temporaryRoot } from '@tools/temporary';
+import { FileAccess } from '@/desktop/files/file-access';
+import { createFolderHistoryChecks } from '@/desktop/windows/folder-history-checks';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
 
 const sleeping = vi.hoisted(() => new Set<string>());
-vi.mock('../src/desktop/workers/utility-client', async () => {
-  const { checkHistoryFolder } = await import('../src/desktop/files/folder-history');
+vi.mock('@/desktop/workers/utility-client', async () => {
+  const { checkHistoryFolder } = await import('@/desktop/files/folder-history');
   return {
     launchWorker: () => {
       let receive: ((reply: { value: CheckedFolder }) => void) | undefined;

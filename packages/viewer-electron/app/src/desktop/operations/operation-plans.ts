@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
-import { DocumentStore } from '../persistence/document-store';
-import { entry, absolute, validName } from '../files/filesystem';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { entry, absolute, validName } from '@/desktop/files/filesystem';
 import type { Operations } from './operations';
 import type { Checkpoints } from './checkpoints';
-import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
 import {
   validateTransform,
   transformExtension,
   combinedTransform,
-} from '../../domain/operations/transforms';
+} from '@/domain/operations/transforms';
 import {
   operationPlanRowSchema,
   reviewProblem,
@@ -18,9 +18,9 @@ import {
   type OperationPlan,
   type OperationPlanRequest,
   type OperationPlanReply,
-} from '../../domain/operations/operation-plan';
+} from '@/domain/operations/operation-plan';
 
-import { isActiveJob } from '../../domain/operations/jobs';
+import { isActiveJob } from '@/domain/operations/jobs';
 const planSchema = z
   .object({
     version: z.literal(1),

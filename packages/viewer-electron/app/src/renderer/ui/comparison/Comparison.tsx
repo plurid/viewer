@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import type { ComparisonResult, ComparisonRow } from '../../../domain/comparison/folders';
-import type { OperationIntent } from '../../../domain/operations/operation-plan';
-import { sourceVersion } from '../../../domain/files/inspection';
-import { formatBytes } from '../../../domain/files/entries';
-import { useWorkspace } from '../../workspace/context';
-import { Dialog, Loading } from '../primitives';
-import { Disclosure } from '../Disclosure';
-import { prepareOperationReview } from '../operations/OperationReview';
-import { errorMessage } from '../../../domain/errors';
-import { useWindowEvent } from '../../app/window-events';
-import { plural } from '../../../domain/plural';
-import { pathFromInput, pathInputText } from '../../../domain/files/path-label';
-import { useHome } from '../PathLabel';
+import type { ComparisonResult, ComparisonRow } from '@/domain/comparison/folders';
+import type { OperationIntent } from '@/domain/operations/operation-plan';
+import { sourceVersion } from '@/domain/files/inspection';
+import { formatBytes } from '@/domain/files/entries';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { prepareOperationReview } from '@/renderer/ui/operations/OperationReview';
+import { errorMessage } from '@/domain/errors';
+import { useWindowEvent } from '@/renderer/app/window-events';
+import { plural } from '@/domain/plural';
+import { pathFromInput, pathInputText } from '@/domain/files/path-label';
+import { useHome } from '@/renderer/ui/PathLabel';
 
 const labels: Record<ComparisonRow['status'], string> = {
   'left-only': 'Only on left',

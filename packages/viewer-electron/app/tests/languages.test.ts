@@ -1,13 +1,13 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   languageFor,
   loadPrismGrammar,
   prismRequires,
   textLanguages,
-} from '../src/renderer/previews/languages';
-import { choosePreview } from '../src/renderer/previews/registry';
+} from '@/renderer/previews/languages';
+import { choosePreview } from '@/renderer/previews/registry';
 
 const file = (name: string): FileEntry => ({
   path: `/fixtures/${name}`,

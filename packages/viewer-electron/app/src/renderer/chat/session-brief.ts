@@ -1,5 +1,5 @@
-import type { AgentSession, AgentSessionSummary } from '../../domain/agents/sessions';
-import type { WorkPlan } from '../../domain/agents/delegation';
+import type { AgentSession, AgentSessionSummary } from '@/domain/agents/sessions';
+import type { WorkPlan } from '@/domain/agents/delegation';
 import { sessionState } from './session-state';
 
 export const briefLimit = 16;

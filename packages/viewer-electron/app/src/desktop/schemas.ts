@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { z } from 'zod';
-import type { FileEntry, FileKind } from '../domain/contracts';
-import { remoteLocation } from '../domain/remote/location';
-import { validDeclaredStartReference } from '../domain/terminals/declared-starts';
+import type { FileEntry, FileKind } from '@/domain/contracts';
+import { remoteLocation } from '@/domain/remote/location';
+import { validDeclaredStartReference } from '@/domain/terminals/declared-starts';
 
 /** An absolute path on this platform, without NUL characters. */
 export const localPath = z

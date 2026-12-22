@@ -1,30 +1,39 @@
+import type { PauseSwitch } from '@/domain/operations/pause';
 import { chmod, lutimes, mkdir, symlink, utimes } from 'node:fs/promises';
 import path from 'node:path';
-import { copyName } from '../../domain/files/copy-name';
-import { formatBytes } from '../../domain/files/entries';
-import { serverDuplicateProblems } from '../../domain/remote/duplicate';
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation, remoteLocation, remoteScheme } from '../../domain/remote/location';
-import { isProtectedRemotePath } from '../../domain/remote/protected';
+import { copyName } from '@/domain/files/copy-name';
+import { formatBytes } from '@/domain/files/entries';
+import { serverDuplicateProblems } from '@/domain/remote/duplicate';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation, remoteLocation, remoteScheme } from '@/domain/remote/location';
+import { isProtectedRemotePath } from '@/domain/remote/protected';
 import {
   holdsServerTrash,
   proofMatches,
   serverItemKind,
   serverTrashProblems,
-} from '../../domain/remote/trash';
+} from '@/domain/remote/trash';
 import {
   macNameClash,
   transferChanged,
   transferProblems,
   transferRefusal,
-} from '../../domain/remote/transfer';
-import type { MacOnlyData } from '../../domain/remote/transfer';
-import { fileCoordination } from '../files/file-coordination';
-import type { FileStats } from '../files/stats';
-import { itemIdentity } from '../../domain/files/item-identity';
-import { Server, codeOf, failure, join, nameOf, parentOf, readOnlyFlag } from '../remote/server';
-import type { RemoteProgress } from '../remote/session';
-import type { SFTPAttributes } from '../remote/sftp/codec';
+} from '@/domain/remote/transfer';
+import type { MacOnlyData } from '@/domain/remote/transfer';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import type { FileStats } from '@/desktop/files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
+import {
+  Server,
+  codeOf,
+  failure,
+  join,
+  nameOf,
+  parentOf,
+  readOnlyFlag,
+} from '@/desktop/remote/server';
+import type { RemoteProgress } from '@/desktop/remote/session';
+import type { SFTPAttributes } from '@/desktop/remote/sftp/codec';
 import {
   caseInsensitive,
   decomposed,
@@ -52,6 +61,8 @@ import type { RemoteDecision, RemoteSteps } from './remote-replace';
 /** What a job tells a transfer, and hears from it, as one item is copied or moved. */
 export interface TransferHooks {
   signal: AbortSignal;
+  /** Holds the copy where it is while the job is paused. */
+  pause?: PauseSwitch;
   /**
    * Records where an item is going, and the hidden name it is made under, before anything is made
    * for it; `from` names another item than the job's, as one a Replace puts aside.
@@ -186,9 +197,14 @@ export class RemoteTransfers {
    * An item of a server and what it holds, walked within the limits of a copy. A move's original
    * is refused here when its Trash would refuse it: the home, a system folder, a Trash.
    */
-  async readServer(location: string, move: boolean, signal: AbortSignal): Promise<ServerSource> {
+  async readServer(
+    location: string,
+    move: boolean,
+    signal: AbortSignal,
+    pause?: PauseSwitch,
+  ): Promise<ServerSource> {
     const parsed = parseRemoteLocation(location);
-    const server = new Server(this.remote, parsed.connectionID, signal);
+    const server = new Server(this.remote, parsed.connectionID, signal, pause);
     const name = nameOf(parsed.path);
     const refuse = (reason: string) =>
       failure('VIEWER_REMOTE_TRANSFER_REFUSED', transferRefusal(name || '/', move, reason));
@@ -317,6 +333,11 @@ export class RemoteTransfers {
         signal?.throwIfAborted();
         const actual = fileCoordination.path(file);
         await this.options.access([actual]);
+        const letGo = fileCoordination.letGo();
+        if (hooks.pause?.paused) await letGo();
+        const unheard = hooks.pause?.listen((paused) => {
+          if (paused) void letGo().catch(() => undefined);
+        });
         // as the worker reads its own stat of the file: exactly, whatever the disk
         const expect = {
           identity: itemIdentity(info),
@@ -329,6 +350,8 @@ export class RemoteTransfers {
         } catch (error) {
           if (codeOf(error) === 'VIEWER_REMOTE_CHANGED') throw changed();
           throw error;
+        } finally {
+          unheard?.();
         }
       },
       hooks.signal,
@@ -478,7 +501,7 @@ export class RemoteTransfers {
     const parsed = parseRemoteLocation(folderLocation);
     const connection = parsed.connectionID;
     const { signal } = hooks;
-    const server = new Server(this.remote, connection, signal);
+    const server = new Server(this.remote, connection, signal, hooks.pause);
     const at = (file: string) => remoteScheme + connection + file;
     const refuse = (reason: string) =>
       failure(

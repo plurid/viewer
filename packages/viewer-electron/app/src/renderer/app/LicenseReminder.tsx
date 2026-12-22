@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { getState, report, useViewer } from '../state/store';
-import { update } from '../state/core';
+import { getState, report, useViewer } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
 
 export function LicenseReminder() {
   const status = useViewer((state) => state.bootstrap.license);

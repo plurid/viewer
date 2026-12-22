@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { z } from 'zod';
-import { taskWorkflowInputSchema } from '../../domain/agents/task-workflow';
+import { taskWorkflowInputSchema } from '@/domain/agents/task-workflow';
 
 const local = z
   .string()

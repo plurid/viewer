@@ -1,8 +1,8 @@
 import { mkdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { AgentSessions } from '../src/desktop/agents/sessions';
-import { temporaryRoot } from '../tools/temporary';
+import { AgentSessions } from '@/desktop/agents/sessions';
+import { temporaryRoot } from '@tools/temporary';
 
 it('namespaces sessions by authenticated client, preserves message IDs and sequence, and restores without replay', async () => {
   const root = await realpath(await temporaryRoot('viewer-session-reports-'));

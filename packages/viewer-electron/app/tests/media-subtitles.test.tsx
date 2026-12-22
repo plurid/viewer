@@ -5,13 +5,13 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import MediaPreview from '../src/renderer/previews/modules/MediaPreview';
-import type { FileEntry, Resource, ResourceRead } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import MediaPreview from '@/renderer/previews/modules/MediaPreview';
+import type { FileEntry, Resource, ResourceRead } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import { PreviewFrameFixture } from './support/preview-frame';
 import { choiceLabel } from './support/choice-button';
 
-vi.mock('../src/renderer/ui/navigation/NativeOpenActions', () => ({
+vi.mock('@/renderer/ui/navigation/NativeOpenActions', () => ({
   NativeOpenActions: () => null,
 }));
 const blobs = new Map<string, Blob>();

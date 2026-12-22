@@ -6,17 +6,17 @@ import type * as FileSystem from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { chmod, lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { FileAccess, FileAccessRequired } from '../src/desktop/files/file-access';
-import { NativeSelections } from '../src/desktop/native/native-selections';
-import { Pasteboard } from '../src/desktop/native/pasteboard';
-import { Operations } from '../src/desktop/operations/operations';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { OperationLog } from '../src/desktop/operations/operation-journal';
-import { createPasteboardHandlers } from '../src/desktop/ipc/pasteboard-handlers';
-import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '../src/domain/files/clipboard';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import type { FileAccessIntent } from '../src/desktop/native/macos-files';
+import { FileAccess, FileAccessRequired } from '@/desktop/files/file-access';
+import { NativeSelections } from '@/desktop/native/native-selections';
+import { Pasteboard } from '@/desktop/native/pasteboard';
+import { Operations } from '@/desktop/operations/operations';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { OperationLog } from '@/desktop/operations/operation-journal';
+import { createPasteboardHandlers } from '@/desktop/ipc/pasteboard-handlers';
+import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '@/domain/files/clipboard';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import type { FileAccessIntent } from '@/desktop/native/macos-files';
 import { copyBrowserPaths } from './browser-clipboard';
 
 const imageIO = vi.hoisted(() => ({
@@ -66,7 +66,7 @@ const native = vi.hoisted(() => ({
     await rename(source, destination);
   }),
 }));
-vi.mock('../src/desktop/native/macos-files', () => ({ macFiles: () => native }));
+vi.mock('@/desktop/native/macos-files', () => ({ macFiles: () => native }));
 vi.mock('electron', () => ({
   clipboard: {
     has: vi.fn(async () => true),

@@ -1,5 +1,5 @@
-import type { FileEntry } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
+import type { FileEntry } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
 
 export async function readCollectionFiles(paths: readonly string[]) {
   const items: FileEntry[] = [],

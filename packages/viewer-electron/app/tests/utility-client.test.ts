@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { shellQuote } from '../src/desktop/terminals/terminal-launch';
-import { DiagnosticLog } from '../src/desktop/diagnostics/diagnostics';
-import { DiagnosticBudget, WorkerOutput } from '../src/desktop/diagnostics/failures';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { PauseSwitch } from '@/domain/operations/pause';
+import { shellQuote } from '@/desktop/terminals/terminal-launch';
+import { DiagnosticLog } from '@/desktop/diagnostics/diagnostics';
+import { DiagnosticBudget, WorkerOutput } from '@/desktop/diagnostics/failures';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const forked = vi.hoisted(() => [] as { worker: string; args: string[] }[]);
 const forkDetails = vi.hoisted(
@@ -28,8 +29,8 @@ vi.mock('electron', () => ({
     },
   },
 }));
-const { UtilityClient, launchWorker } = await import('../src/desktop/workers/utility-client');
-const { setAssetRoot } = await import('../src/desktop/native/assets');
+const { UtilityClient, launchWorker } = await import('@/desktop/workers/utility-client');
+const { setAssetRoot } = await import('@/desktop/native/assets');
 
 let root: string;
 beforeEach(async () => {
@@ -53,7 +54,42 @@ parentPort.on('message', (request) => {
 });
 `;
 
+// A worker whose call ends only once it was held and let go on.
+const heldWorker = `
+const { parentPort } = require('node:worker_threads');
+let call;
+const heard = [];
+parentPort.on('message', (request) => {
+  if (request.method === 'pause') {
+    heard.push(request.args[1]);
+    if (!request.args[1]) parentPort.postMessage({ id: call, value: heard });
+  } else if (request.method === 'close') parentPort.postMessage({ id: request.id });
+  else call = request.id;
+});
+`;
+
 describe('background worker client', () => {
+  it('holds a call for as long as its switch is paused, whatever its deadline', async () => {
+    const file = path.join(root, 'held.cjs');
+    await writeFile(file, heldWorker);
+    const client = new UtilityClient(file, {
+      name: 'Viewer test worker',
+      backend: 'thread',
+      timeout: 80,
+    });
+    const pause = new PauseSwitch();
+    pause.set(true);
+    try {
+      const answer = client.call('work', [], undefined, undefined, pause);
+      await vi.waitFor(() => expect(pause.resting).toBe(true));
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      pause.set(false);
+      await expect(answer).resolves.toEqual([true, false]);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('tries a failed initialization again on the next call, with the same worker', async () => {
     const file = path.join(root, 'worker.cjs');
     await writeFile(file, worker);
@@ -221,7 +257,7 @@ it.each(['thread', 'process'] as const)(
   'keeps multiline credentials out of the stored %s worker output',
   async (backend) => {
     vi.resetModules();
-    const { launchWorker, reportWorkers } = await import('../src/desktop/workers/utility-client');
+    const { launchWorker, reportWorkers } = await import('@/desktop/workers/utility-client');
     const log = new DiagnosticLog(path.join(root, 'worker.log'));
     const records: Promise<void>[] = [];
     reportWorkers({

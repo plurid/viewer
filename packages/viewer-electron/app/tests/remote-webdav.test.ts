@@ -6,10 +6,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { helperEnvironment, helperMounter, WebDAVMounts } from '../src/desktop/remote/webdav';
-import type { WebDAVHelperReply, WebDAVMounter } from '../src/desktop/remote/webdav';
-import { webdavInsecureMessage } from '../src/domain/remote/webdav';
-import { temporaryRoot } from '../tools/temporary';
+import { helperEnvironment, helperMounter, WebDAVMounts } from '@/desktop/remote/webdav';
+import type { WebDAVHelperReply, WebDAVMounter } from '@/desktop/remote/webdav';
+import { webdavInsecureMessage } from '@/domain/remote/webdav';
+import { temporaryRoot } from '@tools/temporary';
 import { answers, fakeWebDAVHelper } from './support/fake-webdav-mount';
 
 const address = 'https://files.example.com/team';

@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { CodeField } from '../../../domain/barcodes/content';
-import {
-  codeFieldsText,
-  codeKindLabels,
-  codeSymbologyLabel,
-} from '../../../domain/barcodes/content';
-import type { FoundCode, FoundCodes } from '../../../domain/barcodes/found';
-import { foundCodeLimit } from '../../../domain/barcodes/found';
-import { errorMessage } from '../../../domain/errors';
-import { plural } from '../../../domain/plural';
-import { copyText, report } from '../../state/store';
-import { Icon } from '../../ui/Icon';
-import { IconButton } from '../../ui/primitives';
-import type { PreviewContext } from '../contracts';
+import type { CodeField } from '@/domain/barcodes/content';
+import { codeFieldsText, codeKindLabels, codeSymbologyLabel } from '@/domain/barcodes/content';
+import type { FoundCode, FoundCodes } from '@/domain/barcodes/found';
+import { foundCodeLimit } from '@/domain/barcodes/found';
+import { errorMessage } from '@/domain/errors';
+import { plural } from '@/domain/plural';
+import { copyText, report } from '@/renderer/state/store';
+import { Icon } from '@/renderer/ui/Icon';
+import { IconButton } from '@/renderer/ui/primitives';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import './codes.css';
 
 export type CodeReading =

@@ -1,9 +1,9 @@
-import * as fileSystem from '../src/desktop/files/filesystem';
-import { itemIdentity } from '../src/domain/files/item-identity';
+import * as fileSystem from '@/desktop/files/filesystem';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import {
   appendFile,
   mkdir,
@@ -16,15 +16,15 @@ import {
   stat,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { ActionPlanner } from '../src/desktop/actions/planner';
-import { Operations } from '../src/desktop/operations/operations';
-import { AgentBroker } from '../src/desktop/agents/agent-broker';
-import { defaultSettings } from '../src/domain/services';
+import { ActionPlanner } from '@/desktop/actions/planner';
+import { Operations } from '@/desktop/operations/operations';
+import { AgentBroker } from '@/desktop/agents/agent-broker';
+import { defaultSettings } from '@/domain/services';
 import { epubFixture } from './fixtures';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { extractDocument } from '@/desktop/previews/formats';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
-import type { FileServices } from '../src/desktop/files/file-services';
+import type { FileServices } from '@/desktop/files/file-services';
 import type {
   ActionPlan,
   ActionRecipe,
@@ -32,7 +32,7 @@ import type {
   ApplicationSettings,
   DocumentData,
   ModelProvider,
-} from '../src/domain/services';
+} from '@/domain/services';
 let root: string,
   files: string,
   planner: ActionPlanner,

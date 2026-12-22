@@ -1,5 +1,5 @@
-import { parseDelimited } from '../../domain/previews/data/delimited';
-import type { WorkbookCell, WorkbookRow } from '../../domain/previews/documents/office';
+import { parseDelimited } from '@/domain/previews/data/delimited';
+import type { WorkbookCell, WorkbookRow } from '@/domain/previews/documents/office';
 
 export interface DelimitedPreview {
   malformed: boolean;

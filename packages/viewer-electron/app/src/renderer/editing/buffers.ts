@@ -1,6 +1,6 @@
-import type { TextBuffer } from '../../domain/editing/documents';
-import { report } from '../state/core';
-import { RevisionedWriteQueue } from '../persistence/revisioned-write-queue';
+import type { TextBuffer } from '@/domain/editing/documents';
+import { report } from '@/renderer/state/core';
+import { RevisionedWriteQueue } from '@/renderer/persistence/revisioned-write-queue';
 
 /**
  * Unsaved text. The renderer's copy of each buffer it holds: written to the profile half

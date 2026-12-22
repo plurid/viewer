@@ -7,16 +7,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import { initialize, getState, receiveSettings } from '../src/renderer/state/store';
-import { useKeySequences, showKeymapHelp } from '../src/renderer/keys/sequences';
-import { WhichKey } from '../src/renderer/keys/WhichKey';
-import { PlaneHints, startPlaneHints } from '../src/renderer/keys/PlaneHints';
-import {
-  hintLabels,
-  nearestPlane,
-  nextPlane,
-  type VisiblePlane,
-} from '../src/renderer/keys/planes';
+import { initialize, getState, receiveSettings } from '@/renderer/state/store';
+import { useKeySequences, showKeymapHelp } from '@/renderer/keys/sequences';
+import { WhichKey } from '@/renderer/keys/WhichKey';
+import { PlaneHints, startPlaneHints } from '@/renderer/keys/PlaneHints';
+import { hintLabels, nearestPlane, nextPlane, type VisiblePlane } from '@/renderer/keys/planes';
 
 const terminalWrite = vi.fn(async () => {});
 beforeEach(() => {

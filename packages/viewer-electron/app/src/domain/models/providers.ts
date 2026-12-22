@@ -1,4 +1,4 @@
-import type { ModelProvider } from '../services';
+import type { ModelProvider } from '@/domain/services';
 import { samModel } from './sam';
 
 export const providerKinds = [

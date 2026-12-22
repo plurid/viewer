@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { indexedCoverage } from '../src/domain/search/coverage';
-import type { IndexedResult, IndexStatus } from '../src/domain/services';
+import { indexedCoverage } from '@/domain/search/coverage';
+import type { IndexedResult, IndexStatus } from '@/domain/services';
 
 function result(roots: IndexStatus['roots'], extra: Partial<IndexedResult> = {}): IndexedResult {
   return {

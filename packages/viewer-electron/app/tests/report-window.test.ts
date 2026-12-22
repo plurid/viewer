@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import type { BrowserWindowConstructorOptions, MenuItemConstructorOptions } from 'electron';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ReportWindow, reportDisclosure, reportPage } from '../src/desktop/windows/report-window';
-import type { ReportLook } from '../src/desktop/windows/report-window';
+import { ReportWindow, reportDisclosure, reportPage } from '@/desktop/windows/report-window';
+import type { ReportLook } from '@/desktop/windows/report-window';
 import {
   reportCloseChannel,
   reportCopyChannel,
@@ -10,9 +10,9 @@ import {
   reportUpdateChannel,
   reportShownChannel,
   reportReadyChannel,
-} from '../src/domain/diagnostics/report-window';
-import { installApplicationMenu } from '../src/desktop/windows/application-menu';
-import { dispatchApplicationCommand } from '../src/desktop/windows/application-dispatch';
+} from '@/domain/diagnostics/report-window';
+import { installApplicationMenu } from '@/desktop/windows/application-menu';
+import { dispatchApplicationCommand } from '@/desktop/windows/application-dispatch';
 
 const native = vi.hoisted(() => ({
   windows: [] as {
@@ -108,7 +108,7 @@ const report = '# Viewer report\n\n- Edition: direct\n\n> Failed ~/…/….pdf\n
 describe('report review window', () => {
   it('binds Copy without exposing report data or a callable page API', async () => {
     document.documentElement.innerHTML = reportPage(report, 'dark');
-    await import('../src/report-preload');
+    await import('@/report-preload');
     window.dispatchEvent(new Event('DOMContentLoaded'));
     expect(native.ipcSend).toHaveBeenCalledWith(reportReadyChannel);
     native.ipcSend.mockClear();

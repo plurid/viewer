@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { normalize } from '../src/domain/search/name-score';
+import type { FileEntry } from '@/domain/contracts';
+import { normalize } from '@/domain/search/name-score';
 import {
   applyLensOps,
   diffLensOps,
@@ -14,8 +14,8 @@ import {
   resolveLens,
   type Lens,
   type LensGroup,
-} from '../src/domain/files/lenses';
-import { decodeDefinition } from '../src/desktop/persistence/definition-files';
+} from '@/domain/files/lenses';
+import { decodeDefinition } from '@/desktop/persistence/definition-files';
 
 const id = '0b6c3f3e-2a5e-4a8e-9a43-0d1c2b3a4f5e';
 const entry = (name: string, extra: Partial<FileEntry> = {}): FileEntry => ({

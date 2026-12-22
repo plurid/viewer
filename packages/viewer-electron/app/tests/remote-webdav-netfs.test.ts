@@ -7,11 +7,11 @@ import { createRequire } from 'node:module';
 import { connect, createServer } from 'node:net';
 import type { Server, Socket } from 'node:net';
 import path from 'node:path';
-import type { MacFiles } from '../src/desktop/native/macos-files';
-import { helperMounter } from '../src/desktop/remote/webdav';
-import type { WebDAVHelperReply } from '../src/desktop/remote/webdav';
-import { webdavStatusFailure } from '../src/domain/remote/webdav';
-import { temporaryRoot } from '../tools/temporary';
+import type { MacFiles } from '@/desktop/native/macos-files';
+import { helperMounter } from '@/desktop/remote/webdav';
+import type { WebDAVHelperReply } from '@/desktop/remote/webdav';
+import { webdavStatusFailure } from '@/domain/remote/webdav';
+import { temporaryRoot } from '@tools/temporary';
 
 // Spike S4 (ADR 0023, package 13): NetFS WebDAV against a throwaway Apache httpd on this Mac's
 // loopback. Opt in with VIEWER_TEST_WEBDAV=1; without it this file starts nothing. The server is

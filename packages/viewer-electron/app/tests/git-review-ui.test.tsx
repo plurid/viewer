@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import GitChanges from '../src/renderer/git/GitChanges';
-import { activeWorkspace, flushState, initialize } from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
-import type { ViewerAPI } from '../src/domain/contracts';
+import GitChanges from '@/renderer/git/GitChanges';
+import { activeWorkspace, flushState, initialize } from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
+import type { ViewerAPI } from '@/domain/contracts';
 import { choiceLabel } from './support/choice-button';
 
 const workspace = vi.hoisted(() => ({
   rootID: () => 'review',
   openGitDiff: vi.fn(async () => {}),
 }));
-vi.mock('../src/renderer/workspace/context', () => ({ useWorkspace: () => workspace }));
+vi.mock('@/renderer/workspace/context', () => ({ useWorkspace: () => workspace }));
 const api = vi.fn<ViewerAPI['gitReview']>();
 beforeEach(() => {
   api.mockReset();

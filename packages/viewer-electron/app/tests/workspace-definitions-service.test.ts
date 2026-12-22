@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { defaultSettings } from '../src/domain/services';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { checkHistoryFolder } from '../src/desktop/files/folder-history';
+import { temporaryRoot } from '@tools/temporary';
+import { defaultSettings } from '@/domain/services';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { checkHistoryFolder } from '@/desktop/files/folder-history';
 
 const services: WorkspaceDefinitions[] = [];
 afterEach(async () => {

@@ -1,9 +1,9 @@
-import type { FolderProbe, FolderProbeResult } from '../../domain/workspaces/folder-facts';
-import type { FoundRootContext } from '../../domain/workspaces/found/roots';
-import { allowedFoundFolder } from '../../domain/workspaces/found/roots';
-import { foundPathHash } from '../../domain/workspaces/found/keys';
-import { itemIdentity, sameIdentity } from '../../domain/files/item-identity';
-import { folderMarkerNames } from '../../domain/workspaces/folder-facts';
+import type { FolderProbe, FolderProbeResult } from '@/domain/workspaces/folder-facts';
+import type { FoundRootContext } from '@/domain/workspaces/found/roots';
+import { allowedFoundFolder } from '@/domain/workspaces/found/roots';
+import { foundPathHash } from '@/domain/workspaces/found/keys';
+import { itemIdentity, sameIdentity } from '@/domain/files/item-identity';
+import { folderMarkerNames } from '@/domain/workspaces/folder-facts';
 import type { FolderFacts } from './folder-facts';
 
 export type FoundProbeValue = Omit<FolderProbe, 'ok' | 'identity'> & { identity: string };

@@ -1,7 +1,7 @@
-import { pathContains } from '../../domain/files/paths';
-import { parentPath } from '../../domain/workspaces/planes';
-import type { WindowEvents } from '../app/window-events';
-import { sendWindowEvent, windowEventDetail } from '../app/window-events';
+import { pathContains } from '@/domain/files/paths';
+import { parentPath } from '@/domain/workspaces/planes';
+import type { WindowEvents } from '@/renderer/app/window-events';
+import { sendWindowEvent, windowEventDetail } from '@/renderer/app/window-events';
 
 type RefreshRequest = WindowEvents['viewer:refresh'];
 

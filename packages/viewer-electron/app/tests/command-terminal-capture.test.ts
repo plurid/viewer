@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { CommandOutput } from '../src/desktop/terminals/command-output';
-import { TerminalCommands, type TerminalCommand } from '../src/desktop/terminals/terminal-commands';
-import type { TerminalWorkerRequest } from '../src/desktop/terminals/terminal-protocol';
-vi.mock('../src/desktop/terminals/terminal-groups', () => ({
+import { CommandOutput } from '@/desktop/terminals/command-output';
+import { TerminalCommands, type TerminalCommand } from '@/desktop/terminals/terminal-commands';
+import type { TerminalWorkerRequest } from '@/desktop/terminals/terminal-protocol';
+vi.mock('@/desktop/terminals/terminal-groups', () => ({
   terminateTerminalGroup: vi.fn(async () => {}),
 }));
-import { terminateTerminalGroup } from '../src/desktop/terminals/terminal-groups';
+import { terminateTerminalGroup } from '@/desktop/terminals/terminal-groups';
 
 const program: TerminalCommand = {
   id: 'command',

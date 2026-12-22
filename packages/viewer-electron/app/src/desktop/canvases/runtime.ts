@@ -1,14 +1,14 @@
-import type { CanvasDocument } from '../../domain/canvases/document';
-import { canvasAssetFile } from '../../domain/canvases/document';
-import { portableCanvasSources } from '../../domain/canvases/sources';
-import type { CanvasSource } from '../../domain/canvases/sources';
-import type { CanvasResult } from '../../domain/canvases/results';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { canvasAssetFile } from '@/domain/canvases/document';
+import { portableCanvasSources } from '@/domain/canvases/sources';
+import type { CanvasSource } from '@/domain/canvases/sources';
+import type { CanvasResult } from '@/domain/canvases/results';
 import type {
   CanvasAction,
   CanvasActionInput,
   CanvasActionOutput,
   CanvasActionRun,
-} from '../../domain/canvases/actions';
+} from '@/domain/canvases/actions';
 
 /** Serialized into the opaque frame. It has no desktop authority or credentials. */
 function runtime(initial: {

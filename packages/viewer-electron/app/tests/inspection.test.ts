@@ -6,13 +6,13 @@ import {
   searchEvidence,
   sourceVersion,
   sameSourceVersion,
-} from '../src/domain/files/inspection';
-import { FileIndex } from '../src/desktop/search/index-core';
-import { defaultSettings, type DocumentData } from '../src/domain/services';
-import { entry } from '../src/desktop/files/filesystem';
-import { inspectFile } from '../src/desktop/files/inspection';
+} from '@/domain/files/inspection';
+import { FileIndex } from '@/desktop/search/index-core';
+import { defaultSettings, type DocumentData } from '@/domain/services';
+import { entry } from '@/desktop/files/filesystem';
+import { inspectFile } from '@/desktop/files/inspection';
 import { entity, dxf } from './dxf-fixtures';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 let root: string;
 beforeEach(async () => {
   root = await temporaryRoot('viewer-evidence-');

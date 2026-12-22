@@ -3,17 +3,17 @@
  * written as nesting writes its sheets (`partDXF`) and measured again. The plan and its report are
  * in plan.ts; the desktop saves the copy (docs/reference/fabrication.md).
  */
-import type { Drawing, DrawingEntity, Point } from '../previews/drawings/dxf/math';
-import type { Primitive } from '../layout/nesting/drawing';
+import type { Drawing, DrawingEntity, Point } from '@/domain/previews/drawings/dxf/math';
+import type { Primitive } from '@/domain/layout/nesting/drawing';
 import type { Finding } from './answer';
 import type { Grade } from './grade';
 import type { Hole, Measurement } from './measure';
 import type { CorrectionPitch, CorrectionReport, DXFCorrection, PitchAxis } from './plan';
-import { parseDrawing } from '../previews/drawings/dxf/geometry';
-import { readCutDrawing, transformPrimitive } from '../layout/nesting/drawing';
-import { partDXF } from '../layout/nesting/dxf-writer';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { readCutDrawing, transformPrimitive } from '@/domain/layout/nesting/drawing';
+import { partDXF } from '@/domain/layout/nesting/dxf-writer';
 import { findingRequirementKey } from './requirements';
-import { translation } from '../layout/nesting/geometry';
+import { translation } from '@/domain/layout/nesting/geometry';
 import {
   alignedAxis,
   holeOf,

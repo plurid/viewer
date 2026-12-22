@@ -1,6 +1,6 @@
 import { CompressionType, Type, setCompressionCodec, tableFromIPC } from '@uwdata/flechette';
 import { decompressZstd } from 'hyparquet-compressors';
-import { asView, type PreviewBytes } from '../data/bytes';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { capacity, maxBytes, valid, type DataColumns } from './column-limits';
 import { lz4Frame } from './lz4';
 

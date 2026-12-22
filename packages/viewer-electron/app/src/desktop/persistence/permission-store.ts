@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { open } from 'node:fs/promises';
-import { inspectReviewedFile, verifyReviewedFile } from '../native/reviewed-file';
+import { inspectReviewedFile, verifyReviewedFile } from '@/desktop/native/reviewed-file';
 import { syncParentDirectory } from './directory-sync';
 import { DocumentStore } from './document-store';
 

@@ -1,6 +1,6 @@
-import { builtInTheme, type Theme } from '../../domain/preferences/themes';
-import type { ApplicationSettings } from '../../domain/services';
-import type { Look } from '../../domain/contracts';
+import { builtInTheme, type Theme } from '@/domain/preferences/themes';
+import type { ApplicationSettings } from '@/domain/services';
+import type { Look } from '@/domain/contracts';
 
 /**
  * xterm colours for each Viewer look, from the theme: its terminal palette over the

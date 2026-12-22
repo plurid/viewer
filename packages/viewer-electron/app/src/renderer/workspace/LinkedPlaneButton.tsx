@@ -1,8 +1,8 @@
 import { useCallback, useContext, useSyncExternalStore } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { WorkspaceContext } from './context';
-import { activeWorkspace, useViewer } from '../state/store';
-import { Icon } from '../ui/Icon';
+import { activeWorkspace, useViewer } from '@/renderer/state/store';
+import { Icon } from '@/renderer/ui/Icon';
 const emptySubscription = () => () => {};
 export function LinkedPlaneButton({ paneID, entry }: { paneID?: string; entry: FileEntry }) {
   const workspace = useContext(WorkspaceContext);

@@ -1,11 +1,11 @@
-import { lstat } from '../files/stats';
-import { versionIdentity } from '../../domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
 import { randomUUID, createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { gitRelativePath, commitPattern } from '../../domain/comparison/git';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { gitRelativePath, commitPattern } from '@/domain/comparison/git';
 import {
   parseReviewPatch,
   type GitReviewReply,
@@ -15,8 +15,8 @@ import {
   type ReviewFile,
   type ReviewSnapshot,
   type ReviewFileEntry,
-} from '../../domain/comparison/review';
-import { inspectReviewedFile } from '../native/reviewed-file';
+} from '@/domain/comparison/review';
+import { inspectReviewedFile } from '@/desktop/native/reviewed-file';
 import { GitReader, runGit, gitEnvironment, gitSafeOptions } from './git';
 
 // Only ordinary-file modes in Git's metadata permit hunk staging. Paths and object IDs

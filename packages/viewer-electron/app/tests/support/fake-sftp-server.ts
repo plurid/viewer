@@ -6,11 +6,11 @@ import type {
   SFTPRequest,
   SFTPServerLimits,
   SFTPSetAttributes,
-} from '../../src/desktop/remote/sftp/codec';
+} from '@/desktop/remote/sftp/codec';
 import { once } from 'node:events';
 import path from 'node:path/posix';
 import { afterEach, expect } from 'vitest';
-import { remoteLimits } from '../../src/domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 import {
   decodeClientPacket,
   encodeReply,
@@ -18,7 +18,7 @@ import {
   SFTPFramer,
   SFTPReader,
   SFTPWriter,
-} from '../../src/desktop/remote/sftp/codec';
+} from '@/desktop/remote/sftp/codec';
 
 export type FakePacketFault = 'oversized' | 'truncated' | 'oversizedString' | 'tooManyNames';
 export type FakeNodeKind = 'file' | 'directory' | 'symlink' | 'fifo' | 'socket';

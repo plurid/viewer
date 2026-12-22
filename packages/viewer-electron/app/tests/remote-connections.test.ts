@@ -3,18 +3,18 @@ import type { Mock } from 'vitest';
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { connect } from 'node:net';
 import path from 'node:path';
-import { RemoteConnections } from '../src/desktop/remote/connections';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { createRemoteHandlers } from '../src/desktop/ipc/remote-handlers';
-import type { RemoteSessionPort } from '../src/desktop/remote/session';
-import type { SSHRunner, SSHRunOptions } from '../src/desktop/remote/control';
-import type { RemotePrompt } from '../src/desktop/remote/askpass';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { remoteConnection } from '@/domain/remote/connections';
+import { createRemoteHandlers } from '@/desktop/ipc/remote-handlers';
+import type { RemoteSessionPort } from '@/desktop/remote/session';
+import type { SSHRunner, SSHRunOptions } from '@/desktop/remote/control';
+import type { RemotePrompt } from '@/desktop/remote/askpass';
 import { buildFakeSSH, fakeSSHExecutable } from './support/remote-transport';
 import type { FakeSSHFixture } from './support/remote-transport';
 import { changedKeyStderr, fixtureFingerprint } from './support/ssh-error-samples';
-import { temporaryRoot } from '../tools/temporary';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { temporaryRoot } from '@tools/temporary';
+import { remoteLimits } from '@/domain/remote/limits';
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() } }));
 

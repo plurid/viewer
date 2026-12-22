@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry } from '../src/domain/contracts';
-import type { GitActionRequest } from '../src/domain/comparison/git-actions';
-import { runGitAction } from '../src/renderer/git/runtime';
-import { terminalSession, trimTerminals } from '../src/renderer/terminals/sessions';
+import type { DesktopEvent, FileEntry } from '@/domain/contracts';
+import type { GitActionRequest } from '@/domain/comparison/git-actions';
+import { runGitAction } from '@/renderer/git/runtime';
+import { terminalSession, trimTerminals } from '@/renderer/terminals/sessions';
 
 const fake = vi.hoisted(() => ({
   terminals: [] as Array<{

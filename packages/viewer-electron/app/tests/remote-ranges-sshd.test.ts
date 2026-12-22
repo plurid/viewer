@@ -7,12 +7,12 @@
 import { mkdir, open, rename, utimes } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RemoteConnections } from '../src/desktop/remote/connections';
-import { RemoteFiles } from '../src/desktop/remote/files';
-import type { RemoteFileRanges } from '../src/desktop/remote/files';
-import type { RemoteRangeFile } from '../src/desktop/remote/ranges';
-import type { RemoteLane, RemotePrimitive } from '../src/desktop/remote/session';
-import { remoteLimits } from '../src/domain/remote/limits';
+import type { RemoteConnections } from '@/desktop/remote/connections';
+import { RemoteFiles } from '@/desktop/remote/files';
+import type { RemoteFileRanges } from '@/desktop/remote/files';
+import type { RemoteRangeFile } from '@/desktop/remote/ranges';
+import type { RemoteLane, RemotePrimitive } from '@/desktop/remote/session';
+import { remoteLimits } from '@/domain/remote/limits';
 import { connectLoopback } from './support/loopback-remote';
 import type { LoopbackConnection } from './support/loopback-remote';
 import { startLoopbackSSHD } from './support/loopback-sshd';

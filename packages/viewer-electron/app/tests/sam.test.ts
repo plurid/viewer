@@ -3,10 +3,10 @@
  * outline on the picture, and the model's box standing in when SAM gives none.
  */
 import { describe, expect, it } from 'vitest';
-import { decodeOneBitMask, SamMaskError } from '../src/desktop/models/sam-mask';
-import { boxSegmenter, samSegmenter } from '../src/desktop/models/segmentation';
-import { maskPolygon } from '../src/domain/models/mask-polygon';
-import { pixelBox, samBoxPrompt, samRecord } from '../src/domain/models/sam';
+import { decodeOneBitMask, SamMaskError } from '@/desktop/models/sam-mask';
+import { boxSegmenter, samSegmenter } from '@/desktop/models/segmentation';
+import { maskPolygon } from '@/domain/models/mask-polygon';
+import { pixelBox, samBoxPrompt, samRecord } from '@/domain/models/sam';
 import { jpeg, samReply } from './fabrication-fixtures';
 
 const picture = {

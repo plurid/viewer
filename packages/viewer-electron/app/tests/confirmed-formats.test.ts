@@ -9,28 +9,28 @@ import { existsSync } from 'node:fs';
 import { appendFile, copyFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Resources } from '../src/desktop/previews/resources';
-import { DerivedPreviews, rawDecoder } from '../src/desktop/previews/derived';
-import type { Decoder } from '../src/desktop/previews/derived';
-import { DocumentCache } from '../src/desktop/previews/document-cache';
-import type { extractDocument } from '../src/desktop/previews/formats';
-import { createOfficeJob, officeFileName } from '../src/desktop/previews/office-job';
-import { videoDecoder } from '../src/desktop/previews/video-rendition';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import type { FileServices } from '../src/desktop/files/file-services';
+import { Resources } from '@/desktop/previews/resources';
+import { DerivedPreviews, rawDecoder } from '@/desktop/previews/derived';
+import type { Decoder } from '@/desktop/previews/derived';
+import { DocumentCache } from '@/desktop/previews/document-cache';
+import type { extractDocument } from '@/desktop/previews/formats';
+import { createOfficeJob, officeFileName } from '@/desktop/previews/office-job';
+import { videoDecoder } from '@/desktop/previews/video-rendition';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import type { FileServices } from '@/desktop/files/file-services';
 import {
   confirmedFormats,
   confirms,
   directoryProbe,
   identifyBytes,
   identifyProbe,
-} from '../src/domain/files/signatures';
-import { cameraRawSamples } from '../tools/playground/camera-raw';
-import { officeLayoutSamples } from '../tools/playground/office-layout';
-import { documentSamples, office } from '../tools/playground/samples/documents';
-import { openDocument, presentation } from '../tools/playground/samples/office';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/files/signatures';
+import { cameraRawSamples } from '@tools/playground/camera-raw';
+import { officeLayoutSamples } from '@tools/playground/office-layout';
+import { documentSamples, office } from '@tools/playground/samples/documents';
+import { openDocument, presentation } from '@tools/playground/samples/office';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import {
   compoundFile,
   excelDirectory,

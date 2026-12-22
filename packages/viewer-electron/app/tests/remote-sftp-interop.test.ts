@@ -14,9 +14,9 @@ import {
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { SFTPInterop } from './support/sftp-interop';
-import { decodeListingName } from '../src/desktop/remote/sftp/codec';
-import { pread, pwrite } from '../src/desktop/remote/sftp/streams';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { decodeListingName } from '@/desktop/remote/sftp/codec';
+import { pread, pwrite } from '@/desktop/remote/sftp/streams';
+import { remoteLimits } from '@/domain/remote/limits';
 import { sftpInterop } from './support/sftp-interop';
 
 const enabled =

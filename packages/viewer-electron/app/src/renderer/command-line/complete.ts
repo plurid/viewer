@@ -1,17 +1,11 @@
-import type { FileEntry } from '../../domain/contracts';
-import {
-  LineError,
-  escapeWord,
-  expandPath,
-  parseLine,
-  quoteWord,
-} from '../../domain/command-line/lex';
-import type { CompleteKind, Verb } from '../../domain/command-line/verbs';
-import { bindStep, findVerb, verbName, verbs } from '../../domain/command-line/verbs';
-import { settingByName, settingNames, settingText } from '../../domain/command-line/set';
-import { overridable } from '../../domain/preferences/overrides';
-import { trashLocation } from '../../domain/files/trash';
-import { tileLayouts } from '../../domain/workspaces/tiling';
+import type { FileEntry } from '@/domain/contracts';
+import { LineError, escapeWord, expandPath, parseLine, quoteWord } from '@/domain/command-line/lex';
+import type { CompleteKind, Verb } from '@/domain/command-line/verbs';
+import { bindStep, findVerb, verbName, verbs } from '@/domain/command-line/verbs';
+import { settingByName, settingNames, settingText } from '@/domain/command-line/set';
+import { overridable } from '@/domain/preferences/overrides';
+import { trashLocation } from '@/domain/files/trash';
+import { tileLayouts } from '@/domain/workspaces/tiling';
 
 export interface Completion {
   label: string;

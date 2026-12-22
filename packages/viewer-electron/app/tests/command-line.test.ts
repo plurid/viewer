@@ -3,9 +3,9 @@
  * are; verbs by vim's names and tmux's; `set` by fixed setting names.
  */
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { Word } from '../src/domain/command-line/lex';
-import { expandPath, LineError, parseLine, quoteWord } from '../src/domain/command-line/lex';
+import type { FileEntry } from '@/domain/contracts';
+import type { Word } from '@/domain/command-line/lex';
+import { expandPath, LineError, parseLine, quoteWord } from '@/domain/command-line/lex';
 import {
   bindStep,
   didYouMean,
@@ -14,10 +14,10 @@ import {
   resolveName,
   verbForms,
   verbs,
-} from '../src/domain/command-line/verbs';
-import { parseSet, settingByName, settingNames, settingText } from '../src/domain/command-line/set';
-import { defaultKeymap, bindingRows } from '../src/domain/preferences/keymap';
-import { settingCatalog } from '../src/domain/preferences/catalog';
+} from '@/domain/command-line/verbs';
+import { parseSet, settingByName, settingNames, settingText } from '@/domain/command-line/set';
+import { defaultKeymap, bindingRows } from '@/domain/preferences/keymap';
+import { settingCatalog } from '@/domain/preferences/catalog';
 
 const failsAt = (run: () => unknown, at: number, message?: RegExp) => {
   try {
@@ -220,7 +220,7 @@ describe('set', () => {
     expect(settingText(settingByName('color')!, '')).toBe('color=auto');
   });
 });
-import { lineCompletions } from '../src/renderer/command-line/complete';
+import { lineCompletions } from '@/renderer/command-line/complete';
 
 it.each([':e viewer:/', ':e viewer://tr', ':e viewer://trash', ':cd "viewer://trash"'])(
   'keeps virtual place completion out of the filesystem for %s',

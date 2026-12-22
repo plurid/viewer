@@ -2,11 +2,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { DesktopEvent, FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { DialogReply, FileDialogPrompt, MessageDialogPrompt } from '../src/domain/dialogs';
-import { PathHome } from '../src/renderer/ui/PathLabel';
-import FilePicker from '../src/renderer/dialogs/FilePicker';
-import { DialogHost } from '../src/renderer/dialogs/DialogHost';
+import type { DesktopEvent, FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { DialogReply, FileDialogPrompt, MessageDialogPrompt } from '@/domain/dialogs';
+import { PathHome } from '@/renderer/ui/PathLabel';
+import FilePicker from '@/renderer/dialogs/FilePicker';
+import { DialogHost } from '@/renderer/dialogs/DialogHost';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({ count }: { count: number }) => ({

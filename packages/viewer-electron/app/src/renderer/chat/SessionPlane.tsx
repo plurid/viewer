@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { ChatPane } from '../../domain/contracts';
-import type { AgentSession } from '../../domain/agents/sessions';
-import { errorMessage } from '../../domain/errors';
-import { sourceVersion } from '../../domain/files/inspection';
-import { activeWorkspace } from '../state/store';
-import { useWorkspace } from '../workspace/context';
-import { CopyButton, Empty, Loading, PathField } from '../ui/primitives';
+import type { ChatPane } from '@/domain/contracts';
+import type { AgentSession } from '@/domain/agents/sessions';
+import { errorMessage } from '@/domain/errors';
+import { sourceVersion } from '@/domain/files/inspection';
+import { activeWorkspace } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { CopyButton, Empty, Loading, PathField } from '@/renderer/ui/primitives';
 import { sessionState } from './session-state';
-import { WorkDialog } from '../agents/WorkDialog';
+import { WorkDialog } from '@/renderer/agents/WorkDialog';
 import { BriefDialog } from './BriefDialog';
 import './chat.css';
 

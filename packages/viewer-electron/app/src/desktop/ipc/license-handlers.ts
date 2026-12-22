@@ -1,4 +1,4 @@
-import type { License } from '../license/license';
+import type { License } from '@/desktop/license/license';
 import type { ApiHandlers } from './schemas';
 
 export function createLicenseHandlers(ports: {

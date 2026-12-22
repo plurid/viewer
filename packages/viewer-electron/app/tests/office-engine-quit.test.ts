@@ -1,8 +1,8 @@
 /** Quit with an Office layout open: no hidden engine window may outlive the windows Quit closes. */
 import { beforeEach, expect, it, vi } from 'vitest';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { Source } from '../src/desktop/previews/derived';
-import type * as OfficeRendererModule from '../src/desktop/previews/office-renderer';
+import type { Source } from '@/desktop/previews/derived';
+import type * as OfficeRendererModule from '@/desktop/previews/office-renderer';
 
 const electron = vi.hoisted(() => {
   /** Electron's hidden engine window: its page keeps loading, as the engine does for seconds. */
@@ -55,7 +55,7 @@ vi.mock('electron', () => ({
     }),
   },
 }));
-vi.mock('../src/desktop/previews/office-assets', () => ({
+vi.mock('@/desktop/previews/office-assets', () => ({
   verifyOfficeRuntime: async () => {},
 }));
 
@@ -66,7 +66,7 @@ const runtime = '/fixture/office-runtime';
 /** The engine module as a new app process has it: Quit happens once per process. */
 async function freshRenderer(): Promise<OfficeRenderer> {
   vi.resetModules();
-  return import('../src/desktop/previews/office-renderer');
+  return import('@/desktop/previews/office-renderer');
 }
 
 function wordDocument(): Source {

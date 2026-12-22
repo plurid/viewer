@@ -1,14 +1,14 @@
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import type { JobContents } from '../../domain/fabrication/job-files';
-import type { WorkspaceController } from '../workspace/context';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import type { JobContents } from '@/domain/fabrication/job-files';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import type { ContentsSource } from './contents';
-import { inventoryLimit } from '../../domain/fabrication/answer';
-import { folderContents, jobContents } from '../../domain/fabrication/job-files';
-import { listText } from '../../domain/fabrication/plan';
-import { countText } from '../../domain/layout/nesting/format';
-import { fileName } from '../../domain/tours/tour';
-import { needsCutValues, toCut } from '../../domain/fabrication/cut-choices';
-import { activeWorkspace, getState } from '../state/store';
+import { inventoryLimit } from '@/domain/fabrication/answer';
+import { folderContents, jobContents } from '@/domain/fabrication/job-files';
+import { listText } from '@/domain/fabrication/plan';
+import { countText } from '@/domain/layout/nesting/format';
+import { fileName } from '@/domain/tours/tour';
+import { needsCutValues, toCut } from '@/domain/fabrication/cut-choices';
+import { activeWorkspace, getState } from '@/renderer/state/store';
 import {
   checkSession,
   canStartCheckSave,

@@ -1,10 +1,10 @@
-import type { FileEntry } from '../contracts';
-import type { WorkspaceOffer } from '../workspaces/offer';
-import { fileFamily, formatBytes } from '../files/entries';
-import { plural } from '../plural';
-import { richSummary } from '../workspaces/catalog';
+import type { FileEntry } from '@/domain/contracts';
+import type { WorkspaceOffer } from '@/domain/workspaces/offer';
+import { fileFamily, formatBytes } from '@/domain/files/entries';
+import { plural } from '@/domain/plural';
+import { richSummary } from '@/domain/workspaces/catalog';
 import { archive, copyName, oldInstaller } from './rules';
-import { extractedFolderName } from '../operations/extract';
+import { extractedFolderName } from '@/domain/operations/extract';
 
 /** The insights a folder can show, by the id a dismissal keeps. */
 export type InsightID =

@@ -7,8 +7,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import { categories } from '../../src/domain/preferences/catalog';
-import { filePreviewModules } from '../../src/domain/previews/formats';
+import { categories } from '@/domain/preferences/catalog';
+import { filePreviewModules } from '@/domain/previews/formats';
 import type { Coverage, CoverageEntry, SceneResult } from './types';
 
 export interface CatalogEntry {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Resource } from '../../domain/contracts';
-import { useViewer } from '../state/store';
-import { Empty, Loading } from '../ui/primitives';
+import type { Resource } from '@/domain/contracts';
+import { useViewer } from '@/renderer/state/store';
+import { Empty, Loading } from '@/renderer/ui/primitives';
 import type { ImageComparisonMode } from './modes';
 
 export default function ImageDiff({

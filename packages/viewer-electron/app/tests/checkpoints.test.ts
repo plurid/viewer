@@ -10,12 +10,12 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import type { OperationJob } from '../src/domain/contracts';
-import { Checkpoints } from '../src/desktop/operations/checkpoints';
-import { createOperationHandlers } from '../src/desktop/ipc/operation-handlers';
-import type { Operations } from '../src/desktop/operations/operations';
-import type { OperationPlans } from '../src/desktop/operations/operation-plans';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { OperationJob } from '@/domain/contracts';
+import { Checkpoints } from '@/desktop/operations/checkpoints';
+import { createOperationHandlers } from '@/desktop/ipc/operation-handlers';
+import type { Operations } from '@/desktop/operations/operations';
+import type { OperationPlans } from '@/desktop/operations/operation-plans';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 let root: string;
 const access = vi.fn(async (_paths: readonly string[]) => {});

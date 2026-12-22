@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cadFormats, modelFormats } from '../src/domain/previews/models/formats';
-import { fileViewValues } from '../src/domain/previews/history';
+import { cadFormats, modelFormats } from '@/domain/previews/models/formats';
+import { fileViewValues } from '@/domain/previews/history';
 import {
   defaultModelRotation,
   defaultModelUp,
   modelNavigation,
   modelRotation,
   readModelCamera,
-} from '../src/renderer/previews/model/navigation';
-import type { ModelRotation } from '../src/renderer/previews/model/navigation';
+} from '@/renderer/previews/model/navigation';
+import type { ModelRotation } from '@/renderer/previews/model/navigation';
 
 const modes: ModelRotation[] = ['free', 'turntable'];
 const fixtures: { dispose(): void }[] = [];

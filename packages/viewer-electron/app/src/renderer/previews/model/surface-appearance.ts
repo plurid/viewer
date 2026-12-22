@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ModelInspection } from '../../../domain/previews/models/parts';
+import type { ModelInspection } from '@/domain/previews/models/parts';
 import type { ModelAppearance } from './appearance';
 
 /** Display overrides retain the source materials, textures, animation and mesh geometry. */

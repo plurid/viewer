@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { sameTemporalIdentity, temporalIdentity } from '../files/item-identity';
-import type { TemporalIdentity } from '../files/item-identity';
+import { sameTemporalIdentity, temporalIdentity } from '@/domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
 
 /**
  * A text file's version as it was read: its item, date and size, and the hash of its bytes, all

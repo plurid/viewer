@@ -1,7 +1,7 @@
 import path from 'node:path';
-import type { CheckDocument, CheckIndex } from '../../domain/fabrication/check-document';
-import { checkDocumentSchema, checkIndexSchema } from '../../domain/fabrication/check-document';
-import { DocumentStore } from '../persistence/document-store';
+import type { CheckDocument, CheckIndex } from '@/domain/fabrication/check-document';
+import { checkDocumentSchema, checkIndexSchema } from '@/domain/fabrication/check-document';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 /** Each paid result has its own durable document; the small index only discovers documents. */
 export class CheckStore {

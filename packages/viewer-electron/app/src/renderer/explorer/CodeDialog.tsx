@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
-import type { WifiSecurity } from '../../domain/barcodes/content';
-import { wifiCodeText, wifiSecurities, wifiSecurityLabels } from '../../domain/barcodes/content';
-import type { CodeFormat } from '../../domain/barcodes/drawing';
+import type { WifiSecurity } from '@/domain/barcodes/content';
+import { wifiCodeText, wifiSecurities, wifiSecurityLabels } from '@/domain/barcodes/content';
+import type { CodeFormat } from '@/domain/barcodes/drawing';
 import {
   codeFormatLabels,
   codeFormats,
@@ -9,15 +9,15 @@ import {
   codeScaleLimits,
   codeWidthLimits,
   qrQuietZone,
-} from '../../domain/barcodes/drawing';
-import { codeFileName } from '../../domain/barcodes/found';
-import type { QRCode, QRCorrection } from '../../domain/barcodes/qr';
-import { encodeQR, qrCapacity, qrCorrectionShare, qrCorrections } from '../../domain/barcodes/qr';
-import { errorMessage } from '../../domain/errors';
-import type { CommandContext } from '../commands/registry';
-import { SegmentedControl } from '../ui/ChoiceMenu';
-import { NumberField } from '../ui/NumberField';
-import { Dialog } from '../ui/primitives';
+} from '@/domain/barcodes/drawing';
+import { codeFileName } from '@/domain/barcodes/found';
+import type { QRCode, QRCorrection } from '@/domain/barcodes/qr';
+import { encodeQR, qrCapacity, qrCorrectionShare, qrCorrections } from '@/domain/barcodes/qr';
+import { errorMessage } from '@/domain/errors';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { SegmentedControl } from '@/renderer/ui/ChoiceMenu';
+import { NumberField } from '@/renderer/ui/NumberField';
+import { Dialog } from '@/renderer/ui/primitives';
 
 type Kind = 'text' | 'wifi';
 const kindChoices: { value: Kind; label: string }[] = [

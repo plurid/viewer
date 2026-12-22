@@ -1,5 +1,5 @@
-import { planeAlignments, planeSizePresets } from '../../../domain/workspaces/plane-layout';
-import type { CommandDefinition } from '../registry';
+import { planeAlignments, planeSizePresets } from '@/domain/workspaces/plane-layout';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /** Size and position existing planes; every entry acts on its captured plane. */

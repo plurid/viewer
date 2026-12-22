@@ -1,5 +1,10 @@
-import { answerShape, RetryableRequest, WorkProblem, type WorkTurn } from '../work-adapter';
-import type { WorkUsage } from '../../../domain/agents/delegation';
+import {
+  answerShape,
+  RetryableRequest,
+  WorkProblem,
+  type WorkTurn,
+} from '@/desktop/agents/work-adapter';
+import type { WorkUsage } from '@/domain/agents/delegation';
 import {
   fail,
   fields,

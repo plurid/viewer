@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import BrowserPlane from '../src/renderer/browser/BrowserPlane';
-import { initialize, flushState } from '../src/renderer/state/store';
-import { CURRENT_STATE_VERSION, type DesktopEvent } from '../src/domain/contracts';
-import type { BrowserRequest, BrowserSnapshot } from '../src/domain/previews/browser';
+import BrowserPlane from '@/renderer/browser/BrowserPlane';
+import { initialize, flushState } from '@/renderer/state/store';
+import { CURRENT_STATE_VERSION, type DesktopEvent } from '@/domain/contracts';
+import type { BrowserRequest, BrowserSnapshot } from '@/domain/previews/browser';
 
-vi.mock('../src/renderer/browser/runtime', () => ({ connectBrowsers() {} }));
-vi.mock('../src/renderer/browser/frames', () => ({ browserFrames: () => () => {} }));
-vi.mock('../src/renderer/local-servers/runtime', () => ({
+vi.mock('@/renderer/browser/runtime', () => ({ connectBrowsers() {} }));
+vi.mock('@/renderer/browser/frames', () => ({ browserFrames: () => () => {} }));
+vi.mock('@/renderer/local-servers/runtime', () => ({
   localServerSessions: () => ({
     subscribeAll: () => () => {},
     generation: () => 0,

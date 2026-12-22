@@ -7,14 +7,14 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
-import type { DarkPageSettings } from '../src/domain/previews/documents/dark-pages';
-import type { SettingsSnapshot } from '../src/domain/services';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { builtInTheme } from '../src/domain/preferences/themes';
-import { dismissNotice, getState, initialize, receiveSettings } from '../src/renderer/state/store';
-import { toggleDarkPages, useDarkPages } from '../src/renderer/previews/dark-pages';
-import { windowCommands } from '../src/renderer/commands/window';
+import type { DarkPageSettings } from '@/domain/previews/documents/dark-pages';
+import type { SettingsSnapshot } from '@/domain/services';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { builtInTheme } from '@/domain/preferences/themes';
+import { dismissNotice, getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { toggleDarkPages, useDarkPages } from '@/renderer/previews/dark-pages';
+import { windowCommands } from '@/renderer/commands/window';
 
 const settingsPatch = vi.fn(async (patches: { path: string; value: unknown }[]) => {
   const snapshot = structuredClone(getState().settings);

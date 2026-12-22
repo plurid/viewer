@@ -5,7 +5,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { ensureElectronRuntime } from './native-build/runtime';
-import { alphaVersionSchema } from '../src/domain/updates/version';
+import { alphaVersionSchema } from '@/domain/updates/version';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** A file a package keeps its license or notices in: LICENSE, COPYING, NOTICE, and the notices of

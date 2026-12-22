@@ -4,8 +4,8 @@
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { decodeBencode, readTorrent, torrentLimits } from '../src/domain/previews/data/torrent';
-import { bencode, sampleTorrent } from '../tools/playground/samples/inspection';
+import { decodeBencode, readTorrent, torrentLimits } from '@/domain/previews/data/torrent';
+import { bencode, sampleTorrent } from '@tools/playground/samples/inspection';
 
 const digest = (algorithm: 'sha1' | 'sha256', bytes: Uint8Array) =>
   createHash(algorithm).update(bytes).digest('hex');

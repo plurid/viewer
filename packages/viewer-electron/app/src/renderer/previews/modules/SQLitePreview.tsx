@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { WorkbookRow } from '../../../domain/previews/documents/office';
+import type { WorkbookRow } from '@/domain/previews/documents/office';
 import type {
   SQLiteObject,
   SQLiteObjectKind,
@@ -10,19 +10,23 @@ import type {
   SQLiteTables,
   SQLiteUncounted,
   SQLiteUnreadable,
-} from '../../../domain/previews/data/sqlite';
-import { sqliteCellText, sqliteLimits } from '../../../domain/previews/data/sqlite';
-import type { PreviewContext } from '../contracts';
-import { PreviewToolbar, standaloneToolbar, usePreviewCommands } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import { DataTable } from '../DataTable';
-import type { TableControls } from '../DataTable';
-import { usePreviewState } from '../state';
-import { useSQLite } from '../useSQLite';
-import { Empty, Failure, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { Disclosure } from '../../ui/Disclosure';
+} from '@/domain/previews/data/sqlite';
+import { sqliteCellText, sqliteLimits } from '@/domain/previews/data/sqlite';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import {
+  PreviewToolbar,
+  standaloneToolbar,
+  usePreviewCommands,
+} from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { DataTable } from '@/renderer/previews/DataTable';
+import type { TableControls } from '@/renderer/previews/DataTable';
+import { usePreviewState } from '@/renderer/previews/state';
+import { useSQLite } from '@/renderer/previews/useSQLite';
+import { Empty, Failure, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import './sqlite.css';
 
 // A `.db` file need not be SQLite: one that is not keeps the ordinary file preview.

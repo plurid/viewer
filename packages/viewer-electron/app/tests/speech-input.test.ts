@@ -1,20 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Speech } from '../src/desktop/speech/service';
-import { speechMediaAllowed, speechMediaCheckAllowed } from '../src/desktop/speech/media-policy';
-import { SpeechRuntime } from '../src/desktop/speech/runtime';
-import { PCMEncoder } from '../src/domain/speech/pcm';
+import { Speech } from '@/desktop/speech/service';
+import { speechMediaAllowed, speechMediaCheckAllowed } from '@/desktop/speech/media-policy';
+import { SpeechRuntime } from '@/desktop/speech/runtime';
+import { PCMEncoder } from '@/domain/speech/pcm';
 import {
   pcmEnergy,
   speechMaximumBytes,
   speechRequestSchema,
   type SpeechSessionEvent,
   type SpeechTranscript,
-} from '../src/domain/speech/recognition';
-import type { SpeechModelsSnapshot, SpeechSetup } from '../src/domain/speech/models';
-import type { SpeechStatus } from '../src/domain/speech/recognition';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/speech/recognition';
+import type { SpeechModelsSnapshot, SpeechSetup } from '@/domain/speech/models';
+import type { SpeechStatus } from '@/domain/speech/recognition';
+import { temporaryRoot } from '@tools/temporary';
 
 const runtimeStatus = {
   name: 'whisper.cpp' as const,

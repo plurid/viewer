@@ -2,9 +2,9 @@
 import { createElement } from 'react';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { TerminalPane, Workspace } from '../src/domain/contracts';
-import type { TerminalStart } from '../src/domain/automation/actions';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+import type { TerminalPane, Workspace } from '@/domain/contracts';
+import type { TerminalStart } from '@/domain/automation/actions';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 const fake = vi.hoisted(() => ({
   start: vi.fn(async (_request: TerminalStart) => {}),
@@ -19,27 +19,27 @@ const fake = vi.hoisted(() => ({
     session.started = true;
   }),
 }));
-vi.mock('../src/renderer/state/persistence', async (original) => ({
+vi.mock('@/renderer/state/persistence', async (original) => ({
   ...(await original<object>()),
   flushState: vi.fn(async () => {}),
 }));
-vi.mock('../src/renderer/terminals/sessions', () => ({
+vi.mock('@/renderer/terminals/sessions', () => ({
   terminalSession: fake.session,
   terminalStarted: fake.started,
   trimTerminals: vi.fn(),
 }));
-vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
+vi.mock('@/renderer/terminals/TerminalPlane', () => ({
   TerminalPlane: ({ pane }: { pane: TerminalPane }) => (
     <div data-testid={'terminal-' + pane.id}>Shell</div>
   ),
 }));
-import { DefinitionTerminal } from '../src/renderer/terminals/DefinitionTerminal';
-import { WorkspaceDefinitionCommands } from '../src/renderer/workspace/WorkspaceDefinitionCommands';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { getState, initialize } from '../src/renderer/state/store';
-import { savePatch, update } from '../src/renderer/state/core';
+import { DefinitionTerminal } from '@/renderer/terminals/DefinitionTerminal';
+import { WorkspaceDefinitionCommands } from '@/renderer/workspace/WorkspaceDefinitionCommands';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { getState, initialize } from '@/renderer/state/store';
+import { savePatch, update } from '@/renderer/state/core';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
-import type { DefinitionCommandReference } from '../src/domain/terminals/definition-commands';
+import type { DefinitionCommandReference } from '@/domain/terminals/definition-commands';
 
 afterEach(cleanup);
 
@@ -136,13 +136,13 @@ it('a fresh renderer after Run reattaches the still-running shell and excludes i
   view.unmount();
   vi.resetModules();
   fake.running.mockImplementation(async (request) => request.id === panes[0]!.id);
-  const fresh = await import('../src/renderer/state/store');
+  const fresh = await import('@/renderer/state/store');
   fresh.initialize({ ...bootstrap, state: saved });
   const { DefinitionTerminal: ReloadedTerminal } =
-    await import('../src/renderer/terminals/DefinitionTerminal');
-  const { WorkspaceContext: ReloadedContext } = await import('../src/renderer/workspace/context');
+    await import('@/renderer/terminals/DefinitionTerminal');
+  const { WorkspaceContext: ReloadedContext } = await import('@/renderer/workspace/context');
   const { WorkspaceDefinitionCommands: ReloadedNotice } =
-    await import('../src/renderer/workspace/WorkspaceDefinitionCommands');
+    await import('@/renderer/workspace/WorkspaceDefinitionCommands');
   const reloaded = render(
     createElement(
       ReloadedContext.Provider,

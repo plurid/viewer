@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, realpath, symlink } from 'node:fs/promises';
-import type { TerminalStatus } from '../src/domain/terminals/status';
-import type { TerminalStart } from '../src/domain/automation/actions';
-import type { TerminalStartOptions } from '../src/desktop/terminals/terminals';
-import { definitionCommandLookup } from '../src/desktop/workspaces/definition-command-lookup';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { ExecutionConfirmations } from '../src/desktop/actions/execution-confirmations';
-import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
+import type { TerminalStatus } from '@/domain/terminals/status';
+import type { TerminalStart } from '@/domain/automation/actions';
+import type { TerminalStartOptions } from '@/desktop/terminals/terminals';
+import { definitionCommandLookup } from '@/desktop/workspaces/definition-command-lookup';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { ExecutionConfirmations } from '@/desktop/actions/execution-confirmations';
+import { createTerminalHandlers } from '@/desktop/ipc/terminal-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

@@ -1,20 +1,20 @@
-import { lstat } from '../files/stats';
-import { sameVersionItem } from '../files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import path from 'node:path';
 
 import { Archives } from './archives';
-import { fileCoordination } from '../files/file-coordination';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { attribute, child, children, localName, officeXML, xmlText } from './office-xml';
 import { worksheetReader, type WorkbookBudget, type WorksheetReadWindow } from './office-worksheet';
 import { workbookFormatter } from './office-formatting';
 import type { XMLNode } from './office-xml';
-import type { DocumentData } from '../../domain/services';
+import type { DocumentData } from '@/domain/services';
 import type {
   WorkbookSheet,
   WorksheetWindow,
   WorksheetPage,
-} from '../../domain/previews/documents/office';
-import { worksheetPageSchema, columnName } from '../../domain/previews/documents/office';
+} from '@/domain/previews/documents/office';
+import { worksheetPageSchema, columnName } from '@/domain/previews/documents/office';
 
 import { typeIs, partTarget, relationships } from './office-package';
 import { wordContent } from './office-word';
@@ -22,7 +22,7 @@ import {
   officeContentTypes,
   officeFamily,
   readsOfficeContent,
-} from '../../domain/previews/documents/layout';
+} from '@/domain/previews/documents/layout';
 
 function richText(node: XMLNode): string {
   return children(node)

@@ -1,7 +1,7 @@
 import { zipSync } from 'fflate';
 import { expect, it } from 'vitest';
-import { readBuilding } from '../src/renderer/previews/model/ifc-build';
-import { buildingSamples } from '../tools/playground/samples/buildings';
+import { readBuilding } from '@/renderer/previews/model/ifc-build';
+import { buildingSamples } from '@tools/playground/samples/buildings';
 
 it.each(['ifc', 'ifczip'])(
   'keeps element identity, storeys, properties and measurements from %s',

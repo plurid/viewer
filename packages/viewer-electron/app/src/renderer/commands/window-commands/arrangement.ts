@@ -1,14 +1,10 @@
-import { confirmClose } from '../../editing/unsaved';
-import { closePlanes, otherPlanes, rootPlanes } from '../closing';
-import type { CommandDefinition } from '../registry';
+import { confirmClose } from '@/renderer/editing/unsaved';
+import { closePlanes, otherPlanes, rootPlanes } from '@/renderer/commands/closing';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
-import { activeWorkspace, getState } from '../../state/store';
-import { effectiveWindowSettings } from '../../state/effective-ui';
-import {
-  resolvedShortcut,
-  shortcutGlyphs,
-  withShortcut,
-} from '../../../domain/preferences/shortcuts';
+import { activeWorkspace, getState } from '@/renderer/state/store';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { resolvedShortcut, shortcutGlyphs, withShortcut } from '@/domain/preferences/shortcuts';
 
 /** Why Overview is missing here, in words that name the way back. */
 export function overviewUnavailable(docked: boolean): string {

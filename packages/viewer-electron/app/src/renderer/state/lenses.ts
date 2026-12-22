@@ -10,9 +10,9 @@ import {
   type LensDocument,
   type LensFolder,
   type LensOp,
-} from '../../domain/files/lenses';
-import type { FolderPresentation } from '../../domain/preferences/folder-presentation';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+} from '@/domain/files/lenses';
+import type { FolderPresentation } from '@/domain/preferences/folder-presentation';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { report } from './core';
 
 export interface LensView {

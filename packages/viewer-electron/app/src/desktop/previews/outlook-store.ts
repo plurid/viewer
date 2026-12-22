@@ -1,17 +1,17 @@
 import type { FileHandle } from 'node:fs/promises';
 import { openPst } from '@hiraokahypertools/pst-extractor';
 import type { IPSTFolder, IPSTMessage, IPSTObject } from '@hiraokahypertools/pst-extractor';
-import type { Mailbox, MailboxRow } from '../../domain/previews/mail/mailbox';
-import type { ParsedMail } from '../../domain/previews/mail/message';
-import { mailHeader } from '../../domain/previews/mail/message';
+import type { Mailbox, MailboxRow } from '@/domain/previews/mail/mailbox';
+import type { ParsedMail } from '@/domain/previews/mail/message';
+import { mailHeader } from '@/domain/previews/mail/message';
 import {
   address,
   charset,
   fieldCharset,
   filePart,
   messageParts,
-} from '../../domain/previews/mail/outlook-parts';
-import { decodeText } from '../../domain/previews/mail/mime';
+} from '@/domain/previews/mail/outlook-parts';
+import { decodeText } from '@/domain/previews/mail/mime';
 
 const limits = {
   files: 4,

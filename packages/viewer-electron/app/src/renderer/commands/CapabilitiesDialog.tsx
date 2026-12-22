@@ -1,24 +1,20 @@
 import { useId, useState } from 'react';
-import type { Pane } from '../../domain/contracts';
+import type { Pane } from '@/domain/contracts';
 import type { CommandRequest, DiscoverableCommand } from './registry';
 import { commandScore, normalize } from './registry';
-import {
-  defaultToolbar,
-  moveToolbarCommand,
-  toolbarCommands,
-} from '../../domain/preferences/toolbars';
-import { activeWorkspace, useViewer } from '../state/store';
-import { errorMessage } from '../../domain/errors';
-import { plural } from '../../domain/plural';
+import { defaultToolbar, moveToolbarCommand, toolbarCommands } from '@/domain/preferences/toolbars';
+import { activeWorkspace, useViewer } from '@/renderer/state/store';
+import { errorMessage } from '@/domain/errors';
+import { plural } from '@/domain/plural';
 import { useCommands, useCommandRevision } from './context';
 import { toolbarKind, saveToolbar } from './toolbar';
-import { Dialog, IconButton, PathField } from '../ui/primitives';
-import { Disclosure } from '../ui/Disclosure';
-import { Icon } from '../ui/Icon';
-import { showKeymapHelp } from '../keys/sequences';
-import { useListKeys } from '../ui/useListKeys';
-import { baseName, paneTitle } from '../../domain/workspaces/planes';
-import { previewModules } from '../previews/registry';
+import { Dialog, IconButton, PathField } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { Icon } from '@/renderer/ui/Icon';
+import { showKeymapHelp } from '@/renderer/keys/sequences';
+import { useListKeys } from '@/renderer/ui/useListKeys';
+import { baseName, paneTitle } from '@/domain/workspaces/planes';
+import { previewModules } from '@/renderer/previews/registry';
 import './capabilities.css';
 
 /** Each kind of plane has a toolbar of its own, named in words. */

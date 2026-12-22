@@ -1,37 +1,30 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { OperationJob } from '../../domain/contracts';
-import type { CheckFinding, CheckOutline, CheckSource } from '../../domain/fabrication/check';
-import type { ThicknessGroup } from '../../domain/fabrication/names';
-import type {
-  RequirementClaim,
-  RequirementVerification,
-} from '../../domain/fabrication/requirements';
-import type { ModelProvider } from '../../domain/services';
+import type { OperationJob } from '@/domain/contracts';
+import type { CheckFinding, CheckOutline, CheckSource } from '@/domain/fabrication/check';
+import type { ThicknessGroup } from '@/domain/fabrication/names';
+import type { RequirementClaim, RequirementVerification } from '@/domain/fabrication/requirements';
+import type { ModelProvider } from '@/domain/services';
 import type { CheckPhase, CheckSession } from './check';
-import { checkSendingLabels } from '../../domain/fabrication/check';
-import { correctionProposal, listText, savedPitches } from '../../domain/fabrication/plan';
-import { namedRefs } from '../../domain/fabrication/answer';
+import { checkSendingLabels } from '@/domain/fabrication/check';
+import { correctionProposal, listText, savedPitches } from '@/domain/fabrication/plan';
+import { namedRefs } from '@/domain/fabrication/answer';
 import { CutSheets, useCutChoices } from './CutSheets';
-import { findingRequirementKey, requirementUnit } from '../../domain/fabrication/requirements';
-import { countText } from '../../domain/layout/nesting/format';
-import {
-  modelDataLabels,
-  modelEndpoint,
-  modelPermissionCovers,
-} from '../../domain/models/permissions';
-import { providerTakesImages } from '../../domain/models/providers';
-import { fileName, findingGradeLabels } from '../../domain/tours/tour';
-import { errorMessage } from '../../domain/errors';
-import { report, useViewer } from '../state/store';
-import { Disclosure } from '../ui/Disclosure';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { overlayOpen } from '../ui/modal';
-import { Panel, PanelSection } from '../ui/Panel';
-import { Button, PathField, Row } from '../ui/primitives';
-import { useModelPermission } from '../ui/models/ModelDataPermission';
-import { startingSheets } from '../layout/nesting/headless';
-import { preparedNestings, subscribeNestings } from '../layout/nesting/prepared';
-import { useWorkspace } from '../workspace/context';
+import { findingRequirementKey, requirementUnit } from '@/domain/fabrication/requirements';
+import { countText } from '@/domain/layout/nesting/format';
+import { modelDataLabels, modelEndpoint, modelPermissionCovers } from '@/domain/models/permissions';
+import { providerTakesImages } from '@/domain/models/providers';
+import { fileName, findingGradeLabels } from '@/domain/tours/tour';
+import { errorMessage } from '@/domain/errors';
+import { report, useViewer } from '@/renderer/state/store';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { overlayOpen } from '@/renderer/ui/modal';
+import { Panel, PanelSection } from '@/renderer/ui/Panel';
+import { Button, PathField, Row } from '@/renderer/ui/primitives';
+import { useModelPermission } from '@/renderer/ui/models/ModelDataPermission';
+import { startingSheets } from '@/renderer/layout/nesting/headless';
+import { preparedNestings, subscribeNestings } from '@/renderer/layout/nesting/prepared';
+import { useWorkspace } from '@/renderer/workspace/context';
 import {
   cancelCheck,
   cancelHandoff,

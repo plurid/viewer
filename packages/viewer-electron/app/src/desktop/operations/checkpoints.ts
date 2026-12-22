@@ -1,24 +1,24 @@
-import type { TemporalIdentity } from '../../domain/files/item-identity';
-import { lstat, fileStat } from '../files/stats';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
 import {
   versionIdentity,
   matchesVersionIdentity,
   temporalIdentity,
-} from '../../domain/files/item-identity';
-import type { OperationJob } from '../../domain/contracts';
+} from '@/domain/files/item-identity';
+import type { OperationJob } from '@/domain/contracts';
 import { randomUUID, createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { chmod, mkdir, open, opendir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { DocumentStore } from '../persistence/document-store';
-import { fileCoordination } from '../files/file-coordination';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { operationRoots, type Operations } from './operations';
-import type { CheckpointEstimate, CheckpointRecord } from '../../domain/operations/change-plan';
+import type { CheckpointEstimate, CheckpointRecord } from '@/domain/operations/change-plan';
 import { assertDirectRemovalAllowed, removePrivateData } from './removal';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { errorMessage } from '../../domain/errors';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { errorMessage } from '@/domain/errors';
 const recordSchema = z
   .object({
     id: z.uuid(),

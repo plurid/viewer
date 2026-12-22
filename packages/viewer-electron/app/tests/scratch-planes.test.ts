@@ -1,12 +1,12 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * Scratch planes and unsaved text: planes of text kept in the profile until saved or
  * discarded, the close prompt that asks first, and the recovery of text no plane holds.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SavedState } from '../src/domain/contracts';
-import type { TextBuffer, TextBufferSummary } from '../src/domain/editing/documents';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { SavedState } from '@/domain/contracts';
+import type { TextBuffer, TextBufferSummary } from '@/domain/editing/documents';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   addPane,
@@ -17,10 +17,10 @@ import {
   receiveSettings,
   replacePane,
   updatePane,
-} from '../src/renderer/state/store';
-import { discardBuffer, keepBuffer, readBuffer } from '../src/renderer/editing/buffers';
-import { confirmClose, recoverBuffers, scratchFileName } from '../src/renderer/editing/unsaved';
-import { untitledFileName } from '../src/domain/editing/languages';
+} from '@/renderer/state/store';
+import { discardBuffer, keepBuffer, readBuffer } from '@/renderer/editing/buffers';
+import { confirmClose, recoverBuffers, scratchFileName } from '@/renderer/editing/unsaved';
+import { untitledFileName } from '@/domain/editing/languages';
 
 const kept = new Map<string, TextBuffer>();
 const viewer = {

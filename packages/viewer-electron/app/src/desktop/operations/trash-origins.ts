@@ -2,10 +2,10 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFile, rename } from 'node:fs/promises';
 import { z } from 'zod';
-import type { TrashOrigin } from '../../domain/files/trash';
-import { readItemIdentity, readTemporalIdentity } from '../../domain/files/item-identity';
-import { DocumentStore } from '../persistence/document-store';
-import { lstat } from '../files/stats';
+import type { TrashOrigin } from '@/domain/files/trash';
+import { readItemIdentity, readTemporalIdentity } from '@/domain/files/item-identity';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { lstat } from '@/desktop/files/stats';
 
 /** The most Trash original locations kept across history rollovers; the oldest give way first. */
 export const trashOriginLimit = 5000;

@@ -1,15 +1,15 @@
 import { realpath } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { TerminalEvent } from '../src/domain/automation/actions';
-import { terminalReadCharacters } from '../src/domain/agents/requests';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { terminalReadCharacters } from '@/domain/agents/requests';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const fake = vi.hoisted(() => ({
   receive: undefined as ((message: unknown) => void) | undefined,
   postMessage: vi.fn(),
 }));
-vi.mock('../src/desktop/workers/utility-client', () => ({
+vi.mock('@/desktop/workers/utility-client', () => ({
   launchWorker: () => ({
     postMessage: fake.postMessage,
     message: (receive: typeof fake.receive) => {
@@ -18,10 +18,10 @@ vi.mock('../src/desktop/workers/utility-client', () => ({
     exit: () => {},
   }),
 }));
-vi.mock('../src/desktop/terminals/terminal-groups', () => ({
+vi.mock('@/desktop/terminals/terminal-groups', () => ({
   terminateTerminalGroup: vi.fn(async () => {}),
 }));
-import { Terminals } from '../src/desktop/terminals/terminals';
+import { Terminals } from '@/desktop/terminals/terminals';
 
 let root: string | undefined;
 afterEach(async () => {

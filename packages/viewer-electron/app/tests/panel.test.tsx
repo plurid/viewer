@@ -7,8 +7,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Panel, PanelSection } from '../src/renderer/ui/Panel';
-import { Button } from '../src/renderer/ui/primitives';
+import { Panel, PanelSection } from '@/renderer/ui/Panel';
+import { Button } from '@/renderer/ui/primitives';
 
 afterEach(cleanup);
 

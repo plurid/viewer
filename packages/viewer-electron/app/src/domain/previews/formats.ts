@@ -1,4 +1,4 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { bibliographyFormats, bibliographyFile } from './bibliography/formats';
 import { officeFormats } from './documents/layout';
 import { embeddedExtensions, embeddedFormat } from './documents/embedded';
@@ -12,8 +12,8 @@ import {
   packedFormats,
   tarVariants,
   zipContainers,
-} from '../files/containers';
-import { languageExtensions, languageFor } from '../editing/languages';
+} from '@/domain/files/containers';
+import { languageExtensions, languageFor } from '@/domain/editing/languages';
 import { mailFormats } from './mail/formats';
 import { mobiFormats } from './documents/reading-book';
 import { webArchiveFormats } from './saved-page';

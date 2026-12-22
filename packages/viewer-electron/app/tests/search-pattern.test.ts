@@ -5,13 +5,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { RE2JS } from 're2js';
-import { requiredLiteral, searchPattern } from '../src/domain/search/pattern';
-import {
-  matchesQuery,
-  parseFileQuery,
-  parsePattern,
-  maxQueryLength,
-} from '../src/domain/search/query';
+import { requiredLiteral, searchPattern } from '@/domain/search/pattern';
+import { matchesQuery, parseFileQuery, parsePattern, maxQueryLength } from '@/domain/search/query';
 
 it('preserves unanchored, grouped, Unicode and case-insensitive name patterns', () => {
   for (const [source, value, expected] of [

@@ -3,11 +3,11 @@
  * says when no speech model is chosen. A capture has no microphone and no model, so the listening
  * plane is covered by tests/live-transcript-plane.test.tsx.
  */
-import { planeInView } from '../checks';
-import { pageCall } from '../../../tests/native/runtime/page-function';
-import { coverageVariants } from '../variants';
-import { sampleFolders } from '../samples';
-import type { ReviewArea, Scene, SceneSetup } from '../types';
+import { planeInView } from '@tools/review/checks';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { coverageVariants } from '@tools/review/variants';
+import { sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene, SceneSetup } from '@tools/review/types';
 
 const setup: SceneSetup = { folder: sampleFolders.samples, view: 'list', liveInput: true };
 

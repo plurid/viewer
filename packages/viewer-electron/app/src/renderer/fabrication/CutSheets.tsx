@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { errorMessage } from '../../domain/errors';
-import type { OperationJob } from '../../domain/contracts';
-import type { PartPlan } from '../../domain/fabrication/reconcile';
-import { toCut, type CutChoice } from '../../domain/fabrication/cut-choices';
-import { partValuesText, quantityText } from '../../domain/fabrication/part-values';
-import { nestingLimits } from '../../domain/layout/nesting/plan';
-import { PanelSection } from '../ui/Panel';
-import { Button } from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
+import { errorMessage } from '@/domain/errors';
+import type { OperationJob } from '@/domain/contracts';
+import type { PartPlan } from '@/domain/fabrication/reconcile';
+import { toCut, type CutChoice } from '@/domain/fabrication/cut-choices';
+import { partValuesText, quantityText } from '@/domain/fabrication/part-values';
+import { nestingLimits } from '@/domain/layout/nesting/plan';
+import { PanelSection } from '@/renderer/ui/Panel';
+import { Button } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { cutSheets, prepareCutSheets, type CheckSession } from './check';
 
 type TextValues = { sets?: string; thickness?: string };

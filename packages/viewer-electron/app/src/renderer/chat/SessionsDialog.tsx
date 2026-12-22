@@ -3,15 +3,15 @@ import type {
   AgentSessionSummary,
   HistorySource,
   HistoryConnection,
-} from '../../domain/agents/sessions';
-import type { ChatSummary } from '../../domain/models/chat';
-import type { TaskArea } from '../../domain/workspaces/tasks';
-import { errorMessage } from '../../domain/errors';
-import { CopyButton, Dialog, Empty } from '../ui/primitives';
-import { PathLabel } from '../ui/PathLabel';
-import { useWorkspace } from '../workspace/context';
-import { attachTaskReference } from '../tasks/state';
-import { activeWorkspace } from '../state/store';
+} from '@/domain/agents/sessions';
+import type { ChatSummary } from '@/domain/models/chat';
+import type { TaskArea } from '@/domain/workspaces/tasks';
+import { errorMessage } from '@/domain/errors';
+import { CopyButton, Dialog, Empty } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { attachTaskReference } from '@/renderer/tasks/state';
+import { activeWorkspace } from '@/renderer/state/store';
 import { ProjectSessions, HistoryControls } from './ProjectSessions';
 
 export function SessionsDialog({

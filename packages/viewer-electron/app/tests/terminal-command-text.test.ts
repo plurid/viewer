@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validTerminalCommand } from '../src/domain/terminals/command-text';
+import { validTerminalCommand } from '@/domain/terminals/command-text';
 
 describe('literal terminal command text', () => {
   it.each([

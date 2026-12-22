@@ -11,7 +11,7 @@ import {
   type SpeechLanguage,
   type SpeechRuntimeStatus,
   type SpeechTranscript,
-} from '../../domain/speech/recognition';
+} from '@/domain/speech/recognition';
 import { startRecognizerSession } from './recognizer-session';
 import type { RecognizerSession } from './recognizer-session';
 import { speechRuntimeArchive, speechRuntimeVersion } from './runtime-manifest';

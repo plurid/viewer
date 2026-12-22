@@ -1,20 +1,16 @@
 import { useRef, Suspense, lazy } from 'react';
-import type { ResourceRead } from '../../../domain/contracts';
-import type {
-  Notebook,
-  NotebookCell,
-  NotebookOutput,
-} from '../../../domain/previews/data/notebook';
-import type { PreviewContext } from '../contracts';
-import type { ParsedText } from '../ParsedDocument';
-import { notebookLimits, parseNotebook } from '../../../domain/previews/data/notebook';
-import { plural } from '../../../domain/plural';
-import { ParsedDocument } from '../ParsedDocument';
-import { HighlightedCode, MarkdownContent } from '../Markdown';
-import { usePreviewScroll } from '../scroll';
-import { Disclosure } from '../../ui/Disclosure';
+import type { ResourceRead } from '@/domain/contracts';
+import type { Notebook, NotebookCell, NotebookOutput } from '@/domain/previews/data/notebook';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { ParsedText } from '@/renderer/previews/ParsedDocument';
+import { notebookLimits, parseNotebook } from '@/domain/previews/data/notebook';
+import { plural } from '@/domain/plural';
+import { ParsedDocument } from '@/renderer/previews/ParsedDocument';
+import { HighlightedCode, MarkdownContent } from '@/renderer/previews/Markdown';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
-const SavedFormula = lazy(() => import('../math/Formula'));
+const SavedFormula = lazy(() => import('@/renderer/previews/math/Formula'));
 function readNotebook(read: ResourceRead): ParsedText<Notebook> {
   if (read.truncated)
     return {

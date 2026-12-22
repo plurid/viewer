@@ -1,12 +1,9 @@
-import { asAgent } from '../operations/actor';
-import { sameCapturedItem } from '../../domain/files/entries';
-import { agentPlaneCopy, agentWorkspaceCopy } from '../../domain/agents/requests';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { isTourFile } from '../../domain/tours/tour';
-import {
-  namesWorkspaceDismissal,
-  withoutWorkspaceDismissals,
-} from '../../domain/suggestions/insights';
+import { asAgent } from '@/desktop/operations/actor';
+import { sameCapturedItem } from '@/domain/files/entries';
+import { agentPlaneCopy, agentWorkspaceCopy } from '@/domain/agents/requests';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { isTourFile } from '@/domain/tours/tour';
+import { namesWorkspaceDismissal, withoutWorkspaceDismissals } from '@/domain/suggestions/insights';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type {
   AgentNavigation,
@@ -14,29 +11,29 @@ import type {
   AgentWorkspaceSnapshot,
   CommandDescriptor,
   AgentProposal,
-} from '../../domain/agents/requests';
+} from '@/domain/agents/requests';
 import type { AgentRequests } from './agent-requests';
-import type { SettingsService } from '../preferences/settings';
+import type { SettingsService } from '@/desktop/preferences/settings';
 import { createServer, type Server, type Socket } from 'node:net';
 import { chmod, realpath, mkdtemp, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { UIPreferences } from '../../domain/contracts';
-import type { JSONValue } from '../../domain/workspaces/project';
+import type { UIPreferences } from '@/domain/contracts';
+import type { JSONValue } from '@/domain/workspaces/project';
 import { z } from 'zod';
-import type { AgentTaskSetup } from '../../domain/agents/task-workflow';
+import type { AgentTaskSetup } from '@/domain/agents/task-workflow';
 import {
   recipeReadsContent,
   type ActionContext,
   type ActionRequest,
   type ApplicationSettings,
   type IndexedQuery,
-} from '../../domain/services';
-import type { FileServices } from '../files/file-services';
-import type { ActionPlanner } from '../actions/planner';
-import { entry, absolute } from '../files/filesystem';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/services';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import { entry, absolute } from '@/desktop/files/filesystem';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import { AgentClients } from './agent-clients';
 import { AgentAccess } from './agent-access';
 import {
@@ -45,7 +42,7 @@ import {
   maxAgentReplyBytes,
   readBudgetError,
   sharedClientID,
-} from '../../domain/agents/clients';
+} from '@/domain/agents/clients';
 import type {
   AgentCapability,
   AgentClient,
@@ -53,29 +50,29 @@ import type {
   AgentClientReply,
   AgentConnection,
   AgentConnectionEnd,
-} from '../../domain/agents/clients';
-import type { MediaInfo } from '../../domain/media/documents';
-import { editableMedia } from '../../domain/operations/transforms';
-import { mediaFacts } from '../files/inspection-facts';
-import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
-import { parseDelimited } from '../../domain/previews/data/delimited';
-import type { RelationshipsResult, FileRelation } from '../../domain/files/relationships';
-import { agentCommandID, agentRemovalPolicy } from '../../domain/agents/safety';
-import { isEmptyAgentOrigin } from '../../domain/agents/origin';
+} from '@/domain/agents/clients';
+import type { MediaInfo } from '@/domain/media/documents';
+import { editableMedia } from '@/domain/operations/transforms';
+import { mediaFacts } from '@/desktop/files/inspection-facts';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
+import { parseDelimited } from '@/domain/previews/data/delimited';
+import type { RelationshipsResult, FileRelation } from '@/domain/files/relationships';
+import { agentCommandID, agentRemovalPolicy } from '@/domain/agents/safety';
+import { isEmptyAgentOrigin } from '@/domain/agents/origin';
 import { serviceToolNames } from './service-catalog';
 import type { AgentServiceTools, AgentServiceContext } from './service-tools';
-import type { WorkflowRun } from '../../domain/automation/workflows';
-import { discardOwnTemporaryFile, removeEmptyDirectory } from '../operations/removal';
-import { nativeTestRemovalsBlocked } from '../native/test-removal-policy';
+import type { WorkflowRun } from '@/domain/automation/workflows';
+import { discardOwnTemporaryFile, removeEmptyDirectory } from '@/desktop/operations/removal';
+import { nativeTestRemovalsBlocked } from '@/desktop/native/test-removal-policy';
 import { agentTools } from './agent-tools';
 import { isToolIn, parseToolInput, toolCapability, writeTerminalInput } from './tool-catalog';
 import type { AgentSessions } from './sessions';
-import { indexedCoverage } from '../../domain/search/coverage';
-import { containsPath } from '../files/containment';
-import { inSystemTrash } from '../operations/trash-locations';
-import { realHome } from '../native/home';
-import { officeFamily, readsOfficeContent } from '../../domain/previews/documents/layout';
-import { sqliteRequestSchema } from '../../domain/previews/data/sqlite';
+import { indexedCoverage } from '@/domain/search/coverage';
+import { containsPath } from '@/desktop/files/containment';
+import { inSystemTrash } from '@/desktop/operations/trash-locations';
+import { realHome } from '@/desktop/native/home';
+import { officeFamily, readsOfficeContent } from '@/domain/previews/documents/layout';
+import { sqliteRequestSchema } from '@/domain/previews/data/sqlite';
 /** Agents see the shape of execution settings, never secrets they may carry:
  * terminal environment values, shell scripts and program arguments (`--token=…`, which were
  * shown as they were until 2026-10-20) often hold tokens. */

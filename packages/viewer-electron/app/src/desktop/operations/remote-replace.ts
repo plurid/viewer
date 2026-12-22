@@ -1,5 +1,5 @@
-import { splitName } from '../../domain/files/copy-name';
-import { suffixedName } from '../../domain/files/name-length';
+import { splitName } from '@/domain/files/copy-name';
+import { suffixedName } from '@/domain/files/name-length';
 import type { RemoteUndoStep } from './operation-journal';
 
 /**

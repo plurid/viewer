@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import type { TreePlane } from '@plurid/plurid-data';
-import type { Workspace } from '../src/domain/contracts';
-import { linkedPaneID, parentPaneID } from '../src/renderer/workspace/tree';
-import { normalizePreferences, uiPreferencesVersion } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/desktop/preferences/preferences-schema';
+import type { Workspace } from '@/domain/contracts';
+import { linkedPaneID, parentPaneID } from '@/renderer/workspace/tree';
+import { normalizePreferences, uiPreferencesVersion } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/desktop/preferences/preferences-schema';
 const node = (id: string, children: TreePlane[] = []) =>
   ({
     routeDivisions: { plane: { parameters: { id } }, path: { parameters: {} } },

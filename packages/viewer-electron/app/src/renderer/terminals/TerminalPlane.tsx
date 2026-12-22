@@ -1,21 +1,27 @@
-import { effectiveWindowSettings, effectiveWindowLook } from '../state/effective-ui';
-import { useTheme } from '../ui/theme';
+import { effectiveWindowSettings, effectiveWindowLook } from '@/renderer/state/effective-ui';
+import { useTheme } from '@/renderer/ui/theme';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import '@xterm/xterm/css/xterm.css';
-import type { TerminalPane as Pane } from '../../domain/contracts';
-import type { TerminalStart } from '../../domain/automation/actions';
-import { activeWorkspace, getState, report, setActivePane, useViewer } from '../state/store';
-import { useWorkspace } from '../workspace/context';
+import type { TerminalPane as Pane } from '@/domain/contracts';
+import type { TerminalStart } from '@/domain/automation/actions';
+import {
+  activeWorkspace,
+  getState,
+  report,
+  setActivePane,
+  useViewer,
+} from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { terminalSession } from './sessions';
 import type { TerminalSession } from './sessions';
-import { FILE_DRAG } from '../explorer/file-drop';
-import { IconButton } from '../ui/primitives';
-import { usePreviewControlsSlot } from '../previews/controls';
+import { FILE_DRAG } from '@/renderer/explorer/file-drop';
+import { IconButton } from '@/renderer/ui/primitives';
+import { usePreviewControlsSlot } from '@/renderer/previews/controls';
 import { searchDecorations, terminalFontOptions, terminalTheme } from './theme';
 import { registerTerminalFind } from './find';
-import { gitTerminalProfileID } from '../../domain/comparison/git-actions';
+import { gitTerminalProfileID } from '@/domain/comparison/git-actions';
 const quote = (value: string) => "'" + value.replace(/'/g, "'\\''") + "'";
 export function TerminalPlane({
   pane,

@@ -6,16 +6,16 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import { effectiveUI, overridablePaths } from '../src/domain/preferences/overrides';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { setWorkspaceOverride } from '../src/renderer/state/workspaces';
-import { changeWorkspace } from '../src/renderer/state/core';
-import { headerPresets } from '../src/domain/preferences/header';
+import { effectiveUI, overridablePaths } from '@/domain/preferences/overrides';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { setWorkspaceOverride } from '@/renderer/state/workspaces';
+import { changeWorkspace } from '@/renderer/state/core';
+import { headerPresets } from '@/domain/preferences/header';
 
 const setWorkspaceProfile = (profileID: string) =>
   changeWorkspace((space) => ({ ...space, profileID }));

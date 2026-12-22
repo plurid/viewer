@@ -1,7 +1,7 @@
 import type { Source } from './derived';
-import type { EPSHeader, PostScriptInspection } from '../../domain/previews/documents/postscript';
-import { epsHeader, epsiBMP, postscriptContent } from '../../domain/previews/documents/postscript';
-import { previewTextLimit } from '../../domain/files/read-limits';
+import type { EPSHeader, PostScriptInspection } from '@/domain/previews/documents/postscript';
+import { epsHeader, epsiBMP, postscriptContent } from '@/domain/previews/documents/postscript';
+import { previewTextLimit } from '@/domain/files/read-limits';
 
 export interface InspectedPostScript {
   document: PostScriptInspection;

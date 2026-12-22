@@ -1,6 +1,6 @@
 import { applyEdits, parseTree, type Edit, type Node, type ParseError } from 'jsonc-parser';
-import { providerKinds } from '../../domain/models/providers';
-import { settingCatalog, settingStoredLabel } from '../../domain/preferences/catalog';
+import { providerKinds } from '@/domain/models/providers';
+import { settingCatalog, settingStoredLabel } from '@/domain/preferences/catalog';
 
 const guide = '// Viewer configuration editing guide (v1).';
 const introduction = [
@@ -210,6 +210,10 @@ const descriptions: Record<string, string[]> = {
     'Applies to indexing, document text search and recursive folder search, before reading files.',
     'Examples: "/absolute/path/private", ".git", "node_modules". These are not glob patterns.',
   ],
+  'settings.search.includeIgnored': [
+    'false leaves out what the .gitignore files of a Git repository ignore, such as build output.',
+    'A search inside an ignored folder still finds its files.',
+  ],
   'settings.search.indexLimitMB': [
     'Soft size limit in decimal MB. New profiles use 2000. Zero keeps indexing without a size limit.',
     'At the limit, results remain available. Exclude folders or raise the limit for more coverage.',
@@ -365,10 +369,10 @@ const descriptions: Record<string, string[]> = {
   ],
   'ui.sidebar.width': ['Default sidebar width in pixels; 160-360.'],
   'ui.sidebar.order': [
-    'Each of locations, favorites and recents must appear exactly once, in the desired order.',
+    'Each of locations, favorites, recents (folders) and files (recent files) once, in the desired order.',
   ],
   'ui.sidebar.collapsed': [
-    'Section IDs to fold: locations, favorites, recents. Empty expands all sections.',
+    'Section IDs to fold: locations, favorites, recents, files. Empty expands all sections.',
   ],
   'ui.sidebar.locations': ['Ordered absolute location paths; [] uses the standard home locations.'],
   'ui.sidebar.hidden': [

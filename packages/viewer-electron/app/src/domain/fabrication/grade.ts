@@ -11,7 +11,7 @@ import type {
   RequirementConfirmation,
   RequirementVerification,
 } from './requirements';
-import type { FindingGrade } from '../tours/tour';
+import type { FindingGrade } from '@/domain/tours/tour';
 import type { Hole, MeasureOutcome, Measurement, PitchAxis } from './measure';
 import { alignedAxis, holeOf, millimetreText, pitchBetween } from './measure';
 import { readJobName } from './names';
@@ -247,7 +247,3 @@ function nameReading(kind: 'thickness' | 'quantity', name: string): Reading | st
     entities: [],
   };
 }
-
-/** Every finding graded, in order. */
-export const gradeFindings = (findings: readonly Finding[], job: GradeJob): Grade[] =>
-  findings.map((finding) => gradeFinding(finding, job));

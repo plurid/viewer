@@ -1,4 +1,4 @@
-import { ReaderRefusal } from '../../../domain/previews/reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import { lookup } from 'mime-types';
 
 export const webLimits = {

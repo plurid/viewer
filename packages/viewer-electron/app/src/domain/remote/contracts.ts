@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { remoteConnection } from './connections';
 import type { RemoteConnection } from './connections';
 import type { RemoteAddress } from './address';
@@ -14,7 +14,7 @@ import {
 } from './location';
 import { remoteLimits } from './limits';
 import type { ServerTrashListing } from './trash';
-import { maxQueryLength } from '../search/query';
+import { maxQueryLength } from '@/domain/search/query';
 import { operationItems, transferRequests } from './transfer';
 
 export const remoteRequest = z.discriminatedUnion('type', [

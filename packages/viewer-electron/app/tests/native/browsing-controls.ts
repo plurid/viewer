@@ -4,13 +4,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import type { SavedState } from '../../src/domain/contracts';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import type { SavedState } from '@/domain/contracts';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { NativeInteractions } from './runtime/interactions';
 import { pageCall } from './runtime/page-function';
 import { click, exists, patchSettings } from './runtime/page';
-import { pathAncestry } from '../../src/domain/files/paths';
+import { pathAncestry } from '@/domain/files/paths';
 import { restoreClipboard } from './runtime/clipboard';
 
 const root = await temporaryRoot('viewer-browsing-controls-');

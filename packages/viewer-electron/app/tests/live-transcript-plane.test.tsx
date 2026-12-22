@@ -1,28 +1,28 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { liveInputEnabled } from '../src/desktop/speech/live-input-switch';
-import { agentCommandID } from '../src/domain/agents/safety';
-import type { Bootstrap, DesktopEvent, TranscriptPane } from '../src/domain/contracts';
-import { transcriptLimits } from '../src/domain/live-input/transcript';
-import type { TranscriptLine } from '../src/domain/live-input/transcript';
-import type { SpeechLiveEvent } from '../src/domain/speech/live';
-import type { SpeechRequest } from '../src/domain/speech/recognition';
-import { paneTitle } from '../src/domain/workspaces/planes';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window';
-import TranscriptPlane, { transcriptFile } from '../src/renderer/live-input/TranscriptPlane';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { liveInputEnabled } from '@/desktop/speech/live-input-switch';
+import { agentCommandID } from '@/domain/agents/safety';
+import type { Bootstrap, DesktopEvent, TranscriptPane } from '@/domain/contracts';
+import { transcriptLimits } from '@/domain/live-input/transcript';
+import type { TranscriptLine } from '@/domain/live-input/transcript';
+import type { SpeechLiveEvent } from '@/domain/speech/live';
+import type { SpeechRequest } from '@/domain/speech/recognition';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window';
+import TranscriptPlane, { transcriptFile } from '@/renderer/live-input/TranscriptPlane';
 import {
   clearLiveTranscript,
   liveTranscript,
   liveTranscriptFullNote,
   resetLiveTranscript,
-} from '../src/renderer/live-input/session';
-import { addContentPane, addPane } from '../src/renderer/state/panes';
+} from '@/renderer/live-input/session';
+import { addContentPane, addPane } from '@/renderer/state/panes';
 import {
   activeWorkspace,
   flushState,
@@ -30,10 +30,10 @@ import {
   initialize,
   setActivePane,
   useViewer,
-} from '../src/renderer/state/store';
-import { contentPlaneActions } from '../src/renderer/workspace/content-planes';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { paneRoute } from '../src/renderer/workspace/tree';
+} from '@/renderer/state/store';
+import { contentPlaneActions } from '@/renderer/workspace/content-planes';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { paneRoute } from '@/renderer/workspace/tree';
 
 /** The microphone: what the plane asked of it, and the audio and failures a test sends as it. */
 const microphone = vi.hoisted(() => ({
@@ -48,7 +48,7 @@ const microphone = vi.hoisted(() => ({
   /** Held until a test lets the microphone open. */
   gate: undefined as Promise<void> | undefined,
 }));
-vi.mock('../src/renderer/live-input/capture', () => ({
+vi.mock('@/renderer/live-input/capture', () => ({
   captureLive: async (options: {
     microphone: string;
     signal: AbortSignal;

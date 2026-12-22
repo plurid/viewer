@@ -1,9 +1,9 @@
 import path from 'node:path';
 import { lstat, realpath } from 'node:fs/promises';
 import { z } from 'zod';
-import { PermissionStore } from '../persistence/permission-store';
-import type { TrashReceipt } from '../native/macos-files';
-import { localPath } from '../schemas';
+import { PermissionStore } from '@/desktop/persistence/permission-store';
+import type { TrashReceipt } from '@/desktop/native/macos-files';
+import { localPath } from '@/desktop/schemas';
 import { containsPath } from './containment';
 import { assertLocalPath, requireAbsoluteLocalPath } from './local-path';
 

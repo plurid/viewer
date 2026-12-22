@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { NestProblem } from '../src/domain/layout/nesting/nest';
-import { useNestingFiles } from '../src/renderer/layout/nesting/useNestingFiles';
-import { useNestSearch } from '../src/renderer/layout/nesting/useNestSearch';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { NestProblem } from '@/domain/layout/nesting/nest';
+import { useNestingFiles } from '@/renderer/layout/nesting/useNestingFiles';
+import { useNestSearch } from '@/renderer/layout/nesting/useNestSearch';
 import { deferred } from './support/deferred';
 
 const workers = vi.hoisted(() => ({ parts: vi.fn(), nest: vi.fn() }));
-vi.mock('../src/renderer/layout/nesting/workers', () => ({ nestingWorkers: workers }));
+vi.mock('@/renderer/layout/nesting/workers', () => ({ nestingWorkers: workers }));
 const source = {
   path: '/test/Parts.dxf',
   name: 'Parts.dxf',

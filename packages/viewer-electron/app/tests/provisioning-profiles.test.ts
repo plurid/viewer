@@ -4,13 +4,9 @@
  * checked.
  */
 import { describe, expect, it } from 'vitest';
-import { readInspected } from '../src/desktop/previews/inspected';
-import {
-  provisionLimits,
-  provisionPlist,
-  readProvision,
-} from '../src/domain/previews/data/provision';
-import { inspectionSamples } from '../tools/playground/samples/inspection';
+import { readInspected } from '@/desktop/previews/inspected';
+import { provisionLimits, provisionPlist, readProvision } from '@/domain/previews/data/provision';
+import { inspectionSamples } from '@tools/playground/samples/inspection';
 
 const samples = inspectionSamples();
 const sampleBytes = (suffix: string) =>

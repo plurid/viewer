@@ -1,15 +1,15 @@
 import { z } from 'zod';
-import type { Reference } from '../../domain/previews/bibliography/reference';
-import { arxivID } from '../../domain/previews/bibliography/identifiers';
-import { prepareReferences } from '../../domain/previews/bibliography/read';
+import type { Reference } from '@/domain/previews/bibliography/reference';
+import { arxivID } from '@/domain/previews/bibliography/identifiers';
+import { prepareReferences } from '@/domain/previews/bibliography/read';
 import {
   zoteroKey,
   zoteroRequestSchema,
   type ZoteroRequest,
   type ZoteroReply,
   type ZoteroCollection,
-} from '../../domain/previews/bibliography/zotero';
-import { providerResponseBytes, ProviderResponseError } from '../models/provider-response';
+} from '@/domain/previews/bibliography/zotero';
+import { providerResponseBytes, ProviderResponseError } from '@/desktop/models/provider-response';
 
 const collection = z.object({
   name: z.string().trim().min(1).max(1024),

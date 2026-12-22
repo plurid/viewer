@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import type { OperationJob } from '../../domain/contracts';
-import { getState, subscribe } from '../state/core';
+import type { OperationJob } from '@/domain/contracts';
+import { getState, subscribe } from '@/renderer/state/core';
 
 /** Beyond this, a glow on every row is noise, not news. */
 const mostRows = 40;

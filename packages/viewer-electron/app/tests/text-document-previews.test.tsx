@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { selectedPassage, passageRange } from '../src/renderer/previews/pdf/passages';
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { selectedPassage, passageRange } from '@/renderer/previews/pdf/passages';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * Notebooks, calendars and contacts, and subtitles render as documents from their text, keep a
  * Source view of that text, and fall back to the text view for content they do not read.
@@ -8,16 +8,16 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
-import type { FileEntry, ResourceRead } from '../src/domain/contracts';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import NotebookPreview from '../src/renderer/previews/modules/NotebookPreview';
-import CardsPreview from '../src/renderer/previews/modules/CardsPreview';
-import SubtitlesPreview from '../src/renderer/previews/modules/SubtitlesPreview';
-import TextPreview from '../src/renderer/previews/modules/TextPreview';
-import ZoteroPlane from '../src/renderer/previews/ZoteroPlane';
-import ResearchPlane from '../src/renderer/previews/ResearchPlane';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { addPane, initialize, saveCollection } from '../src/renderer/state/store';
+import type { FileEntry, ResourceRead } from '@/domain/contracts';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import NotebookPreview from '@/renderer/previews/modules/NotebookPreview';
+import CardsPreview from '@/renderer/previews/modules/CardsPreview';
+import SubtitlesPreview from '@/renderer/previews/modules/SubtitlesPreview';
+import TextPreview from '@/renderer/previews/modules/TextPreview';
+import ZoteroPlane from '@/renderer/previews/ZoteroPlane';
+import ResearchPlane from '@/renderer/previews/ResearchPlane';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { addPane, initialize, saveCollection } from '@/renderer/state/store';
 import { mockElementBox } from './support/layout';
 import { PreviewFrameFixture } from './support/preview-frame';
 

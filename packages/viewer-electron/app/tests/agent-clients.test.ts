@@ -2,17 +2,17 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { AgentClients } from '../src/desktop/agents/agent-clients';
-import { agentTools } from '../src/desktop/agents/agent-tools';
-import { createAgentHandlers } from '../src/desktop/ipc/agent-handlers';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { AgentClients } from '@/desktop/agents/agent-clients';
+import { agentTools } from '@/desktop/agents/agent-tools';
+import { createAgentHandlers } from '@/desktop/ipc/agent-handlers';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import {
   agentClientLimit,
   maxAgentReadBytes,
   sharedClientID,
   storedClientID,
-} from '../src/domain/agents/clients';
-import type { AgentClientInput } from '../src/domain/agents/clients';
+} from '@/domain/agents/clients';
+import type { AgentClientInput } from '@/domain/agents/clients';
 const input: AgentClientInput = {
   name: 'Research',
   roots: ['/tmp'],

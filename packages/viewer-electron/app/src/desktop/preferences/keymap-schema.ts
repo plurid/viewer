@@ -4,11 +4,11 @@ import {
   rootKey,
   validKeymapKey,
   type KeymapBinding,
-} from '../../domain/preferences/keymap';
-import { lineLimits } from '../../domain/command-line/lex';
-import { parseCommandLine } from '../../domain/command-line/verbs';
-import { errorMessage } from '../../domain/errors';
-import { validShortcut } from '../../domain/preferences/shortcuts';
+} from '@/domain/preferences/keymap';
+import { lineLimits } from '@/domain/command-line/lex';
+import { parseCommandLine } from '@/domain/command-line/verbs';
+import { errorMessage } from '@/domain/errors';
+import { validShortcut } from '@/domain/preferences/shortcuts';
 
 /**
  * A line, as the command line runs it: a command id (`palette`,

@@ -1,5 +1,5 @@
-import type { FileEntry } from '../../contracts';
-import { sourceVersion, type EvidenceNavigation } from '../../files/inspection';
+import type { FileEntry } from '@/domain/contracts';
+import { sourceVersion, type EvidenceNavigation } from '@/domain/files/inspection';
 import { isBibTeXKey } from './keys';
 import type { Citation, Manuscript } from './manuscript';
 import type { Reference } from './reference';

@@ -5,10 +5,10 @@
  */
 import { open, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { CorrectionReport, DXFCorrection } from '../../domain/fabrication/plan';
-import { savedPitches } from '../../domain/fabrication/plan';
+import type { CorrectionReport, DXFCorrection } from '@/domain/fabrication/plan';
+import { savedPitches } from '@/domain/fabrication/plan';
 import type { NestingInput } from './nesting';
-import { decodeDXF } from '../../domain/previews/drawings/dxf/decode';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
 import { readWhole } from './nesting';
 
 export async function writeCorrection(
@@ -22,8 +22,8 @@ export async function writeCorrection(
   progress(0.1, `Reading ${name}`);
   // The DXF reader and writer load only when a correction is saved.
   const [{ correctDrawing, measureCorrection }, { millimetreText }] = await Promise.all([
-    import('../../domain/fabrication/correction'),
-    import('../../domain/fabrication/measure'),
+    import('@/domain/fabrication/correction'),
+    import('@/domain/fabrication/measure'),
   ]);
   const corrected = correctDrawing(decodeDXF(await readWhole(input)), plan, name);
   signal.throwIfAborted();

@@ -3,14 +3,14 @@
  * file windows only, never an agent's and never a custom action's, with a query the contract reads.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { createRemoteSearchHandlers } from '../src/desktop/ipc/remote-handlers';
-import { requestActions } from '../src/desktop/ipc/request-actions';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { RemoteSearch } from '../src/desktop/remote/search';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { maxQueryLength } from '../src/domain/search/query';
-import type { RemoteSearchBatch } from '../src/domain/remote/search';
+import { createRemoteSearchHandlers } from '@/desktop/ipc/remote-handlers';
+import { requestActions } from '@/desktop/ipc/request-actions';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { RemoteSearch } from '@/desktop/remote/search';
+import { agentCommandID } from '@/domain/agents/safety';
+import { maxQueryLength } from '@/domain/search/query';
+import type { RemoteSearchBatch } from '@/domain/remote/search';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';

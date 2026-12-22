@@ -1,4 +1,4 @@
-import type { PreviewBytes } from '../data/bytes';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, dimensions, grid, limit, type GridSeries, type Scalar } from './grid';
 
 const block = 2880;

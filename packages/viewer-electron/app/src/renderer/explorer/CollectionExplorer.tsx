@@ -1,5 +1,6 @@
+import { openInApp } from '@/renderer/state/recent-files';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { CollectionPane, FileEntry } from '../../domain/contracts';
+import type { CollectionPane, FileEntry } from '@/domain/contracts';
 import {
   activeWorkspace,
   getState,
@@ -7,28 +8,28 @@ import {
   useViewer,
   report,
   basketEntries,
-} from '../state/store';
-import { useWorkspace } from '../workspace/context';
-import { useBrowseField, browseSession } from '../workspace/sessions';
-import { useCommandSource, useCommands } from '../commands/context';
+} from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { useBrowseField, browseSession } from '@/renderer/workspace/sessions';
+import { useCommandSource, useCommands } from '@/renderer/commands/context';
 import { routeExplorerInput } from './input';
-import { folderCommands } from '../commands/folder';
+import { folderCommands } from '@/renderer/commands/folder';
 import { useFileDialogs } from './FileDialogs';
 import { blankFileSpace, useFileSelection, useFileKeyboard } from './selection';
 import { ListView, fileRowID, type FileViewProps } from './views';
 import { FileTable } from './FileTable';
-import { ContextMenu } from '../ui/ContextMenu';
-import { dragPicture } from '../ui/DragLabel';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { dragPicture } from '@/renderer/ui/DragLabel';
 import { rememberDrag } from './file-drop';
-import type { CommandRequest } from '../commands/registry';
-import { Loading, Empty } from '../ui/primitives';
-import { sortEntries } from '../../domain/files/entries';
+import type { CommandRequest } from '@/renderer/commands/registry';
+import { Loading, Empty } from '@/renderer/ui/primitives';
+import { sortEntries } from '@/domain/files/entries';
 import { chooseOpening } from './opening';
 import { useContextPublish } from './context-publish';
 import { readCollectionFiles } from './collection-files';
-import { onWindowEvent } from '../app/window-events';
-import { Disclosure } from '../ui/Disclosure';
-import { plural } from '../../domain/plural';
+import { onWindowEvent } from '@/renderer/app/window-events';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { plural } from '@/domain/plural';
 export function CollectionExplorer({ id }: { id: string }) {
   const active = useViewer((state) => state.activePane);
   const pane = useViewer((state) => activeWorkspace(state).panes.find((pane) => pane.id === id)) as
@@ -131,7 +132,7 @@ export function CollectionExplorer({ id }: { id: string }) {
       file,
       opening,
       linked,
-      () => void window.viewer.openExternal(file.path).catch(report),
+      () => void openInApp(file.path).catch(report),
       () => workspace.open(file, id, { another }),
     );
   useContextPublish(id, active === id, selected);

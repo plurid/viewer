@@ -7,13 +7,13 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { DesktopEvent, FileEntry } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import ImagePreview from '../src/renderer/previews/modules/ImagePreview';
-import { previewOwnsKey } from '../src/renderer/previews/keys';
-import { gestureSettle } from '../src/renderer/previews/rotation';
-import { keyCommand } from '../src/renderer/explorer/input';
-import { getState, initialize, receiveSettings } from '../src/renderer/state/store';
+import type { DesktopEvent, FileEntry } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import ImagePreview from '@/renderer/previews/modules/ImagePreview';
+import { previewOwnsKey } from '@/renderer/previews/keys';
+import { gestureSettle } from '@/renderer/previews/rotation';
+import { keyCommand } from '@/renderer/explorer/input';
+import { getState, initialize, receiveSettings } from '@/renderer/state/store';
 import {
   resolvedShortcut,
   shippedKeyHolder,
@@ -21,8 +21,8 @@ import {
   previewShortcuts,
   shortcutLabel,
   shortcutOwner,
-} from '../src/domain/preferences/shortcuts';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
+} from '@/domain/preferences/shortcuts';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 const entry = (name: string): FileEntry => ({

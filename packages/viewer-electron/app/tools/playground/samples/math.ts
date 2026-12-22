@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample } from './documents';
 
 const tex = String.raw`\documentclass{article}

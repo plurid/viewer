@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { show } from './support/readers';
-import MapPreview from '../src/renderer/previews/modules/MapPreview';
+import MapPreview from '@/renderer/previews/modules/MapPreview';
 
 it('lets the user select a feature, zoom and return to it from the tree and source', async () => {
   const text =

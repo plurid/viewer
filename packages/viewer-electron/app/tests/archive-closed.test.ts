@@ -7,17 +7,17 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { lstat, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
-import { extractArchive } from '../src/desktop/operations/archive-jobs';
-import type { ArchiveWork } from '../src/desktop/operations/archive-jobs';
-import { Archives } from '../src/desktop/previews/archives';
+import { extractArchive } from '@/desktop/operations/archive-jobs';
+import type { ArchiveWork } from '@/desktop/operations/archive-jobs';
+import { Archives } from '@/desktop/previews/archives';
 import {
   closedEntryDetails,
   closedEntryMessage,
   encryptedArchiveMessage,
   extractionRefusals,
   splitArchiveMessage,
-} from '../src/domain/files/archive-limits';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/files/archive-limits';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { closedArchives, zipEndOnDisk } from './support/closed-archives';
 
 let root: string;

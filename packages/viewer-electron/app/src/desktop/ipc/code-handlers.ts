@@ -1,7 +1,7 @@
-import type { Codes } from '../barcodes/codes';
-import { requireAbsoluteLocalPath } from '../files/local-path';
-import type { Operations } from '../operations/operations';
-import type { Resources } from '../previews/resources';
+import type { Codes } from '@/desktop/barcodes/codes';
+import { requireAbsoluteLocalPath } from '@/desktop/files/local-path';
+import type { Operations } from '@/desktop/operations/operations';
+import type { Resources } from '@/desktop/previews/resources';
 import type { ApiHandlers } from './schemas';
 
 type CodeHandlers = Pick<ApiHandlers, 'imageCodes' | 'createCode'>;

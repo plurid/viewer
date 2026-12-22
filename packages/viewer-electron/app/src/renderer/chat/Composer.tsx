@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { chatDraftLimit } from '../../domain/models/chat';
-import { DictationButton } from '../speech/DictationButton';
+import { chatDraftLimit } from '@/domain/models/chat';
+import { DictationButton } from '@/renderer/speech/DictationButton';
 
 export function Composer({
   draft,

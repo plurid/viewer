@@ -9,26 +9,26 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { schemas } from '../src/desktop/ipc/schemas';
-import type { DesktopEvent, FileEntry, Resource, ViewerAPI } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot, RemoteReply } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import { useAgentCatalog } from '../src/renderer/app/useAgentCatalog';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { opensAsServerFile } from '../src/renderer/remote/open';
-import { ServerPreview } from '../src/renderer/remote/ServerPreview';
-import { startServers } from '../src/renderer/remote/servers';
-import { update } from '../src/renderer/state/core';
-import { addPane, setActivePane } from '../src/renderer/state/panes';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { NativeOpenActions } from '../src/renderer/ui/navigation/NativeOpenActions';
+import { schemas } from '@/desktop/ipc/schemas';
+import type { DesktopEvent, FileEntry, Resource, ViewerAPI } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteReply } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import { useAgentCatalog } from '@/renderer/app/useAgentCatalog';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { opensAsServerFile } from '@/renderer/remote/open';
+import { ServerPreview } from '@/renderer/remote/ServerPreview';
+import { startServers } from '@/renderer/remote/servers';
+import { update } from '@/renderer/state/core';
+import { addPane, setActivePane } from '@/renderer/state/panes';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { NativeOpenActions } from '@/renderer/ui/navigation/NativeOpenActions';
 
 // the host that shows the bytes is not under test: it says what it was given
 const hostProps = vi.fn();
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: (props: { resource?: Resource; path?: string; editable?: boolean }) => {
     hostProps(props);
     return <div data-testid="shown">{props.resource?.entry.name}</div>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { geminiGenerationSchema } from '../src/desktop/models/provider-schema';
-import { chatStepSchema } from '../src/domain/models/chat';
+import { geminiGenerationSchema } from '@/desktop/models/provider-schema';
+import { chatStepSchema } from '@/domain/models/chat';
 
 describe('Gemini generation grammar', () => {
   it('keeps Chat types, required fields and unions while leaving limits to local validation', () => {

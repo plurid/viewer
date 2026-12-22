@@ -3,8 +3,8 @@ import { EventEmitter } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { protectDiagnosticOutput } from '../src/desktop/diagnostics/output';
-import { temporaryRoot } from '../tools/temporary';
+import { protectDiagnosticOutput } from '@/desktop/diagnostics/output';
+import { temporaryRoot } from '@tools/temporary';
 
 it('installs one closed-pipe guard and leaves other output errors visible', () => {
   const output = new EventEmitter();

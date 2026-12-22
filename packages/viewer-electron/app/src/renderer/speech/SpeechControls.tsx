@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { matchesShortcut, resolvedShortcut } from '../../domain/preferences/shortcuts';
-import { activeWorkspace, getState, useViewer } from '../state/store';
-import { SpokenRequest } from '../command-line/SpokenRequest';
-import { onWindowEvent } from '../app/window-events';
+import { matchesShortcut, resolvedShortcut } from '@/domain/preferences/shortcuts';
+import { activeWorkspace, getState, useViewer } from '@/renderer/state/store';
+import { SpokenRequest } from '@/renderer/command-line/SpokenRequest';
+import { onWindowEvent } from '@/renderer/app/window-events';
 
 /**
  * Ask Viewer by voice: hold the Dictate shortcut, speak and release; or choose the microphone or

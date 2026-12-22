@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readStatement, readInvoice } from '../src/domain/previews/records/statements';
+import { readStatement, readInvoice } from '@/domain/previews/records/statements';
 
 it('reads SGML and XML OFX with exact decimal totals, separate currency groups and repeated transaction IDs', () => {
   const header = 'OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\n\n';

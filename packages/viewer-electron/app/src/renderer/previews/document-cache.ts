@@ -1,10 +1,10 @@
-import type { Resource } from '../../domain/contracts';
-import type { DocumentData } from '../../domain/services';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
-import type { DocumentRequest } from '../../domain/previews/documents/requests';
-import { sourceVersion } from '../../domain/files/inspection';
+import type { Resource } from '@/domain/contracts';
+import type { DocumentData } from '@/domain/services';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
+import type { DocumentRequest } from '@/domain/previews/documents/requests';
+import { sourceVersion } from '@/domain/files/inspection';
 import type { PreviewContext } from './contracts';
-import { pathContains } from '../../domain/files/paths';
+import { pathContains } from '@/domain/files/paths';
 
 interface CachedDocument {
   path: string;

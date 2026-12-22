@@ -8,9 +8,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import { StructuredTree } from '../src/renderer/previews/StructuredTree';
-import { inspectStructured } from '../src/domain/previews/data/structured';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import { StructuredTree } from '@/renderer/previews/StructuredTree';
+import { inspectStructured } from '@/domain/previews/data/structured';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 let registered: PreviewCommand[] = [];

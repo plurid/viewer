@@ -1,7 +1,7 @@
 import { memo, useId } from 'react';
-import type { LayoutFormat, LayoutItem, LayoutPage } from '../../domain/layout/plan';
-import { turned } from '../../domain/layout/geometry';
-import type { Size } from '../../domain/layout/geometry';
+import type { LayoutFormat, LayoutItem, LayoutPage } from '@/domain/layout/plan';
+import { turned } from '@/domain/layout/geometry';
+import type { Size } from '@/domain/layout/geometry';
 import { usePicture } from './pictures';
 import type { LayoutPictures, PictureSize } from './pictures';
 import { shownLine } from './text';

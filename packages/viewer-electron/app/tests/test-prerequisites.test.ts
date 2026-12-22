@@ -1,8 +1,8 @@
 import { lstat, mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { cameraRawSamples } from '../tools/playground/camera-raw';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { cameraRawSamples } from '@tools/playground/camera-raw';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { holds, pinned } from './support/real-corpus';
 import { testPtyPath } from './support/real-pty';
 

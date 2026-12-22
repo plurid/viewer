@@ -4,8 +4,8 @@ import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
-import { absolute } from '../files/filesystem';
-import type { ApplicationChoices, NativeApplication } from '../../domain/files/metadata';
+import { absolute } from '@/desktop/files/filesystem';
+import type { ApplicationChoices, NativeApplication } from '@/domain/files/metadata';
 const exec = promisify(execFile);
 const choicesSchema = z.object({
   applications: z
@@ -14,11 +14,16 @@ const choicesSchema = z.object({
     )
     .max(128),
   defaultName: z.string().max(500).nullish(),
+  kind: z.string().max(500).nullish(),
+});
+const defaultChangeSchema = z.object({
+  previous: z.object({ path: z.string().max(32768), name: z.string().max(500) }).nullish(),
 });
 export async function readApplications(
   helper: string,
   paths: string[],
   flags: string[] = [],
+  limit = 15000,
 ): Promise<unknown> {
   const input = JSON.stringify(paths);
   if (Buffer.byteLength(input) > 1024 * 1024)
@@ -28,7 +33,7 @@ export async function readApplications(
     const timeout = setTimeout(() => {
       child.kill();
       reject(new Error('Application discovery timed out. Try Choose Application.'));
-    }, 15000);
+    }, limit);
     let output = '';
     let error = '';
     child.stdout.on('data', (value) => {
@@ -100,7 +105,12 @@ export class Applications {
         /* Ignore applications removed during discovery. */
       }
     }
-    return { applications, supported: true, defaultName: value.defaultName || undefined };
+    return {
+      applications,
+      supported: true,
+      defaultName: value.defaultName || undefined,
+      kind: value.kind || undefined,
+    };
   }
   /** Where a listed application is, for its icon; Open With knows it only by its id. */
   location(id: string): string {
@@ -109,13 +119,30 @@ export class Applications {
       throw new Error('Choose the application again; this choice is no longer available.');
     return record.path;
   }
-  async open(paths: string[], id: string): Promise<void> {
-    const record = this.registered.get(id);
-    if (!record)
-      throw new Error('Choose the application again; this choice is no longer available.');
-    const app = await realpath(record.path);
-    if (app !== record.path || !(await lstat(app)).isDirectory())
+  private async bundle(id: string): Promise<string> {
+    const registered = this.location(id);
+    const app = await realpath(registered);
+    if (app !== registered || !(await lstat(app)).isDirectory())
       throw new Error('The selected application is no longer available.');
+    return app;
+  }
+  /**
+   * Makes an application the one macOS opens this kind of file with, in every app. Returns the one
+   * it replaced, so the change can be undone the same way.
+   */
+  async setDefault(paths: string[], id: string): Promise<NativeApplication | null> {
+    if (process.platform !== 'darwin')
+      throw new Error('Viewer can’t choose the default app on this system.');
+    const app = await this.bundle(id);
+    // macOS may ask the person first: long enough to read and answer
+    const change = defaultChangeSchema.parse(
+      await this.adapter.list(this.helper, paths.map(absolute), ['--default', app], 120000),
+    );
+    if (!change.previous) return null;
+    return this.register(change.previous.path, change.previous.name).catch(() => null);
+  }
+  async open(paths: string[], id: string): Promise<void> {
+    const app = await this.bundle(id);
     const files = paths.map(absolute);
     for (const file of files) await lstat(file);
     // execFile passes literal arguments; filenames are never interpreted as shell code.

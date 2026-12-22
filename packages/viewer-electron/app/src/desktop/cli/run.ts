@@ -1,11 +1,11 @@
 import path from 'node:path';
 import type { Readable, Writable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cliExit } from '../../domain/cli/catalog';
-import { parseCLI, CLIUsageError, type CLIInvocation } from '../../domain/cli/arguments';
-import { cliCompletion, cliHelp } from '../../domain/cli/help';
+import { cliExit } from '@/domain/cli/catalog';
+import { parseCLI, CLIUsageError, type CLIInvocation } from '@/domain/cli/arguments';
+import { cliCompletion, cliHelp } from '@/domain/cli/help';
 import { cliClient, CLIConnectionError, CLIServiceError, toolValue, type CLICall } from './client';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 export interface CLIEnvironment {
   dataPath: string;

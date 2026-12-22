@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ImagePart } from '../../../domain/files/inspection';
-import { PhotoCompanions } from '../images/PhotoCompanions';
-import { usePreviewState } from '../state';
-import type { PreviewContext, QuarterTurn } from '../contracts';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { PreviewFailure } from '../PreviewFailure';
-import { usePreviewKeys } from '../keys';
+import type { ImagePart } from '@/domain/files/inspection';
+import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
+import { usePreviewState } from '@/renderer/previews/state';
+import type { PreviewContext, QuarterTurn } from '@/renderer/previews/contracts';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { usePreviewKeys } from '@/renderer/previews/keys';
 import {
   containedSize,
   normalAngle,
@@ -14,17 +18,17 @@ import {
   turnPoint,
   turnedFit,
   useRotateGesture,
-} from '../rotation';
-import { headerItem } from '../../workspace/header-overflow';
-import { pinchScale, pinchZooms } from '../../workspace/pinch';
-import { IconButton, Loading } from '../../ui/primitives';
-import { transformableImage } from '../../../domain/operations/image-conversions';
-import { optimizable } from '../../../domain/operations/optimization';
-import { boxRegion, fitRegion } from '../../../domain/files/regions';
-import { shortcutFor, shortcutGlyphs, withShortcut } from '../../../domain/preferences/shortcuts';
-import { EvidenceOverlay } from '../EvidenceOverlay';
-import { CodeList, CodeOutlines, useImageCodes } from '../images/ImageCodes';
-import { getState } from '../../state/store';
+} from '@/renderer/previews/rotation';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { pinchScale, pinchZooms } from '@/renderer/workspace/pinch';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { transformableImage } from '@/domain/operations/image-conversions';
+import { optimizable } from '@/domain/operations/optimization';
+import { boxRegion, fitRegion } from '@/domain/files/regions';
+import { shortcutFor, shortcutGlyphs, withShortcut } from '@/domain/preferences/shortcuts';
+import { EvidenceOverlay } from '@/renderer/previews/EvidenceOverlay';
+import { CodeList, CodeOutlines, useImageCodes } from '@/renderer/previews/images/ImageCodes';
+import { getState } from '@/renderer/state/store';
 
 /** The stage's margin around a fitted picture (previews.css, `.image-stage img`). */
 const stageMargin = 40;

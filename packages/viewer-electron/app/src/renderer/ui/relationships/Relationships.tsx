@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { FileRelation, RelationshipsResult } from '../../../domain/files/relationships';
-import { sameSourceVersion } from '../../../domain/files/inspection';
-import { useWorkspace } from '../../workspace/context';
-import { Dialog, Loading, PathField } from '../primitives';
-import { PathLabel } from '../PathLabel';
-import { Disclosure } from '../Disclosure';
+import type { FileRelation, RelationshipsResult } from '@/domain/files/relationships';
+import { sameSourceVersion } from '@/domain/files/inspection';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Dialog, Loading, PathField } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import { RelationshipMap } from './RelationshipMap';
 import { relationshipBasis as basis } from './relationship-labels';
-import { errorMessage } from '../../../domain/errors';
-import { useWindowEvent } from '../../app/window-events';
+import { errorMessage } from '@/domain/errors';
+import { useWindowEvent } from '@/renderer/app/window-events';
 const filename = (path: string) => path.split('/').pop() ?? path;
 export function RelationshipControls() {
   const workspace = useWorkspace();

@@ -4,17 +4,17 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
 import { PLURID_PUBSUB_TOPIC } from '@plurid/plurid-data';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { DesktopEvent, FileEntry, ServerPane, ViewerAPI } from '../src/domain/contracts';
-import type { LocalServer } from '../src/domain/previews/web';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { DesktopEvent, FileEntry, ServerPane, ViewerAPI } from '@/domain/contracts';
+import type { LocalServer } from '@/domain/previews/web';
 import {
   activeWorkspace,
   flushState,
   getState,
   initialize,
   navigate,
-} from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
+} from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
 
 let tree: TreePlane[];
 let api: ReturnType<typeof nativeAPI>;

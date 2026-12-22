@@ -2,19 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { readSQLite } from '../src/desktop/previews/sqlite';
-import { Resources } from '../src/desktop/previews/resources';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { sqliteCellText, sqliteHeader, sqliteLimits } from '../src/domain/previews/data/sqlite';
+import { readSQLite } from '@/desktop/previews/sqlite';
+import { Resources } from '@/desktop/previews/resources';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { sqliteCellText, sqliteHeader, sqliteLimits } from '@/domain/previews/data/sqlite';
 import type {
   SQLiteObject,
   SQLiteReply,
   SQLiteRequest,
   SQLiteRows,
   SQLiteTables,
-} from '../src/domain/previews/data/sqlite';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/previews/data/sqlite';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

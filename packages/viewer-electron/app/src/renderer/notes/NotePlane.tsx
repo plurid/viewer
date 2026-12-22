@@ -4,19 +4,19 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { createPortal } from 'react-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { NotePane as NotePaneRecord } from '../../domain/contracts';
+import type { NotePane as NotePaneRecord } from '@/domain/contracts';
 import {
   checklistItems,
   editChecklist,
   reorderChecklist,
   removeChecklistItem,
-} from '../../domain/editing/notes';
-import { errorMessage } from '../../domain/errors';
-import { effectiveWindowSettings } from '../state/effective-ui';
-import { report, updatePane, useViewer } from '../state/store';
-import { registerEditingPlane, type EditorHandle } from '../editing/planes';
-import { usePreviewControlsSlot } from '../previews/controls';
-import { Failure, IconButton, Loading, tryAgainLabel } from '../ui/primitives';
+} from '@/domain/editing/notes';
+import { errorMessage } from '@/domain/errors';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { report, updatePane, useViewer } from '@/renderer/state/store';
+import { registerEditingPlane, type EditorHandle } from '@/renderer/editing/planes';
+import { usePreviewControlsSlot } from '@/renderer/previews/controls';
+import { Failure, IconButton, Loading, tryAgainLabel } from '@/renderer/ui/primitives';
 import {
   changeNote,
   flushNote,
@@ -28,9 +28,9 @@ import {
 } from './sessions';
 import { TrashNoteDialog } from './TrashNoteDialog';
 import './notes.css';
-import { DictationButton } from '../speech/DictationButton';
+import { DictationButton } from '@/renderer/speech/DictationButton';
 
-const TextEditor = lazy(() => import('../previews/editor/TextEditor'));
+const TextEditor = lazy(() => import('@/renderer/previews/editor/TextEditor'));
 /** A note's save states, widest first: each is drawn, only the current one shown. */
 const saveStates = ['Not saved', 'Saving…', 'Saved'] as const;
 

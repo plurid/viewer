@@ -1,6 +1,6 @@
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import { folderPath } from '../../domain/files/folder-visits';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import { folderPath } from '@/domain/files/folder-visits';
 
 let folders: ReadonlySet<string> = new Set();
 let identities = new Map<string, string>();

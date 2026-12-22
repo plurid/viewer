@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import type { FolderSizeTask } from '../../domain/files/metadata';
-import { formatBytes } from '../../domain/files/entries';
-import { parentPath } from '../../domain/workspaces/planes';
-import { report } from '../state/store';
-import { IconButton } from '../ui/primitives';
-import { errorMessage } from '../../domain/errors';
-import { pathContains } from '../../domain/files/paths';
-import { plural } from '../../domain/plural';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { formatBytes } from '@/domain/files/entries';
+import { parentPath } from '@/domain/workspaces/planes';
+import { report } from '@/renderer/state/store';
+import { IconButton } from '@/renderer/ui/primitives';
+import { errorMessage } from '@/domain/errors';
+import { pathContains } from '@/domain/files/paths';
+import { plural } from '@/domain/plural';
 
 interface Measurement {
   task: FolderSizeTask;

@@ -1,7 +1,7 @@
 import type { TreePlane } from '@plurid/plurid-data';
-import type { Tiling } from '../../domain/workspaces/tiling';
-import { activeWorkspace } from '../state/store';
-import { setTiling } from '../state/workspaces';
+import type { Tiling } from '@/domain/workspaces/tiling';
+import { activeWorkspace } from '@/renderer/state/store';
+import { setTiling } from '@/renderer/state/workspaces';
 import { flattenTree, hostID } from './tree';
 
 const histories = new Map<string, Map<string, Tiling | undefined>>();

@@ -3,12 +3,12 @@
  * and nothing in the request but the plane, the server folder and the terminal's size.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { createRemoteTerminalHandlers } from '../src/desktop/ipc/remote-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import type { RemoteTerminalRequest } from '../src/domain/remote/terminal';
-import { serverTerminalProfileID } from '../src/domain/remote/terminal';
+import { createRemoteTerminalHandlers } from '@/desktop/ipc/remote-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { stateSchema } from '@/desktop/persistence/storage';
+import type { RemoteTerminalRequest } from '@/domain/remote/terminal';
+import { serverTerminalProfileID } from '@/domain/remote/terminal';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 const person: RemoteCaller = { owner: 7, role: 'viewer', agentDriven: false };

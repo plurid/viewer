@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { z } from 'zod';
-import { remoteLimits } from '../../domain/remote/limits';
-import type { WebDAVMountReply } from '../../domain/remote/webdav';
-import { webdavAddress, webdavError, webdavStatusFailure } from '../../domain/remote/webdav';
+import { remoteLimits } from '@/domain/remote/limits';
+import type { WebDAVMountReply } from '@/domain/remote/webdav';
+import { webdavAddress, webdavError, webdavStatusFailure } from '@/domain/remote/webdav';
 
 /** A mount point as the helper reports it: absolute, normalized, and no longer than MAXPATHLEN. */
 const mountPoint = z

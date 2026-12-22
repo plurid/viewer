@@ -1,1 +1,1 @@
-export * from '../../../tools/plugins/robotics/core/task';
+export * from '@tools/plugins/robotics/core/task';

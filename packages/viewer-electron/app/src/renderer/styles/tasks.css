@@ -355,6 +355,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.application-always {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+  padding-top: var(--gap-content);
+}
 .application-option small,
 .application-empty {
   color: var(--muted);

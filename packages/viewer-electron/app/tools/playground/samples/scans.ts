@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { gzipSync } from 'fflate';
 import { waves } from './arrays';
 import { sample } from './documents';

@@ -1,7 +1,7 @@
 /** Finding things: the command palette, menus and dropdowns, and workspaces. */
-import { deepFolder, longName, sampleFolders } from '../samples';
-import type { ReviewArea, Scene } from '../types';
-import { variant } from '../variants';
+import { deepFolder, longName, sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
+import { variant } from '@tools/review/variants';
 
 /** A workspace name long enough to find where the switcher and lists cut it. */
 /** The title bar's workspace button: named "Workspace", with the workspace's name in newer builds. */

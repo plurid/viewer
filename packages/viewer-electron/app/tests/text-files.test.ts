@@ -16,11 +16,11 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { Operations } from '../src/desktop/operations/operations';
-import { TextFiles } from '../src/desktop/editing/text-files';
-import { FileAccessRequired } from '../src/desktop/files/file-access';
-import { textChangedCode, type TextDocument } from '../src/domain/editing/documents';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Operations } from '@/desktop/operations/operations';
+import { TextFiles } from '@/desktop/editing/text-files';
+import { FileAccessRequired } from '@/desktop/files/file-access';
+import { textChangedCode, type TextDocument } from '@/domain/editing/documents';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string, trash: string, operations: Operations, texts: TextFiles;
 const receipts = async (file: string) => {

@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { mkdir, writeFile, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { Relationships } from '../src/desktop/workspaces/relationships';
-import { Operations } from '../src/desktop/operations/operations';
-import { entry } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
+import { Relationships } from '@/desktop/workspaces/relationships';
+import { Operations } from '@/desktop/operations/operations';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
 import {
   declaredReferences,
   type FileRelation,
   type RelationshipsResult,
-} from '../src/domain/files/relationships';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/files/relationships';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 async function fixture() {
   const root = await temporaryRoot('viewer-relations-'),
     profile = path.join(root, 'Profile'),

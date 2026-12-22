@@ -6,16 +6,16 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   rememberSuggestion,
   selectionKind,
   suggestionRules,
   type SuggestionInput,
-} from '../src/domain/suggestions/rules';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
-import { rankSuggestions } from '../src/renderer/commands/suggestions';
+} from '@/domain/suggestions/rules';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { rankSuggestions } from '@/renderer/commands/suggestions';
 
 const now = Date.UTC(2026, 9, 29);
 const day = 24 * 60 * 60 * 1000;

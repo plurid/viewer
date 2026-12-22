@@ -2,15 +2,12 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import type { ReviewedFileExpectation } from './reviewed-file';
 import { guardNativeTestRemovals } from './test-removal-policy';
-import type { FullscreenPhase } from '../windows/fullscreen-transition';
+import type { FullscreenPhase } from '@/desktop/windows/fullscreen-transition';
 import { assetPath } from './assets';
-import {
-  nativeIdentityArgument,
-  itemIdentity,
-  identityKind,
-} from '../../domain/files/item-identity';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { lstat } from '../files/stats';
+import { nativeIdentityArgument, itemIdentity, identityKind } from '@/domain/files/item-identity';
+import type { FolderFlags, ItemFlags } from '@/desktop/files/visibility';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { lstat } from '@/desktop/files/stats';
 export type GuestACLState = 'write' | 'none' | 'unknown' | 'unreadable' | 'unavailable';
 export interface NativeSharingMount {
   path: string;
@@ -93,10 +90,11 @@ export interface MacFiles {
   /** Displays native confirmation only. No callable erasure/approval endpoint. */
   trashConfirmation(review: string): void;
   datesAdded(files: string[]): Promise<NativeAddedDate[]>;
-  hiddenEntries?(folder: string): Promise<string[]>;
+  /** The names of a folder's hidden items, and of those not downloaded to this Mac. */
+  folderFlags?(folder: string): Promise<FolderFlags>;
   /** Each tagged item of a folder on a local volume: its name, then its tags as Finder stores them. */
   folderTags?(folder: string): Promise<string[][]>;
-  fileHidden?(file: string): Promise<boolean>;
+  fileFlags?(file: string): Promise<ItemFlags>;
   guestACL?(folder: string): Promise<GuestACLState>;
   sharingMounts?(): NativeSharingMount[];
   information(file: string): Promise<string>;

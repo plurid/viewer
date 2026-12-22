@@ -12,9 +12,9 @@ import {
   type WorkState,
   type WorkSummary,
   type WorkAttempt,
-} from '../../domain/agents/delegation';
-import type { ModelImage } from '../../domain/models/images';
-import { waitForProvider } from '../models/provider-response';
+} from '@/domain/agents/delegation';
+import type { ModelImage } from '@/domain/models/images';
+import { waitForProvider } from '@/desktop/models/provider-response';
 import {
   chooseAdapters,
   providerKey,

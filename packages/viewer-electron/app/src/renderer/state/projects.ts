@@ -1,10 +1,7 @@
-import { maximumWorkspaces } from '../../domain/workspaces/catalog';
+import { maximumWorkspaces } from '@/domain/workspaces/catalog';
 // Project files installed as workspaces.
-import type { Pane, Workspace } from '../../domain/contracts';
-import {
-  panePresentation,
-  type FolderOverride,
-} from '../../domain/preferences/folder-presentation';
+import type { Pane, Workspace } from '@/domain/contracts';
+import { panePresentation, type FolderOverride } from '@/domain/preferences/folder-presentation';
 import {
   projectReference,
   resolveProjectPath,
@@ -12,8 +9,8 @@ import {
   type ProjectAssociation,
   type ProjectLayout,
   type PortableDiffSource,
-} from '../../domain/workspaces/project';
-import type { DiffSource } from '../../domain/comparison/diff';
+} from '@/domain/workspaces/project';
+import type { DiffSource } from '@/domain/comparison/diff';
 import { activeWorkspace, changeWorkspace, getState, savePatch, update, uuid } from './core';
 import { folderPane } from './panes';
 import { adapters, flushState } from './persistence';

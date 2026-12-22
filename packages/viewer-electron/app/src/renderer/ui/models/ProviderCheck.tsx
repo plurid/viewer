@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ProviderCheckResult } from '../../../domain/models/provider-checks';
+import type { ProviderCheckResult } from '@/domain/models/provider-checks';
 
 /** Explicit fixed-input generation check; model discovery alone cannot establish compatibility. */
 export function ProviderCheck({

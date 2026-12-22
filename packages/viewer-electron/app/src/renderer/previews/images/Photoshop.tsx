@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useEffect, useMemo } from 'react';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { IconButton, Loading } from '../../ui/primitives';
-import type { PreviewContext } from '../contracts';
-import { usePreviewState } from '../state';
-import { useSeries, useSeriesItem } from '../binary/use-series';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { usePreviewState } from '@/renderer/previews/state';
+import { useSeries, useSeriesItem } from '@/renderer/previews/binary/use-series';
 import { openLayers, type LayerInfo } from './layer-session';
 import { BitmapView } from './BitmapView';
 import './photoshop.css';

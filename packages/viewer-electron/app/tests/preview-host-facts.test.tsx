@@ -7,12 +7,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { PreviewContext, PreviewModule } from '../src/renderer/previews/contracts';
-import type * as Registry from '../src/renderer/previews/registry';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { PreviewContext, PreviewModule } from '@/renderer/previews/contracts';
+import type * as Registry from '@/renderer/previews/registry';
 
 const probe = vi.hoisted(() => ({ module: undefined as PreviewModule | undefined }));
-vi.mock('../src/renderer/previews/registry', async (original) => {
+vi.mock('@/renderer/previews/registry', async (original) => {
   const actual = await original<typeof Registry>();
   return {
     ...actual,
@@ -20,13 +20,13 @@ vi.mock('../src/renderer/previews/registry', async (original) => {
       probe.module ?? actual.choosePreview(entry, modules),
   };
 });
-const { PreviewHost } = await import('../src/renderer/previews/PreviewHost');
-const { PreviewToolbar } = await import('../src/renderer/previews/controls');
-const { PreviewFailure } = await import('../src/renderer/previews/PreviewFailure');
-const { headerItem } = await import('../src/renderer/workspace/header-overflow');
-const { initialize } = await import('../src/renderer/state/store');
-const { CommandsContext } = await import('../src/renderer/commands/context');
-const { CommandRegistry } = await import('../src/renderer/commands/registry');
+const { PreviewHost } = await import('@/renderer/previews/PreviewHost');
+const { PreviewToolbar } = await import('@/renderer/previews/controls');
+const { PreviewFailure } = await import('@/renderer/previews/PreviewFailure');
+const { headerItem } = await import('@/renderer/workspace/header-overflow');
+const { initialize } = await import('@/renderer/state/store');
+const { CommandsContext } = await import('@/renderer/commands/context');
+const { CommandRegistry } = await import('@/renderer/commands/registry');
 
 /** A format whose toolbar gives a fact for the file called "a" only. */
 function Facts(context: PreviewContext) {

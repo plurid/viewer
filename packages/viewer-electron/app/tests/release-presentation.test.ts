@@ -1,12 +1,12 @@
 import type { BrowserWindow, MenuItemConstructorOptions } from 'electron';
 import { EventEmitter } from 'node:events';
-import type { DialogPrompt } from '../src/domain/dialogs';
-import { attachWindowDialogs, WindowDialogs } from '../src/desktop/native/window-dialogs';
-import { applicationUpdates } from '../src/desktop/updates/native';
-import { temporaryRoot } from '../tools/temporary';
+import type { DialogPrompt } from '@/domain/dialogs';
+import { attachWindowDialogs, WindowDialogs } from '@/desktop/native/window-dialogs';
+import { applicationUpdates } from '@/desktop/updates/native';
+import { temporaryRoot } from '@tools/temporary';
 import { describe, expect, it, vi } from 'vitest';
-import { installAboutPanel, installedRelease } from '../src/desktop/windows/about';
-import { installApplicationMenu } from '../src/desktop/windows/application-menu';
+import { installAboutPanel, installedRelease } from '@/desktop/windows/about';
+import { installApplicationMenu } from '@/desktop/windows/application-menu';
 
 const native = vi.hoisted(() => ({
   focused: vi.fn<() => BrowserWindow | null>(),

@@ -1,15 +1,15 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { Pane, SavedState, Workspace } from '../../domain/contracts';
-import { CURRENT_STATE_VERSION } from '../../domain/contracts';
-import type { DiffSource } from '../../domain/comparison/diff';
-import type { TaskReference } from '../../domain/workspaces/tasks';
-import { pruneTileTree } from '../../domain/workspaces/tiling';
-import type { TileSplit } from '../../domain/workspaces/tiling';
-import { pathMapper } from '../../domain/files/changes';
-import type { FileChange } from '../../domain/files/changes';
-import { fileViewValues } from '../../domain/previews/history';
-import type { JSONValue } from '../../domain/workspaces/project';
+import type { Pane, SavedState, Workspace } from '@/domain/contracts';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { DiffSource } from '@/domain/comparison/diff';
+import type { TaskReference } from '@/domain/workspaces/tasks';
+import { pruneTileTree } from '@/domain/workspaces/tiling';
+import type { TileSplit } from '@/domain/workspaces/tiling';
+import { pathMapper } from '@/domain/files/changes';
+import type { FileChange } from '@/domain/files/changes';
+import { fileViewValues } from '@/domain/previews/history';
+import type { JSONValue } from '@/domain/workspaces/project';
 
 // A directory before ".." may be a link. Only the filesystem knows its parent.
 function backupPath(value: string): string {
@@ -455,6 +455,7 @@ export function restoreBackupState(
       ),
     favorites: state.favorites.map((item) => ({ ...item, path: map(item.path) })),
     recents: state.recents.map(map),
+    recentFiles: state.recentFiles?.map(map),
     visits:
       state.visits &&
       Object.fromEntries(Object.entries(state.visits).map(([key, value]) => [map(key), value])),

@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { FileEntry } from '../src/domain/contracts';
-import type { ViewerAPI } from '../src/domain/contracts';
-import { commandAtAgentOrigin, resolveAgentOrigin } from '../src/renderer/app/agent-origin';
-import { useAgentCatalog } from '../src/renderer/app/useAgentCatalog';
-import { agentCatalog } from '../src/renderer/commands/agent-catalog';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import { folderCommands, type FolderActions } from '../src/renderer/commands/folder';
-import { windowCommands, type WindowActions } from '../src/renderer/commands/window';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { replaceState, update } from '../src/renderer/state/core';
-import { effectiveWindowUI } from '../src/renderer/state/effective-ui';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { FileEntry } from '@/domain/contracts';
+import type { ViewerAPI } from '@/domain/contracts';
+import { commandAtAgentOrigin, resolveAgentOrigin } from '@/renderer/app/agent-origin';
+import { useAgentCatalog } from '@/renderer/app/useAgentCatalog';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import { folderCommands, type FolderActions } from '@/renderer/commands/folder';
+import { windowCommands, type WindowActions } from '@/renderer/commands/window';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { replaceState, update } from '@/renderer/state/core';
+import { effectiveWindowUI } from '@/renderer/state/effective-ui';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 const publish = vi.fn<ViewerAPI['commandsPublish']>(async () => {});
 const workspaceDialog = vi.fn();

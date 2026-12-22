@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeListingName } from '../src/desktop/remote/sftp/codec';
+import { decodeListingName } from '@/desktop/remote/sftp/codec';
 import { assertSafeSFTPAfterEach } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 

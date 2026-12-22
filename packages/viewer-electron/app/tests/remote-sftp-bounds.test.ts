@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 import {
   decodeReply,
   decodeUsersGroups,
   sftpBounds,
   SFTPWriter,
-} from '../src/desktop/remote/sftp/codec';
-import { SFTPProtocolError } from '../src/desktop/remote/sftp/errors';
+} from '@/desktop/remote/sftp/codec';
+import { SFTPProtocolError } from '@/desktop/remote/sftp/errors';
 
 const b = (text: string): Buffer => Buffer.from(text);
 

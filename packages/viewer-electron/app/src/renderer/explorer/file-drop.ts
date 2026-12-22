@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { DragAutoScroll, SpringHover, type DragPoint } from './drag-navigation';
-import { serverDragFrom } from '../../domain/remote/clipboard';
+import { serverDragFrom } from '@/domain/remote/clipboard';
 import {
   dropOnServer,
   dropServerItems,
   serverDragOver,
   serverDropEffect,
   serverTakesDrag,
-} from '../remote/server-drag';
-import { expectBytes } from '../state/transfer-pace';
+} from '@/renderer/remote/server-drag';
+import { expectBytes } from '@/renderer/state/transfer-pace';
 import {
   dropRefusal,
   droppedBytes,

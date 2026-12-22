@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { formatBytes } from '../../domain/files/entries';
-import { Button } from '../ui/primitives';
+import { formatBytes } from '@/domain/files/entries';
+import { Button } from '@/renderer/ui/primitives';
 import './server-copy.css';
 
 /** How far a server file's copy on this Mac has come, and the ID that stops it. */

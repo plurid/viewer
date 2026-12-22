@@ -1,6 +1,6 @@
 /** The shapes a review run shares between its scenes, the runner, the checks and the report. */
-import type { Look, ViewMode } from '../../src/domain/contracts';
-import type { CustomAction } from '../../src/domain/automation/actions';
+import type { Look, ViewMode } from '@/domain/contracts';
+import type { CustomAction } from '@/domain/automation/actions';
 import type { ReviewPage } from './page';
 
 export type { Look };
@@ -75,6 +75,8 @@ export interface SceneSetup {
   recentFolded?: boolean;
   /** Folders listed under Recent, relative to the sample home. */
   recents?: readonly string[];
+  /** Files opened before, the latest first, by their paths in the generated home. */
+  recentFiles?: readonly string[];
   /** Whether Viewer's title bar shows. */
   titlebar?: boolean;
   /** A second workspace for the switcher and Manage, with this name. */

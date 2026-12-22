@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { baseName } from '../../domain/workspaces/planes';
-import { getState, quickPreview } from '../state/store';
-import { Dialog } from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
+import { baseName } from '@/domain/workspaces/planes';
+import { getState, quickPreview } from '@/renderer/state/store';
+import { Dialog } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { PreviewHost } from './PreviewHost';
 import { ComparisonViews } from './comparison';
 import { choosePreview } from './registry';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 type Session = NonNullable<ReturnType<typeof getState>['quickPreview']>;
 export function PreviewTogether({ session }: { session: Session }) {

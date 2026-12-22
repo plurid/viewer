@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { remoteConnection } from '../src/domain/remote/connections';
+import { remoteConnection } from '@/domain/remote/connections';
 import {
   channelProxyCommand,
   sshArguments,
   sshIdentityOption,
   validateControlPath,
   validateSocketPath,
-} from '../src/domain/remote/ssh-arguments';
-import type { SSHCommandKind } from '../src/domain/remote/ssh-arguments';
+} from '@/domain/remote/ssh-arguments';
+import type { SSHCommandKind } from '@/domain/remote/ssh-arguments';
 
 const base = remoteConnection.parse({ id: 'server01', name: 'Build', host: 'build-box' });
 const kinds: SSHCommandKind[] = ['master', 'sftp', 'check', 'exit'];

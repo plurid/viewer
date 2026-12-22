@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { readMath } from '../src/domain/previews/math/document';
-import { mathTree } from '../src/domain/previews/math/notation';
+import { readMath } from '@/domain/previews/math/document';
+import { mathTree } from '@/domain/previews/math/notation';
 
 it('catalogues labeled, display and inline mathematics with original line numbers, while ignoring comments and verbatim text', () => {
   const text = String.raw`\documentclass{article}

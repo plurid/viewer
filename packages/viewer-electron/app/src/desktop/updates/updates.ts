@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { feedLimits, launchCheckDue, updateDecision } from '../../domain/updates/feed';
-import type { InstalledRelease, UpdateFeed } from '../../domain/updates/feed';
-import { alphaVersionSchema, compareAlphaVersions } from '../../domain/updates/version';
-import { DocumentStore } from '../persistence/document-store';
-import { syncParentDirectory } from '../persistence/directory-sync';
-import type { UpdateFeedConfiguration } from '../release';
+import { feedLimits, launchCheckDue, updateDecision } from '@/domain/updates/feed';
+import type { InstalledRelease, UpdateFeed } from '@/domain/updates/feed';
+import { alphaVersionSchema, compareAlphaVersions } from '@/domain/updates/version';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { syncParentDirectory } from '@/desktop/persistence/directory-sync';
+import type { UpdateFeedConfiguration } from '@/desktop/release';
 import { UpdateError, feedEndpoint, httpsAddress, readSignedFeed } from './signature';
 import type { FeedEndpoint, UpdateProblem } from './signature';
 

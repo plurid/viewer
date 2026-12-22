@@ -8,12 +8,12 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { Header } from 'tar';
 import { describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { inspectHeaderArchive } from '../tools/native-build/archive';
-import { downloadRetainedArtifact, expectedArchiveHash } from '../tools/native-build/download';
-import { electronHeadersDistribution, ensureElectronHeaders } from '../tools/native-build/headers';
-import { assertSeedArchitecture } from '../tools/native-build/runtime';
-import { officeRuntimeName } from '../src/desktop/previews/office-runtime-manifest';
+import { temporaryRoot } from '@tools/temporary';
+import { inspectHeaderArchive } from '@tools/native-build/archive';
+import { downloadRetainedArtifact, expectedArchiveHash } from '@tools/native-build/download';
+import { electronHeadersDistribution, ensureElectronHeaders } from '@tools/native-build/headers';
+import { assertSeedArchitecture } from '@tools/native-build/runtime';
+import { officeRuntimeName } from '@/desktop/previews/office-runtime-manifest';
 
 const preservingEntry = fileURLToPath(new URL('../tools/build-preserving.ts', import.meta.url));
 const runPreserving = (args: string[], env: NodeJS.ProcessEnv, entry = preservingEntry) =>

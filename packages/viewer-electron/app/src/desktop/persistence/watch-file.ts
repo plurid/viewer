@@ -1,7 +1,7 @@
 import { watchFile, unwatchFile } from 'node:fs';
 import type { BigIntStats } from 'node:fs';
-import { sameVersionItem } from '../files/item-identity';
-import { fileStats } from '../files/stats';
+import { sameVersionItem } from '@/desktop/files/item-identity';
+import { fileStats } from '@/desktop/files/stats';
 
 export interface WatchFileChangesOptions {
   ctime?: boolean;

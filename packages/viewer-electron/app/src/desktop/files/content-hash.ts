@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { entry } from './filesystem';
 import { fileCoordination } from './file-coordination';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import type { FileEntry } from '../../domain/contracts';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import type { FileEntry } from '@/domain/contracts';
 
 /**
  * SHA-256 of a regular file's contents (or of its first `limit` bytes), read without

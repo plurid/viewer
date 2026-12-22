@@ -1,17 +1,17 @@
-import type { QuerySnapshot } from '../../domain/workspaces/collections';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
+import type { QuerySnapshot } from '@/domain/workspaces/collections';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
 import type {
   DrawingGeometryOptions,
   DrawingGeometryPage,
-} from '../../domain/previews/drawings/geometry';
-import type { InspectionResult } from '../../domain/files/inspection';
+} from '@/domain/previews/drawings/geometry';
+import type { InspectionResult } from '@/domain/files/inspection';
 import type {
   ApplicationSettings,
   DocumentData,
   IndexedQuery,
   IndexedResult,
   IndexStatus,
-} from '../../domain/services';
+} from '@/domain/services';
 
 /** The file-services worker's requests: what each takes, and what it replies. */
 export type IndexMethods = {

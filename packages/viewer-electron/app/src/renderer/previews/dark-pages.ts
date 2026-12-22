@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Look } from '../../domain/contracts';
+import type { Look } from '@/domain/contracts';
 import {
   atNight,
   darkPageColors,
@@ -9,11 +9,11 @@ import {
   pagesDark,
   toggledDarkPages,
   type DarkPageSettings,
-} from '../../domain/previews/documents/dark-pages';
-import { themeFor } from '../../domain/preferences/themes';
-import { announce, getState, report, useViewer } from '../state/store';
-import { effectiveWindowSettings } from '../state/effective-ui';
-import { changeSetting } from '../commands/window-commands/settings';
+} from '@/domain/previews/documents/dark-pages';
+import { themeFor } from '@/domain/preferences/themes';
+import { announce, getState, report, useViewer } from '@/renderer/state/store';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { changeSetting } from '@/renderer/commands/window-commands/settings';
 import type { PagePresentation } from './contracts';
 
 /** A timer counts only time awake, so one set for the night's edge is late after the Mac sleeps:

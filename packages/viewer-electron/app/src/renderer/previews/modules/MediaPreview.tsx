@@ -1,24 +1,28 @@
-import { Transcript } from '../media/Transcript';
-import { PhotoCompanions } from '../images/PhotoCompanions';
-import { previewProblem } from '../preview-problem';
+import { Transcript } from '@/renderer/previews/media/Transcript';
+import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import type { PreviewContext } from '../contracts';
-import { Failure } from '../../ui/primitives';
-import { Icon } from '../../ui/Icon';
-import { NativeOpenActions } from '../../ui/navigation/NativeOpenActions';
-import { usePreviewState } from '../state';
-import type { Resource } from '../../../domain/contracts';
-import { fileFamily } from '../../../domain/files/entries';
-import { editableMedia } from '../../../domain/operations/transforms';
-import { Loading } from '../../ui/primitives';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { Failure } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { NativeOpenActions } from '@/renderer/ui/navigation/NativeOpenActions';
+import { usePreviewState } from '@/renderer/previews/state';
+import type { Resource } from '@/domain/contracts';
+import { fileFamily } from '@/domain/files/entries';
+import { editableMedia } from '@/domain/operations/transforms';
+import { Loading } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import {
   useSubtitleSidecars,
   type SubtitleTrackSource,
   type VideoSubtitles,
-} from '../useSubtitleSidecars';
+} from '@/renderer/previews/useSubtitleSidecars';
 
 export default function MediaPreview(context: PreviewContext) {
   const [requested, setRequested] = useState(false),

@@ -1,5 +1,8 @@
-import type { WorkspaceDefinition, FoundWorkspaceState } from '../definitions/schema';
-import { definitionBasis } from '../definitions/catalog';
+import type {
+  WorkspaceDefinition,
+  FoundWorkspaceState,
+} from '@/domain/workspaces/definitions/schema';
+import { definitionBasis } from '@/domain/workspaces/definitions/catalog';
 import { foundAliases, foundKey, foundName } from './keys';
 
 export interface FoundEntry {

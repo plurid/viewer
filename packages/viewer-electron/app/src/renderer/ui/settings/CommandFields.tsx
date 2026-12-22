@@ -1,6 +1,6 @@
-import type { CustomAction, ActionInput, WorkflowStep } from '../../../domain/automation/actions';
+import type { CustomAction, ActionInput, WorkflowStep } from '@/domain/automation/actions';
 import { Field } from './SettingField';
-import { ChoiceButton } from '../ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useConfirmation } from './ConfirmAction';
 
 export function CommandFields({

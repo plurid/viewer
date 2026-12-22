@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { missingDefinitionCode } from '../../domain/definitions';
-import { projectDefinitionSchema, projectReference } from '../../domain/workspaces/project';
+import { missingDefinitionCode } from '@/domain/definitions';
+import { projectDefinitionSchema, projectReference } from '@/domain/workspaces/project';
 import type {
   ProjectAssociation,
   ProjectDefinition,
   ProjectDocument,
   ProjectLayout,
   PortableDiffSource,
-} from '../../domain/workspaces/project';
-import { parentPath } from '../../domain/workspaces/planes';
+} from '@/domain/workspaces/project';
+import { parentPath } from '@/domain/workspaces/planes';
 import type {
   Pane,
   ScratchPane,
@@ -27,9 +27,9 @@ import type {
   LayoutPane,
   TaskPane,
   ReceiptPane,
-} from '../../domain/contracts';
-import type { Collection } from '../../domain/workspaces/collections';
-import type { DiffSource } from '../../domain/comparison/diff';
+} from '@/domain/contracts';
+import type { Collection } from '@/domain/workspaces/collections';
+import type { DiffSource } from '@/domain/comparison/diff';
 import {
   activeWorkspace,
   associateProject,
@@ -42,13 +42,13 @@ import {
   report,
   getState,
   useViewer,
-} from '../state/store';
-import { Dialog, NameDialog, PathField, tryAgainLabel } from '../ui/primitives';
-import { DestinationField } from '../ui/DestinationField';
-import { useHomeText } from '../ui/PathLabel';
+} from '@/renderer/state/store';
+import { Dialog, NameDialog, PathField, tryAgainLabel } from '@/renderer/ui/primitives';
+import { DestinationField } from '@/renderer/ui/DestinationField';
+import { useHomeText } from '@/renderer/ui/PathLabel';
 import { useWorkspace } from './context';
-import { errorMessage } from '../../domain/errors';
-import { sendWindowEvent, useWindowEvent } from '../app/window-events';
+import { errorMessage } from '@/domain/errors';
+import { sendWindowEvent, useWindowEvent } from '@/renderer/app/window-events';
 
 export type ProjectCommand =
   'open' | 'create' | 'save' | 'reload' | 'close' | 'arrangements' | 'bindings';

@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
-import type { DuplicateGroup, DuplicateResult } from '../../../domain/comparison/duplicates';
-import { sourceVersion } from '../../../domain/files/inspection';
-import { formatBytes } from '../../../domain/files/entries';
-import { Dialog, Loading } from '../primitives';
-import { PathLabel, useHome } from '../PathLabel';
-import { prepareOperationReview } from '../operations/OperationReview';
-import { errorMessage } from '../../../domain/errors';
-import { pathText, sharedFolder } from '../../../domain/files/path-label';
-import { useWindowEvent } from '../../app/window-events';
-import { plural } from '../../../domain/plural';
+import type { DuplicateGroup, DuplicateResult } from '@/domain/comparison/duplicates';
+import { sourceVersion } from '@/domain/files/inspection';
+import { formatBytes } from '@/domain/files/entries';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
+import { prepareOperationReview } from '@/renderer/ui/operations/OperationReview';
+import { errorMessage } from '@/domain/errors';
+import { pathText, sharedFolder } from '@/domain/files/path-label';
+import { useWindowEvent } from '@/renderer/app/window-events';
+import { plural } from '@/domain/plural';
 
 const page = 100;
 /**

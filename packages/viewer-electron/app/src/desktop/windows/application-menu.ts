@@ -1,13 +1,13 @@
 import { Menu, app, BrowserWindow, shell } from 'electron';
-import { showViewerMessage } from '../native/native-confirmation';
+import { showViewerMessage } from '@/desktop/native/native-confirmation';
 import type { MenuItemConstructorOptions } from 'electron';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import type { ApplicationSettings } from '../../domain/services';
-import type { UIPreferences } from '../../domain/contracts';
-import { accelerator, resolvedShortcut, shortcutFor } from '../../domain/preferences/shortcuts';
-import { normalizePreferences } from '../../domain/preferences/ui';
-import { planeAlignments, planeSizePresets } from '../../domain/workspaces/plane-layout';
+import type { ApplicationSettings } from '@/domain/services';
+import type { UIPreferences } from '@/domain/contracts';
+import { accelerator, resolvedShortcut, shortcutFor } from '@/domain/preferences/shortcuts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { planeAlignments, planeSizePresets } from '@/domain/workspaces/plane-layout';
 
 /** The window chrome the View menu names by its state, as the focused window has it. */
 export interface MenuChrome {
@@ -120,6 +120,7 @@ export function installApplicationMenu(
             accelerator: keyOf('choose-folder'),
             click: command('choose-folder'),
           },
+          { label: 'Open Recent…', click: command('recent-files') },
           {
             label: 'New Folder…',
             accelerator: keyOf('new-folder'),

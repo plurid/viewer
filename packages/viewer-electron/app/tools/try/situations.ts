@@ -1,23 +1,24 @@
 /**
  * The checks a person makes, each as a prepared app: which numbered checks of
- * docs/development/server-checks.md it covers, how the throwaway server lets the account in, and
+ * docs/development/server-checks.md or everyday-checks.md it covers, how the throwaway server lets the account in, and
  * what is open when the app is handed over. The steps are not written here: they are the page's.
  */
 import type { TryServerOptions } from './server';
 
 /**
- * What is open: the sample folder with the server saved but not connected; the server's folder; the
+ * What is open: the sample folder, with no server; the sample folder with the server saved but not connected; the server's folder; the
  * sample folder and the server's side by side; or a window for each, the second showing a folder of
  * this Mac or the server's `releases`.
  */
 export type Opening =
-  'saved' | 'connected' | 'pair' | 'window-of-this-mac' | 'window-of-the-server';
+  'files' | 'saved' | 'connected' | 'pair' | 'window-of-this-mac' | 'window-of-the-server';
 
 export interface Situation {
   id: string;
   title: string;
   checks: readonly number[];
-  server: TryServerOptions;
+  /** The throwaway server it needs; the everyday checks need none. */
+  server?: TryServerOptions;
   open: Opening;
   /** Moves items of this Mac to its real Trash, as the check asks: only sample files. */
   macTrash?: boolean;
@@ -30,6 +31,25 @@ export interface Situation {
 const usual: TryServerOptions = { signIn: 'key', hostKey: 'known' };
 
 export const situations: readonly Situation[] = [
+  {
+    id: 'everyday-files',
+    title: 'Copy, rename, select and find files',
+    checks: [101, 102, 103, 104, 107, 108, 109, 110, 111, 112, 113, 121, 122, 123, 124, 125, 126],
+    open: 'files',
+  },
+  {
+    id: 'everyday-trash',
+    title: 'Move to the Trash and put back',
+    checks: [105, 106],
+    open: 'files',
+    macTrash: true,
+  },
+  {
+    id: 'everyday-work',
+    title: 'Read, edit, change and arrange',
+    checks: [114, 115, 116, 117, 118, 119, 120],
+    open: 'files',
+  },
   {
     id: 'drag-between-windows',
     title: 'Drag a server file into another window’s folder of this Mac',

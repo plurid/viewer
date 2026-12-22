@@ -6,8 +6,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { containsPath } from '../src/desktop/files/containment';
-import { pathContains } from '../src/domain/files/paths';
+import { containsPath } from '@/desktop/files/containment';
+import { pathContains } from '@/domain/files/paths';
 
 describe('containment in the desktop', () => {
   it('compares whole segments and resolves `..`', () => {

@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
 import {
   paletteRows,
   workspaceRows,
   moreWorkspacesID,
   unavailableRows,
-} from '../src/renderer/commands/palette-sections';
+} from '@/renderer/commands/palette-sections';
 import {
   anchoredDefinitionMatch,
   rankWorkspaceChoices,
-} from '../src/domain/workspaces/definitions/query';
+} from '@/domain/workspaces/definitions/query';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 const context = {

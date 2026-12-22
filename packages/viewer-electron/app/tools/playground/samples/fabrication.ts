@@ -5,7 +5,7 @@
  * dimensioned drawing and the request; one hole pitch is drawn 48 mm where the drawing gives 50 mm.
  * Every part is fictional; no workshop file is read or copied.
  */
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample } from './documents';
 
 type XY = [x: number, y: number];

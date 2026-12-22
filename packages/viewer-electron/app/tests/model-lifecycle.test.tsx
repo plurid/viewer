@@ -2,8 +2,8 @@
 import type * as ThreeModule from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import ModelPreview from '@/renderer/previews/modules/ModelPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 
 const disposedWhileConnected = vi.hoisted(() => [] as boolean[]);
 vi.mock('three', async (original) => ({

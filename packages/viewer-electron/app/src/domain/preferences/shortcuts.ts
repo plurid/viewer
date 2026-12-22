@@ -1,4 +1,4 @@
-import type { ApplicationSettings } from '../services';
+import type { ApplicationSettings } from '@/domain/services';
 import { keyGlyphs, keyParts, lowerKey, upperKey } from './keymap';
 export const defaultShortcuts: Record<string, string> = {
   palette: 'Cmd+K',

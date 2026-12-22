@@ -3,9 +3,9 @@
  * run (the microphone, a native confirmation, your mounted volumes) are listed with the reason
  * they are not captured.
  */
-import { pageCall } from '../../../tests/native/runtime/page-function';
-import { NewerBuildNeeded } from '../page';
-import type { ReviewPage } from '../page';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { NewerBuildNeeded } from '@tools/review/page';
+import type { ReviewPage } from '@tools/review/page';
 import {
   deepFolder,
   gitSample,
@@ -16,9 +16,9 @@ import {
   sampleFiles,
   sampleFolders,
   workspaceName,
-} from '../samples';
-import type { ReviewArea, Scene } from '../types';
-import { coverageVariants } from '../variants';
+} from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
+import { coverageVariants } from '@tools/review/variants';
 
 /** The Window Dialog Rule and the owner's standards, for any dialog. */
 const dialogRules = [
@@ -782,6 +782,51 @@ const replaceExisting: Scene = {
   },
 };
 
+const pausedCopy: Scene = {
+  id: 'operations-paused-copy',
+  title: 'A paused copy in File Operations',
+  mustBeTrue: [
+    'The paused copy says Paused, and its button is Resume operation.',
+    'Resume and Cancel are the same size, on one line with the name of the job.',
+    'The copy that waits for an answer shows no Pause.',
+  ],
+  setup: { folder: samples, view: 'list' },
+  variants: coverageVariants,
+  covers: { dialogs: ['OperationsPanel'] },
+  focus: ['.operations-panel'],
+  async steps(page) {
+    // the first copy asks about a name; the second waits behind it, so it is there to pause
+    const jobs = await page.evaluate(
+      pageCall(
+        async (first: string, second: string, destination: string) => {
+          const copy = (source: string) =>
+            window.viewer.operate({ kind: 'copy', sources: [source], destination });
+          const jobs = [await copy(first), await copy(second)];
+          await window.viewer.pauseJob(jobs[1]!, true);
+          return jobs;
+        },
+        page.path(samples, sampleFiles.pdf),
+        page.path(samples, sampleFiles.pdf),
+        page.path(sampleFolders.copies),
+      ),
+    );
+    page.afterCapture.push(async () => {
+      await page.evaluate(
+        pageCall(async (ids: string[]) => {
+          for (const id of ids.toReversed()) await window.viewer.cancelJob(id);
+        }, jobs),
+      );
+      await page.until(
+        () => page.evaluate(pageCall(() => window.viewer.jobs())),
+        (all) => jobs.every((id) => all.some((job) => job.id === id && job.status === 'cancelled')),
+        'Sample copies cancelled',
+      );
+    });
+    await page.waitFor('.operations-panel .operation-paused');
+    await page.waitFor('.operations-panel .collision-actions');
+  },
+};
+
 const journalExport: Scene = {
   id: 'dialog-export-journal',
   title: 'Export Journal from the sample profile',
@@ -978,6 +1023,7 @@ export const dialogScenes: ReviewArea = {
     actionReview,
     operationReview,
     replaceExisting,
+    pausedCopy,
     journalExport,
     forgetPlanes,
     lensRules,

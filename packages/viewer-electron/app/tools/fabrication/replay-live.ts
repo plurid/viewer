@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { reasoningEfforts } from '../../src/domain/models/providers';
+import { reasoningEfforts } from '@/domain/models/providers';
 import { evaluateLive } from './evaluate-live';
 
 const retainedSchema = z.object({

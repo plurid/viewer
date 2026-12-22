@@ -2,7 +2,7 @@ import { open } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { officeFontConfiguration } from '../src/desktop/previews/office-font-manifest';
+import { officeFontConfiguration } from '@/desktop/previews/office-font-manifest';
 
 const metadataSchema = z
   .object({

@@ -6,15 +6,15 @@ import path from 'node:path';
 import { Archives } from './archives';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import type { DocumentData } from '../../domain/services';
-import { fileCoordination } from '../files/file-coordination';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
-import { epubReference, epubImagePath, epubImageLimit } from '../../domain/previews/documents/epub';
-import { officeFamily, readsOfficeContent } from '../../domain/previews/documents/layout';
-import { mobiFormats } from '../../domain/previews/documents/reading-book';
-import { webArchiveFormats } from '../../domain/previews/saved-page';
-import { mailFormats } from '../../domain/previews/mail/formats';
-import { inspectedKind, inspectedLimits } from '../../domain/previews/inspected';
+import type { DocumentData } from '@/domain/services';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
+import { epubReference, epubImagePath, epubImageLimit } from '@/domain/previews/documents/epub';
+import { officeFamily, readsOfficeContent } from '@/domain/previews/documents/layout';
+import { mobiFormats } from '@/domain/previews/documents/reading-book';
+import { webArchiveFormats } from '@/domain/previews/saved-page';
+import { mailFormats } from '@/domain/previews/mail/formats';
+import { inspectedKind, inspectedLimits } from '@/domain/previews/inspected';
 const run = promisify(execFile);
 const decode = (value: string) =>
   value

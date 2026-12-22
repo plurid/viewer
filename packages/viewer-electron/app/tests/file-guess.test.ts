@@ -5,16 +5,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createModelHandlers } from '../src/desktop/ipc/model-handlers';
-import { ModelPermissions } from '../src/desktop/models/model-permissions';
-import type { Providers } from '../src/desktop/models/providers';
-import type { SettingsService } from '../src/desktop/preferences/settings';
-import type { Credentials } from '../src/desktop/models/providers';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import type { ModelProvider } from '../src/domain/services';
-import { newModelProvider } from '../src/domain/models/providers';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { createModelHandlers } from '@/desktop/ipc/model-handlers';
+import { ModelPermissions } from '@/desktop/models/model-permissions';
+import type { Providers } from '@/desktop/models/providers';
+import type { SettingsService } from '@/desktop/preferences/settings';
+import type { Credentials } from '@/desktop/models/providers';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import type { ModelProvider } from '@/domain/services';
+import { newModelProvider } from '@/domain/models/providers';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let permissions: ModelPermissions;

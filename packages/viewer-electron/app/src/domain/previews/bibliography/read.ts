@@ -1,5 +1,5 @@
 import { arxivID } from './identifiers';
-import { plural } from '../../plural';
+import { plural } from '@/domain/plural';
 import { assignKeys } from './keys';
 import { inherit } from './inherit';
 import { searchText } from './tex';

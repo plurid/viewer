@@ -5,8 +5,8 @@ import {
   TrashOrigins,
   trashOriginFileName,
   trashOriginLimit,
-} from '../src/desktop/operations/trash-origins';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/operations/trash-origins';
+import { temporaryRoot } from '@tools/temporary';
 
 const stores: TrashOrigins[] = [];
 afterEach(async () => {

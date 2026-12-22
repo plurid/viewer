@@ -4,15 +4,15 @@ import { lstat, mkdir, readFile, realpath, rename, writeFile } from 'node:fs/pro
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GitWorktrees } from '../src/desktop/comparison/worktrees';
+import { GitWorktrees } from '@/desktop/comparison/worktrees';
 import {
   maximumWorktrees,
   parseGitWorktrees,
   type WorktreeCatalog,
-} from '../src/domain/comparison/worktrees';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/comparison/worktrees';
+import { schemas } from '@/desktop/ipc/schemas';
+import { agentCommandID } from '@/domain/agents/safety';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const execute = promisify(execFile);
 const roots: string[] = [];

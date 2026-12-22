@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { chatStepSchema } from '../../domain/models/chat';
-import type { ProviderCheckKind, ProviderCheckResult } from '../../domain/models/provider-checks';
+import { chatStepSchema } from '@/domain/models/chat';
+import type { ProviderCheckKind, ProviderCheckResult } from '@/domain/models/provider-checks';
 import { providerAbort, providerResponseJSON, requestProvider } from './provider-response';
 import { geminiGenerationSchema } from './provider-schema';
 

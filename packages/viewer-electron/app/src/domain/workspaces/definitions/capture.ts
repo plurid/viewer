@@ -1,6 +1,6 @@
-import type { Pane, Workspace } from '../../contracts';
-import type { TileSplit } from '../tiling';
-import { pruneTileTree } from '../tiling';
+import type { Pane, Workspace } from '@/domain/contracts';
+import type { TileSplit } from '@/domain/workspaces/tiling';
+import { pruneTileTree } from '@/domain/workspaces/tiling';
 import type {
   DefinitionEntry,
   DefinitionPlane,
@@ -10,7 +10,7 @@ import type {
 import { definitionEntrySchema } from './schema';
 import { slug } from './keys';
 import { normalizedProjectName, resolveDefinitionPath, tokenizePath } from './paths';
-import { definitionShares } from '../ownership';
+import { definitionShares } from '@/domain/workspaces/ownership';
 
 export interface SkippedDefinitionPlane {
   id: string;

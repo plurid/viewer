@@ -1,9 +1,9 @@
 import { mkdir, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import * as integration from '../src/desktop/windows/test-integration';
-import { nativeTestRemovalsBlocked } from '../src/desktop/native/test-removal-policy';
+import { temporaryRoot } from '@tools/temporary';
+import * as integration from '@/desktop/windows/test-integration';
+import { nativeTestRemovalsBlocked } from '@/desktop/native/test-removal-policy';
 
 describe('native integration fixtures', () => {
   const options = {

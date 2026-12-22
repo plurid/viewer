@@ -6,22 +6,22 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import { NestingPanel } from '../src/renderer/layout/nesting/NestingPanel';
-import { nestWithoutPlane } from '../src/renderer/layout/nesting/headless';
-import { forgetNestings, preparedNestings } from '../src/renderer/layout/nesting/prepared';
-import { flushState, initialize } from '../src/renderer/state/store';
-import { jobParts } from '../tools/playground/samples/fabrication';
+import type { FileEntry } from '@/domain/contracts';
+import { NestingPanel } from '@/renderer/layout/nesting/NestingPanel';
+import { nestWithoutPlane } from '@/renderer/layout/nesting/headless';
+import { forgetNestings, preparedNestings } from '@/renderer/layout/nesting/prepared';
+import { flushState, initialize } from '@/renderer/state/store';
+import { jobParts } from '@tools/playground/samples/fabrication';
 
-vi.mock('../src/renderer/workspace/context', () => ({
+vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openPath: vi.fn(async () => {}) }),
 }));
 /** The plane's workers, run in this thread: the same reader and search, a short budget. */
-vi.mock('../src/renderer/layout/nesting/workers', async () => {
-  const { readCutDrawing } = await import('../src/domain/layout/nesting/drawing');
-  const { extractParts, suggestedMarks } = await import('../src/domain/layout/nesting/parts');
-  const { nestSearch } = await import('../src/domain/layout/nesting/search');
-  const samples = await import('../tools/playground/samples/fabrication');
+vi.mock('@/renderer/layout/nesting/workers', async () => {
+  const { readCutDrawing } = await import('@/domain/layout/nesting/drawing');
+  const { extractParts, suggestedMarks } = await import('@/domain/layout/nesting/parts');
+  const { nestSearch } = await import('@/domain/layout/nesting/search');
+  const samples = await import('@tools/playground/samples/fabrication');
   const sources: Record<string, () => string> = {
     ...Object.fromEntries(
       samples.jobParts.map((part) => [

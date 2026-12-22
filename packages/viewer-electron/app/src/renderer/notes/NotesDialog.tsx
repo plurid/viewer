@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { NoteSummary } from '../../domain/editing/notes';
-import { errorMessage } from '../../domain/errors';
-import type { WorkspaceController } from '../workspace/context';
-import { Dialog, Loading } from '../ui/primitives';
+import type { NoteSummary } from '@/domain/editing/notes';
+import { errorMessage } from '@/domain/errors';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
 import './notes.css';
 import { flushNotes } from './sessions';
 import { TrashNoteDialog } from './TrashNoteDialog';
-import { IconButton } from '../ui/primitives';
+import { IconButton } from '@/renderer/ui/primitives';
 
 export function NotesDialog({
   workspace,

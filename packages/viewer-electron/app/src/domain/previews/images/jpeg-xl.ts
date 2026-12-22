@@ -1,4 +1,4 @@
-import { asView, type PreviewBytes } from '../data/bytes';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 
 const limit = () => new Error('This JPEG XL image exceeds the preview limit.');
 const invalid = () => new Error('This JPEG XL image is damaged or unsupported.');

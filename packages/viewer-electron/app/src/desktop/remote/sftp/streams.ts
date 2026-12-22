@@ -1,5 +1,6 @@
+import type { PauseSwitch } from '@/domain/operations/pause';
 import type { SFTPClient, SFTPRequestOptions } from './client';
-import { remoteLimits } from '../../../domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 import { protocolAssert, sftpBounds } from './codec';
 import { sftpAbortError, SFTPError } from './errors';
 
@@ -10,6 +11,8 @@ export interface SFTPStreamOptions {
   chunkBytes?: number;
   stallTimeoutMs?: number;
   onProgress?: (bytes: bigint) => void;
+  /** A read waits here before it hands on its next block; what was asked for still arrives. */
+  pause?: PauseSwitch;
   onInFlight?: (bytes: number) => void;
 }
 
@@ -294,6 +297,7 @@ export async function* pread(
           }
           const data = result.data;
           consumed += data.length;
+          await options.pause?.wait(options.signal);
           yield data;
           lifetime.check();
           if (consumed === block.length) break;

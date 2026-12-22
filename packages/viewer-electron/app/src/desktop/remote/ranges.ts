@@ -1,5 +1,5 @@
-import type { FileEntry } from '../../domain/contracts';
-import { remoteLimits } from '../../domain/remote/limits';
+import type { FileEntry } from '@/domain/contracts';
+import { remoteLimits } from '@/domain/remote/limits';
 import type { RemoteConnections } from './connections';
 import { codeOf, failure } from './server';
 import type { RemoteFileVersion } from './session';

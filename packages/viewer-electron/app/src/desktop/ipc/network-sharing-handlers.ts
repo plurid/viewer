@@ -1,5 +1,5 @@
 import type { ApiHandlers } from './schemas';
-import type { NetworkSharing } from '../files/network-sharing';
+import type { NetworkSharing } from '@/desktop/files/network-sharing';
 
 interface SharingHandlerPorts {
   available: boolean;

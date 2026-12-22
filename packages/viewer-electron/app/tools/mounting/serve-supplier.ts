@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { startSupplier } from './supplier';
-import { temporaryRoot } from '../temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 const [drawing, material, thickness, quantity = '1'] = process.argv.slice(2);
 if (!drawing || !material || !thickness)

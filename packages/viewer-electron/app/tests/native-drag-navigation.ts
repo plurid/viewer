@@ -4,11 +4,11 @@ import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { ownedApp, until } from './owned-app';
-import type { SavedState } from '../src/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
 import { attributeOf, countOf, exists, focus } from './native/runtime/page';
 import type { PageExpression } from './native/runtime/page-function';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const binary =
   process.env.VIEWER_TEST_BINARY ||

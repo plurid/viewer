@@ -5,7 +5,7 @@ import type {
   OpenPGPKind,
   PEMBlock,
 } from './certificates';
-import type { Digest } from '../digest';
+import type { Digest } from '@/domain/previews/digest';
 import { base64Bytes } from './certificates';
 
 const armorKinds: Readonly<Record<string, OpenPGPKind>> = {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { gitCommitMessageLimit } from '../../domain/comparison/git-actions';
-import { errorMessage } from '../../domain/errors';
-import { Dialog, PathField } from '../ui/primitives';
+import { gitCommitMessageLimit } from '@/domain/comparison/git-actions';
+import { errorMessage } from '@/domain/errors';
+import { Dialog, PathField } from '@/renderer/ui/primitives';
 import './commit-dialog.css';
 
 export interface CommitDialogProps {

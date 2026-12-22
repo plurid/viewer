@@ -2,9 +2,9 @@
  * A text item's line as the layout writer draws it: in Helvetica, shortened by its metrics, when
  * WinAnsi holds the line; otherwise in the system sans-serif, shortened by its measured width.
  */
-import { fitHelvetica, inWinAnsi, plainText } from '../../domain/layout/helvetica';
-import type { TextWeight } from '../../domain/layout/helvetica';
-import type { LayoutItem } from '../../domain/layout/plan';
+import { fitHelvetica, inWinAnsi, plainText } from '@/domain/layout/helvetica';
+import type { TextWeight } from '@/domain/layout/helvetica';
+import type { LayoutItem } from '@/domain/layout/plan';
 
 type TextItem = Extract<LayoutItem, { kind: 'text' }>;
 export type LineFont = 'helvetica' | 'system';

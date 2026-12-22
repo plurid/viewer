@@ -1,12 +1,12 @@
-import type { AgentWorkspaceSnapshot } from '../../domain/agents/requests';
+import type { AgentWorkspaceSnapshot } from '@/domain/agents/requests';
 import type {
   AgentTaskSetup,
   AgentTaskResult,
   TaskWorkflowInput,
   TaskWorkflowReply,
-} from '../../domain/agents/task-workflow';
-import { errorMessage } from '../../domain/errors';
-import type { AgentTaskWorkflows } from '../agents/task-workflow';
+} from '@/domain/agents/task-workflow';
+import { errorMessage } from '@/domain/errors';
+import type { AgentTaskWorkflows } from '@/desktop/agents/task-workflow';
 
 interface Owner {
   originID: string;

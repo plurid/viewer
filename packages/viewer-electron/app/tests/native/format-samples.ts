@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { defaultPlaygroundDirectory } from '../../tools/playground/main';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultPlaygroundDirectory } from '@tools/playground/main';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { countOf, exists } from './runtime/page';
 import { selectRow } from './runtime/select-row';
 import { pageCall } from './runtime/page-function';

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { citationTarget, type ReferenceRow } from '../../domain/previews/bibliography/catalog';
-import { neighbors, worksByName, type Neighbor } from '../../domain/previews/bibliography/graph';
-import { plural } from '../../domain/plural';
-import { IconButton } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
+import { citationTarget, type ReferenceRow } from '@/domain/previews/bibliography/catalog';
+import { neighbors, worksByName, type Neighbor } from '@/domain/previews/bibliography/graph';
+import { plural } from '@/domain/plural';
+import { IconButton } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
 import type { Nearby } from './nearby';
 import { researchBase, type ResearchContext, researchLabel } from './research-files';
 

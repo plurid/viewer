@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { trashLocation, trashName, type DesktopPlatform } from '../../domain/files/trash';
-import { applicationsPath } from '../operations/trash-locations';
+import { trashLocation, trashName, type DesktopPlatform } from '@/domain/files/trash';
+import { applicationsPath } from '@/desktop/operations/trash-locations';
 
 type KnownFolder = 'desktop' | 'documents' | 'downloads' | 'pictures' | 'videos' | 'music';
 

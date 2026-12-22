@@ -1,16 +1,16 @@
-import { listColumns } from '../../domain/preferences/list-columns';
-import { titleCase } from '../../domain/title-case';
-import { normalizePreferences } from '../../domain/preferences/ui';
+import { listColumns } from '@/domain/preferences/list-columns';
+import { titleCase } from '@/domain/title-case';
+import { normalizePreferences } from '@/domain/preferences/ui';
 import {
   changePreferences,
   folderPresentation,
   updateFolderPresentation,
   applyFolderAsDefaults,
   getState,
-} from '../state/store';
+} from '@/renderer/state/store';
 import { folderCommandPath } from './folder-target';
 import type { CommandContext, CommandDefinition } from './registry';
-import type { SortKey } from '../../domain/contracts';
+import type { SortKey } from '@/domain/contracts';
 
 const sortKeys: readonly SortKey[] = ['name', 'modified', 'created', 'size', 'kind', 'extension'];
 const sortLabels: Readonly<Record<SortKey, string>> = {

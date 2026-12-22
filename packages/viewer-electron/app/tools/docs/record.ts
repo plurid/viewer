@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { ownedApp } from '../../tests/owned-app';
+import type { ownedApp } from '@tests/owned-app';
 
 export type Connection = Awaited<ReturnType<Awaited<ReturnType<typeof ownedApp>>['connect']>>;
 const execute = promisify(execFile);

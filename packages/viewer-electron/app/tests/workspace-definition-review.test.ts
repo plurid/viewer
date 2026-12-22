@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parse } from 'jsonc-parser';
-import type { CatalogInput } from '../src/domain/workspaces/definitions/catalog';
-import { resolveCatalog } from '../src/domain/workspaces/definitions/catalog';
-import { workspacesFileSchema } from '../src/domain/workspaces/definitions/schema';
-import { decodeProjects } from '../src/desktop/workspaces/project-manager';
+import type { CatalogInput } from '@/domain/workspaces/definitions/catalog';
+import { resolveCatalog } from '@/domain/workspaces/definitions/catalog';
+import { workspacesFileSchema } from '@/domain/workspaces/definitions/schema';
+import { decodeProjects } from '@/desktop/workspaces/project-manager';
 import { hashDefinition, sampleProject } from './workspace-definition-fixtures';
 
 const resolve = (workspaces: Record<string, unknown>, extra: Partial<CatalogInput> = {}) =>

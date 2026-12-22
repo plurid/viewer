@@ -12,12 +12,12 @@ import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import DxfParser from 'dxf-parser';
 import initDjvu, { WasmDocument, wasmSimd128Supported } from 'djvu-rs';
-import { localSamples } from '../tools/playground/catalog';
-import { openPlayground } from '../tools/playground/files';
-import type { Sample } from '../tools/playground/types';
-import { Archives } from '../src/desktop/previews/archives';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { temporaryRoot } from '../tools/temporary';
+import { localSamples } from '@tools/playground/catalog';
+import { openPlayground } from '@tools/playground/files';
+import type { Sample } from '@tools/playground/types';
+import { Archives } from '@/desktop/previews/archives';
+import { extractDocument } from '@/desktop/previews/formats';
+import { temporaryRoot } from '@tools/temporary';
 
 const require = createRequire(import.meta.url);
 // jsdom is an existing test dependency without published types in this checkout.

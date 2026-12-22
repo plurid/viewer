@@ -1,8 +1,8 @@
 import type { ResolvedCommand } from './registry';
 import type { Suggestion } from './suggestions';
-import type { IconName } from '../ui/Icon';
-import type { HeaderLead } from '../workspace/header-overflow';
-import { recentWorkspaceLimit } from '../../domain/workspaces/catalog';
+import type { IconName } from '@/renderer/ui/Icon';
+import type { HeaderLead } from '@/renderer/workspace/header-overflow';
+import { recentWorkspaceLimit } from '@/domain/workspaces/catalog';
 
 export interface MenuSection {
   label?: string;
@@ -22,6 +22,8 @@ const direct = [
     'quick-preview',
     'preview-together',
     'open-with',
+    // shown only for an item that is not on this Mac yet
+    'download-now',
     'extract',
   ],
   // an item on a server has commands of its own for some of these (remote/folder-commands.ts)

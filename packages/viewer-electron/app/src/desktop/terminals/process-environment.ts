@@ -1,4 +1,4 @@
-import type { TerminalProfile } from '../../domain/automation/actions';
+import type { TerminalProfile } from '@/domain/automation/actions';
 
 export const shellExecutable = (profile: TerminalProfile) =>
   profile.executable ||

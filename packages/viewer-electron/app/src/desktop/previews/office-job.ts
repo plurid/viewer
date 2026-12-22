@@ -1,4 +1,4 @@
-import { isOfficeFormat, type OfficeFormat } from '../../domain/previews/documents/layout';
+import { isOfficeFormat, type OfficeFormat } from '@/domain/previews/documents/layout';
 
 export interface OfficeRenderOptions {
   name?: string;

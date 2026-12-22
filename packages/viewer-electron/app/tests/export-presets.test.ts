@@ -4,12 +4,12 @@ import {
   exportPresetCatalog,
   imagePresetPlan,
   pdfEmailPreset,
-} from '../src/domain/operations/export-presets';
-import type { FileEntry } from '../src/domain/contracts';
-import { programCommands } from '../src/renderer/commands/programs';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { initialize } from '../src/renderer/state/store';
+} from '@/domain/operations/export-presets';
+import type { FileEntry } from '@/domain/contracts';
+import { programCommands } from '@/renderer/commands/programs';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { initialize } from '@/renderer/state/store';
 const file = (extension: string): FileEntry => ({
   path: '/fixture/source.' + extension,
   parent: '/fixture',

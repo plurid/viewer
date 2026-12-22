@@ -5,13 +5,13 @@
  */
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { useOfficeDocument } from '../src/renderer/previews/useOfficeDocument';
-import OfficePreview from '../src/renderer/previews/modules/OfficePreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { DocumentRequest } from '../src/domain/previews/documents/requests';
-import { documentRequestSchema } from '../src/domain/previews/documents/requests';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { initialize } from '../src/renderer/state/store';
+import { useOfficeDocument } from '@/renderer/previews/useOfficeDocument';
+import OfficePreview from '@/renderer/previews/modules/OfficePreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { DocumentRequest } from '@/domain/previews/documents/requests';
+import { documentRequestSchema } from '@/domain/previews/documents/requests';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { initialize } from '@/renderer/state/store';
 
 afterEach(() => {
   cleanup();

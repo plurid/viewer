@@ -1,14 +1,20 @@
 import { useEffect } from 'react';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { AgentWorkspaceSnapshot, CommandDescriptor } from '../../domain/agents/requests';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { parentPath } from '../../domain/workspaces/planes';
-import { agentCatalog } from '../commands/agent-catalog';
-import { captureTarget } from '../commands/programs';
-import { namesServer } from '../commands/registry';
-import type { CommandContext, CommandRegistry } from '../commands/registry';
-import { activeWorkspace, getState, report, subscribe, type ViewerState } from '../state/core';
-import type { WorkspaceController } from '../workspace/context';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { AgentWorkspaceSnapshot, CommandDescriptor } from '@/domain/agents/requests';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { parentPath } from '@/domain/workspaces/planes';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
+import { captureTarget } from '@/renderer/commands/programs';
+import { namesServer } from '@/renderer/commands/registry';
+import type { CommandContext, CommandRegistry } from '@/renderer/commands/registry';
+import {
+  activeWorkspace,
+  getState,
+  report,
+  subscribe,
+  type ViewerState,
+} from '@/renderer/state/core';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 const publicationDelay = 80;
 const selectionLimit = 2000;

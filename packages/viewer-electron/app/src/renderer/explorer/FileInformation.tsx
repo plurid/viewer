@@ -1,21 +1,87 @@
-import { sameIdentity, temporalIdentity } from '../../domain/files/item-identity';
-import { sameCapturedItem } from '../../domain/files/entries';
-import { useEffect, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { formatBytes, kindLabel } from '../../domain/files/entries';
-import { plural } from '../../domain/plural';
+import { sameIdentity, temporalIdentity } from '@/domain/files/item-identity';
+import { sameCapturedItem } from '@/domain/files/entries';
+import { useEffect, useRef, useState } from 'react';
+import type { FileEntry } from '@/domain/contracts';
+import { formatBytes, kindLabel } from '@/domain/files/entries';
+import { plural } from '@/domain/plural';
 import {
   informationChanges,
   tagColors,
   type FileInformation as Information,
-} from '../../domain/files/information';
-import { Dialog, IconButton, PathField } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { Disclosure } from '../ui/Disclosure';
+  type FileInformationPatch,
+} from '@/domain/files/information';
+import { CopyButton, Dialog, IconButton, PathField } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import { SelectionSize, calculateSize } from './sizes';
-import { getState, report } from '../state/store';
-import { errorMessage } from '../../domain/errors';
+import { sha256 } from './checksum';
+import { notDownloadedLabel } from './NotDownloadedMark';
+import { getState, report } from '@/renderer/state/store';
+import { errorMessage } from '@/domain/errors';
 import { NetworkSharingSection } from './NetworkSharing';
+
+/** A file's SHA-256, read when asked for: a large file takes a while, and Cancel stops it. */
+function ChecksumRow({ path }: { path: string }) {
+  const [hash, setHash] = useState<string>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const reading = useRef<AbortController>(undefined);
+  // a closed Get Info, or another file, stops the read
+  useEffect(() => () => reading.current?.abort(), [path]);
+  const calculate = async () => {
+    const abort = new AbortController();
+    reading.current = abort;
+    setBusy(true);
+    setError('');
+    try {
+      const value = await sha256(path, abort.signal);
+      if (!abort.signal.aborted) setHash(value);
+    } catch (cause) {
+      if (!abort.signal.aborted) setError(errorMessage(cause));
+    } finally {
+      if (reading.current === abort) {
+        reading.current = undefined;
+        setBusy(false);
+      }
+    }
+  };
+  const cancel = () => {
+    reading.current?.abort();
+    reading.current = undefined;
+    setBusy(false);
+  };
+  return (
+    <>
+      <dt>SHA-256</dt>
+      <dd className="information-checksum">
+        {hash ? (
+          <span className="path-field">
+            <code className="path-text">{hash}</code>
+            <CopyButton copy={{ text: hash }} label="Copy SHA-256" />
+          </span>
+        ) : busy ? (
+          <>
+            <span className="muted" role="status">
+              Reading the file…
+            </span>
+            <button type="button" onClick={cancel}>
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => void calculate()}>
+            Calculate
+          </button>
+        )}
+        {error && (
+          <span className="error" role="alert">
+            {error}
+          </span>
+        )}
+      </dd>
+    </>
+  );
+}
 
 function InformationEditor({ entry }: { entry: FileEntry }) {
   const [original, setOriginal] = useState<Information>();
@@ -25,7 +91,9 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
   const [tagName, setTagName] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<'saved' | 'undone'>();
+  /** What the last save replaced, for its Undo. */
+  const [replaced, setReplaced] = useState<Information>();
   const { path: file, identity, kind } = entry;
   const synthetic = temporalIdentity(identity, kind, entry.created).includes(':synthetic:file:');
   const created = synthetic ? entry.created : 0;
@@ -49,7 +117,8 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
         setOriginal(value);
         setDraft(value);
         setError('');
-        setSaved(false);
+        setSaved(undefined);
+        setReplaced(undefined);
       })
       .catch((cause: unknown) => {
         if (active) setError(errorMessage(cause));
@@ -66,7 +135,24 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
   const disabled = busy || loading || !draft?.canEdit;
   const change = (patch: Partial<Information>) => {
     setDraft((value) => value && { ...value, ...patch });
-    setSaved(false);
+    setSaved(undefined);
+  };
+  /** Saves `patch` over `from`; the information it replaced is what Undo brings back. */
+  const save = async (from: Information, patch: FileInformationPatch, undoing = false) => {
+    setBusy(true);
+    setError('');
+    setSaved(undefined);
+    try {
+      const value = await window.viewer.fileInformationUpdate(entry.path, from.revision, patch);
+      setOriginal(value);
+      setDraft(value);
+      setReplaced(undoing ? undefined : from);
+      setSaved(undoing ? 'undone' : 'saved');
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
   };
   const addTag = () => {
     const name = tagName.trim();
@@ -89,23 +175,7 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
       onSubmit={async (event) => {
         event.preventDefault();
         if (!original || !draft || !dirty || disabled) return;
-        setBusy(true);
-        setError('');
-        setSaved(false);
-        try {
-          const value = await window.viewer.fileInformationUpdate(
-            entry.path,
-            original.revision,
-            changes,
-          );
-          setOriginal(value);
-          setDraft(value);
-          setSaved(true);
-        } catch (cause) {
-          setError(errorMessage(cause));
-        } finally {
-          setBusy(false);
-        }
+        await save(original, changes);
       }}
     >
       {loading && (
@@ -275,8 +345,17 @@ function InformationEditor({ entry }: { entry: FileEntry }) {
       <div className="information-save">
         {saved && (
           <span className="muted" role="status">
-            Saved
+            {saved === 'saved' ? 'Saved' : 'Undone'}
           </span>
+        )}
+        {saved === 'saved' && original && replaced && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void save(original, informationChanges(original, replaced), true)}
+          >
+            Undo
+          </button>
         )}
         {!saved && dirty && (
           <span className="muted" role="status">
@@ -347,6 +426,13 @@ export function FileInformation({ entries, onClose }: { entries: FileEntry[]; on
               <dd>{entry.modified ? new Date(entry.modified).toLocaleString() : '--'}</dd>
               <dt>Created</dt>
               <dd>{entry.created ? new Date(entry.created).toLocaleString() : '--'}</dd>
+              {entry.notDownloaded && (
+                <>
+                  <dt>Contents</dt>
+                  <dd>{notDownloadedLabel}</dd>
+                </>
+              )}
+              {entry.kind === 'file' && <ChecksumRow key={entry.path} path={entry.path} />}
               {entry.linkTarget && (
                 <>
                   <dt>Target</dt>

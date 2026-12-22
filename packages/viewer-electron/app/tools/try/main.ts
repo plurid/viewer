@@ -3,29 +3,34 @@
  * use. It takes a review scene, a prepared check or its number, or any command of the feature map.
  * Every try has its own profile and sample home; a server is a throwaway container on this Mac.
  */
-import { lstat, mkdir, readFile, realpath } from 'node:fs/promises';
+import { lstat, mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { ownedApp, until } from '../../tests/owned-app';
-import { answersByAddress, fakeWebDAVHelper } from '../../tests/support/fake-webdav-mount';
-import { screenshot } from '../docs/record';
-import { plain, readChecks } from '../features/catalog';
-import type { ManualCheck } from '../features/catalog';
-import { readEvidence, scenesOf } from '../features/evidence';
-import { allFeatures } from '../features/map';
-import { readTemplate } from '../review/launch';
-import type { ReviewApp, ReviewConnection } from '../review/launch';
-import { ReviewPage } from '../review/page';
-import { writeProfile } from '../review/profile';
-import { createKindSamples, createSamples, sampleFiles, sampleFolders } from '../review/samples';
-import { transferSamples } from '../review/samples';
-import { reviewAreas } from '../review/scenes';
-import type { SceneSetup, Variant } from '../review/types';
-import { variant } from '../review/variants';
-import { temporaryRoot } from '../temporary';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { ownedApp, until } from '@tests/owned-app';
+import { answersByAddress, fakeWebDAVHelper } from '@tests/support/fake-webdav-mount';
+import { screenshot } from '@tools/docs/record';
+import { plain } from '@tools/features/catalog';
+import type { ManualCheck } from '@tools/features/catalog';
+import { readEvidence, scenesOf } from '@tools/features/evidence';
+import { allChecks, allFeatures } from '@tools/features/map';
+import { readTemplate } from '@tools/review/launch';
+import type { ReviewApp, ReviewConnection } from '@tools/review/launch';
+import { ReviewPage } from '@tools/review/page';
+import { writeProfile } from '@tools/review/profile';
+import {
+  createKindSamples,
+  createSamples,
+  sampleFiles,
+  sampleFolders,
+} from '@tools/review/samples';
+import { transferSamples } from '@tools/review/samples';
+import { reviewAreas } from '@tools/review/scenes';
+import type { SceneSetup, Variant } from '@tools/review/types';
+import { variant } from '@tools/review/variants';
+import { temporaryRoot } from '@tools/temporary';
 import { findTrial } from './find';
 import { fillHome } from './home';
 import type { Trial } from './find';
@@ -178,7 +183,7 @@ async function openServer(page: TryPage, index = 0): Promise<void> {
 /** Leaves the app as a situation says it is handed over. */
 async function openSituation(stage: Stage, situation: Situation): Promise<void> {
   const { page } = stage;
-  if (situation.open === 'saved') return;
+  if (situation.open === 'saved' || situation.open === 'files') return;
   if (situation.open === 'pair') {
     await page.select(page.path(transferSamples.uploaded, sampleFiles.text));
     await page.palette('View Side by Side');
@@ -342,12 +347,12 @@ function sayCheck(check: ManualCheck): void {
 }
 
 function sayServer(server: TryServer, situation: Situation): void {
+  if (!situation.server) return;
   say('Server A is Build box. Server B is Staging, behind a jump host. Both are one container on');
   say(`this Mac. A shell there: ${server.terminal}`);
   say('Archive has no server behind it: it shows what an unreachable one looks like.');
   if (situation.server.signIn === 'password') say('Password: ' + server.password);
   if (situation.server.signIn === 'passphrase') say('Passphrase: ' + server.passphrase);
-  if (situation.macTrash) say('A move from this Mac puts the sample file in your Mac’s own Trash.');
   say();
 }
 
@@ -406,9 +411,7 @@ async function askResults(
 async function main(): Promise<void> {
   const options = readOptions(process.argv.slice(2));
   const features = await allFeatures(documents);
-  const checks = readChecks(
-    await readFile(path.join(documents, 'development/server-checks.md'), 'utf8'),
-  );
+  const checks = await allChecks(documents);
   if (options.list) {
     say('Prepared checks');
     for (const item of situations) say(`  ${item.id}: ${item.title} (${item.checks.join(', ')})`);
@@ -462,7 +465,7 @@ async function open(
     folder: situation?.open === 'pair' ? transferSamples.uploaded : sampleFolders.samples,
     view: 'list',
     sidebar: true,
-    ...(situation || behind === 'VIEWER_REMOTE=1' ? { servers: true } : {}),
+    ...(situation?.server || behind === 'VIEWER_REMOTE=1' ? { servers: true } : {}),
     ...(behind === 'VIEWER_LIVE_INPUT=1' ? { liveInput: true } : {}),
   };
   if (setup.servers) {
@@ -599,8 +602,10 @@ async function open(
     for (const shown of [stage.page, stage.second])
       await shown?.command('Emulation.setFocusEmulationEnabled', { enabled: false });
     say();
-    if (situation && server) {
-      sayServer(server, situation);
+    if (situation) {
+      if (server) sayServer(server, situation);
+      if (situation.macTrash)
+        say('A move from this Mac puts the sample file in your Mac’s own Trash.');
       const record = (result: Verdict['result'], note: string) =>
         recordResult(appRoot, {
           item: 'check:' + situation.checks[0],

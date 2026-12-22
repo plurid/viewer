@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { AgentProposal } from '../../domain/agents/requests';
-import { proposalRequester, reviewButton, reviewNote } from '../../domain/agents/review';
-import { Dialog, PathField } from '../ui/primitives';
-import { report } from '../state/store';
-import { followSnapshot } from '../state/requests';
-import type { DesktopEvent } from '../../domain/contracts';
-import { onWindowEvent } from '../app/window-events';
+import type { AgentProposal } from '@/domain/agents/requests';
+import { proposalRequester, reviewButton, reviewNote } from '@/domain/agents/review';
+import { Dialog, PathField } from '@/renderer/ui/primitives';
+import { report } from '@/renderer/state/store';
+import { followSnapshot } from '@/renderer/state/requests';
+import type { DesktopEvent } from '@/domain/contracts';
+import { onWindowEvent } from '@/renderer/app/window-events';
 export function AgentReview() {
   const [proposals, setProposals] = useState<AgentProposal[]>([]);
   const [busy, setBusy] = useState(false);

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach } from 'vitest';
-import { CollectionExplorer } from '../src/renderer/explorer/CollectionExplorer';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandsContext } from '../src/renderer/commands/context';
+import { CollectionExplorer } from '@/renderer/explorer/CollectionExplorer';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandsContext } from '@/renderer/commands/context';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import { CollectionControls } from '../src/renderer/ui/collections/Collections';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { itemIdentity, temporalIdentity } from '../src/domain/files/item-identity';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import { CollectionControls } from '@/renderer/ui/collections/Collections';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { itemIdentity, temporalIdentity } from '@/domain/files/item-identity';
 
 afterEach(() => {
   cleanup();

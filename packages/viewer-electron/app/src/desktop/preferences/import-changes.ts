@@ -1,7 +1,7 @@
-import { bindingRows } from '../../domain/preferences/keymap';
-import { findVerb, parseCommandLine } from '../../domain/command-line/verbs';
-import type { ApplicationSettings } from '../../domain/services';
-import { sameJSON } from '../../domain/json';
+import { bindingRows } from '@/domain/preferences/keymap';
+import { findVerb, parseCommandLine } from '@/domain/command-line/verbs';
+import type { ApplicationSettings } from '@/domain/services';
+import { sameJSON } from '@/domain/json';
 /** What an import changes that Viewer may run, reach or send: confirmed before it applies. */
 export function importChanges(current: ApplicationSettings, next: ApplicationSettings): string[] {
   const programs = (settings: ApplicationSettings) =>

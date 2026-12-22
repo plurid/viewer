@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { ZoteroLibrary } from '../src/desktop/previews/zotero';
-import { convert } from '../src/domain/previews/bibliography/convert';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { ZoteroLibrary } from '@/desktop/previews/zotero';
+import { convert } from '@/domain/previews/bibliography/convert';
 
 const requestID = crypto.randomUUID();
 const items = { kind: 'references', requestID } as const;

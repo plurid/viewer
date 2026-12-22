@@ -2,11 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement, useState } from 'react';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import type { LineHost } from '../src/renderer/command-line/host';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import type { LineHost } from '@/renderer/command-line/host';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   addPane,
@@ -14,8 +14,8 @@ import {
   getState,
   initialize,
   setActivePane,
-} from '../src/renderer/state/store';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
+} from '@/renderer/state/store';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

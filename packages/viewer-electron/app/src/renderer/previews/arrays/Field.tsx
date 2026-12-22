@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
-import type { GridInfo, GridSlice } from '../../../domain/previews/arrays/grid';
+import type { GridInfo, GridSlice } from '@/domain/previews/arrays/grid';
 
 export type Palette = 'Color' | 'Grayscale';
 const stops = [

@@ -1,5 +1,5 @@
 import { sample } from './documents';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 
 export function projectSamples(): Sample[] {
   const html = `<!doctype html>

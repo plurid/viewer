@@ -2,16 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { createElement, useState } from 'react';
-import { ThemeSettings } from '../src/renderer/ui/settings/ThemeSettings';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
-import {
-  saveSettingsChange,
-  type SettingsChange,
-} from '../src/renderer/ui/settings/settings-edits';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import type { SettingsSnapshot } from '../src/domain/services';
-import { builtInTheme } from '../src/domain/preferences/themes';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { ThemeSettings } from '@/renderer/ui/settings/ThemeSettings';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
+import { saveSettingsChange, type SettingsChange } from '@/renderer/ui/settings/settings-edits';
+import { SettingsService } from '@/desktop/preferences/settings';
+import type { SettingsSnapshot } from '@/domain/services';
+import { builtInTheme } from '@/domain/preferences/themes';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { choiceLabel } from './support/choice-button';
 
 let directory: string;

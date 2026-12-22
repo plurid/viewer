@@ -1,5 +1,5 @@
 import type { Size } from './geometry';
-import { cameraRawFormats } from '../previews/images/rendered';
+import { cameraRawFormats } from '@/domain/previews/images/rendered';
 
 /** A photo as it is displayed, after its EXIF orientation. */
 export interface ImageSource {

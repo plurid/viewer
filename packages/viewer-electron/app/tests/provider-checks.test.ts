@@ -1,17 +1,14 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { Credentials, Providers, providerBinding } from '../src/desktop/models/providers';
-import { ModelPermissions } from '../src/desktop/models/model-permissions';
-import {
-  providerCheckBody,
-  redactProviderCheckMessage,
-} from '../src/desktop/models/provider-checks';
-import { providerCheckKinds } from '../src/domain/models/provider-checks';
-import { chatStepSchema } from '../src/domain/models/chat';
-import { newModelProvider } from '../src/domain/models/providers';
-import { geminiGenerationSchema } from '../src/desktop/models/provider-schema';
-import { schemas, methodWindows } from '../src/desktop/ipc/schemas';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Credentials, Providers, providerBinding } from '@/desktop/models/providers';
+import { ModelPermissions } from '@/desktop/models/model-permissions';
+import { providerCheckBody, redactProviderCheckMessage } from '@/desktop/models/provider-checks';
+import { providerCheckKinds } from '@/domain/models/provider-checks';
+import { chatStepSchema } from '@/domain/models/chat';
+import { newModelProvider } from '@/domain/models/providers';
+import { geminiGenerationSchema } from '@/desktop/models/provider-schema';
+import { schemas, methodWindows } from '@/desktop/ipc/schemas';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const secret = 'AIzaGENERATED_TEST_SECRET_abcdefghijklmnopqrstuvwxyz';
 const marker = 'VIEWER_PROVIDER_CHECK_OK';

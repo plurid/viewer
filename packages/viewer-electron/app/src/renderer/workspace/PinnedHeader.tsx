@@ -1,8 +1,8 @@
 import { usePluridApi } from '@plurid/plurid-react';
 import type { PluridPinnedChromeContext } from '@plurid/plurid-data';
-import { paneTitle } from '../../domain/workspaces/planes';
-import { activeWorkspace, report, setActivePane, useViewer } from '../state/store';
-import { IconButton } from '../ui/primitives';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { activeWorkspace, report, setActivePane, useViewer } from '@/renderer/state/store';
+import { IconButton } from '@/renderer/ui/primitives';
 import { useWorkspace } from './context';
 import { flattenTree, hostID } from './tree';
 

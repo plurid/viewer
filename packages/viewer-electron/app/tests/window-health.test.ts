@@ -8,7 +8,7 @@ import {
   UNRESPONSIVE_GRACE_MS,
   type RendererWatchHost,
   type StoppedWindowChoice,
-} from '../src/desktop/windows/window-health';
+} from '@/desktop/windows/window-health';
 
 vi.mock('electron', () => ({ dialog: {} }));
 

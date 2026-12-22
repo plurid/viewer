@@ -1,6 +1,6 @@
-import type { FileEntry } from '../../../domain/contracts';
-import type { PreviewBytes } from '../../../domain/previews/data/bytes';
-import { PreviewWorker } from '../worker-client';
+import type { FileEntry } from '@/domain/contracts';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
+import { PreviewWorker } from '@/renderer/previews/worker-client';
 
 export interface BinaryRequest {
   id: number;

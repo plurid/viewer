@@ -9,12 +9,12 @@
 import { mkdir, open, symlink, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RemoteConnections } from '../src/desktop/remote/connections';
-import { RemoteThumbnails } from '../src/desktop/remote/thumbnails';
-import { Thumbnails } from '../src/desktop/previews/thumbnails';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { decodePNG, encodePNG } from '../tools/review/png';
-import type { Picture } from '../tools/review/png';
+import type { RemoteConnections } from '@/desktop/remote/connections';
+import { RemoteThumbnails } from '@/desktop/remote/thumbnails';
+import { Thumbnails } from '@/desktop/previews/thumbnails';
+import { remoteLimits } from '@/domain/remote/limits';
+import { decodePNG, encodePNG } from '@tools/review/png';
+import type { Picture } from '@tools/review/png';
 import { connectLoopback, loopbackOwner } from './support/loopback-remote';
 import type { LoopbackConnection } from './support/loopback-remote';
 import { startLoopbackSSHD } from './support/loopback-sshd';

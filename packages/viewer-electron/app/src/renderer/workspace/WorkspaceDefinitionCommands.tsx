@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { activeWorkspace, useViewer, report } from '../state/core';
+import { activeWorkspace, useViewer, report } from '@/renderer/state/core';
 import { DefinitionCommandsNotice } from './DefinitionCommandsNotice';
 import { useWorkspace } from './context';
 import {
@@ -13,9 +13,9 @@ import {
   hideCommandsNotice,
   useDefinitionChoices,
   waitingDefinitionPanes,
-} from '../terminals/definition-command-session';
-import { definitionRunReason, useTerminalAuthority } from '../terminals/start-authority';
-import { focusCommandTerminal } from '../terminals/command-focus';
+} from '@/renderer/terminals/definition-command-session';
+import { definitionRunReason, useTerminalAuthority } from '@/renderer/terminals/start-authority';
+import { focusCommandTerminal } from '@/renderer/terminals/command-focus';
 
 export function WorkspaceDefinitionCommands({ ready = true }: { ready?: boolean }) {
   const workspace = useViewer(activeWorkspace);

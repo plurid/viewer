@@ -5,12 +5,12 @@ import {
   type LensGroup,
   type LensOp,
   type ResolvedLens,
-} from '../../domain/files/lenses';
-import { parentPath } from '../../domain/workspaces/planes';
-import { plural } from '../../domain/plural';
-import { createLens, editLens, setCollapsedGroups, shareLens } from '../state/lenses';
-import { updateFolderPresentation } from '../state/store';
-import type { LensPrompt } from '../explorer/LensDialogs';
+} from '@/domain/files/lenses';
+import { parentPath } from '@/domain/workspaces/planes';
+import { plural } from '@/domain/plural';
+import { createLens, editLens, setCollapsedGroups, shareLens } from '@/renderer/state/lenses';
+import { updateFolderPresentation } from '@/renderer/state/store';
+import type { LensPrompt } from '@/renderer/explorer/LensDialogs';
 import type { CommandContext, CommandDefinition } from './registry';
 
 export interface LensCommandActions {

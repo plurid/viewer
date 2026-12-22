@@ -1,13 +1,13 @@
-import { areaText, sizeText } from '../../../domain/layout/nesting/format';
-import { NumberField } from '../../ui/NumberField';
-import type { LengthUnit, RotationMode } from '../../../domain/layout/nesting/plan';
-import { nestingLimits, rotationLabels, rotationModes } from '../../../domain/layout/nesting/plan';
-import type { PartChoice } from '../../../domain/layout/nesting/problem';
-import { units, unitInfo } from '../../../domain/previews/drawings/dxf/units';
-import { ChoiceButton, type Choice } from '../../ui/ChoiceMenu';
-import { PanelSection } from '../../ui/Panel';
-import { Loading } from '../../ui/primitives';
-import { Disclosure } from '../../ui/Disclosure';
+import { areaText, sizeText } from '@/domain/layout/nesting/format';
+import { NumberField } from '@/renderer/ui/NumberField';
+import type { LengthUnit, RotationMode } from '@/domain/layout/nesting/plan';
+import { nestingLimits, rotationLabels, rotationModes } from '@/domain/layout/nesting/plan';
+import type { PartChoice } from '@/domain/layout/nesting/problem';
+import { units, unitInfo } from '@/domain/previews/drawings/dxf/units';
+import { ChoiceButton, type Choice } from '@/renderer/ui/ChoiceMenu';
+import { PanelSection } from '@/renderer/ui/Panel';
+import { Loading } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import { PartThumbnail } from './SheetView';
 import type { FileOptions, NestingFile } from './useNestingFiles';
 

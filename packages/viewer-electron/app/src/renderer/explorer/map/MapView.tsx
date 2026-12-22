@@ -8,8 +8,8 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
-import type { FileEntry } from '../../../domain/contracts';
-import { browsable } from '../../../domain/files/entries';
+import type { FileEntry } from '@/domain/contracts';
+import { browsable } from '@/domain/files/entries';
 import {
   emptyLens,
   resolveLens,
@@ -17,7 +17,7 @@ import {
   type LensDocument,
   type LensOp,
   type LensRect,
-} from '../../../domain/files/lenses';
+} from '@/domain/files/lenses';
 import {
   layoutLens,
   MapIndex,
@@ -32,21 +32,21 @@ import {
   type MapDirection,
   type MapRegion,
   type MapTile,
-} from '../../../domain/files/lens-layout';
-import { measureLocalPoint, type Point } from '../../ui/projectedResize';
-import { pinchScale, pinchZooms } from '../../workspace/pinch';
-import { createLens, editLens } from '../../state/lenses';
-import { announce, getState, report, updateFolderPresentation } from '../../state/store';
-import { effectiveWindowSettings } from '../../state/effective-ui';
-import { resolvedShortcut, shortcutGlyphs } from '../../../domain/preferences/shortcuts';
-import { plural } from '../../../domain/plural';
-import { fileRowID, FileIcon, Thumbnail, type FileViewProps } from '../views';
-import { useMarquee } from '../marquee';
-import { useFileReveal } from '../anchors';
-import { FileName } from '../../ui/FileName';
-import { Icon } from '../../ui/Icon';
-import { IconButton } from '../../ui/primitives';
-import type { LensPrompt } from '../LensDialogs';
+} from '@/domain/files/lens-layout';
+import { measureLocalPoint, type Point } from '@/renderer/ui/projectedResize';
+import { pinchScale, pinchZooms } from '@/renderer/workspace/pinch';
+import { createLens, editLens } from '@/renderer/state/lenses';
+import { announce, getState, report, updateFolderPresentation } from '@/renderer/state/store';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { resolvedShortcut, shortcutGlyphs } from '@/domain/preferences/shortcuts';
+import { plural } from '@/domain/plural';
+import { fileRowID, FileIcon, Thumbnail, type FileViewProps } from '@/renderer/explorer/views';
+import { useMarquee } from '@/renderer/explorer/marquee';
+import { useFileReveal } from '@/renderer/explorer/anchors';
+import { FileName } from '@/renderer/ui/FileName';
+import { Icon } from '@/renderer/ui/Icon';
+import { IconButton } from '@/renderer/ui/primitives';
+import type { LensPrompt } from '@/renderer/explorer/LensDialogs';
 
 export interface MapControls {
   move(key: string, range: boolean): void;

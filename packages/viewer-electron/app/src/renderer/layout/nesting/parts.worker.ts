@@ -1,9 +1,9 @@
 /** Reads DXF drawings once and extracts their parts again whenever units or layers change. */
-import { readCutDrawing, type CutDrawing } from '../../../domain/layout/nesting/drawing';
-import { extractParts, suggestedMarks } from '../../../domain/layout/nesting/parts';
-import { DXF_MAX_BYTES } from '../../../domain/previews/drawings/dxf/math';
-import { decodeDXF } from '../../../domain/previews/drawings/dxf/decode';
-import { errorMessage } from '../../../domain/errors';
+import { readCutDrawing, type CutDrawing } from '@/domain/layout/nesting/drawing';
+import { extractParts, suggestedMarks } from '@/domain/layout/nesting/parts';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
+import { errorMessage } from '@/domain/errors';
 import type { PartsReply, PartsRequest } from './protocol';
 
 const drawings = new Map<string, CutDrawing>();

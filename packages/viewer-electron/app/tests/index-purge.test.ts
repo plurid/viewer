@@ -8,9 +8,9 @@ import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { FileIndex } from '../src/desktop/search/index-core';
-import { entry } from '../src/desktop/files/filesystem';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { FileIndex } from '@/desktop/search/index-core';
+import { entry } from '@/desktop/files/filesystem';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root = '';
 beforeEach(async () => {

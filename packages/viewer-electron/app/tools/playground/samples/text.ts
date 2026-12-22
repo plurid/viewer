@@ -1,6 +1,6 @@
-import { textLanguages } from '../../../src/domain/editing/languages';
+import { textLanguages } from '@/domain/editing/languages';
 import { sample } from './documents';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 
 const snippets: Record<string, string> = {
   plaintext:

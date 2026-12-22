@@ -1,6 +1,6 @@
-import { helpPages } from '../../domain/help/pages';
-import type { CommandDefinition } from '../commands/registry';
-import type { WindowScopes } from '../commands/window-commands/scope';
+import { helpPages } from '@/domain/help/pages';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import type { WindowScopes } from '@/renderer/commands/window-commands/scope';
 
 /** Help's pages by name: the Help menu chooses the same commands. */
 export function helpWindowCommands({ actions, windowScope }: WindowScopes): CommandDefinition[] {

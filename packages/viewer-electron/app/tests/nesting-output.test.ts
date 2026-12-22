@@ -2,22 +2,22 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { layoutTransformSchema } from '../src/domain/layout/plan';
-import { nestingReport } from '../src/domain/layout/nesting/report';
-import { readCutDrawing } from '../src/domain/layout/nesting/drawing';
-import { nestingFiles, type NestingSource } from '../src/domain/layout/nesting/output';
-import { extractParts, suggestedMarks } from '../src/domain/layout/nesting/parts';
-import { cuttingPresets, type NestingTransform } from '../src/domain/layout/nesting/plan';
-import { nestProblem } from '../src/domain/layout/nesting/problem';
-import { nestSearch, type NestUpdate } from '../src/domain/layout/nesting/search';
+import { layoutTransformSchema } from '@/domain/layout/plan';
+import { nestingReport } from '@/domain/layout/nesting/report';
+import { readCutDrawing } from '@/domain/layout/nesting/drawing';
+import { nestingFiles, type NestingSource } from '@/domain/layout/nesting/output';
+import { extractParts, suggestedMarks } from '@/domain/layout/nesting/parts';
+import { cuttingPresets, type NestingTransform } from '@/domain/layout/nesting/plan';
+import { nestProblem } from '@/domain/layout/nesting/problem';
+import { nestSearch, type NestUpdate } from '@/domain/layout/nesting/search';
 import {
   transformDescription,
   transformPlanSchema,
   validateTransform,
-} from '../src/domain/operations/transforms';
-import { Transforms } from '../src/desktop/transforms/transforms';
-import { nestingParts, type NestingPartName } from '../tools/playground/samples/nesting';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/operations/transforms';
+import { Transforms } from '@/desktop/transforms/transforms';
+import { nestingParts, type NestingPartName } from '@tools/playground/samples/nesting';
+import { temporaryRoot } from '@tools/temporary';
 
 const names: NestingPartName[] = ['Bracket with holes', 'Ring', 'Disc'];
 const quantities = [4, 2, 2];

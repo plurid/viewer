@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { TextBuffers, type TextBuffer } from '../src/desktop/editing/text-buffers';
-import type { ReviewedFile } from '../src/desktop/native/reviewed-file';
-import * as directorySync from '../src/desktop/persistence/directory-sync';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { TextBuffers, type TextBuffer } from '@/desktop/editing/text-buffers';
+import type { ReviewedFile } from '@/desktop/native/reviewed-file';
+import * as directorySync from '@/desktop/persistence/directory-sync';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let buffers: TextBuffers;

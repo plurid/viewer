@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { UtteranceBacklog, backlogLimits } from '../src/domain/live-input/backlog';
-import { SpeechSegmenter, segmenterLimits } from '../src/domain/live-input/segmenter';
-import type { SpeechUtterance } from '../src/domain/live-input/segmenter';
+import { UtteranceBacklog, backlogLimits } from '@/domain/live-input/backlog';
+import { SpeechSegmenter, segmenterLimits } from '@/domain/live-input/segmenter';
+import type { SpeechUtterance } from '@/domain/live-input/segmenter';
 import { liveRate, liveSamples, room, speech, stream, tone } from './support/live-signals';
 
 const rate = liveRate;

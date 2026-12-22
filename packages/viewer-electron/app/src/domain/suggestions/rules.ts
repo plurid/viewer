@@ -1,8 +1,8 @@
-import type { FileEntry } from '../contracts';
-import type { KnownRepository } from '../comparison/git';
-import { browsable, fileFamily, formatBytes } from '../files/entries';
-import { isOfficeFormat } from '../previews/documents/layout';
-import { parentPath } from '../workspaces/planes';
+import type { FileEntry } from '@/domain/contracts';
+import type { KnownRepository } from '@/domain/comparison/git';
+import { browsable, fileFamily, formatBytes } from '@/domain/files/entries';
+import { isOfficeFormat } from '@/domain/previews/documents/layout';
+import { parentPath } from '@/domain/workspaces/planes';
 
 /** What a rule reads: the selection, the time, and a few facts about the person's setup. */
 export interface SuggestionInput {

@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { zipSync, strToU8 } from 'fflate';
 import type { Zippable } from 'fflate';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 
 const epoch = new Date('2026-01-01T00:00:00Z');
 export function zip(entries: Record<string, string | Uint8Array>): Uint8Array {

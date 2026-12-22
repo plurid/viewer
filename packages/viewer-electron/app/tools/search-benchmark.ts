@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
-import type { SearchBatch } from '../src/domain/contracts';
-import { commonSearchExclusions } from '../src/domain/search/exclusions';
-import { defaultSettings } from '../src/domain/services';
-import { Search } from '../src/desktop/search/search';
-import { FileIndex } from '../src/desktop/search/index-core';
+import type { SearchBatch } from '@/domain/contracts';
+import { commonSearchExclusions } from '@/domain/search/exclusions';
+import { defaultSettings } from '@/domain/services';
+import { Search } from '@/desktop/search/search';
+import { FileIndex } from '@/desktop/search/index-core';
 import { temporaryRoot } from './temporary';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1', 'Keep generated benchmark files.');

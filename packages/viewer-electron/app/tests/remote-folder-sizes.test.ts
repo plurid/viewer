@@ -4,12 +4,12 @@
  * stops at its bounds and says that there is more, and answers the window that asked and no other.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createFileHandlers } from '../src/desktop/ipc/file-handlers';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { RemoteFolderSizes, remoteSizeBounds } from '../src/desktop/remote/folder-sizes';
-import type { RemoteSizeBounds } from '../src/desktop/remote/folder-sizes';
-import type { RemoteLane } from '../src/desktop/remote/session';
-import type { FolderSizeTask } from '../src/domain/files/metadata';
+import { createFileHandlers } from '@/desktop/ipc/file-handlers';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { RemoteFolderSizes, remoteSizeBounds } from '@/desktop/remote/folder-sizes';
+import type { RemoteSizeBounds } from '@/desktop/remote/folder-sizes';
+import type { RemoteLane } from '@/desktop/remote/session';
+import type { FolderSizeTask } from '@/domain/files/metadata';
 import type { FakeSFTPOptions, FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';

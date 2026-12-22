@@ -3,18 +3,18 @@ import {
   agentCommandID,
   agentDispatchRefusal,
   modelLineCommandProblem,
-} from '../src/domain/agents/safety';
-import { agentPlaneCopy, agentWorkspaceCopy } from '../src/domain/agents/requests';
-import { spokenRun } from '../src/domain/command-line/spoken';
-import { promptLineProblem } from '../src/domain/command-line/prompt';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { agentCatalog } from '../src/renderer/commands/agent-catalog';
+} from '@/domain/agents/safety';
+import { agentPlaneCopy, agentWorkspaceCopy } from '@/domain/agents/requests';
+import { spokenRun } from '@/domain/command-line/spoken';
+import { promptLineProblem } from '@/domain/command-line/prompt';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
-import { catalogCommands } from '../src/renderer/commands/window-commands/catalog';
-import { workspacesCommands } from '../src/renderer/commands/window-commands/workspaces';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { initialize } from '../src/renderer/state/store';
+import { catalogCommands } from '@/renderer/commands/window-commands/catalog';
+import { workspacesCommands } from '@/renderer/commands/window-commands/workspaces';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { initialize } from '@/renderer/state/store';
 
 describe('definition command safety boundaries', () => {
   it('marks the actual close, reset and save commands human-only and restricts Save as to capturable planes', () => {

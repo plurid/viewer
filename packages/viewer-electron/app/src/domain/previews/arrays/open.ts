@@ -1,4 +1,4 @@
-import type { PreviewBytes } from '../data/bytes';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import type { GridSeries } from './grid';
 import { numpy, numpyArchive } from './numpy';
 import { fits } from './fits';

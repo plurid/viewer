@@ -1,4 +1,4 @@
-import type { SSHFailureState } from '../../src/domain/remote/ssh-errors';
+import type { SSHFailureState } from '@/domain/remote/ssh-errors';
 
 // Standard error of OpenSSH 9.x at LogLevel=ERROR, from its source messages with fixture names
 // (build-box, 192.0.2.10, /fixtures): sshconnect.c warn_changed_key, check_host_key and

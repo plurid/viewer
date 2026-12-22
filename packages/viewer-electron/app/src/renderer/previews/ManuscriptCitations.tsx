@@ -5,14 +5,14 @@ import {
   matchCitations,
   referenceTarget,
   searchRow,
-} from '../../domain/previews/bibliography/catalog';
-import type { RecordLocation } from '../../domain/previews/bibliography/catalog';
-import type { Reference } from '../../domain/previews/bibliography/reference';
-import type { Manuscript } from '../../domain/previews/bibliography/manuscript';
-import { plural } from '../../domain/plural';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { Icon } from '../ui/Icon';
-import { Loading } from '../ui/primitives';
+} from '@/domain/previews/bibliography/catalog';
+import type { RecordLocation } from '@/domain/previews/bibliography/catalog';
+import type { Reference } from '@/domain/previews/bibliography/reference';
+import type { Manuscript } from '@/domain/previews/bibliography/manuscript';
+import { plural } from '@/domain/plural';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Icon } from '@/renderer/ui/Icon';
+import { Loading } from '@/renderer/ui/primitives';
 import { ExportCited } from './ExportCited';
 import { ReferenceDetails } from './ReferenceBrowser';
 import { ZoteroSource } from './ZoteroSource';

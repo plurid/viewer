@@ -10,19 +10,19 @@
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { FabricationAnswer } from '../src/domain/fabrication/answer';
-import type { CheckProgress, CheckRecord, CheckResult } from '../src/domain/fabrication/check';
-import type { Segmenter } from '../src/desktop/models/segmentation';
-import { FabricationChecks } from '../src/desktop/fabrication/service';
-import { samSegmenter } from '../src/desktop/models/segmentation';
-import { correctDrawing } from '../src/domain/fabrication/correction';
-import { correctionProposal } from '../src/domain/fabrication/plan';
-import { findingRequirementKey } from '../src/domain/fabrication/requirements';
-import { defaultSettings } from '../src/domain/services';
-import { boxRegion } from '../src/domain/files/regions';
-import { drawPagesInNode } from '../tools/fabrication/live-pages';
-import { liveJobs } from '../tools/playground/samples/fabrication-jobs';
-import { temporaryRoot } from '../tools/temporary';
+import type { FabricationAnswer } from '@/domain/fabrication/answer';
+import type { CheckProgress, CheckRecord, CheckResult } from '@/domain/fabrication/check';
+import type { Segmenter } from '@/desktop/models/segmentation';
+import { FabricationChecks } from '@/desktop/fabrication/service';
+import { samSegmenter } from '@/desktop/models/segmentation';
+import { correctDrawing } from '@/domain/fabrication/correction';
+import { correctionProposal } from '@/domain/fabrication/plan';
+import { findingRequirementKey } from '@/domain/fabrication/requirements';
+import { defaultSettings } from '@/domain/services';
+import { boxRegion } from '@/domain/files/regions';
+import { drawPagesInNode } from '@tools/fabrication/live-pages';
+import { liveJobs } from '@tools/playground/samples/fabrication-jobs';
+import { temporaryRoot } from '@tools/temporary';
 import { allowed, jpeg, meta, samReply } from './fabrication-fixtures';
 
 const box = (left: number, top: number, right: number, bottom: number) => [

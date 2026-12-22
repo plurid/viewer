@@ -16,9 +16,9 @@ import type {
   RendererOperationRequest,
   SavedState,
   ViewerAPI,
-} from '../src/domain/contracts';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/contracts';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { temporaryRoot } from '@tools/temporary';
 import { prepareOwnedApplication, type OwnedLaunch } from './native/runtime/owned-application';
 import { pageCall } from './native/runtime/page-function';
 import type { PageExpression } from './native/runtime/page-function';

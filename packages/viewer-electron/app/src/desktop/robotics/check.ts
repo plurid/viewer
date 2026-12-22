@@ -1,1 +1,1 @@
-export * from '../../../tools/plugins/robotics/core/check';
+export * from '@tools/plugins/robotics/core/check';

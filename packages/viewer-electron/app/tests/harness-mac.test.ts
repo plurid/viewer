@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { mkdir, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { temporaryRoot } from '../tools/temporary';
-import { checkCodexHome, launchProfile } from '../src/desktop/agents/harness/mac';
-import { requirement, candidates } from '../src/desktop/agents/harness/installation';
-import { chooseAdapters } from '../src/desktop/agents/work-adapter';
-import { defaultPolicy } from '../src/domain/agents/delegation';
-import { harnessWorker } from '../src/desktop/agents/harness/worker';
+import { temporaryRoot } from '@tools/temporary';
+import { checkCodexHome, launchProfile } from '@/desktop/agents/harness/mac';
+import { requirement, candidates } from '@/desktop/agents/harness/installation';
+import { chooseAdapters } from '@/desktop/agents/work-adapter';
+import { defaultPolicy } from '@/domain/agents/delegation';
+import { harnessWorker } from '@/desktop/agents/harness/worker';
 
 const home = '/Users/a "path" (allow default)';
 const root = '/private/tmp/viewer-fixture';

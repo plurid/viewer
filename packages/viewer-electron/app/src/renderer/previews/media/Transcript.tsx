@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { formatSubtitleTime, type SubtitleCue } from '../../../domain/previews/data/subtitles';
-import { plural } from '../../../domain/plural';
+import { formatSubtitleTime, type SubtitleCue } from '@/domain/previews/data/subtitles';
+import { plural } from '@/domain/plural';
 import './transcript.css';
 
 interface Props {

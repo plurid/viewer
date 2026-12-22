@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { blankFileSpace } from './selection';
 
 /** A rectangle in the coordinates of a view's sized content element. */

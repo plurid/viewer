@@ -1,16 +1,16 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile, symlink, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseRobotURDF } from '../src/domain/robotics/urdf';
-import { forwardKinematics, originTransform } from '../src/domain/robotics/kinematics';
-import { robotModelSchema } from '../src/domain/robotics/model';
-import { sourceSnapshot } from '../src/desktop/canvases/sources';
-import { ExperimentCanvases as Canvases } from '../tools/robotics/experiment-canvases';
-import { attachRobotMeshes, robotMeshPaths, validateRobotSTL } from '../src/desktop/canvases/robot';
-import type { InspectionResult } from '../src/domain/files/inspection';
-import { temporaryRoot } from '../tools/temporary';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
+import { forwardKinematics, originTransform } from '@/domain/robotics/kinematics';
+import { robotModelSchema } from '@/domain/robotics/model';
+import { sourceSnapshot } from '@/desktop/canvases/sources';
+import { ExperimentCanvases as Canvases } from '@tools/robotics/experiment-canvases';
+import { attachRobotMeshes, robotMeshPaths, validateRobotSTL } from '@/desktop/canvases/robot';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { temporaryRoot } from '@tools/temporary';
 
 const description = (joint = '<axis xyz="0 0 1"/>', type = 'revolute') => `<robot name="test">
   <link name="base"/>

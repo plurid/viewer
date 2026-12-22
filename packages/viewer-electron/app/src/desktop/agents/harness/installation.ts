@@ -4,8 +4,8 @@ import { lstat, realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { itemIdentity } from '../../../domain/files/item-identity';
-import { WorkProblem } from '../work-adapter';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { WorkProblem } from '@/desktop/agents/work-adapter';
 
 const identities = {
   codex: ['codex', '2DC432GLL2'],

@@ -3,7 +3,7 @@ import { realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { runGitInspection } from './git-inspection';
 import { assertNoGitFilters } from './git-filters';
-import { parseGitWorktrees } from '../../domain/comparison/worktrees';
+import { parseGitWorktrees } from '@/domain/comparison/worktrees';
 import {
   gitSourceSchema,
   parseGitStatus,
@@ -11,9 +11,9 @@ import {
   type GitSource,
   type GitSnapshot,
   commitPattern,
-} from '../../domain/comparison/git';
-import { errorMessage } from '../../domain/errors';
-import { assertLocalPath } from '../files/local-path';
+} from '@/domain/comparison/git';
+import { errorMessage } from '@/domain/errors';
+import { assertLocalPath } from '@/desktop/files/local-path';
 export { runGit, gitEnvironment, gitSafeOptions, type GitRunner } from './git-process';
 
 const maximumStatus = 8 * 1024 * 1024;

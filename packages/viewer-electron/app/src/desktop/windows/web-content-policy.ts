@@ -1,5 +1,5 @@
 import type { WebPreferences } from 'electron';
-import { htmlCapability } from '../../domain/previews/html-address';
+import { htmlCapability } from '@/domain/previews/html-address';
 
 /** Every window and page Viewer opens: sandboxed, isolated from its preload, without Node. */
 export const isolatedContent = {

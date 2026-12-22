@@ -1,12 +1,12 @@
 import { useId, useState } from 'react';
 import type { MouseEvent } from 'react';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { remoteScheme } from '../../domain/remote/location';
-import type { RemoteConnectionState } from '../../domain/remote/status';
-import { report, useViewer } from '../state/store';
-import { Icon } from '../ui/Icon';
-import { IconButton } from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { remoteScheme } from '@/domain/remote/location';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import { report, useViewer } from '@/renderer/state/store';
+import { Icon } from '@/renderer/ui/Icon';
+import { IconButton } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { openServerFolder } from './open';
 import {
   serverAddress,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { PreviewFrame } from '../../src/renderer/previews/controls';
-import { PreviewCommandList, PreviewFrameContext } from '../../src/renderer/previews/controls';
+import type { PreviewFrame } from '@/renderer/previews/controls';
+import { PreviewCommandList, PreviewFrameContext } from '@/renderer/previews/controls';
 
 /**
  * What a preview host gives a module rendered alone: its commands, and a footer showing the facts

@@ -2,8 +2,8 @@ import {
   clockTime,
   darkPageDefaults,
   type DarkPageSettings,
-} from '../../../domain/previews/documents/dark-pages';
-import { usePagesDark } from '../../previews/dark-pages';
+} from '@/domain/previews/documents/dark-pages';
+import { usePagesDark } from '@/renderer/previews/dark-pages';
 import type { SettingsEditor } from './editor';
 
 type NightEdge = Extract<keyof DarkPageSettings, 'darkPagesFrom' | 'darkPagesUntil'>;

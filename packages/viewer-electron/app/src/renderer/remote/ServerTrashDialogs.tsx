@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { formatBytes } from '../../domain/files/entries';
-import type { ServerTrashItem, ServerTrashListing } from '../../domain/remote/trash';
-import { FileName } from '../ui/FileName';
-import { Icon } from '../ui/Icon';
-import { Button, Dialog, Loading } from '../ui/primitives';
+import type { FileEntry } from '@/domain/contracts';
+import { formatBytes } from '@/domain/files/entries';
+import type { ServerTrashItem, ServerTrashListing } from '@/domain/remote/trash';
+import { FileName } from '@/renderer/ui/FileName';
+import { Icon } from '@/renderer/ui/Icon';
+import { Button, Dialog, Loading } from '@/renderer/ui/primitives';
 import { listServerTrash, movedItems, putBackFromServerTrash } from './trash';
 
 const messageOf = (error: unknown) =>

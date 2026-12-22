@@ -4,8 +4,8 @@ import path from 'node:path';
 import {
   DefinedWorkspaces,
   rememberedWorkspaceBytes,
-} from '../src/desktop/workspaces/defined-workspaces';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/workspaces/defined-workspaces';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 function workspace(index: number, arrangement = {}) {

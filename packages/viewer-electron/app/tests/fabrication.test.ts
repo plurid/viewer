@@ -1,46 +1,40 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { Finding, InventoryItem } from '../src/domain/fabrication/answer';
-import type { GradeJob } from '../src/domain/fabrication/grade';
-import type { Measurement } from '../src/domain/fabrication/measure';
+import type { Finding, InventoryItem } from '@/domain/fabrication/answer';
+import type { GradeJob } from '@/domain/fabrication/grade';
+import type { Measurement } from '@/domain/fabrication/measure';
 import {
   answerIssues,
   buildInventory,
   fabricationAnswerSchema,
   modelInventory,
   namedRefs,
-} from '../src/domain/fabrication/answer';
-import { correctDrawing, correctionFor } from '../src/domain/fabrication/correction';
-import { pageText } from '../src/domain/fabrication/prompt';
-import { pageQuoteMatcher, quoteOn, quotePassages } from '../src/domain/fabrication/quotes';
-import { checkTour } from '../src/domain/fabrication/tour';
-import { boxRegion } from '../src/domain/files/regions';
-import { tourDefinitionSchema } from '../src/domain/tours/tour';
-import { gradeFinding } from '../src/domain/fabrication/grade';
+} from '@/domain/fabrication/answer';
+import { correctDrawing, correctionFor } from '@/domain/fabrication/correction';
+import { pageText } from '@/domain/fabrication/prompt';
+import { pageQuoteMatcher, quoteOn, quotePassages } from '@/domain/fabrication/quotes';
+import { checkTour } from '@/domain/fabrication/tour';
+import { boxRegion } from '@/domain/files/regions';
+import { tourDefinitionSchema } from '@/domain/tours/tour';
+import { gradeFinding } from '@/domain/fabrication/grade';
 import {
   holeOf,
   measureDrawing,
   measurementSummary,
   nearestPitches,
   rowPitches,
-} from '../src/domain/fabrication/measure';
-import { groupByThickness, readJobName } from '../src/domain/fabrication/names';
-import { correctedName, dxfCorrectionSchema } from '../src/domain/fabrication/plan';
+} from '@/domain/fabrication/measure';
+import { groupByThickness, readJobName } from '@/domain/fabrication/names';
+import { correctedName, dxfCorrectionSchema } from '@/domain/fabrication/plan';
 import {
   transformDescription,
   transformPlanSchema,
   validateTransform,
-} from '../src/domain/operations/transforms';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
-import {
-  autocadDXF,
-  hole,
-  jobParts,
-  outline,
-  plate,
-} from '../tools/playground/samples/fabrication';
-import { cad, drawing } from '../tools/playground/samples/nesting';
+} from '@/domain/operations/transforms';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { autocadDXF, hole, jobParts, outline, plate } from '@tools/playground/samples/fabrication';
+import { cad, drawing } from '@tools/playground/samples/nesting';
 
 const version = { identity: temporalIdentity('1:2'), modified: 1, size: 1 };
 const part = (file: string) => jobParts.find((item) => item.file === file)!;

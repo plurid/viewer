@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { createElement, createRef } from 'react';
-import type { DesktopEvent, FileEntry } from '../src/domain/contracts';
+import type { DesktopEvent, FileEntry } from '@/domain/contracts';
 import {
   applyLensOps,
   emptyLens,
@@ -12,7 +12,7 @@ import {
   type LensFolder,
   type LensOp,
   type LensRequest,
-} from '../src/domain/files/lenses';
+} from '@/domain/files/lenses';
 import {
   fixedSections,
   gridRows,
@@ -20,8 +20,8 @@ import {
   lensSections,
   sectionRows,
   type ViewSections,
-} from '../src/renderer/explorer/sections';
-import { childNames } from '../src/renderer/explorer/folder-sections';
+} from '@/renderer/explorer/sections';
+import { childNames } from '@/renderer/explorer/folder-sections';
 import {
   editLens,
   lastLensRedo,
@@ -30,11 +30,11 @@ import {
   undoLens,
   useLenses,
   lensDirectory,
-} from '../src/renderer/state/lenses';
-import { initialize } from '../src/renderer/state/store';
-import { fileRowID } from '../src/renderer/explorer/views';
-import { MapView, type MapControls } from '../src/renderer/explorer/map/MapView';
-import { revealFile } from '../src/renderer/explorer/anchors';
+} from '@/renderer/state/lenses';
+import { initialize } from '@/renderer/state/store';
+import { fileRowID } from '@/renderer/explorer/views';
+import { MapView, type MapControls } from '@/renderer/explorer/map/MapView';
+import { revealFile } from '@/renderer/explorer/anchors';
 
 const folder = '/Clients';
 const entry = (name: string, extra: Partial<FileEntry> = {}): FileEntry => ({

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { ActionRecipe, ApplicationSettings } from '../services';
-import { sameJSON } from '../json';
-import { shortcutClash } from '../preferences/shortcuts';
+import type { ActionRecipe, ApplicationSettings } from '@/domain/services';
+import { sameJSON } from '@/domain/json';
+import { shortcutClash } from '@/domain/preferences/shortcuts';
 
 const recipeID = z.string().min(1).max(200);
 const recipeSchema = z

@@ -12,8 +12,8 @@ import {
   rarFirstBlock,
   sevenZipHeader,
   sevenZipHeaderEncrypted,
-} from '../src/domain/files/archive-headers';
-import type { RarBlock } from '../src/domain/files/archive-headers';
+} from '@/domain/files/archive-headers';
+import type { RarBlock } from '@/domain/files/archive-headers';
 import {
   archiveClosedReasons,
   closedEntryDetails,
@@ -27,9 +27,9 @@ import {
   splitArchiveMessage,
   splitArchivePart,
   splitArchivePartLabel,
-} from '../src/domain/files/archive-limits';
-import type { ArchiveClosed } from '../src/domain/files/archive-limits';
-import { knownPreviewProblem } from '../src/domain/previews/reader-problem';
+} from '@/domain/files/archive-limits';
+import type { ArchiveClosed } from '@/domain/files/archive-limits';
+import { knownPreviewProblem } from '@/domain/previews/reader-problem';
 import { closedArchives } from './support/closed-archives';
 
 const file = (closed?: ArchiveClosed) => ({ directory: false, ...(closed ? { closed } : {}) });

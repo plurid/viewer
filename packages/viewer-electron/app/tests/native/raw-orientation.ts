@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir, open } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { runProcessor } from '../../src/desktop/transforms/process';
+import { runProcessor } from '@/desktop/transforms/process';
 export async function verifyRawOrientation(resources: string, root: string, original: string) {
   const directory = path.join(root, 'orientation');
   await mkdir(directory);

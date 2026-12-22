@@ -2,17 +2,17 @@ import { mkdir, readFile, readdir, realpath, symlink, writeFile } from 'node:fs/
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import * as rehearsal from '../tools/robotics/rehearsal';
-import { currentRobotSession, runRobotSession } from '../tools/robotics/rehearsal-session';
-import { recordRobotRequests } from '../tools/robotics/rehearsal-transport';
-import { recoverRobotCanvas } from '../tools/robotics/recover-canvas';
-import { Canvases } from '../src/desktop/canvases/service';
-import { ChatDocumentStore } from '../src/desktop/chat/documents';
-import { parseRobotURDF } from '../src/domain/robotics/urdf';
-import type { ChatStep } from '../src/domain/models/chat';
-import type { ModelProvider } from '../src/domain/services';
-import type { RobotSessionOptions } from '../tools/robotics/rehearsal-session';
+import { temporaryRoot } from '@tools/temporary';
+import * as rehearsal from '@tools/robotics/rehearsal';
+import { currentRobotSession, runRobotSession } from '@tools/robotics/rehearsal-session';
+import { recordRobotRequests } from '@tools/robotics/rehearsal-transport';
+import { recoverRobotCanvas } from '@tools/robotics/recover-canvas';
+import { Canvases } from '@/desktop/canvases/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
+import type { ChatStep } from '@/domain/models/chat';
+import type { ModelProvider } from '@/domain/services';
+import type { RobotSessionOptions } from '@tools/robotics/rehearsal-session';
 
 let root: string;
 beforeEach(async () => {

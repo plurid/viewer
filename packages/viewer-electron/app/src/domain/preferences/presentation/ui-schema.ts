@@ -1,15 +1,15 @@
 import { z } from 'zod';
-import { portablePath as localPath } from '../../schemas';
-import type { HeaderControl } from '../header';
-import { headerControlKeys, headerPresets } from '../header';
-import { firstRunSteps } from '../first-run';
+import { portablePath as localPath } from '@/domain/schemas';
+import type { HeaderControl } from '@/domain/preferences/header';
+import { headerControlKeys, headerPresets } from '@/domain/preferences/header';
+import { firstRunSteps } from '@/domain/preferences/first-run';
 import {
   commandHistoryIDLength,
   recentCommandLimit,
   minimapCorners,
   uiPreferencesVersion,
-} from '../ui';
-const sections = z.enum(['locations', 'favorites', 'recents']);
+} from '@/domain/preferences/ui';
+const sections = z.enum(['locations', 'favorites', 'recents', 'files']);
 const fields = z.enum(['name', 'modified', 'created', 'kind', 'extension', 'size', 'git']);
 const boolean = z.boolean();
 /** A space colour; empty follows the appearance. */
@@ -24,9 +24,15 @@ export const preferencesSchema = z
         width: z.number().int().min(160).max(360),
         order: z
           .array(sections)
-          .length(3)
-          .refine((items) => new Set(items).size === 3),
-        collapsed: z.array(sections).max(3),
+          // an order saved before Recent Files existed names the other three; it shows last then
+          .min(3)
+          .max(4)
+          .refine(
+            (items) =>
+              new Set(items).size === items.length &&
+              (items.length === 4 || !items.includes('files')),
+          ),
+        collapsed: z.array(sections).max(4),
         locations: z.array(localPath).max(200),
         hidden: z.array(localPath).max(200),
         labels: z.record(localPath, z.string().min(1).max(200)),

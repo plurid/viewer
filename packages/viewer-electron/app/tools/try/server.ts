@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
-import { serverTree } from '../review/samples';
+import { serverTree } from '@tools/review/samples';
 
 const run = promisify(execFile);
 const image = 'viewer-try-server';

@@ -1,4 +1,4 @@
-import { asView, type PreviewBytes } from '../data/bytes';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, grid, limit, memorySource, type GridSeries, type Scalar } from './grid';
 
 const scalar: Record<number, Scalar> = {

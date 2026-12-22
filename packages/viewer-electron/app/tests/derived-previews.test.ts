@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DerivedPreviews } from '../src/desktop/previews/derived';
-import { Resources } from '../src/desktop/previews/resources';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { DerivedPreviews } from '@/desktop/previews/derived';
+import { Resources } from '@/desktop/previews/resources';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 const caches: DerivedPreviews[] = [];

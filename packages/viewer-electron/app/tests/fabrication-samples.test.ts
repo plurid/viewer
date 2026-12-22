@@ -3,11 +3,11 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
-import { measureDrawing, rowPitches } from '../src/domain/fabrication/measure';
-import { readJobName } from '../src/domain/fabrication/names';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
-import { readMessage } from '../src/domain/previews/mail/message';
-import { evaluateFabrication } from '../tools/fabrication/evaluate';
+import { measureDrawing, rowPitches } from '@/domain/fabrication/measure';
+import { readJobName } from '@/domain/fabrication/names';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { readMessage } from '@/domain/previews/mail/message';
+import { evaluateFabrication } from '@tools/fabrication/evaluate';
 import {
   autocadDXF,
   evaluationParts,
@@ -16,7 +16,7 @@ import {
   jobMismatch,
   jobParts,
   jobRequest,
-} from '../tools/playground/samples/fabrication';
+} from '@tools/playground/samples/fabrication';
 
 (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = pdfWorker;
 const pdfRoot = path.dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));

@@ -1,22 +1,28 @@
 import { expect, it, vi } from 'vitest';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { FileEntry, SearchBatch } from '../src/domain/contracts';
-import type { CompletionSources } from '../src/renderer/command-line/complete';
-import { defaultSettings } from '../src/domain/services';
-import { fileVisibility } from '../src/desktop/files/visibility';
-import { Search } from '../src/desktop/search/search';
-import { FileIndex } from '../src/desktop/search/index-core';
-import { HiddenPaths } from '../src/desktop/files/hidden-paths';
-import { lineCompletions } from '../src/renderer/command-line/complete';
-import { temporaryRoot } from '../tools/temporary';
+import type { FileEntry, SearchBatch } from '@/domain/contracts';
+import type { CompletionSources } from '@/renderer/command-line/complete';
+import { defaultSettings } from '@/domain/services';
+import { fileVisibility, noFolderFlags } from '@/desktop/files/visibility';
+import { Search } from '@/desktop/search/search';
+import { FileIndex } from '@/desktop/search/index-core';
+import { HiddenPaths } from '@/desktop/files/hidden-paths';
+import { lineCompletions } from '@/renderer/command-line/complete';
+import { temporaryRoot } from '@tools/temporary';
 
 it('shares folder flags across an index event batch and reads them anew for the next batch', async () => {
   const root = await temporaryRoot('viewer-hidden-index-batch-');
   const files = Array.from({ length: 8 }, (_, index) => path.join(root, `File ${index}.txt`));
   for (const file of files) await writeFile(file, 'fixture', { flag: 'wx' });
-  const flags = vi.spyOn(fileVisibility, 'hiddenEntries').mockResolvedValue(['File 0.txt']);
-  const single = vi.spyOn(fileVisibility, 'fileHidden').mockResolvedValue(true);
+  const flags = vi.spyOn(fileVisibility, 'folderFlags').mockResolvedValue({
+    hidden: ['File 0.txt'],
+    notDownloaded: [],
+  });
+  const single = vi.spyOn(fileVisibility, 'fileFlags').mockResolvedValue({
+    hidden: true,
+    notDownloaded: false,
+  });
   const index = new FileIndex(':memory:');
   try {
     index.configure(defaultSettings(root).search);
@@ -51,11 +57,13 @@ it('uses the same hidden ancestry in walks, Spotlight hits and the index', async
     await writeFile(file, 'fixture', { flag: 'wx' });
   }
   const flags = vi
-    .spyOn(fileVisibility, 'hiddenEntries')
+    .spyOn(fileVisibility, 'folderFlags')
     .mockImplementation(async (folder) =>
-      folder === root ? ['Flagged', 'needle flagged.txt'] : [],
+      folder === root
+        ? { hidden: ['Flagged', 'needle flagged.txt'], notDownloaded: [] }
+        : noFolderFlags,
     );
-  const single = vi.spyOn(fileVisibility, 'fileHidden');
+  const single = vi.spyOn(fileVisibility, 'fileFlags');
   const index = new FileIndex(':memory:');
   const searches: Search[] = [];
   try {

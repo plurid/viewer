@@ -1,11 +1,11 @@
 import { readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { entry, absolute } from '../files/filesystem';
-import { fileCoordination } from '../files/file-coordination';
-import { contentHash } from '../files/content-hash';
-import { duplicateGroups, type DuplicateResult } from '../../domain/comparison/duplicates';
-import type { FileEntry } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
+import { entry, absolute } from '@/desktop/files/filesystem';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { contentHash } from '@/desktop/files/content-hash';
+import { duplicateGroups, type DuplicateResult } from '@/domain/comparison/duplicates';
+import type { FileEntry } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
 
 const maximumFiles = 100_000;
 const headBytes = 64 * 1024;

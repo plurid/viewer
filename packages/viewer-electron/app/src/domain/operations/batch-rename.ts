@@ -1,4 +1,4 @@
-import type { ActionRequest } from '../services';
+import type { ActionRequest } from '@/domain/services';
 export interface RenameInput {
   names: { name: string; extension: string; metadata?: Record<string, string> }[];
   options: NonNullable<ActionRequest['options']>;

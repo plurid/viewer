@@ -2,13 +2,13 @@ import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { DocumentStore } from '../persistence/document-store';
-import { watchDirectory, type DirectoryWatch } from '../files/directory-watch';
-import { entry } from '../files/filesystem';
-import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
-import type { SourceVersion } from '../../domain/files/inspection';
-import { resolveProjectPath } from '../../domain/workspaces/project';
-import { workflowReferences, workflowUsesSelection } from '../../domain/automation/workflows';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { watchDirectory, type DirectoryWatch } from '@/desktop/files/directory-watch';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
+import type { SourceVersion } from '@/domain/files/inspection';
+import { resolveProjectPath } from '@/domain/workspaces/project';
+import { workflowReferences, workflowUsesSelection } from '@/domain/automation/workflows';
 import {
   watchRuleRequestSchema,
   watchRuleSchema,
@@ -17,12 +17,12 @@ import {
   type WatchRuleScope,
   type WatchRuleRequest,
   type WatchRuleReply,
-} from '../../domain/automation/watch-rules';
-import type { WorkflowDocument, WorkflowRun } from '../../domain/automation/workflows';
-import type { ActionRecipe } from '../../domain/services';
+} from '@/domain/automation/watch-rules';
+import type { WorkflowDocument, WorkflowRun } from '@/domain/automation/workflows';
+import type { ActionRecipe } from '@/domain/services';
 import type { Workflows } from './workflows';
-import { containsPath } from '../files/containment';
-import { errorMessage } from '../../domain/errors';
+import { containsPath } from '@/desktop/files/containment';
+import { errorMessage } from '@/domain/errors';
 
 const pending = (status?: WorkflowRun['status']) =>
   !!status && ['running', 'paused', 'waiting-review'].includes(status);

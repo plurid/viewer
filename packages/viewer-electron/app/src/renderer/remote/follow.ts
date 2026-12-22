@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { serverJobOn } from '../../domain/remote/follow';
-import { remoteBaseName, remoteParent } from '../../domain/remote/location';
-import { getState, subscribe } from '../state/core';
+import type { FileEntry } from '@/domain/contracts';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { serverJobOn } from '@/domain/remote/follow';
+import { remoteBaseName, remoteParent } from '@/domain/remote/location';
+import { getState, subscribe } from '@/renderer/state/core';
 
 /** The jobs this window has heard of that are over: none of them is what moves a file read now. */
 export function finishedJobs(): ReadonlySet<string> {

@@ -1,10 +1,10 @@
-import { boundedDiagnosticInput } from '../../domain/diagnostics/license-key';
+import { boundedDiagnosticInput } from '@/domain/diagnostics/license-key';
 import { StringDecoder } from 'node:string_decoder';
 import { WorkerRecordBoundary } from './worker-record';
-import { boundedText } from '../../domain/diagnostics/text';
-import { redactCredentials } from '../../domain/diagnostics/secrets';
-import { diagnosticFailure } from '../../domain/diagnostics/failure';
-import type { DiagnosticErrorFields } from '../../domain/diagnostics/failure';
+import { boundedText } from '@/domain/diagnostics/text';
+import { redactCredentials } from '@/domain/diagnostics/secrets';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
 
 /** At most `limit` entries a minute from one source: a failure loop cannot flood the log. */
 export class DiagnosticBudget {

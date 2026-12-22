@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { byteSource } from './support/byte-source';
-import { fitsData, netcdfData, waves } from '../tools/playground/samples/arrays';
-import { fits } from '../src/domain/previews/arrays/fits';
-import { netcdf } from '../src/domain/previews/arrays/netcdf';
+import { fitsData, netcdfData, waves } from '@tools/playground/samples/arrays';
+import { fits } from '@/domain/previews/arrays/fits';
+import { netcdf } from '@/domain/previews/arrays/netcdf';
 
 it('reads FITS headers in full blocks, scales signed pixels and excludes blank pixels from range', async () => {
   const [field] = await fits(byteSource(fitsData()));

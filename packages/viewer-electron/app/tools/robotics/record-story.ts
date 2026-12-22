@@ -1,4 +1,4 @@
-import type { ExperimentAPI } from '../../src/domain/robotics/experiment-canvases';
+import type { ExperimentAPI } from '@/domain/robotics/experiment-canvases';
 /** Record a project acquiring new capabilities from retained agent sessions. No provider calls. */
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -7,16 +7,16 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { parse } from 'jsonc-parser';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { canvasDocumentSchema } from '../../src/domain/canvases/document';
-import { chatDocumentSchema } from '../../src/domain/models/chat';
-import type { SavedState } from '../../src/domain/contracts';
-import { ownedApp, until } from '../../tests/owned-app';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { recordFrames, screenshot } from '../docs/record';
-import type { Connection } from '../docs/record';
-import { inputOverlay } from '../docs/input-overlay';
-import { sessionReplay } from '../docs/session-replay';
+import { Canvases } from '@/desktop/canvases/service';
+import { canvasDocumentSchema } from '@/domain/canvases/document';
+import { chatDocumentSchema } from '@/domain/models/chat';
+import type { SavedState } from '@/domain/contracts';
+import { ownedApp, until } from '@tests/owned-app';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { recordFrames, screenshot } from '@tools/docs/record';
+import type { Connection } from '@tools/docs/record';
+import { inputOverlay } from '@tools/docs/input-overlay';
+import { sessionReplay } from '@tools/docs/session-replay';
 import { prepareRobotPresentation } from './prepare-presentation';
 import { presentationControls } from './presentation-controls';
 

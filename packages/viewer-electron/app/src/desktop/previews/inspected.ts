@@ -1,15 +1,15 @@
 import { X509Certificate, createHash, createPrivateKey, createPublicKey } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
-import type { Digest } from '../../domain/previews/digest';
-import type { InspectedFile, InspectedKind } from '../../domain/previews/inspected';
-import type { ProvisionCertificate } from '../../domain/previews/data/provision';
+import type { Digest } from '@/domain/previews/digest';
+import type { InspectedFile, InspectedKind } from '@/domain/previews/inspected';
+import type { ProvisionCertificate } from '@/domain/previews/data/provision';
 import type {
   CertificateFacts,
   KeyBlock,
   KeyDescription,
   KeyFile,
   PEMBlock,
-} from '../../domain/previews/keys/certificates';
+} from '@/domain/previews/keys/certificates';
 import {
   alternativeNames,
   base64Bytes,
@@ -21,11 +21,11 @@ import {
   pemBlocks,
   privateLabel,
   usageName,
-} from '../../domain/previews/keys/certificates';
-import { isArmor, readArmor } from '../../domain/previews/keys/openpgp';
-import { readOpenSSHKey } from '../../domain/previews/keys/openssh';
-import { readProvision } from '../../domain/previews/data/provision';
-import { readTorrent } from '../../domain/previews/data/torrent';
+} from '@/domain/previews/keys/certificates';
+import { isArmor, readArmor } from '@/domain/previews/keys/openpgp';
+import { readOpenSSHKey } from '@/domain/previews/keys/openssh';
+import { readProvision } from '@/domain/previews/data/provision';
+import { readTorrent } from '@/domain/previews/data/torrent';
 
 /**
  * CERTIFICATES, KEYS, TORRENTS AND PROFILES, read in the preview worker. Node's X.509 and key

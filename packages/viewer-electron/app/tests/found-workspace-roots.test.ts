@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import type { FolderProbe } from '../src/domain/workspaces/folder-facts';
+import type { FolderProbe } from '@/domain/workspaces/folder-facts';
 import {
   allowedFoundFolder,
   foundVolumeRoots,
   rootAncestors,
   rootFor,
-} from '../src/domain/workspaces/found/roots';
+} from '@/domain/workspaces/found/roots';
 
 const home = '/Users/sample';
 const context = { home, localVolumes: ['/Volumes/Local'] };

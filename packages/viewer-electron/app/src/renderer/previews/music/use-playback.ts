@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Note } from '../../../domain/previews/music/timeline';
-import type { PreviewContext } from '../contracts';
-import { usePreviewState } from '../state';
+import type { Note } from '@/domain/previews/music/timeline';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { usePreviewState } from '@/renderer/previews/state';
 import { playNotes } from './playback';
 
 export function usePlayback(context: PreviewContext, notes: Note[], duration: number) {

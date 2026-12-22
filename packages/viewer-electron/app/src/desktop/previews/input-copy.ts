@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import type { Source } from './derived';
-import type { ByteSection } from '../../domain/previews/documents/postscript';
+import type { ByteSection } from '@/domain/previews/documents/postscript';
 
 /** A held descriptor supplies only its validated section, with backpressure and no disk copy. */
 export function previewInput(source: Source, section: ByteSection, signal: AbortSignal): Readable {

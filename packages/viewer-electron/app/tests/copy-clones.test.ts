@@ -4,7 +4,7 @@
  * refused as a streamed one is. A plain copy leaves its bytes to the system; a move across volumes
  * flushes each file before its sources go.
  */
-import type * as MacFilesModule from '../src/desktop/native/macos-files';
+import type * as MacFilesModule from '@/desktop/native/macos-files';
 import { execFile } from 'node:child_process';
 import {
   appendFile,
@@ -20,8 +20,8 @@ import {
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { OperationJob } from '@/domain/contracts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 /** What the native clone does in each test: clone, refuse as a volume that cannot, or clone and
  * then change the source as a writer would. */
@@ -32,7 +32,7 @@ const native = vi.hoisted(() => ({
   metadata: 0,
   changed: '',
 }));
-vi.mock('../src/desktop/native/macos-files', async (original) => {
+vi.mock('@/desktop/native/macos-files', async (original) => {
   const actual = await original<typeof MacFilesModule>();
   return {
     ...actual,
@@ -62,9 +62,9 @@ vi.mock('../src/desktop/native/macos-files', async (original) => {
     },
   };
 });
-import { macFiles } from '../src/desktop/native/macos-files';
-import { Operations } from '../src/desktop/operations/operations';
-import { copyTree } from '../src/desktop/operations/file-transfer';
+import { macFiles } from '@/desktop/native/macos-files';
+import { Operations } from '@/desktop/operations/operations';
+import { copyTree } from '@/desktop/operations/file-transfer';
 
 const run = promisify(execFile);
 let root: string, destination: string, operations: Operations;
@@ -173,7 +173,13 @@ describe.runIf(process.platform === 'darwin')('copying files', () => {
     const probe = await open(path.join(root, 'probe'), 'wx');
     const sync = vi.spyOn(Object.getPrototypeOf(probe) as { sync(): Promise<void> }, 'sync');
     await probe.close();
-    const job = { check() {}, signal: new AbortController().signal, started() {}, copied() {} };
+    const job = {
+      check() {},
+      signal: new AbortController().signal,
+      rest: async () => {},
+      started() {},
+      copied() {},
+    };
     const access = async () => {};
     await copyTree(job, folder, path.join(root, 'Written'), [], access, 'written');
     expect(sync).not.toHaveBeenCalled();

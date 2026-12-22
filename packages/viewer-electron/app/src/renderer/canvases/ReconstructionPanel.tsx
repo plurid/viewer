@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CanvasDocument } from '../../domain/canvases/document';
+import type { CanvasDocument } from '@/domain/canvases/document';
 import type {
   ReconstructionJob,
   ReconstructionReply,
   ReconstructionSummary,
-} from '../../domain/canvases/reconstruction';
-import { reconstructionCredentialID } from '../../domain/canvases/reconstruction';
-import { errorMessage } from '../../domain/errors';
-import { providerSegmentation } from '../../domain/models/providers';
-import { useViewer } from '../state/store';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+} from '@/domain/canvases/reconstruction';
+import { reconstructionCredentialID } from '@/domain/canvases/reconstruction';
+import { errorMessage } from '@/domain/errors';
+import { providerSegmentation } from '@/domain/models/providers';
+import { useViewer } from '@/renderer/state/store';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 
 const jobStateLabels: Record<ReconstructionJob['state'], string> = {
   prepared: 'Prepared',

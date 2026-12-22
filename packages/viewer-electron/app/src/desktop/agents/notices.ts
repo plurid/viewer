@@ -8,18 +8,18 @@ import {
   watchedSources,
   watchedSourceSchema,
   workNotice,
-} from '../../domain/agents/notices';
+} from '@/domain/agents/notices';
 import type {
   AgentNotice,
   NoticeRequest,
   NoticeState,
   NoticeText,
   WatchedSource,
-} from '../../domain/agents/notices';
-import type { WorkState, WorkSummary } from '../../domain/agents/delegation';
-import type { AgentSession, AgentSessionSummary } from '../../domain/agents/sessions';
-import { errorMessage } from '../../domain/errors';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/agents/notices';
+import type { WorkState, WorkSummary } from '@/domain/agents/delegation';
+import type { AgentSession, AgentSessionSummary } from '@/domain/agents/sessions';
+import { errorMessage } from '@/domain/errors';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import { HistoryWatch } from './history-watch';
 import type { TreeWatch } from './history-watch';
 

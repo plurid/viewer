@@ -1,8 +1,8 @@
-import { canRememberLayout } from '../../../domain/workspaces/ownership';
-import { plural } from '../../../domain/plural';
-import { definitionWasRemoved, maximumWorkspaces } from '../../../domain/workspaces/catalog';
-import { canCaptureDefinition } from '../../../domain/workspaces/definitions/capture';
-import type { CommandDefinition } from '../registry';
+import { canRememberLayout } from '@/domain/workspaces/ownership';
+import { plural } from '@/domain/plural';
+import { definitionWasRemoved, maximumWorkspaces } from '@/domain/workspaces/catalog';
+import { canCaptureDefinition } from '@/domain/workspaces/definitions/capture';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /** Workspace management. */

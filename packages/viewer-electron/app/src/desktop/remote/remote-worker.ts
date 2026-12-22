@@ -1,15 +1,16 @@
+import { PauseSwitch } from '@/domain/operations/pause';
 import { spawn } from 'node:child_process';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { Duplex } from 'node:stream';
 import { ZodError } from 'zod';
-import { remoteConnection } from '../../domain/remote/connections';
-import { remoteLimits } from '../../domain/remote/limits';
-import { remoteFeatureEnabled } from '../../domain/remote/feature';
-import { sshArguments } from '../../domain/remote/ssh-arguments';
-import { classifySSHFailure, SSHConnectionError } from '../../domain/remote/ssh-errors';
-import { callProgressEvent } from '../workers/call-progress';
-import { workerPort } from '../workers/worker-port';
-import type { ClientMethods, WorkerRequest } from '../workers/utility-client';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { remoteFeatureEnabled } from '@/domain/remote/feature';
+import { sshArguments } from '@/domain/remote/ssh-arguments';
+import { classifySSHFailure, SSHConnectionError } from '@/domain/remote/ssh-errors';
+import { callProgressEvent } from '@/desktop/workers/call-progress';
+import { workerPort } from '@/desktop/workers/worker-port';
+import type { ClientMethods, WorkerRequest } from '@/desktop/workers/utility-client';
 import { testSSHExecutable } from './control';
 import { remoteEnvironment } from './environment';
 import { SFTPClient } from './sftp/client';
@@ -47,7 +48,7 @@ interface Session {
 const sessions = new Map<string, Session>();
 const requests = new Map<
   string,
-  { connectionID: string; controller: AbortController; also?: string }
+  { connectionID: string; controller: AbortController; pause: PauseSwitch; also?: string }
 >();
 const schedulers = new Map<string, LaneScheduler>();
 
@@ -163,6 +164,7 @@ async function perform(
   request: RemotePrimitive,
   signal: AbortSignal,
   progress: RemoteProgress,
+  pause: PauseSwitch,
 ): Promise<RemotePrimitiveReply> {
   if (isTransferPrimitive(request)) {
     const transfer = transferPrimitive(request);
@@ -176,13 +178,13 @@ async function perform(
       from ? channel(from, lane) : undefined,
     ]);
     signal.throwIfAborted();
-    return transfer(target.client, signal, progress, source?.client);
+    return transfer(target.client, signal, progress, source?.client, pause);
   }
   // refused here, before a channel is opened for it
   const run = remotePrimitive(request);
   const { client } = await channel(session, lane);
   signal.throwIfAborted();
-  return run(client, signal, progress);
+  return run(client, signal, progress, pause);
 }
 
 /** A request's progress for the main process: the bytes so far, a few times a second at most. */
@@ -258,7 +260,8 @@ async function request(
   const controller = new AbortController();
   // a relay stops when either of its servers is disconnected
   const also = primitive.type === 'relay' ? primitive.connection : undefined;
-  requests.set(requestID, { connectionID: id, controller, ...(also ? { also } : {}) });
+  const pause = new PauseSwitch();
+  requests.set(requestID, { connectionID: id, controller, pause, ...(also ? { also } : {}) });
   const key = id + ':' + lane;
   let scheduler = schedulers.get(key);
   if (!scheduler) {
@@ -267,7 +270,7 @@ async function request(
   }
   try {
     return await scheduler.run(controller.signal, !!thumbnail, () =>
-      perform(session, lane, primitive, controller.signal, progressOf(requestID)),
+      perform(session, lane, primitive, controller.signal, progressOf(requestID), pause),
     );
   } finally {
     requests.delete(requestID);
@@ -313,6 +316,9 @@ workerPort?.on('message', (event) => {
     switch (message.method) {
       case 'cancel':
         requests.get(message.args[0])?.controller.abort();
+        return;
+      case 'pause':
+        requests.get(message.args[0])?.pause.set(message.args[1]);
         return;
       case 'close':
         for (const id of [...sessions.keys()]) {

@@ -2,8 +2,8 @@
 import { expect, it } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { show } from './support/readers';
-import MathPreview from '../src/renderer/previews/modules/MathPreview';
-import NotebookPreview from '../src/renderer/previews/modules/NotebookPreview';
+import MathPreview from '@/renderer/previews/modules/MathPreview';
+import NotebookPreview from '@/renderer/previews/modules/NotebookPreview';
 
 it('typesets a selected equation, optionally plots a function and jumps to its source line', async () => {
   const text = '\\section{Curves}\n$\\frac{1}{3}$\n\\[y=x^2+2x\\]';

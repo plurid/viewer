@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { link, lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { hashFile } from '../filesystem/fingerprints';
+import { hashFile } from '@tools/filesystem/fingerprints';
 import { downloadRetainedArtifact, type ArtifactFetcher } from './download';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';

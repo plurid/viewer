@@ -1,4 +1,4 @@
-import type { ChatMessage } from '../../domain/models/chat';
+import type { ChatMessage } from '@/domain/models/chat';
 
 export function messageAuthor(message: ChatMessage): string {
   if (message.role === 'user') return 'You';

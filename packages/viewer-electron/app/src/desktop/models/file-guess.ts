@@ -2,16 +2,16 @@ import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import type { FileGuess } from '../../domain/files/file-guess';
+import type { FileGuess } from '@/domain/files/file-guess';
 import {
   fileGuess,
   fileGuessAnswerSchema,
   fileGuessInput,
   fileGuessInstructions,
   fileGuessProbe,
-} from '../../domain/files/file-guess';
-import { identifyBytes } from '../../domain/files/signatures';
-import type { ApplicationSettings } from '../../domain/services';
+} from '@/domain/files/file-guess';
+import { identifyBytes } from '@/domain/files/signatures';
+import type { ApplicationSettings } from '@/domain/services';
 import type { Providers } from './providers';
 import { promptProvider } from './prompts';
 

@@ -1,10 +1,10 @@
-import { modelLayoutProblem } from '../../../domain/agents/safety';
-import { effectiveWindowSettings } from '../../state/effective-ui';
+import { modelLayoutProblem } from '@/domain/agents/safety';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import {
   captureTemplate,
   templatePath,
   type LayoutTemplate,
-} from '../../../domain/workspaces/layout-templates';
+} from '@/domain/workspaces/layout-templates';
 import {
   activeWorkspace,
   addPane,
@@ -13,10 +13,10 @@ import {
   addTerminalPane,
   getState,
   receiveSettings,
-} from '../../state/store';
-import { setTiling } from '../../state/workspaces';
-import { readingOrder, visiblePlanes } from '../../keys/planes';
-import type { CommandDefinition } from '../registry';
+} from '@/renderer/state/store';
+import { setTiling } from '@/renderer/state/workspaces';
+import { readingOrder, visiblePlanes } from '@/renderer/keys/planes';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /** The workspace's planes as a template: the tiled ones in order, or those in view as read. */

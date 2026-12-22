@@ -2,10 +2,10 @@ import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { paneTitle } from '../../../domain/workspaces/planes';
-import { useViewer, activeWorkspace, report } from '../../state/store';
-import { useWorkspace } from '../context';
-import { hostID } from '../tree';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { useViewer, activeWorkspace, report } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { hostID } from '@/renderer/workspace/tree';
 
 export function OverviewSearch({
   api,

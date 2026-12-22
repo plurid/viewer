@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import { worksheetTSV } from '../src/renderer/previews/worksheet-copy';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { DocumentData } from '../src/domain/services';
-import type { WorksheetDocumentRequest } from '../src/domain/previews/documents/office';
+import { worksheetTSV } from '@/renderer/previews/worksheet-copy';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { DocumentData } from '@/domain/services';
+import type { WorksheetDocumentRequest } from '@/domain/previews/documents/office';
 
 function fixture() {
   const cancelDocument = vi.fn(async () => {});

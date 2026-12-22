@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { QUIT_AGAIN_MS, QuitShortcut } from '../src/desktop/windows/quit-shortcut';
+import { QUIT_AGAIN_MS, QuitShortcut } from '@/desktop/windows/quit-shortcut';
 
 function fixture({ warns = true, visible = true } = {}) {
   const host = {

@@ -1,6 +1,6 @@
-import type { PreviewBytes } from '../data/bytes';
-import { asView } from '../data/bytes';
-import { ReaderRefusal } from '../reader-problem';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
+import { asView } from '@/domain/previews/data/bytes';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 
 export interface GridInfo {
   label: string;

@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { chmod, mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import type { NetworkShare, NetworkAddressFamily } from '../src/domain/files/network-sharing';
-import type { SharingRunner } from '../src/desktop/files/network-sharing';
+import type { NetworkShare, NetworkAddressFamily } from '@/domain/files/network-sharing';
+import type { SharingRunner } from '@/desktop/files/network-sharing';
 import {
   NetworkSharing,
   physicalAddresses,
@@ -11,17 +11,13 @@ import {
   runSharingRead,
   openSharingSettings,
   sharingSettingsURLs,
-} from '../src/desktop/files/network-sharing';
-import { parseSharePoints } from '../src/desktop/files/sharing-parser';
-import {
-  guestWarning,
-  sharingAddresses,
-  modelCommandLabel,
-} from '../src/domain/files/network-sharing';
-import { createNetworkSharingHandlers } from '../src/desktop/ipc/network-sharing-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/files/network-sharing';
+import { parseSharePoints } from '@/desktop/files/sharing-parser';
+import { guestWarning, sharingAddresses, modelCommandLabel } from '@/domain/files/network-sharing';
+import { createNetworkSharingHandlers } from '@/desktop/ipc/network-sharing-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { agentCommandID } from '@/domain/agents/safety';
+import { temporaryRoot } from '@tools/temporary';
 vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
 const record = (folder = '/Shared/Backup', guests = 1, readOnly = 0, name = 'Backup 日本') => ({
   path: folder,

@@ -6,7 +6,7 @@
  * measurement (grade.ts, docs/reference/fabrication.md).
  */
 import { z } from 'zod';
-import type { SourceVersion } from '../files/inspection';
+import type { SourceVersion } from '@/domain/files/inspection';
 import { pitchAxes } from './plan';
 
 export const inventoryKinds = ['request', 'drawing', 'photo', 'dxf'] as const;

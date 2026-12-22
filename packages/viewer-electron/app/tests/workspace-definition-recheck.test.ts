@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { rankWorkspaceChoices } from '../src/domain/workspaces/definitions/query';
+import { schemas } from '@/desktop/ipc/schemas';
+import { rankWorkspaceChoices } from '@/domain/workspaces/definitions/query';
 import { sampleDefinition } from './workspace-definition-fixtures';
-import { definitionEntrySchema } from '../src/domain/workspaces/definitions/schema';
+import { definitionEntrySchema } from '@/domain/workspaces/definitions/schema';
 
 describe('definition recheck regressions', () => {
   it('normalizes search data once per catalog revision', () => {

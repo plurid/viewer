@@ -1,26 +1,30 @@
-import { restoreReaderError } from '../../../domain/previews/reader-problem';
-import { previewProblem } from '../preview-problem';
+import { restoreReaderError } from '@/domain/previews/reader-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { PreviewContext } from '../contracts';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import { pinchZooms } from '../../workspace/pinch';
-import { usePreviewState } from '../state';
-import { IconButton, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { titleCase } from '../../../domain/title-case';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { pinchZooms } from '@/renderer/workspace/pinch';
+import { usePreviewState } from '@/renderer/previews/state';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { titleCase } from '@/domain/title-case';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import {
   createDrawingCanvas,
   type CanvasOptions,
   type DrawingCanvas,
   type DrawingFocus,
   type DrawingView,
-} from '../dxf/canvas';
-import type { EvidenceAnchor } from '../../../domain/files/inspection';
-import type { Drawing, DrawingEntity } from '../../../domain/previews/drawings/dxf/math';
-import { DXF_MAX_BYTES } from '../../../domain/previews/drawings/dxf/math';
+} from '@/renderer/previews/dxf/canvas';
+import type { EvidenceAnchor } from '@/domain/files/inspection';
+import type { Drawing, DrawingEntity } from '@/domain/previews/drawings/dxf/math';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
 import {
   convertUnits,
   formatMeasure,
@@ -29,10 +33,10 @@ import {
   units,
   type Measurement,
   type Tool,
-} from '../../../domain/previews/drawings/dxf/units';
-import { circuitFormats } from '../../../domain/previews/drawings/circuits/formats';
-import { circuitIndex } from '../../../domain/previews/drawings/circuits/inspect';
-import type { DrawingResult } from '../dxf/dxf.worker.ts';
+} from '@/domain/previews/drawings/dxf/units';
+import { circuitFormats } from '@/domain/previews/drawings/circuits/formats';
+import { circuitIndex } from '@/domain/previews/drawings/circuits/inspect';
+import type { DrawingResult } from '@/renderer/previews/dxf/dxf.worker.ts';
 
 type DrawingAnchor = Extract<EvidenceAnchor, { kind: 'dxf' }>;
 const point = ([x, y]: readonly [number, number]) => ({ x, y });

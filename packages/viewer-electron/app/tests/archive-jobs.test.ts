@@ -7,9 +7,9 @@ import {
   extractArchive,
   unwrapped,
   type ArchiveWork,
-} from '../src/desktop/operations/archive-jobs';
-import { Archives } from '../src/desktop/previews/archives';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/operations/archive-jobs';
+import { Archives } from '@/desktop/previews/archives';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 let root: string;
 const work = (): ArchiveWork => ({
   signal: new AbortController().signal,

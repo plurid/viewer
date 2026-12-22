@@ -5,22 +5,22 @@
  */
 import { realpath } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { TerminalEvent, TerminalStart } from '../src/domain/automation/actions';
-import { agentCommandID, modelLineCommandProblem } from '../src/domain/agents/safety';
-import { serverTerminalProfileID } from '../src/domain/remote/terminal';
-import { defaultSettings } from '../src/domain/services';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { Terminals } from '../src/desktop/terminals/terminals';
-import type { ServerTerminalProgram } from '../src/desktop/terminals/terminals';
-import { temporaryRoot } from '../tools/temporary';
+import type { TerminalEvent, TerminalStart } from '@/domain/automation/actions';
+import { agentCommandID, modelLineCommandProblem } from '@/domain/agents/safety';
+import { serverTerminalProfileID } from '@/domain/remote/terminal';
+import { defaultSettings } from '@/domain/services';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import { createTerminalHandlers } from '@/desktop/ipc/terminal-handlers';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { Terminals } from '@/desktop/terminals/terminals';
+import type { ServerTerminalProgram } from '@/desktop/terminals/terminals';
+import { temporaryRoot } from '@tools/temporary';
 
 const fake = vi.hoisted(() => ({
   receive: undefined as ((message: unknown) => void) | undefined,
   postMessage: vi.fn(),
 }));
-vi.mock('../src/desktop/workers/utility-client', () => ({
+vi.mock('@/desktop/workers/utility-client', () => ({
   launchWorker: () => ({
     postMessage: fake.postMessage,
     message: (receive: typeof fake.receive) => {
@@ -29,7 +29,7 @@ vi.mock('../src/desktop/workers/utility-client', () => ({
     exit: () => {},
   }),
 }));
-vi.mock('../src/desktop/terminals/terminal-groups', () => ({
+vi.mock('@/desktop/terminals/terminal-groups', () => ({
   terminateTerminalGroup: vi.fn(async () => {}),
 }));
 

@@ -1,7 +1,7 @@
 import path from 'node:path';
-import { FabricationChecks } from '../../src/desktop/fabrication/service';
-import { defaultSettings, type ModelProvider } from '../../src/domain/services';
-import { modelEndpoint } from '../../src/domain/models/permissions';
+import { FabricationChecks } from '@/desktop/fabrication/service';
+import { defaultSettings, type ModelProvider } from '@/domain/services';
+import { modelEndpoint } from '@/domain/models/permissions';
 
 /** Produce a real saved result in the private review profile with an in-memory answer. */
 export async function savedCutSheetReview(directory: string, folder: string) {

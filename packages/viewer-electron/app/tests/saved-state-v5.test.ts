@@ -5,9 +5,9 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Storage, stateSchema } from '../src/desktop/persistence/storage';
-import { CURRENT_STATE_VERSION, type SavedState } from '../src/domain/contracts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Storage, stateSchema } from '@/desktop/persistence/storage';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

@@ -1,18 +1,18 @@
-import type { DefinitionCommands } from '../workspaces/definition-commands';
-import type { DeclaredCommands } from '../terminals/declared-commands';
-import type { DeclaredStarts } from '../terminals/declared-starts';
+import type { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import type { DeclaredCommands } from '@/desktop/terminals/declared-commands';
+import type { DeclaredStarts } from '@/desktop/terminals/declared-starts';
 import { randomUUID } from 'node:crypto';
-import type { CustomAction } from '../../domain/automation/actions';
+import type { CustomAction } from '@/domain/automation/actions';
 import type { ApiHandlers } from './schemas';
-import type { Terminals } from '../terminals/terminals';
-import type { ExternalTerminals } from '../terminals/terminal-launch';
-import type { Executions } from '../actions/executions';
-import type { GitActions } from '../comparison/git-actions';
-import type { GitTargetWindow } from '../comparison/git-target';
-import { bindManualTarget } from '../actions/manual-target';
-import type { JournalActivity } from '../journal/activity';
-import type { FileAccess } from '../files/file-access';
-import type { SettingsService } from '../preferences/settings';
+import type { Terminals } from '@/desktop/terminals/terminals';
+import type { ExternalTerminals } from '@/desktop/terminals/terminal-launch';
+import type { Executions } from '@/desktop/actions/executions';
+import type { GitActions } from '@/desktop/comparison/git-actions';
+import type { GitTargetWindow } from '@/desktop/comparison/git-target';
+import { bindManualTarget } from '@/desktop/actions/manual-target';
+import type { JournalActivity } from '@/desktop/journal/activity';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { SettingsService } from '@/desktop/preferences/settings';
 
 type TerminalHandlers = Pick<
   ApiHandlers,

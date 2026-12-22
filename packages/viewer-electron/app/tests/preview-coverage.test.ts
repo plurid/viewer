@@ -3,7 +3,7 @@ import {
   scorePreviews,
   type ViewingTask,
   type ViewingResult,
-} from '../tools/qualification/preview-coverage';
+} from '@tools/qualification/preview-coverage';
 
 const image: ViewingTask = {
   id: 'photo',
@@ -75,13 +75,13 @@ describe('viewing tasks', () => {
 });
 
 it('can score every built-in trial, including compound extensions', async () => {
-  const { viewingTasks } = await import('../tools/qualification/viewing-tasks');
+  const { viewingTasks } = await import('@tools/qualification/viewing-tasks');
   const scores = scorePreviews(viewingTasks, []);
   expect(scores.tasks.length).toBe(viewingTasks.length);
   expect(viewingTasks.find((t) => t.format === 'nii.gz')?.id).toBe('nii-gz');
 });
 it('allows local permissioned controls without accepting automation or path traversal', async () => {
-  const { trialManifest } = await import('../tools/qualification/viewing-tasks');
+  const { trialManifest } = await import('@tools/qualification/viewing-tasks');
   const entry = {
     ...image,
     file: 'sample.pdf',

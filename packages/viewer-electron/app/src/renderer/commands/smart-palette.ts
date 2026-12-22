@@ -3,8 +3,8 @@
  * folder's contents, `=` calculates, `z` and a name jumps to a frecent folder (as zoxide does), and a
  * command takes its argument after its name: `new folder Drafts`, `rename notes.md`, `go ~/Downloads`.
  */
-import { namedProjects } from '../../domain/agents/named-projects';
-import { trashLocation } from '../../domain/files/trash';
+import { namedProjects } from '@/domain/agents/named-projects';
+import { trashLocation } from '@/domain/files/trash';
 
 export type PaletteIntent =
   | { kind: 'path'; directory: string; partial: string }
@@ -146,7 +146,7 @@ export function calculate(expression: string): number | undefined {
   }
 }
 
-export { frecencyScore, rankFrecent, recordVisit } from '../../domain/files/folder-visits';
+export { frecencyScore, rankFrecent, recordVisit } from '@/domain/files/folder-visits';
 
 /** Paths can exceed the command catalog's ID bound; labels and detail retain the full path. */
 export function smartRowID(value: string): string {

@@ -1,6 +1,6 @@
-import type { FolderPane, ListColumn, SortKey, UIPreferences, ViewMode } from '../contracts';
-import type { ApplicationSettings } from '../services';
-import type { FileGrouping } from '../files/entries';
+import type { FolderPane, ListColumn, SortKey, UIPreferences, ViewMode } from '@/domain/contracts';
+import type { ApplicationSettings } from '@/domain/services';
+import type { FileGrouping } from '@/domain/files/entries';
 
 /** Shared folder appearance; selection/history/scroll belong to the explorer session. */
 export interface FolderPresentation {

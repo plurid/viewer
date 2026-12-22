@@ -10,7 +10,7 @@ import {
   paletteIntent,
   rankFrecent,
   recordVisit,
-} from '../src/renderer/commands/smart-palette';
+} from '@/renderer/commands/smart-palette';
 
 describe('what a query asks for', () => {
   const intent = (query: string) => paletteIntent(query, '/Users/me', '/Users/me/project');

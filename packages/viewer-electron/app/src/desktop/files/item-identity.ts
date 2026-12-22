@@ -1,13 +1,13 @@
 import { realpath } from 'node:fs/promises';
 import { lstat } from './stats';
 import type { FileStats as Stats } from './stats';
-import type { StatIdentity, TemporalIdentity } from '../../domain/files/item-identity';
+import type { StatIdentity, TemporalIdentity } from '@/domain/files/item-identity';
 import {
   itemIdentity,
   versionIdentity,
   matchesVersionIdentity,
-} from '../../domain/files/item-identity';
-import type { VersionStat } from '../../domain/files/item-identity';
+} from '@/domain/files/item-identity';
+import type { VersionStat } from '@/domain/files/item-identity';
 import path from 'node:path';
 
 /** The existing item a person chose to replace, captured when the collision was shown. */

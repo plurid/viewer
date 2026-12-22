@@ -1,11 +1,11 @@
-import { audioReferenceSamples } from '../../tools/playground/audio-references';
+import { audioReferenceSamples } from '@tools/playground/audio-references';
 import {
   cameraRawSamples,
   downloadSample,
   moreCameraRawSamples,
-} from '../../tools/playground/camera-raw';
-import { openPlayground } from '../../tools/playground/files';
-import { officeLayoutSamples } from '../../tools/playground/office-layout';
+} from '@tools/playground/camera-raw';
+import { openPlayground } from '@tools/playground/files';
+import { officeLayoutSamples } from '@tools/playground/office-layout';
 import { holds, pinned, sampleCache } from './real-corpus';
 import { speechTestModel } from './speech-test-model';
 

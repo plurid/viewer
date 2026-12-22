@@ -9,8 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { chmod, lstat, readFile, symlink, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { asAgent } from '../src/desktop/operations/actor';
-import type { Operations } from '../src/desktop/operations/operations';
+import { asAgent } from '@/desktop/operations/actor';
+import type { Operations } from '@/desktop/operations/operations';
 import { at, pattern, transferFixture } from './support/transfer-fixture';
 import type { RecordedIntent } from './support/transfer-fixture';
 

@@ -1,15 +1,15 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Resource } from '../../../domain/contracts';
+import type { Resource } from '@/domain/contracts';
 import type {
   GhostscriptStatus,
   PostScriptInspection,
   PostScriptMetadata,
-} from '../../../domain/previews/documents/postscript';
-import type { PreviewContext } from '../contracts';
-import { epsCropMessage } from '../../../domain/previews/documents/postscript';
-import { HexView } from '../HexView';
-import { Loading } from '../../ui/primitives';
+} from '@/domain/previews/documents/postscript';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { epsCropMessage } from '@/domain/previews/documents/postscript';
+import { HexView } from '@/renderer/previews/HexView';
+import { Loading } from '@/renderer/ui/primitives';
 import TextPreview from './TextPreview';
 import ImagePreview from './ImagePreview';
 import PDFPreview from './PDFPreview';

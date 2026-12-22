@@ -2,13 +2,13 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Executions } from '../src/desktop/actions/executions';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
-import { agentCommandID, modelLineCommandProblem } from '../src/domain/agents/safety';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
-import type { RunTerminalCommand } from '../src/desktop/terminals/terminal-commands';
+import { Executions } from '@/desktop/actions/executions';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
+import { agentCommandID, modelLineCommandProblem } from '@/domain/agents/safety';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
+import type { RunTerminalCommand } from '@/desktop/terminals/terminal-commands';
 
 const services: Executions[] = [];
 it('loads existing shell settings with startup enabled and preserves an explicit opt-out', () => {

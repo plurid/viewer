@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { previewValuesSchema, type JSONValue } from '../workspaces/project';
+import { previewValuesSchema, type JSONValue } from '@/domain/workspaces/project';
 const utf8 = new TextEncoder();
 
 export const fileViewSchema = z

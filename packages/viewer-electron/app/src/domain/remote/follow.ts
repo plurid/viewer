@@ -1,6 +1,6 @@
-import type { OperationJob } from '../contracts';
-import type { FileChange } from '../files/changes';
-import { pathMapper } from '../files/changes';
+import type { OperationJob } from '@/domain/contracts';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
 import { hasRemoteLocationScheme } from './location';
 
 /**

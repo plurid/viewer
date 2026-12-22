@@ -1,4 +1,4 @@
-import { copyPaths } from '../state/store';
+import { copyPaths } from '@/renderer/state/store';
 import type { CommandContext, CommandDefinition } from './registry';
 
 function paths(context: CommandContext): string[] {

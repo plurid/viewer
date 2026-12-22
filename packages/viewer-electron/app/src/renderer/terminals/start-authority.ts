@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getState, update, useViewer } from '../state/core';
+import { getState, update, useViewer } from '@/renderer/state/core';
 
 const allowed = new Map<string, string>();
 const deferred = new Set<string>();

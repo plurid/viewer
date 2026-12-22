@@ -8,7 +8,7 @@ import {
   parseNames,
   readFontInfo,
   specimenCharacters,
-} from '../src/domain/previews/fonts/sfnt';
+} from '@/domain/previews/fonts/sfnt';
 import {
   Writer,
   cmap12,

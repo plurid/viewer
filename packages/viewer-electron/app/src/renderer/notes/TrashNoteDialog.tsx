@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { NoteDocument, NoteSummary } from '../../domain/editing/notes';
-import { errorMessage } from '../../domain/errors';
-import { Dialog, Loading } from '../ui/primitives';
+import type { NoteDocument, NoteSummary } from '@/domain/editing/notes';
+import { errorMessage } from '@/domain/errors';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { flushNotes } from './sessions';
 
 export function TrashNoteDialog({

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readMap, projectMap, featureMetrics } from '../src/domain/previews/maps/geometry';
+import { readMap, projectMap, featureMetrics } from '@/domain/previews/maps/geometry';
 
 it('fits ordered GeoJSON coordinates across the date line and computes short geodesic distances', () => {
   const data = readMap(

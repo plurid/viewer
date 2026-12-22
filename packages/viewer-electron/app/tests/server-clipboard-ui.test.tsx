@@ -20,46 +20,37 @@ import type {
   FolderListing,
   FolderPane,
   OperationJob,
-} from '../src/domain/contracts';
-import type { ClipboardContent } from '../src/domain/files/clipboard';
+} from '@/domain/contracts';
+import type { ClipboardContent } from '@/domain/files/clipboard';
 import type {
   RemoteClipboardReply,
   RemoteClipboardRequest,
   RemoteDragRequest,
-} from '../src/domain/remote/clipboard';
-import { serverDragFromType, serverDragType } from '../src/domain/remote/clipboard';
-import type {
-  RemoteConnectionSnapshot,
-  RemoteOperationRequest,
-} from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { folderCommands } from '../src/renderer/commands/folder';
-import type { FolderActions } from '../src/renderer/commands/folder';
-import { windowCommandInvoke } from '../src/renderer/commands/invoke';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { draggedLoad, endDragged } from '../src/renderer/explorer/dragged';
-import { DropHint } from '../src/renderer/explorer/DropHint';
-import { rememberDrag, useFileDrop } from '../src/renderer/explorer/file-drop';
-import { forgetServerCopy, serverCopy } from '../src/renderer/remote/clipboard';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { startServers } from '../src/renderer/remote/servers';
-import {
-  activeWorkspace,
-  getState,
-  initialize,
-  navigate,
-  report,
-} from '../src/renderer/state/store';
-import { followPace, jobPace } from '../src/renderer/state/transfer-pace';
-import { refreshClipboard } from '../src/renderer/state/ui';
-import { dragCard } from '../src/renderer/ui/DragLabel';
+} from '@/domain/remote/clipboard';
+import { serverDragFromType, serverDragType } from '@/domain/remote/clipboard';
+import type { RemoteConnectionSnapshot, RemoteOperationRequest } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { folderCommands } from '@/renderer/commands/folder';
+import type { FolderActions } from '@/renderer/commands/folder';
+import { windowCommandInvoke } from '@/renderer/commands/invoke';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { draggedLoad, endDragged } from '@/renderer/explorer/dragged';
+import { DropHint } from '@/renderer/explorer/DropHint';
+import { rememberDrag, useFileDrop } from '@/renderer/explorer/file-drop';
+import { forgetServerCopy, serverCopy } from '@/renderer/remote/clipboard';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { startServers } from '@/renderer/remote/servers';
+import { activeWorkspace, getState, initialize, navigate, report } from '@/renderer/state/store';
+import { followPace, jobPace } from '@/renderer/state/transfer-pace';
+import { refreshClipboard } from '@/renderer/state/ui';
+import { dragCard } from '@/renderer/ui/DragLabel';
 import { stubListLayout } from './support/list-layout';
 
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined, open: vi.fn(), focusPane: vi.fn() }),
 }));

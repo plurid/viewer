@@ -1,13 +1,13 @@
-import { itemIdentity } from '../src/domain/files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { FileEntry, FolderPane, Workspace } from '../src/domain/contracts';
-import { executeAgentNavigation } from '../src/renderer/workspace/agent-navigation';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { addContentPane } from '../src/renderer/state/panes';
-import { definitionRunReason } from '../src/renderer/terminals/start-authority';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { browseSession } from '../src/renderer/workspace/sessions';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { FileEntry, FolderPane, Workspace } from '@/domain/contracts';
+import { executeAgentNavigation } from '@/renderer/workspace/agent-navigation';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { addContentPane } from '@/renderer/state/panes';
+import { definitionRunReason } from '@/renderer/terminals/start-authority';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { browseSession } from '@/renderer/workspace/sessions';
 import {
   activeWorkspace,
   flushState,
@@ -18,7 +18,7 @@ import {
   removePanes,
   switchWorkspace,
   updatePane,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const entry = (file: string, directory = false): FileEntry => ({
   path: file,

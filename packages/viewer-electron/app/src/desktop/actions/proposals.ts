@@ -1,10 +1,10 @@
 import path from 'node:path';
 import { z } from 'zod';
-import { absolute } from '../files/filesystem';
-import { containsPath } from '../files/containment';
-import { localBookFields } from '../previews/formats';
-import type { FileEntry } from '../../domain/contracts';
-import type { ChangePlanStatus } from '../../domain/operations/change-plan';
+import { absolute } from '@/desktop/files/filesystem';
+import { containsPath } from '@/desktop/files/containment';
+import { localBookFields } from '@/desktop/previews/formats';
+import type { FileEntry } from '@/domain/contracts';
+import type { ChangePlanStatus } from '@/domain/operations/change-plan';
 import type {
   ActionApproval,
   ActionRecipe,
@@ -12,7 +12,7 @@ import type {
   DocumentData,
   DocumentEvidence,
   ProposedChange,
-} from '../../domain/services';
+} from '@/domain/services';
 /** What a model returns for a batch: one row per requested file. */
 export const modelResponse = z.object({
   rows: z

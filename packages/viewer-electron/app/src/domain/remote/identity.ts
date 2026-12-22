@@ -1,5 +1,5 @@
-import type { IdentityKind } from '../files/item-identity';
-import type { Digest } from '../previews/digest';
+import type { IdentityKind } from '@/domain/files/item-identity';
+import type { Digest } from '@/domain/previews/digest';
 import { parseRemoteLocation } from './location';
 
 const base64url = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';

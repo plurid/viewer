@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { FileDialogPrompt, DialogRequest } from '../../domain/dialogs';
-import { pathFromInput, pathInputText } from '../../domain/files/path-label';
-import { useHome, useHomeText } from '../ui/PathLabel';
-import { matchesDialogFilter } from '../../domain/dialogs';
-import type { FileEntry, FolderListing } from '../../domain/contracts';
-import { formatBytes, isPackage } from '../../domain/files/entries';
-import { errorMessage } from '../../domain/errors';
-import { Dialog, IconButton, Loading } from '../ui/primitives';
-import { FileName } from '../ui/FileName';
-import { typeAheadIndex } from '../ui/useListKeys';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { Icon } from '../ui/Icon';
+import type { FileDialogPrompt, DialogRequest } from '@/domain/dialogs';
+import { pathFromInput, pathInputText } from '@/domain/files/path-label';
+import { useHome, useHomeText } from '@/renderer/ui/PathLabel';
+import { matchesDialogFilter } from '@/domain/dialogs';
+import type { FileEntry, FolderListing } from '@/domain/contracts';
+import { formatBytes, isPackage } from '@/domain/files/entries';
+import { errorMessage } from '@/domain/errors';
+import { Dialog, IconButton, Loading } from '@/renderer/ui/primitives';
+import { FileName } from '@/renderer/ui/FileName';
+import { typeAheadIndex } from '@/renderer/ui/useListKeys';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Icon } from '@/renderer/ui/Icon';
 
 /** A save over an existing file asks as macOS does, by name and folder, never by raw path. */
 function replaceQuestion(path: string, separator: string): string {

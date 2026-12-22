@@ -1,6 +1,6 @@
-import type { FileEntry } from '../../domain/contracts';
-import { sourceVersion, type InspectionResult } from '../../domain/files/inspection';
-import type { MediaInfo } from '../../domain/media/documents';
+import type { FileEntry } from '@/domain/contracts';
+import { sourceVersion, type InspectionResult } from '@/domain/files/inspection';
+import type { MediaInfo } from '@/domain/media/documents';
 
 export function fileFacts(file: FileEntry): InspectionResult {
   return {

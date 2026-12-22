@@ -1,14 +1,14 @@
 import type { BrowserWindow } from 'electron';
-import type { DesktopEvent } from '../../domain/contracts';
-import { modelDataLabels, modelEndpoint } from '../../domain/models/permissions';
+import type { DesktopEvent } from '@/domain/contracts';
+import { modelDataLabels, modelEndpoint } from '@/domain/models/permissions';
 import type { ApiHandlers } from './schemas';
-import type { SettingsService } from '../preferences/settings';
-import { providerBinding, type Credentials, type Providers } from '../models/providers';
-import type { ModelPermissions } from '../models/model-permissions';
-import { ModelPermissionRequired } from '../models/model-permissions';
-import { confirmNatively } from '../native/native-confirmation';
-import type { FileAccess } from '../files/file-access';
-import { guessFile } from '../models/file-guess';
+import type { SettingsService } from '@/desktop/preferences/settings';
+import { providerBinding, type Credentials, type Providers } from '@/desktop/models/providers';
+import type { ModelPermissions } from '@/desktop/models/model-permissions';
+import { ModelPermissionRequired } from '@/desktop/models/model-permissions';
+import { confirmNatively } from '@/desktop/native/native-confirmation';
+import type { FileAccess } from '@/desktop/files/file-access';
+import { guessFile } from '@/desktop/models/file-guess';
 
 type ModelHandlers = Pick<
   ApiHandlers,

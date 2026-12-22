@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { startVitest } from 'vitest/node';
-import { temporaryRoot } from '../../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 if (process.platform !== 'darwin') throw new Error('The full integration suite requires macOS.');
 const env = process.env;

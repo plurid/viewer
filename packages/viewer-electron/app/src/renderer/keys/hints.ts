@@ -1,6 +1,6 @@
-import { resolvedShortcut, shortcutGlyphs } from '../../domain/preferences/shortcuts';
-import { useViewer } from '../state/core';
-import { effectiveWindowSettings } from '../state/effective-ui';
+import { resolvedShortcut, shortcutGlyphs } from '@/domain/preferences/shortcuts';
+import { useViewer } from '@/renderer/state/core';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 
 /**
  * A command's key as a Mac menu shows it, following this window's shortcuts: "⌘K", or "" once

@@ -6,13 +6,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { twoLineName } from '../src/domain/files/path-label';
-import { FileName } from '../src/renderer/ui/FileName';
-import { NumberField, numberFromText } from '../src/renderer/ui/NumberField';
-import { typeAheadIndex, useListKeys } from '../src/renderer/ui/useListKeys';
-import { NameDialog } from '../src/renderer/ui/primitives';
-import { buttonOrder } from '../src/renderer/dialogs/DialogHost';
-import { MenuButton, SegmentedControl } from '../src/renderer/ui/ChoiceMenu';
+import { twoLineName } from '@/domain/files/path-label';
+import { FileName } from '@/renderer/ui/FileName';
+import { NumberField, numberFromText } from '@/renderer/ui/NumberField';
+import { typeAheadIndex, useListKeys } from '@/renderer/ui/useListKeys';
+import { NameDialog } from '@/renderer/ui/primitives';
+import { buttonOrder } from '@/renderer/dialogs/DialogHost';
+import { MenuButton, SegmentedControl } from '@/renderer/ui/ChoiceMenu';
 
 afterEach(() => {
   cleanup();

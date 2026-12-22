@@ -1,14 +1,10 @@
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useEffect, useState } from 'react';
-import {
-  watchSchema,
-  type ObservationFrame,
-  type WatchOptions,
-} from '../../domain/agents/observation';
-import type { WorkProvider } from '../../domain/agents/delegation';
-import { errorMessage } from '../../domain/errors';
-import { NumberField } from '../ui/NumberField';
-import { DictationButton } from '../speech/DictationButton';
+import { watchSchema, type ObservationFrame, type WatchOptions } from '@/domain/agents/observation';
+import type { WorkProvider } from '@/domain/agents/delegation';
+import { errorMessage } from '@/domain/errors';
+import { NumberField } from '@/renderer/ui/NumberField';
+import { DictationButton } from '@/renderer/speech/DictationButton';
 import { RegionImage } from './RegionCrop';
 
 export function WatchEditor({

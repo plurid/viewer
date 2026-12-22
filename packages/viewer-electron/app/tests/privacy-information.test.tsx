@@ -5,7 +5,7 @@
  */
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PrivacyInformation } from '../src/renderer/ui/settings/PrivacyInformation';
+import { PrivacyInformation } from '@/renderer/ui/settings/PrivacyInformation';
 
 afterEach(cleanup);
 

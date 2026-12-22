@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { defaultSettings } from '../src/domain/services';
-import { settingCatalog, workspaceMayChange } from '../src/domain/preferences/catalog';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { defaultSettings } from '@/domain/services';
+import { settingCatalog, workspaceMayChange } from '@/domain/preferences/catalog';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 const services: SettingsService[] = [];

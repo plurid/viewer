@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { pathAncestry, pathContains, relativePathLabel } from '../src/domain/files/paths';
-import { remembersFolder, recordVisit } from '../src/domain/files/folder-visits';
-import { baseName, normalizedPanePath, parentPath } from '../src/domain/workspaces/planes';
-import { planePath, portablePath } from '../src/domain/schemas';
-import { desktopPlanePath, localPath } from '../src/desktop/schemas';
+import { pathAncestry, pathContains, relativePathLabel } from '@/domain/files/paths';
+import { remembersFolder, recordVisit } from '@/domain/files/folder-visits';
+import { baseName, normalizedPanePath, parentPath } from '@/domain/workspaces/planes';
+import { planePath, portablePath } from '@/domain/schemas';
+import { desktopPlanePath, localPath } from '@/desktop/schemas';
 
 const root = 'viewer-sftp://server01/';
 const folder = root + 'srv/Project';

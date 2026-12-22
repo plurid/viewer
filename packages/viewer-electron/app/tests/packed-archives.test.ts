@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 import { writeFile, readdir } from 'node:fs/promises';
 import { zstdCompressSync } from 'node:zlib';
 import path from 'node:path';
-import type { FileEntry } from '../src/domain/contracts';
-import { chooseFilePreview, filePreviewModules } from '../src/domain/previews/formats';
-import { Archives } from '../src/desktop/previews/archives';
-import { temporaryRoot } from '../tools/temporary';
-import { packedSamples } from '../tools/playground/samples/packed';
+import type { FileEntry } from '@/domain/contracts';
+import { chooseFilePreview, filePreviewModules } from '@/domain/previews/formats';
+import { Archives } from '@/desktop/previews/archives';
+import { temporaryRoot } from '@tools/temporary';
+import { packedSamples } from '@tools/playground/samples/packed';
 
 const samples = packedSamples();
 it.each(samples.map(({ path: file, bytes }) => [path.basename(file), bytes] as const))(
@@ -71,7 +71,7 @@ it.each([
   ['cbr', 'Page 1.png', 'PNG'],
   ['cb7', 'Page 1.png', 'PNG'],
 ])('opens the selected entry from a %s as inert bytes', async (format, member, text) => {
-  const { containerSamples } = await import('../tools/playground/samples/packed');
+  const { containerSamples } = await import('@tools/playground/samples/packed');
   const source = containerSamples().find((item) => item.formats.includes(format))!;
   const dir = await temporaryRoot('viewer-package-preview-'),
     name = path.basename(source.path),

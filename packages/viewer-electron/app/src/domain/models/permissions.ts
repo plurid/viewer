@@ -1,4 +1,4 @@
-import type { ModelProvider, RequestActor } from '../services';
+import type { ModelProvider, RequestActor } from '@/domain/services';
 
 /** What a provider may receive, each level including the ones before it. Pictures come last: an
  * approval of text never sends a photo. */

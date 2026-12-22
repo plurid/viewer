@@ -1,5 +1,5 @@
-import type { ScratchPane, SearchPane, TerminalPane } from '../contracts';
-import { searchName } from '../search/saved';
+import type { ScratchPane, SearchPane, TerminalPane } from '@/domain/contracts';
+import { searchName } from '@/domain/search/saved';
 
 export function scratchPaneRecord(
   id: string,

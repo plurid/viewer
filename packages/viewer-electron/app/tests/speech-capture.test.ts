@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { captureLive } from '../src/renderer/live-input/capture';
-import { captureAudio } from '../src/renderer/speech/capture';
+import { captureLive } from '@/renderer/live-input/capture';
+import { captureAudio } from '@/renderer/speech/capture';
 
-vi.mock('../src/renderer/speech/capture.worklet?worker&url', () => ({
+vi.mock('@/renderer/speech/capture.worklet?worker&url', () => ({
   default: '/generated-worklet.js',
 }));
 const track = { stop: vi.fn(), onended: null as (() => void) | null };
@@ -151,7 +151,7 @@ it('caps worklet output even while the UI thread does not consume messages', asy
   vi.stubGlobal('registerProcessor', (_name: string, processor: new () => Processor) => {
     ProcessorClass = processor;
   });
-  await import('../src/renderer/speech/capture.worklet');
+  await import('@/renderer/speech/capture.worklet');
   const processor = new ProcessorClass(),
     input = new Float32Array(128).fill(0.1);
   for (let i = 0; i < 8000; i++) processor.process([[input]]);
@@ -183,7 +183,7 @@ it('runs a live capture past a recording’s longest length', async () => {
     ProcessorClass = processor;
   });
   vi.resetModules();
-  await import('../src/renderer/speech/capture.worklet');
+  await import('@/renderer/speech/capture.worklet');
   const processor = new ProcessorClass({ processorOptions: { live: true } }),
     input = new Float32Array(128).fill(0.1);
   // 80 seconds: a recording stops at 60

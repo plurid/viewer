@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { closeDefinedWorkspace, resetDefinition } from '../src/renderer/state/definitions';
-import { registerEditingPlane } from '../src/renderer/editing/planes';
-import { recoverBuffers } from '../src/renderer/editing/unsaved';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { savePatch } from '../src/renderer/state/core';
-import { flushState } from '../src/renderer/state/persistence';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { closeDefinedWorkspace, resetDefinition } from '@/renderer/state/definitions';
+import { registerEditingPlane } from '@/renderer/editing/planes';
+import { recoverBuffers } from '@/renderer/editing/unsaved';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { savePatch } from '@/renderer/state/core';
+import { flushState } from '@/renderer/state/persistence';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 const request = vi.fn();

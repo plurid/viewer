@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseNotebook } from '../src/domain/previews/data/notebook';
-import type { Notebook, NotebookLimits } from '../src/domain/previews/data/notebook';
+import { parseNotebook } from '@/domain/previews/data/notebook';
+import type { Notebook, NotebookLimits } from '@/domain/previews/data/notebook';
 
 // A one-pixel PNG, as Jupyter stores it: base64 with a line break.
 const pixel =

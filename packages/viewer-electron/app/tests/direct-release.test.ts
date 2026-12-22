@@ -2,7 +2,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { feedPublicKey, readSignedFeed } from '../src/desktop/updates/signature';
+import { feedPublicKey, readSignedFeed } from '@/desktop/updates/signature';
 import {
   notarizeRetained,
   releaseGates,
@@ -12,15 +12,15 @@ import {
   releaseTagCommand,
   stapleApplicationRetained,
   versionNotes,
-} from '../tools/direct-release';
-import { temporaryRoot } from '../tools/temporary';
+} from '@tools/direct-release';
+import { temporaryRoot } from '@tools/temporary';
 import {
   createSigningKeys,
   releaseFeedEndpoint,
   releaseNotes,
   signingKey,
   writeSignedFeed,
-} from '../tools/update-feed';
+} from '@tools/update-feed';
 
 async function fixture() {
   const directory = await temporaryRoot('viewer-notarization-');

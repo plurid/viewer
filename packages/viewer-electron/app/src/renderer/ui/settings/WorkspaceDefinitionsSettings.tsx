@@ -3,12 +3,12 @@ import type {
   DefinitionCatalog,
   ProjectManagerState,
   WorkspaceDefinitionFileRequest,
-} from '../../../domain/workspaces/definitions/schema';
-import { errorMessage } from '../../../domain/errors';
-import { Button, PathField, Row } from '../primitives';
-import { projectManagerConsentText } from '../workspace/ProjectManagerOffer';
-import { Disclosure } from '../Disclosure';
-import { plural } from '../../../domain/plural';
+} from '@/domain/workspaces/definitions/schema';
+import { errorMessage } from '@/domain/errors';
+import { Button, PathField, Row } from '@/renderer/ui/primitives';
+import { projectManagerConsentText } from '@/renderer/ui/workspace/ProjectManagerOffer';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { plural } from '@/domain/plural';
 
 function sourceStatus(source: ProjectManagerState): string {
   if (source.state === 'undecided') return 'Viewer hasn’t read the project list.';

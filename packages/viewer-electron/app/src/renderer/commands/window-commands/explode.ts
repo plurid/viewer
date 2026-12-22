@@ -1,6 +1,6 @@
-import { plural } from '../../../domain/plural';
-import { activeWorkspace, announce, getState } from '../../state/store';
-import type { CommandDefinition } from '../registry';
+import { plural } from '@/domain/plural';
+import { activeWorkspace, announce, getState } from '@/renderer/state/store';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /**

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { canvasFrame } from '../../tests/native/runtime/canvas';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { until } from '../../tests/owned-app';
-import type { Connection } from '../docs/record';
+import { canvasFrame } from '@tests/native/runtime/canvas';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { until } from '@tests/owned-app';
+import type { Connection } from '@tools/docs/record';
 
 /** Native input goes through the visible, spatially transformed plane. */
 export function presentationControls(

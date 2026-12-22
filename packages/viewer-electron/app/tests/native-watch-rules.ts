@@ -5,11 +5,11 @@ import path from 'node:path';
 import { ownedApp, until } from './owned-app';
 import { animationFrames, exists, patchSettings, textOf } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { workflowDefinitionSchema } from '../src/domain/automation/workflows';
-import type { WorkflowDocument, WorkflowRun } from '../src/domain/automation/workflows';
-import type { WatchRule, WatchRuleScope } from '../src/domain/automation/watch-rules';
-import type { SavedState } from '../src/domain/contracts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { workflowDefinitionSchema } from '@/domain/automation/workflows';
+import type { WorkflowDocument, WorkflowRun } from '@/domain/automation/workflows';
+import type { WatchRule, WatchRuleScope } from '@/domain/automation/watch-rules';
+import type { SavedState } from '@/domain/contracts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const root = await realpath(await temporaryRoot('viewer-native-watch-'));
 const profile = path.join(root, 'Profile'),

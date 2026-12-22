@@ -1,3 +1,3 @@
-import { receiveBinary } from '../binary/receive';
-import { readScore } from '../../../domain/previews/music/score';
+import { receiveBinary } from '@/renderer/previews/binary/receive';
+import { readScore } from '@/domain/previews/music/score';
 receiveBinary(readScore);

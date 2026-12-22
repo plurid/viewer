@@ -351,7 +351,11 @@ whose names this Mac’s disk does not tell apart." It refuses:
 - your home folder on a server, and any folder that holds your Trash there: "This folder holds the
   Trash of your account on the server."
 
-### Cancel a copy
+### Pause or cancel a copy
+
+Choose **Pause operation** beside the job in **File Operations** to stop the transfer and leave the
+connection to other work; **Resume operation** goes on from the same place. The next jobs on that
+server wait until then.
 
 Choose **Cancel operation** beside the job in **File Operations**. The items already copied stay.
 

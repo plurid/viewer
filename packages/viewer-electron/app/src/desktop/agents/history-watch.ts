@@ -1,9 +1,9 @@
 import { watch } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { historyNames } from '../../domain/agents/sessions';
-import { turnNotice } from '../../domain/agents/notices';
-import type { AgentNotice, WatchedSource } from '../../domain/agents/notices';
+import { historyNames } from '@/domain/agents/sessions';
+import { turnNotice } from '@/domain/agents/notices';
+import type { AgentNotice, WatchedSource } from '@/domain/agents/notices';
 import { conversationTail, describeConversation } from './history-files';
 import { turnEnd } from './history-turns';
 

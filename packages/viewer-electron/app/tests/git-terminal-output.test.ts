@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TerminalOutputBudget } from '../src/desktop/terminals/terminal-output';
+import { TerminalOutputBudget } from '@/desktop/terminals/terminal-output';
 
 describe('Git terminal output budgets', () => {
   it('counts raw UTF-8 bytes regardless of renderer acknowledgements', () => {

@@ -1,10 +1,10 @@
 import type { RefObject } from 'react';
 import { pluridStateModules, type PluridApplicationHandle } from '@plurid/plurid-react';
 import { PLURID_PUBSUB_TOPIC, type TreePlane } from '@plurid/plurid-data';
-import type { Tiling } from '../../domain/workspaces/tiling';
-import { readableTiling } from '../../domain/workspaces/tiling';
-import { activeWorkspace } from '../state/store';
-import { setTiling } from '../state/workspaces';
+import type { Tiling } from '@/domain/workspaces/tiling';
+import { readableTiling } from '@/domain/workspaces/tiling';
+import { activeWorkspace } from '@/renderer/state/store';
+import { setTiling } from '@/renderer/state/workspaces';
 import { flattenTree, hostID } from './tree';
 import { cancelWorkspaceFraming, frameWorkspace } from './framing';
 import { folderPairArea } from './folder-pair';

@@ -1,19 +1,21 @@
 import { shell } from 'electron';
 import type { ApiHandlers } from './schemas';
-import type { FileAccess } from '../files/file-access';
-import type { FileServices } from '../files/file-services';
-import type { FileInformationService } from '../files/file-information';
-import type { Watchers } from '../files/watchers';
-import type { RemoteFolders } from '../remote/folders';
-import type { RemoteFolderSizes } from '../remote/folder-sizes';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { Checksums } from '@/desktop/files/checksums';
+import type { Downloads } from '@/desktop/files/downloads';
+import type { FileInformationService } from '@/desktop/files/file-information';
+import type { Watchers } from '@/desktop/files/watchers';
+import type { RemoteFolders } from '@/desktop/remote/folders';
+import type { RemoteFolderSizes } from '@/desktop/remote/folder-sizes';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { remoteRoute } from './remote-handlers';
 import type { RemoteRoutePorts } from './remote-handlers';
-import { entry, list } from '../files/filesystem';
-import { macFiles } from '../native/macos-files';
-import { linkAddress } from '../../domain/previews/data/shortcuts';
-import { identifyBytes } from '../../domain/files/signatures';
-import { readHead } from '../models/file-guess';
+import { entry, list } from '@/desktop/files/filesystem';
+import { macFiles } from '@/desktop/native/macos-files';
+import { linkAddress } from '@/domain/previews/data/shortcuts';
+import { identifyBytes } from '@/domain/files/signatures';
+import { readHead } from '@/desktop/models/file-guess';
 import path from 'node:path';
 
 type FileHandlers = Pick<
@@ -26,6 +28,10 @@ type FileHandlers = Pick<
   | 'reveal'
   | 'openExternal'
   | 'openAddress'
+  | 'checksum'
+  | 'checksumCancel'
+  | 'download'
+  | 'downloadCancel'
   | 'fileIdentity'
   | 'nativeFilePanel'
   | 'folderSizeStart'
@@ -38,6 +44,8 @@ interface FilePorts {
   fileAccess: Pick<FileAccess, 'require'>;
   files: Pick<FileServices, 'inspect' | 'sizeStart' | 'sizeGet' | 'sizeCancel'>;
   information: Pick<FileInformationService, 'get' | 'update'>;
+  checksums: Pick<Checksums, 'sha256' | 'cancel'>;
+  downloads: Pick<Downloads, 'download' | 'cancel'>;
   watchers: Pick<Watchers, 'add' | 'remove'> & { ownerGeneration?(owner: number): number };
   ownerAlive?(owner: number): boolean;
   /** Server folders, in a build that has them: listing, one item, and the polled watch. */
@@ -67,6 +75,10 @@ export function createFileHandlers(ports: FilePorts): FileHandlers {
     fileInformation: ([file]) => ports.information.get(file),
     fileInformationUpdate: ([file, revision, patch]) =>
       ports.information.update(file, revision, patch),
+    checksum: ([file, requestID], owner) => ports.checksums.sha256(owner, requestID, file),
+    checksumCancel: async ([requestID], owner) => ports.checksums.cancel(owner, requestID),
+    download: ([paths, requestID], owner) => ports.downloads.download(owner, requestID, paths),
+    downloadCancel: async ([requestID], owner) => ports.downloads.cancel(owner, requestID),
     reveal: async ([file]) => {
       await ports.fileAccess.require([file]);
       shell.showItemInFolder(file);

@@ -1,15 +1,15 @@
-import type { InspectionResult } from '../../domain/files/inspection';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import { fileFacts } from './inspection-facts';
 import { entry } from './filesystem';
-import { extractDocument, documentBytes } from '../previews/formats';
-import { DXF_MAX_BYTES } from '../../domain/previews/drawings/dxf/math';
-import { decodeDXF } from '../../domain/previews/drawings/dxf/decode';
-import { unitInfo } from '../../domain/previews/drawings/dxf/units';
-import { readImageDimensions } from '../previews/image-dimensions';
+import { extractDocument, documentBytes } from '@/desktop/previews/formats';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
+import { unitInfo } from '@/domain/previews/drawings/dxf/units';
+import { readImageDimensions } from '@/desktop/previews/image-dimensions';
 import { fileCoordination } from './file-coordination';
-import { parseDelimited } from '../../domain/previews/data/delimited';
-import { errorMessage } from '../../domain/errors';
+import { parseDelimited } from '@/domain/previews/data/delimited';
+import { errorMessage } from '@/domain/errors';
 export async function inspectFile(
   file: string,
   options: {
@@ -26,7 +26,7 @@ export async function inspectFile(
     async (signal) => {
       signal?.throwIfAborted();
       if (before.extension === 'dxf') {
-        const { parseDrawing } = await import('../../domain/previews/drawings/dxf/geometry');
+        const { parseDrawing } = await import('@/domain/previews/drawings/dxf/geometry');
         const drawing = parseDrawing(decodeDXF(await documentBytes(file, DXF_MAX_BYTES)));
         const unit = unitInfo(drawing.units).symbol;
         result.facts.drawingWidth = {

@@ -31,11 +31,11 @@ appear immediately, including folders checked in the background after launch. Ot
 briefly for higher-ranked checks. Later palette results appear below rows already shown. Known
 unavailable folders stay hidden until they are available again; disconnecting a disk does not forget
 its folders. In the App Store edition, remembered folders whose permission is not in use are listed
-unchecked and checked when you open them. The sidebar's **Recent** list keeps its newest-first
-order.
+unchecked and checked when you open them. The sidebar's **Recent Folders** list keeps its
+newest-first order.
 
 Choose **Clear Recent Folders** in **⌘K** or **Go to Folder…**, or **Clear** beside the sidebar's
-**Recent** heading, to clear both the Recent list and visit counts across windows. **Undo Clear
+**Recent Folders** heading, to clear both that list and visit counts across windows. **Undo Clear
 Recent Folders** restores them from the offer in the clearing window. The offer lasts eight seconds;
 dismissing it, quitting or clearing again in another window ends it. Renamed folders return under
 their new paths. This history stays on this Mac and is included with recents in a personal backup.
@@ -51,6 +51,43 @@ backups.
 
 Clearing also forgets declared commands' **Last run** references. Undo does not restore these
 references. See [Declared commands](../reference/terminals.md#declared-commands).
+
+## Go back to a file
+
+The files you opened or saved are listed under **Recent Files** in the sidebar, the latest first,
+and in **File → Open Recent…**. In **⌘K**, type part of a file's name. **Clear**, or **Clear Recent
+Files** in **⌘K**, empties the list; **Undo** in the notice brings it back. The list stays on this
+Mac.
+
+## Locks, permissions and checksums
+
+**Get Info…** (**⌘I**) shows whether an item is locked, who may read, write or open it, and its tags
+and comments. Change what you need and choose **Save Changes**; **Undo** beside **Saved** puts the
+earlier values back while the window is open.
+
+To lock several items or remove their locks, select them, press **⌘K** and choose **Lock** or
+**Unlock**. The notice has an **Undo** for the items that changed. Finder shows the same lock.
+
+To check a download against the checksum its site gives, choose **Calculate** beside **SHA-256** in
+**Get Info…**, or **Copy SHA-256** in **⌘K**. With several files selected, the command copies one
+line for each, as `shasum -a 256` writes them.
+
+## Files in iCloud and other providers
+
+A cloud beside a name marks a file whose contents are not on this Mac: iCloud, Dropbox or another
+provider still holds them. Looking through folders never downloads one. Its thumbnail stays an icon,
+its preview says that it is not downloaded, and search finds it by name but not by the text inside.
+
+To download it, choose **Download Now** in its preview or its right-click menu. With several files
+selected, the command downloads each one that is not here yet. Opening the file in an app, copying
+it or calculating its SHA-256 downloads it too, because each needs the contents.
+
+## Choose the app that opens a file
+
+**Open With…** lists the apps that can open the selected files. Choose one and press **Return** to
+open them this once. To make it the app for every file of that kind, in Finder too, turn on **Always
+open every … with this app** first. macOS asks you to confirm for a few kinds, such as web pages.
+**Undo** in the notice puts the earlier app back.
 
 ## Open and save in Viewer
 

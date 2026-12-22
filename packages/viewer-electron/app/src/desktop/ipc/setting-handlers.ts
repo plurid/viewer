@@ -1,10 +1,10 @@
 import { shell, type BrowserWindow } from 'electron';
 import type { ApiHandlers } from './schemas';
-import type { SettingsService } from '../preferences/settings';
-import type { Credentials } from '../models/providers';
-import type { PersonalBackups } from '../persistence/backup';
-import { confirmNatively } from '../native/native-confirmation';
-import { openOnce, saveOnce, type DialogAccess } from '../native/dialogs';
+import type { SettingsService } from '@/desktop/preferences/settings';
+import type { Credentials } from '@/desktop/models/providers';
+import type { PersonalBackups } from '@/desktop/persistence/backup';
+import { confirmNatively } from '@/desktop/native/native-confirmation';
+import { openOnce, saveOnce, type DialogAccess } from '@/desktop/native/dialogs';
 
 type SettingHandlers = Pick<
   ApiHandlers,

@@ -1,9 +1,10 @@
-import { effectiveWindowSettings } from '../state/effective-ui';
-import type { Pane } from '../../domain/contracts';
-import { textChangedCode, trimTrailingWhitespace } from '../../domain/editing/documents';
-import { languageByID, newFileExtension } from '../../domain/editing/languages';
-import { baseName } from '../../domain/workspaces/planes';
-import { plural } from '../../domain/plural';
+import { rememberFile } from '@/renderer/state/recent-files';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import type { Pane } from '@/domain/contracts';
+import { textChangedCode, trimTrailingWhitespace } from '@/domain/editing/documents';
+import { languageByID, newFileExtension } from '@/domain/editing/languages';
+import { baseName } from '@/domain/workspaces/planes';
+import { plural } from '@/domain/plural';
 import {
   activeWorkspace,
   addPane,
@@ -12,10 +13,10 @@ import {
   getState,
   report,
   updatePane,
-} from '../state/store';
+} from '@/renderer/state/store';
 import { discardBuffer, readBuffer } from './buffers';
 import { editingPlane } from './planes';
-import { flushNote, flushNotes } from '../notes/sessions';
+import { flushNote, flushNotes } from '@/renderer/notes/sessions';
 
 /** The name a plane's unsaved text is asked about under. */
 const unsavedName = (pane: Pane) =>
@@ -63,6 +64,7 @@ async function save(pane: Pane): Promise<boolean> {
       crypto.randomUUID(),
     );
     if (!saved) return false;
+    rememberFile(saved.file);
     await discardBuffer(pane.bufferID);
     return true;
   }
@@ -89,6 +91,7 @@ async function save(pane: Pane): Promise<boolean> {
     else report(error);
     return false;
   }
+  rememberFile(buffer.file);
   await discardBuffer(pane.bufferID);
   updatePane(pane.id, { bufferID: undefined });
   return true;

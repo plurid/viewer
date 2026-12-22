@@ -2,8 +2,8 @@
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { createElement, StrictMode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { Resource } from '../src/domain/contracts';
-import { useResource } from '../src/renderer/previews/useResource';
+import type { Resource } from '@/domain/contracts';
+import { useResource } from '@/renderer/previews/useResource';
 afterEach(() => {
   cleanup();
   vi.useRealTimers();

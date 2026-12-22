@@ -5,14 +5,14 @@
  */
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import type { Resource } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { PreviewFrameContext } from '../src/renderer/previews/controls';
-import ArchivePreview from '../src/renderer/previews/modules/ArchivePreview';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { initialize } from '../src/renderer/state/store';
-import type { ArchiveEntry } from '../src/domain/contracts';
+import type { Resource } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewFrameContext } from '@/renderer/previews/controls';
+import ArchivePreview from '@/renderer/previews/modules/ArchivePreview';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { initialize } from '@/renderer/state/store';
+import type { ArchiveEntry } from '@/domain/contracts';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({ count, estimateSize }: { count: number; estimateSize(): number }) => ({

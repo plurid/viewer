@@ -1,5 +1,5 @@
 import { LineError, parseLine, type Step, type Word } from './lex';
-import { boundedEditDistance } from '../search/approximate';
+import { boundedEditDistance } from '@/domain/search/approximate';
 
 /** What a verb's argument completes from. */
 export type CompleteKind =

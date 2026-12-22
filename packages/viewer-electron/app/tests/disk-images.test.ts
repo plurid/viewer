@@ -9,9 +9,9 @@ import {
   diskImageFileName,
   diskImageNameFor,
   diskImageVolumeName,
-} from '../src/domain/operations/disk-images';
-import { hdiutilDiskImages, unavailableDiskImages } from '../src/desktop/operations/disk-images';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/operations/disk-images';
+import { hdiutilDiskImages, unavailableDiskImages } from '@/desktop/operations/disk-images';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let folder: string;

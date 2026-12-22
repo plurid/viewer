@@ -4,11 +4,11 @@ import {
   type WorkRequest,
   type WorkState,
   type WorkSummary,
-} from '../../domain/agents/delegation';
-import { usageForRuns, type ProviderActivity } from '../../domain/agents/work-activity';
-import { plural } from '../../domain/plural';
-import { Empty } from '../ui/primitives';
-import { PathLabel } from '../ui/PathLabel';
+} from '@/domain/agents/delegation';
+import { usageForRuns, type ProviderActivity } from '@/domain/agents/work-activity';
+import { plural } from '@/domain/plural';
+import { Empty } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 
 export const states: Record<WorkState, string> = {
   running: 'Running',

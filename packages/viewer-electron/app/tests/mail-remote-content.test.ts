@@ -6,9 +6,9 @@
 import { realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { readSavedPage } from '../src/desktop/previews/saved-pages';
-import { WebPreviews } from '../src/desktop/previews/web/service';
+import { temporaryRoot } from '@tools/temporary';
+import { readSavedPage } from '@/desktop/previews/saved-pages';
+import { WebPreviews } from '@/desktop/previews/web/service';
 
 const services: WebPreviews[] = [];
 afterEach(async () => {

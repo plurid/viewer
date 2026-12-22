@@ -1,7 +1,7 @@
-import { IconButton } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { NumberField } from '../ui/NumberField';
-import { headerItem } from '../workspace/header-overflow';
+import { IconButton } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { NumberField } from '@/renderer/ui/NumberField';
+import { headerItem } from '@/renderer/workspace/header-overflow';
 import { pdfZoom, type PDFZoom } from './pdf-viewport';
 
 interface PageControls {

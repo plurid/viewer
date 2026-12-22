@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { PreviewContext, PreviewModule } from './contracts';
 import { choosePreview, previewModules } from './registry';
-import { officeFamily, readsOfficeContent } from '../../domain/previews/documents/layout';
-import { previewsAsFile } from '../../domain/previews/documents/embedded';
+import { officeFamily, readsOfficeContent } from '@/domain/previews/documents/layout';
+import { previewsAsFile } from '@/domain/previews/documents/embedded';
 
 type PreviewComponent = ComponentType<PreviewContext>;
 

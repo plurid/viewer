@@ -1,4 +1,4 @@
-import type { TextMeasure } from '../../domain/files/path-label';
+import type { TextMeasure } from '@/domain/files/path-label';
 
 /**
  * Measuring text for labels that fit their room on one line: path labels and file names. One

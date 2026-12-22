@@ -1,8 +1,8 @@
 import { getEventListeners } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { providerHTTPError } from '../src/desktop/models/provider-errors';
-import { providerResponseJSON, requestProvider } from '../src/desktop/models/provider-response';
-import { providerModelID } from '../src/domain/models/providers';
+import { providerHTTPError } from '@/desktop/models/provider-errors';
+import { providerResponseJSON, requestProvider } from '@/desktop/models/provider-response';
+import { providerModelID } from '@/domain/models/providers';
 
 const privateText = 'GENERATED_PRIVATE_PROMPT_key=GENERATED_SECRET';
 const signal = () => new AbortController().signal;

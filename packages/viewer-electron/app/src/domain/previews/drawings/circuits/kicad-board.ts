@@ -1,4 +1,4 @@
-import type { Point } from '../dxf/math';
+import type { Point } from '@/domain/previews/drawings/dxf/math';
 import { degrees, dimension, Plot, polygon, rectangle, transform } from './plot';
 import { atom, child, children, tag, type Form } from './sexpr';
 import { frame, padOutline, palette, position, shape, value, type Frame } from './kicad-geometry';

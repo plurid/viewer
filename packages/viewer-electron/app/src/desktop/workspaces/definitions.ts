@@ -3,10 +3,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { applyEdits, modify, parse } from 'jsonc-parser';
 import { z } from 'zod';
-import type { Workspace } from '../../domain/contracts';
-import type { WorkspaceDefinitionReply } from '../../domain/workspaces/definitions/schema';
-import { captureDefinition, proposeDefinition } from '../../domain/workspaces/definitions/capture';
-import { tokenizePath } from '../../domain/workspaces/definitions/paths';
+import type { Workspace } from '@/domain/contracts';
+import type { WorkspaceDefinitionReply } from '@/domain/workspaces/definitions/schema';
+import { captureDefinition, proposeDefinition } from '@/domain/workspaces/definitions/capture';
+import { tokenizePath } from '@/domain/workspaces/definitions/paths';
 import type {
   DefinitionCatalog,
   DefinitionEntry,
@@ -14,31 +14,31 @@ import type {
   DefinitionRootState,
   WorkspacesFile,
   WorkspaceDefinitionSource,
-} from '../../domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 import {
   definitionEntrySchema,
   definitionKeySchema,
   definitionLimits,
   workspacesFileSchema,
-} from '../../domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 import {
   definitionLocations,
   missingDefinitionRoot,
   resolveCatalog,
-} from '../../domain/workspaces/definitions/catalog';
-import type { CheckedFolder } from '../../domain/files/folder-checks';
-import { folderCheckConcurrency, folderCheckTimeout } from '../../domain/files/folder-checks';
-import { rankWorkspaceChoices } from '../../domain/workspaces/definitions/query';
+} from '@/domain/workspaces/definitions/catalog';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
+import { folderCheckConcurrency, folderCheckTimeout } from '@/domain/files/folder-checks';
+import { rankWorkspaceChoices } from '@/domain/workspaces/definitions/query';
 import type { DefinedWorkspaces } from './defined-workspaces';
 import type { FoundWorkspaces } from './found-workspaces';
 import { OfferDismissals } from './offer-dismissals';
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import type { SettingsSnapshot } from '../../domain/services';
-import { builtInProfiles } from '../../domain/preferences/profiles';
-import { errorMessage } from '../../domain/errors';
-import { JsoncConfiguration } from '../preferences/configuration';
-import { watchFileChanges } from '../persistence/watch-file';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import type { SettingsSnapshot } from '@/domain/services';
+import { builtInProfiles } from '@/domain/preferences/profiles';
+import { errorMessage } from '@/domain/errors';
+import { JsoncConfiguration } from '@/desktop/preferences/configuration';
+import { watchFileChanges } from '@/desktop/persistence/watch-file';
 import type { ProjectManagerRead } from './project-manager';
 import {
   expandProjectPath,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decodeBinaryPlist } from '../src/domain/previews/data/plist';
-import { confirms, identifyBytes } from '../src/domain/files/signatures';
+import { decodeBinaryPlist } from '@/domain/previews/data/plist';
+import { confirms, identifyBytes } from '@/domain/files/signatures';
 import {
   webArchiveLimits,
   webArchivePage,
   webArchiveSummary,
-} from '../src/domain/previews/documents/web-archive';
-import { binaryPlist } from '../tools/playground/samples/messages';
+} from '@/domain/previews/documents/web-archive';
+import { binaryPlist } from '@tools/playground/samples/messages';
 
 const encode = (text: string) => new TextEncoder().encode(text);
 const png = Uint8Array.from(

@@ -1,7 +1,7 @@
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { serverSettingsFocus } from '../../domain/remote/settings-focus';
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import { getState } from '../state/store';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { serverSettingsFocus } from '@/domain/remote/settings-focus';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { getState } from '@/renderer/state/store';
 import {
   serverConnecting,
   serverOf,

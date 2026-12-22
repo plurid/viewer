@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { sourceVersionSchema, evidenceNavigationSchema } from '../files/inspection';
-import type { FileEntry } from '../contracts';
-import type { IndexedQuery } from '../services';
-import { portablePath as localPath } from '../schemas';
-import { maxQueryLength } from '../search/query';
+import { sourceVersionSchema, evidenceNavigationSchema } from '@/domain/files/inspection';
+import type { FileEntry } from '@/domain/contracts';
+import type { IndexedQuery } from '@/domain/services';
+import { portablePath as localPath } from '@/domain/schemas';
+import { maxQueryLength } from '@/domain/search/query';
 export const basketItemSchema = z
   .object({
     path: localPath,

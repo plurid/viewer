@@ -1,21 +1,21 @@
 import { realpath } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GitTerminalLaunch } from '../src/desktop/comparison/git-actions';
-import type { TerminalEvent } from '../src/domain/automation/actions';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { GitTerminalLaunch } from '@/desktop/comparison/git-actions';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const fake = vi.hoisted(() => ({
   receive: undefined as ((message: unknown) => void) | undefined,
   postMessage: vi.fn(),
   launch: vi.fn(),
 }));
-vi.mock('../src/desktop/workers/utility-client', () => ({ launchWorker: fake.launch }));
-vi.mock('../src/desktop/terminals/terminal-groups', () => ({
+vi.mock('@/desktop/workers/utility-client', () => ({ launchWorker: fake.launch }));
+vi.mock('@/desktop/terminals/terminal-groups', () => ({
   terminateTerminalGroup: vi.fn(async () => {}),
 }));
-import { Terminals } from '../src/desktop/terminals/terminals';
-import { terminateTerminalGroup } from '../src/desktop/terminals/terminal-groups';
+import { Terminals } from '@/desktop/terminals/terminals';
+import { terminateTerminalGroup } from '@/desktop/terminals/terminal-groups';
 
 let root: string;
 let terminals: Terminals;

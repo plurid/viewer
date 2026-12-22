@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import SQLitePreview from '../src/renderer/previews/modules/SQLitePreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import SQLitePreview from '@/renderer/previews/modules/SQLitePreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import type {
   SQLiteObject,
   SQLiteReply,
   SQLiteRequest,
   SQLiteRows,
   SQLiteTables,
-} from '../src/domain/previews/data/sqlite';
+} from '@/domain/previews/data/sqlite';
 
 vi.mock('@tanstack/react-virtual', () => ({
   defaultRangeExtractor: () => [],
@@ -34,7 +34,7 @@ vi.mock('@tanstack/react-virtual', () => ({
       })),
   }),
 }));
-vi.mock('../src/renderer/previews/modules/TextPreview', () => ({
+vi.mock('@/renderer/previews/modules/TextPreview', () => ({
   default: () => <p>Ordinary file preview</p>,
 }));
 

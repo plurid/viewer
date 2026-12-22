@@ -1,5 +1,5 @@
 import { crc32, gunzipSync, gzipSync, zstdCompressSync } from 'node:zlib';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample, tar } from './documents';
 
 const note = 'Field notes\nA walk by the river.\n';

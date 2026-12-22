@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { ModelImage } from '../../domain/models/images';
+import type { ModelImage } from '@/domain/models/images';
 import {
   destinations,
   type Assignment,
@@ -8,7 +8,7 @@ import {
   type WorkPlan,
   type WorkProvider,
   type WorkUsage,
-} from '../../domain/agents/delegation';
+} from '@/domain/agents/delegation';
 
 export interface WorkTurn {
   providerID: string;

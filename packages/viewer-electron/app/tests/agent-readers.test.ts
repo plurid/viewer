@@ -8,18 +8,18 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { AgentBroker } from '../src/desktop/agents/agent-broker';
-import { agentTools } from '../src/desktop/agents/agent-tools';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
-import { readSQLite } from '../src/desktop/previews/sqlite';
-import { Archives, readArchiveEntryText } from '../src/desktop/previews/archives';
-import type { SQLiteRequest } from '../src/domain/previews/data/sqlite';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { AgentBroker } from '@/desktop/agents/agent-broker';
+import { agentTools } from '@/desktop/agents/agent-tools';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import { readSQLite } from '@/desktop/previews/sqlite';
+import { Archives, readArchiveEntryText } from '@/desktop/previews/archives';
+import type { SQLiteRequest } from '@/domain/previews/data/sqlite';
 
-vi.mock('../src/desktop/files/file-coordination', () => ({
+vi.mock('@/desktop/files/file-coordination', () => ({
   fileCoordination: {
     run: async (
       _intents: unknown,

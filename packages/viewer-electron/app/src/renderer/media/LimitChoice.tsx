@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { NumberField } from '../ui/NumberField';
-import type { NumberKind } from '../ui/NumberField';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { NumberField } from '@/renderer/ui/NumberField';
+import type { NumberKind } from '@/renderer/ui/NumberField';
 
 const none = 'none';
 const other = 'other';

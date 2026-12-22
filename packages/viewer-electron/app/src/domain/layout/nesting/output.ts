@@ -2,7 +2,7 @@
  * What a saved nesting writes: `Sheet 1.dxf` … for each sheet, `Parts.csv` with a parts table and
  * a sheets table, and the report plan the desktop draws as `Report.pdf`.
  */
-import type { LayoutTransform } from '../plan';
+import type { LayoutTransform } from '@/domain/layout/plan';
 import type { Box } from './nest';
 import type { Part } from './parts';
 import type { NestingTransform, Placement } from './plan';

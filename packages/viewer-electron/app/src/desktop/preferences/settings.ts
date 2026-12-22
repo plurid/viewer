@@ -1,24 +1,24 @@
 import type { ParseError } from 'jsonc-parser';
-import { pathMapper, type FileChange } from '../../domain/files/changes';
+import { pathMapper, type FileChange } from '@/domain/files/changes';
 import { preferencesSchema } from './preferences-schema';
-import { sequencesOnly } from '../../domain/automation/actions';
+import { sequencesOnly } from '@/domain/automation/actions';
 import {
   settingCatalog,
   settingStoredLabel,
   workspaceMayChange,
-} from '../../domain/preferences/catalog';
+} from '@/domain/preferences/catalog';
 import path from 'node:path';
 import { z } from 'zod';
-import { profileDiagnostics } from '../../domain/preferences/presentation/resolver';
-import type { ApplicationSettings, SettingsPatch, SettingsSnapshot } from '../../domain/services';
-import { defaultSettings } from '../../domain/services';
-import type { UIPreferences, Pane, FolderPane, Look } from '../../domain/contracts';
-import { normalizePreferences, upgradeUIPreferences } from '../../domain/preferences/ui';
-import { freshFirstRunHint } from '../../domain/preferences/first-run';
+import { profileDiagnostics } from '@/domain/preferences/presentation/resolver';
+import type { ApplicationSettings, SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import { defaultSettings } from '@/domain/services';
+import type { UIPreferences, Pane, FolderPane, Look } from '@/domain/contracts';
+import { normalizePreferences, upgradeUIPreferences } from '@/domain/preferences/ui';
+import { freshFirstRunHint } from '@/domain/preferences/first-run';
 import fs from 'node:fs/promises';
 import { JsoncConfiguration, configChanges, overlaps } from './configuration';
-import { referenceIssues } from '../../domain/automation/references';
-import { modelDataLevels } from '../../domain/models/permissions';
+import { referenceIssues } from '@/domain/automation/references';
+import { modelDataLevels } from '@/domain/models/permissions';
 import { profileSchema, validateCustomProfiles, settingsSchema } from './settings-schema';
 import { importChanges } from './import-changes';
 /**

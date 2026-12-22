@@ -1,4 +1,4 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 export interface ComparisonRow {
   path: string;
   left?: FileEntry;

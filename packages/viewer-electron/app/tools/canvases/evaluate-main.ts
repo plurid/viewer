@@ -3,21 +3,21 @@ import { mkdir, writeFile, realpath, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { Chats } from '../../src/desktop/chat/service';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { Credentials } from '../../src/desktop/models/providers';
-import { providerResponseJSON } from '../../src/desktop/models/provider-response';
+import { Chats } from '@/desktop/chat/service';
+import { Canvases } from '@/desktop/canvases/service';
+import { Credentials } from '@/desktop/models/providers';
+import { providerResponseJSON } from '@/desktop/models/provider-response';
 import {
   configuredEvaluationProvider,
   readEvaluationProviders,
-} from '../../src/desktop/fabrication/evaluation';
-import { inspectFile } from '../../src/desktop/files/inspection';
-import { containsPath } from '../../src/desktop/files/containment';
-import { setAssetRoot } from '../../src/desktop/native/assets';
-import { defaultSettings } from '../../src/domain/services';
-import type { ChatDocument, ChatReply } from '../../src/domain/models/chat';
+} from '@/desktop/fabrication/evaluation';
+import { inspectFile } from '@/desktop/files/inspection';
+import { containsPath } from '@/desktop/files/containment';
+import { setAssetRoot } from '@/desktop/native/assets';
+import { defaultSettings } from '@/domain/services';
+import type { ChatDocument, ChatReply } from '@/domain/models/chat';
 import { canvasProject, canvasGoldenCases } from './sample';
-import { temporaryRoot } from '../temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 app.setName('Viewer');
 const args = process.argv.slice(2).filter((arg) => arg !== '--');

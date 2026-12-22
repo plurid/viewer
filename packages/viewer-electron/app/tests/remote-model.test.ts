@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { sameSourceVersion, sourceVersion } from '../src/domain/files/inspection';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import {
   readTemporalIdentity,
   sameIdentity,
   sameTemporalIdentity,
   temporalIdentity,
-} from '../src/domain/files/item-identity';
-import type { IdentityKind } from '../src/domain/files/item-identity';
-import type { Digest } from '../src/domain/previews/digest';
+} from '@/domain/files/item-identity';
+import type { IdentityKind } from '@/domain/files/item-identity';
+import type { Digest } from '@/domain/previews/digest';
 import {
   connectionID,
   displayLocation,
@@ -25,18 +25,18 @@ import {
   remotePath,
   remoteScheme,
   remoteUTF8Bytes,
-} from '../src/domain/remote/location';
+} from '@/domain/remote/location';
 import {
   parseRemoteEndpoint,
   remoteConnection,
   remoteHost,
   remoteUser,
-} from '../src/domain/remote/connections';
-import { remoteFeatureEnabled } from '../src/domain/remote/feature';
-import { remoteIdentity, remoteTimestamps } from '../src/domain/remote/identity';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { isProtectedRemotePath, remoteSystemRoots } from '../src/domain/remote/protected';
-import { remoteConnectionState } from '../src/domain/remote/status';
+} from '@/domain/remote/connections';
+import { remoteFeatureEnabled } from '@/domain/remote/feature';
+import { remoteIdentity, remoteTimestamps } from '@/domain/remote/identity';
+import { remoteLimits } from '@/domain/remote/limits';
+import { isProtectedRemotePath, remoteSystemRoots } from '@/domain/remote/protected';
+import { remoteConnectionState } from '@/domain/remote/status';
 
 const digest: Digest = (algorithm, bytes) => createHash(algorithm).update(bytes).digest('hex');
 const ids = ['abc123', '0123456789abcdef', 'server01'];

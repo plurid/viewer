@@ -9,26 +9,26 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import type { FileEntry, SavedState } from '../src/domain/contracts';
-import type { FolderVisitSave } from '../src/domain/files/folder-visit-changes';
-import type { CommandContext, CommandDefinition } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { GoToFolderDialog } from '../src/renderer/explorer/GoToFolderDialog';
+import type { FileEntry, SavedState } from '@/domain/contracts';
+import type { FolderVisitSave } from '@/domain/files/folder-visit-changes';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { GoToFolderDialog } from '@/renderer/explorer/GoToFolderDialog';
 import {
   useFolderSuggestions,
   existingFolders,
   folderSuggestionChecks,
-} from '../src/renderer/explorer/useFolderSuggestions';
-import { getState, savePatch, activeWorkspace, update } from '../src/renderer/state/core';
+} from '@/renderer/explorer/useFolderSuggestions';
+import { getState, savePatch, activeWorkspace, update } from '@/renderer/state/core';
 import {
   initialize,
   receiveWorkspaces,
   appendRestoredWorkspaces,
-} from '../src/renderer/state/workspaces';
+} from '@/renderer/state/workspaces';
 import {
   addPane,
   setActivePane,
@@ -38,36 +38,36 @@ import {
   updatePane,
   pairPanes,
   setPairSync,
-} from '../src/renderer/state/panes';
-import { newWorkspace } from '../src/renderer/state/workspaces';
+} from '@/renderer/state/panes';
+import { newWorkspace } from '@/renderer/state/workspaces';
 import {
   resetKnownFolders,
   knownFolderPaths,
   knowFolder,
   learnFolderAliases,
-} from '../src/renderer/explorer/folder-availability';
+} from '@/renderer/explorer/folder-availability';
 import {
   remember,
   clearRecentFolders,
   undoClearRecentFolders,
   forgetUnavailableFolder,
   dismissFolderRecovery,
-} from '../src/renderer/state/places';
-import { receiveFileChanges } from '../src/renderer/state/file-changes';
-import { flushState } from '../src/renderer/state/persistence';
+} from '@/renderer/state/places';
+import { receiveFileChanges } from '@/renderer/state/file-changes';
+import { flushState } from '@/renderer/state/persistence';
 import {
   FolderCheckPool,
   FolderCheckTimeout,
   folderCheckTimeout,
   checkFolderCandidates,
-} from '../src/domain/files/folder-checks';
-import { catalogCommands } from '../src/renderer/commands/window-commands/catalog';
-import { navigationCommands } from '../src/renderer/commands/window-commands/navigation';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { openWorkspacePath } from '../src/renderer/workspace/open-path';
-import { withAgentDispatch } from '../src/renderer/app/agent-dispatch';
-import { Sidebar } from '../src/renderer/ui/navigation/Sidebar';
+} from '@/domain/files/folder-checks';
+import { catalogCommands } from '@/renderer/commands/window-commands/catalog';
+import { navigationCommands } from '@/renderer/commands/window-commands/navigation';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { openWorkspacePath } from '@/renderer/workspace/open-path';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
+import { Sidebar } from '@/renderer/ui/navigation/Sidebar';
 
 HTMLDialogElement.prototype.showModal ??= function () {
   this.setAttribute('open', '');
@@ -317,7 +317,7 @@ describe('recording folder views', () => {
         <Sidebar paneID={getState().activePane} />
       </WorkspaceContext.Provider>,
     );
-    const heading = screen.getByRole('button', { name: 'Recent' });
+    const heading = screen.getByRole('button', { name: 'Recent Folders' });
     expect(heading.getAttribute('aria-expanded')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Clear Recent Folders' })).not.toBeNull();
     fireEvent.click(heading);

@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { realpath } from 'node:fs/promises';
-import { temporaryRoot } from '../temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { prepareRobotRehearsal, robotStageSchema, verifyRobotRehearsal } from './rehearsal';
 import { currentRobotSession, robotRehearsalStatus } from './rehearsal-session';
 

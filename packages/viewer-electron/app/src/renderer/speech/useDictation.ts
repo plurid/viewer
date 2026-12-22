@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { errorMessage } from '../../domain/errors';
-import type { SpeechProcessing, SpeechTranscript } from '../../domain/speech/recognition';
+import { errorMessage } from '@/domain/errors';
+import type { SpeechProcessing, SpeechTranscript } from '@/domain/speech/recognition';
 import { captureAudio, type AudioCapture } from './capture';
 
 type Phase = 'idle' | 'preparing' | 'listening' | 'transcribing' | 'review' | 'failed';

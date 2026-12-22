@@ -3,19 +3,19 @@ import { chmod, readFile, readdir, rename, stat, symlink, writeFile } from 'node
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
-import * as directorySync from '../src/desktop/persistence/directory-sync';
-import { DefinitionFiles } from '../src/desktop/persistence/definition-files';
-import { Projects, decodeProject } from '../src/desktop/workspaces/projects';
+import * as directorySync from '@/desktop/persistence/directory-sync';
+import { DefinitionFiles } from '@/desktop/persistence/definition-files';
+import { Projects, decodeProject } from '@/desktop/workspaces/projects';
 import {
   projectDefinitionSchema,
   projectReference,
   resolveProjectPath,
   type ProjectDefinition,
-} from '../src/domain/workspaces/project';
-import { openZotero } from '../src/renderer/workspace/zotero';
-import { addCollectionPane } from '../src/renderer/state/collections';
-import { Storage } from '../src/desktop/persistence/storage';
-import { CURRENT_STATE_VERSION, type SavedState } from '../src/domain/contracts';
+} from '@/domain/workspaces/project';
+import { openZotero } from '@/renderer/workspace/zotero';
+import { addCollectionPane } from '@/renderer/state/collections';
+import { Storage } from '@/desktop/persistence/storage';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
 import {
   activeWorkspace,
   flushState,
@@ -30,8 +30,8 @@ import {
   removePanes,
   savePreviewValue,
   updateFolderPresentation,
-} from '../src/renderer/state/store';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/renderer/state/store';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const project = (): ProjectDefinition => ({
   version: 1,

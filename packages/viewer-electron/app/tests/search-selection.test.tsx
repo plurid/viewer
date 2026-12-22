@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { FileEntry, SearchPane } from '../src/domain/contracts';
-import type { IndexedResult } from '../src/domain/services';
-import { itemIdentity, temporalIdentity } from '../src/domain/files/item-identity';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { SearchExplorer } from '../src/renderer/explorer/SearchExplorer';
+import type { FileEntry, SearchPane } from '@/domain/contracts';
+import type { IndexedResult } from '@/domain/services';
+import { itemIdentity, temporalIdentity } from '@/domain/files/item-identity';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandsContext } from '@/renderer/commands/context';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { SearchExplorer } from '@/renderer/explorer/SearchExplorer';
 
 const oldReport: FileEntry = {
   path: '/Users/test/old-report.pdf',

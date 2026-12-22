@@ -7,11 +7,11 @@ import {
   type ObservationRequest,
   type ObservationReply,
   type WatchSummary,
-} from '../../domain/agents/observation';
-import type { WorkPlan } from '../../domain/agents/delegation';
-import { errorMessage } from '../../domain/errors';
-import { CopyButton, Dialog, Loading } from '../ui/primitives';
-import { report } from '../state/store';
+} from '@/domain/agents/observation';
+import type { WorkPlan } from '@/domain/agents/delegation';
+import { errorMessage } from '@/domain/errors';
+import { CopyButton, Dialog, Loading } from '@/renderer/ui/primitives';
+import { report } from '@/renderer/state/store';
 import { RegionCrop, RegionImage } from './RegionCrop';
 import { WatchEditor } from './WatchEditor';
 import { WorkDialog, type WorkOptions } from './WorkDialog';

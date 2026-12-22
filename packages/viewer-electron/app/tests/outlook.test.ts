@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { readMessage, messagePage, messageAttachment } from '../src/domain/previews/mail/message';
-import { outlookMessage } from '../src/domain/previews/mail/outlook';
-import { sampleCompound } from '../tools/playground/samples/compound';
+import { readMessage, messagePage, messageAttachment } from '@/domain/previews/mail/message';
+import { outlookMessage } from '@/domain/previews/mail/outlook';
+import { sampleCompound } from '@tools/playground/samples/compound';
 
 function attributes(encoding: number, language: number) {
   const values = Buffer.alloc(64);

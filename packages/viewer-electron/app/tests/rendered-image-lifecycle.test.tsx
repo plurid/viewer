@@ -2,10 +2,10 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import RenderedImagePreview from '../src/renderer/previews/modules/RenderedImagePreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { Resource } from '../src/domain/contracts';
-import type { ImageRenditionRequest } from '../src/domain/previews/images/rendered';
+import RenderedImagePreview from '@/renderer/previews/modules/RenderedImagePreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { Resource } from '@/domain/contracts';
+import type { ImageRenditionRequest } from '@/domain/previews/images/rendered';
 
 afterEach(cleanup);
 it('cancels an ordinary image request on view closure and releases late bytes', async () => {

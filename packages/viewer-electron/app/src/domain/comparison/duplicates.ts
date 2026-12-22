@@ -1,4 +1,4 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 /** Files with identical contents. `files` holds one entry per distinct file: hard links
  * to one file are a single item, because removing one would free nothing. */

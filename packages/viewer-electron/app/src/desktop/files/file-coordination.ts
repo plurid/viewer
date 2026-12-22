@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { realpath } from 'node:fs/promises';
-import { macFiles, type FileAccessIntent, type MacFiles } from '../native/macos-files';
+import { macFiles, type FileAccessIntent, type MacFiles } from '@/desktop/native/macos-files';
 import { containsPath } from './containment';
 import { assertLocalPath } from './local-path';
 
@@ -25,6 +25,8 @@ interface Claim {
   purpose: string;
   abort: AbortController;
   done: Promise<void>;
+  /** Gives the native claim back; the work it was for may go on. */
+  end(): Promise<void>;
 }
 async function canonical(file: string): Promise<string> {
   try {
@@ -153,6 +155,7 @@ export class FileCoordination {
       native = this.native(),
       abort = new AbortController();
     let settled!: () => void;
+    let ended: Promise<void> | undefined;
     const claim: Claim = {
       intents: normalized,
       canonical: Promise.all(normalized.map((intent) => canonicalItem(intent.path))),
@@ -163,6 +166,7 @@ export class FileCoordination {
       done: new Promise<void>((resolve) => {
         settled = resolve;
       }),
+      end: () => (ended ??= native.coordinateEnd(id)),
     };
     this.active.set(id, claim);
     const cancel = () => {
@@ -183,7 +187,7 @@ export class FileCoordination {
         signal?.removeEventListener('abort', cancel);
         abort.signal.removeEventListener('abort', nativeCancel);
         try {
-          await native.coordinateEnd(id);
+          await claim.end();
         } finally {
           this.active.delete(id);
           settled();
@@ -245,6 +249,15 @@ export class FileCoordination {
     } finally {
       await claim.release();
     }
+  }
+  /**
+   * What gives the current claim back before its work ends, for a copy that is paused: held, it
+   * would keep another app's save of the file waiting for as long. The work goes on without it, so
+   * it must check at its end that the file did not change, as every copy does.
+   */
+  letGo(): () => Promise<void> {
+    const claim = this.context.getStore();
+    return async () => claim?.end();
   }
   async quiesce(root?: string): Promise<void> {
     if (root) assertLocalPath(root);

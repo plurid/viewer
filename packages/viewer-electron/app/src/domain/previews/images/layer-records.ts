@@ -1,4 +1,4 @@
-import { asView, type PreviewBytes } from '../data/bytes';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 
 export function layerLimit(): never {
   throw new Error('This Photoshop layer exceeds the preview limit.');

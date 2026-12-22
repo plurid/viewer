@@ -1,5 +1,5 @@
 import type { BrowserWindow, RenderProcessGoneDetails } from 'electron';
-import { askNatively } from '../native/native-confirmation';
+import { askNatively } from '@/desktop/native/native-confirmation';
 
 /** How a renderer stopped: its process ended, or it stopped answering past its grace. */
 export type RendererStop = 'gone' | 'unresponsive';

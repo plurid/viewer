@@ -14,8 +14,8 @@ import {
   serverTrashRefusal,
   trashInfo,
   trashName,
-} from '../src/domain/remote/trash';
-import type { TrashProof } from '../src/domain/remote/trash';
+} from '@/domain/remote/trash';
+import type { TrashProof } from '@/domain/remote/trash';
 
 const folder = 0o040000;
 

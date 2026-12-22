@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { FileRelation } from '../../../domain/files/relationships';
+import type { FileRelation } from '@/domain/files/relationships';
 import { relationshipBasis } from './relationship-labels';
 const name = (file: string) => file.split('/').pop() ?? file;
 const parent = (file: string) => file.split('/').slice(-3, -1).join('/') || '/';

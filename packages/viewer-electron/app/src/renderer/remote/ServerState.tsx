@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { serverSettingsFocus } from '../../domain/remote/settings-focus';
-import type { IconName } from '../ui/Icon';
-import { Button, Empty, Failure, Loading, tryAgainLabel } from '../ui/primitives';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { serverSettingsFocus } from '@/domain/remote/settings-focus';
+import type { IconName } from '@/renderer/ui/Icon';
+import { Button, Empty, Failure, Loading, tryAgainLabel } from '@/renderer/ui/primitives';
 import { serverAddress, serverConnecting, serverRequest, serversAvailable } from './servers';
 
 const clock = (time: number) =>

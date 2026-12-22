@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { FileRelation, Passage } from '../../../domain/files/relationships';
-import { sourceVersion, sameSourceVersion } from '../../../domain/files/inspection';
-import { errorMessage } from '../../../domain/errors';
-import type { Paper } from '../../../domain/previews/bibliography/papers';
-import type { PreviewContext } from '../contracts';
-import { MetadataLookup } from '../MetadataLookup';
+import type { FileRelation, Passage } from '@/domain/files/relationships';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
+import { errorMessage } from '@/domain/errors';
+import type { Paper } from '@/domain/previews/bibliography/papers';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { MetadataLookup } from '@/renderer/previews/MetadataLookup';
 import { inspectPaper } from './paper-info';
 import { selectedPassage, passageRange } from './passages';
 

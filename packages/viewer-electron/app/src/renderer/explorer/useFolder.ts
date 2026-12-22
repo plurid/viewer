@@ -1,8 +1,8 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { needsFolderAccess } from '../../domain/files/access';
-import { refreshConcerns } from '../state/refresh';
-import { onWindowEvent } from '../app/window-events';
+import type { FileEntry } from '@/domain/contracts';
+import { needsFolderAccess } from '@/domain/files/access';
+import { refreshConcerns } from '@/renderer/state/refresh';
+import { onWindowEvent } from '@/renderer/app/window-events';
 import { followNetworkSharing, refreshSharingOnRequest } from './network-sharing-state';
 interface Dataset {
   entries: FileEntry[];

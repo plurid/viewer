@@ -1,17 +1,13 @@
 /** Pure and mocked safety regressions. No filesystem removals or real native menus. */
 import { beforeEach, expect, it, vi } from 'vitest';
 import path from 'node:path';
-import { Trash } from '../src/desktop/operations/trash';
-import { createAccessHandlers } from '../src/desktop/ipc/access-handlers';
-import {
-  applicationsPath,
-  linuxMounts,
-  trashRoots,
-} from '../src/desktop/operations/trash-locations';
-import { trashName, forbiddenTrashCommands } from '../src/domain/files/trash';
-import { agentCommandID } from '../src/domain/agents/safety';
-import type { FileAccess } from '../src/desktop/files/file-access';
-import type { Operations } from '../src/desktop/operations/operations';
+import { Trash } from '@/desktop/operations/trash';
+import { createAccessHandlers } from '@/desktop/ipc/access-handlers';
+import { applicationsPath, linuxMounts, trashRoots } from '@/desktop/operations/trash-locations';
+import { trashName, forbiddenTrashCommands } from '@/domain/files/trash';
+import { agentCommandID } from '@/domain/agents/safety';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { Operations } from '@/desktop/operations/operations';
 import type { BrowserWindow } from 'electron';
 
 const mock = vi.hoisted(() => ({
@@ -43,7 +39,7 @@ const mock = vi.hoisted(() => ({
   read: vi.fn(),
   settings: vi.fn(async () => {}),
 }));
-vi.mock('../src/desktop/native/macos-files', () => ({
+vi.mock('@/desktop/native/macos-files', () => ({
   macFiles: () => ({
     volumes: async () => mock.volumes,
     trashConfirmation: mock.native,

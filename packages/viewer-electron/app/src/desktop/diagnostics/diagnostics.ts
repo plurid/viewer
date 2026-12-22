@@ -2,13 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { appendFile, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { boundedText } from '../../domain/diagnostics/text';
-import {
-  diagnosticFailure,
-  knownErrorCode,
-  knownErrorName,
-} from '../../domain/diagnostics/failure';
-import type { DiagnosticErrorFields } from '../../domain/diagnostics/failure';
+import { boundedText } from '@/domain/diagnostics/text';
+import { diagnosticFailure, knownErrorCode, knownErrorName } from '@/domain/diagnostics/failure';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
 import { redactSecrets } from './failures';
 
 export type DiagnosticKind =

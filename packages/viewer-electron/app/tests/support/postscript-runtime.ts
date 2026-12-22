@@ -1,8 +1,8 @@
 import { mkdir, readdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { vi } from 'vitest';
-import { privateStage } from '../../src/desktop/operations/staging';
-import type { PostScriptStageOptions } from '../../src/desktop/previews/postscript-stage';
+import { privateStage } from '@/desktop/operations/staging';
+import type { PostScriptStageOptions } from '@/desktop/previews/postscript-stage';
 
 /** Exercise preview disposal without deleting artifacts or touching the operating-system Trash. */
 export function recordingPostScriptStage(root: string) {

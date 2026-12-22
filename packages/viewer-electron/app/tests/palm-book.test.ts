@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { unpackPalmText } from '../src/domain/previews/documents/palm-records';
-import { readPalmBook } from '../src/domain/previews/documents/palm-book';
-import { samplePalmBook } from '../tools/playground/samples/palm-book';
+import { unpackPalmText } from '@/domain/previews/documents/palm-records';
+import { readPalmBook } from '@/domain/previews/documents/palm-book';
+import { samplePalmBook } from '@tools/playground/samples/palm-book';
 
 describe('Mobipocket and Kindle books', () => {
   it('decodes overlapping PalmDOC matches and rejects invalid lookbacks and overflow', () => {

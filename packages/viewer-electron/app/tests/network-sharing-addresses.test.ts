@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
-import type { NetworkShare } from '../src/domain/files/network-sharing';
+import type { NetworkShare } from '@/domain/files/network-sharing';
 import {
   guestWarning,
   sharingAddresses,
   windowsSharingAddressProblem,
-} from '../src/domain/files/network-sharing';
+} from '@/domain/files/network-sharing';
 
 const share: NetworkShare = {
   path: '/Shared/Top',

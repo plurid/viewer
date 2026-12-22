@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
-import { exchange } from '../src/desktop/agents/harness/runner';
-import type { WorkTurn } from '../src/desktop/agents/work-adapter';
+import { exchange } from '@/desktop/agents/harness/runner';
+import type { WorkTurn } from '@/desktop/agents/work-adapter';
 
 const turn: WorkTurn = {
   providerID: 'fixture',

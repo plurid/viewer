@@ -1,4 +1,4 @@
-import { categories } from '../../domain/preferences/catalog';
+import { categories } from '@/domain/preferences/catalog';
 import type { DiscoverableCommand } from './registry';
 import {
   commandScore,
@@ -8,10 +8,11 @@ import {
   type ResolvedCommand,
 } from './registry';
 import type { Suggestion } from './suggestions';
-import type { WorkspaceChoice } from '../../domain/workspaces/definitions/query';
-import type { WorkspaceDefinition } from '../../domain/workspaces/definitions/schema';
-import { anchoredDefinitionMatch } from '../../domain/workspaces/definitions/query';
-import { plural } from '../../domain/plural';
+import type { WorkspaceChoice } from '@/domain/workspaces/definitions/query';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { anchoredDefinitionMatch } from '@/domain/workspaces/definitions/query';
+import { plural } from '@/domain/plural';
+import { scoreLabel } from '@/domain/search/name-score';
 
 /**
  * Settings apart in the palette. Every setting is a command (window-commands/
@@ -106,6 +107,8 @@ export function paletteRows(
     (command) =>
       !command.relatedOnly &&
       !command.id.startsWith('defined:') &&
+      // Recent Files… lists them; here a name has to be typed
+      (!!query.trim() || !command.id.startsWith(recentFilePrefix)) &&
       (choices === undefined || !definitionSearch || !workspaceRow(command)),
   );
   const view = basePaletteRows(ordinary, query, recent);
@@ -247,6 +250,8 @@ export function withPreview(
     headings.set(rest[0].id, 'Commands');
   return { rows: [...rows, ...rest], headings };
 }
+/** A remembered file's command: listed under Recent Files…, and in the palette once typed. */
+export const recentFilePrefix = 'recent-file:';
 /** The row that searches every matching setting. */
 export const moreSettingsID = 'palette:more-settings';
 /** A setting's choices folded into one row: choosing it lists them. */
@@ -452,6 +457,24 @@ const byName = (row: ResolvedCommand): ResolvedCommand =>
   typeof row.setting?.value === 'boolean'
     ? { ...row, label: (row.setting.workspace ? 'This workspace › ' : '') + row.setting.name }
     : row;
+/** The recent files alone, the latest first; typing narrows them by name, then by folder. */
+export function recentFileRows(commands: readonly ResolvedCommand[], query: string): PaletteView {
+  const files = commands.filter((command) => command.id.startsWith(recentFilePrefix));
+  const needle = normalize(query.trim());
+  if (!needle) return { rows: files, headings: new Map() };
+  const rows = files
+    .map((command, index) => ({
+      command,
+      index,
+      score:
+        scoreLabel(normalize(command.label), needle) ||
+        (normalize(command.detail ?? '').includes(needle) ? 1 : 0),
+    }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((item) => item.command);
+  return { rows, headings: new Map() };
+}
 /**
  * The settings search: every setting under its category heading (the rows then without it), or
  * those whose words match, each with its category; on/off settings by their names.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { until } from '../../owned-app';
-import type { ownedApp } from '../../owned-app';
+import { until } from '@tests/owned-app';
+import type { ownedApp } from '@tests/owned-app';
 import { pageCall } from './page-function';
 import type { PageExpression } from './page-function';
 

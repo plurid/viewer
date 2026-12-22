@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { realpath } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { Resource } from '../src/domain/contracts';
-import type { GitTargetWindow } from '../src/desktop/comparison/git-target';
-import type { GitReader } from '../src/desktop/comparison/git';
-import type { GitReviews } from '../src/desktop/comparison/review';
-import type { GitWorktrees } from '../src/desktop/comparison/worktrees';
-import type { GitActions } from '../src/desktop/comparison/git-actions';
-import type { JournalActivity } from '../src/desktop/journal/activity';
-import type { JournalAction, JournalOrigin } from '../src/domain/journal/events';
-import { createGitHandlers } from '../src/desktop/ipc/git-handlers';
-import { entry } from '../src/desktop/files/filesystem';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { Resource } from '@/domain/contracts';
+import type { GitTargetWindow } from '@/desktop/comparison/git-target';
+import type { GitReader } from '@/desktop/comparison/git';
+import type { GitReviews } from '@/desktop/comparison/review';
+import type { GitWorktrees } from '@/desktop/comparison/worktrees';
+import type { GitActions } from '@/desktop/comparison/git-actions';
+import type { JournalActivity } from '@/desktop/journal/activity';
+import type { JournalAction, JournalOrigin } from '@/domain/journal/events';
+import { createGitHandlers } from '@/desktop/ipc/git-handlers';
+import { entry } from '@/desktop/files/filesystem';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

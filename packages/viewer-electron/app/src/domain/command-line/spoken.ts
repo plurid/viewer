@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { LayoutTemplate } from '../workspaces/layout-templates';
-import type { CustomAction } from '../automation/actions';
-import { modelLineCommandProblem } from '../agents/safety';
+import type { LayoutTemplate } from '@/domain/workspaces/layout-templates';
+import type { CustomAction } from '@/domain/automation/actions';
+import { modelLineCommandProblem } from '@/domain/agents/safety';
 
 /**
  * ASK VIEWER BY VOICE: the person's words, transcribed, become a short plan of the registry's

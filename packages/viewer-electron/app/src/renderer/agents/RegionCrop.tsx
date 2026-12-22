@@ -6,8 +6,8 @@ import {
   type Area,
   type ObservationFrame,
   type Position,
-} from '../../domain/agents/observation';
-import type { ModelImage } from '../../domain/models/images';
+} from '@/domain/agents/observation';
+import type { ModelImage } from '@/domain/models/images';
 
 export function RegionImage({ picture, alt }: { picture: ModelImage; alt: string }) {
   const [src, setSrc] = useState<string>();

@@ -1,16 +1,16 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { Canvases } from '../src/desktop/canvases/service';
-import { canvasHTML, canvasInstructions } from '../src/desktop/canvases/runtime';
-import { sourceSnapshot } from '../src/desktop/canvases/sources';
-import { canvasRequestSchema } from '../src/domain/canvases/document';
-import { chatStepSchema } from '../src/domain/models/chat';
-import { canvasLibraries } from '../tools/canvas-libraries';
-import { temporaryRoot } from '../tools/temporary';
-import type { CanvasActionEvent } from '../src/domain/canvases/actions';
+import { Canvases } from '@/desktop/canvases/service';
+import { canvasHTML, canvasInstructions } from '@/desktop/canvases/runtime';
+import { sourceSnapshot } from '@/desktop/canvases/sources';
+import { canvasRequestSchema } from '@/domain/canvases/document';
+import { chatStepSchema } from '@/domain/models/chat';
+import { canvasLibraries } from '@tools/canvas-libraries';
+import { temporaryRoot } from '@tools/temporary';
+import type { CanvasActionEvent } from '@/domain/canvases/actions';
 
 const action = {
   id: 'check',

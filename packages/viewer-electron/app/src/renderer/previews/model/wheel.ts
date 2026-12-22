@@ -1,4 +1,4 @@
-import type { ModelScrollDevice } from '../../../domain/previews/models/scroll-device';
+import type { ModelScrollDevice } from '@/domain/previews/models/scroll-device';
 
 /** Where a burst of wheel events comes from. */
 export type WheelSource = 'mouse' | 'trackpad';

@@ -1,17 +1,17 @@
-import type { ActiveFolderScope } from '../files/file-access';
-import type { OwnedWorker } from '../workers/utility-client';
-import { launchWorker } from '../workers/utility-client';
+import type { ActiveFolderScope } from '@/desktop/files/file-access';
+import type { OwnedWorker } from '@/desktop/workers/utility-client';
+import { launchWorker } from '@/desktop/workers/utility-client';
 import type {
   FolderFactsRequest,
   FolderFactsReply,
   FolderRead,
   FolderProbeResult,
   FolderFactsFailure,
-} from '../../domain/workspaces/folder-facts';
-import { folderFactsLimits } from '../../domain/workspaces/folder-facts';
-import { folderVolume } from '../../domain/files/folder-checks';
+} from '@/domain/workspaces/folder-facts';
+import { folderFactsLimits } from '@/domain/workspaces/folder-facts';
+import { folderVolume } from '@/domain/files/folder-checks';
 import path from 'node:path';
-import { containsPath } from '../files/containment';
+import { containsPath } from '@/desktop/files/containment';
 
 export interface FolderFactsPass {
   relaunches: number;

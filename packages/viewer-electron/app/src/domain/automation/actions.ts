@@ -1,4 +1,4 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 export interface CapturedTarget {
   /** Assigned by the desktop; a reopened window cannot inherit a pending proposal. */
   originID?: string;

@@ -1,5 +1,5 @@
-import { parseXML } from '../../../../src/domain/previews/data/xml';
-import type { XMLNode } from '../../../../src/domain/previews/data/xml';
+import { parseXML } from '@/domain/previews/data/xml';
+import type { XMLNode } from '@/domain/previews/data/xml';
 import { robotLimits, robotModelSchema } from './model';
 import type { RobotJoint, RobotModel, RobotOrigin, RobotVector } from './model';
 

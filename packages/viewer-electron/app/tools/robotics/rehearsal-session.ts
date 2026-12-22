@@ -1,23 +1,23 @@
-import { parseRobotURDF } from '../../src/domain/robotics/urdf';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
 import path from 'node:path';
 import { realpath } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
-import { Chats } from '../../src/desktop/chat/service';
-import { ChatDocumentStore } from '../../src/desktop/chat/documents';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { inspectFile } from '../../src/desktop/files/inspection';
-import { canvasDocumentSchema } from '../../src/domain/canvases/document';
-import { chatDocumentSchema } from '../../src/domain/models/chat';
-import type { ChatReply } from '../../src/domain/models/chat';
-import type { CanvasDocument } from '../../src/domain/canvases/document';
-import { defaultSettings } from '../../src/domain/services';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { Storage } from '../../src/desktop/persistence/storage';
-import type { ModelProvider } from '../../src/domain/services';
-import type { Providers } from '../../src/desktop/models/providers';
+import { Chats } from '@/desktop/chat/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { Canvases } from '@/desktop/canvases/service';
+import { inspectFile } from '@/desktop/files/inspection';
+import { canvasDocumentSchema } from '@/domain/canvases/document';
+import { chatDocumentSchema } from '@/domain/models/chat';
+import type { ChatReply } from '@/domain/models/chat';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { defaultSettings } from '@/domain/services';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { Storage } from '@/desktop/persistence/storage';
+import type { ModelProvider } from '@/domain/services';
+import type { Providers } from '@/desktop/models/providers';
 import {
   RobotRehearsalLedger,
   rehearsalPrompts,

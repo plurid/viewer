@@ -2,8 +2,8 @@
 import { useRef } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { usePreviewScroll } from '../src/renderer/previews/scroll';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 
 let resize: () => void;
 beforeEach(() => {

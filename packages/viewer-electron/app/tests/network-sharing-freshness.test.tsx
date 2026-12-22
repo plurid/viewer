@@ -3,20 +3,20 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { ViewerAPI } from '../src/domain/contracts';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { entry } from '../src/desktop/files/filesystem';
-import { NetworkSharing, sharingFolder } from '../src/desktop/files/network-sharing';
-import { FileInformation } from '../src/renderer/explorer/FileInformation';
-import { NetworkSharingDialog } from '../src/renderer/explorer/NetworkSharing';
-import type { NetworkSharingSnapshot } from '../src/domain/files/network-sharing';
-import { useFileDialogs } from '../src/renderer/explorer/FileDialogs';
-import { initialize } from '../src/renderer/state/store';
-import { readNetworkSharing } from '../src/renderer/explorer/network-sharing-state';
-import { temporaryRoot } from '../tools/temporary';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { ViewerAPI } from '@/domain/contracts';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { entry } from '@/desktop/files/filesystem';
+import { NetworkSharing, sharingFolder } from '@/desktop/files/network-sharing';
+import { FileInformation } from '@/renderer/explorer/FileInformation';
+import { NetworkSharingDialog } from '@/renderer/explorer/NetworkSharing';
+import type { NetworkSharingSnapshot } from '@/domain/files/network-sharing';
+import { useFileDialogs } from '@/renderer/explorer/FileDialogs';
+import { initialize } from '@/renderer/state/store';
+import { readNetworkSharing } from '@/renderer/explorer/network-sharing-state';
+import { temporaryRoot } from '@tools/temporary';
 
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined }),
 }));

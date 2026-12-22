@@ -8,10 +8,10 @@ import { lstat, mkdir, readFile, readdir, rename, symlink, writeFile } from 'nod
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { localBuild, trashPreviousBuild } from '../tools/trash-previous-build';
-import { packageBuild, requireNewPackage, requireNewVite } from '../tools/package-build';
+import { localBuild, trashPreviousBuild } from '@tools/trash-previous-build';
+import { packageBuild, requireNewPackage, requireNewVite } from '@tools/package-build';
 import manifest from '../package.json' with { type: 'json' };
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string, trash: string;
 const dependency = (name: string) => path.join(root, 'node_modules', name);
@@ -288,7 +288,7 @@ it.each(['linux', 'win32'])('requires one concrete package target on %s', async 
 
 it('keeps retained development and package outputs across two starts', async () => {
   expect(manifest.scripts.start).toContain('tools/development.ts');
-  const { developmentProject } = await import('../tools/development');
+  const { developmentProject } = await import('@tools/development');
   await build();
   for (const name of ['src', 'tools', 'assets']) await mkdir(path.join(app(), name));
   await writeFile(path.join(app(), 'src/main.ts'), 'source');

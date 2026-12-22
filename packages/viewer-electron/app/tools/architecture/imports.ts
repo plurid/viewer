@@ -69,16 +69,20 @@ export async function inspectImports(root: string): Promise<ArchitectureReport> 
     const relative = path.relative(root, file).split(path.sep).join('/');
     const edges: string[] = [];
     const inspect = (specifier: string, runtime: boolean) => {
-      const base = path.resolve(path.dirname(file), specifier.replace(/\.jsx?$/, ''));
-      const target = specifier.startsWith('.')
-        ? [
-            base,
-            base + '.ts',
-            base + '.tsx',
-            path.join(base, 'index.ts'),
-            path.join(base, 'index.tsx'),
-          ].find((item) => known.has(item))
-        : undefined;
+      const named = specifier.replace(/\.jsx?$/, '');
+      // `@/` is the source root (tsconfig.json)
+      const own = specifier.startsWith('@/');
+      const base = own ? path.join(root, named.slice(2)) : path.resolve(path.dirname(file), named);
+      const target =
+        own || specifier.startsWith('.')
+          ? [
+              base,
+              base + '.ts',
+              base + '.tsx',
+              path.join(base, 'index.ts'),
+              path.join(base, 'index.tsx'),
+            ].find((item) => known.has(item))
+          : undefined;
       const targetName = target ? path.relative(root, target).split(path.sep).join('/') : '';
       let reason: string | undefined;
       if (relative.startsWith('domain/')) {
@@ -89,7 +93,7 @@ export async function inspectImports(root: string): Promise<ArchitectureReport> 
       } else if (renderer(relative)) {
         if (platformImport(specifier) || desktop(targetName) || preload(targetName))
           reason = 'Renderer code must reach native services through the typed preload API.';
-        else if (specifier.includes('/tools/'))
+        else if (specifier.startsWith('@tools/') || specifier.includes('/tools/'))
           reason = 'Build and test tools do not belong in the renderer.';
       } else if (desktop(relative)) {
         if (reactImport(specifier) || renderer(targetName) || preload(targetName))

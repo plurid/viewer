@@ -1,10 +1,10 @@
-import type { FileEntry, FolderPane, OperationJob, SidebarSection } from '../../domain/contracts';
-import type { ClipboardContent } from '../../domain/files/clipboard';
-import type { IconName } from '../ui/Icon';
-import { normalize, scoreLabel } from '../../domain/search/name-score';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { withAgentDispatch } from '../app/agent-dispatch';
-export { normalize } from '../../domain/search/name-score';
+import type { FileEntry, FolderPane, OperationJob, SidebarSection } from '@/domain/contracts';
+import type { ClipboardContent } from '@/domain/files/clipboard';
+import type { IconName } from '@/renderer/ui/Icon';
+import { normalize, scoreLabel } from '@/domain/search/name-score';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
+export { normalize } from '@/domain/search/name-score';
 
 /** The source of Quick Preview's own commands. It stands over every plane, so its commands are
  * listed only for a request made from it (`CommandRequest.quick`). */

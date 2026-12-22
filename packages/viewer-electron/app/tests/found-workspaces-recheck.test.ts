@@ -1,15 +1,15 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { FolderProbeResult, FolderGitMarker } from '../src/domain/workspaces/folder-facts';
-import type { WorkspaceDefinition } from '../src/domain/workspaces/definitions/schema';
-import { FoundWorkspaces } from '../src/desktop/workspaces/found-workspaces';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { temporaryRoot } from '../tools/temporary';
+import type { FolderProbeResult, FolderGitMarker } from '@/domain/workspaces/folder-facts';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { FoundWorkspaces } from '@/desktop/workspaces/found-workspaces';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleWorkspace } from './workspace-definition-fixtures';
-import { rekeyFoundLinks } from '../src/domain/workspaces/catalog';
-import { foundKey } from '../src/domain/workspaces/found/keys';
-import { probeFoundFolders } from '../src/desktop/workspaces/found-probes';
+import { rekeyFoundLinks } from '@/domain/workspaces/catalog';
+import { foundKey } from '@/domain/workspaces/found/keys';
+import { probeFoundFolders } from '@/desktop/workspaces/found-probes';
 
 const services: FoundWorkspaces[] = [];
 afterEach(async () => {

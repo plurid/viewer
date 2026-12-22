@@ -23,7 +23,7 @@
  * Page functions travel as source text. visibilityCall supplies the geometry helpers in the
  * captured window.
  */
-import { pageCall } from '../../tests/native/runtime/page-function';
+import { pageCall } from '@tests/native/runtime/page-function';
 import type { Box, CheckID } from './types';
 import type { ReviewVisibility, VisibleLabel } from './visibility';
 import { visibilityCall } from './visibility';

@@ -3,9 +3,9 @@ import type { PropsWithChildren } from 'react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRoot } from 'react-dom/client';
-import PDFPreview from '../src/renderer/previews/modules/PDFPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { PreviewFrame } from '../src/renderer/workspace/preview-frame';
+import PDFPreview from '@/renderer/previews/modules/PDFPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewFrame } from '@/renderer/workspace/preview-frame';
 
 const pdf = vi.hoisted(() => ({ getDocument: vi.fn(), textLayer: vi.fn() }));
 vi.mock('pdfjs-dist', () => ({
@@ -21,18 +21,18 @@ vi.mock('pdfjs-dist', () => ({
     cancel() {}
   },
 }));
-vi.mock('../src/renderer/previews/controls', () => ({
+vi.mock('@/renderer/previews/controls', () => ({
   PreviewToolbar: ({ children }: PropsWithChildren) => <div>{children}</div>,
   useSelectionReader: () => {},
   usePreviewCommands: () => {},
 }));
-vi.mock('../src/renderer/ui/primitives', () => ({
+vi.mock('@/renderer/ui/primitives', () => ({
   IconButton: () => null,
   Empty: ({ children }: PropsWithChildren) => <div>{children}</div>,
   Loading: () => <div>Opening PDF</div>,
 }));
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({ ChoiceButton: () => null }));
-vi.mock('../src/renderer/state/store', () => ({
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({ ChoiceButton: () => null }));
+vi.mock('@/renderer/state/store', () => ({
   getState: () => ({ bootstrap: { platform: 'darwin' } }),
   report: vi.fn(),
 }));

@@ -8,12 +8,12 @@ import type {
   FolderFactsMessage,
   FolderFactsRequest,
   FolderGitMarker,
-} from '../src/domain/workspaces/folder-facts';
-import { FoundWorkspaces } from '../src/desktop/workspaces/found-workspaces';
-import { FolderFacts } from '../src/desktop/workspaces/folder-facts';
-import type { OwnedWorker } from '../src/desktop/workers/utility-client';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/workspaces/folder-facts';
+import { FoundWorkspaces } from '@/desktop/workspaces/found-workspaces';
+import { FolderFacts } from '@/desktop/workspaces/folder-facts';
+import type { OwnedWorker } from '@/desktop/workers/utility-client';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 const services: FoundWorkspaces[] = [];

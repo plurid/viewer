@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import type { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { WorkspaceDefinitions as Definitions } from '../src/desktop/workspaces/definitions';
-import { buildDefinition } from '../src/domain/workspaces/definitions/build';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+import type { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { WorkspaceDefinitions as Definitions } from '@/desktop/workspaces/definitions';
+import { buildDefinition } from '@/domain/workspaces/definitions/build';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 
 const services: WorkspaceDefinitions[] = [];
 afterEach(async () => {

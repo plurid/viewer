@@ -1,4 +1,4 @@
-import type { JSONValue } from '../workspaces/project';
+import type { JSONValue } from '@/domain/workspaces/project';
 import { headerPresetPatches } from './header';
 
 /**

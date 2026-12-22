@@ -5,13 +5,13 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { KeymapSettings } from '../src/renderer/ui/settings/KeymapSettings';
-import { ShortcutSettings } from '../src/renderer/ui/settings/ShortcutSettings';
-import { NavigationSettings } from '../src/renderer/ui/settings/NavigationSettings';
-import { defaultSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
-import { useConfirmation } from '../src/renderer/ui/settings/ConfirmAction';
+import { KeymapSettings } from '@/renderer/ui/settings/KeymapSettings';
+import { ShortcutSettings } from '@/renderer/ui/settings/ShortcutSettings';
+import { NavigationSettings } from '@/renderer/ui/settings/NavigationSettings';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
+import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

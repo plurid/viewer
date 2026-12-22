@@ -3,12 +3,12 @@
  * sheets and the cutting values for that thickness, and one summary across them
  * (docs/reference/fabrication.md).
  */
-import type { PartDemand } from '../layout/nesting/estimate';
-import type { NestFormat } from '../layout/nesting/nest';
-import type { CuttingSettings } from '../layout/nesting/plan';
-import { cuttingEstimate } from '../layout/nesting/estimate';
-import { cuttingPresets } from '../layout/nesting/plan';
-import { packBoxes } from '../layout/nesting/rectangles';
+import type { PartDemand } from '@/domain/layout/nesting/estimate';
+import type { NestFormat } from '@/domain/layout/nesting/nest';
+import type { CuttingSettings } from '@/domain/layout/nesting/plan';
+import { cuttingEstimate } from '@/domain/layout/nesting/estimate';
+import { cuttingPresets } from '@/domain/layout/nesting/plan';
+import { packBoxes } from '@/domain/layout/nesting/rectangles';
 import { readJobName } from './names';
 
 /** Where a file's quantity came from: given when its plane was opened, or read from its name. */

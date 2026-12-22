@@ -3,7 +3,7 @@ import {
   citationTarget,
   connections,
   type ReferenceRow,
-} from '../../domain/previews/bibliography/catalog';
+} from '@/domain/previews/bibliography/catalog';
 import {
   researchBase,
   type ResearchContext,
@@ -11,7 +11,7 @@ import {
   type ResearchFolders,
 } from './research-files';
 import { useNearby, type Nearby } from './nearby';
-import { plural } from '../../domain/plural';
+import { plural } from '@/domain/plural';
 
 export function ReferenceLinks({
   context,

@@ -1,9 +1,9 @@
-import type { Canvases } from '../canvases/service';
-import { modelCommandLabel } from '../../domain/files/network-sharing';
-import { canvasInstructions } from '../canvases/runtime';
-import { canvasInvocationSchema } from '../../domain/canvases/actions';
-import { canvasHostContract } from '../../domain/canvases/scaffold';
-import { portableCanvasSources } from '../../domain/canvases/sources';
+import type { Canvases } from '@/desktop/canvases/service';
+import { modelCommandLabel } from '@/domain/files/network-sharing';
+import { canvasInstructions } from '@/desktop/canvases/runtime';
+import { canvasInvocationSchema } from '@/domain/canvases/actions';
+import { canvasHostContract } from '@/domain/canvases/scaffold';
+import { portableCanvasSources } from '@/domain/canvases/sources';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { lstat, opendir, readdir, realpath } from 'node:fs/promises';
@@ -20,22 +20,22 @@ import {
   type ChatReply,
   type ChatSummary,
   type ChatStep,
-} from '../../domain/models/chat';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import type { AgentProposal, CommandDescriptor } from '../../domain/agents/requests';
-import type { ApplicationSettings, ModelProvider, SettingsPatch } from '../../domain/services';
-import type { InspectionResult } from '../../domain/files/inspection';
-import { sourceVersion } from '../../domain/files/inspection';
-import type { OperationIntent } from '../../domain/operations/operation-plan';
-import { agentCommandID } from '../../domain/agents/safety';
-import { promptLineProblem } from '../../domain/command-line/prompt';
-import type { Providers } from '../models/providers';
+} from '@/domain/models/chat';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { AgentProposal, CommandDescriptor } from '@/domain/agents/requests';
+import type { ApplicationSettings, ModelProvider, SettingsPatch } from '@/domain/services';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { sourceVersion } from '@/domain/files/inspection';
+import type { OperationIntent } from '@/domain/operations/operation-plan';
+import { agentCommandID } from '@/domain/agents/safety';
+import { promptLineProblem } from '@/domain/command-line/prompt';
+import type { Providers } from '@/desktop/models/providers';
 import { ChatDocumentStore } from './documents';
 import { canvasModelMessages, canvasModelSteps } from './model-context';
-import { absolute, entry, validName } from '../files/filesystem';
-import { Search } from '../search/search';
-import { containsPath } from '../files/containment';
-import { errorMessage } from '../../domain/errors';
+import { absolute, entry, validName } from '@/desktop/files/filesystem';
+import { Search } from '@/desktop/search/search';
+import { containsPath } from '@/desktop/files/containment';
+import { errorMessage } from '@/domain/errors';
 
 interface Origin {
   target: CapturedTarget;

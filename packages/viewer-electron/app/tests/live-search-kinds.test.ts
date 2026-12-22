@@ -1,11 +1,11 @@
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { SearchBatch } from '../src/domain/contracts';
-import { entry } from '../src/desktop/files/filesystem';
-import { parseFileQuery, matchesQuery, queryTypes } from '../src/domain/search/query';
-import { Search } from '../src/desktop/search/search';
-import { temporaryRoot } from '../tools/temporary';
+import type { SearchBatch } from '@/domain/contracts';
+import { entry } from '@/desktop/files/filesystem';
+import { parseFileQuery, matchesQuery, queryTypes } from '@/domain/search/query';
+import { Search } from '@/desktop/search/search';
+import { temporaryRoot } from '@tools/temporary';
 
 function runSearch(
   root: string,

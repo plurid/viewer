@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { FileAccessRequired } from '../files/file-access';
-import { containsPath } from '../files/containment';
+import { FileAccessRequired } from '@/desktop/files/file-access';
+import { containsPath } from '@/desktop/files/containment';
 
 type Source = 'clipboard' | 'drag';
 type Selection = { source: Source; version: number; revision: number; board?: Board };

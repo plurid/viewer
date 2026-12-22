@@ -1,9 +1,9 @@
 import { it, expect } from 'vitest';
 import { byteSource } from './support/byte-source';
-import { dicomData, niftiData } from '../tools/playground/samples/scans';
-import { dicom } from '../src/domain/previews/arrays/dicom';
-import { nifti } from '../src/domain/previews/arrays/nifti';
-import { waves } from '../tools/playground/samples/arrays';
+import { dicomData, niftiData } from '@tools/playground/samples/scans';
+import { dicom } from '@/domain/previews/arrays/dicom';
+import { nifti } from '@/domain/previews/arrays/nifti';
+import { waves } from '@tools/playground/samples/arrays';
 import { gzipSync } from 'fflate';
 
 it.each([false, true])(

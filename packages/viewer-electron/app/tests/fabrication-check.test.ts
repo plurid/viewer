@@ -9,17 +9,17 @@ import { appendFile, copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
-import type { CheckOpening, CheckProgress, CheckResult } from '../src/domain/fabrication/check';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import type { ModelProvider } from '../src/domain/services';
-import type { GenerateOptions } from '../src/desktop/models/providers';
-import type { SamRequest } from '../src/desktop/models/segmentation';
-import { FabricationChecks } from '../src/desktop/fabrication/service';
-import { samSegmenter } from '../src/desktop/models/segmentation';
-import { checkAnswerSchema, checkInstructions } from '../src/domain/fabrication/prompt';
-import { boxRegion } from '../src/domain/files/regions';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+import type { CheckOpening, CheckProgress, CheckResult } from '@/domain/fabrication/check';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import type { ModelProvider } from '@/domain/services';
+import type { GenerateOptions } from '@/desktop/models/providers';
+import type { SamRequest } from '@/desktop/models/segmentation';
+import { FabricationChecks } from '@/desktop/fabrication/service';
+import { samSegmenter } from '@/desktop/models/segmentation';
+import { checkAnswerSchema, checkInstructions } from '@/domain/fabrication/prompt';
+import { boxRegion } from '@/domain/files/regions';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 import {
   allowed,
   drawingPage,

@@ -5,22 +5,22 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
-import { Canvases } from '../../../src/desktop/canvases/service';
-import { ChatDocumentStore } from '../../../src/desktop/chat/documents';
-import { CURRENT_STATE_VERSION } from '../../../src/domain/contracts';
-import type { SavedState } from '../../../src/domain/contracts';
-import type { CanvasActionInput } from '../../../src/domain/canvases/actions';
-import { defaultSettings } from '../../../src/domain/services';
-import { normalizePreferences } from '../../../src/domain/preferences/ui';
-import { ownedApp, until } from '../../../tests/owned-app';
-import { canvasFrame } from '../../../tests/native/runtime/canvas';
-import type { CanvasConnection } from '../../../tests/native/runtime/canvas';
-import { pageCall } from '../../../tests/native/runtime/page-function';
-import { temporaryRoot } from '../../temporary';
-import { saveEvidence } from '../../robotics/rehearsal';
-import { reviewStationPlugin } from '../../robotics/station-review';
-import { screenshot } from '../../docs/record';
-import { loadCanvasLibraries } from '../../canvas-libraries';
+import { Canvases } from '@/desktop/canvases/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import type { CanvasActionInput } from '@/domain/canvases/actions';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { ownedApp, until } from '@tests/owned-app';
+import { canvasFrame } from '@tests/native/runtime/canvas';
+import type { CanvasConnection } from '@tests/native/runtime/canvas';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { temporaryRoot } from '@tools/temporary';
+import { saveEvidence } from '@tools/robotics/rehearsal';
+import { reviewStationPlugin } from '@tools/robotics/station-review';
+import { screenshot } from '@tools/docs/record';
+import { loadCanvasLibraries } from '@tools/canvas-libraries';
 
 const { values } = parseArgs({
   options: { plugin: { type: 'string' }, binary: { type: 'string' } },

@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { vi, it, expect, afterEach, beforeEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ObservationDialog } from '../src/renderer/agents/ObservationDialog';
+import { ObservationDialog } from '@/renderer/agents/ObservationDialog';
 import {
   wholeArea,
   type ObservationFrame,
   type ObservationRequest,
   type ObservationReply,
   type WatchSummary,
-} from '../src/domain/agents/observation';
-import { initialize } from '../src/renderer/state/store';
-import { blankMemory, defaultPolicy } from '../src/domain/agents/delegation';
+} from '@/domain/agents/observation';
+import { initialize } from '@/renderer/state/store';
+import { blankMemory, defaultPolicy } from '@/domain/agents/delegation';
 
 const frame: ObservationFrame = {
   picture: { type: 'image/png', data: new Uint8Array([5]) },

@@ -1,17 +1,17 @@
 import { lstat, mkdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ShellCommandStatus } from '../../domain/workspaces/launch';
+import type { ShellCommandStatus } from '@/domain/workspaces/launch';
 import {
   inspectReviewedFile,
   sameReviewedFile,
   type InspectedFile,
   type ReviewedFile,
-} from '../native/reviewed-file';
-import { errorMessage } from '../../domain/errors';
+} from '@/desktop/native/reviewed-file';
+import { errorMessage } from '@/domain/errors';
 
-export type { ReviewedFile } from '../native/reviewed-file';
+export type { ReviewedFile } from '@/desktop/native/reviewed-file';
 
-export type { ShellCommandStatus } from '../../domain/workspaces/launch';
+export type { ShellCommandStatus } from '@/domain/workspaces/launch';
 
 const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
 const maximumScriptBytes = 32768;

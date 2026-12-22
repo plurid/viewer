@@ -1,13 +1,13 @@
 // The workspace basket and saved collections.
-import type { FileEntry } from '../../domain/contracts';
-import { parentPath } from '../../domain/workspaces/planes';
+import type { FileEntry } from '@/domain/contracts';
+import { parentPath } from '@/domain/workspaces/planes';
 import {
   collectionSchema,
   basketItemSchema,
   type Collection,
   type BasketItem,
-} from '../../domain/workspaces/collections';
-import { sourceVersion } from '../../domain/files/inspection';
+} from '@/domain/workspaces/collections';
+import { sourceVersion } from '@/domain/files/inspection';
 import { activeWorkspace, changeWorkspace, getState, uuid } from './core';
 import { setActivePane } from './panes';
 

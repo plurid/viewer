@@ -1,32 +1,32 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
-import { CustomActionSettings } from '../src/renderer/ui/settings/AutomationSettings';
-import type { SettingsChange } from '../src/renderer/ui/settings/settings-edits';
-import { ActionParameters } from '../src/renderer/commands/ActionParameters';
-import { programCommands } from '../src/renderer/commands/programs';
-import { commandFolders } from '../src/renderer/commands/folders';
-import { WatchRuleControls } from '../src/renderer/ui/automation/WatchRules';
-import { WorkflowControls } from '../src/renderer/ui/automation/Workflows';
-import { sendWindowEvent } from '../src/renderer/app/window-events';
-import type { WorkflowDocument, WorkflowRun } from '../src/domain/automation/workflows';
+import { CustomActionSettings } from '@/renderer/ui/settings/AutomationSettings';
+import type { SettingsChange } from '@/renderer/ui/settings/settings-edits';
+import { ActionParameters } from '@/renderer/commands/ActionParameters';
+import { programCommands } from '@/renderer/commands/programs';
+import { commandFolders } from '@/renderer/commands/folders';
+import { WatchRuleControls } from '@/renderer/ui/automation/WatchRules';
+import { WorkflowControls } from '@/renderer/ui/automation/Workflows';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import type { WorkflowDocument, WorkflowRun } from '@/domain/automation/workflows';
 
 const workspaceMock = vi.hoisted(() => ({
   rootID: vi.fn(() => 'root'),
 }));
-vi.mock('../src/renderer/workspace/context', () => ({ useWorkspace: () => workspaceMock }));
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import type { CommandContext, ResolvedCommand } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import type { CustomAction, ExecutionTask } from '../src/domain/automation/actions';
-import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { Executions } from '../src/desktop/actions/executions';
-import { ExecutionConfirmations } from '../src/desktop/actions/execution-confirmations';
-import { temporaryRoot } from '../tools/temporary';
-import type { ApplicationSettings } from '../src/domain/services';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { agentCommandID } from '../src/domain/agents/safety';
+vi.mock('@/renderer/workspace/context', () => ({ useWorkspace: () => workspaceMock }));
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import type { CommandContext, ResolvedCommand } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { CustomAction, ExecutionTask } from '@/domain/automation/actions';
+import { createTerminalHandlers } from '@/desktop/ipc/terminal-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { Executions } from '@/desktop/actions/executions';
+import { ExecutionConfirmations } from '@/desktop/actions/execution-confirmations';
+import { temporaryRoot } from '@tools/temporary';
+import type { ApplicationSettings } from '@/domain/services';
+import type { DesktopEvent } from '@/domain/contracts';
+import { agentCommandID } from '@/domain/agents/safety';
 
 HTMLDialogElement.prototype.showModal ??= function () {
   this.setAttribute('open', '');

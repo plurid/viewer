@@ -1,11 +1,11 @@
-import type { AgentAccessRequest, AgentClient } from '../../domain/agents/clients';
+import type { AgentAccessRequest, AgentClient } from '@/domain/agents/clients';
 import type { ApiHandlers } from './schemas';
-import type { AgentBroker } from '../agents/agent-broker';
-import type { AgentRequests } from '../agents/agent-requests';
-import type { ObservationService } from '../agents/observation';
-import type { AgentCoordinator } from '../agents/coordinator';
-import type { AgentSessions } from '../agents/sessions';
-import type { AgentNotices } from '../agents/notices';
+import type { AgentBroker } from '@/desktop/agents/agent-broker';
+import type { AgentRequests } from '@/desktop/agents/agent-requests';
+import type { ObservationService } from '@/desktop/agents/observation';
+import type { AgentCoordinator } from '@/desktop/agents/coordinator';
+import type { AgentSessions } from '@/desktop/agents/sessions';
+import type { AgentNotices } from '@/desktop/agents/notices';
 
 type AgentHandlers = Pick<
   ApiHandlers,

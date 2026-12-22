@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events';
 import { expect, it, vi } from 'vitest';
-import { AskpassRelay } from '../src/desktop/remote/askpass';
+import { AskpassRelay } from '@/desktop/remote/askpass';
 const fixture = vi.hoisted(() => ({ create: vi.fn(), folder: vi.fn(), chmod: vi.fn() }));
 vi.mock('node:net', () => ({ createServer: fixture.create }));
 vi.mock('node:fs/promises', () => ({ chmod: fixture.chmod }));
-vi.mock('../src/desktop/remote/socket-folder', () => ({
+vi.mock('@/desktop/remote/socket-folder', () => ({
   privateSocketFolder: fixture.folder,
   removeSocketFolder: async () => {},
 }));

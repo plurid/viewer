@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import { defaultSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { resolveWindowPreferences } from '../src/domain/preferences/presentation/resolver';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { resolveWindowPreferences } from '@/domain/preferences/presentation/resolver';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 const services: SettingsService[] = [];

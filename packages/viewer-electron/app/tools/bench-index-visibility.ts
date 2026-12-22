@@ -3,11 +3,11 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import type { FileVisibility } from '../src/desktop/files/visibility';
-import { fileVisibility } from '../src/desktop/files/visibility';
-import { HiddenPaths } from '../src/desktop/files/hidden-paths';
-import { FileIndex } from '../src/desktop/search/index-core';
-import { defaultSettings } from '../src/domain/services';
+import type { FileVisibility } from '@/desktop/files/visibility';
+import { fileVisibility } from '@/desktop/files/visibility';
+import { HiddenPaths } from '@/desktop/files/hidden-paths';
+import { FileIndex } from '@/desktop/search/index-core';
+import { defaultSettings } from '@/domain/services';
 import { temporaryRoot } from './temporary';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
@@ -16,9 +16,9 @@ const [helper, label = 'sample'] = process.argv.slice(2);
 assert.ok(helper && path.isAbsolute(helper));
 const native = createRequire(import.meta.url)(helper) as FileVisibility;
 let reads = 0;
-fileVisibility.hiddenEntries = async (folder) => {
+fileVisibility.folderFlags = async (folder) => {
   reads++;
-  return native.hiddenEntries(folder);
+  return native.folderFlags(folder);
 };
 const root = await temporaryRoot('viewer-index-visibility-benchmark-');
 const folder = path.join(root, 'Files');

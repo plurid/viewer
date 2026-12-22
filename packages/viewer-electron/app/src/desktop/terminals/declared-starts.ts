@@ -1,22 +1,22 @@
 import path from 'node:path';
 import { realpath } from 'node:fs/promises';
 import type { BrowserWindow } from 'electron';
-import type { TerminalStart } from '../../domain/automation/actions';
-import type { Workspace } from '../../domain/contracts';
-import { gitTerminalProfileID } from '../../domain/comparison/git-actions';
+import type { TerminalStart } from '@/domain/automation/actions';
+import type { Workspace } from '@/domain/contracts';
+import { gitTerminalProfileID } from '@/domain/comparison/git-actions';
 import type {
   DeclaredStartOutcome,
   DeclaredStartPresentation,
   DeclaredStartReference,
-} from '../../domain/terminals/declared-starts';
-import { validDeclaredStartReference } from '../../domain/terminals/declared-starts';
-import { errorMessage } from '../../domain/errors';
-import { assertLocalPath } from '../files/local-path';
+} from '@/domain/terminals/declared-starts';
+import { validDeclaredStartReference } from '@/domain/terminals/declared-starts';
+import { errorMessage } from '@/domain/errors';
+import { assertLocalPath } from '@/desktop/files/local-path';
 import type {
   DefinitionCommandConfirmation,
   ExecutionConfirmations,
-} from '../actions/execution-confirmations';
-import { definitionCommandFingerprint } from '../actions/execution-confirmations';
+} from '@/desktop/actions/execution-confirmations';
+import { definitionCommandFingerprint } from '@/desktop/actions/execution-confirmations';
 import type { DeclaredCommands } from './declared-commands';
 import type { Terminals } from './terminals';
 import { validInitialInput } from './terminal-protocol';

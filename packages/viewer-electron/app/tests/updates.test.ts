@@ -9,15 +9,15 @@ import {
   launchCheckInterval,
   updateDecision,
   updateFeedSchema,
-} from '../src/domain/updates/feed';
-import type { UpdateFeed } from '../src/domain/updates/feed';
-import { feedEndpoint, feedPublicKey, readSignedFeed } from '../src/desktop/updates/signature';
-import { Updates, updateNotice } from '../src/desktop/updates/updates';
-import type { UpdateHost, UpdateNotice } from '../src/desktop/updates/updates';
-import { plistBundleVersion } from '../src/desktop/windows/about';
-import { temporaryRoot } from '../tools/temporary';
-import * as directorySync from '../src/desktop/persistence/directory-sync';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
+} from '@/domain/updates/feed';
+import type { UpdateFeed } from '@/domain/updates/feed';
+import { feedEndpoint, feedPublicKey, readSignedFeed } from '@/desktop/updates/signature';
+import { Updates, updateNotice } from '@/desktop/updates/updates';
+import type { UpdateHost, UpdateNotice } from '@/desktop/updates/updates';
+import { plistBundleVersion } from '@/desktop/windows/about';
+import { temporaryRoot } from '@tools/temporary';
+import * as directorySync from '@/desktop/persistence/directory-sync';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 /** Generated for this run only; no signing key is kept anywhere. */
 function keys() {

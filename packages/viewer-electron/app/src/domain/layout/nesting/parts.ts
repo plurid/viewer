@@ -14,7 +14,7 @@ import {
   type DrawingLayer,
   type Primitive,
 } from './drawing';
-import { plural } from '../../plural';
+import { plural } from '@/domain/plural';
 import {
   boundsOf,
   emptyBounds,

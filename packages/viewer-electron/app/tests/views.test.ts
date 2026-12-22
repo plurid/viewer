@@ -5,16 +5,16 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
-import { ViewsDialog } from '../src/renderer/ui/workspace/ViewsDialog';
+import { ViewsDialog } from '@/renderer/ui/workspace/ViewsDialog';
 import { act, fireEvent, render } from '@testing-library/react';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { defaultShortcuts } from '../src/domain/preferences/shortcuts';
-import { initialize } from '../src/renderer/state/store';
-import { startTour, stopTour, tourActive, tourPlayback } from '../src/renderer/workspace/tour';
-import { workspaceStage } from '../src/renderer/workspace/tours/stage';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { defaultShortcuts } from '@/domain/preferences/shortcuts';
+import { initialize } from '@/renderer/state/store';
+import { startTour, stopTour, tourActive, tourPlayback } from '@/renderer/workspace/tour';
+import { workspaceStage } from '@/renderer/workspace/tours/stage';
 
 let views: { name: string; label: string }[] = [];
 const flights: string[] = [];

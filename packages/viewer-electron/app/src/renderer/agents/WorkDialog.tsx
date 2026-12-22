@@ -4,9 +4,9 @@ import {
   type WorkRecord,
   type WorkRequest,
   type WorkStatus,
-} from '../../domain/agents/delegation';
-import { errorMessage } from '../../domain/errors';
-import { Dialog, Loading } from '../ui/primitives';
+} from '@/domain/agents/delegation';
+import { errorMessage } from '@/domain/errors';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
 import { RecoverWork } from './RecoverWork';
 import { WorkEditor, type WorkDraft } from './WorkEditor';
 import { WorkList } from './WorkList';

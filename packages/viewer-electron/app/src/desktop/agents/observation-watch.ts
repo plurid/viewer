@@ -3,7 +3,7 @@ import {
   type ObservationFrame,
   type WatchOptions,
   type WatchSummary,
-} from '../../domain/agents/observation';
+} from '@/domain/agents/observation';
 import type { Sample, Sharing } from './observation';
 
 export class ObservationWatch {

@@ -1,7 +1,7 @@
 // File operation jobs as reported by the desktop service.
-import type { OperationJob, OperationProgress } from '../../domain/contracts';
+import type { OperationJob, OperationProgress } from '@/domain/contracts';
 import { getState, subscribe, update, type ViewerState } from './core';
-import { isActiveJob } from '../../domain/operations/jobs';
+import { isActiveJob } from '@/domain/operations/jobs';
 import { requestRefresh } from './refresh';
 import { followServerRenames } from './server-follow';
 import { followPace } from './transfer-pace';

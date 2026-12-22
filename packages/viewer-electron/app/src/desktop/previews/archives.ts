@@ -1,24 +1,24 @@
-import { versionIdentity } from '../../domain/files/item-identity';
-import { stat, fileStat } from '../files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { stat, fileStat } from '@/desktop/files/stats';
 
 import { open } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { crc32, createInflateRaw, gunzip, inflateRaw } from 'node:zlib';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
-import type { ArchiveEntry, ArchiveListing } from '../../domain/contracts';
-import type { GzipLimits } from '../../domain/files/containers';
-import { formatBytes } from '../../domain/files/entries';
-import { fileCoordination } from '../files/file-coordination';
+import type { ArchiveEntry, ArchiveListing } from '@/domain/contracts';
+import type { GzipLimits } from '@/domain/files/containers';
+import { formatBytes } from '@/domain/files/entries';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { imageDimensions } from './image-dimensions';
-import { holdsPrivateKey, keyLimits } from '../../domain/previews/keys/certificates';
+import { holdsPrivateKey, keyLimits } from '@/domain/previews/keys/certificates';
 import { readKeyFile } from './inspected';
 import { loadPacked, readPackedEntry } from './packed-archives';
 import {
   archiveHeadState,
   sevenZipHeader,
   sevenZipHeaderEncrypted,
-} from '../../domain/files/archive-headers';
+} from '@/domain/files/archive-headers';
 import {
   archiveEntryLimit,
   closedEntryDetails,
@@ -27,8 +27,8 @@ import {
   extractionRefusal,
   splitArchiveMessage,
   splitArchivePart,
-} from '../../domain/files/archive-limits';
-import type { ArchiveClosed } from '../../domain/files/archive-limits';
+} from '@/domain/files/archive-limits';
+import type { ArchiveClosed } from '@/domain/files/archive-limits';
 
 const ENTRY_LIMIT = archiveEntryLimit;
 const INDEX_LIMIT = 20000;

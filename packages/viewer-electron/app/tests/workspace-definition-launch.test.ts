@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   resolveWorkspaceLaunchQuery,
   routeWorkspaceLaunch,
-} from '../src/desktop/windows/workspace-launch';
-import { resolveWorkspaceQuery } from '../src/domain/workspaces/definitions/query';
-import type { LaunchRequest } from '../src/domain/workspaces/launch';
+} from '@/desktop/windows/workspace-launch';
+import { resolveWorkspaceQuery } from '@/domain/workspaces/definitions/query';
+import type { LaunchRequest } from '@/domain/workspaces/launch';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 const request = (workspace: string): LaunchRequest => ({

@@ -1,21 +1,21 @@
-import { modelDataLabels } from '../../domain/models/permissions';
-import type { ModelDataLevel } from '../../domain/models/permissions';
-import { relativePathLabel } from '../../domain/files/paths';
-import { Disclosure } from '../ui/Disclosure';
-import '../canvases/canvas.css';
+import { modelDataLabels } from '@/domain/models/permissions';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import { relativePathLabel } from '@/domain/files/paths';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import '@/renderer/canvases/canvas.css';
 import { useEffect, useId, useRef } from 'react';
-import type { ChatPane as Pane } from '../../domain/contracts';
-import { acceptsDrop, droppedPaths } from '../explorer/sections';
-import { report } from '../state/store';
-import { ChoiceButton, MenuButton } from '../ui/ChoiceMenu';
-import { Icon } from '../ui/Icon';
-import { Empty, Loading } from '../ui/primitives';
+import type { ChatPane as Pane } from '@/domain/contracts';
+import { acceptsDrop, droppedPaths } from '@/renderer/explorer/sections';
+import { report } from '@/renderer/state/store';
+import { ChoiceButton, MenuButton } from '@/renderer/ui/ChoiceMenu';
+import { Icon } from '@/renderer/ui/Icon';
+import { Empty, Loading } from '@/renderer/ui/primitives';
 import { Composer } from './Composer';
 import { Transcript } from './Transcript';
 import { useConversation } from './useConversation';
 import './chat.css';
-import { useWorkspace } from '../workspace/context';
-import { flushCanvasWrites } from '../canvases/writes';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { flushCanvasWrites } from '@/renderer/canvases/writes';
 import { messageAuthor } from './presentation';
 
 // the button that gives the level the sentence above it names

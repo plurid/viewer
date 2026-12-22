@@ -1,6 +1,6 @@
-import type { FileEntry } from '../../../domain/contracts';
-import type { TrashItem } from '../../../domain/files/trash';
-import type { IconName } from '../Icon';
+import type { FileEntry } from '@/domain/contracts';
+import type { TrashItem } from '@/domain/files/trash';
+import type { IconName } from '@/renderer/ui/Icon';
 
 /** A Trash item in the shape the shared selection model and file icons expect. */
 export const asFile = (item: TrashItem): FileEntry => ({

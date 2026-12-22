@@ -1,8 +1,8 @@
 import { createPublicKey, verify } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
-import { feedLimits, updateFeedSchema } from '../../domain/updates/feed';
-import type { UpdateFeed } from '../../domain/updates/feed';
-import type { UpdateFeedConfiguration } from '../release';
+import { feedLimits, updateFeedSchema } from '@/domain/updates/feed';
+import type { UpdateFeed } from '@/domain/updates/feed';
+import type { UpdateFeedConfiguration } from '@/desktop/release';
 
 export type UpdateProblem = 'network' | 'signature' | 'invalid';
 

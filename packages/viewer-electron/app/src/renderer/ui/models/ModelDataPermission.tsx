@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ModelProvider } from '../../../domain/services';
+import type { ModelProvider } from '@/domain/services';
 import {
   modelDataLabels,
   modelDataLevels,
   type ModelDataLevel,
   type ModelDataPermission,
-} from '../../../domain/models/permissions';
-import { ChoiceButton } from '../ChoiceMenu';
-import { Disclosure } from '../Disclosure';
-import { errorMessage } from '../../../domain/errors';
+} from '@/domain/models/permissions';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { errorMessage } from '@/domain/errors';
 
 const dataTitles: Record<ModelDataLevel, string> = {
   names: 'Names and metadata',

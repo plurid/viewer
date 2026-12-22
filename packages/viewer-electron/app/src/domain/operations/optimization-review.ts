@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { FileEntry, Resource } from '../contracts';
-import { sourceVersionSchema } from '../files/inspection';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import { sourceVersionSchema } from '@/domain/files/inspection';
 import { optimizationOptionsSchema } from './optimization';
 import type { OptimizationStatistics } from './optimization-target';
 

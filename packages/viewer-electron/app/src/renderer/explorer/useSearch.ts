@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { useIndexedSearch } from './useIndexedSearch';
-import { report } from '../state/store';
-import type { SearchBatch } from '../../domain/contracts';
-import { pathContains } from '../../domain/files/paths';
-import { parseFileQuery, QueryError } from '../../domain/search/query';
-import { plural } from '../../domain/plural';
+import { report } from '@/renderer/state/store';
+import type { SearchBatch } from '@/domain/contracts';
+import { pathContains } from '@/domain/files/paths';
+import { parseFileQuery, QueryError } from '@/domain/search/query';
+import { plural } from '@/domain/plural';
 const emptyEntries: FileEntry[] = [];
 /** How often streamed results reach the view while a search runs. */
 const resultInterval = 100;

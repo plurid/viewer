@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ModelInspection, ModelPart } from '../../../domain/previews/models/parts';
+import type { ModelInspection, ModelPart } from '@/domain/previews/models/parts';
 import type { ParsedModel } from './cache';
 
 export interface Assembly {

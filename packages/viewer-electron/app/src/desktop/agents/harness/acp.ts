@@ -1,4 +1,4 @@
-import { WorkProblem, type WorkTurn } from '../work-adapter';
+import { WorkProblem, type WorkTurn } from '@/desktop/agents/work-adapter';
 import {
   fields,
   fail,

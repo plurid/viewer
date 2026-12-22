@@ -1,8 +1,8 @@
-import type { ViewerAPI } from '../../domain/contracts';
-import type { MediaDraft, MediaReply } from '../../domain/media/documents';
-import type { MediaTransform } from '../../domain/operations/transforms';
-import { editedSequence } from '../../domain/media/sequence';
-import { errorMessage } from '../../domain/errors';
+import type { ViewerAPI } from '@/domain/contracts';
+import type { MediaDraft, MediaReply } from '@/domain/media/documents';
+import type { MediaTransform } from '@/domain/operations/transforms';
+import { editedSequence } from '@/domain/media/sequence';
+import { errorMessage } from '@/domain/errors';
 interface Snapshot {
   draft?: MediaDraft;
   loading: boolean;

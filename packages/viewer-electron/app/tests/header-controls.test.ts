@@ -15,21 +15,21 @@ import {
   headerPreset,
   headerPresetPatches,
   headerPresets,
-} from '../src/domain/preferences/header';
-import { normalizePreferences, uiPreferencesVersion } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { PlaneHeader } from '../src/renderer/workspace/PlaneHeader';
-import { usePreviewControlsSlot } from '../src/renderer/previews/controls';
-import { RelatedPlanes } from '../src/renderer/workspace/RelatedPlanes';
-import { changeWorkspace } from '../src/renderer/state/core';
-import { initialize, updateFolderPresentation } from '../src/renderer/state/store';
-import { setWorkspaceOverride } from '../src/renderer/state/workspaces';
+} from '@/domain/preferences/header';
+import { normalizePreferences, uiPreferencesVersion } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { PlaneHeader } from '@/renderer/workspace/PlaneHeader';
+import { usePreviewControlsSlot } from '@/renderer/previews/controls';
+import { RelatedPlanes } from '@/renderer/workspace/RelatedPlanes';
+import { changeWorkspace } from '@/renderer/state/core';
+import { initialize, updateFolderPresentation } from '@/renderer/state/store';
+import { setWorkspaceOverride } from '@/renderer/state/workspaces';
 import { choiceLabel } from './support/choice-button';
 
 const everyOn = Object.fromEntries(headerControlKeys.map((key) => [key, true]));

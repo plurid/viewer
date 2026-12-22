@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { reportFailure } from '../src/domain/diagnostics/report-failure';
-import { redactReport } from '../src/domain/diagnostics/report-redaction';
-import { redactSecrets } from '../src/desktop/diagnostics/failures';
+import { reportFailure } from '@/domain/diagnostics/report-failure';
+import { redactReport } from '@/domain/diagnostics/report-redaction';
+import { redactSecrets } from '@/desktop/diagnostics/failures';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DiagnosticLog } from '../src/desktop/diagnostics/diagnostics';
-import { temporaryRoot } from '../tools/temporary';
-import type { ReportPrivateValue } from '../src/domain/diagnostics/report-redaction';
+import { DiagnosticLog } from '@/desktop/diagnostics/diagnostics';
+import { temporaryRoot } from '@tools/temporary';
+import type { ReportPrivateValue } from '@/domain/diagnostics/report-redaction';
 
 const values: ReportPrivateValue[] = [
   { kind: 'home', value: '/Users/zoe' },

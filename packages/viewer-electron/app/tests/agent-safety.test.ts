@@ -1,4 +1,4 @@
-import { itemIdentity } from '../src/domain/files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
 /** In-memory security regressions. No real files, processes or Trash are used or removed. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
@@ -13,32 +13,32 @@ import {
   reportUpdateChannel,
   reportShownChannel,
   reportReadyChannel,
-} from '../src/domain/diagnostics/report-window';
-import { runCLI } from '../src/desktop/cli/run';
-import type { FileEntry, OperationJob } from '../src/domain/contracts';
-import type { CapturedTarget, CustomAction } from '../src/domain/automation/actions';
-import type { AgentProposal, CommandDescriptor } from '../src/domain/agents/requests';
+} from '@/domain/diagnostics/report-window';
+import { runCLI } from '@/desktop/cli/run';
+import type { FileEntry, OperationJob } from '@/domain/contracts';
+import type { CapturedTarget, CustomAction } from '@/domain/automation/actions';
+import type { AgentProposal, CommandDescriptor } from '@/domain/agents/requests';
 import {
   agentCommandID,
   agentDispatchRefusal,
   agentRemovalPolicy,
   modelLineCommandProblem,
-} from '../src/domain/agents/safety';
-import { forbiddenTrashCommands } from '../src/domain/files/trash';
-import { cliCommands } from '../src/domain/cli/catalog';
-import { verbs } from '../src/domain/command-line/verbs';
-import { workflowDefinitionSchema } from '../src/domain/automation/workflows';
-import { agentTools } from '../src/desktop/agents/agent-tools';
-import { JsoncConfiguration } from '../src/desktop/preferences/configuration';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { AgentRequests } from '../src/desktop/agents/agent-requests';
-import { AgentBroker, redactedSettings } from '../src/desktop/agents/agent-broker';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
-import type * as FileSystem from '../src/desktop/files/filesystem';
-import { Operations } from '../src/desktop/operations/operations';
-import { Resources } from '../src/desktop/previews/resources';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
+} from '@/domain/agents/safety';
+import { forbiddenTrashCommands } from '@/domain/files/trash';
+import { cliCommands } from '@/domain/cli/catalog';
+import { verbs } from '@/domain/command-line/verbs';
+import { workflowDefinitionSchema } from '@/domain/automation/workflows';
+import { agentTools } from '@/desktop/agents/agent-tools';
+import { JsoncConfiguration } from '@/desktop/preferences/configuration';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { AgentRequests } from '@/desktop/agents/agent-requests';
+import { AgentBroker, redactedSettings } from '@/desktop/agents/agent-broker';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import type * as FileSystem from '@/desktop/files/filesystem';
+import { Operations } from '@/desktop/operations/operations';
+import { Resources } from '@/desktop/previews/resources';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
 
 const memory = vi.hoisted(() => ({
   stores: new Map<string, unknown>(),
@@ -61,7 +61,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   };
   return { ...original, ...safe, default: { ...original, ...safe } };
 });
-vi.mock('../src/desktop/persistence/document-store', () => ({
+vi.mock('@/desktop/persistence/document-store', () => ({
   DocumentStore: class {
     constructor(
       public file: string,
@@ -77,7 +77,7 @@ vi.mock('../src/desktop/persistence/document-store', () => ({
     async flush() {}
   },
 }));
-vi.mock('../src/desktop/files/filesystem', async (importOriginal) => ({
+vi.mock('@/desktop/files/filesystem', async (importOriginal) => ({
   ...(await importOriginal<typeof FileSystem>()),
   absolute: (file: string) => {
     if (!path.isAbsolute(file)) throw new Error('Absolute paths are required.');
@@ -89,7 +89,7 @@ vi.mock('../src/desktop/files/filesystem', async (importOriginal) => ({
     return structuredClone(value);
   },
 }));
-vi.mock('../src/desktop/files/file-coordination', () => ({
+vi.mock('@/desktop/files/file-coordination', () => ({
   fileCoordination: {
     run: async (
       _intents: unknown,
@@ -308,7 +308,7 @@ describe('agent removal safety', () => {
       },
     }));
     try {
-      const { ReportWindow } = await import('../src/desktop/windows/report-window');
+      const { ReportWindow } = await import('@/desktop/windows/report-window');
       const makeReport = vi.fn(async (include: boolean) =>
         include ? 'Explicit excerpt' : 'Structured report',
       );

@@ -6,14 +6,14 @@
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry, FolderPane } from '../src/domain/contracts';
-import type { RemoteReply } from '../src/domain/remote/contracts';
-import type { WebDAVMountReply, WebDAVMountRequest } from '../src/domain/remote/webdav';
-import { webdavInsecureMessage } from '../src/domain/remote/webdav';
-import { WindowDialogs } from '../src/renderer/app/WindowDialogs';
-import { connectToServer } from '../src/renderer/remote/connect';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import type { RemoteReply } from '@/domain/remote/contracts';
+import type { WebDAVMountReply, WebDAVMountRequest } from '@/domain/remote/webdav';
+import { webdavInsecureMessage } from '@/domain/remote/webdav';
+import { WindowDialogs } from '@/renderer/app/WindowDialogs';
+import { connectToServer } from '@/renderer/remote/connect';
+import { activeWorkspace, getState, initialize, navigate } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 const open = vi.fn(async () => {});
 const focusPane = vi.fn();

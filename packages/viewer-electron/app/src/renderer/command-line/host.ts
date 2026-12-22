@@ -1,6 +1,10 @@
-import type { CommandContext, CommandInvocation, CommandRegistry } from '../commands/registry';
-import type { WorkspaceController } from '../workspace/context';
-import type { PaletteMode } from '../commands/palette-modes';
+import type {
+  CommandContext,
+  CommandInvocation,
+  CommandRegistry,
+} from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { PaletteMode } from '@/renderer/commands/palette-modes';
 
 /** The origin of an agent or model request follows each step of a command line. */
 export interface LineDispatch {

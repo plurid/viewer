@@ -1,7 +1,7 @@
 /** Runs one true-shape search and posts every better layout. The panel ends a search by closing
  * this worker. */
-import { nestSearch } from '../../../domain/layout/nesting/search';
-import { errorMessage } from '../../../domain/errors';
+import { nestSearch } from '@/domain/layout/nesting/search';
+import { errorMessage } from '@/domain/errors';
 import type { NestReply, NestRequest } from './protocol';
 
 const post = (reply: NestReply) => self.postMessage(reply);

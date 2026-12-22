@@ -1,4 +1,4 @@
-import type { Note } from '../../../domain/previews/music/timeline';
+import type { Note } from '@/domain/previews/music/timeline';
 
 /** Skip groups that ended before the cursor, including while seeking backwards. */
 export function noteIndex(notes: Note[]) {

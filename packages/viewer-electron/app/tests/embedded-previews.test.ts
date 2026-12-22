@@ -3,18 +3,18 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 const hosted = vi.hoisted(() => [] as { active?: boolean; interactive?: boolean }[]);
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: (props: { active?: boolean; interactive?: boolean }) => {
     hosted.push(props);
     return null;
   },
 }));
-import { GalleryView } from '../src/renderer/explorer/views';
-import { PreviewActivity } from '../src/renderer/previews/activity';
-import { PreviewFrame } from '../src/renderer/workspace/preview-frame';
+import { GalleryView } from '@/renderer/explorer/views';
+import { PreviewActivity } from '@/renderer/previews/activity';
+import { PreviewFrame } from '@/renderer/workspace/preview-frame';
 
 afterEach(() => {
   cleanup();

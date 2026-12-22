@@ -1,16 +1,16 @@
 import { lstat, mkdir, readFile, readdir, realpath, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OperationJob, OperationRequest } from '../src/domain/contracts';
+import type { OperationJob, OperationRequest } from '@/domain/contracts';
 import type {
   DiskImageMaker,
   DiskImageOptions,
   DiskImageWork,
-} from '../src/desktop/operations/disk-images';
-import { asAgent } from '../src/desktop/operations/actor';
-import { Operations } from '../src/desktop/operations/operations';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/operations/disk-images';
+import { asAgent } from '@/desktop/operations/actor';
+import { Operations } from '@/desktop/operations/operations';
+import { schemas } from '@/desktop/ipc/schemas';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let folder: string;

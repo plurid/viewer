@@ -1,13 +1,13 @@
 import { useState, useSyncExternalStore } from 'react';
-import { describeAnchor, fileName } from '../../../domain/tours/tour';
-import { activeWorkspace, report, useViewer } from '../../state/store';
-import { DictationButton } from '../../speech/DictationButton';
-import { countText } from '../../../domain/layout/nesting/format';
-import { FileName } from '../../ui/FileName';
-import { Panel } from '../../ui/Panel';
-import { Button, IconButton, Row } from '../../ui/primitives';
-import { useWorkspace } from '../context';
-import { playTour } from '../tour';
+import { describeAnchor, fileName } from '@/domain/tours/tour';
+import { activeWorkspace, report, useViewer } from '@/renderer/state/store';
+import { DictationButton } from '@/renderer/speech/DictationButton';
+import { countText } from '@/domain/layout/nesting/format';
+import { FileName } from '@/renderer/ui/FileName';
+import { Panel } from '@/renderer/ui/Panel';
+import { Button, IconButton, Row } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { playTour } from '@/renderer/workspace/tour';
 import {
   changeDraft,
   closeDraft,

@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState } from 'react';
-import { errorMessage } from '../../../domain/errors';
-import { historyNames } from '../../../domain/agents/sessions';
-import type { NoticeRequest, NoticeState, WatchedSource } from '../../../domain/agents/notices';
-import { latestReplies } from '../../state/requests';
-import { Button, Row } from '../primitives';
+import { errorMessage } from '@/domain/errors';
+import { historyNames } from '@/domain/agents/sessions';
+import type { NoticeRequest, NoticeState, WatchedSource } from '@/domain/agents/notices';
+import { latestReplies } from '@/renderer/state/requests';
+import { Button, Row } from '@/renderer/ui/primitives';
 import type { SettingsEditor } from './editor';
 
 const folders: Record<WatchedSource, string> = {

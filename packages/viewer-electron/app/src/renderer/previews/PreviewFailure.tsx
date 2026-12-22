@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { IconName } from '../ui/Icon';
-import { Failure } from '../ui/primitives';
+import type { IconName } from '@/renderer/ui/Icon';
+import { Failure } from '@/renderer/ui/primitives';
 import type { PreviewContext } from './contracts';
 
 /**

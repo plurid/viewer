@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { contentPlaneActions } from '../src/renderer/workspace/content-planes';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import type { GitReply } from '../src/domain/comparison/git';
+import { contentPlaneActions } from '@/renderer/workspace/content-planes';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { GitReply } from '@/domain/comparison/git';
 import {
   activeWorkspace,
   flushState,
@@ -10,8 +10,8 @@ import {
   initialize,
   newWorkspace,
   receiveSettings,
-} from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
+} from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
 
 beforeEach(() => {
   Object.assign(window, { viewer: { save: vi.fn(async () => {}), stat: vi.fn(), git: vi.fn() } });

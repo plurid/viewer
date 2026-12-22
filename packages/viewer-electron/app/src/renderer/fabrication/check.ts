@@ -1,35 +1,31 @@
-import type { OperationJob } from '../../domain/contracts';
+import type { OperationJob } from '@/domain/contracts';
 import type {
   CheckFinding,
   CheckNothing,
   CheckOpening,
   CheckResult,
   FabricationRequest,
-} from '../../domain/fabrication/check';
-import type {
-  HandoffFile,
-  HandoffNesting,
-  HandoffNestings,
-} from '../../domain/fabrication/handoff';
-import type { ThicknessGroup } from '../../domain/fabrication/names';
-import type { PartPlan } from '../../domain/fabrication/reconcile';
-import type { RequirementUnit } from '../../domain/fabrication/requirements';
-import type { ProjectLayout } from '../../domain/workspaces/project';
-import type { EvidenceNavigation } from '../../domain/files/inspection';
-import type { WorkspaceController } from '../workspace/context';
-import type { PlayableTour } from '../workspace/tours/player';
-import { chooseNestings, handoffOperation, nestingHold } from '../../domain/fabrication/handoff';
-import { needsCutValues, toCut, type CutChoice } from '../../domain/fabrication/cut-choices';
-import { changesText } from '../../domain/fabrication/job-files';
-import { listText } from '../../domain/fabrication/plan';
-import { sourceVersion } from '../../domain/files/inspection';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { errorMessage } from '../../domain/errors';
-import { activeWorkspace, getState, updatePane } from '../state/store';
-import { subscribe as subscribeState } from '../state/core';
-import { preparedNestings } from '../layout/nesting/prepared';
-import { nestWithoutPlane } from '../layout/nesting/headless';
-import { playTour, subscribeTour, tourPlayback } from '../workspace/tour';
+} from '@/domain/fabrication/check';
+import type { HandoffFile, HandoffNesting, HandoffNestings } from '@/domain/fabrication/handoff';
+import type { ThicknessGroup } from '@/domain/fabrication/names';
+import type { PartPlan } from '@/domain/fabrication/reconcile';
+import type { RequirementUnit } from '@/domain/fabrication/requirements';
+import type { ProjectLayout } from '@/domain/workspaces/project';
+import type { EvidenceNavigation } from '@/domain/files/inspection';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { PlayableTour } from '@/renderer/workspace/tours/player';
+import { chooseNestings, handoffOperation, nestingHold } from '@/domain/fabrication/handoff';
+import { needsCutValues, toCut, type CutChoice } from '@/domain/fabrication/cut-choices';
+import { changesText } from '@/domain/fabrication/job-files';
+import { listText } from '@/domain/fabrication/plan';
+import { sourceVersion } from '@/domain/files/inspection';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { errorMessage } from '@/domain/errors';
+import { activeWorkspace, getState, updatePane } from '@/renderer/state/store';
+import { subscribe as subscribeState } from '@/renderer/state/core';
+import { preparedNestings } from '@/renderer/layout/nesting/prepared';
+import { nestWithoutPlane } from '@/renderer/layout/nesting/headless';
+import { playTour, subscribeTour, tourPlayback } from '@/renderer/workspace/tour';
 import { forgetJobContents } from './contents';
 import { drawCheckPages } from './pages';
 

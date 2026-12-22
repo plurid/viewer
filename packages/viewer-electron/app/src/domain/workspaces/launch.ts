@@ -1,4 +1,4 @@
-import { trashLocation } from '../files/trash';
+import { trashLocation } from '@/domain/files/trash';
 import { z } from 'zod';
 
 export interface ShellCommandStatus {

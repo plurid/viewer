@@ -1,6 +1,6 @@
-import type { FileStats as Stats } from '../files/stats';
-import { fileStat } from '../files/stats';
-import { matchesVersionIdentity } from '../../domain/files/item-identity';
+import type { FileStats as Stats } from '@/desktop/files/stats';
+import { fileStat } from '@/desktop/files/stats';
+import { matchesVersionIdentity } from '@/domain/files/item-identity';
 /**
  * WHAT A CHECK READS: each job file only while it is the version the check listed, hashed for the
  * check record. A request is read through the mail parser, a photo re-encoded without its metadata,
@@ -12,16 +12,16 @@ import { open, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 
-import type { SourceVersion } from '../../domain/files/inspection';
-import type { ModelImage } from '../../domain/models/images';
-import type { RenderedPage } from '../../domain/fabrication/check';
-import type { CheckInputRequest } from '../../domain/fabrication/prompt';
-import type { ImageTransform } from '../../domain/operations/transforms';
-import { checkLimits } from '../../domain/fabrication/check';
-import { imageTransformSchema } from '../../domain/operations/transforms';
-import { emlxMessage, readMessage } from '../../domain/previews/mail/message';
-import { imageDimensions } from '../previews/image-dimensions';
-import { plural } from '../../domain/plural';
+import type { SourceVersion } from '@/domain/files/inspection';
+import type { ModelImage } from '@/domain/models/images';
+import type { RenderedPage } from '@/domain/fabrication/check';
+import type { CheckInputRequest } from '@/domain/fabrication/prompt';
+import type { ImageTransform } from '@/domain/operations/transforms';
+import { checkLimits } from '@/domain/fabrication/check';
+import { imageTransformSchema } from '@/domain/operations/transforms';
+import { emlxMessage, readMessage } from '@/domain/previews/mail/message';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
+import { plural } from '@/domain/plural';
 
 type Access = (files: readonly string[]) => Promise<void>;
 

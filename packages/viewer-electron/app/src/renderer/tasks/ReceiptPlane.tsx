@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { ReceiptPane as Record } from '../../domain/contracts';
-import type { CommandReceipt } from '../../domain/automation/receipts';
-import { receiptMarkdown } from '../../domain/automation/receipts';
-import { processOutcome } from '../ui/status-labels';
-import { errorMessage } from '../../domain/errors';
-import { CopyButton, Failure, Loading, PathField } from '../ui/primitives';
+import type { ReceiptPane as Record } from '@/domain/contracts';
+import type { CommandReceipt } from '@/domain/automation/receipts';
+import { receiptMarkdown } from '@/domain/automation/receipts';
+import { processOutcome } from '@/renderer/ui/status-labels';
+import { errorMessage } from '@/domain/errors';
+import { CopyButton, Failure, Loading, PathField } from '@/renderer/ui/primitives';
 import './tasks.css';
 export function receiptOutcome(receipt: Pick<CommandReceipt, 'status' | 'exitCode'>): string {
   return processOutcome(receipt);

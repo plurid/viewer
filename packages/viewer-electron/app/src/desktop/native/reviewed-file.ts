@@ -1,13 +1,13 @@
-import { lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { versionIdentity } from '../../domain/files/item-identity';
-import { sameItem } from '../files/item-identity';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { sameItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { sameSourceVersion, type SourceVersion } from '../../domain/files/inspection';
+import { sameSourceVersion, type SourceVersion } from '@/domain/files/inspection';
 
 /** A specific regular file reviewed before a native Trash action. */
 export interface ReviewedFile {

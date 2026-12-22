@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { trashLocation } from '../src/domain/files/trash';
-import { sidebarLocationOrder } from '../src/domain/preferences/sidebar-locations';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
-import { normalizePreferences, reorder } from '../src/domain/preferences/ui';
+import { trashLocation } from '@/domain/files/trash';
+import { sidebarLocationOrder } from '@/domain/preferences/sidebar-locations';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { normalizePreferences, reorder } from '@/domain/preferences/ui';
 
 const locations = [
   { path: '/Users/example', name: 'Home' },

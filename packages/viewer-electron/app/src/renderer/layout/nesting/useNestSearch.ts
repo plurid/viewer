@@ -3,8 +3,8 @@
  * arrive while it runs; Stop or a new problem closes the worker, which ends the search at once.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { NestProblem } from '../../../domain/layout/nesting/nest';
-import { better, type NestUpdate } from '../../../domain/layout/nesting/search';
+import type { NestProblem } from '@/domain/layout/nesting/nest';
+import { better, type NestUpdate } from '@/domain/layout/nesting/search';
 import type { NestReply, NestRequest } from './protocol';
 import { nestingWorkers } from './workers';
 

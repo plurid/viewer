@@ -18,8 +18,8 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Operations } from '../src/desktop/operations/operations';
-import { lostOnServer } from '../src/domain/remote/transfer';
+import type { Operations } from '@/desktop/operations/operations';
+import { lostOnServer } from '@/domain/remote/transfer';
 import { at, pattern, transferFixture } from './support/transfer-fixture';
 
 const copy = (operations: Operations, sources: string[], destination: string) =>

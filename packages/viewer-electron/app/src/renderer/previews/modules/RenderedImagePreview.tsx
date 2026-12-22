@@ -1,16 +1,16 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useState, useMemo } from 'react';
-import type { Resource } from '../../../domain/contracts';
-import type { PreviewContext } from '../contracts';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
+import type { Resource } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
 import ImagePreview from './ImagePreview';
-import { PhotoCompanions } from '../images/PhotoCompanions';
-import { Photoshop } from '../images/Photoshop';
-import { pageNavigation } from '../page-controls';
-import { cameraRawFormats, isTIFF, maxImagePages } from '../../../domain/previews/images/rendered';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { usePreviewState } from '../state';
+import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
+import { Photoshop } from '@/renderer/previews/images/Photoshop';
+import { pageNavigation } from '@/renderer/previews/page-controls';
+import { cameraRawFormats, isTIFF, maxImagePages } from '@/domain/previews/images/rendered';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
 
 /** Every rendered image uses a cancellable private decoder. */
 export default function RenderedImagePreview(context: PreviewContext) {

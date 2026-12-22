@@ -1,5 +1,5 @@
-import type { CommandDefinition } from '../commands/registry';
-import type { WindowScopes } from '../commands/window-commands/scope';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import type { WindowScopes } from '@/renderer/commands/window-commands/scope';
 
 export function overviewCommands({ actions, windowScope }: WindowScopes): CommandDefinition[] {
   return [

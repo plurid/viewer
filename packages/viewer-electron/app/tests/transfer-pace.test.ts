@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dropHint } from '../src/domain/operations/drop-hint';
-import type { DropPlan } from '../src/domain/operations/drop-hint';
+import { dropHint } from '@/domain/operations/drop-hint';
+import type { DropPlan } from '@/domain/operations/drop-hint';
 import {
   aboutDuration,
   durationText,
   RoutePaces,
   TransferMeter,
-} from '../src/domain/operations/transfer-pace';
+} from '@/domain/operations/transfer-pace';
 
 describe('a transfer’s speed', () => {
   it('waits until it can tell, then reads the last seconds', () => {

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserWindow } from 'electron';
-import { createDefinitionHandlers } from '../src/desktop/ipc/definition-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import type { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import type { DefinitionCatalog } from '../src/domain/workspaces/definitions/schema';
-import type { DefinedWorkspaces } from '../src/desktop/workspaces/defined-workspaces';
+import { createDefinitionHandlers } from '@/desktop/ipc/definition-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import type { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import type { DefinitionCatalog } from '@/domain/workspaces/definitions/schema';
+import type { DefinedWorkspaces } from '@/desktop/workspaces/defined-workspaces';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 const native = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const native = vi.hoisted(() => ({
   choose: vi.fn(async () => undefined),
 }));
 vi.mock('electron', () => ({ shell: { openPath: native.open } }));
-vi.mock('../src/desktop/native/dialogs', () => ({ chooseRemembered: native.choose }));
+vi.mock('@/desktop/native/dialogs', () => ({ chooseRemembered: native.choose }));
 afterEach(() => vi.restoreAllMocks());
 
 function fixture() {

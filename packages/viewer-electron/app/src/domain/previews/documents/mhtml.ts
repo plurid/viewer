@@ -1,6 +1,6 @@
-import type { MimePart } from '../mail/mime';
-import { decodeTransfer, field, parseMime } from '../mail/mime';
-import { partExtension } from '../saved-page';
+import type { MimePart } from '@/domain/previews/mail/mime';
+import { decodeTransfer, field, parseMime } from '@/domain/previews/mail/mime';
+import { partExtension } from '@/domain/previews/saved-page';
 
 export interface WebResource {
   url: string;

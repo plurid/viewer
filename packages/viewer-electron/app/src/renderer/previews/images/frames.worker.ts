@@ -1,5 +1,5 @@
-import { receiveSeries } from '../binary/receive-series';
-import { animationType } from '../../../domain/previews/images/sequence';
+import { receiveSeries } from '@/renderer/previews/binary/receive-series';
+import { animationType } from '@/domain/previews/images/sequence';
 import { picture } from './bitmap';
 import type { Frame } from './frame-session';
 

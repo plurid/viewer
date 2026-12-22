@@ -1,12 +1,13 @@
-import { effectiveWindowUI } from '../../state/effective-ui';
+import { effectiveWindowUI } from '@/renderer/state/effective-ui';
 import { changeSetting } from './settings';
-import { activeWorkspace, announce, changeWorkspace, getState } from '../../state/store';
-import { copyPathCommand } from '../copy-path';
-import type { CommandDefinition } from '../registry';
-import { requestProject, type ProjectCommand } from '../../workspace/projects';
+import { activeWorkspace, announce, changeWorkspace, getState } from '@/renderer/state/store';
+import { copyPathCommand } from '@/renderer/commands/copy-path';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import { requestProject, type ProjectCommand } from '@/renderer/workspace/projects';
 import type { WindowScopes } from './scope';
-import { sendWindowEvent } from '../../app/window-events';
-import { clearRecentFolders } from '../../state/places';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { clearRecentFiles } from '@/renderer/state/recent-files';
+import { clearRecentFolders } from '@/renderer/state/places';
 
 /** Projects, opening places, the palette, settings and navigation chrome. */
 export function navigationCommands({
@@ -29,6 +30,27 @@ export function navigationCommands({
         (windowScope(context) || (sidebar(context) && context.sidebar?.section === 'recents')) &&
         (state.saved.recents.length > 0 || Object.keys(state.saved.visits ?? {}).length > 0),
       run: clearRecentFolders,
+    },
+    {
+      id: 'recent-files',
+      label: 'Recent Files…',
+      group: 'Navigation',
+      icon: 'clock',
+      aliases: ['open recent', 'recently opened', 'recent documents', 'history'],
+      remember: false,
+      when: (context) => windowScope(context) && !!state.saved.recentFiles?.length,
+      run: () => actions.palette('recent-files'),
+    },
+    {
+      id: 'clear-recent-files',
+      label: 'Clear Recent Files',
+      group: 'Navigation',
+      icon: 'close',
+      aliases: ['clear file history', 'forget recent files'],
+      when: (context) =>
+        (windowScope(context) || (sidebar(context) && context.sidebar?.section === 'files')) &&
+        !!state.saved.recentFiles?.length,
+      run: clearRecentFiles,
     },
     {
       id: 'new-native-window',

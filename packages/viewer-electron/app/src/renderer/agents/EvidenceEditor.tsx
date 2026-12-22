@@ -1,4 +1,4 @@
-import type { Assignment, WorkPlan } from '../../domain/agents/delegation';
+import type { Assignment, WorkPlan } from '@/domain/agents/delegation';
 export function EvidenceEditor({
   evidence,
   jobs,

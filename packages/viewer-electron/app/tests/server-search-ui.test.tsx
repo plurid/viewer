@@ -6,22 +6,22 @@
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, FolderListing, FolderPane } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot, RemoteSearchRequest } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteSearchBatch } from '../src/domain/remote/search';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { startServers } from '../src/renderer/remote/servers';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
-import { clearSessions } from '../src/renderer/workspace/sessions';
+import type { DesktopEvent, FileEntry, FolderListing, FolderPane } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteSearchRequest } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteSearchBatch } from '@/domain/remote/search';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { startServers } from '@/renderer/remote/servers';
+import { activeWorkspace, getState, initialize, navigate } from '@/renderer/state/store';
+import { clearSessions } from '@/renderer/workspace/sessions';
 import { stubListLayout } from './support/list-layout';
 
 const workspaceOpen = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined, open: workspaceOpen, focusPane: vi.fn() }),
 }));

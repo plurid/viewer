@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [pdfAssets(), threeRendererOwnership()],
   optimizeDeps: { exclude: ['three'] },
   resolve: {
+    // `@/` is src, as tsconfig.json says
+    tsconfigPaths: true,
     dedupe: [
       'react',
       'react-dom',

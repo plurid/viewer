@@ -7,15 +7,15 @@
  * stop. A stop about a finding carries its grade and Viewer's reason, never the model's numbers
  * (docs/reference/fabrication.md).
  */
-import type { EvidenceAnchor, EvidenceMark, EvidenceMarkKind } from '../files/inspection';
-import type { UnitBox } from '../files/regions';
+import type { EvidenceAnchor, EvidenceMark, EvidenceMarkKind } from '@/domain/files/inspection';
+import type { UnitBox } from '@/domain/files/regions';
 import type { FabricationAnswer, Finding, InventorySource, ModelTourStop } from './answer';
 import type { PageText } from './check';
 import type { Grade } from './grade';
 import type { Hole, Measurement, PitchAxis } from './measure';
-import type { TourStop } from '../tours/tour';
-import { boxRegion } from '../files/regions';
-import { tourPath } from '../tours/tour';
+import type { TourStop } from '@/domain/tours/tour';
+import { boxRegion } from '@/domain/files/regions';
+import { tourPath } from '@/domain/tours/tour';
 import { namedRefs } from './answer';
 import { alignedAxis, holeOf } from './measure';
 import { quotePassages, runsBox } from './quotes';

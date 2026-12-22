@@ -1,29 +1,29 @@
 import { realpath } from 'node:fs/promises';
-import { assertLocalPath } from '../files/local-path';
+import { assertLocalPath } from '@/desktop/files/local-path';
 import type { BrowserWindow } from 'electron';
-import type { TerminalStart } from '../../domain/automation/actions';
+import type { TerminalStart } from '@/domain/automation/actions';
 import type {
   DefinitionCommandConfirmation,
   DefinitionCommandApproval,
   ExecutionConfirmations,
-} from '../actions/execution-confirmations';
-import { definitionCommandFingerprint } from '../actions/execution-confirmations';
-import type { Terminals } from '../terminals/terminals';
-import type { TerminalStatus } from '../../domain/terminals/status';
-import { validInitialInput } from '../terminals/terminal-protocol';
-import { errorMessage } from '../../domain/errors';
-import { definitionKeySchema, definitionLimits } from '../../domain/workspaces/definitions/schema';
+} from '@/desktop/actions/execution-confirmations';
+import { definitionCommandFingerprint } from '@/desktop/actions/execution-confirmations';
+import type { Terminals } from '@/desktop/terminals/terminals';
+import type { TerminalStatus } from '@/domain/terminals/status';
+import { validInitialInput } from '@/desktop/terminals/terminal-protocol';
+import { errorMessage } from '@/domain/errors';
+import { definitionKeySchema, definitionLimits } from '@/domain/workspaces/definitions/schema';
 import type {
   DefinitionCommandReference,
   DefinitionCommandStart,
   DefinitionCommandOutcome,
   DefinitionCommandPresentation,
-} from '../../domain/terminals/definition-commands';
+} from '@/domain/terminals/definition-commands';
 export type {
   DefinitionCommandReference,
   DefinitionCommandStart,
   DefinitionCommandOutcome,
-} from '../../domain/terminals/definition-commands';
+} from '@/domain/terminals/definition-commands';
 
 export interface DefinitionCommand {
   command: string;

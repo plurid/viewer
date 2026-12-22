@@ -6,9 +6,9 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { backdropWindowOptions } from '../../src/desktop/windows/backdrop';
-import { temporaryRoot } from '../../tools/temporary';
-import { ensureElectronRuntime } from '../../tools/native-build/runtime';
+import { backdropWindowOptions } from '@/desktop/windows/backdrop';
+import { temporaryRoot } from '@tools/temporary';
+import { ensureElectronRuntime } from '@tools/native-build/runtime';
 
 assert.equal(process.platform, 'darwin');
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');

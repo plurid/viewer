@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { formatBytes } from '../../domain/files/entries';
-import { Button, Empty, Loading } from '../ui/primitives';
+import { formatBytes } from '@/domain/files/entries';
+import { Button, Empty, Loading } from '@/renderer/ui/primitives';
 import { ServerPreview } from './ServerPreview';
 import type { ServerPreviewProps } from './ServerPreview';
 

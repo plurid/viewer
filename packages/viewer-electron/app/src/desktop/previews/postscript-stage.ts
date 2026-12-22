@@ -2,11 +2,11 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { privateStage } from '../operations/staging';
-import { renameExclusive } from '../operations/rename-exclusive';
-import { lstat } from '../files/stats';
-import { sameItem } from '../files/item-identity';
-import { scratchBytes } from '../transforms/process';
+import { privateStage } from '@/desktop/operations/staging';
+import { renameExclusive } from '@/desktop/operations/rename-exclusive';
+import { lstat } from '@/desktop/files/stats';
+import { sameItem } from '@/desktop/files/item-identity';
+import { scratchBytes } from '@/desktop/transforms/process';
 
 export interface PostScriptStageOptions {
   directory?: string;

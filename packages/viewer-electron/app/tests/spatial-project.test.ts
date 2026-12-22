@@ -1,9 +1,9 @@
 import { it, expect, vi } from 'vitest';
-import { projectMatch } from '../src/domain/workspaces/ownership';
-import { learnedLayout } from '../src/desktop/workspaces/learned';
+import { projectMatch } from '@/domain/workspaces/ownership';
+import { learnedLayout } from '@/desktop/workspaces/learned';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
-import type { SavedState } from '../src/domain/contracts';
-import { ComparisonViews } from '../src/renderer/previews/comparison';
+import type { SavedState } from '@/domain/contracts';
+import { ComparisonViews } from '@/renderer/previews/comparison';
 
 it('requires a clear in-project majority and filters mixed project state', () => {
   const definition = sampleDefinition();

@@ -1,13 +1,13 @@
 import type { BrowserWindow } from 'electron';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import type { ApiHandlers } from './schemas';
-import type { BrowserPlanes } from '../browser/browser-planes';
-import type { MediaDocuments } from '../transforms/media-documents';
-import type { OptimizationReviews } from '../transforms/optimization-reviews';
-import type { Transforms } from '../transforms/transforms';
-import type { Resources } from '../previews/resources';
-import { entry } from '../files/filesystem';
-import { chooseRememberedFiles, type DialogAccess } from '../native/dialogs';
+import type { BrowserPlanes } from '@/desktop/browser/browser-planes';
+import type { MediaDocuments } from '@/desktop/transforms/media-documents';
+import type { OptimizationReviews } from '@/desktop/transforms/optimization-reviews';
+import type { Transforms } from '@/desktop/transforms/transforms';
+import type { Resources } from '@/desktop/previews/resources';
+import { entry } from '@/desktop/files/filesystem';
+import { chooseRememberedFiles, type DialogAccess } from '@/desktop/native/dialogs';
 
 type MediaHandlers = Pick<
   ApiHandlers,

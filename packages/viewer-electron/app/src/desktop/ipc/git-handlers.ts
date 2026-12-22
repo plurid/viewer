@@ -1,12 +1,12 @@
 import type { ApiHandlers } from './schemas';
-import { bindGitTarget, type GitTargetWindow } from '../comparison/git-target';
-import type { GitReader } from '../comparison/git';
-import type { GitWorktrees } from '../comparison/worktrees';
-import type { GitReviews } from '../comparison/review';
-import { gitActionTarget } from '../../domain/comparison/git-actions';
-import type { GitActions } from '../comparison/git-actions';
-import type { Resources } from '../previews/resources';
-import type { JournalActivity } from '../journal/activity';
+import { bindGitTarget, type GitTargetWindow } from '@/desktop/comparison/git-target';
+import type { GitReader } from '@/desktop/comparison/git';
+import type { GitWorktrees } from '@/desktop/comparison/worktrees';
+import type { GitReviews } from '@/desktop/comparison/review';
+import { gitActionTarget } from '@/domain/comparison/git-actions';
+import type { GitActions } from '@/desktop/comparison/git-actions';
+import type { Resources } from '@/desktop/previews/resources';
+import type { JournalActivity } from '@/desktop/journal/activity';
 
 type GitHandlers = Pick<
   ApiHandlers,

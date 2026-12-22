@@ -7,16 +7,16 @@ import { copyFile, lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/p
 import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
 import {
   inspectReviewedFile,
   sameReviewedFile,
   type ReviewedFile,
-} from '../../src/desktop/native/reviewed-file';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+} from '@/desktop/native/reviewed-file';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { NativeInteractions } from './runtime/interactions';
 import { countOf, focus, textOf } from './runtime/page';
 

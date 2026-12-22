@@ -1,4 +1,4 @@
-import type { Pane, Workspace } from '../contracts';
+import type { Pane, Workspace } from '@/domain/contracts';
 import type { WorkspaceDefinition } from './definitions/schema';
 import { insideRoot, parentFolder } from './found/roots';
 

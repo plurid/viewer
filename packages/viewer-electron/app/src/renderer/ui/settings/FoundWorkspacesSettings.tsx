@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type {
   DefinitionCatalog,
   WorkspaceDefinitionFileRequest,
-} from '../../../domain/workspaces/definitions/schema';
-import { errorMessage } from '../../../domain/errors';
-import { plural } from '../../../domain/plural';
-import { Button } from '../primitives';
+} from '@/domain/workspaces/definitions/schema';
+import { errorMessage } from '@/domain/errors';
+import { plural } from '@/domain/plural';
+import { Button } from '@/renderer/ui/primitives';
 
 const undoTime = 8000;
 /** The finding switch this line sits under, which takes focus when the line has no button. */

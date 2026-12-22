@@ -1,4 +1,4 @@
-import type { PreviewBytes } from '../data/bytes';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { scoreDocument } from './container';
 import { readMusicXML } from './musicxml';
 import { readMidi } from './midi';

@@ -1,4 +1,4 @@
-import type { ApiMethod } from '../../domain/contracts';
+import type { ApiMethod } from '@/domain/contracts';
 
 /** The action named when an IPC request's arguments cannot be used. */
 export const requestActions: Record<ApiMethod, string> = {
@@ -147,6 +147,10 @@ export const requestActions: Record<ApiMethod, string> = {
   reveal: 'reveal the file',
   openExternal: 'open the file in its application',
   openAddress: 'open the address',
+  checksum: 'read the file’s SHA-256',
+  checksumCancel: 'stop reading the file’s SHA-256',
+  download: 'download the file',
+  downloadCancel: 'stop waiting for the download',
   fileIdentity: 'check the file identity',
   connectServer: 'connect to the server',
   remoteMount: 'mount the WebDAV server',
@@ -159,6 +163,7 @@ export const requestActions: Record<ApiMethod, string> = {
   windowButtons: 'update the window controls',
   chooseApplication: 'open the application picker',
   openWith: 'open the file with the selected application',
+  alwaysOpenWith: 'change the default application',
   folderSizeStart: 'start calculating the folder size',
   folderSizeGet: 'read the folder size',
   folderSizeCancel: 'cancel the folder size calculation',
@@ -170,6 +175,7 @@ export const requestActions: Record<ApiMethod, string> = {
   jobs: 'list the file operations',
   dismissJobs: 'dismiss the completed operations',
   cancelJob: 'cancel the file operation',
+  pauseJob: 'pause or resume the file operation',
   resolveCollision: 'resolve the filename conflict',
   undo: 'undo the file operation',
   redo: 'redo the file operation',

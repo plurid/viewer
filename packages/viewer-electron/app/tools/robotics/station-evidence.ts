@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { canvasDocumentSchema } from '../../src/domain/canvases/document';
+import { canvasDocumentSchema } from '@/domain/canvases/document';
 import { digest, readRobotSessionResult } from './rehearsal';
 
 const resultSchema = z.object({

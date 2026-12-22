@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { Disclosure } from '../src/renderer/ui/Disclosure';
-import { Dialog } from '../src/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { Dialog } from '@/renderer/ui/primitives';
 
 HTMLDialogElement.prototype.showModal ??= function () {
   this.setAttribute('open', '');

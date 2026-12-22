@@ -1,13 +1,13 @@
-import type { ExperimentAPI } from '../../src/domain/robotics/experiment-canvases';
+import type { ExperimentAPI } from '@/domain/robotics/experiment-canvases';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
-import { ownedApp, until } from '../../tests/owned-app';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { record, screenshot } from '../docs/record';
-import type { Connection } from '../docs/record';
+import { ownedApp, until } from '@tests/owned-app';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { record, screenshot } from '@tools/docs/record';
+import type { Connection } from '@tools/docs/record';
 import { prepareRobotPresentation } from './prepare-presentation';
 import { presentationControls } from './presentation-controls';
 

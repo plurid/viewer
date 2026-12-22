@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { CodeCorners, DetectedCode } from '../../domain/barcodes/found';
-import { qrCorrections } from '../../domain/barcodes/qr';
-import { runProcessor } from '../transforms/process';
+import type { CodeCorners, DetectedCode } from '@/domain/barcodes/found';
+import { qrCorrections } from '@/domain/barcodes/qr';
+import { runProcessor } from '@/desktop/transforms/process';
 
 export interface DetectedPicture {
   width: number;

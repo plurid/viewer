@@ -4,22 +4,22 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type * as NativePty from 'node-pty';
-import type * as UtilityClient from '../src/desktop/workers/utility-client';
-import type { TerminalEvent } from '../src/domain/automation/actions';
-import { remoteScheme } from '../src/domain/remote/location';
-import { serverTerminalEnded, serverTerminalMissingFolder } from '../src/domain/remote/terminal';
-import type { RemoteTerminalRequest } from '../src/domain/remote/terminal';
-import { defaultSettings } from '../src/domain/services';
-import type { RemotePrompt } from '../src/desktop/remote/askpass';
-import { RemoteConnections } from '../src/desktop/remote/connections';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { RemoteTerminals } from '../src/desktop/remote/terminals';
-import { Terminals } from '../src/desktop/terminals/terminals';
+import type * as UtilityClient from '@/desktop/workers/utility-client';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { remoteScheme } from '@/domain/remote/location';
+import { serverTerminalEnded, serverTerminalMissingFolder } from '@/domain/remote/terminal';
+import type { RemoteTerminalRequest } from '@/domain/remote/terminal';
+import { defaultSettings } from '@/domain/services';
+import type { RemotePrompt } from '@/desktop/remote/askpass';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { RemoteTerminals } from '@/desktop/remote/terminals';
+import { Terminals } from '@/desktop/terminals/terminals';
 import { startLoopbackSSHD } from './support/loopback-sshd';
 import type { LoopbackSSHD } from './support/loopback-sshd';
 import { realPty } from './support/real-pty';
 import { buildFakeSSH } from './support/remote-transport';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 /**
  * A terminal on a real server: the system `ssh` with a terminal through a real master, and the
@@ -34,7 +34,7 @@ const fake = vi.hoisted(() => ({
   toWorker: undefined as ((event: { data: unknown }) => void) | undefined,
   fromWorker: undefined as ((reply: unknown) => void) | undefined,
 }));
-vi.mock('../src/desktop/workers/utility-client', async (importOriginal) => ({
+vi.mock('@/desktop/workers/utility-client', async (importOriginal) => ({
   ...(await importOriginal<typeof UtilityClient>()),
   launchWorker: () => ({
     postMessage: (value: unknown) => queueMicrotask(() => fake.toWorker?.({ data: value })),
@@ -44,7 +44,7 @@ vi.mock('../src/desktop/workers/utility-client', async (importOriginal) => ({
     exit: () => {},
   }),
 }));
-vi.mock('../src/desktop/workers/worker-port', () => ({
+vi.mock('@/desktop/workers/worker-port', () => ({
   workerPort: {
     postMessage: (value: unknown) => queueMicrotask(() => fake.fromWorker?.(value)),
     on: (_type: string, receive: (event: { data: unknown }) => void) => {
@@ -167,7 +167,7 @@ describe.runIf(enabled)('a terminal on a server, against a loopback sshd', () =>
     const pty = await realPty(await realpath(await temporaryRoot('viewer-server-pty-probe-')));
     if ('reason' in pty) unavailable = pty.reason;
     else fake.native = pty.native;
-    await import('../src/desktop/terminals/terminal-worker');
+    await import('@/desktop/terminals/terminal-worker');
   }, 60_000);
 
   afterEach(async () => {

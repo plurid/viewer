@@ -1,14 +1,14 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
-import type { SFTPRequest } from '../../src/desktop/remote/sftp/codec';
+import type { SFTPRequest } from '@/desktop/remote/sftp/codec';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { lstat, readlink, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Duplex, Readable, Transform, Writable } from 'node:stream';
 import { expect } from 'vitest';
-import { SFTPClient } from '../../src/desktop/remote/sftp/client';
-import { decodeClientPacket, decodeReply, SFTPFramer } from '../../src/desktop/remote/sftp/codec';
-import { temporaryRoot } from '../../tools/temporary';
+import { SFTPClient } from '@/desktop/remote/sftp/client';
+import { decodeClientPacket, decodeReply, SFTPFramer } from '@/desktop/remote/sftp/codec';
+import { temporaryRoot } from '@tools/temporary';
 
 export interface SFTPInterop {
   root: string;

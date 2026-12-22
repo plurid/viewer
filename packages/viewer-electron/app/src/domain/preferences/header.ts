@@ -1,4 +1,4 @@
-import type { SettingsPatch } from '../services';
+import type { SettingsPatch } from '@/domain/services';
 
 /**
  * The plane header's controls, in header order. Turning one off hides its button, never its

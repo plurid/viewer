@@ -1,4 +1,4 @@
-import { remoteLimits } from '../../../domain/remote/limits';
+import { remoteLimits } from '@/domain/remote/limits';
 import { SFTPProtocolError } from './errors';
 
 export const sftpBounds = Object.freeze({

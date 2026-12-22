@@ -1,6 +1,6 @@
-import type { SavedPage, SavedPagePart } from '../saved-page';
-import { decodeBinaryPlist, isBinaryPlist, xmlPlistValue } from '../data/plist';
-import { decodeText } from '../mail/mime';
+import type { SavedPage, SavedPagePart } from '@/domain/previews/saved-page';
+import { decodeBinaryPlist, isBinaryPlist, xmlPlistValue } from '@/domain/previews/data/plist';
+import { decodeText } from '@/domain/previews/mail/mime';
 import type { WebResource, WebArchive } from './mhtml';
 import { archiveAddress, isPage, mimeWebPage } from './mhtml';
 import {
@@ -11,7 +11,7 @@ import {
   rewritePage,
   rewriteStyle,
   savedPageLimits,
-} from '../saved-page';
+} from '@/domain/previews/saved-page';
 
 export const webArchiveLimits = {
   bytes: 64_000_000,

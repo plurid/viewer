@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentProposal, AgentProposalKind } from '../src/domain/agents/requests';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { FileEntry } from '../src/domain/contracts';
-import { agentProposalKinds, needsNativeConfirmation } from '../src/domain/agents/requests';
-import { reviewButton, reviewNote } from '../src/domain/agents/review';
-import { imageTransformSchema } from '../src/domain/operations/transforms';
+import type { AgentProposal, AgentProposalKind } from '@/domain/agents/requests';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { FileEntry } from '@/domain/contracts';
+import { agentProposalKinds, needsNativeConfirmation } from '@/domain/agents/requests';
+import { reviewButton, reviewNote } from '@/domain/agents/review';
+import { imageTransformSchema } from '@/domain/operations/transforms';
 
 const { showMessageBox } = vi.hoisted(() => ({
   showMessageBox: vi.fn(async (_options: { message: string; detail: string }) => ({ response: 0 })),
 }));
 vi.mock('electron', () => ({ dialog: { showMessageBox } }));
-import { confirmAgentProposal } from '../src/desktop/native/native-confirmation';
+import { confirmAgentProposal } from '@/desktop/native/native-confirmation';
 
 const file = (name: string) => ({ path: '/work/Photos/' + name, name }) as FileEntry;
 const target = (selection: FileEntry[]): CapturedTarget => ({

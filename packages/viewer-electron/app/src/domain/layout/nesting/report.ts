@@ -3,7 +3,12 @@
  * sheets tables and the estimate's assumptions, then each sheet drawn to scale with its part
  * numbers. A4 landscape throughout.
  */
-import { layoutLimits, type LayoutItem, type LayoutPage, type LayoutTransform } from '../plan';
+import {
+  layoutLimits,
+  type LayoutItem,
+  type LayoutPage,
+  type LayoutTransform,
+} from '@/domain/layout/plan';
 import type { CuttingEstimate } from './estimate';
 import type { Box } from './nest';
 import type { Part } from './parts';

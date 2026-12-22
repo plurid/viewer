@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type {
-  NetworkFolderSharing,
-  NetworkSharingSnapshot,
-} from '../../domain/files/network-sharing';
-import { getState } from '../state/store';
+import type { NetworkFolderSharing, NetworkSharingSnapshot } from '@/domain/files/network-sharing';
+import { getState } from '@/renderer/state/store';
 
 let snapshot: NetworkSharingSnapshot = {
   status: 'unknown',

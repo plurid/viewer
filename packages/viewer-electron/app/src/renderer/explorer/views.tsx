@@ -1,4 +1,4 @@
-import { effectiveWindowSettings } from '../state/effective-ui';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import {
   memo,
   useCallback,
@@ -11,9 +11,9 @@ import {
   type DragEvent,
 } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { FileEntry, ListColumn } from '../../domain/contracts';
-import { visibleListColumns } from '../../domain/preferences/list-columns';
-import { getState, report, useFolderPresentation, useViewer } from '../state/store';
+import type { FileEntry, ListColumn } from '@/domain/contracts';
+import { visibleListColumns } from '@/domain/preferences/list-columns';
+import { getState, report, useFolderPresentation, useViewer } from '@/renderer/state/store';
 import {
   browsable,
   fileFamily,
@@ -22,28 +22,31 @@ import {
   kindLabel,
   listDate,
   sortEntries,
-} from '../../domain/files/entries';
-import { FileName } from '../ui/FileName';
-import { Icon, type IconName } from '../ui/Icon';
-import { HeldPreview } from '../previews/HeldPreview';
+} from '@/domain/files/entries';
+import { FileName } from '@/renderer/ui/FileName';
+import { Icon, type IconName } from '@/renderer/ui/Icon';
+import { HeldPreview } from '@/renderer/previews/HeldPreview';
 import { useFolder } from './useFolder';
-import { Empty, Failure, Loading } from '../ui/primitives';
-import { FolderAccessButton, needsFolderAccess } from '../ui/permissions/FolderAccessButton';
+import { Empty, Failure, Loading } from '@/renderer/ui/primitives';
+import {
+  FolderAccessButton,
+  needsFolderAccess,
+} from '@/renderer/ui/permissions/FolderAccessButton';
 import { useFileReveal } from './anchors';
 import type { ColumnNavigation } from './column-navigation';
 import { keepPreviewKeys, type FileModifiers } from './selection';
 import { PreviewColumn } from './PreviewColumn';
 import { useColumnStrip } from './column-strip';
 
-import type { FolderPresentation } from '../../domain/preferences/folder-presentation';
+import type { FolderPresentation } from '@/domain/preferences/folder-presentation';
 import { BrowserColumn } from './BrowserColumn';
 import { FolderSizeValue } from './sizes';
-import { LinkedPlaneButton } from '../workspace/LinkedPlaneButton';
+import { LinkedPlaneButton } from '@/renderer/workspace/LinkedPlaneButton';
 import { rowsUnder, useMarquee, type MarqueeSelect } from './marquee';
-import { renderedImageFormats } from '../../domain/previews/images/rendered';
-import { thumbnailByteLimit } from '../../domain/previews/images/thumbnails';
-import { previewsAsFile } from '../../domain/previews/documents/embedded';
-import { PreviewActivity } from '../previews/activity';
+import { renderedImageFormats } from '@/domain/previews/images/rendered';
+import { thumbnailByteLimit } from '@/domain/previews/images/thumbnails';
+import { previewsAsFile } from '@/domain/previews/documents/embedded';
+import { PreviewActivity } from '@/renderer/previews/activity';
 import { AppIcon, hasBundleIcon } from './app-icon';
 import {
   acceptsDrop,
@@ -55,12 +58,13 @@ import {
   type ViewSections,
 } from './sections';
 import { useLensGrouping } from './folder-sections';
-import { GitBadge, GitColumn } from '../git/status';
+import { GitBadge, GitColumn } from '@/renderer/git/status';
 import { SharedMark } from './NetworkSharing';
 import { cachedThumbnail, thumbnail } from './thumbnail-cache';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { folderProblem } from '../remote/folder-problem';
-import { ServerThumbnail } from '../remote/ServerThumbnail';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { folderProblem } from '@/renderer/remote/folder-problem';
+import { ServerThumbnail } from '@/renderer/remote/ServerThumbnail';
+import { NotDownloadedMark } from './NotDownloadedMark';
 import { TagDots } from './TagDots';
 
 export interface FileViewProps {
@@ -201,6 +205,7 @@ export const FileRow = memo(function FileRow({
         <FileIcon entry={entry} />
         <FileName name={entry.name} className="filename" fit={wrapName ? 'wrap' : 'line'} />
         {props.where && <span className="file-where">{props.where(entry)}</span>}
+        <NotDownloadedMark entry={entry} />
         <TagDots tags={entry.tags} />
         <LinkedPlaneButton paneID={props.paneID} entry={entry} />
         {entry.error && !brokenLink(entry) && <Icon name="warning" size={14} />}
@@ -473,7 +478,11 @@ export function Thumbnail({ entry }: { entry: FileEntry }) {
   );
 }
 function MacThumbnail({ entry }: { entry: FileEntry }) {
-  const supported = thumbnailFormats.has(entry.extension) && entry.size <= thumbnailByteLimit;
+  // drawing one would download the file
+  const supported =
+    !entry.notDownloaded &&
+    thumbnailFormats.has(entry.extension) &&
+    entry.size <= thumbnailByteLimit;
   const size = supported ? getState().settings.settings.previews.thumbnailSize : 0;
   const [url, setURL] = useState(() => (supported && cachedThumbnail(entry, size)) || '');
   const [error, setError] = useState(false);
@@ -546,6 +555,7 @@ const FileTile = memo(function FileTile({
         <LinkedPlaneButton paneID={actions.paneID} entry={entry} />
       </span>
       <small>
+        <NotDownloadedMark entry={entry} />
         <TagDots tags={entry.tags} />
         {entry.directory ? kindLabel(entry) : formatBytes(entry.size)}
       </small>
@@ -936,6 +946,7 @@ const GalleryItem = memo(function GalleryItem({
       >
         <Thumbnail entry={entry} />
         <FileName name={entry.name} />
+        <NotDownloadedMark entry={entry} />
       </button>
       {section && (
         <span className="gallery-section" title={section}>

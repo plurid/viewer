@@ -2,16 +2,24 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { behindSwitches } from '../tools/features/behind';
-import { commandsIn, readChecks, readFeatures } from '../tools/features/catalog';
-import { scenesOf } from '../tools/features/evidence';
-import type { Evidence } from '../tools/features/evidence';
-import { unnamedCommands } from '../tools/features/map';
-import { featurePage, inline } from '../tools/features/page';
-import type { PageRow } from '../tools/features/page';
-import { readCatalog } from '../tools/review/coverage';
-import { reviewAreas } from '../tools/review/scenes';
-import type { Scene } from '../tools/review/types';
+import { behindSwitches } from '@tools/features/behind';
+import {
+  commandsIn,
+  featureTables,
+  previewGroup,
+  readChecks,
+  readFeatures,
+  readGaps,
+} from '@tools/features/catalog';
+import { scenesOf } from '@tools/features/evidence';
+import type { Evidence } from '@tools/features/evidence';
+import { linkedScenes } from '@tools/features/linked-scenes';
+import { allChecks, unnamedCommands } from '@tools/features/map';
+import { featurePage, inline } from '@tools/features/page';
+import type { PageRow } from '@tools/features/page';
+import { readCatalog } from '@tools/review/coverage';
+import { reviewAreas } from '@tools/review/scenes';
+import type { Scene } from '@tools/review/types';
 
 const appRoot = fileURLToPath(new URL('..', import.meta.url));
 const documents = path.resolve(appRoot, '../../../docs');
@@ -86,6 +94,70 @@ describe('the feature map', () => {
       .filter((block) => block.startsWith('|'));
     expect(strays).toEqual([]);
     expect(readFeatures(text).length).toBeGreaterThan(240);
+  });
+});
+
+describe('what the map leaves out', () => {
+  it('reads every table of the page, whatever its shape', async () => {
+    const text = await page('reference/capabilities.md');
+    const heads = text
+      .split('\n')
+      .filter((line, index, lines) => line.startsWith('|') && !lines[index - 1]?.startsWith('|'));
+    const known = Object.entries(featureTables);
+    for (const head of heads) {
+      const cells = head.split('|').slice(1, -1);
+      expect(known, head).toContainEqual([cells[0]!.trim(), cells.length]);
+    }
+    const previews = readFeatures(text).filter((item) => item.group === previewGroup);
+    expect(previews.length).toBeGreaterThan(14);
+  });
+
+  it('links scenes and features that exist', async () => {
+    const names = new Set(
+      readFeatures(await page('reference/capabilities.md')).map((item) => item.name),
+    );
+    expect(Object.keys(linkedScenes).filter((name) => !names.has(name))).toEqual([]);
+    const scenes = new Set(reviewAreas.flatMap((area) => area.scenes.map((scene) => scene.id)));
+    const linked = Object.values(linkedScenes).flat();
+    expect(linked.filter((id) => !scenes.has(id))).toEqual([]);
+  });
+
+  it('gives each everyday check a number of its own and features that exist', async () => {
+    const everyday = readChecks(await page('development/everyday-checks.md'));
+    expect(everyday.map((check) => check.number)).toEqual(everyday.map((_, index) => 101 + index));
+    const numbers = (await allChecks(documents)).map((check) => check.number);
+    expect(new Set(numbers).size).toBe(numbers.length);
+    const ids = new Set(
+      readFeatures(await page('reference/capabilities.md')).flatMap((item) =>
+        item.commands.map((command) => command.id),
+      ),
+    );
+    for (const check of everyday) {
+      const about = commandsIn(check.about ?? '').map((command) => command.id);
+      expect(about, check.title).not.toEqual([]);
+      expect(about.filter((id) => !ids.has(id))).toEqual([]);
+    }
+  });
+
+  it('lists each known gap as not built, with links that lead to its page', () => {
+    const [gap] = readGaps(
+      [
+        '## Small',
+        '| Feature | Viewer today | Proposal |',
+        '| --- | --- | --- |',
+        '| Recent files | Only folders. | See [disks](disks.md). |',
+        '',
+        '| Other | Table | Here |',
+        '| --- | --- | --- |',
+        '| not | a | gap |',
+      ].join('\n'),
+    );
+    expect(gap).toMatchObject({
+      area: 'Not built',
+      group: 'Small',
+      name: 'Recent files',
+      planned: { today: 'Only folders.', proposal: 'See [disks](../research/disks.md).' },
+    });
   });
 });
 

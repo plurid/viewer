@@ -1,4 +1,4 @@
-import type { PreviewBytes } from '../../../domain/previews/data/bytes';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
 
 const maxRange = 64 * 1024 * 1024;
 export function sourceBytes(

@@ -1,21 +1,21 @@
-import { ReaderRefusal } from '../src/domain/previews/reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import { describe, expect, it, vi } from 'vitest';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { ApiHandlers } from '../src/desktop/ipc/schemas';
-import { methodWindows, schemas, settingsEvents } from '../src/desktop/ipc/schemas';
+import type { ApiHandlers } from '@/desktop/ipc/schemas';
+import { methodWindows, schemas, settingsEvents } from '@/desktop/ipc/schemas';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { createWindowHandlers } from '../src/desktop/ipc/window-handlers';
-import { Desktop } from '../src/desktop/bridge';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { paneTypes } from '../src/domain/contracts';
-import type { SessionKeys } from '../src/domain/preferences/session-keys';
-import { createCommandLineHandlers } from '../src/desktop/ipc/command-line-handlers';
-import { createMediaHandlers } from '../src/desktop/ipc/media-handlers';
-import { createPasteboardHandlers } from '../src/desktop/ipc/pasteboard-handlers';
-import { createLicenseHandlers } from '../src/desktop/ipc/license-handlers';
+import { temporaryRoot } from '@tools/temporary';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { createWindowHandlers } from '@/desktop/ipc/window-handlers';
+import { Desktop } from '@/desktop/bridge';
+import type { DesktopEvent } from '@/domain/contracts';
+import { paneTypes } from '@/domain/contracts';
+import type { SessionKeys } from '@/domain/preferences/session-keys';
+import { createCommandLineHandlers } from '@/desktop/ipc/command-line-handlers';
+import { createMediaHandlers } from '@/desktop/ipc/media-handlers';
+import { createPasteboardHandlers } from '@/desktop/ipc/pasteboard-handlers';
+import { createLicenseHandlers } from '@/desktop/ipc/license-handlers';
 
 function requestFixture(handlers: Partial<ApiHandlers> = {}) {
   const desktop = Object.create(Desktop.prototype) as Desktop;

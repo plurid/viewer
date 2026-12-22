@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chmod, lstat, mkdir, readFile, rename, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { FolderSizes } from '../src/desktop/files/folder-sizes';
-import { Applications } from '../src/desktop/native/applications';
-import type { FolderSizeTask } from '../src/domain/files/metadata';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { FolderSizes } from '@/desktop/files/folder-sizes';
+import { Applications } from '@/desktop/native/applications';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 const owned: string[] = [];
 async function temporary() {
   const root = await temporaryRoot('viewer-metadata-');
@@ -178,6 +178,34 @@ describe('native application adapter', () => {
       'Choose the application again',
     );
   });
+  it.runIf(process.platform === 'darwin')(
+    'makes a chosen app the default for a kind of file, and returns the one it replaced',
+    async () => {
+      const root = await temporary();
+      const file = path.join(root, 'Plan.pdf');
+      await writeFile(file, 'contents');
+      const chosen = path.join(root, 'Chosen.app');
+      const earlier = path.join(root, 'Earlier.app');
+      await mkdir(chosen);
+      await mkdir(earlier);
+      const real = await import('node:fs/promises').then((fs) => fs.realpath(chosen));
+      const list = vi.fn(async (): Promise<unknown> => ({
+        previous: { path: earlier, name: 'Earlier' },
+      }));
+      const applications = new Applications('helper', { list, open: vi.fn(async () => {}) });
+      const choice = await applications.register(chosen);
+      const previous = await applications.setDefault([file], choice.id);
+      expect(previous).toMatchObject({ name: 'Earlier' });
+      expect(list).toHaveBeenCalledWith('helper', [file], ['--default', real], 120000);
+      // Undo: the replaced app is a choice like any other
+      await applications.setDefault([file], previous!.id);
+      list.mockResolvedValueOnce({ previous: null });
+      expect(await applications.setDefault([file], choice.id)).toBeNull();
+      list.mockRejectedValueOnce(new Error('macOS kept the app it had for this kind of file.'));
+      await expect(applications.setDefault([file], choice.id)).rejects.toThrow('macOS kept');
+      await expect(applications.setDefault([file], 'unknown')).rejects.toThrow('Choose the app');
+    },
+  );
   it('rejects ordinary executables and applications moved after selection', async () => {
     const root = await temporary();
     const file = path.join(root, 'plain');

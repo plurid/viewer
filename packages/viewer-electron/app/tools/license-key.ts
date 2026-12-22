@@ -1,16 +1,12 @@
 import type { KeyObject } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  licenseKeyMarker,
-  licenseLimits,
-  licensePayloadSchema,
-} from '../src/domain/license/license';
-import type { LicensePayload } from '../src/domain/license/license';
-import { licenseConfiguration } from '../src/desktop/release';
-import type { LicenseConfiguration } from '../src/desktop/release';
-import { feedPublicKey } from '../src/desktop/updates/signature';
-import { licenseEndpoint, readLicenseKey } from '../src/desktop/license/signature';
+import { licenseKeyMarker, licenseLimits, licensePayloadSchema } from '@/domain/license/license';
+import type { LicensePayload } from '@/domain/license/license';
+import { licenseConfiguration } from '@/desktop/release';
+import type { LicenseConfiguration } from '@/desktop/release';
+import { feedPublicKey } from '@/desktop/updates/signature';
+import { licenseEndpoint, readLicenseKey } from '@/desktop/license/signature';
 import { createSigningKeys, signBytes, signingKey } from './update-feed';
 
 const purchaseEmail = /^[^@\s\p{Cc}]+@[^@\s\p{Cc}]+$/u;

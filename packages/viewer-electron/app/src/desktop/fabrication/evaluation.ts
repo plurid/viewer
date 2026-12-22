@@ -3,11 +3,11 @@ import { open } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
 import type { ParseError } from 'jsonc-parser';
-import type { ModelProvider } from '../../domain/services';
-import type { ModelPermissions } from '../models/model-permissions';
-import { validProviderEndpoint } from '../../domain/models/providers';
-import { Credentials, Providers } from '../models/providers';
-import { settingsSchema } from '../preferences/settings-schema';
+import type { ModelProvider } from '@/domain/services';
+import type { ModelPermissions } from '@/desktop/models/model-permissions';
+import { validProviderEndpoint } from '@/domain/models/providers';
+import { Credentials, Providers } from '@/desktop/models/providers';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 
 /** Authentication stays in the desktop process, including when the evaluator is a tool. */
 export interface EvaluationProvider {

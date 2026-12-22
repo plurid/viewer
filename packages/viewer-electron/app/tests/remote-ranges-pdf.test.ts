@@ -5,9 +5,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
-import { Resources } from '../src/desktop/previews/resources';
-import { RemoteFiles } from '../src/desktop/remote/files';
-import { rangedPDF } from '../src/renderer/previews/pdf/ranged';
+import { Resources } from '@/desktop/previews/resources';
+import { RemoteFiles } from '@/desktop/remote/files';
+import { rangedPDF } from '@/renderer/previews/pdf/ranged';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';

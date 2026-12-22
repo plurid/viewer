@@ -10,8 +10,8 @@ import {
   transcriptSeconds,
   transcriptText,
   transcriptVTT,
-} from '../src/domain/live-input/transcript';
-import type { TranscriptEntry } from '../src/domain/live-input/transcript';
+} from '@/domain/live-input/transcript';
+import type { TranscriptEntry } from '@/domain/live-input/transcript';
 
 const line = (start: number, end: number, text: string, continues = false): TranscriptEntry => ({
   kind: 'line',

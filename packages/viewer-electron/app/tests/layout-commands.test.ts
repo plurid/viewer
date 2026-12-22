@@ -4,19 +4,19 @@
  * that put them first for several photos and for DXF parts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { programCommands } from '../src/renderer/commands/programs';
-import type { CommandContext, ResolvedCommand } from '../src/renderer/commands/registry';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import { rankSuggestions } from '../src/renderer/commands/suggestions';
-import { suggestionRules } from '../src/domain/suggestions/rules';
-import type { SuggestionInput } from '../src/domain/suggestions/rules';
-import { contentPlaneActions } from '../src/renderer/workspace/content-planes';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { paneRoute } from '../src/renderer/workspace/tree';
-import { paneTitle } from '../src/domain/workspaces/planes';
-import { activeWorkspace, flushState, initialize } from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
+import type { FileEntry } from '@/domain/contracts';
+import { programCommands } from '@/renderer/commands/programs';
+import type { CommandContext, ResolvedCommand } from '@/renderer/commands/registry';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import { rankSuggestions } from '@/renderer/commands/suggestions';
+import { suggestionRules } from '@/domain/suggestions/rules';
+import type { SuggestionInput } from '@/domain/suggestions/rules';
+import { contentPlaneActions } from '@/renderer/workspace/content-planes';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { paneRoute } from '@/renderer/workspace/tree';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { activeWorkspace, flushState, initialize } from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
 
 const file = (name: string, parent = '/Users/a/Photos'): FileEntry => ({
   path: parent + '/' + name,

@@ -1,5 +1,5 @@
-import type { FileEntry } from '../../domain/contracts';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { FileEntry } from '@/domain/contracts';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { calculateSize, cancelFolderSize, measuredBytes } from './sizes';
 
 /** What a drag carries, as far as it is known. It names nothing: other windows are told it too. */

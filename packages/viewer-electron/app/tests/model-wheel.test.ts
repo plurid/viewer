@@ -7,9 +7,9 @@ import {
   wheelReader,
   wheelReading,
   wheelSource,
-} from '../src/renderer/previews/model/wheel';
-import type { WheelMemory, WheelReading } from '../src/renderer/previews/model/wheel';
-import type { ModelScrollDevice } from '../src/domain/previews/models/scroll-device';
+} from '@/renderer/previews/model/wheel';
+import type { WheelMemory, WheelReading } from '@/renderer/previews/model/wheel';
+import type { ModelScrollDevice } from '@/domain/previews/models/scroll-device';
 
 /**
  * Events as Chromium on macOS sends them, all in pixels. A mouse notch is macOS's line delta

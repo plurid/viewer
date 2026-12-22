@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { ResolvedCommand } from '../commands/registry';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
 import type { IconName } from './Icon';
 import { ContextMenuResults } from './ContextMenuResults';
 import { Icon } from './Icon';

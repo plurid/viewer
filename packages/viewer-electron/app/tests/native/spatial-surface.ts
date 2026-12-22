@@ -5,11 +5,11 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PLURID_PUBSUB_TOPIC } from '@plurid/plurid-data';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { defaultSettings } from '../../src/domain/services';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { exists } from './runtime/page';
 import { pageCall } from './runtime/page-function';
 

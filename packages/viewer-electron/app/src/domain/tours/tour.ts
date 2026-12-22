@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   evidenceAnchorSchema,
   sourceVersionSchema,
   type EvidenceAnchor,
   type EvidenceNavigation,
   type SourceVersion,
-} from '../files/inspection';
-import type { DefinitionDocument } from '../definitions';
-import { relativeProjectPath } from '../workspaces/project';
+} from '@/domain/files/inspection';
+import type { DefinitionDocument } from '@/domain/definitions';
+import { relativeProjectPath } from '@/domain/workspaces/project';
 
 /** A tour file's name ends with this; the part before it names the tour. */
 export const tourFileSuffix = '.viewer-tour.jsonc';

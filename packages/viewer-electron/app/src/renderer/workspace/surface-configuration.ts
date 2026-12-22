@@ -1,5 +1,5 @@
 import { TOOLBAR_DRAWERS, type PluridPartialConfiguration } from '@plurid/plurid-data';
-import type { UIPreferences } from '../../domain/contracts';
+import type { UIPreferences } from '@/domain/contracts';
 import { looks, spaceLook, type LookPalette } from './look';
 
 /** plurid's toolbar drawers Viewer offers: all but Global. Viewer sets the look from its Appearance

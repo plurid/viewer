@@ -1,17 +1,17 @@
 import { randomUUID } from 'node:crypto';
-import type { CanvasDocument } from '../../domain/canvases/document';
+import type { CanvasDocument } from '@/domain/canvases/document';
 import {
   canvasActionsSchema,
   canvasActionIssue,
   canvasActionOutputSchema,
   validateCanvasActionInput,
-} from '../../domain/canvases/actions';
+} from '@/domain/canvases/actions';
 import type {
   CanvasAction,
   CanvasActionEvent,
   CanvasActionOutput,
   CanvasActionRun,
-} from '../../domain/canvases/actions';
+} from '@/domain/canvases/actions';
 
 interface Frame {
   owner: number;

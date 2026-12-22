@@ -8,26 +8,26 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { createElement, useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PluridPlaneChromeContext } from '@plurid/plurid-data';
-import type { CapturedTarget, TerminalStart } from '../src/domain/automation/actions';
-import type { DesktopEvent, FileEntry, FolderListing, TerminalPane } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot, RemoteRequest } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type { RemoteTerminalRequest } from '../src/domain/remote/terminal';
-import { serverTerminalEnded, serverTerminalProfileID } from '../src/domain/remote/terminal';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { serverTerminalStarted } from '../src/renderer/remote/server-terminals';
-import { startServers } from '../src/renderer/remote/servers';
-import { changeWorkspace } from '../src/renderer/state/core';
-import { addTerminalPane } from '../src/renderer/state/panes';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
-import { PlaneHeader } from '../src/renderer/workspace/PlaneHeader';
-import { TerminalContent } from '../src/renderer/workspace/WorkspaceSurface';
+import type { CapturedTarget, TerminalStart } from '@/domain/automation/actions';
+import type { DesktopEvent, FileEntry, FolderListing, TerminalPane } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteRequest } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type { RemoteTerminalRequest } from '@/domain/remote/terminal';
+import { serverTerminalEnded, serverTerminalProfileID } from '@/domain/remote/terminal';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { serverTerminalStarted } from '@/renderer/remote/server-terminals';
+import { startServers } from '@/renderer/remote/servers';
+import { changeWorkspace } from '@/renderer/state/core';
+import { addTerminalPane } from '@/renderer/state/panes';
+import { activeWorkspace, getState, initialize, navigate } from '@/renderer/state/store';
+import { PlaneHeader } from '@/renderer/workspace/PlaneHeader';
+import { TerminalContent } from '@/renderer/workspace/WorkspaceSurface';
 import { stubListLayout } from './support/list-layout';
 
 const plane = vi.hoisted(() => ({ id: 'terminal' }));
@@ -37,7 +37,7 @@ vi.mock('@plurid/plurid-react', () => ({
   usePluridPlane: () => ({ parameters: { id: plane.id } }),
 }));
 // the plane starts its shell as it mounts, through the route it was given
-vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
+vi.mock('@/renderer/terminals/TerminalPlane', () => ({
   TerminalPlane: ({
     pane,
     start,
@@ -63,7 +63,7 @@ vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
 const newTerminal = vi.fn((target: CapturedTarget, profileID?: string) => {
   addTerminalPane(target.directory, profileID!, true);
 });
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({
     rootID: () => undefined,

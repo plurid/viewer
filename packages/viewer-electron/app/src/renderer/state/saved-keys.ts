@@ -1,4 +1,4 @@
-import type { SavedState } from '../../domain/contracts';
+import type { SavedState } from '@/domain/contracts';
 import type { ViewerState } from './core';
 
 /** What changes on every click, camera move or scroll, and no command definition reads. */

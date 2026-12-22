@@ -1,15 +1,15 @@
 import path from 'node:path';
 import { z } from 'zod';
-import type { ModelProvider, RequestActor } from '../../domain/services';
-import { providerKinds } from '../../domain/models/providers';
+import type { ModelProvider, RequestActor } from '@/domain/services';
+import { providerKinds } from '@/domain/models/providers';
 import {
   modelDataLevels,
   modelEndpoint,
   modelPermissionCovers,
   type ModelDataLevel,
   type ModelDataPermission,
-} from '../../domain/models/permissions';
-import { PermissionStore } from '../persistence/permission-store';
+} from '@/domain/models/permissions';
+import { PermissionStore } from '@/desktop/persistence/permission-store';
 
 const schema = z
   .object({

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import type { ViewerAPI } from '../src/domain/contracts';
-import type { NetworkSharingSnapshot } from '../src/domain/files/network-sharing';
+import type { ViewerAPI } from '@/domain/contracts';
+import type { NetworkSharingSnapshot } from '@/domain/files/network-sharing';
 import {
   NetworkSharingDialog,
   NetworkSharingSection,
   SharedMark,
-} from '../src/renderer/explorer/NetworkSharing';
-import { initialize } from '../src/renderer/state/store';
+} from '@/renderer/explorer/NetworkSharing';
+import { initialize } from '@/renderer/state/store';
 
 afterEach(cleanup);
 it.each(['dialog', 'info'])(

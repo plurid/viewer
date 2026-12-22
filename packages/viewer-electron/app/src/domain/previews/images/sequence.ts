@@ -1,4 +1,4 @@
-import { asView, type PreviewBytes } from '../data/bytes';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 
 const formats = new Set(['png', 'apng', 'gif', 'webp', 'avif']);
 export const maybeAnimated = (extension: string, size: number) =>

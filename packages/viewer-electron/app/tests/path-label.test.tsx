@@ -4,11 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Profiler } from 'react';
 import type { ReactNode } from 'react';
-import type { DesktopEvent, ViewerAPI } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot } from '../src/domain/remote/contracts';
-import { PathHome, PathLabel } from '../src/renderer/ui/PathLabel';
-import { PathField } from '../src/renderer/ui/primitives';
-import { DestinationField } from '../src/renderer/ui/DestinationField';
+import type { DesktopEvent, ViewerAPI } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { PathHome, PathLabel } from '@/renderer/ui/PathLabel';
+import { PathField } from '@/renderer/ui/primitives';
+import { DestinationField } from '@/renderer/ui/DestinationField';
 import { characterWidth, largeFont, measurePathLabels } from './support/path-label-room';
 import type { PathLabelRoom } from './support/path-label-room';
 

@@ -1,25 +1,25 @@
-import type { ExperimentAPI } from '../../src/domain/robotics/experiment-canvases';
+import type { ExperimentAPI } from '@/domain/robotics/experiment-canvases';
 /** Real SO-101 meshes in the sandbox, deterministic UI fixture, no provider calls or removals. */
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ExperimentCanvases as Canvases } from '../../tools/robotics/experiment-canvases';
-import { attachRobotMeshes } from '../../src/desktop/canvases/robot';
-import { inspectFile } from '../../src/desktop/files/inspection';
-import type { RobotTask } from '../../src/domain/robotics/task';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { ExperimentCanvases as Canvases } from '@tools/robotics/experiment-canvases';
+import { attachRobotMeshes } from '@/desktop/canvases/robot';
+import { inspectFile } from '@/desktop/files/inspection';
+import type { RobotTask } from '@/domain/robotics/task';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { canvasFrame } from './runtime/canvas';
 import type { CanvasConnection } from './runtime/canvas';
 import { pageCall } from './runtime/page-function';
 import { patchSettings } from './runtime/page';
-import { screenshot } from '../../tools/docs/record';
+import { screenshot } from '@tools/docs/record';
 
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');

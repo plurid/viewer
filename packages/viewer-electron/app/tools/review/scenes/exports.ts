@@ -2,9 +2,15 @@
  * The six output dialogs, each opened on a 180-character name inside the folder twenty levels
  * deep, so the name field and the destination meet their hardest case.
  */
-import { planeInView } from '../checks';
-import { deepFolder, deepLevels, longName, sampleFolders, sampleFiles } from '../samples';
-import type { ReviewArea, Scene } from '../types';
+import { planeInView } from '@tools/review/checks';
+import {
+  deepFolder,
+  deepLevels,
+  longName,
+  sampleFolders,
+  sampleFiles,
+} from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
 
 /** The Output Form Rule (DESIGN.md) and the owner's standards for every output form. */
 const outputForm = [

@@ -1,5 +1,5 @@
-import type { CanvasResult } from '../../domain/canvases/results';
-import { canvasResultName } from '../../domain/canvases/results';
+import type { CanvasResult } from '@/domain/canvases/results';
+import { canvasResultName } from '@/domain/canvases/results';
 import { DrawingResult } from './DrawingResult';
 
 export interface PendingCanvasResult {

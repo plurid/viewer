@@ -4,16 +4,16 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { localSamples } from '../tools/playground/catalog';
-import { Transforms } from '../src/desktop/transforms/transforms';
+import { temporaryRoot } from '@tools/temporary';
+import { localSamples } from '@tools/playground/catalog';
+import { Transforms } from '@/desktop/transforms/transforms';
 import {
   imageCaptureTime,
   imageCredits,
   jpegQuality,
   transformImage,
-} from '../src/desktop/transforms/image';
-import { imageTransformSchema, mediaTransformSchema } from '../src/domain/operations/transforms';
+} from '@/desktop/transforms/image';
+import { imageTransformSchema, mediaTransformSchema } from '@/domain/operations/transforms';
 const processors = path.resolve('assets', `viewer-processors-${process.platform}-${process.arch}`);
 const ready = process.platform === 'darwin' && existsSync(path.join(processors, 'manifest.json'));
 const hash = async (file: string) =>

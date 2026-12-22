@@ -1,4 +1,4 @@
-import { fileStat } from '../files/stats';
+import { fileStat } from '@/desktop/files/stats';
 import { BrowserWindow, session, type Session } from 'electron';
 import { randomBytes } from 'node:crypto';
 import { constants, createReadStream } from 'node:fs';
@@ -11,7 +11,7 @@ import {
   OfficeLayoutError,
   officeLayoutMetadataSchema,
   type OfficeLayoutMetadata,
-} from '../../domain/previews/documents/layout';
+} from '@/domain/previews/documents/layout';
 import { verifyOfficeRuntime } from './office-assets';
 import { officeInput } from './office-input';
 import { createOfficeJob, officeFileName, type OfficeRenderOptions } from './office-job';
@@ -22,7 +22,7 @@ import {
   officeRuntimeFiles,
   officeRuntimeVersion,
 } from './office-runtime-manifest';
-import { isolatedContent } from '../windows/web-content-policy';
+import { isolatedContent } from '@/desktop/windows/web-content-policy';
 
 export function officeRequestAllowed(url: string, origin: string): boolean {
   try {

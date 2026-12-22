@@ -1,4 +1,4 @@
-import { ReaderRefusal } from '../../domain/previews/reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import path from 'node:path';
 import { attribute, children, localName, type XMLNode } from './office-xml';
 const damagedRelationships = (detail: string) =>

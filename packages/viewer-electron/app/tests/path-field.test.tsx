@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ViewerAPI } from '../src/domain/contracts';
-import { CopyButton, PathField, copyFeedbackDuration } from '../src/renderer/ui/primitives';
+import type { ViewerAPI } from '@/domain/contracts';
+import { CopyButton, PathField, copyFeedbackDuration } from '@/renderer/ui/primitives';
 
 const path = '/fixtures/Job 1042/drawing (final).pdf';
 const copyPaths = vi.fn<ViewerAPI['copyPaths']>(async () => {});

@@ -4,9 +4,9 @@
  */
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import { ownedApp, until } from '../../tests/owned-app';
-import { pageCall } from '../../tests/native/runtime/page-function';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import { ownedApp, until } from '@tests/owned-app';
+import { pageCall } from '@tests/native/runtime/page-function';
 import type { ProfileTemplate } from './profile';
 
 export type ReviewApp = Awaited<ReturnType<typeof ownedApp>>;

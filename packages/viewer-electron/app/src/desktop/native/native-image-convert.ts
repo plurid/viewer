@@ -1,9 +1,9 @@
 import { nativeImage, type NativeImage } from 'electron';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { imagesToPDF, rotateBitmap, type ImageConverter } from '../operations/image-convert';
-import { exifSegment, heicExif, withSegment } from '../operations/photo-metadata';
-import { imageCaptureTime, imageCredits } from '../transforms/image';
+import { imagesToPDF, rotateBitmap, type ImageConverter } from '@/desktop/operations/image-convert';
+import { exifSegment, heicExif, withSegment } from '@/desktop/operations/photo-metadata';
+import { imageCaptureTime, imageCredits } from '@/desktop/transforms/image';
 
 const maximumPixels = 100_000_000;
 

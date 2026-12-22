@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import { refreshFolder, reloadFolder, useFolder } from '../src/renderer/explorer/useFolder';
+import type { FileEntry } from '@/domain/contracts';
+import { refreshFolder, reloadFolder, useFolder } from '@/renderer/explorer/useFolder';
 
 const entry = (name: string): FileEntry => ({
   path: `/fixtures/folder/${name}`,

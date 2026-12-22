@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import type { BrowserWindow } from 'electron';
 import { z } from 'zod';
-import type { CustomAction, TerminalProfile } from '../../domain/automation/actions';
-import { DocumentStore } from '../persistence/document-store';
+import type { CustomAction, TerminalProfile } from '@/domain/automation/actions';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 const fingerprint = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');

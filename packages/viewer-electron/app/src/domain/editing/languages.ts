@@ -1,5 +1,5 @@
-import { bibliographyFormats } from '../previews/bibliography/formats';
-import type { FileEntry } from '../contracts';
+import { bibliographyFormats } from '@/domain/previews/bibliography/formats';
+import type { FileEntry } from '@/domain/contracts';
 
 /** A language text is highlighted in: the files it is chosen for, and its Prism grammar. */
 export interface TextLanguage {

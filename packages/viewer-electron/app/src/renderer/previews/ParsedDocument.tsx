@@ -1,18 +1,18 @@
 import { previewProblem, reportPreviewProblem } from './preview-problem';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { FileEntry, Resource, ResourceRead } from '../../domain/contracts';
+import type { FileEntry, Resource, ResourceRead } from '@/domain/contracts';
 import type { PreviewContext } from './contracts';
 import type { TextPreviewProps } from './modules/TextPreview';
 import TextPreview from './modules/TextPreview';
 import { PreviewToolbar, usePreviewCommands } from './controls';
-import { headerItem } from '../workspace/header-overflow';
+import { headerItem } from '@/renderer/workspace/header-overflow';
 import { usePreviewState } from './state';
-import { Loading } from '../ui/primitives';
+import { Loading } from '@/renderer/ui/primitives';
 import { PreviewFailure } from './PreviewFailure';
-import { editingPlane, registerEditingPlane } from '../editing/planes';
-import { continueEditing, continuesEditing } from '../editing/sessions';
-import { activeWorkspace, report, useViewer } from '../state/store';
+import { editingPlane, registerEditingPlane } from '@/renderer/editing/planes';
+import { continueEditing, continuesEditing } from '@/renderer/editing/sessions';
+import { activeWorkspace, report, useViewer } from '@/renderer/state/store';
 
 /** What a module made of a file's text. Without a document, the file is shown as text. */
 export interface ParsedText<T> {

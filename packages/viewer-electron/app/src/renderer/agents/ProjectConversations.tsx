@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { projectChoices } from '../../domain/agents/named-projects';
-import type { WorkPlan } from '../../domain/agents/delegation';
-import { errorMessage } from '../../domain/errors';
-import { pathText } from '../../domain/files/path-label';
-import { plural } from '../../domain/plural';
-import { briefLimit, collectBrief } from '../chat/session-brief';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { PathLabel, useHome } from '../ui/PathLabel';
+import { projectChoices } from '@/domain/agents/named-projects';
+import type { WorkPlan } from '@/domain/agents/delegation';
+import { errorMessage } from '@/domain/errors';
+import { pathText } from '@/domain/files/path-label';
+import { plural } from '@/domain/plural';
+import { briefLimit, collectBrief } from '@/renderer/chat/session-brief';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
 
 export function ProjectConversations({
   names,

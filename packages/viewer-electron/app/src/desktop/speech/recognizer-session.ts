@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { z } from 'zod';
-import { speechSampleRate, pcmEnergy } from '../../domain/speech/recognition';
-import type { SpeechLanguage } from '../../domain/speech/recognition';
+import { speechSampleRate, pcmEnergy } from '@/domain/speech/recognition';
+import type { SpeechLanguage } from '@/domain/speech/recognition';
 
 /** The longest utterance a session takes: the helper refuses more (`tools/speech-recognizer.cpp`). */
 export const sessionUtteranceSeconds = 30;

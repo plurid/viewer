@@ -6,13 +6,13 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import type { Resource } from '../src/domain/contracts';
-import type { OfficeLayoutRequest } from '../src/domain/previews/documents/layout';
-import type { PageColors } from '../src/domain/previews/documents/dark-pages';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import OfficePreview from '../src/renderer/previews/modules/OfficePreview';
+import type { Resource } from '@/domain/contracts';
+import type { OfficeLayoutRequest } from '@/domain/previews/documents/layout';
+import type { PageColors } from '@/domain/previews/documents/dark-pages';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import OfficePreview from '@/renderer/previews/modules/OfficePreview';
 
-vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
+vi.mock('@/renderer/previews/modules/PDFPreview', () => ({
   default: ({ resource, pages }: PreviewContext) => (
     <div className="pdf-viewer">
       Rendered {resource.id} on {pages?.dark?.page ?? 'white'}

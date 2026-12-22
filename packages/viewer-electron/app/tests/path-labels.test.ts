@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { relativePathLabel } from '../src/domain/files/paths';
+import { relativePathLabel } from '@/domain/files/paths';
 import {
   commonFolder,
   fitPathLabel,
@@ -10,7 +10,7 @@ import {
   pathText,
   pathWholeText,
   sharedFolder,
-} from '../src/domain/files/path-label';
+} from '@/domain/files/path-label';
 
 it.each([
   ['/project', '/project/Inputs/brief.json', 'Inputs/brief.json'],

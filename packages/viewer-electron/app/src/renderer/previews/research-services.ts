@@ -1,4 +1,4 @@
-import { parentPath } from '../../domain/workspaces/planes';
+import { parentPath } from '@/domain/workspaces/planes';
 import type { ResearchContext } from './research-files';
 
 export const researchServices: ResearchContext['services'] = {

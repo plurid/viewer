@@ -1,5 +1,5 @@
-import type { FileEntry } from '../contracts';
-import { extractedFolderName } from '../operations/extract';
+import type { FileEntry } from '@/domain/contracts';
+import { extractedFolderName } from '@/domain/operations/extract';
 import { archive } from './rules';
 
 /**

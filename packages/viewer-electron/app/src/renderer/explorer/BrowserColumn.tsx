@@ -1,12 +1,12 @@
-import { FileName } from '../ui/FileName';
+import { FileName } from '@/renderer/ui/FileName';
 import { useRef, type ReactNode } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { browserColumnWidth } from '../../domain/preferences/folder-presentation';
-import { updateFolderPresentation, useFolderPresentation } from '../state/store';
-import { measureLocalX, type Point } from '../ui/projectedResize';
-import { baseName } from '../../domain/workspaces/planes';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { placeName } from '../remote/transfer-commands';
+import type { FileEntry } from '@/domain/contracts';
+import { browserColumnWidth } from '@/domain/preferences/folder-presentation';
+import { updateFolderPresentation, useFolderPresentation } from '@/renderer/state/store';
+import { measureLocalX, type Point } from '@/renderer/ui/projectedResize';
+import { baseName } from '@/domain/workspaces/planes';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { placeName } from '@/renderer/remote/transfer-commands';
 /** The geometry adapter is shared with list/sidebar resizing; movement never writes React state. */
 export function BrowserColumn({
   path,

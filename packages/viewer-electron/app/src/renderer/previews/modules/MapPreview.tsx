@@ -1,4 +1,4 @@
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useMemo } from 'react';
 import {
   featureMetrics,
@@ -6,14 +6,14 @@ import {
   readMap,
   type MapDocument,
   type MapFeature,
-} from '../../../domain/previews/maps/geometry';
-import type { PreviewContext } from '../contracts';
-import { useSelectionReader } from '../controls';
-import { usePreviewState } from '../state';
-import { plural } from '../../../domain/plural';
-import { copyText, report } from '../../state/store';
+} from '@/domain/previews/maps/geometry';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { useSelectionReader } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { plural } from '@/domain/plural';
+import { copyText, report } from '@/renderer/state/store';
 import TextPreview from './TextPreview';
-import { MapCanvas } from '../maps/MapCanvas';
+import { MapCanvas } from '@/renderer/previews/maps/MapCanvas';
 import './map.css';
 
 const distance = (n: number) => (n >= 1000 ? (n / 1000).toFixed(2) + ' km' : n.toFixed(1) + ' m');

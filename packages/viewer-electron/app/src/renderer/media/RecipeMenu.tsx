@@ -3,10 +3,10 @@ import {
   optimizationRecipeSchema,
   type OptimizationOptions,
   type OptimizationRecipe,
-} from '../../domain/operations/optimization';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { NameDialog } from '../ui/primitives';
-import { getState, receiveSettings, report, useViewer } from '../state/store';
+} from '@/domain/operations/optimization';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { NameDialog } from '@/renderer/ui/primitives';
+import { getState, receiveSettings, report, useViewer } from '@/renderer/state/store';
 
 const actions = { save: 'action:save', update: 'action:update', remove: 'action:remove' } as const;
 

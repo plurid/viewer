@@ -1,9 +1,9 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import type { ModelProvider, RequestActor } from '../../domain/services';
-import type { ModelImage } from '../../domain/models/images';
-import type { SegmentationPicture } from '../../domain/models/segmentation';
+import type { ModelProvider, RequestActor } from '@/domain/services';
+import type { ModelImage } from '@/domain/models/images';
+import type { SegmentationPicture } from '@/domain/models/segmentation';
 import {
   providerModelID,
   providerPresets,
@@ -11,11 +11,11 @@ import {
   providerTakesEffort,
   providerTakesImages,
   validProviderEndpoint,
-} from '../../domain/models/providers';
-import { modelImagesProblem } from '../../domain/models/images';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/models/providers';
+import { modelImagesProblem } from '@/domain/models/images';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import { ModelPermissionRequired, type ModelPermissions } from './model-permissions';
-import type { ModelDataLevel } from '../../domain/models/permissions';
+import type { ModelDataLevel } from '@/domain/models/permissions';
 import { providerResponseJSON, requestProvider } from './provider-response';
 import { providerHTTPError } from './provider-errors';
 import { geminiGenerationSchema } from './provider-schema';
@@ -23,7 +23,7 @@ import {
   providerCheckKinds,
   type ProviderCheckKind,
   type ProviderCheckResult,
-} from '../../domain/models/provider-checks';
+} from '@/domain/models/provider-checks';
 import { runProviderCheck, waitForProviderCheck, type ProviderCheckPhase } from './provider-checks';
 const secretSchema = z.record(z.string(), z.string().max(20000));
 const bindingSchema = z.record(z.string(), z.string().regex(/^[0-9a-f]{64}$/));

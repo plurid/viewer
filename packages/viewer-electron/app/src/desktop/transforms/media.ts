@@ -1,7 +1,7 @@
-import type { MediaTransform } from '../../domain/operations/transforms';
+import type { MediaTransform } from '@/domain/operations/transforms';
 
-import { canCopyVideo } from '../../domain/media/sequence';
-import type { MediaInfo } from '../../domain/media/documents';
+import { canCopyVideo } from '@/domain/media/sequence';
+import type { MediaInfo } from '@/domain/media/documents';
 export const mediaDemuxer = (extension: string): string => {
   const formats: Record<string, string> = {
     mp4: 'mov',

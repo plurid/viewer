@@ -1,10 +1,10 @@
-import { lstat, fileStat } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
 import {
   versionIdentity,
   matchesVersionIdentity,
   temporalIdentity,
-} from '../../domain/files/item-identity';
+} from '@/domain/files/item-identity';
 import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { mkdir, open, realpath, statfs } from 'node:fs/promises';
@@ -16,11 +16,15 @@ import {
   type SpeechModel,
   type SpeechSetup,
   type SpeechModelsSnapshot,
-} from '../../domain/speech/models';
-import type { SpeechRuntimeStatus } from '../../domain/speech/recognition';
-import { formatBytes } from '../../domain/files/entries';
-import { assertPrivateFile, reviewFileDigest, type ReviewedFile } from '../native/reviewed-file';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/speech/models';
+import type { SpeechRuntimeStatus } from '@/domain/speech/recognition';
+import { formatBytes } from '@/domain/files/entries';
+import {
+  assertPrivateFile,
+  reviewFileDigest,
+  type ReviewedFile,
+} from '@/desktop/native/reviewed-file';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 const recordSchema = z
   .object({

@@ -1,5 +1,5 @@
-import type { CompoundStorage } from '../data/compound';
-import { readCompound } from '../data/compound';
+import type { CompoundStorage } from '@/domain/previews/data/compound';
+import { readCompound } from '@/domain/previews/data/compound';
 import { mailListLimits } from './formats';
 import type { MimeField } from './mime';
 import { address, charset, fieldCharset, filePart, messageParts } from './outlook-parts';

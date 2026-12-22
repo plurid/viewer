@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import type { OperationJob } from '../../domain/contracts';
+import type { OperationJob } from '@/domain/contracts';
 import { ConflictPrompt } from './ConflictPrompt';
-import { baseName } from '../../domain/workspaces/planes';
-import { formatBytes } from '../../domain/files/entries';
-import { copyPaths, copyText, report, setOperationsOpen, useViewer } from '../state/store';
-import { IconButton } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
-import { Panel } from '../ui/Panel';
-import { PathLabel, useHome } from '../ui/PathLabel';
-import { homeText, pathWholeText } from '../../domain/files/path-label';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { useRemoteLabels } from '../ui/remote-labels';
-import { dialogOpen } from '../ui/modal';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { plural } from '../../domain/plural';
-import { operationLabel, statusLabel } from '../ui/status-labels';
-import { aboutDuration } from '../../domain/operations/transfer-pace';
-import { jobPace, wholeSize } from '../state/transfer-pace';
+import { baseName } from '@/domain/workspaces/planes';
+import { formatBytes } from '@/domain/files/entries';
+import { copyPaths, copyText, report, setOperationsOpen, useViewer } from '@/renderer/state/store';
+import { IconButton } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { Panel } from '@/renderer/ui/Panel';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
+import { homeText, pathWholeText } from '@/domain/files/path-label';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { useRemoteLabels } from '@/renderer/ui/remote-labels';
+import { dialogOpen } from '@/renderer/ui/modal';
+import { canPause, isActiveJob } from '@/domain/operations/jobs';
+import { plural } from '@/domain/plural';
+import { operationLabel, statusLabel } from '@/renderer/ui/status-labels';
+import { aboutDuration } from '@/domain/operations/transfer-pace';
+import { jobPace, wholeSize } from '@/renderer/state/transfer-pace';
 
 /** A job by its menu name: a move to a server's Trash is not one to the Trash of this Mac. */
 function jobLabel(job: OperationJob): string {
@@ -135,7 +135,10 @@ export function OperationsPanel() {
     >
       {!visibleJobs.length && <p className="muted panel-empty">No recent file operations.</p>}
       {visibleJobs.map((job) => (
-        <section className={`operation operation-${job.status}`} key={job.id}>
+        <section
+          className={`operation operation-${job.status}${job.paused ? ' operation-paused' : ''}`}
+          key={job.id}
+        >
           <div className="operation-title">
             <Icon
               name={
@@ -151,7 +154,16 @@ export function OperationsPanel() {
               }
             />
             <strong>{jobLabel(job)}</strong>
-            <span className="muted">{statusLabel(job.status)}</span>
+            <span className="muted">{statusLabel(job.paused ? 'paused' : job.status)}</span>
+            {canPause(job) && (
+              <IconButton
+                icon={job.paused ? 'play' : 'pause'}
+                label={job.paused ? 'Resume operation' : 'Pause operation'}
+                onClick={() => {
+                  void window.viewer.pauseJob(job.id, !job.paused).catch(report);
+                }}
+              />
+            )}
             {isActiveJob(job) && (
               <IconButton
                 icon="close"

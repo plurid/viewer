@@ -1,7 +1,7 @@
-import type { Resource } from '../../../domain/contracts';
-import type { PhotoshopLayer } from '../../../domain/previews/images/layer-records';
+import type { Resource } from '@/domain/contracts';
+import type { PhotoshopLayer } from '@/domain/previews/images/layer-records';
 import type { PreviewBitmap } from './bitmap';
-import { previewSeries } from '../binary/series';
+import { previewSeries } from '@/renderer/previews/binary/series';
 
 export type LayerInfo = Omit<PhotoshopLayer, 'channels'>;
 

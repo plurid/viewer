@@ -3,10 +3,10 @@ import {
   PreviewDocumentCache,
   documentServices,
   previewDocuments,
-} from '../src/renderer/previews/document-cache';
-import type { Resource } from '../src/domain/contracts';
-import type { DocumentData } from '../src/domain/services';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+} from '@/renderer/previews/document-cache';
+import type { Resource } from '@/domain/contracts';
+import type { DocumentData } from '@/domain/services';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 
 const resource = (id: string, modified = 1): Resource => ({
   id,

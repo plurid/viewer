@@ -1,4 +1,4 @@
-import { LineError, type Step } from '../../domain/command-line/lex';
+import { LineError, type Step } from '@/domain/command-line/lex';
 import {
   bindStep,
   didYouMean,
@@ -6,17 +6,17 @@ import {
   resolveName,
   verbName,
   verbNames,
-} from '../../domain/command-line/verbs';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/command-line/verbs';
+import { errorMessage } from '@/domain/errors';
 import { Stopped, type LineDispatch, type LineHost } from './host';
-import { withAgentDispatch } from '../app/agent-dispatch';
-import { OperationCancelled } from '../operations/outcome';
-import { withArguments } from '../../domain/command-line/lex';
-import { sessionKeys } from '../keys/session';
-import { getState } from '../state/store';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
+import { OperationCancelled } from '@/renderer/operations/outcome';
+import { withArguments } from '@/domain/command-line/lex';
+import { sessionKeys } from '@/renderer/keys/session';
+import { getState } from '@/renderer/state/store';
 import { verbRuns } from './verbs';
-import { namedLines, promptLineProblem } from '../../domain/command-line/prompt';
-import { taskLineDraft } from '../../domain/command-line/task';
+import { namedLines, promptLineProblem } from '@/domain/command-line/prompt';
+import { taskLineDraft } from '@/domain/command-line/task';
 
 export interface PlannedStep {
   step: Step;

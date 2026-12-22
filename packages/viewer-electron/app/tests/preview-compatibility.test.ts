@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { compatibilityReport } from '../src/domain/previews/compatibility';
+import type { FileEntry } from '@/domain/contracts';
+import { compatibilityReport } from '@/domain/previews/compatibility';
 
 function entry(name: string, fields: Partial<FileEntry> = {}): FileEntry {
   return {

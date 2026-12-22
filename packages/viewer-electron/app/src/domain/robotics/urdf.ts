@@ -1,1 +1,1 @@
-export * from '../../../tools/plugins/robotics/core/urdf';
+export * from '@tools/plugins/robotics/core/urdf';

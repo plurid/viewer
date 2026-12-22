@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appendFile, lstat, mkdir, readFile, rename, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { JournalStore } from '../src/desktop/journal/store';
-import { journalQuerySchema, journalRecordSchema } from '../src/domain/journal/events';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { JournalStore } from '@/desktop/journal/store';
+import { journalQuerySchema, journalRecordSchema } from '@/domain/journal/events';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const stores: JournalStore[] = [];
 const roots: string[] = [];

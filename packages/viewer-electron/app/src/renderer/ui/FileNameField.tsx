@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { nameLengthError } from '../../domain/files/name-length';
-import { getState } from '../state/store';
+import { nameLengthError } from '@/domain/files/name-length';
+import { getState } from '@/renderer/state/store';
 import { FormField } from './FormField';
 
 /** Control characters, and the direction marks that can make "gnp.exe" read as "exe.png". */

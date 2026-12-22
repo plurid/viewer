@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { WordBlock } from '../src/renderer/previews/WordBlock';
-import { DataTable } from '../src/renderer/previews/DataTable';
-import type { Resource } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import { WordBlock } from '@/renderer/previews/WordBlock';
+import { DataTable } from '@/renderer/previews/DataTable';
+import type { Resource } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 
 vi.mock('@tanstack/react-virtual', () => ({
   defaultRangeExtractor: ({ startIndex, endIndex }: { startIndex: number; endIndex: number }) =>

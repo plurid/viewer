@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CustomAction } from '../src/domain/automation/actions';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { defaultSettings } from '../src/domain/services';
-import { programCommands } from '../src/renderer/commands/programs';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { LineHost } from '../src/renderer/command-line/host';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { executeAgentNavigation } from '../src/renderer/workspace/agent-navigation';
-import type { ViewerState } from '../src/renderer/state/core';
-import { replaceState } from '../src/renderer/state/core';
+import type { CustomAction } from '@/domain/automation/actions';
+import { agentCommandID } from '@/domain/agents/safety';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
+import { programCommands } from '@/renderer/commands/programs';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { LineHost } from '@/renderer/command-line/host';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { executeAgentNavigation } from '@/renderer/workspace/agent-navigation';
+import type { ViewerState } from '@/renderer/state/core';
+import { replaceState } from '@/renderer/state/core';
 
 function action(id: string, executor: CustomAction['executor']): CustomAction {
   return {

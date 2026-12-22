@@ -1,6 +1,6 @@
-import { sourceVersion } from '../../domain/files/inspection';
-import type { DiskImageFormat } from '../../domain/operations/disk-images';
-import { withAgentDispatch } from '../app/agent-dispatch';
+import { sourceVersion } from '@/domain/files/inspection';
+import type { DiskImageFormat } from '@/domain/operations/disk-images';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
 import type { CommandContext } from './registry';
 
 interface DialogOperation {

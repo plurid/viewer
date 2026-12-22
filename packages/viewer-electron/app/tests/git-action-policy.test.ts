@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { CustomAction } from '../src/domain/automation/actions';
+import type { CustomAction } from '@/domain/automation/actions';
 import {
   agentCommandID,
   agentDispatchRefusal,
   modelLineCommandProblem,
-} from '../src/domain/agents/safety';
-import { promptLineProblem } from '../src/domain/command-line/prompt';
-import { gitActionKinds } from '../src/domain/comparison/git-actions';
+} from '@/domain/agents/safety';
+import { promptLineProblem } from '@/domain/command-line/prompt';
+import { gitActionKinds } from '@/domain/comparison/git-actions';
 
 const custom = (id: string, executor: CustomAction['executor']): CustomAction => ({
   id,

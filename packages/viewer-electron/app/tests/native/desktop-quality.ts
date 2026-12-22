@@ -4,13 +4,13 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { headerPreset, headerPresetPatches } from '../../src/domain/preferences/header';
-import { defaultSettings } from '../../src/domain/services';
-import { temporaryRoot } from '../../tools/temporary';
-import { hashFile } from '../../tools/qualification/source';
-import { ownedApp, until } from '../owned-app';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { headerPreset, headerPresetPatches } from '@/domain/preferences/header';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
+import { hashFile } from '@tools/qualification/source';
+import { ownedApp, until } from '@tests/owned-app';
 import {
   animationFrames,
   click,

@@ -1,4 +1,4 @@
-import { ReaderRefusal } from '../../reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 import DxfParser, { type IDxf } from 'dxf-parser';
 import type { IEntity } from 'dxf-parser/dist/entities/geomtry';
 
@@ -12,7 +12,7 @@ import {
   pathLength,
   polygonArea,
 } from './math';
-import { extent, splinePoints, validSpline } from '../../../layout/nesting/geometry';
+import { extent, splinePoints, validSpline } from '@/domain/layout/nesting/geometry';
 export { angleAt, distance, polygonArea } from './math';
 type Raw = IEntity & {
   vertices?: (Point & { bulge?: number })[];

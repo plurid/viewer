@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
-import { DefinitionFiles } from '../persistence/definition-files';
-import { DocumentStore } from '../persistence/document-store';
-import { entry } from '../files/filesystem';
-import { resolveProjectPath } from '../../domain/workspaces/project';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import { DefinitionFiles } from '@/desktop/persistence/definition-files';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { entry } from '@/desktop/files/filesystem';
+import { resolveProjectPath } from '@/domain/workspaces/project';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import {
   workflowArtifact,
   workflowDefinitionSchema,
@@ -17,15 +17,15 @@ import {
   type WorkflowReply,
   type WorkflowRequest,
   type WorkflowRun,
-} from '../../domain/automation/workflows';
-import type { ActionPlanner } from '../actions/planner';
-import type { OperationPlans } from '../operations/operation-plans';
-import type { Operations } from '../operations/operations';
-import type { Comparisons } from '../comparison/comparison';
-import type { FileServices } from '../files/file-services';
-import type { fileCoordination } from '../files/file-coordination';
-import type { ActionRecipe } from '../../domain/services';
-import { removePrivateData } from '../operations/removal';
+} from '@/domain/automation/workflows';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import type { OperationPlans } from '@/desktop/operations/operation-plans';
+import type { Operations } from '@/desktop/operations/operations';
+import type { Comparisons } from '@/desktop/comparison/comparison';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { fileCoordination } from '@/desktop/files/file-coordination';
+import type { ActionRecipe } from '@/domain/services';
+import { removePrivateData } from '@/desktop/operations/removal';
 
 const comments = `// Viewer workflow, version 1. Agents may edit this JSONC file.
 // Opening this definition never runs a step. Choose Run workflow explicitly.

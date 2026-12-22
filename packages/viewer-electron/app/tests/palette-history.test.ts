@@ -2,24 +2,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement, useState } from 'react';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import type { PaletteMode } from '../src/renderer/commands/palette-modes';
-import type { LineHost } from '../src/renderer/command-line/host';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import type { PaletteMode } from '@/renderer/commands/palette-modes';
+import type { LineHost } from '@/renderer/command-line/host';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   flushState,
   getState,
   initialize,
   rememberCommand,
-} from '../src/renderer/state/store';
-import { replaceState, savePatch } from '../src/renderer/state/core';
-import { flushPreferences, resetPreferences } from '../src/renderer/state/preferences';
+} from '@/renderer/state/store';
+import { replaceState, savePatch } from '@/renderer/state/core';
+import { flushPreferences, resetPreferences } from '@/renderer/state/preferences';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

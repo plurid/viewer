@@ -6,7 +6,7 @@ import {
   subtitleFormat,
   subtitleTime,
   subtitlesToVTT,
-} from '../src/domain/previews/data/subtitles';
+} from '@/domain/previews/data/subtitles';
 
 // SubRip as players meet it: CRLF, a BOM, commas in times, tags, and one missing blank line.
 const srt = [

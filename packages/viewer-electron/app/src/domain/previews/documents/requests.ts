@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { worksheetDocumentRequestSchema } from './office';
-import { mailboxLimits, mailboxMessageRequestSchema } from '../mail/mailbox';
+import { mailboxLimits, mailboxMessageRequestSchema } from '@/domain/previews/mail/mailbox';
 
 /** A cancellable whole-document read (such as Word Reading view or email). */
 export const documentReadRequestSchema = z

@@ -8,7 +8,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Operations } from '../src/desktop/operations/operations';
+import type { Operations } from '@/desktop/operations/operations';
 import { at, pattern, serverTrash, transferFixture } from './support/transfer-fixture';
 
 const move = (operations: Operations, sources: string[], destination: string) =>

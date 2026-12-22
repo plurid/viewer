@@ -1,8 +1,8 @@
-import type { Resource } from '../../../domain/contracts';
-import { sourceVersion } from '../../../domain/files/inspection';
-import { pathContains } from '../../../domain/files/paths';
-import { hasRemoteLocationScheme } from '../../../domain/remote/location';
-import type { Building } from '../../../domain/previews/models/parts';
+import type { Resource } from '@/domain/contracts';
+import { sourceVersion } from '@/domain/files/inspection';
+import { pathContains } from '@/domain/files/paths';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import type { Building } from '@/domain/previews/models/parts';
 import type { CadMesh } from './cad-data';
 import type { MeshResult } from './mesh-data';
 import { onModelMemoryPressure } from './memory';

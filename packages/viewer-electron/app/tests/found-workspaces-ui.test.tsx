@@ -4,24 +4,24 @@ import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-libra
 import type {
   DefinitionCatalog,
   WorkspaceDefinition,
-} from '../src/domain/workspaces/definitions/schema';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
-import { WorkspacesDialog } from '../src/renderer/ui/workspace/WorkspacesDialog';
-import { FoundWorkspacesDetail } from '../src/renderer/ui/settings/FoundWorkspacesSettings';
-import { CommandResults } from '../src/renderer/commands/CommandResults';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { catalogCommands } from '../src/renderer/commands/window-commands/catalog';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { initialize, activeWorkspace } from '../src/renderer/state/store';
-import { getState, savePatch } from '../src/renderer/state/core';
-import { clearRecentFolders, undoClearRecentFolders } from '../src/renderer/state/places';
-import { flushState } from '../src/renderer/state/persistence';
-import { foundDefinitions } from '../src/domain/workspaces/found/catalog';
-import { rankWorkspaceChoices } from '../src/domain/workspaces/definitions/query';
-import { paletteRows, workspaceRows } from '../src/renderer/commands/palette-sections';
+} from '@/domain/workspaces/definitions/schema';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { WorkspacesDialog } from '@/renderer/ui/workspace/WorkspacesDialog';
+import { FoundWorkspacesDetail } from '@/renderer/ui/settings/FoundWorkspacesSettings';
+import { CommandResults } from '@/renderer/commands/CommandResults';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { catalogCommands } from '@/renderer/commands/window-commands/catalog';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { initialize, activeWorkspace } from '@/renderer/state/store';
+import { getState, savePatch } from '@/renderer/state/core';
+import { clearRecentFolders, undoClearRecentFolders } from '@/renderer/state/places';
+import { flushState } from '@/renderer/state/persistence';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
+import { rankWorkspaceChoices } from '@/domain/workspaces/definitions/query';
+import { paletteRows, workspaceRows } from '@/renderer/commands/palette-sections';
 import { hashDefinition, sampleDefinition } from './workspace-definition-fixtures';
-import { agentCatalog } from '../src/renderer/commands/agent-catalog';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
 
 afterEach(async () => {
   cleanup();

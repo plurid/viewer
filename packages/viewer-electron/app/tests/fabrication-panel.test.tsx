@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * THE CHECK PANEL: what is sent and at which level, the permission pictures need, Run and each
  * step with its time, the graded findings with Viewer's reasons and a shared cause's readings, a
@@ -11,16 +11,16 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, OperationJob } from '../src/domain/contracts';
-import type { CheckOpening, CheckProgress, CheckResult } from '../src/domain/fabrication/check';
-import type { CheckChange } from '../src/domain/fabrication/job-files';
-import type { NestingTransform } from '../src/domain/layout/nesting/plan';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import type { ModelProvider } from '../src/domain/services';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { CheckPanel, CheckPanelBody } from '../src/renderer/fabrication/CheckPanel';
-import { findingRequirement } from '../src/domain/fabrication/requirements';
+import type { DesktopEvent, FileEntry, OperationJob } from '@/domain/contracts';
+import type { CheckOpening, CheckProgress, CheckResult } from '@/domain/fabrication/check';
+import type { CheckChange } from '@/domain/fabrication/job-files';
+import type { NestingTransform } from '@/domain/layout/nesting/plan';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import type { ModelProvider } from '@/domain/services';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { CheckPanel, CheckPanelBody } from '@/renderer/fabrication/CheckPanel';
+import { findingRequirement } from '@/domain/fabrication/requirements';
 import {
   checkCollapsed,
   checkSession,
@@ -32,11 +32,11 @@ import {
   openCheck,
   runCheck,
   toggleCheckPanel,
-} from '../src/renderer/fabrication/check';
-import { checkCommands, checkResultCommands } from '../src/renderer/fabrication/commands';
-import { forgetNestings, prepareNesting } from '../src/renderer/layout/nesting/prepared';
-import { nestWithoutPlane } from '../src/renderer/layout/nesting/headless';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
+} from '@/renderer/fabrication/check';
+import { checkCommands, checkResultCommands } from '@/renderer/fabrication/commands';
+import { forgetNestings, prepareNesting } from '@/renderer/layout/nesting/prepared';
+import { nestWithoutPlane } from '@/renderer/layout/nesting/headless';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   addPane,
@@ -46,23 +46,23 @@ import {
   newWorkspace,
   setActivePane,
   switchWorkspace,
-} from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
-import { addContentPane } from '../src/renderer/state/panes';
-import { playTour, stopTour, tourControls, tourPlayback } from '../src/renderer/workspace/tour';
-import { SpaceOverlay } from '../src/renderer/workspace/tours/TourBar';
-import type * as Tours from '../src/renderer/workspace/tour';
-import type * as Headless from '../src/renderer/layout/nesting/headless';
+} from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
+import { addContentPane } from '@/renderer/state/panes';
+import { playTour, stopTour, tourControls, tourPlayback } from '@/renderer/workspace/tour';
+import { SpaceOverlay } from '@/renderer/workspace/tours/TourBar';
+import type * as Tours from '@/renderer/workspace/tour';
+import type * as Headless from '@/renderer/layout/nesting/headless';
 
-vi.mock('../src/renderer/fabrication/pages', () => ({
+vi.mock('@/renderer/fabrication/pages', () => ({
   drawCheckPages: vi.fn(async () => ({ pages: [], problems: [] })),
 }));
-vi.mock('../src/renderer/workspace/tour', async (original) => ({
+vi.mock('@/renderer/workspace/tour', async (original) => ({
   ...(await original<typeof Tours>()),
   playTour: vi.fn(),
 }));
 /** The nesting an export runs first stands in here; nesting-headless.test.tsx runs the real one. */
-vi.mock('../src/renderer/layout/nesting/headless', async (original) => ({
+vi.mock('@/renderer/layout/nesting/headless', async (original) => ({
   ...(await original<typeof Headless>()),
   nestWithoutPlane: vi.fn(),
 }));
@@ -1159,7 +1159,7 @@ async function checkedWithTour(): Promise<void> {
   Object.assign(window.viewer, {
     tour: async () => ({ state: 'found', entry: drawingEntry }),
   });
-  const actual = await vi.importActual<typeof Tours>('../src/renderer/workspace/tour');
+  const actual = await vi.importActual<typeof Tours>('@/renderer/workspace/tour');
   // the end card shows once the last stop is passed, as with Loop off
   vi.mocked(playTour).mockImplementationOnce((space, tour) =>
     actual.playTour(space, tour, { dwell: 60_000, duration: 0, loop: false }),

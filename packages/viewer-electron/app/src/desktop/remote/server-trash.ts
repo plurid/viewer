@@ -1,6 +1,6 @@
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation, remotePath } from '../../domain/remote/location';
-import { isProtectedRemotePath } from '../../domain/remote/protected';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation, remotePath } from '@/domain/remote/location';
+import { isProtectedRemotePath } from '@/domain/remote/protected';
 import {
   holdsServerTrash,
   parseTrashInfo,
@@ -17,7 +17,7 @@ import {
   trashInfoSuffix,
   trashListShown,
   trashName,
-} from '../../domain/remote/trash';
+} from '@/domain/remote/trash';
 import type {
   ServerTrashItem,
   ServerTrashListing,
@@ -25,7 +25,7 @@ import type {
   ServerTrashReceipt,
   TrashProof,
   TrashProofEntry,
-} from '../../domain/remote/trash';
+} from '@/domain/remote/trash';
 import type { RemoteConnections } from './connections';
 import { Server, codeOf, failure, join, nameOf, parentOf, readOnlyFlag, reasonOf } from './server';
 import type { SFTPAttributes, SFTPStatVFS } from './sftp/codec';

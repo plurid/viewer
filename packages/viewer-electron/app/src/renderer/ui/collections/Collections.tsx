@@ -1,5 +1,5 @@
-import { readCollectionFiles } from '../../explorer/collection-files';
-import { PathLabel } from '../PathLabel';
+import { readCollectionFiles } from '@/renderer/explorer/collection-files';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 import { useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -9,15 +9,15 @@ import {
   removeFromBasket,
   saveCollection,
   changeWorkspace,
-} from '../../state/store';
-import { useWorkspace } from '../../workspace/context';
-import { Dialog, Loading } from '../primitives';
-import { prepareOperationReview } from '../operations/OperationReview';
-import { errorMessage } from '../../../domain/errors';
-import { maxQueryLength } from '../../../domain/search/query';
-import { useWindowEvent } from '../../app/window-events';
-import { Disclosure } from '../Disclosure';
-import { plural } from '../../../domain/plural';
+} from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Dialog, Loading } from '@/renderer/ui/primitives';
+import { prepareOperationReview } from '@/renderer/ui/operations/OperationReview';
+import { errorMessage } from '@/domain/errors';
+import { maxQueryLength } from '@/domain/search/query';
+import { useWindowEvent } from '@/renderer/app/window-events';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { plural } from '@/domain/plural';
 /** Every basket reference stays reachable, however many there are. */
 function BasketList({ paths, busy }: { paths: string[]; busy: boolean }) {
   const viewport = useRef<HTMLDivElement>(null);

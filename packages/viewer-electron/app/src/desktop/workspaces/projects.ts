@@ -1,6 +1,6 @@
-import { projectDefinitionSchema, type ProjectDefinition } from '../../domain/workspaces/project';
-import { DefinitionFiles, decodeDefinition } from '../persistence/definition-files';
-import { fileCoordination } from '../files/file-coordination';
+import { projectDefinitionSchema, type ProjectDefinition } from '@/domain/workspaces/project';
+import { DefinitionFiles, decodeDefinition } from '@/desktop/persistence/definition-files';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 
 const projectComments =
   [

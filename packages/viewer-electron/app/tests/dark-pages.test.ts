@@ -15,8 +15,8 @@ import {
   pagesDark,
   readsAsPaper,
   toggledDarkPages,
-} from '../src/domain/previews/documents/dark-pages';
-import { builtInTheme, themeFor, type Theme } from '../src/domain/preferences/themes';
+} from '@/domain/previews/documents/dark-pages';
+import { builtInTheme, themeFor, type Theme } from '@/domain/preferences/themes';
 
 /** A local time on 31 October 2026. */
 const at = (time: string, day = 31) => {

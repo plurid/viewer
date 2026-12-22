@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ViewerAPI } from '../src/domain/contracts';
-import type { SettingsSnapshot } from '../src/domain/services';
+import type { ViewerAPI } from '@/domain/contracts';
+import type { SettingsSnapshot } from '@/domain/services';
 import { buttonState, patchSettings, pressButton } from './native/runtime/page';
 
 /** Runs a page expression in this document, as CDP does in the renderer. */

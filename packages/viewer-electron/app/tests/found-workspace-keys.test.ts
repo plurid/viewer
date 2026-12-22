@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { definitionKeySchema } from '../src/domain/workspaces/definitions/schema';
-import { foundAliases, foundKey, foundName } from '../src/domain/workspaces/found/keys';
-import { foundDefinitions } from '../src/domain/workspaces/found/catalog';
+import { definitionKeySchema } from '@/domain/workspaces/definitions/schema';
+import { foundAliases, foundKey, foundName } from '@/domain/workspaces/found/keys';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
 import { sampleDefinition } from './workspace-definition-fixtures';
-import { definitionBasis } from '../src/domain/workspaces/definitions/catalog';
+import { definitionBasis } from '@/domain/workspaces/definitions/catalog';
 
 it('uses stable portable keys, bounded segments and deterministic collisions', () => {
   const home = '/Users/sample';

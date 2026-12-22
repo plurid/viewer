@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 type Reveal = (path: string) => Promise<boolean>;
 const views = new Map<string, Set<Reveal>>();

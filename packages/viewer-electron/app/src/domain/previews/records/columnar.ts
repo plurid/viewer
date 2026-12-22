@@ -1,5 +1,5 @@
-import type { PreviewBytes } from '../data/bytes';
-import { plural } from '../../plural';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
+import { plural } from '@/domain/plural';
 import { rowOf, type RecordTable } from './table';
 import { capacity, displayedCells, displayedColumns, displayedRows, valid } from './column-limits';
 import { parquetColumns } from './parquet';

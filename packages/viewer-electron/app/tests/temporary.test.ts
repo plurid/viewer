@@ -11,7 +11,7 @@ import {
   temporaryRoot,
   trashFixtureEntry,
   trashTemporary,
-} from '../tools/temporary';
+} from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 
 describe('owned test folders', () => {

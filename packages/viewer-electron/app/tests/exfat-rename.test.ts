@@ -19,15 +19,15 @@ import type {
   FileAccessIntent,
   NativeRenameRecovery,
   TrashReceipt,
-} from '../src/desktop/native/macos-files';
-import type { FileAccess } from '../src/desktop/files/file-access';
-import { publish } from '../src/desktop/operations/file-transfer';
-import { renameExclusive } from '../src/desktop/operations/rename-exclusive';
-import { Operations } from '../src/desktop/operations/operations';
-import { Trash } from '../src/desktop/operations/trash';
-import { privateStage } from '../src/desktop/operations/staging';
-import * as removal from '../src/desktop/operations/removal';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/native/macos-files';
+import type { FileAccess } from '@/desktop/files/file-access';
+import { publish } from '@/desktop/operations/file-transfer';
+import { renameExclusive } from '@/desktop/operations/rename-exclusive';
+import { Operations } from '@/desktop/operations/operations';
+import { Trash } from '@/desktop/operations/trash';
+import { privateStage } from '@/desktop/operations/staging';
+import * as removal from '@/desktop/operations/removal';
+import { temporaryRoot } from '@tools/temporary';
 
 const native = vi.hoisted(() => ({
   renameRecoveryVersion: 1 as number | undefined,
@@ -55,7 +55,7 @@ const native = vi.hoisted(() => ({
   datesAdded: vi.fn(async () => []),
 }));
 
-vi.mock('../src/desktop/native/macos-files', () => ({ macFiles: () => native }));
+vi.mock('@/desktop/native/macos-files', () => ({ macFiles: () => native }));
 vi.mock('electron', () => ({
   clipboard: { writeText: vi.fn() },
   dialog: { showOpenDialog: vi.fn(), showMessageBox: vi.fn() },

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import type { DiskImageFormat } from '../../domain/operations/disk-images';
-import { lstat } from '../files/stats';
+import type { DiskImageFormat } from '@/domain/operations/disk-images';
+import { lstat } from '@/desktop/files/stats';
 
 export interface DiskImageWork {
   signal: AbortSignal;

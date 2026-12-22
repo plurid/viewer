@@ -1,6 +1,6 @@
-import { getState, savePatch } from '../state/core';
-import { changePreferences } from '../state/preferences';
-import { hasHiddenOffers, showHiddenOffers } from '../workspace/workspace-offer';
+import { getState, savePatch } from '@/renderer/state/core';
+import { changePreferences } from '@/renderer/state/preferences';
+import { hasHiddenOffers, showHiddenOffers } from '@/renderer/workspace/workspace-offer';
 
 /** Commands share the existing preference queue; command lines use saved session history. */
 export function clearRecentCommands(): void {

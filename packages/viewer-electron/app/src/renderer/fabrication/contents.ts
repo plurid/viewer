@@ -3,11 +3,11 @@
  * through the folder listing route, one folder at a time, cached by the folder's date. Nothing
  * waits for a probe: whoever asked is told when it arrives, and asks again.
  */
-import type { FileEntry } from '../../domain/contracts';
-import type { FolderContents, JobContents } from '../../domain/fabrication/job-files';
-import { jobContents, jobFolders, listingContents } from '../../domain/fabrication/job-files';
-import { fileName } from '../../domain/tours/tour';
-import { shownEntries } from '../explorer/useFolder';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderContents, JobContents } from '@/domain/fabrication/job-files';
+import { jobContents, jobFolders, listingContents } from '@/domain/fabrication/job-files';
+import { fileName } from '@/domain/tours/tour';
+import { shownEntries } from '@/renderer/explorer/useFolder';
 
 /** Where a folder's own files were counted from: a plane showing it, or a probe of its listing. */
 export type ContentsSource = 'shown' | 'probed';

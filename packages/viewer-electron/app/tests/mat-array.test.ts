@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { inflateSync } from 'node:zlib';
 import { byteSource } from './support/byte-source';
-import { numericFile } from '../tools/playground/samples/hdf';
-import { openArray } from '../src/domain/previews/arrays/open';
+import { numericFile } from '@tools/playground/samples/hdf';
+import { openArray } from '@/domain/previews/arrays/open';
 
 const plain = () =>
   inflateSync(

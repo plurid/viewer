@@ -1,7 +1,7 @@
 import { chmod, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { removeEmptyDirectory } from '../operations/removal';
+import { removeEmptyDirectory } from '@/desktop/operations/removal';
 
 /**
  * A private 0700 folder for Unix sockets. macOS allows 104 bytes for a socket path, which a long

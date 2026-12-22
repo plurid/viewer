@@ -1,10 +1,10 @@
 import { it, expect, vi } from 'vitest';
-import { Credentials, Providers } from '../src/desktop/models/providers';
-import { ModelPermissions } from '../src/desktop/models/model-permissions';
-import { modelWorkers } from '../src/desktop/agents/model-worker';
-import { RetryableRequest, WorkProblem, type WorkTurn } from '../src/desktop/agents/work-adapter';
-import { temporaryRoot } from '../tools/temporary';
-import { newModelProvider } from '../src/domain/models/providers';
+import { Credentials, Providers } from '@/desktop/models/providers';
+import { ModelPermissions } from '@/desktop/models/model-permissions';
+import { modelWorkers } from '@/desktop/agents/model-worker';
+import { RetryableRequest, WorkProblem, type WorkTurn } from '@/desktop/agents/work-adapter';
+import { temporaryRoot } from '@tools/temporary';
+import { newModelProvider } from '@/domain/models/providers';
 
 const turn: WorkTurn = {
   providerID: 'model:id',

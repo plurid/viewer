@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { plural } from '../plural';
+import { plural } from '@/domain/plural';
 import { remoteLimits } from './limits';
 
 /**

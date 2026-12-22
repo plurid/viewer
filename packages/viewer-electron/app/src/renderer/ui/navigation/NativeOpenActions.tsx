@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { OpenWithDialog } from './OpenWithDialog';
 import { OpenDefaultButton } from './OpenDefaultButton';
-import { errorMessage } from '../../../domain/errors';
-import { hasRemoteLocationScheme } from '../../../domain/remote/location';
+import { errorMessage } from '@/domain/errors';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 
 export function NativeOpenActions({ path }: { path: string }) {
   const paths = useMemo(() => [path], [path]);

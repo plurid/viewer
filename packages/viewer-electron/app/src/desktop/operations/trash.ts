@@ -6,11 +6,11 @@ import {
   versionIdentity,
   matchesVersionIdentity,
   temporalIdentity,
-} from '../../domain/files/item-identity';
-import type { TemporalIdentity } from '../../domain/files/item-identity';
+} from '@/domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
 
-import { lstat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { lstat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
 import { createHash } from 'node:crypto';
 
@@ -25,16 +25,16 @@ import type {
   TrashOrigin,
   TrashRestoreResult,
   DesktopPlatform,
-} from '../../domain/files/trash';
-import type { Resource } from '../../domain/contracts';
-import { checkTrashSelection, trashName } from '../../domain/files/trash';
+} from '@/domain/files/trash';
+import type { Resource } from '@/domain/contracts';
+import { checkTrashSelection, trashName } from '@/domain/files/trash';
 import { linuxMounts, trashRoots, type TrashRoot } from './trash-locations';
-import { macFiles } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
 import { renameExclusive } from './rename-exclusive';
-import type { FileAccess } from '../files/file-access';
-import { errorMessage } from '../../domain/errors';
-import { openDialog } from '../native/dialogs';
-import { plural } from '../../domain/plural';
+import type { FileAccess } from '@/desktop/files/file-access';
+import { errorMessage } from '@/domain/errors';
+import { openDialog } from '@/desktop/native/dialogs';
+import { plural } from '@/domain/plural';
 
 const run = promisify(execFile);
 const limit = 4000;

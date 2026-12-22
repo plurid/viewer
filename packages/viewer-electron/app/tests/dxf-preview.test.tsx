@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import DXFPreview from '../src/renderer/previews/modules/DXFPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import DXFPreview from '@/renderer/previews/modules/DXFPreview';
 import { dxf, entity } from './dxf-fixtures';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 let read: (event: MessageEvent) => unknown;
 beforeAll(async () => {
   const original = self.onmessage;
-  await import('../src/renderer/previews/dxf/dxf.worker');
+  await import('@/renderer/previews/dxf/dxf.worker');
   read = self.onmessage!.bind(self);
   self.onmessage = original;
 });

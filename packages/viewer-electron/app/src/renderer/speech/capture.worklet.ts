@@ -1,5 +1,5 @@
-import { PCMEncoder } from '../../domain/speech/pcm';
-import { speechSampleRate, speechMaximumSeconds } from '../../domain/speech/audio-format';
+import { PCMEncoder } from '@/domain/speech/pcm';
+import { speechSampleRate, speechMaximumSeconds } from '@/domain/speech/audio-format';
 
 declare const sampleRate: number;
 declare class AudioWorkletProcessor {

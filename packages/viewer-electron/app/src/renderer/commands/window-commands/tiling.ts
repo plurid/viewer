@@ -1,26 +1,26 @@
-import { effectiveWindowSettings } from '../../state/effective-ui';
-import type { Pane } from '../../../domain/contracts';
-import { parentPath } from '../../../domain/workspaces/planes';
-import { titleCase } from '../../../domain/title-case';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import type { Pane } from '@/domain/contracts';
+import { parentPath } from '@/domain/workspaces/planes';
+import { titleCase } from '@/domain/title-case';
 import {
   nextLayout,
   resizeTile,
   tileLayoutLabels,
   tileLayouts,
   type TileLayout,
-} from '../../../domain/workspaces/tiling';
+} from '@/domain/workspaces/tiling';
 import {
   activeWorkspace,
   addRootFolder,
   addScratchPane,
   addTerminalPane,
   getState,
-} from '../../state/store';
-import { setTiling } from '../../state/workspaces';
-import { readingOrder, visiblePlanes } from '../../keys/planes';
-import type { CommandDefinition, CommandContext } from '../registry';
+} from '@/renderer/state/store';
+import { setTiling } from '@/renderer/state/workspaces';
+import { readingOrder, visiblePlanes } from '@/renderer/keys/planes';
+import type { CommandDefinition, CommandContext } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
-import type { WorkspaceController } from '../../workspace/context';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 /** The plane a split adds beside `pane`: one like it, or the kind Settings → Space names. */
 function splitPane(

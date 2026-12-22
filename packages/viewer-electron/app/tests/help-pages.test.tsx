@@ -12,9 +12,9 @@ import {
   helpPicture,
   isHelpPage,
   sourceAddress,
-} from '../src/domain/help/pages';
-import { helpPageList, helpPictureAddress, helpText, helpTitle } from '../src/renderer/help/pages';
-import { MarkdownContent } from '../src/renderer/previews/Markdown';
+} from '@/domain/help/pages';
+import { helpPageList, helpPictureAddress, helpText, helpTitle } from '@/renderer/help/pages';
+import { MarkdownContent } from '@/renderer/previews/Markdown';
 
 const repository = path.resolve(__dirname, '../../../..');
 

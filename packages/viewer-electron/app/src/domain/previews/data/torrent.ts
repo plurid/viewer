@@ -1,4 +1,4 @@
-import type { Digest } from '../digest';
+import type { Digest } from '@/domain/previews/digest';
 
 /**
  * A BitTorrent metainfo file, read for inspection: its name, files, trackers and info-hash. The

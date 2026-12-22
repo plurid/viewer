@@ -1,29 +1,29 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
-import type { PreviewContext } from '../contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import type {
   CertificateFacts,
   KeyBlock,
   KeyDescription,
   OpenPGPFacts,
   OpenPGPKind,
-} from '../../../domain/previews/keys/certificates';
+} from '@/domain/previews/keys/certificates';
 import {
   certificateStatus,
   commonName,
   holdsPrivateKey,
   keyLimits,
   nameText,
-} from '../../../domain/previews/keys/certificates';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { usePreviewState } from '../state';
-import { choosePreview, previewModules } from '../registry';
-import { preloadPreviewModule } from '../module-loading';
-import { dateText, useInspected } from '../useInspected';
+} from '@/domain/previews/keys/certificates';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { choosePreview, previewModules } from '@/renderer/previews/registry';
+import { preloadPreviewModule } from '@/renderer/previews/module-loading';
+import { dateText, useInspected } from '@/renderer/previews/useInspected';
 import TextPreview from './TextPreview';
 import './inspection.css';
 

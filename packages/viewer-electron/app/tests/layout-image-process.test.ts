@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ utilityProcess: {} }));
-const { layoutImageProcess } = await import('../src/desktop/transforms/image-process');
+const { layoutImageProcess } = await import('@/desktop/transforms/image-process');
 
 // Answers each layout request with its kind and how many came before; a canvas never finishes.
 const worker = `

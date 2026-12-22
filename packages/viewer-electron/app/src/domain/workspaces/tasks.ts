@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { Pane } from '../contracts';
-import { diffSourceSchema } from '../comparison/diff';
-import { commitPattern } from '../comparison/git';
+import type { Pane } from '@/domain/contracts';
+import { diffSourceSchema } from '@/domain/comparison/diff';
+import { commitPattern } from '@/domain/comparison/git';
 const local = z
   .string()
   .min(1)

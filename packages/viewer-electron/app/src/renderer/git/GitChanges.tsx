@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Empty, Loading } from '../ui/primitives';
-import { useWorkspace } from '../workspace/context';
-import { report, updatePane } from '../state/store';
+import { Empty, Loading } from '@/renderer/ui/primitives';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { report, updatePane } from '@/renderer/state/store';
 import { useGitReview } from './useGitReview';
-import type { ReviewMode } from '../../domain/comparison/review';
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import type { ReviewMode } from '@/domain/comparison/review';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { plural } from '../../domain/plural';
-import { FileName } from '../ui/FileName';
-import { baseName, parentPath } from '../../domain/workspaces/planes';
+import { plural } from '@/domain/plural';
+import { FileName } from '@/renderer/ui/FileName';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
 
 export default function GitChanges({
   path,

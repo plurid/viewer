@@ -1,7 +1,7 @@
-import { lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { sameVersionItem } from '../files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 /**
  * Reads SQLite databases for previews without changing them. A database opens read-only and
  * immutable, so SQLite takes no locks and neither creates nor reads its -wal, -shm or journal
@@ -17,7 +17,7 @@ import { open } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import type { SQLOutputValue } from 'node:sqlite';
 import { DatabaseSync, constants } from 'node:sqlite';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 import type {
   SQLiteCell,
   SQLiteColumn,
@@ -31,8 +31,8 @@ import type {
   SQLiteTables,
   SQLiteUnreadable,
   SQLiteUnreadableReason,
-} from '../../domain/previews/data/sqlite';
-import { sqliteHeader, sqliteLimits, sqliteReadableName } from '../../domain/previews/data/sqlite';
+} from '@/domain/previews/data/sqlite';
+import { sqliteHeader, sqliteLimits, sqliteReadableName } from '@/domain/previews/data/sqlite';
 
 export interface SQLiteReadOptions {
   signal?: AbortSignal;

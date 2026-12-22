@@ -1,27 +1,27 @@
-import type { ArchiveListing } from '../../domain/contracts';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
-import type { SQLiteReply, SQLiteRequest } from '../../domain/previews/data/sqlite';
-import type { DrawingGeometryOptions } from '../../domain/previews/drawings/geometry';
-import type { SavedPage } from '../../domain/previews/saved-page';
+import type { ArchiveListing } from '@/domain/contracts';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
+import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
+import type { DrawingGeometryOptions } from '@/domain/previews/drawings/geometry';
+import type { SavedPage } from '@/domain/previews/saved-page';
 import path from 'node:path';
-import { UtilityClient } from '../workers/utility-client';
-import type { IndexMethods } from '../workers/index-protocol';
+import { UtilityClient } from '@/desktop/workers/utility-client';
+import type { IndexMethods } from '@/desktop/workers/index-protocol';
 import type { FolderSizeMethods } from './folder-size-worker';
-import type { ArchiveEntryText, PreviewMethods } from '../workers/preview-worker';
+import type { ArchiveEntryText, PreviewMethods } from '@/desktop/workers/preview-worker';
 import { entry } from './filesystem';
 import { fileCoordination } from './file-coordination';
 import { assertLocalPath } from './local-path';
-import { spotlightTagged } from '../search/spotlight';
-import { parseFileQuery } from '../../domain/search/query';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import type { FolderSizeTask } from '../../domain/files/metadata';
+import { spotlightTagged } from '@/desktop/search/spotlight';
+import { parseFileQuery } from '@/domain/search/query';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import type { FolderSizeTask } from '@/domain/files/metadata';
 import type {
   ApplicationSettings,
   DocumentData,
   IndexedQuery,
   IndexStatus,
-} from '../../domain/services';
-import type { WorkerBackend } from '../workers/utility-client';
+} from '@/domain/services';
+import type { WorkerBackend } from '@/desktop/workers/utility-client';
 
 /** How often windows hear of indexing progress; a start or finish is sent at once. */
 const indexStatusInterval = 250;

@@ -8,11 +8,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   sessionUtteranceSeconds,
   startRecognizerSession,
-} from '../src/desktop/speech/recognizer-session';
-import type { RecognizerSession } from '../src/desktop/speech/recognizer-session';
-import { SpeechRuntime } from '../src/desktop/speech/runtime';
-import { speechRuntimeName } from '../src/desktop/speech/runtime-manifest';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/speech/recognizer-session';
+import type { RecognizerSession } from '@/desktop/speech/recognizer-session';
+import { SpeechRuntime } from '@/desktop/speech/runtime';
+import { speechRuntimeName } from '@/desktop/speech/runtime-manifest';
+import { temporaryRoot } from '@tools/temporary';
 import { fakeSpeechHelper } from './support/fake-speech-helper';
 import { room, stream, tone } from './support/live-signals';
 import { holds, placePinned } from './support/real-corpus';

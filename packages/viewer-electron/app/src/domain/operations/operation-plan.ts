@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { ChangePlan } from './change-plan';
-import { sourceVersionSchema } from '../files/inspection';
-import { portablePath as localPath } from '../schemas';
-import { nameLengthError } from '../files/name-length';
+import { sourceVersionSchema } from '@/domain/files/inspection';
+import { portablePath as localPath } from '@/domain/schemas';
+import { nameLengthError } from '@/domain/files/name-length';
 import { transformPlanSchema, transformExtension } from './transforms';
 export const operationIntentSchema = z
   .object({

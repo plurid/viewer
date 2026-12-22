@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { diagnosticReport } from '../src/desktop/diagnostics/report';
-import { redactReport } from '../src/domain/diagnostics/report-redaction';
-import { diagnosticFailure } from '../src/domain/diagnostics/failure';
+import { diagnosticReport } from '@/desktop/diagnostics/report';
+import { redactReport } from '@/domain/diagnostics/report-redaction';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
 
 vi.mock('electron', () => ({ app: {}, screen: {} }));
 

@@ -4,7 +4,7 @@ import {
   type FullscreenPhase,
   type FullscreenWindow,
 } from './fullscreen-transition';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 export interface WindowBounds {
   x: number;

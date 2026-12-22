@@ -3,15 +3,15 @@ import { mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GitWorktrees } from '../src/desktop/comparison/worktrees';
+import { GitWorktrees } from '@/desktop/comparison/worktrees';
 import {
   validBranchName,
   worktreeDestination,
   type WorktreeCatalog,
   type WorktreeCreation,
-} from '../src/domain/comparison/worktrees';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/comparison/worktrees';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 const exec = promisify(execFile),
   roots: string[] = [],
   services: GitWorktrees[] = [];

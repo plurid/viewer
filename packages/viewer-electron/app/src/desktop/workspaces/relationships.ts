@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { DocumentStore } from '../persistence/document-store';
-import { absolute, entry } from '../files/filesystem';
-import { documentBytes } from '../previews/formats';
-import { fileCoordination } from '../files/file-coordination';
-import { sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { absolute, entry } from '@/desktop/files/filesystem';
+import { documentBytes } from '@/desktop/previews/formats';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
 import {
   declaredReferences,
   fileRelationSchema,
@@ -14,11 +14,11 @@ import {
   type RelationshipsRequest,
   type RelationshipsReply,
   type ObservedOperationLink,
-} from '../../domain/files/relationships';
-import type { ActionPlan } from '../../domain/services';
-import type { WorkflowRun } from '../../domain/automation/workflows';
-import { resolveProjectPath } from '../../domain/workspaces/project';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/files/relationships';
+import type { ActionPlan } from '@/domain/services';
+import type { WorkflowRun } from '@/domain/automation/workflows';
+import { resolveProjectPath } from '@/domain/workspaces/project';
+import { errorMessage } from '@/domain/errors';
 const noteSchema = z
   .array(
     fileRelationSchema.refine(

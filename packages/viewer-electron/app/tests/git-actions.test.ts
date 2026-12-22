@@ -1,5 +1,5 @@
-import * as fileSystem from '../src/desktop/files/filesystem';
-import { itemIdentity } from '../src/domain/files/item-identity';
+import * as fileSystem from '@/desktop/files/filesystem';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { execFile } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -10,12 +10,12 @@ import {
   gitActionEnvironment,
   type GitActionsOptions,
   type GitTerminalLaunch,
-} from '../src/desktop/comparison/git-actions';
-import { entry } from '../src/desktop/files/filesystem';
-import { runGit, type GitRunner } from '../src/desktop/comparison/git';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { GitActionRequest } from '../src/domain/comparison/git-actions';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/comparison/git-actions';
+import { entry } from '@/desktop/files/filesystem';
+import { runGit, type GitRunner } from '@/desktop/comparison/git';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { GitActionRequest } from '@/domain/comparison/git-actions';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const execute = promisify(execFile);
 const roots: string[] = [];

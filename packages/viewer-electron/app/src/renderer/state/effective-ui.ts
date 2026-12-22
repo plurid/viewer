@@ -1,9 +1,9 @@
-import type { UIPreferences, Look } from '../../domain/contracts';
-import type { ApplicationSettings } from '../../domain/services';
+import type { UIPreferences, Look } from '@/domain/contracts';
+import type { ApplicationSettings } from '@/domain/services';
 import {
   createWindowPreferencesResolver,
   type WindowPreferences,
-} from '../../domain/preferences/presentation/resolver';
+} from '@/domain/preferences/presentation/resolver';
 import { activeWorkspace, type ViewerState } from './core';
 
 const effective = createWindowPreferencesResolver();

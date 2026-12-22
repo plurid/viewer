@@ -1,5 +1,5 @@
-import type { AnchorPose, PlanePose } from '../../../domain/tours/tour';
-import type { WorkspaceController } from '../context';
+import type { AnchorPose, PlanePose } from '@/domain/tours/tour';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 /** How the camera holds a stop's plane: docked as a page, framed in the space, or a pose. */
 export type StagePose = PlanePose | AnchorPose;

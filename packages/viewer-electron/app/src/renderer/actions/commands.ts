@@ -1,7 +1,7 @@
-import { getState } from '../state/store';
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import type { ActionContext } from '../../domain/services';
-import { sendWindowEvent } from '../app/window-events';
+import { getState } from '@/renderer/state/store';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import type { ActionContext } from '@/domain/services';
+import { sendWindowEvent } from '@/renderer/app/window-events';
 /** Who a plan was made for: a watch rule runs as the person, and was labeled “Your selection”. */
 export function planOrigin(context: Pick<ActionContext, 'actor' | 'workspaceID'>): string {
   if (context.actor === 'agent') return 'From an agent';

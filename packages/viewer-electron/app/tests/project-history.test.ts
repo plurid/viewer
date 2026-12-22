@@ -1,11 +1,11 @@
 import { mkdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { AgentSessions } from '../src/desktop/agents/sessions';
-import { ProjectHistory } from '../src/desktop/agents/history';
-import { antigravityList, claudeList } from '../src/desktop/agents/history-index';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { temporaryRoot } from '../tools/temporary';
+import { AgentSessions } from '@/desktop/agents/sessions';
+import { ProjectHistory } from '@/desktop/agents/history';
+import { antigravityList, claudeList } from '@/desktop/agents/history-index';
+import { schemas } from '@/desktop/ipc/schemas';
+import { temporaryRoot } from '@tools/temporary';
 
 const id = '01a16c2b-2246-4001-802e-28465bc4845a';
 async function fixture() {

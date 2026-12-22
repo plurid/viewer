@@ -2,12 +2,12 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { DelimitedTable } from '../src/renderer/previews/DataTable';
-import type { DelimitedPreview } from '../src/renderer/previews/table-data';
+import { DelimitedTable } from '@/renderer/previews/DataTable';
+import type { DelimitedPreview } from '@/renderer/previews/table-data';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 const create = vi.hoisted(() => vi.fn());
-vi.mock('../src/renderer/previews/table-session', () => ({ createTableSession: create }));
+vi.mock('@/renderer/previews/table-session', () => ({ createTableSession: create }));
 vi.mock('@tanstack/react-virtual', () => ({
   defaultRangeExtractor: () => [],
   useVirtualizer: () => ({

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { middleName, twoLineName } from '../../domain/files/path-label';
+import { middleName, twoLineName } from '@/domain/files/path-label';
 import { measurerFor, watchFit } from './text-fit';
 import './file-name.css';
 

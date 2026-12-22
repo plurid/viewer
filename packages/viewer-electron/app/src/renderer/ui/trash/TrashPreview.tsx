@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Resource } from '../../../domain/contracts';
-import type { TrashItem } from '../../../domain/files/trash';
-import { formatBytes } from '../../../domain/files/entries';
-import { PreviewHost } from '../../previews/PreviewHost';
-import { PreviewFacts } from '../../previews/PreviewFileInfo';
-import { Dialog, Empty, IconButton, Loading } from '../primitives';
-import { originalTrashFolder } from '../../../domain/files/trash';
-import { homeText } from '../../../domain/files/path-label';
-import { useHome } from '../PathLabel';
-import { errorMessage } from '../../../domain/errors';
+import type { Resource } from '@/domain/contracts';
+import type { TrashItem } from '@/domain/files/trash';
+import { formatBytes } from '@/domain/files/entries';
+import { PreviewHost } from '@/renderer/previews/PreviewHost';
+import { PreviewFacts } from '@/renderer/previews/PreviewFileInfo';
+import { Dialog, Empty, IconButton, Loading } from '@/renderer/ui/primitives';
+import { originalTrashFolder } from '@/domain/files/trash';
+import { homeText } from '@/domain/files/path-label';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { errorMessage } from '@/domain/errors';
 
 /** Quick Look for files in the Trash, read through the desktop's scoped Trash resource. */
 export function TrashPreview({

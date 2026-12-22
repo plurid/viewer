@@ -3,10 +3,10 @@ import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Prism from 'prismjs';
 import type { Components, UrlTransform } from 'react-markdown';
-import { headingSlugs } from '../../domain/help/pages';
+import { headingSlugs } from '@/domain/help/pages';
 import { highlightedLines } from './highlight';
 import { languageByID, languageFor, loadPrismGrammar } from './languages';
-import { relativeLinkTarget } from '../../domain/workspaces/planes';
+import { relativeLinkTarget } from '@/domain/workspaces/planes';
 
 /** A Prism grammar, loaded on first use: the component renders again once it is ready. */
 export function usePrismGrammar(id: string | undefined): Prism.Grammar | undefined {

@@ -1,8 +1,8 @@
-import type { CommandContext, CommandDefinition } from '../registry';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
-import { toolFiles } from '../target';
-import { browsable } from '../../../domain/files/entries';
-import { knownRepository } from '../../git/status';
+import { toolFiles } from '@/renderer/commands/target';
+import { browsable } from '@/domain/files/entries';
+import { knownRepository } from '@/renderer/git/status';
 
 /** The folder Git changes is for: the one folder selected, or the plane's own. */
 const gitChangesFolder = (context: CommandContext) => {

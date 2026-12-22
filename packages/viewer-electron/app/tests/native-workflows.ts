@@ -4,15 +4,15 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { ownedApp, until } from './owned-app';
-import { entry } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { workflowDefinitionSchema, type WorkflowRun } from '../src/domain/automation/workflows';
-import type { RelationshipsResult } from '../src/domain/files/relationships';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
+import { workflowDefinitionSchema, type WorkflowRun } from '@/domain/automation/workflows';
+import type { RelationshipsResult } from '@/domain/files/relationships';
 import { panelDrawing } from './dxf-fixtures';
-import type { SavedState } from '../src/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
 import { click, exists, patchSettings, textOf } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const root = await temporaryRoot('viewer-native-workflow-');
 const profile = path.join(root, 'Profile'),

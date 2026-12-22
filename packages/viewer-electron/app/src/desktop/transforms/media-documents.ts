@@ -1,26 +1,26 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { editedSequence, separateAudioProblem } from '../../domain/media/sequence';
-import { nameLengthError } from '../../domain/files/name-length';
-import { DocumentStore } from '../persistence/document-store';
-import { absolute, entry, validName } from '../files/filesystem';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
+import { editedSequence, separateAudioProblem } from '@/domain/media/sequence';
+import { nameLengthError } from '@/domain/files/name-length';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { absolute, entry, validName } from '@/desktop/files/filesystem';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
 import {
   mediaDraftSchema,
   mediaRequestSchema,
   type MediaDraft,
   type MediaReply,
   type MediaRequest,
-} from '../../domain/media/documents';
+} from '@/domain/media/documents';
 import {
   mediaTransformSchema,
   transformExtension,
   validateTransform,
-} from '../../domain/operations/transforms';
+} from '@/domain/operations/transforms';
 import type { Transforms } from './transforms';
-import type { Operations } from '../operations/operations';
-import type { Resources } from '../previews/resources';
-import { containsPath } from '../files/containment';
+import type { Operations } from '@/desktop/operations/operations';
+import type { Resources } from '@/desktop/previews/resources';
+import { containsPath } from '@/desktop/files/containment';
 
 /** Private drafts contain decisions and source versions, never copied media bytes.
  * Export submits ordinary guarded operations; closing an editor keeps its draft. */

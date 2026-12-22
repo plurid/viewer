@@ -6,34 +6,34 @@
  */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, FolderListing, OperationJob } from '../src/domain/contracts';
+import type { DesktopEvent, FileEntry, FolderListing, OperationJob } from '@/domain/contracts';
 import type {
   RemoteConnectionSnapshot,
   RemoteOperationRequest,
   RemoteTrashReply,
   RemoteTrashRequest,
-} from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type { ServerTrashListing } from '../src/domain/remote/trash';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { startServers } from '../src/renderer/remote/servers';
-import { needsOperationsAttention, receiveJob } from '../src/renderer/state/jobs';
-import { addPane } from '../src/renderer/state/panes';
+} from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type { ServerTrashListing } from '@/domain/remote/trash';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { startServers } from '@/renderer/remote/servers';
+import { needsOperationsAttention, receiveJob } from '@/renderer/state/jobs';
+import { addPane } from '@/renderer/state/panes';
 import {
   activeWorkspace,
   getState,
   initialize,
   navigate,
   receiveSettings,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 import { stubListLayout } from './support/list-layout';
 
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined, open: vi.fn(), focusPane: vi.fn() }),
 }));

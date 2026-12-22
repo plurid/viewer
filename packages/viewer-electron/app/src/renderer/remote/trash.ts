@@ -1,11 +1,11 @@
-import type { OperationJob } from '../../domain/contracts';
-import { plural } from '../../domain/plural';
+import type { OperationJob } from '@/domain/contracts';
+import { plural } from '@/domain/plural';
 import {
   hasRemoteLocationScheme,
   parseRemoteLocation,
   remoteBaseName,
-} from '../../domain/remote/location';
-import type { ServerTrashListing } from '../../domain/remote/trash';
+} from '@/domain/remote/location';
+import type { ServerTrashListing } from '@/domain/remote/trash';
 
 /** One move to a server's Trash that can be undone: a file operation of this window's history. */
 export interface ServerTrashMove {

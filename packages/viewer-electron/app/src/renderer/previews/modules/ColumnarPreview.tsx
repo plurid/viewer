@@ -1,10 +1,10 @@
-import { PreviewToolbar, usePreviewCommands } from '../controls';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
 import { useMemo, useState } from 'react';
-import type { ColumnarDocument } from '../../../domain/previews/records/columnar';
-import type { PreviewContext } from '../contracts';
-import { binaryLoader } from '../binary/reader';
-import { BinaryDocument } from '../binary/BinaryDocument';
-import { RecordGrid } from '../records/RecordGrid';
+import type { ColumnarDocument } from '@/domain/previews/records/columnar';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { binaryLoader } from '@/renderer/previews/binary/reader';
+import { BinaryDocument } from '@/renderer/previews/binary/BinaryDocument';
+import { RecordGrid } from '@/renderer/previews/records/RecordGrid';
 
 const load = binaryLoader<ColumnarDocument>(
   () => new Worker(new URL('../records/columnar.worker.ts', import.meta.url), { type: 'module' }),

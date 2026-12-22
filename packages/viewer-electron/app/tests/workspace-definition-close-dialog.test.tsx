@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { DefinitionDialog } from '../src/renderer/ui/workspace/DefinitionDialog';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { savePatch } from '../src/renderer/state/core';
-import { flushState } from '../src/renderer/state/persistence';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { DefinitionDialog } from '@/renderer/ui/workspace/DefinitionDialog';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { savePatch } from '@/renderer/state/core';
+import { flushState } from '@/renderer/state/persistence';
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {

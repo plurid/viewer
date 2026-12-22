@@ -1,21 +1,21 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
-import type { PreviewContext } from '../contracts';
-import type { EPUBReference, EPUBChapter } from '../../../domain/previews/documents/epub';
-import type { BookMatch } from '../epub-content';
-import { readBookChapter, bookNodes, searchBook } from '../epub-content';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { IconButton, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { useOfficeDocument } from '../useOfficeDocument';
-import { EPUBBookmarks } from '../EPUBBookmarks';
-import { mobiFormats } from '../../../domain/previews/documents/reading-book';
-import { readEPUBBookmarks } from '../../../domain/previews/documents/epub-bookmarks';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { EPUBReference, EPUBChapter } from '@/domain/previews/documents/epub';
+import type { BookMatch } from '@/renderer/previews/epub-content';
+import { readBookChapter, bookNodes, searchBook } from '@/renderer/previews/epub-content';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { useOfficeDocument } from '@/renderer/previews/useOfficeDocument';
+import { EPUBBookmarks } from '@/renderer/previews/EPUBBookmarks';
+import { mobiFormats } from '@/domain/previews/documents/reading-book';
+import { readEPUBBookmarks } from '@/domain/previews/documents/epub-bookmarks';
 import type { CSSProperties } from 'react';
-export { chapterNodes } from '../epub-content';
+export { chapterNodes } from '@/renderer/previews/epub-content';
 const emptyChapters: EPUBChapter[] = [];
 /** The only pictures a book may carry inline: base64 PNG, JPEG, GIF or WebP, as the desktop
  * reader checked them. */

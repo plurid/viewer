@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { DefinitionCatalog } from '../src/domain/workspaces/definitions/schema';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import { workspacesCommands } from '../src/renderer/commands/window-commands/workspaces';
-import { catalogCommands } from '../src/renderer/commands/window-commands/catalog';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { paletteRows, workspaceRows } from '../src/renderer/commands/palette-sections';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import { rankWorkspaceChoices } from '../src/domain/workspaces/definitions/query';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { deleteWorkspace } from '../src/renderer/state/workspaces';
-import { flushState } from '../src/renderer/state/persistence';
+import type { DefinitionCatalog } from '@/domain/workspaces/definitions/schema';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import { workspacesCommands } from '@/renderer/commands/window-commands/workspaces';
+import { catalogCommands } from '@/renderer/commands/window-commands/catalog';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { paletteRows, workspaceRows } from '@/renderer/commands/palette-sections';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import { rankWorkspaceChoices } from '@/domain/workspaces/definitions/query';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { deleteWorkspace } from '@/renderer/state/workspaces';
+import { flushState } from '@/renderer/state/persistence';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 const definition = sampleDefinition('sample');

@@ -1,6 +1,6 @@
 import type { ApiHandlers } from './schemas';
-import type { RemoteCaller } from '../remote/connections';
-import type { WebDAVMounts } from '../remote/webdav';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import type { WebDAVMounts } from '@/desktop/remote/webdav';
 import { remoteRoute } from './remote-handlers';
 
 /**

@@ -1,5 +1,5 @@
-import { trashLocation, trashPersonOnly } from '../files/trash';
-import { typoScore } from '../search/approximate';
+import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
+import { typoScore } from '@/domain/search/approximate';
 import { cliCommands, cliGlobalOptions, type CLICommand, type CLIOption } from './catalog';
 
 export class CLIUsageError extends Error {}

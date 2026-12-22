@@ -15,21 +15,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import zlib from 'node:zlib';
-import {
-  CURRENT_STATE_VERSION,
-  type FolderPane,
-  type SavedState,
-} from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
+import { CURRENT_STATE_VERSION, type FolderPane, type SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
 import {
   performanceReportPrefix,
   type PerformanceReport,
   type TrafficCounter,
-} from '../../src/desktop/diagnostics/performance';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
-import { reactCommitProbe } from '../react-commits';
+} from '@/desktop/diagnostics/performance';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
+import { reactCommitProbe } from '@tests/react-commits';
 import { animationFrames, countOf } from './runtime/page';
 import { pageCall } from './runtime/page-function';
 

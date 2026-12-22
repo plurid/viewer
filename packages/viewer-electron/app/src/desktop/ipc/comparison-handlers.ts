@@ -1,6 +1,6 @@
 import type { ApiHandlers } from './schemas';
-import type { Comparisons } from '../comparison/comparison';
-import type { Duplicates } from '../comparison/duplicates';
+import type { Comparisons } from '@/desktop/comparison/comparison';
+import type { Duplicates } from '@/desktop/comparison/duplicates';
 
 type ComparisonHandlers = Pick<ApiHandlers, 'compare' | 'duplicates'>;
 interface ComparisonPorts {

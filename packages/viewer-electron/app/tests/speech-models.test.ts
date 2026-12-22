@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { SpeechModels } from '../src/desktop/speech/models';
-import type { SpeechModel } from '../src/domain/speech/models';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { SpeechModels } from '@/desktop/speech/models';
+import type { SpeechModel } from '@/domain/speech/models';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const bytes = Buffer.from('Generated model weights, not a recognition engine.');
 const model: SpeechModel = {

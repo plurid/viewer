@@ -9,12 +9,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { buildFakeSSH, fakeSSHExecutable } from '../../tests/support/remote-transport';
-import type { FakeSSHFixture } from '../../tests/support/remote-transport';
-import { answersByAddress, fakeWebDAVHelper } from '../../tests/support/fake-webdav-mount';
-import { screenshot } from '../docs/record';
-import { temporaryRoot } from '../temporary';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { buildFakeSSH, fakeSSHExecutable } from '@tests/support/remote-transport';
+import type { FakeSSHFixture } from '@tests/support/remote-transport';
+import { answersByAddress, fakeWebDAVHelper } from '@tests/support/fake-webdav-mount';
+import { screenshot } from '@tools/docs/record';
+import { temporaryRoot } from '@tools/temporary';
 import { applyAllowances } from './allowlist';
 import { acceptRun, compareWithBaseline, hasAcceptedCaptures } from './baseline';
 import { checkSelectors, runChecks } from './checks';
@@ -25,7 +25,13 @@ import { NewerBuildNeeded, ReviewPage } from './page';
 import { writeProfile } from './profile';
 import type { ProfileTemplate } from './profile';
 import { reviewSheet } from './report';
-import { createKindSamples, createSamples, sampleFolders, serverTree } from './samples';
+import {
+  cloudSample,
+  createKindSamples,
+  createSamples,
+  sampleFolders,
+  serverTree,
+} from './samples';
 import { reviewAreas } from './scenes';
 import type {
   Capture,
@@ -272,6 +278,7 @@ async function captureVariant(
       ? await serverEnvironment(context, profile, scene.setup.serverLatency)
       : {}),
     ...(scene.setup.liveInput ? { VIEWER_LIVE_INPUT: '1' } : {}),
+    VIEWER_TEST_NOT_DOWNLOADED: path.join(context.home, cloudSample),
   });
   let page: ReviewPage | undefined;
   let main: ReviewConnection | undefined;

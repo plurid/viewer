@@ -1,6 +1,6 @@
-import type { PreviewContext } from '../contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import TextPreview from './TextPreview';
-import RecordBody from '../records/RecordBody';
+import RecordBody from '@/renderer/previews/records/RecordBody';
 
 const events = { name: 'Table', Body: RecordBody };
 const accounts = { name: 'Transactions', Body: RecordBody };

@@ -8,7 +8,7 @@ import {
   PerformanceMeter,
   performanceReportPrefix,
   type PerformanceReport,
-} from '../src/desktop/diagnostics/performance';
+} from '@/desktop/diagnostics/performance';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -65,7 +65,7 @@ describe('the performance meter', () => {
 describe('sending a desktop event', () => {
   it('reaches a live window and skips a closed one', async () => {
     vi.resetModules();
-    const { sendEvent } = await import('../src/desktop/ipc/events');
+    const { sendEvent } = await import('@/desktop/ipc/events');
     const contents = (destroyed: boolean) =>
       ({ isDestroyed: () => destroyed, send: vi.fn() }) as unknown as WebContents & {
         send: ReturnType<typeof vi.fn>;

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { memo, useMemo } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { firstRunStepsLeft } from '../../domain/preferences/first-run';
-import { keyGlyphs } from '../../domain/preferences/keymap';
-import { resolvedShortcut } from '../../domain/preferences/shortcuts';
-import type { FolderInsight, InsightID, WorkspaceInsight } from '../../domain/suggestions/insights';
-import { folderInsights, insightLimit } from '../../domain/suggestions/insights';
-import { offeredDefinition } from '../../domain/workspaces/offer';
+import type { FileEntry } from '@/domain/contracts';
+import { firstRunStepsLeft } from '@/domain/preferences/first-run';
+import { keyGlyphs } from '@/domain/preferences/keymap';
+import { resolvedShortcut } from '@/domain/preferences/shortcuts';
+import type { FolderInsight, InsightID, WorkspaceInsight } from '@/domain/suggestions/insights';
+import { folderInsights, insightLimit } from '@/domain/suggestions/insights';
+import { offeredDefinition } from '@/domain/workspaces/offer';
 import {
   activeWorkspace,
   dismissFirstRunHint,
@@ -14,14 +14,14 @@ import {
   report,
   setActivePane,
   useViewer,
-} from '../state/store';
-import { effectiveWindowUI, effectiveWindowSettings } from '../state/effective-ui';
-import { useCommandRevision, useCommands } from '../commands/context';
-import type { CommandRegistry, ResolvedCommand } from '../commands/registry';
-import { dismissOffer, useWorkspaceOffer } from '../workspace/workspace-offer';
-import { Icon, type IconName } from '../ui/Icon';
-import { PathLabel } from '../ui/PathLabel';
-import { IconButton } from '../ui/primitives';
+} from '@/renderer/state/store';
+import { effectiveWindowUI, effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { useCommandRevision, useCommands } from '@/renderer/commands/context';
+import type { CommandRegistry, ResolvedCommand } from '@/renderer/commands/registry';
+import { dismissOffer, useWorkspaceOffer } from '@/renderer/workspace/workspace-offer';
+import { Icon, type IconName } from '@/renderer/ui/Icon';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { IconButton } from '@/renderer/ui/primitives';
 
 interface InsightCard {
   insight: FolderInsight | WorkspaceInsight;

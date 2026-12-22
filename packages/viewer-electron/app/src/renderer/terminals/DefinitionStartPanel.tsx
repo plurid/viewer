@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
-import { errorMessage } from '../../domain/errors';
-import { Button, Empty, PathField } from '../ui/primitives';
+import { errorMessage } from '@/domain/errors';
+import { Button, Empty, PathField } from '@/renderer/ui/primitives';
 import './definition-commands.css';
 
 type PanelState = 'available' | 'changed' | 'unavailable' | 'folder-unavailable' | 'checking';

@@ -7,16 +7,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { EditorView } from '@codemirror/view';
-import type { DesktopEvent, NotePane as NotePaneRecord } from '../src/domain/contracts';
-import type { NoteDocument } from '../src/domain/editing/notes';
-import NotePlane from '../src/renderer/notes/NotePlane';
-import {
-  changeNote,
-  flushNote,
-  noteSession,
-  trimNoteSessions,
-} from '../src/renderer/notes/sessions';
-import { initialize } from '../src/renderer/state/store';
+import type { DesktopEvent, NotePane as NotePaneRecord } from '@/domain/contracts';
+import type { NoteDocument } from '@/domain/editing/notes';
+import NotePlane from '@/renderer/notes/NotePlane';
+import { changeNote, flushNote, noteSession, trimNoteSessions } from '@/renderer/notes/sessions';
+import { initialize } from '@/renderer/state/store';
 
 beforeAll(() => {
   const rect = { x: 0, y: 0, width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 };

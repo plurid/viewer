@@ -3,9 +3,9 @@ import {
   candidateFolders,
   qualifyingRoots,
   foundRecentAge,
-} from '../src/domain/workspaces/found/candidates';
+} from '@/domain/workspaces/found/candidates';
 import { sampleWorkspace } from './workspace-definition-fixtures';
-import type { FolderPane } from '../src/domain/contracts';
+import type { FolderPane } from '@/domain/contracts';
 
 const home = '/Users/sample';
 const now = 1_800_000_000_000;

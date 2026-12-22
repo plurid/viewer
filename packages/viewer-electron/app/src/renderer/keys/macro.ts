@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { quoteWord } from '../../domain/command-line/lex';
-import { plainCommandID } from '../../domain/command-line/verbs';
-import { getState } from '../state/store';
+import { quoteWord } from '@/domain/command-line/lex';
+import { plainCommandID } from '@/domain/command-line/verbs';
+import { getState } from '@/renderer/state/store';
 
 /** Commands that steer the recording or only show something: not part of a macro. */
 const unrecorded = new Set(['record-macro', 'keymap-help', 'palette', 'plane-hints', 'settings']);

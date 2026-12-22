@@ -7,30 +7,30 @@ import {
   setActivePane,
   useFolderPresentation,
   useViewer,
-} from '../state/store';
-import { activeLens, useLenses } from '../state/lenses';
-import { lensCommandID, lensMenuIDs } from '../commands/lenses';
-import { planeLayoutCommandIDs } from '../../domain/workspaces/plane-layout';
+} from '@/renderer/state/store';
+import { activeLens, useLenses } from '@/renderer/state/lenses';
+import { lensCommandID, lensMenuIDs } from '@/renderer/commands/lenses';
+import { planeLayoutCommandIDs } from '@/domain/workspaces/plane-layout';
 import { focusPlane } from './sessions';
-import { useCommands, useCommandRevision } from '../commands/context';
-import type { CommandRequest } from '../commands/registry';
-import { Icon } from '../ui/Icon';
-import { FileName } from '../ui/FileName';
-import { IconButton } from '../ui/primitives';
-import { ContextMenu } from '../ui/ContextMenu';
-import { setPreviewControlsSlot } from '../previews/controls';
+import { useCommands, useCommandRevision } from '@/renderer/commands/context';
+import type { CommandRequest } from '@/renderer/commands/registry';
+import { Icon } from '@/renderer/ui/Icon';
+import { FileName } from '@/renderer/ui/FileName';
+import { IconButton } from '@/renderer/ui/primitives';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { setPreviewControlsSlot } from '@/renderer/previews/controls';
 import { useWorkspace } from './context';
-import { baseName, paneTitle } from '../../domain/workspaces/planes';
-import { displayLocation, hasRemoteLocationScheme } from '../../domain/remote/location';
-import { serverOf, useServers } from '../remote/servers';
-import { serverTerminalTitle } from '../../domain/remote/terminal';
+import { baseName, paneTitle } from '@/domain/workspaces/planes';
+import { displayLocation, hasRemoteLocationScheme } from '@/domain/remote/location';
+import { serverOf, useServers } from '@/renderer/remote/servers';
+import { serverTerminalTitle } from '@/domain/remote/terminal';
 import { hostID } from './tree';
-import { buffersGeneration, heldBuffer, subscribeBuffers } from '../editing/buffers';
-import { GitBranch } from '../git/status';
-import { DiscoverButton, PinnedTools } from '../commands/PinnedTools';
-import { effectiveWindowUI } from '../state/effective-ui';
+import { buffersGeneration, heldBuffer, subscribeBuffers } from '@/renderer/editing/buffers';
+import { GitBranch } from '@/renderer/git/status';
+import { DiscoverButton, PinnedTools } from '@/renderer/commands/PinnedTools';
+import { effectiveWindowUI } from '@/renderer/state/effective-ui';
 import { RelatedPlanes } from './RelatedPlanes';
-import { useShortcutGlyphs } from '../keys/hints';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
 import { headerItem, headerMenu, spillMenu, useHeaderOverflow } from './header-overflow';
 
 /** The View menu's choices, which lead "…" as the View submenu once the button gives way. */

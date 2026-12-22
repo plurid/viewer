@@ -1,11 +1,11 @@
 import { useContext, useState } from 'react';
-import { errorMessage } from '../../domain/errors';
-import type { ResearchCollection } from '../../domain/workspaces/collections';
-import { activeWorkspace, saveCollection, useViewer } from '../state/store';
-import { openZotero } from '../workspace/zotero';
-import { WorkspaceContext } from '../workspace/context';
-import { Dialog } from '../ui/primitives';
-import { PathLabel } from '../ui/PathLabel';
+import { errorMessage } from '@/domain/errors';
+import type { ResearchCollection } from '@/domain/workspaces/collections';
+import { activeWorkspace, saveCollection, useViewer } from '@/renderer/state/store';
+import { openZotero } from '@/renderer/workspace/zotero';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { Dialog } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 import { researchBase, type ResearchContext, type ResearchFolders } from './research-files';
 
 export function collectionFolders(collection: ResearchCollection): ResearchFolders {

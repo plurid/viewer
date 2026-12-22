@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { TerminalPane } from '../../domain/contracts';
-import { activeWorkspace, useViewer } from '../state/core';
-import { useWorkspace } from '../workspace/context';
-import { Empty } from '../ui/primitives';
+import type { TerminalPane } from '@/domain/contracts';
+import { activeWorkspace, useViewer } from '@/renderer/state/core';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Empty } from '@/renderer/ui/primitives';
 import { DefinitionStartPanel } from './DefinitionStartPanel';
-import { DefinitionDialog } from '../ui/workspace/DefinitionDialog';
+import { DefinitionDialog } from '@/renderer/ui/workspace/DefinitionDialog';
 import {
   chooseDefinitionTerminals,
   checkDefinitionTerminal,

@@ -1,6 +1,6 @@
-import type { FilePreview } from '../../domain/previews/formats';
-import type { EvidenceNavigation } from '../../domain/files/inspection';
-import type { DocumentData } from '../../domain/services';
+import type { FilePreview } from '@/domain/previews/formats';
+import type { EvidenceNavigation } from '@/domain/files/inspection';
+import type { DocumentData } from '@/domain/services';
 import type { ComponentType } from 'react';
 import type {
   ArchiveListing,
@@ -11,21 +11,21 @@ import type {
   ViewerAPI,
   PreviewPane,
   Look,
-} from '../../domain/contracts';
-import type { HtmlPreview } from '../../domain/previews/web';
-import type { WorksheetWindow } from '../../domain/previews/documents/office';
-import type { DocumentRequest } from '../../domain/previews/documents/requests';
-import type { ImageRenditionRequest } from '../../domain/previews/images/rendered';
-import type { OfficeLayoutRequest } from '../../domain/previews/documents/layout';
-import type { SQLiteReply, SQLiteRequest } from '../../domain/previews/data/sqlite';
-import type { PageColors } from '../../domain/previews/documents/dark-pages';
+} from '@/domain/contracts';
+import type { HtmlPreview } from '@/domain/previews/web';
+import type { WorksheetWindow } from '@/domain/previews/documents/office';
+import type { DocumentRequest } from '@/domain/previews/documents/requests';
+import type { ImageRenditionRequest } from '@/domain/previews/images/rendered';
+import type { OfficeLayoutRequest } from '@/domain/previews/documents/layout';
+import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
+import type { PageColors } from '@/domain/previews/documents/dark-pages';
 import type {
   GhostscriptStatus,
   PostScriptInspection,
-} from '../../domain/previews/documents/postscript';
-import type { ModelScrollDevice } from '../../domain/previews/models/scroll-device';
-import type { FoundCodes } from '../../domain/barcodes/found';
-import type { IconName } from '../ui/Icon';
+} from '@/domain/previews/documents/postscript';
+import type { ModelScrollDevice } from '@/domain/previews/models/scroll-device';
+import type { FoundCodes } from '@/domain/barcodes/found';
+import type { IconName } from '@/renderer/ui/Icon';
 
 /** Renderer-only capabilities: preview modules never import the workspace or explorer. */
 export interface PreviewCommand {

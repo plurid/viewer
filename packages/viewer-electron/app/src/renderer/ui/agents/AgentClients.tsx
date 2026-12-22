@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useConfirmation } from '../settings/ConfirmAction';
+import { useConfirmation } from '@/renderer/ui/settings/ConfirmAction';
 import {
   agentCapabilities,
   clientLimitReached,
   defaultAgentReadBytes,
   maxAgentReadBytes,
-} from '../../../domain/agents/clients';
-import type { AgentClient, AgentClientInput, AgentAudit } from '../../../domain/agents/clients';
-import type { ApplicationSettings } from '../../../domain/services';
+} from '@/domain/agents/clients';
+import type { AgentClient, AgentClientInput, AgentAudit } from '@/domain/agents/clients';
+import type { ApplicationSettings } from '@/domain/services';
 import { AgentGrants } from './AgentGrants';
-import { CopyButton, IconButton, PathField } from '../primitives';
-import { Disclosure } from '../Disclosure';
-import { errorMessage } from '../../../domain/errors';
-import { statusLabel } from '../status-labels';
-import { NumberField } from '../NumberField';
+import { CopyButton, IconButton, PathField } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { errorMessage } from '@/domain/errors';
+import { statusLabel } from '@/renderer/ui/status-labels';
+import { NumberField } from '@/renderer/ui/NumberField';
 
 const descriptions = {
   metadata: [

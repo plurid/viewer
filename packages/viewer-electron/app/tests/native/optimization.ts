@@ -4,13 +4,13 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { optimizationPDF } from '../optimization-fixtures';
-import { localSamples } from '../../tools/playground/catalog';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { optimizationPDF } from '@tests/optimization-fixtures';
+import { localSamples } from '@tools/playground/catalog';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import {
   animationFrames,
   buttonState,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
-import { themeFor, themeVariables, type Theme } from '../../domain/preferences/themes';
-import type { ApplicationSettings } from '../../domain/services';
-import type { Look } from '../../domain/contracts';
+import { themeFor, themeVariables, type Theme } from '@/domain/preferences/themes';
+import type { ApplicationSettings } from '@/domain/services';
+import type { Look } from '@/domain/contracts';
 
 /** The theme for an appearance, the same object while its settings are. */
 export function useTheme(

@@ -1,21 +1,21 @@
-import * as directory from '../src/desktop/persistence/directory-sync';
+import * as directory from '@/desktop/persistence/directory-sync';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chmod, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SettingsService } from '../src/desktop/preferences/settings';
+import type { SettingsService } from '@/desktop/preferences/settings';
 
 const confirmNativelyMock = vi.hoisted(() => vi.fn());
-vi.mock('../src/desktop/native/native-confirmation', () => ({
+vi.mock('@/desktop/native/native-confirmation', () => ({
   confirmNatively: confirmNativelyMock,
 }));
 
-import { createModelHandlers } from '../src/desktop/ipc/model-handlers';
-import { ModelPermissions } from '../src/desktop/models/model-permissions';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
-import { newModelProvider } from '../src/domain/models/providers';
-import { modelDataLabels, modelPermissionCovers } from '../src/domain/models/permissions';
-import { Credentials, Providers } from '../src/desktop/models/providers';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { createModelHandlers } from '@/desktop/ipc/model-handlers';
+import { ModelPermissions } from '@/desktop/models/model-permissions';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { newModelProvider } from '@/domain/models/providers';
+import { modelDataLabels, modelPermissionCovers } from '@/domain/models/permissions';
+import { Credentials, Providers } from '@/desktop/models/providers';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 let provider: ReturnType<typeof newModelProvider>;

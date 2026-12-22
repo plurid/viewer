@@ -1,12 +1,12 @@
 import { EventEmitter } from 'node:events';
 import { expect, it, vi } from 'vitest';
-import type { ViewerAPI } from '../src/domain/contracts';
-import { customActionSchema } from '../src/desktop/actions/automation-schema';
-import { failedFlush } from '../src/domain/persistence/flush';
-import { createWindowHandlers } from '../src/desktop/ipc/window-handlers';
-import { WindowFlushRequests } from '../src/desktop/windows/flush-requests';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { schemas, settingsEvents, methodWindows } from '../src/desktop/ipc/schemas';
+import type { ViewerAPI } from '@/domain/contracts';
+import { customActionSchema } from '@/desktop/actions/automation-schema';
+import { failedFlush } from '@/domain/persistence/flush';
+import { createWindowHandlers } from '@/desktop/ipc/window-handlers';
+import { WindowFlushRequests } from '@/desktop/windows/flush-requests';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { schemas, settingsEvents, methodWindows } from '@/desktop/ipc/schemas';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 const bridge = vi.hoisted(() => ({
@@ -27,7 +27,7 @@ vi.mock('electron', () => ({
 }));
 
 it('passes a typed preview refusal and its original detail across the preload', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const readerProblem = 'This Office document has damaged package relationships.';
   const detail = 'Malformed or duplicate Office relationship.';
   ipc.invoke.mockResolvedValueOnce({
@@ -44,7 +44,7 @@ it('passes a typed preview refusal and its original detail across the preload', 
 });
 
 it('passes a basis-bound definition reference and Run all items through preload without shell text', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const request = {
     id: 'terminal',
     workspaceID: 'workspace',
@@ -96,7 +96,7 @@ it('passes a basis-bound definition reference and Run all items through preload 
 });
 
 it('forwards declared-command discovery as a directory-only workspace request', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   ipc.invoke.mockResolvedValue({ ok: true, value: { commands: [] } });
   await expect(bridge.api!.declaredCommands('/projects/sample')).resolves.toEqual({ commands: [] });
   expect(ipc.invoke).toHaveBeenLastCalledWith('viewer:request', 'declaredCommands', [
@@ -106,7 +106,7 @@ it('forwards declared-command discovery as a directory-only workspace request', 
 });
 
 it('shares one native event subscription among many planes and releases it after the last subscriber', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const callbacks = Array.from({ length: 24 }, () => vi.fn());
   const stops = callbacks.map((callback) => bridge.api!.onEvent(callback));
   expect(ipc.listenerCount('viewer:event')).toBe(1);
@@ -119,7 +119,7 @@ it('shares one native event subscription among many planes and releases it after
 });
 
 it('forwards workspace definitions to Settings and exposes only bounded open and file requests', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const listener = vi.fn();
   const stop = bridge.api!.onEvent(listener);
   const event = {
@@ -156,7 +156,7 @@ it('forwards workspace definitions to Settings and exposes only bounded open and
 });
 
 it('forwards bounded visit save metadata and returns the acknowledged totals across preload', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const sessions = new WorkspaceSessions();
   const state = sessions.open(1, '/fixtures');
   const metadata = {
@@ -188,7 +188,7 @@ it('forwards bounded visit save metadata and returns the acknowledged totals acr
 });
 
 it('tags IPC requests with the active viewerDispatch ID and omits it once cleared', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const dispatch = bridge.exposed.viewerDispatch as { set(id: string | undefined): void };
   expect(Object.isFrozen(dispatch)).toBe(true);
   ipc.invoke.mockResolvedValue({ ok: true, value: { commands: [] } });
@@ -211,7 +211,7 @@ it('tags IPC requests with the active viewerDispatch ID and omits it once cleare
 });
 
 it('forwards failed flushed() results through preload so save barriers reject instead of closing', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const flushes = new WindowFlushRequests();
   const handlers = createWindowHandlers({
     host: { openSettings: vi.fn(async () => {}) },
@@ -244,7 +244,7 @@ it('forwards failed flushed() results through preload so save barriers reject in
 });
 
 it('passes the selected action definition and values through the execution preload', async () => {
-  await import('../src/preload');
+  await import('@/preload');
   const selected = customActionSchema.parse({
     id: 'build',
     name: 'Build',

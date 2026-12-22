@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { Pane, SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
-import { readerBookFixture } from '../fixtures/reader-book';
-import { officeFixture } from '../office-fixtures';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { Pane, SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
+import { readerBookFixture } from '@tests/fixtures/reader-book';
+import { officeFixture } from '@tests/office-fixtures';
 import {
   animationFrames,
   click,

@@ -1,7 +1,7 @@
-import { ReaderRefusal } from '../../domain/previews/reader-problem';
-import type { DocumentData } from '../../domain/services';
-import type { WorkbookRow, WorkbookSheet } from '../../domain/previews/documents/office';
-import { columnName } from '../../domain/previews/documents/office';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import type { DocumentData } from '@/domain/services';
+import type { WorkbookRow, WorkbookSheet } from '@/domain/previews/documents/office';
+import { columnName } from '@/domain/previews/documents/office';
 import { attribute, localName, OfficeXMLStream } from './office-xml';
 import type { CellFormatter } from './office-formatting';
 

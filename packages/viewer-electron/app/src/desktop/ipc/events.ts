@@ -1,6 +1,6 @@
 import type { WebContents } from 'electron';
-import type { DesktopEvent } from '../../domain/contracts';
-import { performanceMeter } from '../diagnostics/performance';
+import type { DesktopEvent } from '@/domain/contracts';
+import { performanceMeter } from '@/desktop/diagnostics/performance';
 
 /** Every desktop event reaches a renderer through here: typed, and never sent to a closed window. */
 export function sendEvent(contents: WebContents, event: DesktopEvent): void {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { epubReference } from '../src/domain/previews/documents/epub';
-import { fictionBookLimits, readFictionBook } from '../src/domain/previews/documents/fiction-book';
+import { epubReference } from '@/domain/previews/documents/epub';
+import { fictionBookLimits, readFictionBook } from '@/domain/previews/documents/fiction-book';
 
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',

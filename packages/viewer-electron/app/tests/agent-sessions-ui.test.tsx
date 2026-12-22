@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import SessionPlane from '../src/renderer/chat/SessionPlane';
-import { initialize, activeWorkspace } from '../src/renderer/state/store';
-import { SessionsDialog } from '../src/renderer/chat/SessionsDialog';
-import type { TaskArea } from '../src/domain/workspaces/tasks';
-import { addContentPane } from '../src/renderer/state/panes';
-import type { FileEntry } from '../src/domain/contracts';
+import SessionPlane from '@/renderer/chat/SessionPlane';
+import { initialize, activeWorkspace } from '@/renderer/state/store';
+import { SessionsDialog } from '@/renderer/chat/SessionsDialog';
+import type { TaskArea } from '@/domain/workspaces/tasks';
+import { addContentPane } from '@/renderer/state/panes';
+import type { FileEntry } from '@/domain/contracts';
 
 const workspace = vi.hoisted(() => ({
   open: vi.fn(),
@@ -15,7 +15,7 @@ const workspace = vi.hoisted(() => ({
   openTaskMember: vi.fn(async () => 'agent-view'),
   focusPane: vi.fn(),
 }));
-vi.mock('../src/renderer/workspace/context', () => ({ useWorkspace: () => workspace }));
+vi.mock('@/renderer/workspace/context', () => ({ useWorkspace: () => workspace }));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();

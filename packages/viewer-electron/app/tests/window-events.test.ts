@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { onWindowEvent, sendWindowEvent, useWindowEvent } from '../src/renderer/app/window-events';
+import { onWindowEvent, sendWindowEvent, useWindowEvent } from '@/renderer/app/window-events';
 
 afterEach(() => {
   cleanup();

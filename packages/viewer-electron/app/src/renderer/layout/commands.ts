@@ -1,8 +1,8 @@
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import type { WorkspaceController } from '../workspace/context';
-import { layoutFileKind } from '../../domain/layout/sources';
-import type { LayoutFileKind } from '../../domain/layout/sources';
-import { layoutLimits } from '../../domain/layout/plan';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { layoutFileKind } from '@/domain/layout/sources';
+import type { LayoutFileKind } from '@/domain/layout/sources';
+import { layoutLimits } from '@/domain/layout/plan';
 
 /** The selected files the Layout plane uses, in selection order. */
 const laidOut = (context: CommandContext, kinds: readonly LayoutFileKind[]) =>

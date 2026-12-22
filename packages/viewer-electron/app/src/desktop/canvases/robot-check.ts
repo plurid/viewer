@@ -1,12 +1,8 @@
 import { createHash } from 'node:crypto';
-import type { ExperimentDocument as CanvasDocument } from '../../domain/robotics/experiment-canvases';
-import { robotTaskSchema } from '../../domain/robotics/task';
-import type {
-  RobotTask,
-  RobotCheckReport,
-  RobotComparisonReport,
-} from '../../domain/robotics/task';
-import { checkRobotTask } from '../robotics/check';
+import type { ExperimentDocument as CanvasDocument } from '@/domain/robotics/experiment-canvases';
+import { robotTaskSchema } from '@/domain/robotics/task';
+import type { RobotTask, RobotCheckReport, RobotComparisonReport } from '@/domain/robotics/task';
+import { checkRobotTask } from '@/desktop/robotics/check';
 
 export function robotInputHash(input: RobotTask): string {
   const canonical = {

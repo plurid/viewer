@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { plural } from '../../../domain/plural';
-import type { Score } from '../../../domain/previews/music/timeline';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { Icon } from '../../ui/Icon';
-import type { PreviewContext } from '../contracts';
-import { BinaryDocument } from '../binary/BinaryDocument';
-import { binaryLoader } from '../binary/reader';
-import { useSelectionReader } from '../controls';
-import { usePreviewState } from '../state';
-import { PianoRoll, clock, pitchName } from '../music/PianoRoll';
-import { noteIndex } from '../music/notes';
-import { usePlayback } from '../music/use-playback';
-import '../music/music.css';
+import { plural } from '@/domain/plural';
+import type { Score } from '@/domain/previews/music/timeline';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Icon } from '@/renderer/ui/Icon';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { BinaryDocument } from '@/renderer/previews/binary/BinaryDocument';
+import { binaryLoader } from '@/renderer/previews/binary/reader';
+import { useSelectionReader } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { PianoRoll, clock, pitchName } from '@/renderer/previews/music/PianoRoll';
+import { noteIndex } from '@/renderer/previews/music/notes';
+import { usePlayback } from '@/renderer/previews/music/use-playback';
+import '@/renderer/previews/music/music.css';
 
 const load = binaryLoader<Score>(
   () => new Worker(new URL('../music/score.worker.ts', import.meta.url), { type: 'module' }),

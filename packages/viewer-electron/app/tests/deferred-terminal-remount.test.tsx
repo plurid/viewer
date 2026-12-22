@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initialize, activeWorkspace } from '../src/renderer/state/store';
+import { initialize, activeWorkspace } from '@/renderer/state/store';
 
 vi.mock('@plurid/plurid-react', () => ({
   PluridApplication: () => null,
@@ -9,13 +9,13 @@ vi.mock('@plurid/plurid-react', () => ({
   usePluridPlane: () => ({ parameters: { id: 'term-1' } }),
 }));
 
-vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
+vi.mock('@/renderer/terminals/TerminalPlane', () => ({
   TerminalPlane: () => <div data-testid="running-terminal">Terminal mounted</div>,
 }));
 
-import { TerminalContent } from '../src/renderer/workspace/WorkspaceSurface';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
+import { TerminalContent } from '@/renderer/workspace/WorkspaceSurface';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 
 // the surface always renders its planes inside the workspace's context
 const controller = { rootID: (id: string) => id } as unknown as WorkspaceController;

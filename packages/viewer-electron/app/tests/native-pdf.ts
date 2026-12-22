@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { SavedState } from '../src/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
 import { ownedApp, until } from './owned-app';
 import { click, exists, patchSettings, textOf } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const root = await temporaryRoot('viewer-native-pdf-');
 const profile = path.join(root, 'Profile'),

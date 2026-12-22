@@ -1,6 +1,6 @@
 /** The production operation engine and real helper on generated exFAT and FAT32 volumes.
  * Unmounting is the only cleanup. The disk image, profile and all inputs remain retained. */
-import { answerConflict } from '../support/conflict';
+import { answerConflict } from '@tests/support/conflict';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -20,22 +20,18 @@ import { setTimeout } from 'node:timers/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import type { OperationJob, OperationRequest } from '../../src/domain/contracts';
-import type { NativeRenameRecovery } from '../../src/desktop/native/macos-files';
-import { disposeRenameRecovery } from '../../src/desktop/operations/removal';
-import {
-  itemIdentity,
-  nativeItemIdentity,
-  syntheticInode,
-} from '../../src/domain/files/item-identity';
-import { setAssetRoot } from '../../src/desktop/native/assets';
-import { macFiles } from '../../src/desktop/native/macos-files';
-import { fileCoordination } from '../../src/desktop/files/file-coordination';
-import { readText } from '../../src/desktop/editing/text-files';
-import type { FileAccess } from '../../src/desktop/files/file-access';
-import { Operations } from '../../src/desktop/operations/operations';
-import { Trash } from '../../src/desktop/operations/trash';
-import { temporaryRoot } from '../../tools/temporary';
+import type { OperationJob, OperationRequest } from '@/domain/contracts';
+import type { NativeRenameRecovery } from '@/desktop/native/macos-files';
+import { disposeRenameRecovery } from '@/desktop/operations/removal';
+import { itemIdentity, nativeItemIdentity, syntheticInode } from '@/domain/files/item-identity';
+import { setAssetRoot } from '@/desktop/native/assets';
+import { macFiles } from '@/desktop/native/macos-files';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { readText } from '@/desktop/editing/text-files';
+import type { FileAccess } from '@/desktop/files/file-access';
+import { Operations } from '@/desktop/operations/operations';
+import { Trash } from '@/desktop/operations/trash';
+import { temporaryRoot } from '@tools/temporary';
 
 interface Entity {
   'mount-point'?: string;

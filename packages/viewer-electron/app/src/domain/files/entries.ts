@@ -1,14 +1,14 @@
-import { bibliographyFormats } from '../previews/bibliography/formats';
+import { bibliographyFormats } from '@/domain/previews/bibliography/formats';
 import { compressedFormats, packedFormats, tarVariants, zipContainers } from './containers';
 import { sameIdentity, sameTemporalIdentity, temporalIdentity } from './item-identity';
-import type { FileEntry, SortKey } from '../contracts';
-import { circuitFormats } from '../previews/drawings/circuits/formats';
-import { modelFormats } from '../previews/models/formats';
-import { cameraRawFormats } from '../previews/images/rendered';
-import { mailFormats } from '../previews/mail/formats';
-import { certificateFormats } from '../previews/keys/certificates';
-import { provisionFormats } from '../previews/data/provision';
-import { shortcutFormats } from '../previews/data/shortcuts';
+import type { FileEntry, SortKey } from '@/domain/contracts';
+import { circuitFormats } from '@/domain/previews/drawings/circuits/formats';
+import { modelFormats } from '@/domain/previews/models/formats';
+import { cameraRawFormats } from '@/domain/previews/images/rendered';
+import { mailFormats } from '@/domain/previews/mail/formats';
+import { certificateFormats } from '@/domain/previews/keys/certificates';
+import { provisionFormats } from '@/domain/previews/data/provision';
+import { shortcutFormats } from '@/domain/previews/data/shortcuts';
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const codeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

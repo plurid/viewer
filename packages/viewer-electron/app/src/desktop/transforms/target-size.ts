@@ -1,8 +1,8 @@
-import { optimizationAttemptLimit } from '../../domain/operations/optimization-target';
+import { optimizationAttemptLimit } from '@/domain/operations/optimization-target';
 import type {
   OptimizationOutcome,
   OptimizationTarget,
-} from '../../domain/operations/optimization-target';
+} from '@/domain/operations/optimization-target';
 
 interface Candidate {
   data: Buffer;

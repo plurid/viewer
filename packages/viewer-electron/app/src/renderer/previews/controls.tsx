@@ -15,14 +15,19 @@ import type { ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { SelectionReader } from './selection';
 import type { PreviewCommand, PreviewContext } from './contracts';
-import type { HeaderRank } from '../workspace/header-overflow';
-import type { Choice } from '../ui/ChoiceMenu';
-import type { IconName } from '../ui/Icon';
-import { ChoiceMenu } from '../ui/ChoiceMenu';
-import { Icon } from '../ui/Icon';
-import { layerContainer } from '../ui/Popover';
-import { headerItem, headerMenu, spillMenu, useHeaderOverflow } from '../workspace/header-overflow';
-import { report } from '../state/store';
+import type { HeaderRank } from '@/renderer/workspace/header-overflow';
+import type { Choice } from '@/renderer/ui/ChoiceMenu';
+import type { IconName } from '@/renderer/ui/Icon';
+import { ChoiceMenu } from '@/renderer/ui/ChoiceMenu';
+import { Icon } from '@/renderer/ui/Icon';
+import { layerContainer } from '@/renderer/ui/Popover';
+import {
+  headerItem,
+  headerMenu,
+  spillMenu,
+  useHeaderOverflow,
+} from '@/renderer/workspace/header-overflow';
+import { report } from '@/renderer/state/store';
 
 /**
  * A PREVIEW'S TOOLBAR (DESIGN.md, the Preview Bar Rule): one line of one height, in its plane's

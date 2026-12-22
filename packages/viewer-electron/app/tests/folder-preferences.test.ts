@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listColumns } from '../src/domain/preferences/list-columns';
-import { shortcutOwner } from '../src/domain/preferences/shortcuts';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { defaultSettings } from '../src/domain/services';
+import { listColumns } from '@/domain/preferences/list-columns';
+import { shortcutOwner } from '@/domain/preferences/shortcuts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
 import {
   resolveFolderPresentation,
   browserColumnWidth,
-} from '../src/domain/preferences/folder-presentation';
-import { nativeOpening } from '../src/renderer/explorer/opening';
-import { keyCommand, routeExplorerInput } from '../src/renderer/explorer/input';
-import { browseSession, clearSessions, remapSessions } from '../src/renderer/workspace/sessions';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
+} from '@/domain/preferences/folder-presentation';
+import { nativeOpening } from '@/renderer/explorer/opening';
+import { keyCommand, routeExplorerInput } from '@/renderer/explorer/input';
+import { browseSession, clearSessions, remapSessions } from '@/renderer/workspace/sessions';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 import {
   activeWorkspace,
   addRootFolder,
@@ -25,12 +25,12 @@ import {
   receiveSettings,
   updateFolderPresentation,
   updatePane,
-} from '../src/renderer/state/store';
-import type { FileEntry } from '../src/domain/contracts';
-import type { SettingsPatch } from '../src/domain/services';
-import { columnCommands } from '../src/renderer/commands/columns';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { folderCommands, type FolderActions } from '../src/renderer/commands/folder';
+} from '@/renderer/state/store';
+import type { FileEntry } from '@/domain/contracts';
+import type { SettingsPatch } from '@/domain/services';
+import { columnCommands } from '@/renderer/commands/columns';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { folderCommands, type FolderActions } from '@/renderer/commands/folder';
 
 function columnContext(): CommandContext {
   const root = activeWorkspace().panes[0]!;

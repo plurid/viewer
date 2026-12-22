@@ -1,15 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import OfficePreview from '../src/renderer/previews/modules/OfficePreview';
-import type { DocumentData } from '../src/domain/services';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type {
-  WorksheetDocumentRequest,
-  WorkbookRow,
-} from '../src/domain/previews/documents/office';
+import OfficePreview from '@/renderer/previews/modules/OfficePreview';
+import type { DocumentData } from '@/domain/services';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { WorksheetDocumentRequest, WorkbookRow } from '@/domain/previews/documents/office';
 
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({
   ChoiceButton: ({
     label,
     value,
@@ -31,7 +28,7 @@ vi.mock('../src/renderer/ui/ChoiceMenu', () => ({
   ),
   MenuButton: ({ label }: { label: string }) => <button type="button">{label}</button>,
 }));
-vi.mock('../src/renderer/previews/DataTable', () => ({
+vi.mock('@/renderer/previews/DataTable', () => ({
   DataTable: ({ rows, label }: { rows: WorkbookRow[]; label: string }) => (
     <div data-testid="page-cells">
       {label}:{rows.map((row) => row.row).join(',')}

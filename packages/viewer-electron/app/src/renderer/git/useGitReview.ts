@@ -4,10 +4,15 @@ import type {
   ReviewFile,
   ReviewSnapshot,
   ReviewState,
-} from '../../domain/comparison/review';
-import { errorMessage } from '../../domain/errors';
-import { activeWorkspace, savePreviewValue, previewValues, updatePane } from '../state/store';
-import { useWorkspace } from '../workspace/context';
+} from '@/domain/comparison/review';
+import { errorMessage } from '@/domain/errors';
+import {
+  activeWorkspace,
+  savePreviewValue,
+  previewValues,
+  updatePane,
+} from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
 
 export function useGitReview(path: string, paneID: string) {
   const workspace = useWorkspace();

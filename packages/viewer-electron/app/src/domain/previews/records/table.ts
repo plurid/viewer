@@ -1,4 +1,4 @@
-import type { WorkbookRow } from '../documents/office';
+import type { WorkbookRow } from '@/domain/previews/documents/office';
 
 export interface RecordTable {
   label: string;

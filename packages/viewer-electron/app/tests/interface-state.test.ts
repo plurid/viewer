@@ -1,15 +1,15 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
-import type { OperationJob, OperationProgress } from '../src/domain/contracts';
-import type { FolderVisitSave } from '../src/domain/files/folder-visit-changes';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { clearRecentFolders, remember, undoClearRecentFolders } from '../src/renderer/state/places';
-import { closeDefinedWorkspace } from '../src/renderer/state/definitions';
-import { savePatch, update } from '../src/renderer/state/core';
-import { receiveWorkspaces, setWorkspaceOverride } from '../src/renderer/state/workspaces';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { normalizePreferences, reorder, uiPreferencesVersion } from '../src/domain/preferences/ui';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { windowCommands, type WindowActions } from '../src/renderer/commands/window';
+import type { OperationJob, OperationProgress } from '@/domain/contracts';
+import type { FolderVisitSave } from '@/domain/files/folder-visit-changes';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { clearRecentFolders, remember, undoClearRecentFolders } from '@/renderer/state/places';
+import { closeDefinedWorkspace } from '@/renderer/state/definitions';
+import { savePatch, update } from '@/renderer/state/core';
+import { receiveWorkspaces, setWorkspaceOverride } from '@/renderer/state/workspaces';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { normalizePreferences, reorder, uiPreferencesVersion } from '@/domain/preferences/ui';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { windowCommands, type WindowActions } from '@/renderer/commands/window';
 import {
   activeWorkspace,
   addRootFolder,
@@ -36,7 +36,7 @@ import {
   setOperationsOpen,
   storageAdapter,
   removePanes,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const operate = vi.fn();
 const spatialQueries = {
@@ -132,11 +132,10 @@ describe('layout-only changes', () => {
     expect(operate).not.toHaveBeenCalled();
   });
   it('binds every default shortcut and menu command to a registered command', async () => {
-    const { folderCommands } = await import('../src/renderer/commands/folder');
-    const { programCommands } = await import('../src/renderer/commands/programs');
+    const { folderCommands } = await import('@/renderer/commands/folder');
+    const { programCommands } = await import('@/renderer/commands/programs');
     const { readFile } = await import('node:fs/promises');
-    const { defaultShortcuts, shortcutCommandID } =
-      await import('../src/domain/preferences/shortcuts');
+    const { defaultShortcuts, shortcutCommandID } = await import('@/domain/preferences/shortcuts');
     const actions = {
       workspace: {
         ...spatialQueries,
@@ -167,8 +166,8 @@ describe('layout-only changes', () => {
     expect(menu).toEqual([]);
   });
   it('rebuilds the native menu when a listed custom action changes, and only then', async () => {
-    const { nativeMenuBindings } = await import('../src/domain/preferences/shortcuts');
-    const { defaultSettings } = await import('../src/domain/services');
+    const { nativeMenuBindings } = await import('@/domain/preferences/shortcuts');
+    const { defaultSettings } = await import('@/domain/services');
     const settings = defaultSettings('/fixtures');
     const action = {
       id: 'zip-it',
@@ -339,7 +338,12 @@ describe('layout-only changes', () => {
     await registry.invoke('section-down', { sources: ['window'] });
     expect(getState().saved.ui.sidebar.locations[0]).toBe('/fixtures/Downloads');
     expect(getState().saved.ui.sidebar.collapsed).toEqual(['locations']);
-    expect(getState().saved.ui.sidebar.order).toEqual(['favorites', 'locations', 'recents']);
+    expect(getState().saved.ui.sidebar.order).toEqual([
+      'favorites',
+      'locations',
+      'recents',
+      'files',
+    ]);
     expect(getState().saved.recents).toEqual(recents);
     expect(operate).not.toHaveBeenCalled();
   });
@@ -358,7 +362,7 @@ describe('layout-only changes', () => {
     expect(corrupt.workspaces).toEqual(earlier.workspaces);
     expect(corrupt.ui.sidebar.visible).toBe(false);
     expect(corrupt.ui.sidebar.width).toBe(210);
-    expect(corrupt.ui.sidebar.order).toEqual(['recents', 'locations', 'favorites']);
+    expect(corrupt.ui.sidebar.order).toEqual(['recents', 'locations', 'favorites', 'files']);
     // an earlier profile's: its spatial aids on, not a first run's quiet ones
     expect(corrupt.ui.space).toEqual(normalizePreferences({}).space);
     expect(corrupt.ui.space).toMatchObject({ toolbar: true, viewcube: true, minimapAuto: false });
@@ -556,7 +560,7 @@ describe('layout-only changes', () => {
     expect(getState().saved.ui.sidebar).toMatchObject({
       visible: false,
       width: 280,
-      order: ['recents', 'locations', 'favorites'],
+      order: ['recents', 'locations', 'favorites', 'files'],
       collapsed: ['favorites'],
     });
     expect(getState().saved.favorites).toEqual([{ path: '/fixtures/one', name: 'One' }]);

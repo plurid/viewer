@@ -8,11 +8,11 @@ import { ownedApp, until } from './owned-app';
 import { grantAgentAccess, operatorSession } from './native/runtime/agent-access';
 import { countOf, exists } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import type { AgentClient, AgentClientInput, AgentClientReply } from '../src/domain/agents/clients';
-import type { DrawingGeometryPage } from '../src/domain/previews/drawings/geometry';
+import type { AgentClient, AgentClientInput, AgentClientReply } from '@/domain/agents/clients';
+import type { DrawingGeometryPage } from '@/domain/previews/drawings/geometry';
 import { panelDrawing } from './dxf-fixtures';
 import { officeFixture } from './office-fixtures';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 operatorSession('native-agent-clients');
 const root = await temporaryRoot('viewer-native-clients-');

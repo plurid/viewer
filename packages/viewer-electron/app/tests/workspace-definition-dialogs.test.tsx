@@ -2,11 +2,11 @@
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { WorkspacesDialog } from '../src/renderer/ui/workspace/WorkspacesDialog';
-import { DefinitionDialog } from '../src/renderer/ui/workspace/DefinitionDialog';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { flushState } from '../src/renderer/state/persistence';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { WorkspacesDialog } from '@/renderer/ui/workspace/WorkspacesDialog';
+import { DefinitionDialog } from '@/renderer/ui/workspace/DefinitionDialog';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { flushState } from '@/renderer/state/persistence';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 const actions = vi.hoisted(() => ({
@@ -16,7 +16,7 @@ const actions = vi.hoisted(() => ({
   save: vi.fn(),
   shells: vi.fn(async () => 2),
 }));
-vi.mock('../src/renderer/state/definitions', () => ({
+vi.mock('@/renderer/state/definitions', () => ({
   openDefinition: actions.open,
   closeDefinedWorkspace: actions.close,
   resetDefinition: actions.reset,

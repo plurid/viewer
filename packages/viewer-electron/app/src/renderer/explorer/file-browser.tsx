@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import type { DragEvent, HTMLAttributes, ReactNode, RefObject } from 'react';
-import type { FileEntry, FolderPane } from '../../domain/contracts';
-import { indexEntries, reconcileSelection } from '../../domain/files/entries';
-import type { FileGrouping } from '../../domain/files/entries';
-import { plural } from '../../domain/plural';
-import type { FolderPresentation } from '../../domain/preferences/folder-presentation';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { useCommands } from '../commands/context';
-import { editable } from '../commands/editing';
-import { serverCommandID } from '../commands/on-server';
-import type { CommandRequest } from '../commands/registry';
-import { preloadPreviewFor } from '../previews/module-loading';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import { indexEntries, reconcileSelection } from '@/domain/files/entries';
+import type { FileGrouping } from '@/domain/files/entries';
+import { plural } from '@/domain/plural';
+import type { FolderPresentation } from '@/domain/preferences/folder-presentation';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { useCommands } from '@/renderer/commands/context';
+import { editable } from '@/renderer/commands/editing';
+import { serverCommandID } from '@/renderer/commands/on-server';
+import type { CommandRequest } from '@/renderer/commands/registry';
+import { preloadPreviewFor } from '@/renderer/previews/module-loading';
 import {
   activeWorkspace,
   getState,
@@ -19,9 +19,9 @@ import {
   refreshClipboard,
   report,
   setActivePane,
-} from '../state/store';
-import { ContextMenu } from '../ui/ContextMenu';
-import { browseSession, useBrowseField } from '../workspace/sessions';
+} from '@/renderer/state/store';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { browseSession, useBrowseField } from '@/renderer/workspace/sessions';
 import { useColumnNavigation } from './column-navigation';
 import { useFileDrop } from './file-drop';
 import { folderDragNavigation } from './folder-drag';

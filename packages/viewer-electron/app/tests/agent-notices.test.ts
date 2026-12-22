@@ -7,17 +7,17 @@ import {
   sampleNotice,
   turnNotice,
   workNotice,
-} from '../src/domain/agents/notices';
-import type { AgentNotice, NoticeText } from '../src/domain/agents/notices';
-import { defaultPolicy } from '../src/domain/agents/delegation';
-import type { WorkState, WorkSummary } from '../src/domain/agents/delegation';
-import type { AgentSessionSummary } from '../src/domain/agents/sessions';
-import { AgentCoordinator } from '../src/desktop/agents/coordinator';
-import { AgentNotices } from '../src/desktop/agents/notices';
-import { AgentSessions } from '../src/desktop/agents/sessions';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/agents/notices';
+import type { AgentNotice, NoticeText } from '@/domain/agents/notices';
+import { defaultPolicy } from '@/domain/agents/delegation';
+import type { WorkState, WorkSummary } from '@/domain/agents/delegation';
+import type { AgentSessionSummary } from '@/domain/agents/sessions';
+import { AgentCoordinator } from '@/desktop/agents/coordinator';
+import { AgentNotices } from '@/desktop/agents/notices';
+import { AgentSessions } from '@/desktop/agents/sessions';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 
 const run = (state: WorkState, round = 1): WorkSummary => ({
   id: 'run-1',

@@ -1,6 +1,6 @@
-import { lstat } from '../files/stats';
-import { itemIdentity, nativeItemIdentity } from '../../domain/files/item-identity';
-import type { MomentIdentity } from '../../domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { itemIdentity, nativeItemIdentity } from '@/domain/files/item-identity';
+import type { MomentIdentity } from '@/domain/files/item-identity';
 import { agentOperation, requirePersonForRemoval } from './actor';
 import { lstat as itemStat, readdir, rm, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,9 +9,9 @@ import type {
   NativeRenameRecovery,
   NativeRenameReservation,
   TrashReceipt,
-} from '../native/macos-files';
-import { errorMessage } from '../../domain/errors';
-import { isCopyName } from '../../domain/remote/copies';
+} from '@/desktop/native/macos-files';
+import { errorMessage } from '@/domain/errors';
+import { isCopyName } from '@/domain/remote/copies';
 
 type ReservationTrash = (file: string) => Promise<TrashReceipt>;
 

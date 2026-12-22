@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveOutline } from '../src/renderer/previews/pdf/outline';
+import { resolveOutline } from '@/renderer/previews/pdf/outline';
 
 const reference = { num: 12, gen: 0 };
 const pdf = {

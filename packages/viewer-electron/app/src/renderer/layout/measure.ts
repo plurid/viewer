@@ -3,11 +3,11 @@
  * page sizes. A photo's header gives its pixels; its thumbnail, drawn upright from its EXIF
  * orientation, says whether they are turned.
  */
-import type { FileEntry } from '../../domain/contracts';
-import type { Size } from '../../domain/layout/geometry';
-import { layoutFileKind, sourceLimits } from '../../domain/layout/sources';
-import type { ImageSource, LayoutSource } from '../../domain/layout/sources';
-import { errorMessage } from '../../domain/errors';
+import type { FileEntry } from '@/domain/contracts';
+import type { Size } from '@/domain/layout/geometry';
+import { layoutFileKind, sourceLimits } from '@/domain/layout/sources';
+import type { ImageSource, LayoutSource } from '@/domain/layout/sources';
+import { errorMessage } from '@/domain/errors';
 import { openLayoutDocument } from './pdf';
 import type { LayoutDocument } from './pdf';
 

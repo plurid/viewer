@@ -1,11 +1,11 @@
-import { receiveSessionKeys } from '../../keys/session';
+import { receiveSessionKeys } from '@/renderer/keys/session';
 import { useConfirmation } from './ConfirmAction';
-import { ModelSettings } from '../models/ModelSettings';
-import { FilePermissions } from '../permissions/FilePermissions';
+import { ModelSettings } from '@/renderer/ui/models/ModelSettings';
+import { FilePermissions } from '@/renderer/ui/permissions/FilePermissions';
 import { PrivacyInformation } from './PrivacyInformation';
 import type { SettingsChange } from './settings-edits';
-import { SettingsEditQueue } from '../../settings/persistence/edit-queue';
-import { failedFlush } from '../../../domain/persistence/flush';
+import { SettingsEditQueue } from '@/renderer/settings/persistence/edit-queue';
+import { failedFlush } from '@/domain/persistence/flush';
 import {
   TerminalSettings,
   CustomActionSettings,
@@ -13,32 +13,32 @@ import {
   FolderOverrideSettings,
 } from './AutomationSettings';
 import { useEffect, useRef, useState } from 'react';
-import type { SettingsSnapshot, SettingsPatch } from '../../../domain/services';
+import type { SettingsSnapshot, SettingsPatch } from '@/domain/services';
 import { pageReset } from './page-resets';
-import { categories, settingCatalog, settingOffered } from '../../../domain/preferences/catalog';
-import { Icon } from '../Icon';
-import { Loading } from '../primitives';
+import { categories, settingCatalog, settingOffered } from '@/domain/preferences/catalog';
+import { Icon } from '@/renderer/ui/Icon';
+import { Loading } from '@/renderer/ui/primitives';
 import type { SettingsEditor } from './editor';
 import { CatalogSettings } from './CatalogSettings';
 import { NavigationSettings } from './NavigationSettings';
 import { LicenseSettings } from './LicenseSettings';
-import type { LicenseStatus } from '../../../domain/license/license';
+import type { LicenseStatus } from '@/domain/license/license';
 import { SearchSettings } from './SearchSettings';
 import { RecipeSettings } from './RecipeSettings';
 import { AgentSettings } from './AgentSettings';
 import { ShortcutSettings } from './ShortcutSettings';
 import { ThemeSettings } from './ThemeSettings';
-import type { CustomAction } from '../../../domain/automation/actions';
-import { useTheme, useThemeVariables } from '../theme';
+import type { CustomAction } from '@/domain/automation/actions';
+import { useTheme, useThemeVariables } from '@/renderer/ui/theme';
 import { settingsDiscovery } from './discovery';
-import { SpeechSettings } from '../../speech/SpeechSettings';
-import { resolvedShortcut } from '../../../domain/preferences/shortcuts';
-import { errorMessage } from '../../../domain/errors';
-import { readServerSettingsFocus } from '../../../domain/remote/settings-focus';
-import type { ServerSettingsTarget } from '../../../domain/remote/settings-focus';
-import { PathHome } from '../PathLabel';
+import { SpeechSettings } from '@/renderer/speech/SpeechSettings';
+import { resolvedShortcut } from '@/domain/preferences/shortcuts';
+import { errorMessage } from '@/domain/errors';
+import { readServerSettingsFocus } from '@/domain/remote/settings-focus';
+import type { ServerSettingsTarget } from '@/domain/remote/settings-focus';
+import { PathHome } from '@/renderer/ui/PathLabel';
 import { ServerSettings } from './ServerSettings';
-import { useServers } from '../../remote/servers';
+import { useServers } from '@/renderer/remote/servers';
 
 const noThemes = { themes: [], theme: { dark: '', light: '' } };
 export function SettingsWindow() {

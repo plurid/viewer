@@ -3,8 +3,8 @@ import {
   recordedShortcut,
   validShortcut,
   validGlobalShortcut,
-} from '../../../domain/preferences/shortcuts';
-import { keyGlyphs, keyName } from '../../../domain/preferences/keymap';
+} from '@/domain/preferences/shortcuts';
+import { keyGlyphs, keyName } from '@/domain/preferences/keymap';
 const sequenceText = (keys: readonly string[]) => keys.map(keyGlyphs).join(' ');
 /**
  * Press to set a key. A shortcut or prefix is a chord with ⌃ or ⌘; a leader is any key;

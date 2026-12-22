@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
-import { initialize, getState } from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
-import { resetKnownFolders } from '../src/renderer/explorer/folder-availability';
-import { useFolderSuggestions } from '../src/renderer/explorer/useFolderSuggestions';
+import { initialize, getState } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
+import { resetKnownFolders } from '@/renderer/explorer/folder-availability';
+import { useFolderSuggestions } from '@/renderer/explorer/useFolderSuggestions';
 
 afterEach(() => {
   vi.useRealTimers();

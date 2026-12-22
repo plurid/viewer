@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
-import type { FoundWorkspaces } from '../src/desktop/workspaces/found-workspaces';
-import { Desktop } from '../src/desktop/bridge';
-import { DefinedWorkspaces } from '../src/desktop/workspaces/defined-workspaces';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+import type { FoundWorkspaces } from '@/desktop/workspaces/found-workspaces';
+import { Desktop } from '@/desktop/bridge';
+import { DefinedWorkspaces } from '@/desktop/workspaces/defined-workspaces';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 vi.mock('electron', () => ({ app: { getPath: () => '/fixtures' } }));

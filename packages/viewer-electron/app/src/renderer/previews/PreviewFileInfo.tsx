@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { usePreviewSize } from './PreviewSize';
 
 /** Keep the extension and the end of the stem when a filename loses its middle. */

@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { PreviewContext } from '../contracts';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { useOfficeDocument } from '../useOfficeDocument';
-import { useHtmlPreview } from '../web/useHtmlPreview';
-import { Failure, Loading } from '../../ui/primitives';
-import { Icon } from '../../ui/Icon';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { useOfficeDocument } from '@/renderer/previews/useOfficeDocument';
+import { useHtmlPreview } from '@/renderer/previews/web/useHtmlPreview';
+import { Failure, Loading } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
 import './mail.css';
 
 /** A saved web page and its embedded assets served without scripts or network access. */

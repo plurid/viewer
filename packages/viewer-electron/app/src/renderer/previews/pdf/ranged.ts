@@ -1,5 +1,5 @@
 import { PDFDataRangeTransport } from 'pdfjs-dist';
-import { sourceBytes } from '../binary/source';
+import { sourceBytes } from '@/renderer/previews/binary/source';
 
 /** The most one request for a range of a PDF asks for: pdf.js may ask for larger ones. */
 const pieceBytes = 8 * 1024 * 1024;

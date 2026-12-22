@@ -1,4 +1,4 @@
-import type { HandoffNesting } from '../../../domain/fabrication/handoff';
+import type { HandoffNesting } from '@/domain/fabrication/handoff';
 
 /**
  * NESTINGS READY TO SAVE: each thickness's nesting a Layout plane has checked, or one nested for a

@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { EditorView } from '@codemirror/view';
-import type { HtmlPreview } from '../src/domain/previews/web';
-import type { TextBuffer, TextVersion } from '../src/domain/editing/documents';
-import HTMLPreview from '../src/renderer/previews/web/HTMLPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { editingPlane, routeToEditor } from '../src/renderer/editing/planes';
-import { activeWorkspace, addPane, flushState, initialize } from '../src/renderer/state/store';
+import type { HtmlPreview } from '@/domain/previews/web';
+import type { TextBuffer, TextVersion } from '@/domain/editing/documents';
+import HTMLPreview from '@/renderer/previews/web/HTMLPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { editingPlane, routeToEditor } from '@/renderer/editing/planes';
+import { activeWorkspace, addPane, flushState, initialize } from '@/renderer/state/store';
 
 const original = '<!doctype html><html><body><h1>Saved page</h1></body></html>\n';
 let saved: string;

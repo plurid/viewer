@@ -1,4 +1,4 @@
-import type { ImageConversion } from '../contracts';
+import type { ImageConversion } from '@/domain/contracts';
 
 /** Formats the system image decoder reads on macOS, which quick actions accept. */
 export const convertibleExtensions: ReadonlySet<string> = new Set([

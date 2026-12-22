@@ -14,15 +14,15 @@ import {
   effectiveWindowUI,
 } from './state/effective-ui';
 import type { SpatialOverviewHandle } from './workspace/overlays/useSpatialOverview';
-import { errorMessage } from '../domain/errors';
-import { homeText } from '../domain/files/path-label';
+import { errorMessage } from '@/domain/errors';
+import { homeText } from '@/domain/files/path-label';
 import { flushWindowDocuments, flushWorkspace } from './state/persistence';
-import { failedFlush } from '../domain/persistence/flush';
+import { failedFlush } from '@/domain/persistence/flush';
 import { prepareNoteTrash, finishNoteTrash } from './notes/sessions';
 import { savePatch } from './state/core';
 import { receiveWorkspaces } from './state/workspaces';
-import type { LaunchRequest } from '../domain/workspaces/launch';
-import { parentPath } from '../domain/workspaces/planes';
+import type { LaunchRequest } from '@/domain/workspaces/launch';
+import { parentPath } from '@/domain/workspaces/planes';
 import { useWorkspaceController } from './workspace/controller';
 import { executeAgentNavigation } from './workspace/agent-navigation';
 import { programCommands } from './commands/programs';
@@ -33,8 +33,8 @@ import { explorerCommandIDs, windowKeyCommand } from './explorer/input';
 /** Native window chrome stays quiet; commands follow the active file, folder or preview. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type PluridApplicationHandle } from '@plurid/plurid-react';
-import type { FolderPane } from '../domain/contracts';
-import { agentDispatchRefusal } from '../domain/agents/safety';
+import type { FolderPane } from '@/domain/contracts';
+import { agentDispatchRefusal } from '@/domain/agents/safety';
 import { selectedFiles, focusPlane } from './workspace/sessions';
 import {
   activeWorkspace,
@@ -91,7 +91,7 @@ import { windowCommandInvoke } from './commands/invoke';
 import { CommandsContext, useCommands, useCommandSource } from './commands/context';
 import { CommandRegistry, type CommandContext } from './commands/registry';
 import { windowCommands } from './commands/window';
-import type { WatchSummary } from '../domain/agents/observation';
+import type { WatchSummary } from '@/domain/agents/observation';
 import { CommandPalette } from './commands/CommandPalette';
 import { quickPreviewRequest } from './commands/quick-preview';
 import type { PaletteMode } from './commands/palette-modes';
@@ -107,7 +107,7 @@ import { ContextMenu } from './ui/ContextMenu';
 import { OpenWithDialog } from './ui/navigation/OpenWithDialog';
 import { Volumes } from './ui/navigation/Volumes';
 import { Trash } from './ui/trash/Trash';
-import { trashLocation } from '../domain/files/trash';
+import { trashLocation } from '@/domain/files/trash';
 import { openWorkspacePath } from './workspace/open-path';
 import { requestRefresh } from './state/refresh';
 import { useWindowEvent } from './app/window-events';
@@ -117,17 +117,15 @@ import {
   resolvedShortcut,
   shortcutGlyphs,
   withShortcut,
-} from '../domain/preferences/shortcuts';
-import { plural } from '../domain/plural';
+} from '@/domain/preferences/shortcuts';
+import { plural } from '@/domain/plural';
 import { dialogOpen, overlayOpen } from './ui/modal';
 import { savedDefinitionsKey } from './state/saved-keys';
-import { isActiveJob } from '../domain/operations/jobs';
+import { isActiveJob } from '@/domain/operations/jobs';
 import { invalidateThumbnails } from './explorer/thumbnail-cache';
 import { SpaceOverlay } from './workspace/tours/TourBar';
 import { CheckPanel } from './fabrication/CheckPanel';
 import { subscribeJobContents } from './fabrication/contents';
-
-/** A document preview's own find, which ⌘F opens in its plane: PDF, DjVu, EPUB. */
 
 export function App() {
   const registry = useMemo(

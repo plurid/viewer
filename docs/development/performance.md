@@ -40,6 +40,12 @@ which makes the main process print a `VIEWER_PERF` JSON report four times a seco
 Results go to `out/perf/<time>/responsiveness.json`. Compare runs of the same scenario on the same
 machine, and don't poll the app over IPC during a workload: the polling becomes part of the result.
 
+## Camera
+
+`tests/native/camera-profile.ts <planes>` turns, pans and zooms a hidden workspace of that many
+folder planes with wheel events. For each movement it prints the time a wheel step costs and the
+functions that took it. Run it as the responsiveness scenario above.
+
 ## Reopen and lifetime audit
 
 The mixed-workspace scenario opens 20 views: folders, document/data/model/media previews, browser
@@ -102,6 +108,11 @@ application-wide latency or network-volume guarantees. All fixtures and the resu
 crawling and content extraction; run it with `VIEWER_TEST_PRESERVE=1` and
 `VIEWER_TEST_NO_REMOVAL=1`, as above, so its temporary folder is kept. Keep those costs separate
 from mounted-provider latency and first-open parsing.
+
+`tools/copy-benchmark.ts` copies small files through the operation queue alone and adds up the time
+in the journal, file coordination and the Undo record. Run it with `VIEWER_TEST_PRESERVE=1` and
+`VIEWER_TEST_NO_REMOVAL=1`; the argument is the file count. On 2026-12-22, 1,000 files took 9.7
+seconds with one sync per file and 2.6 with a shared one.
 
 `tests/native/preview-latency.ts` times Quick Preview from the Space key to the first frame with
 content, in the page itself, for a small EPUB, DOCX, XLSX, PDF, DjVu, JPEG and Markdown file, and

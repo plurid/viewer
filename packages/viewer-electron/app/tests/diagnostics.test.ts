@@ -2,7 +2,7 @@ import { licensePayload, licenseSignature } from './support/diagnostic-license';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DiagnosticLog } from '../src/desktop/diagnostics/diagnostics';
+import { DiagnosticLog } from '@/desktop/diagnostics/diagnostics';
 import {
   DiagnosticBudget,
   MainFailures,
@@ -10,11 +10,11 @@ import {
   diagnosticText,
   recordConsoleErrors,
   redactSecrets,
-} from '../src/desktop/diagnostics/failures';
-import { shellQuote } from '../src/desktop/terminals/terminal-launch';
-import { UtilityClient, reportWorkers } from '../src/desktop/workers/utility-client';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { boundedText, boundedTextTail } from '../src/domain/diagnostics/text';
+} from '@/desktop/diagnostics/failures';
+import { shellQuote } from '@/desktop/terminals/terminal-launch';
+import { UtilityClient, reportWorkers } from '@/desktop/workers/utility-client';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { boundedText, boundedTextTail } from '@/domain/diagnostics/text';
 
 let root: string;
 beforeEach(async () => {

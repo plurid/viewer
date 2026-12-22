@@ -1,10 +1,10 @@
 /** Settings: one scene for each section the catalog lists. */
-import { categories } from '../../../src/domain/preferences/catalog';
-import { pageCall } from '../../../tests/native/runtime/page-function';
-import { NewerBuildNeeded } from '../page';
-import { reviewActions, sampleFolders } from '../samples';
-import type { ReviewArea, Scene } from '../types';
-import { coverageVariants, variant } from '../variants';
+import { categories } from '@/domain/preferences/catalog';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { NewerBuildNeeded } from '@tools/review/page';
+import { reviewActions, sampleFolders } from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
+import { coverageVariants, variant } from '@tools/review/variants';
 
 /** The Shared Edge Rule and the owner's standards for a Settings page. */
 const settingsPage = [

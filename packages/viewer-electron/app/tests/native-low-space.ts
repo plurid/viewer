@@ -8,10 +8,10 @@ import { promisify } from 'node:util';
 import { createFixtures } from './fixtures';
 import { ownedApp, until } from './owned-app';
 import { pageCall } from './native/runtime/page-function';
-import { defaultSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import type { RendererOperationRequest } from '../src/domain/contracts';
-import { trashTemporary } from '../tools/temporary';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import type { RendererOperationRequest } from '@/domain/contracts';
+import { trashTemporary } from '@tools/temporary';
 
 const binary = process.env.VIEWER_TEST_BINARY!,
   evidence = process.env.VIEWER_LOW_SPACE_EVIDENCE!;

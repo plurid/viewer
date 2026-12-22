@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SavedState } from '../src/domain/contracts';
-import type { ActionContext, ActionRequest } from '../src/domain/services';
-import type { CheckpointRecord, CheckpointReply } from '../src/domain/operations/change-plan';
+import type { SavedState } from '@/domain/contracts';
+import type { ActionContext, ActionRequest } from '@/domain/services';
+import type { CheckpointRecord, CheckpointReply } from '@/domain/operations/change-plan';
 import { ownedApp, until } from './owned-app';
 import { click, countOf, exists, textOf } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 const root = await temporaryRoot('viewer-native-review-');
 const profile = root + '/Profile',
   source = root + '/Source',

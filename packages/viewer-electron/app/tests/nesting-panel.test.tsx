@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import { validateTransform } from '../src/domain/operations/transforms';
-import { NestingPanel } from '../src/renderer/layout/nesting/NestingPanel';
-import { flushState, getState, initialize } from '../src/renderer/state/store';
-import { nestingParts } from '../tools/playground/samples/nesting';
-import { jobParts } from '../tools/playground/samples/fabrication';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import { validateTransform } from '@/domain/operations/transforms';
+import { NestingPanel } from '@/renderer/layout/nesting/NestingPanel';
+import { flushState, getState, initialize } from '@/renderer/state/store';
+import { nestingParts } from '@tools/playground/samples/nesting';
+import { jobParts } from '@tools/playground/samples/fabrication';
 import { choiceLabel } from './support/choice-button';
 
 const { openPath } = vi.hoisted(() => ({ openPath: vi.fn(async () => {}) }));
-vi.mock('../src/renderer/workspace/context', () => ({ useWorkspace: () => ({ openPath }) }));
+vi.mock('@/renderer/workspace/context', () => ({ useWorkspace: () => ({ openPath }) }));
 /** The panel's workers, run in this thread: the same reader and search, a short budget. */
-vi.mock('../src/renderer/layout/nesting/workers', async () => {
-  const { readCutDrawing } = await import('../src/domain/layout/nesting/drawing');
-  const { extractParts, suggestedMarks } = await import('../src/domain/layout/nesting/parts');
-  const { nestSearch } = await import('../src/domain/layout/nesting/search');
-  const { nestingParts } = await import('../tools/playground/samples/nesting');
-  const { autocadDXF, jobParts } = await import('../tools/playground/samples/fabrication');
+vi.mock('@/renderer/layout/nesting/workers', async () => {
+  const { readCutDrawing } = await import('@/domain/layout/nesting/drawing');
+  const { extractParts, suggestedMarks } = await import('@/domain/layout/nesting/parts');
+  const { nestSearch } = await import('@/domain/layout/nesting/search');
+  const { nestingParts } = await import('@tools/playground/samples/nesting');
+  const { autocadDXF, jobParts } = await import('@tools/playground/samples/fabrication');
   const sources: Record<string, () => string> = {
     ...nestingParts,
     ...Object.fromEntries(

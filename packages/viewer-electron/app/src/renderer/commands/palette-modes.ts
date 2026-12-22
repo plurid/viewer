@@ -3,7 +3,7 @@
  * it: commands (⌘K), files (⌘F), workspaces, and the modes a first character chooses.
  */
 export type PaletteMode =
-  'commands' | 'files' | 'workspaces' | 'settings' | 'line' | 'prompt' | 'shell';
+  'commands' | 'files' | 'recent-files' | 'workspaces' | 'settings' | 'line' | 'prompt' | 'shell';
 /** The first characters that choose a mode, in the commands palette. */
 export const palettePrefixes = {
   /** Settings alone, as ⌘, opens Settings. */

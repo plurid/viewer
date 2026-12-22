@@ -1,8 +1,8 @@
 import DxfParser from 'dxf-parser';
 import { describe, expect, it } from 'vitest';
-import { readCutDrawing } from '../src/domain/layout/nesting/drawing';
-import { sheetDXF } from '../src/domain/layout/nesting/dxf-writer';
-import { cuttingEstimate } from '../src/domain/layout/nesting/estimate';
+import { readCutDrawing } from '@/domain/layout/nesting/drawing';
+import { sheetDXF } from '@/domain/layout/nesting/dxf-writer';
+import { cuttingEstimate } from '@/domain/layout/nesting/estimate';
 import {
   areaText,
   durationText,
@@ -13,33 +13,33 @@ import {
   sizeText,
   speedText,
   weightText,
-} from '../src/domain/layout/nesting/format';
-import { insideRings, placementMatrix } from '../src/domain/layout/nesting/geometry';
-import { nestOnce, Orientations, type NestProblem } from '../src/domain/layout/nesting/nest';
-import { offcutOf } from '../src/domain/layout/nesting/offcut';
-import { extractParts, suggestedMarks, type Part } from '../src/domain/layout/nesting/parts';
+} from '@/domain/layout/nesting/format';
+import { insideRings, placementMatrix } from '@/domain/layout/nesting/geometry';
+import { nestOnce, Orientations, type NestProblem } from '@/domain/layout/nesting/nest';
+import { offcutOf } from '@/domain/layout/nesting/offcut';
+import { extractParts, suggestedMarks, type Part } from '@/domain/layout/nesting/parts';
 import {
   cuttingPresets,
   inchSheetPresets,
   presetFor,
   sheetAllowance,
   sheetName,
-} from '../src/domain/layout/nesting/plan';
-import type { NestDirection } from '../src/domain/layout/nesting/plan';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
-import { nestPart, nestProblem, type PartChoice } from '../src/domain/layout/nesting/problem';
-import { areaBound, packBoxes } from '../src/domain/layout/nesting/rectangles';
+} from '@/domain/layout/nesting/plan';
+import type { NestDirection } from '@/domain/layout/nesting/plan';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { nestPart, nestProblem, type PartChoice } from '@/domain/layout/nesting/problem';
+import { areaBound, packBoxes } from '@/domain/layout/nesting/rectangles';
 import {
   baseCell,
   hostsFirst,
   hostsOf,
   nestSearch,
   type NestUpdate,
-} from '../src/domain/layout/nesting/search';
-import { verifyNest } from '../src/domain/layout/nesting/verify';
-import { nestingAdvice } from '../src/domain/layout/nesting/advice';
-import { cad, drawing, nestingParts } from '../tools/playground/samples/nesting';
+} from '@/domain/layout/nesting/search';
+import { verifyNest } from '@/domain/layout/nesting/verify';
+import { nestingAdvice } from '@/domain/layout/nesting/advice';
+import { cad, drawing, nestingParts } from '@tools/playground/samples/nesting';
 
 const read = (text: string, options: { together?: boolean; scale?: number } = {}) => {
   const cut = readCutDrawing(text);

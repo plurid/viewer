@@ -7,10 +7,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
-import type { Choice } from '../src/renderer/ui/ChoiceMenu';
-import { ChoiceButton, MenuButton } from '../src/renderer/ui/ChoiceMenu';
-import { FormField } from '../src/renderer/ui/FormField';
-import { Row } from '../src/renderer/ui/primitives';
+import type { Choice } from '@/renderer/ui/ChoiceMenu';
+import { ChoiceButton, MenuButton } from '@/renderer/ui/ChoiceMenu';
+import { FormField } from '@/renderer/ui/FormField';
+import { Row } from '@/renderer/ui/primitives';
 import { choiceLabel } from './support/choice-button';
 
 afterEach(cleanup);

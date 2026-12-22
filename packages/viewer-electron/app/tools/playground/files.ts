@@ -1,5 +1,5 @@
-import { lstat } from '../../src/desktop/files/stats';
-import { itemIdentity } from '../../src/domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { constants } from 'node:fs';
 import { mkdir, open, readFile, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';

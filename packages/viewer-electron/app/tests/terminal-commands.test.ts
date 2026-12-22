@@ -5,11 +5,11 @@
  * planes start (Settings → Browsing).
  */
 import { beforeEach, expect, it, vi } from 'vitest';
-import { programCommands } from '../src/renderer/commands/programs';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { activeWorkspace, initialize } from '../src/renderer/state/store';
-import { agentCommandID } from '../src/domain/agents/safety';
+import { programCommands } from '@/renderer/commands/programs';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, initialize } from '@/renderer/state/store';
+import { agentCommandID } from '@/domain/agents/safety';
 
 const newTerminal = vi.fn();
 const workspace = { newTerminal, rootID: () => 'root' } as unknown as WorkspaceController;

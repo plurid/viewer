@@ -1,15 +1,15 @@
-import { createTaskLabel } from '../../../domain/agents/review';
+import { createTaskLabel } from '@/domain/agents/review';
 import { useMemo, useState } from 'react';
 import {
   validBranchName,
   worktreeDestination,
   type WorktreeCatalog,
   type WorktreeCreation,
-} from '../../../domain/comparison/worktrees';
-import { pathFromInput, pathInputText } from '../../../domain/files/path-label';
-import { PathLabel, useHome } from '../../ui/PathLabel';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { errorMessage } from '../../../domain/errors';
+} from '@/domain/comparison/worktrees';
+import { pathFromInput, pathInputText } from '@/domain/files/path-label';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { errorMessage } from '@/domain/errors';
 
 export function CreateWorktree({
   catalog,

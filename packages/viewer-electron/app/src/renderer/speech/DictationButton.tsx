@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DictationDialog } from './DictationDialog';
-import { IconButton } from '../ui/primitives';
+import { IconButton } from '@/renderer/ui/primitives';
 
 /** A changed target unmounts capture; a transcript can never land in a different document. */
 export function DictationButton({

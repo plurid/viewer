@@ -1,9 +1,10 @@
-import { restoreReaderError } from '../../domain/previews/reader-problem';
-import type { ReaderProblemFields } from '../../domain/previews/reader-problem';
+import type { PauseSwitch } from '@/domain/operations/pause';
+import { restoreReaderError } from '@/domain/previews/reader-problem';
+import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
 import { utilityProcess, type UtilityProcess } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
-import { assetRootArguments } from '../native/assets';
+import { assetRootArguments } from '@/desktop/native/assets';
 import { callProgressEvent } from './call-progress';
 
 /** Where a worker runs: a utility process, or a thread for tests that cannot spawn one. */
@@ -15,6 +16,8 @@ export type WorkerMethods = Record<string, { args: unknown[]; reply: unknown }>;
 export type ClientMethods = {
   cancel: { args: [id: string]; reply: unknown };
   close: { args: []; reply: unknown };
+  /** Holds a call that was made with a pause switch, or lets it go on. */
+  pause: { args: [id: string, paused: boolean]; reply: unknown };
 };
 type MethodName<Methods extends WorkerMethods> = keyof Methods & string;
 /** A request as the worker receives it: narrowing `method` types its `args`. */
@@ -25,8 +28,8 @@ export type WorkerRequest<Methods extends WorkerMethods> = {
 export type CallProgress = (value: unknown) => void;
 /** A method without arguments may be called without them. */
 type CallArguments<Args extends unknown[]> = [] extends Args
-  ? [args?: Args, signal?: AbortSignal, progress?: CallProgress]
-  : [args: Args, signal?: AbortSignal, progress?: CallProgress];
+  ? [args?: Args, signal?: AbortSignal, progress?: CallProgress, pause?: PauseSwitch]
+  : [args: Args, signal?: AbortSignal, progress?: CallProgress, pause?: PauseSwitch];
 
 interface Reply extends ReaderProblemFields {
   id?: string;
@@ -126,6 +129,7 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
       timer: ReturnType<typeof setTimeout>;
       cleanup(): void;
       progress?: CallProgress;
+      pause?: PauseSwitch;
     }
   >();
   constructor(
@@ -161,7 +165,8 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
         // a call that says it is moving gets its whole deadline again
         const call = this.pending.get(reply.id);
         if (call?.progress) {
-          call.timer.refresh();
+          // blocks on their way when it was paused still arrive: no deadline starts again for them
+          if (!call.pause?.paused) call.timer.refresh();
           call.progress(reply.value);
         }
         return;
@@ -196,14 +201,15 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
   }
   /**
    * A call ends with its reply or after the client's timeout. With `progress`, the timeout counts
-   * from the worker's last progress event for the call, so long work ends only once it stalls.
+   * from the worker's last progress event for the call, so long work ends only once it stalls. With
+   * `pause`, the worker is told to hold the call, and no deadline runs meanwhile.
    */
   async call<M extends MethodName<Methods>>(
     method: M,
-    ...[args, signal, progress]: CallArguments<Methods[M]['args']>
+    ...[args, signal, progress, pause]: CallArguments<Methods[M]['args']>
   ): Promise<Methods[M]['reply']> {
     await this.start();
-    return this.post(method, args ?? ([] as Methods[M]['args']), signal, progress);
+    return this.post(method, args ?? ([] as Methods[M]['args']), signal, progress, pause);
   }
   /** Sends without starting the worker: for its own initialization. */
   async post<M extends MethodName<Methods>>(
@@ -211,8 +217,16 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
     args: Methods[M]['args'],
     signal?: AbortSignal,
     progress?: CallProgress,
+    pause?: PauseSwitch,
   ): Promise<Methods[M]['reply']> {
-    return (await this.send(method, args, signal, undefined, progress)) as Methods[M]['reply'];
+    return (await this.send(
+      method,
+      args,
+      signal,
+      undefined,
+      progress,
+      pause,
+    )) as Methods[M]['reply'];
   }
   private send(
     method: string,
@@ -220,6 +234,7 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
     signal?: AbortSignal,
     timeout = this.options.timeout ?? 120000,
     progress?: CallProgress,
+    pause?: PauseSwitch,
   ): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (this.closed && method !== 'close') {
@@ -235,7 +250,13 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
         return;
       }
       const id = randomUUID();
-      const cleanup = () => signal?.removeEventListener('abort', cancel);
+      let unheard: (() => void) | undefined;
+      let endRest: (() => void) | undefined;
+      const cleanup = () => {
+        signal?.removeEventListener('abort', cancel);
+        unheard?.();
+        endRest?.();
+      };
       const fail = (message: string) => {
         clearTimeout(timer);
         cleanup();
@@ -248,11 +269,23 @@ export class UtilityClient<Methods extends WorkerMethods = WorkerMethods> {
         reject(new Error(message));
       };
       const cancel = () => fail('The task was canceled.');
-      const timer = setTimeout(() => fail('Background operation timed out.'), timeout);
+      let timer = setTimeout(() => fail('Background operation timed out.'), timeout);
       signal?.addEventListener('abort', cancel, { once: true });
-      this.pending.set(id, { resolve, reject, timer, cleanup, progress });
+      this.pending.set(id, { resolve, reject, timer, cleanup, progress, pause });
       try {
         this.child.postMessage({ id, method, args });
+        const hold = (paused: boolean) => {
+          const call = this.pending.get(id);
+          if (!call) return;
+          clearTimeout(timer);
+          if (!paused) timer = setTimeout(() => fail('Background operation timed out.'), timeout);
+          call.timer = timer;
+          this.child?.postMessage({ id: randomUUID(), method: 'pause', args: [id, paused] });
+          endRest?.();
+          endRest = paused ? pause!.rest() : undefined;
+        };
+        unheard = pause?.listen(hold);
+        if (pause?.paused) hold(true);
       } catch (error) {
         clearTimeout(timer);
         cleanup();

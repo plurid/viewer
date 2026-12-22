@@ -1,4 +1,4 @@
-import type { ChatMessage } from '../../domain/models/chat';
+import type { ChatMessage } from '@/domain/models/chat';
 
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);

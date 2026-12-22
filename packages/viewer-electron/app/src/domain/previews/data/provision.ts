@@ -3,10 +3,6 @@ import { parseXML } from './xml';
 import { xmlPlistValue } from './plist';
 import { base64Bytes } from '../keys/certificates';
 
-/**
- * An Apple provisioning profile: a CMS-signed envelope around an XML property list. The list is
- * found by its own markers in the envelope's bytes; the signature is not checked.
- */
 /** iOS and visionOS profiles, and macOS ones. */
 export const provisionFormats = ['mobileprovision', 'provisionprofile'] as const;
 export const provisionLimits = {
@@ -54,6 +50,10 @@ function find(bytes: Uint8Array, marker: string, from: number, to: number): numb
 }
 
 /** The XML property list inside a profile's envelope. */
+/**
+ * An Apple provisioning profile: a CMS-signed envelope around an XML property list. The list is
+ * found by its own markers in the envelope's bytes; the signature is not checked.
+ */
 export function provisionPlist(bytes: Uint8Array): string {
   if (bytes.length > provisionLimits.bytes)
     throw new Error('The provisioning profile is larger than 4 MB.');

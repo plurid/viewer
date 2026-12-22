@@ -5,11 +5,11 @@ import path from 'node:path';
 import { ownedApp, until } from './owned-app';
 import { click, countOf, exists } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import type { SavedState } from '../src/domain/contracts';
-import type { CheckpointRecord, CheckpointReply } from '../src/domain/operations/change-plan';
-import { entry } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { SavedState } from '@/domain/contracts';
+import type { CheckpointRecord, CheckpointReply } from '@/domain/operations/change-plan';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 const root = await temporaryRoot('viewer-native-collections-'),
   profile = path.join(root, 'Profile'),
   left = path.join(root, 'Left'),

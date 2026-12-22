@@ -1,4 +1,4 @@
-import { plural } from '../plural';
+import { plural } from '@/domain/plural';
 import { archiveHeadState } from './archive-headers';
 
 /** The most Viewer reads of one file inside an archive, to show it or to extract it. */

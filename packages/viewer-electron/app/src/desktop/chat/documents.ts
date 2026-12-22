@@ -1,5 +1,5 @@
-import { fileStat } from '../files/stats';
-import { sameVersionItem } from '../files/item-identity';
+import { fileStat } from '@/desktop/files/stats';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -8,8 +8,8 @@ import {
   chatDocumentSchema,
   storedChatDocumentSchema,
   type ChatDocument,
-} from '../../domain/models/chat';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/models/chat';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 const maximumStoredBytes = 16_000_000;
 

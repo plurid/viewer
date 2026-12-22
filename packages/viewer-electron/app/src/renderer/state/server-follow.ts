@@ -1,9 +1,9 @@
 // A plane showing a server file follows a rename of Viewer's, as a plane of this Mac follows its
 // file through `file-changes`.
-import type { OperationJob } from '../../domain/contracts';
-import { pathMapper } from '../../domain/files/changes';
-import { serverRenameMoves } from '../../domain/remote/follow';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { OperationJob } from '@/domain/contracts';
+import { pathMapper } from '@/domain/files/changes';
+import { serverRenameMoves } from '@/domain/remote/follow';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { getState, update } from './core';
 
 /**

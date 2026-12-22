@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import type { Bootstrap, HelpPane } from '../src/domain/contracts';
-import { paneTitle } from '../src/domain/workspaces/planes';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window';
-import HelpPlane from '../src/renderer/help/HelpPlane';
-import { addContentPane } from '../src/renderer/state/panes';
+import { stateSchema } from '@/desktop/persistence/storage';
+import type { Bootstrap, HelpPane } from '@/domain/contracts';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window';
+import HelpPlane from '@/renderer/help/HelpPlane';
+import { addContentPane } from '@/renderer/state/panes';
 import {
   activeWorkspace,
   flushState,
@@ -18,10 +18,10 @@ import {
   initialize,
   updatePane,
   useViewer,
-} from '../src/renderer/state/store';
-import { contentPlaneActions } from '../src/renderer/workspace/content-planes';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { paneRoute } from '../src/renderer/workspace/tree';
+} from '@/renderer/state/store';
+import { contentPlaneActions } from '@/renderer/workspace/content-planes';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { paneRoute } from '@/renderer/workspace/tree';
 
 // a small set of pages stands in for the documentation: what they say is not under test
 const fixture = vi.hoisted(() => ({
@@ -60,7 +60,7 @@ const fixture = vi.hoisted(() => ({
     ].join('\n'),
   } as Record<string, string>,
 }));
-vi.mock('../src/renderer/help/pages', () => ({
+vi.mock('@/renderer/help/pages', () => ({
   helpPageList: () => Object.keys(fixture.pages),
   helpText: (page: string) => fixture.pages[page],
   helpTitle: (page: string) => fixture.pages[page]?.split('\n')[0]!.slice(2),

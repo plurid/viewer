@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import OfficePreview from '../src/renderer/previews/modules/OfficePreview';
-import type { Resource } from '../src/domain/contracts';
-import type { OfficeLayoutRequest } from '../src/domain/previews/documents/layout';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { previewModules } from '../src/renderer/previews/registry';
+import OfficePreview from '@/renderer/previews/modules/OfficePreview';
+import type { Resource } from '@/domain/contracts';
+import type { OfficeLayoutRequest } from '@/domain/previews/documents/layout';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { previewModules } from '@/renderer/previews/registry';
 
-vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
+vi.mock('@/renderer/previews/modules/PDFPreview', () => ({
   default: ({ resource }: PreviewContext) => <div>Rendered {resource.id}</div>,
 }));
 afterEach(cleanup);

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { fileFamily } from './entries';
-import { sameJSON } from '../json';
+import { sameJSON } from '@/domain/json';
 
 /**
  * A lens groups the items directly inside one folder without moving them. Its groups form a

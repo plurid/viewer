@@ -1,5 +1,5 @@
-import type { Look } from '../../contracts';
-import { builtInTheme, type Theme } from '../../preferences/themes';
+import type { Look } from '@/domain/contracts';
+import { builtInTheme, type Theme } from '@/domain/preferences/themes';
 
 /**
  * DARK PAGES: PDF and Office previews draw a printed page dark, with light ink, for reading at

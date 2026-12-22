@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import type {
   ExperimentDocument as CanvasDocument,
   ExperimentAPI,
-} from '../../domain/robotics/experiment-canvases';
-import type { PlacementReport, PlacementComparison } from '../../domain/robotics/placement';
-import { errorMessage } from '../../domain/errors';
-import { Disclosure } from '../ui/Disclosure';
+} from '@/domain/robotics/experiment-canvases';
+import type { PlacementReport, PlacementComparison } from '@/domain/robotics/placement';
+import { errorMessage } from '@/domain/errors';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 
 export function PlacementCheckPanel({
   api,

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { remoteSearchPartial, remoteSearchQuery } from '../../domain/remote/search';
-import type { RemoteSearchBatch } from '../../domain/remote/search';
-import { QueryError } from '../../domain/search/query';
-import type { FileQuery } from '../../domain/search/query';
+import type { FileEntry } from '@/domain/contracts';
+import { remoteSearchPartial, remoteSearchQuery } from '@/domain/remote/search';
+import type { RemoteSearchBatch } from '@/domain/remote/search';
+import { QueryError } from '@/domain/search/query';
+import type { FileQuery } from '@/domain/search/query';
 
 const everything: FileQuery = { root: null, words: [], tags: [], needsStat: false };
 /** How often streamed matches reach the view while a search runs, as on this Mac. */

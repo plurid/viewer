@@ -4,7 +4,7 @@ import {
   rangeLabel,
   tableBounds,
   tableTSV,
-} from '../src/domain/previews/documents/table-selection';
+} from '@/domain/previews/documents/table-selection';
 
 const range = { fromRow: 1, toRow: 3, fromColumn: 1, toColumn: 2 };
 it('normalizes backwards ranges and includes intersecting merged cells', () => {

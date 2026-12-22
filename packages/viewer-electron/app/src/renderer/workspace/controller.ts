@@ -1,19 +1,19 @@
 import { viewNavigation } from './view-history';
 import { contentPlaneActions } from './content-planes';
-import { effectiveWindowSettings, effectiveWindowUI } from '../state/effective-ui';
-import type { PlanePlacement } from '../../domain/workspaces/project';
+import { effectiveWindowSettings, effectiveWindowUI } from '@/renderer/state/effective-ui';
+import type { PlanePlacement } from '@/domain/workspaces/project';
 import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import { pluridStateModules, type PluridApplicationHandle } from '@plurid/plurid-react';
 import { PLURID_PUBSUB_TOPIC, type TreePlane, type TreePlaneLocation } from '@plurid/plurid-data';
-import type { FileEntry, PreviewPane } from '../../domain/contracts';
-import type { EvidenceNavigation } from '../../domain/files/inspection';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { FileEntry, PreviewPane } from '@/domain/contracts';
+import type { EvidenceNavigation } from '@/domain/files/inspection';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import {
   baseName,
   itemPlaneType,
   matchingPane,
   normalizedPanePath,
-} from '../../domain/workspaces/planes';
+} from '@/domain/workspaces/planes';
 import {
   activeWorkspace,
   addPane,
@@ -32,43 +32,37 @@ import {
   reconcilePanes,
   removePanes,
   setActivePane,
-} from '../state/store';
+} from '@/renderer/state/store';
 import { focusPlane, rootOwners } from './sessions';
-import { editingPlane } from '../editing/planes';
-import { continueEditing } from '../editing/sessions';
-import { previewState } from '../previews/state';
-import { choosePreview } from '../previews/registry';
+import { editingPlane } from '@/renderer/editing/planes';
+import { continueEditing } from '@/renderer/editing/sessions';
+import { previewState } from '@/renderer/previews/state';
+import { choosePreview } from '@/renderer/previews/registry';
 import { repeatedPreviews } from './recovery';
 import { flattenTree, hostID, paneRoute, parentPaneID, linkedPaneID } from './tree';
 import { cancelWorkspaceFraming, frameWorkspace, whenWorkspaceAtRest } from './framing';
 import { applyTiling } from './tiling';
-import { explodePlan } from '../../domain/workspaces/explode';
+import { explodePlan } from '@/domain/workspaces/explode';
 import { folderPairArea, folderPairGeometry } from './folder-pair';
 import { frontPlaneDepth, planeLayoutGeometry } from './plane-layout';
 import type { WorkspaceController } from './context';
 import { openWorkspacePath } from './open-path';
 import { openTourFile, presentTour } from './tour';
 import { hasAnchorCamera, pluridStage, workspaceStage } from './tours/stage';
-import { isTourFile } from '../../domain/tours/tour';
-import { announce } from '../state/core';
-import { addContentPane, addServerPane } from '../state/panes';
-import { fileSelector } from '../explorer/anchors';
-import { connectLocalServers, localServerSessions } from '../local-servers/runtime';
+import { isTourFile } from '@/domain/tours/tour';
+import { announce } from '@/renderer/state/core';
+import { addContentPane, addServerPane } from '@/renderer/state/panes';
+import { fileSelector } from '@/renderer/explorer/anchors';
+import { connectLocalServers, localServerSessions } from '@/renderer/local-servers/runtime';
 import { rememberTiling, restoreTiling } from './tiling-history';
-import { gitTerminalProfileID } from '../../domain/comparison/git-actions';
-import { runGitAction } from '../git/runtime';
-import { taskController } from '../tasks/controller';
+import { gitTerminalProfileID } from '@/domain/comparison/git-actions';
+import { runGitAction } from '@/renderer/git/runtime';
+import { taskController } from '@/renderer/tasks/controller';
 import { captureStacks, restoreStacks, spatialActions } from './spatial-actions';
-import { noteFirstRunStep } from '../state/preferences';
+import { noteFirstRunStep } from '@/renderer/state/preferences';
 
 /** Where a new plane goes, as this window shows the space: its workspace may choose its own. */
 const openingPreference = () => effectiveWindowUI(getState()).space.opening;
-/**
- * Makes a plane the active one, as following a link does: it takes the wheel (plurid's
- * click-to-scroll owner, whose header is tinted) and the keys. The camera alone moved there, and the
- * plane clicked from stayed active. Plurid's selection, for moving planes, is left as
- * it is. A plane just spawned is activated once it is in the tree.
- */
 /** Asks the engine to place a new plane as a child of `parentPlaneID`, without moving the camera. */
 function spawnChildPlane(
   api: PluridApplicationHandle,
@@ -81,6 +75,12 @@ function spawnChildPlane(
     data: { route, parentPlaneID, link, framing: 'none' },
   });
 }
+/**
+ * Makes a plane the active one, as following a link does: it takes the wheel (plurid's
+ * click-to-scroll owner, whose header is tinted) and the keys. The camera alone moved there, and the
+ * plane clicked from stayed active. Plurid's selection, for moving planes, is left as
+ * it is. A plane just spawned is activated once it is in the tree.
+ */
 function activatePlane(engine: RefObject<PluridApplicationHandle | null>, id: string): void {
   const until = performance.now() + 1500;
   const attempt = () => {

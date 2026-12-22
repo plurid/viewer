@@ -1,15 +1,15 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import type { OperationJob } from '../../domain/contracts';
-import type { TerminalEvent } from '../../domain/automation/actions';
-import type { ChatDocument } from '../../domain/models/chat';
+import type { OperationJob } from '@/domain/contracts';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import type { ChatDocument } from '@/domain/models/chat';
 import {
   journalOriginSchema,
   type JournalAction,
   type JournalOrigin,
   type JournalPhase,
   type JournalSource,
-} from '../../domain/journal/events';
+} from '@/domain/journal/events';
 import type { JournalStore } from './store';
 
 interface Span {

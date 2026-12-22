@@ -1,16 +1,16 @@
-import { projectMatch } from '../../domain/workspaces/ownership';
-import { learnedLayout, layoutProposal } from '../workspaces/learned';
+import { projectMatch } from '@/domain/workspaces/ownership';
+import { learnedLayout, layoutProposal } from '@/desktop/workspaces/learned';
 import { shell } from 'electron';
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { definitionWasRemoved } from '../../domain/workspaces/catalog';
+import { definitionWasRemoved } from '@/domain/workspaces/catalog';
 import type { ApiHandlers } from './schemas';
-import type { WorkspaceDefinitions } from '../workspaces/definitions';
-import type { WorkspaceSessions } from '../windows/workspace-sessions';
-import type { DialogAccess } from '../native/dialogs';
-import { chooseRemembered } from '../native/dialogs';
-import type { DefinedWorkspaces } from '../workspaces/defined-workspaces';
+import type { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import type { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import type { DialogAccess } from '@/desktop/native/dialogs';
+import { chooseRemembered } from '@/desktop/native/dialogs';
+import type { DefinedWorkspaces } from '@/desktop/workspaces/defined-workspaces';
 
 interface DefinitionPorts {
   learningEnabled?(): boolean;

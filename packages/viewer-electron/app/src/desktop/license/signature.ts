@@ -6,10 +6,10 @@ import {
   licenseLimits,
   licensePayloadSchema,
   licenseSignatureLength,
-} from '../../domain/license/license';
-import type { LicensePayload } from '../../domain/license/license';
-import type { LicenseConfiguration } from '../release';
-import { feedPublicKey, httpsAddress } from '../updates/signature';
+} from '@/domain/license/license';
+import type { LicensePayload } from '@/domain/license/license';
+import type { LicenseConfiguration } from '@/desktop/release';
+import { feedPublicKey, httpsAddress } from '@/desktop/updates/signature';
 
 export interface LicenseEndpoint {
   key: KeyObject;

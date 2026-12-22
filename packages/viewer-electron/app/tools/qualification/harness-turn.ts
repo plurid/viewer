@@ -17,12 +17,12 @@
 import { execFile } from 'node:child_process';
 import { mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { AgentCoordinator } from '../../src/desktop/agents/coordinator';
-import { harnessWorkers } from '../../src/desktop/agents/harness/worker';
-import type { InstallationKind } from '../../src/desktop/agents/harness/installation';
-import { activeWork } from '../../src/domain/agents/delegation';
-import type { WorkPlan, WorkRecord, WorkReply } from '../../src/domain/agents/delegation';
-import { temporaryRoot } from '../temporary';
+import { AgentCoordinator } from '@/desktop/agents/coordinator';
+import { harnessWorkers } from '@/desktop/agents/harness/worker';
+import type { InstallationKind } from '@/desktop/agents/harness/installation';
+import { activeWork } from '@/domain/agents/delegation';
+import type { WorkPlan, WorkRecord, WorkReply } from '@/domain/agents/delegation';
+import { temporaryRoot } from '@tools/temporary';
 
 const kinds: readonly InstallationKind[] = ['codex', 'claude', 'agy'];
 const person = 1;

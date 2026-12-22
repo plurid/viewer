@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FolderPane } from '../src/domain/contracts';
-import type { NewCodeRequest } from '../src/domain/barcodes/found';
-import { encodeQR } from '../src/domain/barcodes/qr';
-import { codePath } from '../src/domain/barcodes/drawing';
-import type { FolderActions } from '../src/renderer/commands/folder';
-import { folderCommands } from '../src/renderer/commands/folder';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { CodeDialog } from '../src/renderer/explorer/CodeDialog';
-import { getState, initialize } from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
+import type { FolderPane } from '@/domain/contracts';
+import type { NewCodeRequest } from '@/domain/barcodes/found';
+import { encodeQR } from '@/domain/barcodes/qr';
+import { codePath } from '@/domain/barcodes/drawing';
+import type { FolderActions } from '@/renderer/commands/folder';
+import { folderCommands } from '@/renderer/commands/folder';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { CodeDialog } from '@/renderer/explorer/CodeDialog';
+import { getState, initialize } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
 
 const context = (changes: Partial<CommandContext> = {}): CommandContext => ({
   scope: 'folder',

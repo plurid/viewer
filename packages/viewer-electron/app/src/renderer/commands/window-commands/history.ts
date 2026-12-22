@@ -1,12 +1,13 @@
-import type { OperationJob } from '../../../domain/contracts';
-import { titleCase } from '../../../domain/title-case';
-import { getState, setOperationsOpen } from '../../state/store';
-import { redoableTime, undoableTime } from '../../state/jobs';
-import { lastLensRedo, lastLensUndo, redoLens, undoLens } from '../../state/lenses';
-import type { CommandDefinition } from '../registry';
+import { canPause } from '@/domain/operations/jobs';
+import type { OperationJob } from '@/domain/contracts';
+import { titleCase } from '@/domain/title-case';
+import { getState, setOperationsOpen } from '@/renderer/state/store';
+import { redoableTime, undoableTime } from '@/renderer/state/jobs';
+import { lastLensRedo, lastLensUndo, redoLens, undoLens } from '@/renderer/state/lenses';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
-import { forgetSuggestions, showHiddenInsights } from '../history';
-import { hasHiddenOffers } from '../../workspace/workspace-offer';
+import { forgetSuggestions, showHiddenInsights } from '@/renderer/commands/history';
+import { hasHiddenOffers } from '@/renderer/workspace/workspace-offer';
 
 /** Undo and Redo pick the most recent action, whether a file operation or a lens edit. */
 function latest(direction: 'undo' | 'redo') {
@@ -20,6 +21,9 @@ function latest(direction: 'undo' | 'redo') {
   if (lens && (!job || lens.time >= jobTime)) return { lens };
   return job ? { job } : undefined;
 }
+
+/** The copies and moves that can stand still, or do. */
+const pausable = () => getState().jobs.filter(canPause);
 
 /** File operation history: recent jobs, Undo and Redo. */
 export function historyCommands({ windowScope }: WindowScopes): CommandDefinition[] {
@@ -55,6 +59,21 @@ export function historyCommands({ windowScope }: WindowScopes): CommandDefinitio
       aliases: ['jobs', 'operations', 'progress', 'recent file operations', 'operation history'],
       when: windowScope,
       run: () => setOperationsOpen(!getState().operationsOpen, true),
+    },
+    {
+      id: 'pause-operations',
+      label: () => (pausable().some((job) => !job.paused) ? 'Pause Copies' : 'Resume Copies'),
+      group: 'Files',
+      icon: 'pause',
+      aliases: ['pause copy', 'resume copy', 'hold transfer', 'continue transfer'],
+      humanOnly: true,
+      when: (context) => windowScope(context) && pausable().length > 0,
+      run: async () => {
+        const jobs = pausable();
+        const paused = jobs.some((job) => !job.paused);
+        setOperationsOpen(true);
+        await Promise.all(jobs.map((job) => window.viewer.pauseJob(job.id, paused)));
+      },
     },
     {
       id: 'undo-file',

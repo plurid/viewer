@@ -1,13 +1,13 @@
-import { sameCapturedItem } from '../../domain/files/entries';
-import { lstat, stat, fileStat } from '../files/stats';
+import { sameCapturedItem } from '@/domain/files/entries';
+import { lstat, stat, fileStat } from '@/desktop/files/stats';
 
-import { versionIdentity } from '../../domain/files/item-identity';
+import { versionIdentity } from '@/domain/files/item-identity';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import type { CapturedTarget, TerminalStart } from '../../domain/automation/actions';
+import type { CapturedTarget, TerminalStart } from '@/domain/automation/actions';
 import {
   gitActionKinds,
   gitActionTarget,
@@ -18,11 +18,11 @@ import {
   type GitActionKind,
   type GitActionReply,
   type GitActionRequest,
-} from '../../domain/comparison/git-actions';
-import { entry } from '../files/filesystem';
-import { childEnvironment } from '../terminals/process-environment';
+} from '@/domain/comparison/git-actions';
+import { entry } from '@/desktop/files/filesystem';
+import { childEnvironment } from '@/desktop/terminals/process-environment';
 import { runGit, type GitRunner } from './git';
-import { containsPath } from '../files/containment';
+import { containsPath } from '@/desktop/files/containment';
 
 /** Private desktop launch specification. No public IPC accepts any of these program fields. */
 export interface GitTerminalLaunch {

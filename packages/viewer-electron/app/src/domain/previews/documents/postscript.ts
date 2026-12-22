@@ -1,5 +1,5 @@
-import type { Resource, ResourceRead } from '../../contracts';
-import { previewTextLimit } from '../../files/read-limits';
+import type { Resource, ResourceRead } from '@/domain/contracts';
+import { previewTextLimit } from '@/domain/files/read-limits';
 
 export const postscriptFormats = ['ps', 'eps', 'epsf', 'epsi', 'ai'] as const;
 export type PostScriptKind = 'PostScript document' | 'Encapsulated PostScript' | 'Illustrator';

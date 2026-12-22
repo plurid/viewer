@@ -5,9 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, open, readFile, realpath, symlink, writeFile, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { WebPreviews } from '../src/desktop/previews/web/service';
-import { webLimits } from '../src/desktop/previews/web/policy';
+import { temporaryRoot } from '@tools/temporary';
+import { WebPreviews } from '@/desktop/previews/web/service';
+import { webLimits } from '@/desktop/previews/web/policy';
 
 const replaced = vi.hoisted(() => new Set<string>());
 vi.mock('node:fs/promises', async (original) => {

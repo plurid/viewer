@@ -186,6 +186,8 @@ export interface ApplicationSettings {
     roots: string[];
     exclusions: string[];
     contentRoots: string[];
+    /** Whether a search also finds what a repository's `.gitignore` leaves out. */
+    includeIgnored?: boolean;
     paused: boolean;
     indexLimitMB?: number;
   };
@@ -510,6 +512,7 @@ export function defaultSettings(home: string): ApplicationSettings {
     tour: { dwell: 3000, duration: 900, loop: true },
     search: {
       roots: [home],
+      includeIgnored: false,
       indexLimitMB: 2000,
       exclusions: [home + '/Library', ...commonSearchExclusions],
       contentRoots: [],

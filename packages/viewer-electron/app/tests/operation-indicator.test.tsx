@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { OperationsPanel } from '../src/renderer/operations/OperationsPanel';
+import { OperationsPanel } from '@/renderer/operations/OperationsPanel';
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import { historyCommands } from '../src/renderer/commands/window-commands/history';
-import { getState, initialize, receiveJob, setOperationsOpen } from '../src/renderer/state/store';
-import { useOperationsIndicator } from '../src/renderer/operations/useOperationsIndicator';
+import type { OperationJob } from '@/domain/contracts';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import { historyCommands } from '@/renderer/commands/window-commands/history';
+import { getState, initialize, receiveJob, setOperationsOpen } from '@/renderer/state/store';
+import { useOperationsIndicator } from '@/renderer/operations/useOperationsIndicator';
 
 beforeEach(() => {
   vi.useFakeTimers();

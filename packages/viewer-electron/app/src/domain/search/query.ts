@@ -1,9 +1,9 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { SearchPattern } from './pattern';
 import { searchPattern, globPattern } from './pattern';
-import { errorMessage } from '../errors';
-import { officeFormats } from '../previews/documents/layout';
-import { privateKeyNames } from '../previews/keys/certificates';
+import { errorMessage } from '@/domain/errors';
+import { officeFormats } from '@/domain/previews/documents/layout';
+import { privateKeyNames } from '@/domain/previews/keys/certificates';
 
 /**
  * The file query language: one parser for the folder filter, the search through

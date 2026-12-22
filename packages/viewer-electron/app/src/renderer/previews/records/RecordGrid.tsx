@@ -1,6 +1,6 @@
-import type { RecordTable } from '../../../domain/previews/records/table';
-import type { PreviewContext } from '../contracts';
-import { DataTable } from '../DataTable';
+import type { RecordTable } from '@/domain/previews/records/table';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { DataTable } from '@/renderer/previews/DataTable';
 import './records.css';
 
 export function RecordGrid({ table, context }: { table: RecordTable; context: PreviewContext }) {

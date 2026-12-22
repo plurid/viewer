@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { planePath } from '../schemas';
+import { planePath } from '@/domain/schemas';
 import { connectionID, remoteLocation } from './location';
 import { operationItems, tooManyItems } from './transfer';
 

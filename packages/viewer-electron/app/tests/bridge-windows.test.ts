@@ -22,14 +22,14 @@ const electronMock = vi.hoisted(() => ({
 }));
 vi.mock('electron', () => electronMock);
 
-import { Desktop } from '../src/desktop/bridge';
-import { AgentAccess } from '../src/desktop/agents/agent-access';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { windowDialogs } from '../src/desktop/native/window-dialogs';
-import { Resources } from '../src/desktop/previews/resources';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { temporaryRoot } from '../tools/temporary';
+import { Desktop } from '@/desktop/bridge';
+import { AgentAccess } from '@/desktop/agents/agent-access';
+import { FileAccess } from '@/desktop/files/file-access';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { windowDialogs } from '@/desktop/native/window-dialogs';
+import { Resources } from '@/desktop/previews/resources';
+import type { DesktopEvent } from '@/domain/contracts';
+import { temporaryRoot } from '@tools/temporary';
 
 const source = (file: string) =>
   readFileSync(new URL(`../src/desktop/${file}`, import.meta.url), 'utf8');
@@ -459,7 +459,7 @@ describe('Desktop window targeting and native dialog boundaries', () => {
   });
 
   it('formats default backup and journal filenames using the local calendar date rather than UTC', async () => {
-    const bridgeModule = await import('../src/desktop/bridge');
+    const bridgeModule = await import('@/desktop/bridge');
     const localDateStamp = (bridgeModule as unknown as { localDateStamp(date?: Date): string })
       .localDateStamp;
     const fakeDate = {

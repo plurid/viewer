@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * THE LIVE EVALUATION, offline: its eight jobs hold the problems their truth plants, and the runner,
  * with the network stubbed by replies shaped as Muse Spark's and SAM 3.1's, counts what was found,
@@ -8,21 +8,21 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { CheckFinding } from '../src/domain/fabrication/check';
-import type { FabricationAnswer } from '../src/domain/fabrication/answer';
-import type { MeasurementSummary } from '../src/domain/fabrication/measure';
-import type { LiveJob } from '../tools/playground/samples/fabrication-jobs';
-import type { LiveReport } from '../tools/fabrication/evaluate-live';
-import { buildInventory } from '../src/domain/fabrication/answer';
-import { measureDrawing } from '../src/domain/fabrication/measure';
-import { readJobName } from '../src/domain/fabrication/names';
-import { pageText } from '../src/domain/fabrication/prompt';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
-import { evaluateLive, failureOf, replyUsage } from '../tools/fabrication/evaluate-live';
-import { drawPagesInNode } from '../tools/fabrication/live-pages';
-import { findsProblem, polygonIoU } from '../tools/fabrication/live-score';
-import { liveJobs, plantedKinds } from '../tools/playground/samples/fabrication-jobs';
-import { temporaryRoot } from '../tools/temporary';
+import type { CheckFinding } from '@/domain/fabrication/check';
+import type { FabricationAnswer } from '@/domain/fabrication/answer';
+import type { MeasurementSummary } from '@/domain/fabrication/measure';
+import type { LiveJob } from '@tools/playground/samples/fabrication-jobs';
+import type { LiveReport } from '@tools/fabrication/evaluate-live';
+import { buildInventory } from '@/domain/fabrication/answer';
+import { measureDrawing } from '@/domain/fabrication/measure';
+import { readJobName } from '@/domain/fabrication/names';
+import { pageText } from '@/domain/fabrication/prompt';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { evaluateLive, failureOf, replyUsage } from '@tools/fabrication/evaluate-live';
+import { drawPagesInNode } from '@tools/fabrication/live-pages';
+import { findsProblem, polygonIoU } from '@tools/fabrication/live-score';
+import { liveJobs, plantedKinds } from '@tools/playground/samples/fabrication-jobs';
+import { temporaryRoot } from '@tools/temporary';
 import { jpeg } from './fabrication-fixtures';
 
 /** The input as the check sends it, as far as these replies read it. */

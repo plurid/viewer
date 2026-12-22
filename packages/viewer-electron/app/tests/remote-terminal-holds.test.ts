@@ -1,15 +1,15 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { serverTerminalEnded } from '../src/domain/remote/terminal';
-import { RemoteConnections } from '../src/desktop/remote/connections';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import type { SSHRunner } from '../src/desktop/remote/control';
-import type { RemoteSessionPort } from '../src/desktop/remote/session';
-import { RemoteTerminals } from '../src/desktop/remote/terminals';
-import type { ServerTerminalProgram } from '../src/desktop/terminals/terminals';
-import { temporaryRoot } from '../tools/temporary';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { serverTerminalEnded } from '@/domain/remote/terminal';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import type { SSHRunner } from '@/desktop/remote/control';
+import type { RemoteSessionPort } from '@/desktop/remote/session';
+import { RemoteTerminals } from '@/desktop/remote/terminals';
+import type { ServerTerminalProgram } from '@/desktop/terminals/terminals';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() } }));
 

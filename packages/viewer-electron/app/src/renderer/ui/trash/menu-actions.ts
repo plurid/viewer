@@ -1,5 +1,5 @@
-import { checkTrashSelection } from '../../../domain/files/trash';
-import type { TrashItem } from '../../../domain/files/trash';
+import { checkTrashSelection } from '@/domain/files/trash';
+import type { TrashItem } from '@/domain/files/trash';
 import type { MenuAction } from './items';
 
 export interface TrashMenuHandlers {

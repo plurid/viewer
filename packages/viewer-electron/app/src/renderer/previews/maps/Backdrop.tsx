@@ -1,5 +1,5 @@
 import topology from 'world-atlas/countries-110m.json';
-import { readMap, type projectMap } from '../../../domain/previews/maps/geometry';
+import { readMap, type projectMap } from '@/domain/previews/maps/geometry';
 
 // Generalized Natural Earth boundaries for orientation. Never request tiles for a local file.
 const reference = readMap(

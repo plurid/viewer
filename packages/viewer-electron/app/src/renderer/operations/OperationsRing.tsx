@@ -1,4 +1,4 @@
-import { useViewer } from '../state/store';
+import { useViewer } from '@/renderer/state/store';
 import { jobFraction } from './OperationsPanel';
 import './operations-ring.css';
 

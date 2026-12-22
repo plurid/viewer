@@ -1,4 +1,4 @@
-import { settledJob } from '../state/jobs';
+import { settledJob } from '@/renderer/state/jobs';
 
 export class OperationCancelled extends Error {
   constructor() {

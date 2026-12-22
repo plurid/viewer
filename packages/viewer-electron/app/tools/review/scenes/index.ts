@@ -1,6 +1,7 @@
 /** Every review area, in the order the sheet shows them. Add a scene to its area's module. */
-import type { ReviewArea } from '../types';
+import type { ReviewArea } from '@tools/review/types';
 import { checklists } from './checklists';
+import { commandScenes } from './commands';
 import { dialogScenes } from './dialogs';
 import { exports } from './exports';
 import { files } from './files';
@@ -31,5 +32,6 @@ export const reviewAreas: readonly ReviewArea[] = [
   checklists,
   dialogScenes,
   runtimeScenes,
+  commandScenes,
   kinds,
 ];

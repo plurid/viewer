@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserWindow } from 'electron';
-import type { RemotePrompt } from '../src/desktop/remote/askpass';
+import type { RemotePrompt } from '@/desktop/remote/askpass';
 
 const showMessageBox = vi.fn();
 const remotePrompt = vi.fn();
 const cancelRemotePrompt = vi.fn();
 
 vi.mock('electron', () => ({ dialog: { showMessageBox } }));
-vi.mock('../src/desktop/native/macos-files', () => ({
+vi.mock('@/desktop/native/macos-files', () => ({
   macFiles: () => ({ remotePrompt, cancelRemotePrompt }),
 }));
 
-const { nativeRemotePrompt } = await import('../src/desktop/remote/native-prompts');
+const { nativeRemotePrompt } = await import('@/desktop/remote/native-prompts');
 
 const window = {
   isDestroyed: () => false,

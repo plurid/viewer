@@ -1,8 +1,8 @@
-import type { FileEntry, FolderPane } from '../../domain/contracts';
-import { panePresentation } from '../../domain/preferences/folder-presentation';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { activeWorkspace, folderPresentation, remember, updatePane } from '../state/store';
-import { browseSession, updateBrowseSession } from '../workspace/sessions';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import { panePresentation } from '@/domain/preferences/folder-presentation';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { activeWorkspace, folderPresentation, remember, updatePane } from '@/renderer/state/store';
+import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
 import { SpringNavigation } from './drag-navigation';
 
 interface FolderDragState {

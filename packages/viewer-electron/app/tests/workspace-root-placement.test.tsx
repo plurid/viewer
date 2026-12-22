@@ -17,7 +17,7 @@ import {
   installMatchMedia,
   installPointerEvents,
 } from '@plurid/plurid-react/testing';
-import type { FileEntry, SavedState } from '../src/domain/contracts';
+import type { FileEntry, SavedState } from '@/domain/contracts';
 import {
   activeWorkspace,
   addPane,
@@ -27,12 +27,12 @@ import {
   setActivePane,
   storageAdapter,
   useViewer,
-} from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { setTiling } from '../src/renderer/state/workspaces';
-import { applyTiling, reconcileTiling } from '../src/renderer/workspace/tiling';
-import { besideLocation, placeRoots } from '../src/renderer/workspace/root-placement';
-import { flattenTree, hostID, surfaceRoutes } from '../src/renderer/workspace/tree';
+} from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { setTiling } from '@/renderer/state/workspaces';
+import { applyTiling, reconcileTiling } from '@/renderer/workspace/tiling';
+import { besideLocation, placeRoots } from '@/renderer/workspace/root-placement';
+import { flattenTree, hostID, surfaceRoutes } from '@/renderer/workspace/tree';
 
 const width = 800;
 const height = 480;

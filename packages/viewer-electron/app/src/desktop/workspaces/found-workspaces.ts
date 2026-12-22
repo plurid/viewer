@@ -2,39 +2,39 @@ import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { z } from 'zod';
-import type { SavedState } from '../../domain/contracts';
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import { readItemIdentity, sameIdentity } from '../../domain/files/item-identity';
-import type { WorkspaceDefinition } from '../../domain/workspaces/definitions/schema';
-import { definitionKeySchema } from '../../domain/workspaces/definitions/schema';
-import { folderGitMarkers } from '../../domain/workspaces/folder-facts';
+import type { SavedState } from '@/domain/contracts';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import { readItemIdentity, sameIdentity } from '@/domain/files/item-identity';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { definitionKeySchema } from '@/domain/workspaces/definitions/schema';
+import { folderGitMarkers } from '@/domain/workspaces/folder-facts';
 import type {
   FoundEntry,
   FoundCatalogState,
   FoundKeyChange,
-} from '../../domain/workspaces/found/catalog';
-import { foundDefinitions } from '../../domain/workspaces/found/catalog';
+} from '@/domain/workspaces/found/catalog';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
 import {
   candidateFolders,
   qualifyingRoots,
   foundRecentAge,
-} from '../../domain/workspaces/found/candidates';
-import type { FoundRootContext } from '../../domain/workspaces/found/roots';
-import { foundKey } from '../../domain/workspaces/found/keys';
+} from '@/domain/workspaces/found/candidates';
+import type { FoundRootContext } from '@/domain/workspaces/found/roots';
+import { foundKey } from '@/domain/workspaces/found/keys';
 import {
   allowedFoundFolder,
   insideRoot,
   rootAncestors,
   rootFor,
-} from '../../domain/workspaces/found/roots';
+} from '@/domain/workspaces/found/roots';
 import type { FolderFacts } from './folder-facts';
 import type { FoundProbePass } from './found-probes';
 import { probeFoundFolders } from './found-probes';
-import { sameJSON } from '../../domain/json';
-import { plural } from '../../domain/plural';
-import { DocumentStore } from '../persistence/document-store';
-import { lstat } from '../files/stats';
+import { sameJSON } from '@/domain/json';
+import { plural } from '@/domain/plural';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { lstat } from '@/desktop/files/stats';
 
 const identity = z
   .string()

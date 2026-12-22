@@ -3,11 +3,11 @@ import {
   folderPrivacyPane,
   isSystemPermissionRefusal,
   privacySettingsReason,
-} from '../../../domain/files/access';
-import { getState, report } from '../../state/store';
-import { requestRefresh } from '../../state/refresh';
+} from '@/domain/files/access';
+import { getState, report } from '@/renderer/state/store';
+import { requestRefresh } from '@/renderer/state/refresh';
 
-export { needsFolderAccess } from '../../../domain/files/access';
+export { needsFolderAccess } from '@/domain/files/access';
 
 const refusedAfterChoice = new Set<string>();
 

@@ -1,4 +1,4 @@
-import type { TerminalStart } from '../automation/actions';
+import type { TerminalStart } from '@/domain/automation/actions';
 
 /** A reference binds a click to the catalog text the person saw, without accepting shell input. */
 export interface DefinitionCommandReference {

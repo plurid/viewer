@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { AgentBroker } from '../src/desktop/agents/agent-broker';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { discardOwnTemporaryFile, removeEmptyDirectory } from '../src/desktop/operations/removal';
-import { defaultSettings } from '../src/domain/services';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
+import { AgentBroker } from '@/desktop/agents/agent-broker';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { discardOwnTemporaryFile, removeEmptyDirectory } from '@/desktop/operations/removal';
+import { defaultSettings } from '@/domain/services';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
 
-vi.mock('../src/desktop/operations/removal', () => ({
+vi.mock('@/desktop/operations/removal', () => ({
   discardOwnTemporaryFile: vi.fn(async () => {}),
   removeEmptyDirectory: vi.fn(async () => {}),
 }));

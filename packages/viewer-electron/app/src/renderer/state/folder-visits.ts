@@ -1,17 +1,14 @@
-import type { FolderVisits } from '../../domain/files/folder-visits';
+import type { FolderVisits } from '@/domain/files/folder-visits';
 import {
   mergeFolderVisits,
   remapFolderVisits,
   sameFolderVisits,
-} from '../../domain/files/folder-visits';
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import { FolderHistoryRemaps } from '../../domain/files/folder-history-remaps';
-import type { FolderVisitChanges, FolderVisitSave } from '../../domain/files/folder-visit-changes';
-import {
-  applyFolderVisitChanges,
-  folderVisitChanges,
-} from '../../domain/files/folder-visit-changes';
+} from '@/domain/files/folder-visits';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import { FolderHistoryRemaps } from '@/domain/files/folder-history-remaps';
+import type { FolderVisitChanges, FolderVisitSave } from '@/domain/files/folder-visit-changes';
+import { applyFolderVisitChanges, folderVisitChanges } from '@/domain/files/folder-visit-changes';
 
 /** Keep unsaved navigation across peer broadcasts, without replaying our acknowledged visits. */
 export class FolderVisitSync {

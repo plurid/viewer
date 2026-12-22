@@ -1,5 +1,5 @@
 import { crc32, deflateSync } from 'node:zlib';
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { strFromU8, strToU8, unzipSync } from 'fflate';
 import { office as officeOpenXML, sample, zip } from './documents';
 

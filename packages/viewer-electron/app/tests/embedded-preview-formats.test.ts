@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
-import type { ArchiveEntry, FileEntry } from '../src/domain/contracts';
+import type { ArchiveEntry, FileEntry } from '@/domain/contracts';
 import {
   canvasSize,
   embeddedExtensions,
@@ -16,14 +16,14 @@ import {
   sketchPages,
   xpsDocuments,
   xpsPages,
-} from '../src/domain/previews/documents/embedded';
-import { fileFamily } from '../src/domain/files/entries';
-import { itemPlaneType } from '../src/domain/workspaces/planes';
-import { confirms, identifyBytes } from '../src/domain/files/signatures';
-import { defaultSettings } from '../src/domain/services';
-import { choosePreview } from '../src/renderer/previews/registry';
-import { chooseOpening, nativeOpening } from '../src/renderer/explorer/opening';
-import { documentTypes } from '../tools/document-types';
+} from '@/domain/previews/documents/embedded';
+import { fileFamily } from '@/domain/files/entries';
+import { itemPlaneType } from '@/domain/workspaces/planes';
+import { confirms, identifyBytes } from '@/domain/files/signatures';
+import { defaultSettings } from '@/domain/services';
+import { choosePreview } from '@/renderer/previews/registry';
+import { chooseOpening, nativeOpening } from '@/renderer/explorer/opening';
+import { documentTypes } from '@tools/document-types';
 
 const file = (name: string, directory = false): FileEntry => ({
   path: `/fixtures/${name}`,

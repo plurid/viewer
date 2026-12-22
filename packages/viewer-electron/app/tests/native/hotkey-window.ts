@@ -7,9 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import ts from 'typescript';
-import { temporaryRoot } from '../../tools/temporary';
-import { ensureElectronRuntime } from '../../tools/native-build/runtime';
-import { ensureElectronHeaders } from '../../tools/native-build/headers';
+import { temporaryRoot } from '@tools/temporary';
+import { ensureElectronRuntime } from '@tools/native-build/runtime';
+import { ensureElectronHeaders } from '@tools/native-build/headers';
 
 assert.equal(process.platform, 'darwin', 'This regression exercises native macOS windows.');
 const appRoot = fileURLToPath(new URL('../..', import.meta.url));

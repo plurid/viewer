@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { arrangementCommands } from '../src/renderer/commands/window-commands/arrangement';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { changeWorkspace, replaceState } from '../src/renderer/state/core';
-import type { UIPreferences } from '../src/domain/contracts';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { arrangementCommands } from '@/renderer/commands/window-commands/arrangement';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { changeWorkspace, replaceState } from '@/renderer/state/core';
+import type { UIPreferences } from '@/domain/contracts';
 
 function withSpace(space: Partial<UIPreferences['space']>): void {
   const state = getState();

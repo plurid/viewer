@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { RemoteLabel, RemoteLabels } from '../../domain/files/path-label';
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import { serversSnapshot, startServers, subscribeServers } from '../remote/servers';
+import type { RemoteLabel, RemoteLabels } from '@/domain/files/path-label';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import { serversSnapshot, startServers, subscribeServers } from '@/renderer/remote/servers';
 
 let from: readonly RemoteConnectionSnapshot[] | undefined;
 let labels: RemoteLabels = () => undefined;

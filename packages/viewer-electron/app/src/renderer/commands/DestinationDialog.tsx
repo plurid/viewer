@@ -1,14 +1,14 @@
-import { trashLocation } from '../../domain/files/trash';
+import { trashLocation } from '@/domain/files/trash';
 import { operateFrom } from './file-operation';
 import { useState } from 'react';
 import type { CommandContext } from './registry';
-import { Dialog } from '../ui/primitives';
-import { useViewer } from '../state/store';
-import { Icon } from '../ui/Icon';
-import { DestinationField } from '../ui/DestinationField';
-import { useHomeText } from '../ui/PathLabel';
-import { errorMessage } from '../../domain/errors';
-import { plural } from '../../domain/plural';
+import { Dialog } from '@/renderer/ui/primitives';
+import { useViewer } from '@/renderer/state/store';
+import { Icon } from '@/renderer/ui/Icon';
+import { DestinationField } from '@/renderer/ui/DestinationField';
+import { useHomeText } from '@/renderer/ui/PathLabel';
+import { errorMessage } from '@/domain/errors';
+import { plural } from '@/domain/plural';
 
 /** Selection is captured before choosing a destination; confirmation runs the operation. */
 export function DestinationDialog({

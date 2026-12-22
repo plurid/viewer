@@ -1,6 +1,6 @@
 /** What a person asked to try: a check, a situation, a scene, or any command of the feature map. */
-import type { Feature, FeatureCommand } from '../features/catalog';
-import type { Scene } from '../review/types';
+import type { Feature, FeatureCommand } from '@tools/features/catalog';
+import type { Scene } from '@tools/review/types';
 import { situations } from './situations';
 import type { Situation } from './situations';
 

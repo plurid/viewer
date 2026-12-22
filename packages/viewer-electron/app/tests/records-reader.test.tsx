@@ -2,8 +2,8 @@
 import { expect, it } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { show } from './support/readers';
-import TextPreview from '../src/renderer/previews/modules/TextPreview';
-import RecordPreview from '../src/renderer/previews/modules/RecordPreview';
+import TextPreview from '@/renderer/previews/modules/TextPreview';
+import RecordPreview from '@/renderer/previews/modules/RecordPreview';
 
 it('filters an event stream and switches to the original source without evaluating formulas', async () => {
   show(RecordPreview, 'data.jsonl', '{"action":"keep","code":"=A1"}\n{"action":"omit","code":12}');

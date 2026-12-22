@@ -1,4 +1,4 @@
-import { speechSampleRate } from '../speech/audio-format';
+import { speechSampleRate } from '@/domain/speech/audio-format';
 
 /**
  * How live speech is cut into utterances (docs/research/media-inputs.md). The lookback and the

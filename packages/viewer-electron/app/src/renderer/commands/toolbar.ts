@@ -1,8 +1,8 @@
-import type { Pane } from '../../domain/contracts';
+import type { Pane } from '@/domain/contracts';
 import type { CommandContext, CommandRequest } from './registry';
-import { previewModules } from '../previews/registry';
-import { getState, receiveSettings } from '../state/store';
-import { toolbarsSchema } from '../../domain/preferences/toolbars';
+import { previewModules } from '@/renderer/previews/registry';
+import { getState, receiveSettings } from '@/renderer/state/store';
+import { toolbarsSchema } from '@/domain/preferences/toolbars';
 
 export function toolbarRequest(
   pane: Pane,

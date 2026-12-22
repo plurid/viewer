@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { SavedState } from '../contracts';
-import type { SettingsSnapshot } from '../services';
-import { layoutSchema } from '../workspaces/project';
+import type { SavedState } from '@/domain/contracts';
+import type { SettingsSnapshot } from '@/domain/services';
+import { layoutSchema } from '@/domain/workspaces/project';
 
 export const backupRequestSchema = z.discriminatedUnion('kind', [
   z

@@ -1,11 +1,8 @@
 import { createHash } from 'node:crypto';
-import type { Workspace } from '../src/domain/contracts';
-import type {
-  WorkspaceDefinition,
-  WorkspaceProject,
-} from '../src/domain/workspaces/definitions/schema';
-import { workspacesFileSchema } from '../src/domain/workspaces/definitions/schema';
-import { resolveCatalog } from '../src/domain/workspaces/definitions/catalog';
+import type { Workspace } from '@/domain/contracts';
+import type { WorkspaceDefinition, WorkspaceProject } from '@/domain/workspaces/definitions/schema';
+import { workspacesFileSchema } from '@/domain/workspaces/definitions/schema';
+import { resolveCatalog } from '@/domain/workspaces/definitions/catalog';
 
 export const hashDefinition = (text: string) => createHash('sha256').update(text).digest('hex');
 export const sampleProject = (

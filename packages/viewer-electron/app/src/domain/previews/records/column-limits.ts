@@ -1,4 +1,4 @@
-import { ReaderRefusal } from '../reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 
 export function capacity(ok: unknown): asserts ok {
   if (!ok)

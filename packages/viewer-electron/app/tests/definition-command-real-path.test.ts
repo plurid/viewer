@@ -7,16 +7,16 @@ import { expect, it, vi } from 'vitest';
 import type {
   TerminalWorkerReply,
   TerminalWorkerRequest,
-} from '../src/desktop/terminals/terminal-protocol';
-import { defaultSettings } from '../src/domain/services';
-import { terminalWindowOptions } from '../src/domain/terminals/window-options';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/terminals/terminal-protocol';
+import { defaultSettings } from '@/domain/services';
+import { terminalWindowOptions } from '@/domain/terminals/window-options';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
-import { ExecutionConfirmations } from '../src/desktop/actions/execution-confirmations';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { definitionCommandLookup } from '../src/desktop/workspaces/definition-command-lookup';
-import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
+import { ExecutionConfirmations } from '@/desktop/actions/execution-confirmations';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { definitionCommandLookup } from '@/desktop/workspaces/definition-command-lookup';
+import { createTerminalHandlers } from '@/desktop/ipc/terminal-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
 
 const fake = vi.hoisted(() => ({
   native: undefined as typeof NativePty | undefined,
@@ -38,7 +38,7 @@ vi.mock('node-pty', () => {
     },
   };
 });
-vi.mock('../src/desktop/workers/worker-port', () => ({
+vi.mock('@/desktop/workers/worker-port', () => ({
   workerPort: {
     postMessage: (reply: TerminalWorkerReply) => fake.desktop?.(reply),
     on: (_type: string, receive: typeof fake.receive) => {
@@ -46,7 +46,7 @@ vi.mock('../src/desktop/workers/worker-port', () => ({
     },
   },
 }));
-vi.mock('../src/desktop/workers/utility-client', () => ({
+vi.mock('@/desktop/workers/utility-client', () => ({
   launchWorker: () => ({
     postMessage: (request: TerminalWorkerRequest) => {
       fake.messages.push(request);
@@ -58,10 +58,10 @@ vi.mock('../src/desktop/workers/utility-client', () => ({
     exit: () => {},
   }),
 }));
-vi.mock('../src/desktop/terminals/terminal-groups', () => ({
+vi.mock('@/desktop/terminals/terminal-groups', () => ({
   terminateTerminalGroup: async () => {},
 }));
-import { Terminals } from '../src/desktop/terminals/terminals';
+import { Terminals } from '@/desktop/terminals/terminals';
 
 it('runs a clicked catalog command through IPC, approval, Terminals, the real worker and real zsh', async (context) => {
   const root = await realpath(await temporaryRoot('viewer-definition-real-path-'));
@@ -131,7 +131,7 @@ it('runs a clicked catalog command through IPC, approval, Terminals, the real wo
     definitionCommands: commands,
   } as unknown as Parameters<typeof createTerminalHandlers>[0]);
   try {
-    await import('../src/desktop/terminals/terminal-worker');
+    await import('@/desktop/terminals/terminal-worker');
     expect(fake.messages).toEqual([]);
     const request = {
       id: 'terminal',

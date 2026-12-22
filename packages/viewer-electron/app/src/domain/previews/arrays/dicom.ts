@@ -1,5 +1,5 @@
-import { ReaderRefusal } from '../reader-problem';
-import { asView, type PreviewBytes } from '../data/bytes';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, grid, limit, type GridSeries } from './grid';
 
 const longVR = new Set([

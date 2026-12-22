@@ -1,4 +1,4 @@
-import type { TemporalIdentity } from '../../domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
 import {
   olderIdentityMessage,
   olderCreationMessage,
@@ -7,16 +7,16 @@ import {
   sameDevice,
   versionIdentity,
   matchesVersionIdentity,
-} from '../../domain/files/item-identity';
+} from '@/domain/files/item-identity';
 
-import { journalFile, journalFolder } from '../journal/location';
-import { lstat, stat } from '../files/stats';
+import { journalFile, journalFolder } from '@/desktop/journal/location';
+import { lstat, stat } from '@/desktop/files/stats';
 
-import type { FileChange } from '../../domain/files/changes';
-import type { NativeRenameFailure } from '../native/macos-files';
-import { isOfficeFormat } from '../../domain/previews/documents/layout';
-import type { TrashOrigin } from '../../domain/files/trash';
-import type { ObservedOperationLink } from '../../domain/files/relationships';
+import type { FileChange } from '@/domain/files/changes';
+import type { NativeRenameFailure } from '@/desktop/native/macos-files';
+import { isOfficeFormat } from '@/domain/previews/documents/layout';
+import type { TrashOrigin } from '@/domain/files/trash';
+import type { ObservedOperationLink } from '@/domain/files/relationships';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, open, readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,18 +27,14 @@ import type {
   OperationKind,
   OperationProgress,
   OperationRequest,
-} from '../../domain/contracts';
-import { absolute, exists, validName, entry } from '../files/filesystem';
-import {
-  sourceVersion,
-  sameSourceVersion,
-  type SourceVersion,
-} from '../../domain/files/inspection';
-import { macFiles, type TrashReceipt, type ReceiptAccess } from '../native/macos-files';
+} from '@/domain/contracts';
+import { absolute, exists, validName, entry } from '@/desktop/files/filesystem';
+import { sourceVersion, sameSourceVersion, type SourceVersion } from '@/domain/files/inspection';
+import { macFiles, type TrashReceipt, type ReceiptAccess } from '@/desktop/native/macos-files';
 import { createArchive, extractArchive } from './archive-jobs';
 import type { DiskImageMaker } from './disk-images';
 import { unavailableDiskImages } from './disk-images';
-import { diskImageExtension, diskImageVolumeName } from '../../domain/operations/disk-images';
+import { diskImageExtension, diskImageVolumeName } from '@/domain/operations/disk-images';
 import {
   OperationLog,
   outputProof,
@@ -54,7 +50,7 @@ import {
   verifyReviewedFile,
   type ReviewedFile,
   type ReviewedFileExpectation,
-} from '../native/reviewed-file';
+} from '@/desktop/native/reviewed-file';
 import {
   agentOperation,
   requirePersonForRemoval,
@@ -63,17 +59,23 @@ import {
 } from './actor';
 import { privateStage } from './staging';
 import { renameExclusive } from './rename-exclusive';
-import { keepMetadata } from '../files/file-metadata';
-import { MAX_TEXT_BYTES, textChangedCode } from '../../domain/editing/documents';
-import { fileCoordination } from '../files/file-coordination';
+import { keepMetadata } from '@/desktop/files/file-metadata';
+import { MAX_TEXT_BYTES, textChangedCode } from '@/domain/editing/documents';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { removeEmptyDirectory, unlinkVerified } from './removal';
-import { ProtectedPaths } from '../files/protected-paths';
+import { ProtectedPaths } from '@/desktop/files/protected-paths';
 import { convertibleExtensions, unavailableConverter, type ImageConverter } from './image-convert';
-import { holds, sameItem, pinReplacement, unchanged, type Replaced } from '../files/item-identity';
-import { validateTransform, combinedTransform } from '../../domain/operations/transforms';
-import type { TransformExecutor } from '../transforms/transforms';
-import type { OptimizationStatistics } from '../../domain/operations/optimization-target';
-import type { CorrectionReport } from '../../domain/fabrication/plan';
+import {
+  holds,
+  sameItem,
+  pinReplacement,
+  unchanged,
+  type Replaced,
+} from '@/desktop/files/item-identity';
+import { validateTransform, combinedTransform } from '@/domain/operations/transforms';
+import type { TransformExecutor } from '@/desktop/transforms/transforms';
+import type { OptimizationStatistics } from '@/domain/operations/optimization-target';
+import type { CorrectionReport } from '@/domain/fabrication/plan';
 import {
   aliasName,
   copyTree,
@@ -87,17 +89,14 @@ import {
   type TransferJob,
 } from './file-transfer';
 import { guardDestination, outputName, sameItemAt, singleOutput } from './destinations';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { errorMessage } from '../../domain/errors';
-import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '../../domain/files/clipboard';
-import { assertLocalPath } from '../files/local-path';
-import {
-  hasRemoteLocationScheme,
-  parseRemoteLocation,
-  remoteName,
-} from '../../domain/remote/location';
-import type { RemoteOperationRequest, RemoteTransferRequest } from '../../domain/remote/contracts';
-import { lostOnServer, transferRequestProblems, transferSide } from '../../domain/remote/transfer';
+import { canPause, isActiveJob } from '@/domain/operations/jobs';
+import { PauseSwitch } from '@/domain/operations/pause';
+import { errorMessage } from '@/domain/errors';
+import { MAX_CLIPBOARD_IMAGE_BYTES, checkClipboardImageSize } from '@/domain/files/clipboard';
+import { assertLocalPath } from '@/desktop/files/local-path';
+import { hasRemoteLocationScheme, parseRemoteLocation, remoteName } from '@/domain/remote/location';
+import type { RemoteOperationRequest, RemoteTransferRequest } from '@/domain/remote/contracts';
+import { lostOnServer, transferRequestProblems, transferSide } from '@/domain/remote/transfer';
 import { RemoteCopyFailure } from './remote-executor';
 import { RemoteTransfers } from './remote-transfer';
 import type { RemoteTransfersOptions, TransferHooks } from './remote-transfer';
@@ -181,12 +180,15 @@ interface Task {
   job: OperationJob;
   request: OperationRequest;
   abort: AbortController;
+  pause: PauseSwitch;
   decision?: (decision: CollisionDecision) => void;
   policy?: CollisionDecision;
   undo: UndoStep[];
   /** Present on a job that involves a server: its steps there, which Undo renames back. */
   remoteUndo?: RemoteUndoStep[];
   lastProgress: number;
+  /** When a copy's intent last reached permanent storage (`checkpointCopy`). */
+  copySynced?: number;
   intent?: OperationReceipt['intent'];
   /** The request Redo would start, pinned to the versions Undo restored. */
   redo?: OperationRequest;
@@ -200,7 +202,7 @@ interface Task {
    * What the job reads or changes on this Mac, with links followed (`macFootprint`): what decides
    * whether a copy or a move with a server runs beside the jobs of this Mac.
    */
-  onMac?: string[];
+  onMac?: MacFootprint;
 }
 /** How an item ended without failing: done, skipped at its collision prompt, or kept as it was
  * because an optimized candidate came out no smaller. */
@@ -297,24 +299,54 @@ async function followed(file: string): Promise<string> {
     return parent === file ? file : path.join(await followed(parent), path.basename(file));
   }
 }
+interface MacFootprint extends MovedPaths {
+  /** Its items, the folders they are in, and the folder it writes into. */
+  all: string[];
+}
+/** The items a job names and the folder it writes into, in one spelling. */
+interface MovedPaths {
+  sources: string[];
+  destination?: string;
+}
+const within = (file: string, folder: string) => file === folder || file.startsWith(folder + '/');
 /**
- * What a job reads or changes on this Mac: its items, the folders they are in, and the folder it
- * writes into, with links followed. Two spellings of one name are one, since this Mac's disk is
+ * Whether work may go on beside a copy that stands still. The items being copied must stay as they
+ * are, and the folder they go to where it is; anything else in the folders around them may change,
+ * which is what a person pauses a long copy for. Each item is checked against its first reading
+ * when the copy ends, and a name taken meanwhile is noticed before the copy gets it.
+ */
+function besideRest(rests: MovedPaths, work: MovedPaths): boolean {
+  const { destination } = rests;
+  const touches = (file: string) =>
+    rests.sources.some((source) => within(file, source) || within(source, file)) ||
+    (destination !== undefined && within(destination, file));
+  if (work.sources.some(touches)) return false;
+  const into = work.destination;
+  return into === undefined || !rests.sources.some((source) => within(into, source));
+}
+/**
+ * What a job reads or changes on this Mac, with links followed. Two spellings of one name are one, since this Mac's disk is
  * usually blind to case and to Unicode normalization: telling them apart could only let two jobs
  * run together that must not.
  */
-async function macFootprint(request: OperationRequest): Promise<string[]> {
-  const files = [
-    ...request.sources.flatMap((file) => [file, path.dirname(file)]),
-    request.destination ?? '',
-  ].filter((file) => !!file && !hasRemoteLocationScheme(file));
-  const keys = await Promise.all(files.map(followed));
-  return [
-    ...new Set(
-      keys.map((file) => file.normalize('NFC').toLocaleLowerCase('en-US').replace(/\/+$/, '')),
-    ),
-  ];
+async function macFootprint(request: OperationRequest): Promise<MacFootprint> {
+  const local = (file: string) => !!file && !hasRemoteLocationScheme(file);
+  const spelled = async (file: string) =>
+    (await followed(file)).normalize('NFC').toLocaleLowerCase('en-US').replace(/\/+$/, '');
+  const items = request.sources.filter(local);
+  const [sources, folders, destination] = await Promise.all([
+    Promise.all(items.map(spelled)),
+    Promise.all([...new Set(items.map((file) => path.dirname(file)))].map(spelled)),
+    local(request.destination ?? '') ? spelled(request.destination!) : undefined,
+  ]);
+  const all = [...sources, ...folders, ...(destination === undefined ? [] : [destination])];
+  return { sources, destination, all: [...new Set(all)] };
 }
+/** The longest a small copy's record waits for its sync, in milliseconds. */
+const copySyncInterval = 500;
+/** A file this large has its copy's intent synced first: it costs little beside the copy. */
+const largeCopyBytes = 16 * 1024 * 1024;
+
 export class Operations {
   private tasks = new Map<string, Task>();
   private historyOrder = 0;
@@ -323,6 +355,8 @@ export class Operations {
   private queue: Task[] = [];
   /** Whether the loop that starts queued jobs is running. */
   private running = false;
+  /** A job came to a stop while that loop ran, so a job it passed over may start now. */
+  private rested = false;
   private exclusiveQueue: Promise<void> = Promise.resolve();
   private stopped = false;
   private idle: (() => void)[] = [];
@@ -428,6 +462,7 @@ export class Operations {
         undo: receipt.undo,
         ...(receipt.remoteUndo ? { remoteUndo: receipt.remoteUndo } : {}),
         abort: new AbortController(),
+        pause: this.pauseSwitch(),
         lastProgress: 0,
         // Once job.recovery holds an interrupted intent, clear it from the task so the next
         // checkpoint writes intent null and a later launch does not treat the job as an
@@ -441,15 +476,15 @@ export class Operations {
   }
   /** Transient collision prompts never survive a restart, so omit them from journaled receipts. */
   private receiptOf({ job, request, undo, remoteUndo, intent }: Task): OperationReceipt {
-    const { collision: _collision, ...persisted } = job;
+    const { collision: _collision, paused: _paused, ...persisted } = job;
     return { job: persisted, request, undo, ...(remoteUndo ? { remoteUndo } : {}), intent };
   }
-  /** Records `task` and every job that changed since the last checkpoint, so a job is
-   * journaled however many others are queued. Each appends only what changed. */
   /**
-   * Records changed jobs. An intent is synced before the change it covers. After an item, only
-   * what is done is recorded, unsynced: the next intent's sync carries it, and if power fails
-   * first the item reads as interrupted, which recovery reports without touching any file.
+   * Records `task` and every job that changed since the last checkpoint, so a job is journaled
+   * however many others are queued. Each appends only what changed. An intent is synced before the
+   * change it covers. After an item, only what is done is recorded, unsynced: the next intent's
+   * sync carries it, and if power fails first the item reads as interrupted, which recovery
+   * reports without touching any file.
    */
   private checkpoint(task?: Task, durable = true): Promise<void> {
     const journal = this.journal;
@@ -462,6 +497,23 @@ export class Operations {
       .catch((error) => {
         throw new ReceiptFailure(errorMessage(error));
       });
+  }
+  /**
+   * Records the intent of a copy that replaces nothing, before it starts. A sync takes about 4 ms
+   * (F_FULLFSYNC), half of a small file's copy, so small files share one every `copySyncInterval`.
+   * The original stays and nothing is overwritten: if power fails in between, the record can miss
+   * the last small copies, and no file is lost. The first copy of a job, a folder and a large
+   * file always sync, so partial content worth finding is named in the record. If only Viewer
+   * ends, nothing is missed: the system already has the record.
+   */
+  private async checkpointCopy(task: Task, source: string): Promise<void> {
+    const now = performance.now();
+    const info = await lstat(source);
+    const small = !info.isDirectory() && info.size < largeCopyBytes;
+    const recent = task.copySynced !== undefined && now - task.copySynced < copySyncInterval;
+    const durable = !small || !recent;
+    await this.checkpoint(task, durable);
+    if (durable) task.copySynced = now;
   }
   /** A finished job's log becomes one line; the uncompacted log stays valid on failure. */
   private async compact(task: Task): Promise<void> {
@@ -846,6 +898,7 @@ export class Operations {
       job,
       request,
       abort: new AbortController(),
+      pause: this.pauseSwitch(),
       undo: [],
       lastProgress: 0,
     };
@@ -1050,6 +1103,30 @@ export class Operations {
     }
     task.decision?.('cancel');
   }
+  /**
+   * Holds a copy or a move where it is, between two blocks, or lets it go on. While it stands still
+   * the work that leaves its items alone runs beside it (`besideRest`); it goes on once exclusive
+   * work in progress has ended.
+   */
+  async pause(id: string, paused: boolean): Promise<void> {
+    const task = this.tasks.get(id);
+    if (!task || !canPause(task.job)) return;
+    if (!paused)
+      while (this.exclusiveActive) await new Promise<void>((resolve) => this.settled.push(resolve));
+    // it may have ended meanwhile, or another window may have answered first
+    if (!canPause(task.job) || task.pause.paused === paused) return;
+    task.pause.set(paused);
+    if (paused) task.job.paused = true;
+    else delete task.job.paused;
+    this.emit(task);
+  }
+  private pauseSwitch(): PauseSwitch {
+    return new PauseSwitch(() => {
+      this.rested = true;
+      this.settle();
+      void this.run();
+    });
+  }
   async quiesce(root: string): Promise<void> {
     // Stopping work is always safe, so other case and Unicode spellings match too.
     const key = (file: string) => file.normalize('NFC').toLocaleLowerCase('en-US');
@@ -1072,14 +1149,17 @@ export class Operations {
   }
   /**
    * Whether exclusive work over `footprint` may run while the jobs in progress wait at their
-   * prompts: every one of them, in every lane, since a job at work in any lane keeps it waiting.
+   * prompts or are paused: every one of them, in every lane, since a job at work in any lane keeps
+   * it waiting.
    */
   private besidePrompt(footprint: string[]): boolean {
     const actives = [...this.actives];
     if (
       this.exclusiveActive ||
       !actives.length ||
-      actives.some((task) => !task.decision || task.job.status !== 'collision')
+      actives.some(
+        (task) => !task.pause.resting && (!task.decision || task.job.status !== 'collision'),
+      )
     )
       return false;
     // Waiting is always safe, so other case and Unicode spellings match too, as in quiesce.
@@ -1096,7 +1176,15 @@ export class Operations {
           mine === other || mine.startsWith(other + path.sep) || other.startsWith(mine + path.sep),
       );
     };
-    return ![...actives, ...this.queue].some((task) => this.footprint(task).some(related));
+    return [...actives, ...this.queue].every((task) => {
+      if (!task.pause.resting) return !this.footprint(task).some(related);
+      const { sources, destination } = task.request;
+      const rests = {
+        sources: sources.map(key),
+        destination: destination === undefined ? undefined : key(destination),
+      };
+      return besideRest(rests, { sources: own });
+    });
   }
   /** Whether a lane has a job in progress, or the loop that starts them is running. */
   private busy(): boolean {
@@ -1134,21 +1222,21 @@ export class Operations {
    * Whether two jobs must run one after the other. The jobs of a server keep one order, and so do
    * the jobs of this Mac. A copy or a move between this Mac and a server shares this Mac's lane only
    * by what it reads and changes here (`onMac`): when nothing of one job's is, holds or sits inside
-   * anything of the other's, the two run side by side. Not yet known counts as shared.
+   * anything of the other's, the two run side by side. Beside a job that stands still, paused, only
+   * its own items and the folder they go to count. Not yet known counts as shared.
    */
   private inTheWay(one: Task, other: Task): boolean {
     const lanes = this.lanesOf(other);
     const shared = this.lanesOf(one).filter((lane) => lanes.includes(lane));
     if (!shared.length) return false;
     if (shared.some((lane) => lane !== 'mac')) return true;
-    if (!crossesToServer(one) && !crossesToServer(other)) return true;
     const mine = one.onMac;
     const theirs = other.onMac;
+    if (other.pause.resting) return !mine || !theirs || !besideRest(theirs, mine);
+    if (!crossesToServer(one) && !crossesToServer(other)) return true;
     if (!mine || !theirs) return true;
-    return mine.some((file) =>
-      theirs.some(
-        (their) => file === their || file.startsWith(their + '/') || their.startsWith(file + '/'),
-      ),
+    return mine.all.some((file) =>
+      theirs.all.some((their) => within(file, their) || within(their, file)),
     );
   }
   /** Learns what each job in progress or queued reads or changes on this Mac, once per job. */
@@ -1211,6 +1299,8 @@ export class Operations {
   }
   /** Resolves once nothing is pending; a job waiting at its prompt waits for its answer. */
   async drained(): Promise<void> {
+    // whoever waits for the jobs to end wants the paused ones to go on
+    for (const { job } of this.tasks.values()) if (job.paused) await this.pause(job.id, false);
     while (this.pendingCount() > 0) await new Promise<void>((resolve) => this.idle.push(resolve));
   }
   async close(): Promise<void> {
@@ -1806,6 +1896,10 @@ export class Operations {
     return {
       check: () => this.check(task),
       signal: task.abort.signal,
+      rest: async (signal = task.abort.signal) => {
+        if (task.pause.paused) await fileCoordination.letGo()();
+        await task.pause.wait(signal);
+      },
       started: (file, bytes) => {
         task.job.current = file;
         task.job.bytesTotal += bytes;
@@ -1971,7 +2065,8 @@ export class Operations {
     const fingerprints: CopyFingerprint[] = [];
     const deferred = createDeferredMetadata();
     try {
-      await this.checkpoint(task);
+      if (move || replaced) await this.checkpoint(task);
+      else await this.checkpointCopy(task, source);
       // a move removes its sources once this copy is on permanent storage; a copy keeps them
       await copyTree(
         this.transferJob(task),
@@ -2094,13 +2189,22 @@ export class Operations {
         // nor does a job start while exclusive work runs, beside prompts or not
         while (this.exclusiveActive)
           await new Promise<void>((resolve) => this.settled.push(resolve));
-        // only while a copy or a move with a server is among them does a job's place matter
-        if ([...this.actives, ...this.queue].some(crossesToServer)) await this.learnFootprints();
+        // only a copy or a move with a server, or a paused one, lets a job's place matter
+        this.rested = false;
+        if (
+          [...this.actives, ...this.queue].some(
+            (task) => crossesToServer(task) || task.pause.paused,
+          )
+        )
+          await this.learnFootprints();
         // exclusive work may have begun while they were learned
         while (this.exclusiveActive)
           await new Promise<void>((resolve) => this.settled.push(resolve));
         const task = this.startable();
-        if (!task) break;
+        if (!task) {
+          if (this.rested) continue;
+          break;
+        }
         this.queue.splice(this.queue.indexOf(task), 1);
         this.actives.add(task);
         this.settle();
@@ -2141,6 +2245,7 @@ export class Operations {
     for (const source of singleOutput(request) ? [''] : request.sources) {
       const priorErrors = job.errors.length;
       try {
+        await task.pause.wait(task.abort.signal);
         // A skipped item waits for the job's last record; a kept one is recorded already.
         if ((await this.runItem(task, source)) !== 'done') continue;
       } catch (error) {
@@ -2248,13 +2353,19 @@ export class Operations {
           (destination, replaceable) => this.remoteCollision(task, destination, replaceable),
         );
       case 'duplicate':
-        return remote.duplicate(source, signal, intent, (bytes, total, fraction) => {
-          const made = Math.min(1, fraction ?? (total > 0 ? bytes / total : 1));
-          job.bytesDone = bytesDone + bytes;
-          job.bytesTotal = bytesDone + total;
-          job.progress = Math.min(1, (itemsDone + made) / itemsTotal);
-          this.progress(task);
-        });
+        return remote.duplicate(
+          source,
+          signal,
+          intent,
+          (bytes, total, fraction) => {
+            const made = Math.min(1, fraction ?? (total > 0 ? bytes / total : 1));
+            job.bytesDone = bytesDone + bytes;
+            job.bytesTotal = bytesDone + total;
+            job.progress = Math.min(1, (itemsDone + made) / itemsTotal);
+            this.progress(task);
+          },
+          task.pause,
+        );
       default:
         return remote.rename(
           source,
@@ -2282,7 +2393,7 @@ export class Operations {
     // a new folder has no source: the folder it is made in stands for it
     for (const source of request.sources.length ? request.sources : [request.destination!]) {
       try {
-        this.check(task);
+        await task.pause.wait(task.abort.signal);
         if (!this.remote) throw new Error('Server connections are not available in this build.');
         job.current = source;
         this.progress(task);
@@ -2331,7 +2442,7 @@ export class Operations {
     for (const source of request.sources) {
       const priorErrors = job.errors.length;
       try {
-        this.check(task);
+        await task.pause.wait(task.abort.signal);
         const transfers = this.transfers;
         if (!transfers) throw new Error('Server connections are not available in this build.');
         job.current = source;
@@ -2378,6 +2489,7 @@ export class Operations {
     let size = 0;
     const hooks: TransferHooks = {
       signal: task.abort.signal,
+      pause: task.pause,
       intent: async (place, staging, from) => {
         task.intent = {
           source: from ?? source,
@@ -2479,7 +2591,7 @@ export class Operations {
   ): Promise<string | undefined> {
     assertLocalPath(folder);
     await this.access([folder]);
-    const server = await transfers.readServer(source, move, task.abort.signal);
+    const server = await transfers.readServer(source, move, task.abort.signal, task.pause);
     const named = path.join(folder, server.name);
     await transfers.checkMacNames(server, named, move);
     hooks.sized(Number(server.bytes));
@@ -2544,7 +2656,7 @@ export class Operations {
         return moved.destination;
       }
     }
-    const server = await transfers.readServer(source, move, task.abort.signal);
+    const server = await transfers.readServer(source, move, task.abort.signal, task.pause);
     hooks.sized(Number(server.bytes));
     const change = same
       ? await transfers.copyWithin(server, folder, move, hooks)
@@ -2995,6 +3107,8 @@ export class Operations {
     const recovery = task.intent ?? failure?.intent;
     if (recovery) job.recovery = recovery;
     task.intent = undefined;
+    task.pause.set(false);
+    delete job.paused;
     this.emit(task);
     await this.checkpoint(task);
     await this.compact(task);
@@ -3012,7 +3126,10 @@ export class Operations {
         // as pending until then
         const elsewhere = task !== current && this.actives.has(task);
         task.image = undefined;
-        if (!elsewhere) task.job.status = 'failed';
+        if (!elsewhere) {
+          task.job.status = 'failed';
+          delete task.job.paused;
+        }
         task.job.errors.push({
           path: task.job.current || task.job.destination || task.job.sources[0] || '',
           message:

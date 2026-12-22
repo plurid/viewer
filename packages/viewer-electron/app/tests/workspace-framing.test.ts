@@ -6,7 +6,7 @@ import {
   cancelWorkspaceFraming,
   frameWorkspace,
   refitWorkspace,
-} from '../src/renderer/workspace/framing';
+} from '@/renderer/workspace/framing';
 
 const frames = new Map<number, FrameRequestCallback>();
 const mounted: PluridApplicationHandle[] = [];

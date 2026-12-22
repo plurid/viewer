@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
-import type { SpeechProvider } from '../../domain/speech/providers';
-import { metaLanguageBias, validSpeechEndpoint } from '../../domain/speech/providers';
+import type { SpeechProvider } from '@/domain/speech/providers';
+import { metaLanguageBias, validSpeechEndpoint } from '@/domain/speech/providers';
 import {
   speechMaximumBytes,
   speechSampleRate,
   type SpeechLanguage,
   type SpeechTranscript,
-} from '../../domain/speech/recognition';
-import { providerResponseJSON, requestProvider } from '../models/provider-response';
+} from '@/domain/speech/recognition';
+import { providerResponseJSON, requestProvider } from '@/desktop/models/provider-response';
 
 /** The provider receives only this bounded recording, never filenames, paths or file contents. */
 export function speechWAV(pcm: Uint8Array): Uint8Array<ArrayBuffer> {

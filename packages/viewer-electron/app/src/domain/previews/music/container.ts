@@ -1,6 +1,6 @@
 import { unzipSync } from 'fflate';
-import { elements, tag } from '../data/elements';
-import { parseXML, xmlEncoding } from '../data/xml';
+import { elements, tag } from '@/domain/previews/data/elements';
+import { parseXML, xmlEncoding } from '@/domain/previews/data/xml';
 import { invalidScore, scoreLimit } from './timeline';
 
 function member(archive: Uint8Array, path: string, limit: number) {

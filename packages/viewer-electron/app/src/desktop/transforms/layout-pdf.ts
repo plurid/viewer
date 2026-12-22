@@ -1,5 +1,5 @@
-import { fileStat } from '../files/stats';
-import { sameItem } from '../files/item-identity';
+import { fileStat } from '@/desktop/files/stats';
+import { sameItem } from '@/desktop/files/item-identity';
 /**
  * A layout as a PDF. Each source page becomes a Form XObject that keeps its vectors and text;
  * pictures, shapes and lines of text are drawn with PDF operators. The objects are written as
@@ -13,7 +13,7 @@ import type { FileHandle } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { deflate } from 'node:zlib';
 import { z } from 'zod';
-import type { LayoutItem, LayoutTransform } from '../../domain/layout/plan';
+import type { LayoutItem, LayoutTransform } from '@/domain/layout/plan';
 import { limits as qpdfLimits, writeBuffer } from './pdf';
 import { runProcessor as nativeProcessor } from './process';
 import {

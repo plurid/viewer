@@ -1,5 +1,5 @@
-import type { ChatDocument } from '../../domain/models/chat';
-import { RevisionedWriteQueue } from '../persistence/revisioned-write-queue';
+import type { ChatDocument } from '@/domain/models/chat';
+import { RevisionedWriteQueue } from '@/renderer/persistence/revisioned-write-queue';
 
 interface Draft {
   text: string;

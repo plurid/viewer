@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { repairReplayClock } from '../tools/robotics/replay-clock';
+import { repairReplayClock } from '@tools/robotics/replay-clock';
 
 // The retained canvas starts its clock in a click handler, before the first queued frame arrives.
 const clock = `

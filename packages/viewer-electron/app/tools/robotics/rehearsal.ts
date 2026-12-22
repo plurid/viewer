@@ -3,10 +3,10 @@ import { constants } from 'node:fs';
 import { mkdir, open, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { containsPath } from '../../src/desktop/files/containment';
-import { parseRobotURDF } from '../../src/domain/robotics/urdf';
-import type { CanvasDocument } from '../../src/domain/canvases/document';
-import type { ChatDocument, ChatRequest } from '../../src/domain/models/chat';
+import { containsPath } from '@/desktop/files/containment';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import type { ChatDocument, ChatRequest } from '@/domain/models/chat';
 
 export const robotStages = ['create', 'refine', 'branch'] as const;
 export type RobotStage = (typeof robotStages)[number];

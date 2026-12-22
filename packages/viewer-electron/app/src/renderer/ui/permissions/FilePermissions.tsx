@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { ViewerAPI } from '../../../domain/contracts';
-import { Icon } from '../Icon';
-import { PathLabel } from '../PathLabel';
-import { errorMessage } from '../../../domain/errors';
+import type { ViewerAPI } from '@/domain/contracts';
+import { Icon } from '@/renderer/ui/Icon';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { errorMessage } from '@/domain/errors';
 type Grant = Awaited<ReturnType<ViewerAPI['fileAccessList']>>[number];
 export function FilePermissions({ error }: { error(message: string): void }) {
   const [grants, setGrants] = useState<Grant[]>([]);

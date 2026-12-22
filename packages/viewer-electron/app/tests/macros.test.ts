@@ -5,13 +5,13 @@
  * may propose a sequence only if it could propose each step.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { agentCommandID } from '../src/domain/agents/safety';
-import type { CustomAction } from '../src/domain/automation/actions';
-import { programCommands } from '../src/renderer/commands/programs';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { getState, initialize, receiveSettings } from '../src/renderer/state/store';
-import { macroRecording, recordCommand, startMacro, stopMacro } from '../src/renderer/keys/macro';
+import { agentCommandID } from '@/domain/agents/safety';
+import type { CustomAction } from '@/domain/automation/actions';
+import { programCommands } from '@/renderer/commands/programs';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { macroRecording, recordCommand, startMacro, stopMacro } from '@/renderer/keys/macro';
 
 const sequence = (commands: string[]): CustomAction => ({
   id: 'macro',

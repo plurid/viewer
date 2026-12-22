@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PreviewWorker } from '../worker-client';
+import { PreviewWorker } from '@/renderer/previews/worker-client';
 import { meshTransfers, type MeshFormat, type MeshMaterial, type MeshResult } from './mesh-data';
 
 export async function importMesh(

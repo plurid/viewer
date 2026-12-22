@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ComparisonControls } from '../src/renderer/ui/comparison/Comparison';
-import { PathHome } from '../src/renderer/ui/PathLabel';
-import { sendWindowEvent } from '../src/renderer/app/window-events';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+import { ComparisonControls } from '@/renderer/ui/comparison/Comparison';
+import { PathHome } from '@/renderer/ui/PathLabel';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 afterEach(cleanup);
 it('shows an editable home-relative comparison path and sends the absolute location', async () => {

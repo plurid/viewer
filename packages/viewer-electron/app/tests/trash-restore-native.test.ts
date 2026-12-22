@@ -5,17 +5,17 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, lstat, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { BrowserWindow } from 'electron';
-import type { FileAccess } from '../src/desktop/files/file-access';
-import type { MacFiles } from '../src/desktop/native/macos-files';
-import { Trash } from '../src/desktop/operations/trash';
-import { temporaryRoot } from '../tools/temporary';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { MacFiles } from '@/desktop/native/macos-files';
+import { Trash } from '@/desktop/operations/trash';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({
   clipboard: { writeText: vi.fn() },
   dialog: { showOpenDialog: vi.fn(), showMessageBox: vi.fn() },
   shell: { openExternal: vi.fn() },
 }));
-vi.mock('../src/desktop/native/macos-files', () => ({
+vi.mock('@/desktop/native/macos-files', () => ({
   macFiles: () => {
     const binding = createRequire(import.meta.url)(
       path.resolve(process.env.VIEWER_TEST_MAC_BINDING!),

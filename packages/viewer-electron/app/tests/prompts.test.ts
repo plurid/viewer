@@ -12,28 +12,23 @@ import {
   promptLineProblem,
   type PromptContext,
   type PromptRequest,
-} from '../src/domain/command-line/prompt';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { spokenRun } from '../src/domain/command-line/spoken';
-import { answerPrompt } from '../src/desktop/models/prompts';
-import { defaultSettings, type ApplicationSettings } from '../src/domain/services';
-import { newModelProvider } from '../src/domain/models/providers';
-import { customActionSchema } from '../src/desktop/actions/automation-schema';
-import type { LayoutTemplate } from '../src/domain/workspaces/layout-templates';
-import type { CustomAction } from '../src/domain/automation/actions';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import type { PaletteMode } from '../src/renderer/commands/palette-modes';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import {
-  activeWorkspace,
-  getState,
-  initialize,
-  receiveSettings,
-} from '../src/renderer/state/store';
-import type { LineHost } from '../src/renderer/command-line/host';
-import { columnCommands } from '../src/renderer/commands/columns';
+} from '@/domain/command-line/prompt';
+import { agentCommandID } from '@/domain/agents/safety';
+import { spokenRun } from '@/domain/command-line/spoken';
+import { answerPrompt } from '@/desktop/models/prompts';
+import { defaultSettings, type ApplicationSettings } from '@/domain/services';
+import { newModelProvider } from '@/domain/models/providers';
+import { customActionSchema } from '@/desktop/actions/automation-schema';
+import type { LayoutTemplate } from '@/domain/workspaces/layout-templates';
+import type { CustomAction } from '@/domain/automation/actions';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import type { PaletteMode } from '@/renderer/commands/palette-modes';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, getState, initialize, receiveSettings } from '@/renderer/state/store';
+import type { LineHost } from '@/renderer/command-line/host';
+import { columnCommands } from '@/renderer/commands/columns';
 
 const context: PromptContext = {
   folder: '/Users/me/Studio',

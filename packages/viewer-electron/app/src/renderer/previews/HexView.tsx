@@ -10,8 +10,8 @@ import {
   offsetDigits,
   offsetText,
   readOffset,
-} from '../../domain/files/hex';
-import { Empty, tryAgainLabel } from '../ui/primitives';
+} from '@/domain/files/hex';
+import { Empty, tryAgainLabel } from '@/renderer/ui/primitives';
 import { PreviewToolbar, usePreviewCommands } from './controls';
 import { usePreviewState } from './state';
 import './modules/inspection.css';

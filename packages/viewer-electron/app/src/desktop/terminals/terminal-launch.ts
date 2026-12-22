@@ -4,12 +4,12 @@ import { constants } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
-import type { ApplicationSettings } from '../../domain/services';
-import type { TerminalProfile } from '../../domain/automation/actions';
+import type { ApplicationSettings } from '@/domain/services';
+import type { TerminalProfile } from '@/domain/automation/actions';
 import { childEnvironment, reservedEnvironment, shellExecutable } from './process-environment';
-import { absolute } from '../files/filesystem';
-import { readApplications } from '../native/applications';
-import { discardOwnTemporaryFile, removePrivateFile } from '../operations/removal';
+import { absolute } from '@/desktop/files/filesystem';
+import { readApplications } from '@/desktop/native/applications';
+import { discardOwnTemporaryFile, removePrivateFile } from '@/desktop/operations/removal';
 const exec = promisify(execFile);
 export const shellQuote = (value: string): string => "'" + value.replace(/'/g, "'\\''") + "'";
 /** A launcher's name: the random ID it was written under. */

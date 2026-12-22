@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { parseLaunch } from '../src/domain/workspaces/launch';
-import { HotkeyWindow, type WindowBounds } from '../src/desktop/windows/hotkey-window';
+import { parseLaunch } from '@/domain/workspaces/launch';
+import { HotkeyWindow, type WindowBounds } from '@/desktop/windows/hotkey-window';
 
 class WindowPort extends EventEmitter {
   bounds = { x: 100, y: 120, width: 900, height: 650 };
@@ -509,7 +509,7 @@ describe('global shortcut window', () => {
   });
 
   it('exits non-zero with stderr output on invalid secondary launch flags and forwards second-instance errors', async () => {
-    const launchModule = await import('../src/desktop/windows/workspace-launch');
+    const launchModule = await import('@/desktop/windows/workspace-launch');
     const exitSecondaryInstance = (
       launchModule as unknown as {
         exitSecondaryInstance(

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement, useRef } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
-import type { SpillCandidate } from '../src/renderer/workspace/header-overflow';
+import type { SpillCandidate } from '@/renderer/workspace/header-overflow';
 import {
   headerItem,
   headerMenu,
@@ -17,9 +17,9 @@ import {
   spillHeader,
   titleMinimum,
   useHeaderOverflow,
-} from '../src/renderer/workspace/header-overflow';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
+} from '@/renderer/workspace/header-overflow';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
 
 const item = (id: string, rank: SpillCandidate['rank'], cost: number): SpillCandidate => ({
   id,

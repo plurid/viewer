@@ -1,22 +1,22 @@
-import { temporalIdentity } from '../../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /** Owned native checks with deterministic source data; no provider calls or removals. */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { ChatDocumentStore } from '../../src/desktop/chat/documents';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { Canvases } from '@/desktop/canvases/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { canvasFrame } from './runtime/canvas';
 import type { CanvasConnection } from './runtime/canvas';
 import { pageCall } from './runtime/page-function';
-import { screenshot } from '../../tools/docs/record';
+import { screenshot } from '@tools/docs/record';
 
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');

@@ -6,15 +6,15 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { useFileQuery } from '../src/renderer/explorer/useFileQuery';
-import { matchesQuery, type QueryEntry } from '../src/domain/search/query';
-import { runLine } from '../src/renderer/command-line/run';
-import type { LineHost } from '../src/renderer/command-line/host';
-import { lineCompletions } from '../src/renderer/command-line/complete';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { browseSession } from '../src/renderer/workspace/sessions';
+import { useFileQuery } from '@/renderer/explorer/useFileQuery';
+import { matchesQuery, type QueryEntry } from '@/domain/search/query';
+import { runLine } from '@/renderer/command-line/run';
+import type { LineHost } from '@/renderer/command-line/host';
+import { lineCompletions } from '@/renderer/command-line/complete';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { browseSession } from '@/renderer/workspace/sessions';
 
 const taggedFiles = vi.fn(async (tag: string) =>
   tag === 'red' ? [{ path: '/fixtures/notes.md' }] : [],

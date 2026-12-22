@@ -1,4 +1,4 @@
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 /**
  * Thumbnails of server pictures this window has received, so a tile scrolled back into view shows

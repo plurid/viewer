@@ -4,7 +4,7 @@ import {
   darkPageMatrix,
   readsAsPaper,
   type PageColors,
-} from '../../../domain/previews/documents/dark-pages';
+} from '@/domain/previews/documents/dark-pages';
 
 /**
  * DARK PAGES ON A CANVAS. pdf.js 6 has its own `pageColors`, but it turns the whole canvas into

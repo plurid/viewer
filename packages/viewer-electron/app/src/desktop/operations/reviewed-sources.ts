@@ -1,6 +1,6 @@
 import path from 'node:path';
-import type { OperationRequest } from '../../domain/contracts';
-import { absolute } from '../files/filesystem';
+import type { OperationRequest } from '@/domain/contracts';
+import { absolute } from '@/desktop/files/filesystem';
 
 type Versions = NonNullable<OperationRequest['expectedSources']>;
 type Contents = NonNullable<OperationRequest['expectedContents']>;

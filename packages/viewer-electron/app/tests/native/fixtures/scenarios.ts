@@ -5,10 +5,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { strToU8, zipSync } from 'fflate';
-import { defaultSettings } from '../../../src/domain/services';
-import { normalizePreferences } from '../../../src/domain/preferences/ui';
-import { createFixtures, sizedImageFixture } from '../../fixtures';
-import { panelDrawing } from '../../dxf-fixtures';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { createFixtures, sizedImageFixture } from '@tests/fixtures';
+import { panelDrawing } from '@tests/dxf-fixtures';
 
 export interface ScenarioFixtureOptions {
   scenario?: string;

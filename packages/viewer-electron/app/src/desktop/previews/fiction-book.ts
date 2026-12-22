@@ -1,5 +1,5 @@
-import type { DocumentData } from '../../domain/services';
-import { fictionBookLimits, readFictionBook } from '../../domain/previews/documents/fiction-book';
+import type { DocumentData } from '@/domain/services';
+import { fictionBookLimits, readFictionBook } from '@/domain/previews/documents/fiction-book';
 import { documentBytes } from './formats';
 import { readingDocument } from './reading-book';
 

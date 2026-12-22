@@ -1,9 +1,9 @@
 import { clipboard } from 'electron';
 import { macFiles } from './macos-files';
 import type { MacFiles } from './macos-files';
-import type { ClipboardContent, ClipboardFiles } from '../../domain/files/clipboard';
-import { checkClipboardImageSize } from '../../domain/files/clipboard';
-import type { FileAccess } from '../files/file-access';
+import type { ClipboardContent, ClipboardFiles } from '@/domain/files/clipboard';
+import { checkClipboardImageSize } from '@/domain/files/clipboard';
+import type { FileAccess } from '@/desktop/files/file-access';
 import type { NativeSelections } from './native-selections';
 
 export type PasteboardContent = ClipboardFiles | { png: Buffer };

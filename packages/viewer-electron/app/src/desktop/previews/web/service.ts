@@ -6,16 +6,16 @@ import type {
   LocalServer,
   LocalServerDetail,
   LocalServerLog,
-} from '../../../domain/previews/web';
-import { htmlCapability } from '../../../domain/previews/html-address';
+} from '@/domain/previews/web';
+import { htmlCapability } from '@/domain/previews/html-address';
 import { LoopbackServer } from './loopback-server';
 import { errorResponse, htmlFile, webLimits, WebPreviewError } from './policy';
 import { StaticRoot, type ReadBudget, type WebAccess } from './static-root';
 import { SavedPageReader } from './saved-page';
 import { CanvasPageReader } from './canvas-page';
-import { containsPath } from '../../files/containment';
-import type { SavedPage } from '../../../domain/previews/saved-page';
-import { savedPageName } from '../../../domain/previews/saved-page';
+import { containsPath } from '@/desktop/files/containment';
+import type { SavedPage } from '@/domain/previews/saved-page';
+import { savedPageName } from '@/domain/previews/saved-page';
 
 interface HtmlGrant {
   owner: number;

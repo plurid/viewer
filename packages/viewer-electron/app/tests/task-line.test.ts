@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { taskLineDraft } from '../src/domain/command-line/task';
-import { expandPath } from '../src/domain/command-line/lex';
-import { parseCommandLine } from '../src/domain/command-line/verbs';
-import { promptLineProblem } from '../src/domain/command-line/prompt';
+import { taskLineDraft } from '@/domain/command-line/task';
+import { expandPath } from '@/domain/command-line/lex';
+import { parseCommandLine } from '@/domain/command-line/verbs';
+import { promptLineProblem } from '@/domain/command-line/prompt';
 
 const draft = (line: string) =>
   taskLineDraft(parseCommandLine(line)[0]!.words, (word) =>

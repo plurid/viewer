@@ -5,16 +5,16 @@ import {
   arxivID,
   type Identifier,
   type IdentifierKind,
-} from '../../domain/previews/bibliography/identifiers';
-import { assignKeys } from '../../domain/previews/bibliography/keys';
-import type { Reference } from '../../domain/previews/bibliography/reference';
-import { parseXML } from '../../domain/previews/data/xml';
+} from '@/domain/previews/bibliography/identifiers';
+import { assignKeys } from '@/domain/previews/bibliography/keys';
+import type { Reference } from '@/domain/previews/bibliography/reference';
+import { parseXML } from '@/domain/previews/data/xml';
 import { child, children, localName, xmlText } from './office-xml';
 import {
   providerResponseBytes,
   providerResponseJSON,
   ProviderResponseError,
-} from '../models/provider-response';
+} from '@/desktop/models/provider-response';
 
 const text = z.string().transform((value) => value.replace(/\s+/g, ' ').trim());
 const names = z.array(z.object({ name: text })).optional();

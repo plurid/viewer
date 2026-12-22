@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  rankWorkspaceChoices,
-  resolveWorkspaceQuery,
-} from '../src/domain/workspaces/definitions/query';
+import { rankWorkspaceChoices, resolveWorkspaceQuery } from '@/domain/workspaces/definitions/query';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 describe('workspace CLI resolution order', () => {

@@ -2,10 +2,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import type { DesktopEvent } from '../src/domain/contracts';
-import type { LicenseRequest, LicenseStatus } from '../src/domain/license/license';
-import { LicenseReminder } from '../src/renderer/app/LicenseReminder';
-import { initialize } from '../src/renderer/state/store';
+import type { DesktopEvent } from '@/domain/contracts';
+import type { LicenseRequest, LicenseStatus } from '@/domain/license/license';
+import { LicenseReminder } from '@/renderer/app/LicenseReminder';
+import { initialize } from '@/renderer/state/store';
 
 afterEach(() => cleanup());
 

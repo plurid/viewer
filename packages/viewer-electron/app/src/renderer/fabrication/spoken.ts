@@ -1,7 +1,7 @@
 import type { CheckSession } from './check';
-import { countText } from '../../domain/layout/nesting/format';
-import { modelPermissionCovers } from '../../domain/models/permissions';
-import { getState } from '../state/store';
+import { countText } from '@/domain/layout/nesting/format';
+import { modelPermissionCovers } from '@/domain/models/permissions';
+import { getState } from '@/renderer/state/store';
 import { checkSession, clockText, runCheck, subscribeCheck } from './check';
 
 /**

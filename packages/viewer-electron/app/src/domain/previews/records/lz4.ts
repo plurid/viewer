@@ -1,4 +1,4 @@
-import { asView } from '../data/bytes';
+import { asView } from '@/domain/previews/data/bytes';
 import { capacity, maxBytes, valid } from './column-limits';
 
 /** Arrow uses a frame with one or more blocks. Each reference must resolve to bytes already written. */

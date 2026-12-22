@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample, zip } from './documents';
 
 const manifest = 'Manifest-Version: 1.0\nCreated-By: Viewer playground\n';

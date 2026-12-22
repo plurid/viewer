@@ -1,25 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import {
-  overlaysIntersect,
-  solveOverviewPlacement,
-} from '../src/renderer/workspace/overlays/placement';
-import type { MinimapCorner } from '../src/domain/contracts';
-import { SpatialOverview } from '../src/renderer/workspace/overlays/SpatialOverview';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { arrangementCommands } from '../src/renderer/commands/window-commands/arrangement';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { replaceState } from '../src/renderer/state/core';
-import { useSpatialOverview } from '../src/renderer/workspace/overlays/useSpatialOverview';
-import {
-  minimapShown,
-  surfaceConfiguration,
-} from '../src/renderer/workspace/surface-configuration';
-import { normalizePreferences } from '../src/domain/preferences/ui';
+import { overlaysIntersect, solveOverviewPlacement } from '@/renderer/workspace/overlays/placement';
+import type { MinimapCorner } from '@/domain/contracts';
+import { SpatialOverview } from '@/renderer/workspace/overlays/SpatialOverview';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { arrangementCommands } from '@/renderer/commands/window-commands/arrangement';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { replaceState } from '@/renderer/state/core';
+import { useSpatialOverview } from '@/renderer/workspace/overlays/useSpatialOverview';
+import { minimapShown, surfaceConfiguration } from '@/renderer/workspace/surface-configuration';
+import { normalizePreferences } from '@/domain/preferences/ui';
 
 const viewport = { x: 0, y: 0, width: 1000, height: 600 };
 const size = { width: 172, height: 120 };
@@ -352,6 +346,32 @@ describe('engine overlay adapter', () => {
     expect(document.activeElement).toBe(destination);
     view.map.dispatchEvent(Object.assign(new Event('toggle'), { newState: 'closed' }));
     expect(view.adapter.snapshot().expanded).toBe(false);
+  });
+
+  it('searches the page again only once it changed, not on each frame of a moving camera', async () => {
+    const view = fixture();
+    frame();
+    const search = vi.spyOn(view.root, 'querySelectorAll');
+    for (let index = 0; index < 10; index++) {
+      view.emit();
+      frame();
+    }
+    expect(search).not.toHaveBeenCalled();
+    const header = document.createElement('div');
+    header.className = 'plane-controls';
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(new DOMRect(700, 0, 300, 160));
+    const plane = document.createElement('section');
+    plane.append(header);
+    view.root.append(plane);
+    // before the page's own report of the change arrives
+    view.emit();
+    frame();
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(view.map.style.left).toBe('16px');
+    plane.remove();
+    await Promise.resolve();
+    frame();
+    expect(search).toHaveBeenCalledTimes(2);
   });
 
   it('measures no obstacles when both overlays are absent', () => {

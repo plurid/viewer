@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { JournalExportPreview } from '../../domain/journal/events';
-import { formatBytes } from '../../domain/files/entries';
-import { errorMessage } from '../../domain/errors';
-import { Dialog } from '../ui/primitives';
-import { plural } from '../../domain/plural';
+import type { JournalExportPreview } from '@/domain/journal/events';
+import { formatBytes } from '@/domain/files/entries';
+import { errorMessage } from '@/domain/errors';
+import { Dialog } from '@/renderer/ui/primitives';
+import { plural } from '@/domain/plural';
 
 export function ExportDialog({
   preview,

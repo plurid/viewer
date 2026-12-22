@@ -4,12 +4,12 @@
  */
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { ownedApp } from '../../tests/owned-app';
-import { until } from '../../tests/owned-app';
-import { animationFrames, countOf, exists } from '../../tests/native/runtime/page';
-import type { PageExpression } from '../../tests/native/runtime/page-function';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import type { Connection } from '../docs/record';
+import type { ownedApp } from '@tests/owned-app';
+import { until } from '@tests/owned-app';
+import { animationFrames, countOf, exists } from '@tests/native/runtime/page';
+import type { PageExpression } from '@tests/native/runtime/page-function';
+import { pageCall } from '@tests/native/runtime/page-function';
+import type { Connection } from '@tools/docs/record';
 import { checkSelectors, markLayoutBoxes, movedLayout } from './checks';
 import type { Finding, Variant } from './types';
 import type { ReviewVisibility } from './visibility';

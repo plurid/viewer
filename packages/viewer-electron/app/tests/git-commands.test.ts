@@ -1,17 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry, FolderPane } from '../src/domain/contracts';
-import { gitActionKinds } from '../src/domain/comparison/git-actions';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { gitCommands, type GitCommandActions } from '../src/renderer/git/commands';
-import {
-  CommandRegistry,
-  rankCommands,
-  type CommandContext,
-} from '../src/renderer/commands/registry';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import { windowScopes, type WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import { gitActionKinds } from '@/domain/comparison/git-actions';
+import { agentCommandID } from '@/domain/agents/safety';
+import { gitCommands, type GitCommandActions } from '@/renderer/git/commands';
+import { CommandRegistry, rankCommands, type CommandContext } from '@/renderer/commands/registry';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import { windowScopes, type WindowActions } from '@/renderer/commands/window-commands/scope';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
 
 const start = vi.fn<GitCommandActions['start']>(async () => {});
 const commit = vi.fn<GitCommandActions['commit']>(async () => {});

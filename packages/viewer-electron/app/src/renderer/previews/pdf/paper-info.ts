@@ -1,6 +1,6 @@
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
-import { paperInfo } from '../../../domain/previews/bibliography/papers';
+import { paperInfo } from '@/domain/previews/bibliography/papers';
 import { rangedPDF } from './ranged';
 
 // each range costs a server round trip, so fewer, larger ones than pdf.js's 64 KB

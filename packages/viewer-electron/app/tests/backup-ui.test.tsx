@@ -1,27 +1,27 @@
 // @vitest-environment jsdom
 import path from 'node:path';
-import { PersonalBackups } from '../src/desktop/persistence/backup';
+import { PersonalBackups } from '@/desktop/persistence/backup';
 import { randomUUID } from 'node:crypto';
-import * as publication from '../src/desktop/operations/rename-exclusive';
+import * as publication from '@/desktop/operations/rename-exclusive';
 import { link, readFile, readdir, writeFile } from 'node:fs/promises';
-import { temporaryRoot } from '../tools/temporary';
-import { SettingsService } from '../src/desktop/preferences/settings';
+import { temporaryRoot } from '@tools/temporary';
+import { SettingsService } from '@/desktop/preferences/settings';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { BackupReply } from '../src/domain/persistence/backup';
-import type { ViewerAPI } from '../src/domain/contracts';
-import type { ProjectLayout } from '../src/domain/workspaces/project';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { appendRestoredWorkspaces } from '../src/renderer/state/workspaces';
+import type { BackupReply } from '@/domain/persistence/backup';
+import type { ViewerAPI } from '@/domain/contracts';
+import type { ProjectLayout } from '@/domain/workspaces/project';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { appendRestoredWorkspaces } from '@/renderer/state/workspaces';
 import {
   flushPreferences,
   rememberCommand,
   pendingPreferences,
   resetPreferences,
-} from '../src/renderer/state/preferences';
-import { BackupDialog } from '../src/renderer/persistence/BackupDialog';
-import { activeWorkspace, getState, update } from '../src/renderer/state/core';
-import { initialize, flushState } from '../src/renderer/state/store';
+} from '@/renderer/state/preferences';
+import { BackupDialog } from '@/renderer/persistence/BackupDialog';
+import { activeWorkspace, getState, update } from '@/renderer/state/core';
+import { initialize, flushState } from '@/renderer/state/store';
 
 HTMLDialogElement.prototype.showModal ??= function () {
   this.setAttribute('open', '');

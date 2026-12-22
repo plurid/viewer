@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it, vi } from 'vitest';
 import decode, { init } from '@jsquash/jxl/decode.js';
-import { identifyBytes } from '../src/domain/files/signatures';
-import { jpegXL, jxlDimensions } from '../src/domain/previews/images/jpeg-xl';
+import { identifyBytes } from '@/domain/files/signatures';
+import { jpegXL, jxlDimensions } from '@/domain/previews/images/jpeg-xl';
 import { byteSource } from './support/byte-source';
-import { assetBytes } from '../tools/playground/files';
+import { assetBytes } from '@tools/playground/files';
 
 function box(type: string, data: Uint8Array, extended = false) {
   const size = extended ? 16 : 8;

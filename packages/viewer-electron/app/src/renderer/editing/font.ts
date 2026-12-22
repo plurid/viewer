@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { ApplicationSettings } from '../../domain/services';
+import type { ApplicationSettings } from '@/domain/services';
 
 /** The font settings as the host's CSS variables, shared with the read view (`.code-scroll`): text reads and edits in the same font. */
 export const editorFont = (settings: ApplicationSettings['editor']) =>

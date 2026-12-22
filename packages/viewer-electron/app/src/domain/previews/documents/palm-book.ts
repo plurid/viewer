@@ -4,7 +4,7 @@ import { epubImageLimit } from './epub';
 import { kindleChapters } from './kindle-index';
 import type { PalmRecords } from './palm-records';
 import { palmBookLimits, palmRecords, requireRecord } from './palm-records';
-import { decodeEntities } from '../saved-page';
+import { decodeEntities } from '@/domain/previews/saved-page';
 
 function publication({ header }: PalmRecords, decoder: TextDecoder) {
   const title = decoder

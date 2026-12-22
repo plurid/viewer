@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { columnarData } from '../tools/playground/samples/columnar';
-import { readColumnar } from '../src/domain/previews/records/columnar';
+import { columnarData } from '@tools/playground/samples/columnar';
+import { readColumnar } from '@/domain/previews/records/columnar';
 import { byteSource } from './support/byte-source';
 
 it.each(['parquet', 'pq', 'arrow', 'arrows', 'feather'])(

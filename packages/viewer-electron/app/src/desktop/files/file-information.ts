@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { nativeItemIdentity } from '../../domain/files/item-identity';
+import { nativeItemIdentity } from '@/domain/files/item-identity';
 import { lstat } from 'node:fs/promises';
 import { absolute } from './filesystem';
-import { macFiles } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
 import { fileCoordination } from './file-coordination';
-import type { FileInformation, FileInformationPatch } from '../../domain/files/information';
+import type { FileInformation, FileInformationPatch } from '@/domain/files/information';
 
 export const informationPatchSchema = z
   .object({

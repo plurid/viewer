@@ -2,17 +2,17 @@
 import { afterEach, beforeEach, it, vi, expect } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import path from 'node:path';
-import { initialize } from '../src/renderer/state/store';
-import { Resources } from '../src/desktop/previews/resources';
-import { fileCoordination, FileCoordination } from '../src/desktop/files/file-coordination';
-import { PreviewHost } from '../src/renderer/previews/PreviewHost';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { PreviewWorker } from '../src/renderer/previews/worker-client';
-import { ReaderRefusal, readerProblemFields } from '../src/domain/previews/reader-problem';
-import { restoreApiErrors } from '../src/renderer/api-boundary';
+import { initialize } from '@/renderer/state/store';
+import { Resources } from '@/desktop/previews/resources';
+import { fileCoordination, FileCoordination } from '@/desktop/files/file-coordination';
+import { PreviewHost } from '@/renderer/previews/PreviewHost';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandsContext } from '@/renderer/commands/context';
+import { PreviewWorker } from '@/renderer/previews/worker-client';
+import { ReaderRefusal, readerProblemFields } from '@/domain/previews/reader-problem';
+import { restoreApiErrors } from '@/renderer/api-boundary';
 import { dxf, entity } from './dxf-fixtures';
-import { errorMessage } from '../src/domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 beforeEach(() => {
   initialize({ home: '/fixture', platform: 'darwin', state: null, locations: [], openPaths: [] });
@@ -53,7 +53,7 @@ it('offers Try Again after a transient read of a supplied drawing grant', async 
     1,
   );
   const original = self.onmessage;
-  await import('../src/renderer/previews/dxf/dxf.worker');
+  await import('@/renderer/previews/dxf/dxf.worker');
   const read = self.onmessage!.bind(self);
   self.onmessage = original;
   vi.stubGlobal(

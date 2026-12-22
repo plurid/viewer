@@ -1,11 +1,16 @@
 import { useId, useRef, useState, type DragEvent } from 'react';
-import type { SidebarSection } from '../../../domain/contracts';
-import { trashLocation } from '../../../domain/files/trash';
-import { reorder } from '../../../domain/preferences/ui';
+import type { SidebarSection } from '@/domain/contracts';
+import { trashLocation } from '@/domain/files/trash';
+import {
+  reorder,
+  sidebarSections,
+  sidebarSectionTitles,
+  wholeSidebarOrder,
+} from '@/domain/preferences/ui';
 import {
   displayedSidebarLocations,
   moveSidebarLocation,
-} from '../../../domain/preferences/sidebar-locations';
+} from '@/domain/preferences/sidebar-locations';
 import {
   activeWorkspace,
   addFavorite,
@@ -15,22 +20,24 @@ import {
   setActivePane,
   updatePane,
   useViewer,
-} from '../../state/store';
-import { useWorkspace } from '../../workspace/context';
-import { ContextMenu } from '../ContextMenu';
-import { Icon } from '../Icon';
-import type { CommandRequest } from '../../commands/registry';
-import { measureLocalX, type Point } from '../projectedResize';
-import { baseName, parentPath } from '../../../domain/workspaces/planes';
-import { effectiveWindowUI } from '../../state/effective-ui';
-import { changeSetting } from '../../commands/window-commands/settings';
-import { sendWindowEvent } from '../../app/window-events';
-import { SharedMark } from '../../explorer/NetworkSharing';
-import { clearRecentFolders } from '../../state/places';
-import { ServersGroup } from '../../remote/ServersGroup';
-import { serverRowCommandIDs } from '../../remote/saved-server-commands';
+} from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import type { IconName } from '@/renderer/ui/Icon';
+import { Icon } from '@/renderer/ui/Icon';
+import type { CommandRequest } from '@/renderer/commands/registry';
+import { measureLocalX, type Point } from '@/renderer/ui/projectedResize';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
+import { effectiveWindowUI } from '@/renderer/state/effective-ui';
+import { changeSetting } from '@/renderer/commands/window-commands/settings';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { SharedMark } from '@/renderer/explorer/NetworkSharing';
+import { clearRecentFiles, openRecentFile } from '@/renderer/state/recent-files';
+import { recentFileFamily, sidebarRecentFiles } from '@/domain/files/recent-files';
+import { clearRecentFolders } from '@/renderer/state/places';
+import { ServersGroup } from '@/renderer/remote/ServersGroup';
+import { serverRowCommandIDs } from '@/renderer/remote/saved-server-commands';
 
-const titles = { locations: 'Locations', favorites: 'Favorites', recents: 'Recent' };
 export const SIDEBAR_DRAG = 'application/x-viewer-sidebar';
 const SHORTCUT_DRAG = 'application/x-viewer-shortcuts';
 const SIDEBAR_DRAG_KIND = 'application/x-viewer-sidebar-';
@@ -50,7 +57,7 @@ function readSidebarDrag(data: string): SidebarDrag | null {
     if (!value || typeof value !== 'object') return null;
     const drag = value as Record<string, unknown>;
     if (
-      !['locations', 'favorites', 'recents'].includes(String(drag.section)) ||
+      !sidebarSections.includes(drag.section as SidebarSection) ||
       (drag.path !== undefined && typeof drag.path !== 'string')
     )
       return null;
@@ -63,6 +70,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
   // what this sidebar shows, rather than all saved state: each files plane has one
   const favorites = useViewer((state) => state.saved.favorites);
   const recents = useViewer((state) => state.saved.recents);
+  const recentFiles = useViewer((state) => state.saved.recentFiles);
   const recovery = useViewer((state) => state.folderRecovery);
   const hasFolderHistory = useViewer((state) => Object.keys(state.saved.visits ?? {}).length > 0);
   const bootstrap = useViewer((state) => state.bootstrap);
@@ -103,10 +111,14 @@ export function Sidebar({ paneID }: { paneID?: string }) {
   ].filter((item) => !sidebar.hidden.includes(item.path));
   const shownName = (item: { path: string; name: string }) =>
     sidebar.labels[item.path] || item.name;
+  const sectionOrder = wholeSidebarOrder(sidebar.order);
   const groups = {
     locations,
     favorites,
     recents: recents.slice(0, 8).map((path) => ({ path, name: baseName(path) })),
+    files: (recentFiles ?? [])
+      .slice(0, sidebarRecentFiles)
+      .map((path) => ({ path, name: baseName(path) })),
   };
   function context(
     section: SidebarSection,
@@ -163,18 +175,16 @@ export function Sidebar({ paneID }: { paneID?: string }) {
         section,
         edge: after ? 'after' : 'before',
         effect: 'move',
-        beforeSection: after ? sidebar.order[sidebar.order.indexOf(section) + 1] : section,
+        beforeSection: after ? sectionOrder[sectionOrder.indexOf(section) + 1] : section,
       };
     }
     const sourceSection =
-      source?.section ??
-      (['locations', 'favorites', 'recents'] as const).find((name) =>
-        types.includes(SIDEBAR_DRAG_KIND + name),
-      );
+      source?.section ?? sidebarSections.find((name) => types.includes(SIDEBAR_DRAG_KIND + name));
     if (
       section === 'locations'
         ? sourceSection !== 'locations'
         : section !== 'favorites' ||
+          sourceSection === 'files' ||
           !(sourceSection || types.includes(SHORTCUT_DRAG) || types.includes('Files'))
     )
       return null;
@@ -224,7 +234,11 @@ export function Sidebar({ paneID }: { paneID?: string }) {
         ...ui,
         sidebar: {
           ...ui.sidebar,
-          order: reorder(ui.sidebar.order, dragged.section, target.beforeSection),
+          order: reorder(
+            wholeSidebarOrder(ui.sidebar.order),
+            dragged.section,
+            target.beforeSection,
+          ),
         },
       }));
       return;
@@ -263,6 +277,10 @@ export function Sidebar({ paneID }: { paneID?: string }) {
     }
   }
   if (!layout.visible) return null;
+  // an empty list of files says nothing a new sidebar needs
+  const shownSections = sectionOrder.filter(
+    (section) => section !== 'files' || groups.files.length > 0,
+  );
   return (
     <aside
       className="location-sidebar"
@@ -279,10 +297,10 @@ export function Sidebar({ paneID }: { paneID?: string }) {
       onDragEnd={() => setDrop(null)}
     >
       <div className="sidebar-scroll">
-        {sidebar.order.map((section) => (
+        {shownSections.map((section) => (
           <section
             key={section}
-            aria-label={titles[section]}
+            aria-label={sidebarSectionTitles[section]}
             className={`sidebar-group ${drop?.section === section && !drop.row ? `sidebar-drop-${drop.edge}` : ''}`}
             onDragOver={(event) => dragOver(event, section)}
             onDragLeave={(event) => {
@@ -315,7 +333,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                 }
               >
                 <Icon name={sidebar.collapsed.includes(section) ? 'right' : 'down'} size={12} />
-                <span>{titles[section]}</span>
+                <span>{sidebarSectionTitles[section]}</span>
               </button>
               {section === 'recents' &&
                 // a folded section shows only its title: Clear acts on a list the person cannot see
@@ -338,6 +356,16 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                     Clear
                   </button>
                 )}
+              {section === 'files' && !sidebar.collapsed.includes(section) && (
+                <button
+                  type="button"
+                  className="sidebar-clear-recent"
+                  aria-label="Clear Recent Files"
+                  onClick={clearRecentFiles}
+                >
+                  Clear
+                </button>
+              )}
             </div>
             {!sidebar.collapsed.includes(section) && (
               <div id={`${listID}-${section}`}>
@@ -352,7 +380,7 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                         ? `In “${baseName(parentPath(item.path)) || parentPath(item.path)}”`
                         : undefined
                     }
-                    draggable={item.path !== trashLocation}
+                    draggable={item.path !== trashLocation && section !== 'files'}
                     onDragStart={(event) => drag(event, section, item.path)}
                     onDragEnd={() => setDrop(null)}
                     onContextMenu={(event) => {
@@ -375,6 +403,13 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                         sendWindowEvent('viewer:volumes');
                         return;
                       }
+                      if (section === 'files') {
+                        void openRecentFile(workspace, item.path, {
+                          ...target,
+                          linked: event.altKey,
+                        }).catch(report);
+                        return;
+                      }
                       void workspace
                         .openPath(item.path, { ...target, linked: event.altKey, directory: true })
                         .catch(report);
@@ -382,19 +417,21 @@ export function Sidebar({ paneID }: { paneID?: string }) {
                   >
                     <Icon
                       name={
-                        item.path === trashLocation
-                          ? 'trash'
-                          : item.name === 'Applications'
-                            ? 'grid'
-                            : section === 'recents'
-                              ? 'clock'
-                              : section === 'favorites'
-                                ? 'star'
-                                : item.path === bootstrap.home
-                                  ? 'home'
-                                  : item.name === 'Volumes' || item.name === 'Computer'
-                                    ? 'disk'
-                                    : 'folder'
+                        section === 'files'
+                          ? (recentFileFamily(item.name) as IconName)
+                          : item.path === trashLocation
+                            ? 'trash'
+                            : item.name === 'Applications'
+                              ? 'grid'
+                              : section === 'recents'
+                                ? 'clock'
+                                : section === 'favorites'
+                                  ? 'star'
+                                  : item.path === bootstrap.home
+                                    ? 'home'
+                                    : item.name === 'Volumes' || item.name === 'Computer'
+                                      ? 'disk'
+                                      : 'folder'
                       }
                       size={16}
                     />

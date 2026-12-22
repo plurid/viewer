@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
-import type { Workspace } from '../src/domain/contracts';
-import { searchPaneRecord } from '../src/domain/workspaces/pane-records';
+import type { Workspace } from '@/domain/contracts';
+import { searchPaneRecord } from '@/domain/workspaces/pane-records';
 import {
   definitionShares,
   mostlyIn,
   owningDefinition,
   addsToDefinition,
-} from '../src/domain/workspaces/ownership';
-import { proposeDefinition } from '../src/domain/workspaces/definitions/capture';
+} from '@/domain/workspaces/ownership';
+import { proposeDefinition } from '@/domain/workspaces/definitions/capture';
 import { sampleDefinition } from './workspace-definition-fixtures';
 
 const home = '/Users/sample';

@@ -1,7 +1,7 @@
-import { hasRemoteLocationScheme, remoteBaseName } from '../../domain/remote/location';
-import { baseName } from '../../domain/workspaces/planes';
-import type { CommandContext, CommandDefinition } from '../commands/registry';
-import { pairOf, report } from '../state/store';
+import { hasRemoteLocationScheme, remoteBaseName } from '@/domain/remote/location';
+import { baseName } from '@/domain/workspaces/planes';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { pairOf, report } from '@/renderer/state/store';
 import { serverOf, serversSnapshot, serverUsable } from './servers';
 
 /** A copy or a move between this Mac and a server, or between servers. */

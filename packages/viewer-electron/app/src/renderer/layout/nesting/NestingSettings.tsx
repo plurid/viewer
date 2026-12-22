@@ -4,11 +4,11 @@ import type {
   LengthUnit,
   NestDirection,
   SheetSize,
-} from '../../../domain/layout/nesting/plan';
-import { NumberField as NumberInput } from '../../ui/NumberField';
-import type { Choice } from '../../ui/ChoiceMenu';
+} from '@/domain/layout/nesting/plan';
+import { NumberField as NumberInput } from '@/renderer/ui/NumberField';
+import type { Choice } from '@/renderer/ui/ChoiceMenu';
 import { useState } from 'react';
-import { fieldValue, fromUnit, unitSymbol } from '../../../domain/layout/nesting/format';
+import { fieldValue, fromUnit, unitSymbol } from '@/domain/layout/nesting/format';
 import {
   cuttingPresets,
   cuttingProcesses,
@@ -23,10 +23,10 @@ import {
   sheetAllowance,
   sheetName,
   sheetPresetsIn,
-} from '../../../domain/layout/nesting/plan';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { PanelSection } from '../../ui/Panel';
-import { IconButton, Row } from '../../ui/primitives';
+} from '@/domain/layout/nesting/plan';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { PanelSection } from '@/renderer/ui/Panel';
+import { IconButton, Row } from '@/renderer/ui/primitives';
 
 export interface FormatChoice {
   width: number;

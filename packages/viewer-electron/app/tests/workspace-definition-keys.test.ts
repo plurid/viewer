@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  keyFor,
-  roleWords,
-  slug,
-  stubName,
-  uniqueKey,
-} from '../src/domain/workspaces/definitions/keys';
-import { definitionKeySchema } from '../src/domain/workspaces/definitions/schema';
+import { keyFor, roleWords, slug, stubName, uniqueKey } from '@/domain/workspaces/definitions/keys';
+import { definitionKeySchema } from '@/domain/workspaces/definitions/schema';
 
 describe('txpl key parity', () => {
   it.each([

@@ -1,6 +1,6 @@
 import type { TreePlane } from '@plurid/plurid-data';
-import type { FileEntry, Pane, Workspace } from '../../domain/contracts';
-import { itemPlaneType, normalizedPanePath } from '../../domain/workspaces/planes';
+import type { FileEntry, Pane, Workspace } from '@/domain/contracts';
+import { itemPlaneType, normalizedPanePath } from '@/domain/workspaces/planes';
 export function flattenTree(tree: TreePlane[]): TreePlane[] {
   return tree.flatMap((node) => [node, ...flattenTree(node.children ?? [])]);
 }

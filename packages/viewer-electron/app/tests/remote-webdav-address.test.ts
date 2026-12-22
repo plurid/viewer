@@ -9,8 +9,8 @@ import {
   webdavFailureMessage,
   webdavInsecureMessage,
   webdavStatusFailure,
-} from '../src/domain/remote/webdav';
-import type { WebDAVFailure } from '../src/domain/remote/webdav';
+} from '@/domain/remote/webdav';
+import type { WebDAVFailure } from '@/domain/remote/webdav';
 
 function refusal(input: string): Error & { code?: string } {
   try {

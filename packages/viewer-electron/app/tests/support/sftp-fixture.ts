@@ -1,8 +1,8 @@
-import type { SFTPClientOptions } from '../../src/desktop/remote/sftp/client';
+import type { SFTPClientOptions } from '@/desktop/remote/sftp/client';
 import type { Duplex } from 'node:stream';
 import type { FakeSFTPOptions } from './fake-sftp-server';
 import type { SFTPDuplexOptions } from './sftp-duplex';
-import { SFTPClient } from '../../src/desktop/remote/sftp/client';
+import { SFTPClient } from '@/desktop/remote/sftp/client';
 import { FakeSFTPServer } from './fake-sftp-server';
 import { sftpDuplexPair } from './sftp-duplex';
 

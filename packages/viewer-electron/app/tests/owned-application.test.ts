@@ -2,7 +2,7 @@ import { lstat, mkdir, readFile, readdir, realpath, symlink, writeFile } from 'n
 import path from 'node:path';
 import os from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 import { adoptGeneratedProfile, prepareOwnedApplication } from './native/runtime/owned-application';
 
 async function fixture(program?: string) {

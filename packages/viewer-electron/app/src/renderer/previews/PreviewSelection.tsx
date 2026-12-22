@@ -1,10 +1,10 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { parentPath } from '../../domain/workspaces/planes';
-import type { Resource } from '../../domain/contracts';
-import type { Area, ObservationFrame } from '../../domain/agents/observation';
-import type { WorkPlan } from '../../domain/agents/delegation';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { lazyComponent } from '../ui/lazy';
+import { parentPath } from '@/domain/workspaces/planes';
+import type { Resource } from '@/domain/contracts';
+import type { Area, ObservationFrame } from '@/domain/agents/observation';
+import type { WorkPlan } from '@/domain/agents/delegation';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { lazyComponent } from '@/renderer/ui/lazy';
 import {
   collectSelection,
   sourceSelection,
@@ -14,9 +14,11 @@ import {
 import type { PreviewCommand } from './contracts';
 
 const ObservationDialog = lazyComponent(() =>
-  import('../agents/ObservationDialog').then((m) => m.ObservationDialog),
+  import('@/renderer/agents/ObservationDialog').then((m) => m.ObservationDialog),
 );
-const WorkDialog = lazyComponent(() => import('../agents/WorkDialog').then((m) => m.WorkDialog));
+const WorkDialog = lazyComponent(() =>
+  import('@/renderer/agents/WorkDialog').then((m) => m.WorkDialog),
+);
 interface Draft {
   resource: string;
   directory: string;

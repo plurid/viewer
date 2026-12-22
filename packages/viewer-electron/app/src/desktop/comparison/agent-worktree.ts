@@ -1,12 +1,12 @@
-import { lstat } from '../files/stats';
-import { sameItem } from '../files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { sameItem } from '@/desktop/files/item-identity';
 import path from 'node:path';
 import { constants } from 'node:fs';
 import { mkdir, open, realpath, symlink } from 'node:fs/promises';
 import { runGit } from './git';
 import { gitBlobs } from './git-blobs';
 import { assertNoGitFilters } from './git-filters';
-import { commitPattern } from '../../domain/comparison/git';
+import { commitPattern } from '@/domain/comparison/git';
 
 interface TreeFile {
   name: string;

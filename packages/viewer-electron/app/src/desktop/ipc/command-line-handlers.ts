@@ -1,15 +1,15 @@
-import type { DesktopEvent } from '../../domain/contracts';
-import { namedLines } from '../../domain/command-line/prompt';
+import type { DesktopEvent } from '@/domain/contracts';
+import { namedLines } from '@/domain/command-line/prompt';
 import {
   emptySessionKeys,
   keepAliases,
   withSessionKeys,
   type SessionKeys,
-} from '../../domain/preferences/session-keys';
+} from '@/domain/preferences/session-keys';
 import type { ApiHandlers } from './schemas';
-import type { SettingsService } from '../preferences/settings';
-import type { Credentials, Providers } from '../models/providers';
-import { answerPrompt, answerSpoken, suggestWithModel } from '../models/prompts';
+import type { SettingsService } from '@/desktop/preferences/settings';
+import type { Credentials, Providers } from '@/desktop/models/providers';
+import { answerPrompt, answerSpoken, suggestWithModel } from '@/desktop/models/prompts';
 
 type CommandLineHandlers = Pick<
   ApiHandlers,

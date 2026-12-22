@@ -4,14 +4,14 @@
  * file had when its preview opened it, or not at all; nothing of it is written on this Mac.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { Resources } from '../src/desktop/previews/resources';
-import type { RemoteCaller, RemoteConnections } from '../src/desktop/remote/connections';
-import { RemoteFiles } from '../src/desktop/remote/files';
-import { remotePrimitive } from '../src/desktop/remote/primitives';
-import { RangeReads } from '../src/desktop/remote/ranges';
-import type { RemotePrimitive, RemotePrimitiveReply } from '../src/desktop/remote/session';
+import { remoteLimits } from '@/domain/remote/limits';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { Resources } from '@/desktop/previews/resources';
+import type { RemoteCaller, RemoteConnections } from '@/desktop/remote/connections';
+import { RemoteFiles } from '@/desktop/remote/files';
+import { remotePrimitive } from '@/desktop/remote/primitives';
+import { RangeReads } from '@/desktop/remote/ranges';
+import type { RemotePrimitive, RemotePrimitiveReply } from '@/desktop/remote/session';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';

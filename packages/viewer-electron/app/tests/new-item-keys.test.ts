@@ -7,8 +7,8 @@
  * key they gave to something else leaves it to them, the command's row saying so.
  */
 import { describe, expect, it } from 'vitest';
-import { defaultSettings } from '../src/domain/services';
-import type { ApplicationSettings } from '../src/domain/services';
+import { defaultSettings } from '@/domain/services';
+import type { ApplicationSettings } from '@/domain/services';
 import {
   commandGlyphs,
   defaultShortcuts,
@@ -20,9 +20,9 @@ import {
   shortcutFor,
   shortcutKey,
   shortcutLabel,
-} from '../src/domain/preferences/shortcuts';
-import { keyCommand } from '../src/renderer/explorer/input';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
+} from '@/domain/preferences/shortcuts';
+import { keyCommand } from '@/renderer/explorer/input';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 
 const press = (key: string, more: { shiftKey?: boolean; altKey?: boolean } = {}) =>
   ({

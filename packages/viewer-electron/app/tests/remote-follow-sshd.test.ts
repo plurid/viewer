@@ -11,23 +11,23 @@ import { existsSync } from 'node:fs';
 import { mkdir, rename, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Operations } from '../src/desktop/operations/operations';
-import { RemoteExecutor } from '../src/desktop/operations/remote-executor';
-import { RemoteFiles } from '../src/desktop/remote/files';
-import { RemoteFolders } from '../src/desktop/remote/folders';
-import { ServerTrash } from '../src/desktop/remote/server-trash';
-import type { DesktopEvent, FileEntry, OperationJob } from '../src/domain/contracts';
-import { renamedTo } from '../src/domain/remote/follow';
-import { finishedJobs, serverFileGone } from '../src/renderer/remote/follow';
-import { addPane } from '../src/renderer/state/panes';
+import { Operations } from '@/desktop/operations/operations';
+import { RemoteExecutor } from '@/desktop/operations/remote-executor';
+import { RemoteFiles } from '@/desktop/remote/files';
+import { RemoteFolders } from '@/desktop/remote/folders';
+import { ServerTrash } from '@/desktop/remote/server-trash';
+import type { DesktopEvent, FileEntry, OperationJob } from '@/domain/contracts';
+import { renamedTo } from '@/domain/remote/follow';
+import { finishedJobs, serverFileGone } from '@/renderer/remote/follow';
+import { addPane } from '@/renderer/state/panes';
 import {
   activeWorkspace,
   flushState,
   getState,
   initialize,
   receiveJob,
-} from '../src/renderer/state/store';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/renderer/state/store';
+import { temporaryRoot } from '@tools/temporary';
 import { connectLoopback, loopbackOwner } from './support/loopback-remote';
 import type { LoopbackConnection } from './support/loopback-remote';
 import { startLoopbackSSHD } from './support/loopback-sshd';

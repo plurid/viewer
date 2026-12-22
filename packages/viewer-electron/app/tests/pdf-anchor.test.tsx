@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * A PDF OPENED AT EVIDENCE stays on its anchored page. Its quote lists the pages that match, but
  * the first match never moves the page; `search: false` does not search at all. A region is
@@ -8,10 +8,10 @@ import { temporalIdentity } from '../src/domain/files/item-identity';
 import type { PropsWithChildren } from 'react';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import PDFPreview from '../src/renderer/previews/modules/PDFPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { SelectionReader } from '../src/renderer/previews/selection';
-import type { EvidenceAnchor } from '../src/domain/files/inspection';
+import PDFPreview from '@/renderer/previews/modules/PDFPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { SelectionReader } from '@/renderer/previews/selection';
+import type { EvidenceAnchor } from '@/domain/files/inspection';
 
 const pdf = vi.hoisted(() => ({
   getDocument: vi.fn(),
@@ -27,12 +27,12 @@ vi.mock('pdfjs-dist', () => ({
     cancel() {}
   },
 }));
-vi.mock('../src/renderer/previews/controls', () => ({
+vi.mock('@/renderer/previews/controls', () => ({
   PreviewToolbar: ({ children }: PropsWithChildren) => <div>{children}</div>,
   usePreviewCommands: () => {},
   useSelectionReader: pdf.selection,
 }));
-vi.mock('../src/renderer/ui/primitives', () => ({
+vi.mock('@/renderer/ui/primitives', () => ({
   IconButton: () => null,
   Empty: ({ title, detail, children }: PropsWithChildren<{ title?: string; detail?: string }>) => (
     <div>
@@ -42,8 +42,8 @@ vi.mock('../src/renderer/ui/primitives', () => ({
   ),
   Loading: () => <div>Opening PDF</div>,
 }));
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({ ChoiceButton: () => null }));
-vi.mock('../src/renderer/state/store', () => ({
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({ ChoiceButton: () => null }));
+vi.mock('@/renderer/state/store', () => ({
   getState: () => ({ bootstrap: { platform: 'darwin' } }),
   report: vi.fn(),
 }));

@@ -1,12 +1,12 @@
-import { DefinitionTerminal } from '../terminals/DefinitionTerminal';
-import { StoppedTerminal } from '../terminals/StoppedTerminal';
-import { useTheme } from '../ui/theme';
-import { gitTerminalProfileID } from '../../domain/comparison/git-actions';
+import { DefinitionTerminal } from '@/renderer/terminals/DefinitionTerminal';
+import { StoppedTerminal } from '@/renderer/terminals/StoppedTerminal';
+import { useTheme } from '@/renderer/ui/theme';
+import { gitTerminalProfileID } from '@/domain/comparison/git-actions';
 import {
   effectiveWindowLook,
   effectiveWindowSettings,
   effectiveWindowUI,
-} from '../state/effective-ui';
+} from '@/renderer/state/effective-ui';
 import type { SpatialOverviewHandle } from './overlays/useSpatialOverview';
 import { OverviewSearch } from './overlays/OverviewSearch';
 import { useSpatialOverview } from './overlays/useSpatialOverview';
@@ -22,40 +22,47 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import type { Workspace } from '@/domain/contracts';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import { PluridApplication, usePluridApi, usePluridPlane } from '@plurid/plurid-react';
-import type { PluridApi, PluridPlane } from '@plurid/plurid-data';
+import type { PluridApi, PluridPlane, TreePlane } from '@plurid/plurid-data';
 import { PLURID_PUBSUB_TOPIC } from '@plurid/plurid-data';
-import { activeWorkspace, report, setActivePane, storageAdapter, useViewer } from '../state/store';
-import { SearchExplorer } from '../explorer/SearchExplorer';
-import { CollectionExplorer } from '../explorer/CollectionExplorer';
-import { FolderExplorer } from '../explorer/FolderExplorer';
-import { ServerFolder } from '../remote/ServerFolder';
-import { ServerPreview } from '../remote/ServerPreview';
-import { ServerTerminal } from '../remote/ServerTerminal';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { PreviewHost } from '../previews/PreviewHost';
-import { planeIsActive, PreviewActivity } from '../previews/activity';
+import {
+  activeWorkspace,
+  report,
+  setActivePane,
+  storageAdapter,
+  useViewer,
+} from '@/renderer/state/store';
+import { SearchExplorer } from '@/renderer/explorer/SearchExplorer';
+import { CollectionExplorer } from '@/renderer/explorer/CollectionExplorer';
+import { FolderExplorer } from '@/renderer/explorer/FolderExplorer';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { ServerPreview } from '@/renderer/remote/ServerPreview';
+import { ServerTerminal } from '@/renderer/remote/ServerTerminal';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { PreviewHost } from '@/renderer/previews/PreviewHost';
+import { planeIsActive, PreviewActivity } from '@/renderer/previews/activity';
 import { PreviewFrame } from './preview-frame';
-import { Empty, Loading } from '../ui/primitives';
-import { Sidebar } from '../ui/navigation/Sidebar';
+import { Empty, Loading } from '@/renderer/ui/primitives';
+import { Sidebar } from '@/renderer/ui/navigation/Sidebar';
 import { PlaneHeader } from './PlaneHeader';
 import { PinnedHeader } from './PinnedHeader';
 import { frameWorkspace, refitWorkspace } from './framing';
 import { focusPlane } from './sessions';
 import { applyTiling, reconcileTiling } from './tiling';
 import { useWorkspace } from './context';
-import { paneTitle } from '../../domain/workspaces/planes';
+import { paneTitle } from '@/domain/workspaces/planes';
 import { minimapShown, surfaceConfiguration } from './surface-configuration';
 import { placeRoots } from './root-placement';
-import { routeFileKeyboard } from '../explorer/selection';
+import { routeFileKeyboard } from '@/renderer/explorer/selection';
 
 import { flattenTree, hostID } from './tree';
 import {
   terminalStartAllowed,
   terminalStartDeferred,
   useTerminalAuthority,
-} from '../terminals/start-authority';
+} from '@/renderer/terminals/start-authority';
 import { surfaceRoutes } from './tree';
 export { frameWorkspace } from './framing';
 export { flattenTree, hostID } from './tree';
@@ -143,27 +150,27 @@ function PreviewContent() {
     </PreviewFrame>
   );
 }
-const LazyZoteroPlane = lazy(() => import('../previews/ZoteroPlane'));
-const LazyResearchPlane = lazy(() => import('../previews/ResearchPlane'));
-const LazyScratchPlane = lazy(() => import('../editing/ScratchPlane'));
-const LazyNotePlane = lazy(() => import('../notes/NotePlane'));
-const LazyDiffPlane = lazy(() => import('../diff/DiffPlane'));
-const LazyGitChanges = lazy(() => import('../git/GitChanges'));
-const LazyCanvasPlane = lazy(() => import('../canvases/CanvasPlane'));
-const LazyToolLibrary = lazy(() => import('../canvases/ToolLibrary'));
-const LazyChatPlane = lazy(() => import('../chat/ChatPlane'));
-const LazySessionPlane = lazy(() => import('../chat/SessionPlane'));
-const LazyServerPlane = lazy(() => import('../local-servers/ServerPlane'));
-const LazyBrowserPlane = lazy(() => import('../browser/BrowserPlane'));
-const LazyMediaPlane = lazy(() => import('../media/MediaPlane'));
-const LazyLayoutPlane = lazy(() => import('../layout/LayoutPlane'));
-const LazyJournalPlane = lazy(() => import('../journal/JournalPlane'));
-const LazyOverviewPlane = lazy(() => import('../overview/OverviewPlane'));
-const LazyHelpPlane = lazy(() => import('../help/HelpPlane'));
-const LazyTranscriptPlane = lazy(() => import('../live-input/TranscriptPlane'));
-const LazyTaskPlane = lazy(() => import('../tasks/TaskPlane'));
-const LazyReceiptPlane = lazy(() => import('../tasks/ReceiptPlane'));
-const LazyCheckPlane = lazy(() => import('../fabrication/CheckPlane'));
+const LazyZoteroPlane = lazy(() => import('@/renderer/previews/ZoteroPlane'));
+const LazyResearchPlane = lazy(() => import('@/renderer/previews/ResearchPlane'));
+const LazyScratchPlane = lazy(() => import('@/renderer/editing/ScratchPlane'));
+const LazyNotePlane = lazy(() => import('@/renderer/notes/NotePlane'));
+const LazyDiffPlane = lazy(() => import('@/renderer/diff/DiffPlane'));
+const LazyGitChanges = lazy(() => import('@/renderer/git/GitChanges'));
+const LazyCanvasPlane = lazy(() => import('@/renderer/canvases/CanvasPlane'));
+const LazyToolLibrary = lazy(() => import('@/renderer/canvases/ToolLibrary'));
+const LazyChatPlane = lazy(() => import('@/renderer/chat/ChatPlane'));
+const LazySessionPlane = lazy(() => import('@/renderer/chat/SessionPlane'));
+const LazyServerPlane = lazy(() => import('@/renderer/local-servers/ServerPlane'));
+const LazyBrowserPlane = lazy(() => import('@/renderer/browser/BrowserPlane'));
+const LazyMediaPlane = lazy(() => import('@/renderer/media/MediaPlane'));
+const LazyLayoutPlane = lazy(() => import('@/renderer/layout/LayoutPlane'));
+const LazyJournalPlane = lazy(() => import('@/renderer/journal/JournalPlane'));
+const LazyOverviewPlane = lazy(() => import('@/renderer/overview/OverviewPlane'));
+const LazyHelpPlane = lazy(() => import('@/renderer/help/HelpPlane'));
+const LazyTranscriptPlane = lazy(() => import('@/renderer/live-input/TranscriptPlane'));
+const LazyTaskPlane = lazy(() => import('@/renderer/tasks/TaskPlane'));
+const LazyReceiptPlane = lazy(() => import('@/renderer/tasks/ReceiptPlane'));
+const LazyCheckPlane = lazy(() => import('@/renderer/fabrication/CheckPlane'));
 
 function CheckContent() {
   const plane = usePluridPlane();
@@ -387,7 +394,9 @@ function ComparisonContent() {
   );
 }
 const LazyTerminalPlane = lazy(() =>
-  import('../terminals/TerminalPlane').then((module) => ({ default: module.TerminalPlane })),
+  import('@/renderer/terminals/TerminalPlane').then((module) => ({
+    default: module.TerminalPlane,
+  })),
 );
 export function TerminalContent() {
   const plane = usePluridPlane();
@@ -509,6 +518,36 @@ const planes: PluridPlane<React.ComponentType>[] = [
       activeWorkspace().panes.some((pane) => pane.id === parameters.id && pane.type === 'note'),
   },
 ];
+type PlaneLabels = ReadonlyMap<string, { label: string; path?: string }>;
+type LabelledWorkspace = Pick<Workspace, 'panes' | 'collections'>;
+/** Planes that show no file, folder or page: their path is an internal name. */
+const pathless = ['tools', 'overview', 'journal', 'help', 'transcript'];
+
+/** What the map calls each of the engine's planes, worked out once for a tree and its panes. */
+function createPlaneLabels() {
+  let last: { tree?: TreePlane[]; panes: Workspace['panes']; labels: PlaneLabels } | undefined;
+  return (tree: TreePlane[] | undefined, space: LabelledWorkspace): PlaneLabels => {
+    if (last && last.tree === tree && last.panes === space.panes) return last.labels;
+    const panes = new Map(space.panes.map((pane) => [pane.id, pane]));
+    const labels = new Map<string, { label: string; path?: string }>();
+    for (const node of tree ? flattenTree(tree) : []) {
+      const pane = panes.get(hostID(node));
+      if (!pane) continue;
+      const collection =
+        pane.type === 'collection'
+          ? space.collections?.find((item) => item.id === pane.collectionID)
+          : undefined;
+      labels.set(node.planeID, {
+        label: paneTitle(pane, collection?.name),
+        path:
+          pane.type === 'browser' ? pane.url : pathless.includes(pane.type) ? undefined : pane.path,
+      });
+    }
+    last = { tree, panes: space.panes, labels };
+    return labels;
+  };
+}
+
 export function WorkspaceSurface({
   engine,
   surface,
@@ -548,6 +587,7 @@ export function WorkspaceSurface({
     () => [space.panes, space.collections],
     [space.panes, space.collections],
   );
+  const planeLabels = useMemo(createPlaneLabels, [space.collections]);
   const overview = useSpatialOverview({
     root: surface,
     enabled: !!api,
@@ -563,26 +603,7 @@ export function WorkspaceSurface({
     minimapShown: () => minimapVisible,
     viewcubeConcealed: () => api?.getSnapshot().configuration.elements.viewcube?.conceal,
     corner: () => preferences.minimapCorner,
-    labelForPlane: (engineID) => {
-      const node = engine.current
-        ? flattenTree(engine.current.tree.get()).find((item) => item.planeID === engineID)
-        : undefined;
-      const pane = node ? space.panes.find((item) => item.id === hostID(node)) : undefined;
-      if (!pane) return undefined;
-      const collection =
-        pane.type === 'collection'
-          ? space.collections?.find((item) => item.id === pane.collectionID)
-          : undefined;
-      return {
-        label: paneTitle(pane, collection?.name),
-        path:
-          pane.type === 'browser'
-            ? pane.url
-            : ['tools', 'overview', 'journal', 'help', 'transcript'].includes(pane.type)
-              ? undefined
-              : pane.path,
-      };
-    },
+    labelForPlane: (engineID) => planeLabels(engine.current?.tree.get(), space).get(engineID),
     onNavigate: (engineID) => {
       const node = engine.current
         ? flattenTree(engine.current.tree.get()).find((item) => item.planeID === engineID)

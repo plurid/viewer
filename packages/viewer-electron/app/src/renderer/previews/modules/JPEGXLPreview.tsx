@@ -1,8 +1,8 @@
-import type { PreviewContext } from '../contracts';
-import { BinaryDocument } from '../binary/BinaryDocument';
-import { binaryLoader } from '../binary/reader';
-import { BitmapView } from '../images/BitmapView';
-import type { PreviewBitmap } from '../images/bitmap';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { BinaryDocument } from '@/renderer/previews/binary/BinaryDocument';
+import { binaryLoader } from '@/renderer/previews/binary/reader';
+import { BitmapView } from '@/renderer/previews/images/BitmapView';
+import type { PreviewBitmap } from '@/renderer/previews/images/bitmap';
 
 const load = binaryLoader<PreviewBitmap>(
   () => new Worker(new URL('../images/jxl.worker.ts', import.meta.url), { type: 'module' }),

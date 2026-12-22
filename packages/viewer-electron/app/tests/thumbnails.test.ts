@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const native = vi.hoisted(() => ({ thumbnail: vi.fn(), fromBuffer: vi.fn() }));
 vi.mock('electron', () => ({
@@ -10,7 +10,7 @@ vi.mock('electron', () => ({
     createFromBuffer: native.fromBuffer,
   },
 }));
-vi.mock('../src/desktop/files/file-coordination', () => ({
+vi.mock('@/desktop/files/file-coordination', () => ({
   fileCoordination: {
     path: (file: string) => file,
     run: async (
@@ -20,8 +20,8 @@ vi.mock('../src/desktop/files/file-coordination', () => ({
     ) => work(signal),
   },
 }));
-import { Thumbnails } from '../src/desktop/previews/thumbnails';
-import { cameraRawFormats } from '../src/domain/previews/images/rendered';
+import { Thumbnails } from '@/desktop/previews/thumbnails';
+import { cameraRawFormats } from '@/domain/previews/images/rendered';
 
 let root: string, first: string, second: string, thumbnails: Thumbnails;
 const imageRead = vi.fn();

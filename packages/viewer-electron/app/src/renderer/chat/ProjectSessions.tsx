@@ -1,4 +1,4 @@
-import { ChoiceButton } from '../ui/ChoiceMenu';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { useState } from 'react';
 import {
   historyNames,
@@ -6,10 +6,10 @@ import {
   type HistorySource,
   type HistoryConnection,
   type AgentSessionSummary,
-} from '../../domain/agents/sessions';
-import { plural } from '../../domain/plural';
-import { PathLabel } from '../ui/PathLabel';
-import { Empty } from '../ui/primitives';
+} from '@/domain/agents/sessions';
+import { plural } from '@/domain/plural';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Empty } from '@/renderer/ui/primitives';
 import { briefLimit } from './session-brief';
 import { useSessionSelection } from './SessionSelection';
 import { sessionState } from './session-state';

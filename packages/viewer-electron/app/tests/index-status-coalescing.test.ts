@@ -3,8 +3,8 @@
  * or finishes, which is what they show.
  */
 import { afterEach, expect, it, vi } from 'vitest';
-import type { IndexStatus } from '../src/domain/services';
-import { coalescedIndexStatus } from '../src/desktop/files/file-services';
+import type { IndexStatus } from '@/domain/services';
+import { coalescedIndexStatus } from '@/desktop/files/file-services';
 
 afterEach(() => {
   vi.useRealTimers();

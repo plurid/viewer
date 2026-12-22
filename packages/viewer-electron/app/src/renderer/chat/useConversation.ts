@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChatPane } from '../../domain/contracts';
-import type { ChatDocument, ChatMessage, ChatReply, ChatSummary } from '../../domain/models/chat';
-import { modelPermissionCovers } from '../../domain/models/permissions';
-import { errorMessage } from '../../domain/errors';
-import { report, useViewer } from '../state/store';
-import { useModelPermission } from '../ui/models/ModelDataPermission';
-import { reviewOperationPlan } from '../ui/operations/OperationReview';
-import { useWorkspace } from '../workspace/context';
+import type { ChatPane } from '@/domain/contracts';
+import type { ChatDocument, ChatMessage, ChatReply, ChatSummary } from '@/domain/models/chat';
+import { modelPermissionCovers } from '@/domain/models/permissions';
+import { errorMessage } from '@/domain/errors';
+import { report, useViewer } from '@/renderer/state/store';
+import { useModelPermission } from '@/renderer/ui/models/ModelDataPermission';
+import { reviewOperationPlan } from '@/renderer/ui/operations/OperationReview';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { chatDraft, flushChatDraft, keepChatDraft } from './drafts';
 import { messageAuthor } from './presentation';
-import { sendWindowEvent } from '../app/window-events';
-import { flushCanvasWrites } from '../canvases/writes';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { flushCanvasWrites } from '@/renderer/canvases/writes';
 
 const draftDelay = 250;
 

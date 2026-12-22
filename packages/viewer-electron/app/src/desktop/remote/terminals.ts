@@ -1,14 +1,14 @@
-import type { TerminalEvent } from '../../domain/automation/actions';
-import { parseRemoteLocation } from '../../domain/remote/location';
-import { sshArguments } from '../../domain/remote/ssh-arguments';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { parseRemoteLocation } from '@/domain/remote/location';
+import { sshArguments } from '@/domain/remote/ssh-arguments';
 import {
   remoteTerminalRequest,
   serverTerminalCommand,
   serverTerminalEnded,
   serverTerminalProfileID,
-} from '../../domain/remote/terminal';
-import type { RemoteTerminalRequest } from '../../domain/remote/terminal';
-import type { Terminals } from '../terminals/terminals';
+} from '@/domain/remote/terminal';
+import type { RemoteTerminalRequest } from '@/domain/remote/terminal';
+import type { Terminals } from '@/desktop/terminals/terminals';
 import type { RemoteConnections } from './connections';
 import { testSSHExecutable } from './control';
 import { remoteShellEnvironment } from './environment';

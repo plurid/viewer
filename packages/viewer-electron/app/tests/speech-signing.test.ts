@@ -7,15 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, it } from 'vitest';
 import store from '../mac-app-store.json' with { type: 'json' };
-import { SpeechRuntime } from '../src/desktop/speech/runtime';
+import { SpeechRuntime } from '@/desktop/speech/runtime';
 import {
   speechRuntimeArchive,
   speechRuntimeName,
   speechRuntimeVersion,
-} from '../src/desktop/speech/runtime-manifest';
-import { storeConfiguration, storeEntitlements } from '../tools/mas-configuration';
-import { verifySpeechRuntime } from '../tools/speech-runtime';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/speech/runtime-manifest';
+import { storeConfiguration, storeEntitlements } from '@tools/mas-configuration';
+import { verifySpeechRuntime } from '@tools/speech-runtime';
+import { temporaryRoot } from '@tools/temporary';
 
 const appRoot = fileURLToPath(new URL('..', import.meta.url));
 const runtimeAssets = path.join(appRoot, 'assets', speechRuntimeName());

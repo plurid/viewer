@@ -1,15 +1,15 @@
 import { chmod, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../src/desktop/files/file-coordination', () => ({
+vi.mock('@/desktop/files/file-coordination', () => ({
   fileCoordination: {
     run: async (_items: unknown, work: (signal?: AbortSignal) => Promise<unknown>) => work(),
     path: (p: string) => p,
     purpose: () => undefined,
   },
 }));
-import { temporaryRoot } from '../tools/temporary';
-import { Lenses } from '../src/desktop/workspaces/lenses';
+import { temporaryRoot } from '@tools/temporary';
+import { Lenses } from '@/desktop/workspaces/lenses';
 
 async function makeLenses(dataPath: string, home: string) {
   return new Lenses(dataPath, async () => {}, {

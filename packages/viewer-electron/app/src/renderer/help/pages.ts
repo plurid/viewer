@@ -1,4 +1,4 @@
-import { helpPageTitle, isHelpPage } from '../../domain/help/pages';
+import { helpPageTitle, isHelpPage } from '@/domain/help/pages';
 
 // The guides and the reference are part of this build, so Help needs no network. Their text and
 // pictures come from the same files the web copy is made from. The guide to servers is left out

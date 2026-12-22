@@ -7,13 +7,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
-import { defaultSettings } from '../src/domain/services';
-import type { WindowFrame } from '../src/desktop/windows/window-state';
+import { defaultSettings } from '@/domain/services';
+import type { WindowFrame } from '@/desktop/windows/window-state';
 import { createFixtures } from './fixtures';
 import { exists } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
 import type { PageExpression } from './native/runtime/page-function';
-import { trashTemporary } from '../tools/temporary';
+import { trashTemporary } from '@tools/temporary';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const binary =

@@ -1,36 +1,28 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { NetworkSharingSnapshot } from '../src/domain/files/network-sharing';
-import { guestWarning } from '../src/domain/files/network-sharing';
-import type { CustomAction } from '../src/domain/automation/actions';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { FolderActions } from '../src/renderer/commands/folder';
-import type { LineHost } from '../src/renderer/command-line/host';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import {
-  changePreferences,
-  getState,
-  initialize,
-  receiveSettings,
-} from '../src/renderer/state/store';
-import { programCommands } from '../src/renderer/commands/programs';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { FileInformation } from '../src/renderer/explorer/FileInformation';
-import type { FileViewProps } from '../src/renderer/explorer/views';
-import type { ColumnNavigation } from '../src/renderer/explorer/column-navigation';
-import { ColumnsView, FileIcon, GridView, ListView } from '../src/renderer/explorer/views';
-import {
-  NetworkSharingDialog,
-  NetworkSharingSection,
-} from '../src/renderer/explorer/NetworkSharing';
-import { readNetworkSharing } from '../src/renderer/explorer/network-sharing-state';
-import { Sidebar } from '../src/renderer/ui/navigation/Sidebar';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { folderCommands } from '../src/renderer/commands/folder';
-import { useFileDialogs } from '../src/renderer/explorer/FileDialogs';
-import { planLine } from '../src/renderer/command-line/run';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { NetworkSharingSnapshot } from '@/domain/files/network-sharing';
+import { guestWarning } from '@/domain/files/network-sharing';
+import type { CustomAction } from '@/domain/automation/actions';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { FolderActions } from '@/renderer/commands/folder';
+import type { LineHost } from '@/renderer/command-line/host';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { changePreferences, getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { programCommands } from '@/renderer/commands/programs';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { FileInformation } from '@/renderer/explorer/FileInformation';
+import type { FileViewProps } from '@/renderer/explorer/views';
+import type { ColumnNavigation } from '@/renderer/explorer/column-navigation';
+import { ColumnsView, FileIcon, GridView, ListView } from '@/renderer/explorer/views';
+import { NetworkSharingDialog, NetworkSharingSection } from '@/renderer/explorer/NetworkSharing';
+import { readNetworkSharing } from '@/renderer/explorer/network-sharing-state';
+import { Sidebar } from '@/renderer/ui/navigation/Sidebar';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { folderCommands } from '@/renderer/commands/folder';
+import { useFileDialogs } from '@/renderer/explorer/FileDialogs';
+import { planLine } from '@/renderer/command-line/run';
 
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({
@@ -53,7 +45,7 @@ vi.mock('@tanstack/react-virtual', () => ({
   }),
 }));
 
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined }),
 }));

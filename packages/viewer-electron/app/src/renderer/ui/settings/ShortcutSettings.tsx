@@ -12,7 +12,7 @@ import {
   shortcutKey,
   shortcutLabel,
   shortcutOwner,
-} from '../../../domain/preferences/shortcuts';
+} from '@/domain/preferences/shortcuts';
 import type { SettingsEditor } from './editor';
 import { KeyCapture } from './KeyCapture';
 import { KeymapSettings } from './KeymapSettings';

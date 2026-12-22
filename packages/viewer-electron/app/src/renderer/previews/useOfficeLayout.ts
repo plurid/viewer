@@ -1,7 +1,7 @@
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
-import type { Resource } from '../../domain/contracts';
-import type { OfficeLayoutMetadata } from '../../domain/previews/documents/layout';
+import type { Resource } from '@/domain/contracts';
+import type { OfficeLayoutMetadata } from '@/domain/previews/documents/layout';
 import type { PreviewContext } from './contracts';
 
 interface LayoutLoad {

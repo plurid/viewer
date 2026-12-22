@@ -1,23 +1,23 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { ArchiveEntry, ArchiveListing, Resource } from '../../../domain/contracts';
+import type { ArchiveEntry, ArchiveListing, Resource } from '@/domain/contracts';
 import {
   closedEntryDetails,
   closedEntryLabels,
   closedEntryMessage,
   closedSummary,
-} from '../../../domain/files/archive-limits';
-import { formatBytes } from '../../../domain/files/entries';
-import type { PreviewContext } from '../contracts';
-import { PreviewHost } from '../PreviewHost';
-import { PreviewToolbar } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import { IconButton, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { Icon } from '../../ui/Icon';
-import { FileName } from '../../ui/FileName';
+} from '@/domain/files/archive-limits';
+import { formatBytes } from '@/domain/files/entries';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewHost } from '@/renderer/previews/PreviewHost';
+import { PreviewToolbar } from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { Icon } from '@/renderer/ui/Icon';
+import { FileName } from '@/renderer/ui/FileName';
 
 /** An archive entry's own name, `Button.tsx` for `src/components/Button.tsx/`. */
 function entryBase(name: string): string {

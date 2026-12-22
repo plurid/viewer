@@ -163,6 +163,12 @@
   min-width: 0;
 }
 /* an item's Finder tags: after its name in a row, before its size on a tile */
+.not-downloaded {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: var(--muted);
+}
 .file-tags {
   display: inline-flex;
   flex: 0 0 auto;

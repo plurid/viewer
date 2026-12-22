@@ -1,33 +1,33 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { FileEntry } from '../../../domain/contracts';
-import type { TrashItem, TrashSnapshot, TrashSortKey } from '../../../domain/files/trash';
+import type { FileEntry } from '@/domain/contracts';
+import type { TrashItem, TrashSnapshot, TrashSortKey } from '@/domain/files/trash';
 import {
   checkTrashSelection,
   originalTrashFolder,
   sortTrashItems,
   trashDateColumn,
   trashName,
-} from '../../../domain/files/trash';
-import { formatBytes } from '../../../domain/files/entries';
-import { plural } from '../../../domain/plural';
-import { activeWorkspace, getState, useViewer } from '../../state/store';
-import { useWorkspace } from '../../workspace/context';
-import { openWorkspacePath } from '../../workspace/open-path';
-import { FileIcon } from '../../explorer/views';
-import { FileSelection } from '../../explorer/selection';
-import { Dialog, Empty, IconButton, Loading, PathField } from '../primitives';
-import { OperationWait } from '../../operations/ConflictPrompt';
-import { Icon } from '../Icon';
-import { FileName } from '../FileName';
-import { PathLabel, useHome } from '../PathLabel';
+} from '@/domain/files/trash';
+import { formatBytes } from '@/domain/files/entries';
+import { plural } from '@/domain/plural';
+import { activeWorkspace, getState, useViewer } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { openWorkspacePath } from '@/renderer/workspace/open-path';
+import { FileIcon } from '@/renderer/explorer/views';
+import { FileSelection } from '@/renderer/explorer/selection';
+import { Dialog, Empty, IconButton, Loading, PathField } from '@/renderer/ui/primitives';
+import { OperationWait } from '@/renderer/operations/ConflictPrompt';
+import { Icon } from '@/renderer/ui/Icon';
+import { FileName } from '@/renderer/ui/FileName';
+import { PathLabel, useHome } from '@/renderer/ui/PathLabel';
 import { asFile, originUnavailable, trashDate } from './items';
 import { TrashMenu } from './TrashMenu';
 import { TrashPreview } from './TrashPreview';
 import { TrashInformation } from './TrashInformation';
 import { trashMenuActions } from './menu-actions';
-import { errorMessage } from '../../../domain/errors';
-import { homeText } from '../../../domain/files/path-label';
+import { errorMessage } from '@/domain/errors';
+import { homeText } from '@/domain/files/path-label';
 
 export function Trash({ onClose }: { onClose(): void }) {
   const workspace = useWorkspace();

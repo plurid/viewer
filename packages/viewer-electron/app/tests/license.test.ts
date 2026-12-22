@@ -8,14 +8,14 @@ import {
   licensePayloadSchema,
   trialDays,
   trialStatus,
-} from '../src/domain/license/license';
-import { License } from '../src/desktop/license/license';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
-import type { LicenseHost } from '../src/desktop/license/license';
-import { licenseEndpoint, readLicenseKey } from '../src/desktop/license/signature';
-import { feedPublicKey } from '../src/desktop/updates/signature';
-import { licenseConfiguration } from '../src/desktop/release';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/license/license';
+import { License } from '@/desktop/license/license';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import type { LicenseHost } from '@/desktop/license/license';
+import { licenseEndpoint, readLicenseKey } from '@/desktop/license/signature';
+import { feedPublicKey } from '@/desktop/updates/signature';
+import { licenseConfiguration } from '@/desktop/release';
+import { temporaryRoot } from '@tools/temporary';
 
 const day = 24 * 60 * 60 * 1000;
 const started = Date.UTC(2026, 10, 1);

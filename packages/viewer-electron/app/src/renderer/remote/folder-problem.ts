@@ -1,4 +1,4 @@
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 
 /** Why a folder could not be listed, in the plane's words: a server's own text is not shown. */
 export function folderProblem(path: string, error: string, code?: string): string {

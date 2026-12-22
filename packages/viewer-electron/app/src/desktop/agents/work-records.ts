@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { z } from 'zod';
-import { DocumentStore } from '../persistence/document-store';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import {
   activeWork,
   blankMemory,
@@ -12,7 +12,7 @@ import {
   type ProjectMemory,
   type WorkRecord,
   type WorkPolicy,
-} from '../../domain/agents/delegation';
+} from '@/domain/agents/delegation';
 
 export interface ProjectKey {
   directory: string;

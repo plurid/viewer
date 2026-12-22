@@ -1,6 +1,6 @@
-import { serverClipboardProblems } from '../../domain/remote/clipboard';
-import type { RemoteDisplayConnection } from '../../domain/remote/location';
-import { displayLocation, parseRemoteLocation } from '../../domain/remote/location';
+import { serverClipboardProblems } from '@/domain/remote/clipboard';
+import type { RemoteDisplayConnection } from '@/domain/remote/location';
+import { displayLocation, parseRemoteLocation } from '@/domain/remote/location';
 
 /** What the server clipboard needs of the system pasteboard and the saved servers. */
 export interface ServerClipboardPorts {

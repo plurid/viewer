@@ -5,8 +5,8 @@ import {
   type TerminalToken,
   type Theme,
 } from './themes';
-import { slugID } from '../ids';
-import type { Look } from '../contracts';
+import { slugID } from '@/domain/ids';
+import type { Look } from '@/domain/contracts';
 
 const hex = (value: number) =>
   Math.round(Math.min(1, Math.max(0, value)) * 255)

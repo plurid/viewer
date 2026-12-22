@@ -10,9 +10,9 @@ import {
   speechRuntimeArchive,
   speechRuntimeName,
   speechRuntimeVersion,
-} from '../src/desktop/speech/runtime-manifest';
+} from '@/desktop/speech/runtime-manifest';
 import { hashFile } from './filesystem/fingerprints';
-import { verifySpeechPackage } from '../src/desktop/speech/signed-resources';
+import { verifySpeechPackage } from '@/desktop/speech/signed-resources';
 import { assertMacOSMinimum, macOSMinimum } from './native-build/macos-target';
 
 const execute = promisify(execFile);

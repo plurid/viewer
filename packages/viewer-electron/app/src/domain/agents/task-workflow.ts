@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import type { Pane } from '../contracts';
-import type { WorktreeCreation } from '../comparison/worktrees';
-import { validBranchName } from '../comparison/worktrees';
-import type { TaskArea } from '../workspaces/tasks';
-import type { NoteDocument } from '../editing/notes';
+import type { Pane } from '@/domain/contracts';
+import type { WorktreeCreation } from '@/domain/comparison/worktrees';
+import { validBranchName } from '@/domain/comparison/worktrees';
+import type { TaskArea } from '@/domain/workspaces/tasks';
+import type { NoteDocument } from '@/domain/editing/notes';
 import type { AgentWorkspace, AgentWorkspaceSnapshot } from './requests';
 
 const local = z

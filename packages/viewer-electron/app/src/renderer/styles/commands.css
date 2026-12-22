@@ -225,6 +225,10 @@ button.command-result.is-unavailable {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+/* a note with its action at the end of the line */
+.palette-context > .palette-note {
+  flex: 1 1 0;
+}
 /* the settings search's key, beside the folder */
 .palette-context > .palette-hint {
   flex: 0 0 auto;

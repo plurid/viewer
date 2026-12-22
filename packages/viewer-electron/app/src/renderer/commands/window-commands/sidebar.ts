@@ -1,11 +1,13 @@
 import {
   displayedSidebarLocations,
   moveSidebarLocation,
-} from '../../../domain/preferences/sidebar-locations';
-import { addFavorite, changePreferences, getState, removeFavorite } from '../../state/store';
-import type { CommandContext, CommandDefinition } from '../registry';
+} from '@/domain/preferences/sidebar-locations';
+import { addFavorite, changePreferences, getState, removeFavorite } from '@/renderer/state/store';
+import { forgetFile, openRecentFile } from '@/renderer/state/recent-files';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { parentPath } from '@/domain/workspaces/planes';
 import type { WindowScopes } from './scope';
-import { effectiveWindowUI } from '../../state/effective-ui';
+import { effectiveWindowUI } from '@/renderer/state/effective-ui';
 import { changeSetting } from './settings';
 
 /** Sidebar shortcuts and sections. */
@@ -16,7 +18,42 @@ export function sidebarCommands({
   sidebar,
   shortcut,
 }: WindowScopes): CommandDefinition[] {
+  const recentFile = (context: CommandContext) =>
+    sidebar(context) && context.sidebar?.section === 'files' && !!context.sidebar.path;
   const commands: CommandDefinition[] = [
+    {
+      id: 'recent-file-open',
+      label: 'Open',
+      group: 'Sidebar',
+      icon: 'file',
+      when: recentFile,
+      run: (context) =>
+        openRecentFile(actions.workspace, context.sidebar!.path!, {
+          paneID: context.paneID,
+          workspaceID: context.workspaceID,
+        }),
+    },
+    {
+      id: 'recent-file-folder',
+      label: 'Open Enclosing Folder',
+      group: 'Sidebar',
+      icon: 'folder',
+      when: recentFile,
+      run: (context) =>
+        actions.workspace.openPath(parentPath(context.sidebar!.path!), {
+          paneID: context.paneID,
+          workspaceID: context.workspaceID,
+          directory: true,
+        }),
+    },
+    {
+      id: 'recent-file-forget',
+      label: 'Remove from Recent Files',
+      group: 'Sidebar',
+      icon: 'close',
+      when: recentFile,
+      run: (context) => forgetFile(context.sidebar!.path!),
+    },
     {
       id: 'shortcut-open',
       label: 'Open Folder',
@@ -114,7 +151,8 @@ export function sidebarCommands({
       when: (context) =>
         sidebar(context) &&
         state.saved.ui.sidebar.order.indexOf(context.sidebar!.section) + direction >= 0 &&
-        state.saved.ui.sidebar.order.indexOf(context.sidebar!.section) + direction < 3,
+        state.saved.ui.sidebar.order.indexOf(context.sidebar!.section) + direction <
+          state.saved.ui.sidebar.order.length,
       run: (context) =>
         changePreferences((ui) => {
           const order = [...ui.sidebar.order];

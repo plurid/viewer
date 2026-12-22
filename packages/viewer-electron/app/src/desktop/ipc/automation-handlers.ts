@@ -1,13 +1,13 @@
 import type { BrowserWindow } from 'electron';
 import path from 'node:path';
 import type { ApiHandlers } from './schemas';
-import type { Lenses } from '../workspaces/lenses';
-import type { Projects } from '../workspaces/projects';
-import type { Tours } from '../workspaces/tours';
-import type { Relationships } from '../workspaces/relationships';
-import type { Workflows } from '../automation/workflows';
-import type { WatchRules } from '../automation/watch-rules';
-import { chooseRemembered, type DialogAccess } from '../native/dialogs';
+import type { Lenses } from '@/desktop/workspaces/lenses';
+import type { Projects } from '@/desktop/workspaces/projects';
+import type { Tours } from '@/desktop/workspaces/tours';
+import type { Relationships } from '@/desktop/workspaces/relationships';
+import type { Workflows } from '@/desktop/automation/workflows';
+import type { WatchRules } from '@/desktop/automation/watch-rules';
+import { chooseRemembered, type DialogAccess } from '@/desktop/native/dialogs';
 
 type AutomationHandlers = Pick<
   ApiHandlers,

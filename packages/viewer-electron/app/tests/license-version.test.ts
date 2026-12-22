@@ -3,8 +3,8 @@ import { generateKeyPairSync } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { issueLicenseKey } from '../tools/license-key';
-import { temporaryRoot } from '../tools/temporary';
+import { issueLicenseKey } from '@tools/license-key';
+import { temporaryRoot } from '@tools/temporary';
 
 const native = vi.hoisted(() => ({ version: '0.1.0-0', publicKey: '' }));
 
@@ -13,7 +13,7 @@ vi.mock('electron', () => ({
   shell: { openExternal: vi.fn() },
 }));
 
-vi.mock('../src/desktop/release', () => ({
+vi.mock('@/desktop/release', () => ({
   licenseConfiguration: {
     get publicKey() {
       return native.publicKey;
@@ -36,7 +36,7 @@ it('keeps the same key licensed across app revisions and launcher numbers', asyn
     native.version = version;
     expect(app.getVersion()).toBe(version);
     vi.resetModules();
-    const { applicationLicense } = await import('../src/desktop/license/native');
+    const { applicationLicense } = await import('@/desktop/license/native');
     const license = applicationLicense(root, vi.fn());
     if (version === '0.1.0-0') await license.enter(key);
     expect(await license.status()).toEqual({ kind: 'licensed', email });

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useCommands, useCommandRevision } from '../commands/context';
+import { useCommands, useCommandRevision } from '@/renderer/commands/context';
 import { ContextMenuResults } from './ContextMenuResults';
-import { type CommandRequest, type ResolvedCommand } from '../commands/registry';
-import { report, useViewer } from '../state/store';
+import { type CommandRequest, type ResolvedCommand } from '@/renderer/commands/registry';
+import { report, useViewer } from '@/renderer/state/store';
 import { layerContainer, useAnchoredLayer } from './Popover';
-import { suggestionsFor } from '../commands/suggestions';
-import { toolFiles } from '../commands/target';
-import type { HeaderLead } from '../workspace/header-overflow';
-import { recentWorkspaceIDs } from '../../domain/workspaces/catalog';
+import { suggestionsFor } from '@/renderer/commands/suggestions';
+import { toolFiles } from '@/renderer/commands/target';
+import type { HeaderLead } from '@/renderer/workspace/header-overflow';
+import { recentWorkspaceIDs } from '@/domain/workspaces/catalog';
 
 /** Outside transformed planes, with a fixed target and keyboard-first search. */
 export function ContextMenu({

@@ -1,9 +1,9 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useState } from 'react';
-import type { HtmlPreview } from '../../../domain/previews/web';
-import { htmlCapability } from '../../../domain/previews/html-address';
-import { report } from '../../state/core';
-import type { PreviewContext } from '../contracts';
+import type { HtmlPreview } from '@/domain/previews/web';
+import { htmlCapability } from '@/domain/previews/html-address';
+import { report } from '@/renderer/state/core';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 
 type HtmlPreviewState =
   | { status: 'loading' }

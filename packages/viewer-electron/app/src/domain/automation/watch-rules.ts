@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { sourceVersionSchema } from '../files/inspection';
-import { portablePath as localPath } from '../schemas';
+import { sourceVersionSchema } from '@/domain/files/inspection';
+import { portablePath as localPath } from '@/domain/schemas';
 /** Approval lives in private state, separately from editable workflow definitions. */
 export const watchRuleScopeSchema = z
   .object({

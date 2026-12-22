@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { expect, it } from 'vitest';
-import { pluridCameraSource } from '../tools/plurid-camera';
+import { pluridCameraSource } from '@tools/plurid-camera';
 import type { createSelector, lruMemoize } from 'reselect';
 
 for (const extension of ['.js', '.mjs'] as const)

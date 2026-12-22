@@ -1,5 +1,5 @@
-import { lstat } from '../files/stats';
-import { itemIdentity } from '../../domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { createHash, randomUUID } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
@@ -12,10 +12,10 @@ import {
   type SessionReport,
   type SessionRequest,
   type SessionReply,
-} from '../../domain/agents/sessions';
+} from '@/domain/agents/sessions';
 import type { AgentCoordinator } from './coordinator';
 import type { ProjectHistory } from './history';
-import { DocumentStore } from '../persistence/document-store';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
 const schema = z
   .array(agentSessionSchema)

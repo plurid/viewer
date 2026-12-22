@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import * as THREE from 'three';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
-import { parseMesh } from '../src/renderer/previews/model/mesh-parser';
-import { meshObjects } from '../src/renderer/previews/model/mesh';
-import { meshTransfers } from '../src/renderer/previews/model/mesh-data';
-import { assertModelMemory, modelMemory } from '../src/renderer/previews/model/memory';
+import { parseMesh } from '@/renderer/previews/model/mesh-parser';
+import { meshObjects } from '@/renderer/previews/model/mesh';
+import { meshTransfers } from '@/renderer/previews/model/mesh-data';
+import { assertModelMemory, modelMemory } from '@/renderer/previews/model/memory';
 
 it('transfers OBJ geometry, groups and material identity without copying numeric vertex arrays', () => {
   const parsed = parseMesh(

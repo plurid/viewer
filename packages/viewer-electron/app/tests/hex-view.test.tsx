@@ -7,20 +7,20 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement, useEffect } from 'react';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { PreviewContext, PreviewModule } from '../src/renderer/previews/contracts';
-import type * as Registry from '../src/renderer/previews/registry';
-import { hexPage } from '../src/domain/files/hex';
-import { changeWorkspace } from '../src/renderer/state/core';
-import { initialize } from '../src/renderer/state/store';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { PreviewContext, PreviewModule } from '@/renderer/previews/contracts';
+import type * as Registry from '@/renderer/previews/registry';
+import { hexPage } from '@/domain/files/hex';
+import { changeWorkspace } from '@/renderer/state/core';
+import { initialize } from '@/renderer/state/store';
 import { mockElementBox } from './support/layout';
-import { inspectionSamples, noise } from '../tools/playground/samples/inspection';
+import { inspectionSamples, noise } from '@tools/playground/samples/inspection';
 
 const probe = vi.hoisted(() => ({
   module: undefined as PreviewModule | undefined,
 }));
 // the host previews with a probe module where a test sets one
-vi.mock('../src/renderer/previews/registry', async (original) => {
+vi.mock('@/renderer/previews/registry', async (original) => {
   const actual = await original<typeof Registry>();
   return {
     ...actual,
@@ -28,11 +28,11 @@ vi.mock('../src/renderer/previews/registry', async (original) => {
       probe.module ?? actual.choosePreview(entry, modules),
   };
 });
-const { default: HexPreview } = await import('../src/renderer/previews/modules/HexPreview');
-const { default: TextPreview } = await import('../src/renderer/previews/modules/TextPreview');
-const { PreviewHost } = await import('../src/renderer/previews/PreviewHost');
-const { CommandsContext } = await import('../src/renderer/commands/context');
-const { CommandRegistry } = await import('../src/renderer/commands/registry');
+const { default: HexPreview } = await import('@/renderer/previews/modules/HexPreview');
+const { default: TextPreview } = await import('@/renderer/previews/modules/TextPreview');
+const { PreviewHost } = await import('@/renderer/previews/PreviewHost');
+const { CommandsContext } = await import('@/renderer/commands/context');
+const { CommandRegistry } = await import('@/renderer/commands/registry');
 
 /** A file of `size` bytes whose byte at `offset` is `pattern(offset)`, served by range. */
 let size = 0;

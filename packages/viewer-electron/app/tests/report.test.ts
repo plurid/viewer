@@ -4,9 +4,9 @@ import {
   makeDiagnosticReport,
   makeDiagnosticReportSnapshot,
   reportLimits,
-} from '../src/desktop/diagnostics/report';
-import type { ReportInput } from '../src/desktop/diagnostics/report';
-import { DiagnosticBudget, WorkerOutput } from '../src/desktop/diagnostics/failures';
+} from '@/desktop/diagnostics/report';
+import type { ReportInput } from '@/desktop/diagnostics/report';
+import { DiagnosticBudget, WorkerOutput } from '@/desktop/diagnostics/failures';
 
 const local = vi.hoisted(() => ({
   commands: vi.fn(async (file: string, args: string[], _options: unknown) => {

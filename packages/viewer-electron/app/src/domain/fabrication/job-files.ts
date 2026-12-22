@@ -4,9 +4,9 @@
  * a job by these rules; the window counts with them to offer a check only where there are parts to
  * cut (docs/reference/fabrication.md#what-a-check-reads).
  */
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { InventoryKind } from './answer';
-import { countText } from '../layout/nesting/format';
+import { countText } from '@/domain/layout/nesting/format';
 import { checkFileKind } from './check';
 import { handoffName } from './handoff';
 import { correctedName, listText } from './plan';

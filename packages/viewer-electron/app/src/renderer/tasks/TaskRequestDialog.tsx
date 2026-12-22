@@ -1,11 +1,11 @@
-import { createTaskLabel } from '../../domain/agents/review';
+import { createTaskLabel } from '@/domain/agents/review';
 import { useEffect, useRef, useState } from 'react';
-import { taskWorkflowInputSchema, type AgentTaskResult } from '../../domain/agents/task-workflow';
-import type { TaskWorkflowDraft } from '../../domain/command-line/task';
-import { errorMessage } from '../../domain/errors';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { Dialog, PathField } from '../ui/primitives';
-import { announce, useViewer } from '../state/store';
+import { taskWorkflowInputSchema, type AgentTaskResult } from '@/domain/agents/task-workflow';
+import type { TaskWorkflowDraft } from '@/domain/command-line/task';
+import { errorMessage } from '@/domain/errors';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Dialog, PathField } from '@/renderer/ui/primitives';
+import { announce, useViewer } from '@/renderer/state/store';
 import './tasks.css';
 
 /** Model output fills ordinary fields. Only a validated typed request reaches desktop;

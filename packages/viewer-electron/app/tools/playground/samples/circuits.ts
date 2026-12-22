@@ -2,7 +2,7 @@ import {
   boardFormats,
   drillFormats,
   gerberFormats,
-} from '../../../src/domain/previews/drawings/circuits/formats';
+} from '@/domain/previews/drawings/circuits/formats';
 import { sample } from './documents';
 
 const rows = [12, 20, 28, 36];

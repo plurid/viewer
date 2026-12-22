@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { WindowCreationRequests } from '../src/desktop/windows/creation-requests';
+import { WindowCreationRequests } from '@/desktop/windows/creation-requests';
 
 describe('native workspace creation', () => {
   it('joins requests for one workspace while allowing independent windows', async () => {

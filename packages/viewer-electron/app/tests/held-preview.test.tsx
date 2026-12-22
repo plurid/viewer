@@ -14,7 +14,7 @@ const show = (path: string) => {
   ready.add(path);
   for (const listener of listeners) listener();
 };
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: ({ path }: { path: string }) => {
     const shown = useSyncExternalStore(
       (listener) => {
@@ -30,7 +30,7 @@ vi.mock('../src/renderer/previews/PreviewHost', () => ({
     );
   },
 }));
-const { HeldPreview } = await import('../src/renderer/previews/HeldPreview');
+const { HeldPreview } = await import('@/renderer/previews/HeldPreview');
 
 const layers = (container: HTMLElement) =>
   [...container.querySelectorAll('.held-preview-layer')].map((layer) => ({

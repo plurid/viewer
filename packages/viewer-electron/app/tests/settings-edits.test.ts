@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import type { CustomAction } from '../src/domain/automation/actions';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
+import { SettingsService } from '@/desktop/preferences/settings';
+import type { CustomAction } from '@/domain/automation/actions';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
 import {
   customActionEdit,
   saveSettingsChange,
   terminalProfileEdit,
   terminalProfilesEdit,
   type SettingsChange,
-} from '../src/renderer/ui/settings/settings-edits';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/renderer/ui/settings/settings-edits';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let directory: string;
 let service: SettingsService;

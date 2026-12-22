@@ -6,7 +6,7 @@ import {
   imageCredits,
   safeImageXmp,
 } from './image';
-import type { ImageTransform } from '../../domain/operations/transforms';
+import type { ImageTransform } from '@/domain/operations/transforms';
 function exifOrientation(bytes: Buffer): number {
   try {
     const start = 6,

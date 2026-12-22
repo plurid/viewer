@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LineError } from '../../domain/command-line/lex';
-import { findVerb, parseCommandLine, verbName, verbs } from '../../domain/command-line/verbs';
-import { settingByName, settingNames, settingText } from '../../domain/command-line/set';
-import type { FileEntry } from '../../domain/contracts';
-import { CommandResults } from '../commands/CommandResults';
-import type { ResolvedCommand } from '../commands/registry';
-import { settingNow } from '../commands/window-commands/settings';
-import { getState, rememberLine, useViewer } from '../state/store';
-import { IconButton } from '../ui/primitives';
-import type { IconName } from '../ui/Icon';
+import { LineError } from '@/domain/command-line/lex';
+import { findVerb, parseCommandLine, verbName, verbs } from '@/domain/command-line/verbs';
+import { settingByName, settingNames, settingText } from '@/domain/command-line/set';
+import type { FileEntry } from '@/domain/contracts';
+import { CommandResults } from '@/renderer/commands/CommandResults';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { settingNow } from '@/renderer/commands/window-commands/settings';
+import { getState, rememberLine, useViewer } from '@/renderer/state/store';
+import { IconButton } from '@/renderer/ui/primitives';
+import type { IconName } from '@/renderer/ui/Icon';
 import { lineCompletions, queryTerms, type Completion } from './complete';
 import type { LineHost } from './host';
 import { planLine, userCommands } from './run';
-import { effectiveKeymap } from '../keys/session';
-import { clearLineHistory } from '../commands/history';
-import { bindingRows, keyGlyphs, type KeymapBinding } from '../../domain/preferences/keymap';
+import { effectiveKeymap } from '@/renderer/keys/session';
+import { clearLineHistory } from '@/renderer/commands/history';
+import { bindingRows, keyGlyphs, type KeymapBinding } from '@/domain/preferences/keymap';
 
 interface Row {
   id: string;

@@ -6,13 +6,13 @@
 import { mkdir, open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import type { LayoutTransform } from '../../domain/layout/plan';
-import type { NestingTransform } from '../../domain/layout/nesting/plan';
-import type { NestingSource } from '../../domain/layout/nesting/output';
-import { decodeDXF } from '../../domain/previews/drawings/dxf/decode';
-import { DXF_MAX_BYTES } from '../../domain/previews/drawings/dxf/math';
-import { unitInfo } from '../../domain/previews/drawings/dxf/units';
-import { countText } from '../../domain/layout/nesting/format';
+import type { LayoutTransform } from '@/domain/layout/plan';
+import type { NestingTransform } from '@/domain/layout/nesting/plan';
+import type { NestingSource } from '@/domain/layout/nesting/output';
+import { decodeDXF } from '@/domain/previews/drawings/dxf/decode';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
+import { unitInfo } from '@/domain/previews/drawings/dxf/units';
+import { countText } from '@/domain/layout/nesting/format';
 
 export interface NestingInput {
   file: string;
@@ -51,9 +51,9 @@ export async function writeNesting(
     throw new Error('The nesting names a different set of drawings. Nest again.');
   // The DXF reader and the writers load only when a nesting is saved.
   const [{ readCutDrawing }, { extractParts }, { nestingFiles }] = await Promise.all([
-    import('../../domain/layout/nesting/drawing'),
-    import('../../domain/layout/nesting/parts'),
-    import('../../domain/layout/nesting/output'),
+    import('@/domain/layout/nesting/drawing'),
+    import('@/domain/layout/nesting/parts'),
+    import('@/domain/layout/nesting/output'),
   ]);
   const sources: NestingSource[] = [];
   for (const [index, input] of inputs.entries()) {

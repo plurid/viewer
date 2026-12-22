@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { paperMatcher, type Paper } from '../../domain/previews/bibliography/papers';
-import type { Reference } from '../../domain/previews/bibliography/reference';
-import type { FileEntry } from '../../domain/contracts';
-import { MenuButton } from '../ui/ChoiceMenu';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { paperMatcher, type Paper } from '@/domain/previews/bibliography/papers';
+import type { Reference } from '@/domain/previews/bibliography/reference';
+import type { FileEntry } from '@/domain/contracts';
+import { MenuButton } from '@/renderer/ui/ChoiceMenu';
 import { researchBase, type ResearchContext, researchLabel } from './research-files';
-import { plural } from '../../domain/plural';
+import { plural } from '@/domain/plural';
 
 const maximum = 12;
 const maxBytes = 32_000_000;

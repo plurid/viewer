@@ -3,9 +3,9 @@ import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { parseAllDocuments } from 'yaml';
 import { xmlPlistValue } from './plist';
 import { parseXML, type XMLNode } from './xml';
-import { knownPreviewProblem } from '../reader-problem';
-import { errorMessage } from '../../errors';
-import { plural } from '../../plural';
+import { knownPreviewProblem } from '@/domain/previews/reader-problem';
+import { errorMessage } from '@/domain/errors';
+import { plural } from '@/domain/plural';
 
 /** Map data is JSON (GeoJSON, TopoJSON) or XML (GPX tracks, KML places). */
 const xmlFormats = ['xml', 'gpx', 'kml'];

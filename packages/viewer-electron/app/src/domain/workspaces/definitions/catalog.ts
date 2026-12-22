@@ -13,8 +13,8 @@ import type {
 import { definitionEntrySchema, definitionKeySchema } from './schema';
 import { keyFor, stubName } from './keys';
 import { normalizedProjectName, resolveDefinitionPath } from './paths';
-import { fuzzyPathScore } from '../../search/path-fuzzy';
-import { typoScore } from '../../search/approximate';
+import { fuzzyPathScore } from '@/domain/search/path-fuzzy';
+import { typoScore } from '@/domain/search/approximate';
 
 export function sourceLines(text: string): (offset: number) => number {
   const starts = [0];

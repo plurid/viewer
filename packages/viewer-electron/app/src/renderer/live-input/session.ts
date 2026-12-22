@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { errorMessage } from '../../domain/errors';
-import { transcriptLimits, transcriptSeconds } from '../../domain/live-input/transcript';
-import type { TranscriptEntry } from '../../domain/live-input/transcript';
-import type { LiveRecognitionState, SpeechLiveEvent } from '../../domain/speech/live';
-import { pcmEnergy } from '../../domain/speech/recognition';
+import { errorMessage } from '@/domain/errors';
+import { transcriptLimits, transcriptSeconds } from '@/domain/live-input/transcript';
+import type { TranscriptEntry } from '@/domain/live-input/transcript';
+import type { LiveRecognitionState, SpeechLiveEvent } from '@/domain/speech/live';
+import { pcmEnergy } from '@/domain/speech/recognition';
 import { captureLive } from './capture';
 import type { LiveCapture } from './capture';
 

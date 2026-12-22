@@ -11,10 +11,10 @@ import {
   KeySequence,
   rootKey,
   type Keymap,
-} from '../src/domain/preferences/keymap';
-import { sessionAliases, withSessionKeys } from '../src/domain/preferences/session-keys';
-import { referenceIssues } from '../src/domain/automation/references';
-import { defaultSettings } from '../src/domain/services';
+} from '@/domain/preferences/keymap';
+import { sessionAliases, withSessionKeys } from '@/domain/preferences/session-keys';
+import { referenceIssues } from '@/domain/automation/references';
+import { defaultSettings } from '@/domain/services';
 
 describe('a key, written any familiar way', () => {
   it('is named as the key layer names it', () => {

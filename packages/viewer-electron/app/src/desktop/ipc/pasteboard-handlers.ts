@@ -1,11 +1,11 @@
 import { app, nativeImage, type BrowserWindow, type NativeImage } from 'electron';
 import type { ApiHandlers } from './schemas';
-import type { FileAccess } from '../files/file-access';
-import type { Pasteboard } from '../native/pasteboard';
-import type { Operations } from '../operations/operations';
-import type { OperationRequest } from '../../domain/contracts';
-import { requireAbsoluteLocalPath } from '../files/local-path';
-import { dragPictureLimits } from '../../domain/files/drag-picture';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { Pasteboard } from '@/desktop/native/pasteboard';
+import type { Operations } from '@/desktop/operations/operations';
+import type { OperationRequest } from '@/domain/contracts';
+import { requireAbsoluteLocalPath } from '@/desktop/files/local-path';
+import { dragPictureLimits } from '@/domain/files/drag-picture';
 
 type PasteboardHandlers = Pick<
   ApiHandlers,
@@ -29,7 +29,6 @@ interface PasteboardPorts {
   window(owner: number): BrowserWindow | undefined;
 }
 
-/** File objects reach the clipboard or a drag only from granted folders; paths copy as text. */
 /** The window's picture of what it drags; none when it is not a picture of a card's size. */
 function drawnPicture(picture: string | undefined): NativeImage | undefined {
   if (!picture) return undefined;
@@ -42,6 +41,7 @@ function drawnPicture(picture: string | undefined): NativeImage | undefined {
   return image;
 }
 
+/** File objects reach the clipboard or a drag only from granted folders; paths copy as text. */
 export function createPasteboardHandlers(ports: PasteboardPorts): PasteboardHandlers {
   return {
     clipboardWrite: ([paths, cut]) => ports.pasteboard.write(paths, cut),

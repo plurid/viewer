@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { CapturedTarget } from '../src/domain/automation/actions';
+import type { CapturedTarget } from '@/domain/automation/actions';
 import {
   bindGitTarget,
   validateGitTarget,
   type GitTargetWindow,
-} from '../src/desktop/comparison/git-target';
-import { schemas, methodWindows } from '../src/desktop/ipc/schemas';
-import { projectDefinitionSchema } from '../src/domain/workspaces/project';
+} from '@/desktop/comparison/git-target';
+import { schemas, methodWindows } from '@/desktop/ipc/schemas';
+import { projectDefinitionSchema } from '@/domain/workspaces/project';
 
 function fixture() {
   const target: CapturedTarget = {

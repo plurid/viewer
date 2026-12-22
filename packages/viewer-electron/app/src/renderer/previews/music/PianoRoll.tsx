@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Note } from '../../../domain/previews/music/timeline';
+import type { Note } from '@/domain/previews/music/timeline';
 
 const labels = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const colors = [

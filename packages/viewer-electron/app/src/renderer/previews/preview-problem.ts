@@ -1,5 +1,5 @@
-import { diagnosticFailure } from '../../domain/diagnostics/failure';
-import { knownPreviewProblem } from '../../domain/previews/reader-problem';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import { knownPreviewProblem } from '@/domain/previews/reader-problem';
 
 export function reportPreviewProblem(error: unknown): void {
   void window.viewer?.diagnosticReport?.(diagnosticFailure(error)).catch(() => {});

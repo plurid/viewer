@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { latestReplies } from '../../state/requests';
-import { errorMessage } from '../../../domain/errors';
+import { latestReplies } from '@/renderer/state/requests';
+import { errorMessage } from '@/domain/errors';
 import type {
   AgentAccessRequest,
   AgentAccessState,
   AgentCapability,
-} from '../../../domain/agents/clients';
-import { AgentClientSettings } from '../agents/AgentClients';
-import { AgentGrants } from '../agents/AgentGrants';
-import { CopyButton, IconButton, PathField } from '../primitives';
-import { Disclosure } from '../Disclosure';
+} from '@/domain/agents/clients';
+import { AgentClientSettings } from '@/renderer/ui/agents/AgentClients';
+import { AgentGrants } from '@/renderer/ui/agents/AgentGrants';
+import { CopyButton, IconButton, PathField } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import type { SettingsEditor } from './editor';
 
 /** What the shared connection may do; its navigation is always reviewed. */

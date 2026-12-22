@@ -1,5 +1,5 @@
 import { speechSampleRate } from './audio-format';
-import type { TranscriptGap, TranscriptLine } from '../live-input/transcript';
+import type { TranscriptGap, TranscriptLine } from '@/domain/live-input/transcript';
 
 /** The most audio one `live-audio` request carries: two seconds. A window sends less, more often. */
 export const liveChunkBytes = speechSampleRate * 2 * 2;

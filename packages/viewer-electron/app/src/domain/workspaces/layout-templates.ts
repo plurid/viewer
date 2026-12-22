@@ -1,8 +1,8 @@
-import type { Pane } from '../contracts';
+import type { Pane } from '@/domain/contracts';
 import type { TileLayout } from './tiling';
-import { slugID } from '../ids';
+import { slugID } from '@/domain/ids';
 import { z } from 'zod';
-import { maxQueryLength } from '../search/query';
+import { maxQueryLength } from '@/domain/search/query';
 
 export function templatePlaneSchema<Extra extends z.ZodRawShape = Record<never, never>>(
   pathSchema = z

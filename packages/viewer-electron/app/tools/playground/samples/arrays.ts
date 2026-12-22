@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { zipSync } from 'fflate';
 import { sample } from './documents';
 

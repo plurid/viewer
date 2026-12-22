@@ -1,18 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import { getState, savePatch } from '../src/renderer/state/core';
-import { initialize } from '../src/renderer/state/workspaces';
-import { pathAncestry, pathContains } from '../src/domain/files/paths';
-import { folderPath } from '../src/domain/files/folder-visits';
-import { useColumnNavigation } from '../src/renderer/explorer/column-navigation';
-import { FileSelection } from '../src/renderer/explorer/selection';
-import {
-  browseSession,
-  clearSessions,
-  updateBrowseSession,
-} from '../src/renderer/workspace/sessions';
+import type { FileEntry } from '@/domain/contracts';
+import { getState, savePatch } from '@/renderer/state/core';
+import { initialize } from '@/renderer/state/workspaces';
+import { pathAncestry, pathContains } from '@/domain/files/paths';
+import { folderPath } from '@/domain/files/folder-visits';
+import { useColumnNavigation } from '@/renderer/explorer/column-navigation';
+import { FileSelection } from '@/renderer/explorer/selection';
+import { browseSession, clearSessions, updateBrowseSession } from '@/renderer/workspace/sessions';
 
 const plain = { shiftKey: false, metaKey: false, ctrlKey: false };
 const entry = (path: string): FileEntry => ({

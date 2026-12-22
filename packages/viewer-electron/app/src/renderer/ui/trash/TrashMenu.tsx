@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import type { ResolvedCommand } from '../../commands/registry';
-import { ContextMenuResults } from '../ContextMenuResults';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { ContextMenuResults } from '@/renderer/ui/ContextMenuResults';
 import type { MenuAction } from './items';
 
 /** This menu stays inside the native dialog's top layer. It is deliberately not

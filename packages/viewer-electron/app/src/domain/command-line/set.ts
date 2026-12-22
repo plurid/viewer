@@ -1,5 +1,5 @@
-import type { SettingDefinition } from '../preferences/catalog';
-import { settingCatalog } from '../preferences/catalog';
+import type { SettingDefinition } from '@/domain/preferences/catalog';
+import { settingCatalog } from '@/domain/preferences/catalog';
 import type { Word } from './lex';
 import { LineError } from './lex';
 

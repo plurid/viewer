@@ -1,8 +1,5 @@
-import {
-  promptHistoryEntrySchema,
-  type PromptHistoryEntry,
-} from '../../domain/command-line/prompt';
-import { getState, savePatch } from '../state/core';
+import { promptHistoryEntrySchema, type PromptHistoryEntry } from '@/domain/command-line/prompt';
+import { getState, savePatch } from '@/renderer/state/core';
 
 export function rememberPrompt(input: Omit<PromptHistoryEntry, 'at'>): void {
   const parsed = promptHistoryEntrySchema.safeParse({ ...input, at: Date.now() });

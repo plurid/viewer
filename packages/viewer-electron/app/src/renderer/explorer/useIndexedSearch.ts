@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { IndexedResult } from '../../domain/services';
-import { queryTooLong } from '../../domain/search/query';
+import type { IndexedResult } from '@/domain/services';
+import { queryTooLong } from '@/domain/search/query';
 /** Generation ownership drops obsolete replies; a query never copies the full index. */
 export function useIndexedSearch(
   query: string,

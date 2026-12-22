@@ -6,23 +6,23 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import { KeyCapture } from '../src/renderer/ui/settings/KeyCapture';
-import { canonicalKey, keyGlyphs, keyName, validKeymapKey } from '../src/domain/preferences/keymap';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
+import { KeyCapture } from '@/renderer/ui/settings/KeyCapture';
+import { canonicalKey, keyGlyphs, keyName, validKeymapKey } from '@/domain/preferences/keymap';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
 import {
   accelerator,
   matchesShortcut,
   shortcutGlyphs,
   shortcutLabel,
   shortcutOwner,
-} from '../src/domain/preferences/shortcuts';
-import { defaultSettings } from '../src/domain/services';
-import { keyCommand, windowKeyCommand } from '../src/renderer/explorer/input';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { useKeySequences } from '../src/renderer/keys/sequences';
-import { receiveSessionKeys } from '../src/renderer/keys/session';
-import { emptySessionKeys } from '../src/domain/preferences/session-keys';
-import { getState, initialize, receiveSettings } from '../src/renderer/state/store';
+} from '@/domain/preferences/shortcuts';
+import { defaultSettings } from '@/domain/services';
+import { keyCommand, windowKeyCommand } from '@/renderer/explorer/input';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { useKeySequences } from '@/renderer/keys/sequences';
+import { receiveSessionKeys } from '@/renderer/keys/session';
+import { emptySessionKeys } from '@/domain/preferences/session-keys';
+import { getState, initialize, receiveSettings } from '@/renderer/state/store';
 
 afterEach(() => {
   cleanup();

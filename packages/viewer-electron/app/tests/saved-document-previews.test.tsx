@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import WebArchivePreview from '../src/renderer/previews/modules/WebArchivePreview';
-import EPUBPreview from '../src/renderer/previews/modules/EPUBPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { DocumentData } from '../src/domain/services';
-import { readFictionBook } from '../src/domain/previews/documents/fiction-book';
-import { messageSamples } from '../tools/playground/samples/messages';
+import WebArchivePreview from '@/renderer/previews/modules/WebArchivePreview';
+import EPUBPreview from '@/renderer/previews/modules/EPUBPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { DocumentData } from '@/domain/services';
+import { readFictionBook } from '@/domain/previews/documents/fiction-book';
+import { messageSamples } from '@tools/playground/samples/messages';
 
 beforeEach(() => {
   vi.stubGlobal(

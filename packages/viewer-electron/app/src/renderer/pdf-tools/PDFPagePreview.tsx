@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.mjs?url';
-import { Failure, Loading } from '../ui/primitives';
-import type { Resource } from '../../domain/contracts';
+import { Failure, Loading } from '@/renderer/ui/primitives';
+import type { Resource } from '@/domain/contracts';
 GlobalWorkerOptions.workerSrc = workerURL;
 
 const slowNotice = 'The page preview is taking longer than expected. Try again.';

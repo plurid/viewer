@@ -15,7 +15,7 @@ export async function rebuildFromSeed(): Promise<void> {
   assertPreservingBuildEnvironment();
   const { sourceHash, hashFile } = await import('./qualification/source');
   const { prepareOfficeRuntime, verifyOfficeRuntime } = await import('./office-runtime');
-  const { officeRuntimeName } = await import('../src/desktop/previews/office-runtime-manifest');
+  const { officeRuntimeName } = await import('@/desktop/previews/office-runtime-manifest');
   const { documentTypes } = await import('./document-types');
   const { prepareSpeechRuntime } = await import('./speech-runtime');
   const { assertOutsideSeed, cloneTree, cloneWithSpeechRuntime } = await import('./clone');

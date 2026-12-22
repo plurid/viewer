@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { globExpression, readSSHConfigHosts } from '../src/desktop/remote/ssh-config';
-import { temporaryRoot } from '../tools/temporary';
-import { remoteLimits } from '../src/domain/remote/limits';
+import { globExpression, readSSHConfigHosts } from '@/desktop/remote/ssh-config';
+import { temporaryRoot } from '@tools/temporary';
+import { remoteLimits } from '@/domain/remote/limits';
 
 it('reads bounded in-folder Includes, ignoring wildcard and Match hosts and external links', async () => {
   const root = await temporaryRoot('viewer-ssh-config-');

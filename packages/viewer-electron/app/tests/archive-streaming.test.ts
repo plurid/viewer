@@ -3,8 +3,8 @@ import { writeFile } from 'node:fs/promises';
 import { appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { zipSync } from 'fflate';
-import { Archives } from '../src/desktop/previews/archives';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Archives } from '@/desktop/previews/archives';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

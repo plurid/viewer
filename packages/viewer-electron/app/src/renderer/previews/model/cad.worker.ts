@@ -1,9 +1,9 @@
-import { readerProblemFields } from '../../../domain/previews/reader-problem';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
 import createOcct from 'occt-import-js';
 import wasmURL from 'occt-import-js/dist/occt-import-js.wasm?url';
 import { cadMeshes } from './cad-data';
 import type { CadRequest, CadResponse } from './cad-data';
-import { errorMessage } from '../../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 type Occt = Awaited<ReturnType<typeof createOcct>>;
 

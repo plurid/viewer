@@ -3,10 +3,10 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ChoiceButton } from '../src/renderer/ui/ChoiceMenu';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
-import { ContextMenuResults } from '../src/renderer/ui/ContextMenuResults';
-import { Popover } from '../src/renderer/ui/Popover';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { ContextMenuResults } from '@/renderer/ui/ContextMenuResults';
+import { Popover } from '@/renderer/ui/Popover';
 import { choiceLabel } from './support/choice-button';
 
 const choices = [

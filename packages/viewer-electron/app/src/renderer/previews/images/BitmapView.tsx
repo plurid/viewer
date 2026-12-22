@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Loading } from '../../ui/primitives';
-import type { ImagePart } from '../../../domain/files/inspection';
-import type { PreviewContext } from '../contracts';
-import ImagePreview from '../modules/ImagePreview';
+import { Loading } from '@/renderer/ui/primitives';
+import type { ImagePart } from '@/domain/files/inspection';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import ImagePreview from '@/renderer/previews/modules/ImagePreview';
 import type { PreviewBitmap } from './bitmap';
 
 export function BitmapView({

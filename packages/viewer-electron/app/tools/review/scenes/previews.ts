@@ -1,6 +1,6 @@
 /** Previews: the Columns preview's toolbar and footer, Quick Preview and the main preview kinds. */
-import { planeInView } from '../checks';
-import type { ReviewPage } from '../page';
+import { planeInView } from '@tools/review/checks';
+import type { ReviewPage } from '@tools/review/page';
 import {
   archiveSample,
   codeSample,
@@ -8,9 +8,9 @@ import {
   longName,
   sampleFiles,
   sampleFolders,
-} from '../samples';
-import type { ReviewArea, Scene } from '../types';
-import { across } from '../variants';
+} from '@tools/review/samples';
+import type { ReviewArea, Scene } from '@tools/review/types';
+import { across } from '@tools/review/variants';
 
 const samples = sampleFolders.samples;
 

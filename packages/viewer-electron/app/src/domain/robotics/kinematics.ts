@@ -1,1 +1,1 @@
-export * from '../../../tools/plugins/robotics/core/kinematics';
+export * from '@tools/plugins/robotics/core/kinematics';

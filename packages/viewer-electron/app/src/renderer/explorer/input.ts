@@ -1,5 +1,5 @@
-import type { ResolvedCommand } from '../commands/registry';
-import type { ApplicationSettings } from '../../domain/services';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import type { ApplicationSettings } from '@/domain/services';
 import {
   resolvedAlternateShortcuts,
   defaultShortcuts,
@@ -8,11 +8,11 @@ import {
   matchesShortcut,
   resolvedShortcut,
   shortcutCommandID,
-} from '../../domain/preferences/shortcuts';
-import { editable } from '../commands/editing';
+} from '@/domain/preferences/shortcuts';
+import { editable } from '@/renderer/commands/editing';
 import { fileControlOwnsKey, type FileKey } from './selection';
-import { overlayOpen, overlayOverPreview } from '../ui/modal';
-import { previewOwnsKey } from '../previews/keys';
+import { overlayOpen, overlayOverPreview } from '@/renderer/ui/modal';
+import { previewOwnsKey } from '@/renderer/previews/keys';
 type RoutedKey = FileKey &
   Partial<Pick<KeyboardEvent, 'isComposing' | 'repeat' | 'defaultPrevented'>>;
 export const explorerCommandIDs = new Set([

@@ -1,4 +1,4 @@
-import { helpPages } from '../../domain/help/pages';
+import { helpPages } from '@/domain/help/pages';
 
 type EditingAction = 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'selectAll';
 

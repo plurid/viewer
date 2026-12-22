@@ -1,7 +1,7 @@
-import worklet from '../speech/capture.worklet?worker&url';
-import { microphoneStartError } from '../speech/capture';
-import { readMicrophones } from '../speech/devices';
-import { speechSampleRate } from '../../domain/speech/recognition';
+import worklet from '@/renderer/speech/capture.worklet?worker&url';
+import { microphoneStartError } from '@/renderer/speech/capture';
+import { readMicrophones } from '@/renderer/speech/devices';
+import { speechSampleRate } from '@/domain/speech/recognition';
 
 export interface LiveCapture {
   /** Lets go of the microphone and every audio node. */

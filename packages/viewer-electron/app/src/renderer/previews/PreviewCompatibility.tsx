@@ -1,17 +1,17 @@
 import { Suspense, useEffect, useState } from 'react';
-import { sameCapturedItem } from '../../domain/files/entries';
-import { previewLevels } from '../../domain/previews/compatibility';
-import type { FileEntry } from '../../domain/contracts';
-import { embeddedPackage as embeddedFolder } from '../../domain/previews/documents/embedded';
-import { plural } from '../../domain/plural';
-import { errorMessage } from '../../domain/errors';
-import { CopyButton, Dialog, Empty, Loading } from '../ui/primitives';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { FileName } from '../ui/FileName';
-import { PathLabel } from '../ui/PathLabel';
+import { sameCapturedItem } from '@/domain/files/entries';
+import { previewLevels } from '@/domain/previews/compatibility';
+import type { FileEntry } from '@/domain/contracts';
+import { embeddedPackage as embeddedFolder } from '@/domain/previews/documents/embedded';
+import { plural } from '@/domain/plural';
+import { errorMessage } from '@/domain/errors';
+import { CopyButton, Dialog, Empty, Loading } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { FileName } from '@/renderer/ui/FileName';
+import { PathLabel } from '@/renderer/ui/PathLabel';
 import { useResource } from './useResource';
 import { scanCompatibility } from './compatibility-scan';
-import { lazyComponent } from '../ui/lazy';
+import { lazyComponent } from '@/renderer/ui/lazy';
 
 import './compatibility.css';
 

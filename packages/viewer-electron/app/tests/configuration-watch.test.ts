@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BigIntStats } from 'node:fs';
 import type * as FileSystem from 'node:fs';
-import { JsoncConfiguration } from '../src/desktop/preferences/configuration';
+import { JsoncConfiguration } from '@/desktop/preferences/configuration';
 
 const watchers = vi.hoisted(() => ({ watch: vi.fn(), unwatch: vi.fn() }));
 vi.mock('node:fs', async (original) => ({

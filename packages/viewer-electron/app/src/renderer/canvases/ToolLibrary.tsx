@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { ToolLibraryPane } from '../../domain/contracts';
-import type { CanvasLibraryEntry, CanvasLibraryReply } from '../../domain/canvases/library';
-import { baseName } from '../../domain/workspaces/planes';
-import { errorMessage } from '../../domain/errors';
-import { useWorkspace } from '../workspace/context';
-import { Empty, Loading, PathField } from '../ui/primitives';
+import type { ToolLibraryPane } from '@/domain/contracts';
+import type { CanvasLibraryEntry, CanvasLibraryReply } from '@/domain/canvases/library';
+import { baseName } from '@/domain/workspaces/planes';
+import { errorMessage } from '@/domain/errors';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Empty, Loading, PathField } from '@/renderer/ui/primitives';
 import './tools.css';
 
 export default function ToolLibrary({ pane }: { pane: ToolLibraryPane }) {

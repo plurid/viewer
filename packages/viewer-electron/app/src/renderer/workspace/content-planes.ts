@@ -1,14 +1,14 @@
-import type { ChatPane } from '../../domain/contracts';
-import type { ChatDocument } from '../../domain/models/chat';
-import { modelPermissionCovers } from '../../domain/models/permissions';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { browserAddress } from '../../domain/previews/browser';
-import { helpHome } from '../../domain/help/pages';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { activeWorkspace, getState, updatePane } from '../state/store';
-import { parentPath } from '../../domain/workspaces/planes';
-import { addContentPane } from '../state/panes';
-import { localServerSessions } from '../local-servers/runtime';
+import type { ChatPane } from '@/domain/contracts';
+import type { ChatDocument } from '@/domain/models/chat';
+import { modelPermissionCovers } from '@/domain/models/permissions';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { browserAddress } from '@/domain/previews/browser';
+import { helpHome } from '@/domain/help/pages';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { activeWorkspace, getState, updatePane } from '@/renderer/state/store';
+import { parentPath } from '@/domain/workspaces/planes';
+import { addContentPane } from '@/renderer/state/panes';
+import { localServerSessions } from '@/renderer/local-servers/runtime';
 import type { WorkspaceController } from './context';
 
 type ContentPlaneActions = Pick<

@@ -1,7 +1,7 @@
-import { readerProblemFields } from '../domain/previews/reader-problem';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { ZodError } from 'zod';
 import type { IpcMainInvokeEvent } from 'electron';
-import { createTaskLabel } from '../domain/agents/review';
+import { createTaskLabel } from '@/domain/agents/review';
 import { asAgent } from './operations/actor';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { realpath } from 'node:fs/promises';
@@ -10,9 +10,9 @@ import { RemoteFolders } from './remote/folders';
 import { RemoteFiles } from './remote/files';
 import { RemoteCache, cacheFolderName } from './remote/cache';
 import { RemoteThumbnails, serverThumbnailPlan } from './remote/thumbnails';
-import { hasRemoteLocationScheme } from '../domain/remote/location';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { nativeRemotePrompt } from './remote/native-prompts';
-import { remoteFeatureEnabled } from '../domain/remote/feature';
+import { remoteFeatureEnabled } from '@/domain/remote/feature';
 import {
   createRemoteHandlers,
   createRemoteOperationHandlers,
@@ -30,22 +30,22 @@ import { createRemoteClipboardHandlers } from './ipc/remote-clipboard-handlers';
 import { ServerClipboard } from './remote/server-clipboard';
 import { ServerDrags } from './remote/server-drags';
 import { RemoteExecutor } from './operations/remote-executor';
-import type { DiagnosticErrorFields } from '../domain/diagnostics/failure';
-import { diagnosticFailure } from '../domain/diagnostics/failure';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
 import { BackgroundFolderHistory } from './files/folder-history';
 import { createFolderHistoryChecks } from './windows/folder-history-checks';
 import { FolderFacts } from './workspaces/folder-facts';
 import { FoundWorkspaces } from './workspaces/found-workspaces';
-import { withDefinitionOrigins } from '../domain/workspaces/catalog';
-import { foundRecentAge } from '../domain/workspaces/found/candidates';
-import { foundVolumeRoots } from '../domain/workspaces/found/roots';
+import { withDefinitionOrigins } from '@/domain/workspaces/catalog';
+import { foundRecentAge } from '@/domain/workspaces/found/candidates';
+import { foundVolumeRoots } from '@/domain/workspaces/found/roots';
 import { hdiutilDiskImages, unavailableDiskImages } from './operations/disk-images';
 import { DeclaredCommands } from './terminals/declared-commands';
 import { DeclaredStarts, declaredStartPane } from './terminals/declared-starts';
 import type { FolderHistoryChecks } from './windows/folder-history-checks';
 import { containsPath } from './files/containment';
 import { Reconstructions } from './canvases/reconstruction';
-import { reconstructionCredentialID } from '../domain/canvases/reconstruction';
+import { reconstructionCredentialID } from '@/domain/canvases/reconstruction';
 import { modelCanvasHTML } from './canvases/model-app';
 import { validateReconstructedGLB } from './canvases/glb';
 import { preparePhoto } from './fabrication/inputs';
@@ -94,11 +94,11 @@ import { WorkspaceDefinitions } from './workspaces/definitions';
 import { DefinedWorkspaces } from './workspaces/defined-workspaces';
 import { createLicenseHandlers } from './ipc/license-handlers';
 import type { License } from './license/license';
-import type { FolderVisitReply, FolderVisitSave } from '../domain/files/folder-visit-changes';
+import type { FolderVisitReply, FolderVisitSave } from '@/domain/files/folder-visit-changes';
 import { PersonalBackups } from './persistence/backup';
 import { sendEvent } from './ipc/events';
 import { assetPath, processorFolder } from './native/assets';
-import { settleAll } from '../domain/settle';
+import { settleAll } from '@/domain/settle';
 import { performanceMeter } from './diagnostics/performance';
 import { WebPreviews } from './previews/web/service';
 import { BrowserPlanes } from './browser/browser-planes';
@@ -111,18 +111,18 @@ import {
   svgPreviewProcess,
 } from './transforms/image-process';
 import { MediaDocuments } from './transforms/media-documents';
-import { namedLines } from '../domain/command-line/prompt';
-import { emptySessionKeys, type SessionKeys } from '../domain/preferences/session-keys';
-import type { FileChange } from '../domain/files/changes';
+import { namedLines } from '@/domain/command-line/prompt';
+import { emptySessionKeys, type SessionKeys } from '@/domain/preferences/session-keys';
+import type { FileChange } from '@/domain/files/changes';
 import { AgentRequests } from './agents/agent-requests';
-import { agentCommandID, humanDefinitionCommand } from '../domain/agents/safety';
-import type { CapturedTarget } from '../domain/automation/actions';
-import type { InstalledRelease } from '../domain/updates/feed';
+import { agentCommandID, humanDefinitionCommand } from '@/domain/agents/safety';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { InstalledRelease } from '@/domain/updates/feed';
 import type {
   AgentNavigation,
   AgentWorkspaceSnapshot,
   CommandDescriptor,
-} from '../domain/agents/requests';
+} from '@/domain/agents/requests';
 import { Executions } from './actions/executions';
 import { validateManualTarget } from './actions/manual-target';
 import { CommandReceipts } from './actions/receipts';
@@ -140,8 +140,8 @@ import {
   systemPreferences,
   type BrowserWindow,
 } from 'electron';
-import type { AgentProposal } from '../domain/agents/requests';
-import { isFinalProposalStatus } from '../domain/agents/requests';
+import type { AgentProposal } from '@/domain/agents/requests';
+import { isFinalProposalStatus } from '@/domain/agents/requests';
 import { FileServices } from './files/file-services';
 import { Applications } from './native/applications';
 import { InvalidConfigurationFile, SettingsService } from './preferences/settings';
@@ -157,18 +157,12 @@ import { AgentBroker } from './agents/agent-broker';
 import { Comparisons } from './comparison/comparison';
 import { Duplicates } from './comparison/duplicates';
 import { OperationPlans } from './operations/operation-plans';
-import { sourceVersion } from '../domain/files/inspection';
-import { sharedClientID, type AgentAccessRequest } from '../domain/agents/clients';
-import { newPlaneFolder, type ActionContext, type ApplicationSettings } from '../domain/services';
+import { sourceVersion } from '@/domain/files/inspection';
+import { sharedClientID, type AgentAccessRequest } from '@/domain/agents/clients';
+import { newPlaneFolder, type ActionContext, type ApplicationSettings } from '@/domain/services';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type {
-  ApiMethod,
-  ApiResult,
-  Bootstrap,
-  DesktopEvent,
-  SavedState,
-} from '../domain/contracts';
+import type { ApiMethod, ApiResult, Bootstrap, DesktopEvent, SavedState } from '@/domain/contracts';
 import { absolute } from './files/filesystem';
 import { nativeImageConverter } from './native/native-image-convert';
 import { rotatedCopyPlan } from './operations/image-convert';
@@ -189,7 +183,7 @@ import { notificationsSupported, showNotification } from './native/notifications
 import { SpokenLines } from './native/spoken-lines';
 import { homedir } from 'node:os';
 import { ProjectHistory } from './agents/history';
-import { historyNames } from '../domain/agents/sessions';
+import { historyNames } from '@/domain/agents/sessions';
 import { Resources } from './previews/resources';
 import { DerivedPreviews, rawDecoder } from './previews/derived';
 import { officeDecoder, officePDFCopy, warmOffice } from './previews/office-renderer';
@@ -200,27 +194,29 @@ import { Storage } from './persistence/storage';
 import { Watchers } from './files/watchers';
 import { Trash } from './operations/trash';
 import { defaultSidebarLocations } from './files/sidebar-locations';
-import type { DesktopPlatform } from '../domain/files/trash';
+import type { DesktopPlatform } from '@/domain/files/trash';
 import { FileAccess } from './files/file-access';
 import { NativeSelections } from './native/native-selections';
 import { Pasteboard } from './native/pasteboard';
 import type { ReviewedFile } from './native/reviewed-file';
-import { formatBytes } from '../domain/files/entries';
+import { formatBytes } from '@/domain/files/entries';
 import { confirmAgentProposal, confirmNatively } from './native/native-confirmation';
 import { chooseRemembered, chooseRememberedFiles, openOnce, saveOnce } from './native/dialogs';
 import { attachWindowDialogs, windowDialogs, WindowDialogs } from './native/window-dialogs';
-import type { DialogPlace } from '../domain/dialogs';
-import { canvasResultName } from '../domain/canvases/results';
+import type { DialogPlace } from '@/domain/dialogs';
+import { canvasResultName } from '@/domain/canvases/results';
 import { AgentAccess } from './agents/agent-access';
 import { fileCoordination } from './files/file-coordination';
+import { Checksums } from './files/checksums';
+import { Downloads } from './files/downloads';
 import { FileInformationService } from './files/file-information';
 import { Projects } from './workspaces/projects';
 import { Tours } from './workspaces/tours';
 import { FabricationChecks } from './fabrication/service';
 import { samSegmenter } from './models/segmentation';
 import { photoPlan } from './fabrication/inputs';
-import { checkLimits } from '../domain/fabrication/check';
-import { providerPresets, providerSegmentation } from '../domain/models/providers';
+import { checkLimits } from '@/domain/fabrication/check';
+import { providerPresets, providerSegmentation } from '@/domain/models/providers';
 import { Lenses } from './workspaces/lenses';
 import { Checkpoints } from './operations/checkpoints';
 import { Workflows } from './automation/workflows';
@@ -228,7 +224,7 @@ import { WatchRules } from './automation/watch-rules';
 import { Relationships } from './workspaces/relationships';
 import { boundedRename } from './actions/rename-preview';
 import { methodWindows, schemas, settingsEvents, type ApiHandlers } from './ipc/schemas';
-import { errorMessage } from '../domain/errors';
+import { errorMessage } from '@/domain/errors';
 import { GitReader } from './comparison/git';
 import { GitWorktrees } from './comparison/worktrees';
 import { GitActions } from './comparison/git-actions';
@@ -241,17 +237,17 @@ import { SpeechRuntime } from './speech/runtime';
 import { SpeechProviders } from './speech/providers';
 import { AgentTaskWorkflows } from './agents/task-workflow';
 import { TaskRequests } from './workspaces/task-requests';
-import { taskWorkflowReviewDetail } from '../domain/agents/task-workflow';
+import { taskWorkflowReviewDetail } from '@/domain/agents/task-workflow';
 import { speechRuntimeName } from './speech/runtime-manifest';
 import { liveInputEnabled } from './speech/live-input-switch';
-import type { SpeechLiveEvent } from '../domain/speech/live';
+import type { SpeechLiveEvent } from '@/domain/speech/live';
 import { AgentServiceTools } from './agents/service-tools';
 import type { HotkeyStatus } from './windows/hotkey-window';
-import type { LaunchRequest } from '../domain/workspaces/launch';
+import type { LaunchRequest } from '@/domain/workspaces/launch';
 import { Chats } from './chat/service';
 import { planLegacyProfileRestoration } from './preferences/profile-migration';
-import { resolveWindowPreferences } from '../domain/preferences/presentation/resolver';
-import { modelEndpoint } from '../domain/models/permissions';
+import { resolveWindowPreferences } from '@/domain/preferences/presentation/resolver';
+import { modelEndpoint } from '@/domain/models/permissions';
 import { WindowFlushRequests } from './windows/flush-requests';
 import type { RendererStop } from './windows/window-health';
 import { journalFolder } from './journal/location';
@@ -355,6 +351,8 @@ export class Desktop {
   readonly remoteDrags?: ServerDrags;
   readonly fileAccess: FileAccess;
   readonly information: FileInformationService;
+  readonly checksums: Checksums;
+  readonly downloads: Downloads;
   readonly projects: Projects;
   readonly tours: Tours;
   readonly fabrication: FabricationChecks;
@@ -657,6 +655,8 @@ export class Desktop {
       fileCoordination,
       () => this.operations.all(),
     );
+    this.checksums = new Checksums(access);
+    this.downloads = new Downloads(access);
     this.information = new FileInformationService(access, (file) => {
       emit({ type: 'folder-changed', path: path.dirname(file) });
       void this.files.update(file).catch(() => {});
@@ -1789,6 +1789,7 @@ export class Desktop {
       undefined,
       (file) => this.fileAccess.require([file]),
       () => [...this.settings.snapshot().settings.search.exclusions, dataPath],
+      () => this.settings.snapshot().settings.search.includeIgnored ?? false,
     );
     this.storage = new Storage(path.join(dataPath, 'viewer-state-v1.json'));
     this.backups = new PersonalBackups(dataPath, {
@@ -2327,6 +2328,8 @@ export class Desktop {
       for (const request of this.agentCommands.values())
         if (request.owner === sender)
           request.finish('The workspace closed before completing the action.');
+      this.checksums?.release(sender);
+      this.downloads?.release(sender);
       this.windows.delete(sender);
       if (!this.options.quitting?.()) {
         this.definitions.clearRootSearch(sender);
@@ -2571,6 +2574,8 @@ export class Desktop {
         run(() => this.optimizationReviews.invalidate()),
         run(() => this.thumbnails.close()),
         run(() => this.information.close()),
+        run(async () => this.checksums.release()),
+        run(() => this.downloads.close()),
         run(() => this.projects.flush()),
         run(() => this.tours.flush()),
         run(() => this.lenses.close()),
@@ -3047,6 +3052,8 @@ export class Desktop {
         fileAccess: this.fileAccess,
         files: this.files,
         information: this.information,
+        checksums: this.checksums,
+        downloads: this.downloads,
         watchers: this.watchers,
         ownerAlive: (owner) => {
           const record = this.windows.get(owner);

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, ViewerAPI } from '../src/domain/contracts';
-import type { JournalPage, JournalQuery } from '../src/domain/journal/events';
-import { JournalSession } from '../src/renderer/journal/session';
+import type { DesktopEvent, ViewerAPI } from '@/domain/contracts';
+import type { JournalPage, JournalQuery } from '@/domain/journal/events';
+import { JournalSession } from '@/renderer/journal/session';
 
 function page(latest: number, filter = 'git'): JournalPage {
   return {

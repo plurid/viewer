@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { TranscriptPane } from '../../domain/contracts';
+import type { TranscriptPane } from '@/domain/contracts';
 import {
   clockTime,
   transcriptFormats,
@@ -7,12 +7,12 @@ import {
   transcriptSRT,
   transcriptText,
   transcriptVTT,
-} from '../../domain/live-input/transcript';
-import type { TranscriptEntry, TranscriptFormat } from '../../domain/live-input/transcript';
-import { useCommandSource } from '../commands/context';
-import type { CommandDefinition } from '../commands/registry';
-import { activeWorkspace, announce, report, useViewer } from '../state/store';
-import { Button, Empty } from '../ui/primitives';
+} from '@/domain/live-input/transcript';
+import type { TranscriptEntry, TranscriptFormat } from '@/domain/live-input/transcript';
+import { useCommandSource } from '@/renderer/commands/context';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import { activeWorkspace, announce, report, useViewer } from '@/renderer/state/store';
+import { Button, Empty } from '@/renderer/ui/primitives';
 import {
   clearLiveTranscript,
   startLiveTranscript,

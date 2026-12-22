@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { MediaPane, OperationJob, ViewerAPI } from '../src/domain/contracts';
-import { mediaTransformSchema } from '../src/domain/operations/transforms';
-import type { MediaDraft } from '../src/domain/media/documents';
-import { initialize, flushState, receiveJob } from '../src/renderer/state/store';
-import { flushMediaDrafts } from '../src/renderer/media/drafts';
-import MediaPlaneView from '../src/renderer/media/MediaPlane';
-vi.mock('../src/renderer/workspace/context', () => ({
+import type { MediaPane, OperationJob, ViewerAPI } from '@/domain/contracts';
+import { mediaTransformSchema } from '@/domain/operations/transforms';
+import type { MediaDraft } from '@/domain/media/documents';
+import { initialize, flushState, receiveJob } from '@/renderer/state/store';
+import { flushMediaDrafts } from '@/renderer/media/drafts';
+import MediaPlaneView from '@/renderer/media/MediaPlane';
+vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openPath: vi.fn() }),
 }));
 afterEach(async () => {

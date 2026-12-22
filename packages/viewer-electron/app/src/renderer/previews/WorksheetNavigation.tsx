@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WorkbookSheet, WorksheetPage } from '../../domain/previews/documents/office';
+import type { WorkbookSheet, WorksheetPage } from '@/domain/previews/documents/office';
 
 export function WorksheetNavigation({
   page,

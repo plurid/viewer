@@ -1,19 +1,19 @@
-import { fileStat } from '../src/desktop/files/stats';
+import { fileStat } from '@/desktop/files/stats';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { open, readFile, writeFile, chmod, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import type * as Coordination from '../src/desktop/files/file-coordination';
-import { Resources } from '../src/desktop/previews/resources';
-import { DerivedPreviews } from '../src/desktop/previews/derived';
-import { readPostScript } from '../src/desktop/previews/postscript';
-import { imageDecoder } from '../src/desktop/native/quick-look-render';
-import { imageDimensions } from '../src/desktop/previews/image-dimensions';
-import { previewTextLimit } from '../src/domain/files/read-limits';
-import { choosePreview, previewModules } from '../src/renderer/previews/registry';
-import { postscriptFormats } from '../src/domain/previews/documents/postscript';
-import { entry } from '../src/desktop/files/filesystem';
-import { temporaryRoot } from '../tools/temporary';
+import type * as Coordination from '@/desktop/files/file-coordination';
+import { Resources } from '@/desktop/previews/resources';
+import { DerivedPreviews } from '@/desktop/previews/derived';
+import { readPostScript } from '@/desktop/previews/postscript';
+import { imageDecoder } from '@/desktop/native/quick-look-render';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
+import { previewTextLimit } from '@/domain/files/read-limits';
+import { choosePreview, previewModules } from '@/renderer/previews/registry';
+import { postscriptFormats } from '@/domain/previews/documents/postscript';
+import { entry } from '@/desktop/files/filesystem';
+import { temporaryRoot } from '@tools/temporary';
 import {
   binaryEPSSample,
   epsiSample,
@@ -22,7 +22,7 @@ import {
   tiffSample,
 } from './support/postscript';
 
-vi.mock('../src/desktop/files/file-coordination', async (importOriginal) => {
+vi.mock('@/desktop/files/file-coordination', async (importOriginal) => {
   const original = await importOriginal<typeof Coordination>();
   return {
     ...original,

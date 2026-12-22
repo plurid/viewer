@@ -7,21 +7,17 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RemoteConnections } from '../src/desktop/remote/connections';
-import { RemoteSearch, remoteSearchBounds } from '../src/desktop/remote/search';
-import type { RemoteSearchBounds } from '../src/desktop/remote/search';
-import { RemoteSessions } from '../src/desktop/remote/session';
-import type { RemoteLane } from '../src/desktop/remote/session';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteSearchStart } from '../src/domain/remote/contracts';
-import { remoteLimits } from '../src/domain/remote/limits';
-import {
-  remoteSearchNotes,
-  remoteSearchState,
-  remoteSearchStop,
-} from '../src/domain/remote/search';
-import type { RemoteSearchBatch } from '../src/domain/remote/search';
-import { temporaryRoot } from '../tools/temporary';
+import type { RemoteConnections } from '@/desktop/remote/connections';
+import { RemoteSearch, remoteSearchBounds } from '@/desktop/remote/search';
+import type { RemoteSearchBounds } from '@/desktop/remote/search';
+import { RemoteSessions } from '@/desktop/remote/session';
+import type { RemoteLane } from '@/desktop/remote/session';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteSearchStart } from '@/domain/remote/contracts';
+import { remoteLimits } from '@/domain/remote/limits';
+import { remoteSearchNotes, remoteSearchState, remoteSearchStop } from '@/domain/remote/search';
+import type { RemoteSearchBatch } from '@/domain/remote/search';
+import { temporaryRoot } from '@tools/temporary';
 import type { FakeSFTPOptions, FakeSFTPServer } from './support/fake-sftp-server';
 import { buildFakeSSH, fakeSSHExecutable } from './support/remote-transport';
 import type { FakeSSHFixture } from './support/remote-transport';

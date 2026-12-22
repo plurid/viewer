@@ -2,11 +2,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ownedApp } from './owned-app';
 import type { PageExpression } from './native/runtime/page-function';
-import { modifiers, ReviewPage } from '../tools/review/page';
-import { checkSelectors, runChecks } from '../tools/review/checks';
-import type { Connection } from '../tools/docs/record';
-import { reviewAreas } from '../tools/review/scenes';
-import { standardVariants } from '../tools/review/variants';
+import { modifiers, ReviewPage } from '@tools/review/page';
+import { checkSelectors, runChecks } from '@tools/review/checks';
+import type { Connection } from '@tools/docs/record';
+import { reviewAreas } from '@tools/review/scenes';
+import { standardVariants } from '@tools/review/variants';
 
 const home = '/Users/fixture';
 const box = new DOMRect(20, 20, 100, 20);

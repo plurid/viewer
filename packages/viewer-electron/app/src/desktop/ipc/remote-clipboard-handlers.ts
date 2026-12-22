@@ -1,19 +1,15 @@
 import type { ApiHandlers } from './schemas';
-import type { RemoteCaller } from '../remote/connections';
-import type { ServerClipboard } from '../remote/server-clipboard';
-import type { ServerDrags } from '../remote/server-drags';
-import type { Operations } from '../operations/operations';
-import type { Pasteboard } from '../native/pasteboard';
-import type { RemoteClipboardReply } from '../../domain/remote/clipboard';
-import { serverClipboardProblems } from '../../domain/remote/clipboard';
-import { remoteLimits } from '../../domain/remote/limits';
-import { transferProblems } from '../../domain/remote/transfer';
-import {
-  hasRemoteLocationScheme,
-  remoteContains,
-  remoteParent,
-} from '../../domain/remote/location';
-import { agentOperation } from '../operations/actor';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import type { ServerClipboard } from '@/desktop/remote/server-clipboard';
+import type { ServerDrags } from '@/desktop/remote/server-drags';
+import type { Operations } from '@/desktop/operations/operations';
+import type { Pasteboard } from '@/desktop/native/pasteboard';
+import type { RemoteClipboardReply } from '@/domain/remote/clipboard';
+import { serverClipboardProblems } from '@/domain/remote/clipboard';
+import { remoteLimits } from '@/domain/remote/limits';
+import { transferProblems } from '@/domain/remote/transfer';
+import { hasRemoteLocationScheme, remoteContains, remoteParent } from '@/domain/remote/location';
+import { agentOperation } from '@/desktop/operations/actor';
 import { remoteRoute } from './remote-handlers';
 
 const refused = (message: string) =>

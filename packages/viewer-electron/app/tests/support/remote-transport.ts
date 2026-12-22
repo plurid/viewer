@@ -2,7 +2,7 @@ import path from 'node:path';
 import { chmod, writeFile } from 'node:fs/promises';
 import { build } from 'vite';
 import type { Plugin } from 'vite';
-import { temporaryRoot } from '../../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 export interface FakeSSHFixture {
   root: string;

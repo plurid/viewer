@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { CanvasDocument } from '../src/domain/canvases/document';
-import { initialize } from '../src/renderer/state/store';
-import { ReconstructionPanel } from '../src/renderer/canvases/ReconstructionPanel';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { initialize } from '@/renderer/state/store';
+import { ReconstructionPanel } from '@/renderer/canvases/ReconstructionPanel';
 afterEach(cleanup);
 it.each([
   ['prepared', 'Prepared'],

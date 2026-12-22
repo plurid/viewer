@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Pane } from '../src/domain/contracts';
-import { captureDefinition, proposeDefinition } from '../src/domain/workspaces/definitions/capture';
-import { tokenizePath } from '../src/domain/workspaces/definitions/paths';
+import type { Pane } from '@/domain/contracts';
+import { captureDefinition, proposeDefinition } from '@/domain/workspaces/definitions/capture';
+import { tokenizePath } from '@/domain/workspaces/definitions/paths';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 describe('definition capture', () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { planePath } from '../schemas';
+import { planePath } from '@/domain/schemas';
 import { remoteLimits } from './limits';
 import { hasRemoteLocationScheme, parseRemoteLocation } from './location';
 

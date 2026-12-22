@@ -1,4 +1,4 @@
-import { asView } from '../data/bytes';
+import { asView } from '@/domain/previews/data/bytes';
 import { Timeline, invalidScore, scoreLimit } from './timeline';
 
 class Stream {

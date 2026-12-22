@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { SpokenLines } from '../src/desktop/native/spoken-lines';
+import { SpokenLines } from '@/desktop/native/spoken-lines';
 
 function speaker() {
   const said: string[] = [];

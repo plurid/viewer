@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { FileEntry, FolderPane } from '../src/domain/contracts';
-import { localServerCommands } from '../src/renderer/local-servers/commands';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import { contextMenuSections } from '../src/renderer/commands/menu';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import { localServerCommands } from '@/renderer/local-servers/commands';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import { contextMenuSections } from '@/renderer/commands/menu';
 
 const folder: FolderPane = {
   id: 'folder-pane',

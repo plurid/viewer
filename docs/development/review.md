@@ -209,6 +209,8 @@ runtime only:
   not the macOS ones (`src/desktop/bridge.ts`);
 - the window lists its registered commands to review runs for exact coverage, read only
   (`src/renderer/App.tsx`);
+- `VIEWER_TEST_NOT_DOWNLOADED` names a folder whose files read as not downloaded
+  (`src/desktop/files/visibility.ts`). Only a file provider can make a real one.
 - `VIEWER_TEST_SSH`, an absolute path, names a stand-in for `/usr/bin/ssh` (`src/main.ts`,
   `remoteSSH` in `src/desktop/bridge.ts`). A scene whose setup has `servers` starts the app with it
   and with `VIEWER_REMOTE=1`: the stand-in is the tests' fake ssh, built once per run into the run's

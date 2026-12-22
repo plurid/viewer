@@ -1,8 +1,8 @@
-import { pathMapper, type FileChange } from '../../domain/files/changes';
+import { pathMapper, type FileChange } from '@/domain/files/changes';
 import { useCallback, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
-import type { FileEntry, FolderPane } from '../../domain/contracts';
-import { dialogOpen } from '../ui/modal';
-import { pathAncestry } from '../../domain/files/paths';
+import type { FileEntry, FolderPane } from '@/domain/contracts';
+import { dialogOpen } from '@/renderer/ui/modal';
+import { pathAncestry } from '@/domain/files/paths';
 
 /** Lightweight view state outlives Plurid's detached components. Keys are host IDs. */
 export interface BrowseSession {

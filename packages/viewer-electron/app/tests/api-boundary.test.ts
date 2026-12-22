@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { restoreApiErrors } from '../src/renderer/api-boundary';
+import { restoreApiErrors } from '@/renderer/api-boundary';
 
 describe('native API error boundary', () => {
   it('restores cloned permission envelopes as renderer Errors with their message and code', async () => {

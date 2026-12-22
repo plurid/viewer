@@ -1,18 +1,18 @@
 import { syncParentDirectory } from './directory-sync';
-import { lstat, fileStat } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
-import { sameVersionItem } from '../files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open, rename } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import type { ZodType } from 'zod';
-import { applyConfigEdits, configEdits } from '../preferences/configuration-edits';
-import { fileCoordination } from '../files/file-coordination';
-import { missingDefinitionCode, type DefinitionDocument } from '../../domain/definitions';
-import { discardOwnTemporaryFile } from '../operations/removal';
-import { keepMetadata } from '../files/file-metadata';
+import { applyConfigEdits, configEdits } from '@/desktop/preferences/configuration-edits';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { missingDefinitionCode, type DefinitionDocument } from '@/domain/definitions';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
+import { keepMetadata } from '@/desktop/files/file-metadata';
 const revision = (text: string) => createHash('sha256').update(text).digest('hex');
 export function decodeDefinition<T>(
   text: string,

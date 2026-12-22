@@ -1,7 +1,7 @@
 import { licensePayload, licenseSignature } from './support/diagnostic-license';
 import { describe, expect, it } from 'vitest';
-import { redactReport } from '../src/domain/diagnostics/report-redaction';
-import type { ReportPrivateValue } from '../src/domain/diagnostics/report-redaction';
+import { redactReport } from '@/domain/diagnostics/report-redaction';
+import type { ReportPrivateValue } from '@/domain/diagnostics/report-redaction';
 
 const home = '/Users/zoe';
 const values: ReportPrivateValue[] = [

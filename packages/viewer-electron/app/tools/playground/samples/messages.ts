@@ -1,4 +1,4 @@
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample } from './documents';
 import { samplePalmBook } from './palm-book';
 import { outlookSample } from './outlook';

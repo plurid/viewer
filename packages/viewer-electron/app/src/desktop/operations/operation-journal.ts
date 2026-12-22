@@ -4,25 +4,25 @@ import {
   syntheticInode,
   temporalIdentity,
   legacyIdentityParts,
-} from '../../domain/files/item-identity';
-import { lstat } from '../files/stats';
+} from '@/domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
 import path from 'node:path';
-import { imageConversions } from '../../domain/contracts';
+import { imageConversions } from '@/domain/contracts';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { mkdir, open, readdir, readlink, rename } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { optimizationOutcomeSchema } from '../../domain/operations/optimization-target';
-import { transformPlanSchema } from '../../domain/operations/transforms';
-import { diskImageFormats } from '../../domain/operations/disk-images';
-import { correctionReportSchema } from '../../domain/fabrication/plan';
-import { DocumentStore } from '../persistence/document-store';
+import { optimizationOutcomeSchema } from '@/domain/operations/optimization-target';
+import { transformPlanSchema } from '@/domain/operations/transforms';
+import { diskImageFormats } from '@/domain/operations/disk-images';
+import { correctionReportSchema } from '@/domain/fabrication/plan';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import { discardOwnTemporaryFile, removePrivateData } from './removal';
-import { sourceVersionSchema } from '../../domain/files/inspection';
-import { jobStatuses } from '../../domain/operations/jobs';
-import { remoteLocation, remotePath } from '../../domain/remote/location';
-import { trashProofSchema } from '../../domain/remote/trash';
+import { sourceVersionSchema } from '@/domain/files/inspection';
+import { jobStatuses } from '@/domain/operations/jobs';
+import { remoteLocation, remotePath } from '@/domain/remote/location';
+import { trashProofSchema } from '@/domain/remote/trash';
 
 const file = z
   .string()
@@ -600,9 +600,8 @@ export class OperationLog {
   private fileFor(id: string, remote = false): string {
     return path.join(this.directory, id + (remote ? remoteSuffix : localSuffix));
   }
-  /** Appends what changed since the job's last record, then syncs it. */
   /**
-   * Appends what changed. `durable` syncs it, as an intent must be before the change it covers;
+   * Appends what changed since the job's last record. `durable` syncs it, as an intent must be before the change it covers;
    * a record of what is already done may wait for the next sync, which carries it too.
    */
   record(receipt: OperationReceipt, durable = true): Promise<void> {

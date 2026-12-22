@@ -1,5 +1,5 @@
-import type { FileEntry } from '../../contracts';
-import { baseName, parentPath } from '../../workspaces/planes';
+import type { FileEntry } from '@/domain/contracts';
+import { baseName, parentPath } from '@/domain/workspaces/planes';
 import { cameraRawFormats } from './rendered';
 
 const stills = ['jpg', 'jpeg', 'heic', 'heif'];

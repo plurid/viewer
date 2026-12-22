@@ -6,17 +6,13 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
-import {
-  CURRENT_STATE_VERSION,
-  type SavedState,
-  type TerminalPane,
-} from '../../src/domain/contracts';
-import type { TerminalEvent } from '../../src/domain/automation/actions';
-import { gitTerminalProfileID } from '../../src/domain/comparison/git-actions';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+import { CURRENT_STATE_VERSION, type SavedState, type TerminalPane } from '@/domain/contracts';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { gitTerminalProfileID } from '@/domain/comparison/git-actions';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import {
   animationFrames,
   attributeOf,

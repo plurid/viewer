@@ -3,10 +3,10 @@ import type {
   RemoteConnectionSnapshot,
   RemoteReply,
   RemoteRequest,
-} from '../../domain/remote/contracts';
-import type { RemoteConnectionState } from '../../domain/remote/status';
-import { parseRemoteLocation, remoteScheme } from '../../domain/remote/location';
-import { getState } from '../state/store';
+} from '@/domain/remote/contracts';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import { parseRemoteLocation, remoteScheme } from '@/domain/remote/location';
+import { getState } from '@/renderer/state/store';
 
 export interface ServersState {
   /** Whether the saved servers have been asked for and answered. */

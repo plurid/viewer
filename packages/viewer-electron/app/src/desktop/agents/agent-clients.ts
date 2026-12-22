@@ -2,8 +2,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
-import { finalProposalStatuses } from '../../domain/agents/requests';
-import { DocumentStore } from '../persistence/document-store';
+import { finalProposalStatuses } from '@/domain/agents/requests';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import {
   agentClientInputSchema,
   agentClientLimit,
@@ -15,7 +15,7 @@ import {
   type AgentClientInput,
   sharedClientID,
   storedClientID,
-} from '../../domain/agents/clients';
+} from '@/domain/agents/clients';
 /** A budget saved while larger ones were allowed reads as the largest allowed now. */
 const storedBudgets = z.preprocess(
   (value) =>

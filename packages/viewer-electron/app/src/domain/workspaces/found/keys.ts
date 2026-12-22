@@ -1,4 +1,4 @@
-import { slug, stubName } from '../definitions/keys';
+import { slug, stubName } from '@/domain/workspaces/definitions/keys';
 import { insideRoot } from './roots';
 
 export function foundPathHash(value: string): string {

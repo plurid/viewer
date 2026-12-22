@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Pane } from '../src/domain/contracts';
-import { projectBindings } from '../src/renderer/workspace/projects';
+import type { Pane } from '@/domain/contracts';
+import { projectBindings } from '@/renderer/workspace/projects';
 
 describe('a new project binds the folders its planes show outside it', () => {
   it('binds an outside files plane and a preview’s folder, never a scratch plane’s', () => {

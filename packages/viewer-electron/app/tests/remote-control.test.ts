@@ -4,11 +4,11 @@ import {
   RemoteControl,
   signInTimeoutMs,
   testSSHExecutable,
-} from '../src/desktop/remote/control';
-import type { SSHRunner } from '../src/desktop/remote/control';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/remote/control';
+import type { SSHRunner } from '@/desktop/remote/control';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { temporaryRoot } from '@tools/temporary';
 
 const record = remoteConnection.parse({ id: 'server01', name: 'Build', host: 'build-box' });
 let sockets: string;

@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { zipSync } from 'fflate';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
 import { VRMLLoader } from 'three/addons/loaders/VRMLLoader.js';
-import type { FileEntry } from '../src/domain/contracts';
-import { fileFamily } from '../src/domain/files/entries';
-import { modelFormats, selfContainedModelFormats } from '../src/domain/previews/models/formats';
-import { choosePreview } from '../src/renderer/previews/registry';
-import { parseMesh } from '../src/renderer/previews/model/mesh-parser';
-import { parseOFF } from '../src/renderer/previews/model/off';
-import { parseX3D } from '../src/renderer/previews/model/x3d';
+import type { FileEntry } from '@/domain/contracts';
+import { fileFamily } from '@/domain/files/entries';
+import { modelFormats, selfContainedModelFormats } from '@/domain/previews/models/formats';
+import { choosePreview } from '@/renderer/previews/registry';
+import { parseMesh } from '@/renderer/previews/model/mesh-parser';
+import { parseOFF } from '@/renderer/previews/model/off';
+import { parseX3D } from '@/renderer/previews/model/x3d';
 import {
   check3DS,
   checkUSDZ,
@@ -22,12 +22,12 @@ import {
   sceneNotices,
   vrmlObjects,
   withoutMissingTextures,
-} from '../src/renderer/previews/model/scenes';
-import type { SceneFormat } from '../src/renderer/previews/model/scenes';
-import { Resources } from '../src/desktop/previews/resources';
-import { localSamples } from '../tools/playground/catalog';
-import type { Sample } from '../tools/playground/types';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/renderer/previews/model/scenes';
+import type { SceneFormat } from '@/renderer/previews/model/scenes';
+import { Resources } from '@/desktop/previews/resources';
+import { localSamples } from '@tools/playground/catalog';
+import type { Sample } from '@tools/playground/types';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const require = createRequire(import.meta.url);
 // jsdom is an existing test dependency without published types in this checkout.

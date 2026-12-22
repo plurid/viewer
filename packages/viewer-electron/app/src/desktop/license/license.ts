@@ -2,16 +2,11 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { lstat, rename } from 'node:fs/promises';
-import {
-  advanceTrial,
-  licenseKeyText,
-  licenseLimits,
-  trialStatus,
-} from '../../domain/license/license';
-import type { LicenseStatus } from '../../domain/license/license';
-import { DocumentStore } from '../persistence/document-store';
-import { syncParentDirectory } from '../persistence/directory-sync';
-import type { LicenseConfiguration } from '../release';
+import { advanceTrial, licenseKeyText, licenseLimits, trialStatus } from '@/domain/license/license';
+import type { LicenseStatus } from '@/domain/license/license';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { syncParentDirectory } from '@/desktop/persistence/directory-sync';
+import type { LicenseConfiguration } from '@/desktop/release';
 import { licenseEndpoint, readLicenseKey } from './signature';
 
 export interface LicenseHost {

@@ -1,11 +1,11 @@
 import type { ApiHandlers } from './schemas';
-import type { RemoteConnections, RemoteCaller } from '../remote/connections';
-import type { RemoteFolders } from '../remote/folders';
-import type { ServerTrash } from '../remote/server-trash';
-import type { RemoteSearch } from '../remote/search';
-import type { RemoteTerminals } from '../remote/terminals';
-import type { Operations } from '../operations/operations';
-import { remoteParent, remoteScheme } from '../../domain/remote/location';
+import type { RemoteConnections, RemoteCaller } from '@/desktop/remote/connections';
+import type { RemoteFolders } from '@/desktop/remote/folders';
+import type { ServerTrash } from '@/desktop/remote/server-trash';
+import type { RemoteSearch } from '@/desktop/remote/search';
+import type { RemoteTerminals } from '@/desktop/remote/terminals';
+import type { Operations } from '@/desktop/operations/operations';
+import { remoteParent, remoteScheme } from '@/domain/remote/location';
 
 /** What a route to a server service needs: the service, if this build has one, and who asks. */
 export interface RemoteRoutePorts<Service> {

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { link, open } from 'node:fs/promises';
 import path from 'node:path';
-import { discardOwnTemporaryFile } from '../operations/removal';
-import { renameExclusive } from '../operations/rename-exclusive';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
+import { renameExclusive } from '@/desktop/operations/rename-exclusive';
 import { syncParentDirectory } from './directory-sync';
 
 /** A failed write must never claim a destination that a later restore needs to create. */

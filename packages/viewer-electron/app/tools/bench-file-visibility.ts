@@ -4,8 +4,9 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import path from 'node:path';
-import type { FileVisibility } from '../src/desktop/files/visibility';
-import { entryForScan as entry, entryWithVisibility, list } from '../src/desktop/files/filesystem';
+import type { FileVisibility } from '@/desktop/files/visibility';
+import { noFolderFlags, noItemFlags } from '@/desktop/files/visibility';
+import { entryForScan as entry, entryWithVisibility, list } from '@/desktop/files/filesystem';
 import { temporaryRoot } from './temporary';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
@@ -16,7 +17,10 @@ assert.ok(
   'Pass the absolute path of a separately compiled helper.',
 );
 const native = createRequire(import.meta.url)(helper) as FileVisibility;
-const previous: FileVisibility = { hiddenEntries: async () => [], fileHidden: async () => false };
+const previous: FileVisibility = {
+  folderFlags: async () => noFolderFlags,
+  fileFlags: async () => noItemFlags,
+};
 const root = await temporaryRoot('viewer-visibility-benchmark-');
 const folder = path.join(root, 'Listing');
 await mkdir(folder);

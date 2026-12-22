@@ -1,16 +1,16 @@
-import { fileStat } from '../src/desktop/files/stats';
+import { fileStat } from '@/desktop/files/stats';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { open, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { imageDecoder } from '../src/desktop/native/quick-look-render';
-import { imageDimensions } from '../src/desktop/previews/image-dimensions';
-import { runProcessor } from '../src/desktop/transforms/process';
-import { previewSvg } from '../src/desktop/transforms/image';
-import { scanPages } from '../tools/playground/samples/scan-pages';
-import { temporaryRoot } from '../tools/temporary';
+import { imageDecoder } from '@/desktop/native/quick-look-render';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
+import { runProcessor } from '@/desktop/transforms/process';
+import { previewSvg } from '@/desktop/transforms/image';
+import { scanPages } from '@tools/playground/samples/scan-pages';
+import { temporaryRoot } from '@tools/temporary';
 
 const helper = path.resolve('assets/viewer-image-preview');
 const processors = path.resolve('assets', `viewer-processors-${process.platform}-${process.arch}`);

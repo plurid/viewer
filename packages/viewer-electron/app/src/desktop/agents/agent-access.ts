@@ -1,18 +1,18 @@
-import { lstat, stat, fileStat } from '../files/stats';
+import { lstat, stat, fileStat } from '@/desktop/files/stats';
 
-import { itemIdentity } from '../../domain/files/item-identity';
-import { sameItem } from '../files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { sameItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { DocumentStore } from '../persistence/document-store';
-import { absolute } from '../files/filesystem';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { absolute } from '@/desktop/files/filesystem';
 import {
   agentCapabilities,
   type AgentAccessState,
   type AgentCapability,
-} from '../../domain/agents/clients';
+} from '@/domain/agents/clients';
 import {
   agentAuthoritySchema,
   defaultAgentAuthority,

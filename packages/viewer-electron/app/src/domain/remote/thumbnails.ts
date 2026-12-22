@@ -1,4 +1,4 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { remoteLimits } from './limits';
 
 /**

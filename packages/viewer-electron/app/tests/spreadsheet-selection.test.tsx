@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { DataTable } from '../src/renderer/previews/DataTable';
+import { DataTable } from '@/renderer/previews/DataTable';
 vi.mock('@tanstack/react-virtual', () => ({
   defaultRangeExtractor: () => [],
   useVirtualizer: ({

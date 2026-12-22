@@ -1,15 +1,15 @@
 import type { WorkspaceController } from './context';
-import type { EvidenceNavigation } from '../../domain/files/inspection';
-import type { TourDocument, TourStop, TourTiming } from '../../domain/tours/tour';
-import { isDefinitionFile, tourFileName } from '../../domain/tours/tour';
-import { normalizedPanePath } from '../../domain/workspaces/planes';
-import { activeWorkspace, getState, subscribe } from '../state/core';
-import { updatePane } from '../state/panes';
-import { effectiveWindowSettings } from '../state/effective-ui';
-import { resolvedShortcut, shortcutGlyphs } from '../../domain/preferences/shortcuts';
+import type { EvidenceNavigation } from '@/domain/files/inspection';
+import type { TourDocument, TourStop, TourTiming } from '@/domain/tours/tour';
+import { isDefinitionFile, tourFileName } from '@/domain/tours/tour';
+import { normalizedPanePath } from '@/domain/workspaces/planes';
+import { activeWorkspace, getState, subscribe } from '@/renderer/state/core';
+import { updatePane } from '@/renderer/state/panes';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
+import { resolvedShortcut, shortcutGlyphs } from '@/domain/preferences/shortcuts';
 import { TourPlayer, type PlayableTour, type TourPlayback, type TourPorts } from './tours/player';
 import type { TourStage } from './tours/stage';
-import { overlayOpen } from '../ui/modal';
+import { overlayOpen } from '@/renderer/ui/modal';
 
 /**
  * TOURS: stops shown in turn, each flown to and held for a while. A tour file's stops open files

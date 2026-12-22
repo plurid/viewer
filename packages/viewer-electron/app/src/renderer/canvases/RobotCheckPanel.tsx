@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import type {
   ExperimentDocument as CanvasDocument,
   ExperimentAPI,
-} from '../../domain/robotics/experiment-canvases';
-import type { RobotCheckReport } from '../../domain/robotics/task';
-import { errorMessage } from '../../domain/errors';
-import { Disclosure } from '../ui/Disclosure';
+} from '@/domain/robotics/experiment-canvases';
+import type { RobotCheckReport } from '@/domain/robotics/task';
+import { errorMessage } from '@/domain/errors';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import { RobotComparisonPanel } from './RobotComparisonPanel';
 
 export function RobotCheckPanel({

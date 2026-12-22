@@ -1,4 +1,4 @@
-import type { TextEditCommand } from '../../domain/contracts';
+import type { TextEditCommand } from '@/domain/contracts';
 
 export function editable(target: EventTarget | null): boolean {
   return (

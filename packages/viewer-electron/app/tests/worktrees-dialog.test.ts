@@ -3,17 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { ViewerAPI, FileEntry } from '../src/domain/contracts';
-import type { WorktreeCatalog } from '../src/domain/comparison/worktrees';
-import { WorktreesDialog } from '../src/renderer/git/worktrees/WorktreesDialog';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { programCommands } from '../src/renderer/commands/programs';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { gitCommands } from '../src/renderer/git/commands';
-import { windowScopes, type WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { addContentPane } from '../src/renderer/state/panes';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { ViewerAPI, FileEntry } from '@/domain/contracts';
+import type { WorktreeCatalog } from '@/domain/comparison/worktrees';
+import { WorktreesDialog } from '@/renderer/git/worktrees/WorktreesDialog';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { programCommands } from '@/renderer/commands/programs';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { gitCommands } from '@/renderer/git/commands';
+import { windowScopes, type WindowActions } from '@/renderer/commands/window-commands/scope';
+import { addContentPane } from '@/renderer/state/panes';
 
 HTMLDialogElement.prototype.showModal ??= function () {
   this.setAttribute('open', '');

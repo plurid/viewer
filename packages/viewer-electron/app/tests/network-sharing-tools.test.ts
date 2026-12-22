@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import type * as ChildProcesses from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
-import { runSharingRead } from '../src/desktop/files/network-sharing';
+import { runSharingRead } from '@/desktop/files/network-sharing';
 
 vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
 afterEach(() => vi.useRealTimers());

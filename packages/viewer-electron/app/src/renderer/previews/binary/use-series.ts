@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { previewProblem } from '../preview-problem';
-import type { PreviewContext } from '../contracts';
-import type { Resource } from '../../../domain/contracts';
+import { previewProblem } from '@/renderer/previews/preview-problem';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { Resource } from '@/domain/contracts';
 
 type Series<Info, Item> = {
   info(signal: AbortSignal): Promise<Info>;

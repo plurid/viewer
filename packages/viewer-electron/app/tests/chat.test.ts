@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import {
   chmod,
   mkdir,
@@ -11,18 +11,18 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Chats } from '../src/desktop/chat/service';
-import { ChatDocumentStore } from '../src/desktop/chat/documents';
-import { Canvases } from '../src/desktop/canvases/service';
-import { defaultSettings, type ModelProvider } from '../src/domain/services';
-import type { ChatDocument, ChatReply, ChatStep } from '../src/domain/models/chat';
-import { chatDocumentSchema, chatStepSchema } from '../src/domain/models/chat';
-import { canvasLimits } from '../src/domain/canvases/document';
-import { canvasModelMessages } from '../src/desktop/chat/model-context';
-import type { AgentProposal } from '../src/domain/agents/requests';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import { entry } from '../src/desktop/files/filesystem';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Chats } from '@/desktop/chat/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { Canvases } from '@/desktop/canvases/service';
+import { defaultSettings, type ModelProvider } from '@/domain/services';
+import type { ChatDocument, ChatReply, ChatStep } from '@/domain/models/chat';
+import { chatDocumentSchema, chatStepSchema } from '@/domain/models/chat';
+import { canvasLimits } from '@/domain/canvases/document';
+import { canvasModelMessages } from '@/desktop/chat/model-context';
+import type { AgentProposal } from '@/domain/agents/requests';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { entry } from '@/desktop/files/filesystem';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const provider: ModelProvider = {
   id: 'test',

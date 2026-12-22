@@ -1,23 +1,25 @@
-import { learnFolderAliases, forgetKnownFolders } from '../explorer/folder-availability';
+import { learnFolderAliases, forgetKnownFolders } from '@/renderer/explorer/folder-availability';
 // Saving workspace state: engine arrangements, retained preview values and the debounced save.
-import { flushBuffers } from '../editing/buffers';
-import { flushMediaDrafts } from '../media/drafts';
-import { flushChatDrafts } from '../chat/drafts';
-import { flushCanvasWrites } from '../canvases/writes';
-import { flushNotes, trimNoteSessions } from '../notes/sessions';
+import { flushBuffers } from '@/renderer/editing/buffers';
+import { flushMediaDrafts } from '@/renderer/media/drafts';
+import { flushChatDrafts } from '@/renderer/chat/drafts';
+import { flushCanvasWrites } from '@/renderer/canvases/writes';
+import { flushNotes, trimNoteSessions } from '@/renderer/notes/sessions';
 import { flushLenses } from './lenses';
-import { sameJSON } from '../../domain/json';
-import { CURRENT_STATE_VERSION, type Pane, type SavedState } from '../../domain/contracts';
-import { previewValuesSchema, type JSONValue } from '../../domain/workspaces/project';
+import { sameJSON } from '@/domain/json';
+import { CURRENT_STATE_VERSION, type Pane, type SavedState } from '@/domain/contracts';
+import { previewValuesSchema, type JSONValue } from '@/domain/workspaces/project';
 import { activeWorkspace, getState, replaceState, report, update } from './core';
 import { folderVisitSync } from './folder-visits';
 import { flushPreferences } from './preferences';
+import { SharedHistory } from './shared-history';
+import { maximumRecentFiles } from '@/domain/files/recent-files';
 import { installPersistenceScheduler } from './persistence-request';
 import {
   boundPreviewHistory,
   rememberFileView,
   preservePreviewValue,
-} from '../../domain/previews/history';
+} from '@/domain/previews/history';
 
 let persistTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingEngineFlush = false;
@@ -49,15 +51,17 @@ export function retainedPaneIDs(): Set<string> {
   ]);
 }
 let baselineFavorites: SavedState['favorites'] = [];
-let baselineLineHistory: string[] = [];
+const lineHistory = new SharedHistory(200);
+const recentFiles = new SharedHistory(maximumRecentFiles);
 let favoritesGeneration = 0;
-let lineHistoryGeneration = 0;
 
-export function resetSharedLists(favorites: SavedState['favorites'], lineHistory?: string[]): void {
-  baselineFavorites = structuredClone(favorites);
-  baselineLineHistory = [...(lineHistory ?? [])];
+export function resetSharedLists(
+  saved: Pick<SavedState, 'favorites' | 'lineHistory' | 'recentFiles'>,
+): void {
+  baselineFavorites = structuredClone(saved.favorites);
   favoritesGeneration++;
-  lineHistoryGeneration++;
+  lineHistory.reset(saved.lineHistory);
+  recentFiles.reset(saved.recentFiles);
 }
 
 export function mergeSharedFavorites(
@@ -97,52 +101,10 @@ export function mergeSharedFavorites(
   return merged.slice(0, 200);
 }
 
-export function mergeSharedLineHistory(
-  local: string[] | undefined,
-  peer: string[] | undefined,
-): string[] | undefined {
-  const peerItems = peer ?? [];
-  const peerChanged = !sameJSON(peerItems, baselineLineHistory);
-  if (local === undefined && peer === undefined) {
-    if (baselineLineHistory.length) {
-      baselineLineHistory = [];
-      lineHistoryGeneration++;
-    }
-    return undefined;
-  }
-  const localItems = local ?? [];
-  if (sameJSON(localItems, baselineLineHistory)) {
-    if (peerChanged) {
-      baselineLineHistory = [...peerItems];
-      lineHistoryGeneration++;
-    }
-    return peer;
-  }
-  const baselineIndex = new Map(baselineLineHistory.map((item, index) => [item, index]));
-  const wanted = new Set(localItems);
-  const removed = new Set(baselineLineHistory.filter((item) => !wanted.has(item)));
-  const seen = new Set<string>();
-  const merged: string[] = [];
-  // Keep unsaved local entries ahead of peer history so debounced saves survive peer broadcasts.
-  for (const [index, item] of localItems.entries()) {
-    const previous = baselineIndex.get(item);
-    if ((previous === undefined || index < previous) && !seen.has(item)) {
-      seen.add(item);
-      merged.push(item);
-    }
-  }
-  for (const item of peerItems) {
-    if (!removed.has(item) && !seen.has(item)) {
-      seen.add(item);
-      merged.push(item);
-    }
-  }
-  if (peerChanged) {
-    baselineLineHistory = [...peerItems];
-    lineHistoryGeneration++;
-  }
-  return merged.slice(0, 200);
-}
+export const mergeSharedLineHistory: SharedHistory['merge'] = (local, peer) =>
+  lineHistory.merge(local, peer);
+export const mergeSharedRecentFiles: SharedHistory['merge'] = (local, peer) =>
+  recentFiles.merge(local, peer);
 
 export function resetPersistence(): void {
   clearTimeout(persistTimer);
@@ -152,9 +114,9 @@ export function resetPersistence(): void {
   dirtyArrangements.clear();
   closedPanes.clear();
   baselineFavorites = [];
-  baselineLineHistory = [];
   favoritesGeneration++;
-  lineHistoryGeneration++;
+  lineHistory.reset();
+  recentFiles.reset();
 }
 export function storageAdapter(id: string) {
   const map = adapters.get(id) ?? new Map<string, string>();
@@ -235,17 +197,14 @@ async function flushOnce(flushEngine: boolean, preferences: boolean): Promise<vo
   replaceState({ ...getState(), saved });
   const visitSave = folderVisitSync.begin(saved.visits ?? {}, saved.recents);
   const savedFavoritesGeneration = favoritesGeneration;
-  const savedLineHistoryGeneration = lineHistoryGeneration;
+  const sent = [lineHistory.sending(saved.lineHistory), recentFiles.sending(saved.recentFiles)];
   try {
     let shared = await window.viewer.save(saved, visitSave);
     if (favoritesGeneration === savedFavoritesGeneration) {
       baselineFavorites = structuredClone(saved.favorites);
       favoritesGeneration++;
     }
-    if (lineHistoryGeneration === savedLineHistoryGeneration) {
-      baselineLineHistory = [...(saved.lineHistory ?? [])];
-      lineHistoryGeneration++;
-    }
+    for (const settle of sent) settle();
     if (shared && folderVisitSync.needsRefresh(shared.revision))
       shared = await window.viewer.folderHistory();
     learnFolderAliases(shared?.aliases);

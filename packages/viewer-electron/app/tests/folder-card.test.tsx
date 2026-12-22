@@ -6,15 +6,15 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { FolderSizeTask } from '../src/domain/files/metadata';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { quickPreviewRequest } from '../src/renderer/commands/quick-preview';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { invalidateFolderSizes, receiveFolderSize } from '../src/renderer/explorer/sizes';
-import { FolderCard, measuredOnRequest } from '../src/renderer/previews/FolderCard';
-import { QuickPreview } from '../src/renderer/previews/QuickPreview';
-import { addPane } from '../src/renderer/state/panes';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderSizeTask } from '@/domain/files/metadata';
+import { CommandsContext } from '@/renderer/commands/context';
+import { quickPreviewRequest } from '@/renderer/commands/quick-preview';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { invalidateFolderSizes, receiveFolderSize } from '@/renderer/explorer/sizes';
+import { FolderCard, measuredOnRequest } from '@/renderer/previews/FolderCard';
+import { QuickPreview } from '@/renderer/previews/QuickPreview';
+import { addPane } from '@/renderer/state/panes';
 import {
   getState,
   initialize,
@@ -22,11 +22,11 @@ import {
   quickPreview,
   updateFolderPresentation,
   useViewer,
-} from '../src/renderer/state/store';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/renderer/state/store';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
-vi.mock('../src/renderer/previews/HeldPreview', () => ({
+vi.mock('@/renderer/previews/HeldPreview', () => ({
   HeldPreview: ({ path }: { path: string }) => <div data-testid="preview">{path}</div>,
 }));
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

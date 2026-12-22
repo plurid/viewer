@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react';
-import { canonicalKeymap, upgradeKeymap, type Keymap } from '../../domain/preferences/keymap';
+import { canonicalKeymap, upgradeKeymap, type Keymap } from '@/domain/preferences/keymap';
 import {
   emptySessionKeys,
   withSessionKeys,
   type SessionKeys,
-} from '../../domain/preferences/session-keys';
-import { getState } from '../state/store';
+} from '@/domain/preferences/session-keys';
+import { getState } from '@/renderer/state/store';
 
 let session: SessionKeys = emptySessionKeys;
 const listeners = new Set<() => void>();

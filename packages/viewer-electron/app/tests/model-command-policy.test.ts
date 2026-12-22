@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { promptLineProblem } from '../src/domain/command-line/prompt';
-import type { CustomAction } from '../src/domain/automation/actions';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import { agentCatalog } from '../src/renderer/commands/agent-catalog';
+import { promptLineProblem } from '@/domain/command-line/prompt';
+import type { CustomAction } from '@/domain/automation/actions';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import { agentCatalog } from '@/renderer/commands/agent-catalog';
 
 describe('expanded model commands', () => {
   const ids = new Set(['frame-all', 'trash', 'custom.hidden', 'custom.nested']);

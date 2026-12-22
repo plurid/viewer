@@ -1,9 +1,9 @@
-import { basketEntries, addToBasket, saveCollection } from '../../state/store';
-import { sourceVersion } from '../../../domain/files/inspection';
-import type { CommandDefinition } from '../registry';
+import { basketEntries, addToBasket, saveCollection } from '@/renderer/state/store';
+import { sourceVersion } from '@/domain/files/inspection';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
-import { openZotero } from '../../workspace/zotero';
-import { sendWindowEvent } from '../../app/window-events';
+import { openZotero } from '@/renderer/workspace/zotero';
+import { sendWindowEvent } from '@/renderer/app/window-events';
 
 /** File tools, inspection dialogs and action tasks. */
 export function toolsCommands({

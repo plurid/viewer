@@ -1,6 +1,6 @@
 import { PassThrough, Writable } from 'node:stream';
-import { runMCPClient } from '../agents/mcp-client';
-import { errorMessage } from '../../domain/errors';
+import { runMCPClient } from '@/desktop/agents/mcp-client';
+import { errorMessage } from '@/domain/errors';
 
 export class CLIConnectionError extends Error {}
 export class CLIServiceError extends Error {}

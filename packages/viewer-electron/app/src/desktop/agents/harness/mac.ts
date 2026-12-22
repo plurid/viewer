@@ -1,10 +1,10 @@
 import { constants } from 'node:fs';
-import { itemIdentity } from '../../../domain/files/item-identity';
-import { fileStat, lstat } from '../../files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { fileStat, lstat } from '@/desktop/files/stats';
 import { mkdir, mkdtemp, open, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { answerShape, WorkProblem } from '../work-adapter';
+import { answerShape, WorkProblem } from '@/desktop/agents/work-adapter';
 import type { InstallationKind } from './installation';
 
 const literal = JSON.stringify;

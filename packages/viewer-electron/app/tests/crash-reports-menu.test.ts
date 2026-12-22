@@ -3,8 +3,8 @@ import type { MenuItemConstructorOptions } from 'electron';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { installApplicationMenu } from '../src/desktop/windows/application-menu';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { installApplicationMenu } from '@/desktop/windows/application-menu';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const native = vi.hoisted(() => ({
   buildFromTemplate: vi.fn((template: MenuItemConstructorOptions[]) => template),

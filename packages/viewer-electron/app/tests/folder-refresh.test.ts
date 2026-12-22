@@ -4,7 +4,7 @@
  * change touched, and only folders holding them, or inside them, list again.
  */
 import { expect, it } from 'vitest';
-import { refreshConcerns, requestRefresh } from '../src/renderer/state/refresh';
+import { refreshConcerns, requestRefresh } from '@/renderer/state/refresh';
 
 function heard(paths?: string[]): Event {
   let event: Event | undefined;

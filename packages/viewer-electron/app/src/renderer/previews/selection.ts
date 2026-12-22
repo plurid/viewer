@@ -1,13 +1,13 @@
-import type { WorkPlan } from '../../domain/agents/delegation';
-import type { Area } from '../../domain/agents/observation';
-import type { FileEntry } from '../../domain/contracts';
+import type { WorkPlan } from '@/domain/agents/delegation';
+import type { Area } from '@/domain/agents/observation';
+import type { FileEntry } from '@/domain/contracts';
 import {
   sourceVersion,
   evidenceNavigationSchema,
   type EvidenceAnchor,
-} from '../../domain/files/inspection';
-import { columnName, type WorkbookRow } from '../../domain/previews/documents/office';
-import { rangeLabel, type TableBounds } from '../../domain/previews/documents/table-selection';
+} from '@/domain/files/inspection';
+import { columnName, type WorkbookRow } from '@/domain/previews/documents/office';
+import { rangeLabel, type TableBounds } from '@/domain/previews/documents/table-selection';
 
 export interface SelectionPart {
   name: string;

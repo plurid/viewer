@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { searchRow } from '../../domain/previews/bibliography/catalog';
-import type { ZoteroReply } from '../../domain/previews/bibliography/zotero';
+import { searchRow } from '@/domain/previews/bibliography/catalog';
+import type { ZoteroReply } from '@/domain/previews/bibliography/zotero';
 import { ZoteroSource } from './ZoteroSource';
 import {
   ReferenceDetails,

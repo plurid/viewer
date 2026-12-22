@@ -1,4 +1,4 @@
-import { workAnswerSchema, type WorkUsage } from '../../../domain/agents/delegation';
+import { workAnswerSchema, type WorkUsage } from '@/domain/agents/delegation';
 import {
   answerShape,
   RetryableRequest,
@@ -6,7 +6,7 @@ import {
   workInput,
   workInstructions,
   type WorkTurn,
-} from '../work-adapter';
+} from '@/desktop/agents/work-adapter';
 export type Message = Record<string, unknown>;
 export type Send = (message: Message) => void;
 export function fields(value: unknown): Message {

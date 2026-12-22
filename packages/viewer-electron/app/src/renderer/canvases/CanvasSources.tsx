@@ -1,6 +1,6 @@
-import type { CanvasSource } from '../../domain/canvases/sources';
-import { Disclosure } from '../ui/Disclosure';
-import { useWorkspace } from '../workspace/context';
+import type { CanvasSource } from '@/domain/canvases/sources';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { useWorkspace } from '@/renderer/workspace/context';
 
 export function CanvasSources({
   sources,

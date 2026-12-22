@@ -4,7 +4,7 @@ import type {
   UIPreferences,
   ListColumn,
   MinimapCorner,
-} from '../contracts';
+} from '@/domain/contracts';
 import { columnWidth, listColumns } from './list-columns';
 import type { HeaderControls } from './header';
 import { headerControlKeys, headerPresets } from './header';
@@ -27,7 +27,19 @@ export const minimapCorners = [
   'top-left',
 ] as const satisfies readonly MinimapCorner[];
 
-export const sidebarSections: SidebarSection[] = ['locations', 'favorites', 'recents'];
+export const sidebarSections: SidebarSection[] = ['locations', 'favorites', 'recents', 'files'];
+/** A sidebar section's heading, and its name in Settings. */
+export const sidebarSectionTitles: Readonly<Record<SidebarSection, string>> = {
+  locations: 'Locations',
+  favorites: 'Favorites',
+  recents: 'Recent Folders',
+  files: 'Recent Files',
+};
+/** An order saved before a section existed, with that section at its end. */
+export const wholeSidebarOrder = (order: readonly SidebarSection[]): SidebarSection[] => [
+  ...order,
+  ...sidebarSections.filter((section) => !order.includes(section)),
+];
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -134,8 +146,8 @@ export function normalizePreferences(value?: unknown): UIPreferences {
   const list = object(ui.list);
   const visible = object(list.visible);
   const widths = object(list.widths);
-  const order = strings(sidebar.order, 3, 20).filter((item): item is SidebarSection =>
-    sidebarSections.includes(item as SidebarSection),
+  const order = strings(sidebar.order, sidebarSections.length, 20).filter(
+    (item): item is SidebarSection => sidebarSections.includes(item as SidebarSection),
   );
   const firstRunHint = normalizeFirstRunHint(ui.firstRunHint);
   const labels = Object.fromEntries(
@@ -155,9 +167,9 @@ export function normalizePreferences(value?: unknown): UIPreferences {
       visible: boolean(sidebar.visible, false),
       inNewPlanes: boolean(sidebar.inNewPlanes, true),
       width: width(sidebar.width),
-      order: [...order, ...sidebarSections.filter((item) => !order.includes(item))],
-      collapsed: strings(sidebar.collapsed, 3, 20).filter((item): item is SidebarSection =>
-        sidebarSections.includes(item as SidebarSection),
+      order: wholeSidebarOrder(order),
+      collapsed: strings(sidebar.collapsed, sidebarSections.length, 20).filter(
+        (item): item is SidebarSection => sidebarSections.includes(item as SidebarSection),
       ),
       locations: paths(sidebar.locations),
       hidden: paths(sidebar.hidden),

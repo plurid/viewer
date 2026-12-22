@@ -1,12 +1,12 @@
 /** Offline test equipment. Never bundled into Viewer or supplied to the generated plugin. */
 import assert from 'node:assert/strict';
 import { z } from 'zod';
-import type { CanvasActionInput } from '../../src/domain/canvases/actions';
-import type { RobotModel, RobotVector } from '../../src/domain/robotics/model';
-import { forwardKinematics } from '../../src/domain/robotics/kinematics';
-import { placementBriefSchema } from '../../src/domain/robotics/placement';
-import type { PlacementBrief } from '../../src/domain/robotics/placement';
-import { parseRobotURDF } from '../../src/domain/robotics/urdf';
+import type { CanvasActionInput } from '@/domain/canvases/actions';
+import type { RobotModel, RobotVector } from '@/domain/robotics/model';
+import { forwardKinematics } from '@/domain/robotics/kinematics';
+import { placementBriefSchema } from '@/domain/robotics/placement';
+import type { PlacementBrief } from '@/domain/robotics/placement';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
 import { stationPoseResultSchema, stationStudySchema } from './station-contract';
 import type { StationStudy } from './station-contract';
 

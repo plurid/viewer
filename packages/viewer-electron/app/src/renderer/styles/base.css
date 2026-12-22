@@ -147,6 +147,11 @@ button[aria-pressed='true'] {
 .context-menu :focus-visible {
   outline: none;
 }
+/* a dialog with nothing to type in takes the focus itself; its own shadow stays */
+.dialog:focus,
+.dialog:focus-visible {
+  outline: none;
+}
 .dialog :focus,
 .dialog :focus-visible {
   outline: none;

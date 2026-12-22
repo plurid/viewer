@@ -10,17 +10,17 @@ import { DatabaseSync } from 'node:sqlite';
 import { gzipSync } from 'node:zlib';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import type { DerivedPreviews } from '../src/desktop/previews/derived';
-import { Resources } from '../src/desktop/previews/resources';
-import { RemoteCache, cacheFolderName } from '../src/desktop/remote/cache';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { RemoteFiles } from '../src/desktop/remote/files';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import type { DerivedPreviews } from '@/desktop/previews/derived';
+import { Resources } from '@/desktop/previews/resources';
+import { RemoteCache, cacheFolderName } from '@/desktop/remote/cache';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { RemoteFiles } from '@/desktop/remote/files';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { epsiSample, postscriptSample } from './support/postscript';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() }, shell: {} }));
 

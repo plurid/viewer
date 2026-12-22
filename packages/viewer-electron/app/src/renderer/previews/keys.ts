@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import { matchesShortcut } from '../../domain/preferences/shortcuts';
-import type { ApplicationSettings } from '../../domain/services';
-import { getState } from '../state/core';
+import { matchesShortcut } from '@/domain/preferences/shortcuts';
+import type { ApplicationSettings } from '@/domain/services';
+import { getState } from '@/renderer/state/core';
 
 /**
  * A PREVIEW'S OWN SHORTCUTS, as ⌘L and ⌘R turn a picture in Preview.app: they are the preview's

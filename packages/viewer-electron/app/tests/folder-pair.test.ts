@@ -13,10 +13,10 @@ import {
   renderPlurid,
   type RenderedPlurid,
 } from '@plurid/plurid-react/testing';
-import type { FolderPane } from '../src/domain/contracts';
-import { layoutSchema } from '../src/domain/workspaces/project';
-import { addContentPane } from '../src/renderer/state/panes';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { FolderPane } from '@/domain/contracts';
+import { layoutSchema } from '@/domain/workspaces/project';
+import { addContentPane } from '@/renderer/state/panes';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   addPane,
@@ -27,22 +27,18 @@ import {
   receiveSettings,
   storageAdapter,
   updatePane,
-} from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { continuesEditing } from '../src/renderer/editing/sessions';
-import { folderPairArea, folderPairGeometry } from '../src/renderer/workspace/folder-pair';
-import { browseSession, clearSessions } from '../src/renderer/workspace/sessions';
-import { flattenTree, hostID, paneRoute } from '../src/renderer/workspace/tree';
-import { arrangementCommands } from '../src/renderer/commands/window-commands/arrangement';
-import { planeLayoutCommands } from '../src/renderer/commands/window-commands/plane-layout';
-import { planeLayoutGeometry } from '../src/renderer/workspace/plane-layout';
-import { windowScopes, type WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { contextMenuSections } from '../src/renderer/commands/menu';
-import {
-  CommandRegistry,
-  rankCommands,
-  type CommandContext,
-} from '../src/renderer/commands/registry';
+} from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { continuesEditing } from '@/renderer/editing/sessions';
+import { folderPairArea, folderPairGeometry } from '@/renderer/workspace/folder-pair';
+import { browseSession, clearSessions } from '@/renderer/workspace/sessions';
+import { flattenTree, hostID, paneRoute } from '@/renderer/workspace/tree';
+import { arrangementCommands } from '@/renderer/commands/window-commands/arrangement';
+import { planeLayoutCommands } from '@/renderer/commands/window-commands/plane-layout';
+import { planeLayoutGeometry } from '@/renderer/workspace/plane-layout';
+import { windowScopes, type WindowActions } from '@/renderer/commands/window-commands/scope';
+import { contextMenuSections } from '@/renderer/commands/menu';
+import { CommandRegistry, rankCommands, type CommandContext } from '@/renderer/commands/registry';
 
 describe('existing plane sizing and positioning', () => {
   it('expands the remaining half without creating a plane, and undoes only that resize', async () => {

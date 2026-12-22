@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import type { RemoteConnection } from '../../domain/remote/connections';
-import { remoteLimits } from '../../domain/remote/limits';
-import { sshArguments, validateControlPath } from '../../domain/remote/ssh-arguments';
-import type { SSHCommand } from '../../domain/remote/ssh-arguments';
-import { classifySSHFailure, SSHConnectionError } from '../../domain/remote/ssh-errors';
+import type { RemoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { sshArguments, validateControlPath } from '@/domain/remote/ssh-arguments';
+import type { SSHCommand } from '@/domain/remote/ssh-arguments';
+import { classifySSHFailure, SSHConnectionError } from '@/domain/remote/ssh-errors';
 import { remoteEnvironment } from './environment';
 import { privateSocketFolder, removeSocketFolder } from './socket-folder';
 

@@ -1,7 +1,7 @@
 import path from 'node:path';
-import type { ImageConversion } from '../../domain/contracts';
-import { conversionTurns } from '../../domain/operations/image-conversions';
-import { imageTransformSchema, type TransformPlan } from '../../domain/operations/transforms';
+import type { ImageConversion } from '@/domain/contracts';
+import { conversionTurns } from '@/domain/operations/image-conversions';
+import { imageTransformSchema, type TransformPlan } from '@/domain/operations/transforms';
 
 /** Writes a new file at `output` from image `sources`; sources are only read. */
 export interface ImageConverter {
@@ -15,7 +15,7 @@ export interface ImageConverter {
 export const unavailableConverter: ImageConverter = {
   convert: () => Promise.reject(new Error('This build of Viewer can’t convert images.')),
 };
-export { convertibleExtensions } from '../../domain/operations/image-conversions';
+export { convertibleExtensions } from '@/domain/operations/image-conversions';
 /** The file a per-image conversion creates next to its source. Collisions are resolved
  * like any other new file: the person keeps both, skips or replaces. A name that reaches the
  * image itself, in its own format, keeps both without asking. */

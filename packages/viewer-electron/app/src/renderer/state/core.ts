@@ -1,7 +1,7 @@
-import type { FolderVisits } from '../../domain/files/folder-visits';
+import type { FolderVisits } from '@/domain/files/folder-visits';
 // The renderer state container: one immutable snapshot, change notification and saved-state patches.
 import { useSyncExternalStore } from 'react';
-import type { ClipboardContent } from '../../domain/files/clipboard';
+import type { ClipboardContent } from '@/domain/files/clipboard';
 import {
   CURRENT_STATE_VERSION,
   type Bootstrap,
@@ -10,9 +10,9 @@ import {
   type SavedState,
   type UIPreferences,
   type Workspace,
-} from '../../domain/contracts';
-import type { SettingsSnapshot } from '../../domain/services';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/contracts';
+import type { SettingsSnapshot } from '@/domain/services';
+import { errorMessage } from '@/domain/errors';
 import { requestPersistence } from './persistence-request';
 
 export interface FolderRecovery {

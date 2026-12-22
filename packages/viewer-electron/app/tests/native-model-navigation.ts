@@ -4,8 +4,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import type { SavedState } from '../src/domain/contracts';
-import { cadMeshes, type ImportedCad } from '../src/renderer/previews/model/cad-data';
+import type { SavedState } from '@/domain/contracts';
+import { cadMeshes, type ImportedCad } from '@/renderer/previews/model/cad-data';
 import { ownedApp, until } from './owned-app';
 import {
   animationFrames,
@@ -18,7 +18,7 @@ import {
 } from './native/runtime/page';
 import type { PageExpression } from './native/runtime/page-function';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 const require = createRequire(import.meta.url);
 const source =
   process.env.VIEWER_TEST_STEP_FILE ??

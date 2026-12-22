@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import type { DjVuReply, DjVuRequest } from '../src/renderer/previews/djvu/protocol';
+import type { DjVuReply, DjVuRequest } from '@/renderer/previews/djvu/protocol';
 
 /** A one-page DjVu file with only its INFO chunk: a blank page of the given size. */
 function blankPage(width: number, height: number, dpi: number): Uint8Array {
@@ -35,7 +35,7 @@ beforeAll(async () => {
     const bytes = files.get(url);
     return bytes ? new Response(new Uint8Array(bytes)) : new Response(null, { status: 404 });
   });
-  await import('../src/renderer/previews/djvu/djvu.worker');
+  await import('@/renderer/previews/djvu/djvu.worker');
   handle = (globalThis as unknown as { self: { onmessage: typeof handle } }).self.onmessage;
 });
 afterAll(() => vi.unstubAllGlobals());

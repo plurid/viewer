@@ -1,8 +1,8 @@
-import type { PaletteMode } from '../palette-modes';
-import { activeWorkspace, getState } from '../../state/store';
-import type { WorkspaceController } from '../../workspace/context';
-import type { CommandContext } from '../registry';
-import type { CapturedTarget } from '../../../domain/automation/actions';
+import type { PaletteMode } from '@/renderer/commands/palette-modes';
+import { activeWorkspace, getState } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { CapturedTarget } from '@/domain/automation/actions';
 
 export interface WindowActions {
   workspace: WorkspaceController;
@@ -57,7 +57,9 @@ export function windowScopes(actions: WindowActions) {
     space.panes.some((pane) => pane.id === context.paneID) &&
     actions.ready;
   const sidebar = (context: CommandContext) => context.scope === 'sidebar' && !!context.sidebar;
-  const shortcut = (context: CommandContext) => sidebar(context) && !!context.sidebar?.path;
+  /** A folder's row in the sidebar; Recent Files has its own commands. */
+  const shortcut = (context: CommandContext) =>
+    sidebar(context) && !!context.sidebar?.path && context.sidebar.section !== 'files';
   return { actions, state, space, windowScope, workspaceScope, paneScope, sidebar, shortcut };
 }
 export type WindowScopes = ReturnType<typeof windowScopes>;

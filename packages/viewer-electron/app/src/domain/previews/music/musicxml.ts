@@ -1,5 +1,5 @@
-import { elements, field, tag } from '../data/elements';
-import type { XMLNode } from '../data/xml';
+import { elements, field, tag } from '@/domain/previews/data/elements';
+import type { XMLNode } from '@/domain/previews/data/xml';
 import { invalidScore, Timeline, type Note } from './timeline';
 
 const steps = new Map(Object.entries({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }));

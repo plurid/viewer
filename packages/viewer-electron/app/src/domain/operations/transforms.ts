@@ -1,17 +1,17 @@
 import { z } from 'zod';
 import { optimizationTargetSchema } from './optimization-target';
-import { layoutLimits, layoutTransformSchema } from '../layout/plan';
-import { nestingLimits, nestingTransformSchema } from '../layout/nesting/plan';
-import { correctionDescription, dxfCorrectionSchema } from '../fabrication/plan';
+import { layoutLimits, layoutTransformSchema } from '@/domain/layout/plan';
+import { nestingLimits, nestingTransformSchema } from '@/domain/layout/nesting/plan';
+import { correctionDescription, dxfCorrectionSchema } from '@/domain/fabrication/plan';
 import {
   handoffDescription,
   handoffLimits,
   handoffProblem,
   handoffTransformSchema,
-} from '../fabrication/handoff';
-import { mailAttachmentSchema } from '../previews/mail/attachments';
-import type { MailAttachmentPlan } from '../previews/mail/attachments';
-import { plural } from '../plural';
+} from '@/domain/fabrication/handoff';
+import { mailAttachmentSchema } from '@/domain/previews/mail/attachments';
+import type { MailAttachmentPlan } from '@/domain/previews/mail/attachments';
+import { plural } from '@/domain/plural';
 const seconds = z.number().finite().min(0).max(86400);
 const source = z.number().int().min(0).max(15);
 export const imagePixelLimit = 100_000_000;

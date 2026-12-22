@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { Desktop } from '../src/desktop/bridge';
-import type { DesktopEvent } from '../src/domain/contracts';
+import { Desktop } from '@/desktop/bridge';
+import type { DesktopEvent } from '@/domain/contracts';
 
 vi.mock('electron', () => ({ ipcMain: { removeHandler: vi.fn() } }));
 afterEach(() => vi.useRealTimers());

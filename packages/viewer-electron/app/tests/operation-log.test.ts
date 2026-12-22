@@ -1,17 +1,17 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { OperationJob } from '../src/domain/contracts';
-import { Operations } from '../src/desktop/operations/operations';
-import * as removal from '../src/desktop/operations/removal';
+import type { OperationJob } from '@/domain/contracts';
+import { Operations } from '@/desktop/operations/operations';
+import * as removal from '@/desktop/operations/removal';
 import {
   OperationLog,
   operationJournal,
   type OperationReceipt,
-} from '../src/desktop/operations/operation-journal';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/desktop/operations/operation-journal';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 
 let root: string, data: string;

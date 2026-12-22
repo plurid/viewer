@@ -3,7 +3,7 @@
  * while a snapshot loads is applied on top of it; an older reply never replaces a newer one.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { followSnapshot, latestReplies } from '../src/renderer/state/requests';
+import { followSnapshot, latestReplies } from '@/renderer/state/requests';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

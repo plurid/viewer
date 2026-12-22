@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { useViewer } from '../state/core';
-import { dismissFolderRecovery, undoClearRecentFolders } from '../state/places';
+import { useViewer } from '@/renderer/state/core';
+import { dismissFolderRecovery, undoClearRecentFolders } from '@/renderer/state/places';
 import { IconButton } from './primitives';
 
 export function FolderHistoryRecovery({ onEnd }: { onEnd(): void }) {

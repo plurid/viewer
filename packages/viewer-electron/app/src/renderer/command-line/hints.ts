@@ -1,8 +1,8 @@
-import { quoteWord } from '../../domain/command-line/lex';
-import { settingByName, settingShortName } from '../../domain/command-line/set';
-import { getState } from '../state/store';
-import type { ResolvedCommand } from '../commands/registry';
-import { choicesPrefix } from '../commands/palette-sections';
+import { quoteWord } from '@/domain/command-line/lex';
+import { settingByName, settingShortName } from '@/domain/command-line/set';
+import { getState } from '@/renderer/state/store';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { choicesPrefix } from '@/renderer/commands/palette-sections';
 
 /** Commands a verb names alone: the verb is the shorter line. */
 const verbLines: Readonly<Record<string, string>> = {

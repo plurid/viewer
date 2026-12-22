@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { link, mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileCoordination } from '../src/desktop/files/file-coordination';
-import { Duplicates } from '../src/desktop/comparison/duplicates';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { Duplicates } from '@/desktop/comparison/duplicates';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string, actual: string;
 beforeEach(async () => {

@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { Canvases } from '../src/desktop/canvases/service';
-import { CanvasActions } from '../src/desktop/canvases/actions';
-import { validateCanvasActionInput } from '../src/domain/canvases/actions';
-import type { CanvasAction, CanvasActionEvent } from '../src/domain/canvases/actions';
-import { temporaryRoot } from '../tools/temporary';
+import { Canvases } from '@/desktop/canvases/service';
+import { CanvasActions } from '@/desktop/canvases/actions';
+import { validateCanvasActionInput } from '@/domain/canvases/actions';
+import type { CanvasAction, CanvasActionEvent } from '@/domain/canvases/actions';
+import { temporaryRoot } from '@tools/temporary';
 
 const definition: CanvasAction = {
   id: 'total',

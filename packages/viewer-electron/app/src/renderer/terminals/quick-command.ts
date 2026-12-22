@@ -1,10 +1,10 @@
-import type { CapturedTarget, ExecutionTask } from '../../domain/automation/actions';
-import type { CommandContext } from '../commands/registry';
-import type { WorkspaceController } from '../workspace/context';
-import { parentPath } from '../commands/folder';
-import { activeWorkspace, getState } from '../state/store';
-import { errorMessage } from '../../domain/errors';
-import { attachCommandReceipt } from '../tasks/state';
+import type { CapturedTarget, ExecutionTask } from '@/domain/automation/actions';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { parentPath } from '@/renderer/commands/folder';
+import { activeWorkspace, getState } from '@/renderer/state/store';
+import { errorMessage } from '@/domain/errors';
+import { attachCommandReceipt } from '@/renderer/tasks/state';
 
 interface QuickCommandState {
   draft: string;

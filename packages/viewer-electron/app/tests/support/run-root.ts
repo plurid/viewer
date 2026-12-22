@@ -1,5 +1,5 @@
 /** Group the run's retained fixtures under a single path in the owner's inventory. */
-import { temporaryRoot } from '../../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 export default async function setup(): Promise<(() => Promise<void>) | undefined> {
   if (process.env.VIEWER_TEST_RUN_ROOT) return undefined;

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { JournalStore } from '../src/desktop/journal/store';
-import { createJournalHandlers } from '../src/desktop/journal/handlers';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { schemas, methodWindows } from '../src/desktop/ipc/schemas';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { JournalStore } from '@/desktop/journal/store';
+import { createJournalHandlers } from '@/desktop/journal/handlers';
+import { agentCommandID } from '@/domain/agents/safety';
+import { schemas, methodWindows } from '@/desktop/ipc/schemas';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let directory: string;
 let store: JournalStore;

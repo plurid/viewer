@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { ErrorBoundary } from '../src/renderer/ui/primitives';
-import { reportFailure } from '../src/domain/diagnostics/report-failure';
-import type { DiagnosticInput } from '../src/domain/diagnostics/failure';
+import { ErrorBoundary } from '@/renderer/ui/primitives';
+import { reportFailure } from '@/domain/diagnostics/report-failure';
+import type { DiagnosticInput } from '@/domain/diagnostics/failure';
 
 afterEach(() => {
   cleanup();

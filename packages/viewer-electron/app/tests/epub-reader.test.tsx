@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { epubReference } from '../src/domain/previews/documents/epub';
-import { bookNodes, readBookChapter, searchBook } from '../src/renderer/previews/epub-content';
-import EPUBPreview from '../src/renderer/previews/modules/EPUBPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { DocumentData } from '../src/domain/services';
+import { epubReference } from '@/domain/previews/documents/epub';
+import { bookNodes, readBookChapter, searchBook } from '@/renderer/previews/epub-content';
+import EPUBPreview from '@/renderer/previews/modules/EPUBPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { DocumentData } from '@/domain/services';
 
 beforeEach(() => {
   vi.stubGlobal(

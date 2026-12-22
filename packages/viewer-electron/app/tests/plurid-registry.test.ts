@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { inspectInstall, updatedManifest, verifyDistribution } from '../tools/lib/plurid-registry';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { inspectInstall, updatedManifest, verifyDistribution } from '@tools/lib/plurid-registry';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const plan = {
   direct: ['@plurid/a'],

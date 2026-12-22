@@ -2,8 +2,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
-import type { ProviderCheckResult } from '../src/domain/models/provider-checks';
-import { ProviderCheck } from '../src/renderer/ui/models/ProviderCheck';
+import type { ProviderCheckResult } from '@/domain/models/provider-checks';
+import { ProviderCheck } from '@/renderer/ui/models/ProviderCheck';
 
 afterEach(cleanup);
 

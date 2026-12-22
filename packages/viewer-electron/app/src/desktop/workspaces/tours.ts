@@ -1,8 +1,8 @@
-import { lstat, fileStat } from '../files/stats';
-import type { FileStats as Stats } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
+import type { FileStats as Stats } from '@/desktop/files/stats';
 
-import { itemIdentity } from '../../domain/files/item-identity';
-import { sameVersionItem } from '../files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -15,11 +15,11 @@ import {
   type TourDefinition,
   type TourDocument,
   type TourLookup,
-} from '../../domain/tours/tour';
-import { DefinitionFiles } from '../persistence/definition-files';
-import { fileCoordination } from '../files/file-coordination';
-import { containsPath } from '../files/containment';
-import { entry } from '../files/filesystem';
+} from '@/domain/tours/tour';
+import { DefinitionFiles } from '@/desktop/persistence/definition-files';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { containsPath } from '@/desktop/files/containment';
+import { entry } from '@/desktop/files/filesystem';
 
 const tourComments =
   [

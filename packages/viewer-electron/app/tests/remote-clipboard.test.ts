@@ -6,23 +6,23 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { createRemoteClipboardHandlers } from '../src/desktop/ipc/remote-clipboard-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import { asAgent } from '../src/desktop/operations/actor';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { ServerClipboard } from '../src/desktop/remote/server-clipboard';
-import type { ServerClipboardPorts } from '../src/desktop/remote/server-clipboard';
-import { ServerDrags } from '../src/desktop/remote/server-drags';
-import { agentCommandID } from '../src/domain/agents/safety';
-import type { ClipboardContent } from '../src/domain/files/clipboard';
+import { createRemoteClipboardHandlers } from '@/desktop/ipc/remote-clipboard-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import { asAgent } from '@/desktop/operations/actor';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { ServerClipboard } from '@/desktop/remote/server-clipboard';
+import type { ServerClipboardPorts } from '@/desktop/remote/server-clipboard';
+import { ServerDrags } from '@/desktop/remote/server-drags';
+import { agentCommandID } from '@/domain/agents/safety';
+import type { ClipboardContent } from '@/domain/files/clipboard';
 import {
   dropTransfer,
   serverClipboardProblems,
   serverDragFrom,
   serverDragFromType,
   serverDragType,
-} from '../src/domain/remote/clipboard';
-import { remoteLimits } from '../src/domain/remote/limits';
+} from '@/domain/remote/clipboard';
+import { remoteLimits } from '@/domain/remote/limits';
 import { at, transferFixture } from './support/transfer-fixture';
 
 const person: RemoteCaller = { owner: 7, role: 'viewer', agentDriven: false };

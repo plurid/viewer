@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveDefinitionPath } from '../src/domain/workspaces/definitions/paths';
+import { resolveDefinitionPath } from '@/domain/workspaces/definitions/paths';
 
 const context = {
   home: '/home/sample',

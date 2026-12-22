@@ -2,20 +2,20 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { MediaDraft } from '../src/domain/media/documents';
-import { temporalIdentity } from '../src/domain/files/item-identity';
-import { mediaTransformSchema } from '../src/domain/operations/transforms';
-import { ImageToolsDialog } from '../src/renderer/media/ImageToolsDialog';
-import { OptimizeDialog } from '../src/renderer/media/OptimizeDialog';
-import MediaPlane from '../src/renderer/media/MediaPlane';
-import { flushMediaDrafts } from '../src/renderer/media/drafts';
-import { PDFToolsDialog } from '../src/renderer/pdf-tools/PDFToolsDialog';
-import { ActionParameters, requestParameters } from '../src/renderer/commands/ActionParameters';
-import { DestinationDialog } from '../src/renderer/commands/DestinationDialog';
-import { ProjectControls, requestProject } from '../src/renderer/workspace/projects';
-import { FileNameField, fileNameError } from '../src/renderer/ui/FileNameField';
-import { DestinationField } from '../src/renderer/ui/DestinationField';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { MediaDraft } from '@/domain/media/documents';
+import { temporalIdentity } from '@/domain/files/item-identity';
+import { mediaTransformSchema } from '@/domain/operations/transforms';
+import { ImageToolsDialog } from '@/renderer/media/ImageToolsDialog';
+import { OptimizeDialog } from '@/renderer/media/OptimizeDialog';
+import MediaPlane from '@/renderer/media/MediaPlane';
+import { flushMediaDrafts } from '@/renderer/media/drafts';
+import { PDFToolsDialog } from '@/renderer/pdf-tools/PDFToolsDialog';
+import { ActionParameters, requestParameters } from '@/renderer/commands/ActionParameters';
+import { DestinationDialog } from '@/renderer/commands/DestinationDialog';
+import { ProjectControls, requestProject } from '@/renderer/workspace/projects';
+import { FileNameField, fileNameError } from '@/renderer/ui/FileNameField';
+import { DestinationField } from '@/renderer/ui/DestinationField';
 import { measurePathLabels } from './support/path-label-room';
 import type { PathLabelRoom } from './support/path-label-room';
 import {
@@ -24,12 +24,12 @@ import {
   receiveJob,
   flushState,
   initialize,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
-vi.mock('../src/renderer/workspace/context', () => ({
+vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openPath: vi.fn() }),
 }));
-vi.mock('../src/renderer/pdf-tools/PDFPagePreview', () => ({
+vi.mock('@/renderer/pdf-tools/PDFPagePreview', () => ({
   PDFPagePreview: () => <div>Page preview</div>,
 }));
 

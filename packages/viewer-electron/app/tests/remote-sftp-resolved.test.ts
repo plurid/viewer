@@ -1,12 +1,12 @@
-import type * as Limits from '../src/domain/remote/limits';
+import type * as Limits from '@/domain/remote/limits';
 import { describe, expect, it, vi } from 'vitest';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { sftpBounds } from '../src/desktop/remote/sftp/codec';
+import { remoteLimits } from '@/domain/remote/limits';
+import { sftpBounds } from '@/desktop/remote/sftp/codec';
 import { assertSafeSFTPAfterEach } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 
 // A wider codec name cap shows that the client keeps its own resolved-path limit.
-vi.mock('../src/domain/remote/limits', async (importOriginal) => {
+vi.mock('@/domain/remote/limits', async (importOriginal) => {
   const original = await importOriginal<typeof Limits>();
   return {
     remoteLimits: Object.freeze({

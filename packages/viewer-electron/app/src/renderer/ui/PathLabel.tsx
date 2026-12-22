@@ -8,9 +8,9 @@ import {
   pathLabelText,
   pathText,
   pathWholeText,
-} from '../../domain/files/path-label';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { useViewer } from '../state/core';
+} from '@/domain/files/path-label';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { useViewer } from '@/renderer/state/core';
 import { useRemoteLabels } from './remote-labels';
 import { measurer, watchFit } from './text-fit';
 import './path-label.css';

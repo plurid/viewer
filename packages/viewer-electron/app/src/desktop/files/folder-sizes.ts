@@ -1,9 +1,9 @@
 import { lstat, opendir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { FolderSizeTask } from '../../domain/files/metadata';
+import type { FolderSizeTask } from '@/domain/files/metadata';
 import { absolute } from './filesystem';
-import { errorMessage } from '../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 
 /** Read-only logical contents sizes. Never opens file contents or follows symbolic links. */
 export class FolderSizes {

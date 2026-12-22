@@ -1,4 +1,4 @@
-import type { FileEntry } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
 import { transformableImage } from './image-conversions';
 import { imageTransformSchema, mediaFormats } from './transforms';
 

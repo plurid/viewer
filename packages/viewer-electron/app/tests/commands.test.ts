@@ -1,28 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry, OperationJob } from '../src/domain/contracts';
-import { browseSession, clearSessions } from '../src/renderer/workspace/sessions';
+import type { FileEntry, OperationJob } from '@/domain/contracts';
+import { browseSession, clearSessions } from '@/renderer/workspace/sessions';
 import {
   CommandRegistry,
   rankCommands,
   type CommandContext,
   type CommandDefinition,
   type ResolvedCommand,
-} from '../src/renderer/commands/registry';
-import { folderCommands, type FolderActions } from '../src/renderer/commands/folder';
-import { contextMenuSections, type MenuSection } from '../src/renderer/commands/menu';
-import { textEditFor } from '../src/renderer/commands/editing';
-import { copyPathCommand } from '../src/renderer/commands/copy-path';
-import { programCommands } from '../src/renderer/commands/programs';
-import { paletteRows } from '../src/renderer/commands/palette-sections';
-import { catalogCommands } from '../src/renderer/commands/window-commands/catalog';
-import { historyCommands } from '../src/renderer/commands/window-commands/history';
-import { setJobs } from '../src/renderer/state/jobs';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import type { Pane } from '../src/domain/contracts';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { planOrigin } from '../src/renderer/actions/commands';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/renderer/commands/registry';
+import { folderCommands, type FolderActions } from '@/renderer/commands/folder';
+import { contextMenuSections, type MenuSection } from '@/renderer/commands/menu';
+import { textEditFor } from '@/renderer/commands/editing';
+import { copyPathCommand } from '@/renderer/commands/copy-path';
+import { programCommands } from '@/renderer/commands/programs';
+import { paletteRows } from '@/renderer/commands/palette-sections';
+import { catalogCommands } from '@/renderer/commands/window-commands/catalog';
+import { historyCommands } from '@/renderer/commands/window-commands/history';
+import { setJobs } from '@/renderer/state/jobs';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import type { Pane } from '@/domain/contracts';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { planOrigin } from '@/renderer/actions/commands';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   flushState,
@@ -32,7 +32,7 @@ import {
   receiveSettings,
   receiveJob,
   rememberCommand,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const file = (name: string, directory = false): FileEntry => ({
   path: `/fixtures/${name}`,

@@ -4,15 +4,15 @@
  * saves beside its files with paths relative to its folder, and never over another tour.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { TourDefinition, TourRequest } from '../src/domain/tours/tour';
+import type { FileEntry } from '@/domain/contracts';
+import type { TourDefinition, TourRequest } from '@/domain/tours/tour';
 import {
   addPane,
   initialize,
   savePreviewValue,
   setActivePane,
   updatePane,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 import {
   closeDraft,
   draftFile,
@@ -22,9 +22,9 @@ import {
   saveDraft,
   tourDraft,
   updateStop,
-} from '../src/renderer/workspace/tours/recorder';
-import { openedTour } from '../src/renderer/workspace/tour';
-import { sourceVersion } from '../src/domain/files/inspection';
+} from '@/renderer/workspace/tours/recorder';
+import { openedTour } from '@/renderer/workspace/tour';
+import { sourceVersion } from '@/domain/files/inspection';
 
 const entry = (path: string): FileEntry => ({
   path,

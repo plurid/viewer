@@ -1,22 +1,22 @@
-import { measureLocalPoint } from '../../ui/projectedResize';
-import { pinchScale } from '../../workspace/pinch';
+import { measureLocalPoint } from '@/renderer/ui/projectedResize';
+import { pinchScale } from '@/renderer/workspace/pinch';
 import {
   distance,
   type Bounds,
   type Drawing,
   type DrawingEntity,
   type Point,
-} from '../../../domain/previews/drawings/dxf/math';
-import { insidePlot } from '../../../domain/previews/drawings/circuits/inspect';
-import { regionFill } from '../../../domain/files/regions';
+} from '@/domain/previews/drawings/dxf/math';
+import { insidePlot } from '@/domain/previews/drawings/circuits/inspect';
+import { regionFill } from '@/domain/files/regions';
 import {
   convertUnits,
   formatMeasure,
   measurementValue,
   type Measurement,
   type Tool,
-} from '../../../domain/previews/drawings/dxf/units';
-import type { Look } from '../../../domain/contracts';
+} from '@/domain/previews/drawings/dxf/units';
+import type { Look } from '@/domain/contracts';
 
 export interface DrawingView {
   center: Point;

@@ -5,7 +5,7 @@ import {
   compareAlphaVersions,
   nextAlphaVersion,
   storeVersion,
-} from '../src/domain/updates/version';
+} from '@/domain/updates/version';
 
 describe('alpha release versions', () => {
   it('keeps the manifest on an alpha version whose ender is zero', async () => {

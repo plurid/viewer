@@ -1,3 +1,4 @@
+import type { PauseSwitch } from '@/domain/operations/pause';
 import type { RemoteConnections } from './connections';
 import type { RemoteLane, RemotePrimitive, RemotePrimitiveReply, RemoteProgress } from './session';
 import type { LocalFileVersion } from './session';
@@ -48,6 +49,7 @@ export class Server {
     private remote: Pick<RemoteConnections, 'perform'>,
     readonly connection: string,
     private signal?: AbortSignal,
+    private pause?: PauseSwitch,
   ) {}
 
   private perform(
@@ -55,7 +57,16 @@ export class Server {
     lane: RemoteLane = 'browse',
     progress?: RemoteProgress,
   ) {
-    return this.remote.perform(this.connection, lane, request, this.signal, false, progress);
+    return this.remote.perform(
+      this.connection,
+      lane,
+      request,
+      this.signal,
+      false,
+      progress,
+      // only what moves bytes stands still: a listing in between is soon done
+      lane === 'transfer' ? this.pause : undefined,
+    );
   }
 
   async home(): Promise<string> {

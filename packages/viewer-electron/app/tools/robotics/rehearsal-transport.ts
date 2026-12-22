@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { providerResponseJSON } from '../../src/desktop/models/provider-response';
+import { providerResponseJSON } from '@/desktop/models/provider-response';
 import { saveEvidence } from './rehearsal';
 import type { RobotRehearsalSession } from './rehearsal';
 

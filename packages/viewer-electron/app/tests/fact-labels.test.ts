@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { factLabel } from '../src/domain/files/fact-labels';
+import { factLabel } from '@/domain/files/fact-labels';
 
 it('names inspection facts in words, and keeps unknown keys readable', () => {
   expect(factLabel('bytes')).toBe('Size');

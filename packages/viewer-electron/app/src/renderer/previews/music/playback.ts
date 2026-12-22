@@ -1,4 +1,4 @@
-import type { Note } from '../../../domain/previews/music/timeline';
+import type { Note } from '@/domain/previews/music/timeline';
 
 function sound(context: AudioContext, note: Note, origin: number) {
   const start = Math.max(context.currentTime, origin + note.start);

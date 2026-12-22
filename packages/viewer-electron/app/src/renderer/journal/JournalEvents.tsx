@@ -1,8 +1,8 @@
 import { useCallback, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { Workspace } from '../../domain/contracts';
-import { journalSummary, type JournalRecord } from '../../domain/journal/events';
-import { baseName } from '../../domain/workspaces/planes';
+import type { Workspace } from '@/domain/contracts';
+import { journalSummary, type JournalRecord } from '@/domain/journal/events';
+import { baseName } from '@/domain/workspaces/planes';
 
 export function journalPlaneName(space: Workspace | undefined, id: string | undefined): string {
   const pane = space?.panes.find((pane) => pane.id === id);

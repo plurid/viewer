@@ -1,35 +1,35 @@
-import type { CheckDocument } from '../src/domain/fabrication/check-document';
+import type { CheckDocument } from '@/domain/fabrication/check-document';
 import type { FileHandle } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import * as publication from '../src/desktop/operations/rename-exclusive';
-import { restoreCanvasBackupAssets } from '../src/desktop/persistence/backup-canvases';
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import * as publication from '@/desktop/operations/rename-exclusive';
+import { restoreCanvasBackupAssets } from '@/desktop/persistence/backup-canvases';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { link, mkdir, open, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { PersonalBackups, backupSchema } from '../src/desktop/persistence/backup';
+import { PersonalBackups, backupSchema } from '@/desktop/persistence/backup';
 import {
   backupIdentityMap,
   backupRoots,
   restoreBackupState,
-} from '../src/desktop/persistence/backup-state';
+} from '@/desktop/persistence/backup-state';
 import { repeatedPreviewFixture } from './workspace-fixtures';
-import { Storage, stateSchema } from '../src/desktop/persistence/storage';
-import { defaultSettings } from '../src/domain/services';
-import type { SettingsPatch, SettingsSnapshot } from '../src/domain/services';
-import type { SavedState } from '../src/domain/contracts';
-import type { BackupReply } from '../src/domain/persistence/backup';
-import { commandHistoryIDLength, normalizePreferences } from '../src/domain/preferences/ui';
-import { readText } from '../src/desktop/editing/text-files';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import { temporaryRoot } from '../tools/temporary';
-import { CheckStore } from '../src/desktop/fabrication/check-store';
-import { checkDocumentSchema } from '../src/domain/fabrication/check-document';
-import { CURRENT_STATE_VERSION } from '../src/domain/contracts';
-import { Canvases } from '../src/desktop/canvases/service';
-import { ChatDocumentStore } from '../src/desktop/chat/documents';
-import { chatDocumentSchema } from '../src/domain/models/chat';
+import { Storage, stateSchema } from '@/desktop/persistence/storage';
+import { defaultSettings } from '@/domain/services';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import type { SavedState } from '@/domain/contracts';
+import type { BackupReply } from '@/domain/persistence/backup';
+import { commandHistoryIDLength, normalizePreferences } from '@/domain/preferences/ui';
+import { readText } from '@/desktop/editing/text-files';
+import { SettingsService } from '@/desktop/preferences/settings';
+import { temporaryRoot } from '@tools/temporary';
+import { CheckStore } from '@/desktop/fabrication/check-store';
+import { checkDocumentSchema } from '@/domain/fabrication/check-document';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import { Canvases } from '@/desktop/canvases/service';
+import { ChatDocumentStore } from '@/desktop/chat/documents';
+import { chatDocumentSchema } from '@/domain/models/chat';
 
 function personalBackups(
   root: string,

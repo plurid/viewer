@@ -1,5 +1,5 @@
-import { evidenceAnchorSchema, type EvidenceAnchor } from '../files/inspection';
-import { regionFill, type Size } from '../files/regions';
+import { evidenceAnchorSchema, type EvidenceAnchor } from '@/domain/files/inspection';
+import { regionFill, type Size } from '@/domain/files/regions';
 import { describeAnchor, fileName } from './tour';
 
 /** What the recorder measured on screen, which saved preview state does not hold. */

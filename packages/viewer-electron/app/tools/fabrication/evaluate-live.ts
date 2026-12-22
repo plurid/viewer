@@ -14,14 +14,14 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { CheckRecord, CheckResult, RenderedPage } from '../../src/domain/fabrication/check';
-import type { ModelDataPermission } from '../../src/domain/models/permissions';
-import type { ReasoningEffort } from '../../src/domain/models/providers';
-import type { ModelProvider } from '../../src/domain/services';
-import type { ModelPermissions } from '../../src/desktop/models/model-permissions';
-import type { PhotoEncoder } from '../../src/desktop/fabrication/inputs';
-import type { EvaluationProvider } from '../../src/desktop/fabrication/evaluation';
-import type { LiveJob } from '../playground/samples/fabrication-jobs';
+import type { CheckRecord, CheckResult, RenderedPage } from '@/domain/fabrication/check';
+import type { ModelDataPermission } from '@/domain/models/permissions';
+import type { ReasoningEffort } from '@/domain/models/providers';
+import type { ModelProvider } from '@/domain/services';
+import type { ModelPermissions } from '@/desktop/models/model-permissions';
+import type { PhotoEncoder } from '@/desktop/fabrication/inputs';
+import type { EvaluationProvider } from '@/desktop/fabrication/evaluation';
+import type { LiveJob } from '@tools/playground/samples/fabrication-jobs';
 import type {
   AttemptLog,
   CallLog,
@@ -33,22 +33,22 @@ import type {
   RunScore,
   TokenUsage,
 } from './live-score';
-import { fabricationAnswerSchema } from '../../src/domain/fabrication/answer';
-import { correctionDescription } from '../../src/domain/fabrication/plan';
-import { checkInstructions, pageText } from '../../src/domain/fabrication/prompt';
-import { modelEndpoint, modelPermissionCovers } from '../../src/domain/models/permissions';
-import { providerPresets } from '../../src/domain/models/providers';
-import { defaultSettings } from '../../src/domain/services';
-import { errorMessage } from '../../src/domain/errors';
-import { FabricationChecks } from '../../src/desktop/fabrication/service';
-import { photoPlan, requestInput, requestText } from '../../src/desktop/fabrication/inputs';
-import { ModelPermissionRequired } from '../../src/desktop/models/model-permissions';
-import { configuredEvaluationProvider } from '../../src/desktop/fabrication/evaluation';
-import { setAssetRoot } from '../../src/desktop/native/assets';
-import { extractDocument } from '../../src/desktop/previews/formats';
-import { samSegmenter } from '../../src/desktop/models/segmentation';
-import { transformImage } from '../../src/desktop/transforms/image';
-import { liveJobs } from '../playground/samples/fabrication-jobs';
+import { fabricationAnswerSchema } from '@/domain/fabrication/answer';
+import { correctionDescription } from '@/domain/fabrication/plan';
+import { checkInstructions, pageText } from '@/domain/fabrication/prompt';
+import { modelEndpoint, modelPermissionCovers } from '@/domain/models/permissions';
+import { providerPresets } from '@/domain/models/providers';
+import { defaultSettings } from '@/domain/services';
+import { errorMessage } from '@/domain/errors';
+import { FabricationChecks } from '@/desktop/fabrication/service';
+import { photoPlan, requestInput, requestText } from '@/desktop/fabrication/inputs';
+import { ModelPermissionRequired } from '@/desktop/models/model-permissions';
+import { configuredEvaluationProvider } from '@/desktop/fabrication/evaluation';
+import { setAssetRoot } from '@/desktop/native/assets';
+import { extractDocument } from '@/desktop/previews/formats';
+import { samSegmenter } from '@/desktop/models/segmentation';
+import { transformImage } from '@/desktop/transforms/image';
+import { liveJobs } from '@tools/playground/samples/fabrication-jobs';
 import { drawPagesInNode, nodePages } from './live-pages';
 import { liveMetrics, liveSummary, scoreRun } from './live-score';
 

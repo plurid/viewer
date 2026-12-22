@@ -1,12 +1,12 @@
 import { KeyCapture } from './KeyCapture';
 import { useConfirmation } from './ConfirmAction';
-import { shortcutOwner } from '../../../domain/preferences/shortcuts';
+import { shortcutOwner } from '@/domain/preferences/shortcuts';
 import { useState } from 'react';
-import type { SettingsPatch, SettingsSnapshot } from '../../../domain/services';
-import type { CustomAction, TerminalProfile } from '../../../domain/automation/actions';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import type { CustomAction, TerminalProfile } from '@/domain/automation/actions';
 import { Field } from './SettingField';
-import { referencesTo } from '../../../domain/automation/references';
-import { ChoiceButton } from '../ChoiceMenu';
+import { referencesTo } from '@/domain/automation/references';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { CommandFields } from './CommandFields';
 import {
   customActionEdit,
@@ -14,14 +14,14 @@ import {
   terminalProfilesEdit,
   type SettingsChange,
 } from './settings-edits';
-import { defaultSettings } from '../../../domain/services';
-import { plural } from '../../../domain/plural';
-import { errorMessage } from '../../../domain/errors';
-import { PathField } from '../primitives';
-import { PathLabel } from '../PathLabel';
-import { Disclosure } from '../Disclosure';
+import { defaultSettings } from '@/domain/services';
+import { plural } from '@/domain/plural';
+import { errorMessage } from '@/domain/errors';
+import { PathField } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Disclosure } from '@/renderer/ui/Disclosure';
 import { WorkspaceDefinitionsSettings } from './WorkspaceDefinitionsSettings';
-import { NumberField } from '../NumberField';
+import { NumberField } from '@/renderer/ui/NumberField';
 interface Props {
   snapshot: SettingsSnapshot;
   save(patches: SettingsPatch[]): void;
@@ -63,7 +63,6 @@ function JsonField({
     </div>
   );
 }
-/** A Remove button for an item others use: kept, naming them, until they change. */
 /** The configuration sections Reset a Section offers, as people name them. */
 const sectionLabels: Readonly<Record<string, string>> = {
   browsing: 'Browsing',
@@ -76,6 +75,7 @@ const sectionLabels: Readonly<Record<string, string>> = {
   search: 'Search',
   recipes: 'Action recipes',
 };
+/** A Remove button for an item others use: kept, naming them, until they change. */
 export function ReferencedRemove({
   users,
   onRemove,

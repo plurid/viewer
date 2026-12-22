@@ -1,8 +1,8 @@
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
-import type { FolderFactsRequest, FolderFactsMessage } from '../../domain/workspaces/folder-facts';
+import type { FolderFactsRequest, FolderFactsMessage } from '@/domain/workspaces/folder-facts';
 import { readFolderFile, probeFolder } from './folder-facts-io';
-import { workerPort } from '../workers/worker-port';
+import { workerPort } from '@/desktop/workers/worker-port';
 
 let pending: { request: FolderFactsRequest; actual: string } | undefined;
 workerPort.on('message', ({ data }) => {

@@ -2,12 +2,12 @@ import { expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CommandReceipts } from '../src/desktop/actions/receipts';
-import type { ReviewedFile } from '../src/desktop/native/reviewed-file';
-import { createNoteHandlers } from '../src/desktop/ipc/note-handlers';
-import type { ExecutionTask } from '../src/domain/automation/actions';
-import { receiptMarkdown } from '../src/domain/automation/receipts';
-import { temporaryRoot } from '../tools/temporary';
+import { CommandReceipts } from '@/desktop/actions/receipts';
+import type { ReviewedFile } from '@/desktop/native/reviewed-file';
+import { createNoteHandlers } from '@/desktop/ipc/note-handlers';
+import type { ExecutionTask } from '@/domain/automation/actions';
+import { receiptMarkdown } from '@/domain/automation/receipts';
+import { temporaryRoot } from '@tools/temporary';
 it('coalesces output, preserves final process evidence privately and reopens it after restart', async () => {
   const root = await temporaryRoot('viewer-command-receipts-'),
     service = new CommandReceipts(root),

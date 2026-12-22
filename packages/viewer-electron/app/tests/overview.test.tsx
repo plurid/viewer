@@ -6,22 +6,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, OverviewPane, ViewerAPI } from '../src/domain/contracts';
-import type { IndexedQuery, IndexStatus } from '../src/domain/services';
-import { matchesQuery, parseFileQuery } from '../src/domain/search/query';
+import type { FileEntry, OverviewPane, ViewerAPI } from '@/domain/contracts';
+import type { IndexedQuery, IndexStatus } from '@/domain/services';
+import { matchesQuery, parseFileQuery } from '@/domain/search/query';
 import {
   extractedFolder,
   overviewQueries,
   overviewRoot,
   summarize,
   type OverviewQuery,
-} from '../src/domain/suggestions/overview';
-import { paneTitle } from '../src/domain/workspaces/planes';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { activeWorkspace, flushState, getState, initialize } from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import OverviewPlane from '../src/renderer/overview/OverviewPlane';
+} from '@/domain/suggestions/overview';
+import { paneTitle } from '@/domain/workspaces/planes';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { activeWorkspace, flushState, getState, initialize } from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import OverviewPlane from '@/renderer/overview/OverviewPlane';
 
 const now = Date.UTC(2026, 9, 29);
 const day = 24 * 60 * 60 * 1000;

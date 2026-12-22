@@ -3,16 +3,12 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { editLens, useLenses } from '../src/renderer/state/lenses';
-import { initialize } from '../src/renderer/state/workspaces';
-import { getState } from '../src/renderer/state/core';
-import {
-  flushState,
-  flushWindowDocuments,
-  resetPersistence,
-} from '../src/renderer/state/persistence';
-import { queuePreference, resetPreferences } from '../src/renderer/state/preferences';
-import type { LensDocument, LensFolder } from '../src/domain/files/lenses';
+import { editLens, useLenses } from '@/renderer/state/lenses';
+import { initialize } from '@/renderer/state/workspaces';
+import { getState } from '@/renderer/state/core';
+import { flushState, flushWindowDocuments, resetPersistence } from '@/renderer/state/persistence';
+import { queuePreference, resetPreferences } from '@/renderer/state/preferences';
+import type { LensDocument, LensFolder } from '@/domain/files/lenses';
 
 function makeDoc(file: string, id: string): LensDocument {
   return {

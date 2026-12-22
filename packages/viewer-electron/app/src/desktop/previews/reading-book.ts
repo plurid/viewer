@@ -1,6 +1,6 @@
-import type { DocumentData } from '../../domain/services';
-import type { EPUBImage } from '../../domain/previews/documents/epub';
-import type { ReadingBook } from '../../domain/previews/documents/reading-book';
+import type { DocumentData } from '@/domain/services';
+import type { EPUBImage } from '@/domain/previews/documents/epub';
+import type { ReadingBook } from '@/domain/previews/documents/reading-book';
 import { imageDimensions } from './image-dimensions';
 import { documentBytes } from './formats';
 
@@ -17,8 +17,8 @@ const plainText = (html: string) =>
     .trim();
 
 export async function extractPalmBook(file: string) {
-  const { readPalmBook } = await import('../../domain/previews/documents/palm-book');
-  const { palmBookLimits } = await import('../../domain/previews/documents/palm-records');
+  const { readPalmBook } = await import('@/domain/previews/documents/palm-book');
+  const { palmBookLimits } = await import('@/domain/previews/documents/palm-records');
   return readingDocument(file, readPalmBook(await documentBytes(file, palmBookLimits.bytes)));
 }
 

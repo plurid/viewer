@@ -1,15 +1,15 @@
 // Folder view presentation resolved from settings, interface preferences and projects.
 import { useMemo } from 'react';
-import type { ApplicationSettings } from '../../domain/services';
+import type { ApplicationSettings } from '@/domain/services';
 import {
   panePresentation,
   planePresentation,
   type FolderOverride,
   type FolderPresentation,
-} from '../../domain/preferences/folder-presentation';
+} from '@/domain/preferences/folder-presentation';
 import type { ViewerState } from './core';
-import type { FolderPane } from '../../domain/contracts';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
+import type { FolderPane } from '@/domain/contracts';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
 import { activeWorkspace, changeWorkspace, getState, report, update, useViewer } from './core';
 import { queuePreference, receiveSettings, schedulePreferences } from './preferences';
 import { effectiveWindowSettings, effectiveWindowUI } from './effective-ui';

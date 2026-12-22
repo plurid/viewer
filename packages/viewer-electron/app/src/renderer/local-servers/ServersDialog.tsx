@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Dialog } from '../ui/primitives';
-import { PathLabel } from '../ui/PathLabel';
-import { report } from '../state/store';
-import type { WorkspaceController } from '../workspace/context';
+import { Dialog } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { report } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import { connectLocalServers, localServerSessions } from './runtime';
 
 export function ServersDialog({

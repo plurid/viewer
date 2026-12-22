@@ -1,5 +1,5 @@
 /** Names for a layout's output; the operations service makes a taken name free. */
-import { transformExtension } from '../operations/transforms';
+import { transformExtension } from '@/domain/operations/transforms';
 import type { LayoutFormat, LayoutTransform } from './plan';
 import type { LayoutSettings, PlannedMode } from './settings';
 import type { LayoutSource } from './sources';

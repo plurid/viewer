@@ -7,21 +7,21 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { generateKeyPairSync } from 'node:crypto';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { InspectedFile } from '../src/domain/previews/inspected';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import type { HexToggle } from '../src/renderer/previews/PreviewHost';
-import { changeWorkspace, initialize } from '../src/renderer/state/store';
-import { readInspected, readKeyFile } from '../src/desktop/previews/inspected';
-import { PreviewHost } from '../src/renderer/previews/PreviewHost';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { CommandsContext } from '../src/renderer/commands/context';
-import CertificatePreview from '../src/renderer/previews/modules/CertificatePreview';
-import ShortcutPreview from '../src/renderer/previews/modules/ShortcutPreview';
-import TorrentPreview from '../src/renderer/previews/modules/TorrentPreview';
-import ProvisionPreview from '../src/renderer/previews/modules/ProvisionPreview';
-import { pem } from '../tools/playground/keys';
-import { inspectionSamples, sampleCertificates } from '../tools/playground/samples/inspection';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { InspectedFile } from '@/domain/previews/inspected';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { HexToggle } from '@/renderer/previews/PreviewHost';
+import { changeWorkspace, initialize } from '@/renderer/state/store';
+import { readInspected, readKeyFile } from '@/desktop/previews/inspected';
+import { PreviewHost } from '@/renderer/previews/PreviewHost';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { CommandsContext } from '@/renderer/commands/context';
+import CertificatePreview from '@/renderer/previews/modules/CertificatePreview';
+import ShortcutPreview from '@/renderer/previews/modules/ShortcutPreview';
+import TorrentPreview from '@/renderer/previews/modules/TorrentPreview';
+import ProvisionPreview from '@/renderer/previews/modules/ProvisionPreview';
+import { pem } from '@tools/playground/keys';
+import { inspectionSamples, sampleCertificates } from '@tools/playground/samples/inspection';
 import { mockElementBox } from './support/layout';
 
 vi.mock('@tanstack/react-virtual', () => ({

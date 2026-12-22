@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { watch } from 'node:fs';
 import type { SharingRunner } from './network-sharing';
-import { macFiles } from '../native/macos-files';
-import type { NativeSharingMount } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
+import type { NativeSharingMount } from '@/desktop/native/macos-files';
 
 export type SharingVolumeKind = 'local' | 'network' | 'unknown';
 export interface SharingVolumeSnapshot {

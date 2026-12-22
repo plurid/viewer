@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
-import type { FileEntry } from '../src/domain/contracts';
-import { choosePreview, registerPreview } from '../src/renderer/previews/registry';
-import { previewState } from '../src/renderer/previews/state';
-import { parseDelimited } from '../src/renderer/previews/parse';
+import type { FileEntry } from '@/domain/contracts';
+import { choosePreview, registerPreview } from '@/renderer/previews/registry';
+import { previewState } from '@/renderer/previews/state';
+import { parseDelimited } from '@/renderer/previews/parse';
 import { lookup } from 'mime-types';
-import { fileFamily } from '../src/domain/files/entries';
+import { fileFamily } from '@/domain/files/entries';
 const file = (name: string): FileEntry => ({
   path: `/fixtures/${name}`,
   name,

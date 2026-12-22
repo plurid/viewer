@@ -1,15 +1,15 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { checkHistoryFolder } from '../src/desktop/files/folder-history';
+import { temporaryRoot } from '@tools/temporary';
+import { checkHistoryFolder } from '@/desktop/files/folder-history';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Desktop } from '../src/desktop/bridge';
-import { BackgroundFolderHistory } from '../src/desktop/files/folder-history';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { defaultSettings } from '../src/domain/services';
-import type { Bootstrap, DesktopEvent, SavedState } from '../src/domain/contracts';
-import type { FolderVisitSave, FolderVisitReply } from '../src/domain/files/folder-visit-changes';
-import type { DefinitionCatalog } from '../src/domain/workspaces/definitions/schema';
+import { Desktop } from '@/desktop/bridge';
+import { BackgroundFolderHistory } from '@/desktop/files/folder-history';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { defaultSettings } from '@/domain/services';
+import type { Bootstrap, DesktopEvent, SavedState } from '@/domain/contracts';
+import type { FolderVisitSave, FolderVisitReply } from '@/domain/files/folder-visit-changes';
+import type { DefinitionCatalog } from '@/domain/workspaces/definitions/schema';
 
 vi.mock('electron', () => ({ app: { getPath: () => '/fixtures' } }));
 afterEach(() => vi.useRealTimers());

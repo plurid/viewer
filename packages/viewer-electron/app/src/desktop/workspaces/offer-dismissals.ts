@@ -2,10 +2,10 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { z } from 'zod';
-import type { FileChange } from '../../domain/files/changes';
-import { pathMapper } from '../../domain/files/changes';
-import { DocumentStore } from '../persistence/document-store';
-import { lstat } from '../files/stats';
+import type { FileChange } from '@/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { lstat } from '@/desktop/files/stats';
 
 /** The most dismissed roots kept; the oldest give way first. */
 export const offerDismissalLimit = 500;

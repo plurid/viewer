@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { SharingFolder, SharingRunner } from '../src/desktop/files/network-sharing';
-import { NetworkSharing } from '../src/desktop/files/network-sharing';
-import { SharingMetadata } from '../src/desktop/files/sharing-metadata';
-import { createNetworkSharingHandlers } from '../src/desktop/ipc/network-sharing-handlers';
+import type { SharingFolder, SharingRunner } from '@/desktop/files/network-sharing';
+import { NetworkSharing } from '@/desktop/files/network-sharing';
+import { SharingMetadata } from '@/desktop/files/sharing-metadata';
+import { createNetworkSharingHandlers } from '@/desktop/ipc/network-sharing-handlers';
 
 afterEach(() => vi.useRealTimers());
 const run: SharingRunner = async (kind) => ({

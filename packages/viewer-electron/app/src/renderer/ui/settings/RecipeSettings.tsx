@@ -1,13 +1,13 @@
-import { mergeImportedRecipes, recipeListSchema } from '../../../domain/automation/recipes';
+import { mergeImportedRecipes, recipeListSchema } from '@/domain/automation/recipes';
 import { KeyCapture } from './KeyCapture';
-import { shortcutOwner } from '../../../domain/preferences/shortcuts';
-import type { ActionRecipe, ApplicationSettings } from '../../../domain/services';
-import { builtInRecipes } from '../../../domain/services';
+import { shortcutOwner } from '@/domain/preferences/shortcuts';
+import type { ActionRecipe, ApplicationSettings } from '@/domain/services';
+import { builtInRecipes } from '@/domain/services';
 import { Field } from './SettingField';
 import { ReferencedRemove } from './AutomationSettings';
-import { referencesTo } from '../../../domain/automation/references';
-import { Disclosure } from '../Disclosure';
-import { ChoiceButton } from '../ChoiceMenu';
+import { referencesTo } from '@/domain/automation/references';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import type { SettingsEditor } from './editor';
 
 /** Action recipes: editing, duplicating, importing and exporting. */

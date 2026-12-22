@@ -1,10 +1,10 @@
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type { ApiHandlers } from './schemas';
-import type { FileServices } from '../files/file-services';
-import type { FileAccess } from '../files/file-access';
-import type { Search } from '../search/search';
-import { absolute, entry } from '../files/filesystem';
-import { spotlightTagged } from '../search/spotlight';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { Search } from '@/desktop/search/search';
+import { absolute, entry } from '@/desktop/files/filesystem';
+import { spotlightTagged } from '@/desktop/search/spotlight';
 
 type SearchHandlers = Pick<
   ApiHandlers,

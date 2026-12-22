@@ -1,11 +1,7 @@
 import { expect, it, vi } from 'vitest';
-import type { SharingRunner } from '../src/desktop/files/network-sharing';
-import { NetworkSharing } from '../src/desktop/files/network-sharing';
-import {
-  SharingVolumes,
-  parseSharingMounts,
-  sharingVolume,
-} from '../src/desktop/files/sharing-volumes';
+import type { SharingRunner } from '@/desktop/files/network-sharing';
+import { NetworkSharing } from '@/desktop/files/network-sharing';
+import { SharingVolumes, parseSharingMounts, sharingVolume } from '@/desktop/files/sharing-volumes';
 
 const mounts = {
   precise: true,

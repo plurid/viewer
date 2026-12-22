@@ -10,7 +10,7 @@ import {
   sessionSummary,
   type HistorySource,
   type AgentSession,
-} from '../../domain/agents/sessions';
+} from '@/domain/agents/sessions';
 import type { HistoricalConversation, HistorySnapshot } from './history';
 
 export function historyID(source: HistorySource, id: string, directory: string) {

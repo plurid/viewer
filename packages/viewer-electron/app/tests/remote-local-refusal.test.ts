@@ -1,30 +1,30 @@
 import * as fs from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CapturedTarget, TerminalStart } from '../src/domain/automation/actions';
-import type { OperationRequest } from '../src/domain/contracts';
-import type { GitTargetWindow } from '../src/desktop/comparison/git-target';
-import { defaultSettings } from '../src/domain/services';
-import { temporalIdentity } from '../src/domain/files/item-identity';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { absolute, entry, list } from '../src/desktop/files/filesystem';
-import { lstat, stat } from '../src/desktop/files/stats';
-import { FileCoordination } from '../src/desktop/files/file-coordination';
-import { FileServices } from '../src/desktop/files/file-services';
-import { Watchers } from '../src/desktop/files/watchers';
-import { Search } from '../src/desktop/search/search';
-import { Resources } from '../src/desktop/previews/resources';
-import { PreviewScope, PreviewWork } from '../src/desktop/previews/preview-work';
-import { Thumbnails } from '../src/desktop/previews/thumbnails';
-import { Terminals } from '../src/desktop/terminals/terminals';
-import { Operations } from '../src/desktop/operations/operations';
-import { validateManualTarget } from '../src/desktop/actions/manual-target';
-import { validateGitTarget } from '../src/desktop/comparison/git-target';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
-import { createPasteboardHandlers } from '../src/desktop/ipc/pasteboard-handlers';
-import * as filesystem from '../src/desktop/files/filesystem';
-import type { DefinitionCommandStart } from '../src/domain/terminals/definition-commands';
-import { GitReader } from '../src/desktop/comparison/git';
+import type { CapturedTarget, TerminalStart } from '@/domain/automation/actions';
+import type { OperationRequest } from '@/domain/contracts';
+import type { GitTargetWindow } from '@/desktop/comparison/git-target';
+import { defaultSettings } from '@/domain/services';
+import { temporalIdentity } from '@/domain/files/item-identity';
+import { FileAccess } from '@/desktop/files/file-access';
+import { absolute, entry, list } from '@/desktop/files/filesystem';
+import { lstat, stat } from '@/desktop/files/stats';
+import { FileCoordination } from '@/desktop/files/file-coordination';
+import { FileServices } from '@/desktop/files/file-services';
+import { Watchers } from '@/desktop/files/watchers';
+import { Search } from '@/desktop/search/search';
+import { Resources } from '@/desktop/previews/resources';
+import { PreviewScope, PreviewWork } from '@/desktop/previews/preview-work';
+import { Thumbnails } from '@/desktop/previews/thumbnails';
+import { Terminals } from '@/desktop/terminals/terminals';
+import { Operations } from '@/desktop/operations/operations';
+import { validateManualTarget } from '@/desktop/actions/manual-target';
+import { validateGitTarget } from '@/desktop/comparison/git-target';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { createTerminalHandlers } from '@/desktop/ipc/terminal-handlers';
+import { createPasteboardHandlers } from '@/desktop/ipc/pasteboard-handlers';
+import * as filesystem from '@/desktop/files/filesystem';
+import type { DefinitionCommandStart } from '@/domain/terminals/definition-commands';
+import { GitReader } from '@/desktop/comparison/git';
 
 const calls = vi.hoisted(() => ({
   filesystem: vi.fn(),
@@ -49,9 +49,9 @@ vi.mock('node:fs/promises', async (original) => {
   return { ...module, ...methods, default: { ...module, ...methods } };
 });
 vi.mock('electron', () => ({ nativeImage: {}, utilityProcess: { fork: calls.worker } }));
-vi.mock('../src/desktop/files/directory-watch', () => ({ watchDirectory: calls.native }));
-vi.mock('../src/desktop/native/macos-files', () => ({ macFiles: calls.native }));
-vi.mock('../src/desktop/workers/utility-client', () => ({
+vi.mock('@/desktop/files/directory-watch', () => ({ watchDirectory: calls.native }));
+vi.mock('@/desktop/native/macos-files', () => ({ macFiles: calls.native }));
+vi.mock('@/desktop/workers/utility-client', () => ({
   launchWorker: calls.worker,
   UtilityClient: class {
     call = calls.worker;

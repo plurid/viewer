@@ -1,13 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { InspectionResult } from '../../domain/files/inspection';
-import type { CanvasSource } from '../../domain/canvases/sources';
+import type { InspectionResult } from '@/domain/files/inspection';
+import type { CanvasSource } from '@/domain/canvases/sources';
 import {
   canvasSourceLimits,
   canvasSourceSchema,
   canvasSourceDataSchema,
-} from '../../domain/canvases/sources';
-import { parseDelimited } from '../../domain/previews/data/delimited';
+} from '@/domain/canvases/sources';
+import { parseDelimited } from '@/domain/previews/data/delimited';
 
 const size = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 export const sourceHash = (data: CanvasSource['data']) =>

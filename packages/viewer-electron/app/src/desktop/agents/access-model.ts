@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { agentCapabilities, type AgentCapability } from '../../domain/agents/clients';
+import { agentCapabilities, type AgentCapability } from '@/domain/agents/clients';
 
 const roots = z.array(z.string().min(1).max(32768)).max(100);
 const capabilities = z

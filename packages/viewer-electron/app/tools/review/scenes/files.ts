@@ -1,6 +1,6 @@
 /** File windows: the Trash and file information. */
 import path from 'node:path';
-import { pageCall } from '../../../tests/native/runtime/page-function';
+import { pageCall } from '@tests/native/runtime/page-function';
 import {
   codeSample,
   deepFolder,
@@ -8,11 +8,12 @@ import {
   longName,
   sampleFiles,
   sampleFolders,
+  cloudSample,
   tagSample,
-} from '../samples';
-import type { ViewMode } from '../../../src/domain/contracts';
-import { coverageVariants } from '../variants';
-import type { ReviewArea, Scene } from '../types';
+} from '@tools/review/samples';
+import type { ViewMode } from '@/domain/contracts';
+import { coverageVariants } from '@tools/review/variants';
+import type { ReviewArea, Scene } from '@tools/review/types';
 
 const trash: Scene = {
   id: 'trash',
@@ -71,6 +72,8 @@ const shortInfo: Scene = {
     await page.select(page.path(sampleFolders.samples, sampleFiles.picture));
     await page.palette('Get info…');
     await page.waitFor('dialog[open]');
+    await page.click('.information-checksum button');
+    await page.waitFor('.information-checksum code');
     await page.settle(800);
   },
 };
@@ -192,6 +195,33 @@ const tagDots = (view: Extract<ViewMode, 'list' | 'grid' | 'columns'>): Scene =>
   },
 });
 
+const notDownloaded = (view: 'list' | 'grid'): Scene => ({
+  id: 'not-downloaded-' + view,
+  title: 'Files that are not on this Mac, in ' + (view === 'list' ? 'List' : 'Grid'),
+  mustBeTrue: ['Each file has a small cloud beside its name or size, in line with it.'],
+  setup: { folder: cloudSample, view },
+  async steps(page) {
+    await page.waitFor('.folder-explorer .not-downloaded', 2);
+    await page.settle(600);
+  },
+});
+const notDownloadedPreview: Scene = {
+  id: 'not-downloaded-preview',
+  title: 'The preview of a file that is not on this Mac',
+  mustBeTrue: [
+    'It says the file is not downloaded and offers Download Now; no file content shows.',
+  ],
+  setup: { folder: cloudSample, view: 'list' },
+  covers: { dialogs: ['QuickPreview'] },
+  async steps(page) {
+    await page.select(page.path(cloudSample, 'Budget 2027.txt'));
+    await page.palette('Quick Preview');
+    await page.expectText('Not downloaded to this Mac', 'The preview reads nothing');
+    await page.expectText('Download Now', 'The way to read it');
+    await page.settle(600);
+  },
+};
+
 const tagMenu: Scene = {
   id: 'file-menu-tags',
   title: 'The colors in the menu of a file tagged Red',
@@ -276,6 +306,9 @@ export const files: ReviewArea = {
     tagDots('list'),
     tagDots('grid'),
     tagDots('columns'),
+    notDownloaded('list'),
+    notDownloaded('grid'),
+    notDownloadedPreview,
     tagMenu,
     tagAdded,
   ],

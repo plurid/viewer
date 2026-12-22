@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPasteboardHandlers } from '../src/desktop/ipc/pasteboard-handlers';
-import { dragPicture, dragPictureLimits } from '../src/domain/files/drag-picture';
+import { createPasteboardHandlers } from '@/desktop/ipc/pasteboard-handlers';
+import { dragPicture, dragPictureLimits } from '@/domain/files/drag-picture';
 
 const electron = vi.hoisted(() => ({
   size: { width: 800, height: 60 },

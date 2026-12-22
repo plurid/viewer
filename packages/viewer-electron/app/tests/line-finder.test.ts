@@ -7,13 +7,13 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement, useState } from 'react';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import type { PaletteMode } from '../src/renderer/commands/palette-modes';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import type { LineHost } from '../src/renderer/command-line/host';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import type { PaletteMode } from '@/renderer/commands/palette-modes';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import type { LineHost } from '@/renderer/command-line/host';
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

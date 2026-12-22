@@ -1,18 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { remoteConnection } from '../../../domain/remote/connections';
-import type { RemoteConnection } from '../../../domain/remote/connections';
-import type { RemoteConnectionSnapshot } from '../../../domain/remote/contracts';
-import type { ServerSettingsTarget } from '../../../domain/remote/settings-focus';
-import { Disclosure } from '../Disclosure';
-import { serverStateLabels } from '../../remote/ServersGroup';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import type { ServerSettingsTarget } from '@/domain/remote/settings-focus';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { serverStateLabels } from '@/renderer/remote/ServersGroup';
 import {
   serverAddress,
   serverConnecting,
   serverRequest,
   serverUsable,
   useServers,
-} from '../../remote/servers';
+} from '@/renderer/remote/servers';
 import { useConfirmation } from './ConfirmAction';
 import './server-settings.css';
 

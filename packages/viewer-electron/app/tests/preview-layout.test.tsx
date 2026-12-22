@@ -9,17 +9,13 @@ import path from 'node:path';
 import { useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import {
-  PreviewFacts,
-  PreviewFileInfo,
-  middleFilename,
-} from '../src/renderer/previews/PreviewFileInfo';
-import { PreviewToolbar, usePreviewCommands } from '../src/renderer/previews/controls';
-import { headerItem } from '../src/renderer/workspace/header-overflow';
-import { IconButton } from '../src/renderer/ui/primitives';
-import ImagePreview from '../src/renderer/previews/modules/ImagePreview';
+import type { FileEntry } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewFacts, PreviewFileInfo, middleFilename } from '@/renderer/previews/PreviewFileInfo';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { IconButton } from '@/renderer/ui/primitives';
+import ImagePreview from '@/renderer/previews/modules/ImagePreview';
 import { PreviewFrameFixture } from './support/preview-frame';
 
 /** The toolbar's and the footer line's width. */

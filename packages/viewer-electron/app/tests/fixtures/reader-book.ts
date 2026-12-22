@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { imageFixture } from '../media-fixtures';
+import { imageFixture } from '@tests/media-fixtures';
 
 export function readerBookFixture(): Buffer {
   return Buffer.from(

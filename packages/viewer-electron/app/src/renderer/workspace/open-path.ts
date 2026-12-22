@@ -1,11 +1,11 @@
-import type { FileEntry } from '../../domain/contracts';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import { trashLocation, trashPersonOnly } from '../../domain/files/trash';
-import { currentAgentDispatch } from '../app/agent-dispatch';
-import { sendWindowEvent } from '../app/window-events';
-import { needsFolderAccess } from '../../domain/files/access';
-import { activeWorkspace, getState, navigate } from '../state/store';
-import { requestRefresh } from '../state/refresh';
+import type { FileEntry } from '@/domain/contracts';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
+import { currentAgentDispatch } from '@/renderer/app/agent-dispatch';
+import { sendWindowEvent } from '@/renderer/app/window-events';
+import { needsFolderAccess } from '@/domain/files/access';
+import { activeWorkspace, getState, navigate } from '@/renderer/state/store';
+import { requestRefresh } from '@/renderer/state/refresh';
 import type { WorkspaceController } from './context';
 
 /** Permission recovery keeps the workspace/plane captured before the native

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { evidenceRegionSchema, sourceVersionSchema } from '../files/inspection';
-import { findingGrades, tourDefinitionSchema, tourStopSchema } from '../tours/tour';
+import { evidenceRegionSchema, sourceVersionSchema } from '@/domain/files/inspection';
+import { findingGrades, tourDefinitionSchema, tourStopSchema } from '@/domain/tours/tour';
 import {
   fabricationAnswerSchema,
   findingSchema,

@@ -5,11 +5,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { OfferDismissals, offerDismissalLimit } from '../src/desktop/workspaces/offer-dismissals';
-import { temporaryRoot } from '../tools/temporary';
-import { defaultSettings } from '../src/domain/services';
-import { foundDefinitions } from '../src/domain/workspaces/found/catalog';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { OfferDismissals, offerDismissalLimit } from '@/desktop/workspaces/offer-dismissals';
+import { temporaryRoot } from '@tools/temporary';
+import { defaultSettings } from '@/domain/services';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
 import { hashDefinition } from './workspace-definition-fixtures';
 
 const services: WorkspaceDefinitions[] = [];

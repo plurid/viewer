@@ -6,11 +6,11 @@ import {
   publicationName,
   reviewModelRows,
   stoppedStatus,
-} from '../src/desktop/actions/proposals';
-import { builtInRecipes } from '../src/domain/services';
-import type { FileEntry } from '../src/domain/contracts';
-import type { ModelReview } from '../src/desktop/actions/proposals';
-import type { ProposedChange } from '../src/domain/services';
+} from '@/desktop/actions/proposals';
+import { builtInRecipes } from '@/domain/services';
+import type { FileEntry } from '@/domain/contracts';
+import type { ModelReview } from '@/desktop/actions/proposals';
+import type { ProposedChange } from '@/domain/services';
 const folder = path.resolve('/fixture');
 const file = (name: string): FileEntry => ({
   path: path.join(folder, name),

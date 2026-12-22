@@ -5,12 +5,12 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
-import type { CheckOpening, RenderedPage } from '../src/domain/fabrication/check';
-import type { FabricationAnswer, InventoryItem } from '../src/domain/fabrication/answer';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import type { ModelProvider } from '../src/domain/services';
-import { modelEndpoint } from '../src/domain/models/permissions';
-import { fabricationSamples, jobMismatch, jobParts } from '../tools/playground/samples/fabrication';
+import type { CheckOpening, RenderedPage } from '@/domain/fabrication/check';
+import type { FabricationAnswer, InventoryItem } from '@/domain/fabrication/answer';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import type { ModelProvider } from '@/domain/services';
+import { modelEndpoint } from '@/domain/models/permissions';
+import { fabricationSamples, jobMismatch, jobParts } from '@tools/playground/samples/fabrication';
 
 (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = pdfWorker;
 const pdfRoot = path.dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));

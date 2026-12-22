@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readLines, readRequests } from '../src/domain/previews/records/events';
+import { readLines, readRequests } from '@/domain/previews/records/events';
 
 it('keeps exact identifiers, nested source, sparse columns and physical line numbers', () => {
   const text =

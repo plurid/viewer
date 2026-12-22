@@ -1,4 +1,4 @@
-import type { PreviewBytes } from '../../src/domain/previews/data/bytes';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
 export function byteSource(data: Uint8Array): PreviewBytes {
   return {
     size: data.byteLength,

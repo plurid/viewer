@@ -1,9 +1,9 @@
-import type { TerminalStart } from '../../domain/automation/actions';
+import type { TerminalStart } from '@/domain/automation/actions';
 import type {
   DeclaredStartOutcome,
   DeclaredStartReference,
-} from '../../domain/terminals/declared-starts';
-import { getState } from '../state/core';
+} from '@/domain/terminals/declared-starts';
+import { getState } from '@/renderer/state/core';
 import { terminalSession, terminalStarted } from './sessions';
 import { definitionRunReason } from './start-authority';
 
@@ -19,7 +19,7 @@ export async function startDeclaredTerminal(
   const reason = definitionRunReason([request.id]);
   if (reason) throw new Error(reason);
   // The desktop finds this exact plane in its saved state before it starts anything for it.
-  const { flushState } = await import('../state/persistence');
+  const { flushState } = await import('@/renderer/state/persistence');
   await flushState();
   const session = await terminalSession(request, getState().settings.settings.terminals.scrollback);
   session.park?.();

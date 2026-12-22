@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { WindowDialogs } from '../src/desktop/native/window-dialogs';
-import type { DialogPrompt, FileDialogPrompt } from '../src/domain/dialogs';
-import { dialogRequestSchema } from '../src/domain/dialogs';
-import { temporaryRoot } from '../tools/temporary';
+import { WindowDialogs } from '@/desktop/native/window-dialogs';
+import type { DialogPrompt, FileDialogPrompt } from '@/domain/dialogs';
+import { dialogRequestSchema } from '@/domain/dialogs';
+import { temporaryRoot } from '@tools/temporary';
 
 let root: string;
 let owner: WindowDialogs;

@@ -1,6 +1,6 @@
 import { unzipSync } from 'fflate';
-import { ReaderRefusal } from '../reader-problem';
-import { asView, type PreviewBytes } from '../data/bytes';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, grid, limit, memorySource, type GridSeries, type Scalar } from './grid';
 
 /** Read just NumPy's scalar descriptor and positive integer shape. The Python header is never evaluated. */

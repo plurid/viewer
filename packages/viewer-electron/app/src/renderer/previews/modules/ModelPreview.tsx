@@ -1,63 +1,68 @@
-import { resourceStatusMessage } from '../../../domain/previews/resource-status';
-import { previewProblem } from '../preview-problem';
+import { resourceStatusMessage } from '@/domain/previews/resource-status';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
-import { importMesh, meshObjects } from '../model/mesh';
+import { importMesh, meshObjects } from '@/renderer/previews/model/mesh';
 import {
   isMeshFormat,
   meshSizeProblem,
   meshTriangleLimit,
   meshVertexLimit,
-} from '../model/mesh-data';
-import { fileName, isSceneFormat, loadScene, sceneNotices } from '../model/scenes';
-import { assertModelMemory } from '../model/memory';
-import { ModelInspector } from '../model/ModelInspector';
-import { assemblyParts, inspectionText, sectionPlanes, type Assembly } from '../model/inspection';
-import { modelInspectionSchema, type ModelInspection } from '../../../domain/previews/models/parts';
-import { importBuilding } from '../model/ifc';
+} from '@/renderer/previews/model/mesh-data';
+import { fileName, isSceneFormat, loadScene, sceneNotices } from '@/renderer/previews/model/scenes';
+import { assertModelMemory } from '@/renderer/previews/model/memory';
+import { ModelInspector } from '@/renderer/previews/model/ModelInspector';
 import {
-  buildingFormats,
-  cadConversionBytes,
-  cadFormats,
-} from '../../../domain/previews/models/formats';
-import { cadObject, importCad, retainCadWorker } from '../model/cad';
-import { modelCacheKey, modelGeometryCache } from '../model/cache';
-import type { ParsedModel } from '../model/cache';
-import { printingScale } from '../model/printing';
+  assemblyParts,
+  inspectionText,
+  sectionPlanes,
+  type Assembly,
+} from '@/renderer/previews/model/inspection';
+import { modelInspectionSchema, type ModelInspection } from '@/domain/previews/models/parts';
+import { importBuilding } from '@/renderer/previews/model/ifc';
+import { buildingFormats, cadConversionBytes, cadFormats } from '@/domain/previews/models/formats';
+import { cadObject, importCad, retainCadWorker } from '@/renderer/previews/model/cad';
+import { modelCacheKey, modelGeometryCache } from '@/renderer/previews/model/cache';
+import type { ParsedModel } from '@/renderer/previews/model/cache';
+import { printingScale } from '@/renderer/previews/model/printing';
 import {
   modelLighting,
   normalizeModelAppearance,
   defaultModelAppearance,
-} from '../model/appearance';
-import type { ModelAppearance } from '../model/appearance';
-import { modelSurfaceAppearance } from '../model/surface-appearance';
-import { ShadingControls } from '../model/ShadingControls';
-import { pickModelDetail, type ModelHit } from '../model/pick-surface';
+} from '@/renderer/previews/model/appearance';
+import type { ModelAppearance } from '@/renderer/previews/model/appearance';
+import { modelSurfaceAppearance } from '@/renderer/previews/model/surface-appearance';
+import { ShadingControls } from '@/renderer/previews/model/ShadingControls';
+import { pickModelDetail, type ModelHit } from '@/renderer/previews/model/pick-surface';
 import {
   defaultModelUp,
   modelNavigation,
   modelRotation,
   readModelCamera,
-} from '../model/navigation';
-import type { ModelCamera, ModelRotation } from '../model/navigation';
-import { homeOffset, standardModelView } from '../model/viewcube';
-import type { CubeView } from '../model/viewcube';
-import { ModelViewCube } from '../model/ModelViewCube';
-import type { ModelViewCubeHandle } from '../model/ModelViewCube';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import { pinchZooms } from '../../workspace/pinch';
-import { usePreviewState } from '../state';
-import type { PreviewContext } from '../contracts';
-import { IconButton, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import type { Look } from '../../../domain/contracts';
+} from '@/renderer/previews/model/navigation';
+import type { ModelCamera, ModelRotation } from '@/renderer/previews/model/navigation';
+import { homeOffset, standardModelView } from '@/renderer/previews/model/viewcube';
+import type { CubeView } from '@/renderer/previews/model/viewcube';
+import { ModelViewCube } from '@/renderer/previews/model/ModelViewCube';
+import type { ModelViewCubeHandle } from '@/renderer/previews/model/ModelViewCube';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { pinchZooms } from '@/renderer/workspace/pinch';
+import { usePreviewState } from '@/renderer/previews/state';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import type { Look } from '@/domain/contracts';
 
 /** Wheel notches in one Zoom In or Zoom Out: 1.21 times, near an image's 1.25. */
 const zoomSteps = 2;

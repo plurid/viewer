@@ -8,11 +8,11 @@ import { answerConflict } from './support/conflict';
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OperationJob, OperationRequest } from '../src/domain/contracts';
-import { Operations, type OperationActor } from '../src/desktop/operations/operations';
-import { entry } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { OperationJob, OperationRequest } from '@/domain/contracts';
+import { Operations, type OperationActor } from '@/desktop/operations/operations';
+import { entry } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string, destination: string, operations: Operations;
 let refusal: NodeJS.ErrnoException;

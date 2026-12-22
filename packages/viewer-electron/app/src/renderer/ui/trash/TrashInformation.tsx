@@ -1,6 +1,6 @@
-import type { TrashItem } from '../../../domain/files/trash';
-import { formatBytes, kindLabel } from '../../../domain/files/entries';
-import { Dialog, PathField } from '../primitives';
+import type { TrashItem } from '@/domain/files/trash';
+import { formatBytes, kindLabel } from '@/domain/files/entries';
+import { Dialog, PathField } from '@/renderer/ui/primitives';
 import { asFile, originUnavailable, trashDate } from './items';
 
 /** Get Info for a Trash item, with its recorded dates and original location. */

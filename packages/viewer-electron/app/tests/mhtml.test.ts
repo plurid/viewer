@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { webArchivePage, webArchiveSummary } from '../src/domain/previews/documents/web-archive';
+import { webArchivePage, webArchiveSummary } from '@/domain/previews/documents/web-archive';
 
 const archive = (start = 'saved@viewer', layout = 'multipart/related') =>
   new TextEncoder().encode(

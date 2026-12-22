@@ -6,8 +6,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRoot, type Root } from 'react-dom/client';
 import { fireEvent } from '@testing-library/react';
-import { WorksheetNavigation } from '../src/renderer/previews/WorksheetNavigation';
-import type { WorkbookSheet, WorksheetPage } from '../src/domain/previews/documents/office';
+import { WorksheetNavigation } from '@/renderer/previews/WorksheetNavigation';
+import type { WorkbookSheet, WorksheetPage } from '@/domain/previews/documents/office';
 
 const page = (fromRow: number): WorksheetPage => ({
   sheet: 'Data',

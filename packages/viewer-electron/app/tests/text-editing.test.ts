@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * Editing text in planes: a previewed file edited where it is, its unsaved edits kept
  * and restored, saves checked against the version read, Edit menu commands routed to the editor,
@@ -9,13 +9,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { EditorView } from '@codemirror/view';
-import type { SavedState } from '../src/domain/contracts';
-import {
-  textChangedCode,
-  type TextBuffer,
-  type TextVersion,
-} from '../src/domain/editing/documents';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { SavedState } from '@/domain/contracts';
+import { textChangedCode, type TextBuffer, type TextVersion } from '@/domain/editing/documents';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   addPane,
@@ -26,10 +22,10 @@ import {
   receiveSettings,
   setActivePane,
   updatePane,
-} from '../src/renderer/state/store';
-import { FileEditor } from '../src/renderer/editing/FileEditor';
-import ScratchPlane from '../src/renderer/editing/ScratchPlane';
-import { editingPlane, routeToEditor } from '../src/renderer/editing/planes';
+} from '@/renderer/state/store';
+import { FileEditor } from '@/renderer/editing/FileEditor';
+import ScratchPlane from '@/renderer/editing/ScratchPlane';
+import { editingPlane, routeToEditor } from '@/renderer/editing/planes';
 
 beforeAll(() => {
   // CodeMirror measures text through ranges, which jsdom does not lay out
@@ -384,7 +380,7 @@ describe('the editor settings (2026-10-23)', () => {
     );
   });
   it("keeps a CRLF file's line breaks when trimming", async () => {
-    const { trimTrailingWhitespace } = await import('../src/domain/editing/documents');
+    const { trimTrailingWhitespace } = await import('@/domain/editing/documents');
     expect(trimTrailingWhitespace('a  \r\nb \t\nc')).toBe('a\r\nb\nc');
   });
 });

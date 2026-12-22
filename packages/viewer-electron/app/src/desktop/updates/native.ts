@@ -1,9 +1,9 @@
 import { BrowserWindow, shell } from 'electron';
-import { showViewerMessage } from '../native/native-confirmation';
+import { showViewerMessage } from '@/desktop/native/native-confirmation';
 import path from 'node:path';
-import { browserAddress } from '../../domain/previews/browser';
-import { updateFeedConfiguration } from '../release';
-import { installedRelease } from '../windows/about';
+import { browserAddress } from '@/domain/previews/browser';
+import { updateFeedConfiguration } from '@/desktop/release';
+import { installedRelease } from '@/desktop/windows/about';
 import { Updates } from './updates';
 import type { UpdateNotice } from './updates';
 

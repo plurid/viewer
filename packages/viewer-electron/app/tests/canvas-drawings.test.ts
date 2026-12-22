@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { Canvases } from '../src/desktop/canvases/service';
-import { prepareCanvasDrawing } from '../src/domain/canvases/drawing';
-import { canvasResultName, canvasResultSchema } from '../src/domain/canvases/results';
-import { parseDrawing } from '../src/domain/previews/drawings/dxf/geometry';
-import { measureDrawing, rowPitches } from '../src/domain/fabrication/measure';
-import { temporaryRoot } from '../tools/temporary';
+import { Canvases } from '@/desktop/canvases/service';
+import { prepareCanvasDrawing } from '@/domain/canvases/drawing';
+import { canvasResultName, canvasResultSchema } from '@/domain/canvases/results';
+import { parseDrawing } from '@/domain/previews/drawings/dxf/geometry';
+import { measureDrawing, rowPitches } from '@/domain/fabrication/measure';
+import { temporaryRoot } from '@tools/temporary';
 
 const outline = [
   '0',

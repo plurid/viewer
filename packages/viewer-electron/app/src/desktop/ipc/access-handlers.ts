@@ -1,15 +1,15 @@
 import { shell, type BrowserWindow } from 'electron';
-import type { DesktopEvent } from '../../domain/contracts';
-import type { PrivacySettingsPane } from '../../domain/files/access';
-import { serverAddress, unmountableVolumes } from '../../domain/files/volumes';
+import type { DesktopEvent } from '@/domain/contracts';
+import type { PrivacySettingsPane } from '@/domain/files/access';
+import { serverAddress, unmountableVolumes } from '@/domain/files/volumes';
 import type { ApiHandlers } from './schemas';
-import type { FileAccess } from '../files/file-access';
-import type { FileServices } from '../files/file-services';
-import type { NativeSelections } from '../native/native-selections';
-import type { Resources } from '../previews/resources';
-import type { Operations } from '../operations/operations';
-import type { Trash } from '../operations/trash';
-import { macFiles } from '../native/macos-files';
+import type { FileAccess } from '@/desktop/files/file-access';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { NativeSelections } from '@/desktop/native/native-selections';
+import type { Resources } from '@/desktop/previews/resources';
+import type { Operations } from '@/desktop/operations/operations';
+import type { Trash } from '@/desktop/operations/trash';
+import { macFiles } from '@/desktop/native/macos-files';
 
 type AccessHandlers = Pick<
   ApiHandlers,

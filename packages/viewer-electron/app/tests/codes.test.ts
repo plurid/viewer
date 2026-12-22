@@ -3,25 +3,25 @@ import { existsSync, readFileSync } from 'node:fs';
 import { chmod, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { Codes } from '../src/desktop/barcodes/codes';
-import type { CodeDetector, DetectedPicture } from '../src/desktop/barcodes/detector';
-import { visionCodeDetector } from '../src/desktop/barcodes/detector';
-import { createCodeHandlers } from '../src/desktop/ipc/code-handlers';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { codePNG } from '../src/domain/barcodes/drawing';
-import type { CodeCorners, DetectedCode, NewCodeRequest } from '../src/domain/barcodes/found';
+import { Codes } from '@/desktop/barcodes/codes';
+import type { CodeDetector, DetectedPicture } from '@/desktop/barcodes/detector';
+import { visionCodeDetector } from '@/desktop/barcodes/detector';
+import { createCodeHandlers } from '@/desktop/ipc/code-handlers';
+import { schemas } from '@/desktop/ipc/schemas';
+import { codePNG } from '@/domain/barcodes/drawing';
+import type { CodeCorners, DetectedCode, NewCodeRequest } from '@/domain/barcodes/found';
 import {
   codeFileName,
   foundCodeLimit,
   foundCodes,
   newCodeProblem,
   orderCodes,
-} from '../src/domain/barcodes/found';
-import { encodeQR, qrContentBytes, qrCorrections } from '../src/domain/barcodes/qr';
+} from '@/domain/barcodes/found';
+import { encodeQR, qrContentBytes, qrCorrections } from '@/domain/barcodes/qr';
 import { ean13Bars } from './support/ean13';
 import { pngModules } from './support/png-modules';
 import { readQR } from './support/qr-reader';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 const utf8 = (text: string) => new TextEncoder().encode(text);
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);

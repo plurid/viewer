@@ -1,6 +1,6 @@
-import { tileLayouts, tileLayoutLabels } from '../workspaces/tiling';
+import { tileLayouts, tileLayoutLabels } from '@/domain/workspaces/tiling';
 import { listColumns } from './list-columns';
-import { newFileExtension, textLanguages } from '../editing/languages';
+import { newFileExtension, textLanguages } from '@/domain/editing/languages';
 import type { HeaderControl } from './header';
 import { headerControlKeys, headerControlPath } from './header';
 
@@ -820,6 +820,14 @@ export const settingCatalog: SettingDefinition[] = [
     label: 'Say it aloud',
     detail:
       'The system voice says who, what happened and the project folder’s name, such as “Codex finished in Website”. It never reads an agent’s words or a conversation’s title.',
+    kind: 'boolean',
+  },
+  {
+    path: 'settings.search.includeIgnored',
+    category: 'Search',
+    label: 'Find files Git ignores',
+    detail:
+      'Off leaves out what a repository’s .gitignore names, such as build output. A search inside an ignored folder still finds its files.',
     kind: 'boolean',
   },
   {

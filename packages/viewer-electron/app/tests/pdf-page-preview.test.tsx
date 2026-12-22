@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import { PDFPagePreview } from '../src/renderer/pdf-tools/PDFPagePreview';
+import { PDFPagePreview } from '@/renderer/pdf-tools/PDFPagePreview';
 const getDocument = vi.hoisted(() => vi.fn());
 vi.mock('pdfjs-dist', () => ({ getDocument, GlobalWorkerOptions: {} }));
 it('clears the slow-load notice when the requested page arrives', async () => {

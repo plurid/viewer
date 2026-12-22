@@ -1,29 +1,30 @@
+import type { PauseSwitch } from '@/domain/operations/pause';
 import { randomBytes } from 'node:crypto';
-import { copyName } from '../../domain/files/copy-name';
-import { formatBytes } from '../../domain/files/entries';
-import { suffixedName } from '../../domain/files/name-length';
+import { copyName } from '@/domain/files/copy-name';
+import { formatBytes } from '@/domain/files/entries';
+import { suffixedName } from '@/domain/files/name-length';
 import {
   serverDuplicateChanged,
   serverDuplicateProblems,
   serverDuplicateRefusal,
-} from '../../domain/remote/duplicate';
-import { remoteLimits } from '../../domain/remote/limits';
+} from '@/domain/remote/duplicate';
+import { remoteLimits } from '@/domain/remote/limits';
 import {
   parseRemoteLocation,
   remoteLocation,
   remoteName,
   remoteParent,
   remoteScheme,
-} from '../../domain/remote/location';
-import { isProtectedRemotePath } from '../../domain/remote/protected';
+} from '@/domain/remote/location';
+import { isProtectedRemotePath } from '@/domain/remote/protected';
 import {
   holdsServerTrash,
   proofMatches,
   serverItemKind,
   serverTrashProblems,
-} from '../../domain/remote/trash';
-import type { ServerTrashReceipt, TrashProof } from '../../domain/remote/trash';
-import type { RemoteConnections } from '../remote/connections';
+} from '@/domain/remote/trash';
+import type { ServerTrashReceipt, TrashProof } from '@/domain/remote/trash';
+import type { RemoteConnections } from '@/desktop/remote/connections';
 import {
   Server,
   codeOf,
@@ -33,9 +34,9 @@ import {
   parentOf,
   readOnlyFlag,
   reasonOf,
-} from '../remote/server';
-import type { ServerTrash } from '../remote/server-trash';
-import type { SFTPAttributes } from '../remote/sftp/codec';
+} from '@/desktop/remote/server';
+import type { ServerTrash } from '@/desktop/remote/server-trash';
+import type { SFTPAttributes } from '@/desktop/remote/sftp/codec';
 import type {
   RemoteMadeStep,
   RemoteRenameStep,
@@ -489,9 +490,10 @@ export class RemoteExecutor {
     signal: AbortSignal,
     intent: (destination: string, staging?: string) => Promise<void>,
     progress: (bytes: number, total: number, fraction?: number) => void,
+    pause?: PauseSwitch,
   ): Promise<RemoteChange> {
     const parsed = parseRemoteLocation(location);
-    const server = new Server(this.options.remote, parsed.connectionID, signal);
+    const server = new Server(this.options.remote, parsed.connectionID, signal, pause);
     const current = nameOf(parsed.path);
     const refuse = (reason: string) =>
       failure('VIEWER_REMOTE_COPY_REFUSED', serverDuplicateRefusal(current || '/', reason));

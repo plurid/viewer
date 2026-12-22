@@ -1,11 +1,11 @@
 import { open } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import type { MailAttachmentPlan } from '../../domain/previews/mail/attachments';
-import { attachmentFormats } from '../../domain/previews/mail/formats';
-import { messageAttachment } from '../../domain/previews/mail/message';
-import { openedMessageBytes, parseMail } from '../previews/mail';
-import { macFiles } from '../native/macos-files';
+import type { MailAttachmentPlan } from '@/domain/previews/mail/attachments';
+import { attachmentFormats } from '@/domain/previews/mail/formats';
+import { messageAttachment } from '@/domain/previews/mail/message';
+import { openedMessageBytes, parseMail } from '@/desktop/previews/mail';
+import { macFiles } from '@/desktop/native/macos-files';
 
 /** The message file a transform opened, under its read coordination claim. */
 interface OpenedMessage {

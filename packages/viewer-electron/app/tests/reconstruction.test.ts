@@ -3,12 +3,12 @@ import { readFile, writeFile, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Canvases } from '../src/desktop/canvases/service';
-import { Reconstructions, reconstructionAssetURL } from '../src/desktop/canvases/reconstruction';
-import { validateReconstructedGLB } from '../src/desktop/canvases/glb';
-import { reconstructionMask } from '../src/desktop/canvases/reconstruction-mask';
-import type { ReconstructionJob } from '../src/domain/canvases/reconstruction';
-import { temporaryRoot } from '../tools/temporary';
+import { Canvases } from '@/desktop/canvases/service';
+import { Reconstructions, reconstructionAssetURL } from '@/desktop/canvases/reconstruction';
+import { validateReconstructedGLB } from '@/desktop/canvases/glb';
+import { reconstructionMask } from '@/desktop/canvases/reconstruction-mask';
+import type { ReconstructionJob } from '@/domain/canvases/reconstruction';
+import { temporaryRoot } from '@tools/temporary';
 import { jpeg, samReply } from './fabrication-fixtures';
 
 function mesh(metadata: Record<string, unknown> = {}) {

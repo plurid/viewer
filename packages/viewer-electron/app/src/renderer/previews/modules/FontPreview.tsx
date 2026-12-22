@@ -1,22 +1,22 @@
-import { resourceStatusMessage } from '../../../domain/previews/resource-status';
-import { fontLoadFailure as unloadable } from '../../../domain/previews/reader-problem';
-import { previewProblem, reportPreviewProblem } from '../preview-problem';
+import { resourceStatusMessage } from '@/domain/previews/resource-status';
+import { fontLoadFailure as unloadable } from '@/domain/previews/reader-problem';
+import { previewProblem, reportPreviewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { PreviewContext } from '../contracts';
-import { PreviewToolbar } from '../controls';
-import { usePreviewState } from '../state';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewToolbar } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
 import {
   FontError,
   fontByteLimit,
   fontFormatLabels,
   readFontInfo,
   specimenCharacters,
-} from '../../../domain/previews/fonts/sfnt';
-import type { FontInfo } from '../../../domain/previews/fonts/sfnt';
+} from '@/domain/previews/fonts/sfnt';
+import type { FontInfo } from '@/domain/previews/fonts/sfnt';
 
 type FontFact = [label: string, value: string | undefined];
 type FontLoad =

@@ -8,12 +8,12 @@ vi.mock('electron', () => ({
   app: { isPackaged: false, getAppPath: () => '/viewer' },
   nativeImage: { createThumbnailFromPath: native.thumbnail },
 }));
-vi.mock('../src/desktop/transforms/process', () => ({ runProcessor: native.processor }));
-import { AppIcons } from '../src/desktop/native/app-icons';
-import { nativeAppIcon } from '../src/desktop/native/native-app-icon';
-import { hasBundleIcon } from '../src/renderer/explorer/app-icon';
-import { isPackage } from '../src/domain/files/entries';
-import { setAssetRoot } from '../src/desktop/native/assets';
+vi.mock('@/desktop/transforms/process', () => ({ runProcessor: native.processor }));
+import { AppIcons } from '@/desktop/native/app-icons';
+import { nativeAppIcon } from '@/desktop/native/native-app-icon';
+import { hasBundleIcon } from '@/renderer/explorer/app-icon';
+import { isPackage } from '@/domain/files/entries';
+import { setAssetRoot } from '@/desktop/native/assets';
 
 // as main.ts does at startup, for a development build
 setAssetRoot(false, '/viewer');

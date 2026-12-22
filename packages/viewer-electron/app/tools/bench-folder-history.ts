@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { FolderVisitSync } from '../src/renderer/state/folder-visits';
-import type { FolderVisits } from '../src/domain/files/folder-visits';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { FolderVisitSync } from '@/renderer/state/folder-visits';
+import type { FolderVisits } from '@/domain/files/folder-visits';
 
 const visits: FolderVisits = Object.fromEntries(
   Array.from({ length: 500 }, (_, index) => [`/fixtures/a/${index}`, { count: 10, last: 1000 }]),

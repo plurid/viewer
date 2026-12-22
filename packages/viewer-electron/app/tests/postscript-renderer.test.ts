@@ -3,23 +3,23 @@ import { open, readFile, writeFile, realpath, readdir, symlink } from 'node:fs/p
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { deferred } from './support/deferred';
-import { fileStat } from '../src/desktop/files/stats';
-import type * as Coordination from '../src/desktop/files/file-coordination';
+import { fileStat } from '@/desktop/files/stats';
+import type * as Coordination from '@/desktop/files/file-coordination';
 import type * as Processes from 'node:child_process';
-import { DerivedPreviews } from '../src/desktop/previews/derived';
+import { DerivedPreviews } from '@/desktop/previews/derived';
 import {
   Ghostscript,
   ghostscriptLocations,
   postscriptMemoryKiB,
   postscriptTimeout,
-} from '../src/desktop/previews/postscript-renderer';
-import { Resources } from '../src/desktop/previews/resources';
-import { createResourceHandlers } from '../src/desktop/ipc/resource-handlers';
-import { schemas, methodWindows } from '../src/desktop/ipc/schemas';
-import { agentConfigurationPath } from '../src/domain/agents/safety';
-import { settingsSchema } from '../src/desktop/preferences/settings-schema';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/previews/postscript-renderer';
+import { Resources } from '@/desktop/previews/resources';
+import { createResourceHandlers } from '@/desktop/ipc/resource-handlers';
+import { schemas, methodWindows } from '@/desktop/ipc/schemas';
+import { agentConfigurationPath } from '@/domain/agents/safety';
+import { settingsSchema } from '@/desktop/preferences/settings-schema';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 import {
   binaryEPSSample,
   pdfSample,
@@ -27,12 +27,9 @@ import {
   unusableEPSBoxes,
   epsCropSample,
 } from './support/postscript';
-import { guardTestTrash } from '../src/desktop/native/test-removal-policy';
+import { guardTestTrash } from '@/desktop/native/test-removal-policy';
 import { recordingPostScriptStage } from './support/postscript-runtime';
-import {
-  PostScriptStageError,
-  withPostScriptStage,
-} from '../src/desktop/previews/postscript-stage';
+import { PostScriptStageError, withPostScriptStage } from '@/desktop/previews/postscript-stage';
 
 type FakeMode =
   'success' | 'timeout' | 'failure' | 'oversized' | 'impostor' | 'scratch' | 'wrapper' | 'tree';
@@ -70,7 +67,7 @@ vi.mock('node:child_process', async (importOriginal) => {
     },
   };
 });
-vi.mock('../src/desktop/files/file-coordination', async (importOriginal) => {
+vi.mock('@/desktop/files/file-coordination', async (importOriginal) => {
   const original = await importOriginal<typeof Coordination>();
   return {
     ...original,

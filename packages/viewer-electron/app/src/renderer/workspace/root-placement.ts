@@ -2,7 +2,7 @@ import { ROOTS_GAP } from '@plurid/plurid-data';
 import { pluridStateModules } from '@plurid/plurid-react';
 import type { TreePlane, TreePlaneLocation } from '@plurid/plurid-data';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
-import { activeWorkspace, getState, subscribe } from '../state/core';
+import { activeWorkspace, getState, subscribe } from '@/renderer/state/core';
 import { flattenTree, hostID } from './tree';
 
 /** A plane as the space holds it: its top left corner, the way it faces and its size. */

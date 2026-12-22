@@ -1,7 +1,7 @@
-import type { PreviewContext } from '../contracts';
-import { BinaryDocument } from '../binary/BinaryDocument';
-import { RecordGrid } from '../records/RecordGrid';
-import { readDBF } from '../../../domain/previews/records/dbf';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { BinaryDocument } from '@/renderer/previews/binary/BinaryDocument';
+import { RecordGrid } from '@/renderer/previews/records/RecordGrid';
+import { readDBF } from '@/domain/previews/records/dbf';
 
 export default function DBFPreview(context: PreviewContext) {
   return (

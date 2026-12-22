@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SavedState } from '../src/domain/contracts';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { SavedState } from '@/domain/contracts';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   addPane,
@@ -17,7 +17,7 @@ import {
   storageAdapter,
   switchWorkspace,
   updatePane,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const save = vi.fn(async (state: SavedState) => {
   stateSchema.parse(state);

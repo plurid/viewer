@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { definitionSourceNotice, definitionWasRemoved } from '../src/domain/workspaces/catalog';
+import { definitionSourceNotice, definitionWasRemoved } from '@/domain/workspaces/catalog';
 import type {
   DefinitionCatalog,
   ProjectManagerReadState,
   WorkspaceDefinitionSource,
   FoundWorkspaceState,
-} from '../src/domain/workspaces/definitions/schema';
+} from '@/domain/workspaces/definitions/schema';
 
 const catalog = (
   state: ProjectManagerReadState,

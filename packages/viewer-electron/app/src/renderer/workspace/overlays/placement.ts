@@ -1,4 +1,4 @@
-import type { MinimapCorner } from '../../../domain/contracts';
+import type { MinimapCorner } from '@/domain/contracts';
 
 const overviewInset = 16;
 const overviewClearance = 8;

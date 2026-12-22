@@ -1,25 +1,29 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { PasswordResponses, PixelsPerInch, TextLayer, type PDFDocumentProxy } from 'pdfjs-dist';
-import { Research, type RenderedText } from '../pdf/Research';
-import { loadPDF } from '../pdf/paper-info';
-import { PreviewToolbar, usePreviewCommands, useSelectionReader } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
-import { pdfCanvasRatio, pdfScale, pdfZoom, type PDFZoom } from '../pdf-viewport';
-import type { PreviewContext } from '../contracts';
-import { Empty, IconButton, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { pageControls } from '../page-controls';
-import { getState, report } from '../../state/store';
-import { PDFOutline, PDFThumbnails } from '../pdf/PDFSidebar';
-import { EvidenceOverlay } from '../EvidenceOverlay';
-import { darkSheetStyle, drawPage, type PageDrawing } from '../pdf/darken';
-import { outlinesBounds, regionScale } from '../../../domain/files/regions';
-import type { EvidenceNavigation } from '../../../domain/files/inspection';
+import { Research, type RenderedText } from '@/renderer/previews/pdf/Research';
+import { loadPDF } from '@/renderer/previews/pdf/paper-info';
+import {
+  PreviewToolbar,
+  usePreviewCommands,
+  useSelectionReader,
+} from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import { pdfCanvasRatio, pdfScale, pdfZoom, type PDFZoom } from '@/renderer/previews/pdf-viewport';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { Empty, IconButton, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { pageControls } from '@/renderer/previews/page-controls';
+import { getState, report } from '@/renderer/state/store';
+import { PDFOutline, PDFThumbnails } from '@/renderer/previews/pdf/PDFSidebar';
+import { EvidenceOverlay } from '@/renderer/previews/EvidenceOverlay';
+import { darkSheetStyle, drawPage, type PageDrawing } from '@/renderer/previews/pdf/darken';
+import { outlinesBounds, regionScale } from '@/domain/files/regions';
+import type { EvidenceNavigation } from '@/domain/files/inspection';
 
 type PDFSidebar = 'none' | 'pages' | 'outline' | 'research';
 

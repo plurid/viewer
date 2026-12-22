@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * A PDF WITH DARK PAGES. pdf.js draws the printed page off screen, where it is turned dark and its
  * photographs put back as they were, and only then shown, so nothing white flashes; light pages
@@ -11,14 +11,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import PDFPreview from '../src/renderer/previews/modules/PDFPreview';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import type { EvidenceAnchor } from '../src/domain/files/inspection';
-import {
-  contrast,
-  darkPageMatrix,
-  type PageColors,
-} from '../src/domain/previews/documents/dark-pages';
+import PDFPreview from '@/renderer/previews/modules/PDFPreview';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import type { EvidenceAnchor } from '@/domain/files/inspection';
+import { contrast, darkPageMatrix, type PageColors } from '@/domain/previews/documents/dark-pages';
 import { mockElementBox } from './support/layout';
 
 const pdf = vi.hoisted(() => ({
@@ -35,14 +31,14 @@ vi.mock('pdfjs-dist', () => ({
     cancel() {}
   },
 }));
-vi.mock('../src/renderer/previews/controls', () => ({
+vi.mock('@/renderer/previews/controls', () => ({
   PreviewToolbar: ({ children }: PropsWithChildren) => <div>{children}</div>,
   useSelectionReader: () => {},
   usePreviewCommands: (_context: unknown, commands: readonly PreviewCommand[]) => {
     pdf.commands = commands;
   },
 }));
-vi.mock('../src/renderer/ui/primitives', () => ({
+vi.mock('@/renderer/ui/primitives', () => ({
   IconButton: ({ label, ...props }: { label: string } & Record<string, unknown>) => (
     <button aria-label={label} {...props} />
   ),
@@ -53,8 +49,8 @@ vi.mock('../src/renderer/ui/primitives', () => ({
   ),
   Loading: () => <div>Opening PDF</div>,
 }));
-vi.mock('../src/renderer/ui/ChoiceMenu', () => ({ ChoiceButton: () => null }));
-vi.mock('../src/renderer/state/store', () => ({
+vi.mock('@/renderer/ui/ChoiceMenu', () => ({ ChoiceButton: () => null }));
+vi.mock('@/renderer/state/store', () => ({
   getState: () => ({ bootstrap: { platform: 'darwin' } }),
   report: vi.fn(),
 }));
@@ -408,8 +404,7 @@ describe('what dark pages leave alone', () => {
     const users: string[] = [];
     for (const file of files) {
       const text = await fs.readFile(path.join(source, file), 'utf8');
-      if (/from '[./]*(pdf\/)?darken'|from '[./]*previews\/pdf\/darken'/.test(text))
-        users.push(file);
+      if (/from '[^']*\/darken'/.test(text)) users.push(file);
     }
     expect(users.sort()).toEqual([
       'renderer/previews/FirstPagePicture.tsx',

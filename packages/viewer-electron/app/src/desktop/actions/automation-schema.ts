@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { reservedEnvironment } from '../terminals/process-environment';
-import { lineSchema } from '../preferences/keymap-schema';
-import { parseCommandLine } from '../../domain/command-line/verbs';
+import { reservedEnvironment } from '@/desktop/terminals/process-environment';
+import { lineSchema } from '@/desktop/preferences/keymap-schema';
+import { parseCommandLine } from '@/domain/command-line/verbs';
 const processString = z
   .string()
   .max(32768)
@@ -171,4 +171,4 @@ export const customActionSchema = z
   .strict()
   .refine((action) => action.when.min <= action.when.max, 'Selection minimum exceeds maximum.');
 // One definition, shared with portable project files.
-export { folderOverrideSchema } from '../../domain/workspaces/project';
+export { folderOverrideSchema } from '@/domain/workspaces/project';

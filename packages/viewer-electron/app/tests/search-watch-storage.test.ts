@@ -10,12 +10,12 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import type { SearchBatch, SavedState, DesktopEvent } from '../src/domain/contracts';
-import { Search } from '../src/desktop/search/search';
-import { Watchers } from '../src/desktop/files/watchers';
-import { Storage } from '../src/desktop/persistence/storage';
-import { folderPane } from '../src/renderer/state/store';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { SearchBatch, SavedState, DesktopEvent } from '@/domain/contracts';
+import { Search } from '@/desktop/search/search';
+import { Watchers } from '@/desktop/files/watchers';
+import { Storage } from '@/desktop/persistence/storage';
+import { folderPane } from '@/renderer/state/store';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 let root: string;
 beforeEach(async () => {
   root = await temporaryRoot('viewer-services-');

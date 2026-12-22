@@ -1,19 +1,22 @@
 import { Suspense, useRef, useState } from 'react';
-import { lazyComponent } from '../ui/lazy';
-import type { CommandRequest } from '../commands/registry';
-import type { CapturedTarget, CustomAction } from '../../domain/automation/actions';
-import { ActionParameters } from '../commands/ActionParameters';
-import type { FileEntry } from '../../domain/contracts';
-import { plural } from '../../domain/plural';
-import type { ImageExportPreset, PDFExportPreset } from '../../domain/operations/export-presets';
-import type { WorkspaceController } from '../workspace/context';
-import type { TaskWorkflowDraft } from '../../domain/command-line/task';
-import { Dialog, NameDialog } from '../ui/primitives';
-import { GoToFolderDialog } from '../explorer/GoToFolderDialog';
-import { captureCurrentLayout, saveLayoutTemplate } from '../commands/window-commands/templates';
-import { captureProfile, saveProfile } from '../commands/window-commands/profiles';
-import { commandName } from '../command-line/names';
-import { userCommands } from '../command-line/run';
+import { lazyComponent } from '@/renderer/ui/lazy';
+import type { CommandRequest } from '@/renderer/commands/registry';
+import type { CapturedTarget, CustomAction } from '@/domain/automation/actions';
+import { ActionParameters } from '@/renderer/commands/ActionParameters';
+import type { FileEntry } from '@/domain/contracts';
+import { plural } from '@/domain/plural';
+import type { ImageExportPreset, PDFExportPreset } from '@/domain/operations/export-presets';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { TaskWorkflowDraft } from '@/domain/command-line/task';
+import { Dialog, NameDialog } from '@/renderer/ui/primitives';
+import { GoToFolderDialog } from '@/renderer/explorer/GoToFolderDialog';
+import {
+  captureCurrentLayout,
+  saveLayoutTemplate,
+} from '@/renderer/commands/window-commands/templates';
+import { captureProfile, saveProfile } from '@/renderer/commands/window-commands/profiles';
+import { commandName } from '@/renderer/command-line/names';
+import { userCommands } from '@/renderer/command-line/run';
 import {
   announce,
   deleteWorkspace,
@@ -26,72 +29,72 @@ import {
   saveCollection,
   switchWorkspace,
   useViewer,
-} from '../state/store';
-import { slugID } from '../../domain/ids';
-import { DefinitionDialog } from '../ui/workspace/DefinitionDialog';
-import type { DefinitionDialogKind } from '../ui/workspace/DefinitionDialog';
-import type { WorkspaceTab } from '../ui/workspace/WorkspacesDialog';
-import { connectToServer } from '../remote/connect';
+} from '@/renderer/state/store';
+import { slugID } from '@/domain/ids';
+import { DefinitionDialog } from '@/renderer/ui/workspace/DefinitionDialog';
+import type { DefinitionDialogKind } from '@/renderer/ui/workspace/DefinitionDialog';
+import type { WorkspaceTab } from '@/renderer/ui/workspace/WorkspacesDialog';
+import { connectToServer } from '@/renderer/remote/connect';
 
 // each dialog's code loads the first time it opens
 const BackupDialog = lazyComponent(() =>
-  import('../persistence/BackupDialog').then((module) => module.BackupDialog),
+  import('@/renderer/persistence/BackupDialog').then((module) => module.BackupDialog),
 );
 const CapabilitiesDialog = lazyComponent(() =>
-  import('../commands/CapabilitiesDialog').then((module) => module.CapabilitiesDialog),
+  import('@/renderer/commands/CapabilitiesDialog').then((module) => module.CapabilitiesDialog),
 );
 const CommitDialog = lazyComponent(() =>
-  import('../git/CommitDialog').then((module) => module.CommitDialog),
+  import('@/renderer/git/CommitDialog').then((module) => module.CommitDialog),
 );
 const WorktreesDialog = lazyComponent(() =>
-  import('../git/worktrees/WorktreesDialog').then((module) => module.WorktreesDialog),
+  import('@/renderer/git/worktrees/WorktreesDialog').then((module) => module.WorktreesDialog),
 );
 const PreviewCompatibility = lazyComponent(() =>
-  import('../previews/PreviewCompatibility').then((module) => module.PreviewCompatibility),
+  import('@/renderer/previews/PreviewCompatibility').then((module) => module.PreviewCompatibility),
 );
 const WorkDialog = lazyComponent(() =>
-  import('../agents/WorkDialog').then((module) => module.WorkDialog),
+  import('@/renderer/agents/WorkDialog').then((module) => module.WorkDialog),
 );
 const SessionsDialog = lazyComponent(() =>
-  import('../chat/SessionsDialog').then((module) => module.SessionsDialog),
+  import('@/renderer/chat/SessionsDialog').then((module) => module.SessionsDialog),
 );
 const ServersDialog = lazyComponent(() =>
-  import('../local-servers/ServersDialog').then((module) => module.ServersDialog),
+  import('@/renderer/local-servers/ServersDialog').then((module) => module.ServersDialog),
 );
 const ObservationDialog = lazyComponent(() =>
-  import('../agents/ObservationDialog').then((module) => module.ObservationDialog),
+  import('@/renderer/agents/ObservationDialog').then((module) => module.ObservationDialog),
 );
 const RunCommandDialog = lazyComponent(() =>
-  import('../terminals/RunCommandDialog').then((module) => module.RunCommandDialog),
+  import('@/renderer/terminals/RunCommandDialog').then((module) => module.RunCommandDialog),
 );
 const NotesDialog = lazyComponent(() =>
-  import('../notes/NotesDialog').then((module) => module.NotesDialog),
+  import('@/renderer/notes/NotesDialog').then((module) => module.NotesDialog),
 );
 const ImageToolsDialog = lazyComponent(() =>
-  import('../media/ImageToolsDialog').then((module) => module.ImageToolsDialog),
+  import('@/renderer/media/ImageToolsDialog').then((module) => module.ImageToolsDialog),
 );
 const OptimizeDialog = lazyComponent(() =>
-  import('../media/OptimizeDialog').then((module) => module.OptimizeDialog),
+  import('@/renderer/media/OptimizeDialog').then((module) => module.OptimizeDialog),
 );
 const PDFToolsDialog = lazyComponent(() =>
-  import('../pdf-tools/PDFToolsDialog').then((module) => module.PDFToolsDialog),
+  import('@/renderer/pdf-tools/PDFToolsDialog').then((module) => module.PDFToolsDialog),
 );
 const TaskRequestDialog = lazyComponent(() =>
-  import('../tasks/TaskRequestDialog').then((module) => module.TaskRequestDialog),
+  import('@/renderer/tasks/TaskRequestDialog').then((module) => module.TaskRequestDialog),
 );
 const WorkspaceBackgroundDialog = lazyComponent(() =>
-  import('../ui/workspace/WorkspaceBackgroundDialog').then(
+  import('@/renderer/ui/workspace/WorkspaceBackgroundDialog').then(
     (module) => module.WorkspaceBackgroundDialog,
   ),
 );
 const ViewsDialog = lazyComponent(() =>
-  import('../ui/workspace/ViewsDialog').then((module) => module.ViewsDialog),
+  import('@/renderer/ui/workspace/ViewsDialog').then((module) => module.ViewsDialog),
 );
 const WorkspacesDialog = lazyComponent(() =>
-  import('../ui/workspace/WorkspacesDialog').then((module) => module.WorkspacesDialog),
+  import('@/renderer/ui/workspace/WorkspacesDialog').then((module) => module.WorkspacesDialog),
 );
 const TasksDialog = lazyComponent(() =>
-  import('../tasks/TasksDialog').then((module) => module.TasksDialog),
+  import('@/renderer/tasks/TasksDialog').then((module) => module.TasksDialog),
 );
 export type WindowDialog =
   | { type: 'task-request'; id: string; draft: TaskWorkflowDraft }

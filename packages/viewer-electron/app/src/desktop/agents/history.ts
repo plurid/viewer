@@ -3,7 +3,7 @@ import type {
   AgentSessionSummary,
   HistoryConnection,
   HistorySource,
-} from '../../domain/agents/sessions';
+} from '@/domain/agents/sessions';
 import { discoverHistory } from './history-files';
 
 export interface HistoricalConversation {

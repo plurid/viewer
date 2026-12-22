@@ -1,5 +1,5 @@
 import type { MediaDraft, MediaInfo } from './documents';
-import type { MediaTransform } from '../operations/transforms';
+import type { MediaTransform } from '@/domain/operations/transforms';
 
 export function canCopyVideo(info: MediaInfo) {
   return info.video && info.videoCodec === 'h264' && (!info.audio || info.audioCodec === 'aac');

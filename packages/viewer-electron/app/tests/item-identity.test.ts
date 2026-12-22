@@ -9,9 +9,9 @@ import {
   syntheticInode,
   readTemporalIdentity,
   sameIdentity,
-} from '../src/domain/files/item-identity';
-import type { TemporalIdentity } from '../src/domain/files/item-identity';
-import { sameItem } from '../src/desktop/files/item-identity';
+} from '@/domain/files/item-identity';
+import type { TemporalIdentity } from '@/domain/files/item-identity';
+import { sameItem } from '@/desktop/files/item-identity';
 
 describe('exact unsigned file identity', () => {
   it('keeps upper-half folder, link and real file identities exact and distinct by type', () => {

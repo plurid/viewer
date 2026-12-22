@@ -3,8 +3,8 @@
  * the XML document, so the decoder is checked against Apple's own encoder.
  */
 import { expect, it } from 'vitest';
-import { decodeBinaryPlist, isBinaryPlist, xmlPlistValue } from '../src/domain/previews/data/plist';
-import { inspectStructured } from '../src/domain/previews/data/structured';
+import { decodeBinaryPlist, isBinaryPlist, xmlPlistValue } from '@/domain/previews/data/plist';
+import { inspectStructured } from '@/domain/previews/data/structured';
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

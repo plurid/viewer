@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { planeIsActive } from '../src/renderer/previews/activity';
+import { planeIsActive } from '@/renderer/previews/activity';
 
 it('keeps painted frozen planes live when the camera zooms out', () => {
   expect(planeIsActive({ shown: true, culled: 'visible' })).toBe(true);

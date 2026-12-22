@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { AgentProposal } from '../src/domain/agents/requests';
-import type { ActionPlan } from '../src/domain/services';
-import type { OperationPlan } from '../src/domain/operations/operation-plan';
-import { itemIdentity } from '../src/domain/files/item-identity';
-import { AgentReview } from '../src/renderer/actions/AgentReview';
-import { ActionHub } from '../src/renderer/actions/ActionHub';
+import type { AgentProposal } from '@/domain/agents/requests';
+import type { ActionPlan } from '@/domain/services';
+import type { OperationPlan } from '@/domain/operations/operation-plan';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { AgentReview } from '@/renderer/actions/AgentReview';
+import { ActionHub } from '@/renderer/actions/ActionHub';
 import {
   OperationReviewControls,
   reviewOperationPlan,
-} from '../src/renderer/ui/operations/OperationReview';
-import { initialize } from '../src/renderer/state/store';
-import { PathHome } from '../src/renderer/ui/PathLabel';
-import { CheckpointControls } from '../src/renderer/ui/operations/Checkpoints';
+} from '@/renderer/ui/operations/OperationReview';
+import { initialize } from '@/renderer/state/store';
+import { PathHome } from '@/renderer/ui/PathLabel';
+import { CheckpointControls } from '@/renderer/ui/operations/Checkpoints';
 import { mockElementBox } from './support/layout';
-import { sendWindowEvent } from '../src/renderer/app/window-events';
+import { sendWindowEvent } from '@/renderer/app/window-events';
 
 const workspace = vi.hoisted(() => ({
   rootID: vi.fn(() => 'root'),
 }));
-vi.mock('../src/renderer/workspace/context', () => ({ useWorkspace: () => workspace }));
+vi.mock('@/renderer/workspace/context', () => ({ useWorkspace: () => workspace }));
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {

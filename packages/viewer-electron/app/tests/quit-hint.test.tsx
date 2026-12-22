@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { QuitHint } from '../src/renderer/app/QuitHint';
+import type { DesktopEvent } from '@/domain/contracts';
+import { QuitHint } from '@/renderer/app/QuitHint';
 
 afterEach(() => {
   cleanup();

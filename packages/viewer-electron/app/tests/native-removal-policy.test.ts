@@ -3,7 +3,7 @@ import {
   guardNativeTestRemovals,
   guardTestTrash,
   nativeTestRemovalsBlocked,
-} from '../src/desktop/native/test-removal-policy';
+} from '@/desktop/native/test-removal-policy';
 
 const isolatedTest = {
   VIEWER_RENDER_TEST: '1',

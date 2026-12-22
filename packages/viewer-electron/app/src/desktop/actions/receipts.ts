@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import type { ExecutionTask } from '../../domain/automation/actions';
+import type { ExecutionTask } from '@/domain/automation/actions';
 import {
   receiptSchema,
   receiptLimit,
@@ -10,10 +10,14 @@ import {
   type CommandReceipt,
   type ReceiptRequest,
   type ReceiptReply,
-} from '../../domain/automation/receipts';
-import { assertPrivateFile, inspectReviewedFile, type ReviewedFile } from '../native/reviewed-file';
-import { DocumentStore } from '../persistence/document-store';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/automation/receipts';
+import {
+  assertPrivateFile,
+  inspectReviewedFile,
+  type ReviewedFile,
+} from '@/desktop/native/reviewed-file';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { errorMessage } from '@/domain/errors';
 
 /** Private human-command evidence. Closing a view never removes a receipt or replays a command. */
 export class CommandReceipts {

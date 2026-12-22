@@ -1,27 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType } from 'react';
-import type { FileEntry, Resource } from '../../domain/contracts';
-import type { FileGuess } from '../../domain/files/file-guess';
-import type { FileIdentity } from '../../domain/files/signatures';
-import type { HeaderDetail } from '../../domain/files/binary-headers';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { FileGuess } from '@/domain/files/file-guess';
+import type { FileIdentity } from '@/domain/files/signatures';
+import type { HeaderDetail } from '@/domain/files/binary-headers';
 import type { PreviewContext, PreviewModule } from './contracts';
 import {
   confirmedFormats,
   directoryProbe,
   identifyBytes,
   identifyProbe,
-} from '../../domain/files/signatures';
-import { headerDetails } from '../../domain/files/binary-headers';
+} from '@/domain/files/signatures';
+import { headerDetails } from '@/domain/files/binary-headers';
 import {
   splitArchiveAdvice,
   splitArchivePart,
   splitArchivePartLabel,
-} from '../../domain/files/archive-limits';
-import type { SplitArchivePart } from '../../domain/files/archive-limits';
+} from '@/domain/files/archive-limits';
+import type { SplitArchivePart } from '@/domain/files/archive-limits';
 import { previewProblem } from './preview-problem';
-import { titleCase } from '../../domain/title-case';
-import { ErrorBoundary } from '../ui/primitives';
-import { getState, report, useViewer } from '../state/store';
+import { titleCase } from '@/domain/title-case';
+import { ErrorBoundary } from '@/renderer/ui/primitives';
+import { getState, report, useViewer } from '@/renderer/state/store';
 import { choosePreview, previewModules } from './registry';
 import { loadedPreviewModule, preloadPreviewModule } from './module-loading';
 import { HexView } from './HexView';

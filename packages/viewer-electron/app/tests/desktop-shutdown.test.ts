@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Desktop } from '../src/desktop/bridge';
-import { AgentBroker } from '../src/desktop/agents/agent-broker';
-import { AgentServiceTools } from '../src/desktop/agents/service-tools';
-import { Workflows } from '../src/desktop/automation/workflows';
-import { fileCoordination } from '../src/desktop/files/file-coordination';
-import { defaultSettings } from '../src/domain/services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { SettingsService } from '../src/desktop/preferences/settings';
-import type { AgentRequests } from '../src/desktop/agents/agent-requests';
+import { Desktop } from '@/desktop/bridge';
+import { AgentBroker } from '@/desktop/agents/agent-broker';
+import { AgentServiceTools } from '@/desktop/agents/service-tools';
+import { Workflows } from '@/desktop/automation/workflows';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { defaultSettings } from '@/domain/services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { SettingsService } from '@/desktop/preferences/settings';
+import type { AgentRequests } from '@/desktop/agents/agent-requests';
 
 vi.mock('electron', () => ({ ipcMain: { removeHandler: vi.fn() } }));
-vi.mock('../src/desktop/native/macos-files', () => ({
+vi.mock('@/desktop/native/macos-files', () => ({
   macFiles: () => ({ dismissFilePanels: () => {} }),
 }));
 

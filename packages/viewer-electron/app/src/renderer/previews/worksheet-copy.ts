@@ -1,11 +1,11 @@
 import type { PreviewContext } from './contracts';
-import type { TableBounds } from '../../domain/previews/documents/table-selection';
-import type { WorkbookRow, WorkbookMerge } from '../../domain/previews/documents/office';
+import type { TableBounds } from '@/domain/previews/documents/table-selection';
+import type { WorkbookRow, WorkbookMerge } from '@/domain/previews/documents/office';
 import {
   checkCopyRange,
   rangesIntersect,
   tableTSV,
-} from '../../domain/previews/documents/table-selection';
+} from '@/domain/previews/documents/table-selection';
 
 /** Fetch bounded pages through the existing resource capability, without changing the visible page. */
 export async function worksheetTSV(

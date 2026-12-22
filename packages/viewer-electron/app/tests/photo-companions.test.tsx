@@ -2,8 +2,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { context } from './support/readers';
-import { photoCompanions } from '../src/domain/previews/images/companions';
-import { PhotoCompanions } from '../src/renderer/previews/images/PhotoCompanions';
+import { photoCompanions } from '@/domain/previews/images/companions';
+import { PhotoCompanions } from '@/renderer/previews/images/PhotoCompanions';
 
 const file = (name: string) => {
   const item = context(name, '').resource.entry;

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
-import type { DesktopEvent } from '../src/domain/contracts';
-import { terminalSession, trimTerminals } from '../src/renderer/terminals/sessions';
+import type { DesktopEvent } from '@/domain/contracts';
+import { terminalSession, trimTerminals } from '@/renderer/terminals/sessions';
 
 const fake = vi.hoisted(() => ({
   opened: vi.fn(),

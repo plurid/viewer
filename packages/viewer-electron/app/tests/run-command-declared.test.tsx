@@ -1,26 +1,23 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import type {
-  DeclaredCommand,
-  DeclaredCommandsReply,
-} from '../src/domain/terminals/declared-commands';
-import { RunCommandDialog } from '../src/renderer/terminals/RunCommandDialog';
-import { QuickCommand } from '../src/renderer/terminals/QuickCommand';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { activeWorkspace, getState, update } from '../src/renderer/state/core';
-import { initialize } from '../src/renderer/state/store';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import type { DeclaredCommand, DeclaredCommandsReply } from '@/domain/terminals/declared-commands';
+import { RunCommandDialog } from '@/renderer/terminals/RunCommandDialog';
+import { QuickCommand } from '@/renderer/terminals/QuickCommand';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { activeWorkspace, getState, update } from '@/renderer/state/core';
+import { initialize } from '@/renderer/state/store';
 import {
   editQuickCommand,
   observeQuickCommands,
   quickCommandSnapshot,
-} from '../src/renderer/terminals/quick-command';
-import { createTerminalHandlers } from '../src/desktop/ipc/terminal-handlers';
-import { schemas, methodWindows } from '../src/desktop/ipc/schemas';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/renderer/terminals/quick-command';
+import { createTerminalHandlers } from '@/desktop/ipc/terminal-handlers';
+import { schemas, methodWindows } from '@/desktop/ipc/schemas';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { readFileSync } from 'node:fs';
 
 let root: string;

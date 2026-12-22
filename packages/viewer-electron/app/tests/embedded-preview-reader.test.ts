@@ -9,8 +9,8 @@ import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { strToU8, zipSync } from 'fflate';
 import type { Zippable } from 'fflate';
-import { Resources } from '../src/desktop/previews/resources';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { Resources } from '@/desktop/previews/resources';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string, resources: Resources;
 beforeEach(async () => {

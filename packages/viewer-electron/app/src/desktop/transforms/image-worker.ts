@@ -1,9 +1,9 @@
-import { workerPort } from '../workers/worker-port';
+import { workerPort } from '@/desktop/workers/worker-port';
 import { inspectImage, previewSvg, transformImage } from './image';
 import { layoutImageSession } from './layout-image';
 import type { LayoutImageRequest } from './layout-image';
-import { imageTransformSchema } from '../../domain/operations/transforms';
-import { errorMessage } from '../../domain/errors';
+import { imageTransformSchema } from '@/domain/operations/transforms';
+import { errorMessage } from '@/domain/errors';
 /** A layout's requests share one session: its canvas lives here between them. */
 let layout: ReturnType<typeof layoutImageSession> | undefined;
 workerPort.on('message', async (event) => {

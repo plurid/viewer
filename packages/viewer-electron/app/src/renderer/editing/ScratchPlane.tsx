@@ -1,20 +1,21 @@
-import { effectiveWindowSettings } from '../state/effective-ui';
+import { rememberFile } from '@/renderer/state/recent-files';
+import { effectiveWindowSettings } from '@/renderer/state/effective-ui';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { ScratchPane } from '../../domain/contracts';
-import { textLanguages } from '../../domain/editing/languages';
-import { Loading } from '../ui/primitives';
-import { useShortcutGlyphs } from '../keys/hints';
-import { withShortcut } from '../../domain/preferences/shortcuts';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { usePreviewControlsSlot } from '../previews/controls';
-import { getState, replacePane, report, updatePane, useViewer } from '../state/store';
+import type { ScratchPane } from '@/domain/contracts';
+import { textLanguages } from '@/domain/editing/languages';
+import { Loading } from '@/renderer/ui/primitives';
+import { useShortcutGlyphs } from '@/renderer/keys/hints';
+import { withShortcut } from '@/domain/preferences/shortcuts';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { usePreviewControlsSlot } from '@/renderer/previews/controls';
+import { getState, replacePane, report, updatePane, useViewer } from '@/renderer/state/store';
 import { discardBuffer, keepBuffer, readBuffer } from './buffers';
 import { registerEditingPlane, type EditorHandle } from './planes';
 import { continueEditing, sessionContinues, takeSession } from './sessions';
 import { scratchFileName } from './unsaved';
 
-const TextEditor = lazy(() => import('../previews/editor/TextEditor'));
+const TextEditor = lazy(() => import('@/renderer/previews/editor/TextEditor'));
 
 /**
  * A scratch plane: text that is not a file yet, kept in the profile as it is typed, so a
@@ -104,6 +105,7 @@ export default function ScratchPlane({
       session,
     );
     if (!result) return false;
+    rememberFile(result.file);
     clearTimeout(timer.current);
     timer.current = undefined;
     await discardBuffer(bufferID);

@@ -1,6 +1,6 @@
 import { namesServer } from './registry';
 import type { CommandContext, CommandRegistry, ResolvedCommand } from './registry';
-import { humanDefinitionCommand } from '../../domain/agents/safety';
+import { humanDefinitionCommand } from '@/domain/agents/safety';
 
 /**
  * Window actions keep their own scope; publishing a file selection must not hide them. A plane

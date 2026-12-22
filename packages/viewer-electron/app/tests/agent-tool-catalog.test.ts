@@ -1,14 +1,10 @@
-import type { AgentCapability } from '../src/domain/agents/clients';
-import type { AgentToolName } from '../src/desktop/agents/tool-catalog';
+import type { AgentCapability } from '@/domain/agents/clients';
+import type { AgentToolName } from '@/desktop/agents/tool-catalog';
 import { describe, expect, it } from 'vitest';
-import { maxQueryLength } from '../src/domain/search/query';
-import { agentTools } from '../src/desktop/agents/agent-tools';
-import { serviceToolNames, serviceTools } from '../src/desktop/agents/service-catalog';
-import {
-  agentToolCatalog,
-  isAgentToolName,
-  toolCapability,
-} from '../src/desktop/agents/tool-catalog';
+import { maxQueryLength } from '@/domain/search/query';
+import { agentTools } from '@/desktop/agents/agent-tools';
+import { serviceToolNames, serviceTools } from '@/desktop/agents/service-catalog';
+import { agentToolCatalog, isAgentToolName, toolCapability } from '@/desktop/agents/tool-catalog';
 
 /** The broker's capability rule before the catalog existed, kept as the reference. */
 function previousCapability(name: string): AgentCapability | undefined {

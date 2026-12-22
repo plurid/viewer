@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useViewer } from '../state/store';
-import { needsOperationsAttention } from '../state/jobs';
+import { useViewer } from '@/renderer/state/store';
+import { needsOperationsAttention } from '@/renderer/state/jobs';
 
 /** Brief successful operations stay quiet; decisions and failures never wait. */
 export function useOperationsIndicator(): boolean {

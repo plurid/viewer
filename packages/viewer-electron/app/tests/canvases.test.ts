@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Canvases } from '../src/desktop/canvases/service';
-import { canvasAssetFile } from '../src/domain/canvases/document';
-import { temporaryRoot } from '../tools/temporary';
-import { loadCanvasLibraries } from '../tools/canvas-libraries';
+import { Canvases } from '@/desktop/canvases/service';
+import { canvasAssetFile } from '@/domain/canvases/document';
+import { temporaryRoot } from '@tools/temporary';
+import { loadCanvasLibraries } from '@tools/canvas-libraries';
 
 let root: string;
 let canvases: Canvases;

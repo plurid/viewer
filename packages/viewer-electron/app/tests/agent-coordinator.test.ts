@@ -1,12 +1,12 @@
-import { entryForScan } from '../src/desktop/files/filesystem';
-import { sourceVersion } from '../src/domain/files/inspection';
+import { entryForScan } from '@/desktop/files/filesystem';
+import { sourceVersion } from '@/domain/files/inspection';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { AgentCoordinator } from '../src/desktop/agents/coordinator';
-import { blankMemory, defaultPolicy, type WorkPlan } from '../src/domain/agents/delegation';
-import { WorkProblem, type WorkAdapter } from '../src/desktop/agents/work-adapter';
+import { temporaryRoot } from '@tools/temporary';
+import { AgentCoordinator } from '@/desktop/agents/coordinator';
+import { blankMemory, defaultPolicy, type WorkPlan } from '@/domain/agents/delegation';
+import { WorkProblem, type WorkAdapter } from '@/desktop/agents/work-adapter';
 
 async function setup() {
   const data = await realpath(await temporaryRoot('viewer-work-'));
@@ -140,7 +140,7 @@ it('restores a saved run as interrupted, never replays requests, and does not pe
 });
 
 it('shows managed work alongside project sessions, with results and no authority to restart', async () => {
-  const { AgentSessions } = await import('../src/desktop/agents/sessions');
+  const { AgentSessions } = await import('@/desktop/agents/sessions');
   const { open, plan, directory, data, execute } = await setup();
   const service = open();
   const sessions = new AgentSessions(data, () => {}, undefined, service);

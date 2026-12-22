@@ -1,9 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { temporaryRoot } from '../tools/temporary';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { readSavedPage } from '../src/desktop/previews/saved-pages';
+import { temporaryRoot } from '@tools/temporary';
+import { extractDocument } from '@/desktop/previews/formats';
+import { readSavedPage } from '@/desktop/previews/saved-pages';
 
 const opened = vi.hoisted(() => vi.fn());
 vi.mock('@hiraokahypertools/pst-extractor', () => ({ openPst: opened }));

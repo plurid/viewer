@@ -1,7 +1,7 @@
 /** Private state only: closing a project never invokes file mutations. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { ProjectAssociation } from '../src/domain/workspaces/project';
-import { stateSchema } from '../src/desktop/persistence/storage';
+import type { ProjectAssociation } from '@/domain/workspaces/project';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   addCollectionPane,
@@ -20,7 +20,7 @@ import {
   setActivePane,
   storageAdapter,
   switchWorkspace,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const save = vi.fn(async (value: unknown) => {
   stateSchema.parse(value);

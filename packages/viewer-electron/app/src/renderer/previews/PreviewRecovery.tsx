@@ -1,9 +1,9 @@
 import { previewProblem } from './preview-problem';
-import { sameCapturedItem } from '../../domain/files/entries';
+import { sameCapturedItem } from '@/domain/files/entries';
 import { useState } from 'react';
-import type { FileEntry } from '../../domain/contracts';
-import { renamedSibling } from '../../domain/previews/recovery';
-import { NameDialog, tryAgainLabel } from '../ui/primitives';
+import type { FileEntry } from '@/domain/contracts';
+import { renamedSibling } from '@/domain/previews/recovery';
+import { NameDialog, tryAgainLabel } from '@/renderer/ui/primitives';
 
 export function PreviewRecovery({
   path,

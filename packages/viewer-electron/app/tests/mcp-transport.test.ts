@@ -2,25 +2,25 @@ import { describe, it, expect, vi } from 'vitest';
 import { Duplex, PassThrough } from 'node:stream';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import type { AgentConnection } from '../src/domain/agents/clients';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import type { AgentConnection } from '@/domain/agents/clients';
 import {
   agentConnectionAdvice,
   maxAgentReadBytes,
   maxAgentReplyBytes,
-} from '../src/domain/agents/clients';
+} from '@/domain/agents/clients';
 const { connect, createServer } = vi.hoisted(() => ({
   connect: vi.fn(),
   createServer: vi.fn(),
 }));
 vi.mock('node:net', () => ({ connect, createServer }));
-import { runMCPClient } from '../src/desktop/agents/mcp-client';
-import { AgentBroker, replyLine } from '../src/desktop/agents/agent-broker';
-import { defaultSettings } from '../src/domain/services';
-import type { FileServices } from '../src/desktop/files/file-services';
-import type { ActionPlanner } from '../src/desktop/actions/planner';
-import type { AgentRequests } from '../src/desktop/agents/agent-requests';
-import type { SettingsService } from '../src/desktop/preferences/settings';
+import { runMCPClient } from '@/desktop/agents/mcp-client';
+import { AgentBroker, replyLine } from '@/desktop/agents/agent-broker';
+import { defaultSettings } from '@/domain/services';
+import type { FileServices } from '@/desktop/files/file-services';
+import type { ActionPlanner } from '@/desktop/actions/planner';
+import type { AgentRequests } from '@/desktop/agents/agent-requests';
+import type { SettingsService } from '@/desktop/preferences/settings';
 import { EventEmitter } from 'node:events';
 import type { Server, Socket } from 'node:net';
 const record = '{"socket":"fixture","pid":1}';

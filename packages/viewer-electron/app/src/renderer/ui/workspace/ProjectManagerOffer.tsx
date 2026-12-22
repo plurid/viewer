@@ -1,4 +1,4 @@
-import { Button } from '../primitives';
+import { Button } from '@/renderer/ui/primitives';
 
 export const projectManagerConsentText =
   'VS Code Project Manager has a project list on this Mac. Use its projects as defined workspaces? Viewer reads the list and never changes it.';

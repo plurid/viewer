@@ -4,8 +4,8 @@ import {
   mediaTransformSchema,
   pdfTransformSchema,
   pdfPagesSchema,
-} from '../../domain/operations/transforms';
-import { layoutTransformSchema } from '../../domain/layout/plan';
+} from '@/domain/operations/transforms';
+import { layoutTransformSchema } from '@/domain/layout/plan';
 
 export const proposedTransformSchema = z.discriminatedUnion('kind', [
   imageTransformSchema,

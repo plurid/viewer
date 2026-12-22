@@ -7,15 +7,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry } from '../src/domain/contracts';
-import type { GitResult } from '../src/domain/comparison/git';
-import { suggestionRules } from '../src/domain/suggestions/rules';
-import { GitBadge, knownRepository } from '../src/renderer/git/status';
-import { useFolder } from '../src/renderer/explorer/useFolder';
-import { addPane, getState, initialize, receiveSettings } from '../src/renderer/state/store';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
+import type { FileEntry } from '@/domain/contracts';
+import type { GitResult } from '@/domain/comparison/git';
+import { suggestionRules } from '@/domain/suggestions/rules';
+import { GitBadge, knownRepository } from '@/renderer/git/status';
+import { useFolder } from '@/renderer/explorer/useFolder';
+import { addPane, getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
 
 const folder = (path: string): FileEntry => ({
   path,

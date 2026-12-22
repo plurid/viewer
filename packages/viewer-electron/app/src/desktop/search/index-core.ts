@@ -5,26 +5,26 @@ import {
   withoutTopWords,
   foldText,
   type FileQuery,
-} from '../../domain/search/query';
-import type { QuerySnapshot } from '../../domain/workspaces/collections';
+} from '@/domain/search/query';
+import type { QuerySnapshot } from '@/domain/workspaces/collections';
 import { Worker } from 'node:worker_threads';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { opendir, mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
-import type { FileEntry } from '../../domain/contracts';
-import type { DocumentData } from '../../domain/services';
-import { searchEvidence, sourceVersion, sameSourceVersion } from '../../domain/files/inspection';
+import type { FileEntry } from '@/domain/contracts';
+import type { DocumentData } from '@/domain/services';
+import { searchEvidence, sourceVersion, sameSourceVersion } from '@/domain/files/inspection';
 import type {
   ApplicationSettings,
   IndexedQuery,
   IndexedResult,
   IndexStatus,
-} from '../../domain/services';
-import { absolute, entryForScan as entry } from '../files/filesystem';
-import { HiddenPaths } from '../files/hidden-paths';
+} from '@/domain/services';
+import { absolute, entryForScan as entry } from '@/desktop/files/filesystem';
+import { HiddenPaths } from '@/desktop/files/hidden-paths';
 import { searchExclusions, searchExclusionRules } from './exclusions';
-import { containsPath } from '../files/containment';
+import { containsPath } from '@/desktop/files/containment';
 const maxIndexedCharacters = 150_000;
 const candidateLimit = 20_000;
 type IndexRoot = IndexStatus['roots'][number];
@@ -33,6 +33,8 @@ const sqlLength = (value: string) => Array.from(value).length;
 
 interface IndexedEntry extends FileEntry {
   hiddenRoot?: string;
+  /** The item Git ignores that this one is, or is in. */
+  ignoredRoot?: string;
 }
 function indexedEntry(row: { path: string; data: string }): IndexedEntry {
   const item = JSON.parse(row.data) as IndexedEntry;
@@ -118,6 +120,14 @@ export class FileIndex {
           COMMIT;
         `);
       }
+      // The next crawl, which every start runs, fills it in.
+      if (version < 3)
+        this.db.exec(`
+          BEGIN;
+          ALTER TABLE files ADD COLUMN ignored INTEGER NOT NULL DEFAULT 0;
+          PRAGMA user_version=3;
+          COMMIT;
+        `);
     } catch (error) {
       this.db.close();
       throw error;
@@ -173,10 +183,11 @@ export class FileIndex {
       'DELETE FROM names WHERE rowid=(SELECT rowid FROM files WHERE path=?)',
     );
     const file = this.db.prepare(
-      `INSERT INTO files VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(path) DO UPDATE SET
+      `INSERT INTO files VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(path) DO UPDATE SET
         root=excluded.root, name=excluded.name, extension=excluded.extension,
         size=excluded.size, modified=excluded.modified, hidden=excluded.hidden,
-        directory=excluded.directory, data=excluded.data, seen=excluded.seen`,
+        directory=excluded.directory, data=excluded.data, seen=excluded.seen,
+        ignored=excluded.ignored`,
     );
     const name = this.db.prepare(
       'INSERT INTO names(rowid,name,content,path) VALUES((SELECT rowid FROM files WHERE path=?),?,?,?)',
@@ -201,6 +212,7 @@ export class FileIndex {
             name: item.name === path.basename(item.path) ? undefined : item.name,
           }),
           seen,
+          +((item as IndexedEntry).ignoredRoot !== undefined),
         );
         if (content === undefined) continue;
         const original: DocumentData =
@@ -431,6 +443,14 @@ export class FileIndex {
         params.push(sqlLength(prefix), prefix);
       } else where.push('files.hidden=0');
     }
+    if (!this.config?.includeIgnored) {
+      if (root) {
+        // A search that starts in an ignored folder, or inside it, is for what is there.
+        const prefix = root.replace(/\/$/, '') + '/';
+        where.push("(files.ignored=0 OR substr(json_extract(files.data,'$.ignoredRoot'),1,?)<>?)");
+        params.push(sqlLength(prefix), prefix);
+      } else where.push('files.ignored=0');
+    }
     let join = '';
     const long = words.filter((word) => word.length >= 3);
     const short = words.filter((word) => word.length < 3);
@@ -498,7 +518,7 @@ export class FileIndex {
     let more: boolean;
     let scanLimited = false;
     const decode = (row: { path: string; data: string }): FileEntry => {
-      const { hiddenRoot, ...item } = indexedEntry(row);
+      const { hiddenRoot, ignoredRoot: _ignoredRoot, ...item } = indexedEntry(row);
       if (root && hiddenRoot) item.hidden = hiddenRoot !== root && containsPath(root, hiddenRoot);
       return item;
     };
@@ -799,6 +819,10 @@ export class FileIndex {
         }
       });
   }
+  /** An ignored item keeps its name, for a search inside its folder, and none of its text. */
+  private namesOnly(item: IndexedEntry): boolean {
+    return item.ignoredRoot !== undefined && !this.config?.includeIgnored;
+  }
   /** Whether the document's text, and its search row, are stored for its current version. */
   private extracted(item: FileEntry): boolean {
     const row = this.db
@@ -838,7 +862,8 @@ export class FileIndex {
         after = row.rowid;
         if (!config.contentRoots.some((root) => containsPath(root, row.path))) continue;
         const item = indexedEntry(row);
-        if (item.kind !== 'file') continue;
+        // its text is read once it is on this Mac: reading it now would download it
+        if (item.kind !== 'file' || item.notDownloaded || this.namesOnly(item)) continue;
         if (this.atLimit(owner)) return false;
         // A path may have become a link since the filename pass. Only extract and
         // publish for the captured version and the still-authorized generation.
@@ -936,6 +961,8 @@ export class FileIndex {
             const item: IndexedEntry = await entry(file);
             item.hiddenRoot = await visibility.hiddenRoot(file, ownerRoot);
             item.hidden ||= item.hiddenRoot !== undefined;
+            if (await visibility.notDownloaded(file)) item.notDownloaded = true;
+            item.ignoredRoot = await visibility.ignores.ignoredRoot(file, child.isDirectory());
             let content: string | DocumentData | undefined = '';
             if (
               !item.directory &&
@@ -946,9 +973,9 @@ export class FileIndex {
               // A document whose text is stored for this version keeps it: every crawl (each
               // launch, each configuration) extracted every document under the content roots again.
               content =
-                !this.rebuilding && this.extracted(item)
+                !this.rebuilding && !this.namesOnly(item) && this.extracted(item)
                   ? undefined
-                  : this.config.indexLimitMB
+                  : this.config.indexLimitMB || item.notDownloaded || this.namesOnly(item)
                     ? ''
                     : ((await this.extract?.(file).catch(() => '')) ?? '');
             item.hidden ||= path
@@ -1068,14 +1095,22 @@ export class FileIndex {
             this.emit(this.status());
             return;
           }
-          let content: string | DocumentData = '';
+          if (await flags.notDownloaded(file)) item.notDownloaded = true;
+          item.ignoredRoot = await flags.ignores.ignoredRoot(file, item.kind === 'directory');
+          let content: string | DocumentData | undefined = '';
           if (
             !item.directory &&
             item.kind === 'file' &&
             item.size <= 16000000 &&
+            !this.namesOnly(item) &&
             this.config?.contentRoots.some((root) => containsPath(root, file))
           )
-            content = (await this.extract?.(file).catch(() => '')) ?? '';
+            // one whose contents went back to iCloud keeps the text read before
+            content = item.notDownloaded
+              ? this.extracted(item)
+                ? undefined
+                : ''
+              : ((await this.extract?.(file).catch(() => '')) ?? '');
           if (generation !== this.generation) return;
           if (!this.putMany([{ item, root, seen: this.stamp(), content }])) {
             this.invalidateChanged(item);
@@ -1092,6 +1127,14 @@ export class FileIndex {
         } catch {
           this.remove(file);
         }
+        // changed, added or gone, its rules say which files beside and below it a search finds
+        if (path.basename(file) === '.gitignore' && containsPath(root, path.dirname(file)))
+          await this.crawl(
+            [{ path: path.dirname(file), status: 'indexing', count: 0, errors: 0 }],
+            this.generation,
+            root,
+            visibility ?? new HiddenPaths(),
+          );
         this.emit(this.status());
       });
     this.updates = task;

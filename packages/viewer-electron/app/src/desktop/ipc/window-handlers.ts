@@ -1,10 +1,10 @@
 import type { BrowserWindow } from 'electron';
-import type { DiagnosticErrorFields } from '../../domain/diagnostics/failure';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
 import type { ApiHandlers } from './schemas';
-import type { HotkeyStatus } from '../windows/hotkey-window';
-import type { ShellCommand } from '../windows/shell-command';
-import type { WorkspaceSessions } from '../windows/workspace-sessions';
-import type { WindowFlushRequests } from '../windows/flush-requests';
+import type { HotkeyStatus } from '@/desktop/windows/hotkey-window';
+import type { ShellCommand } from '@/desktop/windows/shell-command';
+import type { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import type { WindowFlushRequests } from '@/desktop/windows/flush-requests';
 
 type WindowHandlers = Pick<
   ApiHandlers,

@@ -6,7 +6,7 @@ import type {
   WordInline,
   WordParagraph,
   WordTable,
-} from '../../domain/previews/documents/office';
+} from '@/domain/previews/documents/office';
 type Image = Extract<WordInline, { kind: 'image' }>;
 const blocked = ['del', 'moveFrom', 'instrText'];
 function text(node: XMLNode): string {

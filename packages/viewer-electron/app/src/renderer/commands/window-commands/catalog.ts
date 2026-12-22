@@ -1,16 +1,20 @@
-import type { CommandDefinition } from '../registry';
-import { baseName, paneTitle } from '../../../domain/workspaces/planes';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import { recentFileFamily } from '@/domain/files/recent-files';
+import type { IconName } from '@/renderer/ui/Icon';
+import { openRecentFile } from '@/renderer/state/recent-files';
+import { recentFilePrefix } from '@/renderer/commands/palette-sections';
+import { baseName, paneTitle, parentPath } from '@/domain/workspaces/planes';
 import type { WindowScopes } from './scope';
 import {
   definitionSourceNotice,
   definitionWasRemoved,
   linkedDefinition,
   orderedWorkspaces,
-} from '../../../domain/workspaces/catalog';
-import { searchableDefinition } from '../../../domain/workspaces/definitions/query';
-import { openDefinition } from '../../state/definitions';
-import { homeText } from '../../../domain/files/path-label';
-import { getState } from '../../state/store';
+} from '@/domain/workspaces/catalog';
+import { searchableDefinition } from '@/domain/workspaces/definitions/query';
+import { openDefinition } from '@/renderer/state/definitions';
+import { homeText } from '@/domain/files/path-label';
+import { getState } from '@/renderer/state/store';
 
 /** Dynamic entries: workspaces, open planes, places and saved searches. */
 export function catalogCommands({
@@ -154,6 +158,19 @@ export function catalogCommands({
           directory: true,
           modelRequest: context.modelRequest,
         }),
+    });
+  for (const path of state.saved.recentFiles ?? [])
+    commands.push({
+      id: `${recentFilePrefix}${path}`,
+      label: baseName(path),
+      group: 'Recent files',
+      detail: parentPath(path),
+      detailPath: parentPath(path),
+      icon: recentFileFamily(baseName(path)) as IconName,
+      remember: false,
+      when: windowScope,
+      run: (context) =>
+        openRecentFile(actions.workspace, path, { modelRequest: context.modelRequest }),
     });
   for (const search of state.settings.settings.savedSearches)
     commands.push({

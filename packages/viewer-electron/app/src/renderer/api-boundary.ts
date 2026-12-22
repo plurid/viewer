@@ -1,4 +1,4 @@
-import { restoreReaderError } from '../domain/previews/reader-problem';
+import { restoreReaderError } from '@/domain/previews/reader-problem';
 function restoredError(value: unknown): Error {
   if (value instanceof Error) return value;
   if (value && typeof value === 'object' && 'message' in value && typeof value.message === 'string')

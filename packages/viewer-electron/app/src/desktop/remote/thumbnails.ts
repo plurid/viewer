@@ -1,9 +1,9 @@
-import { imageTransformSchema } from '../../domain/operations/transforms';
-import type { ImageTransform } from '../../domain/operations/transforms';
-import { remoteLimits } from '../../domain/remote/limits';
-import { parseRemoteLocation } from '../../domain/remote/location';
-import { serverThumbnail } from '../../domain/remote/thumbnails';
-import type { Thumbnails } from '../previews/thumbnails';
+import { imageTransformSchema } from '@/domain/operations/transforms';
+import type { ImageTransform } from '@/domain/operations/transforms';
+import { remoteLimits } from '@/domain/remote/limits';
+import { parseRemoteLocation } from '@/domain/remote/location';
+import { serverThumbnail } from '@/domain/remote/thumbnails';
+import type { Thumbnails } from '@/desktop/previews/thumbnails';
 import type { RemoteConnections } from './connections';
 import { remoteEntry } from './folders';
 import { RangeReads } from './ranges';

@@ -7,20 +7,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/desktop/preferences/preferences-schema';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { defaultShortcuts } from '../src/domain/preferences/shortcuts';
-import { activeWorkspace, getState, initialize } from '../src/renderer/state/store';
-import { setWorkspaceSpaceColor } from '../src/renderer/state/workspaces';
-import { looks, spaceLook } from '../src/renderer/workspace/look';
-import { surfaceConfiguration } from '../src/renderer/workspace/surface-configuration';
-import { windowCommands } from '../src/renderer/commands/window';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { useTitlebar } from '../src/renderer/ui/titlebar';
-import { ColorField } from '../src/renderer/ui/ColorField';
-import { settingCatalog } from '../src/domain/preferences/catalog';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/desktop/preferences/preferences-schema';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { defaultShortcuts } from '@/domain/preferences/shortcuts';
+import { activeWorkspace, getState, initialize } from '@/renderer/state/store';
+import { setWorkspaceSpaceColor } from '@/renderer/state/workspaces';
+import { looks, spaceLook } from '@/renderer/workspace/look';
+import { surfaceConfiguration } from '@/renderer/workspace/surface-configuration';
+import { windowCommands } from '@/renderer/commands/window';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { useTitlebar } from '@/renderer/ui/titlebar';
+import { ColorField } from '@/renderer/ui/ColorField';
+import { settingCatalog } from '@/domain/preferences/catalog';
 
 const windowButtons = vi.fn(async () => {});
 beforeEach(() => {

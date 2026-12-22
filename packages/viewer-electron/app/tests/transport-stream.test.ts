@@ -9,21 +9,21 @@ import { existsSync } from 'node:fs';
 import { appendFile, copyFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   isTransportStream,
   transportStreamContent,
   transportStreamProbe,
-} from '../src/domain/media/transport-stream';
-import { defaultSettings } from '../src/domain/services';
-import { Resources } from '../src/desktop/previews/resources';
-import { DerivedPreviews } from '../src/desktop/previews/derived';
-import type { Decoder } from '../src/desktop/previews/derived';
-import { videoDecoder } from '../src/desktop/previews/video-rendition';
-import { entry } from '../src/desktop/files/filesystem';
-import { choosePreview } from '../src/renderer/previews/registry';
-import { nativeOpening } from '../src/renderer/explorer/opening';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/media/transport-stream';
+import { defaultSettings } from '@/domain/services';
+import { Resources } from '@/desktop/previews/resources';
+import { DerivedPreviews } from '@/desktop/previews/derived';
+import type { Decoder } from '@/desktop/previews/derived';
+import { videoDecoder } from '@/desktop/previews/video-rendition';
+import { entry } from '@/desktop/files/filesystem';
+import { choosePreview } from '@/renderer/previews/registry';
+import { nativeOpening } from '@/renderer/explorer/opening';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const app = fileURLToPath(new URL('../', import.meta.url));
 const files = {

@@ -4,7 +4,7 @@ import {
   validatePlan,
   workRequestSchema,
   type WorkPlan,
-} from '../src/domain/agents/delegation';
+} from '@/domain/agents/delegation';
 
 export const plan: WorkPlan = {
   directory: '/Projects/Alpha',

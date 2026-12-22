@@ -1,8 +1,8 @@
 import { mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { sourceHash } from '../tools/qualification/source';
-import { temporaryRoot } from '../tools/temporary';
+import { sourceHash } from '@tools/qualification/source';
+import { temporaryRoot } from '@tools/temporary';
 
 async function fixture() {
   const workspace = await realpath(await temporaryRoot('viewer-source-fingerprint-'));

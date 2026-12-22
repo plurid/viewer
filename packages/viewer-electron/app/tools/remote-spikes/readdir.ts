@@ -27,10 +27,10 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { parseArgs } from 'node:util';
-import type { SFTPClient } from '../../src/desktop/remote/sftp/client';
-import type { SFTPRequest } from '../../src/desktop/remote/sftp/codec';
-import { decodeListingName } from '../../src/desktop/remote/sftp/codec';
-import { temporaryRoot } from '../temporary';
+import type { SFTPClient } from '@/desktop/remote/sftp/client';
+import type { SFTPRequest } from '@/desktop/remote/sftp/codec';
+import { decodeListingName } from '@/desktop/remote/sftp/codec';
+import { temporaryRoot } from '@tools/temporary';
 import type { WirePacket } from './common';
 import {
   count,

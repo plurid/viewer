@@ -2,7 +2,7 @@
  * Generated cutting parts in millimetres: the playground's nesting set, and the fixtures the
  * nesting tests read. Each is an ASCII DXF as CAD apps export it (AC1027, LWPOLYLINE, CIRCLE).
  */
-import type { Sample } from '../types';
+import type { Sample } from '@tools/playground/types';
 import { sample } from './documents';
 
 const entity = (type: string, pairs: (string | number)[]) =>

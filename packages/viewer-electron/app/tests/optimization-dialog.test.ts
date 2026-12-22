@@ -3,12 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, ViewerAPI } from '../src/domain/contracts';
-import type { OptimizationCandidate } from '../src/domain/operations/optimization-review';
-import { OptimizeDialog } from '../src/renderer/media/OptimizeDialog';
-import { flushState, getState, initialize, receiveJob } from '../src/renderer/state/store';
+import type { FileEntry, ViewerAPI } from '@/domain/contracts';
+import type { OptimizationCandidate } from '@/domain/operations/optimization-review';
+import { OptimizeDialog } from '@/renderer/media/OptimizeDialog';
+import { flushState, getState, initialize, receiveJob } from '@/renderer/state/store';
 
-vi.mock('../src/renderer/workspace/context', () => ({
+vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openPath: vi.fn() }),
 }));
 HTMLDialogElement.prototype.showModal ??= function () {

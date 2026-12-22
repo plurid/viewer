@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
-import { activeWorkspace, getState, setActivePane } from '../state/store';
+import { activeWorkspace, getState, setActivePane } from '@/renderer/state/store';
 import { flattenTree, hostID } from './tree';
 import { cancelWorkspaceFraming, frameWorkspace } from './framing';
 import { focusPlane } from './sessions';

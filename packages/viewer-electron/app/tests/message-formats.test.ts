@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { choosePreview } from '../src/renderer/previews/registry';
-import { nativeOpening } from '../src/renderer/explorer/opening';
-import { fileFamily } from '../src/domain/files/entries';
-import { documentTypes } from '../tools/document-types';
+import type { FileEntry } from '@/domain/contracts';
+import { choosePreview } from '@/renderer/previews/registry';
+import { nativeOpening } from '@/renderer/explorer/opening';
+import { fileFamily } from '@/domain/files/entries';
+import { documentTypes } from '@tools/document-types';
 
 const file = (name: string, fields: Partial<FileEntry> = {}): FileEntry => ({
   path: `/fixtures/${name}`,

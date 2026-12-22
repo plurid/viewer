@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { PreviewCompatibility } from '../src/renderer/previews/PreviewCompatibility';
-import { initialize } from '../src/renderer/state/store';
-import type { FileEntry } from '../src/domain/contracts';
+import { PreviewCompatibility } from '@/renderer/previews/PreviewCompatibility';
+import { initialize } from '@/renderer/state/store';
+import type { FileEntry } from '@/domain/contracts';
 
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: () => <div>File contents</div>,
 }));
 afterEach(() => cleanup());

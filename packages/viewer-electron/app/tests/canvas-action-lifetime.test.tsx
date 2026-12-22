@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CanvasPane, DesktopEvent } from '../src/domain/contracts';
-import type { CanvasDocument } from '../src/domain/canvases/document';
-import type { CanvasAction } from '../src/domain/canvases/actions';
-import { CanvasActions } from '../src/desktop/canvases/actions';
-import CanvasPlane from '../src/renderer/canvases/CanvasPlane';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
+import type { CanvasPane, DesktopEvent } from '@/domain/contracts';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import type { CanvasAction } from '@/domain/canvases/actions';
+import { CanvasActions } from '@/desktop/canvases/actions';
+import CanvasPlane from '@/renderer/canvases/CanvasPlane';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
 
 const actionDef: CanvasAction = {
   id: 'solve',

@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import type { Point } from '../ui/projectedResize';
-import { measureLocalX } from '../ui/projectedResize';
-import { activeWorkspace, updatePane, useViewer } from '../state/store';
+import type { Point } from '@/renderer/ui/projectedResize';
+import { measureLocalX } from '@/renderer/ui/projectedResize';
+import { activeWorkspace, updatePane, useViewer } from '@/renderer/state/store';
 import { keepPreviewKeys } from './selection';
 import { releaseColumnRoom } from './column-strip';
 

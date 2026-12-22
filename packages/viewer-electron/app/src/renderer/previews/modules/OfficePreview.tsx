@@ -1,29 +1,29 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { columnName } from '../../../domain/previews/documents/office';
-import type { PreviewContext, PreviewModule } from '../contracts';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { headerItem } from '../../workspace/header-overflow';
-import { DataTable, type TableControls } from '../DataTable';
-import { MenuButton } from '../../ui/ChoiceMenu';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { useOfficeDocument } from '../useOfficeDocument';
-import { WorksheetNavigation } from '../WorksheetNavigation';
-import { WordBlock } from '../WordBlock';
+import { columnName } from '@/domain/previews/documents/office';
+import type { PreviewContext, PreviewModule } from '@/renderer/previews/contracts';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { headerItem } from '@/renderer/workspace/header-overflow';
+import { DataTable, type TableControls } from '@/renderer/previews/DataTable';
+import { MenuButton } from '@/renderer/ui/ChoiceMenu';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { useOfficeDocument } from '@/renderer/previews/useOfficeDocument';
+import { WorksheetNavigation } from '@/renderer/previews/WorksheetNavigation';
+import { WordBlock } from '@/renderer/previews/WordBlock';
 import OfficeLayoutPreview from './OfficeLayoutPreview';
-import { WorksheetTabs } from '../WorksheetTabs';
-import { worksheetTSV } from '../worksheet-copy';
-import type { TableAddress } from '../../../domain/previews/documents/table-navigation';
+import { WorksheetTabs } from '@/renderer/previews/WorksheetTabs';
+import { worksheetTSV } from '@/renderer/previews/worksheet-copy';
+import type { TableAddress } from '@/domain/previews/documents/table-navigation';
 import {
   officeFamily,
   readsOfficeContent,
   sharedOfficeExtensions,
-} from '../../../domain/previews/documents/layout';
-import { choosePreview, previewModules } from '../registry';
-import { preloadPreviewModule } from '../module-loading';
+} from '@/domain/previews/documents/layout';
+import { choosePreview, previewModules } from '@/renderer/previews/registry';
+import { preloadPreviewModule } from '@/renderer/previews/module-loading';
 
 /** Office layout and content. A file with a shared name written as text goes to the preview ranked
  * below Office for it: any ranked above has already handed it on. */

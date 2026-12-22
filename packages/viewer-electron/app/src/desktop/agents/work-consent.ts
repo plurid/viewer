@@ -3,7 +3,7 @@ import {
   destinations,
   type WorkAttempt,
   type WorkPlan,
-} from '../../domain/agents/delegation';
+} from '@/domain/agents/delegation';
 import type { WorkAdapter } from './work-adapter';
 
 export function consent(

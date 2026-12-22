@@ -1,7 +1,7 @@
-import { workerPort } from '../workers/worker-port';
-import { renameNames, type RenameInput } from '../../domain/operations/batch-rename';
-import { errorMessage } from '../../domain/errors';
-import type { ClientMethods, WorkerRequest } from '../workers/utility-client';
+import { workerPort } from '@/desktop/workers/worker-port';
+import { renameNames, type RenameInput } from '@/domain/operations/batch-rename';
+import { errorMessage } from '@/domain/errors';
+import type { ClientMethods, WorkerRequest } from '@/desktop/workers/utility-client';
 
 export type RenameMethods = { rename: { args: [input: RenameInput]; reply: string[] } };
 workerPort.on('message', (event) => {

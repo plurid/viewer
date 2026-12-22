@@ -1,5 +1,5 @@
 /** Test-only bridge. This entry is never imported or included in production. */
-import type { ApiMethod, DesktopEvent, ViewerAPI } from '../src/domain/contracts';
+import type { ApiMethod, DesktopEvent, ViewerAPI } from '@/domain/contracts';
 import { copyBrowserPaths } from './browser-clipboard';
 const listeners = new Set<(event: DesktopEvent) => void>();
 const events = new EventSource('/__test/events');
@@ -228,6 +228,10 @@ const api: ViewerAPI = {
   reveal: (path) => invoke('reveal', path),
   openExternal: (path) => invoke('openExternal', path),
   openAddress: (address) => invoke('openAddress', address),
+  checksum: (path, requestID) => invoke('checksum', path, requestID),
+  checksumCancel: (requestID) => invoke('checksumCancel', requestID),
+  download: (paths, requestID) => invoke('download', paths, requestID),
+  downloadCancel: (requestID) => invoke('downloadCancel', requestID),
   fileIdentity: (path) => invoke('fileIdentity', path),
   connectServer: (address) => invoke('connectServer', address),
   remoteMount: async () => {
@@ -246,6 +250,7 @@ const api: ViewerAPI = {
   windowButtons: (visible) => invoke('windowButtons', visible),
   chooseApplication: () => invoke('chooseApplication'),
   openWith: (paths, id) => invoke('openWith', paths, id),
+  alwaysOpenWith: (paths, id) => invoke('alwaysOpenWith', paths, id),
   folderSizeStart: (paths) => invoke('folderSizeStart', paths),
   folderSizeGet: (id) => invoke('folderSizeGet', id),
   folderSizeCancel: (id) => invoke('folderSizeCancel', id),
@@ -257,6 +262,7 @@ const api: ViewerAPI = {
   jobs: () => invoke('jobs'),
   dismissJobs: (ids) => invoke('dismissJobs', ids),
   cancelJob: (id) => invoke('cancelJob', id),
+  pauseJob: (id, paused) => invoke('pauseJob', id, paused),
   resolveCollision: (id, decision, all, revision) =>
     invoke('resolveCollision', id, decision, all, revision),
   undo: (id) => invoke('undo', id),
@@ -330,4 +336,4 @@ const api: ViewerAPI = {
   },
 };
 window.viewer = api;
-await import('../src/renderer');
+await import('@/renderer');

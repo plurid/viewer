@@ -5,10 +5,10 @@ import {
   createIndependentWindow,
   dispatchApplicationCommand,
   helpCommandPages,
-} from '../src/desktop/windows/application-dispatch';
-import { installApplicationMenu } from '../src/desktop/windows/application-menu';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { defaultSettings } from '../src/domain/services';
+} from '@/desktop/windows/application-dispatch';
+import { installApplicationMenu } from '@/desktop/windows/application-menu';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { defaultSettings } from '@/domain/services';
 
 const nativeMenu = vi.hoisted(() => ({
   buildFromTemplate: vi.fn((template: MenuItemConstructorOptions[]) => template),

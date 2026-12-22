@@ -1,12 +1,12 @@
-import type { ViewerAPI } from '../../domain/contracts';
+import type { ViewerAPI } from '@/domain/contracts';
 import {
   journalFilterSchema,
   journalWindow,
   type JournalFilter,
   type JournalPage,
   type JournalRecord,
-} from '../../domain/journal/events';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/journal/events';
+import { errorMessage } from '@/domain/errors';
 
 export interface JournalSnapshot {
   filter: JournalFilter;

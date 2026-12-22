@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BackupRequest, BackupReview } from '../../domain/persistence/backup';
-import type { WorkspaceController } from '../workspace/context';
-import { errorMessage } from '../../domain/errors';
-import { formatBytes } from '../../domain/files/entries';
-import { plural } from '../../domain/plural';
-import { Dialog, Loading, PathField } from '../ui/primitives';
-import { activeWorkspace, flushState, receiveSettings, announce } from '../state/store';
-import { appendRestoredWorkspaces } from '../state/workspaces';
+import type { BackupRequest, BackupReview } from '@/domain/persistence/backup';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { errorMessage } from '@/domain/errors';
+import { formatBytes } from '@/domain/files/entries';
+import { plural } from '@/domain/plural';
+import { Dialog, Loading, PathField } from '@/renderer/ui/primitives';
+import { activeWorkspace, flushState, receiveSettings, announce } from '@/renderer/state/store';
+import { appendRestoredWorkspaces } from '@/renderer/state/workspaces';
 import './backup.css';
 
 /** A backup's document kinds as the review lists them. */

@@ -1,5 +1,6 @@
-import { remoteLimits } from '../../domain/remote/limits';
-import { remotePath, remoteUTF8Bytes } from '../../domain/remote/location';
+import type { PauseSwitch } from '@/domain/operations/pause';
+import { remoteLimits } from '@/domain/remote/limits';
+import { remotePath, remoteUTF8Bytes } from '@/domain/remote/location';
 import type { SFTPClient } from './sftp/client';
 import { decodeListingName } from './sftp/codec';
 import type { SFTPListingName } from './sftp/codec';
@@ -180,19 +181,20 @@ async function copyBytes(
   size: bigint,
   signal: AbortSignal,
   progress: RemoteProgress,
+  pause?: PauseSwitch,
 ): Promise<boolean> {
   if (size === 0n) return false;
   const onProgress = (bytes: bigint) => progress(Number(bytes));
   if (client.supports('copyData')) {
     try {
-      await client.copyData(source, 0n, size, target, 0n, { signal, onProgress });
+      await client.copyData(source, 0n, size, target, 0n, { signal, onProgress, pause });
       return true;
     } catch (error) {
       const refused = error instanceof SFTPError && error.code === 'ENOTSUP';
       if (!refused || (await client.fstat(target, { signal })).size !== 0n) throw error;
     }
   }
-  const bytes = pread(client, source, { signal, length: size });
+  const bytes = pread(client, source, { signal, length: size, pause });
   const written = await pwrite(client, target, bytes, { signal, onProgress });
   if (written !== size) {
     throw new RemoteRequestError(
@@ -209,6 +211,7 @@ async function copy(
   destination: Buffer,
   signal: AbortSignal,
   progress: RemoteProgress,
+  pause?: PauseSwitch,
 ) {
   // The item itself, not what a link points to. A FIFO would block the whole channel on OPEN.
   if (!regularFile((await client.lstat(file, { signal })).permissions)) {
@@ -230,7 +233,7 @@ async function copy(
     const target = await client.open(destination, 'create', { permissions: 0o600 }, { signal });
     let closed = false;
     try {
-      const server = await copyBytes(client, source, target, before.size, signal, progress);
+      const server = await copyBytes(client, source, target, before.size, signal, progress, pause);
       const after = await client.fstat(source, { signal });
       if (after.size !== before.size || after.mtime !== before.mtime) {
         throw new RemoteRequestError(
@@ -297,6 +300,7 @@ export function remotePrimitive(
   client: SFTPClient,
   signal: AbortSignal,
   progress?: RemoteProgress,
+  pause?: PauseSwitch,
 ) => Promise<RemotePrimitiveReply> {
   checkBounds(request);
   const file = Buffer.from(request.type === 'home' ? '.' : remotePath.parse(request.path));
@@ -304,7 +308,7 @@ export function remotePrimitive(
     request.type === 'rename' || request.type === 'copy'
       ? Buffer.from(remotePath.parse(request.to))
       : undefined;
-  return async (client, signal, progress = () => {}) => {
+  return async (client, signal, progress = () => {}, pause) => {
     switch (request.type) {
       case 'home':
       case 'realpath': {
@@ -345,7 +349,7 @@ export function remotePrimitive(
         }
       }
       case 'copy':
-        return copy(client, file, destination!, signal, progress);
+        return copy(client, file, destination!, signal, progress, pause);
       case 'symlink':
         // SYMLINK makes a new name or fails: an item already there is left alone
         await client.symlink(Buffer.from(request.target), file, { signal });

@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest';
-import type { Pane, Workspace } from '../src/domain/contracts';
-import type { FolderProbe } from '../src/domain/workspaces/folder-facts';
-import type { WorkspaceDefinition } from '../src/domain/workspaces/definitions/schema';
-import { allowedFoundFolder, rootAncestors, rootFor } from '../src/domain/workspaces/found/roots';
-import { foundKey } from '../src/domain/workspaces/found/keys';
-import { foundDefinitions } from '../src/domain/workspaces/found/catalog';
-import { qualifyingRoots } from '../src/domain/workspaces/found/candidates';
-import { proposeDefinition } from '../src/domain/workspaces/definitions/capture';
-import { mostlyIn } from '../src/domain/workspaces/ownership';
-import { withDefinitionOrigins } from '../src/domain/workspaces/catalog';
+import type { Pane, Workspace } from '@/domain/contracts';
+import type { FolderProbe } from '@/domain/workspaces/folder-facts';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { allowedFoundFolder, rootAncestors, rootFor } from '@/domain/workspaces/found/roots';
+import { foundKey } from '@/domain/workspaces/found/keys';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
+import { qualifyingRoots } from '@/domain/workspaces/found/candidates';
+import { proposeDefinition } from '@/domain/workspaces/definitions/capture';
+import { mostlyIn } from '@/domain/workspaces/ownership';
+import { withDefinitionOrigins } from '@/domain/workspaces/catalog';
 import { sampleDefinition, sampleWorkspace, hashDefinition } from './workspace-definition-fixtures';
 
 const home = '/Users/sample';

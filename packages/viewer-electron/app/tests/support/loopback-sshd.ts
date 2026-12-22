@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { connect, createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { temporaryRoot } from '../../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 export interface LoopbackSSHDOptions {
   /** Whether a session may have a terminal (`PermitTTY`). */

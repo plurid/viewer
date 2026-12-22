@@ -2,8 +2,8 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cadMeshes, type ImportedCad } from '../src/renderer/previews/model/cad-data';
-import { cadMaterial } from '../src/renderer/previews/model/appearance';
+import { cadMeshes, type ImportedCad } from '@/renderer/previews/model/cad-data';
+import { cadMaterial } from '@/renderer/previews/model/appearance';
 
 const require = createRequire(import.meta.url);
 describe('local CAD geometry conversion', () => {

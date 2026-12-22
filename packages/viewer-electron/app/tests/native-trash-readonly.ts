@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import type { SavedState } from '../src/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
 import { ownedApp, until } from './owned-app';
 import { attributeOf, exists, pressButton } from './native/runtime/page';
 import { pageCall } from './native/runtime/page-function';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 const root = await temporaryRoot('viewer-trash-readonly-');
 const profile = path.join(root, 'Profile'),
   files = path.join(root, 'Files');

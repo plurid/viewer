@@ -1,21 +1,16 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { EditorView } from '@codemirror/view';
 import { undo } from '@codemirror/commands';
-import type { DiffPane as DiffRecord, Resource } from '../src/domain/contracts';
-import DiffPlane from '../src/renderer/diff/DiffPlane';
-import {
-  activeWorkspace,
-  initialize,
-  receiveFileChanges,
-  useViewer,
-} from '../src/renderer/state/store';
-import { changeWorkspace } from '../src/renderer/state/core';
-import { resetPersistence } from '../src/renderer/state/persistence';
-import { resetPreferences } from '../src/renderer/state/preferences';
+import type { DiffPane as DiffRecord, Resource } from '@/domain/contracts';
+import DiffPlane from '@/renderer/diff/DiffPlane';
+import { activeWorkspace, initialize, receiveFileChanges, useViewer } from '@/renderer/state/store';
+import { changeWorkspace } from '@/renderer/state/core';
+import { resetPersistence } from '@/renderer/state/persistence';
+import { resetPreferences } from '@/renderer/state/preferences';
 
 const pane: DiffRecord = {
   id: 'comparison',

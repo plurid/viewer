@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { SettingsService } from '../src/desktop/preferences/settings';
-import type { SettingsPatch } from '../src/domain/services';
-import { getState, initialize } from '../src/renderer/state/store';
+import { SettingsService } from '@/desktop/preferences/settings';
+import type { SettingsPatch } from '@/domain/services';
+import { getState, initialize } from '@/renderer/state/store';
 import {
   flushPreferences,
   pendingPreferences,
   queuePreference,
   resetPreferences,
-} from '../src/renderer/state/preferences';
-import { resetPersistence } from '../src/renderer/state/persistence';
-import { choosePlaneToolbar } from '../src/renderer/commands/window-commands/settings';
-import { headerPresets } from '../src/domain/preferences/header';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/renderer/state/preferences';
+import { resetPersistence } from '@/renderer/state/persistence';
+import { choosePlaneToolbar } from '@/renderer/commands/window-commands/settings';
+import { headerPresets } from '@/domain/preferences/header';
+import { temporaryRoot } from '@tools/temporary';
 
 let service: SettingsService;
 let release!: () => void;

@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { defaultSettings } from '../src/domain/services';
-import { temporaryRoot } from '../tools/temporary';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { defaultSettings } from '@/domain/services';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 const services: WorkspaceDefinitions[] = [];

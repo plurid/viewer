@@ -1,5 +1,5 @@
-import type { FileEntry } from '../contracts';
-import { sameSelection } from '../files/entries';
+import type { FileEntry } from '@/domain/contracts';
+import { sameSelection } from '@/domain/files/entries';
 
 /** Identity, not a similar name, is evidence of a rename. Hard links with more
  * than one possible destination require an explicit file choice. */

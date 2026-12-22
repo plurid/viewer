@@ -1,5 +1,5 @@
-import { lstat } from '../files/stats';
-import { sameVersionItem } from '../files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -11,9 +11,9 @@ import {
   type NoteReply,
   type NoteRequest,
   type NoteSummary,
-} from '../../domain/editing/notes';
-import { DocumentStore } from '../persistence/document-store';
-import { localPath } from '../schemas';
+} from '@/domain/editing/notes';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { localPath } from '@/desktop/schemas';
 
 /** Private documents outlive their views. Human-requested removal moves exactly
  * one versioned document to the OS Trash; writes share its serialization queue. */

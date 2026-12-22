@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ActionPlanner } from '../src/desktop/actions/planner';
-import { Operations } from '../src/desktop/operations/operations';
-import { defaultSettings } from '../src/domain/services';
-import { fileVisibility } from '../src/desktop/files/visibility';
-import { temporaryRoot } from '../tools/temporary';
+import { ActionPlanner } from '@/desktop/actions/planner';
+import { Operations } from '@/desktop/operations/operations';
+import { defaultSettings } from '@/domain/services';
+import { fileVisibility, noFolderFlags } from '@/desktop/files/visibility';
+import { temporaryRoot } from '@tools/temporary';
 
 it('omits flag-hidden files and folder subtrees from an action scan without filename guesses', async () => {
   const root = await temporaryRoot('viewer-action-visibility-');
@@ -16,8 +16,12 @@ it('omits flag-hidden files and folder subtrees from an action scan without file
     await writeFile(path.join(folder, name), 'fixture', { flag: 'wx' });
   await writeFile(path.join(hiddenFolder, 'nested.txt'), 'fixture', { flag: 'wx' });
   const flags = vi
-    .spyOn(fileVisibility, 'hiddenEntries')
-    .mockImplementation(async (file) => (file === folder ? ['flagged.txt', 'Hidden subtree'] : []));
+    .spyOn(fileVisibility, 'folderFlags')
+    .mockImplementation(async (file) =>
+      file === folder
+        ? { hidden: ['flagged.txt', 'Hidden subtree'], notDownloaded: [] }
+        : noFolderFlags,
+    );
   const settings = defaultSettings(root);
   const operations = new Operations(
     async () => {

@@ -1,8 +1,8 @@
-import type { FolderPane, Pane, ScratchPane, Workspace } from '../../contracts';
-import type { TileSplit } from '../tiling';
-import { pruneTileTree } from '../tiling';
+import type { FolderPane, Pane, ScratchPane, Workspace } from '@/domain/contracts';
+import type { TileSplit } from '@/domain/workspaces/tiling';
+import { pruneTileTree } from '@/domain/workspaces/tiling';
 import type { DefinitionSplit, WorkspaceDefinition } from './schema';
-import { searchPaneRecord, terminalPaneRecord } from '../pane-records';
+import { searchPaneRecord, terminalPaneRecord } from '@/domain/workspaces/pane-records';
 
 export interface DefinitionBuilders {
   id(): string;

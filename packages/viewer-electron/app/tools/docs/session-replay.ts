@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import type { PageExpression } from '../../tests/native/runtime/page-function';
-import type { ChatMessage } from '../../src/domain/models/chat';
+import { pageCall } from '@tests/native/runtime/page-function';
+import type { PageExpression } from '@tests/native/runtime/page-function';
+import type { ChatMessage } from '@/domain/models/chat';
 import type { Connection } from './record';
 
 export interface ReplayPassage {

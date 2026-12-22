@@ -3,7 +3,7 @@ import { constants, setPriority } from 'node:os';
 import { opendir } from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
-import { lstat } from '../files/stats';
+import { lstat } from '@/desktop/files/stats';
 
 export type ProcessorInput = Buffer | Readable;
 

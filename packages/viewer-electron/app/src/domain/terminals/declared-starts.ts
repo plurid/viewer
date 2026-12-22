@@ -1,4 +1,4 @@
-import type { TerminalStart } from '../automation/actions';
+import type { TerminalStart } from '@/domain/automation/actions';
 import { declaredCommandName } from './declared-commands';
 
 /**

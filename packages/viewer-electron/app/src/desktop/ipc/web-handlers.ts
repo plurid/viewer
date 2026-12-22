@@ -1,9 +1,9 @@
 import type { ApiHandlers } from './schemas';
-import type { Resources } from '../previews/resources';
-import type { WebPreviews } from '../previews/web/service';
-import type { JournalActivity } from '../journal/activity';
-import type { FileServices } from '../files/file-services';
-import { savedPageFormats } from '../../domain/previews/saved-page';
+import type { Resources } from '@/desktop/previews/resources';
+import type { WebPreviews } from '@/desktop/previews/web/service';
+import type { JournalActivity } from '@/desktop/journal/activity';
+import type { FileServices } from '@/desktop/files/file-services';
+import { savedPageFormats } from '@/domain/previews/saved-page';
 
 type WebHandlers = Pick<
   ApiHandlers,

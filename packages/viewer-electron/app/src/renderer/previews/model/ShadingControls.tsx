@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { IconButton } from '../../ui/primitives';
-import { ChoiceButton } from '../../ui/ChoiceMenu';
+import { IconButton } from '@/renderer/ui/primitives';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { defaultModelAppearance, type ModelAppearance } from './appearance';
 export function ShadingControls({
   id,

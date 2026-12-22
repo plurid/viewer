@@ -1,4 +1,4 @@
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 /** What a files plane lets a line do with its items: `:select` and `:deselect`. */
 export interface FolderHandle {

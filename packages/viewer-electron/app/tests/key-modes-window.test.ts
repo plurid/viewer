@@ -7,18 +7,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import { getState, initialize, receiveSettings } from '../src/renderer/state/store';
-import { enterKeyMode, useKeySequences } from '../src/renderer/keys/sequences';
-import { effectiveKeymap, receiveSessionKeys } from '../src/renderer/keys/session';
-import { WhichKey } from '../src/renderer/keys/WhichKey';
-import { recordCommand, recordLine, startMacro, stopMacro } from '../src/renderer/keys/macro';
-import { runLine } from '../src/renderer/command-line/run';
-import type { LineHost } from '../src/renderer/command-line/host';
-import { CommandRegistry, type CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { emptySessionKeys, type SessionKeys } from '../src/domain/preferences/session-keys';
-import type { Keymap } from '../src/domain/preferences/keymap';
-import { quoteWord } from '../src/domain/command-line/lex';
+import { getState, initialize, receiveSettings } from '@/renderer/state/store';
+import { enterKeyMode, useKeySequences } from '@/renderer/keys/sequences';
+import { effectiveKeymap, receiveSessionKeys } from '@/renderer/keys/session';
+import { WhichKey } from '@/renderer/keys/WhichKey';
+import { recordCommand, recordLine, startMacro, stopMacro } from '@/renderer/keys/macro';
+import { runLine } from '@/renderer/command-line/run';
+import type { LineHost } from '@/renderer/command-line/host';
+import { CommandRegistry, type CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { emptySessionKeys, type SessionKeys } from '@/domain/preferences/session-keys';
+import type { Keymap } from '@/domain/preferences/keymap';
+import { quoteWord } from '@/domain/command-line/lex';
 
 let session: SessionKeys;
 const sessionKeysSet = vi.fn(async (next: SessionKeys) => {

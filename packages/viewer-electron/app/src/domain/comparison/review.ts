@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { gitRelativePath, commitPattern } from './git';
-import type { CapturedTarget } from '../automation/actions';
+import type { CapturedTarget } from '@/domain/automation/actions';
 
 export const reviewModes = ['unstaged', 'staged', 'branch'] as const;
 export type ReviewMode = (typeof reviewModes)[number];

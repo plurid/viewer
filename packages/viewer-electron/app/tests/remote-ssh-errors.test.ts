@@ -3,7 +3,7 @@ import {
   classifySSHExit,
   classifySSHFailure,
   SSHConnectionError,
-} from '../src/domain/remote/ssh-errors';
+} from '@/domain/remote/ssh-errors';
 import { changedKeyStderr, fixtureFingerprint, sshErrorSamples } from './support/ssh-error-samples';
 
 describe('OpenSSH exit classification', () => {

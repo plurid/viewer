@@ -3,12 +3,8 @@
  * command icon, and Folder, Navigation and Project all showed a folder.
  */
 import { expect, it } from 'vitest';
-import {
-  contextMenuSections,
-  type MenuEntry,
-  type MenuSection,
-} from '../src/renderer/commands/menu';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
+import { contextMenuSections, type MenuEntry, type MenuSection } from '@/renderer/commands/menu';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
 
 const groups = [
   'Files',

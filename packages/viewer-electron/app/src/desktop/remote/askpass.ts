@@ -3,14 +3,14 @@ import { chmod } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import type { Server, Socket } from 'node:net';
 import path from 'node:path';
-import { remoteLimits } from '../../domain/remote/limits';
-import { describePrompt } from '../../domain/remote/prompts';
-import type { PromptPresentation } from '../../domain/remote/prompts';
-import { validateSocketPath } from '../../domain/remote/ssh-arguments';
+import { remoteLimits } from '@/domain/remote/limits';
+import { describePrompt } from '@/domain/remote/prompts';
+import type { PromptPresentation } from '@/domain/remote/prompts';
+import { validateSocketPath } from '@/domain/remote/ssh-arguments';
 import type { AskpassEnvironment } from './environment';
 import { privateSocketFolder, removeSocketFolder } from './socket-folder';
 
-export type { RemotePromptKind } from '../../domain/remote/prompts';
+export type { RemotePromptKind } from '@/domain/remote/prompts';
 
 export interface RemotePrompt extends PromptPresentation {
   connectionID: string;

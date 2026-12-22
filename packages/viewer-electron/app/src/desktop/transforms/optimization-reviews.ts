@@ -1,28 +1,28 @@
-import { lstat, fileStat } from '../files/stats';
+import { lstat, fileStat } from '@/desktop/files/stats';
 
-import { sameVersionItem } from '../files/item-identity';
+import { sameVersionItem } from '@/desktop/files/item-identity';
 import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { mkdir, open, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import type { FileEntry, OperationJob, OperationRequest } from '../../domain/contracts';
-import { sameSourceVersion, sourceVersion } from '../../domain/files/inspection';
-import type { SourceVersion } from '../../domain/files/inspection';
-import { optimizationPlan } from '../../domain/operations/optimization';
-import { errorMessage } from '../../domain/errors';
-import { diagnosticFailure } from '../../domain/diagnostics/failure';
-import type { DiagnosticErrorFields } from '../../domain/diagnostics/failure';
-import { optimizationRequestSchema } from '../../domain/operations/optimization-review';
+import type { FileEntry, OperationJob, OperationRequest } from '@/domain/contracts';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import type { SourceVersion } from '@/domain/files/inspection';
+import { optimizationPlan } from '@/domain/operations/optimization';
+import { errorMessage } from '@/domain/errors';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import type { DiagnosticErrorFields } from '@/domain/diagnostics/failure';
+import { optimizationRequestSchema } from '@/domain/operations/optimization-review';
 import type {
   OptimizationCandidate,
   OptimizationReply,
   OptimizationRequest,
-} from '../../domain/operations/optimization-review';
-import { transformExtension, type TransformPlan } from '../../domain/operations/transforms';
-import { absolute, entry } from '../files/filesystem';
-import { fileCoordination } from '../files/file-coordination';
-import { privateStage } from '../operations/staging';
-import type { Resources } from '../previews/resources';
+} from '@/domain/operations/optimization-review';
+import { transformExtension, type TransformPlan } from '@/domain/operations/transforms';
+import { absolute, entry } from '@/desktop/files/filesystem';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { privateStage } from '@/desktop/operations/staging';
+import type { Resources } from '@/desktop/previews/resources';
 import type { TransformExecutor, TransformOutcome } from './transforms';
 import { optimizationFolder, optimizationSubfolder } from './optimization-folders';
 

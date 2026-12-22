@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { imageDimensions } from '../previews/image-dimensions';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
 const index = z.number().int().nonnegative();
 const compression = new Set([
   'KHR_draco_mesh_compression',

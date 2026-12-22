@@ -5,10 +5,10 @@
  * such a packet.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { remotePrimitive } from '../src/desktop/remote/primitives';
-import type { RemotePrimitive } from '../src/desktop/remote/session';
-import type { SFTPClient } from '../src/desktop/remote/sftp/client';
-import { sftpExtensions } from '../src/desktop/remote/sftp/codec';
+import { remotePrimitive } from '@/desktop/remote/primitives';
+import type { RemotePrimitive } from '@/desktop/remote/session';
+import type { SFTPClient } from '@/desktop/remote/sftp/client';
+import { sftpExtensions } from '@/desktop/remote/sftp/codec';
 import type { FakeSFTPOptions, FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 

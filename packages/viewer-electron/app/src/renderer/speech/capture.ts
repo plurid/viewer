@@ -1,6 +1,6 @@
 import worklet from './capture.worklet?worker&url';
 import { readMicrophones } from './devices';
-import { pcmEnergy, speechMaximumBytes, speechSampleRate } from '../../domain/speech/recognition';
+import { pcmEnergy, speechMaximumBytes, speechSampleRate } from '@/domain/speech/recognition';
 
 export interface AudioCapture {
   finish(): Promise<Uint8Array<ArrayBuffer>>;

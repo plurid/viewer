@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import type { FolderActions } from '../src/renderer/commands/folder';
-import { folderCommands } from '../src/renderer/commands/folder';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import { DiskImageDialog } from '../src/renderer/explorer/DiskImageDialog';
-import { getState, initialize } from '../src/renderer/state/store';
-import { update } from '../src/renderer/state/core';
+import type { FileEntry } from '@/domain/contracts';
+import type { FolderActions } from '@/renderer/commands/folder';
+import { folderCommands } from '@/renderer/commands/folder';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { DiskImageDialog } from '@/renderer/explorer/DiskImageDialog';
+import { getState, initialize } from '@/renderer/state/store';
+import { update } from '@/renderer/state/core';
 
 const item = (parent: string, name: string, directory: boolean): FileEntry => ({
   path: parent + '/' + name,

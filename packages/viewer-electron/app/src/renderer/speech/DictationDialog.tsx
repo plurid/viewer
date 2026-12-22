@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Dialog } from '../ui/primitives';
+import { Dialog } from '@/renderer/ui/primitives';
 import { useDictation } from './useDictation';
 import './speech.css';
 

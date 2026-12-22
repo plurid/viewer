@@ -1,14 +1,14 @@
 import { lstat, stat } from './stats';
-import { itemIdentity } from '../../domain/files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { readlink, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { lookup } from 'mime-types';
-import type { FileEntry, FolderListing } from '../../domain/contracts';
+import type { FileEntry, FolderListing } from '@/domain/contracts';
 
-import { errorMessage } from '../../domain/errors';
-import type { FileTag } from '../../domain/files/information';
-import type { FileVisibility } from './visibility';
-import { fileVisibility } from './visibility';
+import { errorMessage } from '@/domain/errors';
+import type { FileTag } from '@/domain/files/information';
+import type { FileVisibility, FolderFlags, ItemFlags } from './visibility';
+import { fileVisibility, noFolderFlags, noItemFlags } from './visibility';
 import type { FolderTags } from './folder-tags';
 import { folderTags } from './folder-tags';
 import { assertLocalPath } from './local-path';
@@ -43,12 +43,12 @@ export async function entry(file: string): Promise<FileEntry> {
 }
 /** A scan supplies its folder's flags in bulk instead of asking the helper for every item. */
 export async function entryForScan(file: string): Promise<FileEntry> {
-  return entryWithVisibility(file, fileVisibility, false);
+  return entryWithVisibility(file, fileVisibility, noItemFlags);
 }
 export async function entryWithVisibility(
   file: string,
   visibility: FileVisibility,
-  knownHidden?: boolean,
+  known?: ItemFlags,
 ): Promise<FileEntry> {
   const normalized = absolute(file);
   const info = await lstat(normalized);
@@ -65,6 +65,7 @@ export async function entryWithVisibility(
   }
   const name = path.basename(normalized) || normalized;
   const extension = path.extname(name).slice(1).toLowerCase();
+  const flags = known ?? (await visibility.fileFlags(normalized).catch(() => noItemFlags));
   return {
     path: normalized,
     name,
@@ -81,9 +82,8 @@ export async function entryWithVisibility(
     size: info.size,
     modified: info.mtimeMs,
     created: info.birthtimeMs,
-    hidden:
-      name.startsWith('.') ||
-      (knownHidden ?? (await visibility.fileHidden(normalized).catch(() => false))),
+    hidden: name.startsWith('.') || flags.hidden,
+    ...(flags.notDownloaded ? { notDownloaded: true } : {}),
     mime: lookup(name) || 'application/octet-stream',
     identity: itemIdentity(info),
     linkTarget,
@@ -96,7 +96,7 @@ export async function list(
   tags: FolderTags = folderTags,
 ): Promise<FolderListing> {
   const normalized = absolute(folder);
-  let hidden = new Set<string>();
+  let flags: FolderFlags = noFolderFlags;
   let tagged: ReadonlyMap<string, FileTag[]> = new Map();
   const entries: FileEntry[] = [];
   // Native bulk attributes overlap the existing metadata work instead of delaying its start.
@@ -105,9 +105,9 @@ export async function list(
       tagged = found;
     }),
     visibility
-      .hiddenEntries(normalized)
-      .then((names) => {
-        hidden = new Set(names);
+      .folderFlags(normalized)
+      .then((found) => {
+        flags = found;
       })
       .catch(() => {}),
     (async () => {
@@ -121,7 +121,7 @@ export async function list(
             if (name === undefined) break;
             try {
               entries.push(
-                await entryWithVisibility(path.join(normalized, name), visibility, false),
+                await entryWithVisibility(path.join(normalized, name), visibility, noItemFlags),
               );
             } catch (error) {
               if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
@@ -146,8 +146,11 @@ export async function list(
       );
     })(),
   ]);
+  const hidden = new Set(flags.hidden);
+  const notDownloaded = new Set(flags.notDownloaded);
   for (const item of entries) {
     item.hidden ||= hidden.has(item.name);
+    if (notDownloaded.has(item.name)) item.notDownloaded = true;
     const found = tagged.get(item.name);
     if (found) item.tags = found;
   }

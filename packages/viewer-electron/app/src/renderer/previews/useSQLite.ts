@@ -1,6 +1,6 @@
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
-import type { SQLiteReply, SQLiteRequest } from '../../domain/previews/data/sqlite';
+import type { SQLiteReply, SQLiteRequest } from '@/domain/previews/data/sqlite';
 import type { PreviewContext } from './contracts';
 
 interface Answer {

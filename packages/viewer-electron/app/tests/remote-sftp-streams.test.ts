@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { pread, pwrite } from '../src/desktop/remote/sftp/streams';
+import { remoteLimits } from '@/domain/remote/limits';
+import { pread, pwrite } from '@/desktop/remote/sftp/streams';
 import { assertSafeSFTPAfterEach } from './support/fake-sftp-server';
 import { sftpFixture, sftpTurn } from './support/sftp-fixture';
 

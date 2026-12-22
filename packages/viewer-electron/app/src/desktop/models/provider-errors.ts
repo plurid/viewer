@@ -1,5 +1,5 @@
-import type { ProviderKind } from '../../domain/models/providers';
-import { providerPresets } from '../../domain/models/providers';
+import type { ProviderKind } from '@/domain/models/providers';
+import { providerPresets } from '@/domain/models/providers';
 import { ProviderResponseError, providerAbort, providerResponseJSON } from './provider-response';
 
 const knownCodes = new Set([

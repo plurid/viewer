@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { openWorkspacePath } from '../src/renderer/workspace/open-path';
+import type { FileEntry } from '@/domain/contracts';
+import { openWorkspacePath } from '@/renderer/workspace/open-path';
 import {
   activeWorkspace,
   addPane,
@@ -12,7 +12,7 @@ import {
   navigate,
   newWorkspace,
   removePanes,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const denied = () =>
   Object.assign(new Error('Folder access required'), { code: 'FILE_ACCESS_REQUIRED' });

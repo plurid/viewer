@@ -1,5 +1,5 @@
-import type { FileEntry } from '../contracts';
-import type { SourceVersion } from '../files/inspection';
+import type { FileEntry } from '@/domain/contracts';
+import type { SourceVersion } from '@/domain/files/inspection';
 import type { PDFPagesTransform } from './transforms';
 
 export interface PDFInput {

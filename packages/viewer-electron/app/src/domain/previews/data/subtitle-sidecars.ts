@@ -1,4 +1,4 @@
-import type { FileEntry } from '../../contracts';
+import type { FileEntry } from '@/domain/contracts';
 
 /** The window reads and converts each track in memory. */
 export const sidecarLimits = {

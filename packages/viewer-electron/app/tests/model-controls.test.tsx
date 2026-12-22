@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { readBuilding } from '../src/renderer/previews/model/ifc-build';
-import { buildingSamples } from '../tools/playground/samples/buildings';
+import { readBuilding } from '@/renderer/previews/model/ifc-build';
+import { buildingSamples } from '@tools/playground/samples/buildings';
 import type * as ThreeModule from 'three';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { modelGeometryCache } from '../src/renderer/previews/model/cache';
-import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import type { ModelCamera } from '../src/renderer/previews/model/navigation';
+import { modelGeometryCache } from '@/renderer/previews/model/cache';
+import ModelPreview from '@/renderer/previews/modules/ModelPreview';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import type { ModelCamera } from '@/renderer/previews/model/navigation';
 
 const graphics = vi.hoisted(() => ({
   camera: undefined as ThreeModule.PerspectiveCamera | undefined,
@@ -33,7 +33,7 @@ vi.mock('three', async (original) => ({
   },
 }));
 
-vi.mock('../src/renderer/previews/model/mesh', async () => {
+vi.mock('@/renderer/previews/model/mesh', async () => {
   const THREE = await import('three');
   return {
     importMesh: vi.fn(async () => ({ meshes: [], libraries: [] })),
@@ -42,7 +42,7 @@ vi.mock('../src/renderer/previews/model/mesh', async () => {
   };
 });
 
-vi.mock('../src/renderer/previews/model/ifc', () => ({
+vi.mock('@/renderer/previews/model/ifc', () => ({
   importBuilding: () => readBuilding(buildingSamples()[0]!.bytes as Uint8Array, 'ifc'),
 }));
 

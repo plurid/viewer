@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type { SavedState, Workspace, Pane } from '../../domain/contracts';
-import type { ProjectLayout } from '../../domain/workspaces/project';
-import type { LayoutProposal } from '../../domain/workspaces/definitions/schema';
-import { projectMatch } from '../../domain/workspaces/ownership';
-import { pruneTileTree } from '../../domain/workspaces/tiling';
-import { paneTitle } from '../../domain/workspaces/planes';
+import type { SavedState, Workspace, Pane } from '@/domain/contracts';
+import type { ProjectLayout } from '@/domain/workspaces/project';
+import type { LayoutProposal } from '@/domain/workspaces/definitions/schema';
+import { projectMatch } from '@/domain/workspaces/ownership';
+import { pruneTileTree } from '@/domain/workspaces/tiling';
+import { paneTitle } from '@/domain/workspaces/planes';
 
 type Match = NonNullable<ReturnType<typeof projectMatch>>;
 

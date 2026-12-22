@@ -6,20 +6,20 @@
  */
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, FolderListing, FolderPane } from '../src/domain/contracts';
-import type { RemoteConnectionSnapshot, RemoteReply } from '../src/domain/remote/contracts';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { remoteLimits } from '../src/domain/remote/limits';
-import type * as WorkspaceModule from '../src/renderer/workspace/context';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { ServerFolder } from '../src/renderer/remote/ServerFolder';
-import { startServers } from '../src/renderer/remote/servers';
-import { updatePane } from '../src/renderer/state/panes';
-import { activeWorkspace, getState, initialize, navigate } from '../src/renderer/state/store';
+import type { DesktopEvent, FileEntry, FolderListing, FolderPane } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteReply } from '@/domain/remote/contracts';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import type * as WorkspaceModule from '@/renderer/workspace/context';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { ServerFolder } from '@/renderer/remote/ServerFolder';
+import { startServers } from '@/renderer/remote/servers';
+import { updatePane } from '@/renderer/state/panes';
+import { activeWorkspace, getState, initialize, navigate } from '@/renderer/state/store';
 import { stubListLayout } from './support/list-layout';
 
-vi.mock('../src/renderer/workspace/context', async (original) => ({
+vi.mock('@/renderer/workspace/context', async (original) => ({
   ...(await original<typeof WorkspaceModule>()),
   useWorkspace: () => ({ rootID: () => undefined, open: vi.fn(), focusPane: vi.fn() }),
 }));

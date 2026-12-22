@@ -5,11 +5,11 @@
  * tests/remote-operation-handlers.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createRemoteTrashHandlers } from '../src/desktop/ipc/remote-handlers';
-import { methodWindows, schemas } from '../src/desktop/ipc/schemas';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { ServerTrash } from '../src/desktop/remote/server-trash';
-import { agentCommandID } from '../src/domain/agents/safety';
+import { createRemoteTrashHandlers } from '@/desktop/ipc/remote-handlers';
+import { methodWindows, schemas } from '@/desktop/ipc/schemas';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { ServerTrash } from '@/desktop/remote/server-trash';
+import { agentCommandID } from '@/domain/agents/safety';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';

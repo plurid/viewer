@@ -1,10 +1,10 @@
-import { itemIdentity } from '../src/domain/files/item-identity';
+import { itemIdentity } from '@/domain/files/item-identity';
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import { renamedSibling } from '../src/domain/previews/recovery';
-import { PreviewRecovery } from '../src/renderer/previews/PreviewRecovery';
+import type { FileEntry } from '@/domain/contracts';
+import { renamedSibling } from '@/domain/previews/recovery';
+import { PreviewRecovery } from '@/renderer/previews/PreviewRecovery';
 
 afterEach(cleanup);
 const source = {

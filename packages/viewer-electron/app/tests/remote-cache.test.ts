@@ -21,23 +21,23 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { copyExtension, copyExtensions } from '../src/domain/remote/copies';
-import { asAgent } from '../src/desktop/operations/actor';
-import { compressedFormats, packedFormats, tarVariants } from '../src/domain/files/containers';
+import { copyExtension, copyExtensions } from '@/domain/remote/copies';
+import { asAgent } from '@/desktop/operations/actor';
+import { compressedFormats, packedFormats, tarVariants } from '@/domain/files/containers';
 import {
   CacheFolder,
   RemoteCache,
   cacheFolderName,
   isCopyName,
   unlinkCopy,
-} from '../src/desktop/remote/cache';
-import type { RemoteCacheOptions } from '../src/desktop/remote/cache';
-import type { RemoteConnections } from '../src/desktop/remote/connections';
+} from '@/desktop/remote/cache';
+import type { RemoteCacheOptions } from '@/desktop/remote/cache';
+import type { RemoteConnections } from '@/desktop/remote/connections';
 import type { FakeSFTPServer } from './support/fake-sftp-server';
 import { sftpFixture } from './support/sftp-fixture';
 import { performOn } from './support/sftp-perform';
 import { removalBlocked } from './support/preservation';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() }, shell: {} }));
 
@@ -573,7 +573,7 @@ describe('what leaves the desktop', () => {
   it.runIf(process.platform === 'darwin')(
     'marks a copy as downloaded, as macOS reads it back',
     async () => {
-      const { macFiles } = await import('../src/desktop/native/macos-files');
+      const { macFiles } = await import('@/desktop/native/macos-files');
       const { at, remote } = await serverWith({ '/srv/a.zip': 1000 });
       const { cache } = await cacheIn(remote, {
         quarantine: (file) => macFiles().quarantineAttachment(file),

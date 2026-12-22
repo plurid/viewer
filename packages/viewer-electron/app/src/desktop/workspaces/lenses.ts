@@ -1,16 +1,16 @@
-import { lstat } from '../files/stats';
-import { versionIdentity } from '../../domain/files/item-identity';
-import { packageExtensions } from '../../domain/files/entries';
+import { lstat } from '@/desktop/files/stats';
+import { versionIdentity } from '@/domain/files/item-identity';
+import { packageExtensions } from '@/domain/files/entries';
 import { constants } from 'node:fs';
 import { access as fileAccess, mkdir, open, readFile, readdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { DefinitionFiles } from '../persistence/definition-files';
-import { DocumentStore } from '../persistence/document-store';
-import { fileCoordination } from '../files/file-coordination';
-import { localPath } from '../schemas';
-import { pathMapper, type FileChange } from '../../domain/files/changes';
+import { DefinitionFiles } from '@/desktop/persistence/definition-files';
+import { DocumentStore } from '@/desktop/persistence/document-store';
+import { fileCoordination } from '@/desktop/files/file-coordination';
+import { localPath } from '@/desktop/schemas';
+import { pathMapper, type FileChange } from '@/domain/files/changes';
 import {
   applyLensOps,
   emptyLens,
@@ -31,8 +31,8 @@ import {
   type LensDocument,
   type LensFolder,
   type LensOp,
-} from '../../domain/files/lenses';
-import { errorMessage } from '../../domain/errors';
+} from '@/domain/files/lenses';
+import { errorMessage } from '@/domain/errors';
 
 const readme = `# Viewer
 

@@ -1,12 +1,12 @@
-import type { DocumentData } from '../../domain/services';
-import type { SavedPage } from '../../domain/previews/saved-page';
-import { savedPageFormats, webArchiveFormats } from '../../domain/previews/saved-page';
+import type { DocumentData } from '@/domain/services';
+import type { SavedPage } from '@/domain/previews/saved-page';
+import { savedPageFormats, webArchiveFormats } from '@/domain/previews/saved-page';
 import {
   webArchiveLimits,
   webArchivePage,
   webArchiveSummary,
-} from '../../domain/previews/documents/web-archive';
-import { fileCoordination } from '../files/file-coordination';
+} from '@/domain/previews/documents/web-archive';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 import { documentBytes } from './formats';
 import { mailPage } from './mail';
 

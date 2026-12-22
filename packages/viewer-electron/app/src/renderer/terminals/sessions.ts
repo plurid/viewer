@@ -1,10 +1,10 @@
 import type { Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { SearchAddon } from '@xterm/addon-search';
-import type { TerminalStart } from '../../domain/automation/actions';
-import { copyText, report } from '../state/store';
+import type { TerminalStart } from '@/domain/automation/actions';
+import { copyText, report } from '@/renderer/state/store';
 import { terminalTheme } from './theme';
-import { terminalWindowOptions } from '../../domain/terminals/window-options';
+import { terminalWindowOptions } from '@/domain/terminals/window-options';
 import './terminal-parking.css';
 import { deferTerminal, forgetTerminalStart } from './start-authority';
 export { allowTerminalStart, terminalStartDeferred } from './start-authority';
@@ -46,11 +46,6 @@ export function terminalStarted(id: string, session: TerminalSession): Promise<v
   }
   writes.push(window.viewer.terminalResize(id, session.terminal.cols, session.terminal.rows));
   return Promise.all(writes).then(() => {});
-}
-export async function runningTerminals(ids: readonly string[]): Promise<number> {
-  const values = await Promise.all(ids.map((id) => sessions.get(id)?.catch(() => undefined)));
-  return values.filter((session) => session?.started && !session.exited && !session.disposed)
-    .length;
 }
 const preparing = new Set<string>();
 /** A reviewed program can emit output before its result plane is added to the workspace. */

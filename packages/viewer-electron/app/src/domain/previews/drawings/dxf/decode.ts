@@ -1,4 +1,4 @@
-import { ReaderRefusal, readerProblemFields } from '../../reader-problem';
+import { ReaderRefusal, readerProblemFields } from '@/domain/previews/reader-problem';
 
 const windowsPages: Record<string, string> = {
   '932': 'shift_jis',

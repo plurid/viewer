@@ -1,9 +1,9 @@
-import { lstat } from '../files/stats';
-import { itemIdentity } from '../../domain/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
-import type { FileEntry } from '../../domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import type {
   GitWorktree,
   GitWorktreeRecord,
@@ -12,15 +12,15 @@ import type {
   WorktreeRequest,
   WorktreeBranch,
   WorktreeCreation,
-} from '../../domain/comparison/worktrees';
-import { validBranchName } from '../../domain/comparison/worktrees';
-import type { CapturedTarget } from '../../domain/automation/actions';
-import { inspectReviewedFile } from '../native/reviewed-file';
-import { entry } from '../files/filesystem';
+} from '@/domain/comparison/worktrees';
+import { validBranchName } from '@/domain/comparison/worktrees';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import { inspectReviewedFile } from '@/desktop/native/reviewed-file';
+import { entry } from '@/desktop/files/filesystem';
 import { GitReader, type GitRunner } from './git';
 import { addWorktree } from './worktree-process';
-import { containsPath } from '../files/containment';
-import { errorMessage } from '../../domain/errors';
+import { containsPath } from '@/desktop/files/containment';
+import { errorMessage } from '@/domain/errors';
 
 interface CheckoutIdentity {
   path: string;

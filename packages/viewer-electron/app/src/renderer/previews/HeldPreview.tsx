@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { ServerItemPreview } from '../remote/ServerItemPreview';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { ServerItemPreview } from '@/renderer/remote/ServerItemPreview';
 import { PreviewHost } from './PreviewHost';
 import { HeldPreviewHiddenContext } from './held-context';
 

@@ -4,28 +4,28 @@ import { mkdir, open, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { lookup } from 'mime-types';
 import { z } from 'zod';
-import type { CanvasDocument, CanvasState, CanvasAsset } from '../../domain/canvases/document';
+import type { CanvasDocument, CanvasState, CanvasAsset } from '@/domain/canvases/document';
 import {
   canvasAssetFile,
   canvasDocumentSchema,
   canvasLimits,
   canvasStateSchema,
   retainedCanvasState,
-} from '../../domain/canvases/document';
-import { DocumentStore } from '../persistence/document-store';
+} from '@/domain/canvases/document';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 import { canvasHTML } from './runtime';
-import type { InspectionResult } from '../../domain/files/inspection';
-import type { CanvasResult } from '../../domain/canvases/results';
-import { canvasResultSchema } from '../../domain/canvases/results';
-import { portableCanvasSources } from '../../domain/canvases/sources';
+import type { InspectionResult } from '@/domain/files/inspection';
+import type { CanvasResult } from '@/domain/canvases/results';
+import { canvasResultSchema } from '@/domain/canvases/results';
+import { portableCanvasSources } from '@/domain/canvases/sources';
 import { sourceHash, sourceSnapshot } from './sources';
 import { CanvasObservations } from './observations';
 import type { CanvasObservation } from './observations';
 import { CanvasActions } from './actions';
-import type { CanvasActionEvent } from '../../domain/canvases/actions';
-import { errorMessage } from '../../domain/errors';
-import type { CanvasLibraryEntry, CanvasLibraryReply } from '../../domain/canvases/library';
-import { canvasScaffold } from '../../domain/canvases/scaffold';
+import type { CanvasActionEvent } from '@/domain/canvases/actions';
+import { errorMessage } from '@/domain/errors';
+import type { CanvasLibraryEntry, CanvasLibraryReply } from '@/domain/canvases/library';
+import { canvasScaffold } from '@/domain/canvases/scaffold';
 
 interface CanvasPorts {
   changed(owner: number, document: CanvasDocument): void;

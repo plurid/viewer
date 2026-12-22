@@ -1,15 +1,15 @@
-import { resourceStatusMessage } from '../../../domain/previews/resource-status';
-import { previewProblem } from '../preview-problem';
+import { resourceStatusMessage } from '@/domain/previews/resource-status';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useState } from 'react';
-import type { PreviewContext } from '../contracts';
-import type { ShortcutFacts } from '../../../domain/previews/data/shortcuts';
-import { isBinaryPlist } from '../../../domain/previews/data/plist';
-import { readShortcut, shortcutLimit } from '../../../domain/previews/data/shortcuts';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { usePreviewState } from '../state';
-import { report } from '../../state/store';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { ShortcutFacts } from '@/domain/previews/data/shortcuts';
+import { isBinaryPlist } from '@/domain/previews/data/plist';
+import { readShortcut, shortcutLimit } from '@/domain/previews/data/shortcuts';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { report } from '@/renderer/state/store';
 import TextPreview from './TextPreview';
 import './inspection.css';
 

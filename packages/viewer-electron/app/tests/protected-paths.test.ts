@@ -41,7 +41,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
     stat: vi.fn(async (file: string) => stats[file] ?? actual.stat(file)),
   };
 });
-const { ProtectedPaths } = await import('../src/desktop/files/protected-paths');
+const { ProtectedPaths } = await import('@/desktop/files/protected-paths');
 
 describe('protected folders (2026-10-20)', () => {
   it('protects a mounted volume’s root, not the folders inside it', async () => {

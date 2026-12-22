@@ -1,28 +1,28 @@
 import { ReconstructionPanel } from './ReconstructionPanel';
 import { canvasInputWriter, flushCanvasWrites } from './writes';
-import { acceptsDrop, droppedPaths } from '../explorer/sections';
+import { acceptsDrop, droppedPaths } from '@/renderer/explorer/sections';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { CanvasPane as Pane } from '../../domain/contracts';
-import type { CanvasDocument } from '../../domain/canvases/document';
-import { canvasStateSchema } from '../../domain/canvases/document';
-import { errorMessage } from '../../domain/errors';
-import { useWorkspace } from '../workspace/context';
-import { updatePane, report } from '../state/store';
-import { Empty, Loading } from '../ui/primitives';
-import { Disclosure } from '../ui/Disclosure';
-import { MenuButton } from '../ui/ChoiceMenu';
+import type { CanvasPane as Pane } from '@/domain/contracts';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { canvasStateSchema } from '@/domain/canvases/document';
+import { errorMessage } from '@/domain/errors';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { updatePane, report } from '@/renderer/state/store';
+import { Empty, Loading } from '@/renderer/ui/primitives';
+import { Disclosure } from '@/renderer/ui/Disclosure';
+import { MenuButton } from '@/renderer/ui/ChoiceMenu';
 import { CanvasSources } from './CanvasSources';
 import { ResultReview } from './ResultReview';
 import type { PendingCanvasResult } from './ResultReview';
-import { canvasResultSchema } from '../../domain/canvases/results';
+import { canvasResultSchema } from '@/domain/canvases/results';
 import './canvas.css';
 import {
   canvasActionsSchema,
   canvasActionIssue,
   canvasActionInputSchema,
   canvasActionOutputSchema,
-} from '../../domain/canvases/actions';
-import type { CanvasActionRun } from '../../domain/canvases/actions';
+} from '@/domain/canvases/actions';
+import type { CanvasActionRun } from '@/domain/canvases/actions';
 
 export default function CanvasPlane({ pane }: { pane: Pane }) {
   const workspace = useWorkspace();

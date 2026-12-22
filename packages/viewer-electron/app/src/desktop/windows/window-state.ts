@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { BrowserWindow, Display, Rectangle } from 'electron';
 import { z } from 'zod';
-import { discardOwnTemporaryFile } from '../operations/removal';
+import { discardOwnTemporaryFile } from '@/desktop/operations/removal';
 
 const rectangle = z.object({
   x: z.number().int().min(-1000000).max(1000000),

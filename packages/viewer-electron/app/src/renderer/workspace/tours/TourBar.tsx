@@ -1,13 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
+import { describeAnchor, fileName, findingGradeLabels, type TourStop } from '@/domain/tours/tour';
+import { IconButton } from '@/renderer/ui/primitives';
 import {
-  describeAnchor,
-  fileName,
-  findingGradeLabels,
-  type TourStop,
-} from '../../../domain/tours/tour';
-import { IconButton } from '../../ui/primitives';
-import { openedTour, stopTour, subscribeTour, tourControls, tourPlayback } from '../tour';
+  openedTour,
+  stopTour,
+  subscribeTour,
+  tourControls,
+  tourPlayback,
+} from '@/renderer/workspace/tour';
 import type { TourPlayback } from './player';
 import { editTour, tourDraft } from './recorder';
 import { TourStops } from './TourStops';

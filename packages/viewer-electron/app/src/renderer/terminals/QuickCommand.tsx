@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { manualCommandLimit } from '../../domain/automation/receipts';
-import type { CommandContext } from '../commands/registry';
-import { useWorkspace } from '../workspace/context';
-import { CopyButton, IconButton, PathField } from '../ui/primitives';
-import { report, useViewer } from '../state/store';
+import { manualCommandLimit } from '@/domain/automation/receipts';
+import type { CommandContext } from '@/renderer/commands/registry';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { CopyButton, IconButton, PathField } from '@/renderer/ui/primitives';
+import { report, useViewer } from '@/renderer/state/store';
 import {
   captureCommandTarget,
   editQuickCommand,
@@ -15,7 +15,7 @@ import {
 } from './quick-command';
 import './run-command.css';
 import { DeclaredCommandList } from './DeclaredCommandList';
-import { processOutcome } from '../ui/status-labels';
+import { processOutcome } from '@/renderer/ui/status-labels';
 
 export function QuickCommand({
   context,

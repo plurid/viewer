@@ -1,11 +1,11 @@
-import type { RemoteConnectionSnapshot } from '../../domain/remote/contracts';
-import type { SFTPAddress } from '../../domain/remote/address';
-import { remoteScheme } from '../../domain/remote/location';
-import { webdavAddress } from '../../domain/remote/webdav';
-import type { WebDAVMountReply } from '../../domain/remote/webdav';
-import { getState } from '../state/store';
-import type { WorkspaceController } from '../workspace/context';
-import { openWorkspacePath } from '../workspace/open-path';
+import type { RemoteConnectionSnapshot } from '@/domain/remote/contracts';
+import type { SFTPAddress } from '@/domain/remote/address';
+import { remoteScheme } from '@/domain/remote/location';
+import { webdavAddress } from '@/domain/remote/webdav';
+import type { WebDAVMountReply } from '@/domain/remote/webdav';
+import { getState } from '@/renderer/state/store';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { openWorkspacePath } from '@/renderer/workspace/open-path';
 import { openServerFolder } from './open';
 import {
   serverConnecting,

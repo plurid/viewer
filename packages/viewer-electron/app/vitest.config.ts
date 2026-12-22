@@ -13,6 +13,8 @@ const systemSpikes =
 
 export default defineConfig({
   plugins: [threeRendererOwnership(), canvasLibraries()],
+  // `@/`, `@tests/` and `@tools/`, as tsconfig.json says
+  resolve: { tsconfigPaths: true },
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],
     exclude: [...configDefaults.exclude, ...systemSpikes],

@@ -1,6 +1,6 @@
 import type { AppIconSize } from './app-icons';
-import { runProcessor } from '../transforms/process';
-import { imageDimensions } from '../previews/image-dimensions';
+import { runProcessor } from '@/desktop/transforms/process';
+import { imageDimensions } from '@/desktop/previews/image-dimensions';
 import { assetPath } from './assets';
 
 /**

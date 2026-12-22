@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { SearchSettings, indexSizeLabel } from '../src/renderer/ui/settings/SearchSettings';
-import type { SettingsEditor } from '../src/renderer/ui/settings/editor';
-import { defaultSettings } from '../src/domain/services';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { saveSettingsChange } from '../src/renderer/ui/settings/settings-edits';
-import { settingsDiscovery } from '../src/renderer/ui/settings/discovery';
+import { SearchSettings, indexSizeLabel } from '@/renderer/ui/settings/SearchSettings';
+import type { SettingsEditor } from '@/renderer/ui/settings/editor';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { saveSettingsChange } from '@/renderer/ui/settings/settings-edits';
+import { settingsDiscovery } from '@/renderer/ui/settings/discovery';
 
-import { PathHome } from '../src/renderer/ui/PathLabel';
+import { PathHome } from '@/renderer/ui/PathLabel';
 
 afterEach(cleanup);
 

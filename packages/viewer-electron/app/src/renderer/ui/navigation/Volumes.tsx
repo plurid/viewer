@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Volume } from '../../../domain/files/volumes';
-import { formatBytes } from '../../../domain/files/entries';
-import { Dialog, IconButton, Loading } from '../primitives';
-import { Icon } from '../Icon';
-import { errorMessage } from '../../../domain/errors';
+import type { Volume } from '@/domain/files/volumes';
+import { formatBytes } from '@/domain/files/entries';
+import { Dialog, IconButton, Loading } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
+import { errorMessage } from '@/domain/errors';
 export function Volumes({
   onClose,
   open,

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, renderHook, cleanup } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { useIndexedSearch } from '../src/renderer/explorer/useIndexedSearch';
-import type { IndexedResult } from '../src/domain/services';
+import { useIndexedSearch } from '@/renderer/explorer/useIndexedSearch';
+import type { IndexedResult } from '@/domain/services';
 
 afterEach(() => {
   cleanup();

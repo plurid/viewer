@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  parseFileQuery,
-  QueryError,
-  type FileQuery,
-  type QueryFacts,
-} from '../../domain/search/query';
+import { parseFileQuery, QueryError, type FileQuery, type QueryFacts } from '@/domain/search/query';
 
 const everything: FileQuery = { root: null, words: [], tags: [], needsStat: false };
 /**

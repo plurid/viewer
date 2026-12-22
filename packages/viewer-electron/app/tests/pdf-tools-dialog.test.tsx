@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { FileEntry, ViewerAPI, OperationJob } from '../src/domain/contracts';
+import type { FileEntry, ViewerAPI, OperationJob } from '@/domain/contracts';
 import { mockElementBox } from './support/layout';
-import { PDFToolsDialog } from '../src/renderer/pdf-tools/PDFToolsDialog';
-import { flushState, initialize, receiveJob } from '../src/renderer/state/store';
-vi.mock('../src/renderer/workspace/context', () => ({
+import { PDFToolsDialog } from '@/renderer/pdf-tools/PDFToolsDialog';
+import { flushState, initialize, receiveJob } from '@/renderer/state/store';
+vi.mock('@/renderer/workspace/context', () => ({
   useWorkspace: () => ({ openPath: vi.fn() }),
 }));
-vi.mock('../src/renderer/pdf-tools/PDFPagePreview', () => ({
+vi.mock('@/renderer/pdf-tools/PDFPagePreview', () => ({
   PDFPagePreview: () => <div>Page preview</div>,
 }));
 HTMLDialogElement.prototype.showModal ??= function () {

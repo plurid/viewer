@@ -3,14 +3,14 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { mkdir, symlink } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { entry } from '../src/desktop/files/filesystem';
-import { FileInformationService } from '../src/desktop/files/file-information';
-import { FileInformation } from '../src/renderer/explorer/FileInformation';
-import { initialize } from '../src/renderer/state/workspaces';
+import { temporaryRoot } from '@tools/temporary';
+import { entry } from '@/desktop/files/filesystem';
+import { FileInformationService } from '@/desktop/files/file-information';
+import { FileInformation } from '@/renderer/explorer/FileInformation';
+import { initialize } from '@/renderer/state/workspaces';
 
 vi.mock('electron', () => ({ shell: {} }));
-const { createFileHandlers } = await import('../src/desktop/ipc/file-handlers');
+const { createFileHandlers } = await import('@/desktop/ipc/file-handlers');
 afterEach(cleanup);
 
 async function fixture() {
@@ -32,6 +32,8 @@ async function fixture() {
   );
   const handlers = createFileHandlers({
     fileAccess: { require: async () => {} },
+    checksums: { sha256: vi.fn(), cancel: vi.fn() },
+    downloads: { download: vi.fn(), cancel: vi.fn() },
     information,
     files: {} as never,
     watchers: {} as never,

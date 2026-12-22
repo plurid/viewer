@@ -1,10 +1,10 @@
-import { FileName } from '../ui/FileName';
+import { FileName } from '@/renderer/ui/FileName';
 import { useEffect, useState } from 'react';
-import type { FileEntry, OverviewPane as Pane } from '../../domain/contracts';
-import type { IndexedResult } from '../../domain/services';
-import type { IndexStatus } from '../../domain/services';
-import { formatBytes } from '../../domain/files/entries';
-import { errorMessage } from '../../domain/errors';
+import type { FileEntry, OverviewPane as Pane } from '@/domain/contracts';
+import type { IndexedResult } from '@/domain/services';
+import type { IndexStatus } from '@/domain/services';
+import { formatBytes } from '@/domain/files/entries';
+import { errorMessage } from '@/domain/errors';
 import {
   extractedChecks,
   extractedFolder,
@@ -13,12 +13,12 @@ import {
   summarize,
   type OverviewQuery,
   type OverviewSummary,
-} from '../../domain/suggestions/overview';
-import { report, useViewer } from '../state/store';
-import { saveCollection } from '../state/collections';
-import { useWorkspace } from '../workspace/context';
-import { Empty, IconButton } from '../ui/primitives';
-import { plural } from '../../domain/plural';
+} from '@/domain/suggestions/overview';
+import { report, useViewer } from '@/renderer/state/store';
+import { saveCollection } from '@/renderer/state/collections';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Empty, IconButton } from '@/renderer/ui/primitives';
+import { plural } from '@/domain/plural';
 import './overview.css';
 
 type Card =

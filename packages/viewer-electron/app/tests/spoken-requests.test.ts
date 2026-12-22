@@ -5,10 +5,10 @@
  * model may never propose refused.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { CustomAction } from '../src/domain/automation/actions';
-import type { SpokenCommand, SpokenRequest } from '../src/domain/command-line/spoken';
-import type { ModelDataLevel } from '../src/domain/models/permissions';
-import type { ModelProvider, RequestActor } from '../src/domain/services';
+import type { CustomAction } from '@/domain/automation/actions';
+import type { SpokenCommand, SpokenRequest } from '@/domain/command-line/spoken';
+import type { ModelDataLevel } from '@/domain/models/permissions';
+import type { ModelProvider, RequestActor } from '@/domain/services';
 import {
   labelPhrase,
   matchSpoken,
@@ -18,9 +18,9 @@ import {
   spokenRun,
   spokenRunsAlone,
   spokenText,
-} from '../src/domain/command-line/spoken';
-import { defaultSettings } from '../src/domain/services';
-import { answerSpoken } from '../src/desktop/models/prompts';
+} from '@/domain/command-line/spoken';
+import { defaultSettings } from '@/domain/services';
+import { answerSpoken } from '@/desktop/models/prompts';
 
 /** A job folder shown as Job 1042: the check, what follows it, and a few of the folder's own. */
 const follows = (

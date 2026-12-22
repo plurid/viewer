@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import type { OperationJob } from '../../domain/contracts';
-import { isActiveJob } from '../../domain/operations/jobs';
-import { getState, subscribe } from '../state/core';
+import type { OperationJob } from '@/domain/contracts';
+import { isActiveJob } from '@/domain/operations/jobs';
+import { getState, subscribe } from '@/renderer/state/core';
 
 interface ExportStatus {
   jobs: OperationJob[];

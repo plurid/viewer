@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import type { PreviewContext } from './contracts';
-import type { FileEntry } from '../../domain/contracts';
-import {
-  sameSourceVersion,
-  sourceVersion,
-  type SourceVersion,
-} from '../../domain/files/inspection';
-import { activeWorkspace, getState, previewValues, savePreviewValue } from '../state/store';
-import { rememberPreviewFile } from '../state/persistence';
-import type { JSONValue } from '../../domain/workspaces/project';
-import { preservePreviewValue } from '../../domain/previews/history';
+import type { FileEntry } from '@/domain/contracts';
+import { sameSourceVersion, sourceVersion, type SourceVersion } from '@/domain/files/inspection';
+import { activeWorkspace, getState, previewValues, savePreviewValue } from '@/renderer/state/store';
+import { rememberPreviewFile } from '@/renderer/state/persistence';
+import type { JSONValue } from '@/domain/workspaces/project';
+import { preservePreviewValue } from '@/domain/previews/history';
 const views = new Map<string, Map<string, unknown>>();
 export function previewState(id: string, file?: FileEntry): NonNullable<PreviewContext['state']> {
   const owner = getState() && activeWorkspace().id;

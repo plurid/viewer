@@ -1,20 +1,20 @@
 import { expect, it } from 'vitest';
-import { agentWorkspaceCopy } from '../src/domain/agents/requests';
+import { agentWorkspaceCopy } from '@/domain/agents/requests';
 import {
   withDefinitionOrigins,
   uniqueDefinitionLinks,
   definitionSourceNotice,
   definitionWasRemoved,
-} from '../src/domain/workspaces/catalog';
-import { buildDefinition } from '../src/domain/workspaces/definitions/build';
+} from '@/domain/workspaces/catalog';
+import { buildDefinition } from '@/domain/workspaces/definitions/build';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 import type {
   DefinitionCatalog,
   WorkspaceDefinitionSource,
-} from '../src/domain/workspaces/definitions/schema';
-import { workspaceSchema } from '../src/desktop/persistence/storage';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { restoreBackupState } from '../src/desktop/persistence/backup-state';
+} from '@/domain/workspaces/definitions/schema';
+import { workspaceSchema } from '@/desktop/persistence/storage';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { restoreBackupState } from '@/desktop/persistence/backup-state';
 
 const catalog = (source: WorkspaceDefinitionSource): DefinitionCatalog => ({
   revision: 1,

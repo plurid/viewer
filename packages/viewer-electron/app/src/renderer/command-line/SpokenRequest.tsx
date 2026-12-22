@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { CommandContext } from '../commands/registry';
-import type { SpokenStep } from '../../domain/command-line/spoken';
-import type { SpeechProcessing } from '../../domain/speech/recognition';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { SpokenStep } from '@/domain/command-line/spoken';
+import type { SpeechProcessing } from '@/domain/speech/recognition';
 import type { SpokenSession, SpokenStepStatus } from './spoken';
-import { spokenText } from '../../domain/command-line/spoken';
-import { listText } from '../../domain/fabrication/plan';
-import { useCommands } from '../commands/context';
-import { getState } from '../state/store';
-import { Panel } from '../ui/Panel';
-import { Button } from '../ui/primitives';
-import { useDictation } from '../speech/useDictation';
+import { spokenText } from '@/domain/command-line/spoken';
+import { listText } from '@/domain/fabrication/plan';
+import { useCommands } from '@/renderer/commands/context';
+import { getState } from '@/renderer/state/store';
+import { Panel } from '@/renderer/ui/Panel';
+import { Button } from '@/renderer/ui/primitives';
+import { useDictation } from '@/renderer/speech/useDictation';
 import {
   askSpoken,
   closeSpoken,
@@ -20,7 +20,7 @@ import {
   stopSpoken,
   subscribeSpoken,
 } from './spoken';
-import '../speech/speech.css';
+import '@/renderer/speech/speech.css';
 import './spoken.css';
 
 /** The longest request read into a plan. */

@@ -1,4 +1,4 @@
-import { officeFamilies } from '../../domain/previews/documents/layout';
+import { officeFamilies } from '@/domain/previews/documents/layout';
 
 /** Static, isolated renderer. No paths, document text or user-provided script are
  * interpolated here. The document lives in a fresh Emscripten RAM filesystem. */

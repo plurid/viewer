@@ -1,4 +1,4 @@
-import { taskWorkflowInputSchema, type TaskWorkflowInput } from '../agents/task-workflow';
+import { taskWorkflowInputSchema, type TaskWorkflowInput } from '@/domain/agents/task-workflow';
 import { LineError, type Word } from './lex';
 
 export type TaskWorkflowDraft = Partial<TaskWorkflowInput>;

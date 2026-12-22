@@ -3,23 +3,23 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, readFile, realpath, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { Canvases } from '../../src/desktop/canvases/service';
-import { canvasDocumentSchema } from '../../src/domain/canvases/document';
-import { CURRENT_STATE_VERSION } from '../../src/domain/contracts';
-import type { SavedState } from '../../src/domain/contracts';
-import { temporaryRoot } from '../temporary';
+import { Canvases } from '@/desktop/canvases/service';
+import { canvasDocumentSchema } from '@/domain/canvases/document';
+import { CURRENT_STATE_VERSION } from '@/domain/contracts';
+import type { SavedState } from '@/domain/contracts';
+import { temporaryRoot } from '@tools/temporary';
 import {
   readJSON,
   readRobotSessionResult,
   fingerprint,
   digest,
   saveEvidence,
-} from '../robotics/rehearsal';
-import type { CanvasDocument } from '../../src/domain/canvases/document';
-import { ownedApp, until } from '../../tests/owned-app';
-import { canvasFrame } from '../../tests/native/runtime/canvas';
-import { pageCall } from '../../tests/native/runtime/page-function';
-import { screenshot } from '../docs/record';
+} from '@tools/robotics/rehearsal';
+import type { CanvasDocument } from '@/domain/canvases/document';
+import { ownedApp, until } from '@tests/owned-app';
+import { canvasFrame } from '@tests/native/runtime/canvas';
+import { pageCall } from '@tests/native/runtime/page-function';
+import { screenshot } from '@tools/docs/record';
 
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');
 assert.equal(process.env.VIEWER_TEST_NO_REMOVAL, '1');

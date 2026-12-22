@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { identifyBytes } from '../src/domain/files/signatures';
-import { previewTextLimit } from '../src/domain/files/read-limits';
-import { choosePreview } from '../src/renderer/previews/registry';
-import { nativeOpening } from '../src/renderer/explorer/opening';
+import type { FileEntry } from '@/domain/contracts';
+import { identifyBytes } from '@/domain/files/signatures';
+import { previewTextLimit } from '@/domain/files/read-limits';
+import { choosePreview } from '@/renderer/previews/registry';
+import { nativeOpening } from '@/renderer/explorer/opening';
 import {
   decodeEPSI,
   epsHeader,
   epsiBMP,
   inspectPostScript,
   postscriptMetadata,
-} from '../src/domain/previews/documents/postscript';
+} from '@/domain/previews/documents/postscript';
 import {
   binaryEPSSample,
   epsiSample,

@@ -2,18 +2,18 @@
 import { createElement, useEffect, useRef } from 'react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TerminalPane, Workspace } from '../src/domain/contracts';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+import type { TerminalPane, Workspace } from '@/domain/contracts';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import type {
   DefinitionCommandStart,
   DefinitionCommandOutcome,
-} from '../src/domain/terminals/definition-commands';
-import type { TerminalStart } from '../src/domain/automation/actions';
-import type { TerminalStatus } from '../src/domain/terminals/status';
+} from '@/domain/terminals/definition-commands';
+import type { TerminalStart } from '@/domain/automation/actions';
+import type { TerminalStatus } from '@/domain/terminals/status';
 import type {
   DefinitionCommandPresentation,
   DefinitionCommandReference,
-} from '../src/domain/terminals/definition-commands';
+} from '@/domain/terminals/definition-commands';
 
 const fake = vi.hoisted(() => ({
   session: vi.fn(),
@@ -42,16 +42,16 @@ vi.mock('@plurid/plurid-react', async (original) => ({
   ...(await original<object>()),
   usePluridPlane: () => ({ parameters: { id: fake.paneID } }),
 }));
-vi.mock('../src/renderer/state/persistence', async (original) => ({
+vi.mock('@/renderer/state/persistence', async (original) => ({
   ...(await original<object>()),
   flushState: fake.flush,
 }));
-vi.mock('../src/renderer/terminals/sessions', () => ({
+vi.mock('@/renderer/terminals/sessions', () => ({
   terminalSession: fake.session,
   terminalStarted: fake.started,
   trimTerminals: vi.fn(),
 }));
-vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
+vi.mock('@/renderer/terminals/TerminalPlane', () => ({
   TerminalPlane: ({ pane }: { pane: TerminalPane }) => {
     const element = useRef<HTMLDivElement>(null);
     const active = useViewer((state) => state.activePane === pane.id);
@@ -71,37 +71,37 @@ vi.mock('../src/renderer/terminals/TerminalPlane', () => ({
     );
   },
 }));
-import { DefinitionTerminal } from '../src/renderer/terminals/DefinitionTerminal';
+import { DefinitionTerminal } from '@/renderer/terminals/DefinitionTerminal';
 import {
   checkDefinitionTerminal,
   checkDefinitionCommand,
   chooseDefinitionTerminals,
   definitionCommandPresentation,
   displayedDefinitionCommand,
-} from '../src/renderer/terminals/definition-command-session';
-import { DefinitionDialog } from '../src/renderer/ui/workspace/DefinitionDialog';
-import { WorkspaceDefinitionCommands } from '../src/renderer/workspace/WorkspaceDefinitionCommands';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
+} from '@/renderer/terminals/definition-command-session';
+import { DefinitionDialog } from '@/renderer/ui/workspace/DefinitionDialog';
+import { WorkspaceDefinitionCommands } from '@/renderer/workspace/WorkspaceDefinitionCommands';
+import { WorkspaceContext } from '@/renderer/workspace/context';
 import {
   getState,
   activeWorkspace,
   initialize,
   setActivePane,
   useViewer,
-} from '../src/renderer/state/store';
-import { savePatch, update } from '../src/renderer/state/core';
+} from '@/renderer/state/store';
+import { savePatch, update } from '@/renderer/state/core';
 import {
   deferTerminal,
   allowTerminalStart,
   agentTerminalWork,
   receiveTerminalAuthority,
   terminalStartDeferred,
-} from '../src/renderer/terminals/start-authority';
+} from '@/renderer/terminals/start-authority';
 import { sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
-import { parseLaunch } from '../src/domain/workspaces/launch';
-import { resolveWorkspaceQuery } from '../src/domain/workspaces/definitions/query';
-import { routeWorkspaceLaunch } from '../src/desktop/windows/workspace-launch';
-import { openDefinition } from '../src/renderer/state/definitions';
+import { parseLaunch } from '@/domain/workspaces/launch';
+import { resolveWorkspaceQuery } from '@/domain/workspaces/definitions/query';
+import { routeWorkspaceLaunch } from '@/desktop/windows/workspace-launch';
+import { openDefinition } from '@/renderer/state/definitions';
 
 let workspace: Workspace;
 let panes: TerminalPane[];
@@ -339,7 +339,7 @@ describe('definition commands in workspace planes', () => {
 
   it('mounts the Start panel through WorkspaceSurface TerminalContent', async () => {
     fake.paneID = panes[0]!.id;
-    const { TerminalContent } = await import('../src/renderer/workspace/WorkspaceSurface');
+    const { TerminalContent } = await import('@/renderer/workspace/WorkspaceSurface');
     const view = render(
       createElement(WorkspaceContext.Provider, { value: controller }, <TerminalContent />),
     );

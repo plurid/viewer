@@ -8,7 +8,7 @@ import {
   type Area,
   type WatchOptions,
   type WatchSummary,
-} from '../../domain/agents/observation';
+} from '@/domain/agents/observation';
 import { ObservationWatch } from './observation-watch';
 
 export interface ObservationWindowKey {

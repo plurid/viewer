@@ -6,8 +6,8 @@
 import { z } from 'zod';
 import type { FabricationAnswer, Finding, InventorySource, RequestPart } from './answer';
 import type { PitchAxis } from './plan';
-import type { SourceVersion } from '../files/inspection';
-import { sameSourceVersion, sourceVersionSchema } from '../files/inspection';
+import type { SourceVersion } from '@/domain/files/inspection';
+import { sameSourceVersion, sourceVersionSchema } from '@/domain/files/inspection';
 import { quoteOn } from './quotes';
 
 export const requirementKinds = [

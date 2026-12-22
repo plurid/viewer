@@ -1,6 +1,6 @@
-import type { GroupFigures } from '../../../domain/fabrication/jobs';
-import { combinedFigures } from '../../../domain/fabrication/jobs';
-import { countText, durationText, moneyText } from '../../../domain/layout/nesting/format';
+import type { GroupFigures } from '@/domain/fabrication/jobs';
+import { combinedFigures } from '@/domain/fabrication/jobs';
+import { countText, durationText, moneyText } from '@/domain/layout/nesting/format';
 
 export interface ThicknessTab {
   key: string;

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { DesktopEvent } from '../src/domain/contracts';
+import type { DesktopEvent } from '@/domain/contracts';
 /**
  * AN ANCHORED LAYER: placed from its anchor's box, which already includes a plane's transforms,
  * under it or above it when the window ends first, never over it, and 8 px inside the window; an
@@ -9,7 +9,7 @@ import type { DesktopEvent } from '../src/domain/contracts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { anchoredPosition, layerContainer, Popover } from '../src/renderer/ui/Popover';
+import { anchoredPosition, layerContainer, Popover } from '@/renderer/ui/Popover';
 
 const view = { width: 800, height: 600 };
 const size = { width: 300, height: 200 };

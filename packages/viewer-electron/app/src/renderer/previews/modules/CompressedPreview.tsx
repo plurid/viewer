@@ -1,15 +1,15 @@
-import { previewProblem } from '../preview-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useContext, useEffect, useId, useMemo, useState } from 'react';
 import type { ComponentType } from 'react';
-import type { ArchiveEntry, FileEntry, Resource } from '../../../domain/contracts';
-import type { PreviewContext } from '../contracts';
-import { PreviewFrameContext } from '../controls';
-import { choosePreview } from '../registry';
-import { preloadPreviewModule } from '../module-loading';
-import { Empty, Failure, Loading } from '../../ui/primitives';
-import { NativeOpenActions } from '../../ui/navigation/NativeOpenActions';
-import { formatBytes } from '../../../domain/files/entries';
-import { gzipLimits, compressedMember, streamCompression } from '../../../domain/files/containers';
+import type { ArchiveEntry, FileEntry, Resource } from '@/domain/contracts';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { PreviewFrameContext } from '@/renderer/previews/controls';
+import { choosePreview } from '@/renderer/previews/registry';
+import { preloadPreviewModule } from '@/renderer/previews/module-loading';
+import { Empty, Failure, Loading } from '@/renderer/ui/primitives';
+import { NativeOpenActions } from '@/renderer/ui/navigation/NativeOpenActions';
+import { formatBytes } from '@/domain/files/entries';
+import { gzipLimits, compressedMember, streamCompression } from '@/domain/files/containers';
 
 /** Compressed files expand for text, code, data, logs and documents written as
  * text. Other kinds are described by name and size. */

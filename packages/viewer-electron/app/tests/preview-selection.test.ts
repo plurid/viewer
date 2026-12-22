@@ -5,9 +5,9 @@ import {
   sourceSelection,
   projectRegion,
   collectSelection,
-} from '../src/renderer/previews/selection';
-import { workInput, type WorkTurn } from '../src/desktop/agents/work-adapter';
-import type { FileEntry } from '../src/domain/contracts';
+} from '@/renderer/previews/selection';
+import { workInput, type WorkTurn } from '@/desktop/agents/work-adapter';
+import type { FileEntry } from '@/domain/contracts';
 
 afterEach(() => document.getSelection()?.removeAllRanges());
 it('translates a viewport crop to a visible part of a page and refuses unrelated pixels', () => {

@@ -1,11 +1,15 @@
 // Transient window state: Quick Look, the file clipboard and copied text.
-import { focusFiles } from '../workspace/sessions';
+import { focusFiles } from '@/renderer/workspace/sessions';
 import { getState, update } from './core';
 import { noteFirstRunStep } from './preferences';
-import type { ClipboardPaste } from '../../domain/files/clipboard';
-import type { FileEntry } from '../../domain/contracts';
-import { previewsAsFile } from '../../domain/previews/documents/embedded';
-import { forgetServerCopy, refreshServerCopy, serverCopyAvailable } from '../remote/clipboard';
+import type { ClipboardPaste } from '@/domain/files/clipboard';
+import type { FileEntry } from '@/domain/contracts';
+import { previewsAsFile } from '@/domain/previews/documents/embedded';
+import {
+  forgetServerCopy,
+  refreshServerCopy,
+  serverCopyAvailable,
+} from '@/renderer/remote/clipboard';
 
 export function quickPreview(
   paths: string | string[] | null,

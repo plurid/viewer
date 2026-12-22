@@ -9,19 +9,19 @@ import { execFileSync } from 'node:child_process';
 import { strToU8, zipSync } from 'fflate';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { chooseFilePreview, filePreviewModules } from '../../src/domain/previews/formats';
-import type { BuiltInPreviewKind } from '../../src/domain/previews/formats';
-import type { FileEntry } from '../../src/domain/contracts';
-import type { ActionInput, CustomAction } from '../../src/domain/automation/actions';
-import { lensFolder, lensSchema, lensSubfolder, lensSuffix } from '../../src/domain/files/lenses';
-import { projectDefinitionSchema } from '../../src/domain/workspaces/project';
-import { fieldNotesPDF } from '../docs/sample';
-import { localSamples } from '../playground/catalog';
-import { nestingParts } from '../playground/samples/nesting';
-import { modelSamples } from '../playground/samples/models';
+import { chooseFilePreview, filePreviewModules } from '@/domain/previews/formats';
+import type { BuiltInPreviewKind } from '@/domain/previews/formats';
+import type { FileEntry } from '@/domain/contracts';
+import type { ActionInput, CustomAction } from '@/domain/automation/actions';
+import { lensFolder, lensSchema, lensSubfolder, lensSuffix } from '@/domain/files/lenses';
+import { projectDefinitionSchema } from '@/domain/workspaces/project';
+import { fieldNotesPDF } from '@tools/docs/sample';
+import { localSamples } from '@tools/playground/catalog';
+import { nestingParts } from '@tools/playground/samples/nesting';
+import { modelSamples } from '@tools/playground/samples/models';
 import { encodePNG } from './png';
 import { standardVariants } from './variants';
-import { encodeQR } from '../../src/domain/barcodes/qr';
+import { encodeQR } from '@/domain/barcodes/qr';
 
 /** Relative to the sample home. */
 export const sampleFolders = {
@@ -223,6 +223,8 @@ export const tagSample = {
     'Untagged draft.txt': [],
   },
 } as const;
+/** A folder whose files a review run reads as not downloaded (`VIEWER_TEST_NOT_DOWNLOADED`). */
+export const cloudSample = path.join(sampleFolders.projects, 'Cloud sample');
 /** An item's tags as the property list Finder keeps in the item's extended attribute. */
 function tagList(tags: readonly string[]): string {
   const escape = (text: string) =>
@@ -810,6 +812,10 @@ export async function createSamples(home: string, appRoot: string): Promise<void
   await writeFile(path.join(home, transferSamples.taken, 'robots.txt'), 'User-agent: *\n', {
     flag: 'wx',
   });
+  const cloud = path.join(home, cloudSample);
+  await mkdir(cloud);
+  await writeFile(path.join(cloud, 'Budget 2027.txt'), sources.text, { flag: 'wx' });
+  await writeFile(path.join(cloud, 'Interview notes.md'), sources.text, { flag: 'wx' });
   const tagged = path.join(home, tagSample.folder);
   await mkdir(tagged);
   for (const [name, tags] of Object.entries(tagSample.items)) {

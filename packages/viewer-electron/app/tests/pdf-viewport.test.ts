@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pdfCanvasRatio, pdfScale, pdfZoom } from '../src/renderer/previews/pdf-viewport';
+import { pdfCanvasRatio, pdfScale, pdfZoom } from '@/renderer/previews/pdf-viewport';
 
 describe('PDF page fitting', () => {
   const portrait = { width: 816, height: 1056 };

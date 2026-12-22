@@ -5,27 +5,23 @@
  * only ids it was offered reach a menu.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import {
-  defaultSettings,
-  type ApplicationSettings,
-  type ModelProvider,
-} from '../src/domain/services';
+import type { FileEntry } from '@/domain/contracts';
+import { defaultSettings, type ApplicationSettings, type ModelProvider } from '@/domain/services';
 import {
   modelPicks,
   modelSuggestionRequestSchema,
   type ModelSuggestionRequest,
-} from '../src/domain/suggestions/model';
-import { suggestWithModel } from '../src/desktop/models/prompts';
-import { ModelPermissionRequired } from '../src/desktop/models/model-permissions';
+} from '@/domain/suggestions/model';
+import { suggestWithModel } from '@/desktop/models/prompts';
+import { ModelPermissionRequired } from '@/desktop/models/model-permissions';
 import {
   askModelAboutFolder,
   forgetModelSuggestions,
   modelPicksFor,
   modelSuggestionRequest,
-} from '../src/renderer/commands/model-suggestions';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
-import { flushState, getState, initialize, receiveSettings } from '../src/renderer/state/store';
+} from '@/renderer/commands/model-suggestions';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
+import { flushState, getState, initialize, receiveSettings } from '@/renderer/state/store';
 
 const provider: ModelProvider = {
   id: 'p',

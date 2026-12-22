@@ -9,16 +9,16 @@ import {
   type BindingRow,
   type Keymap,
   type KeymapBinding,
-} from '../../../domain/preferences/keymap';
-import { defaultShortcuts, shortcutOwner } from '../../../domain/preferences/shortcuts';
-import { settingCatalog } from '../../../domain/preferences/catalog';
-import { errorMessage } from '../../../domain/errors';
+} from '@/domain/preferences/keymap';
+import { defaultShortcuts, shortcutOwner } from '@/domain/preferences/shortcuts';
+import { settingCatalog } from '@/domain/preferences/catalog';
+import { errorMessage } from '@/domain/errors';
 import { useConfirmation } from './ConfirmAction';
-import { useSessionKeys } from '../../keys/session';
-import { ChoiceButton } from '../ChoiceMenu';
+import { useSessionKeys } from '@/renderer/keys/session';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
 import { Field } from './SettingField';
 import { KeyCapture } from './KeyCapture';
-import { NumberField } from '../NumberField';
+import { NumberField } from '@/renderer/ui/NumberField';
 import type { SettingsEditor } from './editor';
 
 const keysFrom = (text: string) => text.trim().split(/\s+/).filter(Boolean);

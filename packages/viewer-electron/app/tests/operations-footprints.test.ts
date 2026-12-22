@@ -10,8 +10,8 @@
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { OperationJob } from '../src/domain/contracts';
-import type { RemotePrimitive } from '../src/desktop/remote/session';
+import type { OperationJob } from '@/domain/contracts';
+import type { RemotePrimitive } from '@/desktop/remote/session';
 import { at, transferFixture } from './support/transfer-fixture';
 import type { TransferFixture } from './support/transfer-fixture';
 

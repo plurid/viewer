@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { DeclaredCommand } from '../../domain/terminals/declared-commands';
-import { declaredCommandLimits } from '../../domain/terminals/declared-commands';
+import type { DeclaredCommand } from '@/domain/terminals/declared-commands';
+import { declaredCommandLimits } from '@/domain/terminals/declared-commands';
 import { definitionRunReason, useTerminalAuthority } from './start-authority';
 import './declared-commands.css';
 

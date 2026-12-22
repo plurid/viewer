@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { TerminalPane } from '../../domain/contracts';
+import type { TerminalPane } from '@/domain/contracts';
 import type {
   DeclaredStartPresentation,
   DeclaredStartReference,
-} from '../../domain/terminals/declared-starts';
-import { errorMessage } from '../../domain/errors';
-import { activeWorkspace, useViewer } from '../state/core';
-import { updatePane } from '../state/panes';
-import { useWorkspace } from '../workspace/context';
-import { Button, Empty, PathField } from '../ui/primitives';
+} from '@/domain/terminals/declared-starts';
+import { errorMessage } from '@/domain/errors';
+import { activeWorkspace, useViewer } from '@/renderer/state/core';
+import { updatePane } from '@/renderer/state/panes';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { Button, Empty, PathField } from '@/renderer/ui/primitives';
 import { DeclaredCommandList } from './DeclaredCommandList';
 import { startDeclaredTerminal } from './declared-start-session';
 import { allowTerminalStart, definitionRunReason, useTerminalAuthority } from './start-authority';
@@ -60,7 +60,7 @@ export function StoppedTerminal({ pane, scope }: { pane: TerminalPane; scope: st
     setRemembered({ kind: 'checking' });
     void (async () => {
       // a plane opened a moment ago reaches the desktop's saved state before it is asked about
-      const { flushState } = await import('../state/persistence');
+      const { flushState } = await import('@/renderer/state/persistence');
       await flushState();
       return window.viewer.terminalDeclaredCommand(request(), { source, name });
     })().then(

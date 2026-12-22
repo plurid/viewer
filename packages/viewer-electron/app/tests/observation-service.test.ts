@@ -3,12 +3,12 @@ import {
   ObservationService,
   type Surface,
   type ObservationWindowKey,
-} from '../src/desktop/agents/observation';
+} from '@/desktop/agents/observation';
 import type {
   ObservationFrame,
   ObservationRequest,
   WatchOptions,
-} from '../src/domain/agents/observation';
+} from '@/domain/agents/observation';
 
 const area = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
 const windowKey: ObservationWindowKey = {

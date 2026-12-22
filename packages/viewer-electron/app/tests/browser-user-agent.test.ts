@@ -3,7 +3,7 @@
  * tokens, which some sites refuse ("WhatsApp works with Google Chrome 100+").
  */
 import { describe, expect, it } from 'vitest';
-import { chromeUserAgent } from '../src/domain/previews/browser';
+import { chromeUserAgent } from '@/domain/previews/browser';
 
 const electron =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Viewer/0.1.0-0 Chrome/142.0.7444.52 Electron/45.1.0 Safari/537.36';

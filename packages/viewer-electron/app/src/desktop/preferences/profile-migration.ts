@@ -1,17 +1,17 @@
-import type { SavedState } from '../../domain/contracts';
-import type { JSONValue } from '../../domain/workspaces/project';
-import type { SettingsPatch, SettingsSnapshot } from '../../domain/services';
-import { builtInProfileIDs } from '../../domain/preferences/profiles';
-import { settingValue } from '../../domain/preferences/catalog';
+import type { SavedState } from '@/domain/contracts';
+import type { JSONValue } from '@/domain/workspaces/project';
+import type { SettingsPatch, SettingsSnapshot } from '@/domain/services';
+import { builtInProfileIDs } from '@/domain/preferences/profiles';
+import { settingValue } from '@/domain/preferences/catalog';
 import {
   compileProfileFields,
   presentationFields,
-} from '../../domain/preferences/presentation/profile-fields';
-import { presentationProfiles } from '../../domain/preferences/presentation/resolver';
-import { preferencesSchema } from '../../domain/preferences/presentation/ui-schema';
-import { browsingSchema } from '../../domain/preferences/presentation/settings-schemas';
+} from '@/domain/preferences/presentation/profile-fields';
+import { presentationProfiles } from '@/domain/preferences/presentation/resolver';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { browsingSchema } from '@/domain/preferences/presentation/settings-schemas';
 import { profileSchema, settingsSchema } from './settings-schema';
-import { sameJSON } from '../../domain/json';
+import { sameJSON } from '@/domain/json';
 
 type AppliedProfile = NonNullable<SavedState['profile']>;
 

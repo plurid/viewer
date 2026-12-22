@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ServerPane, ViewerAPI } from '../src/domain/contracts';
-import type { LocalServer, LocalServerDetail, LocalServerLog } from '../src/domain/previews/web';
-import { LocalServerSessions } from '../src/renderer/local-servers/sessions';
+import type { ServerPane, ViewerAPI } from '@/domain/contracts';
+import type { LocalServer, LocalServerDetail, LocalServerLog } from '@/domain/previews/web';
+import { LocalServerSessions } from '@/renderer/local-servers/sessions';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

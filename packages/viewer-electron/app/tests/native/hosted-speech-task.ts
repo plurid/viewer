@@ -7,16 +7,16 @@ import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import type { AgentTaskBundle } from '../../src/domain/agents/task-workflow';
-import type { SpeechStatus } from '../../src/domain/speech/recognition';
-import { speechProviderIdentity } from '../../src/domain/speech/providers';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { AgentTaskWorkflows } from '../../src/desktop/agents/task-workflow';
-import { Notes } from '../../src/desktop/editing/notes';
-import { ownedApp, until } from '../owned-app';
-import { temporaryRoot } from '../../tools/temporary';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import type { AgentTaskBundle } from '@/domain/agents/task-workflow';
+import type { SpeechStatus } from '@/domain/speech/recognition';
+import { speechProviderIdentity } from '@/domain/speech/providers';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { AgentTaskWorkflows } from '@/desktop/agents/task-workflow';
+import { Notes } from '@/desktop/editing/notes';
+import { ownedApp, until } from '@tests/owned-app';
+import { temporaryRoot } from '@tools/temporary';
 import {
   animationFrames,
   click,

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import { evidenceNavigationSchema, sourceVersion } from '../src/domain/files/inspection';
-import { neighbors, worksByName } from '../src/domain/previews/bibliography/graph';
-import { exportRecords } from '../src/domain/previews/bibliography/keys';
-import { readBibliography } from '../src/domain/previews/bibliography/read';
-import { readManuscript } from '../src/domain/previews/bibliography/manuscript';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import { evidenceNavigationSchema, sourceVersion } from '@/domain/files/inspection';
+import { neighbors, worksByName } from '@/domain/previews/bibliography/graph';
+import { exportRecords } from '@/domain/previews/bibliography/keys';
+import { readBibliography } from '@/domain/previews/bibliography/read';
+import { readManuscript } from '@/domain/previews/bibliography/manuscript';
 import {
   checkCitations,
   citationTarget,
@@ -12,9 +12,9 @@ import {
   libraryIndex,
   referenceQuery,
   referenceTarget,
-} from '../src/domain/previews/bibliography/catalog';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import { scanNearby } from '../src/renderer/previews/nearby';
+} from '@/domain/previews/bibliography/catalog';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { scanNearby } from '@/renderer/previews/nearby';
 
 function file(name: string): FileEntry {
   return {

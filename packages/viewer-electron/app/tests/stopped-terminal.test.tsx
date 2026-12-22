@@ -2,15 +2,15 @@
 import { createElement } from 'react';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TerminalPane, Workspace } from '../src/domain/contracts';
-import type { TerminalStart } from '../src/domain/automation/actions';
-import type { DeclaredCommand } from '../src/domain/terminals/declared-commands';
+import type { TerminalPane, Workspace } from '@/domain/contracts';
+import type { TerminalStart } from '@/domain/automation/actions';
+import type { DeclaredCommand } from '@/domain/terminals/declared-commands';
 import type {
   DeclaredStartOutcome,
   DeclaredStartPresentation,
   DeclaredStartReference,
-} from '../src/domain/terminals/declared-starts';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/domain/terminals/declared-starts';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 
 const fake = vi.hoisted(() => ({
   session: vi.fn(async () => ({
@@ -25,24 +25,24 @@ const fake = vi.hoisted(() => ({
     session.started = true;
   }),
 }));
-vi.mock('../src/renderer/state/persistence', async (original) => ({
+vi.mock('@/renderer/state/persistence', async (original) => ({
   ...(await original<object>()),
   flushState: vi.fn(async () => {}),
 }));
-vi.mock('../src/renderer/terminals/sessions', () => ({
+vi.mock('@/renderer/terminals/sessions', () => ({
   terminalSession: fake.session,
   terminalStarted: fake.started,
   trimTerminals: vi.fn(),
 }));
-import { StoppedTerminal } from '../src/renderer/terminals/StoppedTerminal';
+import { StoppedTerminal } from '@/renderer/terminals/StoppedTerminal';
 import {
   agentTerminalWork,
   forgetTerminalStart,
   terminalStartAllowed,
-} from '../src/renderer/terminals/start-authority';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { getState, initialize } from '../src/renderer/state/store';
-import { activeWorkspace, savePatch } from '../src/renderer/state/core';
+} from '@/renderer/terminals/start-authority';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { getState, initialize } from '@/renderer/state/store';
+import { activeWorkspace, savePatch } from '@/renderer/state/core';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 const scope = 'surface';

@@ -4,10 +4,10 @@
  * view's Go to offset reads hexadecimal and decimal offsets.
  */
 import { describe, expect, it } from 'vitest';
-import { headerDetails } from '../src/domain/files/binary-headers';
-import { readOffset } from '../src/domain/files/hex';
-import { confirms, identifyBytes } from '../src/domain/files/signatures';
-import { bencode, inspectionSamples, sampleTorrent } from '../tools/playground/samples/inspection';
+import { headerDetails } from '@/domain/files/binary-headers';
+import { readOffset } from '@/domain/files/hex';
+import { confirms, identifyBytes } from '@/domain/files/signatures';
+import { bencode, inspectionSamples, sampleTorrent } from '@tools/playground/samples/inspection';
 
 const samples = inspectionSamples();
 const sampleBytes = (suffix: string) =>

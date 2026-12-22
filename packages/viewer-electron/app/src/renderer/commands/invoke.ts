@@ -1,9 +1,9 @@
-import { withAgentDispatch } from '../app/agent-dispatch';
-import { terminalEditing } from '../terminals/sessions';
-import { explorerCommandIDs } from '../explorer/input';
-import { refreshClipboard, getState } from '../state/store';
-import { quickPreviewEdit } from '../previews/QuickPreview';
-import { openTerminalFind } from '../terminals/find';
+import { withAgentDispatch } from '@/renderer/app/agent-dispatch';
+import { terminalEditing } from '@/renderer/terminals/sessions';
+import { explorerCommandIDs } from '@/renderer/explorer/input';
+import { refreshClipboard, getState } from '@/renderer/state/store';
+import { quickPreviewEdit } from '@/renderer/previews/QuickPreview';
+import { openTerminalFind } from '@/renderer/terminals/find';
 import { namesServer } from './registry';
 import { serverCommandID } from './on-server';
 import type {
@@ -12,10 +12,10 @@ import type {
   CommandRegistry,
   ResolvedCommand,
 } from './registry';
-import type { LineDispatch } from '../command-line/host';
+import type { LineDispatch } from '@/renderer/command-line/host';
 import { editable, textEditFor } from './editing';
-import { routeToEditor } from '../editing/planes';
-import { overlayOpen, overlayOverPreview } from '../ui/modal';
+import { routeToEditor } from '@/renderer/editing/planes';
+import { overlayOpen, overlayOverPreview } from '@/renderer/ui/modal';
 
 const previewFindIDs = ['preview.pdf-search', 'preview.djvu-search', 'preview.epub-find'] as const;
 

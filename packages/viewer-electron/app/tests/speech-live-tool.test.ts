@@ -4,7 +4,7 @@
  * and the transcript planned by Muse Spark through Viewer's own prompt. No live call is made.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { planLines, planTranscript, transcribeWAV, wavPCM } from '../tools/speech/transcribe-live';
+import { planLines, planTranscript, transcribeWAV, wavPCM } from '@tools/speech/transcribe-live';
 
 const key = 'GENERATED_META_KEY';
 /** A WAV file of `seconds` of a tone: PCM16 at `rate`, `channels` channels. */

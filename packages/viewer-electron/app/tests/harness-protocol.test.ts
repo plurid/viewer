@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { HarnessProtocol } from '../src/desktop/agents/harness/protocol';
-import { WorkProblem } from '../src/desktop/agents/work-adapter';
-import type { WorkTurn } from '../src/desktop/agents/work-adapter';
+import { HarnessProtocol } from '@/desktop/agents/harness/protocol';
+import { WorkProblem } from '@/desktop/agents/work-adapter';
+import type { WorkTurn } from '@/desktop/agents/work-adapter';
 const answer = { text: 'Found four parts', outcome: 'complete', citations: [1] };
 const turn: WorkTurn = {
   providerID: 'fixture',

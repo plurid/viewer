@@ -7,7 +7,7 @@ import {
   privateKeyHeader,
   pemLineLimit,
   unclosedLabelQuote,
-} from '../../domain/diagnostics/secrets';
+} from '@/domain/diagnostics/secrets';
 
 type LineDisposition = 'empty' | 'record' | 'omit';
 type ValuePosition = 'outside' | 'field-name' | 'before' | 'inside';

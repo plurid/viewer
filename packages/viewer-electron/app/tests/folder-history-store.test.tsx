@@ -3,26 +3,26 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { CheckedFolder } from '../src/domain/files/folder-checks';
-import type { CommandContext } from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
-import { temporaryRoot } from '../tools/temporary';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { createFileHandlers } from '../src/desktop/ipc/file-handlers';
-import { createFolderHistoryChecks } from '../src/desktop/windows/folder-history-checks';
-import { GoToFolderDialog } from '../src/renderer/explorer/GoToFolderDialog';
-import { CommandPalette } from '../src/renderer/commands/CommandPalette';
-import { CommandsContext } from '../src/renderer/commands/context';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import { activeWorkspace, getState, savePatch } from '../src/renderer/state/core';
-import { initialize } from '../src/renderer/state/workspaces';
-import { navigate } from '../src/renderer/state/panes';
-import { flushState } from '../src/renderer/state/persistence';
+import type { CheckedFolder } from '@/domain/files/folder-checks';
+import type { CommandContext } from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { temporaryRoot } from '@tools/temporary';
+import { FileAccess } from '@/desktop/files/file-access';
+import { createFileHandlers } from '@/desktop/ipc/file-handlers';
+import { createFolderHistoryChecks } from '@/desktop/windows/folder-history-checks';
+import { GoToFolderDialog } from '@/renderer/explorer/GoToFolderDialog';
+import { CommandPalette } from '@/renderer/commands/CommandPalette';
+import { CommandsContext } from '@/renderer/commands/context';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import { activeWorkspace, getState, savePatch } from '@/renderer/state/core';
+import { initialize } from '@/renderer/state/workspaces';
+import { navigate } from '@/renderer/state/panes';
+import { flushState } from '@/renderer/state/persistence';
 
 vi.mock('electron', () => ({ shell: {} }));
-vi.mock('../src/desktop/workers/utility-client', async () => {
-  const { checkHistoryFolder } = await import('../src/desktop/files/folder-history');
+vi.mock('@/desktop/workers/utility-client', async () => {
+  const { checkHistoryFolder } = await import('@/desktop/files/folder-history');
   return {
     launchWorker: () => {
       let receive: ((reply: { value: CheckedFolder }) => void) | undefined;
@@ -83,6 +83,8 @@ it.each(['Go to folder', 'z'])(
     const handlers = createFileHandlers({
       fileAccess: access,
       files: { inspect: vi.fn(), sizeStart: vi.fn(), sizeGet: vi.fn(), sizeCancel: vi.fn() },
+      checksums: { sha256: vi.fn(), cancel: vi.fn() },
+      downloads: { download: vi.fn(), cancel: vi.fn() },
       information: { get: vi.fn(), update: vi.fn() },
       watchers: { add: vi.fn(), remove: vi.fn() },
     });

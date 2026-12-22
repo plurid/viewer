@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseRemoteAddress } from '../src/domain/remote/address';
-import type { RemoteAddress } from '../src/domain/remote/address';
+import { parseRemoteAddress } from '@/domain/remote/address';
+import type { RemoteAddress } from '@/domain/remote/address';
 
 describe('typed server addresses', () => {
   const addresses: [string, RemoteAddress][] = [

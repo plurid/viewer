@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { sameCapturedItem } from '../../../domain/files/entries';
-import type { FileEntry } from '../../../domain/contracts';
-import { photoCompanions, localPhotograph } from '../../../domain/previews/images/companions';
-import type { PreviewContext } from '../contracts';
+import { sameCapturedItem } from '@/domain/files/entries';
+import type { FileEntry } from '@/domain/contracts';
+import { photoCompanions, localPhotograph } from '@/domain/previews/images/companions';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import './companions.css';
 
 export function PhotoCompanions({ context }: { context: PreviewContext }) {

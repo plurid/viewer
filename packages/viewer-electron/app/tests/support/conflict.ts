@@ -1,5 +1,5 @@
-import type { Operations } from '../../src/desktop/operations/operations';
-import type { CollisionDecision } from '../../src/domain/contracts';
+import type { Operations } from '@/desktop/operations/operations';
+import type { CollisionDecision } from '@/domain/contracts';
 
 /** Answer the currently displayed prompt when testing the file change that follows it. */
 export function answerConflict(

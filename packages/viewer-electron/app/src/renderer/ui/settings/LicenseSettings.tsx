@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { errorMessage } from '../../../domain/errors';
-import { licenseLimits, licenseLine, trialDays } from '../../../domain/license/license';
-import type { LicenseRequest, LicenseStatus } from '../../../domain/license/license';
+import { errorMessage } from '@/domain/errors';
+import { licenseLimits, licenseLine, trialDays } from '@/domain/license/license';
+import type { LicenseRequest, LicenseStatus } from '@/domain/license/license';
 
 export function LicenseSettings({
   status,

@@ -5,17 +5,17 @@
  */
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import type { FileEntry, Resource, ResourceRead } from '../src/domain/contracts';
+import type { FileEntry, Resource, ResourceRead } from '@/domain/contracts';
 import {
   carriesThumbnail,
   officeFamily,
   type OfficeLayoutRequest,
-} from '../src/domain/previews/documents/layout';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
-import OfficePreview from '../src/renderer/previews/modules/OfficePreview';
-import { choosePreview, previewModules, registerPreview } from '../src/renderer/previews/registry';
+} from '@/domain/previews/documents/layout';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import OfficePreview from '@/renderer/previews/modules/OfficePreview';
+import { choosePreview, previewModules, registerPreview } from '@/renderer/previews/registry';
 
-vi.mock('../src/renderer/previews/modules/PDFPreview', () => ({
+vi.mock('@/renderer/previews/modules/PDFPreview', () => ({
   default: () => <div>Rendered layout</div>,
 }));
 afterEach(cleanup);

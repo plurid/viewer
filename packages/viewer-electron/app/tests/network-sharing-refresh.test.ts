@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import { chmod, mkdir, symlink } from 'node:fs/promises';
 import path from 'node:path';
-import type { SharingRunner } from '../src/desktop/files/network-sharing';
-import { NetworkSharing, sharingFolder } from '../src/desktop/files/network-sharing';
-import { temporaryRoot } from '../tools/temporary';
-import { guestWarning } from '../src/domain/files/network-sharing';
+import type { SharingRunner } from '@/desktop/files/network-sharing';
+import { NetworkSharing, sharingFolder } from '@/desktop/files/network-sharing';
+import { temporaryRoot } from '@tools/temporary';
+import { guestWarning } from '@/domain/files/network-sharing';
 
 const listing =
   (paths: string[]): SharingRunner =>

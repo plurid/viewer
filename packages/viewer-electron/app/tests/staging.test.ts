@@ -1,8 +1,8 @@
 import { mkdir, readFile, readdir, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { privateStage } from '../src/desktop/operations/staging';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { privateStage } from '@/desktop/operations/staging';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import { removalBlocked } from './support/preservation';
 let root: string;
 beforeEach(async () => {

@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PDFPageOrder } from './PDFPageOrder';
-import type { FileEntry } from '../../domain/contracts';
-import { pdfOutput, pdfPageRange } from '../../domain/operations/pdf-pages';
-import type { PDFDraftPage, PDFInput } from '../../domain/operations/pdf-pages';
-import { Dialog, Failure, Loading } from '../ui/primitives';
-import { plural } from '../../domain/plural';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { DestinationField } from '../ui/DestinationField';
-import { FileNameField, fileNameError } from '../ui/FileNameField';
-import { FormField } from '../ui/FormField';
-import { useHome } from '../ui/PathLabel';
-import { report } from '../state/store';
-import { useExportJobs } from '../operations/useExportJobs';
-import { useWorkspace } from '../workspace/context';
+import type { FileEntry } from '@/domain/contracts';
+import { pdfOutput, pdfPageRange } from '@/domain/operations/pdf-pages';
+import type { PDFDraftPage, PDFInput } from '@/domain/operations/pdf-pages';
+import { Dialog, Failure, Loading } from '@/renderer/ui/primitives';
+import { plural } from '@/domain/plural';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { DestinationField } from '@/renderer/ui/DestinationField';
+import { FileNameField, fileNameError } from '@/renderer/ui/FileNameField';
+import { FormField } from '@/renderer/ui/FormField';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { report } from '@/renderer/state/store';
+import { useExportJobs } from '@/renderer/operations/useExportJobs';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { PDFPagePreview } from './PDFPagePreview';
 import './pdf-tools.css';
-import { statusLabel } from '../ui/status-labels';
-import { errorMessage } from '../../domain/errors';
-import { homeText } from '../../domain/files/path-label';
+import { statusLabel } from '@/renderer/ui/status-labels';
+import { errorMessage } from '@/domain/errors';
+import { homeText } from '@/domain/files/path-label';
 
 const initialPages = (values: PDFInput[], offset = 0): PDFDraftPage[] =>
   values.flatMap((input, index) =>

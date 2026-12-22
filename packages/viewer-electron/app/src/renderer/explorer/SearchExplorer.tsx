@@ -1,6 +1,7 @@
+import { openInApp } from '@/renderer/state/recent-files';
 import { chooseOpening } from './opening';
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { FileEntry, SearchPane } from '../../domain/contracts';
+import type { FileEntry, SearchPane } from '@/domain/contracts';
 import {
   activeWorkspace,
   setActivePane,
@@ -9,19 +10,19 @@ import {
   getState,
   refreshClipboard,
   updatePane,
-} from '../state/store';
-import { browseSession, useBrowseField } from '../workspace/sessions';
-import { useWorkspace } from '../workspace/context';
+} from '@/renderer/state/store';
+import { browseSession, useBrowseField } from '@/renderer/workspace/sessions';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { useIndexedSearch } from './useIndexedSearch';
 import { SearchCoverage } from './SearchCoverage';
-import { indexedCoverage } from '../../domain/search/coverage';
+import { indexedCoverage } from '@/domain/search/coverage';
 import { ListView, fileRowID, type FileViewProps } from './views';
-import { PathLabel } from '../ui/PathLabel';
-import { ContextMenu } from '../ui/ContextMenu';
-import { dragPicture } from '../ui/DragLabel';
-import { Empty, Loading } from '../ui/primitives';
-import { useCommandSource } from '../commands/context';
-import { folderCommands } from '../commands/folder';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { ContextMenu } from '@/renderer/ui/ContextMenu';
+import { dragPicture } from '@/renderer/ui/DragLabel';
+import { Empty, Loading } from '@/renderer/ui/primitives';
+import { useCommandSource } from '@/renderer/commands/context';
+import { folderCommands } from '@/renderer/commands/folder';
 import { useFileDialogs } from './FileDialogs';
 import { FileTable } from './FileTable';
 import { FILE_DRAG, rememberDrag, useFileDrop } from './file-drop';
@@ -29,11 +30,11 @@ import { revealFile } from './anchors';
 import { SelectionSize } from './sizes';
 import { blankFileSpace, useFileKeyboard, useFileSelection } from './selection';
 import { routeExplorerInput } from './input';
-import { useCommands } from '../commands/context';
-import type { CommandRequest } from '../commands/registry';
+import { useCommands } from '@/renderer/commands/context';
+import type { CommandRequest } from '@/renderer/commands/registry';
 import { useContextPublish } from './context-publish';
-import { requestRefresh } from '../state/refresh';
-import { plural } from '../../domain/plural';
+import { requestRefresh } from '@/renderer/state/refresh';
+import { plural } from '@/domain/plural';
 const emptyEntries: FileEntry[] = [];
 export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string }) {
   const pane = useViewer((state) => activeWorkspace(state).panes.find((pane) => pane.id === id)) as
@@ -69,7 +70,7 @@ export const SearchExplorer = memo(function SearchExplorer({ id }: { id: string 
       entry,
       opening,
       linked,
-      () => void window.viewer.openExternal(entry.path).catch(report),
+      () => void openInApp(entry.path).catch(report),
       () =>
         void revealFile(id, entry.path)
           .then((link) =>

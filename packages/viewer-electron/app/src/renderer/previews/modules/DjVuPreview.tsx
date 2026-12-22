@@ -1,16 +1,16 @@
-import { restoreReaderError } from '../../../domain/previews/reader-problem';
-import { previewProblem } from '../preview-problem';
+import { restoreReaderError } from '@/domain/previews/reader-problem';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PreviewToolbar, usePreviewCommands } from '../controls';
-import { usePreviewState } from '../state';
-import { usePreviewScroll } from '../scroll';
-import { pdfCanvasRatio, pdfScale, pdfZoom, type PDFZoom } from '../pdf-viewport';
-import type { PreviewContext } from '../contracts';
-import { IconButton, Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { pageControls } from '../page-controls';
-import { cssDPI, type DjVuReply, type DjVuRequest } from '../djvu/protocol';
+import { PreviewToolbar, usePreviewCommands } from '@/renderer/previews/controls';
+import { usePreviewState } from '@/renderer/previews/state';
+import { usePreviewScroll } from '@/renderer/previews/scroll';
+import { pdfCanvasRatio, pdfScale, pdfZoom, type PDFZoom } from '@/renderer/previews/pdf-viewport';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { IconButton, Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { pageControls } from '@/renderer/previews/page-controls';
+import { cssDPI, type DjVuReply, type DjVuRequest } from '@/renderer/previews/djvu/protocol';
 
 type Unsent = {
   [K in DjVuRequest['kind']]: Omit<Extract<DjVuRequest, { kind: K }>, 'id'>;

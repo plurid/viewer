@@ -5,9 +5,9 @@ import {
   minimapPlanes,
   minimapShown,
   surfaceConfiguration,
-} from '../src/renderer/workspace/surface-configuration';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
-import { minimapCorners, normalizePreferences } from '../src/domain/preferences/ui';
+} from '@/renderer/workspace/surface-configuration';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
+import { minimapCorners, normalizePreferences } from '@/domain/preferences/ui';
 
 describe('the plurid configuration of a workspace (2026-10-21)', () => {
   const configuration = (toolbar = true) =>

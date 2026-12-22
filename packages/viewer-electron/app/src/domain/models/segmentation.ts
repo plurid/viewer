@@ -3,8 +3,8 @@
  * as SAM 3.1 answers it, in the picture's unit coordinates. The desktop's segmenters
  * (desktop/models/segmentation.ts) answer it.
  */
-import type { EvidenceRegion } from '../files/inspection';
-import type { UnitBox } from '../files/regions';
+import type { EvidenceRegion } from '@/domain/files/inspection';
+import type { UnitBox } from '@/domain/files/regions';
 import type { ModelImage } from './images';
 
 /** What the feature is found from: a box around it, or a short noun phrase naming it. */

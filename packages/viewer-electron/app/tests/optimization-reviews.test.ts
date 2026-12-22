@@ -2,18 +2,18 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import type { OperationRequest, Resource } from '../src/domain/contracts';
-import { sourceVersion } from '../src/domain/files/inspection';
-import { optimizationRecipeSchema } from '../src/domain/operations/optimization';
-import { entry } from '../src/desktop/files/filesystem';
-import { schemas } from '../src/desktop/ipc/schemas';
-import { Operations } from '../src/desktop/operations/operations';
-import { OptimizationReviews } from '../src/desktop/transforms/optimization-reviews';
+import type { OperationRequest, Resource } from '@/domain/contracts';
+import { sourceVersion } from '@/domain/files/inspection';
+import { optimizationRecipeSchema } from '@/domain/operations/optimization';
+import { entry } from '@/desktop/files/filesystem';
+import { schemas } from '@/desktop/ipc/schemas';
+import { Operations } from '@/desktop/operations/operations';
+import { OptimizationReviews } from '@/desktop/transforms/optimization-reviews';
 import {
   optimizationFolder,
   optimizationSubfolder,
-} from '../src/desktop/transforms/optimization-folders';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/desktop/transforms/optimization-folders';
+import { temporaryRoot } from '@tools/temporary';
 
 async function fixture() {
   const root = await temporaryRoot('viewer-optimization-review-');

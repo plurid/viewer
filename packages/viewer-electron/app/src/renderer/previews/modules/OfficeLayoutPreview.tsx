@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { PreviewContext } from '../contracts';
-import { useOfficeLayout } from '../useOfficeLayout';
-import { usePreviewState } from '../state';
-import { WorksheetTabs } from '../WorksheetTabs';
-import { FirstPagePicture, useFirstPagePicture } from '../FirstPagePicture';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { useOfficeLayout } from '@/renderer/previews/useOfficeLayout';
+import { usePreviewState } from '@/renderer/previews/state';
+import { WorksheetTabs } from '@/renderer/previews/WorksheetTabs';
+import { FirstPagePicture, useFirstPagePicture } from '@/renderer/previews/FirstPagePicture';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
 import PDFPreview from './PDFPreview';
-import { officeFamily } from '../../../domain/previews/documents/layout';
+import { officeFamily } from '@/domain/previews/documents/layout';
 
 /** How long a layout may take to paint its first page before it shows over the picture. */
 const pictureHold = 1000;

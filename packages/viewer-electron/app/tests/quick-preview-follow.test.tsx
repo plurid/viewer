@@ -8,30 +8,26 @@
 import { useMemo } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { FileEntry } from '../src/domain/contracts';
-import { QuickPreview } from '../src/renderer/previews/QuickPreview';
-import { WorkspaceContext } from '../src/renderer/workspace/context';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+import type { FileEntry } from '@/domain/contracts';
+import { QuickPreview } from '@/renderer/previews/QuickPreview';
+import { WorkspaceContext } from '@/renderer/workspace/context';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   getState,
   initialize,
   quickPreview,
   updateFolderPresentation,
   useViewer,
-} from '../src/renderer/state/store';
-import { addPane } from '../src/renderer/state/panes';
-import {
-  browseSession,
-  selectedFiles,
-  updateBrowseSession,
-} from '../src/renderer/workspace/sessions';
-import { FileSelection, useFileKeyboard } from '../src/renderer/explorer/selection';
-import { routeExplorerInput } from '../src/renderer/explorer/input';
+} from '@/renderer/state/store';
+import { addPane } from '@/renderer/state/panes';
+import { browseSession, selectedFiles, updateBrowseSession } from '@/renderer/workspace/sessions';
+import { FileSelection, useFileKeyboard } from '@/renderer/explorer/selection';
+import { routeExplorerInput } from '@/renderer/explorer/input';
 
-vi.mock('../src/renderer/previews/PreviewHost', () => ({
+vi.mock('@/renderer/previews/PreviewHost', () => ({
   PreviewHost: ({ path }: { path: string }) => <div>{path}</div>,
 }));
-vi.mock('../src/renderer/previews/HeldPreview', () => ({
+vi.mock('@/renderer/previews/HeldPreview', () => ({
   HeldPreview: ({ path }: { path: string }) => (
     <div className="held-preview" data-testid="preview">
       {path}

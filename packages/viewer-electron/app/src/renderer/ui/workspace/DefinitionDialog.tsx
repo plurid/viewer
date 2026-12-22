@@ -1,22 +1,22 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Workspace } from '../../../domain/contracts';
+import type { Workspace } from '@/domain/contracts';
 import type {
   LayoutProposal,
   WorkspaceDefinitionReply,
-} from '../../../domain/workspaces/definitions/schema';
-import { definitionKeySchema } from '../../../domain/workspaces/definitions/schema';
-import type { WorkspaceController } from '../../workspace/context';
+} from '@/domain/workspaces/definitions/schema';
+import { definitionKeySchema } from '@/domain/workspaces/definitions/schema';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   closeDefinedWorkspace,
   resetDefinition,
   saveDefinition,
   workspaceShells,
-} from '../../state/definitions';
-import { linkedDefinition } from '../../../domain/workspaces/catalog';
-import { getState, useViewer } from '../../state/store';
-import { Dialog, tryAgainLabel } from '../primitives';
-import { errorMessage } from '../../../domain/errors';
-import { flushState } from '../../state/persistence';
+} from '@/renderer/state/definitions';
+import { linkedDefinition } from '@/domain/workspaces/catalog';
+import { getState, useViewer } from '@/renderer/state/store';
+import { Dialog, tryAgainLabel } from '@/renderer/ui/primitives';
+import { errorMessage } from '@/domain/errors';
+import { flushState } from '@/renderer/state/persistence';
 
 export type DefinitionDialogKind = 'close' | 'reset' | 'save' | 'save-as';
 

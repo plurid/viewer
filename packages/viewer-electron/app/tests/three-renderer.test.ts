@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { ownRendererLookup } from '../tools/three-renderer';
+import { ownRendererLookup } from '@tools/three-renderer';
 
 it('gives each WebGL renderer its own uploaded lookup and releases it on disposal', () => {
   const source = `class WebGLRenderer {

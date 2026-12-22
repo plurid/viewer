@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { remoteConnectionName } from '../src/domain/remote/connections';
-import { parseRemoteAddress } from '../src/domain/remote/address';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { FileAccess } from '../src/desktop/files/file-access';
-import { createPasteboardHandlers } from '../src/desktop/ipc/pasteboard-handlers';
+import { remoteConnectionName } from '@/domain/remote/connections';
+import { parseRemoteAddress } from '@/domain/remote/address';
+import { remoteLimits } from '@/domain/remote/limits';
+import { FileAccess } from '@/desktop/files/file-access';
+import { createPasteboardHandlers } from '@/desktop/ipc/pasteboard-handlers';
 
 vi.mock('electron', () => ({ app: {}, shell: {} }));
 

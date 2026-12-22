@@ -4,14 +4,14 @@
  * Entities join into closed loops as nesting joins them. A loop at an even depth is an outline; a
  * round loop inside an outline is a hole, any other one a cut-out (docs/reference/fabrication.md).
  */
-import type { Bounds, Drawing, DrawingEntity, Point } from '../previews/drawings/dxf/math';
-import { pathLength, polygonArea } from '../previews/drawings/dxf/math';
-import { unitInfo } from '../previews/drawings/dxf/units';
-import { boundsOf, flat, insideRing, pointSegmentDistance } from '../layout/nesting/geometry';
-import { chain, suggestedMarks } from '../layout/nesting/parts';
+import type { Bounds, Drawing, DrawingEntity, Point } from '@/domain/previews/drawings/dxf/math';
+import { pathLength, polygonArea } from '@/domain/previews/drawings/dxf/math';
+import { unitInfo } from '@/domain/previews/drawings/dxf/units';
+import { boundsOf, flat, insideRing, pointSegmentDistance } from '@/domain/layout/nesting/geometry';
+import { chain, suggestedMarks } from '@/domain/layout/nesting/parts';
 import type { PitchAxis } from './plan';
 
-import { plural } from '../plural';
+import { plural } from '@/domain/plural';
 export { millimetreText, pitchAxes } from './plan';
 export type { PitchAxis } from './plan';
 

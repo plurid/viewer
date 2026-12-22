@@ -1,6 +1,6 @@
-import type { FolderProbe } from '../folder-facts';
-import { remembersFolder } from '../../files/folder-visits';
-import { commonSearchExclusions } from '../../search/exclusions';
+import type { FolderProbe } from '@/domain/workspaces/folder-facts';
+import { remembersFolder } from '@/domain/files/folder-visits';
+import { commonSearchExclusions } from '@/domain/search/exclusions';
 
 export const insideRoot = (root: string, folder: string): boolean =>
   folder === root || folder.startsWith(root === '/' ? '/' : root + '/');

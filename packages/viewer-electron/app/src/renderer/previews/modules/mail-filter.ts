@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { Mailbox } from '../../../domain/previews/mail/mailbox';
+import type { Mailbox } from '@/domain/previews/mail/mailbox';
 
 /** Message reads and attachment saves always use the source position, including after filtering. */
 export function useMailFilter({ messages }: Mailbox, selected: number) {

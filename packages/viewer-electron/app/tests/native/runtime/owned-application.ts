@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, open, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
-import { assertOwnedFixtureDirectory } from '../../../tools/temporary';
+import { assertOwnedFixtureDirectory } from '@tools/temporary';
 
 export type NativeWindowMode = 'hidden' | 'foreground';
 

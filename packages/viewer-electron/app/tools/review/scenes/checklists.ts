@@ -3,12 +3,12 @@
  * gaps and what stays still around a click. Features newer than the build under review report
  * "needs a newer build" through their requirements.
  */
-import { planeInView } from '../checks';
-import { NewerBuildNeeded } from '../page';
-import type { ReviewPage } from '../page';
-import { longStemPicture, sampleFolders, widePicture } from '../samples';
-import type { ReviewArea, Scene, Variant } from '../types';
-import { sized, variant } from '../variants';
+import { planeInView } from '@tools/review/checks';
+import { NewerBuildNeeded } from '@tools/review/page';
+import type { ReviewPage } from '@tools/review/page';
+import { longStemPicture, sampleFolders, widePicture } from '@tools/review/samples';
+import type { ReviewArea, Scene, Variant } from '@tools/review/types';
+import { sized, variant } from '@tools/review/variants';
 
 const models = sampleFolders.models;
 const cube = '.model-viewcube';

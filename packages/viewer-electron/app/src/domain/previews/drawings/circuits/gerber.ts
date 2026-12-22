@@ -1,4 +1,4 @@
-import { distance, type Point } from '../dxf/math';
+import { distance, type Point } from '@/domain/previews/drawings/dxf/math';
 import { aperture, flash } from './apertures';
 import { arc, complex, invalid, Plot } from './plot';
 import { badFormat, incomplete, PlotFormat, units } from './plot-format';

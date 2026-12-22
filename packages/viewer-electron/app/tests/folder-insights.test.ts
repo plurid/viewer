@@ -5,15 +5,15 @@
  * dismissed card stays hidden for its folder.
  */
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
-import { formatBytes } from '../src/domain/files/entries';
+import type { FileEntry } from '@/domain/contracts';
+import { formatBytes } from '@/domain/files/entries';
 import {
   folderInsights,
   rememberDismissal,
   type InsightInput,
-} from '../src/domain/suggestions/insights';
-import { normalizePreferences } from '../src/domain/preferences/ui';
-import { preferencesSchema } from '../src/domain/preferences/presentation/ui-schema';
+} from '@/domain/suggestions/insights';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { preferencesSchema } from '@/domain/preferences/presentation/ui-schema';
 
 const now = Date.UTC(2026, 9, 29);
 const day = 24 * 60 * 60 * 1000;

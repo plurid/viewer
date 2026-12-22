@@ -1,46 +1,47 @@
-import { trashLocation, trashPersonOnly } from '../../domain/files/trash';
-import { namedLayout } from '../../domain/workspaces/layout-templates';
-import { inheritedWindowPreferences } from '../state/effective-ui';
-import { operationOutcome } from '../operations/outcome';
+import { trashLocation, trashPersonOnly } from '@/domain/files/trash';
+import { namedLayout } from '@/domain/workspaces/layout-templates';
+import { inheritedWindowPreferences } from '@/renderer/state/effective-ui';
+import { operationOutcome } from '@/renderer/operations/outcome';
 import {
   matchesQuery,
   parseFileQuery,
   parsePattern,
   QueryError,
   type FileQuery,
-} from '../../domain/search/query';
-import { folderHandle } from '../explorer/folder-handles';
-import { browseSession, updateBrowseSession } from '../workspace/sessions';
-import { expandPath, type Step, type Word } from '../../domain/command-line/lex';
-import type { BoundFlags, BoundStep } from '../../domain/command-line/verbs';
-import { didYouMean, parseCommandLine } from '../../domain/command-line/verbs';
-import { canonicalKey, keyGlyphs, rootKey } from '../../domain/preferences/keymap';
-import type { SessionAlias, SessionBinding } from '../../domain/preferences/session-keys';
-import { enterKeyMode, leaveKeyMode } from '../keys/sequences';
-import { effectiveKeymap, receiveSessionKeys } from '../keys/session';
+} from '@/domain/search/query';
+import { folderHandle } from '@/renderer/explorer/folder-handles';
+import { browseSession, updateBrowseSession } from '@/renderer/workspace/sessions';
+import { expandPath, type Step, type Word } from '@/domain/command-line/lex';
+import type { BoundFlags, BoundStep } from '@/domain/command-line/verbs';
+import { didYouMean, parseCommandLine } from '@/domain/command-line/verbs';
+import { canonicalKey, keyGlyphs, rootKey } from '@/domain/preferences/keymap';
+import type { SessionAlias, SessionBinding } from '@/domain/preferences/session-keys';
+import { enterKeyMode, leaveKeyMode } from '@/renderer/keys/sequences';
+import { effectiveKeymap, receiveSessionKeys } from '@/renderer/keys/session';
+import { parseSet, settingInput, settingShortName, settingText } from '@/domain/command-line/set';
+import { overridable } from '@/domain/preferences/overrides';
+import { parentPath } from '@/domain/workspaces/planes';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { defaultSettings } from '@/domain/services';
+import { settingValue, workspaceMayChange } from '@/domain/preferences/catalog';
+import { tileLayouts } from '@/domain/workspaces/tiling';
+import { closePlanes, otherPlanes, rootPlanes } from '@/renderer/commands/closing';
+import { changeSetting, settingNow } from '@/renderer/commands/window-commands/settings';
+import { savedText } from '@/renderer/commands/window-commands/text';
+import { splitTile } from '@/renderer/commands/window-commands/tiling';
+import { editingPlane } from '@/renderer/editing/planes';
+import { saveAll, saveUnsaved } from '@/renderer/editing/unsaved';
 import {
-  parseSet,
-  settingInput,
-  settingShortName,
-  settingText,
-} from '../../domain/command-line/set';
-import { overridable } from '../../domain/preferences/overrides';
-import { parentPath } from '../../domain/workspaces/planes';
-import { normalizePreferences } from '../../domain/preferences/ui';
-import { defaultSettings } from '../../domain/services';
-import { settingValue, workspaceMayChange } from '../../domain/preferences/catalog';
-import { tileLayouts } from '../../domain/workspaces/tiling';
-import { closePlanes, otherPlanes, rootPlanes } from '../commands/closing';
-import { changeSetting, settingNow } from '../commands/window-commands/settings';
-import { savedText } from '../commands/window-commands/text';
-import { splitTile } from '../commands/window-commands/tiling';
-import { editingPlane } from '../editing/planes';
-import { saveAll, saveUnsaved } from '../editing/unsaved';
-import { activeWorkspace, addPane, addRootFolder, getState, navigate } from '../state/store';
-import { renameWorkspace, setWorkspaceOverride } from '../state/workspaces';
+  activeWorkspace,
+  addPane,
+  addRootFolder,
+  getState,
+  navigate,
+} from '@/renderer/state/store';
+import { renameWorkspace, setWorkspaceOverride } from '@/renderer/state/workspaces';
 import { Stopped, type LineHost } from './host';
-import { taskLineDraft } from '../../domain/command-line/task';
-import { sendWindowEvent } from '../app/window-events';
+import { taskLineDraft } from '@/domain/command-line/task';
+import { sendWindowEvent } from '@/renderer/app/window-events';
 
 export interface VerbInput extends BoundStep {
   step: Step;

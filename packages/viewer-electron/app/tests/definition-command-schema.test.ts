@@ -4,10 +4,10 @@ import { parse } from 'jsonc-parser';
 import {
   definitionPlaneSchema,
   workspacesFileSchema,
-} from '../src/domain/workspaces/definitions/schema';
-import { resolveCatalog } from '../src/domain/workspaces/definitions/catalog';
+} from '@/domain/workspaces/definitions/schema';
+import { resolveCatalog } from '@/domain/workspaces/definitions/catalog';
 import { hashDefinition, sampleProject } from './workspace-definition-fixtures';
-import { schemas } from '../src/desktop/ipc/schemas';
+import { schemas } from '@/desktop/ipc/schemas';
 
 describe('definition command validation', () => {
   it.each(['echo ✔\uFE0F built', 'echo ⚠\uFE0E check', 'echo 👩\u200D💻', 'echo 🏳\uFE0F\u200D🌈'])(

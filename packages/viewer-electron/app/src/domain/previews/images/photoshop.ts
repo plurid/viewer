@@ -1,5 +1,5 @@
-import { inflateChecked } from '../data/inflate';
-import { asView, type PreviewBytes } from '../data/bytes';
+import { inflateChecked } from '@/domain/previews/data/inflate';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
 import { damagedLayer, layerLimit, type PhotoshopDocument } from './layer-records';
 export { photoshopLayers } from './layer-records';
 

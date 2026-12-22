@@ -1,30 +1,27 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
-import type { Pane, SavedState } from '../src/domain/contracts';
-import type { FoundWorkspacePorts } from '../src/desktop/workspaces/found-workspaces';
-import { FoundWorkspaces } from '../src/desktop/workspaces/found-workspaces';
-import { probeFoundFolders, foundProbeExpiry } from '../src/desktop/workspaces/found-probes';
-import { WorkspaceDefinitions } from '../src/desktop/workspaces/definitions';
-import { DefinedWorkspaces } from '../src/desktop/workspaces/defined-workspaces';
-import { WorkspaceSessions } from '../src/desktop/windows/workspace-sessions';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { defaultSettings } from '../src/domain/services';
-import { captureDefinition, proposeDefinition } from '../src/domain/workspaces/definitions/capture';
-import { definitionShares, mostlyIn, addsToDefinition } from '../src/domain/workspaces/ownership';
-import { candidateFolders, qualifyingRoots } from '../src/domain/workspaces/found/candidates';
-import { foundDefinitions } from '../src/domain/workspaces/found/catalog';
-import { rootFor, allowedFoundFolder, rootAncestors } from '../src/domain/workspaces/found/roots';
+import type { Pane, SavedState } from '@/domain/contracts';
+import type { FoundWorkspacePorts } from '@/desktop/workspaces/found-workspaces';
+import { FoundWorkspaces } from '@/desktop/workspaces/found-workspaces';
+import { probeFoundFolders, foundProbeExpiry } from '@/desktop/workspaces/found-probes';
+import { WorkspaceDefinitions } from '@/desktop/workspaces/definitions';
+import { DefinedWorkspaces } from '@/desktop/workspaces/defined-workspaces';
+import { WorkspaceSessions } from '@/desktop/windows/workspace-sessions';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { defaultSettings } from '@/domain/services';
+import { captureDefinition, proposeDefinition } from '@/domain/workspaces/definitions/capture';
+import { definitionShares, mostlyIn, addsToDefinition } from '@/domain/workspaces/ownership';
+import { candidateFolders, qualifyingRoots } from '@/domain/workspaces/found/candidates';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
+import { rootFor, allowedFoundFolder, rootAncestors } from '@/domain/workspaces/found/roots';
 import {
   definitionSourceNotice,
   definitionWasRemoved,
   withDefinitionOrigins,
-} from '../src/domain/workspaces/catalog';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/workspaces/catalog';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleDefinition, sampleWorkspace, hashDefinition } from './workspace-definition-fixtures';
-import {
-  rankWorkspaceChoices,
-  resolveWorkspaceQuery,
-} from '../src/domain/workspaces/definitions/query';
+import { rankWorkspaceChoices, resolveWorkspaceQuery } from '@/domain/workspaces/definitions/query';
 
 const services: { close(): Promise<void> }[] = [];
 afterEach(async () => {

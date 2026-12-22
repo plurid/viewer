@@ -1,8 +1,8 @@
-import type { FileEntry } from '../../domain/contracts';
-import { researchFolderLimit } from '../../domain/workspaces/collections';
-import { bibliographyFile } from '../../domain/previews/bibliography/formats';
-import { manuscriptFormats } from '../../domain/previews/bibliography/manuscript';
-import { plural } from '../../domain/plural';
+import type { FileEntry } from '@/domain/contracts';
+import { researchFolderLimit } from '@/domain/workspaces/collections';
+import { bibliographyFile } from '@/domain/previews/bibliography/formats';
+import { manuscriptFormats } from '@/domain/previews/bibliography/manuscript';
+import { plural } from '@/domain/plural';
 import type { PreviewContext } from './contracts';
 
 type ResearchServices = Pick<

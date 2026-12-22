@@ -4,15 +4,28 @@ This page states how Viewer copies, moves, creates, saves and removes files, and
 Undo, the Trash and recovery work.
 
 Choose **File Operations** in **⌘K**, or **File → File Operations**, to toggle the panel. It shows
-active jobs and up to 100 recent finished jobs. Jobs run one at a time, in order. A job shows the
-current path, item count, progress and any errors or recovery paths. Select **Cancel operation** to
-stop a pending job or use its **Undo** button when available.
+active jobs and up to 100 recent finished jobs. Jobs on this Mac run one at a time, in order, except
+beside a paused copy. A job shows the current path, item count, progress and any errors or recovery
+paths. Select **Cancel operation** to stop a pending job or use its **Undo** button when available.
 
 A running copy or move gives the bytes so far and its speed over the last five seconds. It gives the
 time left when its whole size is known: for one item to or from a server, and for a drop whose items
 were all measured as they were dragged. The bar then follows the bytes; otherwise it follows the
 items. Times are rounded and start with "about". Before a drop, a time shows only when a copy has
 gone the same way, between the same two places, since the window opened.
+
+**Pause operation** holds a copy, a move or a duplicate where it is, and **Resume operation** goes
+on from there. **Pause Copies** and **Resume Copies** in **⌘K** do it for all of them. A copy that
+waits its turn can be paused too, and then does not begin.
+
+- The bytes copied so far keep their hidden name, so nothing incomplete shows in the folder.
+- Other work on this Mac runs beside a paused copy, in the same folders too. Work that would change
+  an item being copied, or move the folder it goes to, waits.
+- Other apps can save the file meanwhile. The copy then ends with "Source changed while copying",
+  and the original stays as it is.
+- Later jobs on the same server wait for a paused one there.
+- When Quit waits for the operations, paused ones go on. A paused copy does not outlast Viewer: when
+  Viewer stops, it is an interrupted operation.
 
 **Clear Finished** hides the finished rows. Their undo steps remain available through **Undo File
 Operation**. When the panel opens automatically, it can show just active jobs and failures. Reopen
@@ -104,6 +117,10 @@ conflicts**.
 | Move on one volume             | One rename                                                           | Atomic                                                                       |
 | Move to another volume         | A copy, then removal of each verified original                       | Each file synced (`F_FULLFSYNC`), then its folders, before any original goes |
 | Text save, extraction, new ZIP | New file, synced                                                     | Written to permanent storage                                                 |
+
+Viewer also records each item before it changes anything, and syncs that record first. Small copies
+that replace nothing share one sync every half second: a power failure can leave the last of them
+out of the job's record, never out of the original folder.
 
 A pasted picture is written and synced in a private stage, then published exclusively under its
 final name, so a failed or canceled write leaves no partial picture there.

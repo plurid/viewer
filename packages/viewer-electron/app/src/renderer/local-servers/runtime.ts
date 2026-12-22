@@ -1,5 +1,5 @@
-import type { ServerPane, ViewerAPI } from '../../domain/contracts';
-import { getState, report, subscribe } from '../state/core';
+import type { ServerPane, ViewerAPI } from '@/domain/contracts';
+import { getState, report, subscribe } from '@/renderer/state/core';
 import { LocalServerSessions } from './sessions';
 
 interface Runtime {

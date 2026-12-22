@@ -1,4 +1,4 @@
-import { pageCall } from '../../tests/native/runtime/page-function';
+import { pageCall } from '@tests/native/runtime/page-function';
 import type { Connection } from './record';
 
 type Input = {

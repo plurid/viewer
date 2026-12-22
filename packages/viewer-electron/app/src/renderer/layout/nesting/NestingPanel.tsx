@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { FileEntry } from '../../../domain/contracts';
-import type { GroupFigures } from '../../../domain/fabrication/jobs';
-import { errorMessage } from '../../../domain/errors';
-import { homeText } from '../../../domain/files/path-label';
-import { boxFigures, cuttingFor, fileQuantity } from '../../../domain/fabrication/jobs';
-import { groupByThickness, thicknessText } from '../../../domain/fabrication/names';
-import { nestingAdvice } from '../../../domain/layout/nesting/advice';
-import { cuttingEstimate } from '../../../domain/layout/nesting/estimate';
-import type { NestFormat } from '../../../domain/layout/nesting/nest';
-import type { LengthUnit, NestingTransform } from '../../../domain/layout/nesting/plan';
+import type { FileEntry } from '@/domain/contracts';
+import type { GroupFigures } from '@/domain/fabrication/jobs';
+import { errorMessage } from '@/domain/errors';
+import { homeText } from '@/domain/files/path-label';
+import { boxFigures, cuttingFor, fileQuantity } from '@/domain/fabrication/jobs';
+import { groupByThickness, thicknessText } from '@/domain/fabrication/names';
+import { nestingAdvice } from '@/domain/layout/nesting/advice';
+import { cuttingEstimate } from '@/domain/layout/nesting/estimate';
+import type { NestFormat } from '@/domain/layout/nesting/nest';
+import type { LengthUnit, NestingTransform } from '@/domain/layout/nesting/plan';
 import {
   countText,
   durationText,
@@ -19,8 +19,8 @@ import {
   sizeText,
   unitSymbol,
   weightText,
-} from '../../../domain/layout/nesting/format';
-import { sheetLength, sheetWidth } from '../../../domain/layout/nesting/nest';
+} from '@/domain/layout/nesting/format';
+import { sheetLength, sheetWidth } from '@/domain/layout/nesting/nest';
 import {
   cuttingPresets,
   defaultSheet,
@@ -32,21 +32,17 @@ import {
   sheetAllowance,
   sheetName,
   sheetPresets,
-} from '../../../domain/layout/nesting/plan';
-import {
-  looserProblem,
-  nestProblem,
-  type PartChoice,
-} from '../../../domain/layout/nesting/problem';
-import { looserRotation } from '../../../domain/layout/nesting/plan';
-import { packBoxes, type BoxEstimate } from '../../../domain/layout/nesting/rectangles';
-import { offcutText } from '../../../domain/layout/nesting/report';
-import { verifyNest } from '../../../domain/layout/nesting/verify';
-import { changePreferences, report, useViewer } from '../../state/store';
-import { statusLabel } from '../../ui/status-labels';
-import { IconButton } from '../../ui/primitives';
-import { useHome } from '../../ui/PathLabel';
-import { useWorkspace } from '../../workspace/context';
+} from '@/domain/layout/nesting/plan';
+import { looserProblem, nestProblem, type PartChoice } from '@/domain/layout/nesting/problem';
+import { looserRotation } from '@/domain/layout/nesting/plan';
+import { packBoxes, type BoxEstimate } from '@/domain/layout/nesting/rectangles';
+import { offcutText } from '@/domain/layout/nesting/report';
+import { verifyNest } from '@/domain/layout/nesting/verify';
+import { changePreferences, report, useViewer } from '@/renderer/state/store';
+import { statusLabel } from '@/renderer/ui/status-labels';
+import { IconButton } from '@/renderer/ui/primitives';
+import { useHome } from '@/renderer/ui/PathLabel';
+import { useWorkspace } from '@/renderer/workspace/context';
 import type { FormatChoice, NestingChoices } from './NestingSettings';
 import type { SheetPicture } from './SheetView';
 import { NestingSettings } from './NestingSettings';

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Resource } from '../../domain/contracts';
-import type { DiffSource } from '../../domain/comparison/diff';
-import { errorMessage } from '../../domain/errors';
-import { editingPlane } from '../editing/planes';
-import { report } from '../state/store';
+import type { Resource } from '@/domain/contracts';
+import type { DiffSource } from '@/domain/comparison/diff';
+import { errorMessage } from '@/domain/errors';
+import { editingPlane } from '@/renderer/editing/planes';
+import { report } from '@/renderer/state/store';
 
 export interface ComparisonContent {
   left: Resource | null;

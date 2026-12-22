@@ -234,6 +234,10 @@ summary:hover,
   gap: 6px;
 }
 
+.facts:empty {
+  display: none;
+}
+
 .tag,
 .state {
   color: var(--muted);

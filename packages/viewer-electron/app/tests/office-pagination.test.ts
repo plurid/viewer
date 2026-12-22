@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { extractDocument } from '../src/desktop/previews/formats';
-import { worksheetPageSchema } from '../src/domain/previews/documents/office';
+import { extractDocument } from '@/desktop/previews/formats';
+import { worksheetPageSchema } from '@/domain/previews/documents/office';
 import { officeFixture } from './office-fixtures';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 let root: string;
 beforeEach(async () => {

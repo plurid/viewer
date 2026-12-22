@@ -6,8 +6,8 @@
  * replies it shows and the evidence record a handoff saves (docs/reference/fabrication.md).
  */
 import { z } from 'zod';
-import type { EvidenceMarkKind, EvidenceRegion, SourceVersion } from '../files/inspection';
-import type { TourStop } from '../tours/tour';
+import type { EvidenceMarkKind, EvidenceRegion, SourceVersion } from '@/domain/files/inspection';
+import type { TourStop } from '@/domain/tours/tour';
 import type { DXFCorrection } from './plan';
 import type { Finding, InventoryKind, RequestPart } from './answer';
 import type { Grade } from './grade';
@@ -16,8 +16,8 @@ import type { RequirementClaim, RequirementVerification } from './requirements';
 import { cutChoicesSchema, type cutRecordSchema } from './cut-choices';
 import { requirementUnits } from './requirements';
 import type { CheckChange } from './job-files';
-import type { SegmentationSource } from '../models/segmentation';
-import { sourceVersionSchema } from '../files/inspection';
+import type { SegmentationSource } from '@/domain/models/segmentation';
+import { sourceVersionSchema } from '@/domain/files/inspection';
 import { inventoryLimit, inventoryRefSchema } from './answer';
 
 /** What a job's file is to the check, by its extension; undefined when the check leaves it out. */

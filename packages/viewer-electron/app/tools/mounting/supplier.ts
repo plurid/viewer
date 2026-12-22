@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { open, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { prepareCanvasDrawing } from '../../src/domain/canvases/drawing';
+import { prepareCanvasDrawing } from '@/domain/canvases/drawing';
 import { supplierPage } from './supplier-page';
 
 export interface SupplierRequest {

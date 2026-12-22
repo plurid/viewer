@@ -1,4 +1,4 @@
-import type { ReaderProblemFields } from '../../../domain/previews/reader-problem';
+import type { ReaderProblemFields } from '@/domain/previews/reader-problem';
 interface AssemblyNode {
   name: string;
   meshes: number[];

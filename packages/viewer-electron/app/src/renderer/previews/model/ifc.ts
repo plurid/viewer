@@ -1,4 +1,4 @@
-import { PreviewWorker } from '../worker-client';
+import { PreviewWorker } from '@/renderer/previews/worker-client';
 import type { BuildingModel } from './ifc-build';
 
 export async function importBuilding(source: ArrayBuffer, extension: string, signal: AbortSignal) {

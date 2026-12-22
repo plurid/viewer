@@ -1,14 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { FolderProbeResult } from '../src/domain/workspaces/folder-facts';
-import type { FoundWorkspacePorts } from '../src/desktop/workspaces/found-workspaces';
-import type { OwnedWorker } from '../src/desktop/workers/utility-client';
-import type { FolderFactsReply } from '../src/domain/workspaces/folder-facts';
-import { FolderFacts } from '../src/desktop/workspaces/folder-facts';
-import { FoundWorkspaces } from '../src/desktop/workspaces/found-workspaces';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { temporaryRoot } from '../tools/temporary';
+import type { FolderProbeResult } from '@/domain/workspaces/folder-facts';
+import type { FoundWorkspacePorts } from '@/desktop/workspaces/found-workspaces';
+import type { OwnedWorker } from '@/desktop/workers/utility-client';
+import type { FolderFactsReply } from '@/domain/workspaces/folder-facts';
+import { FolderFacts } from '@/desktop/workspaces/folder-facts';
+import { FoundWorkspaces } from '@/desktop/workspaces/found-workspaces';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { temporaryRoot } from '@tools/temporary';
 import { sampleWorkspace } from './workspace-definition-fixtures';
 
 const services: FoundWorkspaces[] = [];

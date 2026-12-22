@@ -1,42 +1,42 @@
 import { answerConflict } from './support/conflict';
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as FileSystemModule from 'node:fs/promises';
-import type * as MacFilesModule from '../src/desktop/native/macos-files';
-import type { NativeFileBindings } from '../src/desktop/native/macos-files';
-import type { FileAccess } from '../src/desktop/files/file-access';
+import type * as MacFilesModule from '@/desktop/native/macos-files';
+import type { NativeFileBindings } from '@/desktop/native/macos-files';
+import type { FileAccess } from '@/desktop/files/file-access';
 import type { BigIntStats, PathLike, Stats } from 'node:fs';
-import type { OperationReceipt } from '../src/desktop/operations/operation-journal';
-import { Operations } from '../src/desktop/operations/operations';
+import type { OperationReceipt } from '@/desktop/operations/operation-journal';
+import { Operations } from '@/desktop/operations/operations';
 import {
   OperationLog,
   operationJournal,
   outputProof,
   outputEvidence,
   undoStepSchema,
-} from '../src/desktop/operations/operation-journal';
-import { Resources } from '../src/desktop/previews/resources';
-import { StaticRoot } from '../src/desktop/previews/web/static-root';
-import { Trash } from '../src/desktop/operations/trash';
-import { adaptMacFiles } from '../src/desktop/native/macos-files';
-import { inspectReviewedFile } from '../src/desktop/native/reviewed-file';
-import { readText } from '../src/desktop/editing/text-files';
-import * as removal from '../src/desktop/operations/removal';
-import { disposeRenameRecovery } from '../src/desktop/operations/removal';
-import { fileStats } from '../src/desktop/files/stats';
-import { entry } from '../src/desktop/files/filesystem';
+} from '@/desktop/operations/operation-journal';
+import { Resources } from '@/desktop/previews/resources';
+import { StaticRoot } from '@/desktop/previews/web/static-root';
+import { Trash } from '@/desktop/operations/trash';
+import { adaptMacFiles } from '@/desktop/native/macos-files';
+import { inspectReviewedFile } from '@/desktop/native/reviewed-file';
+import { readText } from '@/desktop/editing/text-files';
+import * as removal from '@/desktop/operations/removal';
+import { disposeRenameRecovery } from '@/desktop/operations/removal';
+import { fileStats } from '@/desktop/files/stats';
+import { entry } from '@/desktop/files/filesystem';
 import {
   itemIdentity,
   nativeIdentityArgument,
   olderIdentityMessage,
   olderCreationMessage,
-} from '../src/domain/files/item-identity';
-import { sameSourceVersion, sourceVersion } from '../src/domain/files/inspection';
-import { indexEntries, reconcileSelection } from '../src/domain/files/entries';
-import { temporaryRoot } from '../tools/temporary';
+} from '@/domain/files/item-identity';
+import { sameSourceVersion, sourceVersion } from '@/domain/files/inspection';
+import { indexEntries, reconcileSelection } from '@/domain/files/entries';
+import { temporaryRoot } from '@tools/temporary';
 
 const inodes = vi.hoisted(() => new Map<bigint, bigint>());
 const substitutedDates = vi.hoisted(
@@ -72,7 +72,7 @@ const native = vi.hoisted(() => ({
   ),
   trashConfirmation: vi.fn(),
 }));
-vi.mock('../src/desktop/native/macos-files', async (original) => ({
+vi.mock('@/desktop/native/macos-files', async (original) => ({
   ...(await original<typeof MacFilesModule>()),
   macFiles: () => native,
 }));

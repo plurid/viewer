@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { previewState } from '../src/renderer/previews/state';
+import { previewState } from '@/renderer/previews/state';
 import {
   activeWorkspace,
   addPane,
@@ -7,10 +7,10 @@ import {
   getState,
   initialize,
   removePanes,
-} from '../src/renderer/state/store';
-import type { FileEntry } from '../src/domain/contracts';
-import { stateSchema } from '../src/desktop/persistence/storage';
-import { fileViewSchema, rememberFileView } from '../src/domain/previews/history';
+} from '@/renderer/state/store';
+import type { FileEntry } from '@/domain/contracts';
+import { stateSchema } from '@/desktop/persistence/storage';
+import { fileViewSchema, rememberFileView } from '@/domain/previews/history';
 
 const file = {
   path: '/fixtures/Book.pdf',

@@ -1,9 +1,14 @@
-import { activeWorkspace, getState } from '../../state/store';
-import { nearestPlane, nextPlane, visiblePlanes, type PlaneDirection } from '../../keys/planes';
-import { startPlaneHints } from '../../keys/PlaneHints';
-import { showKeymapHelp } from '../../keys/sequences';
-import { macroRecording, startMacro, stopMacro } from '../../keys/macro';
-import type { CommandDefinition } from '../registry';
+import { activeWorkspace, getState } from '@/renderer/state/store';
+import {
+  nearestPlane,
+  nextPlane,
+  visiblePlanes,
+  type PlaneDirection,
+} from '@/renderer/keys/planes';
+import { startPlaneHints } from '@/renderer/keys/PlaneHints';
+import { showKeymapHelp } from '@/renderer/keys/sequences';
+import { macroRecording, startMacro, stopMacro } from '@/renderer/keys/macro';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 
 /**

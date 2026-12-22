@@ -1,12 +1,12 @@
-import { builtInProfileIDs } from '../preferences/profiles';
-import type { CustomAction } from '../automation/actions';
-import { forbiddenTrashCommands } from '../files/trash';
-import { settingCatalog, workspaceMayChange } from '../preferences/catalog';
-import { humanGitCommand } from '../comparison/git-actions';
-import type { LayoutTemplate } from '../workspaces/layout-templates';
-import { namedLayout } from '../workspaces/layout-templates';
-import { tileLayouts } from '../workspaces/tiling';
-import { bindStep, parseCommandLine, resolveName } from '../command-line/verbs';
+import { builtInProfileIDs } from '@/domain/preferences/profiles';
+import type { CustomAction } from '@/domain/automation/actions';
+import { forbiddenTrashCommands } from '@/domain/files/trash';
+import { settingCatalog, workspaceMayChange } from '@/domain/preferences/catalog';
+import { humanGitCommand } from '@/domain/comparison/git-actions';
+import type { LayoutTemplate } from '@/domain/workspaces/layout-templates';
+import { namedLayout } from '@/domain/workspaces/layout-templates';
+import { tileLayouts } from '@/domain/workspaces/tiling';
+import { bindStep, parseCommandLine, resolveName } from '@/domain/command-line/verbs';
 
 export const agentRemovalPolicy = Object.freeze({
   requiresUserApproval: true,

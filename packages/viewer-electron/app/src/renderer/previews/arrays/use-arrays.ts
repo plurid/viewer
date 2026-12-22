@@ -1,5 +1,5 @@
-import type { PreviewContext } from '../contracts';
-import { useSeries, useSeriesItem } from '../binary/use-series';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import { useSeries, useSeriesItem } from '@/renderer/previews/binary/use-series';
 import { openArrays, type ArraySession } from './session';
 
 const problem = 'Viewer could not read this array within the preview limits.';

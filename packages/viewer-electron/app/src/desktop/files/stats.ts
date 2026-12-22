@@ -2,7 +2,7 @@ import { Stats } from 'node:fs';
 import { lstat as nodeLstat, stat as nodeStat } from 'node:fs/promises';
 import type { BigIntStats, PathLike } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
-import { exactIdentityParts } from '../../domain/files/item-identity';
+import { exactIdentityParts } from '@/domain/files/item-identity';
 import { assertLocalPath } from './local-path';
 
 export type FileStats = Omit<Stats, 'dev' | 'ino' | 'rdev' | 'blksize' | 'gid'> & {

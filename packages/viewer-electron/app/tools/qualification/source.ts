@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { lstat, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { hashFile, treeHash } from '../filesystem/fingerprints';
+import { hashFile, treeHash } from '@tools/filesystem/fingerprints';
 
-export { hashFile, treeHash } from '../filesystem/fingerprints';
+export { hashFile, treeHash } from '@tools/filesystem/fingerprints';
 
 const sourceAssets = [
   'assets/icon.png',

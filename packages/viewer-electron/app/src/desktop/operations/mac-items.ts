@@ -1,14 +1,14 @@
 import { readdir, readlink } from 'node:fs/promises';
 import path from 'node:path';
-import { remoteLimits } from '../../domain/remote/limits';
-import { transferProblems } from '../../domain/remote/transfer';
-import type { MacOnlyData } from '../../domain/remote/transfer';
-import type { TrashProof, TrashProofEntry } from '../../domain/remote/trash';
-import { sameDevice } from '../../domain/files/item-identity';
-import { sameItem } from '../files/item-identity';
-import { lstat } from '../files/stats';
-import type { FileStats } from '../files/stats';
-import { macFiles } from '../native/macos-files';
+import { remoteLimits } from '@/domain/remote/limits';
+import { transferProblems } from '@/domain/remote/transfer';
+import type { MacOnlyData } from '@/domain/remote/transfer';
+import type { TrashProof, TrashProofEntry } from '@/domain/remote/trash';
+import { sameDevice } from '@/domain/files/item-identity';
+import { sameItem } from '@/desktop/files/item-identity';
+import { lstat } from '@/desktop/files/stats';
+import type { FileStats } from '@/desktop/files/stats';
+import { macFiles } from '@/desktop/native/macos-files';
 import { FolderWalkRefusal } from './remote-folder-copy';
 
 /** One item of a folder of this Mac, as a walk of it found it. */

@@ -7,13 +7,13 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
-import type { FileEntry, Resource } from '../src/domain/contracts';
-import type { PreviewModule } from '../src/renderer/previews/contracts';
+import type { FileEntry, Resource } from '@/domain/contracts';
+import type { PreviewModule } from '@/renderer/previews/contracts';
 
 /** The facts every preview's toolbar gives its footer here. */
 const facts = ['2400 × 900'];
-vi.mock('../src/renderer/previews/PreviewHost', async () => {
-  const { choosePreview } = await import('../src/renderer/previews/registry');
+vi.mock('@/renderer/previews/PreviewHost', async () => {
+  const { choosePreview } = await import('@/renderer/previews/registry');
   return {
     PreviewHost: ({
       path,
@@ -52,10 +52,10 @@ vi.mock('../src/renderer/previews/PreviewHost', async () => {
     },
   };
 });
-const { QuickPreview } = await import('../src/renderer/previews/QuickPreview');
-const { TrashPreview } = await import('../src/renderer/ui/trash/TrashPreview');
-const { WorkspaceContext } = await import('../src/renderer/workspace/context');
-const { getState, initialize, quickPreview } = await import('../src/renderer/state/store');
+const { QuickPreview } = await import('@/renderer/previews/QuickPreview');
+const { TrashPreview } = await import('@/renderer/ui/trash/TrashPreview');
+const { WorkspaceContext } = await import('@/renderer/workspace/context');
+const { getState, initialize, quickPreview } = await import('@/renderer/state/store');
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute('open', '');

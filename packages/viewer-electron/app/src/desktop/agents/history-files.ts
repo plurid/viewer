@@ -6,11 +6,11 @@ import {
   type AgentSession,
   type HistorySource,
   sessionSummary,
-} from '../../domain/agents/sessions';
+} from '@/domain/agents/sessions';
 import type { HistoricalConversation, HistorySnapshot } from './history';
 
-import { itemIdentity } from '../../domain/files/item-identity';
-import { fileStat, lstat } from '../files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
+import { fileStat, lstat } from '@/desktop/files/stats';
 import { historyID, localHistoryIndex } from './history-index';
 
 type Entry = AgentSession['entries'][number];

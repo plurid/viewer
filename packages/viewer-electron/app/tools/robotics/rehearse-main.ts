@@ -1,17 +1,17 @@
-import { parseRobotURDF } from '../../src/domain/robotics/urdf';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
 import { app, safeStorage } from 'electron';
 import { parseArgs } from 'node:util';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { Credentials } from '../../src/desktop/models/providers';
+import { Credentials } from '@/desktop/models/providers';
 import {
   configuredEvaluationProvider,
   readEvaluationProviders,
-} from '../../src/desktop/fabrication/evaluation';
-import { setAssetRoot } from '../../src/desktop/native/assets';
-import { inspectFile } from '../../src/desktop/files/inspection';
-import { sourceSnapshot } from '../../src/desktop/canvases/sources';
+} from '@/desktop/fabrication/evaluation';
+import { setAssetRoot } from '@/desktop/native/assets';
+import { inspectFile } from '@/desktop/files/inspection';
+import { sourceSnapshot } from '@/desktop/canvases/sources';
 import {
   robotStageSchema,
   robotRepairSchema,

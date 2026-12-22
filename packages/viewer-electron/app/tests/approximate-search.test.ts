@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { boundedEditDistance, typoScore } from '../src/domain/search/approximate';
-import { didYouMean } from '../src/domain/command-line/verbs';
-import { rankFiles, commandScore } from '../src/renderer/commands/registry';
-import type { FileEntry } from '../src/domain/contracts';
-import type { ResolvedCommand } from '../src/renderer/commands/registry';
+import { boundedEditDistance, typoScore } from '@/domain/search/approximate';
+import { didYouMean } from '@/domain/command-line/verbs';
+import { rankFiles, commandScore } from '@/renderer/commands/registry';
+import type { FileEntry } from '@/domain/contracts';
+import type { ResolvedCommand } from '@/renderer/commands/registry';
 
 it('recognizes adjacent transpositions without rewriting a command', () => {
   expect(boundedEditDistance('iint', 'init', 1)).toBe(1);

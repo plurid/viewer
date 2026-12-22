@@ -1,6 +1,6 @@
-import type { NoteDocument } from '../../domain/editing/notes';
-import { noteSchema } from '../../domain/editing/notes';
-import { errorMessage } from '../../domain/errors';
+import type { NoteDocument } from '@/domain/editing/notes';
+import { noteSchema } from '@/domain/editing/notes';
+import { errorMessage } from '@/domain/errors';
 
 export interface NoteSession {
   editorKey: string;

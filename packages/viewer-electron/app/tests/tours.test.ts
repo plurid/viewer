@@ -1,4 +1,4 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 /**
  * TOUR FILES: `<job>.viewer-tour.jsonc`, stops at files inside the tour's folder. Reading one never
  * runs anything; a stop is ready, missing or changed by its file as it is now.
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Tours } from '../src/desktop/workspaces/tours';
+import { Tours } from '@/desktop/workspaces/tours';
 import {
   commonFolder,
   describeAnchor,
@@ -21,9 +21,9 @@ import {
   tourPath,
   type TourDefinition,
   type TourStop,
-} from '../src/domain/tours/tour';
-import { anchorFromPreviewState, recordedCaption } from '../src/domain/tours/record';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@/domain/tours/tour';
+import { anchorFromPreviewState, recordedCaption } from '@/domain/tours/record';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const version = {
   identity: temporalIdentity('16777232:90210'),

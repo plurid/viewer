@@ -1,3 +1,4 @@
+import { rememberFile } from './recent-files';
 import { effectiveWindowSettings, effectiveWindowUI } from './effective-ui';
 // Planes in the active workspace: creation, navigation, history and removal.
 import type {
@@ -25,23 +26,23 @@ import type {
   TaskPane,
   ReceiptPane,
   PreviewPane,
-} from '../../domain/contracts';
-import { normalizePreferences } from '../../domain/preferences/ui';
-import { trimSessions } from '../workspace/sessions';
-import { parentPath } from '../../domain/workspaces/planes';
-import { hasRemoteLocationScheme } from '../../domain/remote/location';
-import { searchName } from '../../domain/search/saved';
-import { languageFor } from '../../domain/editing/languages';
+} from '@/domain/contracts';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { trimSessions } from '@/renderer/workspace/sessions';
+import { parentPath } from '@/domain/workspaces/planes';
+import { hasRemoteLocationScheme } from '@/domain/remote/location';
+import { searchName } from '@/domain/search/saved';
+import { languageFor } from '@/domain/editing/languages';
 import {
   scratchPaneRecord,
   searchPaneRecord,
   terminalPaneRecord,
-} from '../../domain/workspaces/pane-records';
-import { defaultSettings, newPlaneFolder } from '../../domain/services';
+} from '@/domain/workspaces/pane-records';
+import { defaultSettings, newPlaneFolder } from '@/domain/services';
 import {
   panePresentation,
   resolveFolderPresentation,
-} from '../../domain/preferences/folder-presentation';
+} from '@/domain/preferences/folder-presentation';
 import {
   activeWorkspace,
   announce,
@@ -52,7 +53,7 @@ import {
   uuid,
 } from './core';
 import { closedPanes, retainedPaneIDs } from './persistence';
-import { trimNoteSessions } from '../notes/sessions';
+import { trimNoteSessions } from '@/renderer/notes/sessions';
 import { remember } from './places';
 import { folderPresentation, updateFolderPresentation } from './presentation';
 
@@ -254,7 +255,10 @@ export function addPane(
     panes: [...space.panes, pane],
     roots: root ? [...space.roots, pane.id] : space.roots,
   }));
-  if (options?.remember !== false) remember(path, { visit: type === 'folder' });
+  if (options?.remember !== false) {
+    if (type === 'folder') remember(path);
+    else rememberFile(path);
+  }
   return pane;
 }
 

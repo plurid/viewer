@@ -4,25 +4,25 @@
  * First viewport: Checkout identity, compact actions, durable tool rows and status.
  * FORM: Existing plane/dialog primitives; task-areas-v1, no new visual world.
  * FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance */
-import { sessionState } from '../chat/session-state';
+import { sessionState } from '@/renderer/chat/session-state';
 import { useEffect, useMemo, useState } from 'react';
-import type { Pane, TaskPane as Record } from '../../domain/contracts';
-import type { LocalServer } from '../../domain/previews/web';
-import type { ReceiptSummary } from '../../domain/automation/receipts';
-import { taskReference, taskReferenceKey, taskPaneTitle } from '../../domain/workspaces/tasks';
-import type { TaskReference } from '../../domain/workspaces/tasks';
-import { errorMessage } from '../../domain/errors';
-import { activeWorkspace, useViewer } from '../state/store';
-import { useWorkspace } from '../workspace/context';
-import { ChoiceButton } from '../ui/ChoiceMenu';
-import { PathLabel } from '../ui/PathLabel';
-import { Empty, PathField } from '../ui/primitives';
+import type { Pane, TaskPane as Record } from '@/domain/contracts';
+import type { LocalServer } from '@/domain/previews/web';
+import type { ReceiptSummary } from '@/domain/automation/receipts';
+import { taskReference, taskReferenceKey, taskPaneTitle } from '@/domain/workspaces/tasks';
+import type { TaskReference } from '@/domain/workspaces/tasks';
+import { errorMessage } from '@/domain/errors';
+import { activeWorkspace, useViewer } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
+import { ChoiceButton } from '@/renderer/ui/ChoiceMenu';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { Empty, PathField } from '@/renderer/ui/primitives';
 import { renameTaskArea } from './state';
 import { receiptOutcome } from './ReceiptPlane';
 import './tasks.css';
-import { SessionsDialog } from '../chat/SessionsDialog';
-import type { AgentSessionSummary } from '../../domain/agents/sessions';
-import { statusLabel } from '../ui/status-labels';
+import { SessionsDialog } from '@/renderer/chat/SessionsDialog';
+import type { AgentSessionSummary } from '@/domain/agents/sessions';
+import { statusLabel } from '@/renderer/ui/status-labels';
 
 /** What a task's tool is, in words: never the stored kind, such as `git-changes`. */
 const referenceKinds: Readonly<{ [Kind in TaskReference['kind']]: string }> = {

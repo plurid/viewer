@@ -1,4 +1,4 @@
-import { compoundEntry, compoundHeader } from '../../files/signatures';
+import { compoundEntry, compoundHeader } from '@/domain/files/signatures';
 
 export interface CompoundStorage {
   streams: Map<string, Uint8Array>;

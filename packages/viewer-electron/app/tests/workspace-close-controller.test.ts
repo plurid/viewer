@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
-import type * as FramingModule from '../src/renderer/workspace/framing';
+import { temporalIdentity } from '@/domain/files/item-identity';
+import type * as FramingModule from '@/renderer/workspace/framing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PluridApplicationHandle } from '@plurid/plurid-react';
 import { pluridStateModules } from '@plurid/plurid-react';
 import type { TreePlane } from '@plurid/plurid-data';
-import type { Pane } from '../src/domain/contracts';
-import { evidenceNavigationSchema, type SearchEvidence } from '../src/domain/files/inspection';
+import type { Pane } from '@/domain/contracts';
+import { evidenceNavigationSchema, type SearchEvidence } from '@/domain/files/inspection';
 import {
   activeWorkspace,
   addPane,
@@ -16,12 +16,12 @@ import {
   getState,
   initialize,
   setActivePane,
-} from '../src/renderer/state/store';
-import { useWorkspaceController } from '../src/renderer/workspace/controller';
-import { frameWorkspace } from '../src/renderer/workspace/framing';
-import { flattenTree, hostID } from '../src/renderer/workspace/tree';
+} from '@/renderer/state/store';
+import { useWorkspaceController } from '@/renderer/workspace/controller';
+import { frameWorkspace } from '@/renderer/workspace/framing';
+import { flattenTree, hostID } from '@/renderer/workspace/tree';
 
-vi.mock('../src/renderer/workspace/framing', async (original) => ({
+vi.mock('@/renderer/workspace/framing', async (original) => ({
   ...(await original<typeof FramingModule>()),
   frameWorkspace: vi.fn(),
 }));

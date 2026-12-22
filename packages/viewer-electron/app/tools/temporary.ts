@@ -1,5 +1,5 @@
-import { fileStats } from '../src/desktop/files/stats';
-import { itemIdentity } from '../src/domain/files/item-identity';
+import { fileStats } from '@/desktop/files/stats';
+import { itemIdentity } from '@/domain/files/item-identity';
 /**
  * Temporary test and tool folders follow AGENTS.md: they are never permanently
  * deleted. Cleanup moves a folder this process created to the user Trash after

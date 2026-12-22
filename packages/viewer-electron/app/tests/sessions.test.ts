@@ -1,13 +1,13 @@
 import { it, expect, beforeEach } from 'vitest';
-import { pathMapper } from '../src/domain/files/changes';
+import { pathMapper } from '@/domain/files/changes';
 import {
   browseSession,
   clearSessions,
   remapSessions,
   selectedFiles,
   rootOwners,
-} from '../src/renderer/workspace/sessions';
-import type { FileEntry } from '../src/domain/contracts';
+} from '@/renderer/workspace/sessions';
+import type { FileEntry } from '@/domain/contracts';
 beforeEach(clearSessions);
 it('remaps a simultaneous batch by the longest owning path and preserves boundaries', () => {
   const map = pathMapper([

@@ -1,6 +1,6 @@
-import type { TerminalEvent, TerminalStart } from '../../domain/automation/actions';
+import type { TerminalEvent, TerminalStart } from '@/domain/automation/actions';
 
-export { validTerminalCommand as validInitialInput } from '../../domain/terminals/command-text';
+export { validTerminalCommand as validInitialInput } from '@/domain/terminals/command-text';
 
 /** Private main-to-worker messages. Public terminal IPC never accepts a program or environment. */
 export type TerminalWorkerRequest =

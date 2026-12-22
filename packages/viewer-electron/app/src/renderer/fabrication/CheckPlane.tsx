@@ -1,9 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { CheckPane as CheckPaneRecord } from '../../domain/contracts';
-import { errorMessage } from '../../domain/errors';
-import { Failure, Loading } from '../ui/primitives';
-import { activeWorkspace } from '../state/store';
-import { useWorkspace } from '../workspace/context';
+import type { CheckPane as CheckPaneRecord } from '@/domain/contracts';
+import { errorMessage } from '@/domain/errors';
+import { Failure, Loading } from '@/renderer/ui/primitives';
+import { activeWorkspace } from '@/renderer/state/store';
+import { useWorkspace } from '@/renderer/workspace/context';
 import { activateCheck, checkSession, loadCheck, subscribeCheck } from './check';
 import { CheckPanelBody } from './CheckPanel';
 

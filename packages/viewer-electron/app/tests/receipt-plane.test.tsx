@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, fireEvent, screen } from '@testing-library/react';
-import type { ViewerAPI } from '../src/domain/contracts';
-import ReceiptPlane from '../src/renderer/tasks/ReceiptPlane';
+import type { ViewerAPI } from '@/domain/contracts';
+import ReceiptPlane from '@/renderer/tasks/ReceiptPlane';
 
 afterEach(() => {
   cleanup();

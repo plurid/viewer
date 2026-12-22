@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import type * as ThreeModule from 'three';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ModelPreview from '../src/renderer/previews/modules/ModelPreview';
-import type { PreviewCommand, PreviewContext } from '../src/renderer/previews/contracts';
-import type { ModelCamera, ModelRotation } from '../src/renderer/previews/model/navigation';
-import { defaultModelUp } from '../src/renderer/previews/model/navigation';
+import ModelPreview from '@/renderer/previews/modules/ModelPreview';
+import type { PreviewCommand, PreviewContext } from '@/renderer/previews/contracts';
+import type { ModelCamera, ModelRotation } from '@/renderer/previews/model/navigation';
+import { defaultModelUp } from '@/renderer/previews/model/navigation';
 import {
   cubePatch,
   cubeTransform,
@@ -16,9 +16,9 @@ import {
   nearestCubeView,
   standardModelView,
   stepCubeView,
-} from '../src/renderer/previews/model/viewcube';
-import type { CubeView } from '../src/renderer/previews/model/viewcube';
-import { modelGeometryCache } from '../src/renderer/previews/model/cache';
+} from '@/renderer/previews/model/viewcube';
+import type { CubeView } from '@/renderer/previews/model/viewcube';
+import { modelGeometryCache } from '@/renderer/previews/model/cache';
 
 const graphics = vi.hoisted(() => ({
   camera: undefined as ThreeModule.PerspectiveCamera | undefined,
@@ -44,7 +44,7 @@ vi.mock('three', async (original) => ({
   },
 }));
 
-vi.mock('../src/renderer/previews/model/mesh', async () => {
+vi.mock('@/renderer/previews/model/mesh', async () => {
   const THREE = await import('three');
   return {
     importMesh: vi.fn(async () => ({ meshes: [], libraries: [] })),

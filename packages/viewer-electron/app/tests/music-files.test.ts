@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
-import { readScore } from '../src/domain/previews/music/score';
-import { musicSamples } from '../tools/playground/samples/music';
+import { readScore } from '@/domain/previews/music/score';
+import { musicSamples } from '@tools/playground/samples/music';
 import { byteSource } from './support/byte-source';
 
 const end = [0, 0xff, 0x2f, 0];

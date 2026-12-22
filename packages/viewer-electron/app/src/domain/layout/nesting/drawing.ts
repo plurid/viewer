@@ -5,7 +5,7 @@
  */
 import DxfParser, { type IDxf } from 'dxf-parser';
 import type { IEntity } from 'dxf-parser/dist/entities/geomtry';
-import { DXF_MAX_BYTES } from '../../previews/drawings/dxf/math';
+import { DXF_MAX_BYTES } from '@/domain/previews/drawings/dxf/math';
 import {
   apply,
   arcPoints,

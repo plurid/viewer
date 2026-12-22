@@ -1,11 +1,11 @@
 import { app, BrowserWindow, session, sharedTexture } from 'electron';
 import type { WebContents, Event } from 'electron';
-import type { BrowserRequest, BrowserSnapshot } from '../../domain/previews/browser';
-import { browserAddress, chromeUserAgent } from '../../domain/previews/browser';
-import { errorMessage } from '../../domain/errors';
-import { sendEvent } from '../ipc/events';
-import { isolatedContent } from '../windows/web-content-policy';
-import { rendererWatches } from '../windows/window-health';
+import type { BrowserRequest, BrowserSnapshot } from '@/domain/previews/browser';
+import { browserAddress, chromeUserAgent } from '@/domain/previews/browser';
+import { errorMessage } from '@/domain/errors';
+import { sendEvent } from '@/desktop/ipc/events';
+import { isolatedContent } from '@/desktop/windows/web-content-policy';
+import { rendererWatches } from '@/desktop/windows/window-health';
 
 interface Page {
   owner: number;

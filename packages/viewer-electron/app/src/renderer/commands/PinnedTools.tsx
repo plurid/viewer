@@ -1,11 +1,11 @@
-import type { Pane } from '../../domain/contracts';
-import { toolbarCommands } from '../../domain/preferences/toolbars';
+import type { Pane } from '@/domain/contracts';
+import { toolbarCommands } from '@/domain/preferences/toolbars';
 import { useCommands, useCommandRevision } from './context';
-import { report, setActivePane, useViewer } from '../state/store';
+import { report, setActivePane, useViewer } from '@/renderer/state/store';
 import { toolbarKind, toolbarRequest } from './toolbar';
-import { IconButton } from '../ui/primitives';
+import { IconButton } from '@/renderer/ui/primitives';
 import type { CommandRequest } from './registry';
-import { headerItem, pinnedItem } from '../workspace/header-overflow';
+import { headerItem, pinnedItem } from '@/renderer/workspace/header-overflow';
 import './capabilities.css';
 
 interface ToolbarProps {

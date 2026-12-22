@@ -1,9 +1,9 @@
 import { previewProblem } from './preview-problem';
 import { useEffect, useState } from 'react';
-import type { InspectedFile, InspectedKind } from '../../domain/previews/inspected';
+import type { InspectedFile, InspectedKind } from '@/domain/previews/inspected';
 import type { PreviewContext } from './contracts';
-import { inspectedLimits } from '../../domain/previews/inspected';
-import { formatBytes } from '../../domain/files/entries';
+import { inspectedLimits } from '@/domain/previews/inspected';
+import { formatBytes } from '@/domain/files/entries';
 
 const inspectionProblems: Record<InspectedKind, string> = {
   keys: "Viewer couldn't read the certificate or key data in this file.",

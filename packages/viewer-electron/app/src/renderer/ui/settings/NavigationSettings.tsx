@@ -1,11 +1,15 @@
 import { useConfirmation } from './ConfirmAction';
-import { normalizePreferences } from '../../../domain/preferences/ui';
+import {
+  normalizePreferences,
+  sidebarSectionTitles,
+  wholeSidebarOrder,
+} from '@/domain/preferences/ui';
 import type { SettingsEditor } from './editor';
 import { useEffect, useState } from 'react';
-import type { ViewerAPI } from '../../../domain/contracts';
+import type { ViewerAPI } from '@/domain/contracts';
 import { KeyCapture } from './KeyCapture';
-import { errorMessage } from '../../../domain/errors';
-import { usePathText } from '../PathLabel';
+import { errorMessage } from '@/domain/errors';
+import { usePathText } from '@/renderer/ui/PathLabel';
 
 /** Sidebar section visibility and navigation defaults. */
 export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
@@ -87,9 +91,9 @@ export function NavigationSettings({ editor }: { editor: SettingsEditor }) {
         </p>
       )}
       <h2>Sidebar sections</h2>
-      {snapshot.ui.sidebar.order.map((section) => (
+      {wholeSidebarOrder(snapshot.ui.sidebar.order).map((section) => (
         <label className="settings-row" key={section}>
-          <span>{section.charAt(0).toUpperCase() + section.slice(1)}</span>
+          <span>{sidebarSectionTitles[section]}</span>
           <input
             type="checkbox"
             checked={!snapshot.ui.sidebar.collapsed.includes(section)}

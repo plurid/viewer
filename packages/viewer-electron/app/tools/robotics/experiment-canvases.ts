@@ -1,28 +1,28 @@
 import {
   experimentDocumentSchema,
   experimentSourceSchema,
-} from '../../src/domain/robotics/experiment-canvases';
-import type { ExperimentDocument } from '../../src/domain/robotics/experiment-canvases';
-import type { InspectionResult } from '../../src/domain/files/inspection';
-import { parseRobotURDF } from '../../src/domain/robotics/urdf';
-import { sourceHash } from '../../src/desktop/canvases/sources';
-import { Canvases } from '../../src/desktop/canvases/service';
-import type { RobotComparisonReport } from '../../src/domain/robotics/task';
-import { robotTaskSchema } from '../../src/domain/robotics/task';
-import { placementStudySchema } from '../../src/domain/robotics/placement';
-import { checkRobotTask } from '../../src/desktop/robotics/check';
-import { checkPlacements } from '../../src/desktop/robotics/placement';
+} from '@/domain/robotics/experiment-canvases';
+import type { ExperimentDocument } from '@/domain/robotics/experiment-canvases';
+import type { InspectionResult } from '@/domain/files/inspection';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
+import { sourceHash } from '@/desktop/canvases/sources';
+import { Canvases } from '@/desktop/canvases/service';
+import type { RobotComparisonReport } from '@/domain/robotics/task';
+import { robotTaskSchema } from '@/domain/robotics/task';
+import { placementStudySchema } from '@/domain/robotics/placement';
+import { checkRobotTask } from '@/desktop/robotics/check';
+import { checkPlacements } from '@/desktop/robotics/placement';
 import {
   canvasRobotReport,
   compareCanvasRobots,
   robotInputHash,
-} from '../../src/desktop/canvases/robot-check';
+} from '@/desktop/canvases/robot-check';
 import {
   placementBrief,
   placementInputHash,
   canvasPlacementReport,
   comparePlacements,
-} from '../../src/desktop/canvases/placement-check';
+} from '@/desktop/canvases/placement-check';
 
 /** Offline fixtures for reproducing the earlier experiment; never imported by the app. */
 export class ExperimentCanvases extends Canvases<ExperimentDocument> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fuzzyPathScore } from '../src/domain/search/path-fuzzy';
-import { rankWorkspaceChoices } from '../src/domain/workspaces/definitions/query';
+import { fuzzyPathScore } from '@/domain/search/path-fuzzy';
+import { rankWorkspaceChoices } from '@/domain/workspaces/definitions/query';
 import { syntheticDefinitions } from './workspace-definition-fixtures';
 
 describe('bounded path subsequence scoring', () => {

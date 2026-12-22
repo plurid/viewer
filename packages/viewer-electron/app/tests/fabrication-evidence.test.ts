@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type {
   CheckOpening,
   CheckResult,
   FabricationReply,
   FabricationRequest,
-} from '../src/domain/fabrication/check';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/domain/fabrication/check';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   checkSession,
   closeCheck,
@@ -15,7 +15,7 @@ import {
   loadCheck,
   openCheck,
   reviewEvidence,
-} from '../src/renderer/fabrication/check';
+} from '@/renderer/fabrication/check';
 import {
   activeWorkspace,
   flushState,
@@ -23,8 +23,8 @@ import {
   newWorkspace,
   setActivePane,
   switchWorkspace,
-} from '../src/renderer/state/store';
-import { addContentPane } from '../src/renderer/state/panes';
+} from '@/renderer/state/store';
+import { addContentPane } from '@/renderer/state/panes';
 
 const folder = '/fixtures/Job';
 const version = { identity: temporalIdentity('1:2'), modified: 1, size: 100 };

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { TrashItem, TrashSnapshot } from '../src/domain/files/trash';
-import { initialize, receiveJob } from '../src/renderer/state/store';
-import { WorkspaceContext, type WorkspaceController } from '../src/renderer/workspace/context';
-import { Trash } from '../src/renderer/ui/trash/Trash';
+import type { TrashItem, TrashSnapshot } from '@/domain/files/trash';
+import { initialize, receiveJob } from '@/renderer/state/store';
+import { WorkspaceContext, type WorkspaceController } from '@/renderer/workspace/context';
+import { Trash } from '@/renderer/ui/trash/Trash';
 import { deferred } from './support/deferred';
 import { mockElementBox } from './support/layout';
 

@@ -3,7 +3,7 @@ import {
   parseRemoteLocation,
   remoteAncestry,
   remoteContains,
-} from '../remote/location';
+} from '@/domain/remote/location';
 
 /**
  * Whether `file` is `root` or inside it, for absolute paths the desktop has already resolved.

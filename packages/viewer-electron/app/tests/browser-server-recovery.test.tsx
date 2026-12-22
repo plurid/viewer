@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import BrowserPlane from '../src/renderer/browser/BrowserPlane';
-import { initialize, flushState, activeWorkspace } from '../src/renderer/state/store';
-import { CURRENT_STATE_VERSION, type DesktopEvent } from '../src/domain/contracts';
-import type { BrowserRequest, BrowserSnapshot } from '../src/domain/previews/browser';
+import BrowserPlane from '@/renderer/browser/BrowserPlane';
+import { initialize, flushState, activeWorkspace } from '@/renderer/state/store';
+import { CURRENT_STATE_VERSION, type DesktopEvent } from '@/domain/contracts';
+import type { BrowserRequest, BrowserSnapshot } from '@/domain/previews/browser';
 
 const runtime = vi.hoisted(() => ({
   revision: 0,
@@ -14,9 +14,9 @@ const runtime = vi.hoisted(() => ({
   retained: true,
   start: vi.fn(async () => {}),
 }));
-vi.mock('../src/renderer/browser/runtime', () => ({ connectBrowsers() {} }));
-vi.mock('../src/renderer/browser/frames', () => ({ browserFrames: () => () => {} }));
-vi.mock('../src/renderer/local-servers/runtime', () => ({
+vi.mock('@/renderer/browser/runtime', () => ({ connectBrowsers() {} }));
+vi.mock('@/renderer/browser/frames', () => ({ browserFrames: () => () => {} }));
+vi.mock('@/renderer/local-servers/runtime', () => ({
   connectLocalServers: vi.fn(),
   localServerSessions: () => ({
     subscribeAll: (listener: () => void) => {

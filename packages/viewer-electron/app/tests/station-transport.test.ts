@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { temporaryRoot } from '../tools/temporary';
-import { stationTransport } from '../tools/robotics/station-transport';
-import { authorizeStationRun } from '../tools/robotics/station-authorization';
+import { temporaryRoot } from '@tools/temporary';
+import { stationTransport } from '@tools/robotics/station-transport';
+import { authorizeStationRun } from '@tools/robotics/station-authorization';
 
 async function fixture(requestsPerSession = 8) {
   const root = await realpath(await temporaryRoot('viewer-station-cap-'));

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import type { PreviewContext } from '../contracts';
-import type { ProvisionDistribution } from '../../../domain/previews/data/provision';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { plural } from '../../../domain/plural';
-import { PreviewToolbar } from '../controls';
-import { dateText, useInspected } from '../useInspected';
+import type { PreviewContext } from '@/renderer/previews/contracts';
+import type { ProvisionDistribution } from '@/domain/previews/data/provision';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { plural } from '@/domain/plural';
+import { PreviewToolbar } from '@/renderer/previews/controls';
+import { dateText, useInspected } from '@/renderer/previews/useInspected';
 import './inspection.css';
 
 const distributions: Readonly<Record<ProvisionDistribution, string>> = {

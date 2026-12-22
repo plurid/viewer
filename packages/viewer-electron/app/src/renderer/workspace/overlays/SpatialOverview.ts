@@ -1,4 +1,4 @@
-import type { MinimapCorner } from '../../../domain/contracts';
+import type { MinimapCorner } from '@/domain/contracts';
 import type { OverlayRect, OverviewCorner } from './placement';
 import { fixedOverviewCorner, solveOverviewPlacement, validOverlayRect } from './placement';
 import { SpatialViewcube } from './SpatialViewcube';
@@ -52,6 +52,12 @@ const ownedStyles = [
   'border-color',
 ] as const;
 
+interface FoundElements {
+  map?: HTMLElement;
+  cube?: HTMLElement;
+  obstacles: readonly HTMLElement[];
+}
+
 function rectangle(element: Element): OverlayRect {
   const { x, y, width, height } = element.getBoundingClientRect();
   return { x, y, width, height };
@@ -65,6 +71,7 @@ function visible(element: HTMLElement): boolean {
 /** Adapts public engine DOM attributes; the engine retains projection and navigation ownership. */
 export class SpatialOverview {
   private map?: HTMLElement;
+  private found?: FoundElements;
   private frame?: number;
   private releaseFrame?: number;
   private corner?: OverviewCorner;
@@ -95,18 +102,7 @@ export class SpatialOverview {
     this.viewcube = new SpatialViewcube(this.pressPointer, this.invalidate);
     if (typeof ResizeObserver !== 'undefined') this.resize = new ResizeObserver(this.invalidate);
     this.mutation = new MutationObserver((records) => {
-      if (
-        records.some(
-          (record) =>
-            record.type === 'attributes' ||
-            [...record.addedNodes, ...record.removedNodes].some(
-              (node) =>
-                node instanceof Element &&
-                (node.matches(observedSelector) || !!node.querySelector(observedSelector)),
-            ),
-        )
-      )
-        this.invalidate();
+      if (this.changedBy(records)) this.invalidate();
     });
     this.mutation.observe(root, {
       childList: true,
@@ -135,6 +131,41 @@ export class SpatialOverview {
       return;
     this.state = next;
     this.ports.changed({ ...next });
+  }
+
+  /** Whether these changes concern the overview; the elements found are then looked up again. */
+  private changedBy(records: readonly MutationRecord[]): boolean {
+    let concerned = false;
+    for (const record of records) {
+      if (record.type === 'attributes') {
+        concerned = true;
+        if (record.attributeName === protectedAreaAttribute) this.found = undefined;
+        continue;
+      }
+      const changed = [...record.addedNodes, ...record.removedNodes].some(
+        (node) =>
+          node instanceof Element &&
+          (node.matches(observedSelector) || !!node.querySelector(observedSelector)),
+      );
+      if (!changed) continue;
+      concerned = true;
+      this.found = undefined;
+    }
+    return concerned;
+  }
+
+  /**
+   * The map, the cube and what they must not cover. The camera moves them without adding or
+   * removing any, so they are looked up once and again only after the page changed: searching it on
+   * every frame of a moving camera took half of the frame's script time with 24 planes.
+   */
+  private elements(): FoundElements {
+    this.changedBy(this.mutation.takeRecords());
+    return (this.found ??= {
+      map: this.root.querySelector<HTMLElement>(mapSelector) ?? undefined,
+      cube: this.root.querySelector<HTMLElement>(cubeSelector) ?? undefined,
+      obstacles: [...this.root.querySelectorAll<HTMLElement>(obstacleSelector)],
+    });
   }
 
   invalidate = (): void => {
@@ -339,8 +370,7 @@ export class SpatialOverview {
 
   private measure(settled = true): void {
     if (this.disposed) return;
-    const map = this.root.querySelector<HTMLElement>(mapSelector) ?? undefined;
-    const cube = this.root.querySelector<HTMLElement>(cubeSelector) ?? undefined;
+    const { map, cube, obstacles: elements } = this.elements();
     const wasOpen = this.opening || this.state.expanded;
     this.bind(map);
     this.viewcube.bind(cube);
@@ -361,7 +391,6 @@ export class SpatialOverview {
       return;
     }
     const viewport = rectangle(this.root);
-    const elements = [...this.root.querySelectorAll<HTMLElement>(obstacleSelector)];
     this.observe(new Set<Element>([this.root, ...(map ? [map] : []), ...elements]));
     const placeCube = (fixedMap?: OverlayRect) => {
       if (!cube) return;

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import type { FileEntry } from '../../../domain/contracts';
-import type { PreviewBytes } from '../../../domain/previews/data/bytes';
-import type { PreviewContext } from '../contracts';
+import type { FileEntry } from '@/domain/contracts';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import { sourceBytes } from './source';
-import { Loading } from '../../ui/primitives';
-import { PreviewFailure } from '../PreviewFailure';
-import { previewProblem } from '../preview-problem';
+import { Loading } from '@/renderer/ui/primitives';
+import { PreviewFailure } from '@/renderer/previews/PreviewFailure';
+import { previewProblem } from '@/renderer/previews/preview-problem';
 
 /** A reader receives the current file through a range-only interface. Closing the preview cancels its reads. */
 export function BinaryDocument<T>({

@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FileEntry } from '../src/domain/contracts';
+import type { FileEntry } from '@/domain/contracts';
 import {
   DragAutoScroll,
   SpringHover,
   SpringNavigation,
   edgeVelocity,
   type DragScrollTarget,
-} from '../src/renderer/explorer/drag-navigation';
-import { folderDragNavigation } from '../src/renderer/explorer/folder-drag';
-import { stateSchema } from '../src/desktop/persistence/storage';
+} from '@/renderer/explorer/drag-navigation';
+import { folderDragNavigation } from '@/renderer/explorer/folder-drag';
+import { stateSchema } from '@/desktop/persistence/storage';
 import {
   activeWorkspace,
   flushState,
@@ -19,8 +19,8 @@ import {
   removePanes,
   updateFolderPresentation,
   updatePane,
-} from '../src/renderer/state/store';
-import { browseSession } from '../src/renderer/workspace/sessions';
+} from '@/renderer/state/store';
+import { browseSession } from '@/renderer/workspace/sessions';
 
 const folder = (path: string): FileEntry => ({
   path,

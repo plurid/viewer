@@ -4,8 +4,8 @@
  * photo and when it was taken, is written into the copy as its own segment, its pixels untouched.
  */
 import { describe, expect, it } from 'vitest';
-import { exifSegment, heicExif, withSegment } from '../src/desktop/operations/photo-metadata';
-import { imageCaptureTime, imageCredits, jpegQuality } from '../src/desktop/transforms/image';
+import { exifSegment, heicExif, withSegment } from '@/desktop/operations/photo-metadata';
+import { imageCaptureTime, imageCredits, jpegQuality } from '@/desktop/transforms/image';
 
 const taken = {
   DateTimeOriginal: '2024:05:06 07:08:09',

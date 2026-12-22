@@ -1,16 +1,16 @@
-import { temporalIdentity } from '../src/domain/files/item-identity';
+import { temporalIdentity } from '@/domain/files/item-identity';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseRobotURDF } from '../src/domain/robotics/urdf';
-import { solvePosition } from '../src/domain/robotics/solver';
-import { placementBriefSchema } from '../src/domain/robotics/placement';
-import type { PlacementStudy } from '../src/domain/robotics/placement';
-import { checkPlacements } from '../src/desktop/robotics/placement';
-import { ExperimentCanvases as Canvases } from '../tools/robotics/experiment-canvases';
-import { canvasPlacementReport, comparePlacements } from '../src/desktop/canvases/placement-check';
-import { temporaryRoot } from '../tools/temporary';
+import { parseRobotURDF } from '@/domain/robotics/urdf';
+import { solvePosition } from '@/domain/robotics/solver';
+import { placementBriefSchema } from '@/domain/robotics/placement';
+import type { PlacementStudy } from '@/domain/robotics/placement';
+import { checkPlacements } from '@/desktop/robotics/placement';
+import { ExperimentCanvases as Canvases } from '@tools/robotics/experiment-canvases';
+import { canvasPlacementReport, comparePlacements } from '@/desktop/canvases/placement-check';
+import { temporaryRoot } from '@tools/temporary';
 
 const xml = await readFile(
   new URL('./fixtures/robotics/so101/so101_new_calib.urdf', import.meta.url),

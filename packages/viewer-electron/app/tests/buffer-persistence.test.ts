@@ -1,11 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  discardBuffer,
-  flushBuffers,
-  heldBuffer,
-  keepBuffer,
-} from '../src/renderer/editing/buffers';
+import { discardBuffer, flushBuffers, heldBuffer, keepBuffer } from '@/renderer/editing/buffers';
 
 const write = vi.fn();
 const discard = vi.fn();

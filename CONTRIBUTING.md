@@ -14,6 +14,10 @@ Read [AGENTS.md](AGENTS.md), including the exact-scope removal policy. Inspect t
 implementation and tests. Preserve unrelated edits and generated fixtures. Prefer the existing
 feature owner to a parallel service or registry.
 
+Import from the same folder and below with `./`, and from anywhere else with `@/` (`src`), `@tests/`
+or `@tools/`: lint rejects `../`. The few files Electron Forge loads with its configuration keep
+relative paths, because Forge resolves no alias; `eslint.config.mjs` names them.
+
 Use top-level `import type` declarations. Inline type imports are rejected in source, tests and
 tools; React test fixtures are included in type checking.
 

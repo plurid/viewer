@@ -1,6 +1,6 @@
-import type { Resource } from '../../../domain/contracts';
-import type { GridInfo, GridSlice } from '../../../domain/previews/arrays/grid';
-import { previewSeries } from '../binary/series';
+import type { Resource } from '@/domain/contracts';
+import type { GridInfo, GridSlice } from '@/domain/previews/arrays/grid';
+import { previewSeries } from '@/renderer/previews/binary/series';
 
 export function openArrays(resource: Resource) {
   return previewSeries<GridInfo[], GridSlice>(

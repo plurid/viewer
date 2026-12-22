@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SearchBatch } from '../src/domain/contracts';
-import { defaultSettings } from '../src/domain/services';
-import { searchExclusions } from '../src/desktop/search/exclusions';
-import { Search } from '../src/desktop/search/search';
-import { FileIndex } from '../src/desktop/search/index-core';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { SearchBatch } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { searchExclusions } from '@/desktop/search/exclusions';
+import { Search } from '@/desktop/search/search';
+import { FileIndex } from '@/desktop/search/index-core';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const fixtures: string[] = [];
 afterEach(async () => {

@@ -1,7 +1,7 @@
-import { titleCase } from '../../../domain/title-case';
-import { overridable } from '../../../domain/preferences/overrides';
-import { clearWorkspaceOverrides, setWorkspaceOverride } from '../../state/workspaces';
-import type { SettingDefinition } from '../../../domain/preferences/catalog';
+import { titleCase } from '@/domain/title-case';
+import { overridable } from '@/domain/preferences/overrides';
+import { clearWorkspaceOverrides, setWorkspaceOverride } from '@/renderer/state/workspaces';
+import type { SettingDefinition } from '@/domain/preferences/catalog';
 import {
   planeToolbar,
   settingCatalog,
@@ -10,27 +10,32 @@ import {
   settingOffered,
   settingValue,
   workspaceMayChange,
-} from '../../../domain/preferences/catalog';
-import type { HeaderPresetName } from '../../../domain/preferences/header';
+} from '@/domain/preferences/catalog';
+import type { HeaderPresetName } from '@/domain/preferences/header';
 import {
   headerPreset,
   headerPresetLabels,
   headerPresetNames,
   headerPresetPatches,
-} from '../../../domain/preferences/header';
-import type { UIPreferences } from '../../../domain/contracts';
-import { activeWorkspace, changePreferences, getState, receiveSettings } from '../../state/store';
-import type { CommandDefinition } from '../registry';
+} from '@/domain/preferences/header';
+import type { UIPreferences } from '@/domain/contracts';
+import {
+  activeWorkspace,
+  changePreferences,
+  getState,
+  receiveSettings,
+} from '@/renderer/state/store';
+import type { CommandDefinition } from '@/renderer/commands/registry';
 import type { WindowScopes } from './scope';
 import {
   effectiveWindowPreferences,
   effectiveWindowUI,
   inheritedWindowPreferences,
-} from '../../state/effective-ui';
+} from '@/renderer/state/effective-ui';
 import {
   presentationPath,
   presentationValue,
-} from '../../../domain/preferences/presentation/profile-fields';
+} from '@/domain/preferences/presentation/profile-fields';
 
 /** Settings whose command is their own: they keep its name and shortcut, with no second one. */
 const ownCommands = new Set(['ui.sidebar.visible', 'ui.titlebar.visible']);

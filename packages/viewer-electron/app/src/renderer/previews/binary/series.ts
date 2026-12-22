@@ -1,5 +1,5 @@
-import type { Resource } from '../../../domain/contracts';
-import { PreviewWorker } from '../worker-client';
+import type { Resource } from '@/domain/contracts';
+import { PreviewWorker } from '@/renderer/previews/worker-client';
 
 export function previewSeries<Info, Item>(
   { entry, url }: Resource,

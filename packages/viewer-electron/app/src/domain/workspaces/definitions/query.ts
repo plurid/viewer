@@ -1,11 +1,11 @@
-import type { Workspace } from '../../contracts';
+import type { Workspace } from '@/domain/contracts';
 import type { WorkspaceDefinition } from './schema';
-import { normalize } from '../../search/name-score';
-import { boundedEditDistance } from '../../search/approximate';
-import type { PathScoreBuffers, PreparedPathScore } from '../../search/path-fuzzy';
-import { pathScoreBuffers, preparePathScore, scorePreparedPath } from '../../search/path-fuzzy';
+import { normalize } from '@/domain/search/name-score';
+import { boundedEditDistance } from '@/domain/search/approximate';
+import type { PathScoreBuffers, PreparedPathScore } from '@/domain/search/path-fuzzy';
+import { pathScoreBuffers, preparePathScore, scorePreparedPath } from '@/domain/search/path-fuzzy';
 import { normalizedProjectName } from './paths';
-import { definitionLinkMatches } from '../catalog';
+import { definitionLinkMatches } from '@/domain/workspaces/catalog';
 
 export type WorkspaceChoice =
   | {

@@ -1,24 +1,24 @@
 import { realpath, mkdir, rename } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TerminalStart } from '../src/domain/automation/actions';
-import { defaultSettings } from '../src/domain/services';
-import { ExecutionConfirmations } from '../src/desktop/actions/execution-confirmations';
-import { DefinitionCommands } from '../src/desktop/workspaces/definition-commands';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+import type { TerminalStart } from '@/domain/automation/actions';
+import { defaultSettings } from '@/domain/services';
+import { ExecutionConfirmations } from '@/desktop/actions/execution-confirmations';
+import { DefinitionCommands } from '@/desktop/workspaces/definition-commands';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 
 const fake = vi.hoisted(() => ({
   receive: undefined as ((event: unknown) => void) | undefined,
   postMessage: vi.fn(),
   launch: vi.fn(),
 }));
-vi.mock('../src/desktop/workers/utility-client', () => ({ launchWorker: fake.launch }));
-vi.mock('../src/desktop/terminals/terminal-groups', () => ({
+vi.mock('@/desktop/workers/utility-client', () => ({ launchWorker: fake.launch }));
+vi.mock('@/desktop/terminals/terminal-groups', () => ({
   terminateTerminalGroup: vi.fn(async () => {}),
 }));
-vi.mock('../src/desktop/terminals/terminal-launch', () => ({
+vi.mock('@/desktop/terminals/terminal-launch', () => ({
   executablePath: vi.fn(async (executable: string) => executable),
 }));
-import { Terminals } from '../src/desktop/terminals/terminals';
+import { Terminals } from '@/desktop/terminals/terminals';
 
 let root: string;
 let settings: ReturnType<typeof defaultSettings>;

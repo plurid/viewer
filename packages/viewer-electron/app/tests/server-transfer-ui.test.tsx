@@ -6,26 +6,23 @@
  */
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesktopEvent, FileEntry, FolderPane, OperationJob } from '../src/domain/contracts';
-import type {
-  RemoteConnectionSnapshot,
-  RemoteOperationRequest,
-} from '../src/domain/remote/contracts';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { remoteConnection } from '../src/domain/remote/connections';
-import type { RemoteConnectionState } from '../src/domain/remote/status';
-import type { CommandContext, CommandDefinition } from '../src/renderer/commands/registry';
-import { CommandRegistry } from '../src/renderer/commands/registry';
-import { pairCommands } from '../src/renderer/commands/window-commands/pair';
-import { windowScopes } from '../src/renderer/commands/window-commands/scope';
-import type { WindowActions } from '../src/renderer/commands/window-commands/scope';
-import { OperationsPanel } from '../src/renderer/operations/OperationsPanel';
-import { startServers } from '../src/renderer/remote/servers';
+import type { DesktopEvent, FileEntry, FolderPane, OperationJob } from '@/domain/contracts';
+import type { RemoteConnectionSnapshot, RemoteOperationRequest } from '@/domain/remote/contracts';
+import { agentCommandID } from '@/domain/agents/safety';
+import { remoteConnection } from '@/domain/remote/connections';
+import type { RemoteConnectionState } from '@/domain/remote/status';
+import type { CommandContext, CommandDefinition } from '@/renderer/commands/registry';
+import { CommandRegistry } from '@/renderer/commands/registry';
+import { pairCommands } from '@/renderer/commands/window-commands/pair';
+import { windowScopes } from '@/renderer/commands/window-commands/scope';
+import type { WindowActions } from '@/renderer/commands/window-commands/scope';
+import { OperationsPanel } from '@/renderer/operations/OperationsPanel';
+import { startServers } from '@/renderer/remote/servers';
 import {
   serverToPairCommands,
   serverTransferCommandIDs,
-} from '../src/renderer/remote/transfer-commands';
-import { addPane, pairPanes } from '../src/renderer/state/panes';
+} from '@/renderer/remote/transfer-commands';
+import { addPane, pairPanes } from '@/renderer/state/panes';
 import {
   activeWorkspace,
   getState,
@@ -33,7 +30,7 @@ import {
   navigate,
   receiveJob,
   setOperationsOpen,
-} from '../src/renderer/state/store';
+} from '@/renderer/state/store';
 
 const at = (file: string, connection = 'server01') => `viewer-sftp://${connection}${file}`;
 const snapshot = (

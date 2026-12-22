@@ -7,10 +7,10 @@ import {
   ReportWindow,
   reportDisclosure,
   reportMessageWarning,
-} from '../../src/desktop/windows/report-window';
-import { diagnosticReport } from '../../src/desktop/diagnostics/report';
-import { diagnosticFailure } from '../../src/domain/diagnostics/failure';
-import { hostileMessages, reportFixture } from '../support/report-fixtures';
+} from '@/desktop/windows/report-window';
+import { diagnosticReport } from '@/desktop/diagnostics/report';
+import { diagnosticFailure } from '@/domain/diagnostics/failure';
+import { hostileMessages, reportFixture } from '@tests/support/report-fixtures';
 import { pageCall } from './runtime/page-function';
 import type { PageExpression } from './runtime/page-function';
 

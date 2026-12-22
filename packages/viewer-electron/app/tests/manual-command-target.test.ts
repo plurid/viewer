@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import type { CapturedTarget } from '../src/domain/automation/actions';
-import type { GitTargetWindow } from '../src/desktop/comparison/git-target';
-import { validateGitTarget } from '../src/desktop/comparison/git-target';
-import { validateManualTarget } from '../src/desktop/actions/manual-target';
-import { schemas } from '../src/desktop/ipc/schemas';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { GitTargetWindow } from '@/desktop/comparison/git-target';
+import { validateGitTarget } from '@/desktop/comparison/git-target';
+import { validateManualTarget } from '@/desktop/actions/manual-target';
+import { schemas } from '@/desktop/ipc/schemas';
 
 const home = '/home/example';
 const canonical = async (file: string) => file;

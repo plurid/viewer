@@ -3,12 +3,12 @@
  * opening it adds something to browsing there, and never to the workspace that already is it.
  */
 import { describe, expect, it } from 'vitest';
-import type { FolderPane, Workspace } from '../src/domain/contracts';
-import type { WorkspaceDefinition } from '../src/domain/workspaces/definitions/schema';
-import { workspaceOffer } from '../src/domain/workspaces/offer';
-import { richDefinition } from '../src/domain/workspaces/catalog';
-import { foundDefinitions } from '../src/domain/workspaces/found/catalog';
-import { workspaceInsight } from '../src/domain/suggestions/insights';
+import type { FolderPane, Workspace } from '@/domain/contracts';
+import type { WorkspaceDefinition } from '@/domain/workspaces/definitions/schema';
+import { workspaceOffer } from '@/domain/workspaces/offer';
+import { richDefinition } from '@/domain/workspaces/catalog';
+import { foundDefinitions } from '@/domain/workspaces/found/catalog';
+import { workspaceInsight } from '@/domain/suggestions/insights';
 import { hashDefinition, sampleDefinition, sampleWorkspace } from './workspace-definition-fixtures';
 
 const home = '/Users/sample';

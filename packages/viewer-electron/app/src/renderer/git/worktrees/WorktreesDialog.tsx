@@ -6,22 +6,22 @@
  * FORM: Operate-mode extension; inherited interface, no new visual identity.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CapturedTarget } from '../../../domain/automation/actions';
-import type { GitSnapshot } from '../../../domain/comparison/git';
+import type { CapturedTarget } from '@/domain/automation/actions';
+import type { GitSnapshot } from '@/domain/comparison/git';
 import {
   worktreeLabel,
   type WorktreeCatalog,
   type WorktreeCreation,
-} from '../../../domain/comparison/worktrees';
-import { errorMessage } from '../../../domain/errors';
-import type { WorkspaceController } from '../../workspace/context';
-import { getState, receiveSettings, useViewer } from '../../state/store';
-import { Dialog, IconButton, PathField } from '../../ui/primitives';
-import { PathLabel } from '../../ui/PathLabel';
-import { useListKeys } from '../../ui/useListKeys';
+} from '@/domain/comparison/worktrees';
+import { errorMessage } from '@/domain/errors';
+import type { WorkspaceController } from '@/renderer/workspace/context';
+import { getState, receiveSettings, useViewer } from '@/renderer/state/store';
+import { Dialog, IconButton, PathField } from '@/renderer/ui/primitives';
+import { PathLabel } from '@/renderer/ui/PathLabel';
+import { useListKeys } from '@/renderer/ui/useListKeys';
 import './worktrees.css';
 import { CreateWorktree } from './CreateWorktree';
-import { plural } from '../../../domain/plural';
+import { plural } from '@/domain/plural';
 
 interface Inspection {
   id: string;

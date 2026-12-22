@@ -1,11 +1,11 @@
-import type { ApplicationSettings } from '../services';
+import type { ApplicationSettings } from '@/domain/services';
 import {
   bindingRows,
   canonicalBindings,
   type Keymap,
   type KeymapBinding,
-} from '../preferences/keymap';
-import { findVerb, parseCommandLine } from '../command-line/verbs';
+} from '@/domain/preferences/keymap';
+import { findVerb, parseCommandLine } from '@/domain/command-line/verbs';
 import { actionInputs } from './actions';
 
 /**

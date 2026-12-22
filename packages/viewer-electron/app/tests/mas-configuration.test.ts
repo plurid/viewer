@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
 import type { ResolvedForgeConfig } from '@electron-forge/shared-types';
 import store from '../mac-app-store.json' with { type: 'json' };
-import { speechRuntimeName } from '../src/desktop/speech/runtime-manifest';
+import { speechRuntimeName } from '@/desktop/speech/runtime-manifest';
 import {
   macChannel,
   storeChannel,
@@ -15,13 +15,13 @@ import {
   storeInputs,
   validateStoreProfile,
   type ProfileSummary,
-} from '../tools/mas-configuration';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
+} from '@tools/mas-configuration';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
 import {
   qualificationEnvironment,
   qualificationExitCode,
   qualificationStoreCandidate,
-} from '../tools/qualification';
+} from '@tools/qualification';
 
 const config = storeConfiguration.parse(store);
 const profile: ProfileSummary = {

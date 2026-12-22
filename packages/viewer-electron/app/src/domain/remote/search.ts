@@ -1,7 +1,7 @@
-import type { FileEntry } from '../contracts';
-import { plural } from '../plural';
-import { parseFileQuery, QueryError } from '../search/query';
-import type { FileQuery } from '../search/query';
+import type { FileEntry } from '@/domain/contracts';
+import { plural } from '@/domain/plural';
+import { parseFileQuery, QueryError } from '@/domain/search/query';
+import type { FileQuery } from '@/domain/search/query';
 import { remoteLimits } from './limits';
 import { parseRemoteLocation } from './location';
 

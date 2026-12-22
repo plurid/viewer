@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFile, readlink, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { temporaryRoot } from '../tools/temporary';
-import { JsoncConfiguration } from '../src/desktop/preferences/configuration';
+import { temporaryRoot } from '@tools/temporary';
+import { JsoncConfiguration } from '@/desktop/preferences/configuration';
 
 const schema = z.object({ count: z.number(), other: z.string().optional() });
 async function fixture() {

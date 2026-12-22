@@ -6,13 +6,13 @@ import type {
   DefinitionProblem,
   ProjectManagerState,
   WorkspaceProject,
-} from '../../domain/workspaces/definitions/schema';
-import { definitionKeySchema, definitionLimits } from '../../domain/workspaces/definitions/schema';
-import { keyFor, uniqueKey } from '../../domain/workspaces/definitions/keys';
-import { resolveDefinitionPath } from '../../domain/workspaces/definitions/paths';
-import { sourceLines } from '../../domain/workspaces/definitions/catalog';
-import { decodeDefinition } from '../persistence/definition-files';
-import { stat } from '../files/stats';
+} from '@/domain/workspaces/definitions/schema';
+import { definitionKeySchema, definitionLimits } from '@/domain/workspaces/definitions/schema';
+import { keyFor, uniqueKey } from '@/domain/workspaces/definitions/keys';
+import { resolveDefinitionPath } from '@/domain/workspaces/definitions/paths';
+import { sourceLines } from '@/domain/workspaces/definitions/catalog';
+import { decodeDefinition } from '@/desktop/persistence/definition-files';
+import { stat } from '@/desktop/files/stats';
 
 export function projectManagerPath(home: string): string {
   return path.join(

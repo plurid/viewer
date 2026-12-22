@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
-import MediaPreview from '../src/renderer/previews/modules/MediaPreview';
-import type { PreviewContext } from '../src/renderer/previews/contracts';
+import MediaPreview from '@/renderer/previews/modules/MediaPreview';
+import type { PreviewContext } from '@/renderer/previews/contracts';
 import { PreviewFrameFixture } from './support/preview-frame';
-vi.mock('../src/renderer/ui/navigation/NativeOpenActions', () => ({
+vi.mock('@/renderer/ui/navigation/NativeOpenActions', () => ({
   NativeOpenActions: () => null,
 }));
 afterEach(() => {

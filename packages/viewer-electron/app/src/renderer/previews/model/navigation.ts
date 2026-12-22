@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
-import { cadFormats } from '../../../domain/previews/models/formats';
-import type { ModelScrollDevice } from '../../../domain/previews/models/scroll-device';
+import { cadFormats } from '@/domain/previews/models/formats';
+import type { ModelScrollDevice } from '@/domain/previews/models/scroll-device';
 import { notchScale, wheelReader, wheelReading } from './wheel';
 
 export type ModelRotation = 'free' | 'turntable';

@@ -1,7 +1,7 @@
 import { lstat, mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { absolute } from '../files/filesystem';
-import { fileCoordination } from '../files/file-coordination';
+import { absolute } from '@/desktop/files/filesystem';
+import { fileCoordination } from '@/desktop/files/file-coordination';
 
 /** A batch's explicit source root determines only relative output folders. */
 export function optimizationSubfolder(root: string, source: string): string {

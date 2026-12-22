@@ -1,5 +1,5 @@
 import type { MimeMessage, MimePart } from './mime';
-import type { SavedPage, SavedPagePart } from '../saved-page';
+import type { SavedPage, SavedPagePart } from '@/domain/previews/saved-page';
 import {
   decodeText,
   decodeTransfer,
@@ -11,7 +11,12 @@ import {
   splitOutside,
   transferSize,
 } from './mime';
-import { escapeHtml, partExtension, rewritePage, savedPageLimits } from '../saved-page';
+import {
+  escapeHtml,
+  partExtension,
+  rewritePage,
+  savedPageLimits,
+} from '@/domain/previews/saved-page';
 import { mailListLimits } from './formats';
 
 export const mailLimits = {

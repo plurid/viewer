@@ -8,7 +8,7 @@ import {
   finalProposalStatuses,
   isFinalProposalStatus,
   type ProposalStatus,
-} from '../src/domain/agents/requests';
+} from '@/domain/agents/requests';
 
 it('names the final statuses once', () => {
   const statuses: ProposalStatus[] = ['review', 'running', ...finalProposalStatuses];

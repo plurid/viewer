@@ -1,6 +1,6 @@
-import type { CommandDefinition } from '../commands/registry';
-import type { WindowScopes } from '../commands/window-commands/scope';
-import { getState } from '../state/store';
+import type { CommandDefinition } from '@/renderer/commands/registry';
+import type { WindowScopes } from '@/renderer/commands/window-commands/scope';
+import { getState } from '@/renderer/state/store';
 
 /** Opens the workspace's Live Transcript plane. Offered only where live transcripts are on. */
 export function liveInputWindowCommands({

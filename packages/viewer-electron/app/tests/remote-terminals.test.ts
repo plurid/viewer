@@ -2,26 +2,26 @@ import { readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type * as NativePty from 'node-pty';
-import type * as UtilityClient from '../src/desktop/workers/utility-client';
-import type { TerminalEvent } from '../src/domain/automation/actions';
-import { remoteConnection } from '../src/domain/remote/connections';
-import { remoteLimits } from '../src/domain/remote/limits';
-import { sshArguments } from '../src/domain/remote/ssh-arguments';
+import type * as UtilityClient from '@/desktop/workers/utility-client';
+import type { TerminalEvent } from '@/domain/automation/actions';
+import { remoteConnection } from '@/domain/remote/connections';
+import { remoteLimits } from '@/domain/remote/limits';
+import { sshArguments } from '@/domain/remote/ssh-arguments';
 import {
   serverTerminalCommand,
   serverTerminalEnded,
   serverTerminalMissingFolder,
-} from '../src/domain/remote/terminal';
-import type { RemoteTerminalRequest } from '../src/domain/remote/terminal';
-import { defaultSettings } from '../src/domain/services';
-import { RemoteConnections } from '../src/desktop/remote/connections';
-import type { RemoteCaller } from '../src/desktop/remote/connections';
-import { RemoteTerminals } from '../src/desktop/remote/terminals';
-import { Terminals } from '../src/desktop/terminals/terminals';
+} from '@/domain/remote/terminal';
+import type { RemoteTerminalRequest } from '@/domain/remote/terminal';
+import { defaultSettings } from '@/domain/services';
+import { RemoteConnections } from '@/desktop/remote/connections';
+import type { RemoteCaller } from '@/desktop/remote/connections';
+import { RemoteTerminals } from '@/desktop/remote/terminals';
+import { Terminals } from '@/desktop/terminals/terminals';
 import { realPty } from './support/real-pty';
 import { buildFakeSSH, fakeSSHExecutable } from './support/remote-transport';
 import type { FakeSSHFixture } from './support/remote-transport';
-import { temporaryRoot } from '../tools/temporary';
+import { temporaryRoot } from '@tools/temporary';
 
 vi.mock('electron', () => ({ utilityProcess: { fork: vi.fn() } }));
 
@@ -32,7 +32,7 @@ const fake = vi.hoisted(() => ({
   toWorker: undefined as ((event: { data: unknown }) => void) | undefined,
   fromWorker: undefined as ((reply: unknown) => void) | undefined,
 }));
-vi.mock('../src/desktop/workers/utility-client', async (importOriginal) => ({
+vi.mock('@/desktop/workers/utility-client', async (importOriginal) => ({
   ...(await importOriginal<typeof UtilityClient>()),
   launchWorker: () => ({
     postMessage: (value: unknown) => queueMicrotask(() => fake.toWorker?.({ data: value })),
@@ -42,7 +42,7 @@ vi.mock('../src/desktop/workers/utility-client', async (importOriginal) => ({
     exit: () => {},
   }),
 }));
-vi.mock('../src/desktop/workers/worker-port', () => ({
+vi.mock('@/desktop/workers/worker-port', () => ({
   workerPort: {
     postMessage: (value: unknown) => queueMicrotask(() => fake.fromWorker?.(value)),
     on: (_type: string, receive: (event: { data: unknown }) => void) => {
@@ -68,7 +68,7 @@ beforeAll(async () => {
   const pty = await realPty(await realpath(await temporaryRoot('viewer-server-pty-probe-')));
   if ('reason' in pty) unavailable = pty.reason;
   else fake.native = pty.native;
-  await import('../src/desktop/terminals/terminal-worker');
+  await import('@/desktop/terminals/terminal-worker');
 }, 30000);
 
 afterEach(async () => {

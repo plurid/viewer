@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deferred } from './support/deferred';
-import { defaultPolicy, type WorkPlan } from '../src/domain/agents/delegation';
-import { AgentRun } from '../src/desktop/agents/agent-run';
+import { defaultPolicy, type WorkPlan } from '@/domain/agents/delegation';
+import { AgentRun } from '@/desktop/agents/agent-run';
 import {
   RetryableRequest,
   workInput,
   type WorkAdapter,
   type WorkTurn,
-} from '../src/desktop/agents/work-adapter';
+} from '@/desktop/agents/work-adapter';
 const result = (text: string, outcome = 'complete') => ({
   answer: { text, outcome, citations: [1] },
 });

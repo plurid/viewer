@@ -9,8 +9,8 @@ import {
   validIBAN,
   wifiCodeText,
   withoutSecrets,
-} from '../src/domain/barcodes/content';
-import type { CodeContent } from '../src/domain/barcodes/content';
+} from '@/domain/barcodes/content';
+import type { CodeContent } from '@/domain/barcodes/content';
 
 const fields = (content: CodeContent) =>
   Object.fromEntries(content.fields.map((item) => [item.label, item.value]));

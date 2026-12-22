@@ -1,23 +1,23 @@
 /** Open linked planes in the packaged app. Keep the profile, permissioned copies and result together. */
-import { decodePNG } from '../../tools/review/png';
+import { decodePNG } from '@tools/review/png';
 import { selectRow } from './runtime/select-row';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { constants, open, readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CURRENT_STATE_VERSION, type SavedState } from '../../src/domain/contracts';
-import { defaultSettings } from '../../src/domain/services';
-import { normalizePreferences } from '../../src/domain/preferences/ui';
-import { localSamples } from '../../tools/playground/catalog';
-import { scorePreviews, type ViewingResult } from '../../tools/qualification/preview-coverage';
+import { CURRENT_STATE_VERSION, type SavedState } from '@/domain/contracts';
+import { defaultSettings } from '@/domain/services';
+import { normalizePreferences } from '@/domain/preferences/ui';
+import { localSamples } from '@tools/playground/catalog';
+import { scorePreviews, type ViewingResult } from '@tools/qualification/preview-coverage';
 import {
   viewingTasks,
   trialManifest,
   type PreviewTrial,
   type Check,
-} from '../../tools/qualification/viewing-tasks';
-import { temporaryRoot } from '../../tools/temporary';
-import { ownedApp, until } from '../owned-app';
+} from '@tools/qualification/viewing-tasks';
+import { temporaryRoot } from '@tools/temporary';
+import { ownedApp, until } from '@tests/owned-app';
 import { buttonState, click, exists, pressButton } from './runtime/page';
 import { pageCall } from './runtime/page-function';
 assert.equal(process.env.VIEWER_TEST_PRESERVE, '1');

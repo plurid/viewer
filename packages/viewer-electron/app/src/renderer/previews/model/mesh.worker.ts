@@ -1,7 +1,7 @@
-import { readerProblemFields } from '../../../domain/previews/reader-problem';
+import { readerProblemFields } from '@/domain/previews/reader-problem';
 import { parseMesh } from './mesh-parser';
 import { meshTransfers, type MeshFormat } from './mesh-data';
-import { errorMessage } from '../../../domain/errors';
+import { errorMessage } from '@/domain/errors';
 self.onmessage = (
   event: MessageEvent<{ id: number; source: string | ArrayBuffer; extension: MeshFormat }>,
 ) => {

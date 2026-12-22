@@ -609,14 +609,15 @@ enlarged to fill about 60% of the view. Outlines draw in once the camera is at r
 
 Shown in **Settings → Search**. Query syntax is in [search](search.md).
 
-| Setting                        | Default                         | Values                                                     | Settings label                |
-| ------------------------------ | ------------------------------- | ---------------------------------------------------------- | ----------------------------- |
-| `settings.search.roots`        | Your Home folder                | Up to 100 absolute folders, indexed with their subfolders  | **Indexed locations**         |
-| `settings.search.exclusions`   | `~/Library` and the names below | Up to 200 absolute paths or bare names                     | **Excluded names and paths**  |
-| `settings.search.contentRoots` | `[]`                            | Up to 100 absolute folders whose document text is indexed  | **Indexed locations**         |
-| `settings.search.indexLimitMB` | `2000` for new profiles         | 0 to 1,000,000 decimal MB. Zero or omitted means unlimited | **Index size limit**          |
-| `settings.search.paused`       | `false`                         | Boolean                                                    | **Pause background indexing** |
-| `settings.savedSearches`       | `[]`                            | Up to 100 `{id, name, query, root?, recursive?, content?}` | **Saved searches**            |
+| Setting                          | Default                         | Values                                                     | Settings label                |
+| -------------------------------- | ------------------------------- | ---------------------------------------------------------- | ----------------------------- |
+| `settings.search.roots`          | Your Home folder                | Up to 100 absolute folders, indexed with their subfolders  | **Indexed locations**         |
+| `settings.search.exclusions`     | `~/Library` and the names below | Up to 200 absolute paths or bare names                     | **Excluded names and paths**  |
+| `settings.search.contentRoots`   | `[]`                            | Up to 100 absolute folders whose document text is indexed  | **Indexed locations**         |
+| `settings.search.indexLimitMB`   | `2000` for new profiles         | 0 to 1,000,000 decimal MB. Zero or omitted means unlimited | **Index size limit**          |
+| `settings.search.includeIgnored` | `false`                         | Boolean                                                    | **Find files Git ignores**    |
+| `settings.search.paused`         | `false`                         | Boolean                                                    | **Pause background indexing** |
+| `settings.savedSearches`         | `[]`                            | Up to 100 `{id, name, query, root?, recursive?, content?}` | **Saved searches**            |
 
 An absolute exclusion leaves out its subtree; a bare name leaves out every path component with that
 name. They are not glob patterns. The default names are `.git`, `node_modules`, `.venv`, `venv`,
@@ -767,7 +768,7 @@ Space** and **Settings → Browsing → List columns** unless marked.
 | `ui.sidebar.visible`        | `false`                                                                                 | Boolean                                                                                                                                                                                          | **Show window navigation**                                                |
 | `ui.sidebar.inNewPlanes`    | `true`                                                                                  | Boolean                                                                                                                                                                                          | **Show navigation in new files planes**                                   |
 | `ui.sidebar.width`          | `210`                                                                                   | 160 to 360 px                                                                                                                                                                                    | None                                                                      |
-| `ui.sidebar.order`          | `["locations", "favorites", "recents"]`                                                 | Each section once                                                                                                                                                                                | **Sidebar sections**                                                      |
+| `ui.sidebar.order`          | `["locations", "favorites", "recents", "files"]`                                        | Each section once                                                                                                                                                                                | **Sidebar sections**                                                      |
 | `ui.sidebar.collapsed`      | `[]`                                                                                    | Section IDs to fold                                                                                                                                                                              | None                                                                      |
 | `ui.sidebar.locations`      | `[]` (the standard Home locations)                                                      | Up to 200 absolute paths                                                                                                                                                                         | None                                                                      |
 | `ui.sidebar.hidden`         | `[]`                                                                                    | Up to 200 absolute paths hidden from navigation                                                                                                                                                  | None                                                                      |

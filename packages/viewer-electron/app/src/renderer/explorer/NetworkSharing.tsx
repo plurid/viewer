@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import type { NetworkShare, NetworkSharingSnapshot } from '../../domain/files/network-sharing';
+import type { NetworkShare, NetworkSharingSnapshot } from '@/domain/files/network-sharing';
 import {
   guestWarning,
   sharingAddresses,
   sharingServiceText,
   windowsSharingAddressProblem,
-} from '../../domain/files/network-sharing';
-import { errorMessage } from '../../domain/errors';
-import { Button, CopyButton, Dialog, PathField } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
+} from '@/domain/files/network-sharing';
+import { errorMessage } from '@/domain/errors';
+import { Button, CopyButton, Dialog, PathField } from '@/renderer/ui/primitives';
+import { Icon } from '@/renderer/ui/Icon';
 import {
   networkSharingEnabled,
   sharedFolder,

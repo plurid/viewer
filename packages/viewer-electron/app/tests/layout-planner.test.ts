@@ -3,20 +3,20 @@
  * candidates shown beside it. Every plan must pass the desktop writer's schema as it is.
  */
 import { describe, expect, it } from 'vitest';
-import { layoutTransformSchema, millimetres as mm } from '../src/domain/layout/plan';
-import type { LayoutTransform } from '../src/domain/layout/plan';
-import { layoutModes } from '../src/domain/layout/modes';
-import { isProblem, planLayout } from '../src/domain/layout/planner';
-import type { LayoutResult } from '../src/domain/layout/planner';
-import { changeMode, changePage, defaultLayoutSettings } from '../src/domain/layout/settings';
-import type { LayoutSettings, PlannedMode } from '../src/domain/layout/settings';
-import { layoutCandidates } from '../src/domain/layout/candidates';
-import { pageClass, suggestLayout } from '../src/domain/layout/suggest';
-import { layoutFileName, layoutName } from '../src/domain/layout/names';
-import { layoutFileKind } from '../src/domain/layout/sources';
-import type { ImageSource, LayoutSource, PDFSource } from '../src/domain/layout/sources';
-import { pagePreset } from '../src/domain/layout/pages';
-import { validateTransform } from '../src/domain/operations/transforms';
+import { layoutTransformSchema, millimetres as mm } from '@/domain/layout/plan';
+import type { LayoutTransform } from '@/domain/layout/plan';
+import { layoutModes } from '@/domain/layout/modes';
+import { isProblem, planLayout } from '@/domain/layout/planner';
+import type { LayoutResult } from '@/domain/layout/planner';
+import { changeMode, changePage, defaultLayoutSettings } from '@/domain/layout/settings';
+import type { LayoutSettings, PlannedMode } from '@/domain/layout/settings';
+import { layoutCandidates } from '@/domain/layout/candidates';
+import { pageClass, suggestLayout } from '@/domain/layout/suggest';
+import { layoutFileName, layoutName } from '@/domain/layout/names';
+import { layoutFileKind } from '@/domain/layout/sources';
+import type { ImageSource, LayoutSource, PDFSource } from '@/domain/layout/sources';
+import { pagePreset } from '@/domain/layout/pages';
+import { validateTransform } from '@/domain/operations/transforms';
 
 const photo = (name: string, width = 4032, height = 3024, measured = true): ImageSource => ({
   kind: 'image',

@@ -15,11 +15,11 @@ import {
   spawnRelease as spawn,
 } from './release-environment';
 import { releaseFeedEndpoint, releaseNotes, signingKey, writeSignedFeed } from './update-feed';
-import { httpsAddress } from '../src/desktop/updates/signature';
-import { licenseEndpoint } from '../src/desktop/license/signature';
-import { licenseConfiguration } from '../src/desktop/release';
-import type { LicenseConfiguration } from '../src/desktop/release';
-import { alphaVersionSchema } from '../src/domain/updates/version';
+import { httpsAddress } from '@/desktop/updates/signature';
+import { licenseEndpoint } from '@/desktop/license/signature';
+import { licenseConfiguration } from '@/desktop/release';
+import type { LicenseConfiguration } from '@/desktop/release';
+import { alphaVersionSchema } from '@/domain/updates/version';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function releaseLicenseConfiguration(

@@ -5,30 +5,30 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import type { WorkflowStep } from '../src/domain/automation/actions';
-import { customActionSchema } from '../src/desktop/actions/automation-schema';
-import { windowCommandInvoke } from '../src/renderer/commands/invoke';
-import { programCommands } from '../src/renderer/commands/programs';
-import { lineCompletions } from '../src/renderer/command-line/complete';
-import { runLine } from '../src/renderer/command-line/run';
-import type { LineHost } from '../src/renderer/command-line/host';
+import type { WorkflowStep } from '@/domain/automation/actions';
+import { customActionSchema } from '@/desktop/actions/automation-schema';
+import { windowCommandInvoke } from '@/renderer/commands/invoke';
+import { programCommands } from '@/renderer/commands/programs';
+import { lineCompletions } from '@/renderer/command-line/complete';
+import { runLine } from '@/renderer/command-line/run';
+import type { LineHost } from '@/renderer/command-line/host';
 import {
   CommandRegistry,
   type CommandContext,
   type CommandDefinition,
-} from '../src/renderer/commands/registry';
-import type { WorkspaceController } from '../src/renderer/workspace/context';
+} from '@/renderer/commands/registry';
+import type { WorkspaceController } from '@/renderer/workspace/context';
 import {
   activeWorkspace,
   addRootFolder,
   getState,
   initialize,
   setActivePane,
-} from '../src/renderer/state/store';
-import { registerEditingPlane } from '../src/renderer/editing/planes';
-import { agentCommandID } from '../src/domain/agents/safety';
-import { receiveJob } from '../src/renderer/state/jobs';
-import type { FileEntry, OperationJob } from '../src/domain/contracts';
+} from '@/renderer/state/store';
+import { registerEditingPlane } from '@/renderer/editing/planes';
+import { agentCommandID } from '@/domain/agents/safety';
+import { receiveJob } from '@/renderer/state/jobs';
+import type { FileEntry, OperationJob } from '@/domain/contracts';
 
 const settingsPatch = vi.fn(async (patches: { path: string; value: unknown }[]) => {
   const snapshot = structuredClone(getState().settings);

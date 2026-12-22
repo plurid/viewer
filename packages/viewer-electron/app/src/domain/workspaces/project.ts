@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { gitActionKinds, gitTerminalProfileID } from '../comparison/git-actions';
-import type { FolderOverride } from '../preferences/folder-presentation';
-import { viewModes } from '../contracts';
+import { gitActionKinds, gitTerminalProfileID } from '@/domain/comparison/git-actions';
+import type { FolderOverride } from '@/domain/preferences/folder-presentation';
+import { viewModes } from '@/domain/contracts';
 import { researchCollectionSchema, zoteroCollectionSchema } from './collections';
-import { maxQueryLength } from '../search/query';
-import { searchNameLength } from '../search/saved';
+import { maxQueryLength } from '@/domain/search/query';
+import { searchNameLength } from '@/domain/search/saved';
 
 const id = z
   .string()

@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { compileCurve, plotCurve } from '../src/domain/previews/math/curve';
+import { compileCurve, plotCurve } from '@/domain/previews/math/curve';
 
 it('handles powers, signs, a single variable, implicit products and common TeX notation', () => {
   expect(compileCurve('y=-x^2+2x+3')?.(3)).toBe(0);

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import type { FileEntry, RendererOperationRequest } from '../../domain/contracts';
-import { sourceVersion } from '../../domain/files/inspection';
-import { turnConversion } from '../../domain/operations/image-conversions';
+import type { FileEntry, RendererOperationRequest } from '@/domain/contracts';
+import { sourceVersion } from '@/domain/files/inspection';
+import { turnConversion } from '@/domain/operations/image-conversions';
 import type { QuarterTurn } from './contracts';
 import { previewHasKeyboard } from './keys';
 

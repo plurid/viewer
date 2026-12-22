@@ -7,11 +7,11 @@ import type {
   NetworkFolderSharing,
   NetworkSharingSnapshot,
   SharingInterface,
-} from '../../domain/files/network-sharing';
-import { itemIdentity } from '../../domain/files/item-identity';
+} from '@/domain/files/network-sharing';
+import { itemIdentity } from '@/domain/files/item-identity';
 import { stat } from './stats';
-import { macFiles } from '../native/macos-files';
-import type { GuestACLState } from '../native/macos-files';
+import { macFiles } from '@/desktop/native/macos-files';
+import type { GuestACLState } from '@/desktop/native/macos-files';
 import { parseSharePoints } from './sharing-parser';
 import type { SharePoint } from './sharing-parser';
 import { containsPath } from './containment';
@@ -85,20 +85,6 @@ const systemSharingVolumes = new SharingVolumes(runSharingRead);
 export const watchSharingVolumes = (changed: () => void): (() => void) =>
   systemSharingVolumes.watch(changed);
 
-export function localIPv4(interfaces: ReturnType<typeof os.networkInterfaces>): string[] {
-  return [
-    ...new Set(
-      Object.values(interfaces).flatMap((addresses) =>
-        (addresses ?? [])
-          .filter(
-            (item) =>
-              item.family === 'IPv4' && !item.internal && !/^(?:0|127)\./.test(item.address),
-          )
-          .map((item) => item.address),
-      ),
-    ),
-  ].sort();
-}
 export function physicalAddresses(
   output: string,
   interfaces: ReturnType<typeof os.networkInterfaces>,

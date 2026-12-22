@@ -1,7 +1,7 @@
-import { asView, type PreviewBytes } from '../data/bytes';
-import { inflateChecked } from '../data/inflate';
+import { asView, type PreviewBytes } from '@/domain/previews/data/bytes';
+import { inflateChecked } from '@/domain/previews/data/inflate';
 import { check, dimensions, grid, limit, memorySource, type GridSeries, type Scalar } from './grid';
-import { ReaderRefusal } from '../reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 
 const scalar: Record<number, Scalar> = {
   1: 'i1',

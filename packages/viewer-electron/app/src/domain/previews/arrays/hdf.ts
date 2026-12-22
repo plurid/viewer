@@ -1,7 +1,7 @@
 import { File, Dataset, Group, Module, ready, type Metadata } from 'h5wasm';
-import type { PreviewBytes } from '../data/bytes';
+import type { PreviewBytes } from '@/domain/previews/data/bytes';
 import { check, dimensions, grid, limit, type GridSeries, type Scalar } from './grid';
-import { ReaderRefusal } from '../reader-problem';
+import { ReaderRefusal } from '@/domain/previews/reader-problem';
 
 let serial = 0;
 const signature = [137, 72, 68, 70, 13, 10, 26, 10];

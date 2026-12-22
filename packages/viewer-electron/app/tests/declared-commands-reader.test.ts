@@ -1,16 +1,16 @@
 import path from 'node:path';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeclaredCommands } from '../src/desktop/terminals/declared-commands';
-import type { FolderProbeResult, FolderRead } from '../src/domain/workspaces/folder-facts';
-import { temporaryRoot, trashTemporary } from '../tools/temporary';
-import { lstat } from '../src/desktop/files/stats';
-import { FolderFacts } from '../src/desktop/workspaces/folder-facts';
-import type { OwnedWorker } from '../src/desktop/workers/utility-client';
-import type { FolderFactsReply } from '../src/domain/workspaces/folder-facts';
-import { DocumentStore } from '../src/desktop/persistence/document-store';
+import { DeclaredCommands } from '@/desktop/terminals/declared-commands';
+import type { FolderProbeResult, FolderRead } from '@/domain/workspaces/folder-facts';
+import { temporaryRoot, trashTemporary } from '@tools/temporary';
+import { lstat } from '@/desktop/files/stats';
+import { FolderFacts } from '@/desktop/workspaces/folder-facts';
+import type { OwnedWorker } from '@/desktop/workers/utility-client';
+import type { FolderFactsReply } from '@/domain/workspaces/folder-facts';
+import { DocumentStore } from '@/desktop/persistence/document-store';
 
-vi.mock('../src/desktop/workers/utility-client', () => ({ launchWorker: vi.fn() }));
+vi.mock('@/desktop/workers/utility-client', () => ({ launchWorker: vi.fn() }));
 
 let dataPath: string;
 beforeEach(async () => {

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { DialogPrompt, MessageDialogPrompt } from '../../domain/dialogs';
-import { errorMessage } from '../../domain/errors';
-import { Dialog } from '../ui/primitives';
+import type { DialogPrompt, MessageDialogPrompt } from '@/domain/dialogs';
+import { errorMessage } from '@/domain/errors';
+import { Dialog } from '@/renderer/ui/primitives';
 import './dialogs.css';
 
 const FilePicker = lazy(() => import('./FilePicker'));
