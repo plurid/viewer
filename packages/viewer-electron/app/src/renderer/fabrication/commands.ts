@@ -119,12 +119,18 @@ function checkDetail(target: CheckTarget): string {
         compared,
         value: dxf === 1 ? tr('the DXF part') : countText(dxf, 'DXF part'),
       })
-    : tr('Compare {job}’s {compared} with its {partsText}{value}', {
-        job,
-        compared,
-        partsText: partsText(dxf),
-        value: contents.partsIn ? ` in ${contents.partsIn}` : '',
-      });
+    : contents.partsIn
+      ? tr('Compare {job}’s {compared} with its {partsText} in {folder}', {
+          job,
+          compared,
+          partsText: partsText(dxf),
+          folder: contents.partsIn,
+        })
+      : tr('Compare {job}’s {compared} with its {partsText}', {
+          job,
+          compared,
+          partsText: partsText(dxf),
+        });
 }
 /** "Show the check from 22:14: 3 findings, 2 confirmed by Viewer"; its grades are not given once
  * the job is known to have changed since. */

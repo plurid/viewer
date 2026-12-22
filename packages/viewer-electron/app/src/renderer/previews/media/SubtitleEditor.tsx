@@ -137,7 +137,8 @@ export function SubtitleEditor({
   const seek = (line: SubtitleLine) => {
     if (media.current) media.current.currentTime = (line.start + 1) / 1000;
   };
-  const length = draft.duration ? ` of ${clockTime(draft.duration)}` : '';
+  const heard = clockTime(draft.heard);
+  const length = clockTime(draft.duration || 0);
   const partial = !busy && !draft.complete && draft.heard > 0;
   const problem = !!draft.error && (
     <>
@@ -160,10 +161,9 @@ export function SubtitleEditor({
             <span role="status">
               {draft.phase === 'starting' && !draft.heard
                 ? tr('Loading the speech model…')
-                : tr('Transcribing {clockTime}{length}', {
-                    clockTime: clockTime(draft.heard),
-                    length,
-                  })}
+                : draft.duration
+                  ? tr('Transcribing {heard} of {length}', { heard, length })
+                  : tr('Transcribing {heard}', { heard })}
             </span>
             <progress
               aria-label={tr('Transcribed')}
@@ -181,10 +181,9 @@ export function SubtitleEditor({
             ) : (
               <span className="muted tabular" role="status">
                 {partial
-                  ? tr('Stopped at {clockTime}{length}', {
-                      clockTime: clockTime(draft.heard),
-                      length,
-                    })
+                  ? draft.duration
+                    ? tr('Stopped at {heard} of {length}', { heard, length })
+                    : tr('Stopped at {heard}', { heard })
                   : plural(lines.length, 'line')}
               </span>
             )}

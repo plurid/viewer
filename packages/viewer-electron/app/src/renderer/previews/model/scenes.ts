@@ -265,7 +265,9 @@ export function vrmlObjects(text: string): number {
 /** A few names, then how many more. */
 function names(items: string[]): string {
   const shown = items.slice(0, 6).join(', ');
-  return items.length > 6 ? `${shown} and ${items.length - 6} more` : shown;
+  return items.length > 6
+    ? tr('{shown} and {count} more', { shown, count: items.length - 6 })
+    : shown;
 }
 export function sceneNotices(scene: LoadedScene): string[] {
   return [

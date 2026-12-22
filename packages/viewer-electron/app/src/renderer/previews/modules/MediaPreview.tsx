@@ -232,9 +232,9 @@ function MediaPlayer(
       text: [
         label +
           ' · ' +
-          seconds.toFixed(3) +
-          (mark === undefined ? '' : ' to ' + end.toFixed(3)) +
-          ' seconds',
+          (mark === undefined
+            ? tr('{start} seconds', { start: seconds.toFixed(3) })
+            : tr('{start} to {end} seconds', { start: seconds.toFixed(3), end: end.toFixed(3) })),
         ...captions,
       ].join('\n'),
       anchor: { kind: 'media', seconds },
@@ -278,13 +278,18 @@ function MediaPlayer(
     setReady(true);
     setSlow(false);
   }, [audio, onFallback]);
+  const markFailed = useCallback(() => {
+    if (onFallback) onFallback();
+    else setError(tr("Viewer can't play this format. Open it in another app."));
+  }, [onFallback]);
   useEffect(() => {
     if (ready || error || !active) return;
-    // Some partial/cached decodes expose HAVE_CURRENT_DATA without emitting the
-    // expected video-ready events. Read native state until readiness or the
-    // existing slow-load boundary, then leave ordinary media events in charge.
+    // A player loads as soon as React makes it, before it is on the page, and React drops an event
+    // that comes in between: a refused file would show a dead player. So its own state is read
+    // until it is ready or slow, then ordinary media events are left in charge.
     const synchronize = () => {
-      if ((ref.current?.readyState ?? 0) >= 2) markReady();
+      if (ref.current?.error) markFailed();
+      else if ((ref.current?.readyState ?? 0) >= 2) markReady();
     };
     synchronize();
     const poll = setInterval(synchronize, 200);
@@ -306,6 +311,7 @@ function MediaPlayer(
     pictureUnavailable,
     resource.id,
     markReady,
+    markFailed,
     audio,
     onFallback,
   ]);
@@ -414,10 +420,7 @@ function MediaPlayer(
       if (seconds !== undefined && Math.abs(seconds - position) >= 1) setPosition(seconds);
     },
     preload: 'metadata' as const,
-    onError: () =>
-      onFallback
-        ? onFallback()
-        : setError(tr("Viewer can't play this format. Open it in another app.")),
+    onError: markFailed,
   };
   const media =
     audio || pictureUnavailable ? (

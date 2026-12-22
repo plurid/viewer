@@ -3867,9 +3867,7 @@ export const romanian: Catalog = {
     'Remove this line': 'Elimină acest rând',
     'Open Speech Settings': 'Deschide configurările pentru voce',
     'Loading the speech model…': 'Se încarcă modelul de recunoaștere…',
-    'Transcribing {clockTime}{length}': 'Se transcrie {clockTime}{length}',
     Transcribed: 'Transcris',
-    'Stopped at {clockTime}{length}': 'Oprit la {clockTime}{length}',
     'Previous lines': 'Rândurile anterioare',
     'Next lines': 'Rândurile următoare',
     'Subtitle format': 'Formatul subtitrărilor',
@@ -4387,7 +4385,6 @@ export const romanian: Catalog = {
     'Viewer found no email message in this file.':
       'Viewer nu a găsit niciun mesaj de e-mail în acest fișier.',
     'Boundary ≈ ': 'Contur ≈ ',
-    'Elevation ': 'Altitudine ',
     'First point (lat, lon) ': 'Primul punct (lat, lon) ',
     'Map feature': 'Element de pe hartă',
     'Start · ': 'Început · ',
@@ -6632,8 +6629,6 @@ export const romanian: Catalog = {
     "Can't open this check": 'Această verificare nu poate fi deschisă',
     'Check the {partsText} in {job}': 'Verifică {partsText} din {job}',
     'Compare the selected {compared} with {value}': 'Compară {compared} selectate cu {value}',
-    'Compare {job}’s {compared} with its {partsText}{value}':
-      'Compară din {job} {compared} cu {partsText}{value}',
     'Show the check from {clockText}, before the job changed':
       'Arată verificarea de la {clockText}, dinainte ca lucrarea să se schimbe',
     '{countText}, {confirmed} confirmed by Viewer': '{countText}, {confirmed} confirmate de Viewer',
@@ -10763,6 +10758,23 @@ export const romanian: Catalog = {
     "Couldn't read this CAD file.": 'Acest fișier CAD nu a putut fi citit.',
     'Use a Meta Model API key; the key for Meta speech in Settings → Speech is kept apart. Enter a Muse Spark model ID.':
       'Folosește o cheie Meta Model API; cheia pentru vocea Meta din Configurări → Voce se păstrează separat. Introdu un ID de model Muse Spark.',
+    'Transcribing {heard} of {length}': 'Se transcrie {heard} din {length}',
+    'Transcribing {heard}': 'Se transcrie {heard}',
+    'Stopped at {heard} of {length}': 'Oprit la {heard} din {length}',
+    'Stopped at {heard}': 'Oprit la {heard}',
+    'Found on {count} in the first 1,000 pages': 'Găsit pe {count} din primele 1.000',
+    'Not found in the first 1,000 pages': 'Nu apare în primele 1.000 de pagini',
+    'Found on {count} in the first 2,000 pages': 'Găsit pe {count} din primele 2.000',
+    'Not found in the first 2,000 pages': 'Nu apare în primele 2.000 de pagini',
+    'Elevation {low} m': 'Altitudine {low} m',
+    'Elevation {low} to {high} m': 'Altitudine între {low} și {high} m',
+    '{start} seconds': '{start} secunde',
+    '{start} to {end} seconds': '{start} – {end} secunde',
+    '{shown} and {count} more': '{shown} și încă {count}',
+    'Compare {job}’s {compared} with its {partsText}':
+      'Compară din {job} {compared} cu {partsText}',
+    'Compare {job}’s {compared} with its {partsText} in {folder}':
+      'Compară din {job} {compared} cu {partsText} din {folder}',
     'The action was not confirmed. Nothing was run.':
       'Acțiunea nu a fost confirmată. Nu s-a rulat nimic.',
     'Viewer couldn’t ask you to confirm, so nothing ran.':

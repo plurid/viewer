@@ -32,7 +32,9 @@ function summary(feature: MapFeature) {
   if (metrics.elevation) {
     const { low, high } = metrics.elevation;
     facts.push(
-      tr('Elevation ') + low.toFixed(1) + (low === high ? '' : ' to ' + high.toFixed(1)) + ' m',
+      low === high
+        ? tr('Elevation {low} m', { low: low.toFixed(1) })
+        : tr('Elevation {low} to {high} m', { low: low.toFixed(1), high: high.toFixed(1) }),
     );
   }
   const text = [

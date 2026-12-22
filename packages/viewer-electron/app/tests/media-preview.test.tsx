@@ -52,6 +52,31 @@ it('automatically obtains a labelled compatible copy after a video decoder failu
   view.unmount();
   expect(context.services.release).toHaveBeenCalledWith('copy');
 });
+it('obtains a compatible copy when the player failed before it was on the page', async () => {
+  const rendition = {
+    id: 'copy',
+    url: 'viewer-resource://copy/movie.mp4',
+    entry: { name: 'movie.mp4', mime: 'video/mp4' },
+  } as PreviewContext['resource'];
+  const context = compatibleContext(vi.fn(async () => rendition));
+  // the error event came while nothing listened: only the element still knows
+  Object.defineProperty(HTMLMediaElement.prototype, 'error', {
+    configurable: true,
+    get(this: HTMLMediaElement) {
+      return this.getAttribute('src') === context.resource.url ? { code: 4 } : null;
+    },
+  });
+  try {
+    render(
+      <PreviewFrameFixture>
+        <MediaPreview {...context} />
+      </PreviewFrameFixture>,
+    );
+    await screen.findByText('Playing a 720p copy');
+  } finally {
+    Reflect.deleteProperty(HTMLMediaElement.prototype, 'error');
+  }
+});
 it('cancels conversion and releases late bytes without displaying a cancelled copy', async () => {
   let finish!: (resource: PreviewContext['resource']) => void;
   const read = vi.fn(

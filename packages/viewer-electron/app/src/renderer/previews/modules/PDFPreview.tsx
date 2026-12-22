@@ -746,7 +746,15 @@ export default function PDFPreview(
         <div className="pdf-search-results">
           {searching
             ? tr('Searching…')
-            : `${matches.length ? tr('Found on {count}', { count: plural(matches.length, 'page') }) : tr('Not found')}${pdf.numPages > 1000 ? ' in the first 1,000 pages' : ''}`}
+            : pdf.numPages > 1000
+              ? matches.length
+                ? tr('Found on {count} in the first 1,000 pages', {
+                    count: plural(matches.length, 'page'),
+                  })
+                : tr('Not found in the first 1,000 pages')
+              : matches.length
+                ? tr('Found on {count}', { count: plural(matches.length, 'page') })
+                : tr('Not found')}
           {matches.slice(0, 100).map((index) => (
             <button
               className={page === index ? 'selected' : ''}

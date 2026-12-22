@@ -296,7 +296,15 @@ export default function DjVuPreview(context: PreviewContext) {
         <div className="pdf-search-results">
           {searching
             ? tr('Searching…')
-            : `${matches.length ? tr('Found on {count}', { count: plural(matches.length, 'page') }) : tr('Not found')}${pages > 2000 ? ' in the first 2,000 pages' : ''}`}
+            : pages > 2000
+              ? matches.length
+                ? tr('Found on {count} in the first 2,000 pages', {
+                    count: plural(matches.length, 'page'),
+                  })
+                : tr('Not found in the first 2,000 pages')
+              : matches.length
+                ? tr('Found on {count}', { count: plural(matches.length, 'page') })
+                : tr('Not found')}
           {matches.slice(0, 100).map((index) => (
             <button
               className={page === index ? 'selected' : ''}

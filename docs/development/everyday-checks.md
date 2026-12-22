@@ -226,9 +226,11 @@ Trash.
      - About: `new-scratch-plane`
 133. **Open files and a text from a shortcut.**
      - Setup: the packaged Viewer, opened once.
-     - Steps: in the Shortcuts app, make a shortcut of **Select File** and Viewer's **Open in
-       Viewer**, and run it on a file; make another of **Ask for Text** and **New Text in Viewer**,
-       and run it; run each once more with Viewer closed.
+     - Steps: open **Shortcuts**, Apple's app for chaining actions, from Spotlight (**⌘Space**).
+       Click **+**, search for `Select File` and double-click it, search for `Viewer` and
+       double-click **Open in Viewer**, then press **▶** and choose a file. Click **+** again and do
+       the same with **Ask for Text** and **New Text in Viewer**. Quit Viewer and run each once
+       more.
      - Must see: both actions are found by searching for Viewer; the file and the text open in
        planes; with Viewer closed, it starts first; macOS asks for nothing beyond running the
        shortcut.
